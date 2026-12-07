@@ -1,0 +1,21 @@
+# Modelo de cámara: Seeed Studio XIAO ESP32S3 Sense (ESP32-S3, PSRAM octal).
+# Pines de la documentación de ESPHome (componente esp32_camera, ejemplo «Seeed Studio XIAO ESP32S3 Sense»). Sin probar en placa.
+# Lo incluye camara.yaml con la substitution modelo; el resto de la cámara (resolución, calidad) vive ahí.
+esp32:
+  board: seeed_xiao_esp32s3
+  variant: esp32s3
+  framework:
+    type: esp-idf
+
+# El framebuffer va en la PSRAM de la placa.
+psram:
+  mode: octal
+  speed: 80MHz
+
+esp32_camera:
+  external_clock: {pin: GPIO10, frequency: 20MHz}
+  i2c_pins: {sda: GPIO40, scl: GPIO39}
+  data_pins: [GPIO15, GPIO17, GPIO18, GPIO16, GPIO14, GPIO12, GPIO11, GPIO48]
+  vsync_pin: GPIO38
+  href_pin: GPIO47
+  pixel_clock_pin: GPIO13

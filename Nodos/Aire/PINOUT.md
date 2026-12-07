@@ -1,0 +1,34 @@
+**Español** · [English](PINOUT.en.md)
+
+# Aire — pinout
+
+ESP32 WROOM-32 (`esp32dev`), devkit de 30 o 38 pines. **GPIO25 / IO25 / D25** es la señal, no la pata física número 25. El armado habitual queda afuera del split.
+
+## LED IR con transistor (fábrica)
+
+```text
+5 V USB ----[100 Ω, ¼ W]---- ánodo LED IR 940 nm
+                              cátodo ---- colector NPN
+GPIO25 --------[1 kΩ]--------------------- base
+GND ESP32 ------------------------------- emisor
+                           base --[10 kΩ]-- emisor
+```
+
+- Alimentá el devkit por USB; la rama del LED usa esos 5 V, nunca un GPIO.
+- NPN, por ejemplo 2N2222: confirmá base/colector/emisor en la hoja de datos del componente exacto; no deduzcas el orden por su cara plana.
+- Ánodo del LED: suele ser la pata larga; cátodo: lado plano. Confirmá si no hay marcas o está recortado.
+- 100 Ω limita a unos 36 mA por marca, según caídas reales. Usá un LED que admita esa corriente; no lo conectes directo al GPIO.
+- 10 kΩ mantiene apagado el transistor durante el arranque.
+- LED, transistor y ESP32 comparten GND. **Ningún cable se conecta al interior ni a la masa del split.**
+
+`ir_portadora: "50%"`, salida no invertida y `eot_level: false`. GPIO alto enciende el NPN; al terminar, LED apagado. La portadora suele ser 38 kHz y la fija cada protocolo. Empezá a 1–3 cm de la ventana del receptor, orientá y fijá el LED sin tapar ventilaciones. El control original sigue funcionando.
+
+GPIO27 queda libre; el nodo no usa `remote_receiver`. El IR no confirma el estado físico del split.
+
+## Sensor opcional de salida (DS18B20)
+
+Conectá **un solo DS18B20** en la rejilla: VDD a **3,3 V**, GND a GND del ESP32 y DATA a **GPIO26 / IO26 / D26**. Poné una resistencia de **4,7 kΩ entre DATA y 3,3 V**, o usá un módulo que ya la traiga. Confirmá el pinout de la sonda; el color de los cables no es una garantía. Usá alimentación de tres hilos, sin modo parásito.
+
+GPIO26 no comparte señal con el IR de GPIO25 ni ocupa GPIO27. Se descubre automáticamente al arrancar, sin dirección fija ni ajuste. Si no hay sensor, `sensor/Salida del aire` queda sin dato y el nodo sigue funcionando.
+
+`ir_portadora: "100%"` existe para instalaciones dentro del equipo; queda fuera de esta guía.

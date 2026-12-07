@@ -1,0 +1,57 @@
+# Canopilot potencia: todos los relés configurables, sin roles fijos.
+# Salida N NC se restaura antes de habilitar el pin; CH8 NC y las demás NA.
+# La válvula usa el puerto elegido (CH7 de fábrica), con sus protecciones locales.
+substitutions:
+  name: cp-potencia
+  friendly_name: Canopilot potencia
+  master_ip: !secret master_ip
+  cp_components_path: comun/components
+  reles_invertidos: "true"
+  co2_pulso_max_ms: "30000"
+
+packages:
+  lamparas: !include {file: comun/packages/cp-lamparas.yaml, vars: {l1: 1, l2: 2, l3: 3, l4: 4, espera_s: 60, espera_ms: 60000, espera_max: 120}}
+  base: !include comun/packages/cp-node-base.yaml
+  salida1: !include {file: comun/packages/cp-salida.yaml, vars: {n: 1, lampara: true, pin: {number: GPIO16, inverted: "${reles_invertidos}"}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
+  salida2: !include {file: comun/packages/cp-salida.yaml, vars: {n: 2, lampara: true, pin: {number: GPIO17, inverted: "${reles_invertidos}"}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
+  salida3: !include {file: comun/packages/cp-salida.yaml, vars: {n: 3, lampara: true, pin: {number: GPIO18, inverted: "${reles_invertidos}"}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
+  salida4: !include {file: comun/packages/cp-salida.yaml, vars: {n: 4, lampara: true, pin: {number: GPIO19, inverted: "${reles_invertidos}"}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
+  salida5: !include {file: comun/packages/cp-salida.yaml, vars: {n: 5, pin: {number: GPIO21, inverted: "${reles_invertidos}"}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
+  salida6: !include {file: comun/packages/cp-salida.yaml, vars: {n: 6, pin: {number: GPIO22, inverted: "${reles_invertidos}"}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
+  salida7: !include {file: comun/packages/cp-salida.yaml, vars: {n: 7, pin: {number: GPIO23, inverted: "${reles_invertidos}"}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
+  salida8: !include {file: comun/packages/cp-salida.yaml, vars: {n: 8, pin: {number: GPIO25, inverted: "${reles_invertidos}"}, nc: true, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
+  salida9: !include {file: comun/packages/cp-salida.yaml, vars: {n: 9, pin: {number: GPIO13, inverted: "${reles_invertidos}"}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
+  salida10: !include {file: comun/packages/cp-salida.yaml, vars: {n: 10, pin: {number: GPIO33, inverted: "${reles_invertidos}"}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
+  salida11: !include {file: comun/packages/cp-salida.yaml, vars: {n: 11, pin: {number: GPIO4, inverted: "${reles_invertidos}"}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
+  salida12: !include {file: comun/packages/cp-salida.yaml, vars: {n: 12, pin: {number: GPIO27, inverted: "${reles_invertidos}"}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
+  co2: !include {file: comun/packages/cp-potencia-co2.yaml, vars: {puertos: [CH1, CH2, CH3, CH4, CH5, CH6, CH7, CH8, CH9, CH10, CH11, CH12]}}
+  dim: !include {file: comun/packages/cp-potencia-dim.yaml, vars: {dim_pin: GPIO32}}
+  # GPIO35 es sólo entrada y no tiene pull-up interno: el 1 kΩ a 3,3 V en la caja del nodo es obligatorio (README).
+  puerta: !include {file: comun/packages/cp-potencia-puerta.yaml, vars: {puerta_pin: {number: GPIO35, mode: INPUT}}}
+
+esphome:
+  project:
+    name: canopilot.potencia
+    version: "0.9.1"
+
+external_components:
+  - source:
+      type: local
+      path: comun/components
+    components: [cp_relay]
+
+esp32:
+  board: esp32dev
+
+ota:
+  - id: !extend ota_esphome
+    on_begin:
+      then:
+        - switch.turn_off: valvula_co2
+
+
+cp_node:
+  id: cp_nodo
+  time_id: sntp_time
+  # CO2 y los canales del grupo rechazan pedidos comunes; Lámparas no va en el respaldo.
+  outputs: [{id: luces, tipo: luz}, {id: salida1, tipo: otra}, {id: salida2, tipo: otra}, {id: salida3, tipo: otra}, {id: salida4, tipo: otra}, {id: salida5, tipo: otra}, {id: salida6, tipo: otra}, {id: salida7, tipo: otra}, {id: salida8, tipo: otra}, {id: salida9, tipo: otra}, {id: salida10, tipo: otra}, {id: salida11, tipo: otra}, {id: salida12, tipo: otra}]

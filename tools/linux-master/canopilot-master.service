@@ -1,0 +1,23 @@
+# Master de Canopilot en Linux (Raspberry Pi o cualquier equipo con systemd). Lo instala instalar.sh, que
+# reemplaza @DATOS@ y @PUERTO@. Arranca al prender, sin sesión, y systemd lo relanza si se cae.
+[Unit]
+Description=Canopilot master
+Wants=network-online.target time-sync.target
+After=network-online.target
+
+[Service]
+User=canopilot
+Group=canopilot
+WorkingDirectory=/opt/canopilot-master
+ExecStart=/opt/canopilot-master/cp_master_host --port @PUERTO@ --web web/index.html --state /var/lib/canopilot/estado --data @DATOS@ --sntp 1 --mdns 1 --esperar-ntp 1
+Restart=always
+RestartSec=6
+# UDP/123 (hora para los nodos) es un puerto privilegiado: sólo ese permiso, sin correr como root.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+StandardOutput=append:/var/lib/canopilot/master.log
+StandardError=append:/var/lib/canopilot/master.log
+
+[Install]
+WantedBy=multi-user.target

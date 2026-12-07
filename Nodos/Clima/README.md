@@ -1,0 +1,151 @@
+**Español** · [English](README.en.md)
+
+# Nodo Clima
+
+**Qué te deja hacer:** ver la temperatura y la humedad a la altura de las plantas, con avisos al celular; con la
+Potencia, controlar la humedad y la temperatura; con un BH1750, que el master sepa si las luces están prendidas. El CO₂ del cuarto con alarma está compilado; la prueba en placa queda *(sin verificar)*.
+Recorridos: [Ver temperatura y humedad](../../guias/recorrido-clima-y-avisos.md),
+[Controlar la humedad](../../guias/recorrido-humedad.md) y [Controlar la temperatura](../../guias/recorrido-temperatura.md).
+
+**Qué necesitás:** un devkit ESP32-WROOM-32, un sensor de clima SHT3x o SHT4x, un tubo de PVC de 40 mm con un cooler
+de 5 V, un capacitor de 1000 µF y el cable de 5 V hasta la fuente central. Además, el master. La lista completa, en
+[PINOUT › Materiales](PINOUT.md#materiales);
+qué buscar de cada pieza, en [Qué comprar](../../guias/que-comprar.md).
+
+ESP32 WROOM-32 (devkit de 38 o 30 pines, `esp32dev`) que mide el clima a la altura de las plantas. Un mismo firmware para
+los tres Clima: conectás sensores del catálogo, encendés el nodo y publica cada lectura por separado. SHT30 y DHT22
+juntos dan dos temperaturas y dos humedades; con un BH1750, además luz. Los puertos vacíos no generan entidades. No
+lleva relés ni maneja cargas: sólo mide (y, cuando esté, avisa con buzzer).
+
+Yo lo armé dentro de un tubo de PVC aspirado por un cooler, y cada uno es libre de inventar el suyo: sensor abajo, ESP32, cooler y BH1750 arriba (ver
+[PINOUT.md](PINOUT.md#tubo-aspirado)).
+
+Estado: **firmware probado en una placa con SHT31 (0x44), SHT30 (0x45) y BH1750 (0x5C):** detecta los tres,
+publica y se da de alta solo en el master. Falta probarlo con DHT, cooler, tubo y la fuente central; CO₂ y buzzer, compilados; la prueba en placa queda *(sin verificar)*. Lo que dice
+*(sin verificar)* no se midió.
+
+- **Web del nodo:** [web.html](web.html), pinout interactivo, cableado, grabado y banco. Se abre sola, sin internet.
+- Receta: [`clima.yaml`](clima.yaml) (esta carpeta), la misma para los tres. No copiarla por nodo.
+- Compilar: copiar [`secrets.example.yaml`](secrets.example.yaml) como `secrets.yaml`, completarlo y correr `esphome run clima.yaml` (ESPHome 2026.8.2). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
+- Cableado pin por pin, tubo, consumo y cable: [PINOUT.md](PINOUT.md). Esquema:
+  [diagramas/esquema.png](diagramas/esquema.png).
+- Pruebas en PC y primer chequeo en banco: [PRUEBAS.md](PRUEBAS.md).
+- Por qué está así: [`comun/docs/HARDWARE.md`](comun/docs/HARDWARE.md) §2 y §3.
+
+## Qué mide
+
+| Sensor / familia compatible | Datos | Conexión | Dirección / puerto |
+|---|---|---|---|
+| SHT30/31/35 | temperatura y humedad | I²C, 3V3 | 0x44 / 0x45 |
+| SHT40/41/45 | temperatura y humedad | I²C, 3V3 | 0x44 / 0x45 / 0x46 según variante |
+| AHT10/20 | temperatura y humedad | I²C, 3V3 | 0x38 |
+| HTU21D/Si7021/SHT21 | temperatura y humedad | I²C, 3V3 | 0x40 |
+| BME280 / BMP280 | temperatura, humedad y presión (humedad sólo en BME280) | I²C, 3V3 | 0x76 / 0x77 |
+| BH1750 | luz en lux | I²C, 3V3 | 0x23 / 0x5C |
+| DHT11/22 (AM2302) | temperatura y humedad | 5 V + BSS138 | GPIO4, GPIO16, GPIO17 |
+| SCD30 | CO₂, temperatura y humedad | I²C, 3V3 | 0x61 |
+| SCD40 / SCD41 | CO₂, temperatura y humedad | I²C, 3V3 | 0x62 |
+| MH-Z19B / MH-Z19C | CO₂ | UART 9600, 5 V | TX del sensor → GPIO33 · RX del sensor → GPIO32 |
+| SenseAir S8 | CO₂ | UART 9600, 5 V | TX del sensor → GPIO33 · RX del sensor → GPIO32 |
+| Buzzer activo de 3 pines | alarma de CO₂ | I/O, 3 pines | GPIO18 |
+| Divisor del riel (siempre) | `Riel 5V`, cada 60 s | 10 kΩ / 10 kΩ desde 5 V | GPIO35 |
+
+Todos los I²C van a SDA = GPIO21 y SCL = GPIO22. Se pueden mezclar familias; cada dirección admite un solo
+dispositivo (por ejemplo SHT31 en 0x44 y SHT30 en 0x45). Un DHT por puerto, sin obligación de llenar los tres. Sin el
+divisor, `Riel 5V` no sirve.
+
+Pines del C3: ver [PINOUT › Otras placas](PINOUT.md#otras-placas).
+
+Fuera de esta versión: RS485, multiplexores I²C y sensores analógicos. El CO₂ y el buzzer están compilados; la prueba en placa queda *(sin verificar)*. Un sensor fuera del catálogo requiere
+agregarlo una vez al firmware común. El nombre comercial no prueba que un clon sea compatible.
+
+Ejemplos de claves en el master: `clima1/sht3x_45/temp`, `clima1/sht3x_45/rh`, `clima1/dht_1/temp`,
+`clima1/bh1750_23/lux`, `clima1/bme280_76/pressure`: modelo o familia, dirección o puerto, y dato.
+
+## Cómo se comporta
+
+- **Al arrancar** prueba el catálogo I²C y habilita lo que contesta. Un SHT se valida por sus respuestas y CRC, no
+  sólo porque una dirección conteste. El BH1750 no tiene identificador: se comprueba una transacción compatible.
+  AHT y HTU21D se publican como familia.
+- **Publica** cada canal recién después de su primera lectura finita. No promedia ni reemplaza valores entre sensores.
+- **Lee** el I²C cada 2 s y los DHT cada 5 s; DHT11 o DHT22 se decide por la trama y su checksum.
+- **I²C se detecta sólo al iniciar:** para agregar o cambiar un sensor, apagar, conectar y reiniciar. No hay
+  conexión en caliente.
+- **CO₂ y buzzer:** compilados. Cada sensor de CO₂ da su entidad («CO2 clima_scd4x_62», «CO2 clima_scd30_61», «CO2 clima_mhz19_uart» o «CO2 clima_s8_uart»; SCD4x y SCD30 pueden convivir) y «Alarma CO2» (ON con ≥5000 ppm en cualquiera, OFF con todas <4000), que hace sonar el buzzer. «Calibrar CO2» y «Calibracion CO2» acompañan al sensor de CO₂. Las entidades aparecen sólo si se detecta un CO₂; la prueba en placa queda *(sin verificar)*.
+
+## Qué pasa ante fallas
+
+- **Un sensor deja de contestar:** publica `NA` a los 15 s (I²C) o 30 s (DHT). No sostiene el último valor como si
+  fuera actual. Si vuelve, actualiza la misma entidad.
+- **Sensor ausente desde el arranque:** el nodo no lo vuelve a crear. El master conserva el vínculo histórico: la
+  lectura vence a los 180 s y queda sin dato. Se retira desde Equipos si la baja es definitiva.
+- **Nodo sin energía o colgado:** todas sus lecturas vencen en el master a los 180 s.
+- **Cooler parado:** **no hay aviso** (2 cables, sin tacómetro). El SHT empieza a medir el calor del ESP32 y se ve
+  como "el cuarto subió 1-2 °C". Se detecta comparando contra los otros Clima. Un cooler de buje con eje vertical y
+  24/7 dura 1-2 años.
+- **Riel bajo:** `Riel 5V` lo muestra. Bajo ~4,3 V el regulador del devkit deja de regular (ver
+  [PINOUT.md](PINOUT.md#consumo)).
+- **Dos sensores que discrepan:** el nodo publica los dos; cuál tiene razón lo dice la prueba de la sal (abajo).
+
+## Calibrar humedad: prueba de la sal
+
+Frasco hermético con sal fina apenas humedecida (pasta, no agua): se estabiliza en **75,3 % HR** entre 20 y 25 °C.
+Sensores adentro 8-12 h; la diferencia contra 75,3 es el error de cada uno. En temperatura los SHT casi no derivan:
+si dos coinciden dentro de ±0,3 °C, confiar.
+
+## Grabar
+
+Requiere el `.venv` del repo con **ESPHome 2026.8.2**: el componente usa una interfaz interna de ESPHome, y cambiar
+de versión obliga a repetir las pruebas.
+
+Desde la carpeta del repo:
+
+```powershell
+# Validar sin mostrar las claves:
+& '.\Nodos\Clima\clima.ps1' validar
+
+# Compilar una vez para todos los Clima:
+& '.\Nodos\Clima\clima.ps1' compilar
+
+# Primera carga por USB (cambiar COMn por el puerto de la placa):
+& '.\Nodos\Clima\clima.ps1' flashear -Dispositivo COMn
+
+# Actualización OTA (IP o nombre del nodo):
+& '.\Nodos\Clima\clima.ps1' flashear -Dispositivo <IP del nodo>
+
+# Ver las lecturas:
+& '.\Nodos\Clima\clima.ps1' logs -Dispositivo COMn
+```
+
+Por USB, con la fuente de 5 V desconectada y **BOOT apretado** mientras conecta: muchas placas devkit no entran
+solas en modo descarga (`docs/HARDWARE.md` §1). Las siguientes, por OTA.
+
+`flashear` carga la compilación existente: no cambia pines, nombre ni catálogo. El nombre de red es
+`cp-clima-<sufijo MAC>`, calculado en el ESP32, así que un binario sirve para todas las placas. WiFi, OTA y AP de
+rescate salen de `recipes/secrets.yaml` (el `secrets.yaml` de esta carpeta es un enlace generado, sin copia de las
+claves). **Los binarios llevan las credenciales de la instalación: no publicarlos ni subirlos a Git.**
+
+## Alta en Canopilot
+
+1. Encender el nodo y esperar la WiFi. En Equipos, confirmar `cp-clima-...` y darle cuarto y nombre corto (`clima1`).
+2. El master agrega solo las señales observadas, también las de sensores agregados después. No asigna roles ni cambia
+   fuentes de control.
+3. Qué señal usa cada controlador lo decide el cuarto; las demás quedan como datos.
+
+Hace falta el master con el soporte de Clima: flashear el nodo no lo actualiza. Con un master anterior, las
+entidades se vinculan a mano. Si un vínculo usa nombres de recetas anteriores,
+retirarlo y confirmar las señales nuevas.
+
+## Pendiente
+
+- Resto de la primera prueba en placa (PRUEBAS.md, "Primera prueba con una placa"): arranque sin sensores, DHT,
+  fallas, fuente central y OTA *(sin hacer)*.
+- Medir el tubo por dentro antes de cortar: que entre el devkit con los Dupont.
+- Calentamiento real del ESP32 sobre el SHT con el cooler andando (estimado ~0,9 °C si estuviera aguas arriba):
+  *(sin medir)*.
+- Corriente real del cooler (tester en serie) y tensión en el nodo con WiFi activo: *(sin medir)*.
+- Prueba de la sal con los SHT30 y SHT31: *(sin hacer)*.
+- BSS138 con DHT a 5 V, eléctricamente en banco: *(sin probar)*.
+- CO₂ (SCD, MH-Z19, S8) y buzzer: compilados; prueba en placa *(sin verificar)*.
+- Comparación entre sensores: el par principal/respaldo de un mismo tubo la hace el master (fuente «Principal con
+  respaldo», aviso si difieren de más); entre climas distintos, a ojo en Gráficos (sin aviso).

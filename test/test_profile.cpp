@@ -1,0 +1,393 @@
+#include <cmath>
+#include <vector>
+
+#include "fakes.h"
+#include "harness.h"
+#include "profile.h"
+
+using namespace cp;
+using cptest::at_second;
+
+namespace {
+
+constexpr int64_t H = 3600;
+constexpr int64_t D = 86400;
+
+// Nodo con dos salidas: el deshumidificador prende de 10:00 a 10:05 cada franja (1/3) y el riego 06:00-06:15.
+struct Node {
+  Profile profile{{"deshumidificador", "bomba"}};
+  NodeBackup backup{&profile};
+  std::vector<bool> states{false, false};
+  std::vector<BackupCommand> last;
+
+  static std::vector<bool> master_says(int64_t second) {
+    const int64_t sod = second % D;
+    const bool deshumidificador = sod >= 10 * H && sod < 12 * H && (sod % 900) < 300;
+    const bool bomba = sod >= 6 * H && sod < 6 * H + 900;
+    return {deshumidificador, bomba};
+  }
+
+  // Corre segundo a segundo. Con master vivo late cada 30 s y el master pone las salidas.
+  void run(int64_t from, int64_t to, bool master_alive, bool time_valid = true) {
+    for (int64_t s = from; s < to; s++) {
+      const uint32_t ms = static_cast<uint32_t>(s * 1000);
+      if (master_alive) {
+        if (s % 30 == 0)
+          this->backup.heartbeat(ms);
+        this->states = master_says(s);
+      }
+      const WallTime w = time_valid ? at_second(s) : cptest::no_time();
+      this->last = this->backup.tick(w, ms, this->states);
+      for (const auto &c : this->last)
+        this->states[c.output] = c.on;
+    }
+  }
+};
+
+}  // namespace
+
+TEST_CASE("perfil: graba por franja de 15 min, 2 días") {
+  Node node;
+  node.run(0, 2 * D, true);
+  const int32_t slot_day2_1000 = absolute_slot(at_second(2 * D + 10 * H));
+  CHECK_NEAR(node.profile.fraction(0, slot_day2_1000), 1.0 / 3.0, 1e-3);
+  CHECK_NEAR(node.profile.fraction(1, slot_day2_1000), 0.0, 1e-9);
+  const int32_t slot_day2_0600 = absolute_slot(at_second(2 * D + 6 * H));
+  CHECK_NEAR(node.profile.fraction(1, slot_day2_0600), 1.0, 1e-3);
+  CHECK_NEAR(node.profile.fraction(0, absolute_slot(at_second(2 * D + 13 * H))), 0.0, 1e-9);
+  // Tres días después de lo grabado ya no hay nada para esa franja.
+  CHECK(node.profile.fraction(0, absolute_slot(at_second(5 * D + 10 * H))) < 0.0f);
+}
+
+TEST_CASE("respaldo: sin latido 180 s repite la fracción de la franja") {
+  Node node;
+  node.run(0, 2 * D + 9 * H, true);
+  // El master se cae a las 09:00 del día 2; su último latido fue a las 08:59:30.
+  const int64_t last_hb = 2 * D + 9 * H - 30;
+  node.run(2 * D + 9 * H, last_hb + 180, false);
+  CHECK(node.backup.mode() == NodeMode::NORMAL);  // 179 s sin latido
+  node.run(last_hb + 180, 2 * D + 10 * H, false);
+  CHECK(node.backup.mode() == NodeMode::BACKUP);
+
+  // 10:00-10:15: prende al inicio de la franja por 1/3 (300 s) y apaga.
+  int on_seconds = 0;
+  for (int64_t s = 2 * D + 10 * H; s < 2 * D + 10 * H + 900; s++) {
+    node.run(s, s + 1, false);
+    on_seconds += node.states[0] ? 1 : 0;
+  }
+  CHECK_EQ(on_seconds, 300);
+  CHECK(!node.states[1]);
+
+  // 06:00 del día siguiente, sin master: la bomba repite su franja entera.
+  node.run(2 * D + 10 * H + 900, 3 * D + 6 * H + 60, false);
+  CHECK(node.states[1]);
+}
+
+TEST_CASE("respaldo: sin ninguna hora, luz y riego quedan apagadas") {
+  Node node;
+  node.run(0, 2 * D + 10 * H, true);
+  node.states = {true, true};
+  // Corte de luz: vuelve sin red ni hora y sin hora guardada. Por diseño: luz y riego apagadas.
+  NodeBackup cold(&node.profile);
+  cold.set_tipos({Tipo::LUZ, Tipo::RIEGO});
+  std::vector<bool> states{true, true};
+  std::vector<BackupCommand> cmds;
+  for (uint32_t ms = 0; ms <= 181000; ms += 1000) {
+    cmds = cold.tick(cptest::no_time(), ms, states);
+    for (const auto &c : cmds)
+      states[c.output] = c.on;
+  }
+  CHECK(cold.mode() == NodeMode::BACKUP_NO_TIME);
+  CHECK(!states[0] && !states[1]);
+  // La luz sin plazo tampoco acepta un ON local posterior al corte.
+  states[0] = true;
+  cmds = cold.tick(cptest::no_time(), 182000, states);
+  CHECK_EQ(cmds.size(), 1U);
+  if (!cmds.empty()) {
+    CHECK_EQ(cmds[0].output, 0U);
+    CHECK(!cmds[0].on);
+  }
+}
+
+TEST_CASE("respaldo: vuelve el latido y sale del respaldo") {
+  Node node;
+  node.run(0, 2 * D + 9 * H, true);
+  node.run(2 * D + 9 * H, 2 * D + 10 * H + 60, false);
+  CHECK(node.backup.mode() == NodeMode::BACKUP);
+  node.backup.heartbeat(static_cast<uint32_t>((2 * D + 10 * H + 60) * 1000));
+  CHECK(node.backup.mode() == NodeMode::NORMAL);
+  node.run(2 * D + 10 * H + 61, 2 * D + 10 * H + 120, true);
+  CHECK(node.backup.mode() == NodeMode::NORMAL);
+  CHECK(node.last.empty());  // en normal el nodo no manda nada: manda el master
+}
+
+TEST_CASE("respaldo: no graba su propia repetición") {
+  Node node;
+  node.run(0, 2 * D, true);
+  node.run(2 * D, 2 * D + 200, false);  // entra en respaldo
+  CHECK(node.backup.mode() == NodeMode::BACKUP);
+  const std::vector<uint8_t> before = node.profile.serialize();
+  node.run(2 * D + 200, 2 * D + 5 * H, false);  // cinco horas repitiendo
+  CHECK(node.profile.serialize() == before);
+
+  // Vuelve el master: el primer minuto (reafirmación) tampoco se graba.
+  node.backup.heartbeat(static_cast<uint32_t>((2 * D + 5 * H) * 1000));
+  node.states = {true, true};
+  for (int64_t s = 2 * D + 5 * H; s < 2 * D + 5 * H + 59; s++)
+    node.backup.tick(at_second(s), static_cast<uint32_t>(s * 1000), node.states);
+  CHECK(node.profile.serialize() == before);
+}
+
+TEST_CASE("respaldo: un nodo recién flasheado y sin confirmar no hace nada raro") {
+  // §10: arranca sin perfil, con hora (SNTP de internet) y el master nunca le late porque no lo dio
+  // de alta. A los 180 s entra en respaldo y, sin nada grabado, deja todo apagado.
+  Profile empty({"rele1", "rele2"});
+  NodeBackup backup(&empty);
+  std::vector<bool> states{false, true};  // alguien prendió el relé 2 desde la web del nodo
+  std::vector<BackupCommand> cmds;
+  for (int64_t s = 12 * H; s < 12 * H + 179; s++)
+    CHECK(backup.tick(at_second(s), static_cast<uint32_t>((s - 12 * H) * 1000), states).empty());
+  cmds = backup.tick(at_second(12 * H + 180), 180000, states);
+  CHECK(backup.mode() == NodeMode::BACKUP);
+  CHECK_EQ(cmds.size(), 2U);
+  for (const auto &c : cmds)
+    CHECK(!c.on);
+}
+
+TEST_CASE("respaldo: la vuelta de millis no lo saca solo del respaldo (T22)") {
+  Node node;
+  node.run(0, 2 * D + 9 * H, true);
+  node.run(2 * D + 9 * H, 2 * D + 9 * H + 200, false);
+  CHECK(node.backup.mode() == NodeMode::BACKUP);
+  // 49,7 días después millis vale lo mismo que en el último latido: sigue en respaldo.
+  const uint32_t last_hb_ms = static_cast<uint32_t>((2 * D + 9 * H - 1) / 30 * 30 * 1000);
+  node.backup.tick(at_second(52 * D), last_hb_ms + 1000, node.states);
+  CHECK(node.backup.mode() == NodeMode::BACKUP);
+}
+
+TEST_CASE("perfil: la serialización versionada ida y vuelta da lo mismo") {
+  Node node;
+  node.run(0, 2 * D + 3 * H, true);
+  const std::vector<uint8_t> blob = node.profile.serialize();
+  Profile copy({"deshumidificador", "bomba"});
+  CHECK(copy.deserialize(blob.data(), blob.size()));
+  CHECK(copy == node.profile);
+  CHECK(copy.serialize() == blob);
+
+  // Otra receta: una salida nueva arranca vacía y la que ya no existe se descarta.
+  Profile other({"bomba", "extractor"});
+  CHECK(other.deserialize(blob.data(), blob.size()));
+  const int32_t slot = absolute_slot(at_second(2 * D + 6 * H));
+  CHECK_NEAR(other.fraction(0, slot), 1.0, 1e-3);
+  CHECK_NEAR(other.fraction(1, slot), 0.0, 1e-9);
+
+  // Basura, versión distinta o blob cortado: no se carga.
+  std::vector<uint8_t> bad = blob;
+  bad[3] = 99;
+  CHECK(!copy.deserialize(bad.data(), bad.size()));
+  CHECK(!copy.deserialize(blob.data(), blob.size() - 1));
+  CHECK(copy == node.profile);  // un fallo no pisa lo que había
+}
+
+TEST_CASE("perfil: deserialize rechaza cobertura imposible y tiempo prendido mayor a cobertura") {
+  const WallTime wall = at_second(2 * D + 10 * H);
+  Profile source({"pump"});
+  source.record(wall, {true}, 900);
+  const std::vector<uint8_t> valid = source.serialize();
+  constexpr size_t kHeaderBytes = 9;
+  constexpr size_t kIdsBytes = static_cast<size_t>(kProfileSlots) * 4;
+  constexpr size_t kCoverageOffset = kHeaderBytes + kIdsBytes;
+  constexpr size_t kValuesOffset = kCoverageOffset + static_cast<size_t>(kProfileSlots) * 2 + 4;
+  const size_t index = static_cast<size_t>(absolute_slot(wall) % kProfileSlots);
+  const size_t coverage = kCoverageOffset + index * 2;
+  const size_t on = kValuesOffset + index * 2;
+  const auto set_u16 = [](std::vector<uint8_t> &blob, size_t offset, uint16_t value) {
+    blob[offset] = static_cast<uint8_t>(value & 0xFF);
+    blob[offset + 1] = static_cast<uint8_t>(value >> 8);
+  };
+  const auto reject_without_change = [](const std::vector<uint8_t> &bad, std::vector<std::string> outputs) {
+    Profile destination(outputs);
+    const WallTime previous_wall = at_second(3 * D + 10 * H);
+    destination.record(previous_wall, {false}, 900);
+    const std::vector<uint8_t> before = destination.serialize();
+    CHECK(!destination.deserialize(bad.data(), bad.size()));
+    CHECK(destination.serialize() == before);
+  };
+
+  Profile boundary({"pump"});
+  CHECK(boundary.deserialize(valid.data(), valid.size()));
+  CHECK(boundary == source);  // covered=900 y on=900 son válidos en el límite
+
+  std::vector<uint8_t> bad = valid;
+  set_u16(bad, coverage, 901);
+  reject_without_change(bad, {"pump"});
+
+  bad = valid;
+  set_u16(bad, coverage, 899);
+  reject_without_change(bad, {"pump"});
+
+  bad = valid;
+  set_u16(bad, on, 901);
+  reject_without_change(bad, {"pump"});
+  reject_without_change(bad, {"removed"});  // también valida una salida que ya no existe
+}
+
+TEST_CASE("perfil: días desde 1970 para armar la hora del nodo") {
+  CHECK_EQ(days_from_civil(1970, 1, 1), 0);
+  CHECK_EQ(days_from_civil(2026, 9, 13), 20709);
+  CHECK_EQ(days_from_civil(2024, 3, 1) - days_from_civil(2024, 2, 28), 2);  // bisiesto
+}
+
+TEST_CASE("guardado: una vez por franja de 15 min del día, con hora válida") {
+  SaveTrigger trigger;
+  CHECK(!trigger.due(cptest::no_time()));
+  int saves = 0;
+  for (int64_t s = 0; s < D; s++)
+    saves += trigger.due(at_second(s)) ? 1 : 0;
+  CHECK_EQ(saves, 96);  // una por cada franja del día, la primera incluida
+}
+
+TEST_CASE("guardado: sin hora no dispara y al volver sólo dispara si cambió la franja") {
+  SaveTrigger trigger;
+  CHECK(trigger.due(at_second(10 * H)));         // primera hora válida
+  CHECK(!trigger.due(at_second(10 * H + 300)));  // misma franja
+  int fired = 0;
+  for (int64_t s = 0; s < H; s++)
+    fired += trigger.due(cptest::no_time()) ? 1 : 0;
+  CHECK_EQ(fired, 0);
+  CHECK(!trigger.due(at_second(10 * H + 600)));  // vuelve en la misma franja: no hay cierre nuevo
+  CHECK(trigger.due(at_second(10 * H + 900)));   // vuelve en la franja siguiente
+}
+
+namespace {
+
+// Hora estimada (última guardada + uptime): valid y est en true, como el master.
+WallTime estimada(WallTime w) {
+  w.valid = true;
+  w.est = true;
+  return w;
+}
+
+// Dos días con una salida de cada tipo: luz prendida 10-12 h, riego 06:00-06:15, co2 siempre
+// prendida y otra con 300 s al inicio de cada franja (duty 1/3).
+Profile dos_dias_por_tipo() {
+  Profile p({"luz1", "riego1", "co2", "otra1"});
+  for (int64_t s = 0; s < 2 * D; s++) {
+    const int64_t sod = s % D;
+    const std::vector<bool> states{sod >= 10 * H && sod < 12 * H, sod >= 6 * H && sod < 6 * H + 900, true,
+                                   (sod % 900) < 300};
+    p.record(at_second(s), states, 1);
+  }
+  return p;
+}
+
+}  // namespace
+
+TEST_CASE("tipo: luz, riego y co2 se leen como tales; cualquier otro texto es otra") {
+  CHECK(tipo_desde_texto("luz") == Tipo::LUZ);
+  CHECK(tipo_desde_texto("riego") == Tipo::RIEGO);
+  CHECK(tipo_desde_texto("co2") == Tipo::CO2);
+  CHECK(tipo_desde_texto("otra") == Tipo::OTRA);
+  CHECK(tipo_desde_texto("algo") == Tipo::OTRA);
+}
+
+TEST_CASE("perfil: duty promedio de las últimas 48 h del perfil") {
+  Profile solo_dia1({"deshumidificador"});
+  for (int64_t s = 0; s < 3 * D; s++)
+    solo_dia1.record(at_second(s), {s < D}, 1);
+  CHECK_NEAR(solo_dia1.average_duty(0), 0.0, 1e-6);  // el día 1 queda fuera de la ventana
+  Profile solo_dia2({"deshumidificador"});
+  for (int64_t s = 0; s < 3 * D; s++)
+    solo_dia2.record(at_second(s), {s >= D && s < 2 * D}, 1);
+  CHECK_NEAR(solo_dia2.average_duty(0), 0.5, 1e-6);  // día 2 de 2 días de la ventana
+  Profile vacio({"deshumidificador"});
+  CHECK(vacio.average_duty(0) < 0.0f);
+}
+
+TEST_CASE("respaldo tipo: con hora válida la luz no prende por perfil, el resto lo sigue") {
+  Profile p = dos_dias_por_tipo();
+  NodeBackup b(&p);
+  b.set_tipos({Tipo::LUZ, Tipo::RIEGO, Tipo::CO2, Tipo::OTRA});
+  std::vector<bool> states{false, false, false, false};
+  const int64_t inicio = 2 * D + 10 * H;
+  b.heartbeat(0);
+  int64_t on[4] = {0, 0, 0, 0};
+  for (int64_t s = inicio - 200; s < inicio + 900; s++) {
+    const uint32_t ms = static_cast<uint32_t>((s - (inicio - 200)) * 1000);
+    for (const auto &c : b.tick(at_second(s), ms, states))
+      states[c.output] = c.on;
+    if (s >= inicio)
+      for (size_t k = 0; k < 4; k++)
+        on[k] += states[k] ? 1 : 0;
+  }
+  CHECK(b.mode() == NodeMode::BACKUP);
+  CHECK_EQ(on[0], 0);    // luz: nunca se enciende por perfil
+  CHECK_EQ(on[1], 0);    // riego: fuera de su franja
+  CHECK_EQ(on[2], 900);  // co2: con hora válida sigue el perfil
+  CHECK_EQ(on[3], 300);  // otra: su franja del perfil
+}
+
+TEST_CASE("respaldo tipo: con hora estimada luz apagada; riego sigue el perfil; co2 cerrada; otra repite duty") {
+  Profile p = dos_dias_por_tipo();
+  NodeBackup b(&p);
+  b.set_tipos({Tipo::LUZ, Tipo::RIEGO, Tipo::CO2, Tipo::OTRA});
+  std::vector<bool> states{false, false, false, false};
+  const int64_t inicio = 2 * D + 10 * H;  // 10:00 del día 3, con hora estimada
+  b.heartbeat(0);
+  int64_t on[4] = {0, 0, 0, 0};
+  for (int64_t s = inicio - 200; s < inicio + 900; s++) {
+    const uint32_t ms = static_cast<uint32_t>((s - (inicio - 200)) * 1000);
+    for (const auto &c : b.tick(estimada(at_second(s)), ms, states))
+      states[c.output] = c.on;
+    if (s >= inicio)
+      for (size_t k = 0; k < 4; k++)
+        on[k] += states[k] ? 1 : 0;
+  }
+  CHECK(b.mode() == NodeMode::BACKUP_NO_TIME);
+  CHECK_EQ(on[0], 0);    // luz: la hora estimada no habilita ON
+  CHECK_EQ(on[1], 0);    // riego: fuera de su franja
+  CHECK_EQ(on[2], 0);    // co2: cerrada sin hora válida
+  CHECK_EQ(on[3], 300);  // otra: repite su duty promedio (1/3 de la franja)
+}
+
+TEST_CASE("respaldo tipo: sin ninguna hora, luz y riego apagadas; co2 cerrada; otra repite su duty por uptime") {
+  Profile p = dos_dias_por_tipo();
+  NodeBackup b(&p);
+  b.set_tipos({Tipo::LUZ, Tipo::RIEGO, Tipo::CO2, Tipo::OTRA});
+  std::vector<bool> states{false, false, false, false};
+  int64_t on[4] = {0, 0, 0, 0};
+  b.heartbeat(0);
+  for (uint32_t ms = 0; ms < 3780000; ms += 1000) {
+    for (const auto &c : b.tick(cptest::no_time(), ms, states))
+      states[c.output] = c.on;
+    if (ms >= 180000)
+      for (size_t k = 0; k < 4; k++)
+        on[k] += states[k] ? 1 : 0;
+  }
+  CHECK(b.mode() == NodeMode::BACKUP_NO_TIME);
+  CHECK_EQ(on[0], 0);
+  CHECK_EQ(on[1], 0);
+  CHECK_EQ(on[2], 0);
+  CHECK_EQ(on[3], 1200);  // 300 s por cada franja de 900 s de uptime, en 3600 s
+}
+
+TEST_CASE("perfil: con hora estimada no graba, porque la hora no es confiable") {
+  Profile p({"bomba"});
+  NodeBackup b(&p);
+  const std::vector<uint8_t> antes = p.serialize();
+  const std::vector<bool> states{true};
+  for (int64_t s = 0; s < 600; s++) {
+    if (s % 30 == 0)
+      b.heartbeat(static_cast<uint32_t>(s * 1000));
+    b.tick(estimada(at_second(10 * H + s)), static_cast<uint32_t>(s * 1000), states);
+  }
+  CHECK(b.mode() == NodeMode::NORMAL);
+  CHECK(p.serialize() == antes);
+}
+
+TEST_CASE("guardado: con hora estimada no dispara, ni al cambiar de franja") {
+  SaveTrigger trigger;
+  CHECK(!trigger.due(estimada(at_second(10 * H))));
+  CHECK(!trigger.due(estimada(at_second(10 * H + 300))));
+  CHECK(!trigger.due(estimada(at_second(10 * H + 900))));
+}

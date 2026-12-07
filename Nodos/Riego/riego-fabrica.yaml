@@ -1,0 +1,10 @@
+# Binario de fábrica de riego.yaml, el que graba el botón «Grabar» del sitio: sin WiFi compilada y con Improv por USB
+# (comun/packages/cp-fabrica.yaml). Lo compila tools/fabrica.py. Para grabar tu placa con tu WiFi ya escrita, riego.yaml.
+packages:
+  nodo: !include riego.yaml
+  fabrica: !include comun/packages/cp-fabrica.yaml
+
+# Con el nombre + los últimos 3 bytes de la MAC (cp-riego-a1b2c3): dos placas grabadas con el mismo binario no chocan en la
+# red (mDNS) ni en Equipos del master. La receta propia conserva el nombre fijo.
+esphome:
+  name_add_mac_suffix: true

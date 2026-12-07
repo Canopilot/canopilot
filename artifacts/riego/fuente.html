@@ -1,0 +1,361 @@
+<title>Nodo Riego · Canopilot</title>
+<style>
+/*BASE_CSS*/
+
+/* simulador de los tanques */
+.tanques .dos-t{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:6px}
+.tanques .tq{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-s);padding:12px 14px}
+.tanques .tq h4{margin:0 0 6px}
+.tanques svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.tanques svg text{font-family:var(--fm);font-size:11px;fill:var(--ink)}
+.tanques svg .t2{fill:var(--muted);font-size:10px}
+.tanques input[type=range]{width:100%;accent-color:var(--n-azul)}
+.tanques .op-t{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.tanques .op-t label{flex-direction:row;align-items:center;gap:8px;font-size:13.5px;color:var(--ink)}
+.tanques .salidas-t{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tanques .salidas-t span{font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+.tanques .salidas-t span.on{border-color:var(--n-azul);color:var(--n-azul);background:color-mix(in srgb,var(--n-azul) 10%,var(--surface))}
+.tanques .salidas-t span.mal{border-color:var(--danger);color:var(--danger);background:var(--danger-soft)}
+.tanques .riego{margin-top:12px;font-size:15px}
+.tanques .riego b.si{color:var(--accent)}.tanques .riego b.no{color:var(--danger)}
+.prot td:nth-child(2),.prot td:nth-child(3){font-family:var(--fm);white-space:nowrap}
+</style>
+
+<main id="guia">
+<header class="heroe">
+  <span class="ceja"><span lang="es">Canopilot · nodo de riego</span><span lang="en">Canopilot · irrigation node</span></span>
+  <h1><span lang="es">Riego<small>Riega y se traba solo</small></span><span lang="en">Irrigation<small>It irrigates and locks itself</small></span></h1>
+  <p class="bajada"><span lang="es">Una bomba de riego y hasta seis zonas con su válvula (dos con el C3), cada una con su relé. Lee dos flotantes en el tanque de solución. Todo es opcional y las tensiones son las de lo que compres: el nodo sólo cierra contactos. Con el tanque vacío el riego se traba solo, en el nodo, sin pasar por WiFi. El desagote lo resolvés vos: desagüe directo o tu bomba, aparte del sistema.</span><span lang="en">One irrigation pump and up to six zones with their valve (two with the C3), each on its own relay. It reads two floats in the solution tank. Everything is optional and the voltages are those of whatever you buy: the node only closes contacts. With the tank empty, irrigation locks itself, in the node, without going through WiFi. Draining is up to you: a direct drain or your own pump, separate from the system.</span></p>
+  <div class="chips">
+    <span class="chip"><span lang="es">Zonas y flotantes: opcionales</span><span lang="en">Zones and floats: optional</span></span>
+    <span class="chip"><span lang="es">Flotantes apagados de fábrica</span><span lang="en">Floats off from the factory</span></span>
+  </div>
+  <dl class="hechos">
+    <div><dt><span lang="es">Placa</span><span lang="en">Board</span></dt><dd>{{@placa}}</dd></div>
+    <div><dt><span lang="es">Alimentación</span><span lang="en">Power</span></dt><dd><span lang="es">+5 V y GND</span><span lang="en">+5 V and GND</span></dd></div>
+    <div><dt><span lang="es">Salidas</span><span lang="en">Outputs</span></dt><dd>{{@salidas}}</dd></div>
+    <div><dt><span lang="es">Entradas</span><span lang="en">Inputs</span></dt><dd><span lang="es">2 flotantes, opcionales</span><span lang="en">2 floats, optional</span></dd></div>
+    <div><dt><span lang="es">Receta</span><span lang="en">Recipe</span></dt><dd><code>{{@receta}}</code></dd></div>
+  </dl>
+  <div class="aviso peligro"><span class="ico">⚡</span><div><p><span lang="es"><b>Bomba o válvulas pueden ser de 220 V.</b> Esas van con la fase por COM–NA, fusible antes y la tierra directa a la carga, sin pasar por el módulo. Si en el módulo conviven cargas de 220 V y de baja tensión, dejá un canal libre entre unas y otras o llevá las de 220 V a un módulo aparte.</span><span lang="en"><b>Pump or valves can run on 220 V.</b> Those take the line through COM–NO, a fuse ahead and the earth direct to the load, not through the module. If 220 V and low-voltage loads share the module, leave a free channel between them or move the 220 V ones to a separate module.</span></p></div></div>
+</header>
+
+<section id="materiales" data-progreso="mat">
+  <h2><span lang="es">Materiales</span><span lang="en">Materials</span></h2>
+  <p class="lead"><span lang="es">Lo opcional no cuenta para el total. Tildá lo que ya tenés: queda guardado en este navegador.</span><span lang="en">Optional items do not count toward the total. Tick what you already have: it stays saved in this browser.</span></p>
+  <div data-render="materiales"></div>
+</section>
+
+<section id="placa">
+  <h2><span lang="es">Placa y pines</span><span lang="en">Board and pins</span></h2>
+  <p class="lead"><span lang="es">El dibujo de la derecha es la placa: pasá el mouse por un pin y se ilumina todo lo que va ahí. Con <b>Invertir placa</b> la ves del lado de las soldaduras.</span><span lang="en">The drawing on the right is the board: hover over a pin and everything that goes there lights up. With <b>Flip board</b> you see the solder side.</span></p>
+  <div class="aviso ojo" data-placa="d"><span class="ico">!</span><div><p><span lang="es"><b>El orden de los pines cambia entre clones:</b> guiate por la serigrafía de tu placa. Ningún pin usado es de arranque (0, 2, 5, 12, 15) ni de la flash (6-11). Quedan libres 4, 14, 19, 25, 26 y 33.</span><span lang="en"><b>The pin order changes between clones:</b> go by your board's silkscreen. No pin in use is a strapping pin (0, 2, 5, 12, 15) or a flash pin (6-11). 4, 14, 19, 25, 26 and 33 stay free.</span></p></div></div>
+  <div class="aviso ojo" data-placa="c3"><span class="ico">!</span><div><p><span lang="es"><b>En banco, comprobá que ningún relé haga clic al enchufar ni al reiniciar:</b> el C3 deja sus pines sueltos hasta que arranca ESPHome. El orden de los pines cambia entre fabricantes de SuperMini: guiate por la serigrafía. Con el C3 entran hasta dos zonas; quedan libres 0, 1, 3 y 7.</span><span lang="en"><b>On the bench, check that no relay clicks when plugging in or restarting:</b> the C3 leaves its pins floating until ESPHome starts. The pin order changes between SuperMini makers: go by the silkscreen. With the C3 up to two zones fit; 0, 1, 3 and 7 stay free.</span></p></div></div>
+  <div data-render="pines"></div>
+  <details class="mas suelto"><summary><span lang="es">Otras placas: C3 SuperMini y DevKit de 30 pines</span><span lang="en">Other boards: C3 SuperMini and 30-pin DevKit</span></summary><div class="dentro">
+    <p><span lang="es">El <b>ESP32-C3 SuperMini</b> tiene su receta, <code>riego-c3.yaml</code>, con el mismo firmware y otros pines. El <b>DevKit de 30 pines</b> usa el mismo firmware y la misma receta que el de 38. Elegí la placa arriba, en la barra.</span><span lang="en">The <b>ESP32-C3 SuperMini</b> has its own recipe, <code>riego-c3.yaml</code>, with the same firmware and other pins. The <b>30-pin DevKit</b> uses the same firmware and the same recipe as the 38-pin one. Pick the board up in the bar.</span></p>
+    <div data-render="otras"></div>
+  </div></details>
+</section>
+
+<section id="salidas">
+  <h2><span lang="es">Salidas y entradas</span><span lang="en">Outputs and inputs</span></h2>
+  <p class="lead"><span lang="es">Todas las cargas van en NA: sin 5 V, durante un reinicio o con el nodo colgado, el relé suelta y todo queda apagado. Por eso cada válvula tiene que cerrar sola sin tensión.</span><span lang="en">Every load goes on NO: without 5 V, during a restart or with the node hung, the relay releases and everything stays off. That is why each valve has to close by itself without power.</span></p>
+  <div data-render="tarjetas"></div>
+  <ul class="lista">
+    <li><span lang="es"><b>Bomba de riego:</b> arranca con una zona abierta, o sin zona si <code>bomba_sin_valvulas: "true"</code>. Con zona, espera «Bomba demora apertura» (10 s) desde que la zona se energiza: lo que tarda en abrir la válvula.</span><span lang="en"><b>Irrigation pump:</b> it starts with a zone open, or with no zone if <code>bomba_sin_valvulas: "true"</code>. With a zone, it waits «Bomba demora apertura» (10 s) from when the zone is energized: the time the valve takes to open.</span></li>
+    <li><span lang="es"><b>Zonas:</b> hasta 6 con la DevKit y 2 con el C3, cada una con su relé y su switch «Zona N». Una zona sin relé no hace nada: en el master queda sin rol. «Zona min abierta» es 30 s de fábrica y nunca menos: una válvula motorizada con retorno por capacitor necesita ese tiempo prendida para cargarlo. «Zona max abierta» en 0 bloquea nuevas aperturas.</span><span lang="en"><b>Zones:</b> up to 6 with the DevKit and 2 with the C3, each with its relay and its «Zona N» switch. A zone without a relay does nothing: in the master it stays without a role. «Zona min abierta» is 30 s from the factory and never less: a capacitor-return motorized valve needs that long on to charge it. «Zona max abierta» at 0 blocks new openings.</span></li>
+    <li><span lang="es"><b>Qué se usa:</b> lo mínimo es sólo la bomba, con <code>bomba_sin_valvulas: "true"</code>; con una bomba de demanda, presostato o gravedad, sólo zonas. Fuera de ese ajuste, no hace falta tocar la receta: lo que no cablees no hace nada y en el master queda sin rol.</span><span lang="en"><b>What gets used:</b> the minimum is just the pump, with <code>bomba_sin_valvulas: "true"</code>; with a demand pump, a pressure switch or gravity, just zones. Apart from that setting, you do not need to touch the recipe: what you do not wire does nothing and in the master it stays without a role.</span></li>
+  </ul>
+</section>
+
+<section id="tanques">
+  <h2><span lang="es">Tanque de solución: flotantes</span><span lang="en">Solution tank: floats</span></h2>
+  <p class="lead"><span lang="es">Mové el nivel del tanque y mirá qué hace el nodo: los flotantes traban el riego si el tanque de solución se vacía. Son opcionales.</span><span lang="en">Move the tank level and see what the node does: the floats lock irrigation if the solution tank runs empty. They are optional.</span></p>
+  <div class="calc tanques" data-widget="tanques"></div>
+  <div class="caja"><h3><span lang="es">Cómo decide</span><span lang="en">How it decides</span></h3><ul class="lista">
+    <li><span lang="es"><b>BAJO</b> da el aviso «Tanque de riego bajo» y no corta nada. <b>CORTE</b> traba: seco, la bomba de riego no arranca y, si anda, se corta.</span><span lang="en"><b>BAJO</b> gives the «Tanque de riego bajo» warning and cuts nothing. <b>CORTE</b> locks: dry, the irrigation pump does not start and, if running, it is cut.</span></li>
+    <li><span lang="es"><b>Falla segura:</b> cable cortado, flotante desenchufado o reed pegado en seco se leen secos.</span><span lang="en"><b>Fail-safe:</b> a cut cable, an unplugged float or a reed stuck dry all read dry.</span></li>
+    <li><span lang="es">Un cambio cuenta si se sostiene 5 lecturas seguidas (1 s cada una), por el oleaje. Hasta la primera lectura, CORTE se asume seco.</span><span lang="en">A change counts if it holds for 5 readings in a row (1 s each), because of ripples. Until the first reading, CORTE is assumed dry.</span></li>
+    <li><span lang="es">Con «Flotantes instalados» destildado, lo de fábrica, no hay traba ni aviso. Se tilda en la web del master, en Equipos, Avanzado del riego.</span><span lang="en">With «Flotantes instalados» (Floats installed) unticked, the factory setting, there is no lock or warning. It is ticked on the master web, in Equipos, Avanzado of the irrigation node.</span></li>
+  </ul></div>
+  <div class="calc" data-widget="deltah"></div>
+</section>
+
+<section id="cableado" data-progreso="hecho">
+  <h2><span lang="es">Cableado</span><span lang="en">Wiring</span></h2>
+  <p class="lead"><span lang="es">Primero lo de baja tensión, con todo desenergizado; las cargas, al final. Tildá cada cable cuando lo hacés. Lo opcional no cuenta para el total.</span><span lang="en">Low voltage first, with everything de-energized; the loads last. Tick each wire when you make it. Optional items do not count toward the total.</span></p>
+  <div class="aviso ok"><span class="ico">✓</span><div><p><span lang="es"><b>Consejo para los puentes y las conexiones cortas:</b> usá hilos sueltos de un cable UTP. Son rígidos y se sueldan fácil: cortás el largo justo y, al acercarle el soldador con estaño, la cubierta se retrae sola, sin pelarlo. Usá sólo los hilos que hacen falta. Las cargas no van con UTP: las de 220 V, con cable para red.</span><span lang="en"><b>Tip for jumpers and short connections:</b> use loose wires from a UTP cable. They are stiff and solder easily: cut them to length and, when you bring the iron with solder close, the insulation shrinks back by itself, no stripping needed. Use only the wires you need. Loads do not go on UTP: the 220 V ones, on mains cable.</span></p></div></div>
+  <div data-render="conex"></div>
+</section>
+
+<section id="esquema">
+  <h2><span lang="es">Esquema eléctrico</span><span lang="en">Wiring diagram</span></h2>
+  <p class="lead"><span lang="es">Las conexiones por nombre de pin. Tocá el esquema para ampliarlo. El esquema dibuja la DevKit; con el C3 elegido, los pines del texto ya son los del C3.</span><span lang="en">The connections by pin name. Tap the diagram to enlarge it. The diagram draws the DevKit; with the C3 selected, the pins in the text are already the C3 ones.</span></p>
+  <figure class="esquema"><img src="esquema.svg" alt="Esquema del nodo de riego: módulo de relés y flotantes del tanque de solución" data-alt-en="Irrigation node diagram: relay module and solution tank floats"><figcaption><span lang="es"><span>Relés y flotantes.</span>tools/esquemas.py</span><span lang="en"><span>Relays and floats.</span>tools/esquemas.py</span></figcaption></figure>
+</section>
+
+<section id="grabar">
+  <h2><span lang="es">Grabar</span><span lang="en">Flash</span></h2>
+  <p class="lead"><span lang="es">Hace falta el <code>.venv</code> del repo con ESPHome 2026.8.2. Los comandos se corren en PowerShell, desde la carpeta del repo.</span><span lang="en">You need the repo <code>.venv</code> with ESPHome 2026.8.2. The commands run in PowerShell, from the repo folder.</span></p>
+  <div data-render="grabar"></div>
+  <h3 class="sub"><span lang="es">Ajustes de la receta</span><span lang="en">Recipe settings</span></h3>
+  <div data-render="ajustes"></div>
+  <h3 class="sub"><span lang="es">Protecciones del nodo</span><span lang="en">Node protections</span></h3>
+  <p class="lead"><span lang="es">Viven en el nodo, no en el master: siguen andando si el master o la WiFi se caen.</span><span lang="en">They live in the node, not in the master: they keep working if the master or the WiFi go down.</span></p>
+  <div class="marco-tabla"><table class="tabla prot">
+    <thead><tr><th><span lang="es">Ajuste</span><span lang="en">Setting</span></th><th><span lang="es">Fábrica</span><span lang="en">Factory</span></th><th><span lang="es">Rango</span><span lang="en">Range</span></th><th><span lang="es">Qué hace</span><span lang="en">What it does</span></th></tr></thead>
+    <tbody>
+      <tr><td><span lang="es"><b>Bomba demora apertura</b></span><span lang="en"><b>Bomba demora apertura</b></span></td><td>10 s</td><td>0-120</td><td><span lang="es">espera desde que se energiza una zona, antes de arrancar la bomba</span><span lang="en">wait from when a zone is energized, before starting the pump</span></td></tr>
+      <tr><td><span lang="es"><b>Bomba max</b></span><span lang="en"><b>Bomba max</b></span></td><td>600 s</td><td>1-3600</td><td><span lang="es">tope de una ráfaga de bomba; al llegar se corta y no acumula marcha</span><span lang="en">cap of one pump burst; when reached it cuts out and does not accumulate run time</span></td></tr>
+      <tr><td><span lang="es"><b>Bomba descanso</b></span><span lang="en"><b>Bomba descanso</b></span></td><td>1440 s</td><td>0-7200</td><td><span lang="es">descanso después del tope (24 min)</span><span lang="en">rest after the cap (24 min)</span></td></tr>
+      <tr><td><span lang="es"><b>Zona min abierta</b></span><span lang="en"><b>Zona min abierta</b></span></td><td>30 s</td><td>30-3600</td><td><span lang="es">mínimo abierto; por debajo, la válvula puede quedar abierta</span><span lang="en">minimum open time; below it, the valve can stay open</span></td></tr>
+      <tr><td><span lang="es"><b>Zona max abierta</b></span><span lang="en"><b>Zona max abierta</b></span></td><td>0</td><td>0-604800</td><td><span lang="es">tope de una zona abierta; <b>0 bloquea</b> la apertura</span><span lang="en">cap of an open zone; <b>0 blocks</b> opening</span></td></tr>
+      <tr><td><span lang="es"><b>Flotantes instalados</b></span><span lang="en"><b>Flotantes instalados</b></span></td><td><span lang="es">destildado</span><span lang="en">unticked</span></td><td>—</td><td><span lang="es">con la tilde, los flotantes traban el riego y avisan</span><span lang="en">when ticked, the floats lock irrigation and warn</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="aviso peligro"><span class="ico">!</span><div><p><span lang="es"><b>Los binarios llevan las credenciales de tu WiFi:</b> no los publiques ni los subas a Git.</span><span lang="en"><b>The binaries carry your WiFi credentials:</b> do not publish them or push them to Git.</span></p></div></div>
+</section>
+
+<section id="banco" data-progreso="banco">
+  <h2><span lang="es">Banco y puesta en marcha</span><span lang="en">Bench and commissioning</span></h2>
+  <p class="lead"><span lang="es">Lo de <code>docs/PUESTA-EN-MARCHA.md</code> §2 y §4 para este nodo.</span><span lang="en">What <code>docs/PUESTA-EN-MARCHA.md</code> §2 and §4 say for this node.</span></p>
+  <div data-render="banco"></div>
+</section>
+
+<section id="fallas">
+  <h2><span lang="es">Ante fallas</span><span lang="en">When things fail</span></h2>
+  <p class="lead"><span lang="es">Qué hace el nodo cuando algo se rompe, y cómo te enterás.</span><span lang="en">What the node does when something breaks, and how you find out.</span></p>
+  <div data-render="fallas"></div>
+</section>
+
+<section id="pendiente">
+  <h2><span lang="es">Antes de conectarlo</span><span lang="en">Before connecting it</span></h2>
+  <p class="lead"><span lang="es">Lo que conviene comprobar en banco antes de conectarlo a la instalación.</span><span lang="en">What to check on the bench before connecting it to the installation.</span></p>
+  <div data-render="pendiente"></div>
+  <p class="pie-pag"><span lang="es">Sale de <code>Nodos/Riego/README.md</code>, <code>PINOUT.md</code> y <code>riego.yaml</code> del repo de Canopilot. Si un pin de acá no coincide con la receta, manda la receta.</span><span lang="en">It comes from <code>Nodos/Riego/README.md</code>, <code>PINOUT.md</code> and <code>riego.yaml</code> in the Canopilot repo. If a pin here does not match the recipe, the recipe wins.</span></p>
+</section>
+</main>
+
+<script>
+const NODO = {
+  id: 'riego', nombre: {es: 'Riego', en: 'Irrigation'}, placas: ['d38', 'c3', 'd30'],
+  rasgos: ['usb', 'wifi', 'master', '5v', 'devkit', 'reles'],
+  tokens: {
+    placa: {d: {es: 'ESP32 WROOM-32 (DevKit)', en: 'ESP32 WROOM-32 (DevKit)'}, c3: {es: 'ESP32-C3 SuperMini', en: 'ESP32-C3 SuperMini'}},
+    receta: {d: {es: 'Nodos/Riego/riego.yaml', en: 'Nodos/Riego/riego.yaml'}, c3: {es: 'Nodos/Riego/riego-c3.yaml', en: 'Nodos/Riego/riego-c3.yaml'}},
+    salidas: {d: {es: 'bomba y hasta 6 zonas', en: 'pump and up to 6 zones'}, c3: {es: 'bomba y hasta 2 zonas', en: 'pump and up to 2 zones'}},
+  },
+  redes: {
+    p5: {n: '+5 V', c: 'rojo'}, p33: {n: '3V3', c: 'naranja'}, gnd: {n: 'GND', c: 'gris'}, sal: {n: {es: 'Relés', en: 'Relays'}, c: 'verde'},
+    hv: {n: {es: 'Cargas', en: 'Loads'}, c: 'rosa'}, flot: {n: {es: 'Flotantes', en: 'Floats'}, c: 'turquesa'},
+  },
+  pines: {
+    v5: {p: '5v', r: 'p5', corto: '+5 V', t: {es: 'Entrada de 5 V', en: '5 V input'}, va: {es: '+5 V de la fuente y JD-VCC del módulo, con el jumper sacado', en: '+5 V from the supply and JD-VCC of the module, with the jumper removed'}, nota: {es: '1000 µF entre {{v5}} y {{gnd}}', en: '1000 µF between {{v5}} and {{gnd}}'}, falla: {es: 'para grabar por USB, desconectá la fuente de 5 V', en: 'to flash over USB, disconnect the 5 V supply'}},
+    gnd: {p: 'gnd', r: 'gnd', corto: {es: 'masa', en: 'ground'}, t: {es: 'Masa', en: 'Ground'}, va: {es: 'GND de la fuente, del módulo y de los flotantes', en: 'GND of the supply, of the module and of the floats'}},
+    v33: {p: '3v3', r: 'p33', corto: {es: 'VCC módulo', en: 'module VCC'}, t: {es: '3,3 V (salida)', en: '3.3 V (output)'}, va: {es: 'VCC del módulo de relés y pull-ups de 10 kΩ de los flotantes', en: 'VCC of the relay module and the 10 kΩ pull-ups of the floats'}, nota: {es: 'con JD-VCC sacado, 3,3 V sueltan el relé', en: 'with JD-VCC removed, 3.3 V releases the relay'}},
+    bomba: {g: {d: 16, c3: 4}, r: 'sal', corto: {es: 'relé bomba', en: 'pump relay'}, t: {es: 'Bomba de riego', en: 'Irrigation pump'}, va: {es: 'IN del relé de la bomba', en: 'pump relay IN'}, nota: {es: 'COM–NA: corta la alimentación de la bomba', en: 'COM–NO: it breaks the pump power'}, falla: {es: 'suelto: bomba apagada', en: 'released: pump off'}},
+    zona1: {g: {d: 17, c3: 5}, r: 'sal', corto: {es: 'relé zona 1', en: 'zone 1 relay'}, t: {es: 'Zona 1', en: 'Zone 1'}, va: {es: 'IN del relé de la zona 1', en: 'zone 1 relay IN'}, nota: {es: 'COM–NA: corta la alimentación de la válvula', en: 'COM–NO: it breaks the valve power'}, falla: {es: 'suelto: la válvula cierra sola', en: 'released: the valve closes by itself'}},
+    zona2: {g: {d: 18, c3: 6}, r: 'sal', corto: {es: 'relé zona 2', en: 'zone 2 relay'}, t: {es: 'Zona 2 (opcional)', en: 'Zone 2 (optional)'}, va: {es: 'IN del relé de la zona 2', en: 'zone 2 relay IN'}, nota: {es: 'COM–NA, como la zona 1', en: 'COM–NO, like zone 1'}, falla: {es: 'sin usar: no hace nada', en: 'unused: it does nothing'}},
+    zona3: {g: {d: 21}, r: 'sal', corto: {es: 'relé zona 3', en: 'zone 3 relay'}, t: {es: 'Zona 3 (opcional)', en: 'Zone 3 (optional)'}, va: {es: 'IN del relé de la zona 3', en: 'zone 3 relay IN'}, nota: {es: 'COM–NA, como la zona 1', en: 'COM–NO, like zone 1'}, falla: {es: 'sin usar: no hace nada', en: 'unused: it does nothing'}},
+    zona4: {g: {d: 22}, r: 'sal', corto: {es: 'relé zona 4', en: 'zone 4 relay'}, t: {es: 'Zona 4 (opcional)', en: 'Zone 4 (optional)'}, va: {es: 'IN del relé de la zona 4', en: 'zone 4 relay IN'}, nota: {es: 'COM–NA, como la zona 1', en: 'COM–NO, like zone 1'}, falla: {es: 'sin usar: no hace nada', en: 'unused: it does nothing'}},
+    zona5: {g: {d: 23}, r: 'sal', corto: {es: 'relé zona 5', en: 'zone 5 relay'}, t: {es: 'Zona 5 (opcional)', en: 'Zone 5 (optional)'}, va: {es: 'IN del relé de la zona 5', en: 'zone 5 relay IN'}, nota: {es: 'COM–NA, como la zona 1', en: 'COM–NO, like zone 1'}, falla: {es: 'sin usar: no hace nada', en: 'unused: it does nothing'}},
+    zona6: {g: {d: 13}, r: 'sal', corto: {es: 'relé zona 6', en: 'zone 6 relay'}, t: {es: 'Zona 6 (opcional)', en: 'Zone 6 (optional)'}, va: {es: 'IN del relé de la zona 6', en: 'zone 6 relay IN'}, nota: {es: 'COM–NA, como la zona 1', en: 'COM–NO, like zone 1'}, falla: {es: 'sin usar: no hace nada', en: 'unused: it does nothing'}},
+    f_bajo: {g: {d: 27, c3: 10}, r: 'flot', corto: {es: 'flotante BAJO', en: 'BAJO float'}, t: {es: 'Flotante BAJO', en: 'BAJO float'}, va: {es: 'flotante del tanque de solución; el otro cable a GND', en: 'float of the solution tank; the other wire to GND'}, nota: {es: '10 kΩ a 3V3, 100 nF a GND y 1 kΩ en serie', en: '10 kΩ to 3V3, 100 nF to GND and 1 kΩ in series'}, falla: {es: 'seco: aviso «Tanque de riego bajo»; no corta', en: 'dry: «Tanque de riego bajo» warning; it does not cut'}},
+    f_corte: {g: {d: 32, c3: 20}, r: 'flot', corto: {es: 'flotante CORTE', en: 'CORTE float'}, t: {es: 'Flotante CORTE', en: 'CORTE float'}, va: {es: 'flotante 3-5 cm arriba de la toma de la bomba de riego', en: 'float 3-5 cm above the irrigation pump intake'}, nota: {es: '10 kΩ a 3V3, 100 nF a GND y 1 kΩ en serie', en: '10 kΩ to 3V3, 100 nF to GND and 1 kΩ in series'}, falla: {es: 'seco o cable cortado: la bomba de riego no arranca', en: 'dry or cut cable: the irrigation pump does not start'}},
+  },
+  tarjetas: [
+    {ch: {es: 'Bomba', en: 'Pump'}, k: 'bomba', que: {es: 'bomba de riego', en: 'irrigation pump'}, meta: ['NA', {es: 'relé', en: 'relay'}], suelto: {es: 'se apaga', en: 'it turns off'}},
+    {ch: {es: 'Zona 1', en: 'Zone 1'}, k: 'zona1', que: {es: 'válvula que cierra sola sin tensión', en: 'valve that closes by itself without power'}, meta: ['NA', {es: 'relé', en: 'relay'}], suelto: {es: 'la válvula cierra', en: 'the valve closes'}},
+    {ch: {es: 'Zona 2', en: 'Zone 2'}, k: 'zona2', que: {es: 'otra válvula, opcional', en: 'another valve, optional'}, meta: ['NA', {es: 'relé', en: 'relay'}], suelto: {es: 'la válvula cierra', en: 'the valve closes'}},
+    {ch: {es: 'Zonas 3 a 6', en: 'Zones 3 to 6'}, k: 'zona3 zona4 zona5 zona6', placas: ['d38', 'd30'], que: {es: 'más válvulas, opcionales: con un módulo de 8 o relés sueltos', en: 'more valves, optional: with an 8-relay module or loose relays'}, meta: ['NA', {es: 'relé', en: 'relay'}], suelto: {es: 'las válvulas cierran', en: 'the valves close'}},
+    {ch: 'BAJO', k: 'f_bajo', que: {es: 'flotante de aviso del tanque de solución', en: 'warning float of the solution tank'}, meta: [{es: 'flotante', en: 'float'}, {es: 'entrada', en: 'input'}], sueltoT: {es: 'Seco:', en: 'Dry:'}, suelto: {es: 'avisa, no corta', en: 'warns, does not cut'}},
+    {ch: {es: 'CORTE sol.', en: 'sol. CORTE'}, k: 'f_corte', que: {es: 'flotante de corte del tanque de solución', en: 'cutoff float of the solution tank'}, meta: [{es: 'flotante', en: 'float'}, {es: 'entrada', en: 'input'}], sueltoT: {es: 'Seco:', en: 'Dry:'}, suelto: {es: 'traba la bomba de riego', en: 'locks the irrigation pump'}},
+  ],
+  conex: [
+    {id: 'pwr', t: {es: 'Alimentación', en: 'Power'}, r: 'p5', intro: {es: 'Llevá +5 V y GND al nodo desde una fuente de 5 V. Las cargas no pasan por esta fuente: van por sus relés (más abajo).', en: 'Bring +5 V and GND to the node from a 5 V supply. The loads do not go through this supply: they go through their relays (below).'},
+      filas: [
+        ['pwr-5v', {es: '+5 V de la fuente', en: '+5 V from the supply'}, '{{v5}}', '', 'v5'],
+        ['pwr-gnd', {es: 'GND de la fuente', en: 'Supply GND'}, '{{gnd}}', '', 'gnd'],
+        ['pwr-cap', {es: 'Capacitor de 1000 µF', en: '1000 µF capacitor'}, {es: '+ a {{v5}}, − a {{gnd}}', en: '+ to {{v5}}, − to {{gnd}}'}, {es: 'respetando la polaridad', en: 'minding the polarity'}, 'v5 gnd'],
+      ],
+      pie: {es: 'Para grabar por USB, desconectá la fuente de 5 V: así no se unen dos fuentes a ciegas.', en: 'To flash over USB, disconnect the 5 V supply: that way two supplies are never tied together blindly.'}},
+    {id: 'm4', t: {es: 'Módulo de relés · disparo en bajo', en: 'Relay module · active low'}, r: 'sal', cols: [{es: 'Módulo', en: 'Module'}, {es: 'Va a', en: 'Goes to'}, {es: 'Nota', en: 'Note'}], fig: 'reles',
+      intro: {es: 'Cualquier canal sirve: cada función tiene su GPIO. Con un módulo de 4: IN1 bomba, IN2 zona 1, IN3 zona 2 e IN4 zona 3 (con la DevKit). Con uno de 8: IN1 bomba e IN2 a IN7 las zonas 1 a 6; IN8 queda libre.', en: 'Any channel works: each function has its own GPIO. With a 4-relay module: IN1 pump, IN2 zone 1, IN3 zone 2 and IN4 zone 3 (with the DevKit). With an 8-relay one: IN1 pump and IN2 to IN7 zones 1 to 6; IN8 stays free.'},
+      figOpc: {n: 4, claves: {vcc: 'v33', in: 'bomba zona1 zona2 zona3 zona4 zona5 zona6', gnd: 'gnd', jd: 'v5'}, pie: {es: 'VCC y JD-VCC separados: el jumper afuera. En reposo, COM toca NC. Dibujado el de 4; el de 8 se cablea igual. El orden de las tiras cambia entre módulos: seguí la serigrafía.', en: 'VCC and JD-VCC separate: the jumper off. At rest, COM touches NC. Drawn with 4 relays; the 8-relay one is wired the same. The header order changes between modules: follow the silkscreen.'}},
+      filas: [
+        ['m4-1', {es: 'IN · bomba', en: 'IN · pump'}, '{{bomba}}', '', 'bomba'],
+        ['m4-2', {es: 'IN · zona 1', en: 'IN · zone 1'}, '{{zona1}}', '', 'zona1'],
+        ['m4-3', {es: 'IN · zona 2', en: 'IN · zone 2'}, '{{zona2}}', {es: 'opcional', en: 'optional'}, 'zona2'],
+        ['m4-vcc', 'VCC', '{{v33}}', '', 'v33'],
+        ['m4-gnd', 'GND', '{{gnd}}', '', 'gnd'],
+        ['m4-jd', 'JD-VCC', {es: '+5 V de la fuente', en: '+5 V from the supply'}, {es: '<b>jumper JD-VCC sacado</b>', en: '<b>JD-VCC jumper removed</b>'}, 'v5'],
+      ],
+      pie: {es: 'Mismo módulo que la potencia: dispara en bajo (<code>reles_invertidos: "true"</code>). Con el valor equivocado el relé queda prendido desde el arranque y el nodo no lo sabe: probá en banco que cada canal suelte.', en: 'Same module as the Power node: active low (<code>reles_invertidos: "true"</code>). With the wrong value the relay stays on from boot and the node does not know it: check on the bench that each channel releases.'}},
+    {id: 'z36', t: {es: 'Zonas 3 a 6', en: 'Zones 3 to 6'}, r: 'sal', op: true, placas: ['d38', 'd30'], cols: [{es: 'Zona', en: 'Zone'}, {es: 'Va a', en: 'Goes to'}, {es: 'Nota', en: 'Note'}],
+      intro: {es: 'A los IN que quedan del módulo (IN4 en uno de 4; IN4 a IN7 en uno de 8), o a relés sueltos del mismo tipo. Cableá sólo las que uses.', en: 'To the INs left on the module (IN4 on a 4-relay one; IN4 to IN7 on an 8-relay one), or to loose relays of the same type. Wire only the ones you use.'},
+      filas: [
+        ['z3', {es: 'IN · zona 3', en: 'IN · zone 3'}, '{{zona3}}', '', 'zona3'],
+        ['z4', {es: 'IN · zona 4', en: 'IN · zone 4'}, '{{zona4}}', '', 'zona4'],
+        ['z5', {es: 'IN · zona 5', en: 'IN · zone 5'}, '{{zona5}}', '', 'zona5'],
+        ['z6', {es: 'IN · zona 6', en: 'IN · zone 6'}, '{{zona6}}', '', 'zona6'],
+      ]},
+    {id: 'cargas', t: {es: 'Cargas', en: 'Loads'}, r: 'hv', cols: [{es: 'Cable', en: 'Wire'}, {es: 'Va a', en: 'Goes to'}, {es: 'Nota', en: 'Note'}],
+      intro: {es: 'Bomba y válvulas se conectan igual, sean de 220 V o de una fuente aparte: el relé corta uno de los dos cables que alimentan la carga. Repetilo con cada una.', en: 'Pump and valves connect the same way, whether they run on 220 V or on a separate supply: the relay breaks one of the two wires that feed the load. Repeat it for each one.'},
+      filas: [
+        ['c-com', {es: 'Un cable de la alimentación: la fase si es de 220 V, el + si es de continua', en: 'One wire of the power: the line if it is 220 V, the + if it is DC'}, {es: 'COM de su relé', en: 'COM of its relay'}, {es: 'con un fusible antes', en: 'with a fuse ahead'}, 'bomba zona1 zona2 zona3 zona4 zona5 zona6'],
+        ['c-na', {es: 'NA de su relé', en: 'NO of its relay'}, {es: 'la carga', en: 'the load'}, {es: 'sin señal, la carga queda apagada', en: 'with no signal, the load stays off'}, 'bomba zona1 zona2 zona3 zona4 zona5 zona6'],
+        ['c-vuelta', {es: 'El otro cable: neutro o −', en: 'The other wire: neutral or −'}, {es: 'la carga, directo', en: 'the load, direct'}, {es: 'si es de 220 V, la tierra también va directa; si es de continua, un diodo en paralelo con la carga, banda (cátodo) al +', en: 'if it is 220 V, the earth also goes direct; if it is DC, a diode in parallel with the load, band (cathode) to the +'}, 'bomba zona1 zona2 zona3 zona4 zona5 zona6'],
+      ],
+      pie: {es: 'El contacto del relé tiene que aguantar la tensión y la corriente de la carga: están impresas en su carcasa. Ojo con la rosca de las válvulas: NPT o BSP.', en: 'The relay contact has to handle the load voltage and current: they are printed on its case. Watch the valve thread: NPT or BSP.'}},
+    {id: 'flot', t: {es: 'Flotantes del tanque de solución', en: 'Solution tank floats'}, r: 'flot', op: true, cols: [{es: 'Flotante', en: 'Float'}, {es: 'Va a', en: 'Goes to'}, {es: 'Nota', en: 'Note'}],
+      intro: {es: 'Cualquier flotante de contacto (reed o mecánico), montado para que <b>con agua cierre a GND</b>; muchos se invierten dando vuelta el flotante en su vástago. Probalos con el tester antes de instalar.', en: 'Any contact float (reed or mechanical), mounted so that <b>with water it closes to GND</b>; many are inverted by flipping the float on its stem. Test them with the meter before installing.'},
+      filas: [
+        ['fl-b', 'BAJO', '{{f_bajo}}', {es: 'aviso; no corta', en: 'warning; does not cut'}, 'f_bajo'],
+        ['fl-c', 'CORTE', '{{f_corte}}', {es: 'traba la bomba de riego', en: 'locks the irrigation pump'}, 'f_corte'],
+        ['fl-r10', {es: '10 kΩ, uno por flotante', en: '10 kΩ, one per float'}, {es: 'de cada GPIO a {{v33}}', en: 'from each GPIO to {{v33}}'}, {es: 'además del pull-up interno', en: 'on top of the internal pull-up'}, 'f_bajo f_corte v33'],
+        ['fl-c100', {es: '100 nF, uno por flotante', en: '100 nF, one per float'}, {es: 'de cada GPIO a {{gnd}}', en: 'from each GPIO to {{gnd}}'}, {es: 'filtro, por si el cable pasa cerca de 220 V', en: 'filter, in case the cable runs near 220 V'}, 'f_bajo f_corte gnd'],
+        ['fl-r1', {es: '1 kΩ, uno por flotante', en: '1 kΩ, one per float'}, {es: 'en serie entre el GPIO y el cable', en: 'in series between the GPIO and the cable'}, '', 'f_bajo f_corte'],
+        ['fl-g', {es: 'Otro cable de cada flotante', en: 'Other wire of each float'}, '{{gnd}}', '', 'gnd'],
+      ],
+      pie: {es: 'Con «Flotantes instalados» destildado, lo de fábrica, no hay traba ni aviso: tildalo en la web del master (Equipos, Avanzado del riego) cuando estén instalados. Nunca conectes la bomba al flotante: el flotante sólo le avisa al nodo.', en: 'With «Flotantes instalados» unticked, the factory setting, there is no lock or warning: tick it on the master web (Equipos, Avanzado of the irrigation node) once they are installed. Never connect the pump to the float: the float only tells the node.'}},
+  ],
+  materiales: [
+    {g: {es: 'Electrónica', en: 'Electronics'}, items: [
+      ['devkit', '1', {d: {es: 'DevKit ESP32-WROOM-32 de 38 o 30 pines', en: 'ESP32-WROOM-32 DevKit, 38 or 30 pins'}, c3: {es: 'ESP32-C3 SuperMini', en: 'ESP32-C3 SuperMini'}}, {d: '', c3: {es: 'en la instalación de referencia se descartó por la antena; el WROOM-32 es la placa probada.', en: 'in the reference installation it was ruled out because of its antenna; the WROOM-32 is the tested board.'}}],
+      ['m4', '1', {es: 'Módulo de relés de disparo en bajo, con jumper JD-VCC', en: 'Relay module, active low, with JD-VCC jumper'}, {d: {es: 'de 4 canales: bomba y tres zonas; de 8, hasta seis zonas. El mismo tipo que el de la potencia', en: '4 channels: pump and three zones; 8 channels, up to six zones. The same type as the Power node one'}, c3: {es: 'de 4 canales: bomba y dos zonas, y uno libre. El mismo tipo que el de la potencia', en: '4 channels: pump and two zones, and one free. The same type as the Power node one'}}],
+      ['cap', '1', {es: 'Capacitor electrolítico de 1000 µF', en: '1000 µF electrolytic capacitor'}, {es: 'entre 5 V y GND, en el nodo', en: 'between 5 V and GND, at the node'}],
+      ['r10k', '2', {es: 'Resistencias de 10 kΩ', en: '10 kΩ resistors'}, {es: 'pull-up de cada flotante, si los usás', en: 'pull-up for each float, if you use them'}, true],
+      ['c100', '2', {es: 'Capacitores de 100 nF', en: '100 nF capacitors'}, {es: 'filtro de cada flotante, si los usás', en: 'filter for each float, if you use them'}, true],
+      ['r1k', '2', {es: 'Resistencias de 1 kΩ', en: '1 kΩ resistors'}, {es: 'en serie con cada flotante, si los usás', en: 'in series with each float, if you use them'}, true],
+    ]},
+    {g: {es: 'Tanques', en: 'Tanks'}, items: [
+      ['flot', '2', {es: 'Flotantes de contacto (reed o mecánicos)', en: 'Contact floats (reed or mechanical)'}, {es: 'para el tanque de solución; probalos con el tester antes de instalar', en: 'for the solution tank; test them with the meter before installing'}, true],
+    ]},
+    {g: {es: 'Cargas', en: 'Loads'}, items: [
+      ['bomba', '1', {es: 'Bomba de riego', en: 'Irrigation pump'}, {es: 'con fusible; sin bomba si riega por gravedad', en: 'with a fuse; no pump if it irrigates by gravity'}],
+      ['valv', {d: '1-6', c3: '1-2'}, {es: 'Válvula por zona, que cierre sola sin tensión', en: 'One valve per zone, that closes by itself without power'}, {es: 'solenoide normal cerrada o motorizada con retorno; verificá en banco que sin tensión queda cerrada. Sin válvulas si la bomba riega sola', en: 'normally closed solenoid or motorized with return; check on the bench that it stays closed without power. No valves if the pump irrigates on its own'}],
+    ]},
+    {g: {es: 'Cables', en: 'Cables'}, items: [
+      ['utp', '—', {es: 'Hilos sueltos de cable UTP', en: 'Loose wires from a UTP cable'}, {es: 'para los puentes de baja tensión: se sueldan sin pelar', en: 'for low-voltage jumpers: they solder without stripping'}],
+    ]},
+  ],
+  grabar: [
+    {t: {es: 'Polaridad del módulo, antes de grabar', en: 'Module polarity, before flashing'}, widget: 'polaridad', p: {es: 'Con el ESP32 sin energía. Con el valor equivocado, el relé queda prendido desde el arranque y el nodo no lo sabe.', en: 'With the ESP32 unpowered. With the wrong value, the relay stays on from boot and the node does not know it.'}},
+    {t: {d: {es: 'Grabar por USB con <span class="boot">BOOT</span> apretado', en: 'Flash over USB with <span class="boot">BOOT</span> held'}, c3: {es: 'Grabar por USB, en modo descarga', en: 'Flash over USB, in download mode'}},
+      p: {d: {es: 'Con la fuente de 5 V desconectada. Mantené BOOT apretado mientras esptool dice <code>Connecting...</code>.', en: 'With the 5 V supply disconnected. Hold BOOT while esptool says <code>Connecting...</code>.'}, c3: {es: 'Con la fuente de 5 V desconectada. Mantené <span class="boot">BOOT</span>, tocá <span class="boot">RST</span> y soltá BOOT.', en: 'With the 5 V supply disconnected. Hold <span class="boot">BOOT</span>, tap <span class="boot">RST</span> and release BOOT.'}},
+      cmd: {d: 'powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Riego/riego.yaml {COM}', c3: 'powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Riego/riego-c3.yaml {COM}'},
+      bien: {es: 'compila, graba y el log muestra la IP por WiFi. Anotala.', en: 'it compiles, flashes and the log shows the WiFi IP. Write it down.'},
+      masT: {es: '¿No conecta?', en: 'Does not connect?'}, mas: {es: 'Mirá <a href="#p-boot">esptool no conecta</a> y <a href="#p-puerto">no aparece el puerto</a> en Problemas.', en: 'See <a href="#p-boot">esptool does not connect</a> and <a href="#p-puerto">the port does not show up</a> in Problems.'}},
+    {t: {es: 'Las siguientes, por WiFi (OTA)', en: 'The next ones, over WiFi (OTA)'}, p: {es: 'Antes de empezar, el OTA apaga bomba y zonas («Corte de emergencia»).', en: 'Before starting, the OTA turns off the pump and zones («Corte de emergencia»).'},
+      cmd: {d: 'powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Riego/riego.yaml {IP}', c3: 'powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Riego/riego-c3.yaml {IP}'}},
+    {t: {es: 'Dar de alta en el master', en: 'Add it to the master'}, p: {es: 'Bomba → rol <b>Bomba</b>; cada zona que cableaste → su rol (<b>Zona 1</b>, <b>Zona 2</b>…); las demás, sin rol. «Tanque de riego bajo», «Riego trabado por tanque vacío» y «Flotantes incoherentes» → rol <b>Falla</b>.', en: 'Bomba → role <b>Bomba</b>; each zone you wired → its role (<b>Zona 1</b>, <b>Zona 2</b>…); the rest, no role. «Tanque de riego bajo», «Riego trabado por tanque vacío» and «Flotantes incoherentes» → role <b>Falla</b>.'},
+      bien: {es: 'la tarjeta deja de estar en Nuevo. Antes del primer riego, configurá «Zona max abierta»: en 0 bloquea la apertura.', en: 'the card leaves Nuevo. Before the first irrigation, set «Zona max abierta»: at 0 it blocks opening.'}},
+    {t: {es: 'Si usás flotantes, al instalarlos', en: 'If you use floats, once installed'}, p: {es: 'Medilos con el tester, instalalos y tildá «Flotantes instalados» en la web del master (Equipos, Avanzado del riego). Queda guardado en el nodo: no hace falta grabar.', en: 'Measure them with the meter, install them and tick «Flotantes instalados» on the master web (Equipos, Avanzado of the irrigation node). It stays stored in the node: no need to flash.'}},
+  ],
+  ajustes: [
+    ['reles_invertidos', {es: '"true"', en: '"true"'}, {es: 'módulo de disparo en bajo; <code>"false"</code> si dispara en alto', en: 'active-low module; <code>"false"</code> if it is active high'}],
+    ['bomba_sin_valvulas', {es: '"false"', en: '"false"'}, {es: '<code>"true"</code> sólo para la variante de bomba sola, sin zonas', en: '<code>"true"</code> only for the pump-only variant, without zones'}],
+    ['master_ip', {es: 'en recipes/secrets.yaml', en: 'in recipes/secrets.yaml'}, {es: 'la PC donde corre el master', en: 'the PC running the master'}],
+  ],
+  banco: [
+    {id: '1', t: {es: 'Polaridad del módulo', en: 'Module polarity'}, hacer: {es: 'IN a GND con el tester en COM–NA, energizando sólo el módulo.', en: 'IN to GND with the meter on COM–NO, powering only the module.'}, bien: {es: 'el canal cierra: disparo en bajo, <code>"true"</code>. Si no, <code>"false"</code>.', en: 'the channel closes: active low, <code>"true"</code>. If not, <code>"false"</code>.'}, si: {es: 'si no cierra con IN a GND, el módulo es de disparo en alto: poné <code>"false"</code>.', en: 'if it does not close with IN to GND, the module is active high: set <code>"false"</code>.'}, ver: 'pol'},
+    {id: '2', t: {es: 'Grabar', en: 'Flash'}, hacer: {es: 'Por USB, como en Grabar.', en: 'Over USB, as in Flash.'}, bien: {es: 'graba y el log muestra la IP. Anotala.', en: 'it flashes and the log shows the IP. Write it down.'}, si: {es: 'si esptool no conecta, mantené BOOT apretado mientras conecta.', en: 'if esptool does not connect, hold BOOT while it connects.'}, ver: 'boot'},
+    {id: '3', t: {es: 'Salidas en la web', en: 'Outputs on the web'}, hacer: {es: 'Abrí la web del nodo.', en: 'Open the node web.'}, bien: {d: {es: 'aparecen Bomba y Zona 1 a Zona 6. Sin agua en el circuito, no las prendas.', en: 'Bomba and Zona 1 to Zona 6 show up. With no water in the circuit, do not turn them on.'}, c3: {es: 'aparecen Bomba, Zona 1 y Zona 2. Sin agua en el circuito, no las prendas.', en: 'Bomba, Zona 1 and Zona 2 show up. With no water in the circuit, do not turn them on.'}}, si: {es: 'si faltan zonas, la receta grabada no es la de tu placa: la del C3 trae sólo Zona 1 y Zona 2.', en: 'if zones are missing, the flashed recipe is not the one for your board: the C3 one only has Zona 1 and Zona 2.'}, ver: 'grabar'},
+    {id: '4', t: {es: 'Los relés sueltan', en: 'The relays release'}, hacer: {es: 'Con el nodo apagado y durante un reinicio, mirá cada canal.', en: 'With the node off and during a restart, check each channel.'}, bien: {es: 'cada canal queda suelto.', en: 'each channel stays released.'}, si: {es: 'si un canal queda cerrado, revisá la polaridad (prueba 1) y el jumper JD-VCC.', en: 'if a channel stays closed, check the polarity (test 1) and the JD-VCC jumper.'}, ver: 'jdvcc'},
+    {id: '5', t: {es: 'Válvula sin tensión', en: 'Valve without power'}, hacer: {es: 'Desenergizá la válvula.', en: 'De-energize the valve.'}, bien: {es: 'queda cerrada.', en: 'it stays closed.'}, si: {es: 'si queda abierta, esa válvula no sirve: tiene que cerrar sola sin tensión.', en: 'if it stays open, that valve will not do: it has to close by itself without power.'}, ver: 'zona'},
+    {id: '6', t: {es: 'Flotantes', en: 'Floats'}, hacer: {es: 'Si los usás: medilos con el tester, instalalos y tildá «Flotantes instalados» (Equipos, Avanzado del riego). Sin flotantes, salteá 6 y 7.', en: 'If you use them: measure them with the meter, install them and tick «Flotantes instalados» (Equipos, Avanzado of the irrigation node). Without floats, skip 6 and 7.'}, bien: {es: 'el sensor en Equipos y el log siguen cada cambio.', en: 'the sensor in Equipos and the log follow each change.'}, si: {es: 'si no sigue el cambio, medí el flotante con el tester y revisá su cable y sus resistencias.', en: 'if it does not follow the change, measure the float with the meter and check its cable and resistors.'}, ver: 'flotantes'},
+    {id: '7', t: {es: 'Traba del tanque', en: 'Tank lock'}, hacer: {es: 'Secá CORTE; después secá sólo BAJO; después cortá un cable.', en: 'Dry CORTE; then dry only BAJO; then cut a cable.'}, bien: {es: 'CORTE seco: la bomba no arranca y el log lo dice una vez. BAJO seco: aviso y el riego anda. Cable cortado = seco.', en: 'CORTE dry: the pump does not start and the log says so once. BAJO dry: warning and irrigation runs. Cut cable = dry.'}, si: {es: 'si la bomba arranca con CORTE seco, revisá que «Flotantes instalados» esté tildado.', en: 'if the pump starts with CORTE dry, check that «Flotantes instalados» is ticked.'}, ver: 'flotantes'},
+    {id: '8', t: {es: 'Riego corto', en: 'Short irrigation'}, hacer: {es: 'Con «Zona max abierta» configurada: Estado → Riego, con Zona y Minutos, con agua.', en: 'With «Zona max abierta» set: Estado → Riego, with Zona and Minutos, with water.'}, bien: {es: 'riega la zona correcta y para sola.', en: 'it irrigates the right zone and stops by itself.'}, si: {es: 'si no arranca, mirá «Zona max abierta» y que la zona tenga su rol.', en: 'if it does not start, check «Zona max abierta» and that the zone has its role.'}, ver: 'noriega'},
+  ],
+  fallas: [
+    [{es: 'El tanque de solución se vacía', en: 'The solution tank runs empty'}, {es: 'con CORTE seco y los flotantes encendidos, la bomba de riego no arranca', en: 'with CORTE dry and the floats enabled, the irrigation pump does not start'}, {es: '«Riego trabado por tanque vacío»', en: '«Riego trabado por tanque vacío»'}, 'f_corte'],
+    [{es: 'La bomba llega a «Bomba max»', en: 'The pump reaches «Bomba max»'}, {es: 'se corta y descansa «Bomba descanso»', en: 'it cuts out and rests for «Bomba descanso»'}, {es: 'no acumula marcha', en: 'it does not accumulate run time'}, 'bomba'],
+    [{es: 'Reinicio u OTA', en: 'Restart or OTA'}, {es: 'el OTA apaga bomba y zonas antes de empezar', en: 'the OTA turns off the pump and zones before starting'}, {es: 'las zonas no recuperan su estado; los topes y la zona bloqueada sí persisten', en: 'the zones do not restore their state; the caps and the blocked zone do persist'}],
+    [{es: 'El nodo se queda sin 5 V o se cuelga al arrancar', en: 'The node loses 5 V or hangs at boot'}, {es: 'los relés se sueltan', en: 'the relays release'}, {es: 'todo apagado; las válvulas cierran solas', en: 'everything off; the valves close by themselves'}],
+  ],
+  problemas: [
+    {id: 'noriega', e: 'Salidas', s: {es: 'El riego no arranca', en: 'Irrigation does not start'},
+      p: {es: 'Mirá en la web del nodo «Riego trabado por tanque vacío» y «Zona max abierta».', en: 'Check «Riego trabado por tanque vacío» and «Zona max abierta» in the node web.'},
+      c: [[{es: '«Zona max abierta» está en 0', en: '«Zona max abierta» is at 0'}, {es: 'de fábrica bloquea la apertura: configurala antes del primer riego.', en: 'from the factory it blocks opening: set it before the first irrigation.'}],
+        [{es: 'Traba del tanque de solución: CORTE seco', en: 'Solution tank lock: CORTE dry'}, {es: 'llená el tanque; si está lleno, mirá el flotante y su cable (cortado se lee seco).', en: 'fill the tank; if it is full, check the float and its cable (a cut cable reads dry).'}],
+        [{es: 'La bomba llegó a «Bomba max» y está en descanso', en: 'The pump reached «Bomba max» and is resting'}, {es: 'espera «Bomba descanso»: 24 min de fábrica.', en: 'it waits «Bomba descanso»: 24 min from the factory.'}]]},
+    {id: 'flotantes', e: 'Sensores', s: {es: 'Aparece «Flotantes incoherentes», o el tanque lleno se lee vacío', en: '«Flotantes incoherentes» shows up, or the full tank reads empty'},
+      p: {es: 'Medí cada flotante con el tester: con agua tiene que cerrar a GND.', en: 'Measure each float with the meter: with water it has to close to GND.'},
+      c: [[{es: 'Un flotante montado al revés', en: 'A float mounted upside down'}, {es: 'se invierte dando vuelta el flotante en su vástago.', en: 'it is inverted by flipping the float on its stem.'}],
+        [{es: 'Cable cortado o desenchufado', en: 'Cut or unplugged cable'}, {es: 'se lee seco, a propósito: nunca riega con el tanque vacío.', en: 'it reads dry, on purpose: it never irrigates with the tank empty.'}],
+        [{es: 'Reed pegado', en: 'Stuck reed'}, {es: 'cambialo.', en: 'replace it.'}]]},
+    {id: 'zona', e: 'Salidas', s: {es: 'La zona queda abierta después de cortar', en: 'The zone stays open after cutting'},
+      p: {es: 'Mirá cuánto tiempo estuvo prendida la zona.', en: 'Check how long the zone was on.'},
+      c: [[{es: 'Es motorizada con retorno por capacitor y estuvo menos de 30 s', en: 'It is a capacitor-return motorized valve and was on for less than 30 s'}, {es: 'el capacitor no llegó a cargarse; el nodo hace cumplir «Zona min abierta» (30 s) para eso.', en: 'the capacitor did not get to charge; the node enforces «Zona min abierta» (30 s) for that.'}],
+        [{es: 'La válvula no cierra sola sin tensión', en: 'The valve does not close by itself without power'}, {es: 'verificá en banco que sin tensión queda cerrada; una motorizada sin retorno necesita otro cableado, y esta receta no lo tiene.', en: 'check on the bench that it stays closed without power; a motorized valve without return needs other wiring, and this recipe does not have it.'}]]},
+  ],
+  pendiente: [
+    [{es: 'El banco de arriba', en: 'The bench above'}, ''],
+    [{es: 'Válvula: verificar que sin tensión queda cerrada, y su tensión en la etiqueta antes de conectarla', en: 'Valve: check that it stays closed without power, and its voltage on the label before connecting it'}, ''],
+    [{es: 'Flotantes: medirlos con tester antes de instalar; después tildar «Flotantes instalados»', en: 'Floats: measure them with a meter before installing; then tick «Flotantes instalados»'}, ''],
+    [{es: 'Que cada relé suelte con el nodo apagado y durante un reinicio', en: 'That each relay releases with the node off and during a restart'}, ''],
+    [{es: 'Sensor de flujo: la receta no lo tiene', en: 'Flow sensor: the recipe does not have one'}, ''],
+  ],
+};
+/*MOTOR*/
+
+// Simulador del tanque de solución: la lógica de riego.yaml en chico, sin el filtro de 5 lecturas ni los tiempos.
+CP.widget('tanques', el => {
+  const H = {fCorte: 22, fBajo: 58};
+  const st = {ns: 70, flot: false, fCorteMal: false}, L = CP.L;
+  el.innerHTML = `<div class="dos-t">
+<div class="tq"><h4>${L('Tanque de solución', 'Solution tank')}</h4><div data-svg="s"></div><label>${L('Nivel', 'Level')} <input type="range" min="0" max="100" data-n="ns" aria-label="${L('Nivel de la solución', 'Solution level')}"></label>
+<div class="op-t"><label><input type="checkbox" data-o="flot"> ${L('«Flotantes instalados»', '«Flotantes instalados» (floats installed)')}</label><label><input type="checkbox" data-o="fCorteMal"> ${L('Cable del flotante CORTE cortado', 'CORTE float cable cut')}</label></div></div>
+</div><div class="salidas-t"></div><p class="riego"></p>`;
+  const y = p => 236 - p * 2.1;
+  const tanque = (nivel, partes, rotulo) => `<svg viewBox="0 0 250 262" role="img" aria-label="${L('Tanque', 'Tank')}">
+<rect x="40" y="20" width="120" height="218" rx="4" fill="none" stroke="var(--line-strong)" stroke-width="3"/>
+<rect x="42" y="${y(nivel)}" width="116" height="${236 - y(nivel)}" fill="color-mix(in srgb,var(--n-azul) 28%,transparent)"/>
+<line x1="42" y1="${y(nivel)}" x2="158" y2="${y(nivel)}" stroke="var(--n-azul)" stroke-width="2"/>
+${partes}
+<rect x="118" y="214" width="30" height="20" rx="3" fill="var(--surface)" stroke="var(--line-strong)"/>
+<text x="158" y="256" text-anchor="end" class="t2">${rotulo}</text></svg>`;
+  const pintar = () => {
+    const fC = !st.fCorteMal && st.ns >= H.fCorte, fB = st.ns >= H.fBajo;
+    const bajo = st.flot && !fB, trabaS = st.flot && !fC, incohF = st.flot && fB && !fC;
+    const flot = (p, nombre, moj) => `<circle cx="80" cy="${y(p)}" r="7" fill="${moj ? 'var(--n-turquesa)' : 'var(--surface)'}" stroke="var(--n-turquesa)" stroke-width="2"/>
+<line x1="160" y1="${y(p)}" x2="172" y2="${y(p)}" stroke="var(--line-strong)"/><circle cx="178" cy="${y(p)}" r="4.5" fill="${moj ? 'var(--n-turquesa)' : 'none'}" stroke="var(--n-turquesa)" stroke-width="1.5"/>
+<text x="187" y="${y(p) + 4}">${nombre}</text>`;
+    el.querySelector('[data-svg=s]').innerHTML = tanque(st.ns, '<line x1="80" y1="22" x2="80" y2="200" stroke="var(--line-strong)" stroke-width="1.5"/>' +
+      flot(H.fBajo, 'BAJO', fB) + flot(H.fCorte, 'CORTE', fC), L('toma de riego', 'irrigation intake'));
+    const pill = (t, on) => `<span class="${on ? 'mal' : ''}">${t}</span>`;
+    el.querySelector('.salidas-t').innerHTML = pill('Tanque de riego bajo', bajo) + pill('Riego trabado por tanque vacío', trabaS) + pill('Flotantes incoherentes', incohF);
+    el.querySelector('.riego').innerHTML = trabaS ? L('Bomba de riego: <b class="no">trabada</b> por el tanque de solución vacío.', 'Irrigation pump: <b class="no">locked</b> by the empty solution tank.')
+      : L(`Bomba de riego: <b class="si">puede arrancar</b>${st.flot ? '' : ' (sin flotantes, el tanque de solución no traba)'}.`,
+        `Irrigation pump: <b class="si">may start</b>${st.flot ? '' : ' (without floats, the solution tank does not lock it)'}.`);
+    for (const r of el.querySelectorAll('[data-n]')) r.value = st[r.dataset.n];
+  };
+  for (const r of el.querySelectorAll('[data-n]')) r.addEventListener('input', () => { st[r.dataset.n] = +r.value; pintar(); });
+  for (const c of el.querySelectorAll('[data-o]')) c.addEventListener('change', () => { st[c.dataset.o] = c.checked; pintar(); });
+  pintar();
+});
+
+// Altura del flotante BAJO: Δh [dm] = consumo diario [L] × días de margen / área del tanque [dm²].
+CP.widget('deltah', el => {
+  const st = Object.assign({l: 20, d: 2, a: 50, b: 40}, CP.LN.get('deltah', {})), L = CP.L;
+  el.innerHTML = `<h4>${L('¿A qué altura va el flotante BAJO?', 'How high does the BAJO float go?')}</h4>
+<p class="lead">${L('CORTE va 3-5 cm arriba de la toma de la bomba de riego. BAJO va por encima de CORTE, tanto como el agua que querés de margen.',
+    'CORTE goes 3-5 cm above the irrigation pump intake. BAJO goes above CORTE, by as much water as you want as a margin.')}</p>
+<div class="campos"><label>${L('Consumo diario (L)', 'Daily use (L)')}<input type="number" data-c="l" min="0.5" step="0.5"></label><label>${L('Días de margen', 'Days of margin')}<input type="number" data-c="d" min="0.5" step="0.5"></label>
+<label>${L('Largo del tanque (cm)', 'Tank length (cm)')}<input type="number" data-c="a" min="5" step="1"></label><label>${L('Ancho del tanque (cm)', 'Tank width (cm)')}<input type="number" data-c="b" min="5" step="1"></label></div>
+<dl class="res"><div><dt>${L('Área', 'Area')}</dt><dd data-r="area"></dd></div><div class="bien"><dt>${L('BAJO, sobre CORTE', 'BAJO, above CORTE')}</dt><dd data-r="dh"></dd></div></dl>
+<p class="veredicto">${L('La receta trae de ejemplo 20 L por día × 2 días / 20 dm² = 2 dm por encima de CORTE. Para un tanque redondo, el área es 3,14 × radio².',
+    'The recipe example is 20 L per day × 2 days / 20 dm² = 2 dm above CORTE. For a round tank, the area is 3.14 × radius².')}</p>`;
+  const n = v => v.toLocaleString(L('es-AR', 'en-US'), {maximumFractionDigits: 1});
+  const calc = () => {
+    for (const i of el.querySelectorAll('[data-c]')) st[i.dataset.c] = parseFloat(i.value) || 0;
+    CP.LN.set('deltah', st);
+    const area = st.a / 10 * st.b / 10, dh = area ? st.l * st.d / area : 0;
+    el.querySelector('[data-r=area]').textContent = n(area) + ' dm²';
+    el.querySelector('[data-r=dh]').textContent = n(dh * 10) + ' cm';
+  };
+  for (const i of el.querySelectorAll('[data-c]')) { i.value = st[i.dataset.c]; i.addEventListener('input', calc); }
+  calc();
+});
+</script>

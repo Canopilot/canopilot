@@ -1,0 +1,339 @@
+[Español](que-comprar.md) · **English**
+
+# What to buy and what to avoid
+
+Canopilot does not sell hardware: every part is bought separately. This is the catalog: for each part, what it is
+for, what to look for so another brand works, and what replaces it. Which parts what you want to do needs is on the
+[home page](../sitio/inicio.html#lograr), under «What do you want to do?», and in the «What you need» of each
+walkthrough. No prices or stores: they change. Whatever you buy, **test it on the bench before mounting it**.
+
+## Boards
+
+### ESP32-WROOM-32 devkit
+
+- **What for:** it is the ESP32 of the Climate sensor and Irrigation, and of the Power node if you do not use the Waveshare below.
+- **What to look for:** the ESP32-WROOM-32 module (the module's metal can says so), on a 38-pin or 30-pin devkit, with
+  USB, a regulator and 5V/VIN reachable ([Climate sensor PINOUT › Materials](../Nodos/Clima/PINOUT.en.md#materials)). Both
+  take the same firmware. Pin order changes between clones: follow the silkscreen on your board. The USB chip (CP2102,
+  CH340 or other) decides which driver you install ([10 · Flashing](../aprender/10-grabar-y-logs.en.md)).
+- **Avoid:** a **WROVER** for Climate sensor or Power. On the WROVER, GPIO16 and 17 belong to the PSRAM, and the recipes
+  use them ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md)).
+- **Replaced by:** the ESP32-C3 SuperMini, only if you need it. Climate sensor and Irrigation have a recipe for it, but
+  the antenna varies from batch to batch: −62 dBm against −33 dBm from another board in the same place
+  ([HARDWARE §1](../docs/HARDWARE.en.md#1-hardware-decisions)). The Power node does not fit on a C3, and the
+  Irrigation recipe for the C3 lacks zones 3 to 6 ([Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md#other-boards)).
+- **Also:** a spare board. The reference installation recommends it
+  ([HARDWARE §1](../docs/HARDWARE.en.md#1-hardware-decisions)).
+
+
+### Power node board: Waveshare ESP32-S3-ETH-8DI-8RO
+
+- **What for:** the Power node on a single board: the ESP32, 8 relays rated 10 A and 8 isolated inputs, over a network
+  cable. It is powered with 7 to 36 V on screw terminals: a 12 or 24 V, 1 A or more supply, separate from the 5 V one
+  of the other nodes ([Power PINOUT](../Nodos/Potencia/PINOUT.en.md#waveshare-boards)).
+- **What to look for:** ESP32-S3-ETH-8DI-8RO, or the POE-ETH-8DI-8RO, which is the same board with PoE. The -C (with
+  CAN) also works.
+- **Replaced by:** the ESP32-S3-Relay-6CH (6 relays, over WiFi), or a WROOM devkit with relay modules, up to 12 outputs
+  ([Power README](../Nodos/Potencia/README.en.md)).
+### The master: a PC or an ESP32-S3
+
+- **What for:** it decides for the room: it gathers the readings, runs phases, controllers and rules, stores the data
+  and sends the alerts. There is one per room ([Building the master](armar-el-master.en.md)).
+- **What to look for:** a Windows PC, or a Raspberry Pi 3 or newer with a USB stick for the data, that stays on all
+  the time, on the same network as the nodes. Or an ESP32-S3
+  N16R8 (16 MB flash, 8 MB octal PSRAM) on a DevKitC-1 style board, an SPI microSD module with its card and a 5 V USB
+  power supply ([master recipe › Parts](../recipes/master/README.en.md#parts)). Without a microSD only the last hours
+  stay in the web app, and the web app says so.
+- **Replaced by:** one by the other: the table in
+  [Building the master › PC or ESP32-S3](armar-el-master.en.md#1-pc-raspberry-pi-or-esp32-s3) compares them. With either one, the
+  router has to let you reserve an IP.
+
+## Climate sensors
+
+### The Climate sensor's climate sensor
+
+- **What for:** temperature and humidity at plant height. The master decides with it.
+- **What to look for:** an SHT3x or an SHT4x. Climate sensor detects the sensors in its catalog by itself
+  ([Climate sensor › What it measures](../Nodos/Clima/README.en.md#what-it-measures)), but «the trade name does not prove a
+  clone is compatible». Buy where you can return it, and test it before mounting it
+  ([TESTS](../Nodos/Clima/PRUEBAS.en.md)).
+  - **SHT3x: watch out for fakes.** On the reference installation's bench, a SHT30 showed up that identifies itself as
+    another part: it answered the serial number request of the SHT4x (0x89), and the detector took it for one of
+    those. Climate sensor validates each SHT by its responses and its CRC, not just because it answers the address
+    ([Climate sensor](../Nodos/Clima/README.en.md#how-it-behaves)). Every original SHT3x has a unique serial number that can
+    be read over I²C ([Sensirion](https://sensirion.com/en/media/documents/E5762713/63D103C2/Sensirion_electronic_identification_code_SHT3x.pdf)).
+    Reading it does not prove it is original: the clone above also answered a serial number request.
+  - **SHT4x:** the address depends on the variant (0x44, 0x45 or 0x46). Before buying two of the same, check the part
+    number ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#i²c--all-sensors-at-3v3)).
+- **Replaced by:** another one from the Climate sensor catalog.
+  - **BME280, not BMP280.** The BMP280 does not measure humidity, and Climate sensor does not accept it as a BME280
+    ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#i²c--all-sensors-at-3v3)).
+  - **AHT10/20:** only one per bus (0x38).
+  - **Four-leg DHT:** 1 VCC, 2 DATA, 3 NC, 4 GND, looking at the grille with the legs pointing down. On three-pin
+    modules, follow the silkscreen ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#dht--5-v-with-bss138)).
+- **Also, if you want:** a second sensor in the same Climate sensor, as a backup, or a second Climate sensor.
+
+### The Climate sensor's fan and tube
+
+- **What for:** the PVC tube is the Climate sensor's box, and the fan draws air through it: the room's air passes over the
+  sensor ([Climate sensor PINOUT › Aspirated tube](../Nodos/Clima/PINOUT.en.md#aspirated-tube)).
+- **What to look for:** a 5 V fan, 30×30×10 mm, **ball bearing preferred**, and a 40 mm PVC tube, white, or grey
+  wrapped in aluminium tape ([Climate sensor PINOUT › Materials](../Nodos/Clima/PINOUT.en.md#materials)).
+- **Replaced by:** whatever box you come up with, as long as the air passes over the sensor
+  ([Climate sensor](../Nodos/Clima/README.en.md)). With the fan stopped there is no alert: the sensor starts measuring the
+  ESP32's heat.
+
+### BH1750 light sensor
+
+- **What for:** so the master knows whether the lights are on, and the CO₂ and the lights follow what is measured.
+- **What to look for:** a BH1750 module over I²C. ADDR to GND is 0x23; to 3V3, 0x5C. It publishes lux, not PPFD
+  ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#i²c--all-sensors-at-3v3)). It goes above the fan, seeing the light.
+- **Replaced by:** nothing: without it, the master follows the phase schedule.
+
+## CO₂ sensor
+
+### SCD41 sensor
+
+- **What for:** it measures the CO₂ in the Climate sensor. With it the master doses, and the Climate sensor sounds the buzzer ([Climate sensor](armar-el-clima.en.md)).
+- **What to look for:** **SCD41.** The firmware detects it by itself, over I²C.
+- **Replaced by:** another one the firmware picks up.
+  - **SCD30, SCD40 or S8.** The SCD40 is specified only up to 2000 ppm ([Climate sensor](armar-el-clima.en.md)).
+  - **MH-Z19:** read the printed variant. The recipe calls for the **0-10000** one; the 0-5000 saturates right at the
+    venting threshold ([Climate sensor](armar-el-clima.en.md)).
+  - **Fake MH-Z19s.** Revspace documents a fake MH-Z19B ([Revspace](https://www.revspace.nl/MH-Z19B)):
+    - a **black** board instead of green, and the silkscreen says `Hd/Txd/Rxd/V-/V+` instead of `HD/Tx/Rx/GND/Vin`;
+    - the housing lacks the round bump over the lamp and is more yellowish;
+    - black sealant instead of transparent;
+    - readings jump up to 50 ppm peak to peak, and the autocalibration does not work well;
+    - the firmware answers with version 0436.
+
+### Evacuation buzzer
+
+- **What for:** it sounds on reaching 5000 ppm and goes quiet below 4000 ppm
+  ([Climate sensor](armar-el-clima.en.md)).
+- **What to look for:** an **active** 3-pin module (VCC, GND, I/O) with its own transistor: the GPIO goes straight to
+  its I/O ([Climate sensor](armar-el-clima.en.md)). It must be heard with the fans running.
+- **Replaced by:** one without its own transistor, with a separate transistor: the GPIO does not drive it directly.
+
+## Relays
+
+### 8-relay and 4-relay modules
+
+- **What for:** they switch the 220 V loads. On the Power node, choose modules for the outputs you use: for a small room, one 4-relay module can carry two lamps (CH1-CH2) and two free outputs; add another module only if you need more outputs. The Irrigation node uses a 4 or 8-relay one
+  ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
+- **What to look for:** **active-low trigger, with one optocoupler per channel and the JD-VCC jumper.** Contacts rated
+  10 A at 250 V: check the housing ([07 · Relays](../aprender/07-reles.en.md)).
+- **Avoid:**
+  - **modules without the JD-VCC jumper.** Without a way to separate VCC (3.3 V) from JD-VCC (5 V), the ESP32's 3.3 V
+    high may not release the relay ([Power PINOUT](../Nodos/Potencia/PINOUT.en.md));
+  - **modules without an optocoupler.** You can spot them by a small 4-leg chip next to each input, almost always a
+    PC817 or an EL817. Without it there is no JD-VCC jumper, and the input is tied to the 5 V of the coils.
+- **Replaced by:** a contactor, for a load that does not fit the relay: 2000 W at 220 V is ~9 A, at the limit of a
+  10 A relay ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)). With fewer relays, you only wire the
+  outputs you use.
+
+## Climate equipment
+
+They go on the Power node's free outputs (CH5, CH6, CH8 and CH9 to CH12). In Devices, assign each one its equipment and role; several outputs with the same role switch on together ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
+
+### Dehumidifier
+
+- **What for:** it lowers the humidity. In the example, on Output 6.
+- **What to look for:** that it **starts again on its own** when power comes back. If it stays off, the output cannot
+  drive it ([PUESTA-EN-MARCHA §1.6](../docs/PUESTA-EN-MARCHA.en.md)). It is a compressor: by default, 5 min on and
+  5 min off at least.
+- **Replaced by:** two dehumidifiers on two outputs with the same role.
+
+### Humidifier
+
+- **What for:** it raises the humidity when it drops. In the example, on a free output (for example, Output 10).
+- **What to look for:** that its current fits the relay.
+- **Replaced by:** nothing: it is optional. Without it, humidity control only lowers it.
+
+### Heater
+
+- **What for:** it raises the temperature. In the example, on a free output (for example, Output 9). As a criterion, use NO so it switches off without 5 V.
+- **What to look for:** that its current fits the relay and that it has **its own thermostat or thermal cut-off**
+  ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
+- **Replaced by:** a bigger one, with a contactor.
+
+### Exhaust fan
+
+- **What for:** it takes air out of the room. In the example, on a free output (for example, Output 5).
+- **What to look for:** that its current fits the relay.
+- **Replaced by:** a bigger one, with a contactor.
+
+## Aire over IR
+
+### IR LED 940 nm and NPN transistor
+
+- **What for:** sending the setpoint to the air conditioner over IR, like a remote control. It has no relays or 220 V.
+- **What to look for:** a 940 nm IR LED (its light is not visible), an NPN transistor such as the 2N2222 (TO-92) and ¼ W
+  resistors: 100 Ω in series with the LED, 1 kΩ at the base and 10 kΩ between base and emitter. Confirm base, collector
+  and emitter on the datasheet of the exact part, not by the flat face
+  ([Aire PINOUT](../Nodos/Aire/PINOUT.en.md#ir-led-with-transistor-factory)).
+- **Replaced by:** another 940 nm LED, or an NPN with its pins confirmed *(unverified)*.
+
+### Outlet sensor, DS18B20 (optional)
+
+- **What for:** measuring the temperature of the air outlet grille.
+- **What to look for:** a DS18B20 with a 4.7 kΩ resistor between DATA and 3.3 V, or a module that already has it
+  ([Aire PINOUT](../Nodos/Aire/PINOUT.en.md#optional-outlet-sensor-ds18b20)).
+- **Replaced by:** nothing needed: it is optional, and the node works without it.
+
+## Lights and DIM
+
+### Lamps
+
+- **What for:** the room's light, on the phase schedule. CH1 to CH4, one lamp per channel
+  ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
+- **What to look for:** that the current of each one fits its relay; if it does not, a contactor. To set the
+  brightness, drivers that accept PWM on their DIM input. With the DIM open, the 4 lamps draw ~18 A: the breaker is
+  decided by whoever installs it ([HARDWARE §6](../docs/HARDWARE.en.md#6-what-the-installer-decides-before-powering-up)).
+- **Replaced by:** fewer lamps: from 1 to 4.
+
+### DIM
+
+- **What for:** setting the lamps' brightness from the master, with a ramp.
+- **What to look for:** a 2N2222 transistor (TO-92) with a 1 kΩ resistor (base) and a 10 kΩ one (base-emitter)
+  ([Power PINOUT › Dimming by PWM](../Nodos/Potencia/PINOUT.en.md#dimming-by-pwm-2n2222)).
+- **Replaced by:** a «15A 400W» dual MOSFET module (2× D4184). Without the DIM, the lamps only switch on and off.
+
+## Power supplies
+
+### Central 5 V power supply
+
+- **What for:** it powers all the nodes. A Climate sensor draws ~0.6 A at WiFi peaks, and the Power node's coils ~1 A
+  ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#power-draw), [Power PINOUT](../Nodos/Potencia/PINOUT.en.md)).
+- **What to look for:**
+  - **that it delivers the current with margin.** The reference installation uses a central 5 V, 5 A supply
+    ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply));
+  - **that it can be adjusted** to 5.1-5.2 V, as in the reference installation;
+  - **that it has a brand.** In Argentina, since Resolution 16/2025, the manufacturer or importer answers for the
+    safety of electrical equipment with a sworn declaration of conformity; it repealed 169/2018
+    ([Boletín Oficial](https://www.boletinoficial.gob.ar/detalleAviso/primera/321814/20250225)). An unbranded one has
+    no one to answer for it.
+- **Replaced by:** for runs longer than 10 m, a 12 V, 3 A supply and an LM2596 buck at each node, with a trimmer to
+  set the output ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
+
+### 1000 µF capacitor
+
+- **What for:** it holds up the 5 V rail at each node's input: it goes between VIN and GND
+  ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
+- **What to look for:** electrolytic, 1000 µF and 10 V or more.
+- **Replaced by:** one with a higher voltage rating.
+
+### 5 V cable to the nodes
+
+- **What for:** it carries the 5 V from the supply to each node.
+- **What to look for:** **copper, two-conductor, 0.5 mm² per conductor** (for example, 2 × 0.5 mm² zip cord), for each
+  node up to 10 m; **1 mm²** for the irrigation node ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
+- **Replaced by:** network cable (UTP), if it is copper: "CCA" (copper-clad aluminium) has about 1.5 times the
+  resistance and falls short.
+
+### Lever connectors
+
+- **What for:** joining the supply cables without soldering.
+- **What to look for:** Wago type: the 221 series takes 0.14 to 4 mm²
+  ([element14](https://my.element14.com/wago/221-412/terminal-block-pluggable-2pos/dp/2534732)).
+- **Replaced by:** another of the joins in [14 · Joining wires](../aprender/14-unir-cables.en.md).
+
+## Boxes
+
+### IP65 box for the panel and the irrigation node
+
+- **What for:** it holds the Power node, or the irrigation node, with its 220 V side: low voltage on one side and
+  220 V on the other.
+- **What to look for:** **closed IP65, with cable glands.** The 6, dust-tight; the 5, it withstands low-pressure water
+  jets. Every hole you make without its cable gland takes away the IP
+  ([Mounting in a humid room](montaje-cuarto-humedo.en.md#the-220-v-box)). Upstream, a 30 mA RCD; the breaker and the
+  fuses are decided by whoever installs it ([What to ask the electrician](que-pedirle-al-electricista.en.md)).
+- **Replaced by:** nothing: in a humid room, the 220 V side stays closed.
+
+### Box for the nodes in the room
+
+- **What for:** protecting the node that goes inside the room. The Climate sensor goes in its tube; the Camera, in a box with
+  the lens clear.
+- **What to look for:** what [Mounting › The nodes in the room](montaje-cuarto-humedo.en.md#the-nodes-in-the-room)
+  says.
+- **Replaced by:** whatever you come up with, with what that guide asks for.
+
+## Gas, irrigation and door
+
+### CO₂ solenoid valve
+
+- **What for:** it lets the gas through, on output CH7 of the Power node.
+- **What to look for:** **normally closed, spring-return solenoid, NPT thread, not BSP.** Preferably 220 V
+  ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)). Check on the bench that without power it stays
+  **closed**.
+- **Avoid:** one with a closing capacitor: it needs about 30 s powered to charge it, and the CO₂ pulses are 5 s long,
+  so a short one leaves it open ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)).
+- **Replaced by:** nothing that does not meet the above.
+
+### CO₂ cylinder and regulator
+
+- **What for:** the cylinder, with its hand valve, holds the gas; the regulator lowers the pressure to the working one
+  ([lesson 15](../aprender/15-garrafa-regulador-caudal.en.md)).
+- **What to look for:** a **regulator with a flowmeter (L/min).** What it reads is what the hourly cap is calculated
+  from.
+- **Replaced by:** nothing: without a flowmeter there is no hourly cap.
+
+### CO₂ hose and clamps
+
+- **What for:** from the regulator to the valve, and from the valve to the room.
+- **What to look for:** the one that fits the barb on the regulator you bought.
+- **Replaced by:** —
+
+### Independent CO₂ alarm
+
+- **What for:** it cuts the gas even if Canopilot fails: it goes in series with the valve
+  ([The CO₂ alarm](alarma-co2.en.md)).
+- **What to look for:** a fail-safe contact and the rest of
+  [The CO₂ alarm › What it must meet](alarma-co2.en.md#what-it-must-meet).
+- **Replaced by:** nothing: with CO₂, it is mandatory.
+
+### Irrigation pump
+
+- **What for:** it irrigates; the irrigation node switches it on at the pump output.
+- **What to look for:** that its current fits the relay. Per load, a fuse before its relay's COM; if it is DC, also a
+  diode in parallel with the load ([Irrigation PINOUT › Materials](../Nodos/Riego/PINOUT.en.md#materials)).
+- **Replaced by:** a bigger one, with a contactor.
+
+### Irrigation valves
+
+- **What for:** one per zone: they open that zone's water.
+- **What to look for:** **that they close on their own without power:** normally closed solenoid, or motorized with
+  return ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)). Check the voltage on the label and the thread: NPT
+  or BSP. The ones with a return capacitor go here, because the node waits for the charge
+  ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)).
+- **Replaced by:** nothing that stays open without power.
+
+### Tank float switches
+
+- **What for:** so it does not irrigate with the nutrient tank empty.
+- **What to look for:** **reed floats** with M16 thread, 0.5 A max. Test them with the multimeter before installing
+  them ([Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md#nutrient-solution-tank-float-switches)).
+- **Replaced by:** nothing: they are optional.
+
+### Door switch
+
+- **What for:** so the Power node knows whether the room's door is open, for rules and alerts.
+- **What to look for:** **microwave door switch, NO** (it closes with the plunger pressed in)
+  ([Power › The door](../Nodos/Potencia/README.en.md#the-door-microwave-switch)).
+- **Replaced by:** an NO reed. An NC one works by ticking «Invertir puerta» (Invert door), but a cut wire then reads
+  «closed».
+
+## Camera
+
+### Camera board
+
+- **What for:** a JPEG photo on demand or on a schedule to check on the plant.
+- **What to look for:** one of the boards in the [Camera](../Nodos/Camara/README.en.md#board) table. With the
+  AI-Thinker, also the ESP32-CAM-MB base for flashing it: it has no USB.
+- **Replaced by:** another board, copying a model file with its pins ([Camera](../Nodos/Camara/README.en.md#board)).
+
+## Keep reading
+
+- [Tools](herramientas.en.md).
+- [08 · Buses](../aprender/08-buses.en.md): addresses, and why two identical sensors clash.
+- [All guides](README.en.md).

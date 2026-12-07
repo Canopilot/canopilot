@@ -1,0 +1,241 @@
+# Canopilot potencia: válvula de CO2 con sus protecciones locales (tope por hora en flash, pulso máximo, espera
+# tras reinicio, puerta). Requiere cp-potencia-puerta.yaml, el componente cp_relay y un switch salidaN por puerto.
+# Vars: puertos (lista de opciones del select, CH1..CHn). Sustitución del nodo: co2_pulso_max_ms (valor de fábrica del
+# number «CO2 pulso máximo»; también es el pulso si el number queda fuera de 1-600 s).
+
+globals:
+  - id: co2_cierre_pendiente
+    type: bool
+    initial_value: "false"
+  - id: valvula_abierta     # estado real del relé de la válvula
+    type: bool
+    initial_value: "false"
+  - id: co2_abierta_hora_ms  # tiempo real de válvula abierta en los últimos 60-61 min
+    type: uint32_t
+    initial_value: "0"
+  - id: co2_abierta_desde_ms # desde cuándo cuenta la apertura en curso (se corre en cada tick)
+    type: uint32_t
+    initial_value: "0"
+  - id: co2_cerrada_ms       # tiempo abierto de los pulsos que cerraron desde el último tick
+    type: uint32_t
+    initial_value: "0"
+  # Lo abierto en la última hora, en flash: sobrevive al reinicio. Lo lee el primer tick del interval de 1 s; hasta
+  # entonces la válvula no abre.
+  - id: co2_hora_cargada
+    type: bool
+    initial_value: "false"
+  - id: co2_reinicio_espera
+    type: bool
+    initial_value: "false"
+  - id: co2_reinicio_desde_ms
+    type: uint32_t
+    initial_value: "0"
+  - id: co2_hora_flash
+    type: ESPPreferenceObject
+  - id: co2_hora_guardada_ms # lo último escrito en flash
+    type: uint32_t
+    initial_value: "0"
+
+switch:
+  # Lo que ve el master. No va en el respaldo. No abre con la puerta abierta si «Puerta corta CO2» está
+  # tildado, ni con el tope por hora cumplido, y un ON con la válvula abierta no estira el pulso: el tope corre desde
+  # que abrió.
+  - platform: template
+    id: valvula_co2
+    name: Valvula CO2
+    restore_mode: DISABLED
+    lambda: return id(valvula_abierta);
+    turn_on_action:
+      - if:
+          condition:
+            lambda: |-
+              // Apertura de la válvula: con lo de la última hora ya leído de flash y por debajo del tope.
+              const float tope_s = id(co2_tope_hora).state;
+              return id(co2_hora_cargada) && !id(co2_reinicio_espera) && !id(valvula_abierta) &&
+                     (!id(puerta_corta_co2).state || (id(puerta).has_state() && !id(puerta).state)) &&
+                     std::isfinite(tope_s) && tope_s >= 1.0f && tope_s <= 3600.0f &&
+                     id(co2_abierta_hora_ms) + id(co2_cerrada_ms) < (uint32_t) tope_s * 1000u;
+          then:
+            # Antes de abrir, la reserva en flash: si se reinicia abierta, reserva sólo el pulso máximo
+            # además de lo ya consumido; espera 15 min y conserva el tope de la hora.
+            - lambda: |-
+                // Reserva de la apertura: consumo previo más el pulso máximo; bit alto = apertura sin cerrar.
+                const float pulso_s = id(co2_pulso_max).state;
+                const uint32_t pulso_ms = std::isfinite(pulso_s) && pulso_s >= 1.0f && pulso_s <= 600.0f
+                                              ? (uint32_t) (pulso_s * 1000.0f) : ${co2_pulso_max_ms}u;
+                const uint32_t reserva = 0x80000000u | std::min<uint32_t>(3600000u,
+                    id(co2_abierta_hora_ms) + id(co2_cerrada_ms) + pulso_ms);
+                id(co2_hora_flash).save(&reserva);
+                global_preferences->sync();
+                id(co2_hora_guardada_ms) = reserva;
+            - lambda: |-
+                if (!esphome::cp_relay::valve_write(true)) return;
+                id(co2_cierre_pendiente) = false;
+                id(valvula_abierta) = true;
+                id(co2_abierta_desde_ms) = millis();
+            - if:
+                condition:
+                  lambda: return id(valvula_abierta);
+                then:
+                  - script.execute: cierre_co2
+    turn_off_action:
+      - lambda: |-
+          id(co2_cierre_pendiente) = true;
+          if (!esphome::cp_relay::valve_write(false)) return;
+          id(co2_cierre_pendiente) = false;
+          // Cierre de la válvula: integra el pulso que termina y escribe en flash lo de la última hora (cota de arriba:
+          // lo vencido se descuenta en el próximo tick).
+          if (id(valvula_abierta)) {
+            id(co2_cerrada_ms) += millis() - id(co2_abierta_desde_ms);
+            const uint32_t hora = id(co2_abierta_hora_ms) + id(co2_cerrada_ms);
+            id(co2_hora_flash).save(&hora);
+            global_preferences->sync();
+            id(co2_hora_guardada_ms) = hora;
+          }
+          id(valvula_abierta) = false;
+      - script.stop: cierre_co2
+
+number:
+  # Tope de CO2 por hora: segundos de válvula abierta en cualquier ventana de 60 min. 120 de fábrica; se ajusta desde
+  # la web del master (Equipos › Avanzado del equipo) y sobrevive al reinicio: el interval de 1 s lo escribe en flash
+  # en el tick siguiente al cambio.
+  # Elegilo con el caudal que marca el caudalímetro del regulador (aprender/15-garrafa-regulador-caudal.md).
+  - platform: template
+    id: co2_tope_hora
+    name: CO2 tope por hora
+    entity_category: config
+    unit_of_measurement: s
+    min_value: 1
+    max_value: 3600
+    step: 1
+    initial_value: 120
+    restore_value: true
+    optimistic: true
+    mode: box
+  # Pulso máximo: lo más que queda abierta la válvula por apertura, aunque el master no la cierre. De fábrica
+  # co2_pulso_max_ms; se ajusta igual que el tope y sobrevive al reinicio. Fuera de 1-600 s vale el de fábrica.
+  - platform: template
+    id: co2_pulso_max
+    name: CO2 pulso máximo
+    entity_category: config
+    unit_of_measurement: s
+    min_value: 1
+    max_value: 600
+    step: 1
+    initial_value: ${(co2_pulso_max_ms | int) / 1000}
+    restore_value: true
+    optimistic: true
+    mode: box
+
+script:
+  # Si el master se cae con la válvula abierta, nadie más la cierra: el nodo la cierra a los «CO2 pulso máximo».
+  - id: cierre_co2
+    mode: restart
+    then:
+      - delay: !lambda |-
+          // Duración del pulso: nunca pide más tiempo que el saldo de la hora.
+          const uint32_t tope = (uint32_t) id(co2_tope_hora).state * 1000u;
+          const uint32_t usada = id(co2_abierta_hora_ms) + id(co2_cerrada_ms);
+          const float pulso_s = id(co2_pulso_max).state;
+          const uint32_t pulso_ms = std::isfinite(pulso_s) && pulso_s >= 1.0f && pulso_s <= 600.0f
+                                        ? (uint32_t) (pulso_s * 1000.0f) : ${co2_pulso_max_ms}u;
+          return std::min<uint32_t>(pulso_ms, tope - std::min(tope, usada));
+      - switch.turn_off: valvula_co2
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          if (id(co2_cierre_pendiente)) id(valvula_co2).turn_off();
+          // suma el tiempo real de válvula abierta en 61 baldes de 1 min, así cubre
+          // siempre 60 min o más, y la cierra al llegar a «CO2 tope por hora». En ninguna ventana de 60 min
+          // pasa del tope: el pulso también se acorta al saldo disponible. Sobrevive al reinicio: lo de la última hora va a flash (ver la apertura y el
+          // cierre de valvula_co2). Al volver conserva el consumo en el balde actual; una apertura sin cerrar
+          // agrega sólo el pulso máximo y exige 15 min de espera, sin borrar el consumo de la hora.
+          // Integra el tiempo abierto (cierres y apertura en curso), no el estado en el instante del
+          // tick: muestrear perdía hasta 1 s por pulso.
+          static uint32_t balde_ms[61] = {0};
+          static uint8_t i = 0;
+          static uint32_t inicio = millis();  // arranque del balde i
+          if (!id(co2_hora_cargada)) {
+            id(co2_hora_flash) = global_preferences->make_preference<uint32_t>(fnv1_hash("cp_co2_abierta_hora"));
+            uint32_t guardado = 0;
+            if (id(co2_hora_flash).load(&guardado)) {
+              id(co2_reinicio_espera) = (guardado & 0x80000000u) != 0;
+              id(co2_reinicio_desde_ms) = millis();
+              balde_ms[i] = std::min<uint32_t>(guardado & 0x7fffffffu, 3600000u);
+            }
+            id(co2_hora_guardada_ms) = guardado;
+            id(co2_hora_cargada) = true;
+          }
+          const uint32_t ahora = millis();
+          uint32_t abierta = id(co2_cerrada_ms);
+          id(co2_cerrada_ms) = 0;
+          if (id(valvula_abierta)) {
+            abierta += ahora - id(co2_abierta_desde_ms);  // resta sin signo: soporta la vuelta de millis()
+            id(co2_abierta_desde_ms) = ahora;
+          }
+          balde_ms[i] += abierta;
+          for (uint8_t n = 0; n < 61 && ahora - inicio >= 60000u; n++) {
+            inicio += 60000u;
+            i = (i + 1) % 61;
+            balde_ms[i] = 0;
+          }
+          if (ahora - inicio >= 60000u) inicio = ahora;  // más de 61 min sin correr: ya está todo en 0
+          uint32_t suma = 0;
+          for (uint32_t b : balde_ms) suma += b;
+          id(co2_abierta_hora_ms) = suma;
+          // El bit sobrevive a otro reinicio durante la espera. La deuda de dosis no vence a los 15 min.
+          if (id(co2_reinicio_espera) && ahora - id(co2_reinicio_desde_ms) >= 900000u)
+            id(co2_reinicio_espera) = false;
+          const uint32_t persistir = suma | (id(co2_reinicio_espera) ? 0x80000000u : 0u);
+          // Con la válvula cerrada, cada cambio va a flash; abierta, queda la reserva que escribió la apertura.
+          if (!id(valvula_abierta) && persistir != id(co2_hora_guardada_ms)) {
+            id(co2_hora_flash).save(&persistir);
+            global_preferences->sync();
+            id(co2_hora_guardada_ms) = persistir;
+          }
+          // Un tope fuera de 1-3600 s (el number no deja escribirlo) no deja abrir. Un cambio desde la web va a flash
+          // acá: el number lo deja pendiente hasta el sync de cada minuto.
+          const float tope_s = id(co2_tope_hora).state;
+          static float tope_escrito = NAN;
+          const float pulso_s = id(co2_pulso_max).state;
+          static float pulso_escrito = NAN;
+          if ((std::isfinite(tope_s) && tope_s != tope_escrito) || (std::isfinite(pulso_s) && pulso_s != pulso_escrito)) {
+            global_preferences->sync();
+            tope_escrito = tope_s;
+            pulso_escrito = pulso_s;
+          }
+          const uint32_t tope_ms = std::isfinite(tope_s) && tope_s >= 1.0f && tope_s <= 3600.0f ? (uint32_t) tope_s * 1000u : 0u;
+          if (id(valvula_abierta) && suma >= tope_ms) id(valvula_co2).turn_off();
+          // Con «Puerta corta CO2»: puerta abierta cierra la válvula y avisa una vez por apertura (la apertura se niega en
+          // valvula_co2). Sin la tilde, la puerta no toca la válvula.
+          static bool puerta_antes = false;
+          const bool puerta_ahora = id(puerta_corta_co2).state && id(puerta).state;
+          if (puerta_ahora && !puerta_antes) ESP_LOGW("potencia", "Puerta abierta: CO2 bloqueado; la válvula cierra");
+          puerta_antes = puerta_ahora;
+          if (puerta_ahora && id(valvula_abierta)) id(valvula_co2).turn_off();
+
+sensor:
+  # Visible en los datos: con el caudal del regulador da los litros por hora.
+  - platform: template
+    name: CO2 valvula ultima hora
+    unit_of_measurement: s
+    accuracy_decimals: 0
+    update_interval: 60s
+    lambda: return id(co2_abierta_hora_ms) / 1000.0f;
+
+select:
+  - platform: template
+    id: puerto_valvula_co2
+    name: Puerto de la válvula CO2
+    entity_category: config
+    options: ${puertos}
+    update_interval: 1s
+    lambda: return std::string("CH") + std::to_string(esphome::cp_relay::valve_port());
+    set_action:
+      - switch.turn_off: valvula_co2
+      - lambda: |-
+          if (id(valvula_abierta)) return;  // I2C falló: conserva el puerto anterior.
+          const uint8_t port = static_cast<uint8_t>(atoi(x.c_str() + 2));
+          esphome::cp_relay::select_valve(port);

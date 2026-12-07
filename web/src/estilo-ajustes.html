@@ -1,0 +1,16 @@
+<style>
+/* Campo de clave con "Ver": el input va en la columna 1 y el botón al lado; el rótulo y el error ocupan la fila entera. */
+.con-ver{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s2);align-items:center}
+.con-ver>label,.con-ver>.nota{grid-column:1/-1}
+/* Telegram: los pasos, la busqueda del chat y sus errores; el diagnostico y el resumen del respaldo. */
+.tg-pasos{margin:0 0 var(--s3);padding-left:20px;font-size:var(--t-ayuda);line-height:1.5}
+.tg-busqueda{margin:var(--s3) 0;padding:var(--s3);border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface-soft)}
+.tg-busqueda p{margin:0 0 var(--s2)}
+.tg-chats{flex-wrap:wrap}
+.tg-error{color:var(--ink)}
+.tg-a-mano{margin:var(--s2) 0}
+.diagnostico-texto{white-space:pre-wrap;word-break:break-word;max-height:40vh;overflow:auto;font:var(--t-ayuda)/1.45 var(--fm);margin:var(--s2) 0 0}
+.resumen-respaldo{margin:var(--s3) 0}
+.resumen-respaldo p{margin:0 0 var(--s2)}
+.lista-respaldo{margin:0 0 var(--s2);padding-left:20px}
+</style>

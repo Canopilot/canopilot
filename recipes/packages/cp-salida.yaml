@@ -1,0 +1,247 @@
+# Canopilot — una salida de relé con protecciones propias (Salida N). Se instancia una vez por salida:
+#   packages:
+#     salida1: !include {file: packages/cp-salida.yaml, vars: {n: 1, pin: GPIO16, min_prendido: 300, ...}}
+# Vars: n, pin, min_prendido, min_apagado, max_prendido, descanso (segundos, valores de fábrica) y piso (segundos:
+# piso inicial de "min apagado"; 180 conserva un compresor de firmware anterior, 0 en una salida libre).
+# pin acepta GPIO16 o un mapping completo (la sustitución conserva el tipo YAML):
+#   pin: {pca9554: reles, number: 5, inverted: false}
+# nc define el contacto inicial (false = NA). escritura recibe energized (bobina), y confirma la escritura.
+# Requiere el componente cp_relay local y la válvula protegida del nodo Potencia.
+# El master escribe "piso apagado" según el rol: 180 aplica 300/300/0/900 s; 0 los quita.
+# El piso y los tiempos se restauran en el nodo: valen aunque el master o la WiFi se caigan.
+# El cruce entre ellas se aplica al usarlas: el tope de marcha, si hay, no baja del mínimo prendido.
+# Lo que desgasta un compresor son los arranques: al llegar al tope de marcha se descansa "descanso".
+# La marcha se acumula entre encendidos y se borra sólo tras "descanso" seguido apagada: un OFF/ON no lo saltea.
+# GPIO no devuelve confirmación; en un PCA9554, escritura se reemplaza por una escritura con resultado
+# (write_output_mask): si la escritura falla, el estado no cambia, la orden queda pendiente y se reintenta en el
+# próximo tick. La confirmación del bus no prueba el estado mecánico del contacto.
+defaults:
+  nc: "false"
+  lampara: "false"
+  lampara_inicial: "true"   # con lampara: true, si arranca dentro del grupo (false = se suma desde el master)
+  valvula: "false"          # true en una sola salida: puerto de fábrica de la válvula de CO2 (si no, CH7)
+  escritura: "return id(salida${n}_rele).write_gpio(energized);"
+  apagar: "return id(salida${n}_rele).common_write(false);"
+  prender: "return id(salida${n}_rele).common_write(true);"
+
+globals:
+  - id: salida${n}_revision
+    type: uint32_t
+    initial_value: "0"
+  - id: salida${n}_prendida      # estado real del relé
+    type: bool
+    initial_value: "false"
+  - id: salida${n}_en_estado_ms  # tiempo real en el estado actual del relé; cuenta desde que arrancó el ESP32
+    type: uint32_t
+    initial_value: "0"
+  - id: salida${n}_ultimo_ms
+    type: uint32_t
+    initial_value: "0"
+  - id: salida${n}_rafaga_ms    # marcha acumulada; sólo se borra tras descanso seguido apagada
+    type: uint32_t
+    initial_value: "0"
+  # El último apagado fue por el tope de marcha. Sobrevive a un reinicio, salvo uno en el primer minuto
+  # del descanso (ESPHome escribe la flash cada 60 s): ahí vale el mínimo apagado.
+  - id: salida${n}_descansando
+    type: bool
+    restore_value: true
+    initial_value: "false"
+
+# El relé físico es un componente sin endpoint REST: las órdenes pasan por Salida N o Valvula CO2.
+cp_relay:
+  - id: salida${n}_rele
+    channel: ${n}
+    default_nc: ${nc}
+    lamp: ${lampara}
+    lamp_default: ${lampara_inicial}
+    valve_default: ${valvula}
+    pin: ${pin}
+    write: ${escritura}
+
+number:
+  - platform: template
+    id: salida${n}_piso_apagado
+    name: Salida ${n} piso apagado
+    entity_category: config
+    unit_of_measurement: s
+    min_value: 0
+    max_value: 180
+    step: 180
+    initial_value: ${piso}
+    restore_value: true
+    optimistic: true
+    mode: box
+    set_action:
+      - lambda: |-
+          // Un solo pedido aplica el perfil completo; restaurarlo no pisa los ajustes del usuario.
+          const bool compresor = x > 0;
+          // Sin helper: ESPHome reescribe id(x).make_call() a x->make_call(); un id(x) suelto es un puntero.
+          auto c_min_prendido = id(salida${n}_min_prendido).make_call();
+          c_min_prendido.set_value(compresor ? 300 : 0);
+          c_min_prendido.perform();
+          auto c_min_apagado = id(salida${n}_min_apagado).make_call();
+          c_min_apagado.set_value(compresor ? 300 : 0);
+          c_min_apagado.perform();
+          auto c_max_prendido = id(salida${n}_max_prendido).make_call();
+          c_max_prendido.set_value(0);
+          c_max_prendido.perform();
+          auto c_descanso = id(salida${n}_descanso).make_call();
+          c_descanso.set_value(compresor ? 900 : 0);
+          c_descanso.perform();
+  - platform: template
+    id: salida${n}_min_apagado
+    name: Salida ${n} min apagado
+    entity_category: config
+    unit_of_measurement: s
+    min_value: 0  # El piso depende del rol guardado, no del canal.
+    max_value: 7200
+    step: 1
+    initial_value: ${min_apagado}  # también después de un corte
+    restore_value: true
+    optimistic: true
+    mode: box
+  - platform: template
+    id: salida${n}_min_prendido
+    name: Salida ${n} min prendido
+    entity_category: config
+    unit_of_measurement: s
+    min_value: 0
+    max_value: 7200
+    step: 1
+    initial_value: ${min_prendido}
+    restore_value: true
+    optimistic: true
+    mode: box
+  # Tope de marcha acumulada: 0 = sin tope; cada encendido conserva su mínimo prendido.
+  - platform: template
+    id: salida${n}_max_prendido
+    name: Salida ${n} max prendido
+    entity_category: config
+    unit_of_measurement: s
+    min_value: 0
+    max_value: 86400
+    step: 1
+    initial_value: ${max_prendido}
+    restore_value: true
+    optimistic: true
+    mode: box
+  - platform: template
+    id: salida${n}_descanso
+    name: Salida ${n} descanso
+    entity_category: config
+    unit_of_measurement: s
+    min_value: 0
+    max_value: 7200
+    step: 1
+    initial_value: ${descanso}
+    restore_value: true
+    optimistic: true
+    mode: box
+
+switch:
+  - platform: template
+    id: salida${n}_nc
+    name: Salida ${n} NC
+    entity_category: config
+    restore_mode: DISABLED  # cp_relay restaura antes de habilitar el GPIO.
+    lambda: return id(salida${n}_rele).is_nc();
+    turn_on_action:
+      - lambda: |-
+          if (id(salida${n}_rele).is_valve()) id(valvula_co2).turn_off();
+          if (id(salida${n}_rele).is_valve() && id(valvula_abierta)) return;
+          id(salida${n}_rele).set_nc(true);
+    turn_off_action:
+      - lambda: |-
+          if (id(salida${n}_rele).is_valve()) id(valvula_co2).turn_off();
+          if (id(salida${n}_rele).is_valve() && id(valvula_abierta)) return;
+          id(salida${n}_rele).set_nc(false);
+  # Lo que ve el master. Guarda el pedido y muestra el estado real del relé: si el pedido llega
+  # antes de cumplir el mínimo, el relé lo sigue cuando se cumple.
+  - platform: template
+    id: salida${n}
+    name: Salida ${n}
+    restore_mode: DISABLED
+    lambda: return !id(salida${n}_rele).is_reserved() && id(salida${n}_rele).is_on();
+    turn_on_action:
+      - lambda: id(salida${n}_rele).request(true);
+    turn_off_action:
+      - lambda: id(salida${n}_rele).request(false);
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          // Tiempo real, no ticks: si el loop se atrasa, el intervalo no cuenta de menos.
+          const uint32_t ahora = millis();
+          const uint32_t dt = ahora - id(salida${n}_ultimo_ms);  // resta sin signo: soporta la vuelta de millis()
+          id(salida${n}_ultimo_ms) = ahora;
+          static bool apagado_pendiente = false;
+          if (id(salida${n}_rele).is_reserved()) {
+            apagado_pendiente = false;
+            id(salida${n}_prendida) = false;
+            id(salida${n}_en_estado_ms) = 0;
+            return;
+          }
+          // Un cambio NC o de dueño fuerza OFF sin esperar el mínimo de marcha.
+          const bool cambio = id(salida${n}_revision) != id(salida${n}_rele).revision() ||
+                              id(salida${n}_prendida) != id(salida${n}_rele).is_on();
+          if (cambio) {
+            id(salida${n}_revision) = id(salida${n}_rele).revision();
+            apagado_pendiente = false;
+            id(salida${n}_prendida) = id(salida${n}_rele).is_on();
+            id(salida${n}_en_estado_ms) = 0;
+          }
+          uint32_t &t = id(salida${n}_en_estado_ms);
+          if (!cambio) t += std::min<uint32_t>(dt, 4000000000u - t);  // no acorta el mínimo tras reconfigurar
+          // Un valor cruzado no rompe la salida: el piso guardado sigue al rol, no al canal.
+          // NumberCall no impone step; restaurar un number tampoco valida su rango.
+          // No convertir NaN/inf/negativos a entero. Ante una falla se conserva el último valor válido
+          // (o el de fábrica), se bloquea ON y se corta al cumplir el mínimo prendido válido.
+          static uint32_t ultimo_min_prendido = ${min_prendido} * 1000u;
+          static uint32_t ultimo_max_prendido = ${max_prendido} * 1000u;
+          static uint32_t ultimo_min_apagado = ${min_apagado} * 1000u;
+          static uint32_t ultimo_descanso = ${descanso} * 1000u;
+          static uint32_t ultimo_piso = ${piso} * 1000u;
+          bool ajustes_validos = true;
+          auto tiempo = [&](float valor, float maximo, uint32_t &ultimo) -> uint32_t {
+            if (std::isfinite(valor) && valor >= 0.0f && valor <= maximo) {
+              ultimo = (uint32_t) std::ceil((double) valor * 1000.0);  // nunca acorta un mínimo fraccionario
+            } else {
+              ajustes_validos = false;
+            }
+            return ultimo;
+          };
+          const uint32_t min_prendido = tiempo(id(salida${n}_min_prendido).state, 7200.0f, ultimo_min_prendido);
+          uint32_t max_prendido = tiempo(id(salida${n}_max_prendido).state, 86400.0f, ultimo_max_prendido);
+          if (max_prendido > 0 && max_prendido < min_prendido) max_prendido = min_prendido;
+          const uint32_t piso = tiempo(id(salida${n}_piso_apagado).state, 180.0f, ultimo_piso) > 0 ? 180000u : 0u;
+          const uint32_t min_apagado = std::max<uint32_t>(piso, tiempo(id(salida${n}_min_apagado).state, 7200.0f, ultimo_min_apagado));
+          const uint32_t descanso = tiempo(id(salida${n}_descanso).state, 7200.0f, ultimo_descanso);
+          uint32_t &rafaga = id(salida${n}_rafaga_ms);
+          if (id(salida${n}_prendida)) {
+            rafaga += std::min<uint32_t>(dt, 4000000000u - rafaga);
+            const bool tope = max_prendido > 0 && rafaga >= max_prendido;
+            if (apagado_pendiente || ((!ajustes_validos || !id(salida${n}_rele).requested() || tope) && t >= min_prendido)) {
+              apagado_pendiente = true;
+              const bool apagada = [&]() -> bool { ${apagar} }();
+              if (!apagada) return;  // conserva ON y reintenta aunque llegue otro pedido ON
+              apagado_pendiente = false;
+              id(salida${n}_prendida) = false;
+              id(salida${n}_descansando) = tope;  // llegó al tope: descansa aunque ya no lo pidan
+              t = 0;
+            }
+          } else {
+            if (t >= descanso) {
+              rafaga = 0;
+              id(salida${n}_descansando) = false;
+            }
+            uint32_t espera = min_apagado;
+            if (id(salida${n}_descansando) && descanso > espera) espera = descanso;
+            if (ajustes_validos && id(salida${n}_rele).requested() && t >= espera) {
+              const bool prendida = [&]() -> bool { ${prender} }();
+              if (!prendida) return;  // conserva OFF y reintenta en el próximo tick mientras siga pedida
+              id(salida${n}_prendida) = true;
+              id(salida${n}_descansando) = false;
+              t = 0;
+            }
+          }

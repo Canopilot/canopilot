@@ -1,0 +1,2207 @@
+{
+ "get": {
+  "alerts": {
+   "active": [],
+   "history": [],
+   "capacity": 128,
+   "watch": [
+    {
+     "id": "temp_high",
+     "state": "off"
+    },
+    {
+     "id": "temp_low",
+     "state": "off"
+    },
+    {
+     "id": "rh_high",
+     "state": "on"
+    },
+    {
+     "id": "temp_relative",
+     "state": "on"
+    },
+    {
+     "id": "rh_relative",
+     "state": "on"
+    },
+    {
+     "id": "co2_relative",
+     "state": "on"
+    },
+    {
+     "id": "light_night",
+     "state": "on"
+    },
+    {
+     "id": "no_reading",
+     "state": "on"
+    },
+    {
+     "id": "manual_long",
+     "state": "on"
+    },
+    {
+     "id": "duty_high",
+     "state": "on"
+    },
+    {
+     "id": "co2_no_rise",
+     "state": "on"
+    },
+    {
+     "id": "device_silent",
+     "state": "on"
+    },
+    {
+     "id": "failures",
+     "state": "on"
+    }
+   ],
+   "notify": {
+    "telegram": false,
+    "failed": false,
+    "local_only": []
+   },
+   "controls": [
+    {
+     "id": "co2_guard",
+     "armed": true,
+     "outputs": [
+      "potencia/co2"
+     ],
+     "last": null
+    }
+   ]
+  },
+  "alerts?history=0": {
+   "active": [],
+   "capacity": 128,
+   "watch": [
+    {
+     "id": "temp_high",
+     "state": "off"
+    },
+    {
+     "id": "temp_low",
+     "state": "off"
+    },
+    {
+     "id": "rh_high",
+     "state": "on"
+    },
+    {
+     "id": "temp_relative",
+     "state": "on"
+    },
+    {
+     "id": "rh_relative",
+     "state": "on"
+    },
+    {
+     "id": "co2_relative",
+     "state": "on"
+    },
+    {
+     "id": "light_night",
+     "state": "on"
+    },
+    {
+     "id": "no_reading",
+     "state": "on"
+    },
+    {
+     "id": "manual_long",
+     "state": "on"
+    },
+    {
+     "id": "duty_high",
+     "state": "on"
+    },
+    {
+     "id": "co2_no_rise",
+     "state": "on"
+    },
+    {
+     "id": "device_silent",
+     "state": "on"
+    },
+    {
+     "id": "failures",
+     "state": "on"
+    }
+   ],
+   "notify": {
+    "telegram": false,
+    "failed": false,
+    "local_only": []
+   },
+   "controls": [
+    {
+     "id": "co2_guard",
+     "armed": true,
+     "outputs": [
+      "potencia/co2"
+     ],
+     "last": null
+    }
+   ]
+  },
+  "cameras": [],
+  "cameras/photo-ids": [],
+  "controllers": {
+   "controllers": [
+    {
+     "id": "hr",
+     "name": "",
+     "variable": "rh",
+     "source": {
+      "op": "single",
+      "points": [
+       "clima"
+      ]
+     },
+     "targets": [],
+     "band": 5,
+     "outputs": [
+      {
+       "role": "deshumidificador",
+       "direction": "lowers"
+      }
+     ],
+     "enabled": true,
+     "pulse_s": 5,
+     "pulse_max_s": 0,
+     "wait_s": 120,
+     "today": {
+      "day_in": 0,
+      "day_total": 0,
+      "night_in": 0,
+      "night_total": 0
+     }
+    },
+    {
+     "id": "co2",
+     "name": "",
+     "variable": "co2",
+     "source": {
+      "op": "single",
+      "points": [
+       "clima"
+      ]
+     },
+     "targets": [
+      {
+       "phase": "vege",
+       "day": 1200,
+       "night": 1200
+      }
+     ],
+     "band": 100,
+     "outputs": [
+      {
+       "role": "co2_valvula",
+       "direction": "raises"
+      }
+     ],
+     "enabled": true,
+     "pulse_s": 5,
+     "pulse_max_s": 12,
+     "wait_s": 45,
+     "co2_night": false,
+     "today": {
+      "day_in": 0,
+      "day_total": 2,
+      "night_in": 0,
+      "night_total": 0
+     }
+    },
+    {
+     "id": "temp",
+     "name": "",
+     "variable": "temp",
+     "source": {
+      "op": "single",
+      "points": [
+       "clima"
+      ]
+     },
+     "targets": [],
+     "band": 2,
+     "band_piso": true,
+     "outputs": [],
+     "enabled": true,
+     "pulse_s": 5,
+     "pulse_max_s": 0,
+     "wait_s": 120,
+     "today": {
+      "day_in": 2,
+      "day_total": 2,
+      "night_in": 0,
+      "night_total": 0
+     }
+    },
+    {
+     "id": "vpd",
+     "name": "",
+     "variable": "vpd",
+     "source": {
+      "op": "single",
+      "points": [
+       "clima"
+      ]
+     },
+     "targets": [],
+     "band": 0.2,
+     "outputs": [],
+     "enabled": true,
+     "pulse_s": 5,
+     "pulse_max_s": 0,
+     "wait_s": 120,
+     "today": {
+      "day_in": 0,
+      "day_total": 2,
+      "night_in": 0,
+      "night_total": 0
+     }
+    }
+   ]
+  },
+  "cycle/archive": {
+   "ciclos": []
+  },
+  "data": {
+   "keys": [
+    "clima/co2",
+    "clima/rh",
+    "clima/temp",
+    "clima/vpd",
+    "clima1/bh1750_23/lux",
+    "clima1/scd4x_62/co2",
+    "clima1/sht4x_44/rh",
+    "clima1/sht4x_44/temp",
+    "clima1/sht4x_44/vpd",
+    "clima2/bh1750_23/lux",
+    "clima2/sht4x_44/rh",
+    "clima2/sht4x_44/temp",
+    "clima2/sht4x_44/vpd",
+    "riego/flujo"
+   ],
+   "catalog": [
+    {
+     "key": "clima1/sht4x_44/temp",
+     "point": "clima1/sht4x_44",
+     "variable": "temp",
+     "label": "",
+     "unit": "°C"
+    },
+    {
+     "key": "clima1/sht4x_44/rh",
+     "point": "clima1/sht4x_44",
+     "variable": "rh",
+     "label": "",
+     "unit": "%"
+    },
+    {
+     "key": "clima1/scd4x_62/co2",
+     "point": "clima1/scd4x_62",
+     "variable": "co2",
+     "label": "",
+     "unit": "ppm"
+    },
+    {
+     "key": "clima1/bh1750_23/lux",
+     "point": "clima1/bh1750_23",
+     "variable": "lux",
+     "label": "",
+     "unit": "lx"
+    },
+    {
+     "key": "clima2/sht4x_44/temp",
+     "point": "clima2/sht4x_44",
+     "variable": "temp",
+     "label": "",
+     "unit": "°C"
+    },
+    {
+     "key": "clima2/sht4x_44/rh",
+     "point": "clima2/sht4x_44",
+     "variable": "rh",
+     "label": "",
+     "unit": "%"
+    },
+    {
+     "key": "clima2/bh1750_23/lux",
+     "point": "clima2/bh1750_23",
+     "variable": "lux",
+     "label": "",
+     "unit": "lx"
+    }
+   ]
+  },
+  "devices": {
+   "devices": [
+    {
+     "id": "clima1",
+     "driver": "esphome",
+     "host": "192.0.2.21",
+     "port": 80,
+     "name": "",
+     "cp_node": true,
+     "status": "confirmed",
+     "room": "cuarto",
+     "kind": "clima",
+     "known_project": "canopilot.sim",
+     "links": [
+      {
+       "entity": "sensor/Temperatura clima_sht4x_44",
+       "key": "clima1/sht4x_44/temp",
+       "role": "",
+       "apagar_sin_dueno": true,
+       "dimmable": true,
+       "no_use": false,
+       "present": true
+      },
+      {
+       "entity": "sensor/Humedad clima_sht4x_44",
+       "key": "clima1/sht4x_44/rh",
+       "role": "",
+       "apagar_sin_dueno": true,
+       "dimmable": true,
+       "no_use": false,
+       "present": true
+      },
+      {
+       "entity": "sensor/CO2 clima_scd4x_62",
+       "key": "clima1/scd4x_62/co2",
+       "role": "",
+       "apagar_sin_dueno": true,
+       "dimmable": true,
+       "no_use": false,
+       "present": true
+      },
+      {
+       "entity": "sensor/Luz clima_bh1750_23",
+       "key": "clima1/bh1750_23/lux",
+       "role": "",
+       "apagar_sin_dueno": true,
+       "dimmable": true,
+       "no_use": false,
+       "present": true
+      }
+     ],
+     "seen": [
+      "sensor/Temperatura clima_sht4x_44",
+      "sensor/Humedad clima_sht4x_44",
+      "sensor/Luz clima_bh1750_23",
+      "sensor/CO2 clima_scd4x_62",
+      "binary_sensor/Alarma CO2"
+     ],
+     "units": {
+      "sensor/CO2 clima_scd4x_62": "ppm",
+      "sensor/Humedad clima_sht4x_44": "%",
+      "sensor/Luz clima_bh1750_23": "lx",
+      "sensor/Temperatura clima_sht4x_44": "°C"
+     },
+     "auth": false,
+     "user": "",
+     "inventory": {
+      "known": true,
+      "collecting": false,
+      "truncated": false,
+      "added": [
+       "binary_sensor/Alarma CO2"
+      ],
+      "missing": [],
+      "new_outputs": []
+     },
+     "remove_impact": {
+      "signals": [
+       "clima1/sht4x_44/temp",
+       "clima1/sht4x_44/rh",
+       "clima1/scd4x_62/co2",
+       "clima1/bh1750_23/lux"
+      ],
+      "outputs": [],
+      "virtuals": [
+       "clima"
+      ],
+      "tasks": [],
+      "shortcuts": []
+     },
+     "display_name": "Clima 1",
+     "contact": "responding",
+     "ip": "192.0.2.21",
+     "silent": false,
+     "watch_paused": false,
+     "watch_pause_until": 0,
+     "last_seen_age_s": 1,
+     "last_seen_epoch": 1796667310,
+     "rssi_age_s": null,
+     "rssi_dbm": null,
+     "uptime_s": null,
+     "chip_temp_c": null,
+     "reset_reason": null,
+     "restarts": [],
+     "restarts_hour": 0,
+     "firmware": {
+      "project": "canopilot.sim",
+      "version": "dev",
+      "esphome": "sim",
+      "known_project": "canopilot.sim",
+      "built": 1790000000
+     },
+     "settings": [],
+     "admitted_roles": {
+      "sensor/Temperatura clima_sht4x_44": {
+       "": []
+      },
+      "sensor/Humedad clima_sht4x_44": {
+       "": []
+      },
+      "sensor/Luz clima_bh1750_23": {
+       "": [
+        "luz_sensor"
+       ]
+      },
+      "sensor/CO2 clima_scd4x_62": {
+       "": []
+      },
+      "binary_sensor/Alarma CO2": {
+       "": [
+        "puerta",
+        "falla",
+        "flujo"
+       ]
+      }
+     },
+     "diagnostics": []
+    },
+    {
+     "id": "clima2",
+     "driver": "esphome",
+     "host": "192.0.2.22",
+     "port": 80,
+     "name": "",
+     "cp_node": true,
+     "status": "confirmed",
+     "room": "cuarto",
+     "kind": "clima",
+     "known_project": "canopilot.sim",
+     "links": [
+      {
+       "entity": "sensor/Temperatura clima_sht4x_44",
+       "key": "clima2/sht4x_44/temp",
+       "role": "",
+       "apagar_sin_dueno": true,
+       "dimmable": true,
+       "no_use": false,
+       "present": true
+      },
+      {
+       "entity": "sensor/Humedad clima_sht4x_44",
+       "key": "clima2/sht4x_44/rh",
+       "role": "",
+       "apagar_sin_dueno": true,
+       "dimmable": true,
+       "no_use": false,
+       "present": true
+      },
+      {
+       "entity": "sensor/Luz clima_bh1750_23",
+       "key": "clima2/bh1750_23/lux",
+       "role": "",
+       "apagar_sin_dueno": true,
+       "dimmable": true,
+       "no_use": false,
+       "present": true
+      }
+     ],
+     "seen": [
+      "sensor/Temperatura clima_sht4x_44",
+      "sensor/Humedad clima_sht4x_44",
+      "sensor/Luz clima_bh1750_23"
+     ],
+     "units": {
+      "sensor/Humedad clima_sht4x_44": "%",
+      "sensor/Luz clima_bh1750_23": "lx",
+      "sensor/Temperatura clima_sht4x_44": "°C"
+     },
+     "auth": false,
+     "user": "",
+     "inventory": {
+      "known": true,
+      "collecting": false,
+      "truncated": false,
+      "added": [],
+      "missing": [],
+      "new_outputs": []
+     },
+     "remove_impact": {
+      "signals": [
+       "clima2/sht4x_44/temp",
+       "clima2/sht4x_44/rh",
+       "clima2/bh1750_23/lux"
+      ],
+      "outputs": [],
+      "virtuals": [
+       "clima"
+      ],
+      "tasks": [],
+      "shortcuts": []
+     },
+     "display_name": "Clima 2",
+     "contact": "responding",
+     "ip": "192.0.2.22",
+     "silent": false,
+     "watch_paused": false,
+     "watch_pause_until": 0,
+     "last_seen_age_s": 1,
+     "last_seen_epoch": 1796667310,
+     "rssi_age_s": null,
+     "rssi_dbm": null,
+     "uptime_s": null,
+     "chip_temp_c": null,
+     "reset_reason": null,
+     "restarts": [],
+     "restarts_hour": 0,
+     "firmware": {
+      "project": "canopilot.sim",
+      "version": "dev",
+      "esphome": "sim",
+      "known_project": "canopilot.sim",
+      "built": 1790000000
+     },
+     "settings": [],
+     "admitted_roles": {
+      "sensor/Temperatura clima_sht4x_44": {
+       "": []
+      },
+      "sensor/Humedad clima_sht4x_44": {
+       "": []
+      },
+      "sensor/Luz clima_bh1750_23": {
+       "": [
+        "luz_sensor"
+       ]
+      }
+     },
+     "diagnostics": []
+    },
+    {
+     "id": "potencia",
+     "driver": "esphome",
+     "host": "192.0.2.23",
+     "port": 80,
+     "name": "",
+     "cp_node": true,
+     "status": "confirmed",
+     "room": "cuarto",
+     "kind": "potencia",
+     "known_project": "canopilot.sim",
+     "links": [
+      {
+       "entity": "switch/Salida 1",
+       "key": "potencia/deshumidificador",
+       "role": "deshumidificador",
+       "apagar_sin_dueno": true,
+       "dimmable": true,
+       "no_use": false,
+       "present": true
+      },
+      {
+       "entity": "switch/Valvula CO2",
+       "key": "potencia/co2",
+       "role": "co2_valvula",
+       "apagar_sin_dueno": true,
+       "dimmable": true,
+       "no_use": false,
+       "present": true
+      },
+      {
+       "entity": "light/Luces dim",
+       "key": "potencia/luces",
+       "role": "luz",
+       "apagar_sin_dueno": true,
+       "dimmable": true,
+       "no_use": false,
+       "present": true,
+       "warning": "no_power_relay"
+      }
+     ],
+     "seen": [
+      "switch/Salida 1",
+      "switch/Salida 2",
+      "switch/Valvula CO2",
+      "light/Luces dim",
+      "climate/Aire"
+     ],
+     "units": {},
+     "auth": false,
+     "user": "",
+     "inventory": {
+      "known": true,
+      "collecting": false,
+      "truncated": false,
+      "added": [
+       "switch/Salida 2",
+       "climate/Aire"
+      ],
+      "missing": [],
+      "new_outputs": [
+       "switch/Salida 2",
+       "climate/Aire"
+      ]
+     },
+     "remove_impact": {
+      "signals": [],
+      "outputs": [
+       "potencia/deshumidificador",
+       "potencia/co2",
+       "potencia/luces"
+      ],
+      "virtuals": [],
+      "tasks": [],
+      "shortcuts": [
+       {
+        "id": "presencia",
+        "name": "Estoy en el cuarto"
+       },
+       {
+        "id": "fumigar",
+        "name": "Fumigar"
+       }
+      ]
+     },
+     "display_name": "Potencia",
+     "contact": "responding",
+     "ip": "192.0.2.23",
+     "silent": false,
+     "watch_paused": false,
+     "watch_pause_until": 0,
+     "last_seen_age_s": 1,
+     "last_seen_epoch": 1796667310,
+     "rssi_age_s": null,
+     "rssi_dbm": null,
+     "uptime_s": null,
+     "chip_temp_c": null,
+     "reset_reason": null,
+     "restarts": [],
+     "restarts_hour": 0,
+     "firmware": {
+      "project": "canopilot.sim",
+      "version": "dev",
+      "esphome": "sim",
+      "known_project": "canopilot.sim",
+      "built": 1790000000
+     },
+     "settings": [
+      {
+       "entity": "number/CO2 pulso máximo",
+       "name": "CO2 pulso máximo",
+       "value": 30,
+       "unit": "s",
+       "min": 1,
+       "max": 600,
+       "step": 1,
+       "config": true,
+       "kind": "number"
+      },
+      {
+       "entity": "number/CO2 tope por hora",
+       "name": "CO2 tope por hora",
+       "value": 120,
+       "unit": "s",
+       "min": 1,
+       "max": 3600,
+       "step": 1,
+       "config": true,
+       "kind": "number"
+      },
+      {
+       "entity": "number/Rampa luces",
+       "name": "Rampa luces",
+       "value": 60,
+       "unit": "s",
+       "min": 5,
+       "max": 3600,
+       "step": 1,
+       "config": true,
+       "kind": "number"
+      },
+      {
+       "entity": "number/Salida 1 descanso",
+       "name": "Salida 1 descanso",
+       "value": 900,
+       "unit": "s",
+       "min": 0,
+       "max": 7200,
+       "step": 1,
+       "config": true,
+       "kind": "number"
+      },
+      {
+       "entity": "number/Salida 1 max prendido",
+       "name": "Salida 1 max prendido",
+       "value": 0,
+       "unit": "s",
+       "min": 0,
+       "max": 86400,
+       "step": 1,
+       "config": true,
+       "kind": "number"
+      },
+      {
+       "entity": "number/Salida 1 min apagado",
+       "name": "Salida 1 min apagado",
+       "value": 300,
+       "unit": "s",
+       "min": 180,
+       "max": 7200,
+       "step": 1,
+       "config": true,
+       "kind": "number"
+      },
+      {
+       "entity": "number/Salida 1 min prendido",
+       "name": "Salida 1 min prendido",
+       "value": 300,
+       "unit": "s",
+       "min": 0,
+       "max": 7200,
+       "step": 1,
+       "config": true,
+       "kind": "number"
+      },
+      {
+       "entity": "number/Salida 2 descanso",
+       "name": "Salida 2 descanso",
+       "value": 0,
+       "unit": "s",
+       "min": 0,
+       "max": 7200,
+       "step": 1,
+       "config": true,
+       "kind": "number"
+      },
+      {
+       "entity": "number/Salida 2 max prendido",
+       "name": "Salida 2 max prendido",
+       "value": 0,
+       "unit": "s",
+       "min": 0,
+       "max": 86400,
+       "step": 1,
+       "config": true,
+       "kind": "number"
+      },
+      {
+       "entity": "number/Salida 2 min apagado",
+       "name": "Salida 2 min apagado",
+       "value": 0,
+       "unit": "s",
+       "min": 0,
+       "max": 7200,
+       "step": 1,
+       "config": true,
+       "kind": "number"
+      },
+      {
+       "entity": "number/Salida 2 min prendido",
+       "name": "Salida 2 min prendido",
+       "value": 0,
+       "unit": "s",
+       "min": 0,
+       "max": 7200,
+       "step": 1,
+       "config": true,
+       "kind": "number"
+      }
+     ],
+     "admitted_roles": {
+      "switch/Salida 1": {
+       "potencia": [
+        "luz",
+        "deshumidificador",
+        "humidificador",
+        "calefactor",
+        "extractor",
+        "ventilador",
+        "otro"
+       ]
+      },
+      "switch/Salida 2": {
+       "potencia": [
+        "luz",
+        "deshumidificador",
+        "humidificador",
+        "calefactor",
+        "extractor",
+        "ventilador",
+        "otro"
+       ]
+      },
+      "switch/Valvula CO2": {
+       "potencia": [
+        "co2_valvula"
+       ]
+      },
+      "light/Luces dim": {
+       "potencia": [
+        "luz",
+        "otro"
+       ]
+      },
+      "climate/Aire": {
+       "potencia": [
+        "luz",
+        "deshumidificador",
+        "humidificador",
+        "aire",
+        "calefactor",
+        "extractor",
+        "ventilador",
+        "otro"
+       ]
+      }
+     },
+     "diagnostics": []
+    },
+    {
+     "id": "riego",
+     "driver": "esphome",
+     "host": "192.0.2.24",
+     "port": 80,
+     "name": "",
+     "cp_node": true,
+     "status": "confirmed",
+     "room": "cuarto",
+     "kind": "riego",
+     "known_project": "canopilot.sim",
+     "links": [
+      {
+       "entity": "switch/Bomba",
+       "key": "riego/bomba",
+       "role": "bomba",
+       "apagar_sin_dueno": true,
+       "dimmable": true,
+       "no_use": false,
+       "present": true
+      },
+      {
+       "entity": "binary_sensor/Flujo",
+       "key": "riego/flujo",
+       "role": "flujo",
+       "apagar_sin_dueno": true,
+       "dimmable": true,
+       "no_use": false,
+       "present": true
+      }
+     ],
+     "seen": [
+      "switch/Bomba",
+      "switch/Zona 1",
+      "switch/Zona 2",
+      "binary_sensor/Flujo"
+     ],
+     "units": {},
+     "auth": false,
+     "user": "",
+     "inventory": {
+      "known": true,
+      "collecting": false,
+      "truncated": false,
+      "added": [
+       "switch/Zona 1",
+       "switch/Zona 2"
+      ],
+      "missing": [],
+      "new_outputs": [
+       "switch/Zona 1",
+       "switch/Zona 2"
+      ]
+     },
+     "remove_impact": {
+      "signals": [
+       "riego/flujo"
+      ],
+      "outputs": [
+       "riego/bomba"
+      ],
+      "virtuals": [],
+      "tasks": [],
+      "shortcuts": []
+     },
+     "display_name": "Riego",
+     "contact": "responding",
+     "ip": "192.0.2.24",
+     "silent": false,
+     "watch_paused": false,
+     "watch_pause_until": 0,
+     "last_seen_age_s": 1,
+     "last_seen_epoch": 1796667310,
+     "rssi_age_s": null,
+     "rssi_dbm": null,
+     "uptime_s": null,
+     "chip_temp_c": null,
+     "reset_reason": null,
+     "restarts": [],
+     "restarts_hour": 0,
+     "firmware": {
+      "project": "canopilot.sim",
+      "version": "dev",
+      "esphome": "sim",
+      "known_project": "canopilot.sim",
+      "built": 1790000000
+     },
+     "settings": [
+      {
+       "entity": "number/Bomba descanso",
+       "name": "Bomba descanso",
+       "value": 1440,
+       "unit": "s",
+       "min": 0,
+       "max": 7200,
+       "step": 1,
+       "config": true,
+       "kind": "number"
+      },
+      {
+       "entity": "number/Bomba max",
+       "name": "Bomba max",
+       "value": 600,
+       "unit": "s",
+       "min": 1,
+       "max": 3600,
+       "step": 1,
+       "config": true,
+       "kind": "number"
+      },
+      {
+       "entity": "number/Zona max abierta",
+       "name": "Zona max abierta",
+       "value": 0,
+       "unit": "s",
+       "min": 0,
+       "max": 604800,
+       "step": 1,
+       "config": true,
+       "kind": "number"
+      },
+      {
+       "entity": "number/Zona min abierta",
+       "name": "Zona min abierta",
+       "value": 30,
+       "unit": "s",
+       "min": 30,
+       "max": 3600,
+       "step": 1,
+       "config": true,
+       "kind": "number"
+      },
+      {
+       "entity": "switch/Flotantes instalados",
+       "name": "Flotantes instalados",
+       "value": 0,
+       "unit": null,
+       "min": null,
+       "max": null,
+       "step": null,
+       "config": true,
+       "kind": "switch"
+      }
+     ],
+     "admitted_roles": {
+      "switch/Bomba": {
+       "riego": [
+        "bomba",
+        "zona1",
+        "zona2",
+        "zona3",
+        "zona4",
+        "zona5",
+        "zona6",
+        "zona7",
+        "zona8",
+        "otro"
+       ]
+      },
+      "switch/Zona 1": {
+       "riego": [
+        "bomba",
+        "zona1",
+        "zona2",
+        "zona3",
+        "zona4",
+        "zona5",
+        "zona6",
+        "zona7",
+        "zona8",
+        "otro"
+       ]
+      },
+      "switch/Zona 2": {
+       "riego": [
+        "bomba",
+        "zona1",
+        "zona2",
+        "zona3",
+        "zona4",
+        "zona5",
+        "zona6",
+        "zona7",
+        "zona8",
+        "otro"
+       ]
+      },
+      "binary_sensor/Flujo": {
+       "": [
+        "puerta",
+        "falla",
+        "flujo"
+       ]
+      }
+     },
+     "diagnostics": []
+    }
+   ],
+   "dados_de_baja": [],
+   "mdns": {
+    "state": "off"
+   },
+   "probes": []
+  },
+  "irrigation/programs": {
+   "zones": [
+    {
+     "zone": 1,
+     "enabled": true,
+     "unit": "s",
+     "flow_ml_min": 35,
+     "prime_s": 8,
+     "programmed": false,
+     "blocks": [
+      {
+       "count": 3,
+       "amount": 40,
+       "start_min": 480,
+       "every_min": 240
+      }
+     ]
+    },
+    {
+     "zone": 2,
+     "enabled": false,
+     "unit": "s",
+     "flow_ml_min": 0,
+     "prime_s": 0,
+     "programmed": false,
+     "blocks": [
+      {
+       "count": 4,
+       "amount": 120,
+       "start_min": 120,
+       "every_min": 120
+      }
+     ]
+    },
+    {
+     "zone": 3,
+     "enabled": false,
+     "unit": "s",
+     "flow_ml_min": 0,
+     "prime_s": 0,
+     "programmed": false,
+     "blocks": [
+      {
+       "count": 4,
+       "amount": 120,
+       "start_min": 120,
+       "every_min": 120
+      }
+     ]
+    },
+    {
+     "zone": 4,
+     "enabled": false,
+     "unit": "s",
+     "flow_ml_min": 0,
+     "prime_s": 0,
+     "programmed": false,
+     "blocks": [
+      {
+       "count": 4,
+       "amount": 120,
+       "start_min": 120,
+       "every_min": 120
+      }
+     ]
+    },
+    {
+     "zone": 5,
+     "enabled": false,
+     "unit": "s",
+     "flow_ml_min": 0,
+     "prime_s": 0,
+     "programmed": false,
+     "blocks": [
+      {
+       "count": 4,
+       "amount": 120,
+       "start_min": 120,
+       "every_min": 120
+      }
+     ]
+    },
+    {
+     "zone": 6,
+     "enabled": false,
+     "unit": "s",
+     "flow_ml_min": 0,
+     "prime_s": 0,
+     "programmed": false,
+     "blocks": [
+      {
+       "count": 4,
+       "amount": 120,
+       "start_min": 120,
+       "every_min": 120
+      }
+     ]
+    },
+    {
+     "zone": 7,
+     "enabled": false,
+     "unit": "s",
+     "flow_ml_min": 0,
+     "prime_s": 0,
+     "programmed": false,
+     "blocks": [
+      {
+       "count": 4,
+       "amount": 120,
+       "start_min": 120,
+       "every_min": 120
+      }
+     ]
+    },
+    {
+     "zone": 8,
+     "enabled": false,
+     "unit": "s",
+     "flow_ml_min": 0,
+     "prime_s": 0,
+     "programmed": false,
+     "blocks": [
+      {
+       "count": 4,
+       "amount": 120,
+       "start_min": 120,
+       "every_min": 120
+      }
+     ]
+    }
+   ],
+   "programs_by_phase": false,
+   "phase_programs": {}
+  },
+  "irrigation/zones": {
+   "pressure_switch": false,
+   "pump": "riego/bomba",
+   "zones": [
+    {
+     "zone": 1,
+     "valve": null,
+     "device": null,
+     "max_s": null,
+     "flow_ml_min": 35,
+     "missing": [
+      "valve"
+     ],
+     "ready": false
+    }
+   ]
+  },
+  "limits": {
+   "temp_c": {
+    "min": -10,
+    "max": 80
+   },
+   "atajo_minutos": {
+    "min": 1,
+    "max": 1440
+   },
+   "prueba_riego_max_s": 300,
+   "prueba_bomba_max_s": 10,
+   "pulso_co2_max_s": 600,
+   "vistas_max": 10,
+   "senales_max": 16,
+   "telegram_espera_s": 20,
+   "efectos": {
+    "temp": {
+     "calefactor": "raises",
+     "extractor": "elegir"
+    },
+    "rh": {
+     "deshumidificador": "lowers",
+     "humidificador": "raises",
+     "extractor": "elegir"
+    },
+    "vpd": {
+     "deshumidificador": "raises",
+     "humidificador": "lowers",
+     "extractor": "elegir"
+    },
+    "co2": {
+     "co2_valvula": "raises"
+    }
+   },
+   "fase_nombre_max": 64,
+   "fase_nueva": {
+    "light_minutes": 720,
+    "lights_on_minute": 360,
+    "day": {
+     "temp_c": 24,
+     "rh_pct": 60
+    },
+    "night": {
+     "temp_c": 20,
+     "rh_pct": 60
+    }
+   }
+  },
+  "notes": {
+   "notes": [],
+   "capacity": 50
+  },
+  "phases": {
+   "active": "vege",
+   "advanced": false,
+   "automatic": false,
+   "gradient": false,
+   "scheduled": null,
+   "phases": [
+    {
+     "name": "vege",
+     "next": null,
+     "started_on": "2026-11-14",
+     "lights_on": "06:00",
+     "light_minutes": 1080,
+     "day": {
+      "temp": 25,
+      "vpd": 1.1,
+      "derived_rh": 65.2
+     },
+     "night": {
+      "temp": 21,
+      "vpd": 0.9,
+      "derived_rh": 63.7
+     }
+    },
+    {
+     "name": "flora",
+     "next": null,
+     "started_on": null,
+     "lights_on": "06:00",
+     "light_minutes": 720,
+     "day": {
+      "temp": 25,
+      "vpd": 1.6,
+      "derived_rh": 49.4
+     },
+     "night": {
+      "temp": 20,
+      "vpd": 1.2,
+      "derived_rh": 48.6
+     }
+    },
+    {
+     "name": "secado",
+     "next": null,
+     "started_on": null,
+     "lights_on": "06:00",
+     "light_minutes": 0,
+     "day": {
+      "temp": 18,
+      "rh": 60,
+      "derived_vpd": 0.82
+     },
+     "night": {
+      "temp": 18,
+      "rh": 60,
+      "derived_vpd": 0.82
+     }
+    }
+   ],
+   "cycle": [
+    {
+     "phase": "vege",
+     "started_on": "2026-11-14"
+    }
+   ],
+   "today": {
+    "name": "vege",
+    "light_pct": null,
+    "day": {
+     "temp": 25,
+     "vpd": 1.1,
+     "derived_rh": 65.2
+    },
+    "night": {
+     "temp": 21,
+     "vpd": 0.9,
+     "derived_rh": 63.7
+    }
+   },
+   "light_pct_notice": null
+  },
+  "room": {
+   "id": "cuarto",
+   "light_mode": "schedule",
+   "on_lux": 1000,
+   "off_lux": 100,
+   "prime_s": [
+    8,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "pressure_switch": false,
+   "flow_check_s": 15,
+   "flow_min": 0.5,
+   "grace_s": 120,
+   "leaf_offset": 0,
+   "light_power_key": null,
+   "light_maintenance": false,
+   "programs": [
+    {
+     "zone": 1,
+     "enabled": true,
+     "unit": "s",
+     "flow_ml_min": 35,
+     "prime_s": 8,
+     "blocks": [
+      {
+       "count": 3,
+       "amount": 40,
+       "start_min": 480,
+       "every_min": 240
+      }
+     ]
+    },
+    {
+     "zone": 2,
+     "enabled": false,
+     "unit": "s",
+     "flow_ml_min": 0,
+     "prime_s": 0,
+     "blocks": [
+      {
+       "count": 4,
+       "amount": 120,
+       "start_min": 120,
+       "every_min": 120
+      }
+     ]
+    },
+    {
+     "zone": 3,
+     "enabled": false,
+     "unit": "s",
+     "flow_ml_min": 0,
+     "prime_s": 0,
+     "blocks": [
+      {
+       "count": 4,
+       "amount": 120,
+       "start_min": 120,
+       "every_min": 120
+      }
+     ]
+    },
+    {
+     "zone": 4,
+     "enabled": false,
+     "unit": "s",
+     "flow_ml_min": 0,
+     "prime_s": 0,
+     "blocks": [
+      {
+       "count": 4,
+       "amount": 120,
+       "start_min": 120,
+       "every_min": 120
+      }
+     ]
+    },
+    {
+     "zone": 5,
+     "enabled": false,
+     "unit": "s",
+     "flow_ml_min": 0,
+     "prime_s": 0,
+     "blocks": [
+      {
+       "count": 4,
+       "amount": 120,
+       "start_min": 120,
+       "every_min": 120
+      }
+     ]
+    },
+    {
+     "zone": 6,
+     "enabled": false,
+     "unit": "s",
+     "flow_ml_min": 0,
+     "prime_s": 0,
+     "blocks": [
+      {
+       "count": 4,
+       "amount": 120,
+       "start_min": 120,
+       "every_min": 120
+      }
+     ]
+    },
+    {
+     "zone": 7,
+     "enabled": false,
+     "unit": "s",
+     "flow_ml_min": 0,
+     "prime_s": 0,
+     "blocks": [
+      {
+       "count": 4,
+       "amount": 120,
+       "start_min": 120,
+       "every_min": 120
+      }
+     ]
+    },
+    {
+     "zone": 8,
+     "enabled": false,
+     "unit": "s",
+     "flow_ml_min": 0,
+     "prime_s": 0,
+     "blocks": [
+      {
+       "count": 4,
+       "amount": 120,
+       "start_min": 120,
+       "every_min": 120
+      }
+     ]
+    }
+   ],
+   "programs_by_phase": false,
+   "phase_programs": {},
+   "point_names": {},
+   "point_slots": {}
+  },
+  "rules": {
+   "rules": [
+    {
+     "id": "aviso_calor",
+     "name": "aviso_calor",
+     "enabled": true,
+     "when": {
+      "kind": "sensor",
+      "key": "clima/temp",
+      "compare": "above",
+      "value": 30,
+      "sustain_min": 5,
+      "hysteresis_pct": 2
+     },
+     "if": [],
+     "do": [
+      {
+       "kind": "notify",
+       "text": "Hace calor: {clima/temp}"
+      }
+     ]
+    },
+    {
+     "id": "aviso_co2",
+     "name": "aviso_co2",
+     "enabled": true,
+     "when": {
+      "kind": "sensor",
+      "key": "clima/co2",
+      "compare": "above",
+      "value": 1450,
+      "sustain_min": 2,
+      "hysteresis_pct": 2
+     },
+     "if": [],
+     "do": [
+      {
+       "kind": "notify",
+       "text": "CO₂ alto: {clima/co2}"
+      }
+     ]
+    }
+   ]
+  },
+  "settings": {
+   "telegram_token": "",
+   "telegram_chat": "",
+   "web_password_enabled": false,
+   "web_password": "",
+   "mqtt_host": "",
+   "mqtt_port": 1883,
+   "mqtt_user": "",
+   "mqtt_password": "",
+   "mqtt_base_topic": "zigbee2mqtt",
+   "alert_repeat_min": 0,
+   "device_silent_min": 5,
+   "sensor_no_reading_min": 10,
+   "door_open_min": 0,
+   "light_night_min": 10,
+   "temp_high_c": 0,
+   "temp_low_c": 0,
+   "relative_temp_c": 5,
+   "relative_rh_pct": 15,
+   "relative_co2_ppm": 500,
+   "relative_sustain_min": 15,
+   "rh_high_pct": 85,
+   "duty_high_pct": 90,
+   "signal_max_age_s": 180,
+   "co2_rise_ppm_min": 30,
+   "co2_max_ppm": 2000,
+   "co2_door_min": 0,
+   "pair_diff_temp_c": 0.6,
+   "pair_diff_rh": 5,
+   "pair_diff_min": 15,
+   "node_restarts_hour": 3,
+   "aire": {
+    "enabled": false,
+    "forced_off": false,
+    "band_c": 0.4,
+    "step_min": 30,
+    "window_min": 15,
+    "door_settle_min": 15,
+    "franja_settle_min": 30,
+    "learn_max_age_h": 72,
+    "step_max_c": 2,
+    "min_c": 20,
+    "max_c": 27,
+    "no_response_min": 90,
+    "fixed_day_c": null,
+    "fixed_night_c": null,
+    "emergency_c": 30,
+    "emergency_min": 10,
+    "alarm_c": 32,
+    "points": []
+   },
+   "mqtt": {
+    "supported": true,
+    "connected": false,
+    "last_error": "",
+    "devices_seen": 0
+   }
+  },
+  "shortcuts": {
+   "shortcuts": [
+    {
+     "id": "presencia",
+     "name": "Estoy en el cuarto",
+     "minutes": 15,
+     "actions": [
+      {
+       "target": "co2",
+       "do": "off"
+      }
+     ]
+    }
+   ]
+  },
+  "state": {
+   "mqtt": {
+    "supported": true,
+    "connected": false,
+    "last_error": "",
+    "devices_seen": 0
+   },
+   "shortcut": {
+    "active": false,
+    "id": "",
+    "name": "",
+    "actions": [],
+    "until_epoch": null,
+    "remaining_s": 0
+   },
+   "co2_guard": {
+    "blocks": [],
+    "weak": false,
+    "max_ppm": 2000,
+    "rise_ppm_min": 30,
+    "ppm": 908.8337,
+    "reading_block": ""
+   },
+   "aire": {
+    "enabled": false,
+    "mode": "manual",
+    "idle": "sin_aire",
+    "output": "",
+    "device": "",
+    "setpoint": null,
+    "target": 25,
+    "temp": 24,
+    "mean": null,
+    "franja": "dia",
+    "why": "",
+    "text": "",
+    "emergency": false,
+    "alarm": false,
+    "door_open": false,
+    "best_day": null,
+    "best_night": null,
+    "fixed": null,
+    "min_c": 20,
+    "max_c": 27,
+    "next_step_s": 0,
+    "points": [
+     "clima1/sht4x_44",
+     "clima2/sht4x_44"
+    ]
+   },
+   "time": {
+    "valid": true,
+    "est": false,
+    "epoch": 1796667318,
+    "local": "2026-12-07 15:15"
+   },
+   "version": "0.9.0-dev",
+   "room": "cuarto",
+   "factory_password": false,
+   "cameras": true,
+   "leaf_wet_min": 0,
+   "leaf_offset_now": 0,
+   "point_names": {},
+   "point_labels": {
+    "clima": "Clima"
+   },
+   "point_slots": {},
+   "phase": "vege",
+   "phase_progress": {
+    "started_on": "2026-11-14",
+    "day": 24,
+    "week": 4
+   },
+   "cycle": {
+    "started_on": "2026-11-14",
+    "day": 24,
+    "week": 4,
+    "entries": [
+     {
+      "phase": "vege",
+      "started_on": "2026-11-14",
+      "days": 24
+     }
+    ]
+   },
+   "dropped": 0,
+   "config_errors": [],
+   "sd": false,
+   "storage": {
+    "kind": "none",
+    "ok": false,
+    "last_error": null,
+    "system_card": false
+   },
+   "light": {
+    "mode": "schedule",
+    "state": "on",
+    "next_on_s": 53082,
+    "next_off_s": 31482,
+    "level_pct": null,
+    "phase_level_pct": null,
+    "phase_override_pct": null,
+    "level_source": null,
+    "power": {
+     "key": null,
+     "maintenance": false,
+     "resume_at_s": null,
+     "resume_in_s": null,
+     "preparing": false,
+     "advance_s": null,
+     "advance_unknown": false
+    }
+   },
+   "wifi": false,
+   "platform": "windows",
+   "sensors": [
+    {
+     "key": "clima/co2",
+     "value": 908.8337,
+     "age_s": 0,
+     "derived": true
+    },
+    {
+     "key": "clima/rh",
+     "value": 55,
+     "age_s": 0,
+     "derived": true
+    },
+    {
+     "key": "clima/temp",
+     "value": 24,
+     "age_s": 0,
+     "derived": true
+    },
+    {
+     "key": "clima/vpd",
+     "value": 1.340132,
+     "age_s": 0,
+     "derived": true
+    },
+    {
+     "key": "clima1/bh1750_23/lux",
+     "value": 30000,
+     "age_s": 18,
+     "derived": false
+    },
+    {
+     "key": "clima1/scd4x_62/co2",
+     "value": 908.8337,
+     "age_s": 18,
+     "derived": false
+    },
+    {
+     "key": "clima1/sht4x_44/rh",
+     "value": 55,
+     "age_s": 18,
+     "derived": false
+    },
+    {
+     "key": "clima1/sht4x_44/temp",
+     "value": 24,
+     "age_s": 18,
+     "derived": false
+    },
+    {
+     "key": "clima1/sht4x_44/vpd",
+     "value": 1.340132,
+     "age_s": 18,
+     "derived": true
+    },
+    {
+     "key": "clima2/bh1750_23/lux",
+     "value": 30000,
+     "age_s": 19,
+     "derived": false
+    },
+    {
+     "key": "clima2/sht4x_44/rh",
+     "value": 55,
+     "age_s": 19,
+     "derived": false
+    },
+    {
+     "key": "clima2/sht4x_44/temp",
+     "value": 24,
+     "age_s": 19,
+     "derived": false
+    },
+    {
+     "key": "clima2/sht4x_44/vpd",
+     "value": 1.340132,
+     "age_s": 19,
+     "derived": true
+    },
+    {
+     "key": "potencia/co2_duty",
+     "value": null,
+     "age_s": 0,
+     "derived": true
+    },
+    {
+     "key": "potencia/deshumidificador_duty",
+     "value": null,
+     "age_s": 0,
+     "derived": true
+    },
+    {
+     "key": "potencia/luces_duty",
+     "value": null,
+     "age_s": 0,
+     "derived": true
+    },
+    {
+     "key": "riego/bomba_duty",
+     "value": null,
+     "age_s": 0,
+     "derived": true
+    },
+    {
+     "key": "riego/flujo",
+     "value": 0,
+     "age_s": 19,
+     "derived": false
+    }
+   ],
+   "outputs": [
+    {
+     "key": "potencia/co2",
+     "climate": false,
+     "on": true,
+     "owner": "controlador",
+     "cause": "controlador:co2 (demand)",
+     "since_s": 0,
+     "starts_in_s": null,
+     "manual": false,
+     "manual_by": null,
+     "manual_remaining_s": null,
+     "manual_until_s": null,
+     "observed": true,
+     "duty_24h": {
+      "day": {
+       "on_s": 16,
+       "covered_s": 108,
+       "pct": 14.81481481
+      },
+      "night": {
+       "on_s": 0,
+       "covered_s": 0,
+       "pct": null
+      },
+      "unknown": {
+       "on_s": 0,
+       "covered_s": 0,
+       "pct": null
+      }
+     },
+     "starts_today": 3,
+     "manual_cmd": null,
+     "command_pending": true,
+     "dimmable": false,
+     "reported": {
+      "on": true,
+      "on_age_s": 0,
+      "mode": null,
+      "mode_age_s": null,
+      "temp": null,
+      "temp_age_s": null,
+      "level": null,
+      "level_age_s": null
+     },
+     "command": {
+      "on": true,
+      "cause": "controlador:co2 (demand)",
+      "mode": "heat"
+     },
+     "effective_command": {
+      "on": true
+     }
+    },
+    {
+     "key": "potencia/luces",
+     "climate": false,
+     "on": true,
+     "owner": "controlador",
+     "cause": "luz:horario",
+     "since_s": 97,
+     "starts_in_s": null,
+     "manual": false,
+     "manual_by": null,
+     "manual_remaining_s": null,
+     "manual_until_s": null,
+     "observed": true,
+     "duty_24h": {
+      "day": {
+       "on_s": 107,
+       "covered_s": 108,
+       "pct": 99.07407407
+      },
+      "night": {
+       "on_s": 0,
+       "covered_s": 0,
+       "pct": null
+      },
+      "unknown": {
+       "on_s": 0,
+       "covered_s": 0,
+       "pct": null
+      }
+     },
+     "starts_today": 1,
+     "manual_cmd": null,
+     "command_pending": false,
+     "dimmable": true,
+     "reported": {
+      "on": true,
+      "on_age_s": 47,
+      "mode": null,
+      "mode_age_s": null,
+      "temp": null,
+      "temp_age_s": null,
+      "level": 100,
+      "level_age_s": 47
+     },
+     "command": {
+      "on": true,
+      "cause": "luz:horario"
+     },
+     "effective_command": {
+      "on": true
+     }
+    },
+    {
+     "key": "potencia/deshumidificador",
+     "climate": false,
+     "on": false,
+     "owner": "",
+     "cause": "",
+     "since_s": 0,
+     "manual": false,
+     "manual_until_s": null,
+     "manual_remaining_s": null,
+     "manual_by": null,
+     "observed": false,
+     "manual_cmd": null,
+     "duty_24h": {
+      "day": {
+       "on_s": 0,
+       "covered_s": 108,
+       "pct": 0
+      },
+      "night": {
+       "on_s": 0,
+       "covered_s": 0,
+       "pct": null
+      },
+      "unknown": {
+       "on_s": 0,
+       "covered_s": 0,
+       "pct": null
+      }
+     },
+     "starts_today": 0,
+     "command_pending": false,
+     "dimmable": false,
+     "reported": {
+      "on": false,
+      "on_age_s": 47,
+      "mode": null,
+      "mode_age_s": null,
+      "temp": null,
+      "temp_age_s": null,
+      "level": null,
+      "level_age_s": null
+     },
+     "command": null,
+     "effective_command": null
+    },
+    {
+     "key": "riego/bomba",
+     "climate": false,
+     "on": false,
+     "owner": "",
+     "cause": "",
+     "since_s": 0,
+     "manual": false,
+     "manual_until_s": null,
+     "manual_remaining_s": null,
+     "manual_by": null,
+     "observed": false,
+     "manual_cmd": null,
+     "duty_24h": {
+      "day": {
+       "on_s": 0,
+       "covered_s": 108,
+       "pct": 0
+      },
+      "night": {
+       "on_s": 0,
+       "covered_s": 0,
+       "pct": null
+      },
+      "unknown": {
+       "on_s": 0,
+       "covered_s": 0,
+       "pct": null
+      }
+     },
+     "starts_today": 0,
+     "command_pending": false,
+     "dimmable": false,
+     "reported": {
+      "on": false,
+      "on_age_s": 47,
+      "mode": null,
+      "mode_age_s": null,
+      "temp": null,
+      "temp_age_s": null,
+      "level": null,
+      "level_age_s": null
+     },
+     "command": null,
+     "effective_command": null
+    }
+   ],
+   "controllers": [
+    {
+     "id": "hr",
+     "variable": "rh",
+     "active": false,
+     "why": "phase_by_vpd",
+     "no_data": false,
+     "takes": {
+      "deshumidificador": [
+       "potencia/deshumidificador"
+      ]
+     }
+    },
+    {
+     "id": "co2",
+     "variable": "co2",
+     "active": true,
+     "why": "demand",
+     "no_data": false,
+     "takes": {
+      "co2_valvula": [
+       "potencia/co2"
+      ]
+     },
+     "value": 908.8337,
+     "target": 1200
+    },
+    {
+     "id": "temp",
+     "variable": "temp",
+     "active": true,
+     "why": "in_band",
+     "no_data": false,
+     "takes": {},
+     "value": 24,
+     "target": 25
+    },
+    {
+     "id": "vpd",
+     "variable": "vpd",
+     "active": true,
+     "why": "out_of_band",
+     "no_data": false,
+     "takes": {},
+     "value": 1.340132,
+     "target": 1.1
+    }
+   ],
+   "irrigation": {
+    "running": false,
+    "zone": 0,
+    "queued": 0,
+    "stage": "idle",
+    "stopping": false,
+    "confirmed": true,
+    "interrupted_boot": null,
+    "pausa_s": null,
+    "pressure_switch": false,
+    "flow_check_s": 15,
+    "flow_min": 0.5,
+    "grace_s": 120,
+    "outputs": [
+     "riego/bomba"
+    ],
+    "minutes": null,
+    "remaining_s": 0,
+    "total_remaining_s": 0,
+    "test": null,
+    "queue": [],
+    "last": null,
+    "today_zones": [],
+    "today": [],
+    "next": [
+     {
+      "zone": 1,
+      "at": "18:00",
+      "s": 40,
+      "ml": 23.33333333
+     },
+     {
+      "zone": 1,
+      "at": "22:00",
+      "s": 40,
+      "ml": 23.33333333
+     }
+    ],
+    "program_source": "general",
+    "program_note": null
+   },
+   "devices": {
+    "silent": [],
+    "pending": [],
+    "total": 4,
+    "new": 0,
+    "responding": 4
+   }
+  },
+  "tasks": {
+   "tasks": []
+  },
+  "telegram": {
+   "configured": false,
+   "pending": false,
+   "sin_enviar": 0,
+   "last": null,
+   "test": null,
+   "busqueda": {
+    "estado": "nada",
+    "chats": []
+   }
+  },
+  "views": {
+   "views": [],
+   "pantalla": {
+    "portada": {
+     "visibles": [
+      "fase",
+      "mediciones",
+      "aire",
+      "salidas",
+      "avisos",
+      "riego",
+      "atajos",
+      "notas",
+      "pendientes",
+      "sensores"
+     ],
+     "orden": [
+      "fase",
+      "mediciones",
+      "aire",
+      "salidas",
+      "avisos",
+      "riego",
+      "atajos",
+      "notas",
+      "pendientes",
+      "sensores"
+     ]
+    },
+    "salidas": null
+   }
+  },
+  "virtuals": {
+   "virtuals": [
+    {
+     "id": "clima",
+     "name": "Clima",
+     "op": "average",
+     "points": [
+      "clima1/sht4x_44",
+      "clima2/sht4x_44",
+      "clima1/scd4x_62"
+     ],
+     "missing_points": []
+    }
+   ]
+  }
+ }
+}

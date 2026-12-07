@@ -1,0 +1,49 @@
+# Canopilot — cámara ESP32 (sensor OV2640 u OV3660). Sólo snapshot: GET http://<ip>:8080/ devuelve un JPEG.
+# Placa: la elige la substitution modelo, uno de los archivos de modelos/ (de fábrica, la AI-Thinker ESP32-CAM).
+# Otra placa: copiá uno de esos archivos con sus pines y apuntá modelo a la copia.
+# Sin cp_node, sin salidas, sin master: no publica nada al master. Video, timelapse y tarjeta quedan fuera.
+# Flash y LEDs: se resuelven en el hardware (no se configuran acá).
+# Ruta del snapshot: esp32_camera_web_server, camera_web_server.cpp:64-65 (GET "/") y :159-160 (modo SNAPSHOT).
+# Sin flashear: validar con `esphome config`.
+substitutions:
+  camara_id: cp-camara
+  friendly_name: Canopilot camara
+  # Snapshot: sólo lo pide quien lo consulta. Stream fuera de alcance.
+  max_fps: "1 fps"
+  # ai-thinker, wrover-kit, m5stack-timer-x, esp-eye o xiao-esp32s3-sense.
+  modelo: modelos/ai-thinker.yaml
+
+packages:
+  modelo: !include ${modelo}
+
+esphome:
+  name: ${camara_id}
+  friendly_name: ${friendly_name}
+  project:
+    name: canopilot.camara
+    version: "0.9.1"
+
+logger:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # Rescate: si la WiFi no conecta, levanta su propia red con la clave del rescate.
+  ap:
+    password: !secret fallback_password
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+# Los pines, la placa y la PSRAM vienen del modelo; acá, lo que es igual para todos.
+esp32_camera:
+  id: camara_cam
+  resolution: UXGA
+  jpeg_quality: 10
+  max_framerate: ${max_fps}
+  idle_framerate: "0 fps"
+
+esp32_camera_web_server:
+  - port: 8080
+    mode: SNAPSHOT

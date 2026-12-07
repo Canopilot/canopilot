@@ -1,0 +1,97 @@
+**Español** · [English](que-pedirle-al-electricista.en.md)
+
+# Qué pedirle al electricista
+
+Si nunca cableaste 220 V, esa parte de la Potencia y del Riego la hace un electricista matriculado
+([Armar el tablero](armar-el-tablero.md), [Armar el nodo de riego](armar-el-riego.md)). Esta guía dice qué le pedís,
+qué le mostrás y qué tiene que medir. Quién puede firmar y con qué matrícula depende de tu municipio o tu provincia.
+
+Antes: [00 · Seguridad](../aprender/00-seguridad.md). La práctica de esa lección ya te deja la térmica del cuarto
+rotulada y el diferencial probado.
+
+## 1. Antes de llamarlo
+
+- **La baja tensión, armada y probada.** El ESP32, los módulos de relés y la placa de baja tensión pasan su banco sin
+  cargas: [Armar el tablero](armar-el-tablero.md), etapas 1 a 5, y [Armar el nodo de riego](armar-el-riego.md), etapas
+  1 a 4. El electricista conecta 220 V a algo que ya anda.
+- **Una lista de las cargas.** Por cada una: el canal, el nombre que tiene en Equipos, el contacto (NA o NC), si es de
+  220 V o de continua, y la potencia que dice su etiqueta. Por ejemplo, «CH6 · Salida 6 · deshumidificador · NA ·
+  220 V · 500 W».
+
+## 2. Qué le pedís
+
+**Para todo el cuarto:**
+
+- **Un circuito para el cuarto**, que salga del tablero eléctrico de la casa con su térmica y un diferencial de 30 mA
+  ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)). Que el cable y la térmica banquen
+  todo junto: con el DIM abierto, las 4 lámparas al 100 % son unos 18 A, más el deshumidificador y el aire (HARDWARE
+  §5).
+- **La tierra hasta cada carga** y hasta cada parte metálica de las cajas.
+
+**En la caja de la Potencia** ([Armar el tablero, etapa 6](armar-el-tablero.md#etapa-6--220-v-al-final-con-las-térmicas-bajas)):
+
+- las protecciones, la entrada de la fuente central y la tierra;
+- cada carga en su relé: **el relé corta la fase**, con fusible antes
+  ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder));
+- la caja cerrada, con prensacables ([Montaje](montaje-cuarto-humedo.md)).
+
+**En la caja del Riego** ([Armar el nodo de riego, etapa 4](armar-el-riego.md#etapa-4--las-cargas-al-final-con-las-térmicas-bajas)):
+
+- por cada carga, la fase (o el +, si es de continua) al COM de su relé, con el fusible antes, y el NA a la carga;
+- el neutro (o el −) y la tierra, directos a la carga; si es de continua, el diodo en paralelo
+  ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
+
+**Un informe por escrito** con lo que midió, los valores y la fecha.
+
+## 3. Qué le mostrás
+
+| Qué | Dónde |
+|---|---|
+| Qué carga va en cada canal, con qué contacto y qué hace sin 5 V | [Potencia › Qué hace cada salida](../Nodos/Potencia/README.md#salidas-configurables) |
+| Qué cable va a qué borne | [PINOUT de la Potencia](../Nodos/Potencia/PINOUT.md) y [PINOUT del Riego](../Nodos/Riego/PINOUT.md) |
+| Por qué cada canal está como está | [HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales) |
+| Las trampas de 220 V que ya mordieron | [HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder) |
+| El contacto de la alarma de CO₂, en serie con la válvula | [La alarma de CO₂](alarma-co2.md) |
+| Tu lista de cargas | la del punto 1 |
+
+**Lo que no se cambia,** aunque le parezca raro. Son decisiones de diseño:
+
+- **CH8 en COM–NC.** La ventilación sigue andando con el relé suelto
+  ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)).
+- **CH7 con el contacto de la alarma de CO₂ en serie.** Sin alarma alimentada, la válvula no recibe tensión
+  ([HARDWARE §4](../docs/HARDWARE.md#4-buzzer-y-alarma-independiente)).
+- **Un canal libre entre las cargas de 220 V y las de baja tensión,** si conviven en un mismo módulo
+  ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)).
+- **La baja tensión, lejos de 220 V.** El DIM y la puerta llegan a borneras al lado de 220 V: sin pelos
+  sueltos ([Armar el tablero](armar-el-tablero.md)).
+- **La sobrecorriente la corta la térmica,** nunca un ESP32 ([README › Seguridad](../README.md#seguridad)).
+
+## 4. Qué tiene que medir
+
+| Qué | Cuándo | Qué tiene que dar | De dónde sale |
+|---|---|---|---|
+| Que bajó la térmica que corresponde | antes de tocar nada | sin tensión, medido con el tester en alterna, probado antes y después en un enchufe con tensión | [00 · Seguridad](../aprender/00-seguridad.md) |
+| Dónde está la fase | antes de cablear cada carga | la fase va al COM del relé | [HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder) |
+| Continuidad de la tierra | con todo apagado | continuidad hasta cada carga y cada parte metálica | [Armar el tablero, etapa 6](armar-el-tablero.md#etapa-6--220-v-al-final-con-las-térmicas-bajas); también la pide la [Res. SRT 900/2015](https://argentina.gob.ar/sites/default/files/res_srt_900_15-guia-practica_0.pdf), que es para lugares de trabajo |
+| Valor de la puesta a tierra de la casa | una vez | el que pide la reglamentación (AEA 90364); que lo anote en el informe | [Res. SRT 900/2015](https://argentina.gob.ar/sites/default/files/res_srt_900_15-guia-practica_0.pdf) |
+| Aislación del circuito nuevo | antes de energizar | la que pide la reglamentación (AEA 90364, parte 6); que la anote en el informe | [AEA 90364, parte 6](https://editores-srl.com.ar/sites/default/files/aea_20240923_todo_sobre_instalaciones_electricas_todo_sobre_aea_90364.pdf) |
+| El diferencial | al energizar | salta con su botón de prueba; si tiene instrumento, que anote el disparo | [00 · Seguridad](../aprender/00-seguridad.md) |
+| Una lámpara común en lugar del deshumidificador | antes de conectar el deshumidificador | prende y apaga con su canal | [HARDWARE §6](../docs/HARDWARE.md#6-lo-que-decide-quien-lo-instala-antes-de-energizar) |
+| La fuente central | al energizar | 5,1-5,2 V en sus bornes; si no, se ajusta | [HARDWARE §3](../docs/HARDWARE.md#3-alimentación) |
+
+Después, cada paso de [PUESTA §1.7](../docs/PUESTA-EN-MARCHA.md) con las cargas, uno por uno, mirando que dé lo que
+dice «Bien».
+
+## 5. Fotos de control
+
+Las de la etapa 6 de [Armar el tablero](armar-el-tablero.md#4-fotos-de-control) y las de la etapa 4 de
+[Armar el nodo de riego](armar-el-riego.md#4-fotos-de-control): cada bornera rotulada, CH8 en NC, el contacto de la
+alarma en serie con CH7, las protecciones con el calibre a la vista, la tierra, los prensacables y la caja cerrada.
+Sumales una foto del informe firmado.
+
+## Seguí en
+
+- [Armar el tablero](armar-el-tablero.md) y [Armar el nodo de riego](armar-el-riego.md).
+- [La alarma de CO₂ independiente](alarma-co2.md).
+- [PUESTA-EN-MARCHA §1.7 y §1.8](../docs/PUESTA-EN-MARCHA.md): las cargas y la garrafa.
+- [Todas las guías](README.md).

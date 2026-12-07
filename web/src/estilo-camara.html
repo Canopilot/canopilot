@@ -1,0 +1,17 @@
+<style>
+/* Visor y foto sobre var(--bg) del tema, no negro fijo. */
+.camara-visor{background:var(--bg)}
+.camara-foto{background:var(--bg)}
+/* Sin foto: recuadro del alto de una foto 4:3, con el texto mute centrado (camara.js, visorFoto). */
+.camara-sinfoto{display:grid;place-items:center;aspect-ratio:4/3;max-height:60vh;margin:0;border-radius:var(--r-s);background:var(--surface-2);text-align:center}
+/* Cabecera: nombre a la izquierda, chip de estado a la derecha. Fecha y aviso son líneas mute; un aviso vacío no ocupa hueco. */
+.camara .card-head>.chip{margin-left:auto}
+.camara-fecha,.camara-aviso{margin:var(--s1) 0 0}
+.camara-aviso:empty{display:none}
+/* Agregar cámara: ancho completo en celular. */
+@media(max-width:599px){.camara-alta .action button{width:100%}}
+/* Galería: miniaturas en grilla de 96 px mínimo, cada una 4:3. */
+.camara-fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.camara-miniatura img{width:100%;height:auto;aspect-ratio:4/3}
+.camara-grupo h3{font-size:1em;margin:var(--s3) 0 var(--s1)}
+</style>

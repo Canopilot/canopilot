@@ -1,0 +1,1329 @@
+# Public node: external IR LED with transistor. No receiver in this release.
+# Catalog: native ESPHome + HeatpumpIR protocols from ESPHome 2026.8.2.
+substitutions:
+  name: cp-aire
+  friendly_name: Canopilot aire
+  master_ip: !secret master_ip
+  cp_components_path: comun/components
+  pin_ir: "25"
+  ir_portadora: "50%"  # LED IR. Advanced optocoupler: 100%, see README.
+  consigna_min: "18"
+  consigna_max: "28"
+  barrido_pausa: 8s
+
+packages:
+  base: !include comun/packages/cp-node-base.yaml
+
+esphome:
+  project:
+    name: canopilot.aire
+    version: "0.9.1"
+  on_boot:
+    priority: -100
+    then:
+      - script.stop: aire_reaplicar
+      - lambda: |-
+          id(aire_catalogo) = {id(aire_hp_bgh_aud), id(aire_hp_philco_phs32), id(aire_hp_carrier_mca), id(aire_hp_carrier_nqv), id(aire_hp_carrier_qlima_1), id(aire_hp_carrier_qlima_2), id(aire_midea_ir), id(aire_coolix), id(aire_noblex), id(aire_hp_hisense_aud), id(aire_hp_samsung_aqv), id(aire_hp_samsung_fjm), id(aire_hp_samsung_aqv12msan), id(aire_climate_ir_lg), id(aire_ballu), id(aire_daikin), id(aire_daikin_arc), id(aire_daikin_brc), id(aire_delonghi), id(aire_emmeti), id(aire_fujitsu_general), id(aire_hitachi_ac344), id(aire_hitachi_ac424), id(aire_mitsubishi), id(aire_tcl112), id(aire_toshiba), id(aire_whirlpool), id(aire_whynter), id(aire_yashima), id(aire_zhlt01), id(aire_gree_generic), id(aire_gree_yan), id(aire_gree_yaa), id(aire_gree_yac), id(aire_gree_yac1fb9), id(aire_gree_yx1ff), id(aire_gree_yag), id(aire_hp_aux), id(aire_hp_ballu), id(aire_hp_daikin_arc417), id(aire_hp_daikin_arc480), id(aire_hp_daikin), id(aire_hp_electroluxyal), id(aire_hp_fuego), id(aire_hp_fujitsu_awyz), id(aire_hp_gree), id(aire_hp_greeya), id(aire_hp_greeyan), id(aire_hp_greeyac), id(aire_hp_greeyt), id(aire_hp_greeyap), id(aire_hp_hitachi), id(aire_hp_hyundai), id(aire_hp_ivt), id(aire_hp_midea), id(aire_hp_mitsubishi_fa), id(aire_hp_mitsubishi_fd), id(aire_hp_mitsubishi_fe), id(aire_hp_mitsubishi_heavy_fdtc), id(aire_hp_mitsubishi_heavy_zj), id(aire_hp_mitsubishi_heavy_zm), id(aire_hp_mitsubishi_heavy_zmp), id(aire_hp_mitsubishi_heavy_kj), id(aire_hp_mitsubishi_msc), id(aire_hp_mitsubishi_msy), id(aire_hp_mitsubishi_sez), id(aire_hp_panasonic_ckp), id(aire_hp_panasonic_dke), id(aire_hp_panasonic_eke), id(aire_hp_panasonic_jke), id(aire_hp_panasonic_lke), id(aire_hp_panasonic_nke), id(aire_hp_sharp), id(aire_hp_toshiba_daiseikai), id(aire_hp_toshiba), id(aire_hp_zhlt01), id(aire_hp_nibe), id(aire_hp_zhjg01), id(aire_hp_airway), id(aire_hp_panasonic_altdke), id(aire_hp_vaillantvai8), id(aire_hp_r51m)};
+          const bool reaplicar = id(aire_habilitado);
+          id(aire_habilitado) = false;
+          id(aire_listo) = true;
+          // Restore by label, never by a catalog index from an older firmware.
+          const std::string guardado = id(aire_protocolo_guardado);
+          if (!guardado.empty() && id(aire_protocolo_publico).has_option(guardado)) {
+            auto seleccion = id(aire_protocolo_publico).make_call();
+            seleccion.set_option(guardado);
+            seleccion.perform();
+            id(aire_habilitado) = reaplicar && id(aire_ultimo_comando) && guardado != "Sin elegir";
+          }
+      - script.execute: aire_tipo_actualizar
+      - script.execute: aire_estado
+
+esp32:
+  board: esp32dev
+
+# Optional single DS18B20 at the outlet; boot discovery, no setup switch.
+# GPIO26 DATA needs a 4.7 kOhm pull-up to 3.3 V (or a module with one).
+# With no probe, native dallas_temp leaves the reading unavailable; IR still works.
+one_wire:
+  - platform: gpio
+    id: aire_salida_bus
+    pin: GPIO26
+
+sensor:
+  - platform: dallas_temp
+    id: aire_salida
+    name: Salida del aire
+    one_wire_id: aire_salida_bus
+    update_interval: 30s
+
+# One transmitter: GPIO high drives the NPN, end-of-transmission leaves LED off.
+# Each protocol supplies its carrier frequency (usually 38 kHz; LG uses 38 kHz).
+remote_transmitter:
+  id: aire_tx
+  pin:
+    number: GPIO${pin_ir}
+    inverted: false
+  carrier_duty_percent: ${ir_portadora}
+  eot_level: false
+  non_blocking: true
+
+# Internal climates are encoders only, never public controls. No receiver_id.
+climate:
+  - platform: heatpumpir
+    id: aire_hp_bgh_aud
+    name: Encoder aire_hp_bgh_aud
+    internal: true
+    transmitter_id: aire_tx
+    protocol: bgh_aud
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_philco_phs32
+    name: Encoder aire_hp_philco_phs32
+    internal: true
+    transmitter_id: aire_tx
+    protocol: philco_phs32
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_carrier_mca
+    name: Encoder aire_hp_carrier_mca
+    internal: true
+    transmitter_id: aire_tx
+    protocol: carrier_mca
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_carrier_nqv
+    name: Encoder aire_hp_carrier_nqv
+    internal: true
+    transmitter_id: aire_tx
+    protocol: carrier_nqv
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_carrier_qlima_1
+    name: Encoder aire_hp_carrier_qlima_1
+    internal: true
+    transmitter_id: aire_tx
+    protocol: carrier_qlima_1
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_carrier_qlima_2
+    name: Encoder aire_hp_carrier_qlima_2
+    internal: true
+    transmitter_id: aire_tx
+    protocol: carrier_qlima_2
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: midea_ir
+    id: aire_midea_ir
+    name: Encoder aire_midea_ir
+    internal: true
+    transmitter_id: aire_tx
+
+  - platform: coolix
+    id: aire_coolix
+    name: Encoder aire_coolix
+    internal: true
+    transmitter_id: aire_tx
+
+  - platform: noblex
+    id: aire_noblex
+    name: Encoder aire_noblex
+    internal: true
+    transmitter_id: aire_tx
+
+  - platform: heatpumpir
+    id: aire_hp_hisense_aud
+    name: Encoder aire_hp_hisense_aud
+    internal: true
+    transmitter_id: aire_tx
+    protocol: hisense_aud
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_samsung_aqv
+    name: Encoder aire_hp_samsung_aqv
+    internal: true
+    transmitter_id: aire_tx
+    protocol: samsung_aqv
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_samsung_fjm
+    name: Encoder aire_hp_samsung_fjm
+    internal: true
+    transmitter_id: aire_tx
+    protocol: samsung_fjm
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_samsung_aqv12msan
+    name: Encoder aire_hp_samsung_aqv12msan
+    internal: true
+    transmitter_id: aire_tx
+    protocol: samsung_aqv12msan
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: climate_ir_lg
+    id: aire_climate_ir_lg
+    name: Encoder aire_climate_ir_lg
+    internal: true
+    transmitter_id: aire_tx
+
+  - platform: ballu
+    id: aire_ballu
+    name: Encoder aire_ballu
+    internal: true
+    transmitter_id: aire_tx
+
+  - platform: daikin
+    id: aire_daikin
+    name: Encoder aire_daikin
+    internal: true
+    transmitter_id: aire_tx
+
+  - platform: daikin_arc
+    id: aire_daikin_arc
+    name: Encoder aire_daikin_arc
+    internal: true
+    transmitter_id: aire_tx
+
+  - platform: daikin_brc
+    id: aire_daikin_brc
+    name: Encoder aire_daikin_brc
+    internal: true
+    transmitter_id: aire_tx
+
+  - platform: delonghi
+    id: aire_delonghi
+    name: Encoder aire_delonghi
+    internal: true
+    transmitter_id: aire_tx
+
+  - platform: emmeti
+    id: aire_emmeti
+    name: Encoder aire_emmeti
+    internal: true
+    transmitter_id: aire_tx
+
+  - platform: fujitsu_general
+    id: aire_fujitsu_general
+    name: Encoder aire_fujitsu_general
+    internal: true
+    transmitter_id: aire_tx
+
+  - platform: hitachi_ac344
+    id: aire_hitachi_ac344
+    name: Encoder aire_hitachi_ac344
+    internal: true
+    transmitter_id: aire_tx
+
+  - platform: hitachi_ac424
+    id: aire_hitachi_ac424
+    name: Encoder aire_hitachi_ac424
+    internal: true
+    transmitter_id: aire_tx
+
+  - platform: mitsubishi
+    id: aire_mitsubishi
+    name: Encoder aire_mitsubishi
+    internal: true
+    transmitter_id: aire_tx
+
+  - platform: tcl112
+    id: aire_tcl112
+    name: Encoder aire_tcl112
+    internal: true
+    transmitter_id: aire_tx
+
+  - platform: toshiba
+    id: aire_toshiba
+    name: Encoder aire_toshiba
+    internal: true
+    transmitter_id: aire_tx
+
+  - platform: whirlpool
+    id: aire_whirlpool
+    name: Encoder aire_whirlpool
+    internal: true
+    transmitter_id: aire_tx
+
+  - platform: whynter
+    id: aire_whynter
+    name: Encoder aire_whynter
+    internal: true
+    transmitter_id: aire_tx
+
+  - platform: yashima
+    id: aire_yashima
+    name: Encoder aire_yashima
+    internal: true
+    transmitter_id: aire_tx
+
+  - platform: zhlt01
+    id: aire_zhlt01
+    name: Encoder aire_zhlt01
+    internal: true
+    transmitter_id: aire_tx
+
+  - platform: gree
+    id: aire_gree_generic
+    name: Encoder aire_gree_generic
+    internal: true
+    transmitter_id: aire_tx
+    model: generic
+
+  - platform: gree
+    id: aire_gree_yan
+    name: Encoder aire_gree_yan
+    internal: true
+    transmitter_id: aire_tx
+    model: yan
+
+  - platform: gree
+    id: aire_gree_yaa
+    name: Encoder aire_gree_yaa
+    internal: true
+    transmitter_id: aire_tx
+    model: yaa
+
+  - platform: gree
+    id: aire_gree_yac
+    name: Encoder aire_gree_yac
+    internal: true
+    transmitter_id: aire_tx
+    model: yac
+
+  - platform: gree
+    id: aire_gree_yac1fb9
+    name: Encoder aire_gree_yac1fb9
+    internal: true
+    transmitter_id: aire_tx
+    model: yac1fb9
+
+  - platform: gree
+    id: aire_gree_yx1ff
+    name: Encoder aire_gree_yx1ff
+    internal: true
+    transmitter_id: aire_tx
+    model: yx1ff
+
+  - platform: gree
+    id: aire_gree_yag
+    name: Encoder aire_gree_yag
+    internal: true
+    transmitter_id: aire_tx
+    model: yag
+
+  - platform: heatpumpir
+    id: aire_hp_aux
+    name: Encoder aire_hp_aux
+    internal: true
+    transmitter_id: aire_tx
+    protocol: aux
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_ballu
+    name: Encoder aire_hp_ballu
+    internal: true
+    transmitter_id: aire_tx
+    protocol: ballu
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_daikin_arc417
+    name: Encoder aire_hp_daikin_arc417
+    internal: true
+    transmitter_id: aire_tx
+    protocol: daikin_arc417
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_daikin_arc480
+    name: Encoder aire_hp_daikin_arc480
+    internal: true
+    transmitter_id: aire_tx
+    protocol: daikin_arc480
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_daikin
+    name: Encoder aire_hp_daikin
+    internal: true
+    transmitter_id: aire_tx
+    protocol: daikin
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_electroluxyal
+    name: Encoder aire_hp_electroluxyal
+    internal: true
+    transmitter_id: aire_tx
+    protocol: electroluxyal
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_fuego
+    name: Encoder aire_hp_fuego
+    internal: true
+    transmitter_id: aire_tx
+    protocol: fuego
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_fujitsu_awyz
+    name: Encoder aire_hp_fujitsu_awyz
+    internal: true
+    transmitter_id: aire_tx
+    protocol: fujitsu_awyz
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_gree
+    name: Encoder aire_hp_gree
+    internal: true
+    transmitter_id: aire_tx
+    protocol: gree
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_greeya
+    name: Encoder aire_hp_greeya
+    internal: true
+    transmitter_id: aire_tx
+    protocol: greeya
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_greeyan
+    name: Encoder aire_hp_greeyan
+    internal: true
+    transmitter_id: aire_tx
+    protocol: greeyan
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_greeyac
+    name: Encoder aire_hp_greeyac
+    internal: true
+    transmitter_id: aire_tx
+    protocol: greeyac
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_greeyt
+    name: Encoder aire_hp_greeyt
+    internal: true
+    transmitter_id: aire_tx
+    protocol: greeyt
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_greeyap
+    name: Encoder aire_hp_greeyap
+    internal: true
+    transmitter_id: aire_tx
+    protocol: greeyap
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_hitachi
+    name: Encoder aire_hp_hitachi
+    internal: true
+    transmitter_id: aire_tx
+    protocol: hitachi
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_hyundai
+    name: Encoder aire_hp_hyundai
+    internal: true
+    transmitter_id: aire_tx
+    protocol: hyundai
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_ivt
+    name: Encoder aire_hp_ivt
+    internal: true
+    transmitter_id: aire_tx
+    protocol: ivt
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_midea
+    name: Encoder aire_hp_midea
+    internal: true
+    transmitter_id: aire_tx
+    protocol: midea
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_mitsubishi_fa
+    name: Encoder aire_hp_mitsubishi_fa
+    internal: true
+    transmitter_id: aire_tx
+    protocol: mitsubishi_fa
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_mitsubishi_fd
+    name: Encoder aire_hp_mitsubishi_fd
+    internal: true
+    transmitter_id: aire_tx
+    protocol: mitsubishi_fd
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_mitsubishi_fe
+    name: Encoder aire_hp_mitsubishi_fe
+    internal: true
+    transmitter_id: aire_tx
+    protocol: mitsubishi_fe
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_mitsubishi_heavy_fdtc
+    name: Encoder aire_hp_mitsubishi_heavy_fdtc
+    internal: true
+    transmitter_id: aire_tx
+    protocol: mitsubishi_heavy_fdtc
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_mitsubishi_heavy_zj
+    name: Encoder aire_hp_mitsubishi_heavy_zj
+    internal: true
+    transmitter_id: aire_tx
+    protocol: mitsubishi_heavy_zj
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_mitsubishi_heavy_zm
+    name: Encoder aire_hp_mitsubishi_heavy_zm
+    internal: true
+    transmitter_id: aire_tx
+    protocol: mitsubishi_heavy_zm
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_mitsubishi_heavy_zmp
+    name: Encoder aire_hp_mitsubishi_heavy_zmp
+    internal: true
+    transmitter_id: aire_tx
+    protocol: mitsubishi_heavy_zmp
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_mitsubishi_heavy_kj
+    name: Encoder aire_hp_mitsubishi_heavy_kj
+    internal: true
+    transmitter_id: aire_tx
+    protocol: mitsubishi_heavy_kj
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_mitsubishi_msc
+    name: Encoder aire_hp_mitsubishi_msc
+    internal: true
+    transmitter_id: aire_tx
+    protocol: mitsubishi_msc
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_mitsubishi_msy
+    name: Encoder aire_hp_mitsubishi_msy
+    internal: true
+    transmitter_id: aire_tx
+    protocol: mitsubishi_msy
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_mitsubishi_sez
+    name: Encoder aire_hp_mitsubishi_sez
+    internal: true
+    transmitter_id: aire_tx
+    protocol: mitsubishi_sez
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_panasonic_ckp
+    name: Encoder aire_hp_panasonic_ckp
+    internal: true
+    transmitter_id: aire_tx
+    protocol: panasonic_ckp
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_panasonic_dke
+    name: Encoder aire_hp_panasonic_dke
+    internal: true
+    transmitter_id: aire_tx
+    protocol: panasonic_dke
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_panasonic_eke
+    name: Encoder aire_hp_panasonic_eke
+    internal: true
+    transmitter_id: aire_tx
+    protocol: panasonic_eke
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_panasonic_jke
+    name: Encoder aire_hp_panasonic_jke
+    internal: true
+    transmitter_id: aire_tx
+    protocol: panasonic_jke
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_panasonic_lke
+    name: Encoder aire_hp_panasonic_lke
+    internal: true
+    transmitter_id: aire_tx
+    protocol: panasonic_lke
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_panasonic_nke
+    name: Encoder aire_hp_panasonic_nke
+    internal: true
+    transmitter_id: aire_tx
+    protocol: panasonic_nke
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_sharp
+    name: Encoder aire_hp_sharp
+    internal: true
+    transmitter_id: aire_tx
+    protocol: sharp
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_toshiba_daiseikai
+    name: Encoder aire_hp_toshiba_daiseikai
+    internal: true
+    transmitter_id: aire_tx
+    protocol: toshiba_daiseikai
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_toshiba
+    name: Encoder aire_hp_toshiba
+    internal: true
+    transmitter_id: aire_tx
+    protocol: toshiba
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_zhlt01
+    name: Encoder aire_hp_zhlt01
+    internal: true
+    transmitter_id: aire_tx
+    protocol: zhlt01
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_nibe
+    name: Encoder aire_hp_nibe
+    internal: true
+    transmitter_id: aire_tx
+    protocol: nibe
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_zhjg01
+    name: Encoder aire_hp_zhjg01
+    internal: true
+    transmitter_id: aire_tx
+    protocol: zhjg01
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_airway
+    name: Encoder aire_hp_airway
+    internal: true
+    transmitter_id: aire_tx
+    protocol: airway
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_panasonic_altdke
+    name: Encoder aire_hp_panasonic_altdke
+    internal: true
+    transmitter_id: aire_tx
+    protocol: panasonic_altdke
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_vaillantvai8
+    name: Encoder aire_hp_vaillantvai8
+    internal: true
+    transmitter_id: aire_tx
+    protocol: vaillantvai8
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+  - platform: heatpumpir
+    id: aire_hp_r51m
+    name: Encoder aire_hp_r51m
+    internal: true
+    transmitter_id: aire_tx
+    protocol: r51m
+    horizontal_default: middle
+    vertical_default: middle
+    min_temperature: ${consigna_min}
+    max_temperature: ${consigna_max}
+
+select:
+  - platform: template
+    id: aire_protocolo_publico
+    name: Protocolo
+    entity_category: config
+    options:
+      - Sin elegir
+      - 'BGH AUD'
+      - 'Philco PHS32'
+      - 'Carrier MCA'
+      - 'Carrier NQV'
+      - 'Carrier Qlima 1'
+      - 'Carrier Qlima 2'
+      - 'Midea IR'
+      - 'Coolix'
+      - 'Noblex'
+      - 'Hisense AUD'
+      - 'Samsung AQV'
+      - 'Samsung FJM'
+      - 'Samsung AQV12MSAN'
+      - 'LG IR'
+      - 'Ballu'
+      - 'Daikin'
+      - 'Daikin Arc'
+      - 'Daikin Brc'
+      - 'Delonghi'
+      - 'Emmeti'
+      - 'Fujitsu General'
+      - 'Hitachi Ac344'
+      - 'Hitachi Ac424'
+      - 'Mitsubishi'
+      - 'Tcl112'
+      - 'Toshiba'
+      - 'Whirlpool'
+      - 'Whynter'
+      - 'Yashima'
+      - 'Zhlt01'
+      - 'Gree generic'
+      - 'Gree yan'
+      - 'Gree yaa'
+      - 'Gree yac'
+      - 'Gree yac1fb9'
+      - 'Gree yx1ff'
+      - 'Gree yag'
+      - 'HeatpumpIR aux'
+      - 'HeatpumpIR ballu'
+      - 'HeatpumpIR daikin_arc417'
+      - 'HeatpumpIR daikin_arc480'
+      - 'HeatpumpIR daikin'
+      - 'HeatpumpIR electroluxyal'
+      - 'HeatpumpIR fuego'
+      - 'HeatpumpIR fujitsu_awyz'
+      - 'HeatpumpIR gree'
+      - 'HeatpumpIR greeya'
+      - 'HeatpumpIR greeyan'
+      - 'HeatpumpIR greeyac'
+      - 'HeatpumpIR greeyt'
+      - 'HeatpumpIR greeyap'
+      - 'HeatpumpIR hitachi'
+      - 'HeatpumpIR hyundai'
+      - 'HeatpumpIR ivt'
+      - 'HeatpumpIR midea'
+      - 'HeatpumpIR mitsubishi_fa'
+      - 'HeatpumpIR mitsubishi_fd'
+      - 'HeatpumpIR mitsubishi_fe'
+      - 'HeatpumpIR mitsubishi_heavy_fdtc'
+      - 'HeatpumpIR mitsubishi_heavy_zj'
+      - 'HeatpumpIR mitsubishi_heavy_zm'
+      - 'HeatpumpIR mitsubishi_heavy_zmp'
+      - 'HeatpumpIR mitsubishi_heavy_kj'
+      - 'HeatpumpIR mitsubishi_msc'
+      - 'HeatpumpIR mitsubishi_msy'
+      - 'HeatpumpIR mitsubishi_sez'
+      - 'HeatpumpIR panasonic_ckp'
+      - 'HeatpumpIR panasonic_dke'
+      - 'HeatpumpIR panasonic_eke'
+      - 'HeatpumpIR panasonic_jke'
+      - 'HeatpumpIR panasonic_lke'
+      - 'HeatpumpIR panasonic_nke'
+      - 'HeatpumpIR sharp'
+      - 'HeatpumpIR toshiba_daiseikai'
+      - 'HeatpumpIR toshiba'
+      - 'HeatpumpIR zhlt01'
+      - 'HeatpumpIR nibe'
+      - 'HeatpumpIR zhjg01'
+      - 'HeatpumpIR airway'
+      - 'HeatpumpIR panasonic_altdke'
+      - 'HeatpumpIR vaillantvai8'
+      - 'HeatpumpIR r51m'
+    initial_option: Sin elegir
+    optimistic: true
+    restore_value: false
+    on_value:
+      - script.stop: aire_buscar
+      - lambda: |-
+          // A protocol change invalidates queued and future implicit reapplications.
+          // Reenviar el mismo protocolo no es un cambio: no corta la reaplicación.
+          const std::string protocolo = id(aire_protocolo_publico).current_option().c_str();
+          if (protocolo != id(aire_protocolo_guardado)) {
+            id(aire_reaplicar).stop();
+            id(aire_habilitado) = false;
+            if (id(aire_listo)) id(aire_guardar_ya).execute();
+          }
+          if (id(aire_listo)) id(aire_protocolo_guardado) = protocolo;
+          if (id(aire_barriendo)) {
+            id(aire_barriendo) = false;
+            id(aire_etapa) = "cancelled";
+            id(aire_asistente).publish_state("La búsqueda se detuvo al cambiar Protocolo. Probá el elegido con Prender.");
+          }
+      - script.execute: aire_estado
+  - platform: template
+    id: aire_tipo
+    name: Tipo
+    entity_category: config
+    options: [Frío, Frío y calor]
+    initial_option: Frío
+    optimistic: true
+    restore_value: true
+    on_value:
+      - script.execute: aire_tipo_actualizar
+  - platform: template
+    id: aire_modo
+    name: Modo
+    entity_category: config
+    options: [Frío, Seco, Ventilar, Calor]
+    initial_option: Frío
+    optimistic: true
+    restore_value: true
+    on_value:
+      - script.execute: aire_reaplicar
+  - platform: template
+    id: aire_ventilador
+    name: Ventilador
+    entity_category: config
+    options: [Auto, Baja, Media, Alta]
+    initial_option: Auto
+    optimistic: true
+    restore_value: true
+    on_value:
+      - script.execute: aire_reaplicar
+
+number:
+  - platform: template
+    id: aire_consigna
+    name: Consigna
+    entity_category: config
+    unit_of_measurement: °C
+    min_value: ${consigna_min}
+    max_value: ${consigna_max}
+    step: 1
+    initial_value: 24
+    mode: box
+    optimistic: true
+    restore_value: true
+    on_value:
+      - script.execute: aire_reaplicar
+
+globals:
+  - id: aire_protocolo_guardado
+    type: std::string
+    restore_value: true
+    max_restore_data_length: 63
+    initial_value: '""'
+  - id: aire_envio_ok
+    type: bool
+    initial_value: "false"
+  - id: aire_ultimo_comando
+    type: bool
+    restore_value: true
+    initial_value: "false"
+  - id: aire_listo
+    type: bool
+    initial_value: "false"
+  - id: aire_habilitado
+    type: bool
+    restore_value: true
+    initial_value: "false"
+  - id: aire_barriendo
+    type: bool
+    initial_value: "false"
+  - id: aire_indice
+    type: int
+    initial_value: "0"
+  - id: aire_ultimo
+    type: int
+    initial_value: "-1"
+  - id: aire_anterior
+    type: int
+    initial_value: "-1"
+  - id: aire_tipo_guardado
+    type: std::string
+  - id: aire_etapa
+    type: std::string
+    initial_value: '"idle"'
+  - id: aire_candidatos_json
+    type: std::string
+    initial_value: '"[]"'
+  - id: aire_catalogo
+    type: std::vector<esphome::climate::Climate *>
+
+text_sensor:
+  - platform: template
+    id: aire_asistente
+    name: Asistente
+    entity_category: diagnostic
+    update_interval: never
+  - platform: template
+    id: aire_candidatos
+    name: Candidatos
+    entity_category: diagnostic
+    update_interval: never
+
+switch:
+  - platform: template
+    id: aire
+    name: Aire
+    assumed_state: true
+    restore_mode: DISABLED
+    lambda: return id(aire_ultimo_comando);
+    turn_on_action:
+      - script.execute:
+          id: aire_enviar
+          encender: true
+    turn_off_action:
+      - script.execute:
+          id: aire_enviar
+          encender: false
+
+button:
+  - platform: template
+    name: Prender
+    entity_category: config
+    on_press:
+      - script.execute: {id: aire_enviar, encender: true}
+  - platform: template
+    name: Apagar
+    entity_category: config
+    on_press:
+      - script.execute: {id: aire_enviar, encender: false}
+  - platform: template
+    name: Mínima
+    entity_category: config
+    on_press:
+      - script.execute: {id: aire_probar, prueba: 1}
+  - platform: template
+    name: Máxima
+    entity_category: config
+    on_press:
+      - script.execute: {id: aire_probar, prueba: 2}
+  - platform: template
+    name: Calor
+    entity_category: config
+    on_press:
+      - script.execute: {id: aire_probar, prueba: 3}
+  - platform: template
+    name: Buscar
+    entity_category: config
+    on_press:
+      - script.execute: aire_buscar
+  - platform: template
+    name: ¡Ese!
+    entity_category: config
+    on_press:
+      - script.execute: aire_elegir
+  - platform: template
+    name: Cancelar
+    entity_category: config
+    on_press:
+      - lambda: |-
+          // Aire: cancelar búsqueda.
+          if (!id(aire_barriendo)) return;
+          id(aire_buscar).stop();
+          id(aire_reaplicar).stop();
+          id(aire_barriendo) = false;
+          id(aire_habilitado) = false;
+          id(aire_etapa) = "cancelled";
+          id(aire_asistente).publish_state("Búsqueda cancelada. Elegí un protocolo y probalo.");
+      - script.execute: aire_estado
+
+script:
+  # Protocolo y Tipo a la flash en ~2 s y no en el próximo minuto: el global restaurable recién pasa al buffer
+  # en su update() de cada 1 s, así que el sync() tiene que llegar después.
+  - id: aire_guardar_ya
+    mode: restart
+    then:
+      - delay: 2s
+      - lambda: global_preferences->sync();
+  - id: aire_tipo_actualizar
+    then:
+      - lambda: |-
+          if (!id(aire_listo)) return;
+          // Cambiar Tipo corta la reaplicación; reenviar el mismo Tipo no. El primer llamado (boot) no es cambio.
+          const std::string tipo = id(aire_tipo).current_option().c_str();
+          const bool cambio = !id(aire_tipo_guardado).empty() && tipo != id(aire_tipo_guardado);
+          id(aire_tipo_guardado) = tipo;
+          if (cambio) id(aire_guardar_ya).execute();
+          id(aire_reaplicar).stop();
+          const bool reaplicar = !cambio && id(aire_habilitado);
+          id(aire_habilitado) = false;
+          const bool calor = tipo == "Frío y calor";
+          // Frío no puede quedar en Calor; el cambio se persiste para que sobreviva al reinicio.
+          if (!calor && id(aire_modo).current_option() == "Calor")
+            id(aire_modo).make_call().set_option("Frío").perform();
+          // Republica el Modo vigente: su valor no cambió, así que no hay nada que persistir.
+          id(aire_modo).publish_state(id(aire_modo).current_option().c_str());
+          id(aire_habilitado) = reaplicar;
+  - id: aire_estado
+    then:
+      - lambda: |-
+          if (!id(aire_listo)) return;
+          const int ultimo = id(aire_ultimo);
+          const std::string protocolo = ultimo >= 0
+            ? id(aire_protocolo_publico).option_at(ultimo + 1) : "";
+          // Catalog labels contain ASCII letters, spaces and underscores only.
+          const std::string json = "{\"estado\":\"" + id(aire_etapa) +
+            "\",\"candidatos\":" + id(aire_candidatos_json) +
+            ",\"protocolo\":\"" + protocolo + "\",\"paso\":" +
+            std::to_string(id(aire_indice)) + ",\"total\":" +
+            std::to_string(id(aire_catalogo).size()) + "}";
+          id(aire_candidatos).publish_state(json);
+          if (id(aire_etapa) == "idle")
+            id(aire_asistente).publish_state("Elegí un protocolo o tocá Buscar. Después probá y guardá en el master.");
+  - id: aire_enviar
+    parameters:
+      encender: bool
+    then:
+      - lambda: |-
+          // Aire: enviar sólo por el protocolo elegido, incluso para OFF.
+          if (!id(aire_listo) || id(aire_barriendo)) return;
+          id(aire_reaplicar).stop();
+          const auto indice = id(aire_protocolo_publico).active_index();
+          if (!indice.has_value() || *indice == 0) {
+            id(aire_asistente).publish_state("Primero elegí un protocolo o tocá Buscar.");
+            return;
+          }
+          const std::string modo = id(aire_modo).current_option().c_str();
+          int m = modo == "Frío" ? 1 : modo == "Seco" ? 2 : modo == "Ventilar" ? 3 :
+            (modo == "Calor" && id(aire_tipo).current_option() == "Frío y calor") ? 4 : 0;
+          if (encender && m == 0) {
+            id(aire_asistente).publish_state("Calor sólo está disponible para un equipo frío y calor.");
+            return;
+          }
+          const std::string fan = id(aire_ventilador).current_option().c_str();
+          const int f = fan == "Baja" ? 1 : fan == "Media" ? 2 : fan == "Alta" ? 3 : 0;
+          id(aire_transmitir).execute(*indice - 1, encender ? m : 0,
+            id(aire_consigna).state, f, false);
+  - id: aire_transmitir
+    parameters:
+      indice: int
+      modo: int
+      temperatura: float
+      ventilador: int
+      barrido: bool
+    then:
+      - lambda: |-
+          // Aire: transmitir
+          id(aire_envio_ok) = false;
+          if (!id(aire_listo) || barrido != id(aire_barriendo) || indice < 0 ||
+              indice >= static_cast<int>(id(aire_catalogo).size())) return;
+          using namespace esphome::climate;
+          Climate *equipo = id(aire_catalogo)[indice];
+          const ClimateMode modos[] = {CLIMATE_MODE_OFF, CLIMATE_MODE_COOL,
+            CLIMATE_MODE_DRY, CLIMATE_MODE_FAN_ONLY, CLIMATE_MODE_HEAT};
+          if (modo < 0 || modo > 4) return;
+          const auto traits = equipo->get_traits();
+          if (!traits.supports_mode(modos[modo])) {
+            id(aire_asistente).publish_state("Ese protocolo no ofrece el modo elegido. Probá otro modo o protocolo.");
+            return;
+          }
+          auto orden = equipo->make_call();
+          orden.set_mode(modos[modo]);
+          if (modo != 0) {
+            const ClimateFanMode fans[] = {CLIMATE_FAN_AUTO, CLIMATE_FAN_LOW,
+              CLIMATE_FAN_MEDIUM, CLIMATE_FAN_HIGH};
+            if (ventilador < 0 || ventilador > 3) return;
+            // Pedido → Auto → primero admitido; si ninguno, se transmite sin fijar ventilador.
+            const int orden_fan[] = {ventilador, 0, 1, 2, 3};
+            int fan_elegido = -1;
+            for (int k : orden_fan)
+              if (fan_elegido < 0 && traits.supports_fan_mode(fans[k])) fan_elegido = k;
+            orden.set_target_temperature(temperatura);
+            if (fan_elegido >= 0) orden.set_fan_mode(fans[fan_elegido]);
+          }
+          orden.perform();
+          id(aire_envio_ok) = true;
+          id(aire_ultimo_comando) = modo != 0;
+          id(aire).publish_state(id(aire_ultimo_comando));
+          id(aire_habilitado) = !barrido && modo != 0;
+  - id: aire_probar
+    parameters:
+      prueba: int
+    then:
+      - lambda: |-
+          if (!id(aire_listo) || id(aire_barriendo)) return;
+          const auto indice = id(aire_protocolo_publico).active_index();
+          if (!indice.has_value() || *indice == 0) {
+            id(aire_asistente).publish_state("Primero elegí un protocolo o tocá Buscar.");
+            return;
+          }
+          if (prueba == 3 && id(aire_tipo).current_option() != "Frío y calor") {
+            id(aire_asistente).publish_state("Calor sólo está disponible para un equipo frío y calor.");
+            return;
+          }
+          id(aire_reaplicar).stop();
+          // Test without altering the saved public settings. Explicit ON reapplies them.
+          const float t = prueba == 1 ? ${consigna_min} : prueba == 2 ? ${consigna_max} : id(aire_consigna).state;
+          id(aire_transmitir).execute(*indice - 1, prueba == 3 ? 4 : 1, t, 0, false);
+  - id: aire_reaplicar
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: return id(aire_listo) && id(aire_habilitado) && !id(aire_barriendo);
+          then:
+            - delay: 300ms
+            - if:
+                condition:
+                  lambda: return id(aire_listo) && id(aire_habilitado) && id(aire_ultimo_comando) && !id(aire_barriendo);
+                then:
+                  - script.execute: {id: aire_enviar, encender: true}
+  - id: aire_buscar
+    mode: restart
+    then:
+      - script.stop: aire_reaplicar
+      - lambda: |-
+          id(aire_habilitado) = false;
+          id(aire_barriendo) = id(aire_listo);
+          id(aire_etapa) = "running";
+          id(aire_candidatos_json) = "[]";
+          id(aire_indice) = 0;
+          id(aire_ultimo) = -1;
+          id(aire_anterior) = -1;
+      - script.execute: aire_estado
+      - while:
+          condition:
+            lambda: return id(aire_barriendo) && id(aire_indice) < static_cast<int>(id(aire_catalogo).size());
+          then:
+            - lambda: |-
+                // Aire: paso búsqueda
+                const int i = id(aire_indice)++;
+                const std::string mensaje = std::string(id(aire_protocolo_publico).option_at(i + 1)) +
+                  ", " + std::to_string(i + 1) + " de " + std::to_string(id(aire_catalogo).size());
+                id(aire_asistente).publish_state(mensaje);
+                id(aire_transmitir).execute(i, 1, 24.0f, 0, true);
+                if (id(aire_envio_ok)) {
+                  id(aire_anterior) = id(aire_ultimo);
+                  id(aire_ultimo) = i;
+                }
+            - script.execute: aire_estado
+            - delay: ${barrido_pausa}
+      - lambda: |-
+          id(aire_barriendo) = false;
+          id(aire_etapa) = "done";
+          id(aire_asistente).publish_state("Terminó la búsqueda. Si respondió al final, tocá ¡Ese!; si no, revisá el LED y probá otra vez.");
+      - script.execute: aire_estado
+  - id: aire_elegir
+    then:
+      - script.stop: aire_buscar
+      - script.stop: aire_reaplicar
+      - lambda: |-
+          // Aire: elegir candidatos
+          if (!id(aire_barriendo) && id(aire_etapa) != "done") return;
+          id(aire_barriendo) = false;
+          id(aire_habilitado) = false;
+          if (id(aire_ultimo) < 0) {
+            id(aire_etapa) = "idle";
+            id(aire_asistente).publish_state("Todavía no se probó ningún protocolo. Tocá Buscar.");
+            return;
+          }
+          const std::string ultimo = id(aire_protocolo_publico).option_at(id(aire_ultimo) + 1);
+          std::string candidatos = "[\"" + ultimo + "\"";
+          if (id(aire_anterior) >= 0)
+            candidatos += ",\"" + std::string(id(aire_protocolo_publico).option_at(id(aire_anterior) + 1)) + "\"";
+          id(aire_candidatos_json) = candidatos + "]";
+          auto seleccion = id(aire_protocolo_publico).make_call();
+          seleccion.set_option(ultimo);
+          seleccion.perform();
+          id(aire_etapa) = "found";
+          id(aire_asistente).publish_state("Quedaron el último y el anterior. Probá cada candidato con Prender, Apagar, Mínima y Máxima; después guardá en el master.");
+      - script.execute: aire_estado
+
+# No fallback output: never cycle a compressor from backup duty.
+cp_node:
+  time_id: sntp_time

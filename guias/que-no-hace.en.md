@@ -1,0 +1,90 @@
+[Español](que-no-hace.md) · **English**
+
+# What Canopilot does not do
+
+This comes only from what the repo's docs say; each point carries its source. It tells you, before buying, what you
+will not get.
+
+## Safety
+
+- **It is not a safety device.** An ESP32 can hang, a relay can stick, a sensor can get stuck
+  ([README](../README.en.md#safety)).
+- **It does not replace the independent CO₂ alarm or the circuit breaker.** Overcurrent protection is done by the
+  circuit breaker, never by an ESP32 ([SISTEMA §8](../docs/SISTEMA.en.md), [SECURITY](../SECURITY.en.md)).
+- **It does not close a CO₂ valve stuck open.** It warns you to shut the cylinder's valve
+  ([SISTEMA §5.4](../docs/SISTEMA.en.md)).
+- **It cannot tell a CO₂ sensor that reads low but still moves** from a healthy one ([SISTEMA §5.4](../docs/SISTEMA.en.md)).
+- **It does not cut the gas if the pulses do not raise the CO₂** (empty cylinder, valve closed): it only warns
+  ([SISTEMA §5.4](../docs/SISTEMA.en.md)).
+
+## Climate control
+
+- **It controls four variables:** temperature, humidity, VPD and CO₂. Light comes in as a signal for rules and alerts,
+  but it is not controlled. Substrate moisture, EC and power do not yet enter as variables
+  ([SISTEMA §5.4](../docs/SISTEMA.en.md)).
+- **CO₂ is dosed only with the lights on,** and not while an assigned exhaust fan is running
+  ([SISTEMA §5.4](../docs/SISTEMA.en.md)).
+- **It does not read the air conditioner's remote:** an IR unit without the Air node (`climate/` or Tasmota IR) keeps
+  the last command the master sent; if you use the remote, the master does not know ([SISTEMA](../docs/SISTEMA.en.md)).
+
+## Irrigation
+
+- **It does not measure flow:** only yes/no flow, and the irrigation node's recipe has no flow sensor
+  ([SISTEMA §5.6](../docs/SISTEMA.en.md), [PUESTA-EN-MARCHA §4](../docs/PUESTA-EN-MARCHA.en.md)).
+- **There is no substrate moisture and no continuous tank level** in v1. The nutrient tank has two floats: low and
+  empty ([SISTEMA §5.6](../docs/SISTEMA.en.md)).
+- **One zone at a time.** If you ask for another, it waits in a queue ([SISTEMA §5.6](../docs/SISTEMA.en.md)).
+- **There is no EC or pH node** in the repo ([Nodes](../Nodos/README.en.md)).
+
+## When the master is missing
+
+- **Third-party devices** (third-party ESPHome, Shelly, Tasmota, Zigbee) **have no backup:** they stay as they were
+  ([SISTEMA §4.3 and §5.8](../docs/SISTEMA.en.md)) One exception: the pump and the irrigation valve on a **Shelly** switch themselves off when the time the master sent with the ON runs out.
+- **The CO₂ valve is not repeated in backup:** it stays closed until the master comes back
+  ([SISTEMA §5.8](../docs/SISTEMA.en.md)).
+- **If power returns without network,** the node goes on with the estimated time, behind by however long the outage lasted:
+  lights and irrigation follow their profile, the CO₂ stays closed and the rest repeats its average duty until it syncs. The
+  RTC is an upgrade ([SISTEMA §5.8](../docs/SISTEMA.en.md)).
+- **The Power node on WROOM has no hot restart:** an OTA update or a reboot drops the 12 relays for a few seconds
+  ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)).
+
+## Network and data
+
+- **It does not use the cloud.** The master reaches the internet only for Telegram ([SISTEMA §5.10](../docs/SISTEMA.en.md)).
+  The nodes take the time from the master; if its IP changes, they look for it at `pool.ntp.org`
+  ([PUESTA-EN-MARCHA §0](../docs/PUESTA-EN-MARCHA.en.md)).
+- **It has no access from outside:** the web interface runs on HTTP. A new installation starts with user `admin`
+  and password `canopilot` (change it). To view it from outside, use a VPN
+  ([README](../README.en.md#safety), [SECURITY](../SECURITY.en.md)).
+- **The ESP32 master has no MQTT,** so no Zigbee either: that is only with the PC master
+  ([SISTEMA §4.3](../docs/SISTEMA.en.md)).
+- **The MQTT client does not use TLS** and does not implement QoS 1/2 or MQTT 5 ([ARQUITECTURA](../docs/ARQUITECTURA.en.md)).
+- **The alerts, causes and errors the firmware sends are still in Spanish**, even with the master's web interface in
+  English ([home page](../sitio/inicio.html)).
+
+## Nodes
+
+- **Climate sensor:**
+  - it does not detect sensors while running: you have to reboot;
+  - it does not read UART, RS485, I²C multiplexers or analog sensors;
+  - it does not warn if the cooler stops ([Climate sensor](../Nodos/Clima/README.en.md)).
+- **BH1750:** gives lux, not PPFD ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#i²c--all-sensors-at-3v3)).
+- **Camera:** one JPEG photo per request. No video or timelapse, and it does not talk to the master
+  ([Camera](../Nodos/Camara/README.en.md)).
+- **The Climate sensor's CO₂ is not a people alarm:** the sensor that doses is the same one that sounds the buzzer
+  ([Climate sensor](armar-el-clima.en.md)).
+- **The Power node does not fit on a C3 SuperMini** ([Power PINOUT › Other boards](../Nodos/Potencia/PINOUT.en.md#other-boards)).
+
+## The project
+
+- **It does not sell hardware,** and it does not compete with Home Assistant: it integrates with it
+  ([SISTEMA §7](../docs/SISTEMA.en.md)).
+- **Not everything is tested on the board:** the pins are provisional until measured, and each doc marks what was
+  not measured ([README](../README.en.md)).
+- **Only one ESPHome version:** 2026.8.2 ([README](../README.en.md)).
+
+## Keep reading
+
+- [What to buy and what to avoid](que-comprar.en.md).
+- [The independent CO₂ alarm](alarma-co2.en.md).
+- [All guides](README.en.md).

@@ -1,0 +1,96 @@
+# Canopilot potencia en la Waveshare ESP32-S3-ETH-8DI-8RO (y sus variantes POE-ETH y -C, mismo pinout): 8 relés
+# configurables por I2C (PCA9554 en 0x20), red por Ethernet (W5500), alimentación de 7 a 36 V por bornera.
+# Salida N NC se restaura antes de habilitar el pin; CH8 NC y las demás NA. Lámparas: CH2 y CH3 de fábrica (CH4 y CH5
+# se suman desde el master). La válvula usa el puerto elegido (CH7 de fábrica). Puerta en DI1; dim por un transistor
+# en ${dim_pin} (conector de expansión), como en el WROOM. Ver PINOUT.md.
+substitutions:
+  name: cp-potencia
+  friendly_name: Canopilot potencia
+  master_ip: !secret master_ip
+  cp_components_path: comun/components
+  co2_pulso_max_ms: "30000"
+  dim_pin: GPIO1   # pin 23 del conector 2x14; libres ahí: GPIO1, GPIO2 y GPIO21 (45, 47 y 48 son de la TF)
+
+packages:
+  base: !include comun/packages/cp-node-base.yaml
+  lamparas: !include {file: comun/packages/cp-lamparas.yaml, vars: {l1: 2, l2: 3, l3: 4, l4: 5, espera_s: 2, espera_ms: 2000, espera_max: 30}}
+  salida1: !include {file: comun/packages/cp-salida.yaml, vars: {n: 1, pin: {pca9554: reles, number: 0, inverted: false}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0, escritura: 'const uint16_t mask = 0x01; if (!id(reles).write_output_mask(mask, energized ? mask : 0)) return false; id(reles).pin_mode(0, esphome::gpio::FLAG_OUTPUT); return !id(reles).is_failed() && (id(reles).get_config_mask() & mask) == mask;'}}
+  salida2: !include {file: comun/packages/cp-salida.yaml, vars: {n: 2, lampara: true, pin: {pca9554: reles, number: 1, inverted: false}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0, escritura: 'const uint16_t mask = 0x02; if (!id(reles).write_output_mask(mask, energized ? mask : 0)) return false; id(reles).pin_mode(1, esphome::gpio::FLAG_OUTPUT); return !id(reles).is_failed() && (id(reles).get_config_mask() & mask) == mask;'}}
+  salida3: !include {file: comun/packages/cp-salida.yaml, vars: {n: 3, lampara: true, pin: {pca9554: reles, number: 2, inverted: false}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0, escritura: 'const uint16_t mask = 0x04; if (!id(reles).write_output_mask(mask, energized ? mask : 0)) return false; id(reles).pin_mode(2, esphome::gpio::FLAG_OUTPUT); return !id(reles).is_failed() && (id(reles).get_config_mask() & mask) == mask;'}}
+  salida4: !include {file: comun/packages/cp-salida.yaml, vars: {n: 4, lampara: true, lampara_inicial: false, pin: {pca9554: reles, number: 3, inverted: false}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0, escritura: 'const uint16_t mask = 0x08; if (!id(reles).write_output_mask(mask, energized ? mask : 0)) return false; id(reles).pin_mode(3, esphome::gpio::FLAG_OUTPUT); return !id(reles).is_failed() && (id(reles).get_config_mask() & mask) == mask;'}}
+  salida5: !include {file: comun/packages/cp-salida.yaml, vars: {n: 5, lampara: true, lampara_inicial: false, pin: {pca9554: reles, number: 4, inverted: false}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0, escritura: 'const uint16_t mask = 0x10; if (!id(reles).write_output_mask(mask, energized ? mask : 0)) return false; id(reles).pin_mode(4, esphome::gpio::FLAG_OUTPUT); return !id(reles).is_failed() && (id(reles).get_config_mask() & mask) == mask;'}}
+  salida6: !include {file: comun/packages/cp-salida.yaml, vars: {n: 6, pin: {pca9554: reles, number: 5, inverted: false}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0, escritura: 'const uint16_t mask = 0x20; if (!id(reles).write_output_mask(mask, energized ? mask : 0)) return false; id(reles).pin_mode(5, esphome::gpio::FLAG_OUTPUT); return !id(reles).is_failed() && (id(reles).get_config_mask() & mask) == mask;'}}
+  salida7: !include {file: comun/packages/cp-salida.yaml, vars: {n: 7, pin: {pca9554: reles, number: 6, inverted: false}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0, escritura: 'const uint16_t mask = 0x40; if (!id(reles).write_output_mask(mask, energized ? mask : 0)) return false; id(reles).pin_mode(6, esphome::gpio::FLAG_OUTPUT); return !id(reles).is_failed() && (id(reles).get_config_mask() & mask) == mask;'}}
+  salida8: !include {file: comun/packages/cp-salida.yaml, vars: {n: 8, pin: {pca9554: reles, number: 7, inverted: false}, nc: true, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0, escritura: 'const uint16_t mask = 0x80; if (!id(reles).write_output_mask(mask, energized ? mask : 0)) return false; id(reles).pin_mode(7, esphome::gpio::FLAG_OUTPUT); return !id(reles).is_failed() && (id(reles).get_config_mask() & mask) == mask;'}}
+  co2: !include {file: comun/packages/cp-potencia-co2.yaml, vars: {puertos: [CH1, CH2, CH3, CH4, CH5, CH6, CH7, CH8]}}
+  dim: !include {file: comun/packages/cp-potencia-dim.yaml, vars: {dim_pin: "${dim_pin}"}}
+  # DI1 aislada por optoacoplador; el pull-up y la polaridad dependen del cableado de DI-COM (PINOUT.md).
+  puerta: !include {file: comun/packages/cp-potencia-puerta.yaml, vars: {puerta_pin: {number: GPIO4, mode: INPUT_PULLUP}}}
+
+esphome:
+  project:
+    name: canopilot.potencia
+    version: "0.9.1"
+
+esp32:
+  variant: esp32s3
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_LWIP_SNTP_MAX_SERVERS: "2"
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+ethernet:
+  type: W5500
+  clk_pin: GPIO15
+  mosi_pin: GPIO13
+  miso_pin: GPIO14
+  cs_pin: GPIO16
+  interrupt_pin: GPIO12
+  # La placa no tiene reset del W5500 conectado al ESP32.
+
+i2c:
+  sda: GPIO42
+  scl: GPIO41
+
+external_components:
+  - source:
+      type: local
+      path: comun/components
+    components: [cp_node, cp_core, cp_relay]
+  - source:
+      type: local
+      path: comun/components/pca9554_caliente
+    components: [pca9554]
+
+pca9554:
+  - id: reles
+    address: 0x20
+    pin_count: 8
+
+# Por Ethernet: sin WiFi, sin su rescate y sin su señal.
+wifi: !remove
+captive_portal: !remove
+sensor:
+  - id: !remove wifi_senal
+
+ota:
+  - id: !extend ota_esphome
+    on_begin:
+      then:
+        - repeat:
+            count: 3
+            then:
+              - switch.turn_off: valvula_co2
+        - lambda: |-
+            if (id(co2_cierre_pendiente)) ESP_LOGE("ota", "No se pudo confirmar OFF de CO2 por I2C");
+
+cp_node:
+  id: cp_nodo
+  time_id: sntp_time
+  # CO2 y los canales del grupo rechazan pedidos comunes; Lámparas no va en el respaldo.
+  outputs: [{id: luces, tipo: luz}, {id: salida1, tipo: otra}, {id: salida2, tipo: otra}, {id: salida3, tipo: otra}, {id: salida4, tipo: otra}, {id: salida5, tipo: otra}, {id: salida6, tipo: otra}, {id: salida7, tipo: otra}, {id: salida8, tipo: otra}]

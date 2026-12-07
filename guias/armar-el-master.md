@@ -1,0 +1,175 @@
+**Español** · [English](armar-el-master.en.md)
+
+# Armar el master
+
+El master decide por el cuarto: junta las lecturas, corre fases, controladores y reglas, guarda los datos y manda los
+avisos. Hay uno por cuarto, y puede ser una de tres cosas
+([SISTEMA §4.1](../docs/SISTEMA.md#41-master--uno-por-cuarto-opcional-uno-para-varios-cuartos)):
+
+- una **PC con Windows** que quede siempre prendida;
+- una **Raspberry Pi** (o cualquier Linux) que quede siempre prendida;
+- un **ESP32-S3** (experimental, sin probar en placa) con una microSD.
+
+Con la PC o la Pi se entra a la web desde afuera de casa ([Entrar desde afuera](entrar-desde-afuera.md)). Con el
+ESP32, sólo en casa.
+
+No lleva sensores ni relés: los tutoriales los ponen en nodos aparte. Conviene armarlo primero, porque sin master los
+nodos se graban pero nadie los da de alta.
+
+**Antes de empezar:** [13 · La web del master](../aprender/13-web-del-master.md). Con el ESP32-S3, también
+[03 · 5 V y 3,3 V](../aprender/03-5v-y-3v3.md) y [14 · Unir cables](../aprender/14-unir-cables.md).
+
+## 1. PC, Raspberry Pi o ESP32-S3
+
+> El ESP32-S3 es experimental: no está probado en una placa. La Raspberry Pi también es experimental: corre el
+> mismo programa que la PC, probado en Linux de PC (Debian 13), pero todavía no en una Pi.
+
+| | PC con Windows | Raspberry Pi (Linux) | ESP32-S3 |
+|---|---|---|---|
+| Qué necesitás | una PC siempre prendida, en la misma red que los nodos | una Pi 3, 4, 5 o Zero 2 W con Raspberry Pi OS de 64 bits, y un pendrive o disco USB para los datos | un ESP32-S3 N16R8 (16 MB de flash, 8 MB de PSRAM), un módulo microSD por SPI y su tarjeta ([ARQUITECTURA §4.1](../docs/ARQUITECTURA.md#41-hardware)) |
+| Dónde guarda los datos | en la PC | en el pendrive. En la microSD también anda, pero la web avisa: un corte de luz puede dañarla | en la microSD; sin tarjeta, sólo lo último, para el gráfico corto, y la web lo avisa ([ARQUITECTURA §4.7](../docs/ARQUITECTURA.md#47-datos-en-sd)) |
+| Desde afuera de casa | sí, con Tailscale | sí, con Tailscale | no |
+| Zigbee | sí, con Zigbee2MQTT ([Zigbee](../docs/ZIGBEE.md)) | sí, con Zigbee2MQTT | no |
+| Instalarlo | la tarjeta **Master** de la portada, **Cómo instalarlo** | el [README del master](../recipes/master/README.md#sin-esp32-el-master-en-linux-raspberry-pi) | la tarjeta **Master** de la portada, **Instalar** |
+
+Con cualquiera de los tres, el router tiene que dejarte reservar una IP: los nodos usan al master de reloj
+([PUESTA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)).
+
+## 2. Etapas de armado
+
+Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da, no pasás a la siguiente.**
+
+### Con una PC
+
+#### Etapa P1 · Instalarlo
+
+- **Qué se hace:** instalar el master como dice la tarjeta **Master** de la portada.
+- **Prueba:** abrí `http://<ip-de-la-pc>:8080` desde la PC y desde el celular: abre Estado. En el Programador de
+  tareas de Windows está la tarea `Canopilot master`
+  ([PUESTA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)).
+
+#### Etapa P2 · Que vuelva solo
+
+- **Qué se hace:** reiniciar la PC. Además, que la PC vuelva a prender sola cuando vuelve la luz: es un ajuste de la
+  PC, que explica el [README del master](../recipes/master/README.md#sin-esp32-el-master-en-una-pc-con-windows).
+- **Prueba:** después del reinicio, la web vuelve sin que toques nada
+  ([PUESTA §4](../docs/PUESTA-EN-MARCHA.md#4-primeras-comprobaciones)).
+
+#### Etapa P3 · Desde afuera y como app (opcional)
+
+- **Qué se hace:** Tailscale en la PC y en el celu, y `tailscale serve --bg 8080` en la PC para tener https
+  ([Entrar desde afuera](entrar-desde-afuera.md)). Con https, la web se instala como app: en el celu abrí
+  `https://<pc>.<tu-red>.ts.net/cp/` y, en el menú del navegador, **Agregar a pantalla de inicio** (en el iPhone,
+  desde Safari: **Compartir › Agregar a inicio**).
+- **Prueba:** con datos móviles, `https://<pc>.<tu-red>.ts.net/cp/` abre Estado. Instalada como app, abre sin la
+  barra del navegador.
+
+### Con una Raspberry Pi
+
+#### Etapa L1 · Instalarlo
+
+- **Qué se hace:** Raspberry Pi OS de 64 bits en la microSD (con Raspberry Pi Imager), el pendrive montado, e instalar
+  el master con `--datos` y `--tailscale`, como dice el
+  [README del master](../recipes/master/README.md#sin-esp32-el-master-en-linux-raspberry-pi).
+- **Prueba:** abrí `http://<ip-de-la-pi>:8080/cp/` desde el celular: abre Estado, sin el aviso de la microSD.
+  `systemctl status canopilot-master` dice `active (running)`.
+
+#### Etapa L2 · Que vuelva sola
+
+- **Qué se hace:** desenchufar la Pi y volver a enchufarla. La Pi prende sola cuando vuelve la luz.
+- **Prueba:** a los 2 minutos la web vuelve sin que toques nada, y desde afuera también
+  ([Entrar desde afuera](entrar-desde-afuera.md)).
+
+### Con un ESP32-S3 (experimental, sin probar en placa)
+
+#### Etapa S1 · El S3 solo, grabado
+
+- **Qué se hace:** grabarlo por USB con ESPHome, como dice el [README del master › Cómo flashear](../recipes/master/README.md#cómo-flashear).
+  Para el S3 no hay binario para grabar desde el navegador. Sin nada conectado.
+- **Prueba:** desde el celular, la web del master abre y avisa que no hay SD: todavía no la conectaste
+  ([ARQUITECTURA §4.7](../docs/ARQUITECTURA.md#47-datos-en-sd)).
+
+#### Etapa S2 · La microSD, en la protoboard
+
+- **Qué se hace:** con el S3 apagado, el módulo microSD con Dupont, en los pines del
+  [README del master › Cableado](../recipes/master/README.md#cableado). Los GPIO26 a GPIO37 los usa la memoria del S3:
+  no se conecta nada ahí ([ARQUITECTURA §4.1](../docs/ARQUITECTURA.md#41-hardware)).
+- **Prueba:** al prenderlo, la web deja de avisar que no hay SD. Un rato después, el CSV del día se exporta desde la web
+  y trae filas ([SISTEMA §5.9](../docs/SISTEMA.md#59-datos)).
+
+#### Etapa S3 · A la placa definitiva
+
+- **Qué se hace:** pasar lo de la protoboard a una placa perforada o a un shield, de a un cable
+  ([14 · Unir cables](../aprender/14-unir-cables.md)), y meterlo en su caja. Se alimenta por su USB, con un
+  cargador de 5 V ([README del master › Piezas](../recipes/master/README.md#piezas)).
+- **Prueba:** se repite la prueba de la etapa S2.
+
+### Para los tres
+
+#### Etapa A · La IP fija
+
+- **Qué se hace:** reservar en el router la IP del master
+  ([PUESTA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)).
+- **Prueba:** reiniciá el master y el router: la web vuelve a abrir en la misma IP.
+
+#### Etapa B · La hora
+
+- **Qué se hace:** nada. El master toma la hora de internet y, si no hay, la del celular cuando abrís la web
+  ([ARQUITECTURA §4.8](../docs/ARQUITECTURA.md#48-hora)).
+- **Prueba:** Estado muestra la hora de tu reloj. Sin hora confiable, la web dice “Sin hora” y Estado
+  muestra cuánto falta para el corte. (La luz encendida completa su franja según el tiempo
+  transcurrido y queda apagada hasta recuperar hora confiable; las reglas por hora y las transiciones
+  programadas de fase quedan en pausa.)
+
+#### Etapa C · Ajustes y respaldo
+
+- **Qué se hace:**
+  - al entrar a `/cp/`, usá el usuario `admin` y la clave de fábrica `canopilot` en una instalación nueva. La entrada pide autenticación; no hay bienvenida pública previa;
+  - en el primer recorrido, **Nombre del cuarto (opcional)** permite nombrarlo o elegir **Ahora no**. **Usuario: admin** y **Cambiar clave**, que se ven con el acceso habilitado, llevan a Ajustes → Acceso; el nombre también se cambia en Ajustes → Cuarto;
+  - al cambiar la clave, el navegador vuelve a pedirla en la próxima solicitud. También la pide al entrar desde otro navegador o si olvidó el acceso guardado;
+  - configurá Telegram en Ajustes
+    ([13 · La web del master](../aprender/13-web-del-master.md));
+  - en Más → Configurar → Ajustes → Respaldo, **Descargar respaldo**
+    ([PUESTA §4](../docs/PUESTA-EN-MARCHA.md#4-primeras-comprobaciones)).
+- **Prueba:**
+  - el aviso de prueba de Telegram llega al celular;
+  - se baja un archivo JSON con equipos, fases, ambientes y reglas. **Tiene credenciales: guardalo privado.**
+
+#### Etapa D · El primer nodo
+
+- **Qué se hace:** grabar un nodo y darlo de alta. El más simple es un Clima
+  ([Armar el Clima](armar-el-clima.md#etapa-7--alta-en-canopilot)).
+- **Prueba:** la tarjeta del nodo deja de decir **Nuevo**, y sus lecturas aparecen en Estado
+  ([PUESTA §4](../docs/PUESTA-EN-MARCHA.md#4-primeras-comprobaciones)).
+
+#### Etapa E · Que se caiga y vuelva
+
+- **Qué se hace:** con el nodo andando, apagar el master un rato y volver a prenderlo.
+- **Prueba:** al volver, las lecturas aparecen solas en Estado. Mientras no está, los nodos repiten lo que venían
+  haciendo ([SISTEMA §5.8](../docs/SISTEMA.md#58-cuando-falta-el-master)). El master no puede avisar su propia caída:
+  con la PC o la Pi, te avisa el check de afuera si lo configuraste ([README del master](../recipes/master/README.md#sin-esp32-el-master-en-una-pc-con-windows)).
+
+## 3. Fotos de control
+
+Una carpeta para el master, con las fotos nombradas por etapa (por ejemplo `S2-microsd.jpg`).
+
+| Etapa | Qué fotografiar |
+|---|---|
+| P1 | El Programador de tareas, con `Canopilot master`. |
+| L1 | La salida de `systemctl status canopilot-master`. |
+| S2 | El módulo microSD, con cada Dupont y su GPIO legibles. |
+| S3 | La placa perforada o el shield, de los dos lados. |
+| A | La reserva de la IP en el router. |
+| C | La pantalla de Ajustes, sin el token de Telegram a la vista. |
+
+## Seguí en
+
+- El camino principal sigue con **una salida y un objetivo**: la Potencia con un equipo
+  ([Armar el tablero](armar-el-tablero.md)) y un ambiente en Control que lo maneje
+  ([13 · La web del master](../aprender/13-web-del-master.md)). Es el mismo orden del [README](../README.md#armar-una-instalación).
+- [13 · La web del master](../aprender/13-web-del-master.md).
+- [PUESTA-EN-MARCHA §0, §3 y §4](../docs/PUESTA-EN-MARCHA.md).
+- [SISTEMA §5.8](../docs/SISTEMA.md#58-cuando-falta-el-master): qué hacen los nodos sin master.
+- [README del master](../recipes/master/README.md).
+- [Entrar desde afuera](entrar-desde-afuera.md).
+- [Todas las guías](README.md).

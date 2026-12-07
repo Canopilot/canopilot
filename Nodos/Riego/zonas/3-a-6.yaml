@@ -1,0 +1,7 @@
+# Zonas 3 a 6 del ESP32 WROOM. Una zona sin relé cableado no hace nada: el master la riega sólo si le das
+# el rol de zona en Equipos.
+packages:
+  zona3: !include {file: zona.yaml, vars: {n: "3", pin: "${pin_zona3}"}}
+  zona4: !include {file: zona.yaml, vars: {n: "4", pin: "${pin_zona4}"}}
+  zona5: !include {file: zona.yaml, vars: {n: "5", pin: "${pin_zona5}"}}
+  zona6: !include {file: zona.yaml, vars: {n: "6", pin: "${pin_zona6}"}}

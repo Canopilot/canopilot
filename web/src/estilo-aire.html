@@ -1,0 +1,27 @@
+<style>
+.aire-card [hidden] { display: none; }
+.aire-metricas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+.aire-metricas > div { display: grid; gap: var(--s1); align-content: start; }
+.aire-metricas strong { font-size: var(--t-titulo); font-variant-numeric: tabular-nums; }
+.aire-forzar { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--line); }
+.aire-forzar > p { margin: 0; }
+.aire-manual { align-items: start; margin-block: var(--s3); }
+.aire-manual > :last-child { grid-column: 1 / -1; }
+.aire-pedido-manual { display: grid; gap: var(--s1); }
+.aire-equipo { justify-content: space-between; }
+.aire-asistente { display: grid; gap: var(--s2); }
+.aire-asistente > div > input[type="search"] { width: 100%; }
+.aire-asistente [aria-pressed="true"] { border-color: currentColor; }
+.aire-protocolos { display: flex; gap: var(--s2); padding: var(--s2) 0; flex-wrap: wrap; max-height: 192px; overflow-y: auto; }
+.aire-protocolos button { text-align: start; }
+.aire-avanzado { margin: var(--s2) 0; }
+.aire-avanzado h3 { margin: var(--s3) 0 var(--s1); font-size: var(--t-etiqueta); }
+.aire-avanzado .aire-ayuda { margin: var(--s1) 0 0; }
+.aire-campos{row-gap:var(--s1);align-items:start}
+.aire-campos>div{display:grid;grid-template-rows:subgrid;grid-row:span 4;align-items:start;padding-bottom:var(--s2)}
+.aire-campos>div>label{grid-row:1;margin-top:var(--s1)}
+.aire-campos>div>input{grid-row:2}
+.aire-campos>div>.nota{grid-row:3}
+.aire-campos>div>.aire-ayuda{grid-row:4}
+.aire-card .barra-guardar { position: static; margin: var(--s2) 0 0; }
+</style>

@@ -1,0 +1,177 @@
+# Alimentacion compatible con cp-potencia/lamparas. Un solo componente por rele.
+# CO2 tiene prioridad; Salida N requiere quitar el canal del grupo.
+# l1..l4: canales fisicos; espera_s/ms/max: valores de cada placa.
+esphome:
+  on_boot:
+    priority: -100
+    then:
+      - lambda: |-
+          id(salida${l1}_rele).set_lamp_permission([](bool on) { return id(cp_nodo).light_keep_on(on); });
+          id(salida${l2}_rele).set_lamp_permission([](bool on) { return id(cp_nodo).light_keep_on(on); });
+          id(salida${l3}_rele).set_lamp_permission([](bool on) { return id(cp_nodo).light_keep_on(on); });
+          id(salida${l4}_rele).set_lamp_permission([](bool on) { return id(cp_nodo).light_keep_on(on); });
+          id(lamparas).turn_off();  // El reinicio pierde el plazo: nunca restaura un ON.
+
+globals:
+  - id: lamparas_prendidas
+    type: bool
+    initial_value: "false"
+  - id: lamparas_guardada   # intención histórica; nunca habilita un ON tras reiniciar
+    type: bool
+    restore_value: true
+    initial_value: "true"
+  - id: espera_lamparas_ms
+    type: uint32_t
+    initial_value: "${espera_ms}u"
+
+output:
+  - platform: template
+    id: lampara1
+    type: binary
+    write_action:
+      - lambda: id(salida${l1}_rele).lamp_write(state && id(cp_nodo).light_keep_on(id(salida${l1}_rele).is_on()));
+  - platform: template
+    id: lampara2
+    type: binary
+    write_action:
+      - lambda: id(salida${l2}_rele).lamp_write(state && id(cp_nodo).light_keep_on(id(salida${l2}_rele).is_on()));
+  - platform: template
+    id: lampara3
+    type: binary
+    write_action:
+      - lambda: id(salida${l3}_rele).lamp_write(state && id(cp_nodo).light_keep_on(id(salida${l3}_rele).is_on()));
+  - platform: template
+    id: lampara4
+    type: binary
+    write_action:
+      - lambda: id(salida${l4}_rele).lamp_write(state && id(cp_nodo).light_keep_on(id(salida${l4}_rele).is_on()));
+
+switch:
+  - platform: template
+    id: escalonar_lamparas
+    name: Escalonar lámparas
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: template
+    id: lamparas
+    name: Lámparas
+    restore_mode: DISABLED
+    lambda: return id(lamparas_prendidas);
+    turn_on_action:
+      - lambda: |-
+          // Permiso del latido de este arranque, nunca de la intención guardada.
+          if (!id(cp_nodo).light_can_start()) return;
+          id(lamparas_guardada) = true;
+          id(prender_lamparas).execute();
+    turn_off_action:
+      # Mantenimiento: cancela lo pendiente y apaga las cuatro juntas. El apagado queda guardado (sobrevive al reinicio).
+      - script.stop: prender_lamparas
+      - output.turn_off: lampara1
+      - output.turn_off: lampara2
+      - output.turn_off: lampara3
+      - output.turn_off: lampara4
+      - lambda: id(lamparas_prendidas) = false;
+      - lambda: id(lamparas_guardada) = false;
+  - platform: template
+    id: salida${l1}_en_lamparas
+    name: Salida ${l1} en Lámparas
+    entity_category: config
+    restore_mode: DISABLED
+    lambda: return id(salida${l1}_rele).is_lamp();
+    turn_on_action:
+      - lambda: id(salida${l1}_rele).set_lamp_member(true);
+    turn_off_action:
+      - lambda: id(salida${l1}_rele).set_lamp_member(false);
+  - platform: template
+    id: salida${l2}_en_lamparas
+    name: Salida ${l2} en Lámparas
+    entity_category: config
+    restore_mode: DISABLED
+    lambda: return id(salida${l2}_rele).is_lamp();
+    turn_on_action:
+      - lambda: id(salida${l2}_rele).set_lamp_member(true);
+    turn_off_action:
+      - lambda: id(salida${l2}_rele).set_lamp_member(false);
+  - platform: template
+    id: salida${l3}_en_lamparas
+    name: Salida ${l3} en Lámparas
+    entity_category: config
+    restore_mode: DISABLED
+    lambda: return id(salida${l3}_rele).is_lamp();
+    turn_on_action:
+      - lambda: id(salida${l3}_rele).set_lamp_member(true);
+    turn_off_action:
+      - lambda: id(salida${l3}_rele).set_lamp_member(false);
+  - platform: template
+    id: salida${l4}_en_lamparas
+    name: Salida ${l4} en Lámparas
+    entity_category: config
+    restore_mode: DISABLED
+    lambda: return id(salida${l4}_rele).is_lamp();
+    turn_on_action:
+      - lambda: id(salida${l4}_rele).set_lamp_member(true);
+    turn_off_action:
+      - lambda: id(salida${l4}_rele).set_lamp_member(false);
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          // Luz sin master: aplicar la decisión común y cancelar pendientes del escalonado/I2C.
+          const auto action = id(cp_nodo).light_action();
+          if (action == cp::NodeLightAction::MASTER) return;
+          if (action == cp::NodeLightAction::ON) {
+            // Horario contado sin master: prende con la misma escalera que una orden del master, una vez.
+            if (!id(lamparas_prendidas) && !id(prender_lamparas).is_running()) id(prender_lamparas).execute();
+            return;
+          }
+          id(prender_lamparas).stop();
+          if (action == cp::NodeLightAction::OFF) {
+            id(lamparas).turn_off();
+            return;
+          }
+          id(salida${l1}_rele).lamp_write(id(salida${l1}_rele).is_on());
+          id(salida${l2}_rele).lamp_write(id(salida${l2}_rele).is_on());
+          id(salida${l3}_rele).lamp_write(id(salida${l3}_rele).is_on());
+          id(salida${l4}_rele).lamp_write(id(salida${l4}_rele).is_on());
+
+number:
+  - platform: template
+    id: espera_entre_lamparas
+    name: Espera entre lámparas
+    entity_category: config
+    unit_of_measurement: s
+    min_value: 0.5
+    max_value: ${espera_max}
+    step: 0.5
+    initial_value: ${espera_s}
+    restore_value: true
+    optimistic: true
+    mode: box
+
+script:
+  # Prende de a una para no sumar los arranques de los drivers. Repetir ON con todas prendidas no conmuta nada.
+  - id: prender_lamparas
+    mode: single
+    then:
+      - lambda: |-
+          const float s = id(espera_entre_lamparas).state;
+          id(espera_lamparas_ms) = !id(escalonar_lamparas).state ? 0u
+              : (std::isfinite(s) && s >= 0.5f && s <= ${espera_max}.0f ? static_cast<uint32_t>(s * 1000.0f) : ${espera_ms}u);
+      - output.turn_on: lampara1
+      - wait_until:
+          lambda: return id(salida${l1}_rele).lamp_ready();
+      - delay: !lambda return id(espera_lamparas_ms);
+      - output.turn_on: lampara2
+      - wait_until:
+          lambda: return id(salida${l2}_rele).lamp_ready();
+      - delay: !lambda return id(espera_lamparas_ms);
+      - output.turn_on: lampara3
+      - wait_until:
+          lambda: return id(salida${l3}_rele).lamp_ready();
+      - delay: !lambda return id(espera_lamparas_ms);
+      - output.turn_on: lampara4
+      - wait_until:
+          lambda: return id(salida${l4}_rele).lamp_ready();
+      - lambda: id(lamparas_prendidas) = true;

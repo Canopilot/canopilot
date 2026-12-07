@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="560" viewBox="0 0 760 560" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13">
+  <title>Las dos zonas del tablero</title>
+  <rect width="760" height="560" fill="#ffffff"/>
+  <text x="20" y="32" font-size="18">El tablero por dentro: dos zonas que no se mezclan</text>
+
+  <!-- caja -->
+  <rect x="20" y="52" width="720" height="380" rx="10" fill="none" stroke="#000000" stroke-width="2"/>
+  <!-- zona baja tensión -->
+  <rect x="32" y="64" width="330" height="356" rx="6" fill="#eaf2fa" stroke="#1769b4" stroke-width="1.5"/>
+  <text x="44" y="86" fill="#1769b4" font-weight="bold">Baja tensión (5 V y 3,3 V)</text>
+  <!-- separación -->
+  <rect x="368" y="64" width="22" height="356" fill="#ffffff" stroke="#506477" stroke-dasharray="6 4"/>
+  <text x="379" y="160" fill="#506477" font-size="11" text-anchor="middle" transform="rotate(-90 379 160)">separación</text>
+  <!-- zona 220 V -->
+  <rect x="396" y="64" width="332" height="356" rx="6" fill="#fbeced" stroke="#be2c35" stroke-width="1.5"/>
+  <text x="408" y="86" fill="#be2c35" font-weight="bold">220 V</text>
+
+  <!-- piezas de baja tensión -->
+  <rect x="48" y="102" width="140" height="58" rx="4" fill="#ffffff" stroke="#000000"/>
+  <text x="58" y="126">ESP32 (devkit)</text>
+  <text x="58" y="146" font-size="11" fill="#506477">USB, BOOT, EN</text>
+  <rect x="200" y="102" width="150" height="58" rx="4" fill="#ffffff" stroke="#000000"/>
+  <text x="210" y="124">placa perforada</text>
+  <text x="210" y="144" font-size="11" fill="#506477">dim, puerta</text>
+  <rect x="48" y="176" width="302" height="48" rx="4" fill="#ffffff" stroke="#000000"/>
+  <text x="58" y="196" font-size="12">bornera de baja tensión</text>
+  <text x="58" y="214" font-size="11" fill="#506477">5 V · GND · DIM · puerta</text>
+
+  <!-- módulos de relés: tira de los IN en baja tensión, bornes en 220 V -->
+  <rect x="200" y="244" width="390" height="56" rx="4" fill="#ffffff" stroke="#000000"/>
+  <rect x="200" y="244" width="70" height="56" fill="#d9e8f6" stroke="#1769b4"/>
+  <text x="235" y="268" font-size="11" text-anchor="middle" fill="#1769b4">IN, VCC,</text>
+  <text x="235" y="284" font-size="11" text-anchor="middle" fill="#1769b4">JD-VCC</text>
+  <text x="330" y="276" text-anchor="middle">módulo de 8 relés</text>
+  <rect x="520" y="244" width="70" height="56" fill="#f6dcdd" stroke="#be2c35"/>
+  <text x="555" y="276" font-size="11" text-anchor="middle" fill="#be2c35">COM NA NC</text>
+  <rect x="200" y="316" width="300" height="56" rx="4" fill="#ffffff" stroke="#000000"/>
+  <rect x="200" y="316" width="70" height="56" fill="#d9e8f6" stroke="#1769b4"/>
+  <text x="235" y="340" font-size="11" text-anchor="middle" fill="#1769b4">IN, VCC,</text>
+  <text x="235" y="356" font-size="11" text-anchor="middle" fill="#1769b4">JD-VCC</text>
+  <text x="330" y="348" text-anchor="middle">módulo de 4</text>
+  <rect x="430" y="316" width="70" height="56" fill="#f6dcdd" stroke="#be2c35"/>
+  <text x="465" y="348" font-size="11" text-anchor="middle" fill="#be2c35">COM NA NC</text>
+
+  <!-- piezas de 220 V -->
+  <rect x="610" y="102" width="106" height="58" rx="4" fill="#ffffff" stroke="#000000"/>
+  <text x="620" y="126">protecciones</text>
+  <text x="620" y="146" font-size="11" fill="#506477">térmica, fusibles</text>
+  <rect x="610" y="180" width="106" height="120" rx="4" fill="#ffffff" stroke="#000000"/>
+  <text x="620" y="204">borneras</text>
+  <text x="620" y="222">de las cargas</text>
+  <text x="620" y="246" font-size="11" fill="#506477">fase, neutro,</text>
+  <text x="620" y="262" font-size="11" fill="#506477">tierra; rotuladas</text>
+  <!-- fuente central, a caballo, punteada: si va en esta caja -->
+  <rect x="290" y="380" width="200" height="34" rx="4" fill="#ffffff" stroke="#000000" stroke-dasharray="5 3"/>
+  <text x="300" y="401" font-size="11">salida 5 V ◂ fuente central ▸ entrada 220 V</text>
+
+  <!-- prensacables -->
+  <g fill="#ffffff" stroke="#000000">
+    <rect x="70" y="432" width="26" height="16"/><rect x="130" y="432" width="26" height="16"/><rect x="190" y="432" width="26" height="16"/><rect x="250" y="432" width="26" height="16"/>
+    <rect x="470" y="432" width="26" height="16"/><rect x="530" y="432" width="26" height="16"/><rect x="590" y="432" width="26" height="16"/><rect x="650" y="432" width="26" height="16"/>
+  </g>
+  <text x="62" y="470" fill="#1769b4" font-size="12">entradas de baja tensión: 5 V a los nodos, DIM, puerta</text>
+  <text x="462" y="490" fill="#be2c35" font-size="12">entradas de 220 V: alimentación y cargas</text>
+
+  <text x="20" y="522" fill="#506477" font-size="11">Ubicación, no a escala. Los cables de 5 V salen por el lado de los IN de cada módulo; los de 220 V, por el de los bornes.</text>
+  <text x="20" y="540" fill="#506477" font-size="11">La fuente central, si va en esta caja, queda a caballo: su entrada en 220 V, su salida en baja tensión. Fuente: «Armar el tablero» §2.</text>
+</svg>

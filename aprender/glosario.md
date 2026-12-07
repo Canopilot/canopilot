@@ -1,0 +1,94 @@
+**Español** · [English](glosario.en.md)
+
+# Glosario
+
+Las palabras técnicas de las lecciones y las guías, en una línea cada una. El link lleva a donde se explica bien.
+
+- **3V3:** 3,3 V. Es también el nombre del pin del devkit que entrega esos 3,3 V. → [03](03-5v-y-3v3.md)
+- **ADC:** la parte del ESP32 que mide una tensión en un pin. Sirve para ver tendencias, no para medir fino. →
+  [02](02-tension-corriente-gnd.md)
+- **Alarma de CO₂ independiente:** un equipo aparte, con su propio sensor, que corta la válvula sin pasar por
+  Canopilot. Con inyección de CO₂ y gente entrando al cuarto, es obligatoria. → [La alarma de CO₂](../guias/alarma-co2.md)
+- **Autocalibración (ASC o ABC):** corrección automática de un sensor de CO₂ que supone que cada tanto ve aire de
+  afuera. En un cuarto de cultivo lo corre, por eso el nodo la apaga. → [11](11-sensores.md)
+- **Banco:** las pruebas en la mesa, antes de instalar. → [PUESTA §1](../docs/PUESTA-EN-MARCHA.md)
+- **Bobina:** el electroimán que mueve el contacto de un relé. → [07](07-reles.md)
+- **BOOT:** el botón del devkit que se aprieta para que arranque en modo descarga y se pueda grabar. →
+  [10](10-grabar-y-logs.md)
+- **BSS138:** módulo que pasa una señal de 5 V a 3,3 V y al revés. Lo usan los DHT. → [03](03-5v-y-3v3.md)
+- **Buck:** regulador chico que, en cada nodo, baja los 12 V a 5 V. Es para tiradas de más de 10 m. →
+  [02](02-tension-corriente-gnd.md)
+- **Buscapolo:** destornillador con una lucecita que prende cuando tocás la fase. → [00](00-seguridad.md)
+- **Capacitor:** guarda carga. El de 1000 µF cubre los picos de consumo. Si en el dibujo tiene un +, tiene polaridad:
+  al revés, se calienta. → [01](01-leer-un-esquema.md)
+- **COM, NA y NC:** los tres bornes del contacto de un relé: el común, el normal abierto y el normal cerrado. →
+  [07](07-reles.md)
+- **Continuidad:** el modo del multímetro que pita si dos puntos están unidos. → [04](04-multimetro.md)
+- **Corriente (A, amperes):** lo que circula por un cable. La pide la carga. → [02](02-tension-corriente-gnd.md)
+- **Dar de alta:** registrar un nodo en la web del master (Equipos), con su nombre y el rol de cada salida. →
+  [PUESTA §3](../docs/PUESTA-EN-MARCHA.md)
+- **Devkit:** la placa del ESP32 con USB, regulador y pines. → [01](01-leer-un-esquema.md)
+- **DHT:** sensor de temperatura y humedad que va a 5 V, con un solo cable de datos. → [08](08-buses.md)
+- **Diferencial:** la protección que corta cuando la corriente se va a tierra, por ejemplo por tu cuerpo. Protege a las
+  personas. → [00](00-seguridad.md)
+- **DIM:** el cable que les baja la intensidad a las lámparas. → [HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)
+- **Divisor de tensión:** dos resistencias en serie que dejan una parte de la tensión en el medio. →
+  [02](02-tension-corriente-gnd.md)
+- **Dupont:** cable con fichas en las puntas, para unir pines sin soldar. Se compran hechos. →
+  [Herramientas](../guias/herramientas.md)
+- **ESP32:** el chip con WiFi que es el cerebro de cada nodo. → [03](03-5v-y-3v3.md)
+- **ESPHome:** el programa con el que se arma y se graba el firmware de los nodos. → [10](10-grabar-y-logs.md)
+- **Falla segura:** que, si algo se corta o se apaga, todo quede del lado que no hace daño. →
+  [06](06-gpio-pull-ups.md)
+- **Fase y neutro:** los dos cables de 220 V. La fase tiene tensión; el neutro es la vuelta. → [00](00-seguridad.md)
+- **Firmware:** el programa que corre adentro del ESP32. → [10](10-grabar-y-logs.md)
+- **Flux:** lo que trae adentro el estaño para que moje el metal. → [05](05-soldar.md)
+- **GND (masa):** el negativo común. Las tensiones se miden contra GND. → [02](02-tension-corriente-gnd.md)
+- **GPIO:** cada pin del ESP32 que el programa usa como entrada o como salida. → [06](06-gpio-pull-ups.md)
+- **Grabar (flashear):** copiar el firmware al ESP32, por USB la primera vez y por WiFi después. →
+  [10](10-grabar-y-logs.md)
+- **HR (humedad relativa):** cuánta agua tiene el aire, comparada con lo máximo que admite a esa temperatura. →
+  [11](11-sensores.md)
+- **I²C:** bus de dos cables, SDA (datos) y SCL (reloj), con varios sensores colgados. Cada uno responde a su
+  dirección, como `0x44`. → [08](08-buses.md)
+- **JD-VCC:** el pin del módulo de relés que alimenta las bobinas, separado de VCC. → [07](07-reles.md)
+- **Log:** lo que el firmware va contando mientras anda. → [10](10-grabar-y-logs.md)
+- **Lux:** cuánta luz ve el ojo humano. Lo mide el BH1750, y no es la luz que usa la planta. →
+  [11](11-sensores.md)
+- **Master:** la PC o el ESP32-S3 que decide por el cuarto: junta los datos y les manda a los nodos. →
+  [README](../README.md#cómo-está-armado)
+- **Módulo de relés:** una placa con varios relés, cada uno con su entrada IN. → [07](07-reles.md)
+- **Multímetro (tester):** el aparato que mide tensión, continuidad y resistencia. → [04](04-multimetro.md)
+- **Nodo:** cada ESP32 con su trabajo: Clima, Potencia, Riego o Cámara. → [README](../README.md#cómo-está-armado)
+- **Offset de hoja:** cuántos grados está la hoja respecto del aire (negativo = más fría). Viene en 0, que es el VPD del aire, y vale sólo con las luces prendidas. Se mide con un termómetro infrarrojo, que es opcional. → [11](11-sensores.md)
+- **OTA:** grabar un nodo por WiFi, sin cable. → [10](10-grabar-y-logs.md)
+- **Placa perforada (perfboard):** placa con agujeros y un pad de cobre en cada uno, para soldar componentes. →
+  [05](05-soldar.md)
+- **PPFD:** la luz que usa la planta para crecer. El lux no la mide. → [11](11-sensores.md)
+- **ppm:** partes por millón. Es cuánto CO₂ hay en el aire: afuera, unas 430 hoy; los sensores lo calibran como
+  400. → [11](11-sensores.md)
+- **Prensacables:** la pieza que sella el agujero por donde un cable entra a una caja. →
+  [Montaje en un cuarto húmedo](../guias/montaje-cuarto-humedo.md)
+- **Pull-up y pull-down:** una resistencia que deja una entrada en alto o en bajo cuando nadie la maneja. →
+  [06](06-gpio-pull-ups.md)
+- **Puerto serie (COM):** la conexión por USB entre la PC y la placa. → [10](10-grabar-y-logs.md)
+- **Receta:** el archivo de configuración de cada nodo, listo para grabar. → [README](../README.md#cómo-está-armado)
+- **Regulador:** el componente del devkit que baja los 5 V a 3,3 V. Necesita ~4,3 V a la entrada. →
+  [03](03-5v-y-3v3.md)
+- **Relé:** un interruptor movido por un electroimán, la bobina. El ESP32 lo prende con muy poca corriente. →
+  [07](07-reles.md)
+- **Resistencia (Ω, ohmios):** cuánto se opone algo al paso de la corriente. Ley de Ohm: V = I × R. →
+  [02](02-tension-corriente-gnd.md)
+- **Serigrafía:** las letras impresas en la placa. Manda sobre cualquier dibujo. → [01](01-leer-un-esquema.md)
+- **Soldadura fría:** una soldadura que no mojó bien. Anda a veces sí y a veces no. → [05](05-soldar.md)
+- **Tensión (V, voltios):** la diferencia entre dos puntos. «5 V» quiere decir 5 V contra GND. →
+  [02](02-tension-corriente-gnd.md)
+- **Tablero:** en las guías, la caja de la Potencia, con los relés y la fuente. El de la casa, con las térmicas y el
+  diferencial, se nombra entero: tablero eléctrico de la casa. → [Armar el tablero](../guias/armar-el-tablero.md)
+- **Térmica (termomagnética):** la llave del tablero eléctrico que corta si un cable se sobrecarga. Protege los cables,
+  no a vos. → [00](00-seguridad.md)
+- **UART:** dos cables cruzados, el TX de uno al RX del otro. Lo usa el MH-Z19. → [08](08-buses.md)
+- **UTP (cable de red):** el cable de internet, de 4 pares trenzados.
+- **VIN:** el pin por donde entran los 5 V al devkit. → [02](02-tension-corriente-gnd.md)
+- **VPD:** cuánto «seca» el aire a la planta. El master lo calcula con la temperatura y la humedad del mismo punto. →
+  [SISTEMA §5.4](../docs/SISTEMA.md)

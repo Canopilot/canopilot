@@ -1,0 +1,731 @@
+#include "aire_setpoint.h"
+
+#include <algorithm>
+#include <cstdio>
+
+namespace cp {
+
+namespace {
+constexpr uint32_t kMinuteMs = 60000U;
+constexpr uint32_t kNoCanopyMs = 30 * kMinuteMs;
+constexpr float kResponseSetpointDropC = 3.0f;
+constexpr float kResponseCanopyDropC = 0.3f;
+constexpr float kOutletCoolingDeltaC = 6.0f;
+constexpr float kOutletNoCoolingDeltaC = 3.0f;
+constexpr float kLearnImprovementC = 0.2f;
+constexpr float kReprobeDriftC = 0.3f;
+
+const char *no_response_text(float mean, float outlet) {
+  const float delta = mean - outlet;
+  if (delta >= kOutletCoolingDeltaC) return "El aire está enfriando pero no le da la potencia";
+  if (delta < kOutletNoCoolingDeltaC)
+    return "El aire no está enfriando: revisá que reciba la señal (prendido, en Frío, LED)";
+  return "El aire no logra bajar la temperatura. Puede que no reciba la señal (revisá que esté prendido, en Frío, "
+         "y la posición del LED) o que no le dé la potencia";
+}
+// "25", "24,5": la coma decimal de la web, sin ",0".
+std::string grados(float value) {
+  char buf[16];
+  snprintf(buf, sizeof(buf), "%.1f", static_cast<double>(value));
+  std::string s(buf);
+  if (s.size() > 2 && s.compare(s.size() - 2, 2, ".0") == 0) s.resize(s.size() - 2);
+  for (auto &c : s)
+    if (c == '.') c = ',';
+  return s + " °C";
+}
+const char *franja_phrase(AireFranja franja) {
+  return franja == AireFranja::DAY ? "del día" : franja == AireFranja::NIGHT ? "de la noche" : "de la franja";
+}
+}  // namespace
+
+const char *to_string(AireMode mode) {
+  switch (mode) {
+    case AireMode::PHASE: return "phase";
+    case AireMode::FIXED: return "fixed";
+    case AireMode::MANUAL: return "manual";
+    default: return "legacy";
+  }
+}
+
+AireMode AireSetpointConfig::active_mode() const {
+  if (!this->enabled) return AireMode::MANUAL;
+  if (this->mode != AireMode::LEGACY) return this->mode;
+  return std::isfinite(this->fixed_day_c) && std::isfinite(this->fixed_night_c) ? AireMode::FIXED : AireMode::PHASE;
+}
+
+const char *to_string(AireFranja franja) {
+  switch (franja) {
+    case AireFranja::DAY: return "dia";
+    case AireFranja::NIGHT: return "noche";
+    default: return "";
+  }
+}
+
+const char *to_string(AireIdle idle) {
+  switch (idle) {
+    case AireIdle::DISABLED: return "apagado";
+    case AireIdle::NO_AIRE: return "sin_aire";
+    case AireIdle::SETUP: return "sin_configurar";
+    case AireIdle::SEARCHING: return "buscando";
+    case AireIdle::FORCED_OFF: return "apagado_forzado";
+    case AireIdle::NO_RESPONSE: return "sin_respuesta";
+    case AireIdle::NO_CANOPY: return "sin_canopy";
+    case AireIdle::NO_CONTACT: return "sin_contacto";
+    default: return "";
+  }
+}
+
+const char *to_string(AireVia via) {
+  switch (via) {
+    case AireVia::NODE: return "nodo";
+    case AireVia::CLIMATE: return "climate";
+    case AireVia::IRHVAC: return "irhvac";
+    default: return "";
+  }
+}
+
+const char *to_string(AireWhy why) {
+  switch (why) {
+    case AireWhy::CONTROL: return "control";
+    case AireWhy::FRANJA: return "franja";
+    case AireWhy::FIXED: return "fija";
+    case AireWhy::LIMIT: return "limite";
+    case AireWhy::EMERGENCY: return "emergencia";
+    case AireWhy::EMERGENCY_EXIT: return "fin_emergencia";
+    case AireWhy::NO_RESPONSE: return "sin_respuesta";
+    case AireWhy::NO_CANOPY: return "sin_canopy";
+    default: return "";
+  }
+}
+
+void AireSetpoint::set_config(const AireSetpointConfig &config) {
+  if (this->config_.mode != config.mode || this->config_.enabled != config.enabled ||
+      this->config_.points != config.points) {
+    this->started_ = false;
+    this->resent_once_ = false;
+    this->buckets_.clear();
+    this->last_value_ = NAN;
+    this->stable_setpoint_c_ = NAN;
+    this->reset_reprobe_();
+  }
+  if (!this->started_ || this->config_.no_response_min != config.no_response_min ||
+      this->config_.min_c != config.min_c || this->config_.max_c != config.max_c ||
+      this->config_.window_min != config.window_min || this->config_.band_c != config.band_c) {
+    this->reset_response_();
+    this->reset_reprobe_();
+  }
+  if (this->config_.door_settle_min != config.door_settle_min) this->buckets_.clear();
+  if (this->config_.franja_settle_min != config.franja_settle_min) this->reset_reprobe_();
+  this->config_ = config;
+}
+
+void AireSetpoint::idle(AireIdle why) {
+  this->idle_ = why;
+  this->started_ = false;
+  this->resent_once_ = false;
+  // La alarma y las muestras del canopy no se borran: el cuarto sigue calentándose aunque no se maneje la consigna.
+  this->emergency_ = false;
+  this->why_ = AireWhy::NONE;
+  this->franja_ = AireFranja::UNKNOWN;
+  this->last_text_.clear();
+  this->reset_response_();
+  this->before_emergency_c_ = NAN;
+  this->last_value_ = NAN;
+  this->stable_setpoint_c_ = NAN;
+  this->reset_reprobe_();
+}
+
+void AireSetpoint::watch_alarm(const AireSetpointInput &in) {
+  this->sample_(in);
+  float hot = NAN;
+  if (!this->mean_(in.now_ms, this->config_.emergency_min, false, 0.8f, hot)) return;
+  if (!this->alarm_ && hot >= this->config_.alarm_c) this->alarm_ = true;
+  else if (this->alarm_ && hot < this->config_.alarm_c - kAireAlarmReleaseC) this->alarm_ = false;
+}
+
+float AireSetpoint::best(AireFranja franja) const {
+  return franja == AireFranja::DAY ? this->best_day_c_ : franja == AireFranja::NIGHT ? this->best_night_c_ : NAN;
+}
+
+void AireSetpoint::restore_learning(std::vector<LearnedError> entries) {
+  this->learned_errors_ = std::move(entries);
+  this->learning_dirty_ = false;
+  this->learning_clock_valid_ = false;
+  this->restore_pending_ = !this->learned_errors_.empty();
+  this->best_day_c_ = this->best_night_c_ = NAN;
+}
+
+void AireSetpoint::validate_learning(AireFranja franja, float target_c, int64_t epoch_s) {
+  const bool clock_valid = epoch_s > 0;
+  const bool clock_changed = clock_valid != this->learning_clock_valid_;
+  this->learning_clock_valid_ = clock_valid;
+  // Lo aprendido es dónde quedó el canopy con cada consigna, no depende del objetivo: si el objetivo cambia
+  // (gradiente, otra fase) se vuelve a comparar contra el nuevo en vez de tirarlo. Sólo lo viejo caduca.
+  bool target_changed = false;
+  if (franja == AireFranja::DAY || franja == AireFranja::NIGHT) {
+    float &stored = franja == AireFranja::DAY ? this->target_day_c_ : this->target_night_c_;
+    const float next = std::isfinite(target_c) ? target_c : NAN;
+    target_changed = std::isfinite(stored) != std::isfinite(next) || (std::isfinite(next) && stored != next);
+    stored = next;
+  }
+  auto &entries = this->learned_errors_;
+  const auto old_size = entries.size();
+  entries.erase(std::remove_if(entries.begin(), entries.end(), [&](const LearnedError &e) {
+    return clock_valid && (e.measured_at <= 0 || e.measured_at > epoch_s ||
+        epoch_s - e.measured_at > static_cast<int64_t>(this->config_.learn_max_age_h) * 3600);
+  }), entries.end());
+  if (entries.size() != old_size || target_changed) this->reset_reprobe_();
+  if (entries.size() != old_size) this->learning_dirty_ = true;
+  if (entries.size() != old_size || clock_changed || target_changed) this->update_best_();
+}
+
+float AireSetpoint::target_(AireFranja franja) const {
+  return franja == AireFranja::DAY ? this->target_day_c_ : franja == AireFranja::NIGHT ? this->target_night_c_ : NAN;
+}
+
+// Error de lo aprendido contra el objetivo de hoy de su franja: dónde quedó el canopy menos el objetivo actual.
+float AireSetpoint::error_now_(const LearnedError &entry) const {
+  const float target = this->target_(entry.franja);
+  return std::isfinite(target) ? entry.target_c + entry.error_c - target : NAN;
+}
+
+float AireSetpoint::learned_error_(float setpoint_c) const {
+  if (!this->learning_clock_valid_) return NAN;
+  for (const auto &entry : this->learned_errors_)
+    if (entry.franja == this->franja_ && std::fabs(entry.setpoint_c - setpoint_c) < 0.01f)
+      return this->error_now_(entry);
+  return NAN;
+}
+
+void AireSetpoint::update_best_() {
+  for (const auto franja : {AireFranja::DAY, AireFranja::NIGHT}) {
+    float error = INFINITY;
+    float value = NAN;
+    if (this->learning_clock_valid_) {
+      for (const auto &entry : this->learned_errors_) {
+        const float now_error = this->error_now_(entry);
+        if (entry.franja != franja || !std::isfinite(now_error) || std::fabs(now_error) >= error) continue;
+        error = std::fabs(now_error);
+        value = entry.setpoint_c;
+      }
+    }
+    // La emergencia conserva su retorno hasta que cambia la evidencia o su validez.
+    if (franja == AireFranja::DAY) this->best_day_c_ = value;
+    else this->best_night_c_ = value;
+  }
+}
+
+void AireSetpoint::learn_error_(float setpoint_c, float error_c, float target_c, int64_t epoch_s) {
+  if (epoch_s <= 0) return;  // sin hora real no inventa la edad de una medición
+  auto entry = std::find_if(this->learned_errors_.begin(), this->learned_errors_.end(), [&](const LearnedError &e) {
+    return e.franja == this->franja_ && std::fabs(e.setpoint_c - setpoint_c) < 0.01f;
+  });
+  if (entry == this->learned_errors_.end()) {
+    this->learned_errors_.push_back({this->franja_, setpoint_c, error_c, target_c, epoch_s});
+    this->learning_dirty_ = true;
+  } else {
+    // Promedia dónde quedó el canopy, aunque la medición vieja fuera contra otro objetivo.
+    const float next_error = (entry->target_c + entry->error_c - target_c + error_c) * 0.5f;
+    if (entry->error_c != next_error || entry->measured_at != epoch_s || entry->target_c != target_c) {
+      entry->error_c = next_error;
+      entry->measured_at = epoch_s;
+      entry->target_c = target_c;
+      this->learning_dirty_ = true;
+    }
+  }
+  this->update_best_();
+}
+
+void AireSetpoint::reset_reprobe_() {
+  this->reprobe_neighbor_c_ = NAN;
+  this->reprobe_count_ = 0;
+}
+
+float AireSetpoint::fixed(AireFranja franja) const {
+  if (this->config_.mode == AireMode::PHASE || this->config_.active_mode() == AireMode::MANUAL) return NAN;
+  return franja == AireFranja::DAY ? this->config_.fixed_day_c
+                                   : franja == AireFranja::NIGHT ? this->config_.fixed_night_c : NAN;
+}
+
+namespace {
+// IRac::isProtocolSupported (IRremoteESP8266, src/IRac.cpp); Tasmota IR la usa para IRHVAC.
+constexpr const char *kIrhvacVendors[] = {
+    "AIRTON", "AIRWELL", "AMCOR", "ARGO", "BOSCH144", "CARRIER_AC64", "COOLIX", "CORONA_AC", "DAIKIN", "DAIKIN128",
+    "DAIKIN152", "DAIKIN160", "DAIKIN176", "DAIKIN2", "DAIKIN216", "DAIKIN312", "DAIKIN64", "DELONGHI_AC", "ECOCLIM",
+    "ELECTRA_AC", "EUROM", "FUJITSU_AC", "GOODWEATHER", "GREE", "HAIER_AC", "HAIER_AC160", "HAIER_AC176",
+    "HAIER_AC_YRW02", "HITACHI_AC", "HITACHI_AC1", "HITACHI_AC264", "HITACHI_AC296", "HITACHI_AC344",
+    "HITACHI_AC424", "KELON", "KELVINATOR", "LG", "LG2", "MIDEA", "MIRAGE", "MITSUBISHI_AC", "MITSUBISHI112",
+    "MITSUBISHI136", "MITSUBISHI_HEAVY_88", "MITSUBISHI_HEAVY_152", "NEOCLIMA", "PANASONIC_AC", "PANASONIC_AC32",
+    "RHOSS", "SAMSUNG_AC", "SANYO_AC", "SANYO_AC88", "SHARP_AC", "TCL112AC", "TECHNIBEL_AC", "TECO", "TEKNOPOINT",
+    "TOSHIBA_AC", "TRANSCOLD", "TROTEC", "TROTEC_3550", "TRUMA", "VESTEL_AC", "VOLTAS", "YORK", "WHIRLPOOL_AC"};
+}  // namespace
+
+const char *const *irhvac_vendors(size_t &count) {
+  count = sizeof(kIrhvacVendors) / sizeof(kIrhvacVendors[0]);
+  return kIrhvacVendors;
+}
+
+bool irhvac_vendor_known(const std::string &vendor) {
+  size_t count = 0;
+  const char *const *vendors = irhvac_vendors(count);
+  return std::any_of(vendors, vendors + count, [&](const char *v) { return vendor == v; });
+}
+
+AireSetpointRange aire_setpoint_range(float min_c, float max_c, float step_c) {
+  const float min = std::isfinite(min_c) ? min_c : 18.0f;
+  const float max = std::isfinite(max_c) ? max_c : std::max(min, 28.0f);
+  if (max < min) return {18.0f, 28.0f, 1.0f};
+  return {min, max, std::isfinite(step_c) && step_c > 0.0f ? step_c : 1.0f};
+}
+
+bool AireSetpointRange::accepts(float value) const {
+  return value >= this->min_c && value <= this->max_c && std::fabs(value - this->nearest(value)) < 0.0001f;
+}
+
+float AireSetpointRange::nearest(float value) const {
+  const float steps = std::round((value - this->min_c) / this->step_c);
+  const float last = std::floor((this->max_c - this->min_c) / this->step_c + 0.0001f);
+  return std::min(this->max_c, this->min_c + std::clamp(steps, 0.0f, last) * this->step_c);
+}
+
+float AireSetpoint::clamp_(float value, const AireSetpointInput &in) const {
+  auto range = aire_setpoint_range(in.device_min_c, in.device_max_c, in.device_step_c);
+  if (this->config_.active_mode() == AireMode::PHASE && !std::isfinite(this->fixed(this->franja_))) {
+    const float steps = std::max(0.0f, std::ceil((this->config_.min_c - range.min_c) / range.step_c - 0.0001f));
+    const float floor = range.min_c + steps * range.step_c;
+    range.max_c = std::min(this->config_.max_c, range.max_c);
+    if (floor > range.max_c) return NAN;  // el rango del equipo y el de rutina no comparten una consigna
+    value = std::max(floor, value);
+  } else if (this->config_.mode != AireMode::FIXED) {
+    const float floor = range.nearest(kAireFloorC);
+    range.max_c = std::clamp(this->config_.max_c, floor, range.max_c);
+    value = std::max(floor, value);
+  }
+  return range.nearest(value);
+}
+
+void AireSetpoint::reset_response_() {
+  this->response_samples_.clear();
+  this->response_hold_c_ = NAN;
+}
+
+bool AireSetpoint::hold_for_response_(const AireSetpointInput &in, float mean, float floor_c) {
+  if (std::isfinite(this->response_hold_c_)) {
+    if (!(mean <= this->response_hold_c_ - kResponseCanopyDropC)) return true;
+    this->reset_response_();
+    return false;
+  }
+  if (!std::isfinite(mean)) return false;
+  if (!(mean > in.target_c + this->config_.band_c)) {
+    this->response_samples_.clear();
+    return false;
+  }
+  auto &samples = this->response_samples_;
+  const uint32_t now = in.now_ms;
+  const uint32_t window_ms = this->config_.no_response_min * kMinuteMs;
+  if (samples.empty() || now - samples.back().at_ms >= kMinuteMs) samples.push_back({now, mean, in.setpoint_c});
+  while (samples.size() > 1 && now - samples[1].at_ms >= window_ms) samples.pop_front();
+  const auto &start = samples.front();
+  const uint32_t age = now - start.at_ms;
+  const bool lowered = start.setpoint_c - in.setpoint_c >= kResponseSetpointDropC;
+  const bool at_floor = std::fabs(in.setpoint_c - floor_c) < 0.01f;
+  if (age < window_ms || age > window_ms + kMinuteMs || (!lowered && !at_floor) ||
+      mean <= start.canopy_c - kResponseCanopyDropC)
+    return false;
+  this->response_hold_c_ = mean;
+  return true;
+}
+
+void AireSetpoint::hold_without_canopy_(const AireSetpointInput &in, AireIdle previous, AireSetpointActions &out) {
+  const float best = this->best(this->franja_);
+  const float next = std::isfinite(best) ? this->clamp_(best, in) : NAN;
+  const float reported = in.have_setpoint ? in.setpoint_c : NAN;
+  const float held = std::isfinite(next) ? next : reported;
+  this->idle_ = AireIdle::NO_CANOPY;
+  this->why_ = AireWhy::NO_CANOPY;
+  this->last_text_ = std::isfinite(held) ? "Sin dato del canopy: el aire quedó en " + grados(held)
+                                         : "Sin dato del canopy: el nodo no informó la consigna";
+  this->want_(next, this->why_, this->last_text_, in, out);
+  if (!out.set && previous != this->idle_) out.text = this->last_text_;
+}
+
+void AireSetpoint::sample_(const AireSetpointInput &in) {
+  // Mirar el flanco incluso sin temperatura: la espera se ancla al cierre, no a la próxima lectura del canopy.
+  if (in.door_open) {
+    this->door_was_open_ = true;
+    this->door_settling_ = false;
+  } else if (this->door_was_open_) {
+    this->door_was_open_ = false;
+    this->door_settling_ = true;
+    this->door_closed_ms_ = in.now_ms;
+  }
+  if (this->door_settling_ && in.now_ms - this->door_closed_ms_ >= this->config_.door_settle_min * kMinuteMs)
+    this->door_settling_ = false;
+  this->control_sample_allowed_ = !in.door_open && !this->door_settling_;
+  if (!this->control_sample_allowed_) {
+    this->reset_response_();
+    this->reset_reprobe_();
+  }
+  const uint32_t minute = in.now_ms / 60000U;
+  while (!this->buckets_.empty() && minute - this->buckets_.front().minute > 60U) this->buckets_.pop_front();
+  if (!in.have_temp || !std::isfinite(in.temp_c)) return;
+  if (this->buckets_.empty() || this->buckets_.back().minute != minute) {
+    Bucket b;
+    b.minute = minute;
+    this->buckets_.push_back(b);
+  }
+  Bucket &b = this->buckets_.back();
+  b.sum_all += in.temp_c;
+  b.n_all++;
+  if (this->control_sample_allowed_) {
+    b.sum_closed += in.temp_c;
+    b.n_closed++;
+  }
+}
+
+bool AireSetpoint::mean_(uint32_t now_ms, uint32_t minutes, bool closed_only, float need, float &out) const {
+  const uint32_t minute = now_ms / 60000U;
+  double sum = 0.0;
+  uint32_t n = 0;
+  uint32_t with_data = 0;
+  for (const auto &b : this->buckets_) {
+    if (minute - b.minute >= minutes) continue;
+    const uint32_t bn = closed_only ? b.n_closed : b.n_all;
+    if (bn == 0) continue;
+    sum += closed_only ? b.sum_closed : b.sum_all;
+    n += bn;
+    with_data++;
+  }
+  if (n == 0 || static_cast<float>(with_data) < need * static_cast<float>(minutes)) return false;
+  out = static_cast<float>(sum / n);
+  return std::isfinite(out);
+}
+
+float AireSetpoint::window_mean(uint32_t now_ms) const {
+  float m = NAN;
+  return this->mean_(now_ms, this->config_.window_min, true, 0.6f, m) ? m : NAN;
+}
+
+float AireSetpoint::emergency_mean(uint32_t now_ms) const {
+  float m = NAN;
+  return this->mean_(now_ms, this->config_.emergency_min, false, 0.8f, m) ? m : NAN;
+}
+
+uint32_t AireSetpoint::next_step_ms(uint32_t now_ms) const {
+  if (!this->started_ || this->idle_ != AireIdle::NONE || this->emergency_ || this->config_.active_mode() == AireMode::MANUAL ||
+      this->config_.mode == AireMode::FIXED ||
+      std::isfinite(this->fixed(this->franja_)))
+    return 0;
+  const uint32_t step = this->config_.step_min * 60000U;
+  const uint32_t elapsed = now_ms - this->last_change_ms_;
+  return elapsed >= step ? 0 : step - elapsed;
+}
+
+void AireSetpoint::want_(float value, AireWhy why, const std::string &text, const AireSetpointInput &in,
+                         AireSetpointActions &out) {
+  if (!std::isfinite(value)) return;
+  // Sin nada que mandar, el motivo igual pasa a ser éste: si no, la web sigue mostrando el de antes.
+  const bool already = (in.have_setpoint && std::fabs(in.setpoint_c - value) < 0.01f) ||
+                       (std::isfinite(this->last_value_) && std::fabs(this->last_value_ - value) < 0.01f &&
+                        in.now_ms - this->last_sent_ms_ < kAireRetryMs);
+  if (already) {
+    this->why_ = why;
+    this->last_text_ = text;
+    return;
+  }
+  out.set = true;
+  out.value = value;
+  out.text = text;
+  this->last_value_ = value;
+  this->last_sent_ms_ = in.now_ms;
+  // Se parte de la orden; si el nodo informa otra consigna, step() reinicia esta espera.
+  this->stable_setpoint_c_ = value;
+  this->stable_since_ms_ = in.now_ms;
+  this->reset_reprobe_();
+  this->why_ = why;
+  this->last_text_ = text;
+}
+
+// Al entrar en una franja sin fija, la consigna salta en el acto (no espera al control):
+// - con algo aprendido, la consigna que dejó el canopy más cerca del objetivo de hoy; si igual quedó fuera de la
+//   banda y el vecino no se probó, se corre hacia el objetivo lo mismo que corregiría el control;
+// - sin nada aprendido, la consigna actual corrida lo mismo que cambia el objetivo entre franjas (27 → 23: 4 menos).
+void AireSetpoint::enter_franja_(const AireSetpointInput &in, AireFranja previous, const std::string &pasa,
+                                 AireSetpointActions &out) {
+  const float best = this->best(this->franja_);
+  if (std::isfinite(best)) {
+    const float err = this->learned_error_(best);
+    float next = this->clamp_(best, in);
+    std::string why = ", la mejor conocida " + std::string(franja_phrase(this->franja_)) + ".";
+    const float step = std::isfinite(err) ? std::min(std::max(1.0f, std::round(std::fabs(err))),
+                                                     std::max(1.0f, this->config_.step_max_c)) : 0.0f;
+    // Correr un paso sólo mejora si el error pasa de medio paso: con -0,45 y paso de 1 quedaría en +0,55.
+    if (std::isfinite(err) && std::fabs(err) > std::max(this->config_.band_c, 0.5f * step)) {
+      const float shifted = this->clamp_(err > 0.0f ? best - step : best + step, in);
+      if (std::fabs(shifted - best) >= 0.01f && !std::isfinite(this->learned_error_(shifted))) {
+        next = shifted;
+        why = ": con " + grados(best) + " el canopy quedó en " + grados(in.target_c + err) + " y el objetivo es " +
+              grados(in.target_c) + ".";
+      }
+    }
+    this->want_(next, AireWhy::FRANJA, pasa + ": consigna " + grados(next) + why, in, out);
+    return;
+  }
+  if (this->config_.active_mode() != AireMode::PHASE || !std::isfinite(in.target_c)) return;
+  const float before = this->target_(previous);  // NaN tras un reinicio o una pausa: no inventa
+  if (!std::isfinite(before)) return;
+  const float delta = std::round(in.target_c - before);
+  if (std::fabs(delta) < 0.5f) return;
+  const float next = this->clamp_(in.setpoint_c + delta, in);
+  this->want_(next, AireWhy::FRANJA,
+              pasa + ": consigna " + grados(next) + ", corrida " + grados(std::fabs(delta)) +
+                  (delta < 0.0f ? " abajo" : " arriba") + " como el objetivo (" + grados(before) + " → " +
+                  grados(in.target_c) + "), sin nada aprendido " + franja_phrase(this->franja_) + " todavía.",
+              in, out);
+}
+
+AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
+  AireSetpointActions out;
+  this->validate_learning(in.franja, in.target_c, in.epoch_s);
+  const bool manual = this->config_.active_mode() == AireMode::MANUAL;
+  const AireIdle previous_idle = this->idle_;
+  this->idle_ = AireIdle::NONE;
+  if (this->why_ == AireWhy::NO_CANOPY || this->why_ == AireWhy::NO_RESPONSE) {
+    this->why_ = AireWhy::NONE;
+    this->last_text_.clear();
+  }
+  const uint32_t now = in.now_ms;
+  if (!this->started_) {
+    this->started_ = true;
+    this->last_change_ms_ = now;
+    this->last_canopy_ms_ = now;
+    this->stable_setpoint_c_ = NAN;
+  }
+  if (previous_idle != AireIdle::NONE || this->emergency_) this->reset_reprobe_();
+  // Tras una orden, el nodo sigue informando la consigna vieja unos segundos: eso no reinicia la espera de
+  // estabilidad. Si no confirma en 2 min, manda lo que informa.
+  const bool awaiting_ack = std::isfinite(this->last_value_) &&
+                            std::fabs(this->stable_setpoint_c_ - this->last_value_) < 0.01f &&
+                            now - this->last_sent_ms_ < 2 * kAireRetryMs;
+  if (!in.have_setpoint || !std::isfinite(in.setpoint_c)) {
+    this->stable_setpoint_c_ = NAN;
+    this->reset_reprobe_();
+  } else if (!std::isfinite(this->stable_setpoint_c_) ||
+             (std::fabs(in.setpoint_c - this->stable_setpoint_c_) >= 0.01f && !awaiting_ack)) {
+    this->stable_setpoint_c_ = in.setpoint_c;
+    this->stable_since_ms_ = now;
+    this->reset_reprobe_();
+  }
+  if (in.have_temp) this->last_canopy_ms_ = now;
+  this->sample_(in);
+  const bool franja_changed = in.franja != AireFranja::UNKNOWN && in.franja != this->franja_;
+  const AireFranja previous_franja = this->franja_;
+  if (franja_changed) {
+    this->franja_ = in.franja;
+    this->franja_since_ms_ = now;
+    this->reset_response_();
+    this->reset_reprobe_();
+  }
+  const bool dynamic = this->config_.active_mode() == AireMode::PHASE && !std::isfinite(this->fixed(this->franja_));
+  const bool no_canopy = dynamic && !in.have_temp && now - this->last_canopy_ms_ >= kNoCanopyMs;
+  float hot = NAN;
+  const bool have_hot = !no_canopy && this->mean_(now, this->config_.emergency_min, false, 0.8f, hot);
+  if (no_canopy) {
+    this->emergency_ = false;
+    this->alarm_ = false;
+    this->before_emergency_c_ = NAN;
+    this->reset_response_();
+  }
+  if (have_hot) {
+    if (!this->alarm_ && hot >= this->config_.alarm_c) this->alarm_ = true;
+    else if (this->alarm_ && hot < this->config_.alarm_c - kAireAlarmReleaseC) this->alarm_ = false;
+  }
+  const float floor_c = aire_setpoint_range(in.device_min_c, in.device_max_c, in.device_step_c).min_c;
+
+  // Emergencia: entra con la media sostenida en emergency_c; mientras dura, la consigna queda en el piso.
+  if (!this->emergency_ && have_hot && hot >= this->config_.emergency_c) {
+    this->emergency_ = true;
+    this->reset_response_();
+    if (in.have_setpoint && (manual || in.setpoint_c > floor_c + 0.01f)) this->before_emergency_c_ = in.setpoint_c;
+    const std::string text = "Emergencia: el canopy promedió " + grados(hot) + " en " +
+                             std::to_string(this->config_.emergency_min) + " min. Pedí Frío con consigna de " +
+                             grados(floor_c) + (in.can_send_on ? " y le reenvié ON." : ".");
+    this->why_ = AireWhy::EMERGENCY;
+    this->last_text_ = text;
+    this->want_(floor_c, AireWhy::EMERGENCY, text, in, out);
+    if (!out.set) out.text = text;
+    out.send_on = in.can_send_on;
+    this->last_resend_ms_ = now;
+    this->resent_once_ = true;
+    return out;
+  }
+  if (this->emergency_) {
+    if (have_hot && hot < this->config_.emergency_c - kAireEmergencyReleaseC) {
+      this->emergency_ = false;
+      this->last_change_ms_ = now;
+      const float fixed = this->fixed(this->franja_);
+      float next = NAN;
+      std::string text = "Pasó la emergencia (canopy " + grados(hot) + "): ";
+      if (manual) {
+        next = this->before_emergency_c_;
+        text += std::isfinite(next) ? "consigna manual previa de " + grados(next) + "."
+                                    : "queda la consigna del nodo, sin una consigna previa conocida.";
+      } else if (std::isfinite(fixed)) {
+        next = this->clamp_(fixed, in);
+        text += "consigna " + grados(next) + ", la fija " + franja_phrase(this->franja_) + ".";
+      } else if (std::isfinite(this->before_emergency_c_)) {
+        next = this->clamp_(std::min(this->before_emergency_c_, this->config_.max_c) - 1.0f, in);
+        if (this->franja_ == AireFranja::DAY) this->best_day_c_ = next;
+        if (this->franja_ == AireFranja::NIGHT) this->best_night_c_ = next;
+        text += "consigna " + grados(next) + ", un grado menos que al entrar. Queda como la mejor " +
+                franja_phrase(this->franja_) + ".";
+      } else if (std::isfinite(this->best(this->franja_))) {
+        next = this->clamp_(this->best(this->franja_), in);
+        text += "consigna " + grados(next) + ", la mejor conocida " + franja_phrase(this->franja_) + ".";
+      } else {
+        text += "la consigna sigue en " + grados(floor_c) + " y el control la sube de a poco.";
+      }
+      this->before_emergency_c_ = NAN;
+      this->why_ = AireWhy::EMERGENCY_EXIT;
+      this->last_text_ = text;
+      this->want_(next, AireWhy::EMERGENCY_EXIT, text, in, out);
+      if (!out.set) out.text = text;
+      return out;
+    }
+    if (in.have_setpoint && in.setpoint_c > floor_c + 0.01f)
+      this->want_(floor_c, AireWhy::EMERGENCY, this->last_text_, in, out);
+    if (in.observed_off && in.can_send_on && now - this->last_resend_ms_ >= kAireRetryMs) {
+      out.send_on = true;
+      this->last_resend_ms_ = now;
+    }
+    return out;
+  }
+
+  // Reenvío de ON: el aire arranca en auto 24 cuando le vuelve la corriente.
+  if (in.can_send_on && (!this->resent_once_ || now - this->last_resend_ms_ >= kAireResendMs)) {
+    out.send_on = true;
+    this->resent_once_ = true;
+    this->last_resend_ms_ = now;
+  }
+  if (no_canopy) {
+    this->hold_without_canopy_(in, previous_idle, out);
+    return out;
+  }
+  if (manual || !in.have_setpoint) return out;
+  const float fixed = this->fixed(this->franja_);
+  if (franja_changed || (this->restore_pending_ && in.epoch_s > 0)) {
+    this->last_change_ms_ = now;
+    // Tras un reinicio no «pasó» de franja: retoma lo aprendido antes.
+    const bool restoring = this->restore_pending_ && in.epoch_s > 0;
+    if (in.epoch_s > 0 && this->franja_ != AireFranja::UNKNOWN) this->restore_pending_ = false;
+    const bool day = this->franja_ == AireFranja::DAY;
+    const std::string pasa = restoring ? "Retomo tras el reinicio" : day ? "Pasó a día" : "Pasó a noche";
+    if (std::isfinite(fixed)) {
+      const float next = this->clamp_(fixed, in);
+      this->want_(next, AireWhy::FIXED,
+                  pasa + ": consigna " + grados(next) + ", la fija " +
+                      franja_phrase(this->franja_) + ".",
+                  in, out);
+    } else {
+      this->enter_franja_(in, restoring ? AireFranja::UNKNOWN : previous_franja, pasa, out);
+    }
+    return out;
+  }
+  if (std::isfinite(fixed)) {
+    const float next = this->clamp_(fixed, in);
+    this->want_(next, AireWhy::FIXED, "Consigna fija " + std::string(franja_phrase(this->franja_)) + ": " +
+                                          grados(next) + ".",
+                in, out);
+    return out;
+  }
+  if (this->config_.mode == AireMode::FIXED) return out;  // sin fija para esta franja: no se inventa una
+  // Fijas, emergencia y retornos a una consigna ya aprendida no dependen de la media perturbada.
+  if (!this->control_sample_allowed_) return out;
+  const float mean = in.have_temp ? this->window_mean(now) : NAN;
+  if (this->hold_for_response_(in, in.door_open ? NAN : mean, this->clamp_(this->config_.min_c, in))) {
+    this->idle_ = AireIdle::NO_RESPONSE;
+    this->why_ = AireWhy::NO_RESPONSE;
+    this->last_text_ = no_response_text(std::isfinite(mean) ? mean : this->response_hold_c_, in.outlet_c);
+    if (previous_idle != this->idle_) out.text = this->last_text_;
+    return out;
+  }
+  const float limited = this->clamp_(in.setpoint_c, in);
+  if (std::fabs(limited - in.setpoint_c) >= 0.01f) {
+    this->last_change_ms_ = now;
+    this->want_(limited, AireWhy::LIMIT,
+                "La consigna " + grados(in.setpoint_c) + " estaba fuera de los límites: queda en " + grados(limited) +
+                    ".",
+                in, out);
+    return out;
+  }
+
+  // Control integral lento.
+  if (this->franja_ == AireFranja::UNKNOWN || !std::isfinite(in.target_c)) {
+    this->reset_reprobe_();
+    return out;
+  }
+  if (now - this->last_change_ms_ < this->config_.step_min * 60000U) return out;
+  if (!std::isfinite(mean)) {
+    this->reset_reprobe_();
+    return out;
+  }
+  this->last_change_ms_ = now;
+  const float err = mean - in.target_c;
+  // Comparar la deriva contra el registro anterior, antes de mezclarlo con esta revisión.
+  const bool stable = now - this->stable_since_ms_ >= this->config_.step_min * kMinuteMs;
+  // La media entera debe empezar después de la espera, incluso si la consigna no cambió con la franja.
+  // No se filtran buckets: esas muestras siguen sirviendo al control y a la emergencia.
+  const bool clean_franja = this->config_.franja_settle_min == 0 ||
+      now - this->franja_since_ms_ >= (this->config_.franja_settle_min + this->config_.window_min) * kMinuteMs;
+  const bool can_learn = stable && clean_franja;
+  const float previous_error = can_learn ? this->learned_error_(in.setpoint_c) : NAN;
+  if (can_learn) this->learn_error_(in.setpoint_c, err, in.target_c, in.epoch_s);
+  const std::string head = "Canopy " + grados(mean) + " de media en " + std::to_string(this->config_.window_min) +
+                           " min contra " + grados(in.target_c);
+  if (std::fabs(err) <= this->config_.band_c) {
+    this->reset_reprobe_();
+    this->last_text_ = head + ": en banda con consigna " + grados(in.setpoint_c) + ".";
+    return out;
+  }
+  const float step = std::min(std::max(1.0f, std::round(std::fabs(err))), std::max(1.0f, this->config_.step_max_c));
+  const float next = this->clamp_(err > 0.0f ? in.setpoint_c - step : in.setpoint_c + step, in);
+  if (std::fabs(next - in.setpoint_c) < 0.01f) {
+    this->reset_reprobe_();
+    this->last_text_ = head + ", pero la consigna ya está en " + std::string(err > 0.0f ? "el piso" : "el tope") +
+                       " (" + grados(in.setpoint_c) + ").";
+    return out;
+  }
+  const float neighbor_error = this->learned_error_(next);
+  bool reprobe = false;
+  // La tolerancia sólo cubre el redondeo de float al comparar una mejora de exactamente 0,2 °C.
+  if (std::isfinite(neighbor_error) && std::fabs(err) - std::fabs(neighbor_error) < kLearnImprovementC - 0.0001f) {
+    const float drift = err > 0.0f ? err - previous_error : previous_error - err;
+    if (!std::isfinite(previous_error) || drift <= kReprobeDriftC) this->reset_reprobe_();
+    else {
+      if (!std::isfinite(this->reprobe_neighbor_c_) || std::fabs(this->reprobe_neighbor_c_ - next) >= 0.01f)
+        this->reprobe_count_ = 0;
+      this->reprobe_neighbor_c_ = next;
+      this->reprobe_count_++;
+    }
+    if (this->reprobe_count_ < 2) {
+      this->last_text_ = head + ": mantengo " + grados(in.setpoint_c) +
+                         "; el vecino no mejora lo suficiente: con " + grados(next) + " dio " +
+                         grados(in.target_c + neighbor_error) + ".";
+      return out;
+    }
+    auto &entries = this->learned_errors_;
+    entries.erase(std::remove_if(entries.begin(), entries.end(), [&](const LearnedError &e) {
+      return e.franja == this->franja_ && std::fabs(e.setpoint_c - next) < 0.01f;
+    }), entries.end());
+    this->learning_dirty_ = true;
+    this->update_best_();
+    reprobe = true;
+  }
+  this->reset_reprobe_();
+  this->want_(next, AireWhy::CONTROL, head + (reprobe ? ": vuelvo a probar; consigna de " : ": consigna de ") +
+                                        grados(in.setpoint_c) + " a " + grados(next) + ".",
+              in, out);
+  return out;
+}
+
+}  // namespace cp

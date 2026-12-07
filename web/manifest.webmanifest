@@ -1,0 +1,13 @@
+{
+  "name": "Canopilot",
+  "short_name": "Canopilot",
+  "start_url": "/cp/",
+  "scope": "/cp/",
+  "display": "standalone",
+  "background_color": "#18201A",
+  "theme_color": "#18201A",
+  "icons": [
+    { "src": "/cp/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/cp/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

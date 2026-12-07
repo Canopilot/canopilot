@@ -1,0 +1,150 @@
+**Español** · [English](README.en.md)
+
+# Nodo POTENCIA
+
+**Qué te deja hacer:** que el master prenda y apague los equipos del cuarto: el deshumidificador, el calefactor, el
+extractor, las luces con su DIM y la válvula de CO₂. Es el nodo de controlar la humedad, la temperatura, las luces y
+el CO₂. Recorridos: [Controlar la humedad](../../guias/recorrido-humedad.md),
+[Controlar la temperatura](../../guias/recorrido-temperatura.md), [Manejar las luces](../../guias/recorrido-luces.md) y
+[Sumar CO₂](../../guias/recorrido-co2.md).
+
+**Qué necesitás:** un devkit ESP32-WROOM-32, un módulo de 8 relés de disparo en bajo con jumper JD-VCC (y uno de 4
+para las salidas 9 a 12), un capacitor de 1000 µF y una caja IP65 con prensacables. Lo de 220 V, si nunca lo
+cableaste, lo hace un electricista matriculado ([Qué pedirle al electricista](../../guias/que-pedirle-al-electricista.md)).
+La lista completa, en [Armar el tablero › Lista de materiales](../../guias/armar-el-tablero.md#1-lista-de-materiales);
+qué buscar de cada pieza, en [Qué comprar](../../guias/que-comprar.md).
+
+ESP32 WROOM-32 (devkit de 38 o 30 pines, `esp32dev`) con un módulo de 8 relés y uno de 4 (12 salidas). Maneja las cargas
+del cuarto: lámparas, dim de las luces, extracción, deshumidificador, ventilación, la válvula de CO₂, calefacción,
+humidificación y dos salidas libres. Además lee una entrada: la puerta del cuarto.
+
+Estado: **pines provisionales, todavía sin medir en placa.** Lo que dice *(sin verificar)* no se midió.
+
+- **Web del nodo:** [web.html](web.html), pinout interactivo, cableado, grabado y banco. Se abre sola, sin internet.
+- Receta: [`potencia.yaml`](potencia.yaml) (esta carpeta). Sus `!include` apuntan a `comun/packages/`.
+- Compilar: copiar [`secrets.example.yaml`](secrets.example.yaml) como `secrets.yaml`, completarlo y correr `esphome run potencia.yaml` (ESPHome 2026.8.2). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
+- Cableado pin por pin: [PINOUT.md](PINOUT.md). Esquemas: [relés](diagramas/esquema-reles.png) y
+  [dim y puerta](diagramas/esquema-dim-puerta.png).
+- Banco y puesta en marcha paso a paso: [`comun/docs/PUESTA-EN-MARCHA.md`](comun/docs/PUESTA-EN-MARCHA.md) §1.
+- Por qué está así cada canal: [`comun/docs/HARDWARE.md`](comun/docs/HARDWARE.md) §2.1.
+- Placas Waveshare con los relés incluidos, el mismo firmware: ESP32-S3-ETH-8DI-8RO o POE-ETH-8DI-8RO en `potencia-s3.yaml` (8 relés, por cable de red) y ESP32-S3-Relay-6CH en `potencia-s3-6ch.yaml` (6 relés, WiFi). Cableado: [PINOUT.md](PINOUT.md#placas-waveshare).
+
+## Salidas configurables
+
+Todos los relés tienen **Salida N**: CH1–CH12 en WROOM, CH1–CH8 en la 8DI-8RO y CH1–CH6 en la Relay-6CH. El master asigna el rol y su perfil de protección. Se conserva **Lámparas** (`id: lamparas`, entidad `cp-potencia/lamparas`) como alimentación del master, con `lampara1..4`, **Escalonar lámparas** y **Espera entre lámparas**. Pueden entrar al grupo CH1–CH4 en WROOM y Relay-6CH y CH2–CH5 en la 8DI-8RO; de fábrica están adentro los cuatro en WROOM, CH2–CH3 en la 8DI-8RO y CH1–CH2 en la Relay-6CH (los otros se suman desde la web del nodo). La espera es 60 s de fábrica (0,5–120 s) en WROOM y Relay-6CH y 2 s (0,5–30 s) en la 8DI-8RO. La válvula de CO₂ arranca en CH7, salvo en la Relay-6CH, que arranca en CH6. Las tres placas tienen el PWM **Luces dim**, brillo 10–100 % y rampa ajustable, y la puerta.
+
+**Un solo mando por canal.** Los canales del grupo vienen reservados a **Lámparas**: su **Salida N** informa OFF y rechaza órdenes individuales y del respaldo. Para otra función, primero desmarcá **Salida N en Lámparas** en la web del nodo; fuerza OFF y guarda la cesión. El grupo deja de tocar ese canal tanto al prender como al apagar. Volver a marcarlo también fuerza OFF: prendé **Lámparas** para incorporarlo a la secuencia. CO₂ tiene prioridad: elegir un canal del grupo lo retira y guarda fuera de éste; mover luego CO₂ no lo reincorpora automáticamente.
+
+**Lámparas** conserva la intención en `lamparas_guardada`: al arrancar ejecuta `prender_lamparas` sólo si había quedado encendida (sin estado previo, enciende como en HEAD). OFF cancela la escalera y apaga todos sus canales; ON repetido no reinicia una secuencia en curso. En S3, una escritura I²C fallida se reintenta y frena la siguiente etapa hasta confirmar el encendido; OFF también se reintenta.
+
+- **Salida N NC** es un switch de configuración persistente por canal. CH8 viene NC; las demás NA. Debe coincidir con el borne COM–NC o COM–NA cableado. En el master se elige en Equipos › Configurar CHN › Contacto. No reemplaza `reles_invertidos`, que describe el disparo eléctrico del módulo.
+- Al iniciar el firmware restaura el contacto y precarga OFF antes de habilitar el pin. No restaura pedidos individuales ON; después restaura la intención de **Lámparas** y, si corresponde, su escalera. Cambiar NC fuerza primero OFF, sin esperar el mínimo prendido; después cambia la polaridad y la guarda.
+- En NC, OFF energiza la bobina; en NA, OFF la suelta. Sin alimentación del relé, una carga NC queda conectada. Durante el reset del ESP32 el firmware no controla el contacto: ese intervalo se mide en banco.
+- Los mínimos prendido/apagado, tope de marcha y descanso son ajustes persistentes del perfil, sin protección fija por canal. Los perfiles de fábrica son salidas libres; elegí el rol antes de usarlas.
+
+**Puerto de la válvula CO2** es un select persistente en la web del nodo, **CH7** de fábrica. Admite cualquier canal. Primero cierra la válvula y luego fuerza OFF y reserva el nuevo canal. Si falla la escritura I²C, conserva el puerto anterior. La **Salida N** reservada sigue visible por compatibilidad, informa OFF y rechaza órdenes comunes y del respaldo: sólo **Valvula CO2** maneja ese relé. El cambio borra los pedidos comunes pendientes de ambos puertos.
+
+**Las protecciones siguen al rol.** En la web del master, con el sensor de CO₂ del cuarto ya dado de alta (sin él, el master no la asigna), le ponés «Válvula de CO₂» a la **Salida N** donde está cableada la válvula; el master le pide al nodo el puerto CHN y, cuando el nodo lo confirma, manda y lee la válvula por **Valvula CO2**. Hasta entonces no abre: el master rechaza cualquier ON, manual o del control, y cerrar sale por **Valvula CO2**. Un **Valvula CO2** atado aparte sin rol es la misma válvula: no se guarda.
+
+**Valvula CO2** conserva el pulso máximo («CO2 pulso máximo», 30 s de fábrica, ajustable 1–600 s), el tope por hora (120 s de fábrica, ajustable 1–3600 s), la reserva en flash antes de abrir y la espera de 15 min tras reiniciar con un pulso inconcluso. Cambiar de puerto no borra la dosis. En WROOM conserva **Puerta corta CO2**. El S3 conserva sus topes de pulso/dosis; esa receta no tiene configuradas entradas de puerta. Una escritura S3 fallida no confirma apertura/cierre; un cierre fallido se reintenta cada segundo y el OTA hace tres intentos inmediatos.
+
+| Canal WROOM | GPIO | Contacto de fábrica |
+|---|---|---|
+| CH1–CH4 | 16, 17, 18, 19 | NA |
+| CH5–CH7 | 21, 22, 23 | NA |
+| CH8 | 25 | NC |
+| CH9–CH12 | 13, 33, 4, 27 | NA |
+| PWM | 32 | Luces dim (no es relé) |
+
+En S3, CH1–CH8 corresponden a los bits 0–7 del PCA9554. CH1 es libre: el DIM se conecta al canal que asignes explícitamente. CH2–CH5 integran **Lámparas** hasta cederlos mediante su ajuste. GPIO4 del WROOM sigue pendiente de medir durante el arranque.
+
+## Entradas
+
+| GPIO | Entrada | Lectura |
+|---|---|---|
+| 35 | puerta del cuarto: switch de puerta de microondas (1 kΩ a 3,3 V obligatorio) | ver [La puerta](#la-puerta-switch-de-microondas) |
+
+## La puerta: switch de microondas
+
+El switch de microondas es el sensor de puerta: hace lo mismo que el reed NA (contacto
+cerrado con la puerta cerrada).
+
+**Qué contacto usar.** Los switches de puerta de microondas son microswitches de 16 A / 250 V; algunos tienen COM, NO
+y NC, otros sólo dos patas. Con el tester en continuidad:
+
+- Émbolo **apretado** (como con la puerta cerrada): tiene que pitar entre las dos patas que uses.
+- Émbolo **suelto**: no tiene que pitar.
+
+Eso es COM–NO. Si tu switch sólo tiene dos patas y pita con el émbolo suelto, es NC (en el microondas lo usan como
+"monitor"). Mejor uno NO: los microondas traen los dos tipos. Si te quedó uno NC, o un reed al revés, tildá
+**Invertir puerta** (Avanzado del nodo, sin recompilar). Invertida, un cable cortado o un faston suelto se lee
+«cerrada»: la falla deja de verse.
+
+**Cómo se lee.**
+
+| Situación | Contacto | GPIO35 | "Puerta" |
+|---|---|---|---|
+| puerta cerrada, émbolo apretado | cerrado | bajo | cerrada |
+| puerta abierta | abierto | alto (pull-up de 1 kΩ) | abierta |
+| cable cortado, switch suelto o desenchufado | abierto | alto | abierta |
+
+Una falla siempre se ve como puerta abierta, nunca como cerrada, siempre que esté el 1 kΩ de abajo y la puerta no
+esté invertida.
+
+**Pull-up externo de 1 kΩ, de GPIO35 a 3,3 V, en la caja del nodo: obligatorio.** GPIO35 es sólo entrada y no tiene
+pull-up interno. Sin la resistencia, con la puerta abierta la entrada queda al aire y puede leer «cerrada»: una
+regla, o el corte de CO₂ si lo tildaste, actuaría con la puerta mal leída. Además, estos switches suelen tener contactos de plata
+pensados para amperes: con los ~70 µA de un pull-up interno, la plata puede formar una película que da lecturas
+intermitentes. Con 1 kΩ pasan 3,3 mA (11 mW, sólo con la puerta
+cerrada), que ayuda a mantener el contacto limpio y además hace el cable largo menos sensible a ruido.
+*(Criterio general de contactos de plata; no hay hoja de datos de tu switch. Si tiene modelo impreso, se puede
+buscar su carga mínima.)* Con reed y cable largo, la referencia es 4,7 kΩ.
+
+**Opcional:** 100 nF de GPIO35 a GND, en la placa, si el cable corre al lado de los de 220 V. El filtro de 200 ms
+de la receta ya se come los rebotes del contacto.
+
+**Montaje.**
+
+- Switch fijo en el marco; la hoja aprieta el émbolo al cerrar. Que la puerta cerrada lo hunda **antes** de su tope,
+  no contra el tope: si lo aplasta, se rompe; si la puerta tiene juego, poné una leva o un taco en la hoja.
+- Cable: uno de 2 hilos (sirve un par de un cable UTP), con faston hembra del ancho de las patas (medilas). Los dos
+  hilos van a GPIO35 y GND del nodo. Solamente baja tensión: el switch no se cablea a nada de 220 V.
+- Prueba (PUESTA-EN-MARCHA 1.5b): en la web del nodo, "Puerta" dice cerrada con la puerta cerrada, abierta al
+  abrirla **1-2 cm**, y abierta si desenchufás un faston.
+
+**La puerta sola no hace nada.** Lo que hace lo elegís vos, y todo viene apagado de fábrica:
+
+- **Puerta corta CO2** (Avanzado del nodo): abrirla cierra la válvula de CO₂ y no la deja abrir hasta que se cierre.
+  Lo hace el nodo, aunque el master esté caído. Sin la tilde, a quien entra lo cuida la alarma de CO₂ independiente.
+- **Aviso de puerta abierta** (Ajustes → Avisos, en el master): avisa si queda abierta N minutos; en 0 no avisa.
+- **Una regla** (Reglas, en la web del master): *«Cuando la puerta se abre → …»*. Por ejemplo, apagar el CO₂ por
+  30 min, prender la extracción por 15 min o avisar por Telegram.
+
+## Qué pasa ante fallas
+
+- **Reinicio u OTA:** al iniciar precarga OFF según los contactos guardados y vuelve a escalonar **Lámparas** sólo si quedó encendida; el OTA cierra primero la válvula. Sin alimentación del relé, las cargas NC quedan conectadas.
+- **Master caído:** CO₂ cierra al vencer su pulso; el respaldo maneja las salidas comunes, nunca el puerto reservado a la válvula.
+- **Transistor del dim o su cable abiertos de noche:** lámparas al 100 %. Lo corta la regla de fuga de luz del master
+  (PUESTA-EN-MARCHA 1.7c).
+
+## Grabar
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Potencia/potencia.yaml COMn
+```
+
+Por USB, con la fuente de 5 V desconectada del nodo. Después, por OTA cambiando `COMn` por la IP. Antes del primer grabado,
+la polaridad del módulo de relés (PUESTA-EN-MARCHA 1.0b).
+
+Muchas placas devkit no entran solas en modo descarga: **mantener BOOT apretado** mientras esptool conecta
+(ver [`comun/docs/HARDWARE.md`](comun/docs/HARDWARE.md) §1).
+
+⚡ Los bornes de los relés llevan 220 V: todo cableado del lado de las cargas, con las térmicas bajas.
+
+## Pendiente
+
+- Todo el banco de PUESTA-EN-MARCHA §1 *(sin medir)*.
+- Lo que mide el autor, no el usuario: el nivel de los pines de relé antes del setup y el dim con un driver real
+  ([DESARROLLO › Banco del autor](../../docs/DESARROLLO.md#banco-del-autor)).
+- Potencia del calefactor contra la corriente del relé: *(sin dato)*.
+- Switch de puerta: confirmar que es NO y la lectura con 1 kΩ, en el banco.

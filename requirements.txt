@@ -1,0 +1,5 @@
+# Toolchain de Canopilot. Versión fijada: actualizar ESPHome exige re-verificar ARQUITECTURA.md §9.
+#   py -m venv .venv          (Python 3.12 o 3.13, con el repo en una ruta corta: ver docs/DESARROLLO.md)
+#   .venv/Scripts/python.exe -m pip install -r requirements.txt
+# Todo proceso que compile necesita ESPHOME_ESP_IDF_PREFIX=C:\ESPHome\idf (ARQUITECTURA.md, trampa T18).
+esphome==2026.8.2

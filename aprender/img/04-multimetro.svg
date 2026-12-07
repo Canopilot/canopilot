@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="470" viewBox="0 0 760 470" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13">
+  <title>Cómo se conecta el multímetro</title>
+  <rect width="760" height="470" fill="#ffffff"/>
+  <text x="20" y="32" font-size="18">El multímetro: tensión en paralelo, corriente en serie</text>
+
+  <!-- ===== izquierda: tensión ===== -->
+  <text x="20" y="64" font-weight="bold">TENSIÓN: las puntas en paralelo</text>
+  <!-- fuente -->
+  <rect x="40" y="90" width="120" height="70" rx="4" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+  <text x="100" y="118" text-anchor="middle">fuente 5 V</text>
+  <circle cx="70" cy="145" r="6" fill="#be2c35"/><text x="60" y="149" font-size="11" text-anchor="end" fill="#be2c35">+5 V</text>
+  <circle cx="130" cy="145" r="6" fill="#000000"/><text x="142" y="149" font-size="11">GND</text>
+  <!-- multímetro -->
+  <rect x="200" y="200" width="150" height="190" rx="10" fill="#f2f4f6" stroke="#000000" stroke-width="1.5"/>
+  <rect x="215" y="215" width="120" height="40" rx="3" fill="#ffffff" stroke="#000000"/>
+  <text x="275" y="242" text-anchor="middle" font-size="16">5,1-5,2 V</text>
+  <text x="275" y="285" text-anchor="middle" font-size="12">modo V⎓</text>
+  <circle cx="230" cy="360" r="9" fill="#ffffff" stroke="#000000"/><text x="230" y="384" font-size="10" text-anchor="middle">A / mA</text>
+  <circle cx="275" cy="360" r="9" fill="#000000"/><text x="275" y="384" font-size="10" text-anchor="middle">COM</text>
+  <circle cx="320" cy="360" r="9" fill="#be2c35"/><text x="320" y="384" font-size="10" text-anchor="middle">V Ω</text>
+  <!-- puntas -->
+  <path d="M 320 351 C 320 300, 70 300, 70 151" fill="none" stroke="#be2c35" stroke-width="3"/>
+  <path d="M 275 351 C 275 260, 130 260, 130 151" fill="none" stroke="#000000" stroke-width="3"/>
+  <text x="20" y="420" font-size="12">La fuente sigue andando: medís entre dos puntos,</text>
+  <text x="20" y="436" font-size="12">sin cortar nada. Negra en COM, roja en V.</text>
+
+  <!-- ===== derecha: corriente ===== -->
+  <text x="410" y="64" font-weight="bold">CORRIENTE: el circuito se abre</text>
+  <text x="410" y="80" font-size="12">y el multímetro va en serie</text>
+  <rect x="420" y="100" width="110" height="60" rx="4" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+  <text x="475" y="135" text-anchor="middle">fuente</text>
+  <rect x="620" y="250" width="110" height="60" rx="4" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+  <text x="675" y="285" text-anchor="middle">carga</text>
+  <!-- cable de vuelta, directo -->
+  <path d="M 475 160 L 475 330 L 675 330 L 675 310" fill="none" stroke="#000000" stroke-width="2"/>
+  <!-- multímetro intercalado en la ida -->
+  <rect x="560" y="120" width="120" height="100" rx="10" fill="#f2f4f6" stroke="#000000" stroke-width="1.5"/>
+  <text x="620" y="150" text-anchor="middle" font-size="12">modo A⎓</text>
+  <circle cx="585" cy="195" r="8" fill="#be2c35"/><text x="585" y="214" font-size="9" text-anchor="middle">A / mA</text>
+  <circle cx="655" cy="195" r="8" fill="#000000"/><text x="655" y="214" font-size="9" text-anchor="middle">COM</text>
+  <path d="M 530 130 L 545 130 C 560 130, 585 160, 585 187" fill="none" stroke="#be2c35" stroke-width="3"/>
+  <path d="M 655 187 C 655 230, 675 230, 675 250" fill="none" stroke="#000000" stroke-width="3"/>
+  <text x="410" y="372" font-size="12" fill="#be2c35" font-weight="bold">En modo corriente, nunca en paralelo:</text>
+  <text x="410" y="388" font-size="12" fill="#be2c35">es un corto y se quema el fusible del multímetro.</text>
+  <text x="410" y="408" font-size="12">Después, la punta roja vuelve a V.</text>
+
+  <text x="20" y="462" fill="#506477" font-size="11">Fuentes: lección 03 · Multímetro; Randolph College. Los 5,1-5,2 V son la fuente central ajustada (HARDWARE §3).</text>
+</svg>

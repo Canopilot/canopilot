@@ -1,0 +1,232 @@
+name: pruebas
+
+on:
+  push:
+  pull_request:
+  workflow_call:
+    inputs:
+      candidate_commit:
+        description: SHA completo del código que deben probar todas las suites
+        required: true
+        type: string
+
+env:
+  CANDIDATE_COMMIT: ${{ inputs.candidate_commit }}
+
+permissions:
+  contents: read
+
+# shell: bash explícito corre con -eo pipefail; sin él, Actions usa bash -e y en «script | tee log» manda el
+# código de tee: un script que falla daría verde.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  cpp:
+    name: C++ (tools/test.sh)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate_commit || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verificar el código del candidato
+        if: github.event_name == 'workflow_dispatch' || inputs.candidate_commit != ''
+        run: node tools/candidato.mjs verify
+      - name: Tests host de cp_core
+        run: |
+          mkdir -p .build/logs
+          bash tools/test.sh 2>&1 | tee .build/logs/cpp.log
+      - name: Subir logs si falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-cpp
+          include-hidden-files: true
+          path: .build/logs/
+
+  web:
+    name: Web, E2E y latencia (en serie)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate_commit || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verificar el código del candidato
+        if: github.event_name == 'workflow_dispatch' || inputs.candidate_commit != ''
+        run: node tools/candidato.mjs verify
+      - name: Build web --check
+        run: node tools/build_web.mjs --check
+      - name: Embed web --check
+        run: node tools/embed_web.mjs --check
+      - name: Caché de navegadores de Playwright
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-chromium
+      - name: Instalar Playwright y Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Compilar el simulador
+        id: sim
+        run: bash sim/build.sh
+      - name: Tests web en la página real
+        run: |
+          mkdir -p .build/logs
+          WEB_TEST_MASTER=8193 WEB_TEST_BASE=9321 bash sim/web_test.sh 2>&1 | tee .build/logs/web.log
+      # Incluso si web falla, ejecutar las otras suites sin reintentos. Mismos binarios: en serie.
+      - name: E2E contra master y equipos reales del simulador
+        if: ${{ !cancelled() && steps.sim.outcome == 'success' }}
+        run: |
+          mkdir -p .build/logs
+          bash sim/e2e.sh 2>&1 | tee .build/logs/e2e.log
+      - name: Regresiones de latencia (COMMAND, historia, timeout y conexión)
+        if: ${{ !cancelled() && steps.sim.outcome == 'success' }}
+        run: |
+          mkdir -p .build/logs
+          rc=0
+          node sim/control_blocking.mjs 2>&1 | tee .build/logs/latencia.log || rc=$?
+          node sim/control_blocking.mjs --scenario command --timeout 2>&1 | tee .build/logs/latencia-timeout.log || rc=$?
+          node sim/control_blocking.mjs --scenario command --connection-error 2>&1 | tee .build/logs/latencia-conexion.log || rc=$?
+          exit "$rc"
+      - name: El ping contesta con un tick largo (sim/test_ping.sh)
+        if: ${{ !cancelled() && steps.sim.outcome == 'success' }}
+        run: bash sim/test_ping.sh
+      - name: Limpieza y códigos de salida ante fallas deliberadas
+        if: ${{ !cancelled() && steps.sim.outcome == 'success' }}
+        run: bash sim/test_cleanup.sh
+      # Sin los binarios de fábrica: compilarlos lleva minutos y lo hace pages.yml antes de publicar.
+      - name: Portada y muestra viva (tools/sitio.mjs y sim/sitio_test.mjs)
+        run: |
+          node tools/sitio.mjs --sin-firmware
+          node sim/sitio_test.mjs --sin-firmware 2>&1 | tee .build/logs/sitio.log
+      - name: Subir logs si falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-web
+          include-hidden-files: true
+          path: |
+            .build/logs/
+            .build/e2e/
+            .build/cleanup/
+            .build/control-blocking/run-*/report.json
+            .build/control-blocking/run-*/fixture.json
+            .build/control-blocking/run-*/*/timing.csv
+            .build/control-blocking/run-*/*/master.log
+            .build/control-blocking/run-*/*/command.json
+            .build/control-blocking/run-*/*/device-requests.json
+
+  recetas:
+    name: Recetas (sim/recipes/run.sh)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate_commit || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verificar el código del candidato
+        if: github.event_name == 'workflow_dispatch' || inputs.candidate_commit != ''
+        run: node tools/candidato.mjs verify
+      - name: Simulación de barreras de recetas
+        run: |
+          mkdir -p .build/logs
+          bash sim/recipes/run.sh 2>&1 | tee .build/logs/recetas.log
+      - name: Subir logs si falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-recetas
+          include-hidden-files: true
+          path: .build/logs/
+
+  esphome:
+    name: ESPHome (tools/validar_recetas.sh)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate_commit || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verificar el código del candidato
+        if: github.event_name == 'workflow_dispatch' || inputs.candidate_commit != ''
+        run: node tools/candidato.mjs verify
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Instalar ESPHome (versión fijada en requirements.txt)
+        run: pip install -r requirements.txt
+      - name: Validar recetas y Nodos
+        run: |
+          mkdir -p .build/logs
+          bash tools/validar_recetas.sh 2>&1 | tee .build/logs/validar.log
+      - name: Subir logs si falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-esphome
+          include-hidden-files: true
+          path: |
+            logs/
+            .build/config/
+
+  estilo:
+    name: Estilo (clang-format aviso, cppcheck error, eslint web/src, copias de Nodos)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate_commit || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verificar el código del candidato
+        if: github.event_name == 'workflow_dispatch' || inputs.candidate_commit != ''
+        run: node tools/candidato.mjs verify
+      - name: Instalar clang-format y cppcheck
+        run: sudo apt-get update -qq && sudo apt-get install -y clang-format cppcheck
+      - name: clang-format sobre lo cambiado (sólo aviso)
+        continue-on-error: true
+        run: git clang-format --diff HEAD~1 -- '*.cpp' '*.h' '*.hpp' '*.cc'
+      - name: cppcheck sobre components/cp_core (falla sólo con severidad error)
+        run: cppcheck --error-exitcode=1 --quiet --language=c++ --std=c++17 --inline-suppr components/cp_core
+      - name: eslint sobre web/src y sitio/simu, y nombres del programa
+        run: |
+          npm install --no-save eslint@9 @eslint/js@9 globals
+          node test/limpieza_test.mjs
+          node test/nombres_js_test.mjs
+          node test/demo_shortcut_test.mjs
+          node test/ayuda_cultivo_test.js
+          node test/luces_descartar_test.js
+      - name: Copias de Nodos/*/comun al día con la raíz
+        run: python3 tools/sincronizar_nodos.py --check
+      - name: Webs de los nodos al día con sus fuentes
+        run: |
+          python3 test/idioma_master_test.py
+          python3 tools/webs.py --check
+      - name: Docs en castellano e inglés a la par
+        run: python3 tools/docs_en.py check
+      - name: Referencia y trazabilidad de candidatos
+        run: node test/candidato_test.mjs
+      - name: Selector, orden y propagación de fallas de probar.sh
+        run: node test/probar_test.mjs
+      - name: Informe de la prueba larga contra un día armado
+        run: python3 test/informe_prueba_test.py

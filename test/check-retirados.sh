@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Términos de piezas que Canopilot ya no tiene (2026-11-11: el nodo CO2 y su permiso pasaron al Clima). Si vuelve a
+# aparecer uno en un archivo versionado, falla. La historia vive en el CHANGELOG, que queda afuera.
+# Uso: bash test/check-retirados.sh
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+RETIRADOS='permiso (de |del )?co[2₂]|co2_permit|permiso_co2|exigir permiso|co[2₂] permit|4n35|nodo (de )?co[2₂]|co[2₂] node|nodos/co2|armar-el-nodo-co2|09-opto|esquema-dim-permiso'
+
+hits=$(git grep -n -i -E "$RETIRADOS" -- . ':!CHANGELOG*' ':!test/check-retirados.sh' \
+  ':!*.log' ':!artifacts/tarea27')
+if [ -n "$hits" ]; then
+  echo "$hits" | cut -c1-200
+  echo "retirados: $(echo "$hits" | wc -l) menciones de piezas que ya no existen"
+  exit 1
+fi
+echo "retirados: ninguna mención de piezas que ya no existen"
+
+# Rótulos retirados de la interfaz (2026-12-05, configuración de Equipos): se buscan sólo en lo que lee el usuario (web del master,
+# docs, sitio, guías y README). El C++ conserva «alimentación de las lámparas» como concepto en comentarios.
+ROTULOS='alimentación de las lámparas|lamps'"'"' power supply|no la uso \(apagar sin control\)|not used \(turn off, no control\)|NA \(NO\) · carga|NO · load disconnected|Avanzado → Lámparas'
+hits=$(git grep -n -i -E "$ROTULOS" -- web/src docs sitio guias '*README*' '*LEEME*' ':!CHANGELOG*')
+if [ -n "$hits" ]; then
+  echo "$hits" | cut -c1-200
+  echo "retirados: $(echo "$hits" | wc -l) rótulos de la interfaz que ya no se usan"
+  exit 1
+fi
+echo "retirados: ningún rótulo retirado en la interfaz"
+
+# Afirmaciones que el código desmiente: con el borne de la válvula de CO₂
+# sin confirmar, el gateway falla cualquier ON y POST /manual da 409; la Salida N común no la maneja.
+# Una salida sin rol ni Nombre se oculta apagada (estado.js, noLaUso): no se listan «las diez».
+AFIRMACIONES='la maneja por la Salida N común|drives the ordinary Salida N|lista las diez salidas|lists (all )?the ten outputs|lists all ten outputs'
+hits=$(git grep -n -i -E "$AFIRMACIONES" -- docs guias sitio Nodos '*README*' ':!CHANGELOG*')
+if [ -n "$hits" ]; then
+  echo "$hits" | cut -c1-200
+  echo "retirados: $(echo "$hits" | wc -l) afirmaciones que el código desmiente"
+  exit 1
+fi
+echo "retirados: ninguna afirmación que el código desmienta"

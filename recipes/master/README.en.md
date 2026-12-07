@@ -1,0 +1,173 @@
+[Español](README.md) · **English**
+
+# `master` recipe — the room's master
+
+File: [`../master.yaml`](../master.yaml).
+
+## What it does
+
+It is the brain of the room:
+- discovers the devices on the network and lets you add them;
+- runs phases, lights, controllers, rules and irrigation;
+- sends commands to the nodes, Shelly and Tasmota;
+- saves the data to the microSD;
+- sends alerts via Telegram;
+- serves the web interface at `http://<master-ip>/cp/`.
+
+With the master down, each of our nodes keeps repeating what it was doing (see the node recipes).
+
+## Parts
+
+| Part | What for | Notes |
+|---|---|---|
+| ESP32-S3 N16R8 (16 MB flash, 8 MB octal PSRAM), DevKitC-1 type board | the master | the recipe uses `board: esp32-s3-devkitc-1` |
+| microSD module over SPI + card | data per day in CSV | optional: without an SD card only the last hours stay in the web interface, and the web interface warns about it |
+| 5 V USB power supply | power | — |
+
+## Wiring
+
+> **Provisional pins, not yet measured on the board.** Check them against your board before connecting.
+> With octal PSRAM, GPIO26 to GPIO37 are taken by the memory: do not use them.
+
+| microSD signal | S3 GPIO |
+|---|---|
+| CS | GPIO10 |
+| MOSI | GPIO11 |
+| CLK | GPIO12 |
+| MISO | GPIO13 |
+| VCC / GND | 3V3 (or 5 V if the module has a regulator) / GND |
+
+Without an SD card, delete the `sd:` block of `cp_master` in the recipe.
+
+## How to flash
+
+1. Install ESPHome 2026.8.2 (`pip install esphome==2026.8.2`).
+2. Copy `recipes/secrets.example.yaml` to `recipes/secrets.yaml`. Set your WiFi network and change
+   `fallback_password`: it is the password of the master's rescue network (at least 8 characters).
+3. Connect the S3 over USB and run:
+
+   ```bash
+   esphome run recipes/master.yaml
+   ```
+
+   On Windows, if it fails with "Missing ESP-IDF tools" or long paths, first set
+   `ESPHOME_ESP_IDF_PREFIX=C:\ESPHome\idf` (pitfall T18 in `docs/ARQUITECTURA.md`).
+4. The recipe has OTA: after the first USB flash, updates go over the network.
+
+## How to get it running
+
+1. On the router, **reserve a fixed IP** for the master. The nodes use it as their first time server: that IP goes in `master_ip` of `recipes/secrets.yaml`, which all node recipes read.
+2. Open `http://<master-ip>/cp/` on your phone. On a new installation, the user is `admin` and the password is `canopilot`. Change it in Settings.
+3. **Settings:** room name, Telegram if you want it and, if needed, another WiFi network. When you save the network, the master restarts and connects to the new one.
+4. **Devices:** ESPHome nodes and Shelly devices show up on their own as new. Tasmota devices do not announce themselves: add them by IP. Tap each one, tell it what it is and which role each entity goes to, and add it. A device that has not been added receives no commands.
+5. **Phases, Control and Rules:** load your cycle. The factory values are examples.
+
+## No ESP32: the master on a Windows PC
+
+If the network has a PC that is always on, it can be the master. It does the same as the ESP32, with the same logic and the same web interface. These things change:
+
+- the data goes to `datos\` (one CSV per day, same format; downloaded from the web interface);
+- the config is kept in `estado\`;
+- Telegram goes out through Windows' `curl.exe`;
+- the time is Windows' time, and the master passes it to the nodes over UDP/123.
+
+Install or update (keeps `estado\` and `datos\`): download `canopilot-master-pc-<version>.zip` from the latest version, under the repo's **Releases**, unzip it and double-click `instalar.cmd`. If Windows warns that the file comes from the internet, allow it to run. From the repo, with g++:
+
+```
+bash sim/build.sh
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/pc-master/instalar.ps1
+```
+
+- When it finishes, the console shows the address for your phone, `http://<PC-ip>:8080/cp/`: continue from step 2
+  of [How to get it running](#how-to-get-it-running). The second administrator prompt often stays flashing in the
+  taskbar (a shield): click it.
+- The first time it asks for administrator permission, for two firewall rules in the `canopilot` group (the web interface, from the local network and from Tailscale; the time and discovery, only from the local network) and for the `Canopilot master` task.
+- It is installed in `%USERPROFILE%\canopilot-master\`, with the log in `master.log`. **24/7, with no off button**, in three layers:
+  1. the supervisor (`correr.ps1`) restarts it after ~6 s if it crashes; if its tick has not advanced for more than 120 s (`tick_age_ms` of `/cp/api/ping`, adjustable with `-TickMaxS`) or if it stops answering the ping for 1 min, it kills it and restarts it. The ping does not wait for the tick: a slow tick (the disk, a build) no longer gets it killed;
+  2. the `Canopilot master` task starts the supervisor **when the PC turns on, without waiting for a user logon**, and relaunches it every 1 min if it died (runs as the user, S4U; the mutex makes a second supervisor exit on its own);
+  3. outside the PC: if `latido.txt` has a URL (a healthchecks.io check with a Telegram alert), the supervisor calls it once a minute while the master answers. If the power, the network or Windows goes down, the calls stop arriving and the alert goes out from outside.
+- What the software does not cover: the PC has to **turn itself back on** when the power returns (BIOS, "Restore on AC power loss" under *Power On*), and Windows must not stop at "Automatic Repair" if the power drops twice while it starts ([long test §0](../../docs/PRUEBA-LARGA.en.md)). If the master is still missing, the nodes switch to backup and keep repeating what they were doing.
+- The web interface is at `http://<pc-ip>:8080/cp/`. On the router, reserve the PC's IP: that IP goes in `master_ip` of `recipes/secrets.yaml`, which all node recipes read.
+- From outside home, and to install the web as an app on the phone (https): Tailscale on the PC and `tailscale serve --bg 8080` ([Getting in from outside](../../guias/entrar-desde-afuera.en.md)).
+- `estado\settings.json` stores the Telegram token and the web password, the same way the ESP32's flash does. Do not share that folder.
+- A Shelly with a password does not work from the PC (it uses digest authentication). Without a password, it does.
+
+## No ESP32: the master on Linux (Raspberry Pi)
+
+A Raspberry Pi, or any machine with Linux, can also be the master. It is the same program as the Windows PC one: same logic, same web interface, same data. With Tailscale you can get in from your phone away from home ([Getting in from outside](../../guias/entrar-desde-afuera.en.md)).
+
+> On a Raspberry Pi it is experimental: the package is tested on a PC with Debian 13, not on a Pi yet.
+
+It works on:
+
+- a Raspberry Pi 3, 4, 5 or Zero 2 W with **64-bit Raspberry Pi OS** (bullseye or newer);
+- any PC or laptop with 64-bit Debian, Ubuntu or a derivative, with systemd.
+
+It does not work on a Pi 1, 2 or the first Zero, or on a 32-bit system: the installer says so and installs nothing.
+
+**The data, on a USB stick or drive.** A Pi boots from the microSD, and a microSD that writes all day can get damaged by a power cut; if it does, the master won't boot again. With the data on the microSD it works the same, but the web always warns about it. Even better: have the Pi boot from a USB drive (Pi 4 and 5).
+
+Install or update (keeps the config and the data): download `canopilot-master-linux-<version>.tar.gz` from the latest version, under the repo's **Releases**, and on the Pi:
+
+```
+tar xzf canopilot-master-linux-<versión>.tar.gz
+cd canopilot-master-linux-<versión>
+sudo ./instalar.sh --datos /mnt/usb/canopilot --tailscale
+```
+
+- `--datos <folder>`: where the data goes. Without this option, `/var/lib/canopilot/datos` (the microSD on a Pi). The USB stick has to mount by itself at boot (one line in `/etc/fstab`; see below).
+- `--tailscale`: installs Tailscale and shows a link to sign in to your account. Then it tries `tailscale serve`, for https; the first time Tailscale asks you to enable it with another link. Without this option, the web works only at home.
+- `--puerto <n>`: the web port, 8080 if not given.
+- `--desinstalar`: removes it. It does not delete the config or the data.
+
+How it ends up:
+
+- the program in `/opt/canopilot-master/`; the config in `/var/lib/canopilot/estado/`; the log in `/var/lib/canopilot/master.log`;
+- it runs as the `canopilot` user, without root. Its only permission is for port 123 (the nodes' clock);
+- **24/7**: the `canopilot-master` service starts at boot, without a login, and systemd restarts it after 6 s if it crashes. The watchdog (`canopilot-vigia.timer`, every 30 s) restarts it if the tick has not advanced for more than 120 s or if it does not answer the ping for 1 min;
+- alert from outside, as on Windows: if `/var/lib/canopilot/latido.txt` has a URL (a healthchecks.io check with a Telegram alert), the watchdog calls it while the master answers;
+- **the clock:** a Pi has no clock battery (except a Pi 5 with its battery). At boot it has the time of the last shutdown until it syncs over the internet. Until then the master stays **without time**, like a freshly powered ESP32: it does not pass it to the nodes and the web says "Master clock not set". It takes the phone's time when you open the web, and the system's as soon as it syncs;
+- the web interface is at `http://<pi-ip>:8080/cp/`. On the router, reserve the Pi's IP: that IP goes in `master_ip` of `recipes/secrets.yaml`, which all node recipes read;
+- `/var/lib/canopilot/estado/settings.json` stores the Telegram token and the web password. Do not share it;
+- as on Windows, a Shelly with a password does not work (it uses digest). Without a password, it does.
+
+Check the status and the log:
+
+```
+systemctl status canopilot-master
+tail -f /var/lib/canopilot/master.log
+```
+
+**The USB stick, mounted by itself at boot.** Format it as ext4 (this erases it), and add it to `/etc/fstab` by its UUID (`<el-uuid>` below); `nofail` lets the Pi boot even if the stick is missing:
+
+```
+lsblk -f                                   # find the stick (sda1) and note its UUID
+sudo mkfs.ext4 -L canopilot /dev/sda1      # first time only: erases the stick
+sudo mkdir -p /mnt/usb
+echo 'UUID=<el-uuid> /mnt/usb ext4 defaults,noatime,nofail 0 2' | sudo tee -a /etc/fstab
+sudo mount -a
+```
+
+From the repo, on Linux with Docker: `CANDIDATE_COMMIT=$(git rev-parse HEAD) bash tools/linux-master/empaquetar.sh` builds the same package in `.build/release/`.
+
+The nodes live in `Nodos/<Nodo>/<nodo>.yaml` (under version control; they include `../../recipes/packages/`).
+A private copy `recipes/mi-*.yaml` is still ignored by git. To flash from Windows, use `tools/flash.ps1 Nodos/Riego/riego.yaml COMn` the first time over USB, and after that with the node's IP instead of the COM port. It will not flash if `secrets.yaml` still has the example WiFi.
+
+## Common problems
+
+- **I changed the network from the web interface and the master did not come back.** If it cannot connect (for example, a mistyped password), the master raises its own network **"cp-master rescate"** (rescue network) with the password `fallback_password`.
+  Connect with your phone: the captive portal opens so you can choose the network and enter the password again.
+- **It does not connect to WiFi or drops often.** The ESP32 only uses 2.4 GHz. On the router:
+  - WPA2-AES (not WPA3);
+  - mixed n/ax mode (never "ax only");
+  - fixed channel 1, 6 or 11;
+  - 20 MHz width;
+  - band steering off.
+- **"No time."** There is no internet for SNTP. Opening the web interface from your phone is enough:
+  the master takes the time from the phone. Status shows the time remaining until the cutoff. (An
+  on light completes its slot according to elapsed time and stays off until reliable time returns;
+  time rules and scheduled phase changes remain paused.)
+- **"No SD".** There is no card, it did not mount, or the wiring is wrong. The rest works the same.
+- **A node does not show up as new.** It has to be on the same network and with `web_server:` (the node recipes already include it). Check that it is not on another VLAN or a guest network.
+- **"No signal from X".** The device has not talked in 5 minutes: no power, off the network, or it changed IP and has not announced itself again yet.
+- **I forgot the password.** The user is `admin`. A new installation starts with `canopilot`. If you already changed it and cannot remember it, erase the master's flash (for example `esptool erase-flash`), flash it again and configure it again.

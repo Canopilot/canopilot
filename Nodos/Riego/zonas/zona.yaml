@@ -1,0 +1,74 @@
+# Una zona de riego: su relé, el switch que ve el master, su tope y su corte en una OTA.
+# La incluye riego.yaml una vez por zona con vars n (1-6) y pin (GPIO del relé). El estado vive en los arreglos
+# zona_pedida, zona_abierta, zona_desde_ms y zona_bloqueada de riego.yaml, en la posición n - 1.
+output:
+  - platform: gpio
+    id: zona${n}_rele
+    pin: {number: "GPIO${pin}", inverted: "${reles_invertidos}"}
+
+switch:
+  # Guarda el pedido y muestra el estado real del relé: un OFF antes de zona_min_abierta se cumple
+  # al llegar, y un ON en ese lapso la deja abierta.
+  - platform: template
+    id: zona${n}
+    name: Zona ${n}
+    # Con ALWAYS_OFF (el default) ESPHome corre el turn_off_action al arrancar y borra zona_bloqueada.
+    restore_mode: DISABLED
+    lambda: return id(zona_abierta)[${n} - 1];
+    turn_on_action:
+      - lambda: |-
+          // Tope local: apertura de zona.
+          const int z = ${n} - 1;
+          id(zona_pedida)[z] = true;
+          if (!id(zona_abierta)[z] && !id(zona_bloqueada)[z] && std::isfinite(id(zona_max_s).state) && id(zona_max_s).state >= 1.0f) {
+            id(zona${n}_rele).turn_on();
+            id(zona_abierta)[z] = true;
+            id(zona_desde_ms)[z] = millis();
+          }
+    turn_off_action:
+      - lambda: |-
+          // Tope local: cierre de zona.
+          const int z = ${n} - 1;
+          id(bomba).turn_off();
+          id(zona_pedida)[z] = false;
+          id(zona_bloqueada)[z] = false;
+          const uint32_t min_ms = std::isfinite(id(zona_min_abierta).state) ? std::max<uint32_t>(30000u, (uint32_t) id(zona_min_abierta).state * 1000u) : 30000u;
+          if (id(zona_abierta)[z] && millis() - id(zona_desde_ms)[z] >= min_ms) {
+            id(zona${n}_rele).turn_off();
+            id(zona_abierta)[z] = false;
+          }
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          // Tope local: corte de zona.
+          // Zona max 0 bloquea nuevas aperturas; una zona abierta conserva el mínimo.
+          // Un tope menor que el mínimo abierta se sube a ese mínimo:
+          // por debajo de él la válvula puede quedar abierta. Restas sin signo: soportan la vuelta de millis().
+          const int z = ${n} - 1;
+          if (!id(zona_abierta)[z]) return;
+          const uint32_t abierta_ms = millis() - id(zona_desde_ms)[z];
+          const uint32_t min_abierta_ms = std::isfinite(id(zona_min_abierta).state) ? std::max<uint32_t>(30000u, (uint32_t) id(zona_min_abierta).state * 1000u) : 30000u;
+          uint32_t zona_max_ms = std::isfinite(id(zona_max_s).state) && id(zona_max_s).state >= 1.0f ? (uint32_t) id(zona_max_s).state * 1000u : 0u;
+          if (zona_max_ms < min_abierta_ms)
+            zona_max_ms = min_abierta_ms;
+          const bool tope = abierta_ms >= zona_max_ms;
+          // Tope: se corta y queda bloqueada hasta el próximo OFF. Sin pedido: se cierra al cumplir el mínimo.
+          if (tope || (!id(zona_pedida)[z] && abierta_ms >= min_abierta_ms)) {
+            id(bomba).turn_off();
+            id(zona${n}_rele).turn_off();
+            id(zona_abierta)[z] = false;
+            if (tope) id(zona_bloqueada)[z] = true;
+          }
+
+ota:
+  - id: !extend ota_esphome
+    on_begin:
+      then:
+        # Corte de emergencia: no espera el mínimo normal de las válvulas. La bomba antes que la válvula.
+        - switch.turn_off: bomba
+        - output.turn_off: zona${n}_rele
+
+cp_node:
+  outputs: [{id: "zona${n}", tipo: riego}]

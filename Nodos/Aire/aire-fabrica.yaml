@@ -1,0 +1,5 @@
+# Binario de fábrica de aire.yaml, el que graba el botón «Grabar» del sitio: sin WiFi compilada y con Improv por USB
+# (comun/packages/cp-fabrica.yaml). Lo compila tools/fabrica.py. Para grabar tu placa con tu WiFi ya escrita, aire.yaml.
+packages:
+  nodo: !include aire.yaml
+  fabrica: !include comun/packages/cp-fabrica.yaml

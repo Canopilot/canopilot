@@ -1,0 +1,10 @@
+[Unit]
+Description=Vigía del master de Canopilot cada 30 s
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=30s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,20 @@
+# Modelo de cámara: ESP-EYE de Espressif.
+# Pines de la documentación de ESPHome (componente esp32_camera, ejemplo «ESP-EYE»). Sin probar en placa.
+# Lo incluye camara.yaml con la substitution modelo; el resto de la cámara (resolución, calidad) vive ahí.
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+# El framebuffer va en la PSRAM de la placa.
+psram:
+  mode: quad
+  speed: 80MHz
+
+esp32_camera:
+  external_clock: {pin: GPIO4, frequency: 20MHz}
+  i2c_pins: {sda: GPIO18, scl: GPIO23}
+  data_pins: [GPIO34, GPIO13, GPIO14, GPIO35, GPIO39, GPIO38, GPIO37, GPIO36]
+  vsync_pin: GPIO5
+  href_pin: GPIO27
+  pixel_clock_pin: GPIO25

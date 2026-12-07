@@ -1,0 +1,70 @@
+<style>
+.ciclo-activo{margin-bottom:0;font-weight:600}
+.ciclo-activo+[data-ciclo-total]{margin:var(--s1) 0 0;color:var(--mute)}
+.ciclo-seccion{border-top:1px solid var(--line);margin-top:var(--s4);padding-top:var(--s3)}
+.ciclo-seccion h3{margin:0}
+.calendario-plan{position:relative}
+.calendario-fases,.ciclo-historial-lista{list-style:none;margin:0;padding:0}
+.calendario-fases{border-left:1px solid var(--line);margin:var(--s3) 0 0 5px;padding-left:var(--s3)}
+.calendario-fases>li{position:relative;padding-bottom:var(--s4)}
+.calendario-fases>li:last-child{padding-bottom:0}
+.calendario-fases>li::before{content:"";position:absolute;top:8px;left:calc(-1 * var(--s3) - 5px);width:9px;height:9px;border-radius:50%;background:var(--surface);border:1px solid var(--accent)}
+.calendario-fases>li:first-child::before{background:var(--accent)}
+.calendario-fases>.calendario-fin::before{border-color:var(--muted)}
+.plan-encabezado{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+.calendario-fases summary{min-height:44px;padding:0}
+.plan-rotulos{display:block;min-width:0}
+.plan-solo-resumen summary{cursor:default}
+.plan-solo-resumen summary>.flecha{display:none}
+.plan-encabezado h4{font-size:var(--t-etiqueta);margin:0;overflow-wrap:anywhere}
+.calendario-fin h4{color:var(--muted)}
+.plan-campos,.fase-tiempos,.plan-alta-campos,.ciclo-fila{display:grid;align-items:start;gap:var(--s2) var(--s3)}
+.plan-campos{grid-template-columns:minmax(0,10rem) minmax(0,1fr);margin-top:var(--s1)}
+.plan-campos:has(>div:first-child[hidden]){grid-template-columns:minmax(0,1fr)}
+.fase-tiempos{grid-template-columns:minmax(0,9rem) minmax(0,1fr)}
+.plan-campos>div,.fase-tiempos>div,.ciclo-fila>div{min-width:0}
+.plan-campos label:not(.chk){min-height:21px;margin:0 0 var(--s1)}
+.plan-campos input,.ciclo-fila input[type=date]{min-width:0;max-width:100%}
+.plan-campos input:disabled{color:var(--ink);opacity:1}
+.calendario-fin .plan-tiempos{display:none}
+.calendario-fases p,.fase-plan-resumen{margin:var(--s1) 0 0}
+.fase-ajustes-cab{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:var(--s3) 0}
+.fase-ajustes-cab h2{font-size:var(--t-titulo);font-weight:600;margin:0}
+.fase-ajustes-cab button{min-width:44px;font-size:1.25rem}
+.plan-alta{padding:var(--s2) 0}
+.ciclo-automatismo{margin-top:var(--s2)}
+.plan-alta-campos{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+.plan-alta-campos>:is(.nota,.error-guardar){grid-column:1 / -1}
+.ciclo-automatismo :is(p,.chk){margin:0}
+.ciclo-automatismo [data-fases-automatic-section]{margin-top:var(--s2);padding-left:var(--s3);border-left:1px solid var(--line)}
+[data-cambio-puntual]{margin-top:var(--s2)}
+.ciclo-historial-lista{margin:var(--s2) 0;color:var(--muted)}
+.ciclo-historial-lista>li{padding:var(--s1) 0}
+[data-ciclo-editor]{margin-top:var(--s3)}
+.ciclo-fila{grid-template-columns:minmax(0,1fr) minmax(0,10rem) minmax(6rem,auto);padding:var(--s2) 0;border-top:1px solid var(--line)}
+.ciclo-fila>button{align-self:end}
+[data-ciclo-editor]>button{margin-top:var(--s2)}
+.ciclo-cierre{justify-content:flex-start}
+.ciclo-cierre>button{flex:0 1 auto}
+.ciclo-cierre>[data-confirmar]{flex-basis:100%}
+@media(max-width:560px){
+  .ciclo-fila{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ciclo-fila>button{grid-column:1/-1}
+  .plan-campos,.plan-campos .fase-tiempos{grid-template-columns:minmax(0,1fr)}
+  .calendario-fin .plan-campos{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:360px){.plan-alta-campos,.ciclo-fila{grid-template-columns:minmax(0,1fr)}}
+[data-rampa-fase] .fase-dianoche{margin-top:var(--s2)}
+.fase-texto{min-width:0}
+.fase-activar{margin-top:var(--s2)}
+.fase-mover{display:flex;gap:var(--s1);margin-left:auto}
+.fase-mover>button{width:auto;min-width:44px;min-height:44px;padding:0 var(--s2)}
+[data-fase-nombre]{margin-top:var(--s3)}
+.fase-activar>button{min-height:44px}
+/* Resumen de fase: Luz, Día y Noche en tres columnas, rótulo arriba y valor abajo. */
+.fase-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
+.fase-cols>span{display:flex;flex-direction:column;min-width:0}
+@media(max-width:480px){.fase-cols{font-size:var(--t-ayuda);overflow-wrap:anywhere}}
+/* Los editores de Día y Noche comparten fila y altura desde 900 px. */
+@media (min-width:900px){.fase-dianoche{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}}
+</style>

@@ -1,0 +1,371 @@
+# Canopilot — nodo RIEGO: una bomba de riego y hasta 6 zonas con su válvula. Tensiones y modelos los elegís vos: el
+# nodo sólo cierra contactos de relé. El desagote no es parte del sistema: desagüe directo o tu propia bomba, aparte.
+# PINES PROVISIONALES: nunca energizados en placa. Chip: ESP32 WROOM.
+# Un relé por función, cada uno a su GPIO (el canal del módulo da igual): bomba 16, zonas 1 a 6 en 17, 18, 21, 22,
+# 23 y 13. Con un módulo de 4 relés entran bomba y tres zonas; con uno de 8, todo.
+# Todo es opcional: cableá sólo lo que uses y asigná los roles en el master (Equipos). Una zona sin relé no hace
+# nada. Bomba de demanda, presostato o gravedad: sólo zonas. Bomba sin válvulas: bomba_sin_valvulas "true".
+# Tanque sin flotantes: «Flotantes instalados» destildado (de fábrica).
+# 220 V: fase por COM y NO del relé, con fusible antes; tierra de la carga directa, sin pasar por el módulo.
+# Las protecciones viven en el nodo, no en el master: siguen andando si el master o la WiFi se caen.
+#
+# FLOTANTES DEL TANQUE DE SOLUCIÓN (el que alimenta la bomba de riego). Dos flotantes de contacto (reed sellado):
+#   BAJO   → GPIO27   aviso "Tanque de riego bajo". No corta nada.
+#   CORTE  → GPIO32   traba: con CORTE seco la bomba de riego no arranca y, si anda, se corta. En el nodo, sin master.
+# Cableado: el contacto va a GND. Cada pin, pull-up interno del ESP32 más 10 kΩ externo a 3,3 V; en la placa, 1 kΩ
+# en serie y 100 nF a GND (por si el cable pasa cerca de 220 V). El reed no tiene corriente por la solución.
+# Montaje: CON AGUA = CONTACTO CERRADO a GND (mojado = nivel 0). Se logra dando vuelta el flotante en su vástago.
+# Así un cable cortado, un flotante desenchufado o un reed pegado en seco se leen SECOS: falla segura (traba y
+# aviso), nunca riego con el tanque vacío.
+# Alturas: CORTE 3-5 cm arriba de la toma de la bomba de riego. BAJO: Δh [dm] = consumo diario [L] × días de
+# margen / área del tanque [dm²]; ej. 20 L/día × 2 días / 20 dm² = 2 dm por encima de CORTE.
+# Nunca se conecta la bomba al flotante: el flotante sólo le avisa al nodo, que decide.
+# Filtro: un cambio de BAJO o CORTE cuenta recién cuando se sostiene 5 lecturas seguidas (1 s cada una): oleaje al
+# llenar o al arrancar la bomba. Las primeras 5 lecturas tras el arranque pasan tal cual. Hasta la primera lectura,
+# CORTE se asume seco: no riega.
+# Incoherencia: BAJO mojado con CORTE seco (flotante trabado o cable cortado) se trata como vacío y marca
+# "Flotantes incoherentes". Los tres sensores llegan a Avisos con el rol Falla de Equipos (ver PUESTA-EN-MARCHA).
+# Opcionales: «Flotantes instalados» destildado (de fábrica) = sin traba ni aviso (los binary_sensor dan OFF). Se
+# tilda desde la web del master (Equipos › Avanzado del equipo) recién cuando los flotantes estén instalados.
+substitutions:
+  name: cp-riego
+  friendly_name: Canopilot riego
+  master_ip: !secret master_ip
+  cp_components_path: comun/components
+  # Módulo de relés que dispara en bajo, como el de la potencia.
+  # Sacar el jumper JD-VCC, VCC del módulo a 3,3 V y JD-VCC a 5 V. Con el valor equivocado el relé queda
+  # PRENDIDO desde el arranque y el nodo no lo sabe: probar en banco que cada canal suelte (HARDWARE §5).
+  reles_invertidos: "true"
+  # true sólo para la variante sin válvulas (bomba sola).
+  bomba_sin_valvulas: "false"
+  # Pines del devkit de 38 o de 30 pines (el mismo firmware); riego-c3.yaml los cambia para el ESP32-C3 SuperMini.
+  pin_bomba: "16"     # bomba de riego
+  pin_zona1: "17"
+  pin_zona2: "18"
+  pin_zona3: "21"
+  pin_zona4: "22"
+  pin_zona5: "23"
+  pin_zona6: "13"
+  pin_sol_bajo: "27"  # flotantes del tanque de solución
+  pin_sol_corte: "32"
+  # Zonas 3 a 6. riego-c3.yaml no tiene pines para ellas y carga zonas/ninguna.yaml.
+  zonas_extra: zonas/3-a-6.yaml
+
+packages:
+  base: !include comun/packages/cp-node-base.yaml
+  zona1: !include {file: zonas/zona.yaml, vars: {n: "1", pin: "${pin_zona1}"}}
+  zona2: !include {file: zonas/zona.yaml, vars: {n: "2", pin: "${pin_zona2}"}}
+  zonas_extra: !include ${zonas_extra}
+
+esphome:
+  project:
+    name: canopilot.riego
+    version: "0.9.1"
+  on_boot:
+    - lambda: |-
+        // Flotantes del tanque de solución: entrada con pull-up (seco = 1, mojado = GND).
+        for (gpio_num_t p : {GPIO_NUM_${pin_sol_bajo}, GPIO_NUM_${pin_sol_corte}}) {
+          gpio_reset_pin(p);
+          gpio_set_pull_mode(p, GPIO_PULLUP_ONLY);
+          gpio_set_direction(p, GPIO_MODE_INPUT);
+        }
+
+esp32:
+  board: esp32dev
+
+ota:
+  - id: !extend ota_esphome
+    on_begin:
+      then:
+        - switch.turn_off: bomba
+        # Corte de emergencia: no espera el mínimo normal de las válvulas. El relé de cada zona lo corta
+        # zonas/zona.yaml, a continuación.
+        - lambda: |-
+            for (int z = 0; z < 6; z++) id(zona_pedida)[z] = id(zona_abierta)[z] = false;
+
+globals:
+  - id: bomba_prendida       # estado real del relé
+    type: bool
+    initial_value: "false"
+  - id: bomba_arranque_pendiente
+    type: bool
+    initial_value: "false"
+  - id: bomba_desde_ms        # encendida: ancla de ráfaga; apagada: marcha acumulada (ms)
+    type: uint32_t
+    initial_value: "0"
+  - id: bomba_en_tope        # llegó a bomba_max y está descansando
+    type: bool
+    restore_value: true
+    initial_value: "false"
+  - id: bomba_tope_ms         # último apagado; 0 al arrancar: descanso completo desde boot
+    type: uint32_t
+    initial_value: "0"
+  - id: zona_pedida          # por zona, en la posición n - 1: lo que pidió el master (o el respaldo)
+    type: bool[6]
+    initial_value: "{false, false, false, false, false, false}"
+  - id: zona_abierta         # estado real del relé
+    type: bool[6]
+    initial_value: "{false, false, false, false, false, false}"
+  - id: zona_desde_ms
+    type: uint32_t[6]
+    initial_value: "{0, 0, 0, 0, 0, 0}"
+  - id: zona_bloqueada
+    type: bool[6]
+    restore_value: true
+    initial_value: "{false, false, false, false, false, false}"
+  # Flotantes del tanque de solución (ver FLOTANTES arriba). Arrancan en seco (falla segura) hasta la primera lectura;
+  # la traba sólo existe con «Flotantes instalados» tildado. La lambda de los flotantes los escribe; la de riego y la
+  # de la bomba los leen.
+  - id: sol_bajo_seco         # BAJO seco = nivel bajo (aviso)
+    type: bool
+    initial_value: "true"
+  - id: sol_corte_seco        # CORTE seco filtrado (base de la traba)
+    type: bool
+    initial_value: "true"
+  - id: sol_traba             # riego no arranca y se corta: «Flotantes instalados» y CORTE seco
+    type: bool
+    initial_value: "true"     # hasta la primera lectura, trabado (falla segura)
+  - id: sol_traba_previa      # para el WARN sólo en la entrada a la traba
+    type: bool
+    initial_value: "false"
+  - id: sol_incoherentes      # BAJO mojado con CORTE seco
+    type: bool
+    initial_value: "false"
+  - id: sol_lecturas          # lecturas desde el arranque, hasta 5 (las primeras pasan tal cual)
+    type: uint8_t
+    initial_value: "0"
+  - id: sol_bajo_cand         # lecturas seguidas distintas del estado filtrado
+    type: uint8_t
+    initial_value: "0"
+  - id: sol_corte_cand
+    type: uint8_t
+    initial_value: "0"
+
+# Los relés son "output", no "switch": el web_server del nodo expone por REST todo switch, aun
+# internal, y un POST directo al relé salteaba las protecciones. Los output no se exponen.
+# Pines que no son de strap (0, 2, 5, 12 y 15 lo son); el output arranca apagado. Si el módulo de
+# relés dispara en alto: reles_invertidos: "false" (arriba).
+# Protecciones del nodo, ajustables desde la web (Equipos > Avanzado). Viven en el nodo: valen aunque el
+# master o la WiFi se caigan. Los valores de fábrica son los de siempre; los límites de cada número son
+# los físicos, y los cruzados (zona max contra zona min) se aplican al usarlos, en las lambdas de abajo.
+number:
+  # Espera desde que se energiza una zona: tiempo para abrir la válvula esférica.
+  - platform: template
+    id: bomba_demora
+    name: Bomba demora apertura
+    entity_category: config
+    unit_of_measurement: s
+    min_value: 0
+    max_value: 120
+    step: 1
+    initial_value: 10
+    restore_value: true
+    optimistic: true
+    mode: box
+  # Tope de una ráfaga de bomba: con el master colgado o equivocado, la
+  # bomba no acumula más marcha que esto sin "Bomba descanso" seguido apagada. Un OFF/ON corto
+  # conserva lo consumido. Al llegar al tope, un ON durante el descanso no la prende.
+  - platform: template
+    id: bomba_max
+    name: Bomba max
+    entity_category: config
+    unit_of_measurement: s
+    min_value: 1
+    max_value: 3600
+    step: 1
+    initial_value: 600
+    restore_value: true
+    optimistic: true
+    mode: box
+  - platform: template
+    id: bomba_descanso
+    name: Bomba descanso
+    entity_category: config
+    unit_of_measurement: s
+    min_value: 0
+    max_value: 7200
+    step: 1
+    initial_value: 1440  # 24 min
+    restore_value: true
+    optimistic: true
+    mode: box
+  # Válvula esférica con capacitor de retorno: se carga en unos 30 s (ficha típica). Cortarla antes puede dejarla
+  # abierta, así que un OFF antes de ese plazo se cumple al llegar: el piso es 30 s.
+  - platform: template
+    id: zona_min_abierta
+    name: Zona min abierta
+    entity_category: config
+    unit_of_measurement: s
+    min_value: 30
+    max_value: 3600
+    step: 1
+    initial_value: 30
+    restore_value: true
+    optimistic: true
+    mode: box
+  # Tope de una zona abierta; 0 bloquea la apertura. Si es menor que "Zona min abierta" se usa ese mínimo.
+  - platform: template
+    id: zona_max_s
+    name: Zona max abierta
+    entity_category: config
+    unit_of_measurement: s
+    min_value: 0
+    max_value: 604800
+    step: 1
+    initial_value: 0
+    restore_value: true
+    optimistic: true
+    mode: box
+
+output:
+  - platform: gpio
+    id: bomba_rele
+    pin: {number: "GPIO${pin_bomba}", inverted: "${reles_invertidos}"}
+
+switch:
+  # Flotantes del tanque de solución instalados (ver FLOTANTES arriba): se tilda desde la web del master recién con los
+  # dos instalados. Destildado (de fábrica), no hay traba ni aviso. Al cambiarlo se escribe en flash enseguida.
+  - platform: template
+    id: flotantes_solucion
+    name: Flotantes instalados
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_turn_on:
+      - lambda: global_preferences->sync();
+    on_turn_off:
+      - lambda: global_preferences->sync();
+  # Lo que ve el master: el estado real del relé. Un ON con la bomba prendida no estira el tope, y
+  # un ON durante el descanso no la prende.
+  - platform: template
+    id: bomba
+    name: Bomba
+    lambda: return id(bomba_prendida);
+    turn_on_action:
+      - lambda: |-
+          // Tope local: permiso de bomba.
+          // Traba del tanque de solución: CORTE seco (filtrado) con «Flotantes instalados», o todavía sin leer los
+          // flotantes; no riega, y el pedido no queda pendiente.
+          if (id(sol_traba)) {
+            id(bomba_arranque_pendiente) = false;
+            return;
+          }
+          const uint32_t ahora = millis();
+          const uint32_t descanso_ms = std::isfinite(id(bomba_descanso).state) ? (uint32_t) id(bomba_descanso).state * 1000u : 1440000u;
+          if (!id(bomba_prendida) && ahora - id(bomba_tope_ms) >= descanso_ms) {
+            id(bomba_desde_ms) = 0;
+            id(bomba_en_tope) = false;
+          }
+          bool alguna_abierta = false;
+          for (int z = 0; z < 6; z++) alguna_abierta = alguna_abierta || id(zona_abierta)[z];
+          if (!id(bomba_prendida) && !id(bomba_en_tope) &&
+              std::isfinite(id(bomba_max).state) && id(bomba_max).state >= 1.0f &&
+              (${bomba_sin_valvulas} || alguna_abierta)) {
+            const float demora = id(bomba_demora).state;
+            const uint32_t demora_ms = std::isfinite(demora) && demora >= 0.0f && demora <= 120.0f
+                ? (uint32_t) std::ceil((double) demora * 1000.0) : 10000u;
+            // Basta una zona ya abierta; la variante sin válvulas no necesita demora.
+            bool alguna_lista = false;
+            for (int z = 0; z < 6; z++)
+              alguna_lista = alguna_lista || (id(zona_abierta)[z] && id(zona_pedida)[z] && ahora - id(zona_desde_ms)[z] >= demora_ms);
+            if (!${bomba_sin_valvulas} && !alguna_lista) {
+              id(bomba_arranque_pendiente) = true;
+              return;
+            }
+            id(bomba_rele).turn_on();
+            id(bomba_prendida) = true;
+            id(bomba_arranque_pendiente) = false;
+            id(bomba_desde_ms) = ahora - id(bomba_desde_ms);
+          }
+    turn_off_action:
+      - lambda: |-
+          id(bomba_rele).turn_off();
+          id(bomba_arranque_pendiente) = false;
+          if (id(bomba_prendida)) {
+            const uint32_t ahora = millis();
+            id(bomba_desde_ms) = ahora - id(bomba_desde_ms);
+            id(bomba_tope_ms) = ahora;
+            const uint32_t max_ms = std::isfinite(id(bomba_max).state) && id(bomba_max).state >= 1.0f ? (uint32_t) id(bomba_max).state * 1000u : 0u;
+            if (id(bomba_desde_ms) >= max_ms) id(bomba_en_tope) = true;
+          }
+          id(bomba_prendida) = false;
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          // Tope local: ráfaga y descanso de la bomba. El tope y el cierre de cada zona están en zonas/zona.yaml.
+          // Restas sin signo: soportan la vuelta de millis().
+          const uint32_t ahora = millis();
+          const uint32_t bomba_max_ms = std::isfinite(id(bomba_max).state) && id(bomba_max).state >= 1.0f ? (uint32_t) id(bomba_max).state * 1000u : 0u;
+          // Descanso corrupto: conserva los 24 min de fábrica, sin convertir NaN/inf.
+          const uint32_t descanso_ms = std::isfinite(id(bomba_descanso).state) ? (uint32_t) id(bomba_descanso).state * 1000u : 1440000u;
+          if (id(bomba_prendida) && ahora - id(bomba_desde_ms) >= bomba_max_ms) {
+            id(bomba).turn_off();
+            id(bomba_en_tope) = true;
+            id(bomba_tope_ms) = ahora;
+            ESP_LOGW("riego", "bomba: tope de %u s, descansa %u s", (unsigned) (bomba_max_ms / 1000u), (unsigned) (descanso_ms / 1000u));
+          }
+          if (!id(bomba_prendida) && ahora - id(bomba_tope_ms) >= descanso_ms) {
+            id(bomba_en_tope) = false;
+            id(bomba_desde_ms) = 0;
+          }
+          // Traba del tanque de solución: el WARN sale en la lambda de los flotantes, sólo al entrar.
+          if (id(bomba_prendida) && id(sol_traba)) {
+            id(bomba).turn_off();
+          }
+          if (id(bomba_arranque_pendiente)) id(bomba).turn_on();
+  # Flotantes del tanque de solución.
+  - interval: 1s
+    then:
+      - lambda: |-
+          // Flotantes del tanque de solución (GPIO${pin_sol_bajo} BAJO, GPIO${pin_sol_corte} CORTE; seco = 1). Filtro: las primeras 5 lecturas
+          // pasan tal cual; después un cambio cuenta recién si se sostiene 5 lecturas seguidas.
+          const bool pasa_sol = id(sol_lecturas) < 5;
+          if (pasa_sol) id(sol_lecturas)++;
+          const bool crudo_bajo = gpio_get_level(GPIO_NUM_${pin_sol_bajo}) == 1;
+          const bool crudo_corte = gpio_get_level(GPIO_NUM_${pin_sol_corte}) == 1;
+          auto filtra = [pasa_sol](bool crudo, bool &estado, uint8_t &cand) {
+            if (pasa_sol) { estado = crudo; cand = 0; }
+            else if (crudo == estado) cand = 0;
+            else if (++cand >= 5) { estado = crudo; cand = 0; }
+          };
+          filtra(crudo_bajo, id(sol_bajo_seco), id(sol_bajo_cand));
+          filtra(crudo_corte, id(sol_corte_seco), id(sol_corte_cand));
+          id(sol_traba) = id(flotantes_solucion).state && id(sol_corte_seco);
+          id(sol_incoherentes) = id(sol_traba) && !id(sol_bajo_seco);
+          if (id(sol_traba) && !id(sol_traba_previa))
+            ESP_LOGW("riego", "bomba: trabada por tanque de solución vacío");
+          id(sol_traba_previa) = id(sol_traba);
+
+# Llegan al master como señal 0/1: una regla "Cuando riego1/<clave> > 0,5 → avisar". Bomba en tope: la bomba
+# llegó al tope, que en uso normal no pasa (las tandas son más cortas).
+binary_sensor:
+  - platform: template
+    name: Bomba en tope
+    lambda: return id(bomba_en_tope);
+  # Flotantes del tanque de solución (con «Flotantes instalados» destildado dan OFF). Hasta la primera lectura no
+  # publican nada. Llegan a Avisos con el rol Falla de Equipos (room.cpp avisa tras 60 s, una vez por encendido).
+  - platform: template
+    name: Tanque de riego bajo
+    device_class: problem
+    lambda: |-
+      if (id(sol_lecturas) == 0) return {};
+      return id(flotantes_solucion).state && id(sol_bajo_seco);
+  - platform: template
+    name: Riego trabado por tanque vacío
+    device_class: problem
+    lambda: |-
+      if (id(sol_lecturas) == 0) return {};
+      return id(sol_traba);
+  - platform: template
+    name: Flotantes incoherentes
+    device_class: problem
+    lambda: |-
+      if (id(sol_lecturas) == 0) return {};
+      return id(sol_incoherentes);
+
+cp_node:
+  time_id: sntp_time
+  # Las zonas se suman desde zonas/zona.yaml.
+  outputs: [{id: bomba, tipo: riego}]

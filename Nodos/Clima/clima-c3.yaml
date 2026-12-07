@@ -1,0 +1,21 @@
+# Clima en ESP32-C3 SuperMini: el mismo firmware que clima.yaml con los pines del C3 (PINOUT.md, «ESP32-C3 SuperMini»).
+# Sin pines de strap (2, 8, 9) ni de USB (18, 19). DHT en 4, 5 y 10; I2C en 6 (SDA) y 7 (SCL).
+# Riel de 5 V en GPIO3 (ADC1): el ADC del C3 satura cerca de 2,5 V, así que el divisor es 15 kΩ arriba y 10 kΩ abajo
+# (5 V -> 2,0 V en el pin) y multiply 2.5 lo devuelve a V.
+substitutions:
+  pin_sda: "6"
+  pin_scl: "7"
+  pin_uart_tx: "0"
+  pin_uart_rx: "1"
+  pin_riel: "3"
+  riel_multiply: "2.5"
+  dht_1: "4"
+  dht_2: "5"
+  dht_3: "10"
+  pin_buzzer: "20"
+
+packages:
+  clima: !include clima.yaml
+
+esp32:
+  board: esp32-c3-devkitm-1

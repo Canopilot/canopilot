@@ -1,0 +1,123 @@
+/* Canopilot · sistema visual común. Lo usan la web del master (tools/build_web.mjs lo pone en el lugar de SISTEMA
+   en web/src/estilo.html) y las webs de nodo (tools/webs.py lo pone antes de artifacts/_base/base.css).
+   Tokens de color, letra, radios y sombra, y los componentes que se ven igual en las dos: cada regla lleva los nombres
+   de clase de las dos webs (.caja de las guías y .card del master, .boton y los botones del master…), así un cambio
+   acá llega a las dos. Claro por defecto; oscuro por el sistema o por la elección guardada (data-theme). Lo propio de
+   cada web, su armado, vive en su hoja. Los colores de red (+5 V, 3V3, I²C…) son los de los esquemas de
+   tools/esquemas.py; la placa se ve igual en los dos temas, por eso sus anillos usan la variante brillante (--nb-*). */
+:root{--bg:#F3F5F7;--surface:#FFFFFF;--surface-2:#ECEFF2;--surface-soft:var(--surface-2);--ink:#1C2126;--muted:#5B646D;
+--line:#DDE2E6;--line-strong:#7A848D;--accent:#0B7A56;--on-accent:#FFFFFF;--accent-soft:#E3F2EC;--ok:#0B7A56;
+--ok-soft:#E3F2EC;--warn:#8A5A00;--warn-soft:#FAF0DC;--danger:#B3261E;--danger-soft:#FBE9E7;--info:#1F5FBF;
+--info-soft:#E6EEFA;--hero:#1C2126;--hero-ink:#F3F5F7;--hero-muted:#B9C0C7;--shadow:0 1px 2px #1c21260d,0 6px 20px #1c21260a;
+--n-rojo:#be2c35;--n-naranja:#ae5800;--n-gris:#56606a;--n-azul:#1769b4;--n-violeta:#7943a6;--n-turquesa:#0e7c86;
+--n-verde:#17754d;--n-rosa:#b8327e;--n-ocre:#856a00;--n-cafe:#8a5a3c;
+--nb-rojo:#ff7a70;--nb-naranja:#f5a65b;--nb-gris:#aab3bb;--nb-azul:#72b0f0;--nb-violeta:#b99cf5;--nb-turquesa:#5fd0cf;
+--nb-verde:#72d1a1;--nb-rosa:#ef8fc7;--nb-ocre:#ecce5f;--nb-cafe:#d8a984;
+--f:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--fm:ui-monospace,"Cascadia Mono","Cascadia Code",Consolas,"SF Mono",Menlo,monospace;
+--r:14px;--r-s:9px;--alto-barra:58px;color-scheme:light}
+:root[data-theme=dark]{--ok:#86C29E;--ok-soft:#15241B;--bg:#000000;--surface:#111518;--surface-2:#181D21;--ink:#E3E6E9;--muted:#8F969C;--line:#262B30;
+--line-strong:#646D75;--accent:#86C29E;--on-accent:#000000;--accent-soft:#15241B;--warn:#F3C54A;--warn-soft:#2A2410;
+--danger:#FF7A70;--danger-soft:#2E1514;--info:#3FC8F0;--info-soft:#0D2630;--hero:#111518;--shadow:none;--n-rojo:#ff7a70;
+--n-naranja:#f0a25a;--n-gris:#9aa3ab;--n-azul:#6aa8e8;--n-violeta:#b49af2;--n-turquesa:#52c4c4;--n-verde:#6cc59a;
+--n-rosa:#e58ac0;--n-ocre:#e6c65a;--n-cafe:#d2a27f;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ok:#86C29E;--ok-soft:#15241B;--bg:#000000;--surface:#111518;--surface-2:#181D21;
+--ink:#E3E6E9;--muted:#8F969C;--line:#262B30;--line-strong:#646D75;--accent:#86C29E;--on-accent:#000000;--accent-soft:#15241B;
+--warn:#F3C54A;--warn-soft:#2A2410;--danger:#FF7A70;--danger-soft:#2E1514;--info:#3FC8F0;--info-soft:#0D2630;--hero:#111518;
+--shadow:none;--n-rojo:#ff7a70;--n-naranja:#f0a25a;--n-gris:#9aa3ab;--n-azul:#6aa8e8;--n-violeta:#b49af2;--n-turquesa:#52c4c4;
+--n-verde:#6cc59a;--n-rosa:#e58ac0;--n-ocre:#e6c65a;--n-cafe:#d2a27f;color-scheme:dark}}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f)}
+a{color:var(--accent);text-underline-offset:2px}
+code,kbd,pre,.mono{font-family:var(--fm);font-size:.88em}
+code{background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:.05em .35em;overflow-wrap:anywhere}
+kbd{border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:5px;padding:0 .4em;background:var(--surface)}
+b,strong{font-weight:650}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:var(--accent-soft)}
+
+/* Barra de arriba y marca: el logo, «Canopilot» en monoespaciada, una raya y el nombre (el nodo o el cuarto). */
+.barra,.topbar{display:flex;align-items:center;gap:14px;height:var(--alto-barra);border-bottom:1px solid var(--line);
+background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:saturate(1.4) blur(12px);
+-webkit-backdrop-filter:saturate(1.4) blur(12px)}
+.marca,.brand{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:inherit}
+.marca .cp,.brand-room{font:600 13px/1 var(--fm);color:var(--muted);letter-spacing:.02em;white-space:nowrap}
+.marca .nodo,.brand-name{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Etiquetas en monoespaciada: la ceja (acento, arriba de un título) y el rótulo (gris, arriba de un dato o de un grupo). */
+.ceja,.eyebrow{font:600 12px/1.4 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.rotulo,.nav-grupo,.titulo-ind,.hechos dt,.metric-label{font:600 11px/1.3 var(--fm);letter-spacing:.08em;
+text-transform:uppercase;color:var(--muted)}
+/* En el master el texto tiene que quedar como está escrito (lo leen los lectores de pantalla y sus tests piden que
+   nada lleve text-transform): las mismas etiquetas van en versalitas, que se ven igual. */
+.eyebrow,.nav-grupo,.metric-label{text-transform:none;font-variant-caps:all-small-caps;font-size:16px;letter-spacing:.05em}
+
+/* Cajas: todo lo que va en una tarjeta. */
+.caja,.card,.marco-tabla{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+box-shadow:var(--shadow)}
+
+/* Grilla de datos: celdas separadas por una raya, el rótulo arriba y el dato abajo (los hechos de las guías, las
+   métricas del master). */
+.hechos,.metrics{gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+box-shadow:var(--shadow)}
+.hechos>div,.metrics>.metric{background:none;border:0;border-radius:0;box-shadow:1px 0 0 var(--line),0 1px 0 var(--line)}
+
+/* Chips: un estado con su punto de color. */
+.chip{display:inline-flex;align-items:center;gap:6px;font:550 12.5px/1.4 var(--f);padding:4px 10px;border-radius:99px;
+border:1px solid var(--line);background:var(--surface);color:var(--muted);white-space:nowrap;letter-spacing:0}
+.chip::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--line-strong)}
+.chip svg.icon{display:none}
+.chip.ok,.chip.live{color:var(--ok)}
+.chip.ok::before,.chip.live::before{background:var(--ok)}
+.chip.warn,.chip.manual,.chip.warning{border-color:color-mix(in srgb,var(--warn) 45%,transparent);color:var(--warn);background:var(--warn-soft)}
+.chip.warn::before,.chip.manual::before,.chip.warning::before{background:var(--warn)}
+.chip.mal,.chip.error{border-color:color-mix(in srgb,var(--danger) 45%,transparent);color:var(--danger);background:var(--danger-soft)}
+.chip.mal::before,.chip.error::before{background:var(--danger)}
+.chip.info,.chip.paused{border-color:color-mix(in srgb,var(--info) 40%,transparent);color:var(--info);background:var(--info-soft)}
+.chip.info::before,.chip.paused::before{background:var(--info)}
+
+/* Marcas chicas en monoespaciada: cuentas, roles, estados de una salida. */
+.pill,.op{display:inline-block;font:600 11px/1.6 var(--fm);letter-spacing:.03em;padding:0 7px;border-radius:99px;white-space:nowrap;
+vertical-align:1px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted)}
+.pill{border-color:color-mix(in srgb,var(--accent) 30%,transparent);background:var(--accent-soft);color:var(--accent)}
+.pill.ok{border-color:color-mix(in srgb,var(--ok) 30%,transparent);background:var(--ok-soft);color:var(--ok)}
+.pill.warn{border-color:color-mix(in srgb,var(--warn) 45%,transparent);background:var(--warn-soft);color:var(--warn)}
+.pill.bad{border-color:color-mix(in srgb,var(--danger) 45%,transparent);background:var(--danger-soft);color:var(--danger)}
+.pill.off{border-color:var(--line);background:transparent;color:var(--muted)}
+
+/* Botones de las guías; los del master tienen el mismo dibujo con alto para el dedo (web/src/estilo.html). */
+.boton{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+border-radius:var(--r-s);padding:6px 11px;font:600 14px/1.3 var(--f);cursor:pointer;white-space:nowrap;text-decoration:none}
+.boton:hover{border-color:var(--line-strong)}
+.boton svg{flex:none}
+.boton[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.boton.primario{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.boton.chico{padding:3px 9px;font-size:13px}
+.boton.icono{padding:6px 8px}
+
+/* Control segmentado: una píldora con la opción elegida en blanco. */
+.vistas,.control-cab [role=tablist],.rangos:not(.acentos){display:flex;gap:2px;padding:3px;background:var(--surface-2);border:1px solid var(--line);
+border-radius:999px}
+.vistas button,.control-cab [role=tab],.rangos:not(.acentos) button,.rangos:not(.acentos) button.ghost{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:7px;
+border:0;border-radius:999px;background:none;color:var(--muted);font:550 14px/1.3 var(--f);white-space:nowrap;cursor:pointer;
+box-shadow:none}
+.vistas button[aria-pressed=true],.control-cab [role=tab][aria-selected=true],.rangos:not(.acentos) button[aria-pressed=true]{background:var(--surface);
+color:var(--ink);box-shadow:0 1px 3px #0000001f}
+
+/* Avisos: un ícono en un cuadradito y el texto. */
+.aviso,.notice{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink)}
+.aviso.ojo,.notice{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.aviso.peligro,.notice.error{background:var(--danger-soft);border-color:color-mix(in srgb,var(--danger) 40%,transparent)}
+.aviso.nota{background:var(--info-soft);border-color:color-mix(in srgb,var(--info) 30%,transparent)}
+.aviso.ok{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+
+/* Tablas. */
+.tabla{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px}
+.tabla th{font:600 11px/1.3 var(--fm);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;
+padding:8px 10px;border-bottom:1px solid var(--line);background:var(--surface-2);white-space:nowrap}
+.tabla th:first-child{border-top-left-radius:8px}.tabla th:last-child{border-top-right-radius:8px}
+.tabla td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tabla tr:last-child td{border-bottom:0}
+.marco-tabla{overflow:auto}

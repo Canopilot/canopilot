@@ -1,0 +1,39 @@
+# Canopilot potencia: contacto de la puerta. Vars: puerta_pin (mapping de pin completo: número, modo e inversión
+# según la placa). Contacto cerrado = puerta cerrada = pin en bajo; cable cortado se lee «abierta».
+
+binary_sensor:
+  # Contacto de la puerta. Cable cortado o switch suelto se lee «abierta» por el pull-up: la falla queda a la
+  # vista. El pull-up lo pone la placa (ver su receta y PINOUT).
+  - platform: gpio
+    id: puerta_contacto
+    internal: true
+    pin: ${puerta_pin}
+    filters:
+      - delayed_on_off: 200ms
+  # La puerta que ven el master y la válvula: el contacto, o al revés con «Invertir puerta». Sin lectura todavía (recién
+  # arrancado), no publica nada. Sola no hace nada: cortar el CO₂ es «Puerta corta CO2»; avisar, Ajustes del master.
+  - platform: template
+    id: puerta
+    name: Puerta
+    device_class: door
+    lambda: |-
+      if (!id(puerta_contacto).has_state()) return {};
+      return id(puerta_invertida).state ? !id(puerta_contacto).state : id(puerta_contacto).state;
+
+switch:
+  # Para un switch NC o un reed al revés: lee la puerta al revés. Apagado de fábrica porque, invertida, un cable cortado
+  # o un switch desenchufado se lee «cerrada».
+  - platform: template
+    id: puerta_invertida
+    name: Invertir puerta
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+  # La puerta no hace nada sola. Tildado, abrirla cierra la válvula de CO₂ y no la deja abrir hasta que se cierre (con la
+  # puerta sin lectura, tampoco). Apagado de fábrica.
+  - platform: template
+    id: puerta_corta_co2
+    name: Puerta corta CO2
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF

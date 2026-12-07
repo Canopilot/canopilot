@@ -1,0 +1,186 @@
+<title>Nodo Cámara · Canopilot</title>
+<style>
+/*BASE_CSS*/
+.cob svg{width:100%;max-width:420px;height:auto;display:block;margin:10px auto 0}
+.cob svg text{font-family:var(--fm);font-size:11px;fill:var(--ink)}
+</style>
+
+<main id="guia">
+<header class="heroe">
+  <span class="ceja"><span lang="es">Canopilot · nodo de imagen</span><span lang="en">Canopilot · imaging node</span></span>
+  <h1><span lang="es">Cámara<small>Una foto JPEG por pedido</small></span><span lang="en">Camera<small>One JPEG photo per request</small></span></h1>
+  <p class="bajada"><span lang="es">Una placa ESP32 con cámara que devuelve una foto JPEG cuando se la pedís, para ver la planta. La receta trae los pines de cinco placas: la AI-Thinker ESP32-CAM, la ESP-WROVER-KIT, la M5Stack Timer Camera X o F, la ESP-EYE y la XIAO ESP32S3 Sense; otra se agrega copiando un archivo. No hay video, timelapse ni tarjeta, y <b>no habla con el master</b>: nada del sistema depende de ella. Los pines de la cámara son fijos de cada placa; lo único que se cablea es la alimentación.</span><span lang="en">An ESP32 board with a camera that returns a JPEG photo when you ask for it, to look at the plant. The recipe carries the pins of five boards: the AI-Thinker ESP32-CAM, the ESP-WROVER-KIT, the M5Stack Timer Camera X or F, the ESP-EYE and the XIAO ESP32S3 Sense; another one is added by copying a file. There is no video, timelapse or card, and <b>it does not talk to the master</b>: nothing in the system depends on it. The camera pins are fixed by each board; the only thing you wire is power.</span></p>
+  <div class="chips">
+    <span class="chip warn"><span lang="es">Sin grabar en una placa · valida con esphome config</span><span lang="en">Not flashed on a board · validated with esphome config</span></span>
+    <span class="chip">GET :8080 → JPEG</span>
+  </div>
+  <dl class="hechos">
+    <div><dt><span lang="es">Placa</span><span lang="en">Board</span></dt><dd><span lang="es">ESP32 con cámara; de fábrica, la AI-Thinker ESP32-CAM</span><span lang="en">ESP32 with a camera; by default, the AI-Thinker ESP32-CAM</span></dd></div>
+    <div><dt><span lang="es">Alimentación</span><span lang="en">Power</span></dt><dd><span lang="es">+5 V y GND</span><span lang="en">+5 V and GND</span></dd></div>
+    <div><dt><span lang="es">Foto</span><span lang="en">Photo</span></dt><dd>UXGA, 1600×1200, JPEG</dd></div>
+    <div><dt><span lang="es">Receta</span><span lang="en">Recipe</span></dt><dd><code>Nodos/Camara/camara.yaml</code></dd></div>
+    <div><dt><span lang="es">Master</span><span lang="en">Master</span></dt><dd><span lang="es">no habla con el master</span><span lang="en">does not talk to the master</span></dd></div>
+  </dl>
+</header>
+
+<section id="materiales" data-progreso="mat">
+  <h2><span lang="es">Materiales</span><span lang="en">Materials</span></h2>
+  <div data-render="materiales"></div>
+  <p class="lead"><span lang="es">Precios y disponibilidad: pendientes, sin verificar.</span><span lang="en">Prices and availability: pending, unverified.</span></p>
+</section>
+
+<section id="placa">
+  <h2><span lang="es">Placa y pines</span><span lang="en">Board and pins</span></h2>
+  <p class="lead"><span lang="es">La placa la elige <code>modelo:</code> en <code>camara.yaml</code>: <code>modelos/ai-thinker.yaml</code> (la de fábrica), <code>wrover-kit</code>, <code>m5stack-timer-x</code>, <code>esp-eye</code> o <code>xiao-esp32s3-sense</code>, cada una con su archivo en <code>Nodos/Camara/modelos/</code>. Si la tuya no está, copiá uno de esos archivos, poné sus pines y apuntá <code>modelo:</code> a la copia. El dibujo de la derecha es la AI-Thinker; con <b>Invertir placa</b> la ves del lado de la microSD. Con otra placa, guiate por su serigrafía.</span><span lang="en">The board is chosen by <code>modelo:</code> in <code>camara.yaml</code>: <code>modelos/ai-thinker.yaml</code> (the default), <code>wrover-kit</code>, <code>m5stack-timer-x</code>, <code>esp-eye</code> or <code>xiao-esp32s3-sense</code>, each with its file in <code>Nodos/Camara/modelos/</code>. If yours is not there, copy one of those files, set its pins and point <code>modelo:</code> to the copy. The drawing on the right is the AI-Thinker; with <b>Flip board</b> you see the microSD side. With another board, go by its silkscreen.</span></p>
+  <div class="aviso ojo"><span class="ico">!</span><div><p><span lang="es"><b>El orden de los pines del dibujo sale de los diagramas publicados de la AI-Thinker, y los clones cambian.</b> Ubicá 5V y GND por la serigrafía de tu placa antes de alimentar.</span><span lang="en"><b>The pin order in the drawing comes from the published AI-Thinker diagrams, and clones change it.</b> Find 5V and GND by your board's silkscreen before powering it.</span></p></div></div>
+  <div data-render="pines"></div>
+</section>
+
+<section id="foto">
+  <h2><span lang="es">Qué hace</span><span lang="en">What it does</span></h2>
+  <p><span lang="es"><code>GET http://&lt;IP del nodo&gt;:8080/</code> devuelve un JPEG UXGA (1600×1200, calidad 10). Fuera de un pedido la cámara no saca fotos.</span><span lang="en"><code>GET http://&lt;node IP&gt;:8080/</code> returns a UXGA JPEG (1600×1200, quality 10). Outside a request the camera takes no photos.</span></p>
+  <div class="calc cob" data-widget="cobertura"></div>
+</section>
+
+<section id="cableado" data-progreso="hecho">
+  <h2><span lang="es">Cableado</span><span lang="en">Wiring</span></h2>
+  <p class="lead"><span lang="es">Sólo la alimentación: los pines de la cámara son internos de la placa. Una placa con USB también se alimenta por ahí, con un cargador de 5 V.</span><span lang="en">Only power: the camera pins are internal to the board. A board with USB can also be powered through it, with a 5 V charger.</span></p>
+  <div class="aviso ok"><span class="ico">✓</span><div><p><span lang="es"><b>Consejo:</b> para llevar +5 V y GND alcanzan dos hilos sueltos de un cable UTP. Cortás el largo justo y, al acercarle el soldador con estaño, la cubierta se retrae sola, sin pelarlo.</span><span lang="en"><b>Tip:</b> to carry +5 V and GND, two loose wires from a UTP cable are enough. Cut them to length and, when you bring the iron with solder close, the insulation shrinks back by itself, no stripping needed.</span></p></div></div>
+  <div data-render="conex"></div>
+  <details class="mas suelto"><summary><span lang="es">Pines internos de la cámara</span><span lang="en">Internal camera pins</span></summary><div class="dentro">
+    <p><span lang="es">Fijos de cada placa y ya puestos en su archivo de <code>modelos/</code>; salen de los ejemplos de la documentación de ESPHome y no se probaron en placa. Los de la AI-Thinker: reloj (XCLK) GPIO0, SCCB SDA/SCL GPIO26/27, datos 5, 18, 19, 21, 36, 39, 34 y 35, VSYNC 25, HREF 23, PCLK 22 y PWDN 32. El framebuffer va en la PSRAM de la placa. Las placas traen sensor OV2640 u OV3660; la receta no lo nombra, y con la OV3660 está <span class="sin">sin probar</span>. No hay nada que soldar. Flash y LEDs: la receta no los usa.</span><span lang="en">Fixed by each board and already set in its file in <code>modelos/</code>; they come from the examples in the ESPHome documentation and have not been tested on a board. Those of the AI-Thinker: clock (XCLK) GPIO0, SCCB SDA/SCL GPIO26/27, data 5, 18, 19, 21, 36, 39, 34 and 35, VSYNC 25, HREF 23, PCLK 22 and PWDN 32. The framebuffer lives in the board PSRAM. The boards come with an OV2640 or OV3660 sensor; the recipe does not name it, and with the OV3660 it is <span class="sin">untested</span>. There is nothing to solder. Flash and LEDs: the recipe does not use them.</span></p>
+  </div></details>
+</section>
+
+<section id="grabar">
+  <h2><span lang="es">Grabar</span><span lang="en">Flash</span></h2>
+  <p class="lead"><span lang="es">Hace falta el <code>.venv</code> del repo con ESPHome 2026.8.2. Los comandos se corren en PowerShell, desde la carpeta del repo.</span><span lang="en">You need the repo <code>.venv</code> with ESPHome 2026.8.2. The commands run in PowerShell, from the repo folder.</span></p>
+  <div data-render="grabar"></div>
+  <div class="aviso peligro"><span class="ico">!</span><div><p><span lang="es"><b>Los binarios llevan las credenciales de tu WiFi:</b> no los publiques ni los subas a Git.</span><span lang="en"><b>The binaries carry your WiFi credentials:</b> do not publish them or push them to Git.</span></p></div></div>
+</section>
+
+<section id="banco" data-progreso="banco">
+  <h2><span lang="es">Banco y puesta en marcha</span><span lang="en">Bench and commissioning</span></h2>
+  <div data-render="banco"></div>
+</section>
+
+<section id="fallas">
+  <h2><span lang="es">Ante fallas</span><span lang="en">When things fail</span></h2>
+  <div data-render="fallas"></div>
+</section>
+
+<section id="pendiente">
+  <h2><span lang="es">Pendiente</span><span lang="en">Pending</span></h2>
+  <div data-render="pendiente"></div>
+  <p class="pie-pag"><span lang="es">Sale de <code>Nodos/Camara/README.md</code> y <code>camara.yaml</code> del repo de Canopilot. Los pines internos de la cámara son los de la receta.</span><span lang="en">It comes from <code>Nodos/Camara/README.md</code> and <code>camara.yaml</code> in the Canopilot repo. The internal camera pins are the recipe ones.</span></p>
+</section>
+</main>
+
+<script>
+const NODO = {
+  id: 'camara', nombre: {es: 'Cámara', en: 'Camera'}, placas: ['cam'],
+  rasgos: ['usb', 'wifi', '5v'],
+  redes: {
+    p5: {n: '+5 V', c: 'rojo'}, gnd: {n: 'GND', c: 'gris'}, vcc: {n: 'VCC', c: 'naranja'}, boot: {n: 'IO0', c: 'ocre'},
+    serie: {n: {es: 'Serie', en: 'Serial'}, c: 'azul'}, sd: {n: {es: 'microSD', en: 'microSD'}, c: 'violeta'}, cam: {n: {es: 'Cámara', en: 'Camera'}, c: 'turquesa'},
+  },
+  pines: {
+    v5: {p: '5v', r: 'p5', corto: '+5 V', t: {es: 'Entrada de 5 V', en: '5 V input'}, va: {es: '+5 V de la fuente', en: '+5 V from the supply'}, nota: {es: 'la placa regula a 3,3 V', en: 'the board regulates to 3.3 V'}, falla: {es: 'con la base MB, la alimenta el USB', en: 'with the MB base, USB powers it'}},
+    gnd: {p: 'gnd', r: 'gnd', corto: {es: 'masa', en: 'ground'}, t: {es: 'Masa', en: 'Ground'}, va: {es: 'GND de la fuente', en: 'Supply GND'}},
+    vcc: {p: 'vcc', r: 'vcc', corto: {es: 'no alimentar', en: 'do not power'}, t: {es: 'VCC (salida)', en: 'VCC (output)'}, va: {es: 'no se usa', en: 'not used'}, nota: {es: 'no alimentes por acá: usá el pin 5V', en: 'do not power through here: use the 5V pin'}},
+    io0: {g: {cam: 0}, r: 'boot', corto: {es: 'IO0 · base MB', en: 'IO0 · MB base'}, t: {es: 'IO0 · arranque', en: 'IO0 · boot'}, va: {es: 'botón IO0 de la base MB', en: 'IO0 button of the MB base'}, nota: {es: 'también es el reloj de la cámara (XCLK)', en: 'it is also the camera clock (XCLK)'}, falla: {es: 'a GND al arrancar = modo descarga', en: 'to GND at boot = download mode'}},
+    serie: {g: {cam: [1, 3]}, r: 'serie', corto: {es: 'serie · base MB', en: 'serial · MB base'}, t: {es: 'Puerto serie', en: 'Serial port'}, va: {es: 'la base MB, para grabar y ver el log', en: 'the MB base, to flash and read the log'}, nota: {es: 'U0R es GPIO3 y U0T es GPIO1', en: 'U0R is GPIO3 and U0T is GPIO1'}},
+    sd: {g: {cam: [2, 4, 12, 13, 14, 15]}, r: 'sd', corto: {es: 'microSD', en: 'microSD'}, t: {es: 'Pines de la tarjeta', en: 'Card pins'}, va: {es: 'ranura microSD; IO4 también prende el LED de flash', en: 'microSD slot; IO4 also turns on the flash LED'}, nota: {es: 'la receta no usa tarjeta ni flash', en: 'the recipe uses neither the card nor the flash'}},
+    cam: {lista: true, r: 'cam', t: {es: 'Cámara (pines internos)', en: 'Camera (internal pins)'}, va: {es: 'XCLK GPIO0 · SCCB 26/27 · datos 5, 18, 19, 21, 36, 39, 34, 35', en: 'XCLK GPIO0 · SCCB 26/27 · data 5, 18, 19, 21, 36, 39, 34, 35'}, nota: {es: 'VSYNC 25 · HREF 23 · PCLK 22 · PWDN 32: fijos de la placa', en: 'VSYNC 25 · HREF 23 · PCLK 22 · PWDN 32: fixed by the board'}},
+  },
+  conex: [
+    {id: 'pwr', t: {es: 'Alimentación', en: 'Power'}, r: 'p5', intro: {es: 'Llevá +5 V y GND a la placa desde una fuente de 5 V.', en: 'Bring +5 V and GND to the board from a 5 V supply.'},
+      filas: [
+        ['pwr-5v', {es: '+5 V de la fuente', en: '+5 V from the supply'}, '{{v5}}', {es: 'la placa regula a 3,3 V', en: 'the board regulates to 3.3 V'}, 'v5'],
+        ['pwr-gnd', {es: 'GND de la fuente', en: 'Supply GND'}, '{{gnd}}', '', 'gnd'],
+      ],
+      pie: {es: 'No alimentes por VCC: es una salida. Si se corta al sacar la foto, la fuente o el cable no alcanzan.', en: 'Do not power through VCC: it is an output. If it drops out when taking the photo, the supply or the cable falls short.'}},
+  ],
+  materiales: [
+    {items: [
+      ['cam', '1', {es: 'Placa ESP32 con cámara: AI-Thinker ESP32-CAM, ESP-WROVER-KIT, M5Stack Timer Camera X o F, ESP-EYE o XIAO ESP32S3 Sense', en: 'ESP32 board with a camera: AI-Thinker ESP32-CAM, ESP-WROVER-KIT, M5Stack Timer Camera X or F, ESP-EYE or XIAO ESP32S3 Sense'}, {es: 'la AI-Thinker es la de fábrica; otra se elige con modelo en camara.yaml', en: 'the AI-Thinker is the default; another one is chosen with modelo in camara.yaml'}],
+      ['mb', '1', {es: 'Base de programación ESP32-CAM-MB (USB)', en: 'ESP32-CAM-MB programming base (USB)'}, {es: 'sólo con la AI-Thinker, que no tiene USB, y sólo para grabar: en la sala va sin la base', en: 'only with the AI-Thinker, which has no USB, and only for flashing: in the room it goes without the base'}, true],
+      ['utp', '—', {es: 'Hilos sueltos de cable UTP', en: 'Loose wires from a UTP cable'}, {es: 'para llevar +5 V y GND: alcanzan dos', en: 'to carry +5 V and GND: two are enough'}],
+    ]},
+  ],
+  grabar: [
+    {t: {es: 'Conectá la placa por USB', en: 'Connect the board over USB'}, p: {es: 'La AI-Thinker no tiene USB: encajala en la base ESP32-CAM-MB, que pone el puerto serie y el botón IO0. Las otras placas traen USB: enchufala directo.', en: 'The AI-Thinker has no USB: seat it on the ESP32-CAM-MB base, which provides the serial port and the IO0 button. The other boards have USB: plug it in directly.'}},
+    {t: {es: 'Grabar por USB', en: 'Flash over USB'}, p: {es: 'Si esptool no conecta, mantené el botón de arranque (IO0 en la base de la AI-Thinker, BOOT en las otras), tocá RST y soltalo <span class="sin">sin probar</span>. Que <code>flash.ps1</code> sirva para la cámara (sin el componente del master) está <span class="sin">sin probar</span>.', en: 'If esptool does not connect, hold the boot button (IO0 on the AI-Thinker base, BOOT on the others), tap RST and release it <span class="sin">untested</span>. Whether <code>flash.ps1</code> works for the camera (without the master component) is <span class="sin">untested</span>.'},
+      cmd: 'powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Camara/camara.yaml {COM}', bien: {es: 'compila para la placa del modelo, graba y el log muestra la IP. Anotala.', en: 'it compiles for the model board, flashes and the log shows the IP. Write it down.'}},
+    {t: {es: 'Las siguientes, por WiFi (OTA)', en: 'The next ones, over WiFi (OTA)'}, cmd: 'powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Camara/camara.yaml {IP}'},
+    {t: {es: 'Pedir una foto', en: 'Ask for a photo'}, p: {es: 'Abrí <code>http://&lt;IP del nodo&gt;:8080/</code> en el navegador.', en: 'Open <code>http://&lt;node IP&gt;:8080/</code> in the browser.'}, bien: {es: 'baja un JPEG.', en: 'a JPEG downloads.'}},
+  ],
+  banco: [
+    {id: '1', t: {es: 'Grabar con la base', en: 'Flash with the base'}, hacer: {es: 'Como en Grabar.', en: 'As in Flash.'}, bien: {es: 'compila y graba. Anotá la IP del log.', en: 'it compiles and flashes. Write down the IP from the log.'}, si: {es: 'si esptool no conecta, revisá que la placa esté bien encajada en la base y probá otro cable.', en: 'if esptool does not connect, check that the board is seated firmly on the base and try another cable.'}, ver: 'camboot'},
+    {id: '2', t: {es: 'Foto', en: 'Photo'}, hacer: {es: 'Abrí <code>http://&lt;IP&gt;:8080/</code>.', en: 'Open <code>http://&lt;IP&gt;:8080/</code>.'}, bien: {es: 'devuelve un JPEG.', en: 'it returns a JPEG.'}, si: {es: 'si la foto no baja, revisá la IP y el puerto 8080.', en: 'if the photo does not load, check the IP and port 8080.'}, ver: 'camfoto'},
+    {id: '3', t: {es: 'Con la alimentación de la sala', en: 'On the room power'}, hacer: {es: 'Desenchufala de la PC (la AI-Thinker, sacala de la base) y alimentala como va a quedar: por 5V y GND o por USB con un cargador.', en: 'Unplug it from the PC (take the AI-Thinker off the base) and power it as it will stay: through 5V and GND or over USB with a charger.'}, bien: {es: 'arranca, conecta y saca fotos sin cortarse.', en: 'it boots, connects and takes photos without dropping out.'}, si: {es: 'si se reinicia al sacar la foto, la fuente o el cable no dan la corriente.', en: 'if it restarts when taking the photo, the supply or the cable does not deliver the current.'}, ver: 'camcorta'},
+    {id: '4', t: {es: 'AP de rescate', en: 'Rescue AP'}, hacer: {es: 'Grabala con una clave de WiFi mala.', en: 'Flash it with a wrong WiFi password.'}, bien: {es: 'levanta su propia red.', en: 'it brings up its own network.'}, si: {es: 'si no levanta su red, esperá 90 s desde que arranca.', en: 'if it does not bring up its network, wait 90 s from boot.'}, ver: 'ap'},
+    {id: '5', t: {es: 'Montaje', en: 'Mounting'}, hacer: {es: 'Elegí la altura con la calculadora de cobertura.', en: 'Pick the height with the coverage calculator.'}, bien: {es: 'la foto encuadra lo que buscás.', en: 'the photo frames what you are after.'}, si: {es: 'si no encuadra, cambiá la altura con la calculadora de cobertura.', en: 'if it does not frame it, change the height with the coverage calculator.'}, ver: 'foto'},
+  ],
+  fallas: [
+    [{es: 'Se queda sin WiFi', en: 'It loses WiFi'}, {es: 'levanta su propio AP de rescate con la clave <code>fallback_password</code>', en: 'it brings up its own rescue AP with the password <code>fallback_password</code>'}, {es: 'una red con el nombre del nodo', en: 'a network with the node name'}],
+    [{es: 'El nodo se cae', en: 'The node goes down'}, {es: 'no hay foto', en: 'no photo'}, {es: 'nada más del sistema depende de él', en: 'nothing else in the system depends on it'}],
+    [{es: 'La fuente no alcanza', en: 'The supply falls short'}, {es: 'se reinicia al sacar la foto', en: 'it restarts when taking the photo'}, {es: '«Brownout detector was triggered» en el log', en: '«Brownout detector was triggered» in the log'}],
+  ],
+  problemas: [
+    {id: 'camboot', e: 'Grabar', s: {es: 'esptool no conecta con la cámara', en: 'esptool does not connect to the camera'},
+      p: {es: 'Mantené el botón de arranque (IO0 en la base de la AI-Thinker, BOOT en las otras), tocá RST y soltalo. <span class="sin">sin probar</span>', en: 'Hold the boot button (IO0 on the AI-Thinker base, BOOT on the others), tap RST and release it. <span class="sin">untested</span>'},
+      c: [[{es: 'La AI-Thinker no está bien encajada en la base', en: 'The AI-Thinker is not seated properly on the base'}, {es: 'sacala y volvé a encajarla derecha.', en: 'take it out and seat it straight again.'}],
+        [{es: 'Falta el driver del chip USB de la placa o de la base', en: 'The driver for the USB chip of the board or the base is missing'}, {es: 'mirá «Windows no muestra un puerto COM nuevo».', en: 'see «Windows does not show a new COM port».'}]]},
+    {id: 'camcorta', e: 'Alimentación', s: {es: 'Se reinicia al sacar la foto', en: 'It restarts when taking the photo'},
+      p: {es: 'Mirá el log: «Brownout detector was triggered» es la tensión que cae.', en: 'Check the log: «Brownout detector was triggered» means the voltage is dropping.'},
+      c: [[{es: 'La fuente o el cable no dan el pico de la cámara con WiFi', en: 'The supply or the cable cannot deliver the camera peak with WiFi'}, {es: 'una fuente de 5 V con margen y un cable corto.', en: 'a 5 V supply with headroom and a short cable.'}],
+        [{es: 'La AI-Thinker, alimentada por VCC en vez de 5V', en: 'The AI-Thinker, powered through VCC instead of 5V'}, {es: 'VCC es una salida: alimentala por el pin 5V.', en: 'VCC is an output: power it through the 5V pin.'}]]},
+    {id: 'camfoto', e: 'Red', s: {es: 'La foto no baja', en: 'The photo does not download'},
+      p: {es: 'Probá <code>http://&lt;IP del nodo&gt;:8080/</code> desde la misma red.', en: 'Try <code>http://&lt;node IP&gt;:8080/</code> from the same network.'},
+      c: [[{es: 'Puerto equivocado', en: 'Wrong port'}, {es: 'es el 8080, no el 80.', en: 'it is 8080, not 80.'}], [{es: 'El nodo no está en la red', en: 'The node is not on the network'}, {es: 'mirá «El nodo no se conecta a la WiFi».', en: 'see «The node does not connect to WiFi».'}]]},
+  ],
+  pendiente: [
+    [{es: 'Compilar y grabar en una placa real, y los pines de cada modelo', en: 'Compile and flash on a real board, and the pins of each model'}, {es: 'sin hacer', en: 'not done'}],
+    [{es: 'Que flash.ps1 sirva para la cámara (sin cp_node)', en: 'Whether flash.ps1 works for the camera (without cp_node)'}, {es: 'sin probar', en: 'untested'}],
+    [{es: 'Sensor OV3660', en: 'OV3660 sensor'}, {es: 'sin probar', en: 'untested'}],
+    [{es: 'Consumo real con WiFi y cámara, y si la fuente alcanza sin cortes', en: 'Real consumption with WiFi and camera, and whether the supply copes without dropouts'}, {es: 'sin medir', en: 'not measured'}],
+    [{es: 'Altura y lugar de montaje según la cobertura', en: 'Mounting height and spot according to coverage'}, {es: 'depende de cada instalación', en: 'depends on each installation'}],
+    [{es: 'Flash y LEDs: la receta no los usa', en: 'Flash and LEDs: the recipe does not use them'}, ''],
+  ],
+};
+/*MOTOR*/
+
+// Cobertura: lente de A grados en diagonal (66° la común) y cuadro 4:3. A una distancia h cubre 2·tan(A/2) × 0,8 × h de ancho y × 0,6 × h de alto.
+CP.widget('cobertura', el => {
+  const st = Object.assign({h: 1, a: 66}, CP.LN.get('cob', {})), L = CP.L;
+  const KA = () => 2 * Math.tan(st.a * Math.PI / 360) * 0.8, KB = () => KA() * 0.75;
+  el.innerHTML = `<h4>${L('Qué cubre la foto', 'What the photo covers')}</h4>
+<div class="campos"><label>${L('Distancia del lente a la planta (m)', 'Lens to plant distance (m)')}<input type="number" data-c="h" min="0.1" max="5" step="0.05"></label>
+<label>${L('O el ancho que querés cubrir (m)', 'Or the width you want to cover (m)')}<input type="number" data-c="w" min="0.1" max="5" step="0.05"></label>
+<label>${L('Ángulo de la lente, en diagonal (°)', 'Lens angle, diagonal (°)')}<input type="number" data-c="a" min="30" max="120" step="1"></label></div>
+<dl class="res"><div class="bien"><dt>${L('Cuadro', 'Frame')}</dt><dd data-r="cuadro"></dd></div><div><dt>${L('Distancia', 'Distance')}</dt><dd data-r="dist"></dd></div></dl>
+<div data-r="svg"></div>
+<p class="veredicto" data-r="ver"></p>`;
+  const hI = el.querySelector('[data-c=h]'), wI = el.querySelector('[data-c=w]'), aI = el.querySelector('[data-c=a]');
+  const n = v => v.toLocaleString(L('es-AR', 'en-US'), {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const pintar = () => {
+    const h = st.h, a = KA() * h, b = KB() * h;
+    el.querySelector('[data-r=cuadro]').textContent = `${n(a)} × ${n(b)} m`;
+    el.querySelector('[data-r=dist]').textContent = `${n(h)} m`;
+    const esc = 150 / Math.max(h, a / 1.4, 0.3), alto = h * esc, ancho = a * esc;
+    el.querySelector('[data-r=svg]').innerHTML = `<svg viewBox="0 0 420 220" role="img" aria-label="${L('Vista de costado de la cobertura', 'Side view of the coverage')}">
+<rect x="${210 - 10}" y="18" width="20" height="14" rx="3" fill="var(--ink)"/><path d="M210 32 L${210 - ancho / 2} ${32 + alto} L${210 + ancho / 2} ${32 + alto} Z" fill="color-mix(in srgb,var(--accent) 16%,transparent)" stroke="var(--accent)" stroke-dasharray="4 3"/>
+<line x1="${210 - ancho / 2}" y1="${32 + alto}" x2="${210 + ancho / 2}" y2="${32 + alto}" stroke="var(--accent)" stroke-width="3"/>
+<text x="210" y="${32 + alto + 18}" text-anchor="middle">${L(`${n(a)} m de ancho`, `${n(a)} m wide`)}</text><text x="${210 + ancho / 4 + 10}" y="${32 + alto / 2 + 4}">${n(h)} m</text></svg>`;
+    el.querySelector('[data-r=ver]').textContent = L(
+      `Lente de ${st.a}° en diagonal y cuadro 4:3: a una distancia h cubre ≈ ${n(KA())} × h de ancho por ${n(KB())} × h de alto. La común es de 66°; una gran angular deforma y el cálculo queda aproximado.`,
+      `${st.a}° diagonal lens and 4:3 frame: at a distance h it covers ≈ ${n(KA())} × h wide by ${n(KB())} × h high. The usual one is 66°; a wide-angle lens distorts and the figure is approximate.`);
+  };
+  hI.value = st.h; aI.value = st.a; wI.value = (KA() * st.h).toFixed(2);
+  hI.addEventListener('input', () => { st.h = parseFloat(hI.value) || 0.1; wI.value = (KA() * st.h).toFixed(2); CP.LN.set('cob', st); pintar(); });
+  wI.addEventListener('input', () => { const w = parseFloat(wI.value) || 0.1; st.h = w / KA(); hI.value = st.h.toFixed(2); CP.LN.set('cob', st); pintar(); });
+  aI.addEventListener('input', () => { st.a = Math.min(120, Math.max(30, parseFloat(aI.value) || 66)); wI.value = (KA() * st.h).toFixed(2); CP.LN.set('cob', st); pintar(); });
+  pintar();
+});
+</script>

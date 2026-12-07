@@ -1,0 +1,1358 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canopilot: tu cuarto de cultivo, en piloto automático</title>
+<meta name="description" content="Controlador libre para cuartos de cultivo indoor: nodos ESP32 que miden y prenden, un master que decide. Todo en tu red, sin nube y de código abierto. Probalo en vivo con un cuarto simulado.">
+<link rel="alternate" type="text/markdown" href="{{sitio}}llms.txt" hreflang="es">
+<link rel="alternate" type="text/markdown" href="{{sitio}}llms.en.txt" hreflang="en">
+<link rel="canonical" href="{{sitio}}">
+<meta property="og:title" content="Canopilot: tu cuarto de cultivo, en piloto automático">
+<meta property="og:description" content="Controlador libre para cuartos de cultivo indoor: nodos ESP32 que miden y prenden, un master que decide. Todo en tu red, sin nube y de código abierto.">
+<meta property="og:url" content="{{sitio}}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0F1A2C">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="preload" href="fuentes/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fuentes/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// El idioma antes de pintar, con la misma preferencia que las guías de los nodos (cp-web:idioma). La portada no tiene
+// tema: el cuarto de arriba es de noche y el resto de la página, de día.
+(function () {
+  var i = null; try { i = JSON.parse(localStorage.getItem('cp-web:idioma')); } catch (e) { /* sin almacenamiento */ }
+  document.documentElement.lang = i === 'es' || i === 'en' ? i : /^es\b/i.test(navigator.language || '') ? 'es' : 'en';
+})();
+</script>
+<style>
+@font-face{font-family:"Bricolage";src:url(fuentes/bricolage-grotesque-latin-opsz-normal.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Atkinson";src:url(fuentes/atkinson-hyperlegible-next-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Atkinson";src:url(fuentes/atkinson-hyperlegible-next-latin-wght-italic.woff2) format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
+@font-face{font-family:"Atkinson Mono";src:url(fuentes/atkinson-hyperlegible-mono-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap}
+
+:root{
+  --dia:#F4F6F1; --papel:#FFFFFF; --tinta:#18221C; --suave:#56625A; --linea:#D9E0D8; --rocio:#E3EFE7;
+  --noche:#0F1A2C; --noche2:#172540; --noche3:#22324F; --t-noche:#E6ECF5; --s-noche:#9AA8BF;
+  --hoja:#0B7A56; --hoja-noche:#7FD3A8; --lampara:#FFB547; --alerta:#B3261E; --aviso:#8A5A00;
+  --f-tit:"Bricolage",system-ui,sans-serif; --f:"Atkinson",system-ui,sans-serif; --f-num:"Atkinson Mono",ui-monospace,monospace;
+  --ancho:1180px; --r:14px;
+}
+:root[lang="es"] body [lang="en"],:root[lang="en"] body [lang="es"]{display:none!important}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--dia);color:var(--tinta);font:400 18px/1.6 var(--f);-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+a{color:var(--hoja);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--lampara);outline-offset:3px;border-radius:6px}
+h1,h2,h3,h4{font-family:var(--f-tit);font-optical-sizing:auto;margin:0;letter-spacing:-.02em;line-height:1.04}
+h2{font-size:clamp(34px,4.6vw,58px);font-weight:700;letter-spacing:-.025em;max-width:16ch}
+h3{font-size:24px;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+code{font:500 .92em var(--f-num);background:var(--rocio);padding:1px 6px;border-radius:5px}
+.envase{max-width:var(--ancho);margin:0 auto;padding:0 28px}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.saltar{position:absolute;left:12px;top:-60px;z-index:9;background:var(--lampara);color:var(--tinta);padding:10px 14px;border-radius:10px;font-weight:700}
+.saltar:focus{top:12px}
+
+.boton{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:700 18px/1.1 var(--f);padding:17px 24px;border-radius:999px;text-decoration:none;border:2px solid transparent;cursor:pointer;background:none;color:inherit;transition:background .2s,color .2s,border-color .2s,transform .1s}
+.boton:active{transform:scale(.97)}
+.boton.principal{background:var(--hoja-noche);color:#06241A}
+.boton.principal:hover{background:#A3E6C3}
+.boton.secundario{color:var(--t-noche);border-color:#3A4C6E}
+.boton.secundario:hover{border-color:var(--t-noche)}
+.boton.claro{background:var(--hoja);color:#fff}
+.boton.claro:hover{background:#086446}
+.boton.borde{border-color:var(--linea);color:var(--tinta);background:var(--papel)}
+.boton.borde:hover{border-color:#A9B8AC}
+.boton.chico{font-size:16px;padding:10px 16px}
+.boton.ok{border-color:var(--hoja);color:var(--hoja)}
+.mas{font-weight:700;text-decoration:none}
+.mas:hover{text-decoration:underline}
+
+/* ── barra ───────────────────────────── */
+.barra{position:absolute;inset:0 0 auto 0;z-index:5}
+.barra .envase{display:flex;align-items:center;gap:36px;height:84px}
+.marca{display:flex;align-items:center;gap:12px;color:var(--t-noche);text-decoration:none;font:750 24px/1 var(--f-tit);letter-spacing:-.02em}
+.marca svg{width:34px;height:34px;flex:none}
+.barra nav{display:flex;gap:28px;margin-left:auto}
+.barra nav a{color:var(--s-noche);text-decoration:none;font-weight:600;font-size:17px}
+.barra nav a:hover{color:var(--t-noche)}
+.barra .idioma{color:var(--s-noche);font:600 15px var(--f);background:none;border:1px solid #33456A;border-radius:999px;padding:7px 13px;cursor:pointer}
+.barra .idioma:hover{color:var(--t-noche);border-color:var(--s-noche)}
+
+/* ── hero: el cuarto de noche ───────── */
+.heroe{background:radial-gradient(1100px 700px at 72% 38%,var(--noche2),var(--noche) 70%);color:var(--t-noche);padding:150px 0 0;overflow:hidden;position:relative}
+.heroe>.envase{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:center}
+/* El cuarto sangra a la derecha hasta 90 px, sólo lo que deja libre el margen: la lectura l4 no se corta. */
+@media (min-width:901px){.cuarto{margin-right:calc(-1 * clamp(0px, (100vw - var(--ancho)) / 2 - 12px, 90px))}}
+.heroe h1{font-size:clamp(46px,6.2vw,88px);font-weight:720;letter-spacing:-.028em;line-height:.98;max-width:10ch}
+.heroe .bajada{font-size:21px;line-height:1.55;color:var(--s-noche);max-width:34ch;margin-top:26px}
+.heroe .bajada strong{color:var(--t-noche);font-weight:600}
+.heroe .acciones{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px}
+.heroe .chico{margin-top:22px;font-size:15px;color:var(--s-noche);max-width:40ch}
+.heroe .beta{display:inline-block;font:700 12px/1 var(--f);letter-spacing:.02em;color:var(--lampara);border:1px solid #6B5326;border-radius:999px;padding:4px 8px;margin-right:6px;vertical-align:1px}
+.cuarto{position:relative;min-width:0}
+.cuarto svg{width:100%;height:100%;overflow:visible}
+.lectura{position:absolute;background:#0F1A2Ccc;backdrop-filter:blur(6px);border:1px solid #2C3D5E;border-radius:12px;padding:10px 14px;min-width:116px}
+.lectura small{display:block;font-size:13px;color:var(--s-noche);line-height:1.2}
+.lectura b{display:block;font:500 26px/1.15 var(--f-num);font-variant-numeric:tabular-nums;color:var(--t-noche)}
+.lectura b i{font-style:normal;font-size:15px;color:var(--s-noche);margin-left:3px}
+.lectura.l1{left:9%;top:6%} .lectura.l2{left:9%;top:19%} .lectura.l3{left:2%;top:72%} .lectura.l4{right:-3%;top:47%}
+.equipos{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:-8px}
+.equipo{font-size:14px;color:var(--s-noche);border:1px solid #2C3D5E;border-radius:999px;padding:5px 11px 5px 9px;display:flex;align-items:center;gap:7px;transition:color .4s,border-color .4s}
+.equipo::before{content:"";width:8px;height:8px;border-radius:50%;background:#3A4C6E;transition:background .4s,box-shadow .4s}
+.equipo.on{color:var(--t-noche);border-color:#46618F}
+.equipo.on::before{background:var(--hoja-noche);box-shadow:0 0 10px var(--hoja-noche)}
+.equipo.luz.on::before{background:var(--lampara);box-shadow:0 0 12px var(--lampara)}
+.dia{margin-top:64px;border-top:1px solid var(--noche3);padding:22px 0 26px}
+.dia .envase{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center}
+.dia .hora{font:500 30px/1 var(--f-num);color:var(--t-noche);min-width:4.2ch}
+.dia .fase{font-size:15px;color:var(--s-noche)}
+.regla{position:relative;height:34px}
+.regla .pista{position:absolute;inset:13px 0 auto;height:8px;border-radius:4px;background:#1B2A45}
+.regla .luzon{position:absolute;top:13px;height:8px;border-radius:4px;background:linear-gradient(90deg,#FFB54766,#FFB547 20%,#FFB547 80%,#FFB54766)}
+.regla .ahora{position:absolute;top:4px;width:2px;height:26px;background:var(--t-noche);border-radius:1px}
+.regla .marcas{position:absolute;inset:auto 0 -14px;display:flex;justify-content:space-between;font:12px var(--f-num);color:#5E6E8A}
+
+/* ── secciones de día ───────────────── */
+.sec{padding:120px 0}
+.sec .intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:end;margin-bottom:56px}
+.sec .intro p{color:var(--suave);font-size:20px;max-width:40ch}
+.sec .intro.apilada{grid-template-columns:1fr;gap:18px}
+.sec .intro.apilada h2{max-width:20ch}
+.sec .intro.centro{justify-items:center;text-align:center}
+.sub{font-size:20px;margin:0 0 6px}
+details.desplegable{border-top:1px solid var(--linea);padding:18px 0}
+details.desplegable:last-of-type{border-bottom:1px solid var(--linea)}
+details.desplegable>summary{cursor:pointer;font:700 20px var(--f-tit);letter-spacing:-.01em;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px}
+details.desplegable>summary::-webkit-details-marker{display:none}
+details.desplegable>summary::after{content:"+";font:400 28px/1 var(--f);color:var(--suave)}
+details.desplegable[open]>summary::after{content:"–"}
+details.desplegable>:not(summary){margin-top:18px}
+
+/* demo */
+.demo .escena{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:64px;align-items:start}
+.vivo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vivo .panel{min-width:0;min-height:168px;padding:14px 16px 12px;border:1.5px solid var(--linea);border-radius:var(--r);background:var(--papel)}
+.vivo .cab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px}
+.vivo .panel>*{min-width:0}
+.vivo .rotulo{font:700 15px/1.2 var(--f);color:var(--suave)}
+.vivo .valor{font:700 30px/1 var(--f-num);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--tinta)}
+.vivo .unidad{font:600 14px var(--f);letter-spacing:0;color:var(--suave);margin-left:4px}
+.vivo .chip{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:13px;font-weight:700;color:var(--suave)}
+.vivo .chip::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--linea)}
+.vivo .chip.prendido{color:var(--tinta)}
+.vivo .chip.prendido::before{background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.vivo .chip.fuera{color:var(--aviso)}
+.vivo .chip.fuera::before{background:var(--lampara)}
+.vivo svg{display:block;max-width:100%;margin-top:8px;overflow:visible}
+.vivo .criterio{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--suave)}
+.grafico .banda{fill:var(--rocio)}
+.grafico .tramo{fill:var(--c);opacity:.16}
+.grafico .tramo.fuera{fill:var(--lampara);opacity:.3}
+.grafico .obj{stroke:#A9B8AC;stroke-width:1;stroke-dasharray:4 4}
+.grafico .eje{stroke:var(--linea)}
+.grafico .linea{fill:none;stroke:var(--c);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.grafico .ahora{fill:var(--c);stroke:var(--papel);stroke-width:2}
+.grafico text{font:600 11px var(--f-num);fill:var(--suave);paint-order:stroke;stroke:var(--papel);stroke-width:3px;stroke-linejoin:round}
+.vivo-nota{margin:12px 0 28px;font-size:15px;line-height:1.5;color:var(--suave)}
+.provocar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 40px}
+.provocar button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px 18px;border:1.5px solid var(--linea);border-radius:var(--r);background:var(--papel);font:700 17px/1.3 var(--f);color:var(--tinta);cursor:pointer;transition:border-color .2s,background .2s,transform .1s}
+.provocar button:hover{border-color:#A9B8AC}
+.provocar button:active{transform:scale(.98)}
+.provocar button[aria-pressed="true"]{border-color:var(--hoja);background:var(--rocio)}
+.provocar button:last-child:nth-child(odd){grid-column:1/-1}
+.provocar small{font:400 15px/1.4 var(--f);color:var(--suave)}
+.registro{list-style:none;margin:0;padding:0;border-top:1px solid var(--linea)}
+.registro li{display:grid;grid-template-columns:84px 1fr;gap:18px;padding:22px 0;border-bottom:1px solid var(--linea);font-size:19px}
+.registro li.nuevo{animation:entra .6s ease}
+@keyframes entra{from{background:var(--rocio)}to{background:transparent}}
+.registro .hora{font:500 16px/1.6 var(--f-num);color:var(--suave)}
+.registro .vacio{grid-column:1/-1;color:var(--suave)}
+.estado-sim{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:var(--hoja)}
+.estado-sim::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px #0B7A5622}
+.estado-sim.mal{color:var(--alerta)}
+.registro-cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+.registro-cab .sub{margin:0}
+.lado{position:relative;min-width:0}
+.telefono{position:relative;border-radius:46px;background:#10161B;padding:12px;box-shadow:0 40px 80px -30px #18221C66,0 0 0 1px #2A333B inset}
+.telefono iframe{display:block;width:100%;height:740px;border:0;border-radius:36px;background:#F4F6F8}
+.pie-tel{text-align:center;font-size:15px;color:var(--suave);margin-top:18px}
+.activar,.soltar{display:none}
+@media (pointer:coarse){
+  .lado:not(.activa) .telefono iframe{pointer-events:none}
+  .lado:not(.activa) .activar{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;background:none;border:0;padding:0;font:inherit;cursor:pointer}
+  .lado.activa .soltar{display:inline-flex;position:absolute;top:-56px;right:0}
+}
+
+/* objetivos */
+.lograr{background:var(--papel);border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
+.selector{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px;align-items:start}
+.metas{display:grid;grid-template-columns:1fr 1fr;gap:12px;border:0;margin:0;padding:0;min-width:0}
+.metas legend{font:700 15px var(--f);color:var(--suave);margin-bottom:12px;padding:0}
+.meta{display:flex;gap:14px;align-items:flex-start;padding:18px;border:1.5px solid var(--linea);border-radius:var(--r);cursor:pointer;background:var(--dia);transition:border-color .2s,background .2s}
+.meta:hover{border-color:#A9B8AC}
+.meta input,.nodo-plan input{appearance:none;flex:none;width:24px;height:24px;border:2px solid #9AA79D;border-radius:7px;margin:2px 0 0;display:grid;place-content:center;background:#fff;cursor:pointer}
+.meta input:checked,.nodo-plan input:checked{background:var(--hoja);border-color:var(--hoja)}
+.meta input:checked::after,.nodo-plan input:checked::after{content:"";width:11px;height:6px;border:2.5px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.meta:has(input:checked){border-color:var(--hoja);background:var(--rocio)}
+.meta b{display:block;font-weight:700;font-size:18px;line-height:1.3}
+.meta .que{display:block;font-size:15px;color:var(--suave);line-height:1.4;margin-top:3px}
+.resumen{position:sticky;top:24px;background:var(--tinta);color:#EAF0EA;border-radius:22px;padding:30px}
+.resumen h3{color:#fff}
+.resumen .costo{font:700 48px/1 var(--f-tit);font-variant-numeric:tabular-nums;margin:18px 0 4px;letter-spacing:-.02em}
+.resumen .costo i{font-style:normal;font-size:18px;color:#9DB0A2;margin-right:6px}
+.resumen .nota{font-size:15px;color:#9DB0A2}
+.resumen ul{list-style:none;margin:24px 0;padding:0;border-top:1px solid #2F3D34}
+.resumen li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:12px;padding:13px 0;border-bottom:1px solid #2F3D34;font-size:17px}
+.resumen li .v{color:#9DB0A2;font-variant-numeric:tabular-nums;font-size:16px;white-space:nowrap}
+.resumen .boton{background:var(--hoja-noche);color:#06241A;width:100%}
+.resumen .vacio{color:#9DB0A2;margin-top:14px}
+.plan{margin-top:72px}
+.plan>h3{font-size:28px;margin:48px 0 18px}
+.plan>h3:first-child{margin-top:0}
+.plan .orden{list-style:none;margin:0;padding:0;counter-reset:o;border-top:1px solid var(--linea)}
+.plan .orden li{counter-increment:o;display:grid;grid-template-columns:44px 1fr;gap:4px 14px;padding:16px 0;border-bottom:1px solid var(--linea)}
+.plan .orden li::before{content:counter(o);grid-row:span 2;font:750 28px/1 var(--f-tit);color:var(--hoja)}
+.plan .orden a{font-weight:700;font-size:19px}
+.plan .orden small{color:var(--suave);font-size:16px}
+.nodos-plan{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+.nodo-plan{border:1.5px solid var(--linea);border-radius:18px;padding:24px;background:var(--dia);display:flex;flex-direction:column}
+.nodo-plan .cab b{font:700 22px var(--f-tit);display:block}
+.nodo-plan .cab small{color:var(--suave);font-size:15px}
+.nodo-plan h4{font:700 14px var(--f);color:var(--suave);margin:18px 0 6px}
+.nodo-plan ul{list-style:none;margin:0;padding:0}
+.nodo-plan li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 0;border-bottom:1px dashed var(--linea);font-size:16px}
+.nodo-plan li label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.nodo-plan li input{width:20px;height:20px;border-radius:6px;margin-top:2px}
+.nodo-plan li input:checked::after{width:9px;height:5px;border-width:2px}
+.nodo-plan li input:disabled{opacity:.6;cursor:default}
+.nodo-plan li>a{font-size:14px;white-space:nowrap}
+.nodo-plan li small{grid-column:1/-1;color:var(--aviso);font-size:14px;padding-left:30px}
+.nodo-plan .ya{font-size:15px;color:var(--suave);margin-top:12px}
+.nodo-plan .pie-n{margin-top:auto;padding-top:18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.plan .acciones{margin-top:28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.plan .acciones small{color:var(--suave);font-size:15px}
+.mas-lograr{margin-top:72px}
+.costos{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.costos ul{list-style:none;margin:0;padding:0}
+.costos li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--linea)}
+.costos li small{grid-column:1/-1;color:var(--suave);font-size:15px}
+.costos h4{font:700 16px var(--f);color:var(--suave);margin-bottom:6px}
+.usd{font-variant-numeric:tabular-nums;white-space:nowrap}
+.nota-costos{color:var(--suave);font-size:16px;margin-top:16px}
+dl.preguntas{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:20px 40px}
+dl.preguntas dt{font-weight:700}
+dl.preguntas dd{margin:4px 0 0;color:var(--suave)}
+
+/* estante de nodos */
+.estante{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:64px 40px}
+.nodo{display:flex;flex-direction:column}
+.nodo .dibujo{aspect-ratio:4/3;border-radius:18px;background:linear-gradient(180deg,#EAF0EA,#DFE8E1);display:grid;place-items:center;margin-bottom:22px;overflow:hidden}
+.nodo .dibujo img{width:88%;height:88%;object-fit:contain}
+.nodo h3{display:flex;align-items:baseline;gap:12px}
+.nodo h3 .precio{margin-left:auto;font:400 15px var(--f);font-variant-numeric:tabular-nums;color:var(--suave);letter-spacing:0;white-space:nowrap}
+.nodo p{color:var(--suave);font-size:17px;margin-top:8px}
+.nodo .acciones{margin-top:auto;padding-top:18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.estado{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;margin-top:14px;padding:4px 11px 4px 9px;border-radius:999px}
+.estado::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.estado.listo{color:var(--hoja);background:var(--rocio)}
+.estado.pendiente{color:var(--aviso);background:#F7EED9}
+.estado.diseno{color:#4B5A86;background:#E6EAF5}
+.nodo .config{margin-top:16px;border-top:1px solid var(--linea);padding-top:12px}
+.nodo .config>summary{cursor:pointer;list-style:none;font:700 15px var(--f);color:var(--tinta);display:flex;justify-content:space-between;gap:12px}
+.nodo .config>summary::-webkit-details-marker{display:none}
+.nodo .config>summary::after{content:"+";font:400 20px/1 var(--f);color:var(--suave)}
+.nodo .config[open]>summary::after{content:"−"}
+.nodo .config ol{margin:10px 0 0;padding-left:20px;font-size:15px;line-height:1.5;color:var(--suave)}
+.nodo .config li{margin:6px 0}
+.nodo .config b{color:var(--tinta);font-weight:600}
+
+/* primer clima */
+.pasos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;counter-reset:paso}
+.paso{padding:28px 24px 0 0;border-top:3px solid var(--linea);position:relative}
+.paso:first-child{border-top-color:var(--hoja)}
+.paso::before{counter-increment:paso;content:counter(paso);font:750 56px/1 var(--f-tit);color:#C7D2C9;display:block;margin-bottom:18px;letter-spacing:-.03em}
+.paso:first-child::before{color:var(--hoja)}
+.paso b{display:block;font-size:19px;line-height:1.3}
+.paso p{font-size:16px;color:var(--suave);margin-top:8px}
+.paso .t{display:block;font:600 15px var(--f);font-variant-numeric:tabular-nums;margin-top:12px;color:var(--hoja);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.empezar{margin-top:56px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.empezar p{color:var(--suave);font-size:16px;max-width:52ch}
+
+/* mientras dormís */
+.noche{background:var(--noche);color:var(--t-noche)}
+.noche h2{color:#fff}
+.noche .intro p{color:var(--s-noche)}
+.noche a{color:var(--hoja-noche)}
+.reglas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.regla-c{background:var(--noche2);border:1px solid #2A3A5A;border-radius:18px;padding:26px}
+.regla-c .si{font:500 15px/1.5 var(--f-num);color:var(--hoja-noche)}
+.regla-c .entonces{font-size:19px;margin-top:10px;color:#fff}
+.regla-c .porque{font-size:15px;color:var(--s-noche);margin-top:12px}
+.honesto{margin-top:48px;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start;border:1.5px solid #7A3A3A;background:#2A1A22;border-radius:18px;padding:26px 28px}
+.honesto .ic{width:40px;height:40px;border-radius:50%;background:#FF7A70;color:#2A1A22;display:grid;place-items:center;font:800 22px var(--f-tit)}
+.honesto b{font-size:20px;display:block;color:#fff}
+.honesto p{color:#D6C2C8;margin-top:8px;font-size:17px;max-width:72ch}
+.honesto .enlaces{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px}
+.honesto a{color:#FFB4AC;font-weight:700}
+
+/* casa */
+.raro .rarezas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.raro .item{position:relative;padding:28px 28px 30px;border:1.5px solid var(--linea);border-radius:var(--r);background:var(--papel)}
+.raro .item h3{font:700 22px/1.2 var(--f-tit);letter-spacing:-.01em;margin:10px 0 0}
+.raro .item p{color:var(--suave);font-size:17px;line-height:1.5;margin-top:10px}
+.raro .n{font:700 14px var(--f-num);color:var(--hoja)}
+.raro .grande{grid-column:span 2;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:28px;align-items:center;background:var(--rocio);border-color:#C7DCCD}
+.raro .grande h3{font-size:30px}
+.raro .grande p{font-size:18px}
+.raro .grande img{width:100%;height:auto}
+.raro .ir{margin-top:18px}
+.casa .columnas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px}
+.casa .col h3{font-size:21px}
+.casa .col p{color:var(--suave);font-size:17px;margin-top:10px}
+.compat{margin-top:64px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.compat>span{border:1.5px solid var(--linea);border-radius:999px;padding:8px 16px;font-weight:600;font-size:16px;background:var(--papel)}
+.compat em{font-style:normal;color:var(--suave);font-size:16px;margin-right:6px}
+.casa .limite{margin-top:20px;color:var(--suave);font-size:16px;max-width:80ch}
+.cmd{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.cmd pre{margin:0;font:500 16px var(--f-num);background:var(--tinta);color:#EAF0EA;padding:14px 18px;border-radius:12px;overflow-x:auto;flex:1;min-width:0}
+.casa details{margin-top:48px;max-width:860px}
+.casa details p{color:var(--suave)}
+
+/* aprender */
+.aprender .dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
+.lista{list-style:none;margin:0;padding:0;border-top:1px solid var(--linea)}
+.lista a{display:grid;grid-template-columns:52px 1fr;gap:14px;padding:18px 0;border-bottom:1px solid var(--linea);text-decoration:none;color:var(--tinta)}
+.lista a:hover b{color:var(--hoja)}
+.lista .n{font:500 16px/1.6 var(--f-num);color:var(--suave)}
+.lista b{font-size:18px;font-weight:700;display:block;line-height:1.35}
+.lista small{display:block;font-size:15px;color:var(--suave);margin-top:2px}
+.aprender .sub{margin-bottom:14px}
+.aprender .mas-aprender{margin-top:56px}
+.atajos{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:28px}
+
+/* pie */
+.pie{background:var(--noche);color:var(--s-noche);padding:72px 0 56px}
+.pie .envase{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px}
+.pie .marca{margin-bottom:16px}
+.pie p{font-size:15px;max-width:38ch}
+.pie p+p{margin-top:12px}
+.pie h4{margin:0 0 12px;color:var(--t-noche);font:700 16px var(--f)}
+.pie a{display:block;color:var(--s-noche);text-decoration:none;font-size:15px;padding:4px 0}
+.pie a:hover{color:var(--t-noche)}
+.pie a.marca{display:flex;color:var(--t-noche);font-size:24px;padding:0}
+
+/* grabar */
+ewt-install-dialog,ewt-no-port-picked-dialog{--mdc-theme-primary:var(--hoja)}
+dialog.grabar{width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:28px;border:0;border-radius:22px;background:var(--papel);color:var(--tinta);box-shadow:0 40px 100px -20px #0F1A2C88}
+dialog.grabar::backdrop{background:#0F1A2Caa;backdrop-filter:blur(3px)}
+dialog.grabar h3{margin:0 0 10px;font-size:28px}
+dialog.grabar .bajo{margin:0 0 18px;color:var(--suave);font-size:16px;line-height:1.5}
+dialog.grabar fieldset{border:0;margin:0 0 16px;padding:0}
+dialog.grabar legend{font:700 14px var(--f);color:var(--suave);margin-bottom:8px;padding:0}
+dialog.grabar .opciones{display:flex;flex-wrap:wrap;gap:8px}
+dialog.grabar fieldset label{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--linea);border-radius:999px;padding:8px 14px;font-size:15px;cursor:pointer}
+dialog.grabar fieldset label:has(input:checked){border-color:var(--hoja);background:var(--rocio)}
+dialog.grabar fieldset input{accent-color:var(--hoja);margin:0}
+dialog.grabar ol{margin:0 0 14px;padding-left:22px;font-size:16px;line-height:1.5}
+dialog.grabar ol li+li{margin-top:6px}
+dialog.grabar .req{font-size:14.5px;color:var(--suave);margin:0 0 14px}
+dialog.grabar .todavia,dialog.grabar .despues{margin:0 0 16px;padding:14px 16px;border-radius:12px;font-size:15.5px;line-height:1.5;background:#F7EED9}
+dialog.grabar .despues{background:var(--rocio)}
+dialog.grabar .despues p+p{margin-top:8px}
+dialog.grabar .acciones{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:6px}
+dialog.grabar .acciones .boton{font-size:16px;padding:12px 18px}
+dialog.grabar .lista-n{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+dialog.grabar .lista-n button[aria-current]{border-color:var(--hoja);background:var(--rocio)}
+dialog.grabar .rec{font-size:13px;font-weight:700;color:var(--hoja)}
+dialog.grabar details.otra{flex-basis:100%;font-size:15px}
+dialog.grabar details.otra summary{cursor:pointer;color:var(--suave);font-weight:600}
+dialog.grabar details.otra .opciones{margin-top:8px}
+
+/* celular */
+@media (max-width:900px){
+  body{font-size:17px}
+  .barra nav{display:none}
+  .barra .idioma{margin-left:auto}
+  .heroe{padding-top:112px}
+  .heroe>.envase,.sec .intro,.demo .escena,.selector,.costos,dl.preguntas,.aprender .dos{grid-template-columns:minmax(0,1fr);row-gap:44px}
+  .heroe h1{max-width:none}
+  .cuarto{margin:8px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .cuarto .cuarto-fig{grid-column:1/-1;margin:0 -48px}
+  .lectura{position:static;min-width:0;padding:8px 12px}
+  .lectura b{font-size:22px}
+  .equipos{grid-column:1/-1;justify-content:flex-start;margin-top:4px}
+  .dia .envase{grid-template-columns:auto 1fr}
+  .dia .fase{grid-column:1/-1}
+  .sec{padding:84px 0}
+  .sec .intro{margin-bottom:40px}
+  .provocar{grid-template-columns:1fr}
+  .lado{max-width:380px;width:100%;margin:0 auto}
+  .telefono iframe{height:620px}
+  .resumen{position:static}
+  .metas{grid-template-columns:minmax(0,1fr)}
+  .estante{grid-template-columns:1fr}
+  .pasos{grid-template-columns:1fr;gap:28px}
+  .paso{padding-right:0}
+  .reglas,.casa .columnas,.raro .rarezas,.raro .grande{grid-template-columns:minmax(0,1fr)}
+  .raro .grande{grid-column:auto}
+  .raro .grande img{max-width:240px}
+  .honesto{grid-template-columns:1fr;gap:14px;padding:22px}
+  .casa .columnas{gap:28px}
+  .registro li{grid-template-columns:72px 1fr;font-size:17px}
+  .pie .envase{grid-template-columns:1fr 1fr}
+  .pie .envase>div:first-child{grid-column:1/-1}
+}
+@media (min-width:901px) and (max-width:1100px){.estante,.raro .rarezas{grid-template-columns:repeat(2,minmax(0,1fr))}.casa .columnas{grid-template-columns:1fr 1fr}}
+/*CUARTO_CSS*/
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="saltar" href="#principal"><span lang="es">Saltar al contenido</span><span lang="en">Skip to content</span></a>
+
+<header class="barra">
+  <div class="envase">
+    <a class="marca" href="#">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="none" stroke="#7FD3A8" stroke-width="2"/><path d="M17 27c0-7 0-11 0-15M17 15c-5-1-8-4-8-8 4 0 7 3 8 8zm0 4c4-1 7-3 8-7-4 0-7 2-8 7z" fill="#7FD3A8" stroke="#7FD3A8" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      Canopilot
+    </a>
+    <nav aria-label="Secciones" data-aria-en="Sections">
+      <a href="#muestra"><span lang="es">Cómo decide</span><span lang="en">How it decides</span></a>
+      <a href="#lograr"><span lang="es">Qué necesitás</span><span lang="en">What you need</span></a>
+      <a href="#nodos"><span lang="es">Nodos</span><span lang="en">Nodes</span></a>
+      <a href="#primero"><span lang="es">Empezar</span><span lang="en">Start</span></a>
+      <a href="#aprender"><span lang="es">Aprender</span><span lang="en">Learn</span></a>
+    </nav>
+    <button class="idioma" type="button" id="cp-idioma" title="Read this page in English" data-title-en="Leer esta página en castellano"><span lang="es">English</span><span lang="en">Castellano</span></button>
+  </div>
+</header>
+
+<section class="heroe" aria-labelledby="titulo">
+  <div class="envase">
+    <div>
+      <h1 id="titulo"><span lang="es">Tu cuarto de cultivo, en piloto automático.</span><span lang="en">Your grow room, on autopilot.</span></h1>
+      <p class="bajada"><span lang="es">Decidís qué querés en cada etapa, de día y de noche. Canopilot <strong>prende y apaga la luz, el clima y el riego</strong> para mantenerlo, y te anota por qué lo hizo.</span><span lang="en">You decide what you want at each stage, day and night. Canopilot <strong>switches the lights, climate and watering</strong> to keep it there, and writes down why it did each thing.</span></p>
+      <div class="acciones">
+        <a class="boton principal" href="#primero"><span lang="es">Armá tu primer Clima</span><span lang="en">Build your first Climate sensor</span></a>
+        <a class="boton secundario" href="#muestra"><span lang="es">Probá la demo</span><span lang="en">Try the demo</span></a>
+      </div>
+      <p class="chico"><span class="beta">Beta {{version}}</span><span lang="es">Código abierto, todo en tu red, sin nube y sin cuentas. El software está probado con tests; falta verificar el hardware de la primera instalación.</span><span lang="en">Open source, all on your network, no cloud and no accounts. The software is tested; the hardware of the first installation is still being verified.</span></p>
+    </div>
+    <div class="cuarto" id="cuarto" role="img" aria-label="Un cuarto de cultivo visto en corte: lámpara, plantas, extractor, deshumidificador, garrafa de CO₂ y un nodo Clima que mide. La lámpara sigue un día de 18 horas de luz." data-aria-en="A grow room seen in cutaway: lamp, plants, exhaust fan, dehumidifier, CO₂ cylinder and a Climate sensor taking readings. The lamp follows an 18-hour day.">
+      <!--CUARTO-->
+      <div class="lectura l1"><small><span lang="es">Temperatura</span><span lang="en">Temperature</span></small><b class="num" data-l="t">25,6<i>°C</i></b></div>
+      <div class="lectura l2"><small><span lang="es">Humedad</span><span lang="en">Humidity</span></small><b class="num" data-l="hr">61<i>%</i></b></div>
+      <div class="lectura l3"><small>VPD</small><b class="num" data-l="vpd">1,12<i>kPa</i></b></div>
+      <div class="lectura l4"><small>CO₂</small><b class="num" data-l="co2">980<i>ppm</i></b></div>
+      <div class="equipos" aria-hidden="true">
+        <span class="equipo luz" data-e="luz"><span lang="es">Luz</span><span lang="en">Lights</span></span>
+        <span class="equipo" data-e="ext"><span lang="es">Extractor</span><span lang="en">Exhaust</span></span>
+        <span class="equipo" data-e="deshu"><span lang="es">Deshumidificador</span><span lang="en">Dehumidifier</span></span>
+        <span class="equipo" data-e="co2">CO₂</span>
+      </div>
+    </div>
+  </div>
+  <div class="dia">
+    <div class="envase">
+      <span class="hora num" id="hora">13:40</span>
+      <div class="regla" aria-hidden="true">
+        <div class="pista"></div><div class="luzon" style="left:25%;width:75%"></div><div class="ahora" id="ahora"></div>
+        <div class="marcas"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+      </div>
+      <span class="fase"><span lang="es">Un día de vegetativo: luz de 6 a 24 h.</span><span lang="en">A vegetative day: lights on from 6 to 24 h.</span></span>
+    </div>
+  </div>
+</section>
+
+<main id="principal">
+<section class="sec demo" id="muestra" aria-labelledby="muestra-t">
+  <div class="envase">
+    <div class="intro">
+      <h2 id="muestra-t"><span lang="es">Mirá cómo decide.</span><span lang="en">Watch it decide.</span></h2>
+      <p><span lang="es">Es la web real del master, manejando un cuarto inventado. Provocá algo y mirá qué hace y por qué. Nada se guarda.</span><span lang="en">This is the master's real web app, running a made-up room. Stir something up and see what it does and why. Nothing is saved.</span></p>
+    </div>
+    <div class="escena">
+      <div>
+        <div class="vivo" id="vivo">
+          <div class="panel" id="p-temp" style="--c:#C25A12"></div>
+          <div class="panel" id="p-rh" style="--c:#2F6FB5"></div>
+          <div class="panel" id="p-vpd" style="--c:#0B7A56"></div>
+          <div class="panel" id="p-co2" style="--c:#7A4FB0"></div>
+        </div>
+        <p class="vivo-nota"><span lang="es">Los últimos diez minutos. El sombreado de color es una salida prendida; el ámbar, una lectura fuera de su banda.</span><span lang="en">The last ten minutes. Colored shading is an output switched on; amber, a reading outside its band.</span></p>
+        <div class="provocar">
+          <button type="button" data-orden="puerta"><span lang="es">Abrir la puerta 30 s</span><span lang="en">Open the door for 30 s</span>
+            <small><span lang="es">El CO₂ se va y el master vuelve a dosificar.</span><span lang="en">CO₂ escapes and the master doses again.</span></small></button>
+          <button type="button" data-orden="calor"><span lang="es">Calor afuera, +5 °C 15 min</span><span lang="en">Heat outside, +5 °C for 15 min</span>
+            <small><span lang="es">En unos minutos el master le baja la consigna al aire.</span><span lang="en">Within minutes the master lowers the AC setpoint.</span></small></button>
+          <button type="button" data-orden="regar"><span lang="es">Prender la bomba 1 min</span><span lang="en">Run the pump for 1 min</span>
+            <small><span lang="es">El sustrato mojado sube la humedad.</span><span lang="en">The wet substrate raises humidity.</span></small></button>
+          <button type="button" data-orden="deshu"><span lang="es">Deshumidificador 1 min, a mano</span><span lang="en">Dehumidifier 1 min, by hand</span>
+            <small><span lang="es">Después vuelve a mandar el higrostato.</span><span lang="en">Then the hygrostat takes over again.</span></small></button>
+          <button type="button" data-orden="presencia" aria-pressed="false"><span lang="es">Estoy en el cuarto</span><span lang="en">I'm in the room</span>
+            <small><span lang="es">El atajo corta el CO₂ 15 min.</span><span lang="en">The shortcut cuts CO₂ for 15 min.</span></small></button>
+        </div>
+        <div class="registro-cab">
+          <h3 class="sub"><span lang="es">Qué hizo y por qué</span><span lang="en">What it did and why</span></h3>
+          <span class="estado-sim" id="estado-sim"><span lang="es">En vivo</span><span lang="en">Live</span></span>
+        </div>
+        <ol class="registro" id="registro" aria-live="polite"></ol>
+      </div>
+      <figure class="lado" style="margin:0" aria-label="La web del master, simulada" data-aria-en="The master's web app, simulated">
+        <button class="boton chico borde soltar" type="button" id="soltar-muestra"><span lang="es">Listo</span><span lang="en">Done</span></button>
+        <div class="telefono"><iframe id="master" title="La web del master con un cuarto simulado" data-title-en="The master's web app running a simulated room" loading="eager"></iframe>
+          <button class="activar" type="button" id="activar-muestra"><span class="boton principal"><span lang="es">Tocá para probarla</span><span lang="en">Tap to try it</span></span></button></div>
+        <figcaption class="pie-tel"><span lang="es">La web del master, en vivo.</span><span lang="en">The master's web app, live.</span>
+          <a href="master.html" target="_blank" rel="noopener"><span lang="es">Abrir en pantalla completa</span><span lang="en">Open full screen</span></a></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec raro" id="distinto" aria-labelledby="raro-t" style="padding-top:0">
+  <div class="envase">
+    <div class="intro">
+      <h2 id="raro-t"><span lang="es">Lo que casi nadie hace.</span><span lang="en">What almost nobody does.</span></h2>
+      <p><span lang="es">Prender y apagar con un número lo hace cualquier controlador. Esto, no.</span><span lang="en">Any controller can switch things at a number. Not this.</span></p>
+    </div>
+    <div class="rarezas">
+      <article class="item grande">
+        <div>
+          <span class="n">01</span>
+          <h3><span lang="es">Maneja el aire acondicionado mirando las plantas.</span><span lang="en">It runs the air conditioner by watching the plants.</span></h3>
+          <p><span lang="es">El termostato del aire mide al lado del equipo, no en el canopy. Canopilot mira la temperatura de las plantas y le mueve la consigna por infrarrojo, de a 1 o 2 °C. Aprende qué consigna deja el cuarto en el objetivo, de día y de noche, y no vuelve a una que no mejoró. Sin abrir el equipo: el control remoto sigue andando.</span><span lang="en">The AC's thermostat measures next to the unit, not at the canopy. Canopilot watches the plants' temperature and moves the setpoint over infrared, 1 or 2 °C at a time. It learns which setpoint keeps the room on target, day and night, and does not go back to one that did not help. No need to open the unit: the remote still works.</span></p>
+          <p class="ir"><a class="mas" href="guias/armar-el-aire.html"><span lang="es">Cómo se arma el Aire</span><span lang="en">How to build the Aire</span></a></p>
+        </div>
+        <img src="figuras/aire.svg" alt="" width="400" height="300" loading="lazy">
+      </article>
+      <article class="item">
+        <span class="n">02</span>
+        <h3><span lang="es">Encuentra el idioma de tu aire.</span><span lang="en">It finds your AC’s language.</span></h3>
+        <p><span lang="es">No hace falta saber la marca: apuntás el LED, tocás Buscar y prueba un protocolo cada 8 segundos. Cuando el aire contesta, tocás ¡Ese!</span><span lang="en">You don’t need to know the brand: aim the LED, tap Search and it tries one protocol every 8 seconds. When the AC answers, tap That one!</span></p>
+      </article>
+      <article class="item">
+        <span class="n">03</span>
+        <h3><span lang="es">Desconfía de su sensor de CO₂.</span><span lang="en">It distrusts its own CO₂ sensor.</span></h3>
+        <p><span lang="es">Si el sensor repite el mismo número o salta a valores imposibles, deja de inyectar. Si el CO₂ sube con la válvula cerrada, te avisa que cierres la garrafa. Y la Potencia lleva su propio tope: de fábrica, la válvula no abre más de 2 minutos por hora, pase lo que pase en el master.</span><span lang="en">If the sensor repeats the same number or jumps to impossible values, it stops injecting. If CO₂ rises with the valve closed, it tells you to shut the tank. And the Power node has its own cap: from the factory, the valve opens no more than 2 minutes per hour, whatever happens in the master.</span></p>
+      </article>
+      <article class="item">
+        <span class="n">04</span>
+        <h3><span lang="es">La humedad sale del VPD.</span><span lang="en">Humidity comes from VPD.</span></h3>
+        <p><span lang="es">Le pedís el VPD de cada etapa y calcula la humedad objetivo con la temperatura de esa franja, de día y de noche.</span><span lang="en">You ask for each stage’s VPD and it works out the target humidity from that period’s temperature, day and night.</span></p>
+      </article>
+      <article class="item">
+        <span class="n">05</span>
+        <h3><span lang="es">De noche, la luz que se escapa se corta.</span><span lang="en">At night, stray light gets cut.</span></h3>
+        <p><span lang="es">Si el dimmer falla, las lámparas van al 100 % en plena noche. Si el sensor de luz lo ve, corta las lámparas hasta el día siguiente y te avisa. Viene activado de fábrica.</span><span lang="en">If the dimmer fails, the lamps go to 100 % in the middle of the night. If the light sensor sees it, it cuts the lamps until the next day and tells you. On from the factory.</span></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec lograr" id="lograr" aria-labelledby="lograr-t">
+  <div class="envase">
+    <div class="intro">
+      <h2 id="lograr-t"><span lang="es">¿Qué querés lograr?</span><span lang="en">What do you want to do?</span></h2>
+      <p><span lang="es">Tildá lo que quieras y te armamos el plan: qué nodos, qué piezas, cuánto sale y en qué orden. Podés empezar por una cosa y sumar el resto después.</span><span lang="en">Tick what you want and we put the plan together: which nodes, which parts, what it costs and in what order. Start with one thing and add the rest later.</span></p>
+    </div>
+    <div class="selector">
+      <fieldset class="metas" id="objetivos"><legend><span lang="es">Quiero…</span><span lang="en">I want to…</span></legend></fieldset>
+      <aside class="resumen" id="resumen" aria-live="polite"></aside>
+    </div>
+    <div class="plan" id="plan" hidden></div>
+    <div class="mas-lograr">
+      <details class="desplegable" id="costo"><summary><span lang="es">Cuánto sale cada cosa</span><span lang="en">What each thing costs</span></summary>
+        <p class="lead"><span lang="es">Un Clima: <span data-costo="clima"></span> en electrónica del nodo. La PC con Windows que ya tenés sirve de master y no suma: <span data-costo="pc"></span>. Un nodo de cada uno, con fuente y master, <span data-costo="conjunto"></span>.</span><span lang="en">A Climate sensor: <span data-costo="clima"></span> for the node's electronics. The Windows PC you already have can be the master and adds nothing: <span data-costo="pc"></span>. One of each node, with power supply and master, <span data-costo="conjunto"></span>.</span></p>
+        <div class="costos">
+          <div>
+            <h4><span lang="es">Por nodo</span><span lang="en">Per node</span></h4>
+            <ul>
+              <li><b><span lang="es">Clima</span><span lang="en">Climate sensor</span></b><span class="usd"><span data-costo="clima"></span></span>
+                <small><span lang="es">de un sensor a los de la instalación de referencia; con CO₂, el SCD41 suma <span data-costo="scd41"></span></span><span lang="en">from one sensor to the reference installation's set; with CO₂, the SCD41 adds <span data-costo="scd41"></span></span></small></li>
+              <li><b><span lang="es">Riego</span><span lang="en">Irrigation</span></b><span class="usd"><span data-costo="riego"></span></span></li>
+              <li><b><span lang="es">Potencia</span><span lang="en">Power node</span></b><span class="usd"><span data-costo="potencia"></span></span></li>
+              <li><b><span lang="es">Cámara</span><span lang="en">Camera</span></b><span class="usd"><span data-costo="camara"></span></span>
+                <small><span lang="es">la ESP32-CAM con su base; otras placas, más</span><span lang="en">an ESP32-CAM with its base; other boards cost more</span></small></li>
+            </ul>
+          </div>
+          <div>
+            <h4><span lang="es">Fuente y master</span><span lang="en">Power supply and master</span></h4>
+            <ul>
+              <li><b><span lang="es">Fuente de 5 V</span><span lang="en">5 V supply</span></b><span class="usd"><span data-costo="fuente5"></span></span>
+                <small><span lang="es">hasta 10 m, con cable de 0,5 mm² por polo; según cuántos nodos alimente</span><span lang="en">up to 10 m, with 0.5 mm² cable per pole; depending on how many nodes it feeds</span></small></li>
+              <li><b><span lang="es">Fuente de 12 V y un buck por nodo</span><span lang="en">12 V supply and a buck per node</span></b><span class="usd"><span data-costo="fuente12"></span></span>
+                <small><span lang="es">más de 10 m: el buck baja a 5 V en cada nodo. Fuente <span data-costo="fuente12sola"></span>, buck <span data-costo="buck"></span></span><span lang="en">over 10 m: the buck steps it down to 5 V at each node. Supply <span data-costo="fuente12sola"></span>, buck <span data-costo="buck"></span></span></small></li>
+              <li><b><span lang="es">Master ESP32-S3</span><span lang="en">ESP32-S3 master</span></b><span class="usd"><span data-costo="master"></span></span>
+                <small><span lang="es">o una PC con Windows o una Raspberry Pi que ya tengas: <span data-costo="pc"></span></span><span lang="en">or a Windows PC or Raspberry Pi you already have: <span data-costo="pc"></span></span></small></li>
+            </ul>
+            <p class="atajos"><a class="mas" data-repo="docs/HARDWARE.md#3-alimentación" data-repo-en="docs/HARDWARE.en.md#3-power-supply"><span lang="es">Qué fuente elegir</span><span lang="en">Which supply to pick</span></a></p>
+          </div>
+        </div>
+        <p class="nota-costos"><span lang="es">Sólo la electrónica: no entran las cargas (luces, extractores, bomba, válvulas), la alarma de CO₂ independiente, las cajas ni las herramientas.</span><span lang="en">Electronics only: loads (lights, fans, pump, valves), the independent CO₂ alarm, boxes and tools are not included.</span></p>
+      </details>
+      <details class="desplegable" id="dudas"><summary><span lang="es">Antes de empezar: cuatro preguntas</span><span lang="en">Before you start: four questions</span></summary>
+        <dl class="preguntas">
+          <div><dt><span lang="es">¿Necesito una cuenta de Canopilot?</span><span lang="en">Do I need a Canopilot account?</span></dt>
+            <dd><span lang="es">No hay cuenta de Canopilot. Usás la web del master en la red de tu casa.</span><span lang="en">There is no Canopilot account. Use the master's web app on your home network.</span></dd></div>
+          <div><dt><span lang="es">¿Puedo entrar desde afuera de casa?</span><span lang="en">Can I access it away from home?</span></dt>
+            <dd><span lang="es">Sólo por una VPN a tu red de casa. Los avisos de Telegram te llegan igual.</span><span lang="en">Only through a VPN to your home network. Telegram alerts still reach you.</span></dd></div>
+          <div><dt><span lang="es">¿El cuarto de la demo es real?</span><span lang="en">Is the demo room real?</span></dt>
+            <dd><span lang="es">El cuarto es inventado. La web del master es la real.</span><span lang="en">The room is made up. The master's web app is the real one.</span></dd></div>
+          <div><dt><span lang="es">¿Qué no hace?</span><span lang="en">What doesn't it do?</span></dt>
+            <dd><span lang="es">No mide caudal ni humedad del sustrato.</span><span lang="en">It does not measure flow rate or substrate moisture.</span> <a data-sitio="guias/que-no-hace.html"><span lang="es">Todos los límites</span><span lang="en">All the limits</span></a></dd></div>
+        </dl>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="nodos" aria-labelledby="nodos-t">
+  <div class="envase">
+    <div class="intro">
+      <h2 id="nodos-t"><span lang="es">Un nodo para cada cosa.</span><span lang="en">A node for each job.</span></h2>
+      <p><span lang="es">Cada nodo es una placa ESP32 chica que mide o acciona. Los de Clima, Potencia y Riego se graban desde el navegador y aparecen solos en el master. Sumás de a uno, cuando lo necesitás.</span><span lang="en">Each node is a small ESP32 board that measures or switches. Climate, Power and Irrigation are flashed from the browser and show up on the master by themselves. Add them one at a time, when you need them.</span></p>
+    </div>
+    <div class="estante" id="estante">
+      <article class="nodo" data-nodo="clima">
+        <div class="dibujo"><img src="figuras/clima.svg" alt="El nodo Clima: un tubo de PVC con el sensor de temperatura y humedad adentro y un cooler que le hace pasar aire, junto a la placa ESP32." data-alt-en="The Climate sensor node: a PVC tube with the temperature and humidity sensor inside and a fan pulling air through it, next to the ESP32 board." loading="lazy" width="400" height="300"></div>
+        <h3><span lang="es">Clima</span><span lang="en">Climate sensor</span> <span class="precio"><span data-costo="clima"></span></span></h3>
+        <p><span lang="es">Temperatura, humedad, presión, luz y CO₂ a la altura de las plantas. Detecta solo los sensores que tenga. Con CO₂, el sensor suma <span data-costo="scd41"></span>.</span><span lang="en">Temperature, humidity, pressure, light and CO₂ at canopy height. It detects whichever sensors are plugged in. With CO₂, the sensor adds <span data-costo="scd41"></span>.</span></p>
+        <span class="estado listo"><span lang="es">Listo para grabar</span><span lang="en">Ready to flash</span></span>
+        <details class="config"><summary><span lang="es">Después de grabar</span><span lang="en">After flashing</span></summary><ol>
+          <li><span lang="es">En el mismo paso de grabar le cargás la WiFi de tu casa, de 2,4 GHz.</span><span lang="en">While flashing, you also give it your home Wi-Fi, a 2.4 GHz one.</span></li>
+          <li><span lang="es">En el master, <b>Más → Configurar → Equipos</b>: aparece solo, con la etiqueta <b>Nuevo</b>. Tocá <b>Dar de alta</b>: los canales se nombran solos, como <code>clima1/sht4x_44/temp</code>.</span><span lang="en">On the master, <b>More → Configure → Devices</b>: it shows up by itself, tagged <b>New</b>. Tap <b>Add</b>: the channels name themselves, like <code>clima1/sht4x_44/temp</code>.</span></li>
+          <li><span lang="es">En <b>Control › Ambiente</b> elegí qué sensor manda. Con varios, un sensor virtual los promedia.</span><span lang="en">Under <b>Control › Climate</b>, pick which sensor is in charge. With several, a virtual sensor averages them.</span></li>
+          <li><span lang="es">Si querés afinar la humedad: frasco cerrado con sal apenas húmeda, que se queda en 75,3 %; dejá los sensores adentro de 8 a 12 h y anotá cuánto se corre cada uno.</span><span lang="en">To fine-tune humidity: a closed jar with barely damp salt sits at 75.3%; leave the sensors inside for 8 to 12 h and note how far off each one reads.</span></li>
+        </ol></details>
+        <div class="acciones"><button class="boton chico claro" type="button" data-grabar="clima"><span lang="es">Grabar</span><span lang="en">Flash</span></button><a class="mas" href="nodos/clima.html"><span lang="es">Cómo se arma</span><span lang="en">How to build it</span></a></div>
+      </article>
+      <article class="nodo" data-nodo="potencia">
+        <div class="dibujo"><img src="figuras/potencia.svg" alt="El nodo Potencia: una placa ESP32 con un módulo de ocho relés y otro de cuatro, en su caja con borneras." data-alt-en="The Power node: an ESP32 board with an eight-relay and a four-relay module, in its box with terminal blocks." loading="lazy" width="400" height="300"></div>
+        <h3><span lang="es">Potencia</span><span lang="en">Power node</span> <span class="precio"><span data-costo="potencia"></span></span></h3>
+        <p><span lang="es">Ocho salidas (doce en un devkit con módulos de relés) que prenden y apagan equipos, y cada una hace lo que le asignes: luces, deshumidificador, extracción, válvula de CO₂. También el dimmer de las luces y la puerta del cuarto.</span><span lang="en">Eight outputs (twelve on a devkit with relay modules) that switch devices on and off, each doing whatever you assign it: lights, dehumidifier, exhaust, CO₂ valve. Also light dimming and the room door.</span></p>
+        <span class="estado listo"><span lang="es">Listo para grabar</span><span lang="en">Ready to flash</span></span>
+        <details class="config"><summary><span lang="es">Después de grabar</span><span lang="en">After flashing</span></summary><ol>
+          <li><span lang="es">La Waveshare 8DI-8RO va por cable de red; las otras placas, por la WiFi de tu casa, de 2,4 GHz, que le cargás al grabar.</span><span lang="en">The Waveshare 8DI-8RO goes over a network cable; the other boards use your home Wi-Fi, a 2.4 GHz one, which you enter while flashing.</span></li>
+          <li><span lang="es">En el master, <b>Más → Configurar → Equipos</b>: aparece solo, con la etiqueta <b>Nuevo</b>. Tocá <b>Dar de alta</b> y dale a cada salida un nombre y un rol: Luz, Extractor, Deshumidificador, Válvula de CO₂, Ventilador, Calefactor, Humidificador o ninguno.</span><span lang="en">On the master, <b>More → Configure → Devices</b>: it shows up by itself, tagged <b>New</b>. Tap <b>Add</b> and give each output a name and a role: Light, Exhaust, Dehumidifier, CO₂ valve, Fan, Heater, Humidifier or none.</span></li>
+          <li><span lang="es">Sumá cada CH con una lámpara a la sección <b>Lámparas</b>: Canopilot les da corriente y el horario regula el brillo con «Luces dim».</span><span lang="en">Add each CH with a lamp to the <b>Lamps</b> section: Canopilot powers them and the schedule sets the brightness with «Luces dim».</span></li>
+          <li><span lang="es">Cableá sin energía y con las térmicas bajas. Después, en <b>Estado → Salidas</b>, prendé «Luces dim»: prenden las lámparas, de a una.</span><span lang="en">Wire it with the power off and the breakers down. Then, in <b>Status → Outputs</b>, switch «Luces dim» on: the lamps come on, one at a time.</span></li>
+        </ol></details>
+        <div class="acciones"><button class="boton chico claro" type="button" data-grabar="potencia"><span lang="es">Grabar</span><span lang="en">Flash</span></button><a class="mas" href="nodos/potencia.html"><span lang="es">Cómo se arma</span><span lang="en">How to build it</span></a></div>
+      </article>
+      <article class="nodo" data-nodo="riego">
+        <div class="dibujo"><img src="figuras/riego.svg" alt="El nodo Riego: una placa ESP32 con relés para la bomba y las válvulas de cada zona, y los flotantes del tanque." data-alt-en="The Irrigation node: an ESP32 board with relays for the pump and each zone's valve, and the reservoir floats." loading="lazy" width="400" height="300"></div>
+        <h3><span lang="es">Riego</span><span lang="en">Irrigation</span> <span class="precio"><span data-costo="riego"></span></span></h3>
+        <p><span lang="es">La bomba y hasta seis zonas (dos en la C3), con los flotantes del tanque que cortan si se queda sin agua. Todo opcional.</span><span lang="en">The pump and up to six zones (two on the C3), with reservoir floats that cut it off when it runs dry. All optional.</span></p>
+        <span class="estado pendiente"><span lang="es">Falta probarlo en hardware</span><span lang="en">Not yet tested on hardware</span></span>
+        <details class="config"><summary><span lang="es">Después de grabar</span><span lang="en">After flashing</span></summary><ol>
+          <li><span lang="es">En el mismo paso de grabar le cargás la WiFi de tu casa, de 2,4 GHz.</span><span lang="en">While flashing, you also give it your home Wi-Fi, a 2.4 GHz one.</span></li>
+          <li><span lang="es">En el master, <b>Más → Configurar → Equipos</b>: aparece solo, con la etiqueta <b>Nuevo</b>. Tocá <b>Dar de alta</b>: la bomba con rol Bomba y sólo las zonas que cableaste, de Zona 1 a Zona 6.</span><span lang="en">On the master, <b>More → Configure → Devices</b>: it shows up by itself, tagged <b>New</b>. Tap <b>Add</b>: the pump with role Pump and only the zones you wired, Zone 1 to Zone 6.</span></li>
+          <li><span lang="es">Con los flotantes del tanque: tildá <b>Flotantes instalados</b> en Avanzado de la tarjeta y probalos mojando y secando.</span><span lang="en">With the reservoir floats: tick <b>Flotantes instalados</b> (floats installed) under the card's Advanced, and test them wet and dry.</span></li>
+          <li><span lang="es">Antes del primer riego, en la web del nodo, poné <b>Zona max abierta</b>: en 0, como viene, no abre ninguna zona.</span><span lang="en">Before the first watering, set <b>Zona max abierta</b> (max zone open) on the node's web page: at 0, as it ships, no zone opens.</span></li>
+        </ol></details>
+        <div class="acciones"><button class="boton chico claro" type="button" data-grabar="riego"><span lang="es">Grabar</span><span lang="en">Flash</span></button><a class="mas" href="nodos/riego.html"><span lang="es">Cómo se arma</span><span lang="en">How to build it</span></a></div>
+      </article>
+      <article class="nodo" data-nodo="camara">
+        <div class="dibujo"><img src="figuras/camara.svg" alt="El nodo Cámara: una ESP32-CAM sobre su base de programación." data-alt-en="The Camera node: an ESP32-CAM on its programming base." loading="lazy" width="400" height="300"></div>
+        <h3><span lang="es">Cámara</span><span lang="en">Camera</span> <span class="precio"><span data-costo="camara"></span></span></h3>
+        <p><span lang="es">Una foto de la sala cuando la pedís desde el master, o programada. Sin video.</span><span lang="en">A photo of the room when you ask for it from the master, or on a schedule. No video.</span></p>
+        <span class="estado pendiente"><span lang="es">Falta probarlo en hardware</span><span lang="en">Not yet tested on hardware</span></span>
+        <details class="config"><summary><span lang="es">Después de grabar</span><span lang="en">After flashing</span></summary><ol>
+          <li><span lang="es">Se graba sobre su base USB (ESP32-CAM-MB), y en el mismo paso le cargás la WiFi de 2,4 GHz.</span><span lang="en">It is flashed on its USB base (ESP32-CAM-MB), and in the same step you give it your 2.4 GHz Wi-Fi.</span></li>
+          <li><span lang="es">Probala: <code>http://&lt;IP del nodo&gt;:8080/</code> en el celular muestra una foto.</span><span lang="en">Test it: <code>http://&lt;node IP&gt;:8080/</code> on your phone shows a photo.</span></li>
+          <li><span lang="es">En el master, <b>Más → Operar → Cámara → Agregar cámara</b>, con un nombre, su IP y el puerto 8080, y elegí cuántas fotos por día.</span><span lang="en">On the master, <b>More → Operate → Camera → Add camera</b>, with a name, its IP and port 8080, then choose how many photos per day.</span></li>
+        </ol></details>
+        <div class="acciones"><button class="boton chico claro" type="button" data-grabar="camara"><span lang="es">Grabar</span><span lang="en">Flash</span></button><a class="mas" href="nodos/camara.html"><span lang="es">Cómo se arma</span><span lang="en">How to build it</span></a></div>
+      </article>
+      <article class="nodo" data-nodo="aire">
+        <div class="dibujo"><img src="figuras/aire.svg" alt="El nodo Aire: una placa ESP32 con un LED infrarrojo apuntado al aire acondicionado." data-alt-en="The Aire node: an ESP32 board with an infrared LED aimed at the air conditioner." loading="lazy" width="400" height="300"></div>
+        <h3><span lang="es">Aire</span><span lang="en">Aire</span> <span class="precio"><span data-costo="aire"></span></span></h3>
+        <p><span lang="es">Manda la consigna a tu aire acondicionado por infrarrojo, como un control remoto, sin abrir el equipo.</span><span lang="en">It sends the setpoint to your air conditioner over infrared, like a remote control, without opening the unit.</span></p>
+        <span class="estado listo"><span lang="es">Listo para grabar</span><span lang="en">Ready to flash</span></span>
+        <div class="acciones"><button class="boton chico claro" type="button" data-grabar="aire"><span lang="es">Grabar</span><span lang="en">Flash</span></button><a class="mas" href="guias/armar-el-aire.html"><span lang="es">Cómo se arma</span><span lang="en">How to build it</span></a></div>
+      </article>
+      <article class="nodo" data-nodo="master">
+        <div class="dibujo"><img src="figuras/master.svg" alt="El master: una placa ESP32-S3, el que decide por el cuarto." data-alt-en="The master: an ESP32-S3 board, the one that decides for the room." loading="lazy" width="400" height="300"></div>
+        <h3>Master <span class="precio"><span lang="es">gratis en tu PC</span><span lang="en">free on your PC</span></span></h3>
+        <p><span lang="es">El que decide: fases, reglas, riego, datos y avisos por Telegram. Uno por cuarto, en una PC con Windows o una Raspberry Pi siempre prendidas (las dos se abren desde afuera de casa), o en un ESP32-S3.</span><span lang="en">The one that decides: phases, rules, irrigation, data and Telegram alerts. One per room, on an always-on Windows PC or Raspberry Pi (both open from outside home), or an ESP32-S3.</span></p>
+        <span class="estado listo"><span lang="es">Listo para instalar</span><span lang="en">Ready to install</span></span>
+        <div class="acciones"><button class="boton chico claro" type="button" data-grabar="master"><span lang="es">Instalar</span><span lang="en">Install</span></button><a class="mas" data-sitio="guias/armar-el-master.html"><span lang="es">Cómo se instala</span><span lang="en">How to install it</span></a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="primero" aria-labelledby="primero-t" style="padding-top:0">
+  <div class="envase">
+    <div class="intro apilada">
+      <h2 id="primero-t"><span lang="es">Tu primer Clima, de la mesa al cuarto.</span><span lang="en">Your first Climate sensor, from bench to room.</span></h2>
+      <p><span lang="es">No hace falta saber electrónica. Empezás en la mesa, por USB, y cada paso termina en algo que podés comprobar. El siguiente puede esperar.</span><span lang="en">No electronics experience needed. You start on the bench, over USB, and each step ends in something you can check. The next one can wait.</span></p>
+    </div>
+    <ol class="pasos">
+      <li class="paso"><b><span lang="es">Conseguí las piezas</span><span lang="en">Get the parts</span></b><p><span lang="es">Una placa ESP32 DevKit, un sensor SHT3x o SHT4x y cables Dupont.</span><span lang="en">An ESP32 DevKit board, an SHT3x or SHT4x sensor and Dupont wires.</span></p><a class="t" data-sitio="guias/recorrido-clima-y-avisos.html#2-qué-necesitás" data-sitio-en="guias/recorrido-clima-y-avisos.en.html#2-what-you-need"><span data-costo="clima"></span></a></li>
+      <li class="paso"><b><span lang="es">Grabalo desde el navegador</span><span lang="en">Flash it from the browser</span></b><p><span lang="es">La placa sola, por USB: elegís el puerto y tocás Conectar. En el mismo paso le pasás tu WiFi.</span><span lang="en">The board alone, over USB: pick the port and tap Connect. In the same step you give it your Wi-Fi.</span></p><button class="t mas" type="button" data-grabar="clima"><span lang="es">Grabar el Clima</span><span lang="en">Flash the Climate sensor</span></button></li>
+      <li class="paso"><b><span lang="es">Conectá el sensor</span><span lang="en">Connect the sensor</span></b><p><span lang="es">Con la placa apagada, cuatro cables. Ves temperatura y humedad en su web, desde el celular.</span><span lang="en">With the board off, four wires. You see temperature and humidity on its web page, from your phone.</span></p><a class="t" data-sitio="guias/armar-el-clima.html#etapa-3--los-sensores-i²c" data-sitio-en="guias/armar-el-clima.en.html#stage-3--the-i²c-sensors"><span lang="es">Cómo se conecta</span><span lang="en">How to wire it</span></a></li>
+      <li class="paso"><b><span lang="es">Sumalo al master</span><span lang="en">Add it to the master</span></b><p><span lang="es">Instalás el master en una PC con Windows o una Raspberry Pi que ya tengas y te llegan los avisos por Telegram.</span><span lang="en">Install the master on a Windows PC or Raspberry Pi you already have and get alerts on Telegram.</span></p><a class="t" data-sitio="guias/armar-el-master.html"><span lang="es">Instalar el master</span><span lang="en">Install the master</span></a></li>
+      <li class="paso"><b><span lang="es">Llevalo al cuarto</span><span lang="en">Move it into the room</span></b><p><span lang="es">Cuando quieras: tubo, cooler y fuente de 5 V, a la altura de las plantas. Ahí dejás los Dupont y soldás o usás borneras.</span><span lang="en">Whenever you like: tube, fan and 5 V supply, at canopy height. That's where Dupont gives way to soldering or terminal blocks.</span></p><a class="t" href="nodos/clima.html#tubo"><span lang="es">El armado, en 3D</span><span lang="en">The build, in 3D</span></a></li>
+    </ol>
+    <div class="empezar">
+      <a class="boton claro" data-sitio="guias/recorrido-clima-y-avisos.html"><span lang="es">Seguí la guía del primer Clima</span><span lang="en">Follow the first Climate sensor guide</span></a>
+      <p><span lang="es">Paso a paso, con la lista de compras, las lecciones que hacen falta y cómo comprobar cada etapa.</span><span lang="en">Step by step, with the shopping list, the lessons you need and how to check each stage.</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec noche" id="seguridad" aria-labelledby="noche-t">
+  <div class="envase">
+    <div class="intro apilada centro">
+      <h2 id="noche-t"><span lang="es">Mientras dormís, sigue mirando.</span><span lang="en">While you sleep, it keeps watch.</span></h2>
+      <p><span lang="es">Le decís el objetivo de cada etapa y las reglas que quieras. El master las sigue cada segundo y anota cada cosa que hace, con su motivo.</span><span lang="en">You give it each stage's targets and any rules you want. The master follows them every second and logs everything it does, with the reason.</span></p>
+    </div>
+    <div class="reglas">
+      <div class="regla-c"><p class="si"><span lang="es">si la humedad pasa la banda</span><span lang="en">if humidity goes above the band</span></p><p class="entonces"><span lang="es">prende el deshumidificador hasta volver a ella.</span><span lang="en">it runs the dehumidifier until it's back.</span></p><p class="porque"><span lang="es">Cada etapa tiene su objetivo y su banda, de día y de noche.</span><span lang="en">Each stage has its target and band, for day and night.</span></p></div>
+      <div class="regla-c"><p class="si"><span lang="es">si se abre la puerta</span><span lang="en">if the door opens</span></p><p class="entonces"><span lang="es">corta el CO₂ o prende la extracción, lo que le pidas.</span><span lang="en">it cuts CO₂ or runs the exhaust, whatever you ask.</span></p><p class="porque"><span lang="es">Un switch en la puerta, conectado a la Potencia, y una regla Cuando / Si / Hacer.</span><span lang="en">A switch on the door, wired to the Power node, and a When / If / Do rule.</span></p></div>
+      <div class="regla-c"><p class="si"><span lang="es">si el master se cae</span><span lang="en">if the master goes down</span></p><p class="entonces"><span lang="es">a los 3 min cada nodo Canopilot con salidas repite, de a 15 min, lo que hizo ayer y anteayer a esa hora.</span><span lang="en">after 3 min each Canopilot node with outputs repeats, 15 minutes at a time, what it did yesterday and the day before at that hour.</span></p><p class="porque"><span lang="es">A ciegas, sin mirar sensores. Y la válvula de CO₂ queda cerrada, siempre.</span><span lang="en">Blind, without reading sensors. And the CO₂ valve stays closed, always.</span></p></div>
+    </div>
+    <div class="honesto">
+      <span class="ic" aria-hidden="true">!</span>
+      <div>
+        <b><span lang="es">Canopilot no es un dispositivo de seguridad.</span><span lang="en">Canopilot is not a safety device.</span></b>
+        <p><span lang="es">Puede manejar 220 V y una válvula de CO₂ en un cuarto donde entra gente. Con inyección de CO₂ hace falta una alarma de CO₂ independiente, con su propio sensor y cableada en serie con la válvula, además de la llave manual de la garrafa. Los relés van en caja cerrada, con térmica y diferencial; si nunca cableaste 220 V, lo hace un electricista matriculado.</span><span lang="en">It can switch mains power and a CO₂ valve in a room people walk into. CO₂ injection needs an independent CO₂ alarm with its own sensor, wired in series with the valve, plus the manual shut-off on the cylinder. Relays go in a closed box, behind a breaker and an RCD; if you have never wired mains, a licensed electrician does it.</span></p>
+        <p class="enlaces"><a data-repo="README.md#seguridad" data-repo-en="README.en.md#safety"><span lang="es">Qué cubre el software y qué no</span><span lang="en">What the software covers and what it doesn't</span></a>
+          <a data-sitio="aprender/00-seguridad.html"><span lang="es">220 V, térmica, diferencial y CO₂</span><span lang="en">Mains, breakers, RCDs and CO₂</span></a>
+          <a data-sitio="guias/alarma-co2.html"><span lang="es">La alarma de CO₂</span><span lang="en">The CO₂ alarm</span></a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec casa" id="como" aria-labelledby="casa-t">
+  <div class="envase">
+    <div class="intro">
+      <h2 id="casa-t"><span lang="es">Todo queda en tu casa.</span><span lang="en">Everything stays at home.</span></h2>
+      <p><span lang="es">No hay nube, ni cuenta, ni suscripción. Si se corta internet, el cuarto sigue igual; sólo dejan de llegar los avisos de Telegram.</span><span lang="en">No cloud, no account, no subscription. If the internet goes down the room carries on; only the Telegram alerts stop.</span></p>
+    </div>
+    <div class="columnas">
+      <div class="col"><h3><span lang="es">Decide el master</span><span lang="en">The master decides</span></h3><p><span lang="es">Humedad, temperatura, VPD y CO₂ con objetivo y banda de día y de noche por fase, y tus reglas desde su web.</span><span lang="en">Humidity, temperature, VPD and CO₂ with day and night targets and bands per phase, plus your rules from its web app.</span></p></div>
+      <div class="col"><h3><span lang="es">Tus datos son tuyos</span><span lang="en">Your data is yours</span></h3><p><span lang="es">Un CSV por día con cada lectura y cada acción con su causa. Lo abrís en una planilla.</span><span lang="en">One CSV per day with every reading, and every action with its cause. Open it in a spreadsheet.</span></p></div>
+      <div class="col"><h3><span lang="es">Código abierto</span><span lang="en">Open source</span></h3><p><span lang="es">GPL-3.0. La lógica es C++17 puro: corre igual en el ESP32, en la PC y en los más de 1400 tests.</span><span lang="en">GPL-3.0. The logic is plain C++17: it runs the same on the ESP32, on a PC and in the 1400+ tests.</span></p></div>
+      <div class="col"><h3><span lang="es">Con lo que ya tenés</span><span lang="en">With what you have</span></h3><p><span lang="es">Usa relés y sensores de otras marcas: ESPHome, Shelly Gen2 y Tasmota por la red, sin reflashear; Zigbee con el master de PC.</span><span lang="en">It uses other brands' relays and sensors: ESPHome, Shelly Gen2 and Tasmota over the network, without reflashing; Zigbee with the PC master.</span></p></div>
+    </div>
+    <div class="compat"><em><span lang="es">Funciona con</span><span lang="en">Works with</span></em><span>ESPHome</span><span>Shelly Gen2</span><span>Tasmota</span><span>Zigbee2MQTT</span><span>Telegram</span></div>
+    <p class="limite"><span lang="es">Un límite: los equipos de otras marcas no tienen el respaldo de los nodos propios. Si se cae el master quedan como estaban, salvo un Shelly de riego, que se apaga solo.</span><span lang="en">One limit: other brands' devices don't have the Canopilot nodes' backup. If the master goes down they stay as they were, except a Shelly used for irrigation, which turns itself off.</span></p>
+    <details class="desplegable"><summary><span lang="es">Probalo en tu compu</span><span lang="en">Try it on your computer</span></summary>
+      <p><span lang="es">El mismo cuarto simulado, con el master de verdad compilado para la PC. Hace falta bash y g++ (en Windows, Git Bash y MinGW-w64).</span><span lang="en">The same simulated room, with the real master built for a PC. You need bash and g++ (on Windows, Git Bash and MinGW-w64).</span></p>
+      <div class="cmd"><pre>bash sim/build.sh &amp;&amp; bash sim/vivo.sh</pre><button class="boton chico borde" type="button" data-copiar><span lang="es">Copiar</span><span lang="en">Copy</span></button></div>
+    </details>
+  </div>
+</section>
+
+<section class="sec aprender" id="aprender" aria-labelledby="aprender-t" style="padding-top:0">
+  <div class="envase">
+    <div class="intro apilada">
+      <h2 id="aprender-t"><span lang="es">Aprendé desde cero.</span><span lang="en">Learn from scratch.</span></h2>
+      <p><span lang="es">Los recorridos te llevan de cero a que anda, uno por cada cosa que querés lograr. Las lecciones explican el porqué, en orden y empezando por la seguridad.</span><span lang="en">Walkthroughs take you from zero to working, one for each thing you want to do. Lessons explain the why, in order, starting with safety.</span></p>
+    </div>
+    <div class="dos">
+      <div>
+        <h3 class="sub"><span lang="es">Recorridos</span><span lang="en">Walkthroughs</span></h3>
+        <ol class="lista" id="recorridos">
+          <li><a data-sitio="guias/recorrido-clima-y-avisos.html"><span class="n">1</span><span><b><span lang="es">¿Cómo veo la temperatura y la humedad, y recibo avisos?</span><span lang="en">How do I see temperature and humidity, and get alerts?</span></b><small><span lang="es">El master, un Clima y Telegram: el camino principal.</span><span lang="en">The master, a Climate sensor and Telegram: the main path.</span></small></span></a></li>
+          <li><a data-sitio="guias/recorrido-humedad.html"><span class="n">2</span><span><b><span lang="es">¿Cómo controlo la humedad?</span><span lang="en">How do I control humidity?</span></b><small><span lang="es">La primera salida y el primer objetivo: el deshumidificador.</span><span lang="en">The first output and the first target: the dehumidifier.</span></small></span></a></li>
+          <li><a data-sitio="guias/recorrido-temperatura.html"><span class="n">3</span><span><b><span lang="es">¿Cómo controlo la temperatura?</span><span lang="en">How do I control temperature?</span></b><small><span lang="es">Calefactor y extractor, con la temperatura de la fase.</span><span lang="en">Heater and exhaust fan, with the phase temperature.</span></small></span></a></li>
+          <li><a data-sitio="guias/recorrido-riego.html"><span class="n">4</span><span><b><span lang="es">¿Cómo riego una zona?</span><span lang="en">How do I water a zone?</span></b><small><span lang="es">La bomba y una válvula por zona.</span><span lang="en">The pump and one valve per zone.</span></small></span></a></li>
+          <li><a data-sitio="guias/recorrido-co2.html"><span class="n">5</span><span><b><span lang="es">¿Cómo sumo CO₂?</span><span lang="en">How do I add CO₂?</span></b><small><span lang="es">El sensor del Clima, su alarma, la electroválvula y la garrafa.</span><span lang="en">The Climate sensor's CO₂ sensor, its alarm, the solenoid valve and the cylinder.</span></small></span></a></li>
+        </ol>
+        <details class="desplegable"><summary><span lang="es">Cinco recorridos más</span><span lang="en">Five more walkthroughs</span></summary>
+          <ol class="lista">
+            <li><a data-sitio="guias/recorrido-luces.html"><span class="n">6</span><span><b><span lang="es">¿Cómo manejo las luces?</span><span lang="en">How do I run the lights?</span></b><small><span lang="es">El horario de la fase y el dimmer.</span><span lang="en">The phase schedule and dimming.</span></small></span></a></li>
+            <li><a data-sitio="guias/recorrido-camara.html"><span class="n">7</span><span><b><span lang="es">¿Cómo veo el cuarto con una cámara?</span><span lang="en">How do I see the room with a camera?</span></b><small><span lang="es">Fotos a pedido y programadas.</span><span lang="en">Photos on demand and on a schedule.</span></small></span></a></li>
+            <li><a data-sitio="guias/usar-reglas.html"><span class="n">8</span><span><b><span lang="es">¿Cómo armo una regla?</span><span lang="en">How do I set up a rule?</span></b><small><span lang="es">Cuando, Si y Hacer, con una prueba en el simulador.</span><span lang="en">When, If and Do, with a simulator test.</span></small></span></a></li>
+            <li><a data-sitio="guias/usar-atajos.html"><span class="n">9</span><span><b><span lang="es">¿Cómo freno todo cuando entro al cuarto?</span><span lang="en">How do I stop everything when I walk in?</span></b><small><span lang="es">El atajo «Estoy en el cuarto».</span><span lang="en">The “I'm in the room” shortcut.</span></small></span></a></li>
+            <li><a data-sitio="guias/cortes-de-luz-y-wifi.html"><span class="n">10</span><span><b><span lang="es">¿Qué pasa si se corta la luz o la WiFi?</span><span lang="en">What happens if the power or Wi-Fi goes out?</span></b><small><span lang="es">El respaldo de los nodos y la vuelta del master.</span><span lang="en">Node backup and the master's return.</span></small></span></a></li>
+          </ol>
+        </details>
+      </div>
+      <div>
+        <h3 class="sub"><span lang="es">Lecciones</span><span lang="en">Lessons</span></h3>
+        <ol class="lista">
+          <li><a data-sitio="aprender/00-seguridad.html"><span class="n">00</span><span><b><span lang="es">Seguridad</span><span lang="en">Safety</span></b><small><span lang="es">220 V, térmica, diferencial y CO₂: antes de empezar.</span><span lang="en">Mains, breakers, RCDs and CO₂: before you start.</span></small></span></a></li>
+          <li><a data-sitio="aprender/01-leer-un-esquema.html"><span class="n">01</span><span><b><span lang="es">Leer un esquema</span><span lang="en">Reading a schematic</span></b><small><span lang="es">Para seguir el esquema y el PINOUT de cada nodo.</span><span lang="en">To follow each node's schematic and PINOUT.</span></small></span></a></li>
+          <li><a data-sitio="aprender/02-tension-corriente-gnd.html"><span class="n">02</span><span><b><span lang="es">Tensión, corriente y GND común</span><span lang="en">Voltage, current and common ground</span></b><small><span lang="es">Para alimentar los nodos.</span><span lang="en">To power the nodes.</span></small></span></a></li>
+          <li><a data-sitio="aprender/03-5v-y-3v3.html"><span class="n">03</span><span><b><span lang="es">5 V y 3,3 V</span><span lang="en">5 V and 3.3 V</span></b><small><span lang="es">Para conectar sensores sin romper nada.</span><span lang="en">To wire sensors without breaking anything.</span></small></span></a></li>
+          <li><a data-sitio="aprender/04-multimetro.html"><span class="n">04</span><span><b><span lang="es">Multímetro</span><span lang="en">The multimeter</span></b><small><span lang="es">Para la prueba de banco de cada nodo.</span><span lang="en">For every node's bench test.</span></small></span></a></li>
+        </ol>
+        <details class="desplegable"><summary><span lang="es">Diez lecciones más</span><span lang="en">Ten more lessons</span></summary>
+          <ol class="lista">
+            <li><a data-sitio="aprender/05-soldar.html"><span class="n">05</span><span><b><span lang="es">Soldar</span><span lang="en">Soldering</span></b><small><span lang="es">Para armar las cajas.</span><span lang="en">To build the boxes.</span></small></span></a></li>
+            <li><a data-sitio="aprender/06-gpio-pull-ups.html"><span class="n">06</span><span><b><span lang="es">GPIO, pull-up y pull-down</span><span lang="en">GPIO, pull-ups and pull-downs</span></b><small><span lang="es">La puerta y los flotantes.</span><span lang="en">The door and the floats.</span></small></span></a></li>
+            <li><a data-sitio="aprender/07-reles.html"><span class="n">07</span><span><b><span lang="es">Relés</span><span lang="en">Relays</span></b><small><span lang="es">La Potencia y el Riego.</span><span lang="en">The Power and Irrigation nodes.</span></small></span></a></li>
+            <li><a data-sitio="aprender/08-buses.html"><span class="n">08</span><span><b><span lang="es">Buses: I²C, DHT y UART</span><span lang="en">Buses: I²C, DHT and UART</span></b><small><span lang="es">El Clima, con su sensor de CO₂.</span><span lang="en">The Climate sensor, with its CO₂ sensor.</span></small></span></a></li>
+            <li><a data-sitio="aprender/10-grabar-y-logs.html"><span class="n">10</span><span><b><span lang="es">Grabar y leer logs</span><span lang="en">Flashing and reading logs</span></b><small><span lang="es">Para grabar cada nodo.</span><span lang="en">To flash every node.</span></small></span></a></li>
+            <li><a data-sitio="aprender/11-sensores.html"><span class="n">11</span><span><b><span lang="es">Sensores</span><span lang="en">Sensors</span></b><small><span lang="es">Qué miden de verdad y cuándo confiar.</span><span lang="en">What they really measure and when to trust them.</span></small></span></a></li>
+            <li><a data-sitio="aprender/12-diagnosticar.html"><span class="n">12</span><span><b><span lang="es">Diagnosticar</span><span lang="en">Troubleshooting</span></b><small><span lang="es">Cuando algo no anda.</span><span lang="en">When something doesn't work.</span></small></span></a></li>
+            <li><a data-sitio="aprender/13-web-del-master.html"><span class="n">13</span><span><b><span lang="es">La web del master, primeros pasos</span><span lang="en">The master's web app, first steps</span></b><small><span lang="es">Sumar cada nodo y recibir los avisos.</span><span lang="en">Adding each node and getting alerts.</span></small></span></a></li>
+            <li><a data-sitio="aprender/14-unir-cables.html"><span class="n">14</span><span><b><span lang="es">Unir cables</span><span lang="en">Joining wires</span></b><small><span lang="es">Pasar de la mesa a la caja.</span><span lang="en">Going from the bench to the box.</span></small></span></a></li>
+            <li><a data-sitio="aprender/15-garrafa-regulador-caudal.html"><span class="n">15</span><span><b><span lang="es">Garrafa, regulador y caudal</span><span lang="en">Cylinder, regulator and flow</span></b><small><span lang="es">Antes de conectar la garrafa.</span><span lang="en">Before connecting the cylinder.</span></small></span></a></li>
+          </ol>
+        </details>
+      </div>
+    </div>
+    <p class="atajos mas-aprender">
+      <a class="mas" data-sitio="guias/README.html"><span lang="es">Todas las guías</span><span lang="en">All guides</span></a>
+      <a class="mas" data-sitio="guias/que-comprar.html"><span lang="es">Qué comprar y qué evitar</span><span lang="en">What to buy and what to avoid</span></a>
+      <a class="mas" data-sitio="guias/que-pedirle-al-electricista.html"><span lang="es">Qué pedirle al electricista</span><span lang="en">What to ask the electrician</span></a>
+      <a class="mas" data-sitio="aprender/glosario.html"><span lang="es">Glosario</span><span lang="en">Glossary</span></a>
+      <a class="mas" data-sitio="FAQ.html"><span lang="es">Preguntas frecuentes</span><span lang="en">FAQ</span></a>
+    </p>
+  </div>
+</section>
+</main>
+
+<dialog class="grabar" id="grabar" aria-labelledby="grabar-t">
+  <form method="dialog">
+    <h3 id="grabar-t"><span lang="es">Grabar</span><span lang="en">Flash</span> <span data-nodo></span></h3>
+    <div class="lista-n" data-lista hidden></div>
+    <div data-grabado>
+    <p class="bajo"><span lang="es">Desde el navegador, sin instalar nada: el firmware sale de esta página y la WiFi la cargás al final, por el mismo cable. La ventana del grabador está en inglés: acá van sus botones tal cual.</span><span lang="en">Straight from the browser, nothing to install: the firmware comes from this page and you enter the Wi-Fi at the end, over the same cable.</span></p>
+    <fieldset><legend><span lang="es">Placa</span><span lang="en">Board</span></legend><div class="opciones" data-placas></div></fieldset>
+    <div data-flasheo>
+    <ol>
+      <li><span lang="es">Enchufá la placa a esta compu con un cable USB <b>de datos</b>: muchos cables de cargar el celular no los traen y la compu no la ve.</span><span lang="en">Plug the board into this computer with a USB <b>data</b> cable: many phone charging cables lack the data wires and the computer won't see it.</span><span data-cam hidden> <span lang="es">La ESP32-CAM, encajada en su base ESP32-CAM-MB.</span><span lang="en">The ESP32-CAM, seated on its ESP32-CAM-MB base.</span></span></li>
+      <li><span lang="es">Tocá Conectar y elegí su puerto en la lista del navegador: suele decir CP210x, CH340 o USB JTAG. Si la lista está vacía, probá con otro cable.</span><span lang="en">Tap Connect and pick its port in the browser's list: it usually says CP210x, CH340 or USB JTAG. If the list is empty, try another cable.</span></li>
+      <li><span lang="es">Tocá «Install» y confirmá. Si dice que no pudo conectar, mantené apretado el botón BOOT de la placa, tocá Conectar de nuevo y soltalo cuando empiece a grabar.</span><span lang="en">Tap «Install» and confirm. If it says it couldn't connect, hold the board's BOOT button, tap Connect again and let go once it starts flashing.</span><span data-solo="c3" hidden> <span lang="es">En el C3 SuperMini: desenchufala, volvé a enchufarla con BOOT apretado y soltalo.</span><span lang="en">On the C3 SuperMini: unplug it, plug it back in while holding BOOT, then let go.</span></span></li>
+      <li><span lang="es">Graba en uno o dos minutos: no la desenchufes hasta que diga «Installation complete!».</span><span lang="en">It takes a minute or two: don't unplug it until it says «Installation complete!».</span></li>
+      <li><span data-wifi><span lang="es">Después pide la WiFi («Configure Wi-Fi»): elegí la de tu casa, que sea de 2,4 GHz, poné la clave y esperá «Device connected to the network!». Va a aparecer en tu master, en Equipos: la das de alta ahí.</span><span lang="en">Then it asks for the Wi-Fi («Configure Wi-Fi»): pick your home network, a 2.4 GHz one, enter the password and wait for «Device connected to the network!». It will show up on your master, under Devices: you add it there.</span></span><span data-solo="s3w" hidden><span lang="es">No usa WiFi: desenchufá el USB, conectale el cable de red y la fuente de 12 o 24 V. Toma la IP de tu router y aparece en tu master, en Equipos: la das de alta ahí.</span><span lang="en">It doesn't use Wi-Fi: unplug the USB, connect the network cable and the 12 or 24 V supply. It gets its IP from your router and shows up on your master, under Devices: you add it there.</span></span></li>
+    </ol>
+    <p class="req" data-rescate><span lang="es">Si te salteaste la WiFi o un día deja de conectar, la placa arma su propia red, «cp-…», con la clave <code>canopilot</code>: conectate desde el celular y elegí tu WiFi. O volvé acá: Conectar → «Change Wi-Fi». No trae clave para actualizarla por WiFi: en tu red, cualquiera podría. Le ponés la tuya la primera vez que la actualizás con tu receta.</span><span lang="en">If you skipped the Wi-Fi or it stops connecting one day, the board starts its own network, «cp-…», with the password <code>canopilot</code>: join it from your phone and pick your Wi-Fi. Or come back here: Connect → «Change Wi-Fi». It has no password for updates over Wi-Fi: on your network, anyone could update it. It gets yours the first time you update it with your own recipe.</span></p>
+    <p class="req"><span lang="es">Necesita Chrome, Edge o Firefox 151 o más nuevo, en una compu: desde el celular no se puede.</span><span lang="en">Needs Chrome, Edge or Firefox 151 or newer, on a computer: it can't be done from a phone.</span></p>
+    </div>
+    <p class="todavia" data-aviso="pc" hidden><b><span lang="es">En una PC no se graba: se instala.</span><span lang="en">A PC isn't flashed: you install it.</span></b> <span lang="es">El master para Windows queda andando solo, como una tarea de Windows.</span><span lang="en">The master for Windows keeps running on its own, as a Windows task.</span>
+      <a data-guia><span lang="es">Cómo instalarlo</span><span lang="en">How to install it</span></a></p>
+    <p class="todavia" data-aviso="pi" hidden><b><span lang="es">En una Raspberry Pi no se graba: se instala.</span><span lang="en">A Raspberry Pi isn't flashed: you install it.</span></b> <span lang="es">El master para Linux queda andando solo, y con Tailscale lo abrís desde afuera de casa.</span><span lang="en">The master for Linux keeps running on its own, and with Tailscale you open it from outside home.</span>
+      <a data-guia><span lang="es">Cómo instalarlo</span><span lang="en">How to install it</span></a></p>
+    <p class="todavia" data-aviso="sin-firmware" hidden><b><span lang="es">Éste todavía no se graba desde acá.</span><span lang="en">This one can't be flashed from here yet.</span></b>
+      <span lang="es">Mientras, se graba con ESPHome:</span><span lang="en">Meanwhile, flash it with ESPHome:</span>
+      <a data-guia><span lang="es">la guía, paso a paso</span><span lang="en">the guide, step by step</span></a></p>
+    <p class="todavia" data-aviso="sin-navegador" hidden><b><span lang="es">Este navegador no puede grabar.</span><span lang="en">This browser can't flash.</span></b> <span lang="es">Abrí esta página en Chrome, Edge o Firefox 151 o más nuevo, en una compu (en el celular no anda), o grabala con ESPHome:</span><span lang="en">Open this page in Chrome, Edge or Firefox 151 or newer, on a computer (it doesn't work on phones), or flash it with ESPHome:</span> <a data-guia><span lang="es">la guía, paso a paso</span><span lang="en">the guide, step by step</span></a></p>
+    <p class="todavia" data-aviso="sin-grabador" hidden><b><span lang="es">No pude cargar el grabador.</span><span lang="en">The flasher didn't load.</span></b> <span lang="es">Revisá la conexión a internet y volvé a abrir esta ventana.</span><span lang="en">Check your internet connection and open this window again.</span></p>
+    </div>
+    <div class="despues" data-despues hidden>
+      <p><b><span lang="es">¿Llegó a «Installation complete!» y a «Device connected to the network!»?</span><span lang="en">Did it reach «Installation complete!» and «Device connected to the network!»?</span></b> <span lang="es">Va a aparecer en tu master, en Equipos: la das de alta ahí, con su cuarto y un nombre corto.</span><span lang="en">It will show up on your master, under Devices: you add it there, with its room and a short name.</span>
+        <a data-sitio="aprender/13-web-del-master.html"><span lang="es">Qué es darla de alta</span><span lang="en">What adding it means</span></a></p>
+      <p><span lang="es">¿Se cortó antes? Tocá «Grabar de nuevo». Si dice que no pudo conectar, mantené apretado BOOT mientras tocás Conectar.</span><span lang="en">Did it stop before that? Tap «Flash again». If it says it couldn't connect, hold BOOT while you tap Connect.</span></p>
+    </div>
+    <div class="acciones">
+      <button class="boton borde" value="cerrar"><span lang="es">Cerrar</span><span lang="en">Close</span></button>
+      <button class="boton borde" type="button" data-otra-vez hidden><span lang="es">Grabar de nuevo</span><span lang="en">Flash again</span></button>
+      <button class="boton claro" type="button" data-siguiente hidden><span lang="es">Siguiente:</span><span lang="en">Next:</span> <span data-sig></span></button>
+      <button class="boton claro" type="button" data-conectar><span lang="es">Conectar</span><span lang="en">Connect</span></button>
+      <esp-web-install-button hidden><button class="boton claro" type="button" slot="activate"><span lang="es">Conectar</span><span lang="en">Connect</span></button></esp-web-install-button>
+    </div>
+  </form>
+</dialog>
+
+<footer class="pie">
+  <div class="envase">
+    <div>
+      <a class="marca" href="#"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="none" stroke="#7FD3A8" stroke-width="2"/><path d="M17 27c0-7 0-11 0-15M17 15c-5-1-8-4-8-8 4 0 7 3 8 8zm0 4c4-1 7-3 8-7-4 0-7 2-8 7z" fill="#7FD3A8" stroke="#7FD3A8" stroke-width="1.5" stroke-linejoin="round"/></svg>Canopilot</a>
+      <p><span lang="es">Controlador libre para cuartos de cultivo indoor. GPL-3.0 · © 2026 cogordium.</span><span lang="en">Free controller for indoor grow rooms. GPL-3.0 · © 2026 cogordium.</span></p>
+      <p><span lang="es">La demo corre entera en tu navegador: los números son inventados.</span><span lang="en">The demo runs entirely in your browser: the numbers are made up.</span></p>
+    </div>
+    <div><h4><span lang="es">Empezar</span><span lang="en">Start</span></h4>
+      <a data-sitio="guias/recorrido-clima-y-avisos.html"><span lang="es">Primer Clima</span><span lang="en">First Climate sensor</span></a>
+      <a data-sitio="guias/armar-el-master.html"><span lang="es">Instalar el master</span><span lang="en">Install the master</span></a>
+      <a data-sitio="guias/checklist-puesta-en-marcha.html"><span lang="es">Puesta en marcha</span><span lang="en">Commissioning</span></a></div>
+    <div><h4><span lang="es">Aprender</span><span lang="en">Learn</span></h4>
+      <a data-sitio="aprender/README.html"><span lang="es">Lecciones</span><span lang="en">Lessons</span></a>
+      <a data-sitio="guias/README.html"><span lang="es">Guías</span><span lang="en">Guides</span></a>
+      <a data-sitio="FAQ.html"><span lang="es">Preguntas frecuentes</span><span lang="en">FAQ</span></a></div>
+    <div><h4><span lang="es">Proyecto</span><span lang="en">Project</span></h4>
+      <a id="github" data-repo="" hidden><span lang="es">Código en GitHub</span><span lang="en">Code on GitHub</span></a>
+      <a data-repo="docs/SISTEMA.md"><span lang="es">Cómo se comporta</span><span lang="en">How it behaves</span></a>
+      <a data-repo="docs/HARDWARE.md">Hardware</a>
+      <a data-repo="docs/API.md">API</a>
+      <a href="mailto:contacto@canopilot.com">contacto@canopilot.com</a>
+      <a href="llms.txt" lang="es">Para agentes de IA: llms.txt</a>
+      <a href="llms.en.txt" lang="en">For AI agents: llms.en.txt</a></div>
+  </div>
+</footer>
+
+<script>
+/*CUARTO_JS*/
+</script>
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const raiz = document.documentElement;
+const L = (es, en) => raiz.lang === 'en' ? en : es;
+const guardar = (k, v) => { try { localStorage.setItem('cp-web:' + k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ } };
+const num = (v, d = 0) => Number.isFinite(v) ? v.toLocaleString(L('es-AR', 'en-US'), {minimumFractionDigits: d, maximumFractionDigits: d}) : '–';
+const hora = (ms) => new Date(ms).toLocaleTimeString(L('es-AR', 'en-GB'), {hour: '2-digit', minute: '2-digit', hour12: false});
+
+// ---- enlaces al repositorio: publicado, a GitHub ({{repo}} lo pone tools/sitio.mjs); abierto en la PC, relativos al repo. En
+// inglés van al par .en.md, que docs_en exige para cada .md; data-repo-en, cuando además cambia el ancla. Las lecciones,
+// las guías y las preguntas frecuentes son páginas del sitio (data-sitio, tools/sitio.mjs): en inglés, su .en.html
+// (data-sitio-en, cuando además cambia el ancla).
+const repo = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? null : '{{repo}}';
+function enlazarRepo() {
+  for (const a of $$('[data-repo]')) {
+    const ruta = L(a.dataset.repo, a.dataset.repoEn ?? a.dataset.repo.replace(/\.md(?=#|$)/, '.en.md'));
+    a.href = repo ? `${repo}/${ruta ? 'blob/main/' + ruta : ''}` : '../../' + ruta;
+    a.hidden = !repo && !ruta;
+  }
+  for (const a of $$('[data-sitio]')) a.href = L(a.dataset.sitio, a.dataset.sitioEn ?? a.dataset.sitio.replace(/\.html(?=#|$)/, '.en.html'));
+}
+
+// ---- idioma (en el lugar, sin recargar)
+function aplicarIdioma() {
+  for (const e of $$('[data-aria-en]')) { e.dataset.ariaEs ??= e.getAttribute('aria-label') || ''; e.setAttribute('aria-label', L(e.dataset.ariaEs, e.dataset.ariaEn)); }
+  for (const e of $$('[data-title-en]')) { e.dataset.titleEs ??= e.getAttribute('title') || ''; e.setAttribute('title', L(e.dataset.titleEs, e.dataset.titleEn)); }
+  for (const e of $$('[data-alt-en]')) { e.dataset.altEs ??= e.getAttribute('alt') || ''; e.setAttribute('alt', L(e.dataset.altEs, e.dataset.altEn)); }
+  document.title = L('Canopilot: tu cuarto de cultivo, en piloto automático', 'Canopilot: your grow room, on autopilot');
+  enlazarRepo();
+  pintarRegistro();
+}
+const avisarIdioma = () => frame.contentWindow?.postMessage({fuente: 'cp-portada', tipo: 'idioma', idioma: raiz.lang}, '*');
+$('#cp-idioma').addEventListener('click', () => { raiz.lang = L('en', 'es'); guardar('idioma', raiz.lang); aplicarIdioma(); avisarIdioma(); });
+
+// ---- grabar desde el navegador: ESP Web Tools graba firmware/<nodo>-<placa>.json (tools/sitio.mjs) y carga la WiFi por
+// Improv. Qué placas tiene cada nodo y dónde se graba a mano sale de sitio/objetivos.json (DATOS, que inyecta sitio.mjs):
+// la primera placa es la recomendada; si el nodo no pregunta, las otras quedan en «Otra placa». Sin binario para esa
+// placa, Conectar lleva a la guía; la PC no se graba, se instala.
+const DATOS = /*DATOS*/null;
+const O = DATOS.objetivos;
+// Placas por cable de red: no piden la WiFi ni arman la red de rescate.
+const SIN_WIFI = ['s3w'];
+const PLACAS = {'38': ['DevKit ESP32, de 38 o 30 pines', 'ESP32 DevKit, 38 or 30 pins'], c3: ['ESP32-C3 SuperMini', 'ESP32-C3 SuperMini'],
+  cam: ['ESP32-CAM', 'ESP32-CAM'], s3: ['ESP32-S3 N16R8', 'ESP32-S3 N16R8'],
+  s3w: ['Waveshare ESP32-S3-ETH-8DI-8RO (o POE-ETH)', 'Waveshare ESP32-S3-ETH-8DI-8RO (or POE-ETH)'],
+  s3w6: ['Waveshare ESP32-S3-Relay-6CH', 'Waveshare ESP32-S3-Relay-6CH'], pc: ['Una PC con Windows', 'A Windows PC'], pi: ['Una Raspberry Pi (experimental) o un Linux', 'A Raspberry Pi (experimental) or a Linux box']};
+// Placas que no se graban: el master se instala en ellas.
+const INSTALA = ['pc', 'pi'];
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+const dos = (x) => `<span lang="es">${esc(x.es ?? x[0])}</span><span lang="en">${esc(x.en ?? x[1])}</span>`;
+const EWT = './ewt/install-button.js';  // ESP Web Tools 10.4.0 de third_party/esp-web-tools: el sitio no carga nada de afuera
+let ewt = null;
+const dlg = $('#grabar'), instalar = $('esp-web-install-button', dlg), conectar = $('[data-conectar]', dlg);
+const avisar = (cual) => { for (const p of $$('[data-aviso]', dlg)) p.hidden = p.dataset.aviso !== cual; };
+let nodo = '', firmware = '', lista = [];
+function guiaDe(placa) {
+  const g = O.nodos[nodo].grabar.guia, gu = typeof g === 'string' ? g : g[placa];
+  for (const a of $$('[data-guia]', dlg)) {
+    delete a.dataset.repo; delete a.dataset.repoEn;
+    if (Array.isArray(gu)) [a.dataset.repo, a.dataset.repoEn] = gu; else a.setAttribute('href', gu);
+  }
+  enlazarRepo();
+}
+function elegirPlaca() {
+  const placa = $('input[name=placa]:checked', dlg).value, manifest = `${firmware}-${placa}.json`;
+  const hay = !!firmware && DATOS.manifests.includes(manifest);
+  for (const e of $$('[data-solo]', dlg)) e.hidden = e.dataset.solo !== placa;
+  for (const e of $$('[data-wifi]', dlg)) e.hidden = SIN_WIFI.includes(placa);
+  $('[data-flasheo]', dlg).hidden = $('.bajo', dlg).hidden = INSTALA.includes(placa);
+  $('[data-rescate]', dlg).hidden = !hay || SIN_WIFI.includes(placa);
+  guiaDe(placa);
+  // Web Serial: Chrome, Edge o Firefox 151+ de escritorio, en https o localhost; ni iPhone ni Android.
+  const puede = hay && 'serial' in navigator && isSecureContext;
+  avisar(INSTALA.includes(placa) ? placa : hay && !puede ? 'sin-navegador' : null);
+  instalar.hidden = !puede;
+  conectar.hidden = hay || INSTALA.includes(placa);
+  if (hay) instalar.setAttribute('manifest', 'firmware/' + manifest);
+  if (puede) ewt ??= import(EWT).catch(() => { ewt = null; avisar('sin-grabador'); instalar.hidden = true; });
+}
+// Abre Grabar para un nodo. Desde el plan de «¿Qué querés lograr?» llega con la lista de sus nodos, para pasar de uno al
+// otro sin volver a elegir.
+function abrirGrabar(id, deLista = []) {
+  const n = O.nodos[id], g = n.grabar;
+  nodo = id; firmware = g.firmware || ''; lista = deLista;
+  $('[data-nodo]', dlg).innerHTML = dos(n);
+  const l = $('[data-lista]', dlg);
+  l.hidden = lista.length < 2;
+  l.innerHTML = lista.map((x) => `<button class="boton chico borde" type="button" data-ir="${x}"${x === id ? ' aria-current="step"' : ''}>${dos(O.nodos[x])}</button>`).join('');
+  const radio = (p, i) => `<label><input type="radio" name="placa" value="${p}"${i ? '' : ' checked'}>${dos(PLACAS[p])}${g.pregunta && !i
+    ? ` <span class="rec">${dos(['recomendada', 'recommended'])}</span>` : ''}</label>`;
+  const [rec, ...otras] = g.placas;
+  $('[data-placas]', dlg).innerHTML = g.pregunta || !otras.length ? g.placas.map(radio).join('')
+    : radio(rec, 0) + `<details class="otra"><summary>${dos(['Otra placa', 'Another board'])}</summary><div class="opciones">${otras.map((p) => radio(p, 1)).join('')}</div></details>`;
+  $('[data-cam]', dlg).hidden = !g.placas.includes('cam');
+  $('[data-grabado]', dlg).hidden = false;
+  $('[data-despues]', dlg).hidden = $('[data-otra-vez]', dlg).hidden = $('[data-siguiente]', dlg).hidden = true;
+  // ESP Web Tools reconoce el firmware de la placa por el nombre que contesta Improv, que con project: es project.name. Si
+  // coincide, ofrece actualizar sin borrar: la WiFi queda.
+  instalar.overrides = {checkSameFirmware: (m, info) => info.firmware === `canopilot.${firmware}`};
+  elegirPlaca();
+  if (!dlg.open) dlg.showModal();
+}
+for (const b of $$('[data-grabar]')) b.addEventListener('click', () => abrirGrabar(b.dataset.grabar));
+$('[data-placas]', dlg).addEventListener('change', elegirPlaca);
+$('[data-lista]', dlg).addEventListener('click', (e) => { const b = e.target.closest('[data-ir]'); if (b) abrirGrabar(b.dataset.ir, lista); });
+conectar.addEventListener('click', () => avisar('sin-firmware'));
+$('[data-otra-vez]', dlg).addEventListener('click', () => abrirGrabar(nodo, lista));
+$('[data-siguiente]', dlg).addEventListener('click', () => abrirGrabar(lista[lista.indexOf(nodo) + 1], lista));
+// Al terminar el grabador: va a aparecer en el master, en Equipos, y el siguiente nodo del plan.
+function despues() {
+  $('[data-grabado]', dlg).hidden = true;
+  avisar(null);
+  instalar.hidden = conectar.hidden = true;
+  $('[data-despues]', dlg).hidden = $('[data-otra-vez]', dlg).hidden = false;
+  const sig = lista[lista.indexOf(nodo) + 1];
+  $('[data-siguiente]', dlg).hidden = !sig;
+  if (sig) $('[data-sig]', dlg).innerHTML = dos(O.nodos[sig]);
+  dlg.showModal();
+}
+// ESP Web Tools abre sus ventanas en <body>: con la nuestra abierta (modal) quedarían detrás y sin poder tocarse. Cuando
+// se va la última, vuelve la nuestra con lo que sigue.
+let grabando = false;
+new MutationObserver((cambios) => {
+  const ewtEn = (ns) => [...ns].some((n) => n.localName?.startsWith('ewt-'));
+  if (dlg.open && cambios.some((c) => ewtEn(c.addedNodes))) { grabando = true; dlg.close(); }
+  else if (grabando && cambios.some((c) => ewtEn(c.removedNodes)) && !ewtEn(document.body.children)) { grabando = false; despues(); }
+}).observe(document.body, {childList: true});
+
+// ---- ¿qué querés lograr?: una casilla por objetivo. Al tildar, el resumen (nodos y costo), y abajo el plan: el orden de
+// los recorridos, los nodos sin repetir con sus piezas (necesario, opcional y lo que quizás ya tenés) y Grabalo por nodo.
+// La alarma de CO₂ y el electricista de lo que lleva 220 V no se pueden destildar.
+function armarPlan(ids) {
+  const objs = O.objetivos.filter((o) => ids.includes(o.id)), nodos = new Map(), orden = [];
+  const grupo = ({necesario = [], basico = necesario}) => ({necesario: new Set(necesario), basico: new Set(basico), opcional: new Set(), ya: new Set(), fijas: new Set()});
+  for (const o of objs) {
+    orden.push({o, nuevos: o.nodos.filter((n) => !nodos.has(n))});
+    for (const n of o.nodos) {
+      if (!nodos.has(n)) nodos.set(n, {id: n, para: [], ...grupo(O.nodos[n])});
+      nodos.get(n).para.push(o);
+    }
+  }
+  const todo = grupo(O.comunes);
+  for (const o of objs) for (const [n, p] of Object.entries(o.piezas)) {
+    const g = nodos.get(n) ?? todo;
+    for (const id of p.necesario ?? []) {
+      g.necesario.add(id);
+      g.basico.add(id);
+      if ((o.seguridad ?? []).includes(id)) g.fijas.add(id);
+      else if ((o.ya ?? []).includes(id)) g.ya.add(id);
+    }
+    for (const id of p.opcional ?? []) g.opcional.add(id);
+  }
+  // Lo que quizás ya tenés sale de necesario, salvo lo de seguridad; lo necesario sale de opcional.
+  for (const g of [...nodos.values(), todo]) {
+    for (const id of g.ya) if (g.fijas.has(id)) g.ya.delete(id); else g.necesario.delete(id);
+    for (const id of g.opcional) if (g.necesario.has(id) || g.ya.has(id)) g.opcional.delete(id);
+  }
+  return {orden, nodos: [...nodos.values()], todo};
+}
+const aHtml = (ruta) => ruta.replace(/\.md$/, '.html');
+function itemPieza(id, marcada, fija) {
+  const p = O.piezas[id];
+  return `<li${fija ? ' class="fija"' : ''}><label><input type="checkbox" data-pieza="${id}"${marcada || fija ? ' checked' : ''}${fija ? ' disabled' : ''}>${dos(p)}</label>` +
+    `<a data-sitio="guias/que-comprar.html#${p.comprar}" data-sitio-en="guias/que-comprar.en.html#${O.anclas_en[p.comprar]}">${dos(['Qué buscar', 'What to look for'])}</a>` +
+    (fija ? `<small>${dos(p.fija)} <a data-sitio="${p.fija.guia}">${dos(['Por qué', 'Why'])}</a></small>` : '') + '</li>';
+}
+function grupos(g, v220) {
+  const lista = (ids, marcada) => ids.map((id) => itemPieza(id, marcada, g.fijas.has(id))).join('');
+  const electricista = v220 ? '<li class="fija"><label><input type="checkbox" checked disabled data-fija="electricista">' + dos(['Lo de 220 V: si nunca lo cableaste, lo hace un electricista matriculado', '220 V work: if you have never wired it, a licensed electrician does it']) + '</label><a data-sitio="guias/que-pedirle-al-electricista.html">' + dos(['Qué pedirle', 'What to ask']) + '</a></li>' : '';
+  const parte = (instalacion) => {
+    const filtrar = (ids) => [...ids].filter((id) => !!O.piezas[id].instalacion === instalacion);
+    const necesarios = filtrar(g.necesario), opcionales = filtrar(g.opcional), propios = filtrar(g.ya);
+    if (!necesarios.length && !opcionales.length && !propios.length && !(instalacion && electricista)) return '';
+    const titulo = instalacion ? ['Para instalarlo en el cuarto', 'To install in the room'] : ['Para probarlo en la mesa', 'To try on the bench'];
+    const mas = (ids, t) => ids.length ? '<h4>' + dos(t) + '</h4><ul>' + lista(ids, false) + '</ul>' : '';
+    return '<h4>' + dos(titulo) + '</h4><ul>' + lista(necesarios, true) + (instalacion ? electricista : '') + '</ul>' +
+      mas(opcionales, ['Opcional', 'Optional']) + mas(propios, ['Quizás ya tenés', 'You may already have']);
+  };
+  return parte(false) + parte(true);
+}
+const usd = (r) => 'US$ ' + [].concat(r).join('–');  // como lo escribe tools/sitio.mjs en «Cuánto sale»
+// El rango del nodo, más lo que suman sus piezas necesarias que el rango no cubre (el SCD41 del CO₂).
+const costoNodo = (g) => {
+  if (g.id === 'master') return [O.costos.pc, O.costos.pc];
+  const r = O.costos.nodos[g.id];
+  if (!r) return r;
+  const extra = [...g.necesario].reduce((x, id) => x + (O.costos.piezas?.[id] ?? 0), 0);
+  return [r[0] + extra, r[1] + extra];
+};
+// El resumen: la suma de los nodos del plan, en la mesa y con la PC de master; la fuente va aparte, con lo del cuarto.
+function pintarResumen(plan) {
+  const caja = $('#resumen');
+  if (!plan) {
+    caja.innerHTML = `<h3>${dos(['Tu plan', 'Your plan'])}</h3><p class="vacio">${dos(['Tildá una o más: acá aparecen los nodos a armar y cuánto sale en la mesa.',
+      'Tick one or more: the nodes to build and what it costs on the bench show up here.'])}</p>`;
+    return;
+  }
+  const mesa = [0, 0];
+  for (const g of plan.nodos) { const r = costoNodo(g); if (r) { mesa[0] += r[0]; mesa[1] += r[1]; } }
+  const fila = (nombre, valor) => `<li><span>${nombre}</span><span class="v">${valor}</span></li>`;
+  const filas = plan.nodos.map((g) => g.id === 'master'
+    ? fila(dos(['Master en tu PC', 'Master on your PC']), dos(['gratis', 'free']))
+    : fila(dos(O.nodos[g.id]), usd(costoNodo(g)))).join('');
+  caja.innerHTML = `<h3>${dos(['Tu plan', 'Your plan'])}</h3>` +
+    `<p class="costo" id="costo-plan"><i>US$</i>${mesa.join('–')}</p>` +
+    `<p class="nota">${dos(['En la mesa: la electrónica de los nodos, con tu PC de master. Un ESP32-S3 de master suma ' + usd(O.costos.master) + '.',
+      'On the bench: the nodes\' electronics, with your PC as the master. An ESP32-S3 master adds ' + usd(O.costos.master) + '.'])}</p>` +
+    `<ul>${filas}${fila(dos(['Para el cuarto, la fuente de 5 V', 'For the room, the 5 V supply']), usd(O.costos.fuente5))}</ul>` +
+    `<a class="boton" href="#plan">${dos(['Ver el plan paso a paso', 'See the step-by-step plan'])}</a>`;
+}
+function pintarPlan() {
+  const ids = $$('#objetivos input:checked').map((i) => i.value), caja = $('#plan');
+  guardar('objetivos', ids);
+  if (!ids.length) { pintarResumen(null); caja.hidden = true; caja.replaceChildren(); return; }
+  const plan = armarPlan(ids), nombres = (ns, k) => ns.map((n) => O.nodos[n][k]);
+  const juntar = (xs, conj) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${conj} ${xs.at(-1)}`;
+  const orden = plan.orden.map(({o, nuevos}) => `<li><a data-sitio="${aHtml(o.recorrido)}">${dos(o)}</a><small>${nuevos.length
+    ? dos([`Armás: ${juntar(nombres(nuevos, 'es'), 'y')}.`, `You build: ${juntar(nombres(nuevos, 'en'), 'and')}.`])
+    : dos(['Con lo que ya armaste.', 'With what you already built.'])}</small></li>`).join('');
+  const nodos = plan.nodos.map((g) => {
+    const n = O.nodos[g.id];
+    return `<article class="nodo-plan" data-nodo="${g.id}"><div class="cab"><b>${dos(n)}</b><small>${dos([`Para: ${g.para.map((o) => o.es).join(', ')}`,
+      `For: ${g.para.map((o) => o.en).join(', ')}`])}</small></div>${grupos(g, n.v220)}<div class="pie-n"><a class="mas" data-sitio="${n.guia}">${dos(['Cómo se arma', 'How to build it'])}</a>` +
+      `<button class="boton chico claro" type="button" data-grabalo="${g.id}">${dos(g.id === 'master' ? ['Instalalo', 'Install it'] : ['Grabalo', 'Flash it'])}</button></div></article>`;
+  }).join('');
+  const todo = `<article class="nodo-plan" data-nodo="_"><div class="cab"><b>${dos(['Para todo el sistema', 'For the whole system'])}</b></div>${grupos(plan.todo, false)}` +
+    O.comunes.ya.map((t) => `<p class="ya">${dos(['Quizás ya tenés: ', 'You may already have: '])}${dos(t)}.</p>`).join('') + '</article>';
+  caja.innerHTML = `<h3>${dos(['Seguí estos recorridos, en este orden', 'Follow these walkthroughs, in this order'])}</h3><ol class="orden">${orden}</ol>` +
+    `<h3>${dos([`Los nodos que vas a armar (${plan.nodos.length})`, `The nodes you will build (${plan.nodos.length})`])}</h3>` +
+    `<div class="nodos-plan">${nodos}${todo}</div>` +
+    `<div class="acciones"><button class="boton borde" type="button" data-copiar-lista>${dos(['Copiar la lista de compras', 'Copy the shopping list'])}</button>` +
+    `<small>${dos(['Lleva lo tildado: destildá lo que ya tengas.', 'It takes what is ticked: untick what you already have.'])}</small></div>`;
+  caja.hidden = false;
+  pintarResumen(plan);
+  enlazarRepo();
+}
+$('#objetivos').insertAdjacentHTML('beforeend', O.objetivos.map((o) => `<label class="meta"><input type="checkbox" value="${o.id}"><span><b>${dos(o)}</b>` +
+  (o.bajada ? `<span class="que">${dos(o.bajada)}</span>` : '') + '</span></label>').join(''));
+{
+  // La primera vez arranca con «Ver temperatura y humedad», que es por donde se empieza.
+  let guardados = null;
+  try { guardados = JSON.parse(localStorage.getItem('cp-web:objetivos')); } catch (e) { /* sin almacenamiento */ }
+  for (const id of guardados ?? [O.objetivos[0].id]) { const i = $(`#objetivos input[value="${id}"]`); if (i) i.checked = true; }
+}
+$('#objetivos').addEventListener('change', pintarPlan);
+pintarPlan();
+$('#plan').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-grabalo]');
+  if (b) abrirGrabar(b.dataset.grabalo, $$('#plan [data-grabalo]').map((x) => x.dataset.grabalo));
+  const c = e.target.closest('[data-copiar-lista]');
+  if (!c) return;
+  const texto = [L('Canopilot: lista de compras', 'Canopilot: shopping list'), L('Para: ', 'For: ') +
+    $$('#objetivos input:checked').map((i) => i.parentElement.querySelector('b').innerText.trim()).join(', ')];
+  for (const art of $$('#plan .nodo-plan')) {
+    const items = $$('input[data-pieza]:checked', art).map((i) => '- ' + i.parentElement.innerText.trim());
+    if (items.length) texto.push('', art.querySelector('.cab b').innerText.trim(), ...items);
+  }
+  try { await navigator.clipboard.writeText(texto.join('\n') + '\n'); c.classList.add('ok'); setTimeout(() => c.classList.remove('ok'), 1600); } catch (e) { /* sin portapapeles */ }
+});
+
+// ---- copiar comandos
+for (const b of $$('[data-copiar]')) b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1600); } catch (e) { /* sin portapapeles */ }
+});
+
+// ---- la demo: la web del master en el iframe, con su cuarto; acá llegan sus avisos y se cuentan con su causa
+const frame = $('#master');
+frame.src = 'master.html?tema=claro#estado';
+// táctil: «Tocá para probarla» le da el dedo a la demo; «Listo», o sacarla de la pantalla, se lo devuelve a la página
+const lado = $('#muestra .lado');
+$('#activar-muestra').addEventListener('click', () => { lado.classList.add('activa'); lado.scrollIntoView({block: 'center'}); });
+$('#soltar-muestra').addEventListener('click', () => lado.classList.remove('activa'));
+new IntersectionObserver(([e]) => { if (!e.isIntersecting) lado.classList.remove('activa'); }).observe(frame);
+const S = {segundos: [], avisos: [], resumen: null, vivo: false};
+// si la demo tarda más que el aviso de abajo, vuelve a «En vivo» cuando llega
+const enVivo = () => {
+  if (S.vivo) return;
+  S.vivo = true;
+  $('#estado-sim').className = 'estado-sim';
+  $('#estado-sim').innerHTML = '<span lang="es">En vivo</span><span lang="en">Live</span>';
+};
+const pintarAtajo = () => $('[data-orden="presencia"]').setAttribute('aria-pressed', String(!!S.resumen?.atajo));
+window.addEventListener('message', (e) => {
+  const m = e.data;
+  if (e.source !== frame.contentWindow || !m || m.fuente !== 'cp-muestra') return;
+  if (m.tipo === 'todo') { S.segundos = m.segundos; S.avisos = m.avisos; S.resumen = m.resumen; enVivo(); pintarVivo(); pintarRegistro(); pintarAtajo(); }
+  else if (m.tipo === 'segundos') { S.segundos.push(...m.segundos); S.segundos.splice(0, Math.max(0, S.segundos.length - 900)); S.resumen = m.resumen; enVivo(); pintarVivo(); pintarAtajo(); }
+  else if (m.tipo === 'aviso') { S.avisos.push(m.aviso); S.avisos.splice(0, Math.max(0, S.avisos.length - 200)); pintarRegistro(m.aviso); }
+});
+frame.addEventListener('load', () => {
+  avisarIdioma();
+  frame.contentWindow.postMessage({fuente: 'cp-portada', tipo: 'hola'}, '*');
+});
+setTimeout(() => {
+  if (S.vivo) return;
+  $('#estado-sim').className = 'estado-sim mal';
+  $('#estado-sim').innerHTML = '<span lang="es">Sin simulación</span><span lang="en">No simulation</span>';
+}, 9000);
+for (const b of $$('[data-orden]')) b.addEventListener('click', () => frame.contentWindow.postMessage({fuente: 'cp-portada', tipo: 'orden', orden: b.dataset.orden}, '*'));
+
+// ---- los gráficos: diez minutos de cada lectura, con la banda del controlador y cuándo actuó
+const control = (variable) => S.resumen?.controles.find((k) => k.variable === variable);
+// Un ambiente sin salidas sólo vigila: la banda es objetivo ± banda/2, con ambos bordes incluidos.
+const vigila = (dec, unidad) => ({
+  fuera: true,
+  estado: (on, k) => !k?.active ? L('Sin objetivo', 'No target') : k.why === 'out_of_band' ? L('Fuera de banda', 'Out of band') : L('En banda', 'In band'),
+  banda: (k) => k?.active && [k.target - k.band / 2, k.target + k.band / 2],
+  rango: (k) => `${num(k.target - k.band / 2, dec)} ${L('a', 'to')} ${num(k.target + k.band / 2, dec)} ${unidad}`,
+});
+const PANELES = [
+  {id: 'p-temp', clave: 'temp', unidad: '°C', dec: 1, ...vigila(1, '°C'),
+    nombre: () => L('Temperatura', 'Temperature'),
+    regla(k) { return !k?.active ? '' : L(`Vigila ${this.rango(k)}; el aire tiene su propio termostato.`, `Watches ${this.rango(k)}; the AC has its own thermostat.`); }},
+  {id: 'p-rh', clave: 'rh', salida: 'deshumidificador', unidad: '%', dec: 1,
+    nombre: () => L('Humedad', 'Humidity'),
+    estado: (on) => on ? L('Deshumidificador prendido', 'Dehumidifier on') : L('Deshumidificador apagado', 'Dehumidifier off'),
+    regla: (k) => k ? L(`Prende el deshumidificador con ${num(k.target + k.band / 2)} % o más y lo apaga con ${num(k.target - k.band / 2)} % o menos.`,
+      `Starts the dehumidifier at ${num(k.target + k.band / 2)}% or more and stops it at ${num(k.target - k.band / 2)}% or less.`) : '',
+    banda: (k) => k && [k.target - k.band / 2, k.target + k.band / 2]},
+  {id: 'p-vpd', clave: 'vpd', unidad: 'kPa', dec: 2, ...vigila(2, 'kPa'),
+    nombre: () => 'VPD',
+    regla(k) { return !k?.active ? '' : L(`Cuánta agua le pide el aire a la planta; sale de temperatura y humedad. Vigila ${this.rango(k)}.`,
+      `How hard the air pulls water from the plant; it comes from temperature and humidity. Watches ${this.rango(k)}.`); }},
+  {id: 'p-co2', clave: 'co2', salida: 'co2v', unidad: 'ppm', dec: 0,
+    nombre: () => 'CO₂',
+    estado: (on, k) => on ? L('Válvula abierta', 'Valve open') : !S.resumen?.luz.on ? L('Luces apagadas: no inyecta', 'Lights off: no injection')
+      : S.resumen?.atajo ? L('Cortado por el atajo', 'Cut by the shortcut') : k?.why === 'co2_wait' ? L('Esperando la mezcla', 'Waiting for the mix')
+      : L('Válvula cerrada', 'Valve closed'),
+    regla: (k) => k ? L(`Con luz, da pulsos desde ${num(k.target - k.band / 2)} ppm y espera que se mezcle.`, `With lights on, it pulses from ${num(k.target - k.band / 2)} ppm and waits for it to mix.`) : '',
+    banda: (k) => k && [k.target - k.band / 2, k.target + k.band / 2]},
+];
+const svg = (tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+const VENTANA = 600e3;  // diez minutos
+// W es el ancho real en px: el gráfico queda de alto fijo y el texto, de su tamaño, en cualquier pantalla.
+function grafico(p, seg, k, W) {
+  const H = 84, y0 = 8, y1 = 62, ahora = seg.at(-1).t, desde = ahora - VENTANA;
+  const pts = seg.filter((x) => x.t >= desde && Number.isFinite(x[p.clave]));
+  const banda = p.banda(k), valores = pts.map((x) => x[p.clave]).concat(banda || []);
+  let lo = Math.min(...valores), hi = Math.max(...valores);
+  const margen = Math.max((hi - lo) * 0.12, {co2: 30, rh: 1, vpd: 0.03}[p.clave] ?? 0.3);
+  lo -= margen; hi += margen;
+  const X = (t) => (t - desde) / VENTANA * W, Y = (v) => y1 - (v - lo) / (hi - lo) * (y1 - y0);
+  const g = svg('svg', {viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: 'grafico', role: 'img',
+    'aria-label': `${p.nombre()}: ${num(pts.at(-1)?.[p.clave], p.dec)} ${p.unidad}`});
+  if (banda) g.append(svg('rect', {class: 'banda', x: 0, y: Y(banda[1]), width: W, height: Math.max(0, Y(banda[0]) - Y(banda[1]))}));
+  // Tramos con la salida prendida o, en uno que sólo vigila, fuera de la banda.
+  const marca = p.fuera ? (x) => banda && (x[p.clave] <= banda[0] || x[p.clave] >= banda[1]) : (x) => x[p.salida];
+  let inicio = null;
+  for (const x of pts.concat([{t: ahora + 1, fin: true}])) {
+    const on = !x.fin && marca(x);
+    if (on && inicio === null) inicio = x.t;
+    if (!on && inicio !== null) { g.append(svg('rect', {class: 'tramo' + (p.fuera ? ' fuera' : ''), x: X(inicio), y: y0, width: Math.max(1.5, X(x.t) - X(inicio)), height: y1 - y0})); inicio = null; }
+  }
+  if (banda) for (const v of banda) {
+    g.append(svg('line', {class: 'obj', x1: 0, x2: W, y1: Y(v), y2: Y(v)}));
+    const t = svg('text', {x: 4, y: Y(v) - 4}); t.textContent = num(v, p.clave === 'temp' ? 1 : p.clave === 'vpd' ? 2 : 0); g.append(t);
+  }
+  g.append(svg('line', {class: 'eje', x1: 0, x2: W, y1: y1 + 0.5, y2: y1 + 0.5}));
+  g.append(svg('polyline', {class: 'linea', points: pts.map((x) => `${X(x.t).toFixed(1)},${Y(x[p.clave]).toFixed(1)}`).join(' ')}));
+  if (pts.length) g.append(svg('circle', {class: 'ahora', cx: X(pts.at(-1).t), cy: Y(pts.at(-1)[p.clave]), r: 4}));
+  for (const [x, txt, ancla] of [[0, L('hace 10 min', '10 min ago'), 'start'], [W, L('ahora', 'now'), 'end']]) {
+    const t = svg('text', {x, y: H - 4, 'text-anchor': ancla}); t.textContent = txt; g.append(t);
+  }
+  return g;
+}
+function pintarVivo() {
+  if (!S.segundos.length) return;
+  const ultimo = S.segundos.at(-1);
+  for (const p of PANELES) {
+    const caja = $('#' + p.id), k = control(p.clave), on = !p.fuera && !!ultimo[p.salida];
+    const ancho = caja.clientWidth > 64 ? caja.clientWidth - 32 : 320;  // menos el padding de la caja
+    const cab = document.createElement('div');
+    cab.className = 'cab';
+    const chip = on ? ' prendido' : p.fuera && k?.why === 'out_of_band' ? ' fuera' : '';
+    cab.innerHTML = `<span class="rotulo"></span><span class="valor"></span>`;
+    cab.querySelector('.rotulo').textContent = p.nombre();
+    cab.querySelector('.valor').textContent = num(ultimo[p.clave], p.dec);
+    const u = document.createElement('span'); u.className = 'unidad'; u.textContent = p.unidad; cab.querySelector('.valor').append(u);
+    const estado = document.createElement('div'); estado.className = 'chip' + chip; estado.textContent = p.estado(on, k);
+    const regla = document.createElement('p'); regla.className = 'criterio'; regla.textContent = p.regla(k);
+    caja.replaceChildren(cab, estado, grafico(p, S.segundos, k, ancho), regla);
+  }
+}
+
+// ---- el registro: cada aviso del cuarto, dicho con su causa
+function texto(a) {
+  const v = a.valor, manual = a.cause === 'manual';
+  if (a.tipo === 'salida') {
+    if (manual) return L(`${nombreRol(a.rol)}: ${a.on ? 'prendido' : 'apagado'} a mano desde la app.`, `${nombreRol(a.rol)} switched ${a.on ? 'on' : 'off'} by hand from the app.`);
+    if (a.rol === 'deshumidificador') return a.on ? L(`Prendió el deshumidificador: la humedad llegó a ${num(v?.value, 1)} %.`, `Dehumidifier on: humidity reached ${num(v?.value, 1)}%.`)
+      : L(`Apagó el deshumidificador: la humedad bajó a ${num(v?.value, 1)} %.`, `Dehumidifier off: humidity is down to ${num(v?.value, 1)}%.`);
+    // Cada pulso cierra solo: se cuenta el pulso con su largo, y el cierre sólo si lo cortó otra cosa.
+    if (a.rol === 'co2_valvula') return a.on ? L(`Pulso de CO₂ de ${num(v?.pulso_s, 1)} s: el sensor marcaba ${num(v?.value)} ppm y el objetivo es ${num(v?.target)}.`,
+      `${num(v?.pulso_s, 1)} s CO₂ pulse: the sensor read ${num(v?.value)} ppm, the target is ${num(v?.target)}.`)
+      : /^controlador:/.test(a.cause) ? null : L('Se cerró la válvula de CO₂ por el atajo.', 'The CO₂ valve was closed by the shortcut.');
+    return null;
+  }
+  if (a.tipo === 'luz') return a.on ? L('Prendieron las luces: arranca el día y el CO₂ vuelve a dosificar.', 'Lights on: the day starts and CO₂ dosing resumes.')
+    : L('Se apagaron las luces: de fábrica, de noche no se inyecta CO₂.', 'Lights off: by default, no CO₂ injection at night.');
+  if (a.tipo === 'riego') return L(`Bomba: ${a.s} s de riego${a.origen === 'programa' ? ', del programa' : ''}.`, `Pump: ${a.s} s of watering${a.origen === 'programa' ? ', scheduled' : ''}.`);
+  if (a.tipo === 'atajo') return a.on ? L(`Atajo «${a.nombre}»: el CO₂ queda cortado.`, `Shortcut “${a.nombre}”: CO₂ is cut off.`) : L(`Terminó el atajo «${a.nombre}».`, `Shortcut “${a.nombre}” ended.`);
+  if (a.tipo === 'puerta') return L(`Se abrió la puerta ${a.s} s: entra aire de afuera.`, `The door opened for ${a.s} s: outside air comes in.`);
+  if (a.tipo === 'aire') return L(`${a.a > a.de ? 'Subió' : 'Bajó'} la consigna del aire de ${a.de} a ${a.a} °C: el canopy estaba en ${num(a.canopy, 1)} °C y el objetivo es ${num(a.objetivo)}.`,
+    `${a.a > a.de ? 'Raised' : 'Lowered'} the AC setpoint from ${a.de} to ${a.a} °C: the canopy was at ${num(a.canopy, 1)} °C and the target is ${num(a.objetivo)}.`);
+  if (a.tipo === 'calor') return L(`Hace calor afuera: +${a.grados} °C durante ${a.min} min.`, `It's hot outside: +${a.grados} °C for ${a.min} min.`);
+  return null;
+}
+// Lo que se repite solo (los pulsos de CO₂, los ciclos del deshumidificador) va en una fila que se actualiza mientras
+// no pase JUNTAR sin que vuelva a pasar: si no, tapa lo que pasa pocas veces, como un cambio de consigna.
+const JUNTAR = 10 * 60e3;
+function grupo(a) {
+  if (a.tipo !== 'salida' || a.cause === 'manual' || !/^controlador:/.test(a.cause || '')) return null;
+  return a.rol === 'co2_valvula' || a.rol === 'deshumidificador' ? a.rol : null;
+}
+const arranca = (a) => a.rol === 'co2_valvula' || a.on;  // un pulso, o una vez que prendió el deshumidificador
+function textoGrupo(f) {
+  const a = f.ultimo, v = a.valor, m = JUNTAR / 60e3;
+  if (!grupo(a)) return texto(a);
+  const n = S.avisos.filter((x) => grupo(x) === grupo(a) && arranca(x) && x.t > a.t - JUNTAR && x.t <= a.t).length;
+  if (n < 2) return texto(a);
+  if (a.rol === 'co2_valvula') return L(`${n} pulsos de CO₂ en los últimos ${m} min; el último, de ${num(v?.pulso_s, 1)} s: el sensor marcaba ${num(v?.value)} ppm y el objetivo es ${num(v?.target)}.`,
+    `${n} CO₂ pulses in the last ${m} min; the last one, ${num(v?.pulso_s, 1)} s: the sensor read ${num(v?.value)} ppm, the target is ${num(v?.target)}.`);
+  return a.on ? L(`El deshumidificador prendió ${n} veces en los últimos ${m} min; ahora está prendido: la humedad llegó a ${num(v?.value, 1)} %.`,
+      `The dehumidifier came on ${n} times in the last ${m} min; it's on now: humidity reached ${num(v?.value, 1)}%.`)
+    : L(`El deshumidificador prendió ${n} veces en los últimos ${m} min; ahora está apagado: la humedad bajó a ${num(v?.value, 1)} %.`,
+      `The dehumidifier came on ${n} times in the last ${m} min; it's off now: humidity is down to ${num(v?.value, 1)}%.`);
+}
+// Las filas, de la más nueva a la más vieja. Un aviso de un grupo vivo actualiza su fila y la sube arriba.
+function filasRegistro() {
+  const filas = [];
+  for (const a of S.avisos) {
+    const g = grupo(a);
+    if (g) {
+      const f = filas.find((x) => x.grupo === g);
+      if (f && a.t - f.ultimo.t < JUNTAR) {
+        if (texto(a)) { f.ultimo = a; filas.splice(filas.indexOf(f), 1); filas.unshift(f); }
+        continue;
+      }
+      if (!texto(a)) continue;
+      if (f) f.grupo = null;  // el grupo viejo queda cerrado
+      filas.unshift({grupo: g, ultimo: a});
+    } else if (texto(a)) filas.unshift({grupo: null, ultimo: a});
+  }
+  return filas;
+}
+const nombreRol = (rol) => ({deshumidificador: L('Deshumidificador', 'Dehumidifier'), co2_valvula: L('Válvula de CO₂', 'CO₂ valve'), luz: L('Luces', 'Lights')})[rol] || rol;
+function itemRegistro(f, nuevo) {
+  const li = document.createElement('li');
+  if (nuevo) li.className = 'nuevo';
+  li.innerHTML = '<span class="hora"></span><span class="txt"></span>';
+  li.querySelector('.hora').textContent = hora(f.ultimo.t);
+  li.querySelector('.txt').textContent = textoGrupo(f);
+  return li;
+}
+const FILAS = 4;  // sólo lo último: más filas empujan lo de abajo
+function pintarRegistro(nuevo) {
+  const ol = $('#registro');
+  const filas = filasRegistro();
+  if (nuevo && filas[0]?.ultimo !== nuevo) return;  // un aviso que no se cuenta (el cierre de un pulso)
+  const items = filas.slice(0, FILAS).map((f, i) => itemRegistro(f, !!nuevo && i === 0));
+  ol.replaceChildren(...(items.length ? items : [Object.assign(document.createElement('li'), {innerHTML: '<span class="vacio"></span>'})]));
+  if (!items.length) ol.querySelector('.vacio').textContent = L('Esperando el primer cambio…', 'Waiting for the first change…');
+}
+$('#github').hidden = !repo;
+aplicarIdioma();
+</script>
+</body>
+</html>

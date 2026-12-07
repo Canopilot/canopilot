@@ -1,0 +1,77 @@
+[Español](que-pedirle-al-electricista.md) · **English**
+
+# What to ask the electrician for
+
+If you have never wired 220 V, a licensed electrician does that part of the Power node and the Irrigation node ([Building the control panel](armar-el-tablero.en.md), [Assembling the irrigation node](armar-el-riego.en.md)). This guide says what to ask for, what to show them, and what they must measure. Who can sign off, and under which license, depends on your municipality or province.
+
+**Before that:** [00 · Safety](../aprender/00-seguridad.en.md). The practice in that lesson already leaves the room's circuit breaker labeled and the residual-current device tested.
+
+## 1. Before you call them
+
+- **Low voltage, assembled and tested.** The ESP32, the relay modules and the low-voltage board pass their bench test with no loads: [Building the control panel](armar-el-tablero.en.md), stages 1 to 5, and [Assembling the irrigation node](armar-el-riego.en.md), stages 1 to 4. The electrician connects 220 V to something that already works.
+- **A list of the loads.** For each one: the channel, the name it has in **Devices**, the contact (NO or NC), whether it is 220 V or DC, and the power on its label. For example, «CH6 · Salida 6 · dehumidifier · NO · 220 V · 500 W».
+
+## 2. What you ask for
+
+**For the whole room:**
+
+- **A circuit for the room,** coming from the house's electrical panel, with its circuit breaker and a 30 mA residual-current device ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)). The cable and the breaker must handle everything together: with the DIM open, the 4 lamps at 100 % draw about 18 A, plus the dehumidifier and the air conditioner (HARDWARE §5).
+- **Earth wired to each load,** and to every metal part of the boxes.
+
+**In the Power node's box** ([Building the control panel, stage 6](armar-el-tablero.en.md#stage-6--220-v-last-with-the-breakers-down)):
+
+- the breakers, the input from the central supply, and the earth;
+- each load on its relay: **the relay cuts the live wire**, with a fuse before it ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite));
+- the box closed, with cable glands ([Mounting in a humid room](montaje-cuarto-humedo.en.md)).
+
+**In the irrigation box** ([Assembling the irrigation node, stage 4](armar-el-riego.en.md#stage-4--the-loads-last-with-the-breakers-off)):
+
+- for each load, the live wire (or the +, if DC) to the COM of its relay, with the fuse before it, and the NO to the load;
+- the neutral (or −) and the earth, straight to the load. If DC, the diode in parallel ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
+
+**A written report** with what was measured, the values and the date.
+
+## 3. What you show them
+
+| What | Where |
+|---|---|
+| Which load goes on each channel, with which contact, and what it does without 5 V | [Power node › What each output does](../Nodos/Potencia/README.en.md#configurable-outputs) |
+| Which wire goes to which terminal | [Power node PINOUT](../Nodos/Potencia/PINOUT.en.md) and [Irrigation node PINOUT](../Nodos/Riego/PINOUT.en.md) |
+| Why each channel is set up the way it is | [HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map) |
+| The 220 V traps that have already bitten | [HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite) |
+| The CO₂ alarm contact, in series with the valve | [The independent CO₂ alarm](alarma-co2.en.md) |
+| Your list of loads | the one from section 1 |
+
+**What is not changed,** even if it seems odd to them. These are design decisions:
+
+- **CH8 on COM–NC.** Ventilation keeps running with the relay de-energized ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)).
+- **CH7 with the CO₂ alarm contact in series.** Without the alarm powered, the valve gets no voltage ([HARDWARE §4](../docs/HARDWARE.en.md#4-buzzer-and-independent-alarm)).
+- **A free channel between the 220 V loads and the low-voltage loads,** if they share one module ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)).
+- **Low voltage, far from 220 V.** The DIM and the door reach terminal blocks next to the 220 V side: no loose strands ([Building the control panel](armar-el-tablero.en.md)).
+- **Overcurrent is cut by the circuit breaker, never by an ESP32** ([README › Safety](../README.en.md#safety)).
+
+## 4. What it has to measure
+
+| What | When | What it must give | Where it comes from |
+|---|---|---|---|
+| That the right circuit breaker is off | before touching anything | no voltage, measured with the multimeter on AC, checked before and after on a live socket | [00 · Safety](../aprender/00-seguridad.en.md) |
+| Where the live wire is | before wiring each load | the live wire goes to the relay's COM | [HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite) |
+| Earth continuity | with everything off | continuity to each load and to each metal part | [Building the control panel, stage 6](armar-el-tablero.en.md#stage-6--220-v-last-with-the-breakers-down); also required by [Res. SRT 900/2015](https://argentina.gob.ar/sites/default/files/res_srt_900_15-guia-practica_0.pdf), which is for workplaces |
+| The house's earthing value | once | the value the regulation asks for (AEA 90364); write it in the report | [Res. SRT 900/2015](https://argentina.gob.ar/sites/default/files/res_srt_900_15-guia-practica_0.pdf) |
+| Insulation of the new circuit | before energizing | the value the regulation asks for (AEA 90364, part 6); write it in the report | [AEA 90364, part 6](https://editores-srl.com.ar/sites/default/files/aea_20240923_todo_sobre_instalaciones_electricas_todo_sobre_aea_90364.pdf) |
+| The residual-current device | when energizing | it trips with its test button; if it has a meter, write down the trip | [00 · Safety](../aprender/00-seguridad.en.md) |
+| A common lamp in place of the dehumidifier | before connecting the dehumidifier | it switches on and off with its channel | [HARDWARE §6](../docs/HARDWARE.en.md#6-what-the-installer-decides-before-powering-up) |
+| The central supply | when energizing | 5.1-5.2 V at its terminals; if not, adjust it | [HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply) |
+
+Then, each step of [PUESTA §1.7](../docs/PUESTA-EN-MARCHA.en.md) with the loads connected, one by one, checking that each gives what it marks as «Bien» (good).
+
+## 5. Control photos
+
+The photos from stage 6 of [Building the control panel](armar-el-tablero.en.md#4-check-photos) and from stage 4 of [Assembling the irrigation node](armar-el-riego.en.md#4-control-photos): each terminal block labeled, CH8 on NC, the alarm contact in series with CH7, the breakers with their rating visible, the earth, the cable glands, and the closed box. Add a photo of the signed report.
+
+## Keep reading
+
+- [Building the control panel](armar-el-tablero.en.md) and [Assembling the irrigation node](armar-el-riego.en.md).
+- [The independent CO₂ alarm](alarma-co2.en.md).
+- [PUESTA-EN-MARCHA §1.7 and §1.8](../docs/PUESTA-EN-MARCHA.en.md): the loads and the gas cylinder.
+- [All guides](README.en.md).

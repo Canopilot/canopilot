@@ -1,0 +1,90 @@
+**Español** · [English](que-no-hace.en.md)
+
+# Qué no hace Canopilot
+
+Sale sólo de lo que dicen las docs del repo; cada punto lleva su fuente. Sirve para saber, antes de
+comprar, qué no vas a tener.
+
+## Seguridad
+
+- **No es un dispositivo de seguridad.** Un ESP32 se cuelga, un relé se pega, un sensor se traba
+  ([README](../README.md#seguridad)).
+- **No reemplaza la alarma de CO₂ independiente ni la térmica.** El corte por sobrecorriente lo hace la térmica,
+  nunca un ESP32 ([SISTEMA §8](../docs/SISTEMA.md), [SECURITY](../SECURITY.md)).
+- **No cierra una válvula de CO₂ trabada abierta.** Avisa que cierres la llave de la garrafa
+  ([SISTEMA §5.4](../docs/SISTEMA.md)).
+- **No distingue un sensor de CO₂ que lee de menos, pero se mueve,** de uno sano ([SISTEMA §5.4](../docs/SISTEMA.md)).
+- **No corta el gas si los pulsos no suben el CO₂** (garrafa vacía, llave cerrada): sólo avisa
+  ([SISTEMA §5.4](../docs/SISTEMA.md)).
+
+## Control de clima
+
+- **Controla cuatro variables:** temperatura, humedad, VPD y CO₂. La luz llega como señal para reglas y avisos, pero
+  no se controla. La humedad de sustrato, la EC o la potencia todavía no entran como variable
+  ([SISTEMA §5.4](../docs/SISTEMA.md)).
+- **El CO₂ se dosifica sólo con luces prendidas,** y no mientras corre un extractor asignado
+  ([SISTEMA §5.4](../docs/SISTEMA.md)).
+- **No lee el control remoto del aire:** un aire por IR sin nodo Aire (`climate/` o Tasmota IR) queda con lo último
+  que le mandó el master; si lo tocás con el control, el master no se entera ([SISTEMA](../docs/SISTEMA.md)).
+
+## Riego
+
+- **No mide caudal:** sólo flujo sí/no, y la receta del nodo de Riego no trae sensor de flujo
+  ([SISTEMA §5.6](../docs/SISTEMA.md), [PUESTA-EN-MARCHA §4](../docs/PUESTA-EN-MARCHA.md)).
+- **No hay humedad de sustrato ni nivel continuo de tanque** en v1. El tanque de solución tiene dos flotantes: bajo y
+  vacío ([SISTEMA §5.6](../docs/SISTEMA.md)).
+- **Una zona por vez.** Si pedís otra, queda en cola ([SISTEMA §5.6](../docs/SISTEMA.md)).
+- **No hay nodo de EC ni de pH** en el repo ([Nodos](../Nodos/README.md)).
+
+## Cuando falta el master
+
+- **Los equipos ajenos** (ESPHome de terceros, Shelly, Tasmota, Zigbee) **no tienen respaldo:** quedan como estaban
+  ([SISTEMA §4.3 y §5.8](../docs/SISTEMA.md)). Una excepción: la bomba y la válvula de riego en un
+  **Shelly** se apagan solas al vencer el tiempo que el master les mandó con el ON.
+- **La válvula de CO₂ no se repite en respaldo:** queda cerrada hasta que vuelva el master
+  ([SISTEMA §5.8](../docs/SISTEMA.md)).
+- **Si vuelve la tensión sin red,** el nodo sigue con la hora estimada, corrida en lo que duró el corte: luces y riego
+  siguen su perfil, el CO₂ queda cerrado y el resto repite su ciclo promedio hasta sincronizar. El RTC es un upgrade
+  ([SISTEMA §5.8](../docs/SISTEMA.md)).
+- **La Potencia en WROOM no tiene arranque en caliente:** un OTA o un reinicio sueltan los 12 relés unos segundos
+  ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)).
+
+## Red y datos
+
+- **No usa la nube.** El master sale a internet sólo para Telegram ([SISTEMA §5.10](../docs/SISTEMA.md)). Los nodos
+  toman la hora del master; si su IP cambia, la buscan en `pool.ntp.org`
+  ([PUESTA-EN-MARCHA §0](../docs/PUESTA-EN-MARCHA.md)).
+- **No tiene acceso desde afuera:** la web va por HTTP. Una instalación nueva arranca con usuario `admin` y
+  contraseña `canopilot` (cambiala). Para verla de afuera, VPN
+  ([README](../README.md#seguridad), [SECURITY](../SECURITY.md)).
+- **El master ESP32 no tiene MQTT,** así que tampoco Zigbee: eso es sólo con el master de PC
+  ([SISTEMA §4.3](../docs/SISTEMA.md)).
+- **El cliente MQTT no usa TLS** ni implementa QoS 1/2 ni MQTT 5 ([ARQUITECTURA](../docs/ARQUITECTURA.md)).
+- **Los avisos, las causas y los errores que manda el firmware siguen en castellano**, aunque la web del master esté en
+  inglés ([portada](../sitio/inicio.html)).
+
+## Nodos
+
+- **Clima:**
+  - no detecta sensores en caliente: hay que reiniciar;
+  - no lee UART, RS485, multiplexores I²C ni sensores analógicos;
+  - no avisa si el cooler se para ([Clima](../Nodos/Clima/README.md)).
+- **BH1750:** da lux, no PPFD ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#i²c--todos-los-sensores-a-3v3)).
+- **Cámara:** una foto JPEG por pedido. Sin video ni timelapse, y no habla con el master
+  ([Cámara](../Nodos/Camara/README.md)).
+- **El sensor de CO₂ del Clima no es la alarma de personas:** el sensor que dosifica es el mismo con el que suena el buzzer
+  ([Clima](armar-el-clima.md)).
+- **La Potencia no entra en un C3 SuperMini** ([PINOUT de Potencia › Otras placas](../Nodos/Potencia/PINOUT.md#otras-placas)).
+
+## El proyecto
+
+- **No vende hardware,** y no compite con Home Assistant: se integra con él ([SISTEMA §7](../docs/SISTEMA.md)).
+- **No está todo probado en placa:** los pines son provisionales hasta medirlos, y cada doc marca lo que no se midió
+  ([README](../README.md)).
+- **Una sola versión de ESPHome:** 2026.8.2 ([README](../README.md)).
+
+## Seguí en
+
+- [Qué comprar y qué evitar](que-comprar.md).
+- [La alarma de CO₂ independiente](alarma-co2.md).
+- [Todas las guías](README.md).

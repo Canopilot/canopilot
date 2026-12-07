@@ -1,0 +1,23 @@
+# Canopilot — lo que cambia en el binario de fábrica, el que graba el botón «Grabar» del sitio (tools/fabrica.py).
+# Va después de la receta del nodo, en Nodos/<Nodo>/<receta>-fabrica.yaml. El binario es público: no lleva nada de una
+# instalación.
+
+# Sin WiFi compilada. ESPHome guarda la red que se carga por Improv o por el portal bajo una clave fija sólo si la
+# receta no trae redes (wifi_component.cpp, WiFiComponent::start); si trae, la clave sale del hash de la config y la
+# próxima actualización con otra receta u otra versión de ESPHome la pierde.
+wifi:
+  ssid: !remove
+  password: !remove
+  # Sin red cargada, el nodo arma ésta desde que arranca. La clave está escrita en el sitio: sirve para cargar la WiFi
+  # desde el celular si se saltó el paso de Improv, o si después deja de conectar.
+  ap:
+    password: canopilot
+
+# La WiFi por el mismo cable USB, apenas termina de grabar (ESP Web Tools en el sitio).
+improv_serial:
+
+# Sin clave de OTA: una clave escrita en un binario público no protege nada. Así la primera actualización con la
+# receta propia (tools/flash.ps1, con la ota_password de cada uno) entra y deja la suya.
+ota:
+  - id: !extend ota_esphome
+    password: !remove

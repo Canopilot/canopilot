@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="600" viewBox="0 0 640 600" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13">
+  <title>El tubo aspirado del Clima</title>
+  <rect width="640" height="600" fill="#ffffff"/>
+  <text x="20" y="32" font-size="18">El tubo aspirado del Clima, de abajo hacia arriba</text>
+
+  <!-- tubo -->
+  <rect x="130" y="150" width="90" height="360" fill="#f2f4f6" stroke="#000000" stroke-width="2"/>
+  <!-- BH1750, arriba del cooler, separado unos mm -->
+  <rect x="140" y="88" width="70" height="16" rx="2" fill="#ffffff" stroke="#7943a6" stroke-width="1.5"/>
+  <line x1="150" y1="104" x2="150" y2="120" stroke="#7943a6"/><line x1="200" y1="104" x2="200" y2="120" stroke="#7943a6"/>
+  <!-- cooler, apoyado arriba como tapa -->
+  <rect x="118" y="120" width="114" height="30" rx="3" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+  <circle cx="175" cy="135" r="11" fill="none" stroke="#000000"/>
+  <!-- escape de costado -->
+  <path d="M 118 112 l -40 -14" stroke="#1769b4" stroke-width="2" fill="none" marker-end="url(#f)"/>
+  <path d="M 232 112 l 40 -14" stroke="#1769b4" stroke-width="2" fill="none" marker-end="url(#f)"/>
+  <!-- ESP32 -->
+  <rect x="148" y="200" width="54" height="120" rx="3" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+  <text x="175" y="266" font-size="11" text-anchor="middle" transform="rotate(-90 175 262)">ESP32</text>
+  <!-- cable y SHT colgando 3-5 cm debajo -->
+  <line x1="175" y1="320" x2="175" y2="420" stroke="#506477" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="160" y="420" width="30" height="20" rx="2" fill="#ffffff" stroke="#17754d" stroke-width="1.5"/>
+  <!-- aire que entra por abajo -->
+  <path d="M 160 560 v -40" stroke="#1769b4" stroke-width="2" fill="none" marker-end="url(#f)"/>
+  <path d="M 190 560 v -40" stroke="#1769b4" stroke-width="2" fill="none" marker-end="url(#f)"/>
+  <path d="M 175 400 v -60" stroke="#1769b4" stroke-width="1.5" fill="none" marker-end="url(#f)" opacity="0.6"/>
+  <defs><marker id="f" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1769b4"/></marker></defs>
+
+  <!-- rótulos -->
+  <g font-size="12">
+    <line x1="212" y1="96" x2="290" y2="72" stroke="#7943a6"/>
+    <text x="294" y="68" fill="#7943a6">BH1750: arriba del cooler, separado unos mm.</text>
+    <text x="294" y="84" fill="#7943a6">Tiene que ver la luz: nunca adentro del tubo.</text>
+    <line x1="232" y1="135" x2="290" y2="135" stroke="#000000"/>
+    <text x="294" y="132">Cooler de 5 V, 30×30: no entra en el tubo,</text>
+    <text x="294" y="148">va apoyado arriba como tapa, chupando hacia arriba.</text>
+    <line x1="202" y1="260" x2="290" y2="260" stroke="#000000"/>
+    <text x="294" y="256">ESP32, aguas abajo del sensor:</text>
+    <text x="294" y="272">su calor sale por el escape.</text>
+    <line x1="190" y1="430" x2="290" y2="430" stroke="#17754d"/>
+    <text x="294" y="426" fill="#17754d">SHT en la boca de abajo, primero en el camino del aire,</text>
+    <text x="294" y="442" fill="#17754d">colgado de su cable 3-5 cm por debajo de la placa.</text>
+    <text x="210" y="548" fill="#1769b4">el aire entra por abajo</text>
+    <text x="20" y="200" font-size="11" fill="#506477">tubo de PVC</text>
+    <text x="20" y="215" font-size="11" fill="#506477">de 40 mm</text>
+    <text x="20" y="230" font-size="11" fill="#506477">(34-36 mm</text>
+    <text x="20" y="245" font-size="11" fill="#506477">adentro)</text>
+  </g>
+  <text x="20" y="582" fill="#506477" font-size="11">Tubo blanco, o gris forrado con cinta de aluminio. No a escala. Fuente: PINOUT de Clima, «Tubo aspirado».</text>
+</svg>

@@ -1,0 +1,228 @@
+// Iluminación sin Room: alimentación, forma de las órdenes y nivel automático con entradas armadas a mano.
+#include "fakes.h"
+#include "harness.h"
+#include "lighting.h"
+
+using namespace cp;
+using cptest::at;
+
+namespace {
+
+Phase vege(int pct) {
+  Phase phase;
+  phase.name = "vege";
+  phase.light_minutes = 18 * 60;  // 06:00 a 00:00
+  phase.light_pct = pct;
+  return phase;
+}
+
+Lighting por_horario(const Phase &phase) {
+  Lighting lighting;
+  lighting.configure(LightingSetup{});
+  lighting.set_schedule(schedule_of(phase));
+  return lighting;
+}
+
+LightPowerView alimentacion(bool known, bool on) {
+  LightPowerView power;
+  power.listed = true;
+  power.has_dimmer = true;
+  power.known = known;
+  power.on = on;
+  return power;
+}
+
+Resolution prendida_por(Owner owner, const char *cause) {
+  Resolution r;
+  r.known = true;
+  r.on = true;
+  r.owner = owner;
+  r.cause = cause;
+  return r;
+}
+
+const LightOutput kDimmer{false, true, true};
+const LightOutput kPower{true, false, true};
+
+}  // namespace
+
+TEST_CASE("iluminación: con la luz prendida y la alimentación apagada prepara; al prender pide el nivel") {
+  const Phase phase = vege(55);
+  Lighting l = por_horario(phase);
+  l.sense(at(10, 0), 1000, NAN, phase);
+  l.level_done();
+  LightPowerStep step = l.plan_power(alimentacion(true, false), at(10, 0), 1000);
+  CHECK(l.preparing());
+  CHECK(step.dispatch_power);
+  CHECK(!step.prepared);
+  CHECK(l.dims_held());
+  Resolution dim = prendida_por(Owner::CONTROLLER, "luz:horario");
+  CHECK(l.shape(kDimmer, false, dim));
+  CHECK(!dim.on);
+  CHECK_EQ(dim.cause, std::string("Preparando luces"));
+  Resolution power;
+  CHECK(l.shape(kPower, false, power));
+  CHECK(power.on);
+  CHECK_EQ(power.cause, std::string("preparar luces"));
+
+  step = l.plan_power(alimentacion(true, true), at(10, 0, 1), 2000);
+  CHECK(!l.preparing());
+  CHECK(step.prepared);
+  CHECK(l.level_due());
+  CHECK(!l.dims_held());
+}
+
+TEST_CASE("iluminación: sin reporte espera 60 s sin tocar el dimmer, salvo un corte de regla") {
+  const Phase phase = vege(55);
+  Lighting l = por_horario(phase);
+  l.sense(at(10, 0), 1000, NAN, phase);
+  l.plan_power(alimentacion(false, false), at(10, 0), 1000);
+  CHECK(!l.preparing());
+  CHECK(l.dims_held());
+  Resolution dim = prendida_por(Owner::CONTROLLER, "luz:horario");
+  CHECK(!l.shape(kDimmer, false, dim));
+  CHECK(dim.on);
+  CHECK(dim.owner == Owner::CONTROLLER);
+  CHECK_EQ(dim.cause, std::string("luz:horario"));
+  // El OFF pendiente sale igual que entró: no se apaga ni se reescribe la causa.
+  CHECK(l.shape(kDimmer, true, dim));
+  CHECK(dim.on);
+  CHECK(dim.owner == Owner::CONTROLLER);
+  CHECK_EQ(dim.cause, std::string("luz:horario"));
+  Resolution cut;
+  cut.known = true;
+  cut.on = false;
+  cut.owner = Owner::RULE;
+  cut.cause = "regla:corte";
+  CHECK(l.shape(kDimmer, false, cut));
+  CHECK(cut.known);
+  CHECK(!cut.on);
+  CHECK(cut.owner == Owner::RULE);
+  CHECK_EQ(cut.cause, std::string("regla:corte"));
+
+  l.sense(at(10, 1), 1000 + kLightPowerObservationWaitMs, NAN, phase);
+  l.plan_power(alimentacion(false, false), at(10, 1), 1000 + kLightPowerObservationWaitMs);
+  CHECK(l.preparing());
+}
+
+TEST_CASE("iluminación: un silencio con la alimentación vista prendida no apaga el dimmer") {
+  const Phase phase = vege(55);
+  Lighting l = por_horario(phase);
+  l.sense(at(10, 0), 1000, NAN, phase);
+  l.plan_power(alimentacion(true, true), at(10, 0), 1000);
+  CHECK(!l.preparing());
+  // El nodo enmudece (o el master no lo escucha): el último estado vale, no se prepara.
+  l.plan_power(alimentacion(false, false), at(10, 5), 301000);
+  CHECK(!l.preparing());
+  Resolution dim = prendida_por(Owner::CONTROLLER, "luz:horario");
+  CHECK(l.shape(kDimmer, false, dim));
+  CHECK(dim.on);
+  // Un reporte de alimentación apagada sí prepara.
+  l.plan_power(alimentacion(true, false), at(10, 6), 361000);
+  CHECK(l.preparing());
+  // Y si después enmudece, sigue preparando: lo último que se supo es que estaba apagada.
+  l.plan_power(alimentacion(false, false), at(10, 7), 421000);
+  CHECK(l.preparing());
+}
+
+TEST_CASE("iluminación: el anticipo prende la alimentación sólo dentro de su ventana") {
+  const Phase phase = vege(55);
+  Lighting l = por_horario(phase);
+  l.set_advance(true, 120);
+  l.sense(at(5, 57), 1000, NAN, phase);
+  CHECK(!l.plan_power(alimentacion(true, false), at(5, 57), 1000).dispatch_power);
+  CHECK(l.plan_power(alimentacion(true, false), at(5, 58), 61000).dispatch_power);
+  l.set_advance(false, 0);
+  CHECK(!l.plan_power(alimentacion(true, false), at(5, 59), 121000).dispatch_power);
+}
+
+TEST_CASE("iluminación: de noche la alimentación sin dueño queda como está") {
+  const Phase phase = vege(55);
+  Lighting l = por_horario(phase);
+  l.sense(at(2, 0), 1000, NAN, phase);
+  l.plan_power(alimentacion(true, true), at(2, 0), 1000);
+  Resolution nobody;
+  CHECK(!l.shape(kPower, false, nobody));
+}
+
+TEST_CASE("iluminación: mantenimiento corta alimentación y luces, y al salir pide el nivel") {
+  const Phase phase = vege(55);
+  Lighting l = por_horario(phase);
+  l.sense(at(10, 0), 1000, NAN, phase);
+  l.level_done();
+  CHECK(l.set_maintenance(true));
+  CHECK(!l.set_maintenance(true));
+  const LightPowerStep step = l.plan_power(alimentacion(true, true), at(10, 0), 1000);
+  CHECK(step.dispatch_power && step.dispatch_lights);
+  Resolution dim = prendida_por(Owner::MANUAL, "manual");
+  CHECK(l.shape(kDimmer, false, dim));
+  CHECK(!dim.on);
+  CHECK_EQ(dim.cause, std::string("Alimentación cortada (mantenimiento) · Reanudar"));
+  Resolution rele = prendida_por(Owner::CONTROLLER, "luz:horario");
+  CHECK(l.shape(LightOutput{false, false, true}, false, rele));
+  CHECK_EQ(rele.cause, std::string("Alimentación cortada (mantenimiento)"));
+  CHECK(l.set_maintenance(false));
+  CHECK(l.level_due());
+}
+
+TEST_CASE("iluminación: un OFF de la alimentación es un corte sólo si lo vio ON en la misma conexión") {
+  Lighting l;
+  CHECK(!l.note_power_report(true, false));  // sin conexión seguida
+  CHECK(!l.note_power_stream(7));
+  CHECK(!l.note_power_report(true, false));  // no la vio ON
+  CHECK(!l.note_power_report(true, true));
+  l.power_sent(false);
+  CHECK(!l.note_power_report(true, false));  // la apagó el master
+  CHECK(!l.note_power_report(true, true));
+  CHECK(l.note_power_report(true, false));
+  CHECK(l.maintenance());
+  CHECK(l.note_power_stream(8));  // conexión nueva con mantenimiento: olvidar lo mandado
+  CHECK(!l.note_power_report(false, false));  // sin alimentación configurada
+}
+
+TEST_CASE("iluminación: nivel automático, regla sobre fase; prender o cambiar la fase suelta la regla") {
+  Phase phase = vege(55);
+  Lighting l = por_horario(phase);
+  l.sense(at(5, 0), 1000, NAN, phase);
+  CHECK_EQ(l.automatic_level(phase).pct, -1);  // a oscuras la fase no da nivel
+  l.hold_rule_level(40);
+  CHECK_EQ(l.automatic_level(phase).pct, 40);
+  CHECK_EQ(std::string(l.automatic_level(phase).source), std::string("regla"));
+  l.level_done();
+  CHECK(l.sense(at(6, 0), 2000, NAN, phase) == LightEvent::TURNED_ON);
+  CHECK(l.level_due());
+  CHECK_EQ(l.automatic_level(phase).pct, 55);
+  CHECK_EQ(std::string(l.automatic_level(phase).source), std::string("fase"));
+  l.hold_rule_level(40);
+  l.level_done();
+  phase.light_pct = 70;
+  l.sense(at(6, 0, 1), 3000, NAN, phase);
+  CHECK(l.level_due());
+  CHECK_EQ(l.automatic_level(phase).pct, 70);
+}
+
+TEST_CASE("iluminación: un nivel manual que se termina pide el automático") {
+  Lighting l;
+  l.track_manual_level(true);
+  CHECK(!l.level_due());
+  l.track_manual_level(false);
+  CHECK(l.level_due());
+}
+
+TEST_CASE("iluminación: por sensor no prepara y el día de rampa sale del amanecer del lux") {
+  Phase phase = vege(55);
+  phase.started_on = "1970-01-01";
+  Lighting l;
+  LightingSetup setup;
+  setup.mode = LightMode::SENSOR;
+  setup.sensor_key = "clima/lux";
+  l.configure(setup);
+  l.sense(at(6, 0, 0, 3), 1000, 2000, phase);
+  CHECK(l.light().state() == LightState::ON);
+  CHECK(!l.plan_power(alimentacion(true, false), at(6, 0, 0, 3), 1000).dispatch_power);
+  CHECK_EQ(l.ramp_day(phase, at(6, 0, 0, 3)), 3);
+  CHECK_EQ(l.automatic_level(phase).pct, -1);
+  setup.sensor_key = "otro/lux";
+  l.configure(setup);
+  CHECK_EQ(l.ramp_day(phase, at(7, 0, 0, 3)), 0);  // otro sensor: se olvida el último amanecer
+}

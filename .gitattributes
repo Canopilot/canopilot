@@ -1,0 +1,19 @@
+# Fin de línea: LF en el repo y en la copia de trabajo, también en Windows. Los scripts de bash con CRLF no corren,
+# y la web embebida (web/index.html → web_index_gz.h) tiene que dar los mismos bytes en cualquier sistema.
+* text=auto eol=lf
+# cmd.exe con LF puede saltar etiquetas y cortar líneas.
+*.cmd text eol=crlf
+
+*.png binary
+*.jpg binary
+
+# Generados: no se editan a mano y GitHub no los muestra en los diffs.
+web/index.html linguist-generated
+components/cp_master/web_index_gz.h linguist-generated
+components/cp_master/web_pwa_gz.h linguist-generated
+Nodos/*/web.html linguist-generated
+Nodos/*/comun/** linguist-generated
+Nodos/*/diagramas/** linguist-generated
+
+# Código de terceros, sólo para host.
+third_party/** linguist-vendored

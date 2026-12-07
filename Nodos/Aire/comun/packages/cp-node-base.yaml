@@ -1,0 +1,89 @@
+substitutions:
+  cp_components_path: ../components
+
+# Canopilot — base común de toda receta de nodo.
+# La receta pone: substitutions name / friendly_name / master_ip, la placa en esp32: y su cp_node.
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      # Con el default de IDF sólo cuenta el primer servidor de hora.
+      CONFIG_LWIP_SNTP_MAX_SERVERS: "2"
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # Sin red no reiniciar cada 15 min; el respaldo de 48 h vive en RAM entre guardados.
+  reboot_timeout: 0s
+  # Rescate: si la WiFi no conecta (clave mal escrita desde la web), el nodo levanta su propia red con la clave
+  # del master y el portal para cargar otra. Con clave: si no, cualquiera cerca le cambia la WiFi.
+  ap:
+    password: !secret fallback_password
+    ap_timeout: 10min
+
+logger:
+
+# Reinicio desde la tarjeta del equipo: el master aprieta button/Reiniciar (devices/restart).
+button:
+  - platform: restart
+    name: Reiniciar
+
+# Señal WiFi del nodo en su lugar definitivo, en los datos del master: por debajo de -75 dBm conviene
+# acercarle la WiFi (un AP en el cuarto). Se suma a los sensores de cada receta.
+sensor:
+  - platform: wifi_signal
+    id: wifi_senal   # una placa por Ethernet lo saca con «- id: !remove wifi_senal»
+    name: WiFi senal
+    update_interval: 60s
+  # Segundos desde que arrancó el nodo. El master ve un reinicio cuando vuelve para atrás y lo anota en el
+  # historial con el motivo de abajo: así se distingue un nodo que se reinicia de uno que sólo pierde la WiFi.
+  - platform: uptime
+    name: Prendido
+    update_interval: 60s
+    entity_category: diagnostic
+  # Temperatura del chip: un nodo que se corta con las luces prendidas puede ser calor.
+  - platform: internal_temperature
+    name: Temperatura chip
+    update_interval: 60s
+    entity_category: diagnostic
+
+# Motivo del último reinicio (corte de luz, brownout, watchdog, OTA…), que el master guarda con el reinicio.
+debug:
+  update_interval: 60s
+
+text_sensor:
+  - platform: debug
+    reset_reason:
+      name: Motivo reinicio
+      entity_category: diagnostic
+
+# Actualizar por WiFi (OTA). Con clave: sin ella, cualquiera en la red flashea el equipo.
+ota:
+  - platform: esphome
+    id: ota_esphome
+    password: !secret ota_password
+
+# El master lee y manda por REST + SSE.
+web_server:
+  port: 80
+
+# Portal del rescate WiFi (sólo se ve con wifi: ap: arriba).
+captive_portal:
+
+time:
+  - platform: sntp
+    id: sntp_time
+    # Zona fija; si no, toma la de la PC que compila.
+    timezone: America/Argentina/Buenos_Aires
+    servers:
+      - ${master_ip}
+      - pool.ntp.org
+
+external_components:
+  - source:
+      type: local
+      path: ${cp_components_path}

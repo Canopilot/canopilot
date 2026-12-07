@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>Canopilot</title>
+  <!-- Cabina sólida: la C de Canopilot como bisel de un horizonte artificial cuya tierra es la copa del cultivo.
+       Fuente de los íconos: tools/iconos.mjs genera de acá los PNG de la PWA. -->
+  <rect width="120" height="120" rx="27" fill="#0B7A56"/>
+  <g transform="translate(60 60)">
+    <circle r="33" fill="#075A40"/>
+    <path d="M-32.76 4a10.92 8.5 0 0 1 21.84 0a10.92 8.5 0 0 1 21.84 0a10.92 8.5 0 0 1 21.84 0A33 33 0 0 1 -32.76 4Z" fill="#86C29E"/>
+    <path d="M26.16 -26.16A37 37 0 1 0 26.16 26.16" fill="none" stroke="#E3F2EC" stroke-width="8" stroke-linecap="round"/>
+    <path d="M-7 -53H7L0 -44Z" fill="#E3F2EC"/>
+    <path d="M-20 -7h8l12 9l12 -9h8" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

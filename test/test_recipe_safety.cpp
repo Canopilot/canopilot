@@ -1,0 +1,470 @@
+#include <cmath>
+#include <cstdint>
+#include "harness.h"
+
+namespace {
+uint32_t node_now = 0;
+uint32_t millis() { return node_now; }
+#define id(x) (x)
+// Ajustes del nodo (number de ESPHome): las lambdas leen id(x).state. Fixture de tope de zona: 60 s.
+struct Num { float state; };
+Num zona_max_s{60.0f}, zona_min_abierta{30.0f}, bomba_max{600.0f}, bomba_descanso{1440.0f};
+bool zona_pedida[6] = {};
+bool zona_abierta[6] = {};
+bool zona_bloqueada[6] = {};
+uint32_t zona_desde_ms[6] = {};
+std::vector<int> off_order;
+struct Relay {
+  int index;
+  bool on = false;
+  void turn_on() { on = true; }
+  void turn_off() { off_order.push_back(index); on = false; }
+};
+Relay zona1_rele{1}, zona2_rele{2}, zona3_rele{3}, zona4_rele{4}, zona5_rele{5}, zona6_rele{6}, bomba_rele{0};
+Relay *zones[] = {&zona1_rele, &zona2_rele, &zona3_rele, &zona4_rele, &zona5_rele, &zona6_rele};
+bool bomba_prendida = false;
+struct Pump {
+  void turn_on();
+  void turn_off();
+} bomba;
+using Action = void (*)();
+// Default real de fábrica: zona max abierta = 0 (las zonas no abren).
+void default_cap(Action on) {
+  zona_max_s.state = 0.0f;
+  on();
+  zona_max_s.state = 60.0f;
+}
+uint32_t bomba_desde_ms = 0, bomba_tope_ms = 0;
+bool bomba_en_tope = false;
+bool bomba_arranque_pendiente = false;
+// Traba del tanque de solución (flotante CORTE seco): la escribe la lambda de los flotantes.
+bool sol_traba = false;
+Num bomba_demora{0.0f}; // Casos existentes sin demora; los casos nuevos usan los 10 s de fábrica.
+#define ESP_LOGW(...) ((void)0)
+void mi_pump_on() {
+#include "riego-pump.inc"
+}
+void mi_pump_alone() {
+#include "riego-pump-alone.inc"
+}
+void mi_on1() {
+#include "riego-on1.inc"
+}
+void mi_off1() {
+#include "riego-off1.inc"
+}
+void mi_default1() { default_cap(mi_on1); }
+void mi_tick1() {
+#include "riego-tick1.inc"
+}
+void mi_on2() {
+#include "riego-on2.inc"
+}
+void mi_off2() {
+#include "riego-off2.inc"
+}
+void mi_default2() { default_cap(mi_on2); }
+void mi_tick2() {
+#include "riego-tick2.inc"
+}
+void mi_on3() {
+#include "riego-on3.inc"
+}
+void mi_off3() {
+#include "riego-off3.inc"
+}
+void mi_default3() { default_cap(mi_on3); }
+void mi_tick3() {
+#include "riego-tick3.inc"
+}
+void mi_on4() {
+#include "riego-on4.inc"
+}
+void mi_off4() {
+#include "riego-off4.inc"
+}
+void mi_default4() { default_cap(mi_on4); }
+void mi_tick4() {
+#include "riego-tick4.inc"
+}
+void mi_on5() {
+#include "riego-on5.inc"
+}
+void mi_off5() {
+#include "riego-off5.inc"
+}
+void mi_default5() { default_cap(mi_on5); }
+void mi_tick5() {
+#include "riego-tick5.inc"
+}
+void mi_on6() {
+#include "riego-on6.inc"
+}
+void mi_off6() {
+#include "riego-off6.inc"
+}
+void mi_default6() { default_cap(mi_on6); }
+void mi_tick6() {
+#include "riego-tick6.inc"
+}
+void mi_pump_tick() {
+#include "riego-tick.inc"
+}
+// Mismo orden que el nodo: los intervalos de cada zona (paquetes) corren antes que el de la bomba.
+void mi_tick() {
+  mi_tick1(); mi_tick2(); mi_tick3(); mi_tick4(); mi_tick5(); mi_tick6();
+  mi_pump_tick();
+}
+void mi_long_tick() {
+  zona_max_s.state = 700.0f; // Fixture de zona de 700 s; la bomba conserva su default de 600 s.
+  mi_tick();
+  zona_max_s.state = 60.0f;
+}
+#undef ESP_LOGW
+[[maybe_unused]] void Pump::turn_on() {
+  mi_pump_on();
+}
+void Pump::turn_off() {
+  bomba_rele.turn_off();
+  bomba_prendida = false;
+  bomba_arranque_pendiente = false;
+}
+#undef id
+
+struct Recipe {
+  unsigned zone_count;
+  Action on[6], off[6], defaults[6];
+  Action pump_on, pump_alone, tick;
+};
+const Recipe mi_recipe{6, {mi_on1, mi_on2, mi_on3, mi_on4, mi_on5, mi_on6},
+  {mi_off1, mi_off2, mi_off3, mi_off4, mi_off5, mi_off6},
+  {mi_default1, mi_default2, mi_default3, mi_default4, mi_default5, mi_default6}, mi_pump_on, mi_pump_alone, mi_tick};
+
+void reset() {
+  node_now = 0;
+  zona_max_s.state = 60.0f;
+  zona_min_abierta.state = 30.0f;
+  bomba_max.state = 600.0f;
+  bomba_descanso.state = 1440.0f;
+  bomba_rele.on = bomba_prendida = false;
+  for (unsigned i = 0; i < 6; ++i) {
+    zones[i]->on = zona_pedida[i] = zona_abierta[i] = zona_bloqueada[i] = false;
+    zona_desde_ms[i] = 0;
+  }
+  bomba_en_tope = false;
+  bomba_desde_ms = bomba_tope_ms = 0;
+  bomba_arranque_pendiente = false;
+  sol_traba = false;
+  bomba_demora.state = 0.0f;
+  off_order.clear();
+}
+void check_pump_off_first(unsigned zone) {
+  CHECK(off_order.size() >= 2);
+  if (off_order.size() >= 2) {
+    CHECK_EQ(off_order.front(), 0);
+    CHECK_EQ(off_order.back(), static_cast<int>(zone + 1));
+  }
+  CHECK(!bomba_rele.on);
+  CHECK(!bomba_prendida);
+}
+void check_recipe(const Recipe &recipe) {
+  // Mismos casos para cada zona de ambas recetas. Fixture de tope: 60 s.
+  for (unsigned i = 0; i < recipe.zone_count; ++i) {
+    reset();
+    recipe.off[i]();
+    recipe.pump_on();
+    CHECK(!bomba_rele.on);
+    recipe.on[i]();
+    CHECK(zones[i]->on);
+    CHECK(zona_abierta[i]);
+    recipe.pump_on();
+    CHECK(bomba_rele.on);
+    CHECK(bomba_prendida);
+    node_now = 59999;
+    recipe.on[i](); // ON repetido no estira el tope.
+    recipe.tick();
+    CHECK(zones[i]->on);
+    CHECK_EQ(zona_desde_ms[i], 0U);
+    node_now = 60000;
+    off_order.clear();
+    recipe.tick();
+    CHECK(!zones[i]->on);
+    CHECK(!zona_abierta[i]);
+    CHECK(zona_bloqueada[i]);
+    check_pump_off_first(i);
+    recipe.on[i]();
+    CHECK(!zones[i]->on); // Bloqueada hasta OFF explícito.
+    recipe.pump_on();
+    CHECK(!bomba_rele.on);
+    recipe.off[i]();
+    CHECK(!zona_bloqueada[i]);
+    recipe.on[i]();
+    CHECK(zones[i]->on);
+    node_now = 120000;
+    recipe.tick();
+    CHECK(!zones[i]->on);
+    recipe.off[i]();
+    recipe.defaults[i]();
+    CHECK(!zones[i]->on); // Default real zona_max_s = 0.
+    recipe.pump_on();
+    CHECK(!bomba_rele.on);
+    node_now = 0xFFFFFFFFU - 5000U;
+    recipe.on[i]();
+    recipe.pump_on();
+    CHECK(zones[i]->on);
+    node_now += 59999U;
+    recipe.tick();
+    CHECK(zones[i]->on);
+    node_now += 1U;
+    off_order.clear();
+    recipe.tick();
+    CHECK(!zones[i]->on);
+    check_pump_off_first(i);
+
+    // OFF normal después del mínimo existente: bomba antes que válvula.
+    reset();
+    recipe.on[i]();
+    recipe.pump_on();
+    node_now = 30000;
+    off_order.clear();
+    recipe.off[i]();
+    CHECK(!zones[i]->on);
+    CHECK(!zona_abierta[i]);
+    check_pump_off_first(i);
+  }
+
+  // Varios relojes independientes: cortar una zona siempre apaga la bomba.
+  reset();
+  recipe.on[0]();
+  node_now = 1000;
+  recipe.on[1]();
+  recipe.pump_on();
+  node_now = 60000;
+  recipe.tick();
+  CHECK(!zones[0]->on);
+  CHECK(zones[1]->on);
+  CHECK(!bomba_rele.on);
+  recipe.pump_on(); // La otra zona todavía da permiso.
+  CHECK(bomba_rele.on);
+  node_now = 61000;
+  recipe.tick();
+  CHECK(!zones[1]->on);
+  CHECK(!bomba_rele.on);
+
+  reset();
+  recipe.pump_alone(); // Variante explícita sin válvulas.
+  CHECK(bomba_rele.on);
+  CHECK(bomba_prendida);
+}
+}
+
+TEST_CASE("control seguridad riego espera apertura antes de arrancar bomba") {
+  for (unsigned zone = 0; zone < 2; ++zone) {
+    for (uint32_t t0 : {0u, 0xFFFFFFFFu - 5000u}) {
+      reset();
+      bomba_demora.state = 10.0f;
+      node_now = t0;
+      mi_recipe.on[zone]();
+      mi_pump_on();
+      CHECK(!bomba_rele.on);
+      node_now = t0 + 9999u;
+      mi_tick();
+      CHECK(!bomba_rele.on);
+      node_now = t0 + 10000u;
+      mi_tick();
+      CHECK(bomba_rele.on);
+      CHECK_EQ(bomba_desde_ms, node_now);
+    }
+  }
+}
+
+TEST_CASE("control seguridad riego OFF cancela arranque pendiente") {
+  reset();
+  bomba_demora.state = 10.0f;
+  mi_on1();
+  mi_pump_on();
+  node_now = 1000u;
+  mi_off1();
+  node_now = 10000u;
+  mi_tick();
+  CHECK(!bomba_rele.on);
+  CHECK(!bomba_arranque_pendiente);
+}
+
+TEST_CASE("control seguridad riego no arranca la bomba con el tanque de solución vacío") {
+  for (bool traba : {false, true}) {
+    reset();
+    bomba_demora.state = 0.0f;
+    sol_traba = traba;
+    mi_on1();
+    mi_pump_on();
+    node_now = 1000u;
+    mi_tick();
+    CHECK_EQ(bomba_rele.on, !traba);
+    CHECK(!bomba_arranque_pendiente);
+  }
+}
+
+TEST_CASE("control seguridad riego corta la bomba al entrar la traba del tanque de solución") {
+  reset();
+  bomba_demora.state = 0.0f;
+  mi_on1();
+  mi_pump_on();
+  node_now = 1000u;
+  mi_tick();
+  CHECK(bomba_rele.on);
+  sol_traba = true;
+  mi_tick();
+  CHECK(!bomba_rele.on);
+}
+
+TEST_CASE("control seguridad riego tope local de valvula riego (6 zonas)") {
+  check_recipe(mi_recipe);
+}
+TEST_CASE("control seguridad riego conserva minimo de apertura Imperium") {
+  for (unsigned i = 0; i < mi_recipe.zone_count; ++i) {
+    reset();
+    mi_recipe.on[i]();
+    mi_pump_on();
+    node_now = 1;
+    mi_recipe.off[i]();
+    CHECK(!bomba_rele.on);
+    CHECK(zones[i]->on);
+    node_now = 29999;
+    mi_tick();
+    CHECK(zones[i]->on);
+    node_now = 30000;
+    off_order.clear();
+    mi_tick();
+    CHECK(!zones[i]->on);
+    check_pump_off_first(i);
+
+    reset();
+    mi_recipe.on[i]();
+    node_now = 1;
+    mi_recipe.off[i]();
+    node_now = 1000;
+    mi_recipe.on[i](); // Cancela OFF pendiente sin reiniciar el reloj.
+    node_now = 30000;
+    mi_tick();
+    CHECK(zones[i]->on);
+    CHECK_EQ(zona_desde_ms[i], 0U);
+    node_now = 60000;
+    mi_tick();
+    CHECK(!zones[i]->on);
+    CHECK(zona_bloqueada[i]);
+  }
+}
+TEST_CASE("control seguridad riego aplica los ajustes del nodo (number) y sus limites cruzados") {
+  // Zona max menor que el minimo abierta: rige el minimo (la Imperium no se corta antes de 30 s).
+  reset();
+  zona_max_s.state = 10.0f;
+  mi_on1();
+  CHECK(zona1_rele.on);
+  node_now = 29999;
+  mi_tick();
+  CHECK(zona1_rele.on);
+  node_now = 30000;
+  mi_tick();
+  CHECK(!zona1_rele.on);
+  CHECK(zona_bloqueada[0]);
+  // Un minimo abierta mayor se respeta al cerrar y en el tick; uno menor que 30 s no baja el piso.
+  reset();
+  zona_min_abierta.state = 45.0f;
+  mi_on1();
+  node_now = 1;
+  mi_off1();
+  node_now = 44999;
+  mi_tick();
+  CHECK(zona1_rele.on);
+  node_now = 45000;
+  mi_tick();
+  CHECK(!zona1_rele.on);
+  reset();
+  zona_min_abierta.state = 0.0f;
+  mi_on1();
+  node_now = 1;
+  mi_off1();
+  CHECK(zona1_rele.on);
+  node_now = 30000;
+  mi_tick();
+  CHECK(!zona1_rele.on);
+  // Zona max 0, negativo o sin numero: bloquea la apertura; una zona ya abierta cumple su minimo y se corta.
+  const float bloquean[] = {0.0f, -5.0f, NAN, 0.5f};
+  for (float v : bloquean) {
+    reset();
+    zona_max_s.state = v;
+    mi_on1();
+    CHECK(!zona1_rele.on);
+    zona_max_s.state = 60.0f;
+    mi_on1();
+    CHECK(zona1_rele.on);
+    zona_max_s.state = v;
+    node_now = 29999;
+    mi_tick();
+    CHECK(zona1_rele.on);
+    node_now = 30000;
+    mi_tick();
+    CHECK(!zona1_rele.on);
+    CHECK(zona_bloqueada[0]);
+  }
+  // Tope y descanso de la bomba ajustados.
+  reset();
+  bomba_max.state = 120.0f;
+  bomba_descanso.state = 60.0f;
+  zona_max_s.state = 700.0f;
+  mi_on1();
+  mi_pump_on();
+  node_now = 119999;
+  mi_tick();
+  CHECK(bomba_rele.on);
+  node_now = 120000;
+  mi_tick();
+  CHECK(!bomba_rele.on);
+  CHECK(bomba_en_tope);
+  node_now = 179999;
+  mi_tick();
+  CHECK(bomba_en_tope);
+  node_now = 180000;
+  mi_tick();
+  CHECK(!bomba_en_tope);
+  // Bomba max 0 o sin numero: bloquea, la bomba no arranca.
+  const float bomba_bloquean[] = {0.0f, NAN};
+  for (float v : bomba_bloquean) {
+    reset();
+    bomba_max.state = v;
+    zona_max_s.state = 700.0f;
+    mi_on1();
+    mi_pump_on();
+    CHECK(!bomba_rele.on);
+  }
+}
+TEST_CASE("control seguridad riego conserva tope y descanso de bomba") {
+  reset();
+  mi_on1();
+  mi_pump_on();
+  node_now = 599999;
+  mi_pump_on(); // ON repetido tampoco estira el tope de bomba.
+  mi_long_tick(); // Fixture de zona de 700 s, bomba conserva su default de 600 s.
+  CHECK(bomba_rele.on);
+  CHECK_EQ(bomba_desde_ms, 0U);
+  node_now = 600000;
+  mi_long_tick();
+  CHECK(!bomba_rele.on);
+  CHECK(bomba_en_tope);
+  CHECK(zona1_rele.on);
+  mi_pump_on();
+  CHECK(!bomba_rele.on);
+  mi_off1();
+  node_now = 2039999;
+  mi_long_tick();
+  CHECK(bomba_en_tope);
+  mi_on1();
+  mi_pump_on();
+  CHECK(!bomba_rele.on);
+  node_now = 2040000;
+  mi_long_tick();
+  CHECK(!bomba_en_tope);
+  mi_pump_on();
+  CHECK(bomba_rele.on);
+}

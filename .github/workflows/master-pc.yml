@@ -1,0 +1,198 @@
+name: master-pc
+
+# El master de PC listo para bajar, sin g++: con cada tag vX.Y.Z (docs/DESARROLLO.md#versiones) lo compila en Windows,
+# lo prueba arrancado desde el zip y sube el zip (tools/pc-master/empaquetar.sh) a la Release del tag, con la sección
+# del CHANGELOG como notas. A mano (workflow_dispatch) arma y prueba el zip sin publicar: queda como artefacto.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      candidate_ref:
+        description: 'Referencia a contrastar (tag, rama o SHA; vacía usa candidate_commit)'
+        required: false
+        type: string
+      candidate_commit:
+        description: 'SHA completo e inmutable del candidato'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  candidato:
+    name: Resolver la referencia del candidato
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      commit: ${{ steps.ref.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - id: ref
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SHA: ${{ github.sha }}
+          REQUESTED_REF: ${{ inputs.candidate_ref }}
+          EXPECTED_COMMIT: ${{ inputs.candidate_commit }}
+        run: |
+          if [ "$EVENT_NAME" != workflow_dispatch ]; then
+            REQUESTED_REF="$EVENT_SHA"
+            EXPECTED_COMMIT="$EVENT_SHA"
+          fi
+          commit=$(node tools/candidato.mjs resolve "$REQUESTED_REF" "$EXPECTED_COMMIT")
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+  comprobaciones:
+    needs: candidato
+    permissions:
+      contents: read
+    uses: ./.github/workflows/pruebas.yml
+    with:
+      candidate_commit: ${{ needs.candidato.outputs.commit }}
+
+  zip:
+    needs: [candidato, comprobaciones]
+    env:
+      CANDIDATE_COMMIT: ${{ needs.candidato.outputs.commit }}
+    name: Compilar, probar y subir a Releases
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.candidato.outputs.commit }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verificar el código del candidato
+        run: node tools/candidato.mjs verify
+      - name: El tag es la versión de VERSION
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        run: |
+          ver=$(tr -d '[:space:]' < VERSION)
+          [ "$GITHUB_REF_NAME" = "v$ver" ] || { echo "::error::el tag $GITHUB_REF_NAME no es v$ver (VERSION)"; exit 1; }
+      - name: Armar el zip
+        run: bash tools/pc-master/empaquetar.sh
+      - name: Probar el exe del zip, sin el PATH de MinGW
+        run: |
+          zip=$(ls .build/release/*.zip)
+          ver=$(bash tools/version.sh)
+          prueba="$RUNNER_TEMP/prueba"
+          python -m zipfile -e "$zip" "$prueba"
+          cd "$prueba"/canopilot-master-pc-*
+          ls cp_master_host.exe web/index.html instalar.cmd instalar.ps1 correr.ps1 firewall.ps1 tarea.ps1 recambio-admin.ps1
+          mkdir estado datos
+          # Con sólo System32 en el PATH: si el exe pidiera una DLL de MinGW, acá no arranca.
+          PATH=/c/Windows/System32 ./cp_master_host.exe --port 8080 --web web/index.html --state estado --data datos \
+            > master.log 2>&1 &
+          for i in $(seq 40); do curl -sf http://127.0.0.1:8080/cp/api/ping > /dev/null && break; sleep 0.5; done
+          curl -sf http://127.0.0.1:8080/cp/ | grep -q '<html' || { cat master.log; exit 1; }
+          curl -sf http://127.0.0.1:8080/cp/api/state | grep -q "\"version\":\"$ver\"" || { cat master.log; exit 1; }
+          echo "ok: arranca, sirve la web y dice $ver"
+          taskkill //F //IM cp_master_host.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: master-pc-${{ needs.candidato.outputs.commit }}
+          path: |
+            .build/release/*.zip
+            .build/release/*.zip.candidate.json
+      - name: Subir a la Release
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ver=$(tr -d '[:space:]' < VERSION)
+          zip=.build/release/canopilot-master-pc-$ver.zip
+          node tools/candidato.mjs verify-manifest .build/release "${zip##*/}.candidate.json"
+          seccion() { awk -v t="## $ver " 'index($0, t) == 1 { en = 1; next } en && /^## / { exit } en' "$1"; }
+          {
+            echo "**Master en una PC con Windows:** bajá \`${zip##*/}\`, descomprimilo y hacé doble clic en \`instalar.cmd\`."
+            echo
+            echo "**Master en Linux (Raspberry Pi):** bajá \`canopilot-master-linux-$ver.tar.gz\`, descomprimilo y corré \`sudo ./instalar.sh\` (recipes/master/README.md)."
+            seccion CHANGELOG.md
+            echo; echo '---'; echo
+            echo "**Master on a Windows PC:** download \`${zip##*/}\`, unzip it and double-click \`instalar.cmd\`."
+            echo
+            echo "**Master on Linux (Raspberry Pi):** download \`canopilot-master-linux-$ver.tar.gz\`, unpack it and run \`sudo ./instalar.sh\` (recipes/master/README.en.md)."
+            seccion CHANGELOG.en.md
+          } > notas.md
+          node tools/candidato.mjs verify-tag "$GITHUB_REF_NAME"
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$zip" "$zip.candidate.json" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$zip" "$zip.candidate.json" --verify-tag --target "$CANDIDATE_COMMIT" --title "Canopilot $ver" --notes-file notas.md
+          fi
+
+  linux:
+    needs: [candidato, comprobaciones, zip]
+    env:
+      CANDIDATE_COMMIT: ${{ needs.candidato.outputs.commit }}
+    name: Master Linux (Raspberry Pi) - compilar, probar y subir
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.candidato.outputs.commit }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verificar el código del candidato
+        run: node tools/candidato.mjs verify
+      - name: Armar el paquete (compila en debian:bullseye)
+        run: bash tools/linux-master/empaquetar.sh
+      - uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+      - name: Probar los dos binarios del paquete en Debian bullseye
+        run: |
+          tgz=$(ls .build/release/*.tar.gz)
+          ver=$(bash tools/version.sh)
+          prueba="$RUNNER_TEMP/prueba"
+          mkdir -p "$prueba" && tar -C "$prueba" -xzf "$tgz"
+          cd "$prueba"/canopilot-master-linux-*
+          ls cp_master_host-x86_64 cp_master_host-arm64 web/index.html instalar.sh vigia.sh canopilot-master.service canopilot-vigia.service canopilot-vigia.timer
+          sh -n instalar.sh && sh -n vigia.sh
+          # El binario ARM64 corre emulado (qemu): es el que va en la Pi, en el Debian más viejo que se soporta.
+          for arq in x86_64:amd64 arm64:arm64; do
+            bin=cp_master_host-${arq%%:*}
+            docker run --detach --name prueba --platform "linux/${arq##*:}" -v "$PWD:/p" -w /p -p 8080:8080 debian:bullseye \
+              sh -c "mkdir -p /tmp/e /tmp/d && ./$bin --port 8080 --web web/index.html --state /tmp/e --data /tmp/d --esperar-ntp 1"
+            ok=0
+            for i in $(seq 120); do curl -sf http://127.0.0.1:8080/cp/api/ping > /dev/null && { ok=1; break; }; sleep 1; done
+            estado=$(curl -sf http://127.0.0.1:8080/cp/api/state || true)
+            web=$(curl -sf http://127.0.0.1:8080/cp/ || true)
+            docker logs prueba; docker rm -f prueba > /dev/null
+            [ "$ok" = 1 ] || { echo "::error::$bin no arrancó"; exit 1; }
+            echo "$web" | grep -q '<html' || { echo "::error::$bin no sirve la web"; exit 1; }
+            echo "$estado" | grep -q "\"version\":\"$ver\"" || { echo "::error::$bin no dice $ver"; exit 1; }
+            echo "$estado" | grep -q '"platform":"linux"' || { echo "::error::$bin no dice platform linux"; exit 1; }
+            echo "ok: $bin arranca en bullseye, sirve la web y dice $ver"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: master-linux-${{ needs.candidato.outputs.commit }}
+          path: |
+            .build/release/*.tar.gz
+            .build/release/*.tar.gz.candidate.json
+      - name: Subir a la Release
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ver=$(tr -d '[:space:]' < VERSION)
+          tgz=.build/release/canopilot-master-linux-$ver.tar.gz
+          node tools/candidato.mjs verify-manifest .build/release "${tgz##*/}.candidate.json"
+          node tools/candidato.mjs verify-tag "$GITHUB_REF_NAME"
+          gh release upload "$GITHUB_REF_NAME" "$tgz" "$tgz.candidate.json" --clobber

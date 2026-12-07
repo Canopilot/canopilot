@@ -1,0 +1,27 @@
+# Estilo de C++ de hoy (components/ y test/). Medido el 2026-10-19:
+# - Sangría de 2 espacios, llaves de apertura en la misma línea, punteros "int *p".
+# - Ancho: el 99% de las líneas de components/cp_core (sin CR) tiene hasta 118 columnas; por eso 120.
+# - Los if con una sola sentencia van en una línea, la mitad del código los parte en dos; se deja permitido.
+# - Los comentarios al final de línea no se alinean en columna (el código los tiene a mano).
+# - No se ordenan los #include: el orden actual lo decide cada archivo.
+# No es una reformateada del código existente: clang-format --dry-run sobre controller.cpp,
+# master_historial.cpp y test_controller.cpp cambia una parte de las líneas por envoltura manual.
+# Se corre sólo sobre lo cambiado (git clang-format), como aviso en la CI.
+BasedOnStyle: Google
+Language: Cpp
+IndentWidth: 2
+ContinuationIndentWidth: 4
+ColumnLimit: 120
+BreakBeforeBraces: Attach
+PointerAlignment: Right
+DerivePointerAlignment: false
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: true
+AllowShortFunctionsOnASingleLine: None
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortLambdasOnASingleLine: None
+AlignTrailingComments: false
+SortIncludes: Never
+IncludeBlocks: Preserve
+LineEnding: DeriveLF

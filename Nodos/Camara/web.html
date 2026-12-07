@@ -1,0 +1,1999 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var i;try{i=JSON.parse(localStorage.getItem('cp-web:idioma'))}catch(e){}document.documentElement.lang=i==='es'||i==='en'?i:/^es\b/i.test(navigator.language||'')?'es':'en'})()</script>
+<title>Nodo Cámara · Canopilot</title>
+<style>
+/* Canopilot · sistema visual común. Lo usan la web del master (tools/build_web.mjs lo pone en el lugar de SISTEMA
+   en web/src/estilo.html) y las webs de nodo (tools/webs.py lo pone antes de artifacts/_base/base.css).
+   Tokens de color, letra, radios y sombra, y los componentes que se ven igual en las dos: cada regla lleva los nombres
+   de clase de las dos webs (.caja de las guías y .card del master, .boton y los botones del master…), así un cambio
+   acá llega a las dos. Claro por defecto; oscuro por el sistema o por la elección guardada (data-theme). Lo propio de
+   cada web, su armado, vive en su hoja. Los colores de red (+5 V, 3V3, I²C…) son los de los esquemas de
+   tools/esquemas.py; la placa se ve igual en los dos temas, por eso sus anillos usan la variante brillante (--nb-*). */
+:root{--bg:#F3F5F7;--surface:#FFFFFF;--surface-2:#ECEFF2;--surface-soft:var(--surface-2);--ink:#1C2126;--muted:#5B646D;
+--line:#DDE2E6;--line-strong:#7A848D;--accent:#0B7A56;--on-accent:#FFFFFF;--accent-soft:#E3F2EC;--ok:#0B7A56;
+--ok-soft:#E3F2EC;--warn:#8A5A00;--warn-soft:#FAF0DC;--danger:#B3261E;--danger-soft:#FBE9E7;--info:#1F5FBF;
+--info-soft:#E6EEFA;--hero:#1C2126;--hero-ink:#F3F5F7;--hero-muted:#B9C0C7;--shadow:0 1px 2px #1c21260d,0 6px 20px #1c21260a;
+--n-rojo:#be2c35;--n-naranja:#ae5800;--n-gris:#56606a;--n-azul:#1769b4;--n-violeta:#7943a6;--n-turquesa:#0e7c86;
+--n-verde:#17754d;--n-rosa:#b8327e;--n-ocre:#856a00;--n-cafe:#8a5a3c;
+--nb-rojo:#ff7a70;--nb-naranja:#f5a65b;--nb-gris:#aab3bb;--nb-azul:#72b0f0;--nb-violeta:#b99cf5;--nb-turquesa:#5fd0cf;
+--nb-verde:#72d1a1;--nb-rosa:#ef8fc7;--nb-ocre:#ecce5f;--nb-cafe:#d8a984;
+--f:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--fm:ui-monospace,"Cascadia Mono","Cascadia Code",Consolas,"SF Mono",Menlo,monospace;
+--r:14px;--r-s:9px;--alto-barra:58px;color-scheme:light}
+:root[data-theme=dark]{--ok:#86C29E;--ok-soft:#15241B;--bg:#000000;--surface:#111518;--surface-2:#181D21;--ink:#E3E6E9;--muted:#8F969C;--line:#262B30;
+--line-strong:#646D75;--accent:#86C29E;--on-accent:#000000;--accent-soft:#15241B;--warn:#F3C54A;--warn-soft:#2A2410;
+--danger:#FF7A70;--danger-soft:#2E1514;--info:#3FC8F0;--info-soft:#0D2630;--hero:#111518;--shadow:none;--n-rojo:#ff7a70;
+--n-naranja:#f0a25a;--n-gris:#9aa3ab;--n-azul:#6aa8e8;--n-violeta:#b49af2;--n-turquesa:#52c4c4;--n-verde:#6cc59a;
+--n-rosa:#e58ac0;--n-ocre:#e6c65a;--n-cafe:#d2a27f;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ok:#86C29E;--ok-soft:#15241B;--bg:#000000;--surface:#111518;--surface-2:#181D21;
+--ink:#E3E6E9;--muted:#8F969C;--line:#262B30;--line-strong:#646D75;--accent:#86C29E;--on-accent:#000000;--accent-soft:#15241B;
+--warn:#F3C54A;--warn-soft:#2A2410;--danger:#FF7A70;--danger-soft:#2E1514;--info:#3FC8F0;--info-soft:#0D2630;--hero:#111518;
+--shadow:none;--n-rojo:#ff7a70;--n-naranja:#f0a25a;--n-gris:#9aa3ab;--n-azul:#6aa8e8;--n-violeta:#b49af2;--n-turquesa:#52c4c4;
+--n-verde:#6cc59a;--n-rosa:#e58ac0;--n-ocre:#e6c65a;--n-cafe:#d2a27f;color-scheme:dark}}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f)}
+a{color:var(--accent);text-underline-offset:2px}
+code,kbd,pre,.mono{font-family:var(--fm);font-size:.88em}
+code{background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:.05em .35em;overflow-wrap:anywhere}
+kbd{border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:5px;padding:0 .4em;background:var(--surface)}
+b,strong{font-weight:650}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:var(--accent-soft)}
+
+/* Barra de arriba y marca: el logo, «Canopilot» en monoespaciada, una raya y el nombre (el nodo o el cuarto). */
+.barra,.topbar{display:flex;align-items:center;gap:14px;height:var(--alto-barra);border-bottom:1px solid var(--line);
+background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:saturate(1.4) blur(12px);
+-webkit-backdrop-filter:saturate(1.4) blur(12px)}
+.marca,.brand{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:inherit}
+.marca .cp,.brand-room{font:600 13px/1 var(--fm);color:var(--muted);letter-spacing:.02em;white-space:nowrap}
+.marca .nodo,.brand-name{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Etiquetas en monoespaciada: la ceja (acento, arriba de un título) y el rótulo (gris, arriba de un dato o de un grupo). */
+.ceja,.eyebrow{font:600 12px/1.4 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.rotulo,.nav-grupo,.titulo-ind,.hechos dt,.metric-label{font:600 11px/1.3 var(--fm);letter-spacing:.08em;
+text-transform:uppercase;color:var(--muted)}
+/* En el master el texto tiene que quedar como está escrito (lo leen los lectores de pantalla y sus tests piden que
+   nada lleve text-transform): las mismas etiquetas van en versalitas, que se ven igual. */
+.eyebrow,.nav-grupo,.metric-label{text-transform:none;font-variant-caps:all-small-caps;font-size:16px;letter-spacing:.05em}
+
+/* Cajas: todo lo que va en una tarjeta. */
+.caja,.card,.marco-tabla{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+box-shadow:var(--shadow)}
+
+/* Grilla de datos: celdas separadas por una raya, el rótulo arriba y el dato abajo (los hechos de las guías, las
+   métricas del master). */
+.hechos,.metrics{gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+box-shadow:var(--shadow)}
+.hechos>div,.metrics>.metric{background:none;border:0;border-radius:0;box-shadow:1px 0 0 var(--line),0 1px 0 var(--line)}
+
+/* Chips: un estado con su punto de color. */
+.chip{display:inline-flex;align-items:center;gap:6px;font:550 12.5px/1.4 var(--f);padding:4px 10px;border-radius:99px;
+border:1px solid var(--line);background:var(--surface);color:var(--muted);white-space:nowrap;letter-spacing:0}
+.chip::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--line-strong)}
+.chip svg.icon{display:none}
+.chip.ok,.chip.live{color:var(--ok)}
+.chip.ok::before,.chip.live::before{background:var(--ok)}
+.chip.warn,.chip.manual,.chip.warning{border-color:color-mix(in srgb,var(--warn) 45%,transparent);color:var(--warn);background:var(--warn-soft)}
+.chip.warn::before,.chip.manual::before,.chip.warning::before{background:var(--warn)}
+.chip.mal,.chip.error{border-color:color-mix(in srgb,var(--danger) 45%,transparent);color:var(--danger);background:var(--danger-soft)}
+.chip.mal::before,.chip.error::before{background:var(--danger)}
+.chip.info,.chip.paused{border-color:color-mix(in srgb,var(--info) 40%,transparent);color:var(--info);background:var(--info-soft)}
+.chip.info::before,.chip.paused::before{background:var(--info)}
+
+/* Marcas chicas en monoespaciada: cuentas, roles, estados de una salida. */
+.pill,.op{display:inline-block;font:600 11px/1.6 var(--fm);letter-spacing:.03em;padding:0 7px;border-radius:99px;white-space:nowrap;
+vertical-align:1px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted)}
+.pill{border-color:color-mix(in srgb,var(--accent) 30%,transparent);background:var(--accent-soft);color:var(--accent)}
+.pill.ok{border-color:color-mix(in srgb,var(--ok) 30%,transparent);background:var(--ok-soft);color:var(--ok)}
+.pill.warn{border-color:color-mix(in srgb,var(--warn) 45%,transparent);background:var(--warn-soft);color:var(--warn)}
+.pill.bad{border-color:color-mix(in srgb,var(--danger) 45%,transparent);background:var(--danger-soft);color:var(--danger)}
+.pill.off{border-color:var(--line);background:transparent;color:var(--muted)}
+
+/* Botones de las guías; los del master tienen el mismo dibujo con alto para el dedo (web/src/estilo.html). */
+.boton{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+border-radius:var(--r-s);padding:6px 11px;font:600 14px/1.3 var(--f);cursor:pointer;white-space:nowrap;text-decoration:none}
+.boton:hover{border-color:var(--line-strong)}
+.boton svg{flex:none}
+.boton[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.boton.primario{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.boton.chico{padding:3px 9px;font-size:13px}
+.boton.icono{padding:6px 8px}
+
+/* Control segmentado: una píldora con la opción elegida en blanco. */
+.vistas,.control-cab [role=tablist],.rangos:not(.acentos){display:flex;gap:2px;padding:3px;background:var(--surface-2);border:1px solid var(--line);
+border-radius:999px}
+.vistas button,.control-cab [role=tab],.rangos:not(.acentos) button,.rangos:not(.acentos) button.ghost{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:7px;
+border:0;border-radius:999px;background:none;color:var(--muted);font:550 14px/1.3 var(--f);white-space:nowrap;cursor:pointer;
+box-shadow:none}
+.vistas button[aria-pressed=true],.control-cab [role=tab][aria-selected=true],.rangos:not(.acentos) button[aria-pressed=true]{background:var(--surface);
+color:var(--ink);box-shadow:0 1px 3px #0000001f}
+
+/* Avisos: un ícono en un cuadradito y el texto. */
+.aviso,.notice{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink)}
+.aviso.ojo,.notice{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.aviso.peligro,.notice.error{background:var(--danger-soft);border-color:color-mix(in srgb,var(--danger) 40%,transparent)}
+.aviso.nota{background:var(--info-soft);border-color:color-mix(in srgb,var(--info) 30%,transparent)}
+.aviso.ok{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+
+/* Tablas. */
+.tabla{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px}
+.tabla th{font:600 11px/1.3 var(--fm);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;
+padding:8px 10px;border-bottom:1px solid var(--line);background:var(--surface-2);white-space:nowrap}
+.tabla th:first-child{border-top-left-radius:8px}.tabla th:last-child{border-top-right-radius:8px}
+.tabla td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tabla tr:last-child td{border-bottom:0}
+.marco-tabla{overflow:auto}
+/* Canopilot · estilos propios de las webs de nodo (tools/webs.py los inserta en cada fuente, después de
+   web/sistema.css). Los tokens y los componentes que comparten con la web del master (barra, marca, chips, botones,
+   cajas, avisos, tablas, etiquetas en monoespaciada y el control segmentado) están en web/sistema.css: acá va lo de
+   las guías, su armado y la placa. --barra es el alto de la barra de arriba. */
+:root{--barra:var(--alto-barra)}
+
+html{scroll-padding-top:calc(var(--barra) + 18px);-webkit-text-size-adjust:100%}
+body{font:15.5px/1.6 var(--f);font-feature-settings:"tnum" 0}
+h1,h2,h3,h4{line-height:1.2;margin:0}
+p{margin:.55em 0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button,input,select,textarea{font:inherit;color:inherit}
+
+/* ---------------------------------------------------------------------------------------------------- barra */
+.barra{position:sticky;top:0;z-index:40;padding:0 20px}
+.marca svg{flex:none}
+.barra .sep{width:1px;height:22px;background:var(--line)}
+.vistas button{flex:0 0 auto;padding:5px 14px}
+.vistas .cuenta{font:600 11px/1 var(--fm);background:var(--line);color:var(--muted);border-radius:99px;padding:3px 6px}
+.barra .der{margin-left:auto;display:flex;align-items:center;gap:8px}
+.control{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.control select{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-s);padding:6px 28px 6px 10px;
+font-size:14px;color:var(--ink);appearance:none;cursor:pointer;
+background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+#cp-idioma .idioma{display:inline-block;min-width:18px;font:700 12px/18px var(--fm);letter-spacing:.04em;text-align:center}
+/* Idioma: el contenido de cada bloque va en castellano y en inglés; se ve el de la página */
+:root[lang="es"] body [lang="en"],:root[lang="en"] body [lang="es"]{display:none!important}
+.solo-ancho{display:inline}
+#menu,#cp-mas,.vistas .corto,.solo-menu{display:none}
+
+/* ------------------------------------------------------------------------------------------------ esqueleto */
+.app{display:grid;grid-template-columns:212px minmax(0,1fr) 452px;gap:30px;max-width:1680px;margin:0 auto;padding:0 24px}
+.indice{position:sticky;top:calc(var(--barra) + 20px);align-self:start;max-height:calc(100vh - var(--barra) - 40px);
+overflow:auto;padding:4px 2px 20px;scrollbar-width:thin}
+.indice ol{list-style:none;margin:0;padding:0}
+.indice a{display:flex;align-items:baseline;gap:10px;padding:6px 10px;border-radius:8px;color:var(--muted);text-decoration:none;
+font-size:14px;line-height:1.35}
+.indice a:hover{background:var(--surface-2);color:var(--ink)}
+.indice a.activo{background:var(--surface);color:var(--ink);box-shadow:var(--shadow);font-weight:600}
+.indice a.activo .n{color:var(--accent)}
+.indice .n{font:600 11px/1 var(--fm);color:var(--line-strong);min-width:18px}
+.indice .t{flex:1}
+.indice .b{font:600 10.5px/1 var(--fm);color:var(--muted);background:var(--surface-2);border-radius:99px;padding:3px 6px;align-self:center}
+.indice .b.lleno{background:var(--accent-soft);color:var(--accent)}
+.indice .titulo-ind{font:600 11px/1 var(--fm);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:0 10px 10px}
+.indice .pie-ind{margin-top:18px;padding:12px 10px 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.indice .pie-ind button{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:12.5px}
+main{min-width:0;padding:30px 0 96px}
+
+/* ---------------------------------------------------------------------------------------------------- héroe */
+.heroe{padding:6px 0 10px}
+.heroe h1{font-size:clamp(34px,4.2vw,50px);font-weight:760;letter-spacing:-.025em;margin:8px 0 6px}
+.heroe h1 small{display:block;font-size:.42em;font-weight:500;letter-spacing:0;color:var(--muted);margin-top:6px}
+.bajada{font-size:17px;color:var(--ink);max-width:66ch;margin:14px 0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 4px}
+.hechos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin:22px 0 6px}
+.hechos div{padding:12px 14px}
+.hechos dt{margin-bottom:4px}
+.hechos dd{margin:0;font-weight:600;font-size:14.5px;line-height:1.35}
+.hechos dd code{font-size:.85em}
+
+/* ------------------------------------------------------------------------------------------------ secciones */
+section.sec{padding-top:46px;margin-top:12px}
+section.sec>h2{display:flex;align-items:baseline;gap:12px;font-size:25px;font-weight:720;letter-spacing:-.015em;margin-bottom:10px}
+section.sec>h2 .num{font:600 13px/1 var(--fm);color:var(--accent);letter-spacing:0;transform:translateY(-3px)}
+section.sec>h2 .prog{margin-left:auto;font:600 12px/1 var(--fm);color:var(--muted);letter-spacing:0}
+.lead{color:var(--muted);max-width:72ch;font-size:15.5px}
+.lead b{color:var(--ink)}
+h3.sub{font-size:17px;font-weight:680;margin:28px 0 8px}
+h4{font-size:14.5px;font-weight:650;margin:16px 0 4px}
+ul.lista,ol.lista{padding-left:1.2em;margin:.6em 0}
+ul.lista li,ol.lista li{margin:.35em 0}
+ul.lista li::marker{color:var(--line-strong)}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;align-items:start}
+.caja{padding:16px 18px}
+.caja>h3,.caja>h4:first-child{margin-top:0}
+.caja h3{font-size:16px;font-weight:680;margin-bottom:8px}
+
+/* etiquetas de estado */
+.sin{display:inline-block;font:italic 500 12px/1.4 var(--f);color:var(--warn);border:1px dashed color-mix(in srgb,var(--warn) 55%,transparent);
+border-radius:99px;padding:0 7px;white-space:nowrap;vertical-align:1px}
+.op{display:inline-block;font:500 11.5px/1.4 var(--f);color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:0 7px;
+white-space:nowrap;vertical-align:1px}
+
+/* avisos */
+.aviso{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;padding:14px 16px;margin:16px 0}
+.aviso .ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font:700 15px/1 var(--f)}
+.aviso p{margin:0}.aviso p+p{margin-top:6px}
+.aviso.nota .ico{background:var(--info);color:var(--surface)}
+.aviso.ojo .ico{background:var(--warn);color:var(--surface)}
+.aviso.peligro{position:relative;overflow:hidden;padding-left:24px}
+.aviso.peligro::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;
+background:repeating-linear-gradient(135deg,var(--danger) 0 6px,#f3c54a 6px 12px)}
+.aviso.peligro .ico{background:var(--danger);color:#fff}
+.aviso.ok .ico{background:var(--accent);color:var(--on-accent)}
+
+/* referencias a pines dentro del texto */
+.ref{font:600 .86em/1.2 var(--fm);white-space:nowrap;padding:.08em .45em .08em .4em;border-radius:6px;background:var(--surface);
+border:1px solid color-mix(in srgb,var(--c,var(--line-strong)) 45%,var(--line));cursor:pointer;
+box-shadow:inset 3px 0 0 var(--c,var(--line-strong))}
+.ref:hover,.ref.on{background:color-mix(in srgb,var(--c) 14%,var(--surface))}
+.ref.on{border-color:var(--c)}
+
+/* tablas */
+.tabla td.pin,.tabla td.mono{font-family:var(--fm);font-size:13.5px;white-space:nowrap}
+.tabla td.ck{width:36px;padding-right:0}
+.tabla tbody tr[data-k]{cursor:pointer}
+.tabla tbody tr[data-k]:hover,.tabla tbody tr.on{background:color-mix(in srgb,var(--c,var(--accent)) 9%,transparent)}
+.tabla tbody tr.on td:first-child{box-shadow:inset 3px 0 0 var(--c,var(--accent))}
+.tabla tbody tr.hecho td:not(.ck){color:var(--muted)}
+.tabla tbody tr.hecho td:not(.ck) b{color:var(--muted);font-weight:560}
+.tabla tbody tr.fijo{background:color-mix(in srgb,var(--c,var(--accent)) 7%,transparent)}
+.marco-int{overflow-x:auto;min-width:0}
+.tabla .muted{color:var(--muted)}
+.punto{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:0}
+
+/* casillas */
+input[type=checkbox]{appearance:none;width:19px;height:19px;border:1.6px solid var(--line-strong);border-radius:6px;background:var(--surface);
+display:inline-grid;place-content:center;cursor:pointer;margin:0;vertical-align:-4px;flex:none;transition:background .12s,border-color .12s}
+input[type=checkbox]::before{content:"";width:10px;height:6px;border:2.4px solid var(--on-accent);border-top:0;border-right:0;
+transform:translateY(-1px) rotate(-45deg) scale(0);transition:transform .12s}
+input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+input[type=checkbox]:checked::before{transform:translateY(-1px) rotate(-45deg) scale(1)}
+
+/* barras de progreso */
+.progreso{display:flex;align-items:center;gap:12px;margin:12px 0 16px;font-size:13px;color:var(--muted)}
+.progreso .barrita{flex:1;max-width:280px;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.progreso .barrita i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s}
+.progreso button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px;padding:0}
+
+/* ------------------------------------------------------------------------------------------ grupos de cables */
+.grupo{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin:18px 0;box-shadow:var(--shadow);overflow:hidden}
+.grupo.opcional{border-style:dashed;box-shadow:none}
+.grupo>header{display:flex;align-items:center;gap:12px;padding:14px 18px 6px}
+.grupo>header .barrita{width:4px;align-self:stretch;border-radius:4px;background:var(--c,var(--line-strong));flex:none}
+.grupo>header h3{font-size:16.5px;font-weight:690;flex:1}
+.grupo>header .prog{font:600 12px/1 var(--fm);color:var(--muted);background:var(--surface-2);padding:4px 8px;border-radius:99px}
+.grupo>header .prog.lleno{background:var(--accent-soft);color:var(--accent)}
+.grupo .intro{padding:0 18px 0 34px;color:var(--muted);margin:2px 0 10px}
+.grupo .cuerpo{padding:4px 10px 6px}
+.grupo .figs{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:center;align-items:flex-end;padding:12px 18px 14px;
+border-top:1px dashed var(--line);background:color-mix(in srgb,var(--surface-2) 45%,var(--surface))}
+.grupo .figs figure{margin:0}
+.grupo .tabla td{border-bottom-color:var(--line)}
+.grupo .tabla th{background:none;border-bottom:1px solid var(--line)}
+.grupo .pie{margin:0;padding:8px 18px 14px 34px;color:var(--muted);font-size:14px;border-top:1px dashed var(--line)}
+.grupo .pie b{color:var(--ink)}
+.grupo details.mas{border-top:1px solid var(--line)}
+details.mas>summary{list-style:none;cursor:pointer;padding:10px 18px 10px 34px;font-size:14px;font-weight:600;color:var(--accent);
+display:flex;align-items:center;gap:8px}
+details.mas>summary::-webkit-details-marker{display:none}
+details.mas>summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+transform:rotate(-45deg);transition:transform .15s;margin-right:2px}
+details.mas[open]>summary::before{transform:rotate(45deg)}
+details.mas>.dentro{padding:0 18px 14px 34px;color:var(--ink);font-size:14.5px}
+.caja details.mas>summary,.suelto details.mas>summary{padding-left:0}
+.caja details.mas>.dentro,.suelto details.mas>.dentro{padding-left:0}
+details.mas.suelto{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin:14px 0;padding:0 18px}
+details.mas.suelto>summary{padding:12px 0}
+details.mas.suelto>.dentro{padding:0 0 14px}
+
+/* figuras de componentes */
+.fig{display:inline-flex;flex-direction:column;align-items:center;gap:4px}
+.fig svg{display:block;max-width:100%;height:auto}
+.fig figcaption{font-size:12px;color:var(--muted);text-align:center;max-width:220px}
+.fig .lado{font:600 10.5px/1.3 var(--fm);text-transform:uppercase;letter-spacing:.07em;color:var(--accent)}
+svg.comp text{font-family:var(--fm);fill:var(--ink)}
+svg.comp .cuerpo-c{fill:#262d33;stroke:#11161a}
+svg.comp .pata{stroke:#9aa3ab;stroke-width:3;stroke-linecap:round}
+svg.comp .pad-c{fill:#c8a24a;stroke:#8c6f2a}
+svg.comp .pad-c.sold{fill:#d7dce0;stroke:#8e979e}
+svg.comp .tl{font-size:11px}
+svg.comp .tn{font-size:10px;fill:#e8edf0}
+svg.comp .tm{font-size:10px;fill:var(--muted)}
+svg.comp [data-k]{cursor:pointer}
+svg.comp [data-k].on .pad-c,svg.comp [data-k].on .pata{stroke:var(--c);stroke-width:3.5}
+svg.comp [data-k].on .tl{fill:var(--c);font-weight:700}
+
+/* ------------------------------------------------------------------------------------------------ tarjetas */
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px;margin:16px 0}
+.tarjeta{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-s);padding:12px 14px 12px 16px;cursor:pointer;
+position:relative;box-shadow:var(--shadow);transition:border-color .12s,transform .12s}
+.tarjeta::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--c)}
+.tarjeta:hover,.tarjeta.on{border-color:var(--c)}
+.tarjeta .arriba{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tarjeta .ch{font-weight:700;font-size:15px;white-space:nowrap}
+.tarjeta .g{font:600 11.5px/1 var(--fm);color:var(--muted)}
+.tarjeta .que{font-size:14px;margin:6px 0 8px;line-height:1.4}
+.tarjeta .meta{display:flex;gap:6px;flex-wrap:wrap}
+.tarjeta .meta span{font:600 10.5px/1 var(--fm);padding:4px 6px;border-radius:5px;background:var(--surface-2);color:var(--muted)}
+.tarjeta .meta .nc{background:var(--warn-soft);color:var(--warn)}
+.tarjeta .meta .hv{background:var(--danger-soft);color:var(--danger)}
+.tarjeta .suelto{font-size:12.5px;color:var(--muted);margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);line-height:1.4}
+.tarjeta .suelto b{color:var(--ink);font-weight:600}
+
+/* ---------------------------------------------------------------------------------------------- materiales */
+.mat-grupo{margin:14px 0}
+.mat-grupo h4{font:600 11px/1.3 var(--fm);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 0 6px}
+.mat{display:grid;grid-template-columns:22px 46px minmax(0,1fr);gap:4px 10px;align-items:start;padding:10px 14px;background:var(--surface);
+border:1px solid var(--line);border-bottom-width:0;cursor:pointer}
+.mat:first-of-type{border-radius:var(--r-s) var(--r-s) 0 0}
+.mat:last-of-type{border-bottom-width:1px;border-radius:0 0 var(--r-s) var(--r-s)}
+.mat:only-of-type{border-radius:var(--r-s)}
+.mat input{margin-top:2px}
+.mat .cant{font:600 13px/1.5 var(--fm);color:var(--muted);text-align:right}
+.mat .t{font-weight:560}
+.mat .nota{display:block;font-size:13.5px;color:var(--muted);font-weight:400;margin-top:2px}
+.mat.tengo .t{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-strong)}
+
+/* ---------------------------------------------------------------------------------------------------- grabar */
+.mi-placa{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;background:var(--surface);border:1px solid var(--line);
+border-radius:var(--r);padding:14px 16px;margin:16px 0;box-shadow:var(--shadow)}
+.mi-placa label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:550}
+.mi-placa input{font:600 15px var(--fm);padding:7px 10px;border:1px solid var(--line-strong);border-radius:var(--r-s);background:var(--bg);
+width:11ch;color:var(--ink)}
+.mi-placa input#cp-ip{width:17ch}
+.mi-placa .ayuda{font-size:13px;color:var(--muted);flex:1;min-width:220px}
+ol.pasos{list-style:none;counter-reset:paso;margin:12px 0;padding:0}
+ol.pasos>li{counter-increment:paso;position:relative;padding:2px 0 18px 46px}
+ol.pasos>li::before{content:counter(paso);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+font:700 14px/1 var(--fm);background:var(--surface);border:1.5px solid var(--accent);color:var(--accent)}
+ol.pasos>li::after{content:"";position:absolute;left:14.5px;top:34px;bottom:2px;width:1.5px;background:var(--line)}
+ol.pasos>li:last-child::after{display:none}
+ol.pasos h3{font-size:16px;font-weight:680;margin:4px 0 4px}
+ol.pasos p,ol.pasos .txt-paso{margin:.35em 0}
+.bien{font-size:14px;color:var(--muted);margin-top:6px}
+.bien b{color:var(--accent);font-weight:650}
+.cmd{display:flex;align-items:stretch;margin:8px 0;border:1px solid var(--line);border-radius:var(--r-s);overflow:hidden;background:#0f1418}
+.cmd pre{margin:0;padding:10px 14px;flex:1;overflow:auto;color:#dfe6ea;font:13.5px/1.55 var(--fm);white-space:pre-wrap;word-break:break-all}
+.cmd pre .var{color:#f3c54a;border-bottom:1px dashed #f3c54a88}
+.cmd pre .var.lleno{color:#8fe0b4;border-bottom-color:transparent}
+.cmd button{border:0;border-left:1px solid #ffffff1a;background:#ffffff0d;color:#dfe6ea;padding:0 14px;cursor:pointer;font-size:13px;
+font-weight:600;min-width:84px}
+.cmd button:hover{background:#ffffff1f}
+.cmd button.ok{color:#8fe0b4}
+.boot{display:inline-block;font:700 11px/1 var(--fm);padding:4px 7px;border-radius:5px;background:var(--ink);color:var(--surface);
+letter-spacing:.04em;vertical-align:1px}
+
+/* ------------------------------------------------------------------------------------------------------ banco */
+.banco{display:grid;gap:10px;margin:14px 0}
+.prueba{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-s);padding:12px 16px;box-shadow:var(--shadow)}
+.prueba-l{display:grid;grid-template-columns:24px 44px minmax(0,1fr);gap:4px 12px;align-items:start;cursor:pointer}
+.nota-prueba{display:block;margin:8px 0 0 80px;width:calc(100% - 80px);font:inherit;font-size:13.5px;padding:6px 10px;
+border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.nota-prueba:placeholder-shown{border-style:dashed}
+.progreso .boton{text-decoration:none;color:var(--ink);font-size:13px}
+.prueba .id{font:700 12.5px/1.6 var(--fm);color:var(--muted)}
+.prueba h4{margin:0 0 3px;font-size:15px}
+.prueba .txt{display:block;min-width:0}
+.prueba .p{display:block;margin:2px 0;font-size:14.2px}
+.prueba .bien{display:block;margin-top:4px}
+.prueba .si{display:block;margin-top:4px;font-size:14px;color:var(--muted)}
+.prueba .si b{color:var(--warn);font-weight:650}
+.prueba .si .ver{font-weight:600;white-space:normal}
+.prueba.hecho{background:color-mix(in srgb,var(--accent-soft) 55%,var(--surface))}
+.prueba.hecho h4{color:var(--muted)}
+
+/* --------------------------------------------------------------------------------------------- calculadoras */
+.calc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin:16px 0;box-shadow:var(--shadow)}
+.calc>h4:first-child,.calc>h3:first-child{margin-top:0}
+.calc .campos{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;margin:10px 0}
+.calc label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:550}
+.calc input[type=number],.calc input[type=text],.calc select{font:600 14.5px var(--fm);padding:6px 9px;border:1px solid var(--line-strong);
+border-radius:var(--r-s);background:var(--bg);color:var(--ink);width:9ch}
+.calc input[type=text]{width:14ch}
+.calc select{width:auto;font-family:var(--f);font-weight:500}
+.calc .res{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.calc .res div{background:var(--surface-2);border-radius:var(--r-s);padding:9px 13px;min-width:120px}
+.calc .res dt{font:600 10.5px/1.3 var(--fm);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.calc .res dd{margin:2px 0 0;font:700 18px/1.2 var(--fm)}
+.calc .res .bien dd{color:var(--accent)}.calc .res .justo dd{color:var(--warn)}.calc .res .mal dd{color:var(--danger)}
+.calc .veredicto{margin:10px 0 0;font-size:14px}
+.segmento{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r-s);overflow:hidden}
+.segmento button{border:0;background:var(--surface);padding:6px 12px;cursor:pointer;font-size:14px}
+.segmento button+button{border-left:1px solid var(--line-strong)}
+.segmento button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+
+/* ---------------------------------------------------------------------------------------------------- esquema */
+.esquema{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin:16px 0;overflow:hidden;box-shadow:var(--shadow)}
+.esquema img{display:block;width:100%;height:auto;cursor:zoom-in}
+.esquema figcaption{display:flex;justify-content:space-between;gap:10px;padding:10px 16px;font-size:13.5px;color:#5b646d;
+border-top:1px solid #dde2e6;background:#f7f8f9}
+.esquema figcaption span{color:#1c2126}
+.lupa{position:fixed;inset:0;z-index:80;background:#0b0e10f2;display:grid;grid-template-rows:auto 1fr;color:#e3e6e9}
+.lupa header{display:flex;align-items:center;gap:12px;padding:10px 16px;font-size:14px}
+.lupa header .boton{background:#ffffff14;border-color:#ffffff2a;color:#e3e6e9}
+.lupa .lienzo{overflow:hidden;position:relative;cursor:grab;touch-action:none}
+.lupa .lienzo.arrastrando{cursor:grabbing}
+.lupa img{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff;border-radius:6px;max-width:none;user-select:none;-webkit-user-drag:none}
+
+/* --------------------------------------------------------------------------------------------- panel placa */
+.panel{position:sticky;top:var(--barra);align-self:start;display:flex;flex-direction:column;gap:12px;
+height:calc(100vh - var(--barra));padding:18px 0 16px}
+.panel-placa{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);display:flex;
+flex-direction:column;min-height:300px;flex:1 1 auto;overflow:hidden}
+.panel-cab{display:flex;align-items:center;gap:8px;padding:10px 12px 0 16px}
+.panel-cab .vista{font:600 11px/1.3 var(--fm);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);flex:1}
+.panel-cab .vista b{color:var(--accent);font-weight:700}
+.panel-svg{flex:1 1 auto;min-height:0;position:relative;margin:4px 6px 0}
+.panel-svg svg{position:absolute;inset:0;width:100%;height:100%}
+.panel-ley{display:flex;flex-wrap:wrap;gap:4px 6px;padding:6px 14px 12px;justify-content:center}
+.ley{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);
+background:var(--surface);cursor:pointer;color:var(--ink)}
+.ley::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.ley:hover,.ley.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--surface))}
+.ley.esp{border-style:dashed}
+.ley.esp::before{background:none;border:1.5px solid var(--warn);width:6px;height:6px}
+.detalle{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px;
+flex:0 0 218px;height:218px;overflow:auto;font-size:14px;scrollbar-width:thin}
+@media (max-height:820px){.detalle{flex-basis:176px;height:176px}}
+.detalle .vacio{color:var(--muted);font-size:13.5px}
+.detalle .vacio b{color:var(--ink)}
+.det-cab{display:flex;align-items:center;gap:9px}
+.det-cab .dot{width:11px;height:11px;border-radius:50%;background:var(--c,var(--line-strong));flex:none;
+box-shadow:0 0 0 3px color-mix(in srgb,var(--c,var(--line-strong)) 22%,transparent)}
+.det-cab h3{font-size:16.5px;font-weight:700;flex:1}
+.det-cab .fijo{font:600 10.5px/1 var(--fm);color:var(--accent);background:var(--accent-soft);padding:4px 7px;border-radius:99px}
+.det-gp{font:600 13px/1.4 var(--fm);color:var(--muted);margin:4px 0 8px 20px}
+.det-gp .esp{color:var(--warn)}
+.detalle dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;margin:8px 0 0}
+.detalle dt{font:600 10.5px/1.7 var(--fm);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.detalle dd{margin:0;line-height:1.45}
+.det-cx{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.det-cx h4{font:600 10.5px/1.6 var(--fm);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 4px}
+.det-cx ul{list-style:none;margin:0;padding:0}
+.det-cx li{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:13.5px;line-height:1.4}
+.det-cx li a{color:inherit;text-decoration:none}
+.det-cx li a:hover{text-decoration:underline}
+.det-cx li.hecho a{color:var(--muted)}
+.det-pie{margin-top:10px;font-size:12px;color:var(--muted)}
+
+/* placa (SVG) */
+svg.placa{font-family:var(--fm);user-select:none}
+svg.placa .pcb{fill:url(#cp-pcb);stroke:#0b1115;stroke-width:1.5}
+svg.placa .pcb.atras{fill:url(#cp-pcb-atras)}
+svg.placa .silk{fill:#e8edf0;font-size:10.5px;font-weight:600}
+svg.placa .silk-c{fill:#e8edf0;font-size:8.5px;opacity:.85}
+svg.placa .orient{fill:var(--muted);font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+svg.placa .pin{cursor:pointer;transition:opacity .15s}
+svg.placa .pin .hit{fill:transparent}
+svg.placa .pin:focus{outline:none}
+svg.placa .pin:focus-visible .hit{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:3 2}
+svg.placa .pad{fill:#d1ab52;stroke:#7d6224;stroke-width:1}
+svg.placa .pad.sold{fill:url(#cp-sold);stroke:#717b82}
+svg.placa .agujero{fill:#0d1418}
+svg.placa .anillo{fill:none;stroke:var(--cb);stroke-width:2.6;opacity:.95}
+svg.placa .guia{stroke:var(--c);stroke-width:1.6}
+svg.placa .pill{fill:var(--surface);stroke:var(--c);stroke-width:1.4}
+svg.placa .pill-t{fill:var(--ink);font-family:var(--f);font-size:11.5px;font-weight:600}
+svg.placa .pin.libre .silk{opacity:.55}
+svg.placa .pin.on .pad{stroke:#fff;stroke-width:1.5}
+svg.placa .pin.on .anillo{stroke-width:4.5}
+svg.placa .pin.on .pill{fill:var(--c)}
+svg.placa .pin.on .pill-t{fill:var(--surface)}
+svg.placa .pin.on .silk{opacity:1;fill:#fff}
+svg.placa .pin.libre.on .hit{fill:#ffffff14}
+svg.placa.foco .pin:not(.on){opacity:.3}
+svg.placa .pin.hecho .pill{stroke-width:2.2}
+svg.placa .tilde{fill:var(--accent);font-family:var(--f);font-size:11px;font-weight:800}
+svg.placa .esp-m{fill:var(--bg);stroke:var(--warn);stroke-width:1.4}
+svg.placa .esp-t{fill:var(--warn);font-size:8.5px;font-weight:700}
+svg.placa .fantasma{fill:none;stroke:#e8edf0;stroke-opacity:.28;stroke-dasharray:4 3}
+svg.placa .fantasma-t{fill:#e8edf0;fill-opacity:.35;font-size:9px}
+svg.placa .modulo{fill:url(#cp-metal);stroke:#5f686f}
+svg.placa .antena{fill:#14211c;stroke:#0b1115}
+svg.placa .meandro{fill:none;stroke:#c8a24a;stroke-width:1.6}
+svg.placa .chip{fill:#1a1f23;stroke:#3a434a}
+svg.placa .usb{fill:url(#cp-metal);stroke:#5f686f}
+svg.placa .boton-p{fill:#c9ced3;stroke:#5f686f}
+svg.placa .boton-p+circle{fill:#20262b}
+svg.placa .lente{fill:#0e1215;stroke:#3a434a;stroke-width:3}
+svg.placa .lente2{fill:#1f2d3a;stroke:#46586a;stroke-width:1.5}
+svg.placa .mod-t{fill:#3a434a;font-size:9.5px;font-weight:700;letter-spacing:.02em}
+svg.placa .mod-t.chico{font-size:8px;font-weight:600;fill:#59626a}
+svg.placa .boton-c{fill:#2a3136}
+
+/* ---------------------------------------------------------------------------------------------- problemas */
+#vista-problemas{max-width:920px;margin:0 auto;padding:30px 24px 96px}
+.prob-cab h1{font-size:clamp(30px,3.6vw,42px);font-weight:760;letter-spacing:-.02em;margin:8px 0 6px}
+.buscador{position:relative;margin:20px 0 12px}
+.buscador input{width:100%;font-size:16.5px;padding:13px 16px 13px 44px;border:1px solid var(--line-strong);border-radius:var(--r);
+background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.buscador svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.filtros{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.filtros button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 12px;font-size:13.5px;cursor:pointer;
+color:var(--muted);font-weight:550}
+.filtros button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.filtros button .c{font:600 11px/1 var(--fm);opacity:.75;margin-left:4px}
+.problema{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin:10px 0;box-shadow:var(--shadow);overflow:hidden}
+.problema>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;
+padding:14px 18px}
+.problema>summary::-webkit-details-marker{display:none}
+.problema>summary .etapa{font:600 10.5px/1 var(--fm);text-transform:uppercase;letter-spacing:.07em;padding:5px 8px;border-radius:6px;
+background:var(--surface-2);color:var(--muted);white-space:nowrap;min-width:104px;text-align:center}
+@media (min-width:1221px){#vista-problemas .filtros{display:none}}
+.problema>summary .s{font-weight:650;font-size:15.5px;line-height:1.35}
+.problema>summary .flecha{width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);
+transition:transform .15s;margin:0 4px 4px 0}
+.problema[open]>summary .flecha{transform:rotate(-135deg);margin-bottom:-2px}
+.problema[open]>summary{border-bottom:1px solid var(--line)}
+.problema .dentro{padding:14px 18px 16px}
+.problema .primero{background:var(--accent-soft);border-radius:var(--r-s);padding:10px 14px;margin-bottom:12px;font-size:14.5px}
+.problema .primero b:first-child{color:var(--accent);font:700 11px/1 var(--fm);text-transform:uppercase;letter-spacing:.07em;
+display:block;margin-bottom:5px}
+.problema ol.causas{margin:0;padding-left:1.25em}
+.problema ol.causas li{margin:8px 0;padding-left:4px}
+.problema ol.causas li::marker{font:700 13px var(--fm);color:var(--muted)}
+.problema .causa{font-weight:620}
+.problema .arreglo{color:var(--muted);display:block;margin-top:2px;font-size:14.5px}
+.problema .arreglo::before{content:"→ ";color:var(--accent);font-weight:700}
+.problema .mas-p{margin-top:12px;font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.problema.destacado{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.sin-res{color:var(--muted);text-align:center;padding:40px 0}
+
+/* ------------------------------------------------------------------------------------------ fallas y pendiente */
+.pendiente li{display:flex;gap:10px;align-items:baseline;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);margin:0}
+.pendiente{list-style:none;padding:0;margin:8px 0}
+.pendiente li:last-child{border-bottom:0}
+
+/* ------------------------------------------------------------------------------------------------- pie */
+.pie-pag{margin-top:60px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+/* botón flotante de la placa (pantallas angostas) */
+.fab{display:none}
+.velo{display:none}
+
+/* ------------------------------------------------------------------------------------------------ angosto */
+@media (max-width:1380px){.app{grid-template-columns:196px minmax(0,1fr) 420px;gap:24px;padding:0 20px}}
+@media (max-width:1220px){
+  .app{grid-template-columns:minmax(0,1fr) 400px;gap:24px}
+  .indice{position:fixed;left:0;top:var(--barra);bottom:0;width:280px;max-height:none;z-index:45;background:var(--surface);
+  border-right:1px solid var(--line);padding:20px 12px;transform:translateX(-100%);transition:transform .2s;box-shadow:0 0 40px #0003}
+  body.indice-abierto .indice{transform:none}
+  body.indice-abierto .velo{display:block;position:fixed;inset:var(--barra) 0 0 0;z-index:44;background:#0005}
+  #menu{display:inline-flex}
+}
+@media (max-width:960px){
+  .app{grid-template-columns:minmax(0,1fr);padding:0 16px}
+  .panel{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:46;height:auto;max-height:88vh;padding:12px;background:var(--bg);
+  border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -10px 40px #0004;transform:translateY(102%);
+  transition:transform .22s}
+  body.panel-abierto .panel{transform:none}
+  body.panel-abierto .velo{display:block;position:fixed;inset:0;z-index:45;background:#0005}
+  .panel-placa{min-height:0;flex:none}
+  .panel-svg{flex:none;height:min(50vh,470px)}
+  .detalle{max-height:26vh}
+  .fab{display:inline-flex;position:fixed;right:16px;bottom:16px;z-index:41;align-items:center;gap:8px;border:0;border-radius:99px;
+  padding:12px 18px;background:var(--ink);color:var(--surface);font-weight:650;font-size:14.5px;box-shadow:0 6px 24px #0005;cursor:pointer}
+  .fab .que{font:600 12px/1 var(--fm);opacity:.75}
+  .solo-ancho{display:none}
+  .barra{padding:0 12px;gap:10px}
+  .grupo .cuerpo.con-fig{grid-template-columns:minmax(0,1fr)}
+  .grupo .cuerpo>figure{margin:6px auto}
+}
+@media (max-width:760px){
+  #cp-mas{display:inline-flex;margin-left:auto}
+  .barra .der{position:fixed;top:calc(var(--barra) + 8px);right:10px;z-index:47;flex-direction:column;align-items:stretch;gap:10px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:0 10px 40px #0003;min-width:240px;display:none}
+  body.ajustes-abiertos .barra .der{display:flex}
+  .barra .der .solo-ancho,.barra .der .solo-menu{display:inline}
+  .barra .der .control{justify-content:space-between}
+  .marca .cp,.marca .nodo,.barra .sep{display:none}
+  .vistas .largo{display:none}.vistas .corto{display:inline}
+}
+@media (max-width:640px){
+  body{font-size:15px}
+  .vistas button{padding:5px 10px}
+  .grupo .intro,.grupo .pie,details.mas>summary,details.mas>.dentro{padding-left:18px}
+  .tabla{font-size:14px}
+  .tabla td,.tabla th{padding:8px 7px}
+  .mat{grid-template-columns:22px 34px minmax(0,1fr)}
+  .prueba-l{grid-template-columns:22px minmax(0,1fr)}
+  .nota-prueba{margin-left:34px;width:calc(100% - 34px)}
+  .prueba .id{display:none}
+  #vista-problemas{padding:22px 16px 90px}
+  .problema>summary{grid-template-columns:minmax(0,1fr) auto}
+  .problema>summary .etapa{grid-column:1/-1;justify-self:start}
+}
+
+/* -------------------------------------------------------------------------------------------------- impresión */
+.solo-impresion{display:none}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#f2f4f5;--shadow:none}
+  body{font-size:11pt;background:#fff}
+  .barra,.indice,.panel,.fab,.velo,.mi-placa .ayuda,.progreso button,.cmd button,.no-imprimir,.buscador,.filtros{display:none!important}
+  .app{display:block;max-width:none;padding:0}
+  main{padding:0}
+  #vista-problemas{display:block!important;max-width:none;padding:0;break-before:page}
+  #vista-guia{display:block!important}
+  .solo-impresion{display:block}
+  section.sec{break-inside:auto;padding-top:22px}
+  .grupo,.caja,.prueba,.problema,.tarjeta,.esquema,.calc{box-shadow:none;break-inside:avoid}
+  .cmd{background:#fff;border-color:#999}.cmd pre{color:#000}.cmd pre .var{color:#000;border-bottom:1px dashed #000}
+  .problema .dentro{display:block}
+  a{color:inherit;text-decoration:none}
+  .impresion-placas{display:flex!important;gap:18px;justify-content:center;break-inside:avoid;margin:12px 0}
+  .impresion-placas figure{margin:0;text-align:center;font:600 9pt var(--fm)}
+  .impresion-placas svg{width:300px;height:auto}
+}
+.cob svg{width:100%;max-width:420px;height:auto;display:block;margin:10px auto 0}
+.cob svg text{font-family:var(--fm);font-size:11px;fill:var(--ink)}
+</style>
+
+<main id="guia">
+<header class="heroe">
+  <span class="ceja"><span lang="es">Canopilot · nodo de imagen</span><span lang="en">Canopilot · imaging node</span></span>
+  <h1><span lang="es">Cámara<small>Una foto JPEG por pedido</small></span><span lang="en">Camera<small>One JPEG photo per request</small></span></h1>
+  <p class="bajada"><span lang="es">Una placa ESP32 con cámara que devuelve una foto JPEG cuando se la pedís, para ver la planta. La receta trae los pines de cinco placas: la AI-Thinker ESP32-CAM, la ESP-WROVER-KIT, la M5Stack Timer Camera X o F, la ESP-EYE y la XIAO ESP32S3 Sense; otra se agrega copiando un archivo. No hay video, timelapse ni tarjeta, y <b>no habla con el master</b>: nada del sistema depende de ella. Los pines de la cámara son fijos de cada placa; lo único que se cablea es la alimentación.</span><span lang="en">An ESP32 board with a camera that returns a JPEG photo when you ask for it, to look at the plant. The recipe carries the pins of five boards: the AI-Thinker ESP32-CAM, the ESP-WROVER-KIT, the M5Stack Timer Camera X or F, the ESP-EYE and the XIAO ESP32S3 Sense; another one is added by copying a file. There is no video, timelapse or card, and <b>it does not talk to the master</b>: nothing in the system depends on it. The camera pins are fixed by each board; the only thing you wire is power.</span></p>
+  <div class="chips">
+    <span class="chip warn"><span lang="es">Sin grabar en una placa · valida con esphome config</span><span lang="en">Not flashed on a board · validated with esphome config</span></span>
+    <span class="chip">GET :8080 → JPEG</span>
+  </div>
+  <dl class="hechos">
+    <div><dt><span lang="es">Placa</span><span lang="en">Board</span></dt><dd><span lang="es">ESP32 con cámara; de fábrica, la AI-Thinker ESP32-CAM</span><span lang="en">ESP32 with a camera; by default, the AI-Thinker ESP32-CAM</span></dd></div>
+    <div><dt><span lang="es">Alimentación</span><span lang="en">Power</span></dt><dd><span lang="es">+5 V y GND</span><span lang="en">+5 V and GND</span></dd></div>
+    <div><dt><span lang="es">Foto</span><span lang="en">Photo</span></dt><dd>UXGA, 1600×1200, JPEG</dd></div>
+    <div><dt><span lang="es">Receta</span><span lang="en">Recipe</span></dt><dd><code>Nodos/Camara/camara.yaml</code></dd></div>
+    <div><dt><span lang="es">Master</span><span lang="en">Master</span></dt><dd><span lang="es">no habla con el master</span><span lang="en">does not talk to the master</span></dd></div>
+  </dl>
+</header>
+
+<section id="materiales" data-progreso="mat">
+  <h2><span lang="es">Materiales</span><span lang="en">Materials</span></h2>
+  <div data-render="materiales"></div>
+  <p class="lead"><span lang="es">Precios y disponibilidad: pendientes, sin verificar.</span><span lang="en">Prices and availability: pending, unverified.</span></p>
+</section>
+
+<section id="placa">
+  <h2><span lang="es">Placa y pines</span><span lang="en">Board and pins</span></h2>
+  <p class="lead"><span lang="es">La placa la elige <code>modelo:</code> en <code>camara.yaml</code>: <code>modelos/ai-thinker.yaml</code> (la de fábrica), <code>wrover-kit</code>, <code>m5stack-timer-x</code>, <code>esp-eye</code> o <code>xiao-esp32s3-sense</code>, cada una con su archivo en <code>Nodos/Camara/modelos/</code>. Si la tuya no está, copiá uno de esos archivos, poné sus pines y apuntá <code>modelo:</code> a la copia. El dibujo de la derecha es la AI-Thinker; con <b>Invertir placa</b> la ves del lado de la microSD. Con otra placa, guiate por su serigrafía.</span><span lang="en">The board is chosen by <code>modelo:</code> in <code>camara.yaml</code>: <code>modelos/ai-thinker.yaml</code> (the default), <code>wrover-kit</code>, <code>m5stack-timer-x</code>, <code>esp-eye</code> or <code>xiao-esp32s3-sense</code>, each with its file in <code>Nodos/Camara/modelos/</code>. If yours is not there, copy one of those files, set its pins and point <code>modelo:</code> to the copy. The drawing on the right is the AI-Thinker; with <b>Flip board</b> you see the microSD side. With another board, go by its silkscreen.</span></p>
+  <div class="aviso ojo"><span class="ico">!</span><div><p><span lang="es"><b>El orden de los pines del dibujo sale de los diagramas publicados de la AI-Thinker, y los clones cambian.</b> Ubicá 5V y GND por la serigrafía de tu placa antes de alimentar.</span><span lang="en"><b>The pin order in the drawing comes from the published AI-Thinker diagrams, and clones change it.</b> Find 5V and GND by your board's silkscreen before powering it.</span></p></div></div>
+  <div data-render="pines"></div>
+</section>
+
+<section id="foto">
+  <h2><span lang="es">Qué hace</span><span lang="en">What it does</span></h2>
+  <p><span lang="es"><code>GET http://&lt;IP del nodo&gt;:8080/</code> devuelve un JPEG UXGA (1600×1200, calidad 10). Fuera de un pedido la cámara no saca fotos.</span><span lang="en"><code>GET http://&lt;node IP&gt;:8080/</code> returns a UXGA JPEG (1600×1200, quality 10). Outside a request the camera takes no photos.</span></p>
+  <div class="calc cob" data-widget="cobertura"></div>
+</section>
+
+<section id="cableado" data-progreso="hecho">
+  <h2><span lang="es">Cableado</span><span lang="en">Wiring</span></h2>
+  <p class="lead"><span lang="es">Sólo la alimentación: los pines de la cámara son internos de la placa. Una placa con USB también se alimenta por ahí, con un cargador de 5 V.</span><span lang="en">Only power: the camera pins are internal to the board. A board with USB can also be powered through it, with a 5 V charger.</span></p>
+  <div class="aviso ok"><span class="ico">✓</span><div><p><span lang="es"><b>Consejo:</b> para llevar +5 V y GND alcanzan dos hilos sueltos de un cable UTP. Cortás el largo justo y, al acercarle el soldador con estaño, la cubierta se retrae sola, sin pelarlo.</span><span lang="en"><b>Tip:</b> to carry +5 V and GND, two loose wires from a UTP cable are enough. Cut them to length and, when you bring the iron with solder close, the insulation shrinks back by itself, no stripping needed.</span></p></div></div>
+  <div data-render="conex"></div>
+  <details class="mas suelto"><summary><span lang="es">Pines internos de la cámara</span><span lang="en">Internal camera pins</span></summary><div class="dentro">
+    <p><span lang="es">Fijos de cada placa y ya puestos en su archivo de <code>modelos/</code>; salen de los ejemplos de la documentación de ESPHome y no se probaron en placa. Los de la AI-Thinker: reloj (XCLK) GPIO0, SCCB SDA/SCL GPIO26/27, datos 5, 18, 19, 21, 36, 39, 34 y 35, VSYNC 25, HREF 23, PCLK 22 y PWDN 32. El framebuffer va en la PSRAM de la placa. Las placas traen sensor OV2640 u OV3660; la receta no lo nombra, y con la OV3660 está <span class="sin">sin probar</span>. No hay nada que soldar. Flash y LEDs: la receta no los usa.</span><span lang="en">Fixed by each board and already set in its file in <code>modelos/</code>; they come from the examples in the ESPHome documentation and have not been tested on a board. Those of the AI-Thinker: clock (XCLK) GPIO0, SCCB SDA/SCL GPIO26/27, data 5, 18, 19, 21, 36, 39, 34 and 35, VSYNC 25, HREF 23, PCLK 22 and PWDN 32. The framebuffer lives in the board PSRAM. The boards come with an OV2640 or OV3660 sensor; the recipe does not name it, and with the OV3660 it is <span class="sin">untested</span>. There is nothing to solder. Flash and LEDs: the recipe does not use them.</span></p>
+  </div></details>
+</section>
+
+<section id="grabar">
+  <h2><span lang="es">Grabar</span><span lang="en">Flash</span></h2>
+  <p class="lead"><span lang="es">Hace falta el <code>.venv</code> del repo con ESPHome 2026.8.2. Los comandos se corren en PowerShell, desde la carpeta del repo.</span><span lang="en">You need the repo <code>.venv</code> with ESPHome 2026.8.2. The commands run in PowerShell, from the repo folder.</span></p>
+  <div data-render="grabar"></div>
+  <div class="aviso peligro"><span class="ico">!</span><div><p><span lang="es"><b>Los binarios llevan las credenciales de tu WiFi:</b> no los publiques ni los subas a Git.</span><span lang="en"><b>The binaries carry your WiFi credentials:</b> do not publish them or push them to Git.</span></p></div></div>
+</section>
+
+<section id="banco" data-progreso="banco">
+  <h2><span lang="es">Banco y puesta en marcha</span><span lang="en">Bench and commissioning</span></h2>
+  <div data-render="banco"></div>
+</section>
+
+<section id="fallas">
+  <h2><span lang="es">Ante fallas</span><span lang="en">When things fail</span></h2>
+  <div data-render="fallas"></div>
+</section>
+
+<section id="pendiente">
+  <h2><span lang="es">Pendiente</span><span lang="en">Pending</span></h2>
+  <div data-render="pendiente"></div>
+  <p class="pie-pag"><span lang="es">Sale de <code>Nodos/Camara/README.md</code> y <code>camara.yaml</code> del repo de Canopilot. Los pines internos de la cámara son los de la receta.</span><span lang="en">It comes from <code>Nodos/Camara/README.md</code> and <code>camara.yaml</code> in the Canopilot repo. The internal camera pins are the recipe ones.</span></p>
+</section>
+</main>
+
+<script>
+const NODO = {
+  id: 'camara', nombre: {es: 'Cámara', en: 'Camera'}, placas: ['cam'],
+  rasgos: ['usb', 'wifi', '5v'],
+  redes: {
+    p5: {n: '+5 V', c: 'rojo'}, gnd: {n: 'GND', c: 'gris'}, vcc: {n: 'VCC', c: 'naranja'}, boot: {n: 'IO0', c: 'ocre'},
+    serie: {n: {es: 'Serie', en: 'Serial'}, c: 'azul'}, sd: {n: {es: 'microSD', en: 'microSD'}, c: 'violeta'}, cam: {n: {es: 'Cámara', en: 'Camera'}, c: 'turquesa'},
+  },
+  pines: {
+    v5: {p: '5v', r: 'p5', corto: '+5 V', t: {es: 'Entrada de 5 V', en: '5 V input'}, va: {es: '+5 V de la fuente', en: '+5 V from the supply'}, nota: {es: 'la placa regula a 3,3 V', en: 'the board regulates to 3.3 V'}, falla: {es: 'con la base MB, la alimenta el USB', en: 'with the MB base, USB powers it'}},
+    gnd: {p: 'gnd', r: 'gnd', corto: {es: 'masa', en: 'ground'}, t: {es: 'Masa', en: 'Ground'}, va: {es: 'GND de la fuente', en: 'Supply GND'}},
+    vcc: {p: 'vcc', r: 'vcc', corto: {es: 'no alimentar', en: 'do not power'}, t: {es: 'VCC (salida)', en: 'VCC (output)'}, va: {es: 'no se usa', en: 'not used'}, nota: {es: 'no alimentes por acá: usá el pin 5V', en: 'do not power through here: use the 5V pin'}},
+    io0: {g: {cam: 0}, r: 'boot', corto: {es: 'IO0 · base MB', en: 'IO0 · MB base'}, t: {es: 'IO0 · arranque', en: 'IO0 · boot'}, va: {es: 'botón IO0 de la base MB', en: 'IO0 button of the MB base'}, nota: {es: 'también es el reloj de la cámara (XCLK)', en: 'it is also the camera clock (XCLK)'}, falla: {es: 'a GND al arrancar = modo descarga', en: 'to GND at boot = download mode'}},
+    serie: {g: {cam: [1, 3]}, r: 'serie', corto: {es: 'serie · base MB', en: 'serial · MB base'}, t: {es: 'Puerto serie', en: 'Serial port'}, va: {es: 'la base MB, para grabar y ver el log', en: 'the MB base, to flash and read the log'}, nota: {es: 'U0R es GPIO3 y U0T es GPIO1', en: 'U0R is GPIO3 and U0T is GPIO1'}},
+    sd: {g: {cam: [2, 4, 12, 13, 14, 15]}, r: 'sd', corto: {es: 'microSD', en: 'microSD'}, t: {es: 'Pines de la tarjeta', en: 'Card pins'}, va: {es: 'ranura microSD; IO4 también prende el LED de flash', en: 'microSD slot; IO4 also turns on the flash LED'}, nota: {es: 'la receta no usa tarjeta ni flash', en: 'the recipe uses neither the card nor the flash'}},
+    cam: {lista: true, r: 'cam', t: {es: 'Cámara (pines internos)', en: 'Camera (internal pins)'}, va: {es: 'XCLK GPIO0 · SCCB 26/27 · datos 5, 18, 19, 21, 36, 39, 34, 35', en: 'XCLK GPIO0 · SCCB 26/27 · data 5, 18, 19, 21, 36, 39, 34, 35'}, nota: {es: 'VSYNC 25 · HREF 23 · PCLK 22 · PWDN 32: fijos de la placa', en: 'VSYNC 25 · HREF 23 · PCLK 22 · PWDN 32: fixed by the board'}},
+  },
+  conex: [
+    {id: 'pwr', t: {es: 'Alimentación', en: 'Power'}, r: 'p5', intro: {es: 'Llevá +5 V y GND a la placa desde una fuente de 5 V.', en: 'Bring +5 V and GND to the board from a 5 V supply.'},
+      filas: [
+        ['pwr-5v', {es: '+5 V de la fuente', en: '+5 V from the supply'}, '{{v5}}', {es: 'la placa regula a 3,3 V', en: 'the board regulates to 3.3 V'}, 'v5'],
+        ['pwr-gnd', {es: 'GND de la fuente', en: 'Supply GND'}, '{{gnd}}', '', 'gnd'],
+      ],
+      pie: {es: 'No alimentes por VCC: es una salida. Si se corta al sacar la foto, la fuente o el cable no alcanzan.', en: 'Do not power through VCC: it is an output. If it drops out when taking the photo, the supply or the cable falls short.'}},
+  ],
+  materiales: [
+    {items: [
+      ['cam', '1', {es: 'Placa ESP32 con cámara: AI-Thinker ESP32-CAM, ESP-WROVER-KIT, M5Stack Timer Camera X o F, ESP-EYE o XIAO ESP32S3 Sense', en: 'ESP32 board with a camera: AI-Thinker ESP32-CAM, ESP-WROVER-KIT, M5Stack Timer Camera X or F, ESP-EYE or XIAO ESP32S3 Sense'}, {es: 'la AI-Thinker es la de fábrica; otra se elige con modelo en camara.yaml', en: 'the AI-Thinker is the default; another one is chosen with modelo in camara.yaml'}],
+      ['mb', '1', {es: 'Base de programación ESP32-CAM-MB (USB)', en: 'ESP32-CAM-MB programming base (USB)'}, {es: 'sólo con la AI-Thinker, que no tiene USB, y sólo para grabar: en la sala va sin la base', en: 'only with the AI-Thinker, which has no USB, and only for flashing: in the room it goes without the base'}, true],
+      ['utp', '—', {es: 'Hilos sueltos de cable UTP', en: 'Loose wires from a UTP cable'}, {es: 'para llevar +5 V y GND: alcanzan dos', en: 'to carry +5 V and GND: two are enough'}],
+    ]},
+  ],
+  grabar: [
+    {t: {es: 'Conectá la placa por USB', en: 'Connect the board over USB'}, p: {es: 'La AI-Thinker no tiene USB: encajala en la base ESP32-CAM-MB, que pone el puerto serie y el botón IO0. Las otras placas traen USB: enchufala directo.', en: 'The AI-Thinker has no USB: seat it on the ESP32-CAM-MB base, which provides the serial port and the IO0 button. The other boards have USB: plug it in directly.'}},
+    {t: {es: 'Grabar por USB', en: 'Flash over USB'}, p: {es: 'Si esptool no conecta, mantené el botón de arranque (IO0 en la base de la AI-Thinker, BOOT en las otras), tocá RST y soltalo <span class="sin">sin probar</span>. Que <code>flash.ps1</code> sirva para la cámara (sin el componente del master) está <span class="sin">sin probar</span>.', en: 'If esptool does not connect, hold the boot button (IO0 on the AI-Thinker base, BOOT on the others), tap RST and release it <span class="sin">untested</span>. Whether <code>flash.ps1</code> works for the camera (without the master component) is <span class="sin">untested</span>.'},
+      cmd: 'powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Camara/camara.yaml {COM}', bien: {es: 'compila para la placa del modelo, graba y el log muestra la IP. Anotala.', en: 'it compiles for the model board, flashes and the log shows the IP. Write it down.'}},
+    {t: {es: 'Las siguientes, por WiFi (OTA)', en: 'The next ones, over WiFi (OTA)'}, cmd: 'powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Camara/camara.yaml {IP}'},
+    {t: {es: 'Pedir una foto', en: 'Ask for a photo'}, p: {es: 'Abrí <code>http://&lt;IP del nodo&gt;:8080/</code> en el navegador.', en: 'Open <code>http://&lt;node IP&gt;:8080/</code> in the browser.'}, bien: {es: 'baja un JPEG.', en: 'a JPEG downloads.'}},
+  ],
+  banco: [
+    {id: '1', t: {es: 'Grabar con la base', en: 'Flash with the base'}, hacer: {es: 'Como en Grabar.', en: 'As in Flash.'}, bien: {es: 'compila y graba. Anotá la IP del log.', en: 'it compiles and flashes. Write down the IP from the log.'}, si: {es: 'si esptool no conecta, revisá que la placa esté bien encajada en la base y probá otro cable.', en: 'if esptool does not connect, check that the board is seated firmly on the base and try another cable.'}, ver: 'camboot'},
+    {id: '2', t: {es: 'Foto', en: 'Photo'}, hacer: {es: 'Abrí <code>http://&lt;IP&gt;:8080/</code>.', en: 'Open <code>http://&lt;IP&gt;:8080/</code>.'}, bien: {es: 'devuelve un JPEG.', en: 'it returns a JPEG.'}, si: {es: 'si la foto no baja, revisá la IP y el puerto 8080.', en: 'if the photo does not load, check the IP and port 8080.'}, ver: 'camfoto'},
+    {id: '3', t: {es: 'Con la alimentación de la sala', en: 'On the room power'}, hacer: {es: 'Desenchufala de la PC (la AI-Thinker, sacala de la base) y alimentala como va a quedar: por 5V y GND o por USB con un cargador.', en: 'Unplug it from the PC (take the AI-Thinker off the base) and power it as it will stay: through 5V and GND or over USB with a charger.'}, bien: {es: 'arranca, conecta y saca fotos sin cortarse.', en: 'it boots, connects and takes photos without dropping out.'}, si: {es: 'si se reinicia al sacar la foto, la fuente o el cable no dan la corriente.', en: 'if it restarts when taking the photo, the supply or the cable does not deliver the current.'}, ver: 'camcorta'},
+    {id: '4', t: {es: 'AP de rescate', en: 'Rescue AP'}, hacer: {es: 'Grabala con una clave de WiFi mala.', en: 'Flash it with a wrong WiFi password.'}, bien: {es: 'levanta su propia red.', en: 'it brings up its own network.'}, si: {es: 'si no levanta su red, esperá 90 s desde que arranca.', en: 'if it does not bring up its network, wait 90 s from boot.'}, ver: 'ap'},
+    {id: '5', t: {es: 'Montaje', en: 'Mounting'}, hacer: {es: 'Elegí la altura con la calculadora de cobertura.', en: 'Pick the height with the coverage calculator.'}, bien: {es: 'la foto encuadra lo que buscás.', en: 'the photo frames what you are after.'}, si: {es: 'si no encuadra, cambiá la altura con la calculadora de cobertura.', en: 'if it does not frame it, change the height with the coverage calculator.'}, ver: 'foto'},
+  ],
+  fallas: [
+    [{es: 'Se queda sin WiFi', en: 'It loses WiFi'}, {es: 'levanta su propio AP de rescate con la clave <code>fallback_password</code>', en: 'it brings up its own rescue AP with the password <code>fallback_password</code>'}, {es: 'una red con el nombre del nodo', en: 'a network with the node name'}],
+    [{es: 'El nodo se cae', en: 'The node goes down'}, {es: 'no hay foto', en: 'no photo'}, {es: 'nada más del sistema depende de él', en: 'nothing else in the system depends on it'}],
+    [{es: 'La fuente no alcanza', en: 'The supply falls short'}, {es: 'se reinicia al sacar la foto', en: 'it restarts when taking the photo'}, {es: '«Brownout detector was triggered» en el log', en: '«Brownout detector was triggered» in the log'}],
+  ],
+  problemas: [
+    {id: 'camboot', e: 'Grabar', s: {es: 'esptool no conecta con la cámara', en: 'esptool does not connect to the camera'},
+      p: {es: 'Mantené el botón de arranque (IO0 en la base de la AI-Thinker, BOOT en las otras), tocá RST y soltalo. <span class="sin">sin probar</span>', en: 'Hold the boot button (IO0 on the AI-Thinker base, BOOT on the others), tap RST and release it. <span class="sin">untested</span>'},
+      c: [[{es: 'La AI-Thinker no está bien encajada en la base', en: 'The AI-Thinker is not seated properly on the base'}, {es: 'sacala y volvé a encajarla derecha.', en: 'take it out and seat it straight again.'}],
+        [{es: 'Falta el driver del chip USB de la placa o de la base', en: 'The driver for the USB chip of the board or the base is missing'}, {es: 'mirá «Windows no muestra un puerto COM nuevo».', en: 'see «Windows does not show a new COM port».'}]]},
+    {id: 'camcorta', e: 'Alimentación', s: {es: 'Se reinicia al sacar la foto', en: 'It restarts when taking the photo'},
+      p: {es: 'Mirá el log: «Brownout detector was triggered» es la tensión que cae.', en: 'Check the log: «Brownout detector was triggered» means the voltage is dropping.'},
+      c: [[{es: 'La fuente o el cable no dan el pico de la cámara con WiFi', en: 'The supply or the cable cannot deliver the camera peak with WiFi'}, {es: 'una fuente de 5 V con margen y un cable corto.', en: 'a 5 V supply with headroom and a short cable.'}],
+        [{es: 'La AI-Thinker, alimentada por VCC en vez de 5V', en: 'The AI-Thinker, powered through VCC instead of 5V'}, {es: 'VCC es una salida: alimentala por el pin 5V.', en: 'VCC is an output: power it through the 5V pin.'}]]},
+    {id: 'camfoto', e: 'Red', s: {es: 'La foto no baja', en: 'The photo does not download'},
+      p: {es: 'Probá <code>http://&lt;IP del nodo&gt;:8080/</code> desde la misma red.', en: 'Try <code>http://&lt;node IP&gt;:8080/</code> from the same network.'},
+      c: [[{es: 'Puerto equivocado', en: 'Wrong port'}, {es: 'es el 8080, no el 80.', en: 'it is 8080, not 80.'}], [{es: 'El nodo no está en la red', en: 'The node is not on the network'}, {es: 'mirá «El nodo no se conecta a la WiFi».', en: 'see «The node does not connect to WiFi».'}]]},
+  ],
+  pendiente: [
+    [{es: 'Compilar y grabar en una placa real, y los pines de cada modelo', en: 'Compile and flash on a real board, and the pins of each model'}, {es: 'sin hacer', en: 'not done'}],
+    [{es: 'Que flash.ps1 sirva para la cámara (sin cp_node)', en: 'Whether flash.ps1 works for the camera (without cp_node)'}, {es: 'sin probar', en: 'untested'}],
+    [{es: 'Sensor OV3660', en: 'OV3660 sensor'}, {es: 'sin probar', en: 'untested'}],
+    [{es: 'Consumo real con WiFi y cámara, y si la fuente alcanza sin cortes', en: 'Real consumption with WiFi and camera, and whether the supply copes without dropouts'}, {es: 'sin medir', en: 'not measured'}],
+    [{es: 'Altura y lugar de montaje según la cobertura', en: 'Mounting height and spot according to coverage'}, {es: 'depende de cada instalación', en: 'depends on each installation'}],
+    [{es: 'Flash y LEDs: la receta no los usa', en: 'Flash and LEDs: the recipe does not use them'}, ''],
+  ],
+};
+// Canopilot · motor de las webs de nodo. tools/webs.py lo inserta en cada fuente, después de const NODO.
+// La página trae sus datos en NODO y su prosa en <main id="guia">. El motor arma la barra, el índice, el panel de la
+// placa y la vista de problemas; dibuja la placa en SVG, de frente o del lado de las soldaduras; expande {{clave}} a
+// referencias de pin que siguen a la placa elegida, y guarda en este navegador lo tildado.
+//
+// NODO = {
+//   id, nombre, placas: ['d38', 'c3', 'd30'] (de la más común a la menos; la primera es la de fábrica),
+//   noEntra: {placa: por qué}, tokens: {nombre: texto},
+//   rasgos: ['usb', 'wifi', 'master', '5v', 'devkit', 'reles'] (eligen los problemas comunes),
+//   redes: {clave: {n: nombre, c: color}}, con color rojo, naranja, gris, azul, violeta, turquesa, verde, rosa, ocre o cafe,
+//   pines: {clave: {g: gpio | [gpios] | {d30, d38, d, c3, cam: gpio}, p: '5v' | '3v3' | 'gnd' | 'vcc', r: red,
+//                   corto, t, va, nota, falla}},
+//   conex: [{id, t, r, fig, figOpc, cols, intro, filas: [[id, desde, va a, nota, claves]], pie, mas}],
+//   materiales: [{g, items: [[id, cantidad, texto, nota, opcional]]}],
+//   banco: [{id, t, hacer, bien, si, ver}], grabar: [{t, p, cmd, bien, mas}], ajustes: [[clave, valor, para qué]],
+//   tarjetas: [{ch, k, g, que, meta: [], suelto}], fallas: [[falla, qué hace, cómo se ve, claves]],
+//   problemas: [{id, e, s, p, c: [[causa, arreglo]], mas}], pendiente: [[texto, estado]]
+// }
+// Cualquier texto puede ser {d: …, c3: …} si cambia con la placa, y llevar {{clave}} (pin), {{#clave}} (sólo el
+// número) o {{@token}}. En la prosa, data-placa="c3" o data-placa="d" muestra un bloque sólo con esa placa.
+// Idiomas: castellano e inglés, y cambiar recarga la página. Un texto de NODO va como {es: …, en: …}, adentro o afuera
+// del de la placa. En la prosa, el contenido de cada bloque va en <span lang="es"> y <span lang="en">, y el CSS
+// muestra el del idioma de la página; alt, title y aria-label en inglés van en data-alt-en, data-title-en y
+// data-aria-label-en. Los textos del motor van con L('…', '…'). tools/webs.py --check avisa si falta el inglés.
+const CP = (() => {
+'use strict';
+const N = NODO, doc = document, raiz = doc.documentElement;
+const $ = (s, r = doc) => r.querySelector(s);
+const $$ = (s, r = doc) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+const sinTildes = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const sinEtiquetas = s => String(s).replace(/<[^>]*>/g, ' ');
+function h(tag, props, ...hijos) {
+  const e = doc.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of hijos.flat(9)) if (c != null && c !== false) e.append(c);
+  return e;
+}
+
+// ------------------------------------------------------------------------------------------------- almacenamiento
+// Todo lo guardado vive en este navegador; sin almacenamiento (modo privado) la página anda igual.
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('cp-web:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('cp-web:' + k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } },
+  del(k) { try { localStorage.removeItem('cp-web:' + k); } catch { /* sin almacenamiento */ } },
+};
+const LN = {get: (k, d) => LS.get(N.id + ':' + k, d), set: (k, v) => LS.set(N.id + ':' + k, v), del: k => LS.del(N.id + ':' + k)};
+// El idioma lo pone la cabecera de la página (tools/webs.py) antes de dibujar: lo elegido o, la primera vez, el del navegador.
+const IDIOMA = raiz.lang === 'en' ? 'en' : 'es';
+const L = (es, en) => IDIOMA === 'en' ? en : es;
+
+// ---------------------------------------------------------------------------------------------------------- placas
+// Pines de cada lado, de arriba hacia abajo, vistos de frente con la antena (o el USB del C3) arriba: [serigrafía, gpio
+// o '5v' | '3v3' | 'gnd' | 'en' | 'vcc']. El orden cambia entre clones: la página lo dice al lado del dibujo.
+const PLACAS = {
+  d30: {n: {es: 'DevKit 30 pines', en: '30-pin DevKit'}, fam: 'd', forma: 'devkit', chip: 'esp32', mod: ['ESP32', 'WROOM-32'], bot: ['EN', 'BOOT'],
+    L: [['EN', 'en'], ['VP', 36], ['VN', 39], ['D34', 34], ['D35', 35], ['D32', 32], ['D33', 33], ['D25', 25], ['D26', 26],
+      ['D27', 27], ['D14', 14], ['D12', 12], ['D13', 13], ['GND', 'gnd'], ['VIN', '5v']],
+    R: [['D23', 23], ['D22', 22], ['TX0', 1], ['RX0', 3], ['D21', 21], ['D19', 19], ['D18', 18], ['D5', 5], ['TX2', 17],
+      ['RX2', 16], ['D4', 4], ['D2', 2], ['D15', 15], ['GND', 'gnd'], ['3V3', '3v3']]},
+  d38: {n: {es: 'DevKitC 38 pines', en: '38-pin DevKitC'}, fam: 'd', forma: 'devkit', chip: 'esp32', mod: ['ESP32', 'WROOM-32'], bot: ['EN', 'BOOT'],
+    L: [['3V3', '3v3'], ['EN', 'en'], ['VP', 36], ['VN', 39], ['34', 34], ['35', 35], ['32', 32], ['33', 33], ['25', 25],
+      ['26', 26], ['27', 27], ['14', 14], ['12', 12], ['GND', 'gnd'], ['13', 13], ['D2', 9], ['D3', 10], ['CMD', 11], ['5V', '5v']],
+    R: [['GND', 'gnd'], ['23', 23], ['22', 22], ['TX', 1], ['RX', 3], ['21', 21], ['GND', 'gnd'], ['19', 19], ['18', 18], ['5', 5],
+      ['17', 17], ['16', 16], ['4', 4], ['0', 0], ['2', 2], ['15', 15], ['D1', 8], ['D0', 7], ['CLK', 6]]},
+  c3: {n: 'ESP32-C3 SuperMini', fam: 'c3', forma: 'c3', chip: 'c3', bot: ['BOOT', 'RST'],
+    L: [['5V', '5v'], ['GND', 'gnd'], ['3V3', '3v3'], ['4', 4], ['3', 3], ['2', 2], ['1', 1], ['0', 0]],
+    R: [['5', 5], ['6', 6], ['7', 7], ['8', 8], ['9', 9], ['10', 10], ['20', 20], ['21', 21]]},
+  cam: {n: 'ESP32-CAM AI-Thinker', fam: 'cam', forma: 'cam', chip: 'cam',
+    L: [['5V', '5v'], ['GND', 'gnd'], ['IO12', 12], ['IO13', 13], ['IO15', 15], ['IO14', 14], ['IO2', 2], ['IO4', 4]],
+    R: [['3V3', '3v3'], ['IO16', 16], ['IO0', 0], ['GND', 'gnd'], ['VCC', 'vcc'], ['U0R', 3], ['U0T', 1], ['GND', 'gnd']]},
+};
+const GEOM = {devkit: {paso: 24, ancho: 184, arriba: 64, abajo: 62, pad: 13}, c3: {paso: 27, ancho: 146, arriba: 76, abajo: 60, pad: 13},
+  cam: {paso: 27, ancho: 178, arriba: 46, abajo: 46, pad: 13}};
+// Pines que piden cuidado, por chip: [letra, por qué].
+const ARRANQUE = L('pin de arranque: ', 'strapping pin: ');
+const ESP32 = {0: ['A', ARRANQUE + L('a GND al encender entra en modo descarga (es el botón BOOT)', 'tied to GND at power-up it enters download mode (it is the BOOT button)')],
+  2: ['A', ARRANQUE + L('tiene que quedar bajo o al aire para grabar', 'must stay low or floating to flash')],
+  5: ['A', ARRANQUE + L('su nivel al encender cambia cómo arranca', 'its level at power-up changes how it boots')],
+  12: ['A', ARRANQUE + L('decide el voltaje de la flash; en alto al encender, la placa no arranca', 'sets the flash voltage; high at power-up, the board does not boot')],
+  15: ['A', ARRANQUE + L('en bajo al encender calla el log de arranque', 'low at power-up silences the boot log')],
+  1: ['S', L('TX del puerto serie de la USB: lo usan el log y la grabación', 'TX of the USB serial port: used by the log and by flashing')],
+  3: ['S', L('RX del puerto serie de la USB: lo usan el log y la grabación', 'RX of the USB serial port: used by the log and by flashing')],
+  14: ['!', L('saca pulsos al arrancar: no sirve para un relé', 'pulses at boot: no good for a relay')],
+  16: ['P', L('libre en un WROOM-32; en un WROVER es de la PSRAM', 'free on a WROOM-32; on a WROVER it belongs to the PSRAM')],
+  17: ['P', L('libre en un WROOM-32; en un WROVER es de la PSRAM', 'free on a WROOM-32; on a WROVER it belongs to the PSRAM')]};
+for (const g of [6, 7, 8, 9, 10, 11]) ESP32[g] = ['F', L('conectado a la flash interna: no se usa', 'wired to the internal flash: do not use')];
+for (const g of [34, 35, 36, 39]) ESP32[g] = ['E', L('sólo entrada y sin pull-up interno', 'input only, no internal pull-up')];
+const ESPECIALES = {esp32: ESP32,
+  cam: Object.assign({}, ESP32, {16: ['P', L('lo usa la PSRAM de la placa', 'used by the board PSRAM')],
+    4: ['!', L('también prende el LED de flash de la placa', 'also turns on the board flash LED')]}),
+  c3: {2: ['A', ARRANQUE + L('nivel al encender', 'level at power-up')],
+    8: ['A', ARRANQUE + L('en la SuperMini también maneja el LED azul', 'on the SuperMini it also drives the blue LED')],
+    9: ['A', ARRANQUE + L('es el botón BOOT', 'it is the BOOT button')], 18: ['U', L('USB nativo (D−)', 'native USB (D−)')],
+    19: ['U', L('USB nativo (D+)', 'native USB (D+)')], 20: ['S', L('RX del UART0', 'UART0 RX')], 21: ['S', L('TX del UART0', 'UART0 TX')]}};
+const TIPO_PIN = {en: L('reset (EN): a GND reinicia la placa', 'reset (EN): to GND restarts the board'),
+  vcc: L('salida de 3,3 o 5 V según un puente de la placa: no alimentar por acá', '3.3 or 5 V output set by a board jumper: do not power through it'),
+  '5v': L('entrada de 5 V', '5 V input'), '3v3': L('salida de 3,3 V del regulador de la placa', '3.3 V output of the board regulator'), gnd: L('masa', 'ground')};
+
+// ------------------------------------------------------------------------------------------------------------ estado
+const placasNodo = (N.placas || ['d38']).filter(p => PLACAS[p]);
+const S = {
+  placa: [LN.get('placa'), LS.get('placa')].find(p => placasNodo.includes(p)) || placasNodo[0],
+  lado: LS.get('lado') === 'atras' ? 'atras' : 'frente',
+  rot: LS.get('rot') === 180 ? 180 : 0,
+  tema: ['claro', 'oscuro'].includes(LS.get('tema')) ? LS.get('tema') : 'auto',
+  esp: LS.get('esp') === true,
+  sel: null, hover: null, vista: 'guia', etapa: 'todas', busca: '',
+};
+const LISTAS = {hecho: new Set(LN.get('hecho', [])), mat: new Set(LN.get('mat', [])), banco: new Set(LN.get('banco', []))};
+const W = {};    // widgets: nombre -> función(elemento)
+const montados = [];    // [elemento, renderizador] para volver a dibujar al cambiar de placa
+function aplicarTema() {
+  if (S.tema === 'auto') delete raiz.dataset.theme; else raiz.dataset.theme = S.tema === 'oscuro' ? 'dark' : 'light';
+}
+aplicarTema();
+
+// ---------------------------------------------------------------------------------------------- texto y referencias
+const pl = () => PLACAS[S.placa];
+const T = v => {   // {es, en} elige idioma; {d, c3, …} elige placa; se pueden anidar
+  while (v != null && typeof v === 'object' && !Array.isArray(v)) v = 'es' in v ? v[IDIOMA] ?? v.es : v[S.placa] ?? v[pl().fam] ?? v.d;
+  return v ?? '';
+};
+function gpio(k) {
+  const p = N.pines[k];
+  if (!p || p.g == null) return null;
+  return typeof p.g === 'object' && !Array.isArray(p.g) ? (p.g[S.placa] ?? p.g[pl().fam] ?? null) : p.g;
+}
+// Pines de la placa elegida que corresponden a una clave: [[lado, índice, serigrafía]].
+function fisicos(k, placa = S.placa) {
+  const p = N.pines[k], P0 = PLACAS[placa];
+  if (!p) return [];
+  const gs = [].concat(gpio(k) ?? []), out = [];
+  for (const lado of ['L', 'R']) P0[lado].forEach(([nm, v], i) => { if (p.p ? v === p.p : gs.includes(v)) out.push([lado, i, nm]); });
+  return out;
+}
+function nombre(k) {
+  const p = N.pines[k];
+  if (!p) return k;
+  if (p.p) { const f = fisicos(k)[0]; return f ? f[2] : p.p.toUpperCase(); }
+  const g = gpio(k);
+  return g == null ? '—' : 'GPIO' + [].concat(g).join(', ');
+}
+function numero(k) { const g = gpio(k); return g == null ? nombre(k) : [].concat(g).join(', '); }
+function primerGpio(k) { const g = gpio(k); return g == null ? -1 : [].concat(g)[0]; }
+const colorDe = k => (N.redes[(N.pines[k] || {}).r] || {}).c || 'gris';
+function claveFisica(v) {
+  for (const [k, p] of Object.entries(N.pines)) if (p.p ? p.p === v : [].concat(gpio(k) ?? []).includes(v)) return k;
+  return null;
+}
+const TOK = /\{\{([#@]?)([\w-]+)\}\}/g;
+function fmt(v) {
+  return String(T(v)).replace(TOK, (m, t, k) => {
+    if (t === '@') return N.tokens && k in N.tokens ? `<span data-tok="${k}">${T(N.tokens[k])}</span>` : m;
+    if (!N.pines[k]) return m;
+    return `<span class="ref" data-k="${k}" data-ref="${t}${k}" style="--c:var(--n-${colorDe(k)})">${esc(t === '#' ? numero(k) : nombre(k))}</span>`;
+  });
+}
+function refrescar(r = doc) {
+  for (const e of $$('[data-ref]', r)) { const x = e.dataset.ref; e.textContent = x[0] === '#' ? numero(x.slice(1)) : nombre(x); }
+  for (const e of $$('[data-tok]', r)) e.innerHTML = T(N.tokens[e.dataset.tok]);
+  for (const e of $$('[data-placa]', r)) e.hidden = !e.dataset.placa.split(/\s+/).some(p => p === S.placa || p === pl().fam);
+}
+// {{clave}} en la prosa de la página: cada texto que lo tenga pasa a HTML con referencias.
+function expandir(r) {
+  const tw = doc.createTreeWalker(r, NodeFilter.SHOW_TEXT, {acceptNode: n =>
+    n.nodeValue.includes('{{') && !n.parentElement.closest('script,style,textarea') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP});
+  const nodos = [];
+  while (tw.nextNode()) nodos.push(tw.currentNode);
+  for (const n of nodos) { const t = doc.createElement('template'); t.innerHTML = fmt(esc(n.nodeValue)); n.replaceWith(t.content); }
+}
+
+// --------------------------------------------------------------------------------------------------------- íconos
+const svgI = (d, w = 18) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICO = {
+  logo: '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="var(--accent)"/><g style="color:var(--on-accent)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" transform="translate(1.2 1.3) scale(.9)"><path d="M17.66 6.84A8 8 0 1 0 17.66 18.16" stroke-width="2.2"/><path d="M6.77 14.2a2.62 1.7 0 0 1 5.23 0a2.62 1.7 0 0 1 5.23 0A5.5 5.5 0 0 1 6.77 14.2Z" fill="currentColor" stroke="none"/><path d="M7.4 10.2h1.8l2.8 1.9 2.8-1.9h1.8" stroke-width="1.7"/><path d="M10.6 1.2h2.8L12 2.9Z" fill="currentColor" stroke="none"/></g></svg>',
+  menu: svgI('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+  invertir: svgI('<path d="M12 3v18"/><path d="M8 7 4 12l4 5"/><path d="M16 7l4 5-4 5"/>'),
+  girar: svgI('<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/>', 16),
+  tema: svgI('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16Z" fill="currentColor"/>'),
+  imprimir: svgI('<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="2"/><path d="M7 14h10v6H7z"/>'),
+  buscar: svgI('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', 19),
+  placa: svgI('<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M3 7h3M3 11h3M3 15h3M18 7h3M18 11h3M18 15h3"/>', 17),
+  cerrar: svgI('<path d="M6 6l12 12M18 6 6 18"/>'),
+  ajustes: svgI('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
+};
+
+// ------------------------------------------------------------------------------------------------- dibujo de la placa
+const DEFS = `<defs>
+<linearGradient id="cp-pcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#28363f"/><stop offset="1" stop-color="#172129"/></linearGradient>
+<linearGradient id="cp-pcb-atras" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e2b33"/><stop offset="1" stop-color="#10181d"/></linearGradient>
+<linearGradient id="cp-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4e8eb"/><stop offset=".55" stop-color="#bcc3c9"/><stop offset="1" stop-color="#9aa3aa"/></linearGradient>
+<radialGradient id="cp-sold" cx=".36" cy=".34" r=".72"><stop offset="0" stop-color="#f7f9fa"/><stop offset=".55" stop-color="#bcc4ca"/><stop offset="1" stop-color="#7a838a"/></radialGradient>
+</defs>`;
+let lienzoTexto;
+function anchoTexto(s) {
+  try {
+    lienzoTexto = lienzoTexto || doc.createElement('canvas').getContext('2d');
+    lienzoTexto.font = `600 11.5px ${getComputedStyle(doc.body).fontFamily}`;
+    return lienzoTexto.measureText(s).width;
+  } catch { return s.length * 6.8; }
+}
+// Hecho = todas las filas de cableado de esa clave tildadas, sin contar los grupos opcionales si hay otros.
+function hechoClave(k) {
+  const fs = filasDe(k), obl = fs.filter(f => !f[1].op), ids = (obl.length ? obl : fs).map(f => f[0]);
+  return ids.length > 0 && ids.every(id => LISTAS.hecho.has(id));
+}
+function svgPlaca(o = {}) {
+  const placa = o.placa || S.placa, P0 = PLACAS[placa], G = GEOM[P0.forma];
+  const atras = (o.lado || S.lado) === 'atras', rot = (o.rot ?? S.rot) === 180, esp = o.esp ?? S.esp;
+  const n = Math.max(P0.L.length, P0.R.length), BW = G.ancho, xp = BW / 2 - G.pad;
+  const BH = G.arriba + (n - 1) * G.paso + G.abajo;
+  const tr = (x, y) => { if (atras) x = -x; if (rot) { x = -x; y = BH - y; } return [x, y]; };
+  const r = (x1, y1, x2, y2, a) => {
+    const [p, q] = tr(x1, y1), [u, v] = tr(x2, y2);
+    return `<rect x="${Math.min(p, u)}" y="${Math.min(q, v)}" width="${Math.abs(u - p)}" height="${Math.abs(v - q)}" ${a}/>`;
+  };
+  const t = (x, y, s, a) => { const [p, q] = tr(x, y); return `<text x="${p}" y="${q}" ${a}>${esc(s)}</text>`; };
+  const c = (x, y, rr, a) => { const [p, q] = tr(x, y); return `<circle cx="${p}" cy="${q}" r="${rr}" ${a}/>`; };
+  const camino = (pts, a) => `<path d="${pts.map(([x, y], i) => { const [p, q] = tr(x, y); return (i ? 'L' : 'M') + p.toFixed(1) + ' ' + q.toFixed(1); }).join(' ')}" ${a}/>`;
+  const LBL = 136, M = 15, vx = -(BW / 2 + M + LBL), vw = BW + 2 * (M + LBL);
+  let s = `<svg class="placa${o.clase ? ' ' + o.clase : ''}" viewBox="${vx} -36 ${vw} ${BH + 74}" role="img" aria-label="${esc(T(P0.n) + (atras ? L(', vista del lado de las soldaduras', ', solder side view') : L(', vista de frente', ', front view')))}">`;
+  s += r(-BW / 2, 0, BW / 2, BH, `class="pcb${atras ? ' atras' : ''}" rx="8"`);
+  const fan = (x1, y1, x2, y2, txt) => r(x1, y1, x2, y2, 'class="fantasma" rx="3"') + (txt ? t((x1 + x2) / 2, (y1 + y2) / 2 + 3, txt, 'class="fantasma-t" text-anchor="middle"') : '');
+  if (P0.forma === 'devkit') {
+    const mt = 6, ma = 46, mb = G.arriba + 8.6 * G.paso, mx = 37, my = (ma + mb) / 2;
+    if (!atras) {
+      s += r(-mx, mt, mx, ma, 'class="antena" rx="3"');
+      const pts = [[-29, ma - 9]];
+      for (let x = -29, i = 0; x < 29; x += 5.8, i++) pts.push([x, i % 2 ? ma - 9 : mt + 9], [x + 5.8, i % 2 ? ma - 9 : mt + 9]);
+      s += camino(pts, 'class="meandro"');
+      s += r(-mx, ma, mx, mb, 'class="modulo" rx="2"');
+      s += t(0, my - 6, P0.mod[0], 'class="mod-t" text-anchor="middle"') + t(0, my + 6, P0.mod[1], 'class="mod-t" text-anchor="middle"');
+      s += t(0, my + 20, 'Espressif', 'class="mod-t chico" text-anchor="middle"');
+      s += r(-34, BH - 156, -12, BH - 140, 'class="chip" rx="1.5"') + r(-12, BH - 128, 12, BH - 104, 'class="chip" rx="2"');
+      s += r(-62, BH - 40, -46, BH - 26, 'class="boton-p" rx="2"') + c(-54, BH - 33, 3.6, 'class="boton-c"');
+      s += r(46, BH - 40, 62, BH - 26, 'class="boton-p" rx="2"') + c(54, BH - 33, 3.6, 'class="boton-c"');
+      s += t(-54, BH - 13, P0.bot[0], 'class="silk-c" text-anchor="middle"') + t(54, BH - 13, P0.bot[1], 'class="silk-c" text-anchor="middle"');
+      s += r(-17, BH - 26, 17, BH + 6, 'class="usb" rx="2"');
+    } else {
+      s += r(-mx, mt, mx, mb, 'class="fantasma" rx="3"') + t(0, my - 5, L('módulo', 'module'), 'class="fantasma-t" text-anchor="middle"') + t(0, my + 8, L('del otro lado', 'other side'), 'class="fantasma-t" text-anchor="middle"');
+      s += fan(-17, BH - 26, 17, BH + 6, '') + fan(-62, BH - 40, -46, BH - 26, '') + fan(46, BH - 40, 62, BH - 26, '');
+      s += t(-54, BH - 13, P0.bot[0], 'class="fantasma-t" text-anchor="middle"') + t(54, BH - 13, P0.bot[1], 'class="fantasma-t" text-anchor="middle"');
+    }
+    s += t(0, -16, L('antena', 'antenna'), 'class="orient" text-anchor="middle"') + t(0, BH + 28, 'USB', 'class="orient" text-anchor="middle"');
+  } else if (P0.forma === 'c3') {
+    const cy = G.arriba + 3.5 * G.paso;
+    if (!atras) {
+      s += r(-19, -8, 19, 16, 'class="usb" rx="5"');
+      s += r(-56, 24, -40, 38, 'class="boton-p" rx="2"') + c(-48, 31, 3.4, 'class="boton-c"') + t(-48, 52, P0.bot[0], 'class="silk-c" text-anchor="middle"');
+      s += r(40, 24, 56, 38, 'class="boton-p" rx="2"') + c(48, 31, 3.4, 'class="boton-c"') + t(48, 52, P0.bot[1], 'class="silk-c" text-anchor="middle"');
+      s += r(-19, cy - 19, 19, cy + 19, 'class="chip" rx="2"') + t(0, cy + 3, 'C3', 'class="silk-c" text-anchor="middle"');
+      s += r(-24, BH - 34, 24, BH - 16, 'class="chip" rx="1"') + t(0, BH - 22, L('antena', 'antenna'), 'class="silk-c" text-anchor="middle"');
+    } else {
+      s += fan(-19, -8, 19, 16, '') + fan(-19, cy - 19, 19, cy + 19, 'chip') + fan(-24, BH - 34, 24, BH - 16, '');
+      s += t(-48, 52, P0.bot[0], 'class="fantasma-t" text-anchor="middle"') + t(48, 52, P0.bot[1], 'class="fantasma-t" text-anchor="middle"');
+    }
+    s += t(0, -20, 'USB-C', 'class="orient" text-anchor="middle"') + t(0, BH + 28, L('antena', 'antenna'), 'class="orient" text-anchor="middle"');
+  } else if (P0.forma === 'cam') {
+    if (!atras) {
+      s += r(-35, 10, 35, BH - 12, 'class="modulo" rx="2"') + t(0, BH - 26, 'ESP32-S', 'class="mod-t" text-anchor="middle"');
+      s += c(0, 118, 25, 'class="lente"') + c(0, 118, 11, 'class="lente2"') + t(0, 160, 'OV2640', 'class="mod-t chico" text-anchor="middle"');
+    } else {
+      s += r(-34, 26, 34, 118, 'class="modulo" rx="3"') + t(0, 76, 'microSD', 'class="mod-t" text-anchor="middle"');
+      s += fan(-30, 140, 30, 200, L('cámara · del otro lado', 'camera · other side'));
+    }
+  }
+  // pines
+  for (const lado of ['L', 'R']) P0[lado].forEach(([nm, v], i) => {
+    const [X, Y] = tr(lado === 'L' ? -xp : xp, G.arriba + i * G.paso), izq = X < 0;
+    const k = claveFisica(v), p = k && N.pines[k], col = k ? colorDe(k) : 'gris';
+    const dk = k || `pin:${lado}${i}`, e = typeof v === 'number' ? (ESPECIALES[P0.chip] || {})[v] : null;
+    const corto = p ? T(p.corto) || nombre(k) : '';
+    const w = p ? Math.min(LBL, anchoTexto(corto) + 20) : 0, borde = izq ? -(BW / 2 + M) : BW / 2 + M;
+    const x1 = izq ? (p ? borde - w - 6 : X - 13) : X - 50, x2 = izq ? X + 50 : (p ? borde + w + 6 : X + 13);
+    s += `<g class="pin${p ? '' : ' libre'}${p && hechoClave(k) ? ' hecho' : ''}" data-k="${dk}" style="--c:var(--n-${col});--cb:var(--nb-${col})" tabindex="0" role="button" aria-label="${esc(nm + (p ? ': ' + sinEtiquetas(T(p.t)) : ''))}">`;
+    s += `<rect class="hit" x="${x1}" y="${Y - G.paso / 2 + 1}" width="${x2 - x1}" height="${G.paso - 2}" rx="5"/>`;
+    if (p) {
+      const x0 = izq ? borde - w : borde;
+      s += `<line class="guia" x1="${izq ? X - 9.8 : X + 9.8}" y1="${Y}" x2="${borde}" y2="${Y}"/>`;
+      s += `<rect class="pill" x="${x0}" y="${Y - 10.5}" width="${w}" height="21" rx="10.5"/>`;
+      s += `<text class="pill-t" x="${x0 + w / 2}" y="${Y + 4}" text-anchor="middle">${esc(corto)}</text>`;
+      if (hechoClave(k)) s += `<text class="tilde" x="${izq ? x0 - 9 : x0 + w + 9}" y="${Y + 4}" text-anchor="middle">✓</text>`;
+      s += `<circle class="anillo" cx="${X}" cy="${Y}" r="9.8"/>`;
+    }
+    s += atras ? `<circle class="pad sold" cx="${X}" cy="${Y}" r="7"/><circle cx="${X}" cy="${Y}" r="1.8" fill="#59626a"/>`
+      : `<circle class="pad" cx="${X}" cy="${Y}" r="6.6"/><circle class="agujero" cx="${X}" cy="${Y}" r="2.7"/>`;
+    s += `<text class="silk" x="${izq ? X + 12.5 : X - 12.5}" y="${Y + 3.7}" text-anchor="${izq ? 'start' : 'end'}">${esc(nm)}</text>`;
+    if (esp && e) {
+      const bx = izq ? -(BW / 2) - 7 : BW / 2 + 7;
+      s += `<circle class="esp-m" cx="${bx}" cy="${Y}" r="6.2"/><text class="esp-t" x="${bx}" y="${Y + 3}" text-anchor="middle">${e[0]}</text>`;
+    }
+    s += '</g>';
+  });
+  return s + '</svg>';
+}
+
+// ------------------------------------------------------------------------------------------- figuras de componentes
+// Las que tienen patas se dan vuelta con la placa: vistas de abajo, quedan espejadas como en la perfboard.
+const FIG = {};
+const figLado = (l, frente) => l === 'atras' ? L('visto de abajo · soldaduras', 'seen from below · solder side')
+  : frente ? L('visto de frente', 'seen from the front') : L('visto de arriba', 'seen from above');
+function patita(k, extra = '') {
+  if (!k) return `<g${extra}>`;
+  return `<g data-k="${k}" style="--c:var(--n-${colorDe(k.split(/\s+/)[0])})"${extra}>`;
+}
+FIG.dip = (o, lado) => {   // o: {patas: 6 | 4, nombres: [...], claves: [...], titulo}
+  const n = o.patas || 6, mitad = n / 2, paso = 28, bh = mitad * paso + 14, bw = 70, atr = lado === 'atras';
+  const W0 = 330, H0 = bh + 64, cx = W0 / 2, top = 34;
+  let s = `<svg class="comp" viewBox="0 0 ${W0} ${H0}" width="${W0}" role="img" aria-label="${esc((T(o.titulo) || 'DIP') + ', ' + figLado(lado))}">`;
+  s += `<rect class="cuerpo-c" x="${cx - bw / 2}" y="${top}" width="${bw}" height="${bh}" rx="5"/>`;
+  s += `<path d="M${cx - 9} ${top} a9 9 0 0 0 18 0" fill="#11161a"/>`;
+  s += `<text class="tn" x="${cx}" y="${top + bh / 2 + 4}" text-anchor="middle">${esc(T(o.titulo))}</text>`;
+  for (let i = 0; i < n; i++) {
+    const izqLog = i < mitad, fila = izqLog ? i : n - 1 - i;
+    const izq = atr ? !izqLog : izqLog, y = top + 7 + paso / 2 + fila * paso;
+    const xb = izq ? cx - bw / 2 : cx + bw / 2, xe = izq ? xb - 18 : xb + 18;
+    s += patita(o.claves && o.claves[i]);
+    s += `<line class="pata" x1="${xb}" y1="${y}" x2="${xe}" y2="${y}"/><rect class="pad-c${atr ? ' sold' : ''}" x="${xe - 5}" y="${y - 5}" width="10" height="10" rx="${atr ? 5 : 2}"/>`;
+    s += `<text class="tn" x="${izq ? xb + 9 : xb - 9}" y="${y + 3.5}" text-anchor="${izq ? 'start' : 'end'}">${i + 1}</text>`;
+    s += `<text class="tl" x="${izq ? xe - 10 : xe + 10}" y="${y + 4}" text-anchor="${izq ? 'end' : 'start'}">${esc(T(o.nombres[i]))}</text></g>`;
+    if (i === 0) s += `<circle cx="${izq ? xb + 11 : xb - 11}" cy="${top + 10}" r="3" fill="#e8edf0"/>`;
+  }
+  return s + `<text class="tm" x="${cx}" y="${H0 - 8}" text-anchor="middle">${L('muesca y punto = pata 1', 'notch and dot = pin 1')}</text></svg>`;
+};
+FIG.dht = (o, lado) => {   // DHT de 4 patas: mirando la rejilla con las patas abajo, 1 VCC, 2 DATA, 3 NC, 4 GND
+  const atr = lado === 'atras', nombres = ['VCC', 'DATA', 'NC', 'GND'], W0 = 230, cx = W0 / 2, bw = 120, bh = 92, top = 12, paso = 30;
+  let s = `<svg class="comp" viewBox="0 0 ${W0} ${top + bh + 86}" width="${W0}" role="img" aria-label="DHT, ${figLado(lado, true)}">`;
+  s += `<rect x="${cx - bw / 2}" y="${top}" width="${bw}" height="${bh}" rx="6" fill="${atr ? '#d9dcd8' : '#f1f2ee'}" stroke="#9aa09a"/>`;
+  if (!atr) for (let r = 0; r < 5; r++) for (let q = 0; q < 6; q++) s += `<rect x="${cx - 46 + q * 16}" y="${top + 10 + r * 14}" width="10" height="8" rx="2" fill="#c7cbc5"/>`;
+  else s += `<text x="${cx}" y="${top + bh / 2 + 4}" text-anchor="middle" style="font-size:10px;fill:#5b646d">${L('dorso', 'back')}</text>`;
+  for (let i = 0; i < 4; i++) {
+    const pos = atr ? 3 - i : i, x = cx - 1.5 * paso + pos * paso;
+    s += patita(o.claves && o.claves[i]);
+    s += `<line class="pata" x1="${x}" y1="${top + bh}" x2="${x}" y2="${top + bh + 30}"/>`;
+    s += `<text class="tm" x="${x}" y="${top + bh + 46}" text-anchor="middle">${i + 1}</text><text class="tl" x="${x}" y="${top + bh + 62}" text-anchor="middle">${nombres[i]}</text></g>`;
+  }
+  return s + '</svg>';
+};
+FIG.bss138 = (o, lado) => {   // módulo BSS138 de 4 canales, el diseño más común: HV arriba, LV abajo
+  const atr = lado === 'atras', arriba = ['HV1', 'HV2', 'HV', 'GND', 'HV3', 'HV4'], abajo = ['LV1', 'LV2', 'LV', 'GND', 'LV3', 'LV4'];
+  const W0 = 280, cx = W0 / 2, paso = 34, bw = 6 * paso + 8, top = 30, bh = 92;
+  let s = `<svg class="comp" viewBox="0 0 ${W0} ${top + bh + 40}" width="${W0}" role="img" aria-label="${L('Módulo BSS138', 'BSS138 module')}, ${figLado(lado)}">`;
+  s += `<rect x="${cx - bw / 2}" y="${top}" width="${bw}" height="${bh}" rx="6" fill="${atr ? '#16324a' : '#1d4466'}" stroke="#0e2233"/>`;
+  s += `<text class="tn" x="${cx}" y="${top + bh / 2 + 4}" text-anchor="middle">BSS138 ×4</text>`;
+  const fila = (nombres, y, ty) => nombres.forEach((nm, i) => {
+    const pos = atr ? 5 - i : i, x = cx - 2.5 * paso + pos * paso;
+    s += patita(o.claves && o.claves[nm]);
+    s += `<circle class="pad-c${atr ? ' sold' : ''}" cx="${x}" cy="${y}" r="7"/><circle cx="${x}" cy="${y}" r="2.6" fill="#0d1418"/>`;
+    s += `<text class="tl" x="${x}" y="${ty}" text-anchor="middle">${nm}</text></g>`;
+  });
+  fila(arriba, top + 16, top - 8);
+  fila(abajo, top + bh - 16, top + bh + 20);
+  return s + '</svg>';
+};
+FIG.reles = o => {   // esquema de alimentación del módulo de relés de disparo en bajo: jumper JD-VCC afuera
+  const W0 = 380, n = o.n || 8, k = o.claves || {};
+  let s = `<svg class="comp" viewBox="0 0 ${W0} 236" width="${W0}" role="img" aria-label="${L(`Módulo de ${n} relés: alimentación y jumper JD-VCC`, `${n}-relay module: power and JD-VCC jumper`)}">`;
+  s += `<rect x="150" y="16" width="214" height="204" rx="8" fill="#1d4466" stroke="#0e2233"/>`;
+  s += `<text class="tn" x="257" y="36" text-anchor="middle">${L(`módulo de ${n} relés`, `${n}-relay module`)}</text>`;
+  const pin = (y, nm, desde, kk, color) => {
+    s += patita(kk);
+    s += `<line x1="96" y1="${y}" x2="150" y2="${y}" stroke="${color}" stroke-width="2.4"/><circle class="pad-c" cx="164" cy="${y}" r="6"/>`;
+    s += `<text class="tn" x="176" y="${y + 4}">${nm}</text><text class="tl" x="90" y="${y + 4}" text-anchor="end">${desde}</text></g>`;
+  };
+  pin(64, 'VCC', '3V3', k.vcc, 'var(--n-naranja)');
+  pin(90, 'IN1…IN' + n, 'GPIO', k.in, 'var(--n-verde)');
+  pin(116, 'GND', 'GND', k.gnd, 'var(--n-gris)');
+  pin(170, 'JD-VCC', L('5 V central', 'central 5 V'), k.jd, 'var(--n-rojo)');
+  s += `<rect x="232" y="146" width="20" height="38" rx="4" fill="none" stroke="#f3c54a" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+  s += `<path d="M234 150l16 30M250 150l-16 30" stroke="var(--danger)" stroke-width="2.6"/>`;
+  s += `<text class="tn" x="262" y="160">jumper</text><text class="tn" x="262" y="174">JD-VCC</text><text class="tn" x="262" y="188" style="fill:#f3c54a">${L('sacado', 'removed')}</text>`;
+  // contacto en reposo: la lámina de COM apoyada en NC
+  s += `<path d="M318 54v20M318 74l17 36M336 113v14M300 113v14" stroke="#e8edf0" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  s += `<circle cx="318" cy="54" r="3" fill="#e8edf0"/><circle cx="318" cy="74" r="2.4" fill="#e8edf0"/><circle cx="336" cy="112" r="2.6" fill="none" stroke="#e8edf0" stroke-width="1.6"/><circle cx="300" cy="112" r="2.6" fill="none" stroke="#e8edf0" stroke-width="1.6"/>`;
+  s += `<text class="tn" x="326" y="58">COM</text><text class="tn" x="300" y="142" text-anchor="middle">${L('NA', 'NO')}</text><text class="tn" x="336" y="142" text-anchor="middle">NC</text>`;
+  return s + '</svg>';
+};
+FIG.divisor = o => {   // divisor del riel de 5 V: R1 arriba, R2 abajo, punto medio al ADC
+  const r1 = T(o.r1), r2 = T(o.r2), k = o.clave;
+  let s = `<svg class="comp" viewBox="0 0 260 210" width="260" role="img" aria-label="${L('Divisor del riel', 'Rail divider')}">`;
+  const res = (y, txt) => `<rect x="70" y="${y}" width="20" height="44" rx="3" fill="#d8c8a8" stroke="#8c7a55"/><text class="tl" x="100" y="${y + 26}">${esc(txt)}</text>`;
+  s += `<text class="tl" x="80" y="16" text-anchor="middle" style="fill:var(--n-rojo);font-weight:700">+5 V (${esc(T(o.v5 || 'VIN'))})</text>`;
+  s += `<line x1="80" y1="22" x2="80" y2="40" stroke="var(--n-rojo)" stroke-width="2"/>` + res(40, r1);
+  s += `<line x1="80" y1="84" x2="80" y2="120" stroke="var(--n-turquesa)" stroke-width="2"/><circle cx="80" cy="102" r="3.5" fill="var(--n-turquesa)"/>`;
+  s += patita(k) + `<line x1="80" y1="102" x2="160" y2="102" stroke="var(--n-turquesa)" stroke-width="2"/><text class="tl" x="166" y="106" style="font-weight:700">${esc(T(o.adc))}</text></g>`;
+  s += res(120, r2) + `<line x1="80" y1="164" x2="80" y2="182" stroke="var(--n-gris)" stroke-width="2"/><path d="M66 182h28M71 188h18M76 194h8" stroke="var(--n-gris)" stroke-width="2"/>`;
+  return s + `<text class="tm" x="166" y="122">${esc(T(o.ve))}</text></svg>`;
+};
+const FIG_GIRA = new Set(['dip', 'dht', 'bss138']);
+function figura(id, opc = {}) {
+  const f = h('figure', {class: 'fig', 'data-fig': id});
+  f._opc = opc;
+  dibujarFigura(f);
+  return f;
+}
+function dibujarFigura(f) {
+  const id = f.dataset.fig;
+  if (!FIG[id]) return;
+  if (!f._opc) { f.classList.add('fig'); try { f._opc = JSON.parse(f.dataset.opc || '{}'); } catch { f._opc = {}; } }
+  const o = f._opc;
+  f.innerHTML = (FIG_GIRA.has(id) ? `<span class="lado">${figLado(S.lado, id === 'dht')}</span>` : '') + FIG[id](o, S.lado) + (o.pie ? `<figcaption>${fmt(o.pie)}</figcaption>` : '');
+}
+
+// -------------------------------------------------------------------------------------------------- renderizadores
+const R = {};
+function filasDe(k) {
+  const out = [];
+  for (const g of gruposConex()) for (const f of g.filas) if ((f[4] || '').split(/\s+/).includes(k)) out.push([f[0], g, f]);
+  return out;
+}
+function casilla(lista, id, etiqueta) {
+  const i = h('input', {type: 'checkbox', 'data-lista': lista, 'data-id': id, 'aria-label': etiqueta || L('Hecho', 'Done')});
+  i.checked = LISTAS[lista].has(id);
+  return i;
+}
+function barraProgreso(lista, total, texto) {
+  return h('div', {class: 'progreso', 'data-barra': lista, 'data-total': total, 'data-texto': texto},
+    h('span', {class: 'barrita'}, h('i')), h('span', {class: 'cuenta'}),
+    h('button', {type: 'button', text: L('Destildar todo', 'Untick all'), onclick: () => {
+      if (!confirm(L('¿Destildar toda esta lista? Se borra sólo en este navegador.', 'Untick this whole list? It is cleared only in this browser.'))) return;
+      LISTAS[lista].clear(); LN.set(lista, []); sincronizar(); progreso();
+    }}));
+}
+const vale = placas => !placas || placas.includes(S.placa) || placas.includes(pl().fam);
+const itemsMat = g => g.items.filter(it => vale(it[5]));
+const gruposConex = () => (N.conex || []).filter(g => vale(g.placas));
+R.materiales = el => {
+  el.append(barraProgreso('mat', 0, L('conseguidos', 'in hand')));
+  for (const g of N.materiales || []) {
+    const box = h('div', {class: 'mat-grupo'}, g.g ? h('h4', {html: fmt(g.g)}) : null);
+    for (const [id, cant, txt, nota, op] of itemsMat(g)) {
+      box.append(h('label', {class: 'mat' + (LISTAS.mat.has(id) ? ' tengo' : ''), 'data-item': 'mat:' + id},
+        casilla('mat', id, L('Lo tengo', 'Got it')), h('span', {class: 'cant', html: fmt(cant || '')}),
+        h('span', {class: 't', html: fmt(txt) + (op ? ` <span class="op">${L('opcional', 'optional')}</span>` : '') + (nota ? `<span class="nota">${fmt(nota)}</span>` : '')})));
+    }
+    el.append(box);
+  }
+};
+R.pines = el => {   // los pines que usa el nodo, agrupados por red en el orden de NODO.redes
+  const enPlaca = new Set();
+  for (const lado of ['L', 'R']) for (const [, v] of pl()[lado]) { const k = claveFisica(v); if (k) enPlaca.add(k); }
+  const redes = Object.keys(N.redes);
+  const orden = Object.keys(N.pines).filter(k => enPlaca.has(k) || N.pines[k].lista)
+    .sort((a, b) => (redes.indexOf(N.pines[a].r) - redes.indexOf(N.pines[b].r)) || (primerGpio(a) - primerGpio(b)));
+  const filas = orden.map(k => {
+    const p = N.pines[k], f = fisicos(k), cuenta = {};
+    for (const [, , nm] of f) cuenta[nm] = (cuenta[nm] || 0) + 1;
+    const en = Object.entries(cuenta).map(([nm, c]) => c > 1 ? `${nm} ×${c}` : nm).join(', ') || '—';
+    return `<tr data-k="${k}" style="--c:var(--n-${colorDe(k)})"><td class="pin"><span class="punto"></span>${esc(en)}</td><td class="mono">${esc(p.p ? '—' : nombre(k).replace('GPIO', ''))}</td><td><b>${fmt(p.t)}</b></td><td>${fmt(p.va || '')}</td></tr>`;
+  }).join('');
+  el.innerHTML = `<div class="marco-tabla"><table class="tabla"><thead><tr><th>${L('En la placa', 'On the board')}</th><th>GPIO</th><th>${L('Qué es', 'What it is')}</th><th>${L('Va a', 'Goes to')}</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+};
+R.otras = el => {   // equivalencias de pines entre la DevKit y el C3, desde los datos
+  const ks = Object.keys(N.pines).filter(k => { const g = N.pines[k].g; return g && typeof g === 'object' && !Array.isArray(g) && g.c3 != null; });
+  if (!ks.length) return;
+  const filas = ks.map(k => `<tr data-k="${k}" style="--c:var(--n-${colorDe(k)})"><td><span class="punto"></span>${fmt(N.pines[k].t)}</td><td class="mono">GPIO${N.pines[k].g.d}</td><td class="mono">GPIO${N.pines[k].g.c3}</td></tr>`).join('');
+  el.innerHTML = `<div class="marco-tabla"><table class="tabla"><thead><tr><th>${L('Función', 'Function')}</th><th>${L('DevKit 38 o 30', 'DevKit 38 or 30')}</th><th>C3 SuperMini</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+};
+function grupoConex(g) {
+  const col = (N.redes[g.r] || {}).c || 'gris';
+  const art = h('article', {class: 'grupo' + (g.op ? ' opcional' : ''), id: 'cx-' + g.id, style: `--c:var(--n-${col})`});
+  art.append(h('header', null, h('span', {class: 'barrita'}), h('h3', {html: fmt(g.t) + (g.op ? ` <span class="op">${L('opcional', 'optional')}</span>` : '')}), h('span', {class: 'prog', 'data-prog-grupo': g.id})));
+  if (g.intro) art.append(h('p', {class: 'intro', html: fmt(g.intro)}));
+  const cuerpo = h('div', {class: 'cuerpo'});
+  const cols = (g.cols || [L('Desde', 'From'), L('Va a', 'Goes to'), L('Nota', 'Note')]).map(T), conNota = g.filas.some(f => T(f[3]));
+  const tb = g.filas.map(([id, de, va, nota, ks]) => {
+    const kk = (ks || '').trim(), c = kk ? colorDe(kk.split(/\s+/)[0]) : null;
+    return `<tr id="f-${id}" data-item="hecho:${id}"${kk ? ` data-k="${kk}" style="--c:var(--n-${c})"` : ''}${LISTAS.hecho.has(id) ? ' class="hecho"' : ''}>` +
+      `<td class="ck"><input type="checkbox" data-lista="hecho" data-id="${id}" aria-label="${L('Hecho', 'Done')}"${LISTAS.hecho.has(id) ? ' checked' : ''}></td>` +
+      `<td><b>${fmt(de)}</b></td><td>${fmt(va)}</td>${conNota ? `<td class="muted">${fmt(nota || '')}</td>` : ''}</tr>`;
+  }).join('');
+  const marco = h('div', {class: 'marco-int'});
+  marco.innerHTML = `<table class="tabla"><thead><tr><th class="ck"><span class="vh">${L('Hecho', 'Done')}</span></th><th>${esc(cols[0])}</th><th>${esc(cols[1])}</th>${conNota ? `<th>${esc(cols[2])}</th>` : ''}</tr></thead><tbody>${tb}</tbody></table>`;
+  cuerpo.append(marco);
+  art.append(cuerpo);
+  if (g.fig) art.append(h('div', {class: 'figs'}, [].concat(g.fig).map((f, i) => figura(f, [].concat(g.figOpc || {})[i] || {}))));
+  if (g.pie) art.append(h('p', {class: 'pie', html: fmt(g.pie)}));
+  if (g.mas) art.append(h('details', {class: 'mas'}, h('summary', {text: T(g.masT) || L('Más info', 'More info')}), h('div', {class: 'dentro', html: fmt(g.mas)})));
+  return art;
+}
+R.conex = el => {
+  const ids = (el.dataset.grupos || '').split(/\s+/).filter(Boolean);
+  for (const g of gruposConex()) if (!ids.length || ids.includes(g.id)) el.append(grupoConex(g));
+};
+R.tarjetas = el => {
+  el.classList.add('tarjetas');
+  for (const t of (N.tarjetas || []).filter(t => vale(t.placas))) {
+    const k = t.k.split(/\s+/)[0];
+    el.append(h('div', {class: 'tarjeta', 'data-k': t.k, style: `--c:var(--n-${colorDe(k)})`, tabindex: '0'},
+      h('div', {class: 'arriba'}, h('span', {class: 'ch', html: fmt(t.ch)}), h('span', {class: 'g', html: t.g ? fmt(t.g) : esc(t.k.split(/\s+/).map(numero).join(' · '))})),
+      h('div', {class: 'que', html: fmt(t.que)}),
+      t.meta && h('div', {class: 'meta', html: t.meta.map(T).map(m => `<span class="${/^NC/.test(m) ? 'nc' : /220/.test(m) ? 'hv' : ''}">${esc(m)}</span>`).join('')}),
+      t.suelto && h('div', {class: 'suelto', html: `<b>${T(t.sueltoT) || L('Suelto o sin 5 V:', 'Loose or without 5 V:')}</b> ` + fmt(t.suelto)})));
+  }
+};
+R.banco = el => {   // cada prueba con su nota; «Copiar resultados» arma el Markdown para las pruebas del nodo
+  const notas = LN.get('banco-notas', {});
+  const barra = barraProgreso('banco', (N.banco || []).length, L('pruebas hechas', 'tests done'));
+  const bc = h('button', {type: 'button', class: 'boton chico', text: L('Copiar resultados', 'Copy results'),
+    title: L('Copia lo tildado, con la placa, la fecha y las notas, como Markdown para pegar en las pruebas del nodo',
+      'Copies what is ticked, with the board, the date and the notes, as Markdown to paste into the node tests')});
+  bc.addEventListener('click', () => copiar(resultadosBanco(), bc));
+  barra.append(bc);
+  el.append(barra);
+  const box = h('div', {class: 'banco'});
+  for (const b of N.banco || []) {
+    const nota = h('input', {type: 'text', class: 'nota-prueba', placeholder: L('Nota: lo que mediste o viste', 'Note: what you measured or saw'), 'aria-label': L('Nota de la prueba ', 'Note for test ') + b.id});
+    nota.value = notas[b.id] || '';
+    nota.addEventListener('input', () => {
+      const n = LN.get('banco-notas', {});
+      if (nota.value.trim()) n[b.id] = nota.value; else delete n[b.id];
+      LN.set('banco-notas', n);
+    });
+    box.append(h('div', {class: 'prueba' + (LISTAS.banco.has(b.id) ? ' hecho' : ''), 'data-item': 'banco:' + b.id},
+      h('label', {class: 'prueba-l'}, casilla('banco', b.id, L('Prueba hecha', 'Test done')), h('span', {class: 'id', text: b.id}),
+        h('span', {class: 'txt'}, h('h4', {html: fmt(b.t)}), b.hacer && h('span', {class: 'p', html: fmt(b.hacer)}),
+          b.bien && h('span', {class: 'bien', html: `<b>${L('Bien:', 'Good:')}</b> ` + fmt(b.bien)}),
+          b.si && h('span', {class: 'si', html: `<b>${L('Qué revisar:', 'What to check:')}</b> ` + fmt(b.si) + verEnlace(b.ver)}))), nota));
+  }
+  el.append(box);
+};
+// «Qué revisar» de una prueba lleva a un problema de esta guía (#p-<id>) o, si ninguno encaja, a una de sus secciones.
+function verEnlace(id) {
+  if (!id) return '';
+  const p = problemasDelNodo().find(x => x.id === id);
+  if (p) return ` <a class="ver" href="#p-${id}">${L('Ver: ', 'See: ')}${fmt(p.s)} →</a>`;
+  const t = doc.querySelector(`section#${id} > h2`);
+  const nombre = t ? (t.querySelector(`[lang="${L('es', 'en')}"]`) || t).textContent.trim() : id;
+  return ` <a class="ver" href="#${id}">${L('Ver «', 'See «')}${esc(nombre)}» →</a>`;
+}
+function plano(v) { const t = doc.createElement('div'); t.innerHTML = fmt(v); return t.textContent.replace(/\s+/g, ' ').trim(); }
+function resultadosBanco() {
+  const notas = LN.get('banco-notas', {}), d = new Date(), bs = N.banco || [];
+  const fecha = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const hechas = bs.filter(b => LISTAS.banco.has(b.id)).length;
+  return [`### ${L('Banco · Nodo ' + T(N.nombre), 'Bench · ' + T(N.nombre) + ' node')} · ${T(pl().n)} · ${fecha}`, '',
+    L(`${hechas} de ${bs.length} pruebas hechas.`, `${hechas} of ${bs.length} tests done.`), '',
+    ...bs.map(b => `- [${LISTAS.banco.has(b.id) ? 'x' : ' '}] **${b.id}. ${plano(b.t)}.**${notas[b.id] ? ' ' + notas[b.id].trim() : ''}`), ''].join('\n');
+}
+R.fallas = el => {
+  const filas = (N.fallas || []).map(([f, hace, ve, ks]) =>
+    `<tr${ks ? ` data-k="${ks}" style="--c:var(--n-${colorDe(ks.split(/\s+/)[0])})"` : ''}><td><b>${fmt(f)}</b></td><td>${fmt(hace)}</td><td class="muted">${fmt(ve || '')}</td></tr>`).join('');
+  el.innerHTML = `<div class="marco-tabla"><table class="tabla"><thead><tr><th>${L('Si pasa esto', 'If this happens')}</th><th>${L('El nodo hace', 'The node does')}</th><th>${L('Cómo te das cuenta', 'How you notice')}</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+};
+R.pendiente = el => {
+  el.innerHTML = '<ul class="pendiente">' + (N.pendiente || []).map(([t, e]) => `<li><span>${fmt(t)}</span>${e ? `<span class="sin">${esc(T(e))}</span>` : ''}</li>`).join('') + '</ul>';
+};
+R.ajustes = el => {
+  const filas = (N.ajustes || []).map(([k, v, para]) => `<tr><td class="mono">${esc(k)}</td><td class="mono" data-ajuste="${esc(k)}">${esc(T(v))}</td><td>${fmt(para)}</td></tr>`).join('');
+  el.innerHTML = `<div class="marco-tabla"><table class="tabla"><thead><tr><th>${L('Clave', 'Key')}</th><th>${L('Valor', 'Value')}</th><th>${L('Para qué', 'What for')}</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+  ajustePolaridad();
+};
+function bloqueCmd(c) {
+  const pre = h('pre');
+  pre.innerHTML = esc(c).replace(/\{COM\}/g, '<span class="var" data-var="com"></span>').replace(/\{IP\}/g, '<span class="var" data-var="ip"></span>');
+  const b = h('button', {type: 'button', text: L('Copiar', 'Copy')});
+  b.addEventListener('click', () => copiar(pre.textContent, b));
+  return h('div', {class: 'cmd'}, pre, b);
+}
+R.grabar = el => {
+  const usaIp = (N.rasgos || []).includes('wifi');
+  const com = h('input', {id: 'cp-com', placeholder: 'COMn', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'cp-com-ayuda'});
+  com.value = LN.get('com', '');
+  const ip = usaIp ? h('input', {id: 'cp-ip', placeholder: L('IP del nodo', 'Node IP'), autocomplete: 'off', spellcheck: 'false'}) : null;
+  if (ip) ip.value = LN.get('ip', '');
+  el.append(h('div', {class: 'mi-placa'}, h('label', null, L('Puerto de tu placa', 'Your board port'), com), ip && h('label', null, L('IP del nodo, para OTA', 'Node IP, for OTA'), ip),
+    h('p', {class: 'ayuda', id: 'cp-com-ayuda', html: L('Se completan solos en los comandos de abajo y quedan guardados en este navegador. ¿Cuál es tu puerto? Enchufá la placa y corré en PowerShell <code>[System.IO.Ports.SerialPort]::GetPortNames()</code>: es el que aparece nuevo.',
+      'They fill in the commands below and stay saved in this browser. Which is your port? Plug in the board and run <code>[System.IO.Ports.SerialPort]::GetPortNames()</code> in PowerShell: it is the one that shows up new.')})));
+  const ol = h('ol', {class: 'pasos'});
+  for (const p of N.grabar || []) {
+    const li = h('li', null, h('h3', {html: fmt(p.t)}));
+    if (p.p) li.append(h('div', {class: 'txt-paso', html: fmt(p.p)}));
+    for (const c of [].concat(T(p.cmd) || [])) li.append(bloqueCmd(c));
+    if (p.bien) li.append(h('p', {class: 'bien', html: `<b>${L('Bien:', 'Good:')}</b> ` + fmt(p.bien)}));
+    if (p.widget) li.append(h('div', {'data-widget': p.widget}));
+    if (p.mas) li.append(h('details', {class: 'mas suelto'}, h('summary', {text: T(p.masT) || L('Más info', 'More info')}), h('div', {class: 'dentro', html: fmt(p.mas)})));
+    ol.append(li);
+  }
+  el.append(ol);
+  const actualizar = () => {
+    const vc = com.value.trim().toUpperCase(), okc = /^COM\d{1,3}$/.test(vc), vi = ip ? ip.value.trim() : '', oki = /^[\w.:-]+$/.test(vi);
+    LN.set('com', com.value.trim());
+    if (ip) LN.set('ip', vi);
+    for (const v of $$('.var[data-var=com]')) { v.textContent = okc ? vc : 'COMn'; v.classList.toggle('lleno', okc); }
+    for (const v of $$('.var[data-var=ip]')) { v.textContent = oki ? vi : L('<IP del nodo>', '<node IP>'); v.classList.toggle('lleno', oki); }
+  };
+  com.addEventListener('input', actualizar);
+  if (ip) ip.addEventListener('input', actualizar);
+  queueMicrotask(actualizar);
+};
+async function copiar(texto, boton) {
+  const antes = boton.dataset.texto || (boton.dataset.texto = boton.textContent);
+  let ok = false;
+  try { await navigator.clipboard.writeText(texto); ok = true; } catch {
+    const ta = h('textarea', {style: 'position:fixed;opacity:0'}, texto);
+    doc.body.append(ta); ta.select();
+    try { ok = doc.execCommand('copy'); } catch { ok = false; }
+    ta.remove();
+  }
+  boton.textContent = ok ? L('Copiado', 'Copied') : L('Copialo a mano', 'Copy it by hand');
+  boton.classList.toggle('ok', ok);
+  setTimeout(() => { boton.textContent = antes; boton.classList.remove('ok'); }, 1800);
+}
+
+// ------------------------------------------------------------------------------------------------------ widgets
+function ajustePolaridad() {
+  const v = LN.get('polaridad', null);
+  for (const e of $$('[data-ajuste=reles_invertidos]')) {
+    e.textContent = v === 'alto' ? '"false"' : '"true"';
+    e.style.color = v === 'alto' ? 'var(--warn)' : '';
+  }
+}
+W.polaridad = el => {
+  el.classList.add('calc');
+  el.innerHTML = L(`<h4>¿Dispara en bajo o en alto?</h4>
+<p>Sin energía en el ESP32, tester en continuidad entre COM y NA de un canal. Puente de IN a GND del módulo y energizá sólo el módulo. ¿Ese canal cerró (pitido y el LED del canal prendido)?</p>
+<div class="segmento" role="group"><button type="button" data-v="bajo">Sí, cerró</button><button type="button" data-v="alto">No cerró</button></div>`,
+  `<h4>Active low or active high?</h4>
+<p>With the ESP32 unpowered, put a meter in continuity mode between COM and NO of one channel. Jumper IN to the module GND and power only the module. Did that channel close (beep and the channel LED on)?</p>
+<div class="segmento" role="group"><button type="button" data-v="bajo">Yes, it closed</button><button type="button" data-v="alto">It did not close</button></div>`)
+    + '<p class="veredicto" data-r="ver"></p>';
+  const pintar = () => {
+    const v = LN.get('polaridad', null);
+    for (const b of $$('button', el)) b.setAttribute('aria-pressed', String(b.dataset.v === v));
+    $('[data-r=ver]', el).innerHTML = v === 'bajo' ? L('Dispara en bajo: <code>reles_invertidos: "true"</code>, que es lo que trae la receta. No cambies nada.',
+      'Active low: <code>reles_invertidos: "true"</code>, which is what the recipe has. Change nothing.')
+      : v === 'alto' ? L('<b>Dispara en alto:</b> poné <code>reles_invertidos: "false"</code> en la receta antes de grabar. Con el valor equivocado, cada relé queda prendido desde el arranque y el nodo no lo sabe.',
+        '<b>Active high:</b> set <code>reles_invertidos: "false"</code> in the recipe before flashing. With the wrong value, every relay stays on from boot and the node does not know it.')
+        : L('Tocá la respuesta: el valor de la receta se ajusta en la tabla de abajo.', 'Tap the answer: the recipe value updates in the table below.');
+    ajustePolaridad();
+  };
+  el.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) { LN.set('polaridad', b.dataset.v); pintar(); } });
+  pintar();
+};
+
+// ------------------------------------------------------------------------------------------------- lupa de esquemas
+function lupa(img) {
+  const im = h('img', {alt: img.alt});
+  im.src = img.src;
+  const lienzo = h('div', {class: 'lienzo'}, im);
+  const st = {s: 1, x: 0, y: 0};
+  const poner = () => { im.style.transform = `translate(${st.x}px,${st.y}px) scale(${st.s})`; };
+  const ajustar = () => {
+    const W0 = lienzo.clientWidth, H0 = lienzo.clientHeight, iw = im.naturalWidth || 1200, ih = im.naturalHeight || 800;
+    st.s = Math.min(W0 / iw, H0 / ih) * 0.96; st.x = (W0 - iw * st.s) / 2; st.y = (H0 - ih * st.s) / 2; poner();
+  };
+  const zoom = (f, cx, cy) => {
+    const ns = Math.min(8, Math.max(0.1, st.s * f));
+    st.x = cx - (cx - st.x) * ns / st.s; st.y = cy - (cy - st.y) * ns / st.s; st.s = ns; poner();
+  };
+  const centro = () => [lienzo.clientWidth / 2, lienzo.clientHeight / 2];
+  const cerrar = () => { ov.remove(); doc.removeEventListener('keydown', tecla); img.focus(); };
+  const tecla = e => {
+    if (e.key === 'Escape') cerrar();
+    else if (e.key === '+' || e.key === '=') zoom(1.25, ...centro());
+    else if (e.key === '-') zoom(0.8, ...centro());
+    else if (e.key === '0') ajustar();
+  };
+  const ov = h('div', {class: 'lupa', role: 'dialog', 'aria-modal': 'true', 'aria-label': img.alt},
+    h('header', null, h('span', {text: img.alt, style: 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'}),
+      h('span', {class: 'solo-ancho', style: 'opacity:.7;font-size:13px', text: L('rueda: zoom · arrastrá: mover · doble clic: ajustar', 'wheel: zoom · drag: move · double click: fit')}),
+      h('button', {class: 'boton chico', type: 'button', text: '−', 'aria-label': L('Alejar', 'Zoom out'), onclick: () => zoom(0.8, ...centro())}),
+      h('button', {class: 'boton chico', type: 'button', text: '+', 'aria-label': L('Acercar', 'Zoom in'), onclick: () => zoom(1.25, ...centro())}),
+      h('button', {class: 'boton chico', type: 'button', text: L('Ajustar', 'Fit'), onclick: ajustar}),
+      h('button', {class: 'boton chico cerrar', type: 'button', html: ICO.cerrar, 'aria-label': L('Cerrar', 'Close'), onclick: cerrar})),
+    lienzo);
+  lienzo.addEventListener('wheel', e => { e.preventDefault(); const b = lienzo.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.15 : 0.87, e.clientX - b.left, e.clientY - b.top); }, {passive: false});
+  let arr = null;
+  lienzo.addEventListener('pointerdown', e => { arr = [e.clientX - st.x, e.clientY - st.y]; lienzo.setPointerCapture(e.pointerId); lienzo.classList.add('arrastrando'); });
+  lienzo.addEventListener('pointermove', e => { if (arr) { st.x = e.clientX - arr[0]; st.y = e.clientY - arr[1]; poner(); } });
+  lienzo.addEventListener('pointerup', () => { arr = null; lienzo.classList.remove('arrastrando'); });
+  lienzo.addEventListener('dblclick', ajustar);
+  doc.body.append(ov);
+  doc.addEventListener('keydown', tecla);
+  if (im.complete) ajustar(); else im.addEventListener('load', ajustar);
+  $('button.cerrar', ov).focus();
+}
+
+// -------------------------------------------------------------------------------------------- problemas comunes
+// si: rasgos que tiene que tener el nodo (NODO.rasgos). Los del nodo van primero dentro de cada etapa.
+const ETAPAS = ['Grabar', 'Arranque', 'Red', 'Master', 'Alimentación', 'Sensores', 'Salidas', 'Montaje'];
+const ETAPA_EN = {Grabar: 'Flashing', Arranque: 'Boot', Red: 'Network', Master: 'Master', 'Alimentación': 'Power',
+  Sensores: 'Sensors', Salidas: 'Outputs', Montaje: 'Mounting', todas: 'All'};
+const etapa = e => e === 'todas' ? L('Todas', 'All') : L(e, ETAPA_EN[e] || e);
+const PROB = [
+  {id: 'puerto', e: 'Grabar', si: ['usb'], s: {es: 'Windows no muestra un puerto COM nuevo al enchufar la placa', en: 'Windows does not show a new COM port when you plug in the board'},
+    p: {es: 'Administrador de dispositivos → Puertos (COM y LPT), antes y después de enchufar. O en PowerShell: <code>[System.IO.Ports.SerialPort]::GetPortNames()</code>.', en: 'Device Manager → Ports (COM & LPT), before and after plugging in. Or in PowerShell: <code>[System.IO.Ports.SerialPort]::GetPortNames()</code>.'},
+    c: [[{es: 'Cable USB de sólo carga, sin datos', en: 'Charge-only USB cable, no data'}, {es: 'es lo más común: probá con un cable que sepas que pasa datos.', en: 'it is the most common cause: try a cable you know carries data.'}],
+      [{es: 'Falta el driver del chip USB de la placa (CP2102 o CH340)', en: 'The driver for the board USB chip (CP2102 or CH340) is missing'}, {es: 'Windows Update suele instalarlo solo; si aparece un «dispositivo desconocido», instalá el driver del fabricante del chip (Silicon Labs para el CP2102, WCH para el CH340).', en: 'Windows Update usually installs it by itself; if an «unknown device» shows up, install the chip maker\'s driver (Silicon Labs for the CP2102, WCH for the CH340).'}],
+      [{es: 'Puerto o hub USB flojo', en: 'Loose USB port or hub'}, {es: 'probá otro puerto de la PC, sin hub.', en: 'try another PC port, without a hub.'}]]},
+  {id: 'boot', e: 'Grabar', si: ['devkit'], s: {es: 'esptool no conecta: queda en «Connecting...» o dice «Wrong boot mode detected (0x13)»', en: 'esptool does not connect: it hangs on «Connecting...» or says «Wrong boot mode detected (0x13)»'},
+    p: {d: {es: 'Mantené <span class="boot">BOOT</span> apretado mientras dice <code>Connecting...</code> y soltalo cuando empieza a escribir.', en: 'Hold <span class="boot">BOOT</span> while it says <code>Connecting...</code> and release it when it starts writing.'},
+      c3: {es: 'Mantené <span class="boot">BOOT</span>, tocá <span class="boot">RST</span> (o enchufá el USB) y soltá BOOT. Después grabá.', en: 'Hold <span class="boot">BOOT</span>, tap <span class="boot">RST</span> (or plug in the USB) and release BOOT. Then flash.'}},
+    c: [[{es: 'La placa no entra sola en modo descarga: les pasó a las placas de la instalación de referencia', en: 'The board does not enter download mode by itself: it happened with the reference installation boards'}, {es: 'BOOT apretado cada vez que grabás por USB; las siguientes van por OTA. Arreglo fijo: un capacitor de 10 µF entre EN y GND.', en: 'BOOT held every time you flash over USB; the next ones go over OTA. Permanent fix: a 10 µF capacitor between EN and GND.'}],
+      [{es: 'La fuente de 5 V sigue conectada y alimenta el nodo junto con el USB', en: 'The 5 V supply is still connected and powers the node together with the USB'}, {es: 'desconectala para grabar por USB.', en: 'disconnect it to flash over USB.'}],
+      [{es: 'Algo cableado a un pin de arranque lo fuerza a un nivel', en: 'Something wired to a strapping pin forces it to a level'}, {es: 'desconectá lo que haya en esos pines (en el panel, «pines especiales» los marca con A) y probá de nuevo.', en: 'disconnect whatever is on those pins (in the panel, «special pins» marks them with A) and try again.'}]]},
+  {id: 'ocupado', e: 'Grabar', si: ['usb'], s: {es: 'El puerto está ocupado o da «Access is denied»', en: 'The port is busy or says «Access is denied»'},
+    p: {es: 'Cerrá cualquier otra ventana que esté mirando ese puerto (los logs de ESPHome, Arduino, PuTTY) y probá de nuevo.', en: 'Close any other window watching that port (ESPHome logs, Arduino, PuTTY) and try again.'},
+    c: [[{es: 'Otra ventana tiene el puerto abierto', en: 'Another window has the port open'}, {es: 'un puerto COM lo usa un solo programa a la vez: cerrala.', en: 'a COM port is used by one program at a time: close it.'}],
+      [{es: 'El número de puerto cambió al cambiar de USB', en: 'The port number changed when switching USB'}, {es: 'buscalo de nuevo, antes y después de enchufar.', en: 'look for it again, before and after plugging in.'}]]},
+  {id: 'ota', e: 'Grabar', si: ['wifi'], s: {es: 'La actualización por WiFi (OTA) falla', en: 'The WiFi update (OTA) fails'},
+    p: {es: 'Abrí <code>http://&lt;IP del nodo&gt;/</code> en el navegador: si la web del nodo no abre, el nodo no está en la red.', en: 'Open <code>http://&lt;node IP&gt;/</code> in the browser: if the node web does not open, the node is not on the network.'},
+    c: [[{es: 'La clave OTA del binario no coincide: cambiaste <code>ota_password</code> en <code>recipes/secrets.yaml</code> después de grabar', en: 'The binary OTA password does not match: you changed <code>ota_password</code> in <code>recipes/secrets.yaml</code> after flashing'}, {es: 'grabá una vez por USB con la clave nueva.', en: 'flash once over USB with the new password.'}],
+      [{es: 'La IP cambió', en: 'The IP changed'}, {es: 'reservá la IP del nodo en el router, o usá su nombre <code>.local</code>.', en: 'reserve the node IP on the router, or use its <code>.local</code> name.'}],
+      [{es: 'Señal débil durante la carga', en: 'Weak signal during the upload'}, {es: 'acercá el nodo o el router y reintentá.', en: 'move the node or the router closer and retry.'}]]},
+  {id: 'reinicia', e: 'Arranque', si: ['devkit'], s: {es: 'Graba bien pero no arranca, o se reinicia una y otra vez', en: 'It flashes fine but does not boot, or restarts over and over'},
+    p: {es: 'Mirá el log por USB: la última línea antes del reinicio suele decir la causa.', en: 'Check the log over USB: the last line before the restart usually says the cause.'},
+    c: [[{es: '«Brownout detector was triggered»: la tensión cae', en: '«Brownout detector was triggered»: the voltage drops'}, {es: 'cable USB largo o fino, un hub o una fuente floja.', en: 'a long or thin USB cable, a hub or a weak supply.'}],
+      [{es: 'Algo en GPIO12 en alto al encender', en: 'Something holding GPIO12 high at power-up'}, {es: 'GPIO12 decide el voltaje de la flash: en alto, la placa no arranca. Ninguna receta lo usa: si cableaste algo ahí, sacalo.', en: 'GPIO12 sets the flash voltage: high, the board does not boot. No recipe uses it: if you wired something there, remove it.'}],
+      [{es: 'Una carga tira de un pin de arranque (0, 2, 5 o 15)', en: 'A load pulls a strapping pin (0, 2, 5 or 15)'}, {es: 'desconectala; si arranca, ese cable va en otro pin.', en: 'disconnect it; if it boots, that wire goes on another pin.'}]]},
+  {id: 'wifi', e: 'Red', si: ['wifi'], s: {es: 'El nodo no se conecta a la WiFi', en: 'The node does not connect to WiFi'},
+    p: {es: 'Mirá el log: dice si no encuentra la red o si la clave falla.', en: 'Check the log: it says whether it cannot find the network or the password fails.'},
+    c: [[{es: 'La red es de 5 GHz', en: 'The network is 5 GHz'}, {es: 'los ESP32 sólo ven 2,4 GHz: usá una red de 2,4 GHz o separá las bandas en el router.', en: 'ESP32s only see 2.4 GHz: use a 2.4 GHz network or split the bands on the router.'}],
+      [{es: '<code>wifi_ssid</code> o <code>wifi_password</code> mal escritos en <code>recipes/secrets.yaml</code>', en: '<code>wifi_ssid</code> or <code>wifi_password</code> mistyped in <code>recipes/secrets.yaml</code>'}, {es: 'corregilos y volvé a grabar por USB: la clave va dentro del binario.', en: 'fix them and flash again over USB: the password goes inside the binary.'}],
+      [{es: 'Poca señal: la antena contra metal o dentro de una caja metálica', en: 'Weak signal: the antenna against metal or inside a metal box'}, {es: 'la antena lejos del metal; probá con el nodo cerca del router.', en: 'the antenna away from metal; try with the node near the router.'}]],
+    mas: {es: 'Si a los 10 minutos no conecta, el nodo levanta su propia red (el AP de rescate, con el nombre del nodo y la clave <code>fallback_password</code>) con un portal para cargar otra WiFi. Según el código de ESPHome, el AP se apaga solo cuando vuelve a conectar <span class="sin">sin probar en placa</span>.', en: 'If it does not connect within 10 minutes, the node brings up its own network (the rescue AP, with the node name and the password <code>fallback_password</code>) with a portal to load another WiFi. According to the ESPHome code, the AP turns off by itself when it reconnects <span class="sin">untested on a board</span>.'}},
+  {id: 'ap', e: 'Red', si: ['wifi'], s: {es: 'Aparece una red WiFi con el nombre del nodo', en: 'A WiFi network with the node name shows up'},
+    p: {es: 'Es el AP de rescate: el nodo no pudo conectarse a tu WiFi durante 10 minutos.', en: 'It is the rescue AP: the node could not connect to your WiFi for 10 minutes.'},
+    c: [[{es: 'Cambió la clave o el nombre de tu WiFi', en: 'Your WiFi password or name changed'}, {es: 'conectate a esa red con la clave <code>fallback_password</code>: se abre un portal para cargar la WiFi nueva. Si no se abre solo, entrá a cualquier página desde el navegador.', en: 'connect to that network with the password <code>fallback_password</code>: a portal opens to load the new WiFi. If it does not open by itself, go to any page from the browser.'}],
+      [{es: 'Tu router estuvo apagado o lejos', en: 'Your router was off or far away'}, {es: 'cuando vuelva, el nodo se conecta solo.', en: 'when it comes back, the node connects by itself.'}]]},
+  {id: 'master', e: 'Master', si: ['master'], s: {es: 'El master no muestra el nodo en Equipos', en: 'The master does not show the node in Equipos'},
+    p: {es: 'Abrí <code>http://&lt;IP del nodo&gt;/</code> desde la PC del master: si la web del nodo abre, el nodo está en la red.', en: 'Open <code>http://&lt;node IP&gt;/</code> from the master PC: if the node web opens, the node is on the network.'},
+    c: [[{es: 'El master lo busca por mDNS y tu red no lo deja pasar (otra subred, un router que lo filtra)', en: 'The master looks for it over mDNS and your network does not let it through (another subnet, a router that filters it)'}, {es: 'en Equipos, «Agregar por IP», con Tipo ESPHome, la IP y un nombre.', en: 'in Equipos, «Agregar por IP», with Tipo ESPHome, the IP and a name.'}],
+      [{es: 'El nodo no está en la red', en: 'The node is not on the network'}, {es: 'mirá «El nodo no se conecta a la WiFi».', en: 'see «The node does not connect to WiFi».'}]]},
+  {id: 'hora', e: 'Master', si: ['master'], s: {es: 'La hora del nodo está corrida', en: 'The node clock is off'},
+    p: {es: 'Fijate que <code>master_ip</code> en <code>recipes/secrets.yaml</code> sea la IP actual de la PC del master.', en: 'Check that <code>master_ip</code> in <code>recipes/secrets.yaml</code> is the current IP of the master PC.'},
+    c: [[{es: 'La PC del master cambió de IP', en: 'The master PC changed its IP'}, {es: 'reservá su IP en el router. Los nodos la usan como servidor de hora; si no la encuentran, usan pool.ntp.org.', en: 'reserve its IP on the router. The nodes use it as their time server; if they cannot find it, they use pool.ntp.org.'}]]},
+  {id: 'riel', e: 'Alimentación', si: ['5v'], s: {es: 'Se reinicia cuando transmite por WiFi, o la tensión en el nodo baja de ~4,5 V', en: 'It restarts when transmitting over WiFi, or the voltage at the node drops below ~4.5 V'},
+    p: {es: 'Medí los 5 V en el propio nodo, entre {{v5}} y {{gnd}}, con la WiFi andando; no en la fuente.', en: 'Measure the 5 V at the node itself, between {{v5}} and {{gnd}}, with WiFi running; not at the supply.'},
+    c: [[{es: 'La fuente no da la corriente de los picos de WiFi, o está baja', en: 'The supply cannot deliver the WiFi peaks, or it is low'}, {es: 'una fuente de 5 V con margen; si se ajusta, ponela en 5,1-5,2 V.', en: 'a 5 V supply with headroom; if it is adjustable, set it to 5.1-5.2 V.'}],
+      [{es: 'Cable largo o fino entre la fuente y el nodo', en: 'Long or thin cable between the supply and the node'}, {es: 'en los picos, la caída del cable deja al regulador sin margen (necesita ~4,3 V): cable más corto o más grueso.', en: 'at the peaks, the cable drop leaves the regulator without headroom (it needs ~4.3 V): a shorter or thicker cable.'}],
+      [{es: 'Falta el capacitor de 1000 µF en el nodo, o está al revés', en: 'The 1000 µF capacitor at the node is missing, or it is the wrong way round'}, {es: 'ponelo entre {{v5}} y {{gnd}} respetando la polaridad.', en: 'fit it between {{v5}} and {{gnd}} minding the polarity.'}]]},
+  {id: 'pol', e: 'Salidas', si: ['reles'], s: {es: 'Un relé queda prendido desde que arranca, o todos hacen lo contrario de lo que mandás', en: 'A relay stays on from boot, or all of them do the opposite of what you command'},
+    p: {es: 'Hacé la prueba de polaridad del paso «Polaridad del módulo» de Grabar.', en: 'Do the polarity test from the «Module polarity» step in Flash.'},
+    c: [[{es: '<code>reles_invertidos</code> no coincide con el módulo', en: '<code>reles_invertidos</code> does not match the module'}, {es: 'disparo en bajo → <code>"true"</code> (lo que trae la receta); disparo en alto → <code>"false"</code>. Volvé a grabar.', en: 'active low → <code>"true"</code> (what the recipe has); active high → <code>"false"</code>. Flash again.'}]]},
+  {id: 'jdvcc', e: 'Salidas', si: ['reles'], s: {es: 'Un relé no suelta aunque la salida esté apagada', en: 'A relay does not release even though the output is off'},
+    p: {es: 'Mirá el jumper JD-VCC del módulo.', en: 'Check the JD-VCC jumper on the module.'},
+    c: [[{es: 'Jumper JD-VCC puesto y VCC a 5 V: los 3,3 V del ESP32 no alcanzan para apagar el opto del módulo', en: 'JD-VCC jumper fitted and VCC at 5 V: the ESP32 3.3 V is not enough to turn off the module opto'}, {es: 'sacá el jumper; VCC del módulo a 3V3 y JD-VCC a los 5 V centrales.', en: 'remove the jumper; module VCC to 3V3 and JD-VCC to the central 5 V.'}],
+      [{es: 'Módulo de disparo en alto con la receta en <code>"true"</code>', en: 'Active-high module with the recipe at <code>"true"</code>'}, {es: 'hacé la prueba de polaridad.', en: 'do the polarity test.'}]]},
+  {id: 'clic', e: 'Salidas', si: ['reles'], s: {es: 'Los relés hacen clic al enchufar o al reiniciar', en: 'The relays click when plugging in or restarting'},
+    p: {es: 'Medí con osciloscopio los pines de los relés durante el arranque: un multímetro no ve un pulso de milisegundos.', en: 'Measure the relay pins with an oscilloscope during boot: a multimeter cannot see a millisecond pulse.'},
+    c: [[{es: 'Un pin baja antes de que arranque ESPHome: hasta ahí manda el chip', en: 'A pin drops before ESPHome starts: until then the chip is in charge'}, {es: 'pull-up de 10 kΩ de IN a 3V3, sólo en módulos de disparo en bajo revisados (algunos ya lo traen).', en: 'a 10 kΩ pull-up from IN to 3V3, only on checked active-low modules (some already have it).'}]]},
+  {id: 'carga', e: 'Salidas', si: ['reles'], s: {es: 'El relé hace clic pero la carga no prende', en: 'The relay clicks but the load does not turn on'},
+    p: {es: 'Con todo sin tensión, tester en continuidad entre COM y el borne que usás, con el relé prendido y apagado.', en: 'With everything unpowered, meter in continuity mode between COM and the terminal you use, with the relay on and off.'},
+    c: [[{es: 'Cableada en el borne equivocado', en: 'Wired to the wrong terminal'}, {es: 'COM–NA prende cuando el relé cierra; COM–NC prende con el relé suelto.', en: 'COM–NO turns on when the relay closes; COM–NC turns on with the relay released.'}],
+      [{es: 'Fusible o térmica abiertos', en: 'Blown fuse or tripped breaker'}, {es: 'revisalos con todo sin tensión.', en: 'check them with everything unpowered.'}]]},
+];
+function problemasDelNodo() {
+  const tiene = r => (N.rasgos || []).includes(r);
+  const todos = (N.problemas || []).concat(PROB.filter(p => !p.si || p.si.every(tiene)));
+  return todos.map((p, i) => [p, i]).sort((a, b) => (ETAPAS.indexOf(a[0].e) - ETAPAS.indexOf(b[0].e)) || a[1] - b[1]).map(x => x[0]);
+}
+function tarjetaProblema(p) {
+  const d = h('details', {class: 'problema', id: 'p-' + p.id, 'data-e': p.e});
+  d.append(h('summary', null, h('span', {class: 'etapa', text: etapa(p.e)}), h('span', {class: 's', html: fmt(p.s)}), h('span', {class: 'flecha', 'aria-hidden': 'true'})));
+  const dentro = h('div', {class: 'dentro'});
+  if (p.p) dentro.append(h('div', {class: 'primero', html: `<b>${L('Probá primero', 'Try first')}</b>` + fmt(p.p)}));
+  if (p.c && p.c.length) {
+    const ol = h('ol', {class: 'causas'});
+    for (const [causa, arreglo] of p.c) ol.append(h('li', null, h('span', {class: 'causa', html: fmt(causa)}), arreglo ? h('span', {class: 'arreglo', html: fmt(arreglo)}) : null));
+    dentro.append(ol);
+  }
+  if (p.mas) dentro.append(h('div', {class: 'mas-p', html: fmt(p.mas)}));
+  d.append(dentro);
+  d._texto = sinTildes(sinEtiquetas([T(p.s), T(p.p), ...(p.c || []).flat().map(T), T(p.mas)].join(' ')));
+  return d;
+}
+
+// ---------------------------------------------------------------------------------------------------------- cáscara
+let observador = null;
+function armarCascara() {
+  const guia = $('#guia');
+  guia.id = 'vista-guia';
+  guia.setAttribute('aria-label', L('Guía de armado', 'Build guide'));
+  const app = h('div', {class: 'app'});
+  guia.replaceWith(app);
+  const indice = h('nav', {class: 'indice', id: 'cp-indice', 'aria-label': L('Secciones', 'Sections')});
+  const probs = h('main', {id: 'vista-problemas', hidden: true, 'aria-label': L('Problemas', 'Problems')});
+  const panel = h('aside', {class: 'panel', id: 'cp-panel', 'aria-label': L('Placa', 'Board')});
+  app.append(indice, guia, probs, panel);
+  doc.body.insertAdjacentHTML('afterbegin', `<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">${DEFS}</svg>`);
+  // barra
+  const sel = h('select', {id: 'cp-placa', 'aria-label': L('Placa', 'Board')});
+  for (const p of placasNodo) sel.append(h('option', {value: p, text: T(PLACAS[p].n)}));
+  for (const [p, por] of Object.entries(N.noEntra || {})) sel.append(h('option', {value: p, disabled: true, text: `${PLACAS[p] ? T(PLACAS[p].n) : p}: ${T(por)}`}));
+  sel.value = S.placa;
+  sel.addEventListener('change', () => cambiarPlaca(sel.value));
+  const nProb = problemasDelNodo().length;
+  const barra = h('header', {class: 'barra'},
+    h('button', {id: 'menu', class: 'boton icono', type: 'button', html: ICO.menu, 'aria-label': L('Secciones', 'Sections'), onclick: () => doc.body.classList.toggle('indice-abierto')}),
+    h('a', {class: 'marca', href: '#', onclick: e => { e.preventDefault(); verVista('guia'); scrollTo({top: 0, behavior: 'smooth'}); }},
+      h('span', {html: ICO.logo}), h('span', {class: 'cp', text: 'Canopilot'}), h('span', {class: 'sep'}),
+      h('span', {class: 'nodo', text: L('Nodo ' + T(N.nombre), T(N.nombre) + ' node')})),
+    h('div', {class: 'vistas', role: 'group', 'aria-label': L('Vista', 'View')},
+      h('button', {type: 'button', 'data-vista': 'guia', 'aria-pressed': 'true', onclick: () => irA('guia')},
+        h('span', {class: 'largo', text: L('Guía de armado', 'Build guide')}), h('span', {class: 'corto', text: L('Guía', 'Guide')})),
+      h('button', {type: 'button', 'data-vista': 'problemas', 'aria-pressed': 'false', onclick: () => irA('problemas')}, L('Problemas', 'Problems'), h('span', {class: 'cuenta', text: nProb}))),
+    h('button', {id: 'cp-mas', class: 'boton icono', type: 'button', html: ICO.ajustes, 'aria-label': L('Placa y opciones', 'Board and options'), onclick: e => { e.stopPropagation(); doc.body.classList.toggle('ajustes-abiertos'); }}),
+    h('div', {class: 'der'},
+      placasNodo.length > 1 || Object.keys(N.noEntra || {}).length ? h('label', {class: 'control'}, h('span', {class: 'solo-ancho', text: L('Placa', 'Board')}), sel) : null,
+      h('button', {class: 'boton', type: 'button', id: 'cp-invertir', 'aria-pressed': String(S.lado === 'atras'),
+        title: L('Ver la placa del lado de las soldaduras (tecla F)', 'Show the solder side of the board (F key)'), onclick: () => cambiarLado()},
+        h('span', {html: ICO.invertir}), h('span', {class: 'solo-ancho', text: L('Invertir placa', 'Flip board')})),
+      h('button', {class: 'boton icono', type: 'button', id: 'cp-idioma', title: L('Read this guide in English', 'Leer esta guía en castellano'),
+        'aria-label': L('English', 'Castellano'), onclick: cambiarIdioma},
+        h('span', {class: 'idioma', text: L('EN', 'ES')}), h('span', {class: 'solo-menu', text: L('English', 'Castellano')})),
+      h('button', {class: 'boton icono', type: 'button', id: 'cp-tema', onclick: cambiarTema}, h('span', {html: ICO.tema}), h('span', {class: 'solo-menu', id: 'cp-tema-t'})),
+      h('button', {class: 'boton icono', type: 'button', title: L('Imprimir la guía y los problemas', 'Print the guide and the problems'), 'aria-label': L('Imprimir', 'Print'), onclick: () => print()},
+        h('span', {html: ICO.imprimir}), h('span', {class: 'solo-menu', text: L('Imprimir', 'Print')}))));
+  doc.body.prepend(barra);
+  tituloTema();
+  // panel de la placa
+  panel.innerHTML = `<div class="panel-placa"><div class="panel-cab"><span class="vista" id="cp-vista"></span>
+<button class="boton chico" type="button" id="cp-esp" aria-pressed="${S.esp}" title="${L('Marca los pines de arranque (A), de la flash (F), de sólo entrada (E) y del puerto serie (S)', 'Marks the strapping (A), flash (F), input-only (E) and serial port (S) pins')}">${L('especiales', 'special')}</button>
+<button class="boton chico" type="button" id="cp-girar" title="${L('Girar la placa 180°', 'Rotate the board 180°')}">${ICO.girar}<span>180°</span></button></div>
+<div class="panel-svg" id="cp-svg"></div><div class="panel-ley" id="cp-ley"></div></div>
+<div class="detalle" id="cp-detalle" aria-live="polite"></div>`;
+  $('#cp-girar').addEventListener('click', () => { S.rot = S.rot ? 0 : 180; LS.set('rot', S.rot); dibujarPanel(); });
+  const ley = $('#cp-ley');
+  for (const [id, red] of Object.entries(N.redes)) {
+    const ks = Object.keys(N.pines).filter(k => N.pines[k].r === id).join(' ');
+    if (ks) ley.append(h('button', {type: 'button', class: 'ley', 'data-k': ks, style: `--c:var(--n-${red.c})`, text: T(red.n)}));
+  }
+  $('#cp-esp').addEventListener('click', () => { S.esp = !S.esp; LS.set('esp', S.esp); $('#cp-esp').setAttribute('aria-pressed', String(S.esp)); dibujarPanel(); });
+  // botón flotante y velo para pantallas angostas
+  doc.body.append(h('button', {class: 'fab', type: 'button', id: 'cp-fab', onclick: () => doc.body.classList.toggle('panel-abierto')},
+    h('span', {html: ICO.placa}), L('Placa', 'Board'), h('span', {class: 'que', id: 'cp-fab-que'})));
+  doc.body.append(h('div', {class: 'velo', onclick: () => doc.body.classList.remove('panel-abierto', 'indice-abierto')}));
+  armarIndice();
+  armarProblemas();
+}
+function armarIndice() {
+  const ind = $('#cp-indice');
+  const ol = h('ol');
+  $$('#vista-guia > section').forEach((sec, i) => {
+    sec.classList.add('sec');
+    const h2 = $(':scope > h2', sec), num = String(i + 1).padStart(2, '0');
+    const titulo = sec.dataset.t || (h2 ? visible(h2) : sec.id);
+    if (h2) h2.prepend(h('span', {class: 'num', text: num}));
+    const lista = sec.dataset.progreso;
+    if (h2 && lista) h2.append(h('span', {class: 'prog', 'data-prog': lista}));
+    ol.append(h('li', null, h('a', {href: '#' + sec.id, 'data-sec': sec.id, onclick: () => doc.body.classList.remove('indice-abierto')},
+      h('span', {class: 'n', text: num}), h('span', {class: 't', text: titulo}), lista ? h('span', {class: 'b', 'data-prog': lista}) : null)));
+  });
+  ind.append(h('div', {class: 'titulo-ind', text: L('En esta guía', 'In this guide')}), ol,
+    h('div', {class: 'pie-ind', html: L('Lo que tildás queda guardado en este navegador. <kbd>F</kbd> invierte la placa; <kbd>Esc</kbd> suelta la selección.',
+      'What you tick stays saved in this browser. <kbd>F</kbd> flips the board; <kbd>Esc</kbd> clears the selection.')}));
+  ind.append(h('div', {class: 'ind-prob', hidden: true}));
+  observador = new IntersectionObserver(ents => {
+    for (const en of ents) if (en.isIntersecting) {
+      for (const a of $$('a[data-sec]', ind)) a.classList.toggle('activo', a.dataset.sec === en.target.id);
+    }
+  }, {rootMargin: '-30% 0px -65% 0px'});
+  for (const sec of $$('#vista-guia > section')) observador.observe(sec);
+}
+function armarProblemas() {
+  const v = $('#vista-problemas');
+  const lista = problemasDelNodo();
+  const cuenta = e => lista.filter(p => e === 'todas' || p.e === e).length;
+  const etapas = ['todas', ...ETAPAS.filter(e => lista.some(p => p.e === e))];
+  const busca = h('input', {type: 'search', placeholder: L('Buscá un síntoma: «no conecta», «relé», «NA», «0x13»…', 'Search a symptom: “no connect”, “relay”, “NO”, “0x13”…'),
+    'aria-label': L('Buscar problemas', 'Search problems')});
+  const filtros = h('div', {class: 'filtros', role: 'group', 'aria-label': L('Etapa', 'Stage')},
+    etapas.map(e => h('button', {type: 'button', 'data-etapa': e, 'aria-pressed': String(e === 'todas')}, etapa(e), h('span', {class: 'c', text: cuenta(e)}))));
+  const cont = h('div', {id: 'cp-probs'});
+  for (const p of lista) cont.append(tarjetaProblema(p));
+  const vacio = h('p', {class: 'sin-res', hidden: true, text: L('Nada coincide. Probá con otra palabra o mirá todas las etapas.', 'Nothing matches. Try another word or look at all stages.')});
+  v.append(h('div', {class: 'prob-cab'}, h('span', {class: 'ceja', text: L('Canopilot · nodo ' + T(N.nombre), 'Canopilot · ' + T(N.nombre) + ' node')}),
+    h('h1', {text: L('Problemas', 'Problems')}),
+    h('p', {class: 'lead', html: L('Síntoma, qué probar primero (lo más chico que separa las causas) y las causas de la más probable a la menos. Si tocás un pin, se ilumina en la placa.',
+      'Symptom, what to try first (the smallest test that tells the causes apart) and the causes from most to least likely. Touch a pin and it lights up on the board.')})),
+  h('div', {class: 'buscador'}, h('span', {html: ICO.buscar}), busca), filtros, cont, vacio);
+  const filtrar = () => {
+    const q = sinTildes(busca.value.trim());
+    let n = 0;
+    for (const d of $$('.problema', cont)) {
+      const ve = (S.etapa === 'todas' || d.dataset.e === S.etapa) && (!q || q.split(/\s+/).every(w => d._texto.includes(w)));
+      d.hidden = !ve; if (ve) n++;
+    }
+    vacio.hidden = n > 0;
+  };
+  busca.addEventListener('input', filtrar);
+  filtros.addEventListener('click', e => {
+    const b = e.target.closest('button[data-etapa]');
+    if (!b) return;
+    S.etapa = b.dataset.etapa;
+    for (const x of $$('button', filtros)) x.setAttribute('aria-pressed', String(x === b));
+    for (const x of $$('[data-etapa]', $('#cp-indice'))) x.classList.toggle('activo', x.dataset.etapa === S.etapa);
+    filtrar();
+  });
+  // en el índice, las etapas como filtros
+  const ip = $('.ind-prob');
+  ip.append(h('div', {class: 'titulo-ind', text: L('Etapas', 'Stages')}), h('ol', null, etapas.map(e => h('li', null,
+    h('a', {href: '#problemas', 'data-etapa': e, class: e === 'todas' ? 'activo' : '', onclick: ev => { ev.preventDefault(); $(`button[data-etapa="${e}"]`, filtros).click(); doc.body.classList.remove('indice-abierto'); }},
+      h('span', {class: 't', text: etapa(e)}), h('span', {class: 'b', text: cuenta(e)}))))),
+  h('div', {class: 'pie-ind', html: `<a href="#">${L('← Volver a la guía', '← Back to the guide')}</a>`}));
+  $('.pie-ind a', ip).addEventListener('click', e => { e.preventDefault(); irA('guia'); });
+}
+
+// ------------------------------------------------------------------------------------------------- interacciones
+function dibujarPanel() {
+  $('#cp-svg').innerHTML = svgPlaca();
+  const P0 = pl();
+  $('#cp-vista').innerHTML = `${esc(T(P0.n))} · <b>${S.lado === 'atras' ? L('soldaduras', 'solder side') : L('frente', 'front')}</b>${S.rot ? ' · 180°' : ''}`;
+  $('#cp-invertir').setAttribute('aria-pressed', String(S.lado === 'atras'));
+  for (const f of $$('.impresion-placas')) dibujarImpresion(f);
+  indexar();
+  aplicar();
+}
+function dibujarImpresion(f) {
+  f.innerHTML = `<figure>${svgPlaca({lado: 'frente', rot: 0, esp: false, clase: 'imp'})}<figcaption>${L('Frente', 'Front')}</figcaption></figure>` +
+    `<figure>${svgPlaca({lado: 'atras', rot: 0, esp: false, clase: 'imp'})}<figcaption>${L('Lado de las soldaduras', 'Solder side')}</figcaption></figure>`;
+}
+let kEls = [];
+function indexar() { kEls = $$('[data-k]').map(e => [e, e.dataset.k.split(/\s+/)]); }
+function aplicar() {
+  const act = S.hover || S.sel;
+  for (const [e, ks] of kEls) {
+    e.classList.toggle('on', !!act && ks.some(k => act.has(k)));
+    e.classList.toggle('fijo', !!S.sel && ks.some(k => S.sel.has(k)));
+  }
+  for (const svg of $$('svg.placa')) svg.classList.toggle('foco', !!act);
+  detalle(act);
+  const fq = $('#cp-fab-que');
+  if (fq) { const k = act && [...act][0]; fq.textContent = k && N.pines[k] ? nombre(k) : ''; }
+}
+const mismo = (a, b) => (!a && !b) || (a && b && a.size === b.size && [...a].every(x => b.has(x)));
+function detalle(act) {
+  const box = $('#cp-detalle');
+  if (!box) return;
+  if (!act || !act.size) {
+    box.innerHTML = `<p class="vacio">${L('<b>Pasá el mouse por un pin</b>, una fila de cableado o un nombre de pin del texto: se ilumina todo lo que va conectado ahí. Clic para dejarlo fijo; otro clic o <kbd>Esc</kbd> lo suelta.',
+      '<b>Hover over a pin</b>, a wiring row or a pin name in the text: everything connected there lights up. Click to pin it; another click or <kbd>Esc</kbd> releases it.')}</p>`;
+    return;
+  }
+  const ks = [...act], k = ks[0], fijo = S.sel && mismo(act, S.sel) ? `<span class="fijo">${L('fijo', 'pinned')}</span>` : '';
+  if (k.startsWith('pin:')) {
+    const [nm, v] = pl()[k[4]][+k.slice(5)], e = typeof v === 'number' ? (ESPECIALES[pl().chip] || {})[v] : null;
+    box.innerHTML = `<div class="det-cab" style="--c:var(--n-gris)"><span class="dot"></span><h3>${esc(nm)}</h3>${fijo}</div>
+<div class="det-gp">${typeof v === 'number' ? 'GPIO' + v : esc(TIPO_PIN[v] || v)}${e ? ` · <span class="esp">${esc(e[1])}</span>` : ''}</div>
+<p class="det-pie">${L('Este nodo no lo usa.', 'This node does not use it.')}</p>`;
+    return;
+  }
+  if (ks.length > 1 && ks.every(x => N.pines[x])) {
+    const red = N.redes[N.pines[k].r], todos = ks.every(x => N.pines[x].r === N.pines[k].r);
+    box.innerHTML = `<div class="det-cab" style="--c:var(--n-${colorDe(k)})"><span class="dot"></span><h3>${todos && red ? esc(T(red.n)) : L('Varios pines', 'Several pins')}</h3>${fijo}</div>
+<dl>${ks.map(x => `<dt>${esc(nombre(x))}</dt><dd>${fmt(N.pines[x].t)}</dd>`).join('')}</dl>`;
+    return;
+  }
+  const p = N.pines[k];
+  if (!p) { box.innerHTML = ''; return; }
+  const fis = fisicos(k), nombres = [...new Set(fis.map(f => f[2]))];
+  const esps = [...new Set([].concat(gpio(k) ?? []).map(g => (ESPECIALES[pl().chip] || {})[g]).filter(Boolean).map(e => e[1]))];
+  const filas = filasDe(k);
+  box.innerHTML = `<div class="det-cab" style="--c:var(--n-${colorDe(k)})"><span class="dot"></span><h3>${fmt(p.t)}</h3>${fijo}</div>
+<div class="det-gp">${esc(nombre(k))}${!p.p && nombres.length ? ` · ${L('en la placa', 'on the board')}: ${esc(nombres.join(', '))}` : ''}${esps.length ? ` · <span class="esp">${esc(esps.join('; '))}</span>` : ''}</div>
+<dl>${p.va ? `<dt>${L('Va a', 'Goes to')}</dt><dd>${fmt(p.va)}</dd>` : ''}${p.nota ? `<dt>${L('Nota', 'Note')}</dt><dd>${fmt(p.nota)}</dd>` : ''}${p.falla ? `<dt>${L('Si falla', 'If it fails')}</dt><dd>${fmt(p.falla)}</dd>` : ''}</dl>
+${filas.length ? `<div class="det-cx"><h4>${L(`Cables (${filas.filter(f => LISTAS.hecho.has(f[0])).length} de ${filas.length} hechos)`, `Wires (${filas.filter(f => LISTAS.hecho.has(f[0])).length} of ${filas.length} done)`)}</h4><ul>${filas.map(([id, g, f]) =>
+    `<li class="${LISTAS.hecho.has(id) ? 'hecho' : ''}"><input type="checkbox" data-lista="hecho" data-id="${id}" aria-label="${L('Hecho', 'Done')}"${LISTAS.hecho.has(id) ? ' checked' : ''}><a href="#f-${id}">${sinEtiquetas(fmt(g.t)).trim()}: ${sinEtiquetas(fmt(f[1]))} → ${sinEtiquetas(fmt(f[2]))}</a></li>`).join('')}</ul></div>` : ''}`;
+  // las referencias de adentro del detalle no necesitan su propio resaltado
+}
+function sincronizar() {
+  for (const i of $$('input[data-lista]')) {
+    const v = LISTAS[i.dataset.lista].has(i.dataset.id);
+    i.checked = v;
+    const it = i.closest('[data-item]');
+    if (it) it.classList.toggle(i.dataset.lista === 'mat' ? 'tengo' : 'hecho', v);
+    const li = i.closest('li');
+    if (li && li.closest('.det-cx')) li.classList.toggle('hecho', v);
+  }
+}
+function progreso() {   // los grupos opcionales y los materiales opcionales no cuentan para el total
+  const obl = gruposConex().filter(g => !g.op), mats = (N.materiales || []).flatMap(itemsMat).filter(it => !it[4]);
+  const totales = {hecho: obl.reduce((a, g) => a + g.filas.length, 0), mat: mats.length, banco: (N.banco || []).length};
+  const cuenta = l => l === 'hecho' ? obl.reduce((a, g) => a + g.filas.filter(f => LISTAS.hecho.has(f[0])).length, 0)
+    : l === 'mat' ? mats.filter(it => LISTAS.mat.has(it[0])).length
+      : (N.banco || []).filter(b => LISTAS.banco.has(b.id)).length;
+  for (const e of $$('[data-prog]')) {
+    const l = e.dataset.prog, c = cuenta(l), t = totales[l];
+    e.textContent = `${c}/${t}`;
+    e.classList.toggle('lleno', t > 0 && c === t);
+  }
+  for (const e of $$('[data-barra]')) {
+    const l = e.dataset.barra, c = cuenta(l), t = totales[l] || 0;
+    $('i', e).style.width = (t ? 100 * c / t : 0) + '%';
+    $('.cuenta', e).textContent = `${c} ${L('de', 'of')} ${t} ${e.dataset.texto}`;
+  }
+  for (const g of N.conex || []) for (const e of $$(`[data-prog-grupo="${g.id}"]`)) {
+    const c = g.filas.filter(f => LISTAS.hecho.has(f[0])).length;
+    e.textContent = `${c}/${g.filas.length}`;
+    e.classList.toggle('lleno', c === g.filas.length);
+  }
+}
+function marcar(lista, id, v) {
+  const st = LISTAS[lista];
+  if (v) st.add(id); else st.delete(id);
+  LN.set(lista, [...st]);
+  sincronizar();
+  progreso();
+  if (lista === 'hecho') {   // las tildes de la placa
+    const svg = $('#cp-svg');
+    if (svg) { svg.innerHTML = svgPlaca(); indexar(); aplicar(); }
+  }
+}
+function montarTodo() {
+  for (const el of $$('[data-render]')) {
+    const r = R[el.dataset.render];
+    if (!r) continue;
+    montados.push([el, r]);
+    r(el);
+  }
+}
+function redibujar() {
+  for (const [el, r] of montados) { el.innerHTML = ''; r(el); }
+  for (const el of $$('[data-widget]')) if (!el._montado && W[el.dataset.widget]) { el._montado = true; W[el.dataset.widget](el); }
+  for (const f of $$('figure[data-fig]')) dibujarFigura(f);
+  refrescar();
+  progreso();
+}
+function cambiarPlaca(p) {
+  if (!placasNodo.includes(p)) return;
+  S.placa = p; LN.set('placa', p); LS.set('placa', p);
+  S.sel = null; S.hover = null;
+  redibujar();
+  dibujarPanel();
+  doc.dispatchEvent(new CustomEvent('cp:placa', {detail: p}));
+}
+function cambiarLado() {
+  S.lado = S.lado === 'atras' ? 'frente' : 'atras';
+  LS.set('lado', S.lado);
+  for (const f of $$('figure[data-fig]')) if (FIG_GIRA.has(f.dataset.fig)) dibujarFigura(f);
+  dibujarPanel();
+  doc.dispatchEvent(new CustomEvent('cp:lado', {detail: S.lado}));
+}
+function cambiarTema() {
+  S.tema = {auto: 'claro', claro: 'oscuro', oscuro: 'auto'}[S.tema];
+  LS.set('tema', S.tema);
+  aplicarTema();
+  tituloTema();
+}
+function tituloTema() {
+  const b = $('#cp-tema'), t = {auto: L('automático (el del sistema)', 'automatic (the system one)'), claro: L('claro', 'light'), oscuro: L('oscuro', 'dark')}[S.tema];
+  b.title = L('Tema: ' + t + '. Tocá para cambiarlo.', 'Theme: ' + t + '. Tap to change it.');
+  b.setAttribute('aria-label', L('Tema ', 'Theme ') + t);
+  $('#cp-tema-t').textContent = L('Tema ', 'Theme ') + {auto: L('automático', 'automatic'), claro: L('claro', 'light'), oscuro: L('oscuro', 'dark')}[S.tema];
+}
+function cambiarIdioma() {   // recarga en el otro idioma y vuelve a la sección que se estaba leyendo
+  LS.set('idioma', L('en', 'es'));
+  const sec = $('#cp-indice a.activo');
+  try { sessionStorage.setItem('cp-web:volver', S.vista === 'guia' && sec ? sec.dataset.sec : ''); } catch { /* sin almacenamiento */ }
+  history.scrollRestoration = 'manual';   // si no, el navegador repone el scroll de antes, que en el otro idioma cae en otro lado
+  location.reload();
+}
+// El texto que se ve de un elemento con su contenido en los dos idiomas.
+function visible(e) { return ($(`:scope > [lang="${IDIOMA}"]`, e) || e).textContent.trim(); }
+function verVista(v) {
+  S.vista = v;
+  $('#vista-guia').hidden = v !== 'guia';
+  $('#vista-problemas').hidden = v !== 'problemas';
+  for (const b of $$('.vistas button')) b.setAttribute('aria-pressed', String(b.dataset.vista === v));
+  $('#cp-indice > ol').hidden = v !== 'guia';
+  for (const e of $$('#cp-indice > .titulo-ind, #cp-indice > .pie-ind')) e.hidden = v !== 'guia';
+  $('.ind-prob').hidden = v !== 'problemas';
+}
+function irA(v) {
+  if (v === 'problemas') { if (location.hash !== '#problemas') location.hash = 'problemas'; else verVista(v); }
+  else { history.pushState(null, '', location.pathname + location.search); verVista('guia'); scrollTo({top: 0}); }
+}
+function ruta() {
+  const hs = decodeURIComponent(location.hash.slice(1));
+  if (hs === 'problemas' || hs.startsWith('p-')) {
+    verVista('problemas');
+    if (hs.startsWith('p-')) {
+      const d = doc.getElementById(hs);
+      if (d) {
+        d.open = true; d.hidden = false;
+        for (const x of $$('.problema.destacado')) x.classList.remove('destacado');
+        d.classList.add('destacado');
+        requestAnimationFrame(() => d.scrollIntoView({block: 'start'}));
+      }
+    } else scrollTo({top: 0});
+  } else {
+    if (S.vista !== 'guia') verVista('guia');
+    if (hs) { const el = doc.getElementById(hs); if (el) requestAnimationFrame(() => el.scrollIntoView()); }
+  }
+}
+function eventos() {
+  doc.addEventListener('pointerover', e => {
+    const el = e.target.closest && e.target.closest('[data-k]');
+    const ks = el ? new Set(el.dataset.k.split(/\s+/)) : null;
+    if (!mismo(ks, S.hover)) { S.hover = ks; aplicar(); }
+  });
+  raiz.addEventListener('pointerleave', () => { if (S.hover) { S.hover = null; aplicar(); } });
+  doc.addEventListener('click', e => {   // también las leyendas: fijan la red entera
+    if (e.target.closest('input, button:not(.ley), a, select, label, summary, textarea')) return;
+    const el = e.target.closest('[data-k]');
+    if (!el) return;
+    const ks = new Set(el.dataset.k.split(/\s+/));
+    S.sel = mismo(ks, S.sel) ? null : ks;
+    aplicar();
+  });
+  doc.addEventListener('click', e => {   // el menú de opciones de pantallas angostas se cierra al tocar afuera
+    if (doc.body.classList.contains('ajustes-abiertos') && !e.target.closest('.barra .der, #cp-mas')) doc.body.classList.remove('ajustes-abiertos');
+  });
+  doc.addEventListener('change', e => {
+    const i = e.target;
+    if (i.matches && i.matches('input[data-lista]')) marcar(i.dataset.lista, i.dataset.id, i.checked);
+  });
+  doc.addEventListener('focusin', e => {
+    const el = e.target.closest && e.target.closest('svg.placa [data-k], .tarjeta[data-k]');
+    if (el) { S.hover = new Set(el.dataset.k.split(/\s+/)); aplicar(); }
+  });
+  doc.addEventListener('keydown', e => {
+    const escribiendo = e.target.closest && e.target.closest('input, select, textarea');
+    if (e.key === 'Escape') {
+      const cl = doc.body.classList;
+      if (cl.contains('panel-abierto') || cl.contains('indice-abierto') || cl.contains('ajustes-abiertos')) cl.remove('panel-abierto', 'indice-abierto', 'ajustes-abiertos');
+      else if (S.sel) { S.sel = null; aplicar(); }
+      return;
+    }
+    if (escribiendo || e.ctrlKey || e.metaKey || e.altKey) return;
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('svg.placa [data-k], .tarjeta[data-k]')) {
+      e.preventDefault();
+      const ks = new Set(e.target.closest('[data-k]').dataset.k.split(/\s+/));
+      S.sel = mismo(ks, S.sel) ? null : ks; aplicar();
+    } else if (e.key === 'f' || e.key === 'F') cambiarLado();
+    else if (e.key === '/' && S.vista === 'problemas') { e.preventDefault(); $('#vista-problemas input[type=search]').focus(); }
+  });
+  doc.addEventListener('click', e => {
+    const img = e.target.closest('.esquema img');
+    if (img) lupa(img);
+  });
+  doc.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.esquema img')) { e.preventDefault(); lupa(e.target); }
+  });
+  addEventListener('hashchange', ruta);
+  addEventListener('popstate', ruta);
+  const abiertos = [];
+  addEventListener('beforeprint', () => {
+    for (const d of $$('details:not([open])')) { d.open = true; abiertos.push(d); }
+    for (const d of $$('.problema')) d.hidden = false;
+  });
+  addEventListener('afterprint', () => { while (abiertos.length) abiertos.pop().open = false; });
+}
+function iniciar() {
+  armarCascara();
+  montarTodo();
+  if (IDIOMA === 'en') {
+    doc.title = T(N.nombre) + ' node · Canopilot';
+    for (const a of ['alt', 'title', 'aria-label']) for (const e of $$(`[data-${a}-en]`)) e.setAttribute(a, e.getAttribute(`data-${a}-en`));
+  }
+  for (const img of $$('.esquema img')) { img.tabIndex = 0; img.setAttribute('role', 'button'); img.title = L('Ampliar', 'Enlarge'); }
+  for (const el of $$('[data-widget]')) if (W[el.dataset.widget]) { el._montado = true; W[el.dataset.widget](el); }
+  for (const f of $$('figure[data-fig]')) if (!f._opc) dibujarFigura(f);
+  const secPlaca = $('#placa');
+  if (secPlaca) secPlaca.append(h('div', {class: 'impresion-placas solo-impresion'}));
+  expandir($('#vista-guia'));
+  refrescar();
+  dibujarPanel();
+  sincronizar();
+  progreso();
+  eventos();
+  ruta();
+  try {
+    const v = sessionStorage.getItem('cp-web:volver'), el = v && doc.getElementById(v);
+    sessionStorage.removeItem('cp-web:volver');
+    if (el && !location.hash) {   // otra vez cuando terminan de cargar los esquemas, que corren lo de abajo
+      const ir = () => requestAnimationFrame(() => el.scrollIntoView());
+      ir();
+      Promise.all($$('img').map(i => i.decode().catch(() => {}))).then(ir);
+    }
+  } catch { /* sin almacenamiento */ }
+  doc.dispatchEvent(new CustomEvent('cp:listo'));
+}
+if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', iniciar); else setTimeout(iniciar);
+
+return {h, esc, fmt, T, L, LN, LS, S, nombre, numero, gpio, colorDe, figura, refrescar, copiar, indexar: () => { indexar(); aplicar(); },
+  widget: (n, f) => { W[n] = f; }};
+})();
+
+// Cobertura: lente de A grados en diagonal (66° la común) y cuadro 4:3. A una distancia h cubre 2·tan(A/2) × 0,8 × h de ancho y × 0,6 × h de alto.
+CP.widget('cobertura', el => {
+  const st = Object.assign({h: 1, a: 66}, CP.LN.get('cob', {})), L = CP.L;
+  const KA = () => 2 * Math.tan(st.a * Math.PI / 360) * 0.8, KB = () => KA() * 0.75;
+  el.innerHTML = `<h4>${L('Qué cubre la foto', 'What the photo covers')}</h4>
+<div class="campos"><label>${L('Distancia del lente a la planta (m)', 'Lens to plant distance (m)')}<input type="number" data-c="h" min="0.1" max="5" step="0.05"></label>
+<label>${L('O el ancho que querés cubrir (m)', 'Or the width you want to cover (m)')}<input type="number" data-c="w" min="0.1" max="5" step="0.05"></label>
+<label>${L('Ángulo de la lente, en diagonal (°)', 'Lens angle, diagonal (°)')}<input type="number" data-c="a" min="30" max="120" step="1"></label></div>
+<dl class="res"><div class="bien"><dt>${L('Cuadro', 'Frame')}</dt><dd data-r="cuadro"></dd></div><div><dt>${L('Distancia', 'Distance')}</dt><dd data-r="dist"></dd></div></dl>
+<div data-r="svg"></div>
+<p class="veredicto" data-r="ver"></p>`;
+  const hI = el.querySelector('[data-c=h]'), wI = el.querySelector('[data-c=w]'), aI = el.querySelector('[data-c=a]');
+  const n = v => v.toLocaleString(L('es-AR', 'en-US'), {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const pintar = () => {
+    const h = st.h, a = KA() * h, b = KB() * h;
+    el.querySelector('[data-r=cuadro]').textContent = `${n(a)} × ${n(b)} m`;
+    el.querySelector('[data-r=dist]').textContent = `${n(h)} m`;
+    const esc = 150 / Math.max(h, a / 1.4, 0.3), alto = h * esc, ancho = a * esc;
+    el.querySelector('[data-r=svg]').innerHTML = `<svg viewBox="0 0 420 220" role="img" aria-label="${L('Vista de costado de la cobertura', 'Side view of the coverage')}">
+<rect x="${210 - 10}" y="18" width="20" height="14" rx="3" fill="var(--ink)"/><path d="M210 32 L${210 - ancho / 2} ${32 + alto} L${210 + ancho / 2} ${32 + alto} Z" fill="color-mix(in srgb,var(--accent) 16%,transparent)" stroke="var(--accent)" stroke-dasharray="4 3"/>
+<line x1="${210 - ancho / 2}" y1="${32 + alto}" x2="${210 + ancho / 2}" y2="${32 + alto}" stroke="var(--accent)" stroke-width="3"/>
+<text x="210" y="${32 + alto + 18}" text-anchor="middle">${L(`${n(a)} m de ancho`, `${n(a)} m wide`)}</text><text x="${210 + ancho / 4 + 10}" y="${32 + alto / 2 + 4}">${n(h)} m</text></svg>`;
+    el.querySelector('[data-r=ver]').textContent = L(
+      `Lente de ${st.a}° en diagonal y cuadro 4:3: a una distancia h cubre ≈ ${n(KA())} × h de ancho por ${n(KB())} × h de alto. La común es de 66°; una gran angular deforma y el cálculo queda aproximado.`,
+      `${st.a}° diagonal lens and 4:3 frame: at a distance h it covers ≈ ${n(KA())} × h wide by ${n(KB())} × h high. The usual one is 66°; a wide-angle lens distorts and the figure is approximate.`);
+  };
+  hI.value = st.h; aI.value = st.a; wI.value = (KA() * st.h).toFixed(2);
+  hI.addEventListener('input', () => { st.h = parseFloat(hI.value) || 0.1; wI.value = (KA() * st.h).toFixed(2); CP.LN.set('cob', st); pintar(); });
+  wI.addEventListener('input', () => { const w = parseFloat(wI.value) || 0.1; st.h = w / KA(); hI.value = st.h.toFixed(2); CP.LN.set('cob', st); pintar(); });
+  aI.addEventListener('input', () => { st.a = Math.min(120, Math.max(30, parseFloat(aI.value) || 66)); wI.value = (KA() * st.h).toFixed(2); CP.LN.set('cob', st); pintar(); });
+  pintar();
+});
+</script>

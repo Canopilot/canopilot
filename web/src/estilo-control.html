@@ -1,0 +1,55 @@
+<style>
+.control-principal{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s1) var(--s3);margin-top:var(--s2)}
+.control-ahora b{font-size:1.6em;font-weight:600;line-height:1.2}
+.control-ahora small{margin-left:var(--s1);color:var(--mute)}
+.control-objetivo{color:var(--mute);display:flex;align-items:center;flex-wrap:wrap;gap:0 .1em}
+.control-meta{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s1);color:var(--mute);font-size:var(--t-ayuda)}
+.control-banda{flex:1;min-width:0;overflow-wrap:anywhere}
+.control-meta .help{flex:none}
+.control-explica{margin-top:var(--s2);padding:var(--s2) var(--s3);border-left:3px solid var(--line);font-size:var(--t-ayuda)}
+.control-explica p{margin:var(--s1) 0}
+.en-banda-hoy{margin-top:var(--s3)}
+.en-banda-fila,.en-banda-hueco{display:grid;grid-template-columns:auto 1fr 3.5em;align-items:center;gap:var(--s2);margin-top:var(--s1);font-size:var(--t-ayuda)}
+.en-banda-fila b{text-align:right;font-weight:600}
+.en-banda-hueco{visibility:hidden}
+.manual-activa .manual-confirmacion{display:grid;justify-items:start;gap:var(--s2)}
+.manual-datos{display:grid;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:var(--s2);margin:0}
+.manual-datos dd{margin:0;font-weight:600}
+.manual-activa .selector-salida{max-width:100%;grid-template-columns:auto auto auto}
+.manual-activa .selector-salida button{white-space:normal}
+.quien-lista li{padding:var(--s2) 0}
+.quien-fila{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s2)}
+.quien-fila>.enlace{margin-inline-start:auto}
+.quien-lista li+li{border-top:1px solid var(--line)}
+.quien-lista .uso-franjas{margin-top:var(--s1)}
+.quien-uso{margin:0 0 var(--s2)}
+[data-franja=day] .barra-banda i{background:rgb(255 255 255 / .82)}
+[data-franja=night] .barra-banda i{background:rgb(255 255 255 / .4)}
+.en-banda-hoy .barra-banda{background:var(--surface-2)}
+.en-banda-hoy [data-franja=day] .barra-banda i{background:var(--ink)}
+.en-banda-hoy [data-franja=night] .barra-banda i{background:var(--muted)}
+.control-cabecera{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s1) var(--s2)}
+.control-cabecera>.chk{justify-content:flex-end}
+.control-cabecera>.estado-control{grid-column:1/-1;justify-self:start}
+/* Objetivo y Banda total a la misma altura: los rótulos tienen alto fijo (el ? de Banda no los estira) y cada nota queda debajo de su input. */
+.grid2.objetivo-banda{align-items:start}
+.objetivo-banda label{display:flex;align-items:center;min-height:44px}
+.acciones-ambiente{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+details[data-shortcut-editor]>summary>.sum-texto{display:grid;gap:var(--s1);align-items:start}
+details[data-shortcut-editor]>summary .mute{font-weight:400}
+details[data-shortcut-editor][open]>summary{margin-bottom:var(--s3)}
+.objetivo-origen{margin:var(--s1) 0 0}
+.frase-banda-editor{font-weight:600;margin:var(--s3) 0}
+.combinar-puntos{margin:0 0 var(--s3)}
+
+/* Ícono opcional de atajos y tareas */
+.selector-icono{min-width:0;margin:var(--s3) 0;padding:0;border:0}
+.selector-icono legend{padding:0;font-size:var(--t-etiqueta);font-weight:500}
+.selector-icono-opciones{display:flex;flex-wrap:wrap;gap:var(--s2);padding:var(--s1)}
+.selector-icono-opciones label{position:relative;flex:none;margin:0;cursor:pointer}
+.selector-icono-opciones label>span{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0 var(--s2);
+  border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);white-space:nowrap}
+.selector-icono-opciones input{width:1px;height:1px;min-height:0}
+.selector-icono-opciones input:checked+span{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.selector-icono-opciones input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+</style>

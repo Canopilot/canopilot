@@ -1,0 +1,7 @@
+[Unit]
+Description=Vigía del master de Canopilot
+
+[Service]
+Type=oneshot
+Environment=PUERTO=@PUERTO@
+ExecStart=/opt/canopilot-master/vigia.sh

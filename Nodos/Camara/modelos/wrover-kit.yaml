@@ -1,0 +1,20 @@
+# Modelo de cámara: ESP-WROVER-KIT y las placas con su mismo pinout de cámara.
+# Pines de la documentación de ESPHome (componente esp32_camera, ejemplo «Wrover Kit Boards»). Sin probar en placa.
+# Lo incluye camara.yaml con la substitution modelo; el resto de la cámara (resolución, calidad) vive ahí.
+esp32:
+  board: esp-wrover-kit
+  framework:
+    type: esp-idf
+
+# El framebuffer va en la PSRAM de la placa.
+psram:
+  mode: quad
+  speed: 80MHz
+
+esp32_camera:
+  external_clock: {pin: GPIO21, frequency: 20MHz}
+  i2c_pins: {sda: GPIO26, scl: GPIO27}
+  data_pins: [GPIO4, GPIO5, GPIO18, GPIO19, GPIO36, GPIO39, GPIO34, GPIO35]
+  vsync_pin: GPIO25
+  href_pin: GPIO23
+  pixel_clock_pin: GPIO22

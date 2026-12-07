@@ -1,0 +1,17 @@
+# Riego en ESP32-C3 SuperMini: el mismo firmware que riego.yaml con los pines del C3
+# (PINOUT.md, «ESP32-C3 SuperMini»). Sin pines de strap (2, 8, 9) ni de USB (18, 19).
+# Relés: bomba 4, zona 1 en 5, zona 2 en 6; flotantes BAJO y CORTE en 10 y 20. Hasta 2 zonas.
+# Quedan libres 0, 1, 3 y 7; el 21 es el TX del arranque.
+substitutions:
+  pin_bomba: "4"
+  pin_zona1: "5"
+  pin_zona2: "6"
+  zonas_extra: zonas/ninguna.yaml
+  pin_sol_bajo: "10"
+  pin_sol_corte: "20"
+
+packages:
+  riego: !include riego.yaml
+
+esp32:
+  board: esp32-c3-devkitm-1

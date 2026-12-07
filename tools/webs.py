@@ -1,0 +1,89 @@
+"""Arma la web de cada nodo: artifacts/<nodo>/fuente.html -> Nodos/<Nodo>/web.html.
+
+La web final vive en la carpeta del nodo y se abre sola: CSS, motor e imágenes van adentro (los esquemas de
+Nodos/<Nodo>/diagramas/ como data: URI, PNG o SVG) y no carga nada de afuera. La carpeta del nodo se comparte tal cual.
+Cada fuente lleva /*BASE_CSS*/ dentro de <style> (va web/sistema.css, el sistema visual que comparte con la web del
+master, y después artifacts/_base/base.css) y /*MOTOR*/ al final de su <script>, después de sus datos.
+Si la web sale con un dato de una instalación concreta o con una referencia a otro archivo, falla.
+
+    python tools/webs.py            # arma todas
+    python tools/webs.py co2 riego  # sólo esas
+    python tools/webs.py --check    # no escribe; sale 1 si alguna web.html no coincide con su fuente o si a algún
+                                    # texto le falta el inglés (tools/idioma.py)
+"""
+import base64
+import re
+import sys
+from pathlib import Path
+
+import idioma
+
+REPO = Path(__file__).resolve().parent.parent
+RAIZ = REPO / "artifacts"
+BASE = RAIZ / "_base"
+NODOS = {p.name.lower(): p for p in (REPO / "Nodos").iterdir() if p.is_dir()}
+# Lo que no puede aparecer en una web compartida (IPs de la LAN, puertos fijos, rutas de una PC).
+PROHIBIDO = [r"192\.168\.", r"\bCOM\d\b", r"[A-Za-z]:\\\\?Users", r"/c/Users"]
+# Abierta suelta (doble clic) no hay quien le ponga la cabecera: sin charset, los acentos pueden salir mal. El idioma
+# se elige antes de dibujar, así no se ve un idioma y después el otro: lo guardado o, la primera vez, el del navegador.
+CABECERA = ('<!doctype html>\n<html lang="es">\n<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            "<script>(function(){var i;try{i=JSON.parse(localStorage.getItem('cp-web:idioma'))}catch(e){}"
+            "document.documentElement.lang=i==='es'||i==='en'?i:/^es\\b/i.test(navigator.language||'')?'es':'en'})()</script>\n")
+# Referencias a otro archivo o a la red: la web tiene que abrirse sola. url(#id) apunta adentro del mismo SVG.
+EXTERNO = [r"<link\b", r"""\bsrc=["'](?!data:)""", r"""\bhref=["'](?!#|https?://)""",
+           r"url\((?!['\"]?(?:data:|#))", r"@import"]
+MIME = {".png": "image/png", ".svg": "image/svg+xml"}
+
+
+def embeber(html: str, carpeta: Path) -> str:
+    def imagen(m: re.Match) -> str:
+        archivo = carpeta / "diagramas" / m.group(1)
+        if not archivo.is_file():
+            sys.exit(f"{carpeta.name}: falta diagramas/{m.group(1)}")
+        return f'src="data:{MIME[archivo.suffix]};base64,{base64.b64encode(archivo.read_bytes()).decode()}"'
+    return re.sub(r'src="([\w.-]+\.(?:png|svg))"', imagen, html)
+
+
+def armar(nodo: str) -> str:
+    fuente = (RAIZ / nodo / "fuente.html").read_text(encoding="utf-8")
+    for marca in ("/*BASE_CSS*/", "/*MOTOR*/"):
+        if fuente.count(marca) != 1:
+            sys.exit(f"{nodo}: {marca} tiene que estar una vez")
+    carpeta = NODOS[nodo]
+    css = (REPO / "web" / "sistema.css").read_text(encoding="utf-8").rstrip("\n") + "\n" + \
+        (BASE / "base.css").read_text(encoding="utf-8").rstrip("\n")
+    html = (fuente.replace("/*BASE_CSS*/", css)
+                  .replace("/*MOTOR*/", (BASE / "motor.js").read_text(encoding="utf-8").rstrip("\n")))
+    malos = [p for p in PROHIBIDO if re.search(p, html)]
+    if malos:
+        sys.exit(f"{nodo}: dato de instalación en la web: {malos}")
+    html = embeber(html, carpeta)
+    afuera = [p for p in EXTERNO if re.search(p, html)]
+    if afuera:
+        sys.exit(f"{nodo}: la web depende de otro archivo: {afuera}")
+    if not html.lstrip().lower().startswith("<!doctype"):
+        html = CABECERA + html
+    return html
+
+
+args = [a for a in sys.argv[1:] if a != "--check"]
+check = "--check" in sys.argv[1:]
+nodos = args or sorted(p.parent.name for p in RAIZ.glob("*/fuente.html"))
+distintas = 0
+for n in nodos:
+    html = armar(n)
+    salida = NODOS[n] / "web.html"
+    if check:
+        if not salida.is_file() or salida.read_text(encoding="utf-8") != html:
+            print(f"distinta {salida.relative_to(REPO).as_posix()}")
+            distintas += 1
+        continue
+    salida.write_text(html, encoding="utf-8", newline="\n")
+    print(f"ok {salida.relative_to(REPO).as_posix()} ({len(html.encode('utf-8')) // 1024} KB)")
+if check:
+    sin_ingles = idioma.faltan()
+    for f, tipo, i, j, es, _ in sin_ingles:
+        print(f"sin inglés: {f.relative_to(REPO).as_posix()}: {es[:80]}")
+    print(f"webs: {distintas} distintas, {len(sin_ingles)} textos sin inglés (python tools/idioma.py faltan)")
+    sys.exit(1 if distintas or sin_ingles else 0)

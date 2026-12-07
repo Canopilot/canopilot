@@ -1,0 +1,6 @@
+# Binario de fábrica de potencia-s3-6ch.yaml (Waveshare ESP32-S3-Relay-6CH), el que graba el botón «Grabar» del sitio:
+# sin WiFi compilada y con Improv por USB (comun/packages/cp-fabrica.yaml). Lo compila tools/fabrica.py. Para grabar tu
+# placa con tu WiFi ya escrita, potencia-s3-6ch.yaml.
+packages:
+  nodo: !include potencia-s3-6ch.yaml
+  fabrica: !include comun/packages/cp-fabrica.yaml

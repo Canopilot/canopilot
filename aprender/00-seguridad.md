@@ -1,0 +1,91 @@
+**Español** · [English](00-seguridad.en.md)
+
+# 00 · Seguridad
+
+Va antes que cualquier otra lección. Si algo de esta página no lo podés cumplir, no armes la Potencia ni conectes la
+garrafa.
+
+## Para qué te sirve en Canopilot
+
+- Los bornes de los relés (los tornillos donde van los cables de cada aparato; un relé es un interruptor que maneja el ESP32, ver [07](07-reles.md)) de la **Potencia** (CH1 a CH12) llevan **220 V**: lámparas, deshumidificador, extracción,
+  ventilación, calefacción y humidificación ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)). En
+  **Riego**, la bomba y las válvulas pueden ser de 220 V ([Riego](../Nodos/Riego/README.md)).
+- La **válvula de CO₂** (CH7) deja pasar gas de una garrafa a un cuarto donde entra gente.
+- Canopilot **no es un dispositivo de seguridad**: un ESP32 se cuelga, un relé se pega, un sensor se traba
+  ([README](../README.md#seguridad)).
+
+## Teoría mínima
+
+En un cuarto con Canopilot hay dos cosas que te pueden matar: la red de 220 V y el CO₂.
+
+**220 V.** Lo que lastima es la corriente que pasa por tu cuerpo, y la red la puede hacer pasar. Hay dos
+protecciones y ninguna reemplaza a la otra:
+
+- La **térmica** (termomagnética) protege los cables de sobrecargas y cortocircuitos
+  ([UNMdP, Electroconciencia N.º 7](https://electrica.fi.mdp.edu.ar/electroconciencia/electroconciencia-hojita-n7-protecciones-electricas-domiciliarias.pdf)).
+  A vos no te protege.
+- El **diferencial** protege a las personas: corta cuando parte de la corriente se va a tierra, por ejemplo por tu
+  cuerpo. Para eso su corriente de operación no puede pasar de **30 mA**
+  ([apunte de la UNR sobre la AEA 90364-7-771, ed. 2006](https://www.fceia.unr.edu.ar/de-sire/Apunte_ProyectoInstalacionesElectricas.pdf)).
+- El ESP32 no corta una sobrecorriente. La corta la térmica ([README](../README.md#seguridad)).
+
+La fase es el cable con tensión; el neutro, el de vuelta. Las fichas argentinas no fijan cuál es la fase y cuál el neutro: para saberlo, buscapolo
+([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)). El buscapolo es un destornillador con una lucecita: prende cuando la punta toca la fase. Se cablea siempre con las térmicas
+bajas, y bajar una no alcanza: tenés que comprobar que bajaste la que corresponde: con el tester en alterna, sin tensión en lo que vas a
+tocar, probado antes y después en un enchufe con tensión. Un buscapolo apagado no prueba que no haya tensión.
+
+**CO₂.** Es más pesado que el aire (densidad relativa 1,53) y se junta abajo. NIOSH fija 5000 ppm (ppm: partes por millón, cuánto CO₂ hay en el aire) como promedio en
+8 h, 30.000 ppm como tope por 15 min y 40.000 ppm como peligro inmediato para la vida
+([NIOSH](https://www.cdc.gov/niosh/npg/npgd0103.html)). El buzzer del Clima, con su sensor de CO₂, suena con 5000 ppm
+([Clima](../Nodos/Clima/README.md)).
+
+La válvula de CO₂ es normal cerrada, pero puede quedar trabada abierta. El software no la cierra, sólo avisa
+([SISTEMA §5.4](../docs/SISTEMA.md)). Por eso, antes de conectar la garrafa hacen falta tres cosas: llave manual,
+**el regulador de presión de la garrafa** con su caudalímetro, y una **alarma de CO₂ independiente** ([guía de la alarma](../guias/alarma-co2.md)).
+
+## Práctica: encontrá la térmica del cuarto y probá el diferencial
+
+**Necesitás:** un velador que sepas que anda, cinta de papel y un marcador.
+
+**Hacés:**
+
+1. Enchufá el velador en un tomacorriente del cuarto y prendelo.
+2. En el tablero eléctrico de la casa (donde están las térmicas), apretá el botón de prueba del diferencial (suele decir **T** o **Test**; mirá cuál es en el tuyo).
+   Después volvé a subirlo.
+3. Bajá las térmicas de a una hasta que el velador se apague. Pegale una cinta a esa que diga «Cuarto de cultivo» y
+   volvé a subirla.
+4. Repetí el paso 3 con cada tomacorriente que vaya a alimentar la Potencia o el Riego.
+
+**Tenés que ver:**
+
+- En el paso 2, el diferencial salta y **el velador se apaga**. Si no salta, si el velador sigue prendido o si el
+  tablero de tu casa no tiene diferencial, no cablees nada: eso lo resuelve un electricista matriculado, antes que Canopilot.
+- En el paso 3, **una** térmica apaga el velador. Si el cuarto toma de más de un circuito, anotá todas: se bajan
+  todas antes de abrir la caja de la Potencia.
+
+## Errores típicos
+
+- **Bajar la térmica de al lado.** El velador del paso 3 es la prueba de que bajaste la correcta.
+- **Cortar el neutro en vez de la fase.** El relé tiene que cortar la fase
+  ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)). Si corta el neutro, la carga
+  queda con tensión aunque esté apagada.
+- **Abrir la caja de la Potencia con el ESP32 apagado y creer que no hay 220 V.** Con las térmicas arriba, los
+  bornes tienen tensión aunque la placa esté desenchufada.
+- **Usar el sensor de CO₂ del Clima como alarma.** Es el mismo que dosifica: no cuenta
+  ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md)).
+- **Tener la garrafa conectada mientras probás.** Va desconectada hasta cumplir §1.8 entero.
+- **Dejar pelos de cable sueltos.** El DIM (el cable que les baja la intensidad a las lámparas) y la puerta son baja tensión, pero en la bornera quedan al lado
+  de los bornes de 220 V ([PUESTA-EN-MARCHA §1.7](../docs/PUESTA-EN-MARCHA.md)).
+- **Dejar la caja abierta o sin prensacables en un cuarto húmedo.** Caja cerrada, prensacables, continuidad de tierra
+  y fusible antes de energizar ([HARDWARE §6](../docs/HARDWARE.md#6-lo-que-decide-quien-lo-instala-antes-de-energizar)). Más sobre el prensacables, en el [glosario](glosario.md); cómo se monta, en [Montaje en un cuarto húmedo](../guias/montaje-cuarto-humedo.md).
+
+## Seguí en
+
+- [README › Seguridad](../README.md#seguridad) y [SECURITY.md](../SECURITY.md): qué cubre el software y qué no.
+- [PUESTA-EN-MARCHA §1.7 y §1.8](../docs/PUESTA-EN-MARCHA.md): cablear las cargas y lo que tiene que estar antes de
+  la garrafa.
+- [HARDWARE §5 y §6](../docs/HARDWARE.md): trampas y lo que decide quien lo instala.
+- [La alarma de CO₂ independiente](../guias/alarma-co2.md).
+- [07 · Relés](07-reles.md).
+- [Montaje en un cuarto húmedo](../guias/montaje-cuarto-humedo.md): la caja de 220 V.
+- [Todas las lecciones](README.md).

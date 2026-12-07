@@ -1,0 +1,90 @@
+**Español** · [English](recorrido-humedad.en.md)
+
+# ¿Cómo controlo la humedad de mi sala?
+
+Un recorrido de punta a punta: qué necesitás, probarlo antes de comprar, armarlo, configurarlo en el master y comprobar
+que anda. Los números de ejemplo son para aprender a usarlo, no una recomendación de cultivo.
+
+## 1. Qué vas a lograr
+
+Que el deshumidificador mantenga la humedad del cuarto en el número que elijas, solo.
+
+## 2. Qué necesitás
+
+**Necesario**
+
+| Cant. | Qué | Dónde se elige |
+|---|---|---|
+| 1 | El master: una PC con Windows o una Raspberry Pi siempre prendidas, o un ESP32-S3 | [Placas](que-comprar.md#placas) |
+| 1 | Clima: un devkit ESP32-WROOM-32 y un sensor de clima (SHT3x o SHT4x), en su tubo de PVC con el cooler de 5 V | [Placas](que-comprar.md#placas), [Sensores de clima](que-comprar.md#sensores-de-clima) |
+| 1 | Potencia: una Waveshare ESP32-S3-ETH-8DI-8RO, que trae el ESP32 y 8 relés: dos lámparas (CH2-CH3) y seis salidas libres | [Placas](que-comprar.md#placas) |
+| 1 | Un deshumidificador que vuelva a arrancar solo cuando vuelve la tensión | [Equipos de clima](que-comprar.md#equipos-de-clima) |
+
+**Lo que se olvida**
+
+| Cant. | Qué | Dónde se elige |
+|---|---|---|
+| 1 | Fuente central de 5 V y 5 A, ajustable a 5,1-5,2 V | [Fuentes](que-comprar.md#fuentes) |
+| 1 | Fuente de 12 o 24 V y 1 A o más, para la placa de la Potencia | [Fuentes](que-comprar.md#fuentes) |
+| 1 por nodo | Capacitor de 1000 µF, de 10 V o más, en la entrada de cada nodo | [Fuentes](que-comprar.md#fuentes) |
+| 1 por nodo | Cable de cobre de dos polos, 0,5 mm² por polo, hasta 10 m | [Fuentes](que-comprar.md#fuentes) |
+| — | Conectores de palanca tipo Wago 221 para unir los cables de la fuente | [Fuentes](que-comprar.md#fuentes) |
+| 1 | Caja IP65 con prensacables para la Potencia, con su diferencial, térmica y fusible: los pide el electricista | [Cajas](que-comprar.md#cajas), [Qué pedirle al electricista](que-pedirle-al-electricista.md) |
+
+**Opcional:** un humidificador en una salida libre, por ejemplo la Salida 5, para que también suba la humedad cuando baja
+([Equipos de clima](que-comprar.md#equipos-de-clima)); un segundo Clima, para promediar dos puntos del cuarto o usar
+uno de respaldo ([Sensores de clima](que-comprar.md#sensores-de-clima)).
+
+**Quizás ya tenés:** la PC, el router WiFi, el celular, el tester y el deshumidificador.
+
+## 3. Probalo antes de comprar
+
+En el [simulador del sitio](../web/index.html) ya hay un ambiente de humedad armado, con objetivo 60 % y banda 5 %.
+
+1. **Predecí.** Con esos números, la banda se reparte alrededor del objetivo: el deshumidificador prende a 62,5 % y para a 57,5 %.
+   En Control → Ambiente, abrí **Editar** en el ambiente de humedad: abajo dice «Prende desde 62,5 %; para en 57,5 %».
+2. **Cambiá la humedad simulada.** En el panel **Simulador**, tocá **HR +5 %** hasta pasar 62,5 %. En Estado, mirá que el
+   deshumidificador prende; esperá a que la humedad baje a 57,5 % y mirá que para.
+3. **Mirá quién manda.** En Más → Configurar → Equipos, en la Potencia, prendé a mano el deshumidificador. En Control,
+   «Quién maneja cada salida ahora» dice que lo maneja el manual: el manual gana sobre el ambiente. Tocá **AUTO** y el
+   ambiente vuelve a mandar.
+
+## 4. Armarlo
+
+- El master: [Armar el master](armar-el-master.md).
+- El Clima: [Armar el Clima](armar-el-clima.md) y [Dónde va cada sensor](donde-va-cada-sensor.md).
+- La Potencia: [Armar el tablero](armar-el-tablero.md). Lo de 220 V: [Qué pedirle al electricista](que-pedirle-al-electricista.md).
+
+## 5. Configurarlo en el master
+
+1. En Más → Configurar → Equipos, los nodos aparecen solos. En el Clima, nombrá la temperatura y la humedad del punto,
+   por ejemplo `clima/temp` y `clima/rh`. En la Potencia, asigná al deshumidificador una salida libre (por ejemplo, la Salida 6) y dale el
+   **Rol** «Deshumidificador». Tocá **Guardar equipo** en cada uno.
+2. En Control → Ambiente, **Agregar ambiente**:
+   - **Mira:** Humedad.
+   - **Objetivo** y **Banda:** el objetivo de la fase actual queda al lado de la banda y dice si viene de la fase o es
+     propio. Vacío, rige el de la fase.
+   - **Fuente de medición:** el punto del Clima. Con dos o más puntos se despliega «Cómo se combinan los puntos»
+     (promedio, uno solo, principal con respaldo…).
+   - **Agregar salida:** el **Rol** «Deshumidificador».
+   - Abajo dice cuándo prende y cuándo para, y cambia mientras editás.
+3. Dejá **Activo** tildado y guardá.
+
+## 6. Comprobar que anda
+
+Con el deshumidificador enchufado a la Potencia, en Control → Ambiente bajá el objetivo hasta que la humedad actual
+quede arriba del objetivo más la banda, y guardá. El deshumidificador prende y en Estado su salida dice ON. De fábrica
+espera 5 min apagado antes de prender ([Potencia › Qué hace cada salida](../Nodos/Potencia/README.md#salidas-configurables)).
+Volvé a poner tu objetivo.
+
+## 7. Si no anda
+
+- **El ambiente dice «Sin lectura del sensor: no regula».** El Clima no llega al master: mirá en Estado que su
+  humedad tenga «hace» unos segundos ([13 · La web del master](../aprender/13-web-del-master.md)).
+- **La salida dice ON y el deshumidificador no arranca.** Puede que no vuelva a arrancar solo, o que esté en su propio
+  modo apagado ([Gas, riego y puerta](que-comprar.md#gas-riego-y-puerta)).
+
+## Seguí en
+
+- [Todos los recorridos](README.md#qué-querés-lograr).
+- [13 · La web del master](../aprender/13-web-del-master.md).

@@ -1,0 +1,518 @@
+<title>Nodo Clima · Canopilot</title>
+<style>
+/*BASE_CSS*/
+
+/* tubo aspirado */
+.tubo{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+@media (max-width:760px){.tubo{grid-template-columns:minmax(0,1fr)}}
+.tubo svg{width:100%;height:auto;display:block}
+.tubo svg text{font-family:var(--f);font-size:12px;fill:var(--ink)}
+.tubo svg .t2{font-size:11px;fill:var(--muted)}
+.tubo svg [data-k]{cursor:pointer}
+.tubo svg [data-k].on .marca-t{fill:var(--accent);font-weight:700}
+.tubo svg [data-k].on .forma{stroke:var(--accent);stroke-width:2.4}
+
+/* planificador de direcciones I²C */
+.plan .agregar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.plan .agregar span{font-size:13px;color:var(--muted);align-self:center;margin-right:4px}
+.plan .sensores{display:grid;gap:8px}
+.plan .sensor{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;background:var(--surface-2);
+border:1px solid var(--line);border-radius:var(--r-s);padding:10px 12px}
+.plan .sensor.choca{border-color:var(--danger);background:var(--danger-soft)}
+.plan .sensor .n{font-weight:650}
+.plan .sensor .como{grid-column:1/-1;font-size:13.5px;color:var(--muted)}
+.plan .sensor .claves{grid-column:1/-1;font:12.5px/1.5 var(--fm);color:var(--muted);overflow-wrap:anywhere}
+.plan .sensor select{font:600 14px var(--fm);padding:4px 6px;border:1px solid var(--line-strong);border-radius:7px;background:var(--surface);color:var(--ink)}
+.plan .sensor button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:18px;line-height:1;padding:2px 6px;border-radius:6px}
+.plan .sensor button:hover{background:var(--line);color:var(--ink)}
+.plan .bus{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
+.plan .ranura{font:600 12px/1.25 var(--fm);border:1px dashed var(--line-strong);border-radius:8px;padding:6px 8px;min-width:76px;color:var(--muted);background:var(--surface)}
+.plan .ranura b{display:block;font-size:11px;font-weight:600;font-family:var(--f);color:var(--ink);white-space:nowrap}
+.plan .ranura.usada{border-style:solid;border-color:var(--n-azul);color:var(--n-azul)}
+.plan .ranura.choca{border-style:solid;border-color:var(--danger);color:var(--danger);background:var(--danger-soft)}
+.plan .vacio-p{color:var(--muted);font-size:14px;padding:6px 0}
+.plan .dht{display:flex;flex-wrap:wrap;gap:10px 16px;margin:6px 0}
+.plan .dht label{flex-direction:row;align-items:center;gap:8px;font-size:13.5px;color:var(--ink)}
+.plan .dht select{font:500 14px var(--f);width:auto}
+.plan .salida{margin-top:14px}
+.plan .salida h4{display:flex;align-items:center;gap:10px}
+.plan .salida pre{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-s);padding:10px 12px;margin:6px 0 0;
+font:12.5px/1.6 var(--fm);white-space:pre-wrap;max-height:220px;overflow:auto}
+</style>
+
+<main id="guia">
+<header class="heroe">
+  <span class="ceja"><span lang="es">Canopilot · nodo de clima</span><span lang="en">Canopilot · climate node</span></span>
+  <h1><span lang="es">Clima<small>El clima a la altura de las plantas</small></span><span lang="en">Climate sensor<small>The climate at plant height</small></span></h1>
+  <p class="bajada"><span lang="es">Un mismo firmware para todos los Clima: conectás sensores del catálogo, encendés el nodo y publica cada lectura por separado. No lleva relés: sólo mide y, si le ponés buzzer, avisa. Va adentro de un tubo de PVC aspirado por un cooler.</span><span lang="en">One firmware for all the Climate sensors: you connect sensors from the catalog, power the node and it publishes each reading separately. It has no relays: it only measures and, if you add a buzzer, it alerts. It goes inside a PVC tube with a cooler pulling air through.</span></p>
+  <div class="chips">
+    <span class="chip warn"><span lang="es">Firmware probado en PC · sin probar en placa</span><span lang="en">Firmware tested on a PC · untested on a board</span></span>
+    <span class="chip ok"><span lang="es">Una receta para todos los Clima</span><span lang="en">One recipe for all the Climate sensors</span></span>
+    <span class="chip"><span lang="es">ESPHome 2026.8.2</span><span lang="en">ESPHome 2026.8.2</span></span>
+  </div>
+  <dl class="hechos">
+    <div><dt><span lang="es">Placa</span><span lang="en">Board</span></dt><dd>{{@placa}}</dd></div>
+    <div><dt><span lang="es">Alimentación</span><span lang="en">Power</span></dt><dd><span lang="es">+5 V y GND</span><span lang="en">+5 V and GND</span></dd></div>
+    <div><dt><span lang="es">Mide</span><span lang="en">Measures</span></dt><dd><span lang="es">temperatura, humedad, presión, luz y CO₂</span><span lang="en">temperature, humidity, pressure, light and CO₂</span></dd></div>
+    <div><dt><span lang="es">Receta</span><span lang="en">Recipe</span></dt><dd><code>{{@receta}}</code></dd></div>
+    <div><dt><span lang="es">En la red</span><span lang="en">On the network</span></dt><dd><code>cp-clima-&lt;sufijo MAC&gt;</code></dd></div>
+  </dl>
+</header>
+
+<section id="materiales" data-progreso="mat">
+  <h2><span lang="es">Materiales</span><span lang="en">Materials</span></h2>
+  <p class="lead"><span lang="es">Lo que lleva un Clima. Tildá lo que ya tenés: queda guardado en este navegador.</span><span lang="en">What a Climate sensor needs. Tick what you already have: it stays saved in this browser.</span></p>
+  <div data-render="materiales"></div>
+</section>
+
+<section id="placa">
+  <h2><span lang="es">Placa y pines</span><span lang="en">Board and pins</span></h2>
+  <p class="lead"><span lang="es">El dibujo de la derecha es la placa: pasá el mouse por un pin y se ilumina todo lo que va ahí. Con <b>Invertir placa</b> la ves del lado de las soldaduras, como cuando soldás de abajo.</span><span lang="en">The drawing on the right is the board: hover over a pin and everything that goes there lights up. With <b>Flip board</b> you see the solder side, as when you solder from below.</span></p>
+  <div class="aviso ojo" data-placa="d"><span class="ico">!</span><div><p><span lang="es"><b>El orden de los pines cambia entre clones y entre placas de 38 y 30 pines:</b> guiate por la serigrafía de tu placa, no por el dibujo. No uses este mapa para un S3 ni un WROVER: los DHT usan GPIO16 y 17, que en un WROVER son de la PSRAM.</span><span lang="en"><b>The pin order changes between clones and between 38- and 30-pin boards:</b> go by your board's silkscreen, not by the drawing. Do not use this map for an S3 or a WROVER: the DHTs use GPIO16 and 17, which on a WROVER belong to the PSRAM.</span></p></div></div>
+  <div class="aviso ojo" data-placa="c3"><span class="ico">!</span><div><p><span lang="es"><b>El orden de los pines cambia entre fabricantes de SuperMini:</b> guiate por la serigrafía. Ningún pin usado es de arranque (2, 8, 9) ni del USB (18, 19). El ADC del C3 satura cerca de 2,5 V: el divisor del riel pasa a 15 kΩ arriba y 10 kΩ abajo, y la receta <code>clima-c3.yaml</code> ya multiplica por 2,5.</span><span lang="en"><b>The pin order changes between SuperMini makers:</b> go by the silkscreen. No pin in use is a strapping pin (2, 8, 9) or a USB pin (18, 19). The C3 ADC saturates near 2.5 V: the rail divider becomes 15 kΩ on top and 10 kΩ at the bottom, and the <code>clima-c3.yaml</code> recipe already multiplies by 2.5.</span></p></div></div>
+  <div data-render="pines"></div>
+  <details class="mas suelto"><summary><span lang="es">Otras placas: C3 SuperMini y DevKit de 30 pines</span><span lang="en">Other boards: C3 SuperMini and 30-pin DevKit</span></summary><div class="dentro">
+    <p><span lang="es">El <b>ESP32-C3 SuperMini</b> tiene su receta, <code>clima-c3.yaml</code>, con el mismo firmware y otros pines; a los comandos de <code>clima.ps1</code> se les agrega <code>-C3</code>. El <b>DevKit de 30 pines</b> usa el mismo firmware y la misma receta que el de 38: sólo cambia dónde está cada pin. Elegí la placa arriba, en la barra: todo el texto pasa a sus pines.</span><span lang="en">The <b>ESP32-C3 SuperMini</b> has its own recipe, <code>clima-c3.yaml</code>, with the same firmware and other pins; add <code>-C3</code> to the <code>clima.ps1</code> commands. The <b>30-pin DevKit</b> uses the same firmware and the same recipe as the 38-pin one: only where each pin sits changes. Pick the board up in the bar: all the text switches to its pins.</span></p>
+    <div data-render="otras"></div>
+    <p><span lang="es">En la instalación de referencia el C3 se descartó por la antena: en el mismo lugar dio −62 dBm contra −33 dBm de una antena de PCB.</span><span lang="en">In the reference installation the C3 was ruled out because of its antenna: in the same spot it got −62 dBm against −33 dBm for a PCB antenna.</span></p>
+  </div></details>
+</section>
+
+<section id="sensores">
+  <h2><span lang="es">Sensores y direcciones</span><span lang="en">Sensors and addresses</span></h2>
+  <p class="lead"><span lang="es">Al arrancar, el nodo prueba el catálogo y habilita lo que contesta: no hay que tocar la receta para cambiar de sensor. En el I²C <b>cada dirección admite un solo sensor</b> y no hay multiplexor. Planeá acá qué vas a conectar y cómo poner cada dirección antes de soldar.</span><span lang="en">At boot, the node probes the catalog and enables whatever answers: you do not touch the recipe to change sensors. On I²C <b>each address takes a single sensor</b> and there is no multiplexer. Plan here what you will connect and how to set each address before soldering.</span></p>
+  <div class="marco-tabla">
+    <table class="tabla">
+      <thead><tr><th><span lang="es">Sensor</span><span lang="en">Sensor</span></th><th><span lang="es">Mide</span><span lang="en">Measures</span></th><th><span lang="es">Conexión</span><span lang="en">Connection</span></th><th><span lang="es">Dirección o puerto</span><span lang="en">Address or port</span></th></tr></thead>
+      <tbody>
+        <tr data-k="sda scl" style="--c:var(--n-azul)"><td><b>SHT30/31/35</b></td><td><span lang="es">temperatura y humedad</span><span lang="en">temperature and humidity</span></td><td>I²C, 3V3</td><td class="mono">0x44 · 0x45</td></tr>
+        <tr data-k="sda scl" style="--c:var(--n-azul)"><td><b>SHT40/41/45</b></td><td><span lang="es">temperatura y humedad</span><span lang="en">temperature and humidity</span></td><td>I²C, 3V3</td><td class="mono">0x44 · 0x45 · 0x46</td></tr>
+        <tr data-k="sda scl" style="--c:var(--n-azul)"><td><b>AHT10/20</b></td><td><span lang="es">temperatura y humedad</span><span lang="en">temperature and humidity</span></td><td>I²C, 3V3</td><td class="mono">0x38</td></tr>
+        <tr data-k="sda scl" style="--c:var(--n-azul)"><td><span lang="es"><b>HTU21D/Si7021/SHT21</b></span><span lang="en"><b>HTU21D/Si7021/SHT21</b></span></td><td><span lang="es">temperatura y humedad</span><span lang="en">temperature and humidity</span></td><td>I²C, 3V3</td><td class="mono">0x40</td></tr>
+        <tr data-k="sda scl" style="--c:var(--n-azul)"><td><b>BME280</b></td><td><span lang="es">temperatura, humedad y presión</span><span lang="en">temperature, humidity and pressure</span></td><td>I²C, 3V3</td><td class="mono">0x76 · 0x77</td></tr>
+        <tr data-k="sda scl" style="--c:var(--n-azul)"><td><b>BH1750</b></td><td><span lang="es">luz, en lux</span><span lang="en">light, in lux</span></td><td>I²C, 3V3</td><td class="mono">0x23 · 0x5C</td></tr>
+        <tr data-k="sda scl" style="--c:var(--n-azul)"><td><b>SCD30</b></td><td><span lang="es">CO₂, temperatura y humedad</span><span lang="en">CO₂, temperature and humidity</span></td><td>I²C, 3V3</td><td class="mono">0x61</td></tr>
+        <tr data-k="sda scl" style="--c:var(--n-azul)"><td><b>SCD40/41</b></td><td><span lang="es">CO₂, temperatura y humedad</span><span lang="en">CO₂, temperature and humidity</span></td><td>I²C, 3V3</td><td class="mono">0x62</td></tr>
+        <tr data-k="dht1 dht2 dht3" style="--c:var(--n-violeta)"><td><b>DHT11/22 (AM2302)</b></td><td><span lang="es">temperatura y humedad</span><span lang="en">temperature and humidity</span></td><td><span lang="es">5 V por el BSS138</span><span lang="en">5 V through the BSS138</span></td><td><span lang="es">{{dht1}}, {{dht2}} y {{dht3}}</span><span lang="en">{{dht1}}, {{dht2}} and {{dht3}}</span></td></tr>
+        <tr data-k="co2tx co2rx" style="--c:var(--n-verde)"><td><b>MH-Z19B/C</b></td><td><span lang="es">CO₂, en ppm</span><span lang="en">CO₂, in ppm</span></td><td>UART 9600, 5 V</td><td>{{co2tx}} · {{co2rx}}</td></tr>
+        <tr data-k="co2tx co2rx" style="--c:var(--n-verde)"><td><b>S8</b></td><td><span lang="es">CO₂, en ppm</span><span lang="en">CO₂, in ppm</span></td><td>UART 9600, 5 V</td><td>{{co2tx}} · {{co2rx}}</td></tr>
+        <tr data-k="riel" style="--c:var(--n-turquesa)"><td><span lang="es"><b>Divisor del riel</b> (siempre)</span><span lang="en"><b>Rail divider</b> (always)</span></td><td><span lang="es"><code>Riel 5V</code>, cada 60 s</span><span lang="en"><code>Riel 5V</code>, every 60 s</span></td><td data-placa="d"><span lang="es">10 kΩ / 10 kΩ desde 5 V</span><span lang="en">10 kΩ / 10 kΩ from 5 V</span></td><td data-placa="c3"><span lang="es">15 kΩ / 10 kΩ desde 5 V</span><span lang="en">15 kΩ / 10 kΩ from 5 V</span></td><td>{{riel}}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="calc plan" data-widget="i2c"></div>
+  <details class="mas suelto"><summary><span lang="es">Qué no entra en esta versión</span><span lang="en">What this version does not take</span></summary><div class="dentro">
+    <p><span lang="es">RS485, multiplexores I²C y sensores analógicos. Un sensor fuera del catálogo hay que agregarlo una vez al firmware común. El nombre comercial no prueba que un clon sea compatible: un SHT se valida por sus respuestas y su CRC, no sólo porque una dirección conteste.</span><span lang="en">RS485, I²C multiplexers and analog sensors. A sensor outside the catalog has to be added once to the common firmware. The brand name does not prove a clone is compatible: an SHT is validated by its answers and its CRC, not just because an address answers.</span></p>
+  </div></details>
+</section>
+
+<section id="cableado" data-progreso="hecho">
+  <h2><span lang="es">Cableado</span><span lang="en">Wiring</span></h2>
+  <p class="lead"><span lang="es">Todo es baja tensión. <b>No conectes 5 V a 3V3 ni a los GPIO.</b> Usá conectores distintos para PWR (5V/GND), I²C (3V3/GND/SDA/SCL) y DHT (5V/DATA/GND), con el orden escrito en los dos extremos. Tildá cada cable cuando lo soldás: en la placa aparece una ✓ cuando un pin tiene todos sus cables hechos.</span><span lang="en">Everything is low voltage. <b>Do not connect 5 V to 3V3 or to the GPIOs.</b> Use different connectors for PWR (5V/GND), I²C (3V3/GND/SDA/SCL) and DHT (5V/DATA/GND), with the order written on both ends. Tick each wire when you solder it: a ✓ shows up on the board when a pin has all its wires done.</span></p>
+  <div class="aviso ok"><span class="ico">✓</span><div><p><span lang="es"><b>Consejo para los puentes y las conexiones cortas:</b> usá hilos sueltos de un cable UTP. Son rígidos y se sueldan fácil: cortás el largo justo y, al acercarle el soldador con estaño, la cubierta se retrae sola, sin pelarlo. Usá sólo los hilos que hacen falta: para llevar 5 V y GND a un sensor alcanzan dos.</span><span lang="en"><b>Tip for jumpers and short connections:</b> use loose wires from a UTP cable. They are stiff and solder easily: cut them to length and, when you bring the iron with solder close, the insulation shrinks back by itself, no stripping needed. Use only the wires you need: to bring 5 V and GND to a sensor, two are enough.</span></p></div></div>
+  <div data-render="conex"></div>
+</section>
+
+<section id="esquema">
+  <h2><span lang="es">Esquema eléctrico</span><span lang="en">Wiring diagram</span></h2>
+  <p class="lead"><span lang="es">Las conexiones por nombre de pin: no reemplaza la serigrafía de un módulo distinto. Tocá el esquema para ampliarlo. El esquema dibuja la DevKit; con el C3 elegido, los pines del texto ya son los del C3.</span><span lang="en">The connections by pin name: it does not replace the silkscreen of a different module. Tap the diagram to enlarge it. The diagram draws the DevKit; with the C3 selected, the pins in the text are already the C3 ones.</span></p>
+  <figure class="esquema"><img src="esquema.svg" alt="Esquema del nodo Clima: bus I2C, tres DHT por BSS138, divisor del riel y cooler" data-alt-en="Climate sensor node diagram: I2C bus, three DHTs through a BSS138, rail divider and cooler"><figcaption><span lang="es"><span>I²C, DHT por BSS138, divisor del riel y cooler.</span>tools/esquemas.py</span><span lang="en"><span>I²C, DHT through the BSS138, rail divider and cooler.</span>tools/esquemas.py</span></figcaption></figure>
+  <figure class="esquema"><img src="esquema-co2.svg" alt="Esquema de CO₂ del nodo Clima: SCD por I²C a 3V3, MH-Z19 o S8 por UART con 5 V y buzzer en GPIO18" data-alt-en="Climate node CO₂ diagram: SCD over I²C at 3V3, MH-Z19 or S8 over UART at 5 V and buzzer on GPIO18"><figcaption><span lang="es"><span>CO₂: SCD por I²C a 3V3; MH-Z19 o S8 por UART con 5 V; buzzer activo en GPIO18.</span>tools/esquemas.py</span><span lang="en"><span>CO₂: SCD over I²C at 3V3; MH-Z19 or S8 over UART at 5 V; active buzzer on GPIO18.</span>tools/esquemas.py</span></figcaption></figure>
+</section>
+
+<section id="tubo">
+  <h2><span lang="es">Tubo aspirado</span><span lang="en">Aspirated tube</span></h2>
+  <p class="lead"><span lang="es">Así lo armé yo: todo el nodo adentro de un tubo vertical de PVC de 40 mm; cada uno es libre de inventar el suyo. Si usás el tubo, el orden importa: el sensor primero en el camino del aire y el ESP32 después, para que su calor salga por arriba.</span><span lang="en">This is how I built it: the whole node inside a vertical 40 mm PVC tube; everyone is free to come up with their own. If you use the tube, the order matters: the sensor first in the airflow and the ESP32 after it, so its heat leaves through the top.</span></p>
+  <div class="tubo">
+    <svg viewBox="0 0 300 470" role="img" aria-label="Orden dentro del tubo, de arriba hacia abajo: BH1750 afuera, cooler, ESP32 y SHT colgado" data-aria-label-en="Order inside the tube, top to bottom: BH1750 outside, cooler, ESP32 and hanging SHT">
+      <defs><linearGradient id="cp-tubo" x1="0" x2="1"><stop offset="0" stop-color="#d9dee2"/><stop offset=".5" stop-color="#f4f6f7"/><stop offset="1" stop-color="#cfd5da"/></linearGradient></defs>
+      <g data-k="sda scl"><rect class="forma" x="68" y="18" width="44" height="18" rx="3" fill="#1d4466" stroke="#0e2233"/><circle cx="90" cy="27" r="4" fill="#e8edf0"/>
+        <line x1="116" y1="27" x2="150" y2="27" stroke="var(--line-strong)"/><text class="marca-t" x="156" y="24"><tspan lang="es">BH1750, afuera</tspan><tspan lang="en">BH1750, outside</tspan></text><text class="t2" x="156" y="38"><tspan lang="es">a la luz, nunca adentro</tspan><tspan lang="en">in the light, never inside</tspan></text></g>
+      <path d="M78 52c-6-8-6-14 0-20M102 52c6-8 6-14 0-20" stroke="var(--muted)" fill="none" stroke-dasharray="3 3"/>
+      <g data-k="v5"><rect class="forma" x="52" y="56" width="76" height="20" rx="4" fill="#2b3237" stroke="#11161a"/>
+        <path d="M74 66h32M90 58v16" stroke="#8f969c" stroke-width="2"/>
+        <line x1="132" y1="66" x2="150" y2="66" stroke="var(--line-strong)"/><text class="marca-t" x="156" y="63"><tspan lang="es">Cooler 5 V, de tapa</tspan><tspan lang="en">5 V cooler, as a lid</tspan></text><text class="t2" x="156" y="77"><tspan lang="es">chupa hacia arriba</tspan><tspan lang="en">pulls upward</tspan></text></g>
+      <rect x="60" y="76" width="60" height="372" fill="url(#cp-tubo)" stroke="#a9b1b8"/>
+      <g data-k="v5"><rect class="forma" x="70" y="118" width="40" height="120" rx="3" fill="#1e2b33" stroke="#0b1115"/><rect x="77" y="126" width="26" height="40" rx="2" fill="#c9ced3"/>
+        <line x1="114" y1="178" x2="150" y2="178" stroke="var(--line-strong)"/><text class="marca-t" x="156" y="175">ESP32</text><text class="t2" x="156" y="189"><tspan lang="es">aguas abajo del sensor</tspan><tspan lang="en">downstream of the sensor</tspan></text></g>
+      <line x1="90" y1="238" x2="90" y2="318" stroke="#5b646d" stroke-width="1.5"/>
+      <g data-k="sda scl"><rect class="forma" x="78" y="318" width="24" height="18" rx="3" fill="#1d4466" stroke="#0e2233"/>
+        <line x1="106" y1="327" x2="150" y2="327" stroke="var(--line-strong)"/><text class="marca-t" x="156" y="324"><tspan lang="es">SHT, colgado</tspan><tspan lang="en">SHT, hanging</tspan></text><text class="t2" x="156" y="338"><tspan lang="es">3-5 cm abajo de la placa</tspan><tspan lang="en">3-5 cm below the board</tspan></text></g>
+      <g fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><path d="M80 466v-30M100 466v-30"/><path d="M75 442l5-6 5 6M95 442l5-6 5 6"/></g>
+      <text class="t2" x="156" y="452"><tspan lang="es">entra el aire por abajo</tspan><tspan lang="en">air comes in from below</tspan></text>
+      <g fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity=".55"><path d="M90 300v-40M90 110V90"/><path d="M85 266l5-6 5 6M85 96l5-6 5 6"/></g>
+    </svg>
+    <ul class="lista">
+      <li><span lang="es"><b>Sensor abajo, primero en el camino del aire</b>, colgado de su cable 3-5 cm por debajo de la placa y no pegado a ella: la placa también calienta por conducción. Con un SHT30 y un SHT31 en paralelo, uno en 0x44 y otro en 0x45.</span><span lang="en"><b>Sensor at the bottom, first in the airflow</b>, hanging from its cable 3-5 cm below the board and not stuck to it: the board also heats by conduction. With an SHT30 and an SHT31 in parallel, one at 0x44 and the other at 0x45.</span></li>
+      <li><span lang="es"><b>SCD, si lo tenés, después del SHT</b> en el camino del aire, colgado 3-5 cm de la placa como él. El dibujo del tubo todavía no lo muestra.</span><span lang="en"><b>SCD, if you have one, after the SHT</b> in the airflow, hanging 3-5 cm from the board like it. The tube drawing does not show it yet.</span></li>
+      <li><span lang="es"><b>El ESP32 va aguas abajo:</b> su calor (~0,5 W con WiFi) sale por el escape. Al revés, con ~1 CFM el SHT mediría ~0,9 °C de más <span class="sin">estimado, sin medir</span>.</span><span lang="en"><b>The ESP32 goes downstream:</b> its heat (~0.5 W with WiFi) leaves through the exhaust. The other way round, at ~1 CFM the SHT would read ~0.9 °C too high <span class="sin">estimated, not measured</span>.</span></li>
+      <li><span lang="es"><b>Cooler de 5 V arriba, chupando hacia arriba:</b> el aire entra por abajo. Con 0,5 m/s ya se saca la mayor parte del error por radiación. Uno de 30×30 tiene 42 mm de diagonal y no entra: va apoyado como tapa.</span><span lang="en"><b>5 V cooler on top, pulling upward:</b> air comes in from below. At 0.5 m/s most of the radiation error is already gone. A 30×30 one has a 42 mm diagonal and does not fit: it sits on top as a lid.</span></li>
+      <li><span lang="es"><b>BH1750 arriba del cooler</b>, separado unos milímetros para que el escape salga de costado. Tiene que ver la luz: <b>nunca adentro del tubo</b>. El aire caliente no le cambia la medición.</span><span lang="en"><b>BH1750 above the cooler</b>, a few millimeters apart so the exhaust leaves sideways. It has to see the light: <b>never inside the tube</b>. Warm air does not change its reading.</span></li>
+      <li><span lang="es"><b>Medidas:</b> los 40 mm son por fuera; adentro quedan 34-36 mm según la pared. Un devkit con Dupont entra justo: medí antes de cortar.</span><span lang="en"><b>Sizes:</b> the 40 mm is outside; inside 34-36 mm are left depending on the wall. A devkit with Dupont headers just fits: measure before cutting.</span></li>
+      <li><span lang="es"><b>Tubo blanco</b>, o gris forrado con cinta de aluminio, para que las lámparas no lo calienten. La electrónica seca y el sensor lejos del regulador del devkit.</span><span lang="en"><b>White tube</b>, or gray wrapped in aluminum tape, so the lamps do not heat it. The electronics dry and the sensor away from the devkit regulator.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="grabar">
+  <h2><span lang="es">Grabar</span><span lang="en">Flash</span></h2>
+  <p class="lead"><span lang="es">Un solo binario sirve para todas las placas: el nombre de red, <code>cp-clima-&lt;sufijo MAC&gt;</code>, lo calcula el ESP32. Hace falta el <code>.venv</code> del repo con ESPHome 2026.8.2. Los comandos se corren en PowerShell, desde la carpeta del repo.</span><span lang="en">A single binary works for all boards: the network name, <code>cp-clima-&lt;MAC suffix&gt;</code>, is worked out by the ESP32. You need the repo <code>.venv</code> with ESPHome 2026.8.2. The commands run in PowerShell, from the repo folder.</span></p>
+  <div data-render="grabar"></div>
+  <div class="aviso peligro"><span class="ico">!</span><div><p><span lang="es"><b>Los binarios llevan las credenciales de tu WiFi:</b> no los publiques ni los subas a Git. WiFi, OTA y AP de rescate salen de <code>recipes/secrets.yaml</code>; el <code>secrets.yaml</code> de la carpeta del nodo es un enlace generado, sin copia de las claves.</span><span lang="en"><b>The binaries carry your WiFi credentials:</b> do not publish them or push them to Git. WiFi, OTA and rescue AP come from <code>recipes/secrets.yaml</code>; the <code>secrets.yaml</code> in the node folder is a generated link, with no copy of the passwords.</span></p></div></div>
+</section>
+
+<section id="banco" data-progreso="banco">
+  <h2><span lang="es">Comprobar que anda</span><span lang="en">Check that it works</span></h2>
+  <p class="lead"><span lang="es">Con todo soldado, grabado y dado de alta: tres miradas y listo. Si algo no da lo que dice «Bien», pará ahí y mirá Problemas.</span><span lang="en">With everything soldered, flashed and added: three checks and done. If something does not give what «Good» says, stop there and look at Problems.</span></p>
+  <div data-render="banco"></div>
+</section>
+
+<section id="funciona">
+  <h2><span lang="es">Cómo se comporta</span><span lang="en">How it behaves</span></h2>
+  <div class="dos">
+    <div class="caja"><h3><span lang="es">Al arrancar</span><span lang="en">At boot</span></h3><p><span lang="es">Prueba el catálogo I²C y habilita lo que contesta. Un SHT se valida por sus respuestas y su CRC; el BH1750 no tiene identificador y se comprueba con una transacción compatible. AHT y HTU21D se publican como familia. <b>El I²C se detecta sólo al iniciar:</b> para agregar o cambiar un sensor, apagá, conectá y reiniciá.</span><span lang="en">It probes the I²C catalog and enables whatever answers. An SHT is validated by its answers and its CRC; the BH1750 has no identifier and is checked with a compatible transaction. AHT and HTU21D are published as a family. <b>I²C is detected only at startup:</b> to add or change a sensor, power off, connect and restart.</span></p></div>
+    <div class="caja"><h3><span lang="es">Mientras anda</span><span lang="en">While running</span></h3><p><span lang="es">Lee el I²C cada 2 s y los DHT cada 5 s; DHT11 o DHT22 lo decide por la trama y su checksum. Publica cada canal recién después de su primera lectura válida, sin promediar ni reemplazar valores entre sensores.</span><span lang="en">It reads I²C every 2 s and the DHTs every 5 s; whether it is a DHT11 or a DHT22 is decided by the frame and its checksum. It publishes each channel only after its first valid reading, without averaging or swapping values between sensors.</span></p></div>
+  </div>
+  <h3 class="sub"><span lang="es">Las claves en el master</span><span lang="en">The keys in the master</span></h3>
+  <p><span lang="es">Cada lectura queda como <code>nodo/familia_dirección/dato</code>: <code>clima1/sht3x_45/temp</code>, <code>clima1/sht3x_45/rh</code>, <code>clima1/dht_1/temp</code>, <code>clima1/bh1750_23/lux</code>, <code>clima1/bme280_76/pressure</code>, <code>clima1/scd4x_62/co2</code>. El planificador de Sensores y direcciones arma la lista para tu combinación.</span><span lang="en">Each reading becomes <code>node/family_address/value</code>: <code>clima1/sht3x_45/temp</code>, <code>clima1/sht3x_45/rh</code>, <code>clima1/dht_1/temp</code>, <code>clima1/bh1750_23/lux</code>, <code>clima1/bme280_76/pressure</code>, <code>clima1/scd4x_62/co2</code>. The planner in Sensors and addresses builds the list for your combination.</span></p>
+  <details class="mas suelto"><summary><span lang="es">Calibrar la humedad: la prueba de la sal</span><span lang="en">Calibrating humidity: the salt test</span></summary><div class="dentro">
+    <p><span lang="es">Frasco hermético con sal fina apenas humedecida (una pasta, no agua): se estabiliza en <b>75,3 % HR</b> entre 20 y 25 °C. Sensores adentro 8-12 h; la diferencia contra 75,3 es el error de cada uno. En temperatura los SHT casi no derivan: si dos coinciden dentro de ±0,3 °C, confiá.</span><span lang="en">An airtight jar with barely moistened fine salt (a paste, not water): it settles at <b>75.3 % RH</b> between 20 and 25 °C. Sensors inside for 8-12 h; the difference against 75.3 is each one's error. In temperature SHTs barely drift: if two agree within ±0.3 °C, trust them.</span></p>
+  </div></details>
+</section>
+
+<section id="co2">
+  <h2><span lang="es">CO₂ y alarma</span><span lang="en">CO₂ and alarm</span></h2>
+  <p class="lead"><span lang="es">Sólo si conectás un sensor de CO₂. Sin uno, el nodo no publica ninguna de estas entidades.</span><span lang="en">Only if you connect a CO₂ sensor. Without one, the node publishes none of these entities.</span></p>
+  <div class="dos">
+    <div class="caja"><h3><span lang="es">Qué publica</span><span lang="en">What it publishes</span></h3><p><span lang="es">Cada sensor publica su lectura en ppm: <code>CO2 clima_scd4x_62</code> (SCD40/41), <code>CO2 clima_scd30_61</code> (SCD30), <code>CO2 clima_mhz19_uart</code> (MH-Z19B/C) o <code>CO2 clima_s8_uart</code> (S8). Recomendado: el SCD41, por I²C, en el mismo bus que los demás.</span><span lang="en">Each sensor publishes its reading in ppm: <code>CO2 clima_scd4x_62</code> (SCD40/41), <code>CO2 clima_scd30_61</code> (SCD30), <code>CO2 clima_mhz19_uart</code> (MH-Z19B/C) or <code>CO2 clima_s8_uart</code> (S8). Recommended: the SCD41, over I²C, on the same bus as the others.</span></p></div>
+    <div class="caja"><h3><span lang="es">Alarma y buzzer</span><span lang="en">Alarm and buzzer</span></h3><p><span lang="es"><b>Alarma CO2</b> se enciende a 5000 ppm o más y se apaga por debajo de 4000 ppm. Con buzzer, la alarma lo hace sonar mientras está encendida.</span><span lang="en">The <b>Alarma CO2</b> entity turns on at 5000 ppm or more and turns off below 4000 ppm. With a buzzer, the alarm makes it sound while it is on.</span></p></div>
+  </div>
+  <h3 class="sub"><span lang="es">Calibrar</span><span lang="en">Calibration</span></h3>
+  <p><span lang="es"><b>Calibrar CO2</b> sólo se acepta con el nodo al aire libre: entre 350 y 550 ppm, estable ±50 ppm durante 3 minutos (20 minutos con MH-Z19). Si el aire no cumple, el nodo la rechaza. <b>Calibracion CO2</b> muestra el resultado de la última calibración, para saber si se hizo y si se aceptó.</span><span lang="en"><b>Calibrar CO2</b> is only accepted with the node in open air: between 350 and 550 ppm, stable within ±50 ppm for 3 minutes (20 minutes with MH-Z19). If the air does not meet this, the node rejects it. <b>Calibracion CO2</b> shows the result of the last calibration, so you know whether it was done and accepted.</span></p>
+  <p><span lang="es"><b>Con garrafa de CO₂:</b> la alarma de CO₂ independiente, en serie con la válvula, sigue siendo obligatoria. El Clima no corta nada: sólo mide y avisa.</span><span lang="en"><b>With a CO₂ cylinder:</b> the independent CO₂ alarm, in series with the valve, is still mandatory. The Climate sensor cuts nothing: it only measures and alerts.</span></p>
+</section>
+
+<section id="fallas">
+  <h2><span lang="es">Ante fallas</span><span lang="en">When things fail</span></h2>
+  <p class="lead"><span lang="es">Qué hace el nodo cuando algo se rompe, y cómo te enterás.</span><span lang="en">What the node does when something breaks, and how you find out.</span></p>
+  <div data-render="fallas"></div>
+</section>
+
+<section id="pendiente">
+  <h2><span lang="es">Pendiente</span><span lang="en">Pending</span></h2>
+  <p class="lead"><span lang="es">Lo que todavía no se midió o no se probó en placa.</span><span lang="en">What has not been measured or tested on a board yet.</span></p>
+  <div data-render="pendiente"></div>
+  <p class="pie-pag"><span lang="es">Sale de <code>Nodos/Clima/README.md</code>, <code>PINOUT.md</code>, <code>PRUEBAS.md</code> y <code>clima.yaml</code> del repo de Canopilot. Si un pin de acá no coincide con la receta, manda la receta.</span><span lang="en">It comes from <code>Nodos/Clima/README.md</code>, <code>PINOUT.md</code>, <code>PRUEBAS.md</code> and <code>clima.yaml</code> in the Canopilot repo. If a pin here does not match the recipe, the recipe wins.</span></p>
+</section>
+</main>
+
+<script>
+const NODO = {
+  id: 'clima', nombre: {es: 'Clima', en: 'Climate sensor'}, placas: ['d38', 'c3', 'd30'],
+  rasgos: ['usb', 'wifi', 'master', '5v', 'devkit'],
+  tokens: {
+    placa: {d: {es: 'ESP32 WROOM-32 (DevKit)', en: 'ESP32 WROOM-32 (DevKit)'}, c3: {es: 'ESP32-C3 SuperMini', en: 'ESP32-C3 SuperMini'}},
+    receta: {d: {es: 'Nodos/Clima/clima.yaml', en: 'Nodos/Clima/clima.yaml'}, c3: {es: 'Nodos/Clima/clima-c3.yaml', en: 'Nodos/Clima/clima-c3.yaml'}},
+  },
+  redes: {
+    p5: {n: '+5 V', c: 'rojo'}, p33: {n: '3V3', c: 'naranja'}, gnd: {n: 'GND', c: 'gris'},
+    i2c: {n: 'I²C', c: 'azul'}, dht: {n: 'DHT', c: 'violeta'}, adc: {n: {es: 'Riel 5V', en: 'Riel 5V'}, c: 'turquesa'},
+    uart: {n: 'UART', c: 'verde'}, buzz: {n: {es: 'Buzzer', en: 'Buzzer'}, c: 'ocre'},
+  },
+  pines: {
+    v5: {p: '5v', r: 'p5', corto: '+5 V', t: {es: 'Entrada de 5 V', en: '5 V input'}, va: {es: '+5 V de la fuente; VCC de los DHT, HV del BSS138 y el cooler', en: '+5 V from the supply; VCC of the DHTs, HV of the BSS138 and the cooler'},
+      nota: {es: '1000 µF / 10 V entre {{v5}} y {{gnd}}', en: '1000 µF / 10 V between {{v5}} and {{gnd}}'}, falla: {es: 'para grabar por USB, desconectá la fuente de 5 V', en: 'to flash over USB, disconnect the 5 V supply'}},
+    gnd: {p: 'gnd', r: 'gnd', corto: {es: 'masa', en: 'ground'}, t: {es: 'Masa', en: 'Ground'}, va: {es: 'todo: sensores, BSS138, cooler y divisor', en: 'everything: sensors, BSS138, cooler and divider'}, nota: {es: 'masa común', en: 'common ground'}},
+    v33: {p: '3v3', r: 'p33', corto: 'VCC I²C · LV', t: {es: '3,3 V (salida)', en: '3.3 V (output)'}, va: {es: 'VCC de los sensores I²C y LV del BSS138', en: 'VCC of the I²C sensors and LV of the BSS138'},
+      nota: {d: {es: 'regulador del devkit: el AMS1117 necesita ~4,3 V a la entrada', en: 'devkit regulator: the AMS1117 needs ~4.3 V at its input'}, c3: {es: 'regulador de la placa', en: 'board regulator'}}, falla: {es: 'aunque un módulo admita 5 V, acá va a 3,3', en: 'even if a module accepts 5 V, here it goes at 3.3'}},
+    sda: {g: {d: 21, c3: 6}, r: 'i2c', corto: {es: 'SDA del I²C', en: 'I²C SDA'}, t: {es: 'SDA del I²C', en: 'I²C SDA'}, va: {es: 'SDA de todos los sensores I²C, en paralelo', en: 'SDA of all the I²C sensors, in parallel'},
+      nota: {es: 'bus a 3,3 V y 50 kHz, local al nodo (~30 cm)', en: '3.3 V bus at 50 kHz, local to the node (~30 cm)'}, falla: {es: 'un sensor que no contesta publica NA a los 15 s', en: 'a sensor that does not answer publishes NA after 15 s'}},
+    scl: {g: {d: 22, c3: 7}, r: 'i2c', corto: {es: 'SCL del I²C', en: 'I²C SCL'}, t: {es: 'SCL del I²C', en: 'I²C SCL'}, va: {es: 'SCL de todos los sensores I²C, en paralelo', en: 'SCL of all the I²C sensors, in parallel'},
+      nota: {es: 'bus a 3,3 V y 50 kHz, local al nodo (~30 cm)', en: '3.3 V bus at 50 kHz, local to the node (~30 cm)'}, falla: {es: 'un sensor que no contesta publica NA a los 15 s', en: 'a sensor that does not answer publishes NA after 15 s'}},
+    dht1: {g: {d: 4, c3: 4}, r: 'dht', corto: 'DHT 1', t: 'DHT 1', va: {es: 'LV1 del BSS138 → HV1 → DATA del DHT 1', en: 'BSS138 LV1 → HV1 → DATA of DHT 1'}, nota: {es: 'el DHT va a 5 V; el ESP32 ve 3,3 V', en: 'the DHT runs at 5 V; the ESP32 sees 3.3 V'}, falla: {es: 'sin respuesta: NA a los 30 s', en: 'no answer: NA after 30 s'}},
+    dht2: {g: {d: 16, c3: 5}, r: 'dht', corto: 'DHT 2', t: 'DHT 2', va: {es: 'LV2 del BSS138 → HV2 → DATA del DHT 2', en: 'BSS138 LV2 → HV2 → DATA of DHT 2'}, nota: {es: 'el DHT va a 5 V; el ESP32 ve 3,3 V', en: 'the DHT runs at 5 V; the ESP32 sees 3.3 V'}, falla: {es: 'sin respuesta: NA a los 30 s', en: 'no answer: NA after 30 s'}},
+    dht3: {g: {d: 17, c3: 10}, r: 'dht', corto: 'DHT 3', t: 'DHT 3', va: {es: 'LV3 del BSS138 → HV3 → DATA del DHT 3', en: 'BSS138 LV3 → HV3 → DATA of DHT 3'}, nota: {es: 'el DHT va a 5 V; el ESP32 ve 3,3 V', en: 'the DHT runs at 5 V; the ESP32 sees 3.3 V'}, falla: {es: 'sin respuesta: NA a los 30 s', en: 'no answer: NA after 30 s'}},
+    riel: {g: {d: 35, c3: 3}, r: 'adc', corto: {es: 'divisor del riel', en: 'rail divider'}, t: {es: 'Riel 5V (medición)', en: 'Riel 5V (measurement)'},
+      va: {d: {es: 'punto medio del divisor 10 kΩ / 10 kΩ entre 5 V y GND', en: 'midpoint of the 10 kΩ / 10 kΩ divider between 5 V and GND'}, c3: {es: 'punto medio del divisor 15 kΩ (arriba) / 10 kΩ (abajo)', en: 'midpoint of the 15 kΩ (top) / 10 kΩ (bottom) divider'}},
+      nota: {d: {es: 've 2,5 V con el riel en 5 V; el firmware multiplica por 2', en: 'it sees 2.5 V with the rail at 5 V; the firmware multiplies by 2'}, c3: {es: 've 2,0 V con el riel en 5 V; el firmware multiplica por 2,5', en: 'it sees 2.0 V with the rail at 5 V; the firmware multiplies by 2.5'}},
+      falla: {es: 'sin divisor, el pin queda al aire y la lectura no sirve', en: 'without the divider, the pin floats and the reading is useless'}},
+    co2tx: {g: {d: 33, c3: 1}, r: 'uart', corto: 'CO₂ (TX)', t: {es: 'TX del sensor CO₂', en: 'CO₂ sensor TX'}, va: {es: 'TX del MH-Z19 o del S8 → este pin (RX del ESP32)', en: 'TX of the MH-Z19 or S8 → this pin (ESP32 RX)'},
+      nota: {es: 'UART a 9600 baudios; el sensor va a 5 V', en: 'UART at 9600 baud; the sensor runs at 5 V'}, falla: {es: 'el MH-Z19B y el S8 sacan 3,3 V por el TX aunque se alimenten con 5 V; si un clon midiera 5 V con el tester, no va directo a este pin', en: 'the MH-Z19B and the S8 output 3.3 V on TX even when powered at 5 V; if a clone measures 5 V with the multimeter, do not connect it straight to this pin'}},
+    co2rx: {g: {d: 32, c3: 0}, r: 'uart', corto: 'CO₂ (RX)', t: {es: 'RX del sensor CO₂', en: 'CO₂ sensor RX'}, va: {es: 'este pin (TX del ESP32) → RX del MH-Z19 o del S8', en: 'this pin (ESP32 TX) → RX of the MH-Z19 or S8'},
+      nota: {es: 'UART a 9600 baudios', en: 'UART at 9600 baud'}},
+    buzzer: {g: {d: 18, c3: 20}, r: 'buzz', corto: {es: 'Buzzer', en: 'Buzzer'}, t: {es: 'Buzzer activo (opcional)', en: 'Active buzzer (optional)'}, va: {es: 'I/O del módulo de buzzer activo de 3 pines; VCC y GND según la serigrafía del módulo', en: 'I/O of the 3-pin active buzzer module; VCC and GND per the module silkscreen'},
+      nota: {d: {es: 'GPIO18 del devkit, buzzer en este firmware', en: 'DevKit GPIO18, buzzer in this firmware'}, c3: {es: 'GPIO20 es el RX del UART0; lo usa el buzzer porque el log va por el USB', en: 'GPIO20 is the UART0 RX; the buzzer uses it because the log goes over USB'}}},
+  },
+  conex: [
+    {id: 'pwr', t: {es: 'Alimentación', en: 'Power'}, r: 'p5',
+      intro: {es: 'Llevá +5 V y GND al nodo desde una fuente de 5 V.', en: 'Bring +5 V and GND to the node from a 5 V supply.'},
+      filas: [
+        ['pwr-5v', {es: '+5 V de la fuente', en: '+5 V from the supply'}, '{{v5}}', '', 'v5'],
+        ['pwr-gnd', {es: 'GND de la fuente', en: 'Supply GND'}, '{{gnd}}', '', 'gnd'],
+        ['pwr-cap', {es: 'Capacitor de 1000 µF / 10 V', en: '1000 µF / 10 V capacitor'}, {es: '+ a {{v5}}, − a {{gnd}}', en: '+ to {{v5}}, − to {{gnd}}'}, {es: 'respetando la polaridad', en: 'minding the polarity'}, 'v5 gnd'],
+        ['pwr-dht', '5 V ({{v5}})', {es: 'VCC de los DHT, HV del BSS138 y el rojo del cooler', en: 'VCC of the DHTs, HV of the BSS138 and the cooler red wire'}, '', 'v5'],
+        ['pwr-33', {es: '{{v33}} del devkit', en: '{{v33}} of the devkit'}, {es: 'VCC de los sensores I²C y LV del BSS138', en: 'VCC of the I²C sensors and LV of the BSS138'}, '', 'v33'],
+      ],
+      pie: {es: 'Para grabar por USB, desconectá la fuente de 5 V: así no se unen dos fuentes a ciegas.', en: 'To flash over USB, disconnect the 5 V supply: that way two supplies are never tied together blindly.'}},
+    {id: 'i2c', t: {es: 'I²C · todos los sensores a 3V3', en: 'I²C · all sensors at 3V3'}, r: 'i2c', cols: [{es: 'Pata del módulo', en: 'Module pin'}, {es: 'Va a', en: 'Goes to'}, {es: 'Nota', en: 'Note'}],
+      intro: {es: 'Todos en paralelo, bus a 50 kHz. El bus queda local al nodo: cables de hasta unos 30 cm.', en: 'All in parallel, bus at 50 kHz. The bus stays local to the node: wires up to about 30 cm.'},
+      filas: [
+        ['i2c-vcc', 'VCC / VDD', '{{v33}}', {es: 'aunque el módulo diga que admite 5 V', en: 'even if the module says it accepts 5 V'}, 'v33'],
+        ['i2c-gnd', 'GND', '{{gnd}}', '', 'gnd'],
+        ['i2c-sda', 'SDA', '{{sda}}', '', 'sda'],
+        ['i2c-scl', 'SCL', '{{scl}}', '', 'scl'],
+      ],
+      pie: {es: '<b>Pull-ups:</b> si los módulos ya traen las de SDA y SCL, no agregues una pareja por sensor. Si ninguno trae, una de 4,7 kΩ de SDA a 3V3 y otra de SCL a 3V3. Muchos módulos en paralelo suman demasiadas: el planificador calcula el equivalente.', en: '<b>Pull-ups:</b> if the modules already carry them on SDA and SCL, do not add a pair per sensor. If none has them, one 4.7 kΩ from SDA to 3V3 and another from SCL to 3V3. Many modules in parallel add up to too much: the planner works out the equivalent.'},
+      masT: {es: 'Patas extra de cada familia', en: 'Extra pins of each family'}, mas: {es: '<ul class="lista"><li><b>SHT30/31/35:</b> ADDR elige la dirección. ALERT no se usa. Si el módulo expone nRESET, respetá su pull-up y no lo fuerces a GND.</li><li><b>SHT40/41/45:</b> sin ADDR: la dirección viene de fábrica.</li><li><b>BME280:</b> SDO elige la dirección; CSB/CS a 3V3 para que hable I²C. En módulos con rótulos SPI, SDI es SDA y SCK es SCL.</li><li><b>BH1750:</b> ADDR elige la dirección. Publica lux; no lo convierte a PPFD.</li></ul>', en: '<ul class="lista"><li><b>SHT30/31/35:</b> ADDR picks the address. ALERT is not used. If the module exposes nRESET, keep its pull-up and do not force it to GND.</li><li><b>SHT40/41/45:</b> no ADDR: the address comes from the factory.</li><li><b>BME280:</b> SDO picks the address; CSB/CS to 3V3 so it speaks I²C. On modules with SPI labels, SDI is SDA and SCK is SCL.</li><li><b>BH1750:</b> ADDR picks the address. It publishes lux; it does not convert to PPFD.</li></ul>'}},
+    {id: 'dht', t: {es: 'DHT a 5 V por el BSS138', en: 'DHT at 5 V through the BSS138'}, r: 'dht', cols: ['BSS138', {es: 'Va a', en: 'Goes to'}, {es: 'Nota', en: 'Note'}], fig: 'bss138',
+      figOpc: {claves: {HV1: 'dht1', HV2: 'dht2', HV3: 'dht3', LV1: 'dht1', LV2: 'dht2', LV3: 'dht3', HV: 'v5', LV: 'v33', GND: 'gnd'}, pie: {es: 'El diseño más común. El orden de la tira cambia entre módulos: seguí la serigrafía.', en: 'The most common layout. The header order changes between modules: follow the silkscreen.'}},
+      intro: {es: 'Los DHT11/22 (AM2302) van a 5 V; DATA pasa por un módulo BSS138 bidireccional de 4 canales, con pull-ups a los dos lados. Un DHT por puerto, sin obligación de llenar los tres.', en: 'The DHT11/22 (AM2302) run at 5 V; DATA goes through a 4-channel bidirectional BSS138 module, with pull-ups on both sides. One DHT per port, and you do not have to fill all three.'},
+      filas: [
+        ['dht-lv', 'LV', {es: '{{v33}} del ESP32', en: '{{v33}} of the ESP32'}, '', 'v33'],
+        ['dht-hv', 'HV', '5 V ({{v5}})', '', 'v5'],
+        ['dht-gnd', {es: 'GND (los dos, si tiene dos)', en: 'GND (both, if it has two)'}, '{{gnd}}', '', 'gnd'],
+        ['dht-1', 'LV1 / HV1', {es: '{{dht1}} / DATA del DHT 1', en: '{{dht1}} / DATA of DHT 1'}, '', 'dht1'],
+        ['dht-2', 'LV2 / HV2', {es: '{{dht2}} / DATA del DHT 2', en: '{{dht2}} / DATA of DHT 2'}, '', 'dht2'],
+        ['dht-3', 'LV3 / HV3', {es: '{{dht3}} / DATA del DHT 3', en: '{{dht3}} / DATA of DHT 3'}, '', 'dht3'],
+        ['dht-vcc', {es: 'VCC y GND de cada DHT', en: 'VCC and GND of each DHT'}, {es: '5 V y masa común', en: '5 V and common ground'}, {es: 'LV4 / HV4 quedan libres', en: 'LV4 / HV4 stay free'}, 'v5 gnd'],
+      ],
+      pie: {es: 'Un divisor resistivo no sirve: DATA va en los dos sentidos. DATA del lado del ESP32 nunca tiene que pasar de 3,3 V.', en: 'A resistive divider does not work: DATA goes both ways. DATA on the ESP32 side must never go above 3.3 V.'},
+      masT: {es: 'Patas del DHT y BSS138 armado a mano', en: 'DHT pins and a hand-built BSS138'},
+      mas: {es: '<figure data-fig="dht" data-opc=\'{"claves":["v5","dht1","","gnd"],"pie":"DHT de 4 patas, mirando la rejilla con las patas abajo."}\'></figure><p>En módulos de tres pines y AM2302 cableados, seguí su serigrafía: no adivines por el color ni por el orden.</p><p>El módulo BSS138 suele traer las resistencias. Armado con MOSFET sueltos, cada línea lleva un pull-up a 3V3 del lado LV y otro a 5 V del lado HV, de 4,7-10 kΩ por lado (Nexperia AN10441). Usarlo en el DATA del DHT es elección de este nodo, pendiente de prueba en banco.</p>', en: '<figure data-fig="dht" data-opc=\'{"claves":["v5","dht1","","gnd"],"pie":"4-pin DHT, looking at the grille with the pins down."}\'></figure><p>On three-pin modules and wired AM2302s, follow their silkscreen: do not guess by color or by order.</p><p>The BSS138 module usually includes the resistors. Built with loose MOSFETs, each line takes a pull-up to 3V3 on the LV side and another to 5 V on the HV side, 4.7-10 kΩ per side (Nexperia AN10441). Using it on the DHT DATA line is this node\'s choice, pending a bench test.</p>'}},
+    {id: 'riel', t: {es: 'Divisor del riel de 5 V', en: '5 V rail divider'}, r: 'adc', cols: [{es: 'Resistencia', en: 'Resistor'}, {es: 'Va', en: 'Goes'}, {es: 'Nota', en: 'Note'}], fig: 'divisor',
+      figOpc: {r1: {d: '10 kΩ 1 %', c3: '15 kΩ 1 %'}, r2: '10 kΩ 1 %', adc: {d: 'GPIO35', c3: 'GPIO3'}, v5: {d30: 'VIN', d38: '5V', c3: '5V'}, ve: {d: {es: '2,5 V con 5 V', en: '2.5 V at 5 V'}, c3: {es: '2,0 V con 5 V', en: '2.0 V at 5 V'}}, clave: 'riel'},
+      intro: {es: 'El nodo publica <code>Riel 5V</code> cada 60 s (mediana de 5 lecturas, 2 decimales): así ves si la fuente llega bien al nodo.', en: 'The node publishes <code>Riel 5V</code> every 60 s (median of 5 readings, 2 decimals): that way you see whether the supply reaches the node properly.'},
+      filas: [
+        ['riel-arriba', {d: {es: '10 kΩ 1 % (arriba)', en: '10 kΩ 1 % (top)'}, c3: {es: '15 kΩ 1 % (arriba)', en: '15 kΩ 1 % (top)'}}, {es: 'de {{v5}} a {{riel}}', en: 'from {{v5}} to {{riel}}'}, '', 'riel v5'],
+        ['riel-abajo', {es: '10 kΩ 1 % (abajo)', en: '10 kΩ 1 % (bottom)'}, {es: 'de {{riel}} a {{gnd}}', en: 'from {{riel}} to {{gnd}}'}, '', 'riel gnd'],
+      ],
+      pie: {d: {es: 'Consume ~0,25 mA. <b>No conectes {{riel}} directo al riel.</b> Sin el divisor el pin queda al aire y la lectura no sirve.', en: 'It draws ~0.25 mA. <b>Do not connect {{riel}} straight to the rail.</b> Without the divider the pin floats and the reading is useless.'}, c3: {es: 'El ADC del C3 satura cerca de 2,5 V: por eso arriba van 15 kΩ, y la receta multiplica por 2,5. <b>No conectes {{riel}} directo al riel.</b>', en: 'The C3 ADC saturates near 2.5 V: that is why 15 kΩ goes on top, and the recipe multiplies by 2.5. <b>Do not connect {{riel}} straight to the rail.</b>'}}},
+    {id: 'co2', t: {es: 'Sensor de CO₂ por UART', en: 'CO₂ sensor over UART'}, r: 'uart',
+      filas: [
+        ['co2-tx', {es: 'TX del sensor (MH-Z19 o S8)', en: 'Sensor TX (MH-Z19 or S8)'}, {es: '{{co2tx}} (RX del ESP32)', en: '{{co2tx}} (ESP32 RX)'}, '', 'co2tx'],
+        ['co2-rx', {es: 'RX del sensor', en: 'Sensor RX'}, {es: '{{co2rx}} (TX del ESP32)', en: '{{co2rx}} (ESP32 TX)'}, '', 'co2rx'],
+        ['co2-v5', {es: 'VCC del sensor (5 V)', en: 'Sensor VCC (5 V)'}, '5 V ({{v5}})', '', 'v5'],
+        ['co2-gnd', {es: 'GND del sensor', en: 'Sensor GND'}, '{{gnd}}', '', 'gnd'],
+      ],
+      pie: {es: 'Varios sensores de CO₂ a la vez, cada uno con su entidad: el SCD30 y el SCD40/41 por I²C (direcciones distintas) y un solo sensor por UART, MH-Z19B/C o S8. El UART de los dos trabaja a 3,3 V: va directo al ESP32.', en: 'Several CO₂ sensors at the same time, each with its own entity: the SCD30 and the SCD40/41 over I²C (different addresses) and a single UART sensor, MH-Z19B/C or S8. Both run their UART at 3.3 V: it goes straight to the ESP32.'}},
+    {id: 'buzzer', t: {es: 'Buzzer (opcional)', en: 'Buzzer (optional)'}, r: 'buzz',
+      filas: [
+        ['buzz-pos', {es: '+ del buzzer', en: 'Buzzer +'}, '{{buzzer}}', '', 'buzzer'],
+        ['buzz-neg', {es: '− del buzzer', en: 'Buzzer −'}, '{{gnd}}', '', 'gnd'],
+      ],
+      pie: {es: 'Buzzer activo. El + va al pin y el − a GND.', en: 'Active buzzer. The + goes to the pin and the − to GND.'}},
+    {id: 'cooler', t: {es: 'Cooler del tubo', en: 'Tube cooler'}, r: 'p5',
+      filas: [
+        ['cooler-rojo', {es: 'Rojo del cooler', en: 'Cooler red wire'}, '5 V ({{v5}})', '', 'v5'],
+        ['cooler-negro', {es: 'Negro del cooler', en: 'Cooler black wire'}, '{{gnd}}', '', 'gnd'],
+      ],
+      pie: {es: 'Dos cables, sin tacómetro: si se para, no hay aviso (ver Ante fallas). Mejor de rulemán (<i>ball bearing</i>).', en: 'Two wires, no tachometer: if it stops, there is no warning (see When things fail). Ball bearing is better.'}},
+  ],
+  materiales: [
+    {g: {es: 'Electrónica', en: 'Electronics'}, items: [
+      ['devkit', '1', {d: {es: 'DevKit ESP32-WROOM-32 de 38 o 30 pines', en: 'ESP32-WROOM-32 DevKit, 38 or 30 pins'}, c3: {es: 'ESP32-C3 SuperMini', en: 'ESP32-C3 SuperMini'}},
+        {d: {es: 'con USB, regulador y pin 5V/VIN accesibles. No un WROVER: los DHT usan GPIO16 y 17, que ahí son de la PSRAM. El módulo WROOM suelto no tiene entrada de 5 V.', en: 'with USB, regulator and an accessible 5V/VIN pin. Not a WROVER: the DHTs use GPIO16 and 17, which belong to the PSRAM there. The bare WROOM module has no 5 V input.'}, c3: {es: 'en la instalación de referencia se descartó por la antena; el WROOM-32 es la placa probada.', en: 'in the reference installation it was ruled out because of its antenna; the WROOM-32 is the tested board.'}}],
+      ['cap', '1', {es: 'Capacitor electrolítico de 1000 µF / 10 V o más', en: 'Electrolytic capacitor, 1000 µF / 10 V or more'}, {es: 'entre 5 V y GND, en el nodo', en: 'between 5 V and GND, at the node'}],
+      ['sensores', '—', {es: 'Sensores del catálogo', en: 'Sensors from the catalog'}, {es: 'los que consigas: no hay combinación mínima. Ver Sensores y direcciones.', en: 'whatever you can get: there is no minimum combination. See Sensors and addresses.'}],
+      ['bss', '1', {es: 'Módulo BSS138 bidireccional de 4 canales, con pull-ups', en: '4-channel bidirectional BSS138 module, with pull-ups'}, {es: 'sólo si va algún DHT', en: 'only if there is any DHT'}, true],
+      ['div', '2', {d: {es: 'Resistencias de 10 kΩ 1 %', en: '10 kΩ 1 % resistors'}, c3: {es: 'Resistencias de 15 kΩ y 10 kΩ, 1 %', en: '15 kΩ and 10 kΩ resistors, 1 %'}}, {es: 'divisor del riel', en: 'rail divider'}],
+      ['pull', '2', {es: 'Resistencias de 4,7 kΩ', en: '4.7 kΩ resistors'}, {es: 'pull-ups del I²C, sólo si ningún módulo las trae', en: 'I²C pull-ups, only if no module carries them'}, true],
+      ['co2', '1', {es: 'Sensor de CO₂: SCD30, SCD40/41, MH-Z19B/C o S8', en: 'CO₂ sensor: SCD30, SCD40/41, MH-Z19B/C or S8'}, {es: 'sólo si medís CO₂; podés sumar varios, cada uno con su entidad. El SCD va por I²C; el MH-Z19 y el S8, por UART a 5 V', en: 'only if you measure CO₂; you can add several, each with its own entity. The SCD goes over I²C; the MH-Z19 and S8 over UART at 5 V'}, true],
+      ['buzz', '1', {es: 'Buzzer activo', en: 'Active buzzer'}, {es: 'opcional: sólo si querés aviso sonoro', en: 'optional: only if you want an audible alert'}, true],
+    ]},
+    {g: {es: 'Tubo, cables y caja', en: 'Tube, cables and box'}, items: [
+      ['tubo', '1', {es: 'Tubo de PVC de 40 mm', en: '40 mm PVC tube'}, {es: 'si lo armás en tubo: adentro quedan 34-36 mm, medí que entre el devkit con los Dupont antes de cortar', en: 'if you build it in a tube: 34-36 mm are left inside, check that the devkit with the Dupont headers fits before cutting'}, true],
+      ['cooler', '1', {es: 'Cooler de 5 V de 30×30×10 mm', en: '5 V cooler, 30×30×10 mm'}, {es: 'mejor de rulemán: uno de buje con eje vertical, 24/7, dura 1-2 años', en: 'ball bearing is better: a sleeve bearing on a vertical axis, 24/7, lasts 1-2 years'}],
+      ['utp', '—', {es: 'Hilos sueltos de cable UTP', en: 'Loose wires from a UTP cable'}, {es: 'para los puentes y las conexiones cortas: se sueldan sin pelar. Sólo los hilos que hacen falta', en: 'for jumpers and short connections: they solder without stripping. Only the wires you need'}],
+      ['fichas', '3', {es: 'Conectores distintos: PWR (5V/GND), I²C (3V3/GND/SDA/SCL) y DHT (5V/DATA/GND)', en: 'Different connectors: PWR (5V/GND), I²C (3V3/GND/SDA/SCL) and DHT (5V/DATA/GND)'}, {es: 'con el orden escrito en la caja y en los dos extremos: nunca la misma ficha para I²C y DHT', en: 'with the order written on the box and on both ends: never the same plug for I²C and DHT'}],
+      ['caja', '1', {es: 'Alivio de tracción y etiqueta', en: 'Strain relief and label'}, {es: 'acceso al USB y a BOOT/EN, la antena lejos del metal; en la etiqueta, el nombre de red, el nombre en el master, la fecha y los puertos ocupados', en: 'access to USB and BOOT/EN, the antenna away from metal; on the label, the network name, the name in the master, the date and the ports in use'}],
+    ]},
+  ],
+  grabar: [
+    {t: {es: 'Validar y compilar, una vez para todos', en: 'Validate and compile, once for all of them'},
+      p: {es: 'El componente usa una interfaz interna de ESPHome: cambiar de versión obliga a repetir las pruebas. <code>validar</code> no muestra las claves.', en: 'The component uses an internal ESPHome interface: changing versions means repeating the tests. <code>validar</code> does not show the passwords.'},
+      cmd: {d: ["& '.\\Nodos\\Clima\\clima.ps1' validar", "& '.\\Nodos\\Clima\\clima.ps1' compilar"],
+        c3: ["& '.\\Nodos\\Clima\\clima.ps1' validar -C3", "& '.\\Nodos\\Clima\\clima.ps1' compilar -C3"]},
+      bien: {es: 'termina sin errores y deja el binario para todos los Clima.', en: 'it ends without errors and leaves the binary for all the Climate sensors.'}},
+    {t: {d: {es: 'Primera carga por USB, con <span class="boot">BOOT</span> apretado', en: 'First upload over USB, with <span class="boot">BOOT</span> held'}, c3: {es: 'Primera carga por USB, en modo descarga', en: 'First upload over USB, in download mode'}},
+      p: {d: {es: 'Con la fuente de 5 V desconectada. Mantené BOOT apretado mientras dice <code>Connecting...</code>: muchas devkit no entran solas en modo descarga.', en: 'With the 5 V supply disconnected. Hold BOOT while it says <code>Connecting...</code>: many devkits do not enter download mode by themselves.'},
+        c3: {es: 'Con la fuente de 5 V desconectada. Mantené <span class="boot">BOOT</span>, tocá <span class="boot">RST</span> y soltá BOOT.', en: 'With the 5 V supply disconnected. Hold <span class="boot">BOOT</span>, tap <span class="boot">RST</span> and release BOOT.'}},
+      cmd: {d: "& '.\\Nodos\\Clima\\clima.ps1' flashear -Dispositivo {COM}", c3: "& '.\\Nodos\\Clima\\clima.ps1' flashear -C3 -Dispositivo {COM}"},
+      bien: {es: 'graba y arranca. <code>flashear</code> carga la compilación existente: no cambia pines, nombre ni catálogo.', en: 'it flashes and boots. <code>flashear</code> uploads the existing build: it does not change pins, name or catalog.'},
+      masT: {es: '¿No conecta?', en: 'Does not connect?'}, mas: {es: 'Mirá <a href="#p-boot">esptool no conecta</a> y <a href="#p-puerto">no aparece el puerto</a> en Problemas.', en: 'See <a href="#p-boot">esptool does not connect</a> and <a href="#p-puerto">the port does not show up</a> in Problems.'}},
+    {t: {es: 'Las siguientes, por WiFi (OTA)', en: 'The next ones, over WiFi (OTA)'},
+      cmd: {d: "& '.\\Nodos\\Clima\\clima.ps1' flashear -Dispositivo {IP}", c3: "& '.\\Nodos\\Clima\\clima.ps1' flashear -C3 -Dispositivo {IP}"},
+      p: {es: 'Con la IP del nodo o su nombre <code>.local</code>.', en: 'With the node IP or its <code>.local</code> name.'}},
+    {t: {es: 'Ver las lecturas', en: 'See the readings'},
+      cmd: {d: "& '.\\Nodos\\Clima\\clima.ps1' logs -Dispositivo {COM}", c3: "& '.\\Nodos\\Clima\\clima.ps1' logs -C3 -Dispositivo {COM}"},
+      bien: {es: 'al arrancar, el log lista el bus: <code>Results from bus scan:</code> y una línea <code>Found device at address 0x44</code> por cada sensor I²C que contesta. Ctrl+C sale del log.', en: 'at boot, the log lists the bus: <code>Results from bus scan:</code> and one line <code>Found device at address 0x44</code> for each I²C sensor that answers. Ctrl+C leaves the log.'}},
+    {t: {es: 'Dar de alta en el master', en: 'Add it to the master'},
+      p: {es: 'En Equipos, confirmá <code>cp-clima-…</code> y dale cuarto y nombre corto (<code>clima1</code>). El master agrega solo las señales observadas, también las de sensores que agregues después, y no asigna roles. Qué señal usa cada control se elige en Control › Ambiente. A un BH1750, rol <b>Sensor de luz</b> sólo si lo querés usar.', en: 'In Equipos, confirm <code>cp-clima-…</code> and give it a room and a short name (<code>clima1</code>). The master adds the observed signals by itself, also those of sensors you add later, and assigns no roles. Which signal each control uses is chosen in Control › Ambiente. Give a BH1750 the <b>Sensor de luz</b> role only if you want to use it.'},
+      bien: {es: 'la tarjeta deja de estar en Nuevo y aparecen las lecturas del nodo.', en: 'the card leaves Nuevo and the node readings show up.'}},
+  ],
+  banco: [
+    {id: 'tension', t: {es: 'Con su fuente', en: 'On its supply'}, hacer: {es: 'Encendé con la fuente que va a quedar y medí con el tester entre 5V y GND de la placa, con la WiFi andando. Cuenta la tensión ahí, no en la salida de la fuente.', en: 'Power it from the supply that will stay and measure with the multimeter between 5V and GND on the board, with WiFi running. What counts is the voltage there, not at the supply output.'}, bien: {es: 'cerca de 5 V y estable. Debajo de ~4,3 V el regulador de la placa deja de regular.', en: 'close to 5 V and steady. Below ~4.3 V the board regulator stops regulating.'}, si: {es: 'medí también en la salida de la fuente: si ahí da bien y en la placa no, el problema está en el cable o en una unión floja.', en: 'also measure at the supply output: if it is fine there and not on the board, the problem is the cable or a loose joint.'}, ver: 'riel'},
+    {id: 'sensores', t: {es: 'Cada sensor', en: 'Each sensor'}, hacer: {es: 'Con el log abierto (paso «Ver las lecturas») o la web del nodo, buscá todos los sensores que soldaste.', en: 'With the log open (step «See the readings») or the node web, look for every sensor you soldered.'}, bien: {es: 'una línea <code>Found device at address…</code> por cada sensor I²C y lecturas de cada uno. Si pusiste un DHT por el BSS138, DATA del lado del ESP32 marca 3,3 V, nunca 5 V.', en: 'one <code>Found device at address…</code> line for each I²C sensor and readings from each one. If you fitted a DHT through the BSS138, DATA on the ESP32 side reads 3.3 V, never 5 V.'}, si: {es: 'si un sensor no aparece en el log, revisá SDA y SCL, su dirección y que lo hayas conectado con el nodo apagado.', en: 'if a sensor does not show up in the log, check SDA and SCL, its address and that you connected it with the node off.'}, ver: 'i2c'},
+    {id: 'master', t: {es: 'En el master', en: 'In the master'}, hacer: {es: 'Con el nodo ya dado de alta, mirá su tarjeta en Equipos.', en: 'With the node already added, look at its card in Equipos.'}, bien: {es: 'una lectura por cada sensor, actualizándose sola. Si falta uno, mirá Problemas.', en: 'one reading for each sensor, updating by itself. If one is missing, look at Problems.'}, si: {es: 'si el nodo no está en Equipos, mirá que esté en la misma red que el master; si falta una lectura, es ese sensor.', en: 'if the node is not in Equipos, check that it is on the same network as the master; if one reading is missing, it is that sensor.'}, ver: 'master'},
+  ],
+  fallas: [
+    [{es: 'Un sensor deja de contestar', en: 'A sensor stops answering'}, {es: 'publica NA a los 15 s (I²C) o 30 s (DHT); no sostiene el último valor', en: 'it publishes NA after 15 s (I²C) or 30 s (DHT); it does not hold the last value'}, {es: 'la entidad muestra NA; si el sensor vuelve, actualiza la misma', en: 'the entity shows NA; if the sensor comes back, it updates the same one'}],
+    [{es: 'Un sensor falta desde el arranque', en: 'A sensor is missing from boot'}, {es: 'no crea su entidad', en: 'it does not create its entity'}, {es: 'en el master la lectura vence a los 180 s; el vínculo queda. Se retira desde Equipos si la baja es definitiva', en: 'in the master the reading expires after 180 s; the link stays. Remove it from Equipos if it is gone for good'}],
+    [{es: 'El nodo se queda sin energía o se cuelga', en: 'The node loses power or hangs'}, '—', {es: 'todas sus lecturas vencen en el master a los 180 s', en: 'all its readings expire in the master after 180 s'}],
+    [{es: 'El cooler se para', en: 'The cooler stops'}, {es: '<b>no avisa</b>: tiene 2 cables, sin tacómetro', en: '<b>no warning</b>: it has 2 wires, no tachometer'}, {es: 'el SHT mide el calor del ESP32 y parece que «el cuarto subió 1-2 °C». Se ve comparando contra los otros Clima', en: 'the SHT measures the ESP32 heat and it looks like «the room went up 1-2 °C». You see it by comparing against the other Climate sensors'}, 'v5'],
+    [{es: 'El riel baja', en: 'The rail drops'}, {es: 'publica <code>Riel 5V</code> cada 60 s', en: 'it publishes <code>Riel 5V</code> every 60 s'}, {es: 'bajo ~4,3 V el regulador del devkit deja de regular', en: 'below ~4.3 V the devkit regulator stops regulating'}, 'riel'],
+    [{es: 'Dos sensores no coinciden', en: 'Two sensors disagree'}, {es: 'publica los dos', en: 'it publishes both'}, {es: 'cuál tiene razón lo dice la prueba de la sal (Cómo se comporta)', en: 'which one is right is told by the salt test (How it behaves)'}],
+    [{es: 'Un sensor de CO₂ por UART no publica', en: 'A UART CO₂ sensor does not publish'}, {es: 'su entidad queda en NA; el resto del nodo sigue', en: 'its entity stays NA; the rest of the node keeps going'}, {es: 'TX y RX cruzados (el TX del sensor va a {{co2tx}}), o el sensor sin 5 V. No conectes el TX de un sensor de 5 V directo a un pin del ESP32 sin medir antes.', en: 'TX and RX swapped (the sensor TX goes to {{co2tx}}), or the sensor without 5 V. Do not connect a 5 V sensor TX straight to an ESP32 pin without measuring first.'}, 'co2tx'],
+  ],
+  problemas: [
+    {id: 'i2c', e: 'Sensores', s: {es: 'Un sensor I²C no aparece', en: 'An I²C sensor does not show up'},
+      p: {es: 'Reiniciá el nodo con el log abierto (paso «Ver las lecturas»). Debajo de <code>Results from bus scan:</code> aparece una línea por cada dirección que contesta. Si la del sensor está pero no hay entidad, el nodo no lo reconoció; si no está, es cableado o dirección.', en: 'Restart the node with the log open (step «See the readings»). Under <code>Results from bus scan:</code> there is one line for each address that answers. If the sensor address is there but there is no entity, the node did not recognize it; if it is not there, it is wiring or address.'},
+      c: [[{es: 'Lo conectaste con el nodo andando: el I²C se detecta sólo al arrancar', en: 'You connected it with the node running: I²C is only detected at boot'}, {es: 'apagá, conectá y volvé a encender.', en: 'power off, connect and power on again.'}],
+        [{es: 'SDA y SCL cruzados, o un cable flojo', en: 'SDA and SCL swapped, or a loose wire'}, {es: 'SDA va a {{sda}} y SCL a {{scl}}. Si el log dice <code>SDA is held low</code> o <code>SCL is held low</code>, hay un corto a GND o un sensor trabado en el bus.', en: 'SDA goes to {{sda}} and SCL to {{scl}}. If the log says <code>SDA is held low</code> or <code>SCL is held low</code>, there is a short to GND or a sensor stuck on the bus.'}],
+        [{es: 'Dos sensores en la misma dirección', en: 'Two sensors at the same address'}, {es: 'cambiá la dirección de uno (Sensores y direcciones) o pasalo a otro nodo: no hay multiplexor.', en: 'change the address of one (Sensors and addresses) or move it to another node: there is no multiplexer.'}],
+        [{es: 'Sin pull-ups, o demasiadas en paralelo', en: 'No pull-ups, or too many in parallel'}, {es: 'una sola pareja de 4,7 kΩ si ningún módulo trae; con muchos módulos, mirá el equivalente en el planificador.', en: 'a single 4.7 kΩ pair if no module has them; with many modules, check the equivalent in the planner.'}],
+        [{es: 'El módulo no es lo que dice: un clon distinto, o un BMP280 vendido como BME280', en: 'The module is not what it says: a different clone, or a BMP280 sold as a BME280'}, {es: 'un SHT se valida por sus respuestas y su CRC; el BMP280 no mide humedad y no se acepta como BME280.', en: 'an SHT is validated by its answers and its CRC; the BMP280 does not measure humidity and is not accepted as a BME280.'}]]},
+    {id: 'na', e: 'Sensores', s: {es: 'Una lectura pasa a NA', en: 'A reading turns NA'},
+      p: {es: 'Mirá el conector de ese sensor: un Dupont flojo es lo más común.', en: 'Check that sensor\'s connector: a loose Dupont is the most common cause.'},
+      c: [[{es: 'El sensor dejó de contestar: 15 s sin respuesta en I²C, 30 s en un DHT', en: 'The sensor stopped answering: 15 s without an answer on I²C, 30 s on a DHT'}, {es: 'revisá el cable; cuando vuelve, actualiza la misma entidad.', en: 'check the wire; when it comes back, it updates the same entity.'}],
+        [{es: 'El bus I²C es largo o pasa cerca de cables de potencia', en: 'The I²C bus is long or runs near power cables'}, {es: 'cables cortos (~30 cm) y SDA/SCL lejos de los 220 V.', en: 'short wires (~30 cm) and SDA/SCL away from the 220 V.'}]]},
+    {id: 'dht', e: 'Sensores', s: {es: 'Un DHT no lee', en: 'A DHT does not read'},
+      p: {es: 'Medí DATA del lado del ESP32 con el tester: en reposo tiene que estar en 3,3 V.', en: 'Measure DATA on the ESP32 side with the meter: at rest it must be at 3.3 V.'},
+      c: [[{es: 'DATA va directo al ESP32, sin pasar por el BSS138', en: 'DATA goes straight to the ESP32, without going through the BSS138'}, {es: 'va por LV y HV del BSS138: el DHT trabaja a 5 V.', en: 'it goes through LV and HV of the BSS138: the DHT works at 5 V.'}],
+        [{es: 'LV y HV invertidos, o el BSS138 sin alimentar de un lado', en: 'LV and HV swapped, or the BSS138 unpowered on one side'}, {es: 'LV a {{v33}}, HV a 5 V y la masa común.', en: 'LV to {{v33}}, HV to 5 V, and common ground.'}],
+        [{es: 'Pata equivocada', en: 'Wrong pin'}, {es: 'DHT de 4 patas, mirando la rejilla con las patas abajo: 1 VCC, 2 DATA, 3 NC, 4 GND. En módulos de 3 pines, seguí su serigrafía.', en: '4-pin DHT, looking at the grille with the pins down: 1 VCC, 2 DATA, 3 NC, 4 GND. On 3-pin modules, follow their silkscreen.'}],
+        [{es: 'Es un DHT11 recién conectado', en: 'It is a freshly connected DHT11'}, {es: 'el primer dato puede tardar dos ciclos.', en: 'the first value can take two cycles.'}]]},
+    {id: 'discrepan', e: 'Sensores', s: {es: 'Dos sensores del mismo Clima no coinciden', en: 'Two sensors of the same Climate sensor disagree'},
+      p: {es: 'Prueba de la sal: frasco hermético con sal fina apenas húmeda, 8-12 h con los sensores adentro.', en: 'Salt test: an airtight jar with barely moist fine salt, 8-12 h with the sensors inside.'},
+      c: [[{es: 'Uno de los dos deriva en humedad', en: 'One of the two drifts in humidity'}, {es: 'la sal da 75,3 % HR entre 20 y 25 °C: la diferencia con eso es el error de cada uno.', en: 'the salt gives 75.3 % RH between 20 and 25 °C: the difference from that is each one\'s error.'}],
+        [{es: 'Discrepan en temperatura', en: 'They disagree on temperature'}, {es: 'los SHT casi no derivan: si dos coinciden dentro de ±0,3 °C, confiá en ellos y mirá el tercero.', en: 'SHTs barely drift: if two agree within ±0.3 °C, trust them and look at the third.'}]]},
+    {id: 'riel5', e: 'Alimentación', s: {es: '<code>Riel 5V</code> marca cualquier cosa', en: '<code>Riel 5V</code> reads nonsense'},
+      p: {d: {es: 'Medí con el tester el punto medio del divisor: con el riel en 5 V tiene que dar 2,5 V.', en: 'Measure the divider midpoint with the meter: with the rail at 5 V it must read 2.5 V.'}, c3: {es: 'Medí con el tester el punto medio del divisor: con el riel en 5 V tiene que dar 2,0 V.', en: 'Measure the divider midpoint with the meter: with the rail at 5 V it must read 2.0 V.'}},
+      c: [[{es: 'Falta el divisor o una resistencia está suelta', en: 'The divider is missing or a resistor is loose'}, {es: '{{riel}} queda al aire y lee ruido.', en: '{{riel}} floats and reads noise.'}],
+        [{es: 'Resistencias de otro valor', en: 'Resistors of another value'}, {d: {es: 'van dos de 10 kΩ 1 %.', en: 'it takes two 10 kΩ 1 %.'}, c3: {es: 'van 15 kΩ arriba y 10 kΩ abajo, 1 %.', en: 'it takes 15 kΩ on top and 10 kΩ at the bottom, 1 %.'}}]]},
+    {id: 'caliente', e: 'Montaje', s: {es: 'Un Clima mide 1-2 °C más que los otros', en: 'One Climate sensor reads 1-2 °C above the others'},
+      p: {es: 'Mirá si el cooler gira.', en: 'Check whether the cooler spins.'},
+      c: [[{es: 'El cooler se paró: el SHT mide el calor del ESP32', en: 'The cooler stopped: the SHT measures the ESP32 heat'}, {es: 'cambialo. Uno de buje con eje vertical dura 1-2 años; mejor de rulemán.', en: 'replace it. A sleeve bearing on a vertical axis lasts 1-2 years; ball bearing is better.'}],
+        [{es: 'El sensor está pegado a la placa o arriba del ESP32', en: 'The sensor is stuck to the board or above the ESP32'}, {es: 'va abajo, colgado 3-5 cm de su cable, primero en el camino del aire.', en: 'it goes below, hanging 3-5 cm from its cable, first in the airflow.'}],
+        [{es: 'Las lámparas calientan el tubo', en: 'The lamps heat the tube'}, {es: 'tubo blanco, o gris forrado con cinta de aluminio.', en: 'white tube, or gray wrapped in aluminum tape.'}]]},
+    {id: 'co2', e: 'Sensores', s: {es: 'Calibrar CO2 no se acepta', en: 'Calibrar CO2 is not accepted'},
+      p: {es: 'El nodo sólo calibra al aire libre. Mirá la lectura de CO₂ antes de pedirlo.', en: 'The node only calibrates in open air. Check the CO₂ reading before asking for it.'},
+      c: [[{es: 'El aire no está entre 350 y 550 ppm, o no se estabiliza', en: 'The air is not between 350 and 550 ppm, or does not settle'}, {es: 'llevalo a aire libre y esperá 3 minutos estable ±50 ppm (20 con MH-Z19). Si no cumple, el nodo la rechaza.', en: 'take it to open air and wait 3 minutes stable within ±50 ppm (20 with MH-Z19). If it does not meet this, the node rejects it.'}],
+        [{es: 'No sabés si la calibración quedó', en: 'You do not know if the calibration stuck'}, {es: 'mirá <b>Calibracion CO2</b>: muestra el resultado de la última.', en: 'check <b>Calibracion CO2</b>: it shows the result of the last one.'}]]},
+    {id: 'alarma', e: 'Sensores', s: {es: 'Suena el buzzer de CO₂', en: 'The CO₂ buzzer sounds'},
+      p: {es: 'Mirá la entidad <b>Alarma CO2</b> y la lectura de CO₂ del nodo.', en: 'Check the <b>Alarma CO2</b> entity and the node CO₂ reading.'},
+      c: [[{es: 'La lectura llegó a 5000 ppm o más', en: 'The reading reached 5000 ppm or more'}, {es: 'ventilá el lugar. La alarma se apaga por debajo de 4000 ppm, no antes.', en: 'ventilate the room. The alarm turns off below 4000 ppm, not before.'}]]},
+  ],
+  pendiente: [
+    [{es: 'Primera prueba en placa con sensores reales', en: 'First test on a board with real sensors'}, {es: 'sin hacer', en: 'not done'}],
+    [{es: 'Medir el tubo por dentro: que entre el devkit con los Dupont', en: 'Measure the tube inside: the devkit with the Dupont headers must fit'}, ''],
+    [{es: 'Calentamiento real del ESP32 sobre el SHT con el cooler andando (estimado ~0,9 °C si estuviera aguas arriba)', en: 'Real ESP32 heating on the SHT with the cooler running (estimated ~0.9 °C if it were upstream)'}, {es: 'sin medir', en: 'not measured'}],
+    [{es: 'Corriente real del cooler y tensión en el nodo con WiFi activo', en: 'Real cooler current and voltage at the node with WiFi active'}, {es: 'sin medir', en: 'not measured'}],
+    [{es: 'Prueba de la sal con los SHT30 y SHT31', en: 'Salt test with the SHT30 and SHT31'}, {es: 'sin hacer', en: 'not done'}],
+    [{es: 'Primera prueba de CO₂ en placa con un sensor real (SCD y MH-Z19 o S8)', en: 'First CO₂ test on a board with a real sensor (SCD and MH-Z19 or S8)'}, {es: 'no probado en placa', en: 'not tested on a board'}],
+    [{es: 'BSS138 con DHT a 5 V, eléctricamente en banco', en: 'BSS138 with DHT at 5 V, electrically on the bench'}, {es: 'sin probar', en: 'untested'}],
+    [{es: 'Comparación automática de deriva entre sensores del mismo cuarto', en: 'Automatic drift comparison between sensors of the same room'}, {es: 'propuesta', en: 'proposal'}],
+  ],
+};
+/*MOTOR*/
+
+// Planificador de direcciones I²C: no cambia el firmware (el nodo detecta solo); sirve para planear antes de soldar.
+CP.widget('i2c', el => {
+  const {h, LN, L} = CP;
+  const hex = a => '0x' + a.toString(16).toUpperCase().padStart(2, '0');
+  const DE_FABRICA = L('viene así de fábrica: la referencia completa del chip lo dice. La mayoría de los módulos vienen en 0x44',
+    'set at the factory: the full chip part number tells which. Most modules come at 0x44');
+  const A_GND = L('ADDR a GND (muchos módulos ya lo traen así)', 'ADDR to GND (many modules already come like that)'), A_3V3 = L('ADDR a 3V3', 'ADDR to 3V3');
+  const FAM = {   // n: la familia; c: corta, para las ranuras del bus
+    sht3x: {n: 'SHT30/31/35', c: 'SHT3x', d: [0x44, 0x45], como: {0x44: A_GND, 0x45: A_3V3}, datos: ['temp', 'rh']},
+    sht4x: {n: 'SHT40/41/45', c: 'SHT4x', d: [0x44, 0x45, 0x46], fija: true, como: {0x44: DE_FABRICA, 0x45: DE_FABRICA, 0x46: DE_FABRICA}, datos: ['temp', 'rh']},
+    ahtx: {n: 'AHT10/20', c: 'AHT', d: [0x38], como: {0x38: L('fija: entra uno solo por bus', 'fixed: only one fits per bus')}, datos: ['temp', 'rh']},
+    ht21: {n: 'HTU21D/Si7021/SHT21', c: 'HTU21', d: [0x40], como: {0x40: L('fija: entra uno solo entre estos tres', 'fixed: only one of these three fits')}, datos: ['temp', 'rh']},
+    bme280: {n: 'BME280', c: 'BME280', d: [0x76, 0x77], como: {0x76: L('SDO a GND; CSB a 3V3', 'SDO to GND; CSB to 3V3'), 0x77: L('SDO a 3V3; CSB a 3V3', 'SDO to 3V3; CSB to 3V3')},
+      datos: ['temp', 'rh', 'pressure']},
+    bh1750: {n: 'BH1750', c: 'BH1750', d: [0x23, 0x5C], como: {0x23: A_GND, 0x5C: A_3V3}, datos: ['lux']},
+    scd30: {n: 'SCD30', c: 'SCD30', d: [0x61], fija: true, como: {0x61: DE_FABRICA}, datos: ['co2', 'temp', 'rh']},
+    scd4x: {n: 'SCD40/41', c: 'SCD4x', d: [0x62], fija: true, como: {0x62: DE_FABRICA}, datos: ['co2', 'temp', 'rh']},
+  };
+  const RANURAS = [0x23, 0x38, 0x40, 0x44, 0x45, 0x46, 0x5C, 0x61, 0x62, 0x76, 0x77];
+  const st = Object.assign({nodo: 'clima1', sens: [], dht: ['', '', ''], pull: 10}, LN.get('i2c', {}));
+  st.sens = st.sens.filter(x => FAM[x.f]);
+  const guardar = () => LN.set('i2c', st);
+  el.innerHTML = `<h3>${L('Planificador de direcciones', 'Address planner')}</h3>
+<p class="lead">${L('Agregá los sensores que vas a conectar. Te dice cómo poner cada dirección, avisa si dos chocan y arma las claves que vas a ver en el master. No cambia nada del nodo: él detecta solo lo que contesta.',
+    'Add the sensors you are going to connect. It tells you how to set each address, warns if two clash and builds the keys you will see in the master. It changes nothing on the node: the node detects whatever answers by itself.')}</p>
+<div class="campos"><label>${L('Nombre del nodo en el master', 'Node name in the master')}<input type="text" data-p="nodo" spellcheck="false"></label></div>
+<div class="agregar"><span>${L('Agregar:', 'Add:')}</span></div><div class="sensores"></div><div class="bus" aria-label="${L('Direcciones del bus', 'Bus addresses')}"></div><p class="veredicto" data-p="ver"></p>
+<h4>${L('Puertos DHT', 'DHT ports')}</h4><div class="dht"></div>
+<h4>${L('Pull-ups del bus', 'Bus pull-ups')}</h4><div class="campos"><label>${L('Cada módulo trae (kΩ, 0 si no trae)', 'Each module carries (kΩ, 0 if none)')}<input type="number" data-p="pull" min="0" max="100" step="0.1"></label><div class="res"><div data-p="pullc"><dt>${L('Equivalente en SDA y en SCL', 'Equivalent on SDA and SCL')}</dt><dd data-p="pullv"></dd></div></div></div><p class="veredicto" data-p="pullver"></p>
+<div class="salida"><h4>${L('Claves en el master', 'Keys in the master')} <button type="button" class="boton chico" data-p="copiar">${L('Copiar', 'Copy')}</button></h4><pre data-p="claves"></pre></div>`;
+  const bc = el.querySelector('[data-p=copiar]');
+  bc.addEventListener('click', () => CP.copiar(el.querySelector('[data-p=claves]').textContent, bc));
+  const ag = el.querySelector('.agregar');
+  for (const [f, d] of Object.entries(FAM)) ag.append(h('button', {type: 'button', class: 'boton chico', text: '+ ' + d.n, onclick: () => {
+    const usadas = new Set(st.sens.map(x => x.a));
+    st.sens.push({f, a: d.d.find(a => !usadas.has(a)) ?? d.d[0]});
+    guardar(); pintar();
+  }}));
+  const nodo = el.querySelector('[data-p=nodo]'), pull = el.querySelector('[data-p=pull]');
+  nodo.value = st.nodo; pull.value = st.pull;
+  nodo.addEventListener('input', () => { st.nodo = nodo.value.trim() || 'clima1'; guardar(); pintar(); });
+  pull.addEventListener('input', () => { st.pull = parseFloat(pull.value) || 0; guardar(); pintar(); });
+  const dhtBox = el.querySelector('.dht');
+  ['dht1', 'dht2', 'dht3'].forEach((k, i) => {
+    const s = h('select', {'data-i': i}, h('option', {value: '', text: L('vacío', 'empty')}), h('option', {value: 'dht22', text: 'DHT22 (AM2302)'}), h('option', {value: 'dht11', text: 'DHT11'}));
+    s.value = st.dht[i] || '';
+    s.addEventListener('change', () => { st.dht[i] = s.value; guardar(); pintar(); });
+    dhtBox.append(h('label', {'data-k': k}, h('span', {html: `DHT ${i + 1} · ` + CP.fmt(`{{${k}}}`)}), s));
+  });
+  function pintar() {
+    const lista = el.querySelector('.sensores');
+    lista.innerHTML = '';
+    const cuenta = {};
+    for (const x of st.sens) cuenta[x.a] = (cuenta[x.a] || 0) + 1;
+    if (!st.sens.length) lista.append(h('p', {class: 'vacio-p', text: L('Todavía no agregaste sensores I²C.', 'You have not added any I²C sensors yet.')}));
+    st.sens.forEach((x, i) => {
+      const F = FAM[x.f], choca = cuenta[x.a] > 1, slot = `${x.f}_${x.a.toString(16).padStart(2, '0')}`;
+      const sel = h('select', {'aria-label': L('Dirección', 'Address')}, F.d.map(a => h('option', {value: a, text: hex(a)})));
+      sel.value = x.a;
+      sel.disabled = F.d.length === 1;
+      sel.addEventListener('change', () => { x.a = +sel.value; guardar(); pintar(); });
+      lista.append(h('div', {class: 'sensor' + (choca ? ' choca' : ''), 'data-k': 'sda scl'},
+        h('span', {class: 'n', text: F.n}), sel,
+        h('button', {type: 'button', text: '×', 'aria-label': L('Quitar', 'Remove'), onclick: () => { st.sens.splice(i, 1); guardar(); pintar(); }}),
+        h('span', {class: 'como', html: `<b>${hex(x.a)}:</b> ${F.como[x.a]}${choca ? ` · <b style="color:var(--danger)">${L('choca con otro sensor en la misma dirección', 'clashes with another sensor at the same address')}</b>` : ''}`}),
+        h('span', {class: 'claves', text: F.datos.map(d => `${st.nodo}/${slot}/${d}`).join(' · ')})));
+    });
+    const bus = el.querySelector('.bus');
+    bus.innerHTML = '';
+    for (const a of RANURAS) {
+      const quien = st.sens.filter(x => x.a === a).map(x => FAM[x.f].c);
+      bus.append(h('div', {class: 'ranura' + (quien.length > 1 ? ' choca' : quien.length ? ' usada' : ''), html: `${hex(a)}<b>${quien.length ? quien.join(' + ') : L('libre', 'free')}</b>`}));
+    }
+    const choques = Object.entries(cuenta).filter(([, c]) => c > 1).map(([a]) => hex(+a));
+    el.querySelector('[data-p=ver]').innerHTML = choques.length
+      ? L(`<b style="color:var(--danger)">Choque en ${choques.join(', ')}.</b> Dos sensores no pueden compartir dirección y no hay multiplexor: cambiá la dirección de uno, usá otra familia o pasalo a otro nodo.`,
+        `<b style="color:var(--danger)">Clash at ${choques.join(', ')}.</b> Two sensors cannot share an address and there is no multiplexer: change the address of one, use another family or move it to another node.`)
+      : st.sens.length ? L('<b style="color:var(--accent)">Sin choques.</b> Poné cada dirección como dice su tarjeta antes de soldar.',
+        '<b style="color:var(--accent)">No clashes.</b> Set each address as its card says before soldering.') : '';
+    // pull-ups: cada módulo con su pareja, en paralelo
+    const n = st.sens.length, R0 = st.pull, eq = n && R0 ? R0 / n : 0;
+    const pv = el.querySelector('[data-p=pullv]'), pc = el.querySelector('[data-p=pullc]'), pver = el.querySelector('[data-p=pullver]');
+    pv.textContent = !n ? '—' : R0 ? eq.toLocaleString(L('es-AR', 'en-US'), {maximumFractionDigits: 2}) + ' kΩ' : L('sin pull-ups', 'no pull-ups');
+    const cls = !n ? '' : !R0 ? 'justo' : eq < 1 ? 'mal' : eq < 1.8 ? 'justo' : 'bien';
+    pc.className = cls;
+    pver.innerHTML = !n ? '' : !R0 ? L('Si ningún módulo trae, agregá una de 4,7 kΩ de SDA a 3V3 y otra de SCL a 3V3.', 'If no module carries them, add one 4.7 kΩ from SDA to 3V3 and another from SCL to 3V3.')
+      : eq < 1 ? L('<b>Demasiadas en paralelo:</b> con 3,3 V el mínimo razonable ronda 1 kΩ (3 mA por línea). Sacá las resistencias de algunos módulos.',
+        '<b>Too many in parallel:</b> at 3.3 V the sensible minimum is around 1 kΩ (3 mA per line). Remove the resistors from some modules.')
+        : eq < 1.8 ? L('En el límite: anda a 50 kHz, pero no sumes más módulos con pull-up.', 'Borderline: it works at 50 kHz, but do not add more modules with pull-ups.')
+          : L('Bien para un bus corto a 50 kHz.', 'Fine for a short bus at 50 kHz.');
+    const claves = [];
+    for (const x of st.sens) { const slot = `${x.f}_${x.a.toString(16).padStart(2, '0')}`; for (const d of FAM[x.f].datos) claves.push(`${st.nodo}/${slot}/${d}`); }
+    st.dht.forEach((m, i) => { if (m) claves.push(`${st.nodo}/dht_${i + 1}/temp`, `${st.nodo}/dht_${i + 1}/rh`); });
+    claves.push(`${st.nodo} · Riel 5V (${L('siempre', 'always')})`);
+    el.querySelector('[data-p=claves]').textContent = claves.join('\n');
+    CP.indexar();
+  }
+  pintar();
+});
+</script>

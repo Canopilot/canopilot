@@ -1,0 +1,161 @@
+#pragma once
+
+#include <array>
+#include <cstdint>
+#include <functional>
+#include "esphome/core/component.h"
+#include "esphome/core/gpio.h"
+#include "esphome/core/preferences.h"
+
+namespace esphome::cp_relay {
+class Relay;
+inline std::array<Relay *, 12> relays{};
+inline uint8_t selected_port = 7;
+inline bool port_loaded = false;
+inline ESPPreferenceObject port_preference;
+
+inline uint8_t valve_port() {
+  if (!port_loaded) {
+    port_preference = global_preferences->make_preference<uint8_t>(0x43505200u);
+    uint8_t saved;
+    if (port_preference.load(&saved) && saved >= 1 && saved <= relays.size() && relays[saved - 1])
+      selected_port = saved;
+    port_loaded = true;
+  }
+  return selected_port;
+}
+
+class Relay : public Component {
+ public:
+  void set_channel(uint8_t channel) { channel_ = channel; relays[channel - 1] = this; }
+  void set_pin(GPIOPin *pin) { pin_ = pin; }
+  void set_default_nc(bool nc) { nc_ = nc; }
+  // Puerto de fábrica de la válvula (CH7 si ninguna salida lo pide): una placa con menos canales elige uno propio.
+  void set_valve_default() { selected_port = channel_; }
+  void set_lamp_capable(bool capable) { lamp_capable_ = lamp_member_ = capable; }
+  // Fuera del grupo de fábrica aunque pueda entrar: el usuario lo suma desde el master (queda en flash).
+  void set_lamp_default(bool member) { lamp_member_ = lamp_capable_ && member; }
+  void set_writer(std::function<bool(bool)> writer) { writer_ = std::move(writer); }
+  void set_lamp_permission(std::function<bool(bool)> permission) { lamp_permission_ = std::move(permission); }
+  bool write_gpio(bool energized) { pin_->digital_write(energized); return true; }
+  float get_setup_priority() const override { return setup_priority::HARDWARE; }
+  void setup() override {
+    valve_port();
+    preference_ = global_preferences->make_preference<bool>(0x43505210u + channel_);
+    preference_.load(&nc_);
+    lamp_preference_ = global_preferences->make_preference<bool>(0x43505220u + channel_);
+    if (lamp_capable_) lamp_preference_.load(&lamp_member_);
+    if (is_valve() && lamp_member_) {
+      lamp_member_ = false;
+      lamp_preference_.save(&lamp_member_);
+      global_preferences->sync();
+    }
+    // Precarga OFF con la polaridad restaurada ANTES de habilitar el pin.
+    const bool preloaded = write_coil_(nc_);
+    if (preloaded) pin_->setup();
+    ready_ = preloaded && write_coil_(nc_);
+  }
+  void loop() override {
+    // Un fallo al arrancar mantiene bloqueado ON y reintenta OFF.
+    if (!ready_) {
+      if (!write_coil_(nc_)) return;
+      pin_->setup();
+      ready_ = write_coil_(nc_);
+    }
+    if (is_lamp()) lamp_write(lamp_requested_);  // Revalida el plazo también al reintentar I2C.
+  }
+  bool is_nc() const { return nc_; }
+  bool is_on() const { return on_; }
+  uint32_t revision() const { return revision_; }
+  bool is_valve() const { return channel_ == selected_port; }
+  bool is_lamp_member() const { return lamp_capable_ && lamp_member_; }
+  bool is_lamp() const { return is_lamp_member() && !is_valve(); }
+  bool is_reserved() const { return is_valve() || is_lamp(); }
+  bool requested() const { return requested_ && !is_reserved(); }
+  void request(bool on) { requested_ = on && !is_reserved(); }
+  bool common_write(bool on) {
+    if (is_reserved()) { requested_ = false; return !on; }
+    return drive(on);
+  }
+  bool lamp_write(bool on) {
+    // Un output del grupo nunca toca un canal cedido a Salida N o CO2.
+    if (!is_lamp()) return true;
+    if (on && lamp_permission_ && !lamp_permission_(on_)) on = false;
+    lamp_requested_ = on;
+    return on_ == on || drive(on);  // El loop reintenta si falla I2C, incluso el OFF.
+  }
+  bool lamp_ready() const { return !is_lamp() || on_; }
+  bool set_lamp_member(bool member) {
+    if (!lamp_capable_ || (member && is_valve())) return false;
+    if (member == lamp_member_) return true;
+    if (!is_valve() && !drive(false)) return false;
+    clear_request();
+    lamp_member_ = member;
+    lamp_preference_.save(&lamp_member_);
+    global_preferences->sync();
+    return true;
+  }
+  bool drive(bool on) {
+    if (on && !ready_) return false;
+    if (!write_coil_(on != nc_)) return false;
+    on_ = on;
+    return true;
+  }
+  bool set_nc(bool nc) {
+    requested_ = false;
+    lamp_requested_ = false;
+    if (nc == nc_) return true;
+    // Primero OFF con el contacto anterior; recién después cambia la polaridad.
+    if (!drive(false)) return false;
+    if (!write_coil_(nc)) return false;
+    nc_ = nc;
+    ++revision_;
+    preference_.save(&nc_);
+    global_preferences->sync();
+    return true;
+  }
+  void clear_request() { requested_ = lamp_requested_ = false; ++revision_; }
+
+ protected:
+  bool write_coil_(bool energized) {
+    if (writer_) return writer_(energized);
+    pin_->digital_write(energized);
+    return true;  // GPIO no tiene confirmación de escritura.
+  }
+  GPIOPin *pin_{nullptr};
+  std::function<bool(bool)> writer_;
+  std::function<bool(bool)> lamp_permission_;
+  ESPPreferenceObject preference_;
+  ESPPreferenceObject lamp_preference_;
+  uint8_t channel_{0};
+  bool nc_{false};
+  bool on_{false};
+  bool requested_{false};
+  bool ready_{false};
+  bool lamp_capable_{false};
+  bool lamp_member_{false};
+  bool lamp_requested_{false};
+  uint32_t revision_{0};
+};
+
+inline bool valve_write(bool on) {
+  auto *relay = relays[valve_port() - 1];
+  return relay && relay->drive(on);
+}
+
+inline bool select_valve(uint8_t port) {
+  if (port < 1 || port > relays.size() || !relays[port - 1]) return false;
+  auto *old = relays[valve_port() - 1];
+  auto *next = relays[port - 1];
+  // No se libera el puerto anterior ni se toma el nuevo hasta confirmar ambos OFF.
+  if (!old || !old->drive(false) || !next->drive(false)) return false;
+  old->clear_request();
+  next->clear_request();
+  // CO2 queda fuera del grupo aun después de cambiarlo a otro puerto.
+  if (next->is_lamp_member() && !next->set_lamp_member(false)) return false;
+  selected_port = port;
+  port_preference.save(&selected_port);
+  global_preferences->sync();
+  return true;
+}
+}  // namespace esphome::cp_relay

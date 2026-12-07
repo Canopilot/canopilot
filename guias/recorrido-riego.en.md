@@ -1,0 +1,75 @@
+[Español](recorrido-riego.md) · **English**
+
+# How do I irrigate a zone?
+
+The irrigation node with a pump and one valve per zone, driven from the master's Irrigation screen. The example
+numbers are for learning how to use it, not a growing recommendation.
+
+## 1. What you will achieve
+
+The master irrigates a zone when you ask it to or on a program, and stops on its own.
+
+## 2. What you need
+
+**Required**
+
+| Qty | What | Where to choose it |
+|---|---|---|
+| 1 | The master: an always-on Windows PC or Raspberry Pi, or an ESP32-S3 | [Boards](que-comprar.en.md#boards) |
+| 1 | Irrigation node: an ESP32-WROOM-32 devkit and a 4 or 8-channel relay module, the same type as the Power node's | [Relays](que-comprar.en.md#relays) |
+| 1 | Pump | [Gas, irrigation and door](que-comprar.en.md#gas-irrigation-and-door) |
+| 1 per zone | Valve that closes on its own without power: normally closed solenoid or motorized with return | [Gas, irrigation and door](que-comprar.en.md#gas-irrigation-and-door) |
+
+The rest of the node's materials is in its [PINOUT › Materials](../Nodos/Riego/PINOUT.en.md#materials).
+
+**What gets forgotten**
+
+| Qty | What | Where to choose it |
+|---|---|---|
+| 1 | Central 5 V, 5 A power supply, adjustable to 5.1-5.2 V | [Power supplies](que-comprar.en.md#power-supplies) |
+| 1 | Two-conductor copper cable of 1 mm² up to the central 5 V power supply | [Power supplies](que-comprar.en.md#power-supplies) |
+| 1 | 1000 µF capacitor at the node's input | [Power supplies](que-comprar.en.md#power-supplies) |
+| — | Wago 221 type lever connectors to join the power supply wires | [Power supplies](que-comprar.en.md#power-supplies) |
+| 1 | IP65 box with cable glands for the node, with the 220 V parts the electrician asks for | [Boxes](que-comprar.en.md#boxes), [What to ask the electrician](que-pedirle-al-electricista.en.md) |
+
+**Optional:** reed float switches in the nutrient tank, so it does not irrigate with the tank empty.
+
+**You may already have:** the pump, the hoses and the drippers, and the multimeter.
+
+## 3. Try it before buying
+
+In the [site simulator](../web/index.html):
+
+1. In Irrigation, pick the zone, «seconds» and an amount, and tap **Irrigate**. Watch the sequence: it opens the zone,
+   turns the pump on, irrigates and stops on its own.
+2. On the zone's card, **Edit program**: a block says how many irrigations, from how many hours after lights on and
+   every how many hours. Above it says how many irrigations per day that makes.
+3. Irrigate again and, midway, tap **Stop irrigation**: it cuts the zone and the pump before it ends.
+
+## 4. Build it
+
+- The node: [Assembling the irrigation node](armar-el-riego.en.md). The 220 V side: [What to ask the electrician](que-pedirle-al-electricista.en.md).
+
+## 5. Set it up on the master
+
+1. In More → Configure → Devices, on the irrigation node: the pump with **Role** «Pump» and each wired zone with its
+   role, from «Zone 1» onwards. The float switches, if you fitted them, with role «Fault». **Save device**.
+2. In the node's **Advanced**, set «Zona max abierta»: at 0, the factory value, no zone opens
+   ([Irrigation › Protections](../Nodos/Riego/README.en.md#protections-factory-defaults)).
+3. Measure each zone's flow rate by hand: put a measuring cup under one dripper for a fixed time, repeat 2 or 3 times, and average before entering **Flow rate (ml/min per dripper)**. The longer the measurement, the smaller the error. **Priming (s)** is a separate setting.
+
+## 6. Check that it works
+
+With water in the tank, in Irrigation pick the zone and one minute, and tap **Irrigate**. It irrigates the right zone,
+the sequence shows on the screen and it stops on its own.
+
+## 7. If it does not work
+
+- **No zone opens.** «Zona max abierta» is still at 0 ([Irrigation › Protections](../Nodos/Riego/README.en.md#protections-factory-defaults)).
+- **With the float switches fitted it will not irrigate.** The nutrient tank is empty or a float switch is upside down:
+  test it with the multimeter ([Gas, irrigation and door](que-comprar.en.md#gas-irrigation-and-door)).
+
+## Keep reading
+
+- [Assembling the irrigation node](armar-el-riego.en.md).
+- [All the walkthroughs](README.en.md#what-do-you-want-to-achieve).

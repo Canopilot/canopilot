@@ -1,0 +1,77 @@
+[Español](recorrido-luces.md) · **English**
+
+# How do I run the lights?
+
+The Power node turns the lamps on with the phase's schedule and, with the DIM, lowers and raises their brightness with a
+ramp. The example numbers are for learning how to use it, not a growing recommendation.
+
+## 1. What you will achieve
+
+The lights turn on and off on their own at the phase's time, one at a time, and the brightness goes up and down with a
+ramp.
+
+## 2. What you need
+
+**Required**
+
+| Qty | What | Where to choose it |
+|---|---|---|
+| 1 | The master: an always-on Windows PC or Raspberry Pi, or an ESP32-S3 | [Boards](que-comprar.en.md#boards) |
+| 1 | Power node: a Waveshare ESP32-S3-ETH-8DI-8RO, which carries the ESP32 and 8 relays: one lamp per channel, CH2 and CH3, or up to CH5 with four | [Boards](que-comprar.en.md#boards) |
+| 1 to 4 | Lamps, each with a current that fits its relay; if it does not, a contactor | [Lights and DIM](que-comprar.en.md#lights-and-dim) |
+
+**What gets forgotten**
+
+| Qty | What | Where to choose it |
+|---|---|---|
+| 1 | Central 5 V, 5 A power supply, adjustable to 5.1-5.2 V | [Power supplies](que-comprar.en.md#power-supplies) |
+| 1 | 12 or 24 V, 1 A or more power supply, for the Power node board | [Power supplies](que-comprar.en.md#power-supplies) |
+| — | Wago 221 type lever connectors to join the power supply wires | [Power supplies](que-comprar.en.md#power-supplies) |
+| 1 | IP65 box with cable glands, with its RCD and breaker: with the DIM open, the 4 lamps draw ~18 A | [Boxes](que-comprar.en.md#boxes), [What to ask the electrician](que-pedirle-al-electricista.en.md) |
+
+**Optional:** the DIM, to set the brightness: a 2N2222 with a 1 kΩ and a 10 kΩ resistor, or a dual MOSFET module, up to
+the drivers that accept PWM on their DIM input ([Lights and DIM](que-comprar.en.md#lights-and-dim)). A BH1750 light sensor in the Climate sensor,
+so the master follows the measured lights instead of the schedule ([Climate sensors](que-comprar.en.md#climate-sensors)).
+
+**You may already have:** the lamps and the multimeter.
+
+## 3. Try it before buying
+
+In the [site simulator](../web/index.html):
+
+1. In Status, the 24-hour cycle bar says when the lights turn on and when they turn off.
+2. In More → Configure → Phases, change **Lights on at** and **Hours of light** of the active phase and save. Go back to
+   Status: the bar follows the new schedule.
+3. Think about what happens with **Continuous light (24 hours)**: they do not turn off, and the rules that look at the
+   start of the day use the daily reference.
+
+## 4. Build it
+
+- The Power node and the DIM: [Building the control panel](armar-el-tablero.en.md). The 220 V side: [What to ask the electrician](que-pedirle-al-electricista.en.md).
+
+## 5. Set it up on the master
+
+1. In More → Configure → Phases, **Lights on at** and **Hours of light** of each phase.
+2. In More → Crop → Lights, under **Mode**, have the lights go «By schedule» (the master drives them) or with a light
+   sensor.
+3. With DIM: in More → Configure → Devices, on the Power node, the dimmable light with the **Dimmable** tick. In its
+   **Advanced**, «Rampa luces» (from 5 to 3600 s, 60 s from the factory) and «Espera entre lámparas» (from 0.5 to 120 s,
+   60 s from the factory).
+
+## 6. Check that it works
+
+In Phases, set **Lights on at** two minutes after the master's time and save. At that time they turn on one at a time,
+with the wait between lamps, and in Status the cycle bar marks the lights on. Put your schedule back.
+
+## 7. If it does not work
+
+- **It says «Clock not set».** If the schedule already turned the lights on, the master lets them finish the
+  current period and then turns them off. After a restart without valid time, the lights stay off. Continuous
+  lighting also stays off if there is no scheduled end. Check the time stage in [Assembling the master](armar-el-master.en.md).
+- **They turn on but the brightness does not change.** The **Dimmable** tick is missing, or the DIM does not reach the
+  drivers: check the wiring in [Building the control panel](armar-el-tablero.en.md).
+
+## Keep reading
+
+- [Building the control panel](armar-el-tablero.en.md).
+- [All the walkthroughs](README.en.md#what-do-you-want-to-achieve).

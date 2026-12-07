@@ -1,0 +1,34 @@
+**Español** · [English](README.en.md)
+
+# Nodos
+
+Firmware y conexiones reproducibles por tipo de nodo. Todos los nodos de un mismo tipo usan el mismo firmware; los
+sensores instalados no crean variantes. Cada carpeta tiene `README.md` (qué hace, fallas, cómo grabar, pendientes),
+`PINOUT.md` (pin por pin) y, salvo la cámara, `diagramas/esquema.png` (esquema eléctrico).
+
+La placa sí cambia la receta: la DevKit de 38 o de 30 pines usa `<nodo>.yaml`, y el ESP32-C3 SuperMini,
+`<nodo>-c3.yaml` (Clima y Riego; Potencia no entra). Pin por pin, en «Otras placas» de cada PINOUT.
+
+- **[Clima](Clima/README.md)**: temperatura, humedad, presión y luz según los sensores presentes (SHT3x/4x,
+  AHT10/20, BME280, BH1750, DHT11/22…; CO₂ y buzzer). I²C en GPIO21/22, tres puertos DHT en GPIO4/16/17, yo lo armé
+  dentro de un tubo de PVC aspirado.
+- **[Potencia](Potencia/README.md):** 12 relés (8 + 4) para lámparas, extracción, deshumidificador, válvula de CO₂,
+  ventilación, calefacción, humidificación y dos libres; dim de luces por PWM y puerta.
+- **[Riego](Riego/README.md):** bomba y zonas (4 u 8 relés) y flotantes del tanque de solución.
+- **[Aire](Aire/README.md)** *(beta)*: manda la consigna por IR (LED 940 nm) al aire acondicionado. Todavía sin `web.html` ni `diagramas/`.
+- **[Cámara](Camara/README.md):** ESP32-CAM, una foto JPEG por pedido. No lleva `cp_node`: el master le pide las fotos. Sólo con el master de PC.
+
+Los esquemas salen de [`tools/esquemas.py`](../tools/esquemas.py) (schemdraw): si cambia un pin, se corrige ahí y
+se regeneran con `python tools/esquemas.py [nodo ...]`, no se editan las imágenes.
+
+Cada nodo tiene su web en `web.html` (pinout interactivo con selector de placa, cableado, grabado y banco): un solo
+archivo con todo adentro, que se abre con doble clic y sin internet. La fuente está en `artifacts/<nodo>/fuente.html`
+y `artifacts/_base/`; se arma con `python tools/webs.py`, que falla si la web lleva una IP, un puerto COM fijo, una
+ruta de una PC o una referencia a otro archivo.
+
+Cada carpeta funciona sola, tal cual. Para eso trae en `comun/` una copia de lo que comparten los
+nodos: los componentes de `components/`, los paquetes de `recipes/packages/` y los docs generales que nombra. La copia
+la escribe `python tools/sincronizar_nodos.py` (también `compile_all.ps1` y `validar_recetas.sh` antes de empezar):
+lo común se edita en la raíz, nunca en `comun/`; `--check` avisa si alguna copia quedó vieja. Los builds van a
+`.build/esphome/<receta>` (`ESPHOME_DATA_DIR`), no a la carpeta del nodo, porque el binario lleva la WiFi. El
+`secrets.yaml` de cada carpeta sólo apunta a `recipes/secrets.yaml`; quien la descarga usa `secrets.example.yaml`.

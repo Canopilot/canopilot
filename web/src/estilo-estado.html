@@ -1,0 +1,88 @@
+<style>
+.avisos:has(.pendientes-config:not([hidden]))>p.empty{display:none}
+.nota-auto {font-size: .85rem}
+#app[data-master-offline="true"] .metric :is(.big,.valor,.metric-label,.estado-metrica){color:var(--muted)}
+#app[data-master-offline="true"] .metric .estado-metrica{background:var(--bg)}
+#app[data-master-offline="true"] .salida{color:var(--muted)}
+#app[data-master-offline="true"] :is(.dato-sin-master,[data-salida-estado]){color:var(--muted);background:var(--bg);border-color:var(--line)}
+#app[data-master-offline="true"] .salida>summary .salida-texto>:is(.mute,.salida-sub,.salida-problema){display:none}
+#app[data-master-offline="true"] .salida :is(.observacion-salida,.detalle>.pill,.salida-aviso){display:none}
+/* Filas de Avisos y de Tareas guardadas: como las de las listas (línea entre filas, sin viñetas); el texto, abajo
+   chico cuándo o adónde, y el botón chico a la derecha. */
+.card.avisos ul{list-style:none;margin:0;padding:0}
+.card.avisos ul+ul{border-top:1px solid var(--line)}
+.card.avisos li,.list>.fila{padding:var(--s4) 0;border-top:1px solid var(--line)}
+.card.avisos li:first-child,.list>.fila:first-child{border-top:0}
+.card.avisos li,.fila{display:flex;align-items:center;gap:var(--s3)}
+.fila-texto{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.fila-texto>small,.aviso-grupo>summary small{font-size:var(--t-ayuda);font-weight:400;color:var(--muted)}
+.fila-texto>small>a{white-space:nowrap}
+:is(.card.avisos li,.avisos-pie,.fila)>button{flex:none;width:auto;min-width:0;min-height:44px;padding:6px 10px;font-size:var(--t-ayuda)}
+.aviso-reasignar>.fila-texto>span,[data-reasignar-aviso]{color:var(--danger)}
+.avisos-pie{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s2)}
+.avisos-pie>small{flex:1;min-width:0}
+.aviso-grupo+.aviso-grupo{border-top:1px solid var(--line)}
+.aviso-grupo>summary{font-size:var(--t-etiqueta);font-weight:500;color:var(--ink)}
+.aviso-grupo>summary>.sum-texto{display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.aviso-grupo>ul{margin:0 0 var(--s3) var(--s1);padding-left:var(--s3);border-left:2px solid var(--line)}
+.card.avisos .aviso-grupo li{padding:var(--s1) 0;border-top:0;font-size:var(--t-etiqueta)}
+.notas-cuenta{display:block;text-align:right;font-size:var(--t-ayuda);color:var(--muted)}
+.notas-cuenta.warn{color:var(--warn)}
+.notas-lista{margin-top:var(--s3)}
+.notas-lista ul{list-style:none;margin:0;padding:0}
+.notas-lista li{padding:var(--s4) 0;border-top:1px solid var(--line)}
+.nota-texto{white-space:pre-wrap}
+.salida>summary{flex-wrap:nowrap;align-items:center}
+.salida>summary .salida-texto{flex:1 1 auto;flex-direction:row;align-items:baseline;gap:6px;flex-wrap:nowrap;min-width:0}
+.salida>summary .salida-texto>.mute,.salida-problema{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.salida-problema{font-size:12.5px;font-weight:650;letter-spacing:0;color:var(--danger)}
+.card>summary>.sum-texto>.problema-resumen{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:650;letter-spacing:0;color:var(--danger)}
+.salidas-atencion{margin-bottom:var(--s2)}
+.salida-manual{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--s2);margin:0 0 var(--s2)}
+/* Con la fila abierta, AUTO está en el selector: «Volver a automático» va una sola vez. */
+details.salida[open]+.salida-manual [data-order]{display:none}
+/* Enlaces al pie de una tarjeta, separados y en una fila que se parte en el celular. */
+.enlaces{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4)}
+/* Tarjeta Aire (28/11) */
+.aire-card .aire-titulo{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s1)}
+.aire-card .aire-titulo h2{margin:0}
+.aire-card .aire-titulo .pill{margin-left:auto}
+/* Estado · Atajos */
+.atajos{--lado-atajo:60px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2) var(--s1)}
+@media(max-width:319px){.atajos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:960px){.atajos{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));column-gap:var(--s2)}}
+.atajos .atajo-icono{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--lado-atajo) 2.4em 1.2em;justify-items:center;align-items:start;gap:var(--s1);
+  min-width:0;width:100%;padding:var(--s1) 0;background:none;border:0;border-radius:var(--r-s);color:var(--ink);
+  font-size:var(--t-ayuda);font-weight:600;line-height:1.2;text-align:center;text-decoration:none;white-space:normal;
+  touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
+.atajo-glifo{display:grid;place-items:center;width:var(--lado-atajo);height:var(--lado-atajo);border:1px solid var(--line);
+  border-radius:15px;background:var(--surface-2);color:var(--ink);font-size:26px;font-weight:400}
+.atajo-glifo .icon{width:26px;height:26px}
+.atajo-inicial{font-size:30px;font-weight:700}
+.atajo-nombre{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;overflow:hidden;overflow-wrap:anywhere}
+.atajo-icono:hover:not(:disabled) .atajo-glifo{border-color:var(--accent)}
+.atajo-icono.activo .atajo-glifo{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.atajo-icono:disabled{opacity:.6}
+.atajos .atajo-agregar,.atajo-agregar .atajo-glifo{color:var(--muted)}
+.atajos .cuenta-atajo{color:var(--accent);font-variant-numeric:tabular-nums}
+.atajos [data-atajo-alcance]{grid-column:1 / -1}
+.atajos-card [role=status]{margin-top:var(--s3)}
+.atajos-card [data-confirmar]{margin-top:var(--s2)}
+
+.aire-card .aire-modo{margin:0 0 var(--s3);font-size:var(--t-ayuda)}
+.aire-cifras{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);margin:0 0 var(--s3)}
+.aire-cifra{border:1px solid var(--line);border-radius:var(--radius);padding:var(--s3)}
+.aire-cifra .metric-label{display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.aire-cifra .big{margin-top:4px}
+.aire-card .aire-texto{margin:0 0 var(--s3)}
+.aire-card .acciones .btn{width:100%;justify-content:center}
+/* La hoja base pone min-width:0 y overflow-wrap:anywhere: el nombre se encoge a 0 y se parte
+   letra por letra, y la fila pasa de una línea. El nombre conserva su ancho; lo secundario, al lado, usa puntos suspensivos. */
+.salida>summary .nombre{flex:1 1 auto;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;overflow-wrap:break-word}
+.salida>:not(summary){margin-left:50px}
+.salida .uso-franjas{margin-top:var(--s2)}
+.salida .uso-franjas .eyebrow{margin-bottom:2px}
+.salida .salida-acciones{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.salida .salida-acciones>*{flex:1 1 8rem;margin:0;min-height:44px}
+.salida .salida-acciones>[data-mover-salida]{flex-basis:100%}
+</style>

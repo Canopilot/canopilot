@@ -1,0 +1,11 @@
+# Binario de fábrica de potencia-s3.yaml (Waveshare ESP32-S3-ETH-8DI-8RO), el que graba el botón «Grabar» del sitio.
+# Lo compila tools/fabrica.py. Va por Ethernet con DHCP: no hay WiFi que cargar, así que no lleva cp-fabrica.yaml
+# (su Improv y su red de rescate son de WiFi); sólo le saca la clave de OTA, como aquél. Para grabar tu placa con tu
+# clave de OTA ya escrita, potencia-s3.yaml.
+packages:
+  nodo: !include potencia-s3.yaml
+
+# Sin clave de OTA: una clave escrita en un binario público no protege nada (ver comun/packages/cp-fabrica.yaml).
+ota:
+  - id: !extend ota_esphome
+    password: !remove

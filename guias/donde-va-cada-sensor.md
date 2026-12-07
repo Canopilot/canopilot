@@ -1,0 +1,70 @@
+**Español** · [English](donde-va-cada-sensor.en.md)
+
+# Dónde va cada sensor
+
+Un sensor bien elegido pero mal ubicado mide mal. Lo que no está en el repo va marcado.
+
+## Clima: Clima
+
+- **A la altura de las plantas** ([Clima](../Nodos/Clima/README.md)).
+- **Lejos de lo que calienta.** Una fuente de calor cerca del sensor sube la temperatura que lee y baja la humedad.
+  Sensirion pide desacoplarlo de toda fuente de calor y protegerlo del aire caliente y de la radiación
+  ([Sensirion, SHTxx and STSxx Design Guide, rev. 1.1 de 2019](https://asset.conrad.com/media10/add/160267/c1/-/en/003533330IN01/informacije-3533330-sensirion-senzor-temperature-1-st-sht40-ad1b-r2.pdf)).
+  Por eso, en el tubo, el ESP32 va aguas abajo del sensor.
+- **En el tubo aspirado** de la instalación de referencia, el SHT va abajo, primero en el camino del aire, y el
+  BH1750 arriba, afuera del tubo ([PINOUT de Clima › Tubo aspirado](../Nodos/Clima/PINOUT.md#tubo-aspirado)).
+- **El tubo, blanco** o forrado con cinta de aluminio, para que no lo caliente la luz de las lámparas.
+- **Dos sensores para comparar, juntos** en el mismo escudo ([HARDWARE §2](../docs/HARDWARE.md#2-nodos)).
+- **Cuántos Clima:** con uno alcanza para controlar. La instalación de referencia lleva tres: el punto del
+  cuarto promedia los que están sobre las plantas, y uno queda suelto para medir rincones
+  ([HARDWARE §2](../docs/HARDWARE.md#2-nodos)).
+
+![El tubo aspirado: SHT abajo, ESP32, cooler arriba como tapa y BH1750 afuera](img/clima-tubo.svg)
+
+## Luz: BH1750
+
+- **Expuesto a la luz,** del lado de las lámparas. Mide lux, no PPFD
+  ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#i²c--todos-los-sensores-a-3v3)).
+- Si lo usás para la regla de fuga de luz, el umbral se fija con lo que marca a oscuras y con el dim al 10 %
+  ([PUESTA-EN-MARCHA §1.7b y §1.7c](../docs/PUESTA-EN-MARCHA.md)).
+
+## CO₂: el sensor que dosifica
+
+- **Dónde y a qué altura:** a la altura de las plantas, que es donde lo consumen, lejos de la salida del gas y del
+  extractor. Es un criterio de esta guía: el repo no fija una altura.
+- **Ojo cerca de la salida del gas:** un pulso da picos reales, y el guardián del master sólo cuenta los saltos con la
+  válvula quieta por eso ([SISTEMA §5.4](../docs/SISTEMA.md)).
+- **Calibración:** a aire libre, con el botón Calibrar CO2
+  ([Clima](armar-el-clima.md)).
+- **El buzzer de evacuación** se prueba con los ventiladores andando: tiene que oírse
+  ([HARDWARE §4](../docs/HARDWARE.md#4-buzzer-y-alarma-independiente)).
+
+## CO₂: el sensor de la alarma independiente
+
+- **Abajo,** porque el CO₂ es más pesado que el aire: los fabricantes lo piden a unos 30 a 45 cm del piso
+  ([La alarma de CO₂](alarma-co2.md)).
+- **Es otro sensor,** no el que dosifica.
+
+## Puerta
+
+- **El switch fijo en el marco;** la hoja aprieta el émbolo al cerrar. Que lo hunda **antes** de su tope: si lo
+  aplasta, se rompe ([Potencia › La puerta](../Nodos/Potencia/README.md#la-puerta-switch-de-microondas)).
+
+## Riego
+
+- **Flotantes del tanque de solución** ([Riego › Flotantes](../Nodos/Riego/README.md#flotantes-del-tanque-de-solución)):
+  - CORTE, 3-5 cm arriba de la toma de la bomba de riego;
+  - BAJO, a Δh = consumo diario × días de margen ÷ área del tanque por encima de CORTE. El ejemplo de la receta:
+    20 L/día × 2 días ÷ 20 dm² = 2 dm.
+
+## Cámara
+
+- **La altura sale del ángulo de la lente.** Con la lente común de 66°, a una distancia *h* el cuadro cubre
+  ≈ 1,04 × *h* de ancho por 0,78 × *h* de alto. La web del nodo lo calcula para otro ángulo
+  ([Cámara › Qué hace](../Nodos/Camara/README.md#qué-hace)).
+
+## Seguí en
+
+- [Montaje en un cuarto húmedo](montaje-cuarto-humedo.md).
+- [PINOUT de Clima](../Nodos/Clima/PINOUT.md).
+- [Todas las guías](README.md).

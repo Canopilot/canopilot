@@ -1,0 +1,32 @@
+# Python / ESPHome toolchain local
+.venv/
+__pycache__/
+
+# Builds y cache de ESPHome
+.esphome/
+
+# Pruebas descartables y binarios de tests host
+scratch/
+.build/
+
+# Paquetes para descargar (git archive de Nodos/)
+dist/
+
+# Secretos de ESPHome
+secrets.yaml
+
+# Herramientas de Node para la web (npm install --no-save, como la CI)
+node_modules/
+package-lock.json
+
+# artifacts/: sólo viajan las fuentes de las webs de banco de los nodos (tools/webs.py); la evidencia y los
+# informes de trabajo quedan locales.
+artifacts/*
+!artifacts/_base/
+!artifacts/camara/
+!artifacts/clima/
+!artifacts/potencia/
+!artifacts/riego/
+
+# Log que Chromium deja en la raíz al correr el arnés web.
+debug.log

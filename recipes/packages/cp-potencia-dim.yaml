@@ -1,0 +1,89 @@
+# Canopilot potencia: Luces dim, PWM por un transistor al DIM de los drivers, con rampa y respaldo del plazo del
+# master. Vars: dim_pin (GPIO libre, sin strapping). Requiere cp_node (id cp_nodo) y cp-lamparas (lamparas_prendidas).
+
+globals:
+  - id: dim_respaldo
+    type: cp::NodeLightOutput
+
+# El PWM no tiene endpoint REST directo; lo maneja Luces dim.
+output:
+  # Invertida: el transistor oscurece. Brillo 100 % = cortado; luz apagada = prendido = DIM a masa.
+  # Los MOSO dan 10-100 % (prenden con 7-10 % de ciclo): cualquier brillo mayor que 0 arranca en el 10 %.
+  - platform: ledc
+    id: dim_pwm_raw
+    pin: ${dim_pin}
+    frequency: 500Hz
+    inverted: true
+    min_power: 0.10
+    zero_means_zero: true
+  - platform: template
+    id: dim_pwm
+    type: float
+    write_action:
+      - lambda: |-
+          // Dimmer: filtrar también ON directo y pasos pendientes de una rampa.
+          id(dim_pwm_raw).set_level(id(dim_respaldo).apply(id(cp_nodo).light_action(), state));
+
+# Nivel de las luces. Recuerda su brillo entre reinicios y arranca apagada: dim en 0 = DIM en corto por el transistor.
+# La maneja el master: en horario con la rampa de abajo, a mano o con un atajo en 5 s. Sin master, el horario contado
+# del nodo termina la franja como estaba y prende las siguientes con la rampa; tras un reinicio, nada prende.
+light:
+  - platform: monochromatic
+    id: luces_dim
+    name: Luces dim
+    output: dim_pwm
+    gamma_correct: 1.0
+    default_transition_length: 60s  # al arrancar lo pisa el ajuste Rampa luces
+    restore_mode: RESTORE_AND_OFF
+
+switch:
+  # Sin master, Luces dim la conserva o la prende el horario contado del nodo (arriba). Su estado es
+  # el de Luces dim. Interno: el master no lo ve, porque un switch no lleva la rampa corta de
+  # lo manual; maneja Luces dim directo.
+  - platform: template
+    id: luces
+    name: Luces
+    internal: true
+    lambda: return id(luces_dim).remote_values.is_on();
+    restore_mode: DISABLED  # arranca como Luces dim: apagada
+    turn_on_action:
+      - lambda: |-
+          if (id(cp_nodo).light_can_start()) id(luces_dim).turn_on().perform();
+    turn_off_action:
+      - lambda: |-
+          auto call = id(luces_dim).turn_off();
+          if (!id(cp_nodo).light_can_start()) call.set_transition_length(0);
+          call.perform();
+
+number:
+  # Rampa de las luces al prender y al apagar (ajustable desde Avanzado, 5-3600 s, 60 de fábrica).
+  # Arranca y termina en el 10 %, nunca de golpe. También la toman las órdenes de brillo del master sin transición propia.
+  - platform: template
+    id: rampa_luces
+    name: Rampa luces
+    entity_category: config
+    unit_of_measurement: s
+    min_value: 5
+    max_value: 3600
+    step: 1
+    initial_value: 60
+    restore_value: true
+    optimistic: true
+    mode: box
+    on_value:
+      - lambda: id(luces_dim).set_default_transition_length(static_cast<uint32_t>(x * 1000.0f));
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          // Dimmer: aplicar el corte o corregir un ON rechazado con PWM en cero.
+          const auto action = id(cp_nodo).light_action();
+          if (action == cp::NodeLightAction::ON) {
+            // Horario contado sin master: con las lámparas ya prendidas, sube con su rampa al último brillo.
+            if (id(lamparas_prendidas) && !id(luces_dim).remote_values.is_on()) id(luces_dim).turn_on().perform();
+            return;
+          }
+          if (!id(dim_respaldo).needs_off(action)) return;
+          id(luces_dim).turn_off().set_transition_length(0).perform();
+          id(dim_pwm_raw).set_level(id(dim_respaldo).apply(cp::NodeLightAction::OFF, 0.0f));

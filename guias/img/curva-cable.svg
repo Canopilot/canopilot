@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="380" viewBox="0 0 640 380" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13">
+  <title>La curva del cable antes del prensacables</title>
+  <rect width="640" height="380" fill="#ffffff"/>
+  <text x="20" y="32" font-size="18">La curva del cable antes del prensacables (drip loop)</text>
+
+  <!-- caja, vista de costado: la entrada va por abajo -->
+  <rect x="60" y="60" width="200" height="170" rx="6" fill="#f2f4f6" stroke="#000000" stroke-width="2"/>
+  <text x="160" y="140" text-anchor="middle">caja</text>
+  <!-- prensacables en la cara de abajo -->
+  <rect x="184" y="230" width="32" height="22" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+  <text x="140" y="270" font-size="11" fill="#506477" text-anchor="end">prensacables</text>
+  <line x1="144" y1="266" x2="182" y2="246" stroke="#506477"/>
+  <!-- cable: baja desde la derecha, hace la U por debajo del prensacables y sube -->
+  <path d="M 560 70 C 560 200, 470 320, 330 320 C 230 320, 200 300, 200 252" fill="none" stroke="#000000" stroke-width="5"/>
+  <!-- gotas en el punto más bajo -->
+  <path d="M 300 330 q -6 12 0 16 q 6 -4 0 -16 z" fill="#1769b4"/>
+  <path d="M 300 356 q -5 10 0 13 q 5 -3 0 -13 z" fill="#1769b4"/>
+  <path d="M 540 110 q -5 10 0 13 q 5 -3 0 -13 z" fill="#1769b4" opacity="0.7"/>
+  <text x="530" y="128" font-size="12" fill="#1769b4" text-anchor="end">el agua corre</text>
+  <text x="530" y="144" font-size="12" fill="#1769b4" text-anchor="end">por el cable</text>
+  <text x="320" y="350" font-size="12" fill="#1769b4">y gotea en lo más bajo de la curva,</text>
+  <text x="320" y="366" font-size="12" fill="#1769b4">antes de llegar al prensacables</text>
+  <text x="20" y="300" font-size="11" fill="#506477">Entrada por abajo</text>
+  <text x="20" y="315" font-size="11" fill="#506477">o de costado.</text>
+  <text x="20" y="345" font-size="11" fill="#506477">Fuente: «Montaje en</text>
+  <text x="20" y="360" font-size="11" fill="#506477">un cuarto húmedo».</text>
+</svg>

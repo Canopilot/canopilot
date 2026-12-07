@@ -1,0 +1,83 @@
+# Unico firmware para todos los Clima ESP32-WROOM-32. No editar por sensor/nodo.
+substitutions:
+  name: cp-clima
+  friendly_name: Clima
+  master_ip: !secret master_ip
+  cp_components_path: comun/components
+  # Pines del devkit de 38 o de 30 pines (el mismo firmware); clima-c3.yaml los cambia para el ESP32-C3 SuperMini.
+  pin_sda: "21"
+  pin_scl: "22"
+  # UART del CO2 (MH-Z19 o S8) a 9600. clima-c3.yaml lo cambia.
+  pin_uart_tx: "32"
+  pin_uart_rx: "33"
+  pin_riel: "35"
+  riel_multiply: "2.0"
+  dht_1: "4"
+  dht_2: "16"
+  dht_3: "17"
+  # Buzzer de la alarma de CO2 (salida). clima-c3.yaml lo cambia.
+  pin_buzzer: "18"
+
+packages:
+  base: !include comun/packages/cp-node-base.yaml
+
+esphome:
+  name_add_mac_suffix: true
+  project:
+    name: canopilot.clima
+    version: "0.9.1"
+
+esp32:
+  board: esp32dev
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [cp_clima]
+
+i2c:
+  id: clima_bus
+  sda: GPIO${pin_sda}
+  scl: GPIO${pin_scl}
+  frequency: 50kHz
+  timeout: 10ms
+  scan: true
+
+uart:
+  id: clima_uart
+  baud_rate: 9600
+  tx_pin: GPIO${pin_uart_tx}
+  rx_pin: GPIO${pin_uart_rx}
+
+output:
+  - platform: gpio
+    id: buzzer_co2
+    pin: GPIO${pin_buzzer}
+
+cp_clima:
+  id: clima_manager
+  i2c_id: clima_bus
+  uart_id: clima_uart
+  dht_pins: ["${dht_1}", "${dht_2}", "${dht_3}"]
+  buzzer: buzzer_co2
+
+cp_node:
+  time_id: sntp_time
+
+# Riel de 5 V (PINOUT.md): 5V -> 10 kΩ -> GPIO35 -> 10 kΩ -> GND. GPIO35 es ADC1 y sólo entrada; ningún otro
+# componente de Clima lo usa. Con 12 dB el pin llega a 2,5 V cuando el riel está en 5 V; multiply 2.0 lo devuelve a V.
+# En el C3 el divisor y el multiply cambian (clima-c3.yaml).
+sensor:
+  - platform: adc
+    pin: GPIO${pin_riel}
+    name: Riel 5V
+    attenuation: 12db
+    unit_of_measurement: V
+    accuracy_decimals: 2
+    update_interval: 60s
+    filters:
+      - median:
+          window_size: 5
+          send_every: 1
+      - multiply: ${riel_multiply}

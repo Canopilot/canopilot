@@ -1,0 +1,26 @@
+<style>
+.riego .action>button,.riego .acciones>button{min-height:44px}
+.riego .prueba .acciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+@media(max-width:599px){.riego-pestanas{display:flex}.riego-pestanas a{flex:1}.riego .prueba .acciones{grid-template-columns:minmax(0,1fr)}.riego .action>button.guardar{width:100%}}
+.riego-datos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);margin:0 0 var(--s3)}
+.riego-datos dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.riego-vigencia p{margin:0 0 var(--s2)}
+.riego-hoy-zona{border-top:1px solid var(--line);padding-top:var(--s3);margin-top:var(--s3)}
+.riego-hoy-zona h3{font-size:var(--t-etiqueta);margin:0 0 var(--s2)}
+.riego-hoy-zona p{margin:var(--s1) 0 0;overflow-wrap:anywhere}
+.riego-hoy-proximo{font-weight:600}
+.riego-cantidad{align-items:start}
+[data-riego=ahora]>summary>.sum-texto{flex-wrap:wrap}
+[data-riego=ahora]>summary h2{white-space:nowrap}
+[data-riego=ahora]>summary .fila-sub{flex-basis:100%}
+[data-zonas]{margin-top:var(--s3)}
+[data-zonas]>h3{margin:0 0 var(--s2);font-size:var(--t-etiqueta)}
+/* En la zona, Regar 1 min se usa al medir el caudal. */
+.zona-programa>.fila{display:block}
+.zona-programa .fila-texto{min-width:0}
+.zona-programa .acciones>*,.irrigation .acciones>*,.prueba .acciones>*{min-width:0}
+.zona-programa .acciones>p,.irrigation .acciones>p{flex:1 1 100%;margin:0}
+.prueba .acciones>*{flex:1 1 150px}
+.prueba .acciones button{white-space:normal}
+@media (max-width:599px){.action>button.guardar,.action>button.regar-ya{display:block;width:100%}}
+</style>

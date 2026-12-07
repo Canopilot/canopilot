@@ -1,0 +1,123 @@
+name: pages
+
+# Publica la portada con la muestra viva (tools/sitio.mjs) en GitHub Pages, después de probarla. Para que ande, en
+# Settings → Pages del repo la fuente tiene que ser «GitHub Actions».
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      candidate_ref:
+        description: 'Referencia a contrastar (tag, rama o SHA; vacía usa candidate_commit)'
+        required: false
+        type: string
+      candidate_commit:
+        description: 'SHA completo e inmutable del candidato'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  candidato:
+    name: Resolver la referencia del candidato
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      commit: ${{ steps.ref.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - id: ref
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SHA: ${{ github.sha }}
+          REQUESTED_REF: ${{ inputs.candidate_ref }}
+          EXPECTED_COMMIT: ${{ inputs.candidate_commit }}
+        run: |
+          if [ "$EVENT_NAME" != workflow_dispatch ]; then
+            REQUESTED_REF="$EVENT_SHA"
+            EXPECTED_COMMIT="$EVENT_SHA"
+          fi
+          commit=$(node tools/candidato.mjs resolve "$REQUESTED_REF" "$EXPECTED_COMMIT")
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+  comprobaciones:
+    needs: candidato
+    permissions:
+      contents: read
+    uses: ./.github/workflows/pruebas.yml
+    with:
+      candidate_commit: ${{ needs.candidato.outputs.commit }}
+
+  publicar:
+    needs: [candidato, comprobaciones]
+    env:
+      CANDIDATE_COMMIT: ${{ needs.candidato.outputs.commit }}
+    name: Armar, probar y publicar
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.candidato.outputs.commit }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verificar el código del candidato
+        run: node tools/candidato.mjs verify
+      - name: Instalar Playwright y Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      # Los binarios de fábrica del botón Grabar (tools/fabrica.py) se compilan acá, de las recetas del commit. La caché
+      # guarda ESP-IDF (varios GB, en ~/.cache/esphome) y los builds: sin ella, cada receta tarda minutos.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Instalar ESPHome (versión fijada en requirements.txt)
+        run: pip install -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/esphome
+            .build/esphome
+          key: fabrica-${{ hashFiles('requirements.txt') }}-${{ hashFiles('Nodos/**/*.yaml', 'components/**', 'recipes/packages/**') }}
+          restore-keys: fabrica-${{ hashFiles('requirements.txt') }}-
+      - name: Binarios de fábrica
+        run: python tools/fabrica.py
+      - name: Armar y probar la portada
+        run: |
+          node tools/build_web.mjs --check
+          node tools/embed_web.mjs --check
+          node tools/sitio.mjs
+          node sim/sitio_test.mjs
+      - name: Verificar el manifiesto de Pages
+        run: node tools/candidato.mjs verify-manifest .build/sitio
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .build/sitio
+      - id: publicar
+        uses: actions/deploy-pages@v4

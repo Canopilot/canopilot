@@ -1,0 +1,68 @@
+# Glosario castellano -> inglés de docs y web. Una fila por término: castellano<TAB>inglés<TAB>nota.
+# Los nombres de entidades del firmware («Valvula CO2», «Rampa luces», «Alarma CO2») NO se
+# traducen: el master los busca por nombre. En inglés van literales, con la traducción entre paréntesis la primera vez.
+Canopilot	Canopilot	nombre del proyecto
+master	master	el ESP32 que decide, uno por cuarto
+nodo	node
+equipo	device	cualquier cosa que el master maneja o lee
+cuarto	room	el espacio de cultivo
+carpa	tent
+Estado	Status	pantalla
+Equipos	Devices	pantalla
+Fases	Phases	pantalla
+Ambiente	Climate	pantalla y controlador de clima
+Clima	Climate sensor	nodo de sensores; Ambiente sigue siendo Climate
+Reglas	Rules	pantalla
+Gráficos	Charts	pantalla
+Atajos	Shortcuts	pantalla
+Ajustes	Settings	pantalla
+Riego	Irrigation	pantalla y nodo
+Cámara	Camera	pantalla y nodo
+Tareas	Tasks	pantalla
+Avisos	Alerts	sección de Ajustes y lista de avisos
+Avanzado	Advanced	sección de la tarjeta de un equipo
+Más	More	botón del menú
+aviso	alert
+alta (dar de alta)	add / onboard (a device)
+confirmar (un equipo)	confirm
+vínculo / atar	link
+rol	role
+salida	output
+fuente	source	de un controlador
+principal y respaldo	primary and backup
+controlador	controller
+consigna / objetivo	setpoint / target
+histéresis	hysteresis
+fase	phase	vegetativo, floración, secado
+vege / vegetativo	veg / vegetative
+flora / floración	flower / flowering
+secado	drying
+luces	lights
+lámpara	lamp
+potencia	Power node	el nodo de relés y lámparas: «la potencia» = «the Power node»
+válvula de CO₂	CO₂ valve
+garrafa	gas cylinder
+guardián del CO₂	CO₂ guard
+tope	cap / limit
+pulso	pulse
+extractor	exhaust fan
+ventilador	fan
+deshumidificador	dehumidifier	nunca «deshu» ni «dehu»; si no entra, con punto: deshumidif. / dehumidif.
+aire (acondicionado)	air conditioner
+humedad relativa (HR)	relative humidity (RH)
+VPD	VPD
+presostato	pressure switch
+bomba	pump
+zona	zone
+sin lectura	no reading
+sin dato	no data
+grabar / flashear	flash
+receta (ESPHome)	recipe	un .yaml de ESPHome
+puesta en marcha	commissioning
+banco (probar en banco)	bench (bench test)
+tildar / destildar	tick / untick	un checkbox o switch de config
+(sin verificar)	(unverified)
+(sin medir)	(not measured)
+(sin probar)	(untested)
+(sin hacer)	(not done)
+rojo lejano	far-red	la luz de 700-750 nm; nunca «distant red»

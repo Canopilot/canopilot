@@ -1,0 +1,47 @@
+# Canopilot potencia en la Waveshare ESP32-S3-Relay-6CH: 6 relés configurables por GPIO directo (COM/NA/NC), red por
+# WiFi, alimentación de 7 a 36 V por bornera. Sin entradas propias: puerta y dim van al conector de expansión (H1).
+# Lámparas: CH1 y CH2 de fábrica (CH3 y CH4 se suman desde el master). Válvula de CO2 en CH6 de fábrica (no hay CH7).
+# Para una Potencia que no se puede caer conviene la 8DI-8RO (potencia-s3.yaml): Ethernet y entradas aisladas.
+substitutions:
+  name: cp-potencia
+  friendly_name: Canopilot potencia
+  master_ip: !secret master_ip
+  cp_components_path: comun/components
+  co2_pulso_max_ms: "30000"
+  dim_pin: GPIO5      # H1 del conector; GPIO21 es el buzzer y GPIO38 el LED
+  puerta_gpio: GPIO4  # H1 del conector; pull-up interno del ESP32-S3
+
+packages:
+  base: !include comun/packages/cp-node-base.yaml
+  lamparas: !include {file: comun/packages/cp-lamparas.yaml, vars: {l1: 1, l2: 2, l3: 3, l4: 4, espera_s: 60, espera_ms: 60000, espera_max: 120}}
+  salida1: !include {file: comun/packages/cp-salida.yaml, vars: {n: 1, lampara: true, pin: {number: GPIO1, inverted: false}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
+  salida2: !include {file: comun/packages/cp-salida.yaml, vars: {n: 2, lampara: true, pin: {number: GPIO2, inverted: false}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
+  salida3: !include {file: comun/packages/cp-salida.yaml, vars: {n: 3, lampara: true, lampara_inicial: false, pin: {number: GPIO41, inverted: false}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
+  salida4: !include {file: comun/packages/cp-salida.yaml, vars: {n: 4, lampara: true, lampara_inicial: false, pin: {number: GPIO42, inverted: false}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
+  # GPIO45 y GPIO46 son pines de arranque del ESP32-S3; así los cablea Waveshare.
+  salida5: !include {file: comun/packages/cp-salida.yaml, vars: {n: 5, pin: {number: GPIO45, inverted: false, ignore_strapping_warning: true}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
+  salida6: !include {file: comun/packages/cp-salida.yaml, vars: {n: 6, valvula: true, pin: {number: GPIO46, inverted: false, ignore_strapping_warning: true}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
+  co2: !include {file: comun/packages/cp-potencia-co2.yaml, vars: {puertos: [CH1, CH2, CH3, CH4, CH5, CH6]}}
+  dim: !include {file: comun/packages/cp-potencia-dim.yaml, vars: {dim_pin: "${dim_pin}"}}
+  puerta: !include {file: comun/packages/cp-potencia-puerta.yaml, vars: {puerta_pin: {number: "${puerta_gpio}", mode: INPUT_PULLUP}}}
+
+esphome:
+  project:
+    name: canopilot.potencia
+    version: "0.9.1"
+
+esp32:
+  variant: esp32s3
+  flash_size: 8MB
+
+ota:
+  - id: !extend ota_esphome
+    on_begin:
+      then:
+        - switch.turn_off: valvula_co2
+
+cp_node:
+  id: cp_nodo
+  time_id: sntp_time
+  # CO2 y los canales del grupo rechazan pedidos comunes; Lámparas no va en el respaldo.
+  outputs: [{id: luces, tipo: luz}, {id: salida1, tipo: otra}, {id: salida2, tipo: otra}, {id: salida3, tipo: otra}, {id: salida4, tipo: otra}, {id: salida5, tipo: otra}, {id: salida6, tipo: otra}]

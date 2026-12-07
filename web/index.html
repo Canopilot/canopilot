@@ -5784,7 +5784,8 @@ async function estado(gen = generation) {
       guardia.weak ? conCausa("warning", L("El CO2 no sube con los pulsos hace 1 h: ¿garrafa vacía, llave cerrada, regulador chico o el cuarto pierde? Sigue dosificando.", "CO2 has not risen with the pulses for 1 h: empty cylinder, closed valve, undersized regulator or a leaky room? It keeps dosing."), {key: "co2-no-sube"}) : null,
       !s.time.valid ? aviso("warning", T.sinHora) : null,
       s.time.est ? aviso("warning", T.horaEstimada) : null,
-      !s.storage.ok ? aviso("warning", [textoHistorial(s.storage), " ", h("a", {class: "causa-aviso btn ghost chico", href: hashAncla("ajustes", "historial")}, L("Ver el historial", "See the history"))]) : null,
+      // El texto es el enlace: un botón aparte le suma un renglón y, en un celular, saca el VPD de la primera pantalla.
+      !s.storage.ok ? aviso("warning", h("a", {class: "causa-aviso", href: hashAncla("ajustes", "historial")}, textoHistorial(s.storage))) : null,
       s.storage.system_card ? aviso("warning", L("Los datos van a la microSD donde arranca el sistema: un corte de luz puede dañarla y el master no vuelve a arrancar. Pasalos a un pendrive o disco USB.", "The data goes to the microSD the system boots from: a power cut can damage it and the master will not boot again. Move it to a USB stick or drive.")) : null,
       s.dropped > 0 ? aviso("warning", L("Se descartaron ", "Dropped ") + s.dropped + L(" mensajes internos desde el arranque (cola llena)", " internal messages since startup (queue full)")) : null,
       s.leaf_wet_min > 0 ? aviso("warning", L("Hoja mojada ", "Wet leaf ") + fmt(s.leaf_wet_min, 0) + L(" min hoy (VPD de hoja ≤ 0)", " min today (leaf VPD ≤ 0)")) : null,

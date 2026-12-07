@@ -16,7 +16,7 @@ what to look for in each part, in [What to buy](../../guias/que-comprar.en.md).
 
 ESP32 WROOM-32 (38- or 30-pin devkit, `esp32dev`) with an 8-relay module and a 4-relay one (12 outputs). It drives the loads of the room: lamps, light dimming, exhaust, dehumidifier, ventilation, the CO₂ valve, heating, humidification, and two free outputs. It also reads one input: the room door.
 
-Status: **provisional pins, not yet measured on the board.** Anything marked *(unverified)* has not been measured.
+Anything marked *(unverified)* has not been measured.
 
 - **Node web page:** [web.html](web.html), interactive pinout, wiring, flashing and bench. It opens on its own, without internet.
 - Recipe: [`potencia.yaml`](potencia.yaml) (this folder). Its `!include` lines point to `comun/packages/`.

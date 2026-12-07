@@ -31,5 +31,3 @@ todavía no terminaron. La 1.0.0 sale cuando terminen.
 - **Lo que ya tenés:** ESPHome, Shelly y Tasmota de la red; Zigbee por Zigbee2MQTT con el master de PC.
 - **Si el master se cae:** cada nodo propio repite lo que venía haciendo en las últimas 48 h y la válvula de CO₂ queda
   cerrada.
-- **Hardware:** la primera instalación está en puesta en marcha. Cada doc marca con *(sin verificar)* lo que todavía
-  no se midió en placa.

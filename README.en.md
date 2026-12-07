@@ -54,10 +54,8 @@ Each node comes with the recipe ready to flash, the pin-by-pin pinout, the elect
 
 ## Project status
 
-- **Beta (0.9):** use it knowing the hardware is not fully verified yet. 1.0 comes out after 15 days of testing
-  in a real room with induced faults.
+- **Beta (0.9).**
 - **Software:** tested on the PC and in CI with more than 900 C++ tests, web tests in a real browser, simulation of the recipes' safety barriers and validation of all recipes with ESPHome.
-- **Hardware:** the first installation is being commissioned. The node pins are provisional until measured on the board, and each doc marks with *(unverified)* whatever has not been measured yet.
 - **Pinned version:** ESPHome 2026.8.2.
 
 ## Try it without hardware

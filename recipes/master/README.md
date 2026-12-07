@@ -26,7 +26,6 @@ Con el master caído, cada nodo nuestro repite lo que venía haciendo (ver las r
 
 ## Cableado
 
-> **Pines provisionales, todavía sin medir en placa.** Revisalos contra tu placa antes de conectar.
 > Con PSRAM octal, GPIO26 a GPIO37 están tomados por la memoria: no usarlos.
 
 | Señal microSD | GPIO del S3 |

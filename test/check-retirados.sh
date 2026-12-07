@@ -38,3 +38,13 @@ if [ -n "$hits" ]; then
   exit 1
 fi
 echo "retirados: ninguna afirmación que el código desmienta"
+
+# Los pines de los nodos son fijos y están probados en placa (2026-12-07): ningún doc los presenta como provisionales.
+PINES='pines provisionales|provisional pins|pins are provisional|pines son provisionales|sin medir en placa|not yet measured on the board|not measured on a board|nunca energizad|never energized'
+hits=$(git grep -n -i -E "$PINES" -- . ':!CHANGELOG*' ':!test/check-retirados.sh')
+if [ -n "$hits" ]; then
+  echo "$hits" | cut -c1-200
+  echo "retirados: $(echo "$hits" | wc -l) menciones de pines provisionales"
+  exit 1
+fi
+echo "retirados: ningún pin presentado como provisional"

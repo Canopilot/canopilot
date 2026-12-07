@@ -18,7 +18,7 @@ ESP32 WROOM-32 (devkit de 38 o 30 pines, `esp32dev`) con un módulo de 8 relés 
 del cuarto: lámparas, dim de las luces, extracción, deshumidificador, ventilación, la válvula de CO₂, calefacción,
 humidificación y dos salidas libres. Además lee una entrada: la puerta del cuarto.
 
-Estado: **pines provisionales, todavía sin medir en placa.** Lo que dice *(sin verificar)* no se midió.
+Lo que dice *(sin verificar)* no se midió.
 
 - **Web del nodo:** [web.html](web.html), pinout interactivo, cableado, grabado y banco. Se abre sola, sin internet.
 - Receta: [`potencia.yaml`](potencia.yaml) (esta carpeta). Sus `!include` apuntan a `comun/packages/`.

@@ -79,8 +79,6 @@ comprar, qué no vas a tener.
 ## El proyecto
 
 - **No vende hardware,** y no compite con Home Assistant: se integra con él ([SISTEMA §7](../docs/SISTEMA.md)).
-- **No está todo probado en placa:** los pines son provisionales hasta medirlos, y cada doc marca lo que no se midió
-  ([README](../README.md)).
 - **Una sola versión de ESPHome:** 2026.8.2 ([README](../README.md)).
 
 ## Seguí en

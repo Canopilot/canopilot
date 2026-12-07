@@ -6,7 +6,7 @@ El grupo **Lámparas** conserva CH1–CH4 en WROOM y CH2–CH5 en S3. Para otra 
 
 
 Placa: devkit ESP32 WROOM-32 de 38 o 30 pines; el dibujo es el de 30 (tipo DOIT DevKit V1). **El orden de los pines cambia entre clones:
-guiate por la serigrafía de tu placa, no por el dibujo.** Pines provisionales, todavía sin medir en placa.
+guiate por la serigrafía de tu placa, no por el dibujo.**
 
 ```
                       antena

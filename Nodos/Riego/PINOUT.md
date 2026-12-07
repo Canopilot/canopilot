@@ -3,7 +3,7 @@
 # RIEGO — pinout y conexiones
 
 Placa: devkit ESP32 WROOM-32 de 38 o 30 pines; el dibujo es el de 30 (tipo DOIT DevKit V1). **El orden de los pines cambia entre clones:
-guiate por la serigrafía de tu placa, no por el dibujo.** Pines provisionales, todavía sin medir en placa.
+guiate por la serigrafía de tu placa, no por el dibujo.**
 
 ```
                       antena

@@ -1,5 +1,5 @@
 # Canopilot — master del cuarto: ESP32-S3 N16R8 (16 MB flash, 8 MB PSRAM octal) + microSD por SPI.
-# PINES PROVISIONALES: nunca energizados en placa. T17: con PSRAM octal GPIO26-37 están tomados.
+# Con PSRAM octal GPIO26-37 están tomados.
 esphome:
   name: cp-master
   friendly_name: Canopilot master

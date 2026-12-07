@@ -79,8 +79,6 @@ will not get.
 
 - **It does not sell hardware,** and it does not compete with Home Assistant: it integrates with it
   ([SISTEMA §7](../docs/SISTEMA.en.md)).
-- **Not everything is tested on the board:** the pins are provisional until measured, and each doc marks what was
-  not measured ([README](../README.en.md)).
 - **Only one ESPHome version:** 2026.8.2 ([README](../README.en.md)).
 
 ## Keep reading

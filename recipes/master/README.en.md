@@ -26,7 +26,6 @@ With the master down, each of our nodes keeps repeating what it was doing (see t
 
 ## Wiring
 
-> **Provisional pins, not yet measured on the board.** Check them against your board before connecting.
 > With octal PSRAM, GPIO26 to GPIO37 are taken by the memory: do not use them.
 
 | microSD signal | S3 GPIO |

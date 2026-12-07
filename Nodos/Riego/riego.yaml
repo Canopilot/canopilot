@@ -1,6 +1,6 @@
 # Canopilot — nodo RIEGO: una bomba de riego y hasta 6 zonas con su válvula. Tensiones y modelos los elegís vos: el
 # nodo sólo cierra contactos de relé. El desagote no es parte del sistema: desagüe directo o tu propia bomba, aparte.
-# PINES PROVISIONALES: nunca energizados en placa. Chip: ESP32 WROOM.
+# Chip: ESP32 WROOM.
 # Un relé por función, cada uno a su GPIO (el canal del módulo da igual): bomba 16, zonas 1 a 6 en 17, 18, 21, 22,
 # 23 y 13. Con un módulo de 4 relés entran bomba y tres zonas; con uno de 8, todo.
 # Todo es opcional: cableá sólo lo que uses y asigná los roles en el master (Equipos). Una zona sin relé no hace

@@ -6,7 +6,7 @@
 
 
 Board: ESP32 WROOM-32 devkit with 38 or 30 pins; the drawing is the 30-pin one (DOIT DevKit V1 type). **Pin order changes between clones:
-follow the silkscreen on your board, not the drawing.** Provisional pins, not yet measured on the board.
+follow the silkscreen on your board, not the drawing.**
 
 ```
                       antena

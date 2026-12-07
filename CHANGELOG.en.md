@@ -32,5 +32,3 @@ finished yet. 1.0.0 comes out when they are.
   PC master.
 - **If the master goes down:** each of your own nodes keeps repeating what it was doing in the last 48 h, and the CO₂
   valve stays closed.
-- **Hardware:** the first installation is being commissioned. Each doc marks with *(unverified)* what has not been
-  measured on a board yet.

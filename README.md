@@ -59,12 +59,9 @@ Cada nodo trae la receta lista para grabar, el pinout pin por pin, el esquema el
 
 ## Estado del proyecto
 
-- **Beta (0.9):** usalo sabiendo que el hardware todavía no está verificado del todo. La 1.0 sale después de
-  15 días de prueba en un cuarto real con fallas provocadas.
+- **Beta (0.9).**
 - **Software:** probado en la PC y en CI con más de 900 tests de C++, tests de la web en un navegador real,
   simulación de las barreras de seguridad de las recetas y validación de todas las recetas con ESPHome.
-- **Hardware:** la primera instalación está en puesta en marcha. Los pines de los nodos son provisionales hasta
-  medirlos en placa, y cada doc marca con *(sin verificar)* lo que todavía no se midió.
 - **Versión fijada:** ESPHome 2026.8.2.
 
 ## Probalo sin hardware

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-CXX="${CXX:-/c/tools/mingw64/bin/g++.exe}"
-export PATH="$(dirname "$CXX"):$PATH"
+source tools/lib/compilar.sh  # CXX: MinGW en Windows, el g++ del PATH en Linux
+cp_cxx_elegir
 mkdir -p .build/test
 WIN_LIBS=()
 case "$(uname -s)" in MINGW* | MSYS* | CYGWIN*) WIN_LIBS=(-D_WIN32_WINNT=0x0A00 -lws2_32 -static) ;; esac

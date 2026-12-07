@@ -56,7 +56,8 @@ inline bool read_csv_snapshot(const std::string &path, const cp::DataLog::ReadCa
     std::fclose(opened); return false;
   }
   remaining = static_cast<uint64_t>(info.st_size);
-  std::unique_ptr<FILE, decltype(&std::fclose)> file(opened, &std::fclose);
+  struct CerrarArchivo { void operator()(FILE *f) const { std::fclose(f); } };
+  std::unique_ptr<FILE, CerrarArchivo> file(opened);
 #endif
   // Misma gramática que stream_csv_file, pero jamás persigue appends más allá del tamaño abierto.
   std::string line;

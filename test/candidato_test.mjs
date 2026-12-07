@@ -1,4 +1,4 @@
-// Regresión del vínculo entre referencia, código y paquetes; no crea commits.
+// Regresión del vínculo entre referencia, código y paquetes; no crea commits en el repo, sólo en su clon descartable.
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, unlinkSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -13,6 +13,8 @@ execFileSync('git', ['bundle', 'create', bundle, 'HEAD'], { cwd: root });
 const repo = join(work, 'repo');
 execFileSync('git', ['-c', 'advice.detachedHead=false', 'clone', '--quiet', bundle, repo]);
 work = repo;
+// El repo publicado puede tener un solo commit: el clon descartable suma uno vacío para que haya un candidato anterior.
+git('-c', 'user.name=prueba', '-c', 'user.email=prueba@example.invalid', 'commit', '--quiet', '--allow-empty', '-m', 'candidato de prueba');
 const sha = git('rev-parse', 'HEAD');
 assert.equal(resolveCandidate(work, 'HEAD', sha).commit, sha);
 assert.equal(verifyTagListing(sha + '\trefs/tags/v-test', 'v-test', sha), sha);

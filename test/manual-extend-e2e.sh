@@ -17,9 +17,8 @@ cleanup() {
 }
 trap cleanup EXIT
 # No conectarse a procesos previos ni arrancar si alguno de los puertos ya tiene un listener.
-powershell.exe -NoProfile -Command "if (Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { \$_.LocalPort -eq $MASTER -or \$_.LocalPort -eq $DEVICE }) { exit 1 }" || {
-  echo 'manual-extend-e2e: puerto ocupado'; exit 1;
-}
+escucha() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
+if escucha "$MASTER" || escucha "$DEVICE"; then echo 'manual-extend-e2e: puerto ocupado'; exit 1; fi
 .build/sim/cp_fake_devices.exe --bind 127.0.0.1 --esphome "p:$DEVICE:potencia" >"$STATE/devices.log" 2>&1 &
 DEVICE_PID=$!
 .build/sim/cp_master_host.exe --bind 127.0.0.1 --port "$MASTER" --state "$STATE" >"$STATE/master.log" 2>&1 &
@@ -43,18 +42,17 @@ wait_has "$SIM" '"climate_commands":1,'
 get state > "$STATE/before.json"
 post manual/extend '{"key":"p/aire","minutes":15}' > "$STATE/extended.json"
 get state > "$STATE/after.json"
-export CP_EXTEND_E2E_STATE="$STATE"
-powershell.exe -NoProfile -Command '
-  $s = $env:CP_EXTEND_E2E_STATE
-  $before = Get-Content -Raw "$s/before.json" | ConvertFrom-Json
-  $after = Get-Content -Raw "$s/after.json" | ConvertFrom-Json
-  $r = Get-Content -Raw "$s/extended.json" | ConvertFrom-Json
-  $b = $before.outputs | Where-Object key -eq "p/aire"
-  $a = $after.outputs | Where-Object key -eq "p/aire"
-  if (!$r.ok -or $r.key -ne "p/aire" -or !$a.manual_cmd.on -or $a.manual_cmd.mode -ne "cool" -or $a.manual_cmd.temp -ne 23.5) { exit 1 }
-  if ($r.manual_remaining_s - $b.manual_remaining_s -lt 895 -or $r.manual_remaining_s - $b.manual_remaining_s -gt 900) { exit 1 }
-  if ([Math]::Abs($r.manual_until_s - $a.manual_until_s) -gt 1 -or [Math]::Abs($r.manual_remaining_s - $a.manual_remaining_s) -gt 1) { exit 1 }
-'
+node - "$STATE" <<'JS'
+const fs = require('fs'), dir = process.argv[2];
+const leer = (n) => JSON.parse(fs.readFileSync(dir + '/' + n, 'utf8'));
+const r = leer('extended.json');
+const b = leer('before.json').outputs.find((o) => o.key === 'p/aire');
+const a = leer('after.json').outputs.find((o) => o.key === 'p/aire');
+const suma = r.manual_remaining_s - b.manual_remaining_s;
+if (!r.ok || r.key !== 'p/aire' || !a.manual_cmd.on || a.manual_cmd.mode !== 'cool' || a.manual_cmd.temp !== 23.5) process.exit(1);
+if (suma < 895 || suma > 900) process.exit(1);
+if (Math.abs(r.manual_until_s - a.manual_until_s) > 1 || Math.abs(r.manual_remaining_s - a.manual_remaining_s) > 1) process.exit(1);
+JS
 echo '  ok API y /state: +15 minutos, cool/23.5 conservados'
 for i in {1..6}; do
   curl -fsS --max-time 5 "$SIM" | grep -q '"climate_commands":1,'

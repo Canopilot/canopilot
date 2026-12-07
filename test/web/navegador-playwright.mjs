@@ -24,7 +24,8 @@ export async function conNavegador(_opts, fn) {
     cdp: { on: (cb) => oyentes.push(cb) },
     async renderizar(url, { esperaS = 0 } = {}) {
       // La web del master toma el idioma del navegador si no hay uno elegido: los tests corren en castellano.
-      const page = await browser.newPage({ locale: 'es-AR' });
+      // El huso también va fijo: la web compara el del navegador con el del master, y el CI corre en UTC.
+      const page = await browser.newPage({ locale: 'es-AR', timezoneId: 'America/Argentina/Buenos_Aires' });
       const s = await page.context().newCDPSession(page);
       const sid = 'pag';
       for (const ev of ['Runtime.exceptionThrown', 'Runtime.consoleAPICalled'])

@@ -215,7 +215,9 @@ check "manual: el aire falso queda en frío" wait_for 10 has $POTENCIA /sim/stat
 # Manual), así que según quién llegue primero son una o dos órdenes. Lo que mide sigue igual: que no haya un loop.
 aire_ordenes=$(get "$POTENCIA" /sim/state | grep -o '"climate_commands":[0-9]*' | cut -d: -f2)
 check "manual: al aire le llegan a lo sumo dos órdenes (prenderlo y el manual)" test "${aire_ordenes:-9}" -le 2
-check "manual: sin reenvíos en loop" stays 5 has $POTENCIA /sim/state "\"climate_commands\":${aire_ordenes:-9},"
+# La segunda orden legítima puede llegar después de la muestra: un loop es pasar de dos, no cambiar la cuenta.
+aire_hasta_dos() { has $POTENCIA /sim/state '"climate_commands":[0-2],'; }
+check "manual: sin reenvíos en loop" stays 5 aire_hasta_dos
 
 # Un Tasmota IR. El master le suma IRHVAC al inventario (Status 2 dice «(ir)»); con el rol Aire y
 # la marca de la página Aire, el manual sale como IRHVAC con FanSpeed Auto y queda como estado asumido.

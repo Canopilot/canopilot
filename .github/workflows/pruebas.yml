@@ -76,6 +76,19 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
+      - name: Letra de la interfaz con medidas de Arial (Liberation Sans), no DejaVu
+        # Los tests de diseño miden que todo entre en 375 px con la letra de un teléfono o de Windows; en Ubuntu
+        # system-ui es DejaVu Sans, bastante más ancha. Liberation Sans la instala Playwright con sus dependencias.
+        run: |
+          mkdir -p ~/.config/fontconfig
+          cat > ~/.config/fontconfig/fonts.conf <<'XML'
+          <?xml version="1.0"?>
+          <fontconfig>
+            <alias binding="strong"><family>system-ui</family><prefer><family>Liberation Sans</family></prefer></alias>
+            <alias binding="strong"><family>sans-serif</family><prefer><family>Liberation Sans</family></prefer></alias>
+          </fontconfig>
+          XML
+          fc-match system-ui && fc-match system-ui | grep -q 'Liberation Sans'
       - name: Compilar el simulador
         id: sim
         run: bash sim/build.sh

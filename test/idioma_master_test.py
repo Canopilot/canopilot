@@ -8,6 +8,7 @@ spec = importlib.util.spec_from_file_location('idioma', ROOT / 'tools/idioma.py'
 idioma = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(idioma)
 
+(ROOT / '.build').mkdir(exist_ok=True)  # en una copia recién clonada no existe
 with TemporaryDirectory(dir=ROOT / '.build') as tmp:
     idioma.MASTER = Path(tmp)
     source = '''const destino = $("#app .destino-ausente");

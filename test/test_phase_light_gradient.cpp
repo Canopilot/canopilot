@@ -82,7 +82,7 @@ TEST_CASE("gradient dimmer: ambos flags y destino fecha duracion son necesarios"
 }
 
 TEST_CASE("gradient dimmer: nivel ausente en cualquiera de los extremos nunca interpola") {
-  for (const auto pair : {std::pair<int, int>{-1, 90}, {30, -1}, {-1, -1}}) {
+  for (const auto &pair : {std::pair<int, int>{-1, 90}, {30, -1}, {-1, -1}}) {
     auto table = light_plan(pair.first, pair.second);
     for (const int day : {0, 2, 4, 10}) CHECK_EQ(table.light_pct(table.active(), day), pair.first);
   }

@@ -96,17 +96,17 @@ cuarto_arrancar() {
   fi
   local c
   for c in clima2; do
-    api devices/confirm "{\"id\":\"$c\",\"kind\":\"clima\",\"links\":[{\"entity\":\"sensor/Temperatura clima_sht4x_44\",\"key\":\"$c/clima/temp\"},{\"entity\":\"sensor/Humedad clima_sht4x_44\",\"key\":\"$c/clima/rh\"}]}"
+    confirmar "{\"id\":\"$c\",\"kind\":\"clima\",\"links\":[{\"entity\":\"sensor/Temperatura clima_sht4x_44\",\"key\":\"$c/clima/temp\"},{\"entity\":\"sensor/Humedad clima_sht4x_44\",\"key\":\"$c/clima/rh\"}]}"
   done
   # La válvula de CO2 se arma sólo con un sensor de CO2 en el cuarto: el SCD41 del clima1 va antes que la Potencia.
-  api devices/confirm '{"id":"clima1","kind":"clima","links":[{"entity":"sensor/Temperatura clima_sht4x_44","key":"clima1/clima/temp"},{"entity":"sensor/Humedad clima_sht4x_44","key":"clima1/clima/rh"},{"entity":"sensor/CO2 clima_scd4x_62","key":"clima1/scd4x_62/co2"}]}'
+  confirmar '{"id":"clima1","kind":"clima","links":[{"entity":"sensor/Temperatura clima_sht4x_44","key":"clima1/clima/temp"},{"entity":"sensor/Humedad clima_sht4x_44","key":"clima1/clima/rh"},{"entity":"sensor/CO2 clima_scd4x_62","key":"clima1/scd4x_62/co2"}]}'
   if [[ ${WEB_TEST_AIRE:-0} == 1 ]]; then
-    api devices/confirm '{"id":"potencia","kind":"potencia","links":[{"entity":"switch/Salida 1","key":"potencia/deshumidificador","role":"deshumidificador"},{"entity":"switch/Valvula CO2","key":"potencia/co2","role":"co2_valvula"}]}'
-    api devices/confirm '{"id":"aire","kind":"aire","links":[{"entity":"switch/Aire","key":"aire/aire","role":"aire","apagar_sin_dueno":false}]}'
+    confirmar '{"id":"potencia","kind":"potencia","links":[{"entity":"switch/Salida 1","key":"potencia/deshumidificador","role":"deshumidificador"},{"entity":"switch/Valvula CO2","key":"potencia/co2","role":"co2_valvula"}]}'
+    confirmar '{"id":"aire","kind":"aire","links":[{"entity":"switch/Aire","key":"aire/aire","role":"aire","apagar_sin_dueno":false}]}'
   else
-    api devices/confirm '{"id":"potencia","kind":"potencia","links":[{"entity":"switch/Salida 1","key":"potencia/deshumidificador","role":"deshumidificador"},{"entity":"switch/Valvula CO2","key":"potencia/co2","role":"co2_valvula"},{"entity":"climate/Aire","key":"potencia/aire","role":"aire"}]}'
+    confirmar '{"id":"potencia","kind":"potencia","links":[{"entity":"switch/Salida 1","key":"potencia/deshumidificador","role":"deshumidificador"},{"entity":"switch/Valvula CO2","key":"potencia/co2","role":"co2_valvula"},{"entity":"climate/Aire","key":"potencia/aire","role":"aire"}]}'
   fi
-  api devices/confirm '{"id":"riego","kind":"riego","links":[{"entity":"switch/Bomba","key":"riego/bomba","role":"bomba"},{"entity":"switch/Zona 1","key":"riego/zona1","role":"zona1"},{"entity":"binary_sensor/Flujo","key":"riego/flujo","role":"flujo"}]}'
+  confirmar '{"id":"riego","kind":"riego","links":[{"entity":"switch/Bomba","key":"riego/bomba","role":"bomba"},{"entity":"switch/Zona 1","key":"riego/zona1","role":"zona1"},{"entity":"binary_sensor/Flujo","key":"riego/flujo","role":"flujo"}]}'
   api virtuals '{"virtuals":[{"id":"clima","name":"Clima","op":"average","points":["clima1/clima","clima2/clima"]}]}'
   api controllers '{"controllers":[{"id":"hr","variable":"rh","source":{"op":"single","points":["clima"]},"targets":[{"phase":"vege","day":60,"night":60}],"band":5,"outputs":[{"role":"deshumidificador","direction":"lowers"}]}]}'
   api rules '{"rules":[{"id":"aviso_calor","when":{"kind":"sensor","key":"clima/temp","compare":"above","value":30,"sustain_min":0},"do":[{"kind":"notify","text":"Hace calor: {clima/temp}"}]}]}'
@@ -134,3 +134,16 @@ cuarto_parar() {
 }
 
 api() { curl -s -m 5 -X POST "http://$H:$M/cp/api/$1" -H "Content-Type: application/json" -d "$2"; echo " <- $1"; }
+# Confirma un equipo, reintentando hasta 20 s: el master valida contra lo que el equipo ya publicó (la Potencia
+# con válvula de CO2 tiene que haber mandado «CO2 tope por hora») y ese inventario llega segundos después del alta.
+# Un confirm rechazado no cambia nada, así que reintentar es seguro; si nunca entra, el cuarto no arranca.
+confirmar() {
+  local i r
+  for i in $(seq 1 40); do
+    r=$(curl -s -m 5 -X POST "http://$H:$M/cp/api/devices/confirm" -H "Content-Type: application/json" -d "$1")
+    [[ $r == *'"ok":true'* ]] && break
+    sleep 0.5
+  done
+  echo "$r <- devices/confirm"
+  [[ $r == *'"ok":true'* ]] || { echo "cuarto: devices/confirm no entró en 20 s: $r" >&2; exit 1; }
+}

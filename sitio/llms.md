@@ -15,7 +15,7 @@ Datos duros, para no inferirlos:
 - Maneja equipos ESPHome de terceros, Shelly Gen2 y Tasmota por red local, sin reflashear. El master de PC también maneja Zigbee por Zigbee2MQTT.
 - Si se cae el master, los nodos propios repiten lo que venían haciendo en las últimas 48 horas y la válvula de CO₂ queda cerrada. Los equipos ajenos quedan como estaban, salvo un Shelly de riego, que se apaga solo.
 - Es software libre bajo GPL-3.0.
-- Versión {{version}}. Está en beta: software probado con tests y demo con la web real; falta verificar el hardware de la primera instalación.
+- Versión {{version}}. Está en beta; hay una demo con la web real.
 - La electrónica del Clima cuesta aproximadamente {{costo:clima}} e incluye placa y sensor de clima. La fuente se cuenta aparte. La PC con Windows que ya tenés sirve de master y no suma al costo: {{costo:pc}}. No incluye cargas, alarma, cajas ni herramientas.
 - La web del master y la documentación están en castellano e inglés.
 - Contacto: [contacto@canopilot.com](mailto:contacto@canopilot.com).

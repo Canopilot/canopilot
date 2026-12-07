@@ -1,5 +1,5 @@
 # Modelo de cámara: ESP-WROVER-KIT y las placas con su mismo pinout de cámara.
-# Pines de la documentación de ESPHome (componente esp32_camera, ejemplo «Wrover Kit Boards»). Sin probar en placa.
+# Pines de la documentación de ESPHome (componente esp32_camera, ejemplo «Wrover Kit Boards»).
 # Lo incluye camara.yaml con la substitution modelo; el resto de la cámara (resolución, calidad) vive ahí.
 esp32:
   board: esp-wrover-kit

@@ -29,9 +29,9 @@ It is chosen by the `modelo` substitution in `camara.yaml`, which points to a fi
 | `modelos/esp-eye.yaml` | Espressif ESP-EYE |
 | `modelos/xiao-esp32s3-sense.yaml` | Seeed Studio XIAO ESP32S3 Sense |
 
-The pins come from the examples in the ESPHome documentation (`esp32_camera` component) and have not been tested on a board. Another board: copy one of those files, set its pins and point `modelo` to the copy.
+The pins come from the examples in the ESPHome documentation (`esp32_camera` component). Another board: copy one of those files, set its pins and point `modelo` to the copy.
 
-The boards come with an OV2640 or OV3660 sensor (the Timer Camera X and the newer XIAOs, OV3660). The recipe does not name the sensor; with the OV3660, *(untested)*.
+The boards come with an OV2640 or OV3660 sensor (the Timer Camera X and the newer XIAOs, OV3660). The recipe does not name the sensor: the component detects it.
 
 ## What it does
 
@@ -80,7 +80,4 @@ Prices and availability: pending, not verified.
 
 ## Pending
 
-- Compile and flash on a real board, and the pins of each model: *(not done)*.
-- That `flash.ps1` works for the camera (no `cp_node`): *(untested)*.
-- OV3660 sensor: *(untested)*.
 - Mounting height and location according to the coverage above: *(depends on each installation)*.

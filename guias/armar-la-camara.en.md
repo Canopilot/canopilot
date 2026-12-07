@@ -4,8 +4,6 @@
 
 The Camera takes a JPEG photo of the plant when the master asks for one, on demand or on a schedule. There is no video. It is an ESP32 board with the camera included: its pins are fixed, and there is nothing to wire except the power ([Camera](../Nodos/Camara/README.en.md)). It is the simplest node. If it goes down, nothing else in the system depends on it.
 
-**This recipe has not yet been flashed onto a real board** ([Camera › Pending](../Nodos/Camara/README.en.md#pending)): if something does not work, let us know.
-
 **Before you start:** [02 · Voltage, current and GND](../aprender/02-tension-corriente-gnd.en.md), [14 · Joining wires](../aprender/14-unir-cables.en.md) and [13 · The master's web app](../aprender/13-web-del-master.en.md).
 
 ## 1. Parts list
@@ -35,7 +33,7 @@ Each stage ends with a test that you measure. **If it does not pass, you do not 
   - +5 V and GND from the supply to the 5V pin and the GND pin of the board, with 0.5 mm² cable per pole up to 10 m ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
   - The 1000 µF capacitor between 5V and GND, respecting the polarity.
   - On the bench, with female Dupont wires. For the box, soldered on a perfboard or with a terminal block ([14 · Joining wires](../aprender/14-unir-cables.en.md)).
-- **Test:** with WiFi on, request several photos in a row, and measure between 5V and GND **at the board**. With the supply at 5.1-5.2 V it must read 4.8 V or more (the criterion in [Building the control panel](armar-el-tablero.en.md)). How much the camera draws has not been measured yet ([Camera › Pending](../Nodos/Camara/README.en.md#pending)).
+- **Test:** with WiFi on, request several photos in a row, and measure between 5V and GND **at the board**. With the supply at 5.1-5.2 V it must read 4.8 V or more (the criterion in [Building the control panel](armar-el-tablero.en.md)).
 
 ### Stage 3 · The place and the height
 

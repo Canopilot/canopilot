@@ -224,31 +224,9 @@ def alarma_serie():
     guardar(d, 'guias', 'alarma-serie')
 
 
-def alarma_intermedio():
-    d = nuevo('Alarma que no es fail-safe: con un relé intermedio (sin probar)',
-              'Izquierda: la bobina del relé intermedio se alimenta de la MISMA fuente que la alarma, a través del contacto\n'
-              'de la alarma que está cerrado en reposo. Derecha: el NA de ese relé va en serie con CH7 y la válvula.\n'
-              'Sin tensión en la alarma, o con la alarma disparada, la bobina cae y la válvula queda sin tensión.\n'
-              'Este relé también se puede soldar: pasá las tres pruebas de PUESTA §1.8. Armado sin probar en banco.')
-    d += (fa := elm.SourceV().up().label('fuente de\nla alarma', loc='bottom'))
-    d += elm.Switch(nc=True).right().label('contacto de la alarma\n(cerrado en reposo)', loc='top')
-    d += elm.Line().right(3.0)
-    d += (bob := elm.Inductor2().down().label('bobina del\nrelé intermedio', loc='top'))
-    d += elm.Line().tox(fa.start[0])
-    x = bob.start[0] + 4.5
-    d += (k := elm.Switch().at((x, fa.start[1])).up().label('NA del relé\nintermedio', loc='bottom'))
-    d += elm.Line().at(bob.center).to(k.center).linestyle('--').color(GRIS)
-    d += elm.Switch().at(k.end).right().label('CH7 · COM–NA', loc='top')
-    d += elm.Inductor2().right().label('válvula NC', loc='top')
-    d += elm.Line().right(0.8)
-    d += (fv := elm.SourceV().down().reverse().label('alimentación\nde la válvula', loc='bottom'))
-    d += elm.Line().tox(x)
-    guardar(d, 'guias', 'alarma-rele-intermedio')
-
-
 DIBUJOS = {'01-simbolos': simbolos, '02-divisor': divisor, '02-caida-cable': caida_cable, '03-5v-y-3v3': cinco_a_tres,
            '06-pull-up-pull-down': pull_up_down, '07-modulo-reles': modulo_reles, '08-bus-i2c': bus_i2c,
-           'alarma-serie': alarma_serie, 'alarma-rele-intermedio': alarma_intermedio}
+           'alarma-serie': alarma_serie}
 
 if __name__ == '__main__':
     for n in (sys.argv[1:] or DIBUJOS):

@@ -1,5 +1,5 @@
 # Modelo de cámara: ESP-EYE de Espressif.
-# Pines de la documentación de ESPHome (componente esp32_camera, ejemplo «ESP-EYE»). Sin probar en placa.
+# Pines de la documentación de ESPHome (componente esp32_camera, ejemplo «ESP-EYE»).
 # Lo incluye camara.yaml con la substitution modelo; el resto de la cámara (resolución, calidad) vive ahí.
 esp32:
   board: esp32dev

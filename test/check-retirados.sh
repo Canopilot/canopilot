@@ -48,3 +48,13 @@ if [ -n "$hits" ]; then
   exit 1
 fi
 echo "retirados: ningún pin presentado como provisional"
+
+# El hardware de los nodos está probado (2026-12-07): ni la portada ni los docs dicen que falta verificarlo.
+HW='falta verificar el hardware|hardware still needs verification|hardware of the first installation is still|Falta probarlo en hardware|Not yet tested on hardware'
+hits=$(git grep -n -i -E "$HW" -- . ':!CHANGELOG*' ':!test/check-retirados.sh')
+if [ -n "$hits" ]; then
+  echo "$hits" | cut -c1-200
+  echo "retirados: $(echo "$hits" | wc -l) menciones de hardware sin verificar"
+  exit 1
+fi
+echo "retirados: ningún aviso de hardware sin verificar"

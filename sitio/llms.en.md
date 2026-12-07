@@ -15,7 +15,7 @@ Hard facts, so you do not have to infer them:
 - It controls third-party ESPHome, Shelly Gen2 and Tasmota devices over the local network, without reflashing. The PC master also controls Zigbee through Zigbee2MQTT.
 - If the master goes down, Canopilot nodes replay what they did over the last 48 hours and the CO₂ valve stays closed. Other brands' devices stay as they were, except a Shelly used for irrigation, which turns itself off.
 - It is free software under GPL-3.0.
-- Version {{version}}. It is in beta: software checked with tests and a demo using the real web app; the first installation's hardware still needs verification.
+- Version {{version}}. It is in beta; there is a demo using the real web app.
 - The Climate sensor's electronics cost about {{costo:clima}}, including the board and climate sensor. Count the power supply separately. The Windows PC you already have can be the master and adds nothing to the cost: {{costo:pc}}. No loads, alarm, enclosures or tools are included.
 - The master's web app and the documentation are in Spanish and English.
 - Contact: [contacto@canopilot.com](mailto:contacto@canopilot.com).

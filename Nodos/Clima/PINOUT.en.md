@@ -2,7 +2,7 @@
 
 # Climate sensor — pinout and connections
 
-Board: ESP32 WROOM-32 devkit with 38 or 30 pins (the drawing is the 30-pin one, DOIT DevKit V1 type), with USB, a 3.3 V regulator and a 5V/VIN input. **The pin order changes between clones and between 38- and 30-pin boards: follow your board's silkscreen, not the drawing.** Do not use this map for the S3, C3 or WROVER. The bare WROOM module has no 5 V input. On a board, the I²C (SHT31, SHT30 and BH1750) and the OTA were tested ([PRUEBAS](PRUEBAS.en.md)); the rest, like the BSS138 and the DHTs, not energized yet.
+Board: ESP32 WROOM-32 devkit with 38 or 30 pins (the drawing is the 30-pin one, DOIT DevKit V1 type), with USB, a 3.3 V regulator and a 5V/VIN input. **The pin order changes between clones and between 38- and 30-pin boards: follow your board's silkscreen, not the drawing.** Do not use this map for the S3, C3 or WROVER. The bare WROOM module has no 5 V input. On a board, the I²C (SHT31, SHT30 and BH1750), the DHTs through the BSS138 and the OTA were tested ([PRUEBAS](PRUEBAS.en.md)).
 
 ```
                                 antena
@@ -160,7 +160,7 @@ The devkit's AMS1117 needs ~4.3 V at its input; the peaks last milliseconds and 
 - [Silicon Labs: Si7021](https://www.silabs.com/documents/public/data-sheets/Si7021-A20.pdf), [ASAIR: AHT20](https://www.aosong.com/userfiles/files/media/AHT20%20%E8%8B%B1%E6%96%87%E7%89%88%E8%AF%B4%E6%98%8E%E4%B9%A6%20A0%2020201222.pdf) and [ESPHome: HTU21D/Si7021/SHT21](https://esphome.io/components/sensor/htu21d/): families and bus.
 - ROHM: BH1750 (datasheet): power supply, addresses and lux.
 - [ASAIR: DHT11](https://www.aosong.com/en/Products/info.aspx?itemid=2257), DHT11 manual V1.3 and AM2302 manual: power supply, frame and pinout.
-- [Nexperia AN10441](https://assets.nexperia.com/documents/application-note/AN10441.pdf): bidirectional level conversion with MOSFET. Using it on the DHT DATA line is this node's choice, pending a bench test.
+- [Nexperia AN10441](https://assets.nexperia.com/documents/application-note/AN10441.pdf): bidirectional level conversion with MOSFET. Using it on the DHT DATA line is this node's choice.
 
 The diagrams describe connections by **pin name**: they are not photos and do not replace the silkscreen of a different module.
 

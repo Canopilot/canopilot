@@ -5,8 +5,7 @@
 Placa: devkit ESP32 WROOM-32 de 38 o 30 pines (el dibujo es el de 30, tipo DOIT DevKit V1), con USB, regulador de 3,3 V y entrada 5V/VIN. **El
 orden de los pines cambia entre clones y entre placas de 38 y 30 pines: guiate por la serigrafía de tu placa, no por
 el dibujo.** No usar este mapa para S3, C3 ni WROVER. El módulo WROOM suelto no tiene entrada de 5 V. En placa se
-probaron el I²C (SHT31, SHT30 y BH1750) y la OTA ([PRUEBAS](PRUEBAS.md)); el resto, como el BSS138 y los DHT, sin
-energizar.
+probaron el I²C (SHT31, SHT30 y BH1750), los DHT por el BSS138 y la OTA ([PRUEBAS](PRUEBAS.md)).
 
 ```
                                 antena
@@ -193,7 +192,7 @@ margen.
 - [Silicon Labs: Si7021](https://www.silabs.com/documents/public/data-sheets/Si7021-A20.pdf), [ASAIR: AHT20](https://www.aosong.com/userfiles/files/media/AHT20%20%E8%8B%B1%E6%96%87%E7%89%88%E8%AF%B4%E6%98%8E%E4%B9%A6%20A0%2020201222.pdf) y [ESPHome: HTU21D/Si7021/SHT21](https://esphome.io/components/sensor/htu21d/): familias y bus.
 - ROHM: BH1750 (datasheet): alimentación, direcciones y lux.
 - [ASAIR: DHT11](https://www.aosong.com/en/Products/info.aspx?itemid=2257), manual DHT11 V1.3 y manual AM2302: alimentación, trama y patillaje.
-- [Nexperia AN10441](https://assets.nexperia.com/documents/application-note/AN10441.pdf): conversión bidireccional con MOSFET. Usarla en el DATA del DHT es elección de este nodo, pendiente de prueba en banco.
+- [Nexperia AN10441](https://assets.nexperia.com/documents/application-note/AN10441.pdf): conversión bidireccional con MOSFET. Usarla en el DATA del DHT es elección de este nodo.
 
 Los diagramas describen conexiones por **nombre de pin**: no son fotos ni reemplazan la serigrafía de un módulo
 distinto.

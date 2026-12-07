@@ -71,7 +71,7 @@ Examples of keys on the master: `clima1/sht3x_45/temp`, `clima1/sht3x_45/rh`, `c
 
 ## Calibrating humidity: the salt test
 
-Airtight jar with fine salt barely dampened (a paste, not water): it stabilizes at **75.3 % RH** between 20 and 25 °C. Sensors inside for 8-12 h; the difference from 75.3 is each one's error. For temperature, SHT sensors barely drift: if two agree within ±0.3 °C, trust them.
+Recommended when installing the sensors and when two disagree. Airtight jar with fine salt barely dampened (a paste, not water): it stabilizes at **75.3 % RH** between 20 and 25 °C. Sensors inside for 8-12 h; the difference from 75.3 is each one's error. For temperature, SHT sensors barely drift: if two agree within ±0.3 °C, trust them.
 
 ## Flashing
 
@@ -111,6 +111,4 @@ The master needs Climate sensor support: flashing the node does not update the m
 ## Pending
 
 - Measure the inside of the tube before cutting: make sure the devkit with its Dupont connectors fits.
-- Salt test with the SHT30 and SHT31: *(not done)*.
-- BSS138 with DHT at 5 V, electrically on the bench: *(untested)*.
 - Comparison between sensors: the master handles the primary/backup pair within the same tube (source «Principal con respaldo» («primary with backup»), alert if they differ by too much); between different Climate sensor nodes, by eye in Charts (no alert).

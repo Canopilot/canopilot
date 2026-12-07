@@ -47,7 +47,7 @@ alta con sensores I²C (paso 6), y la actualización OTA con el mismo binario (p
 
 ## Límites conocidos
 
-- Las lecturas reales verificadas son las de SHT31, SHT30 y BH1750 en banco. No están verificados el BSS138 ni los tiempos físicos del DHT.
+- Las lecturas reales verificadas en banco son las de SHT31, SHT30, BH1750 y los DHT por el BSS138.
 - El salto del setup de drivers ausentes se apoya en el código de ESPHome 2026.8.2: `disable_loop()` pasa a `COMPONENT_STATE_LOOP_DONE` y `Component::call()` sólo invoca setup en `COMPONENT_STATE_CONSTRUCTION`. Confirmado en placa: los drivers ausentes no corren su setup. El volcado de configuración igual lista los SHT4x deshabilitados con `Get serial number failed`, y eso no es una falla.
 - El registro diferido reserva capacidad en `CORE` y agrega la entidad con `App.register_sensor()` al recibir su primer dato. El SSE de esta versión usa nombres con `/` que el master ya parsea. La entrega incluye pruebas del parser/gateway, pero la llegada con el stream abierto requiere la prueba 6.
 - El master conserva como inventario esperado sus vínculos persistentes. No se agregó otro inventario NVS ni un botón de borrado al nodo. Una pérdida desde el arranque se refleja por vencimiento del master, no por una entidad ficticia nueva.

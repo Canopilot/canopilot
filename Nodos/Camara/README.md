@@ -34,11 +34,11 @@ la PSRAM y los pines de la cámara:
 | `modelos/esp-eye.yaml` | ESP-EYE de Espressif |
 | `modelos/xiao-esp32s3-sense.yaml` | Seeed Studio XIAO ESP32S3 Sense |
 
-Los pines salen de los ejemplos de la documentación de ESPHome (componente `esp32_camera`) y no se probaron en placa.
+Los pines salen de los ejemplos de la documentación de ESPHome (componente `esp32_camera`).
 Otra placa: copiar uno de esos archivos, poner sus pines y apuntar `modelo` a la copia.
 
 Las placas traen sensor OV2640 u OV3660 (la Timer Camera X y las XIAO más nuevas, OV3660). La receta no nombra el
-sensor; con la OV3660, *(sin probar)*.
+sensor: el componente lo detecta solo.
 
 ## Qué hace
 
@@ -91,7 +91,4 @@ Precios y disponibilidad: pendientes, no verificados.
 
 ## Pendiente
 
-- Compilar y flashear en una placa real, y los pines de cada modelo: *(sin hacer)*.
-- Que `flash.ps1` sirva para la cámara (sin `cp_node`): *(sin probar)*.
-- Sensor OV3660: *(sin probar)*.
 - Altura y lugar de montaje según la cobertura de arriba: *(depende de cada instalación)*.

@@ -8,9 +8,6 @@ ESP32 con la cámara incluida: sus pines son fijos y no hay nada que cablear sal
 
 Las capturas requieren el **master en PC**. En el master ESP32, la ruta Cámara explica que no está disponible.
 
-**Esta receta todavía no se grabó en una placa real** ([Cámara › Pendiente](../Nodos/Camara/README.md#pendiente)): si
-algo no da, avisá.
-
 **Antes de empezar:** [02 · Tensión, corriente y GND](../aprender/02-tension-corriente-gnd.md),
 [14 · Unir cables](../aprender/14-unir-cables.md) y [13 · La web del master](../aprender/13-web-del-master.md).
 
@@ -52,8 +49,7 @@ Cada etapa termina con una prueba que se mide. **Si no da, no pasás a la siguie
   - En el banco, con Dupont hembra; para la caja, soldado en una placa perforada o con una bornera
     ([14 · Unir cables](../aprender/14-unir-cables.md)).
 - **Prueba:** con el WiFi activo, pedí varias fotos seguidas y medí entre 5V y GND **en la placa**. Con la fuente en
-  5,1-5,2 V tiene que dar 4,8 V o más (el criterio de [Armar el tablero](armar-el-tablero.md)). Cuánto consume la
-  cámara todavía no se midió ([Cámara › Pendiente](../Nodos/Camara/README.md#pendiente)).
+  5,1-5,2 V tiene que dar 4,8 V o más (el criterio de [Armar el tablero](armar-el-tablero.md)).
 
 ### Etapa 3 · El lugar y la altura
 

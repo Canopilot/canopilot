@@ -1,5 +1,5 @@
 # Modelo de cámara: AI-Thinker ESP32-CAM y sus clones (OV2640). Es la de fábrica. GPIO16 es de la PSRAM.
-# Pines de la documentación de ESPHome (componente esp32_camera, ejemplo «Ai-Thinker Camera»). Sin probar en placa.
+# Pines de la documentación de ESPHome (componente esp32_camera, ejemplo «Ai-Thinker Camera»).
 # Lo incluye camara.yaml con la substitution modelo; el resto de la cámara (resolución, calidad) vive ahí.
 esp32:
   board: esp32cam

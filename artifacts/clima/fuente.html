@@ -175,7 +175,7 @@ font:12.5px/1.6 var(--fm);white-space:pre-wrap;max-height:220px;overflow:auto}
   <h3 class="sub"><span lang="es">Las claves en el master</span><span lang="en">The keys in the master</span></h3>
   <p><span lang="es">Cada lectura queda como <code>nodo/familia_dirección/dato</code>: <code>clima1/sht3x_45/temp</code>, <code>clima1/sht3x_45/rh</code>, <code>clima1/dht_1/temp</code>, <code>clima1/bh1750_23/lux</code>, <code>clima1/bme280_76/pressure</code>, <code>clima1/scd4x_62/co2</code>. El planificador de Sensores y direcciones arma la lista para tu combinación.</span><span lang="en">Each reading becomes <code>node/family_address/value</code>: <code>clima1/sht3x_45/temp</code>, <code>clima1/sht3x_45/rh</code>, <code>clima1/dht_1/temp</code>, <code>clima1/bh1750_23/lux</code>, <code>clima1/bme280_76/pressure</code>, <code>clima1/scd4x_62/co2</code>. The planner in Sensors and addresses builds the list for your combination.</span></p>
   <details class="mas suelto"><summary><span lang="es">Calibrar la humedad: la prueba de la sal</span><span lang="en">Calibrating humidity: the salt test</span></summary><div class="dentro">
-    <p><span lang="es">Frasco hermético con sal fina apenas humedecida (una pasta, no agua): se estabiliza en <b>75,3 % HR</b> entre 20 y 25 °C. Sensores adentro 8-12 h; la diferencia contra 75,3 es el error de cada uno. En temperatura los SHT casi no derivan: si dos coinciden dentro de ±0,3 °C, confiá.</span><span lang="en">An airtight jar with barely moistened fine salt (a paste, not water): it settles at <b>75.3 % RH</b> between 20 and 25 °C. Sensors inside for 8-12 h; the difference against 75.3 is each one's error. In temperature SHTs barely drift: if two agree within ±0.3 °C, trust them.</span></p>
+    <p><span lang="es">Recomendada al instalar los sensores y cuando dos discrepan. Frasco hermético con sal fina apenas humedecida (una pasta, no agua): se estabiliza en <b>75,3 % HR</b> entre 20 y 25 °C. Sensores adentro 8-12 h; la diferencia contra 75,3 es el error de cada uno. En temperatura los SHT casi no derivan: si dos coinciden dentro de ±0,3 °C, confiá.</span><span lang="en">Recommended when installing the sensors and when two disagree. An airtight jar with barely moistened fine salt (a paste, not water): it settles at <b>75.3 % RH</b> between 20 and 25 °C. Sensors inside for 8-12 h; the difference against 75.3 is each one's error. In temperature SHTs barely drift: if two agree within ±0.3 °C, trust them.</span></p>
   </div></details>
 </section>
 
@@ -404,8 +404,6 @@ const NODO = {
   ],
   pendiente: [
     [{es: 'Medir el tubo por dentro: que entre el devkit con los Dupont', en: 'Measure the tube inside: the devkit with the Dupont headers must fit'}, ''],
-    [{es: 'Prueba de la sal con los SHT30 y SHT31', en: 'Salt test with the SHT30 and SHT31'}, {es: 'sin hacer', en: 'not done'}],
-    [{es: 'BSS138 con DHT a 5 V, eléctricamente en banco', en: 'BSS138 with DHT at 5 V, electrically on the bench'}, {es: 'sin probar', en: 'untested'}],
     [{es: 'Comparación automática de deriva entre sensores del mismo cuarto', en: 'Automatic drift comparison between sensors of the same room'}, {es: 'propuesta', en: 'proposal'}],
   ],
 };

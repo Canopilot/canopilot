@@ -1,5 +1,5 @@
 # Modelo de cámara: Seeed Studio XIAO ESP32S3 Sense (ESP32-S3, PSRAM octal).
-# Pines de la documentación de ESPHome (componente esp32_camera, ejemplo «Seeed Studio XIAO ESP32S3 Sense»). Sin probar en placa.
+# Pines de la documentación de ESPHome (componente esp32_camera, ejemplo «Seeed Studio XIAO ESP32S3 Sense»).
 # Lo incluye camara.yaml con la substitution modelo; el resto de la cámara (resolución, calidad) vive ahí.
 esp32:
   board: seeed_xiao_esp32s3

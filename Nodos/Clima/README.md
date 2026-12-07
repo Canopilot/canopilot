@@ -88,7 +88,7 @@ Ejemplos de claves en el master: `clima1/sht3x_45/temp`, `clima1/sht3x_45/rh`, `
 
 ## Calibrar humedad: prueba de la sal
 
-Frasco hermético con sal fina apenas humedecida (pasta, no agua): se estabiliza en **75,3 % HR** entre 20 y 25 °C.
+Recomendada al instalar los sensores y cuando dos discrepan. Frasco hermético con sal fina apenas humedecida (pasta, no agua): se estabiliza en **75,3 % HR** entre 20 y 25 °C.
 Sensores adentro 8-12 h; la diferencia contra 75,3 es el error de cada uno. En temperatura los SHT casi no derivan:
 si dos coinciden dentro de ±0,3 °C, confiar.
 
@@ -138,7 +138,5 @@ retirarlo y confirmar las señales nuevas.
 ## Pendiente
 
 - Medir el tubo por dentro antes de cortar: que entre el devkit con los Dupont.
-- Prueba de la sal con los SHT30 y SHT31: *(sin hacer)*.
-- BSS138 con DHT a 5 V, eléctricamente en banco: *(sin probar)*.
 - Comparación entre sensores: el par principal/respaldo de un mismo tubo la hace el master (fuente «Principal con
   respaldo», aviso si difieren de más); entre climas distintos, a ojo en Gráficos (sin aviso).

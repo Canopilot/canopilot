@@ -1189,7 +1189,10 @@
       ]};
       await conEstado((fx) => {
         const base = fx.outputs[0] || {};
+        // De la salida real se copian sólo los campos que no se fijan acá: una orden en vuelo del master del arnés
+        // (command_pending) pondría todas «en gracia», sin problema, y caerían en «Más salidas».
         const sana = (key, extra = {}) => ({...base, key, on: true, observed: true, manual: false, owner: "controlador", cause: "", since_s: 1,
+          command_pending: false, starts_in_s: null,
           manual_remaining_s: null, manual_cmd: null, climate: false, command: {on: true}, effective_command: {on: true}, reported: {on: true, on_age_s: 1}, ...extra});
         fx.outputs = [
           sana("potencia/extractor"),
@@ -1211,7 +1214,8 @@
         mas.open = false;
         assert(/vencido/i.test($("summary", mas).textContent) && visible($("summary .marca-problema", mas)) && !$("summary .marca-problema", mas).hidden, "el sensor vencido no se lee con Más mediciones cerrado: " + $("summary", mas).textContent);
         const grupo = $("details.salidas-normales");
-        assert(grupo && !grupo.open && /Más salidas \(1\)/.test($("summary", grupo).textContent), "las salidas normales no arrancan plegadas: " + (grupo ? $("summary", grupo).textContent : "sin plegado"));
+        assert(grupo && !grupo.open && /Más salidas \(1\)/.test($("summary", grupo).textContent), "las salidas normales no arrancan plegadas: " + (grupo ? $("summary", grupo).textContent : "sin plegado")
+          + "; problemas: " + fx.outputs.map((o) => o.key + " " + (evidenciaSalida(o).problema || "ninguno")).join(", "));
         const sana = $$("details.salida", grupo).find((d) => d.dataset.key === "potencia/extractor");
         assert(sana && !sana.open && !visible($("summary", sana)), "la salida sana se ve sin abrir Más salidas");
         const fila = (key) => $$("#app details.salida").find((d) => d.dataset.key === key);

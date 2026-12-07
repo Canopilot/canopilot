@@ -1,6 +1,6 @@
 [Español](README.md) · **English**
 
-<img src="web/icono.svg" width="88" alt="">
+<img src="docs/img/canopilot.png" alt="Canopilot: your grow room, on autopilot.">
 
 # Canopilot
 

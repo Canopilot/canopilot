@@ -1,6 +1,6 @@
 **Español** · [English](README.en.md)
 
-<img src="web/icono.svg" width="88" alt="">
+<img src="docs/img/canopilot.png" alt="Canopilot: tu cuarto de cultivo, en piloto automático.">
 
 # Canopilot
 

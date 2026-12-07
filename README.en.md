@@ -33,7 +33,7 @@ not sell hardware: each part is bought separately and each node comes with its o
 ## How it is built
 
 ```text
-phone ────▶ MASTER   an ESP32-S3 with ESPHome (experimental, not yet tested on a board), or a Windows PC or Raspberry Pi (experimental) kept on
+phone ────▶ MASTER   an ESP32-S3 with ESPHome (not yet tested on a board), or a Windows PC or Raspberry Pi (not tested yet) kept on
               │      phases · controllers · rules · irrigation · data · Telegram · web
               ├──▶ Canopilot nodes (ESPHome + cp_node): Climate sensor · Power · Irrigation · Aire · Camera (PC master only)
               ├──▶ ESPHome, Shelly and Tasmota already on the network
@@ -75,7 +75,7 @@ Without installing anything: the project's landing page (GitHub Pages, built wit
 
 The main path, to get started:
 
-1. **The master:** an ESP32-S3 (experimental, not yet tested on a board) or an always-on Windows PC or Raspberry Pi (experimental) ([Assembling the master](guias/armar-el-master.en.md)).
+1. **The master:** an ESP32-S3 (not yet tested on a board) or an always-on Windows PC or Raspberry Pi (not tested yet) ([Assembling the master](guias/armar-el-master.en.md)).
 2. **A Climate sensor and its readings in Status:** flash it, add it in Devices and check that its temperature and humidity
    show up in Status ([Assembling the Climate sensor](guias/armar-el-clima.en.md)).
 3. **Then, an output and a target:** the Power node with one device, for example the dehumidifier
@@ -90,7 +90,7 @@ Each step has its walkthrough, with what to buy, how to try it in the simulator 
 3. Install ESPHome in a `.venv` at the root of the repo, with the version from `requirements.txt`:
    `py -m venv .venv`, then `.venv\Scripts\pip install -r requirements.txt`. On Windows, put the repo in a short path, such as `C:\canopilot`: if it is deep inside other folders, the ESPHome installation fails because of path length.
 4. Flash each node with `tools/flash.ps1`; each node's README says how.
-5. Choose the master: an [ESP32-S3](recipes/master/README.en.md) (experimental, not yet tested on a board) or
+5. Choose the master: an [ESP32-S3](recipes/master/README.en.md) (not yet tested on a board) or
    [a Windows PC](recipes/master/README.en.md#no-esp32-the-master-on-a-windows-pc) or
    [a Raspberry Pi](recipes/master/README.en.md#no-esp32-the-master-on-linux-raspberry-pi). With the PC or the Pi,
    the web also opens from outside home ([Getting in from outside](guias/entrar-desde-afuera.en.md)).

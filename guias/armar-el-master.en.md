@@ -6,7 +6,7 @@ The master makes the decisions for the room. It collects the readings, runs phas
 
 - a **PC with Windows** that stays on all the time;
 - a **Raspberry Pi** (or any Linux) that stays on all the time;
-- an **ESP32-S3** (experimental, not yet tested on a board) with a microSD card.
+- an **ESP32-S3** (not yet tested on a board) with a microSD card.
 
 With the PC or the Pi you can open the web from outside home ([Getting in from outside](entrar-desde-afuera.en.md)). With the ESP32, only at home.
 
@@ -16,8 +16,8 @@ It has no sensors or relays: the tutorials put those on separate nodes. Build it
 
 ## 1. PC, Raspberry Pi or ESP32-S3
 
-> The ESP32-S3 is experimental: not yet tested on a board. The Raspberry Pi is experimental too: it runs the same
-> program as the PC, tested on Linux on a PC (Debian 13), but not on a Pi yet.
+> The ESP32-S3 is not yet tested on a board. The Raspberry Pi runs the same program as the PC, tested on Linux
+> on a PC (Debian 13), but not on a Pi yet.
 
 | | PC with Windows | Raspberry Pi (Linux) | ESP32-S3 |
 |---|---|---|---|
@@ -62,7 +62,7 @@ Each stage ends with a test that you measure or see in the web. **If it does not
 - **What to do:** unplug the Pi and plug it back in. The Pi switches itself on when the power returns.
 - **Test:** within 2 minutes the web is back without you touching anything, and from outside too ([Getting in from outside](entrar-desde-afuera.en.md)).
 
-### With an ESP32-S3 (experimental, not yet tested on a board)
+### With an ESP32-S3 (not yet tested on a board)
 
 #### Stage S1 · The S3 alone, flashed
 

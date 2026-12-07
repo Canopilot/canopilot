@@ -18,7 +18,7 @@ To start, a Climate sensor is enough, with your PC as the master: from about US$
 Yes: everything is local, with no cloud. Internet is used only for Telegram alerts ([SISTEMA §5.10](docs/SISTEMA.en.md#510-alerts)).
 
 **Do I need a PC on all the time?**
-The master, the one that decides for the room, is an always-on Windows PC or Raspberry Pi, or an ESP32-S3 (experimental, not yet tested on a board) ([README › How it is built](README.en.md#how-it-is-built)).
+The master, the one that decides for the room, is an always-on Windows PC or Raspberry Pi, or an ESP32-S3 (not yet tested on a board) ([README › How it is built](README.en.md#how-it-is-built)).
 
 **What happens if the master goes down?**
 Each Canopilot node repeats what it was doing over the last 48 hours, and the CO₂ valve stays closed. Other brands' devices stay as they were ([SISTEMA §5.8](docs/SISTEMA.en.md#58-when-the-master-is-missing)).

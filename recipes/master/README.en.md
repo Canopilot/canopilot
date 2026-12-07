@@ -95,7 +95,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/pc-master/instalar.ps1
 
 A Raspberry Pi, or any machine with Linux, can also be the master. It is the same program as the Windows PC one: same logic, same web interface, same data. With Tailscale you can get in from your phone away from home ([Getting in from outside](../../guias/entrar-desde-afuera.en.md)).
 
-> On a Raspberry Pi it is experimental: the package is tested on a PC with Debian 13, not on a Pi yet.
+> Not tested on a Raspberry Pi yet: the package is tested on a PC with Debian 13.
 
 It works on:
 

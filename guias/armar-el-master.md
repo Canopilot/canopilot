@@ -8,7 +8,7 @@ avisos. Hay uno por cuarto, y puede ser una de tres cosas
 
 - una **PC con Windows** que quede siempre prendida;
 - una **Raspberry Pi** (o cualquier Linux) que quede siempre prendida;
-- un **ESP32-S3** (experimental, sin probar en placa) con una microSD.
+- un **ESP32-S3** (todavía sin probar en placa) con una microSD.
 
 Con la PC o la Pi se entra a la web desde afuera de casa ([Entrar desde afuera](entrar-desde-afuera.md)). Con el
 ESP32, sólo en casa.
@@ -21,8 +21,8 @@ nodos se graban pero nadie los da de alta.
 
 ## 1. PC, Raspberry Pi o ESP32-S3
 
-> El ESP32-S3 es experimental: no está probado en una placa. La Raspberry Pi también es experimental: corre el
-> mismo programa que la PC, probado en Linux de PC (Debian 13), pero todavía no en una Pi.
+> El ESP32-S3 todavía no está probado en una placa. La Raspberry Pi corre el mismo programa que la PC, probado
+> en Linux de PC (Debian 13), pero todavía no en una Pi.
 
 | | PC con Windows | Raspberry Pi (Linux) | ESP32-S3 |
 |---|---|---|---|
@@ -80,7 +80,7 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
 - **Prueba:** a los 2 minutos la web vuelve sin que toques nada, y desde afuera también
   ([Entrar desde afuera](entrar-desde-afuera.md)).
 
-### Con un ESP32-S3 (experimental, sin probar en placa)
+### Con un ESP32-S3 (todavía sin probar en placa)
 
 #### Etapa S1 · El S3 solo, grabado
 

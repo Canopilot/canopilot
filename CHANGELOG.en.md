@@ -11,12 +11,12 @@ UI): it lives in [`VERSION`](VERSION) and follows [SemVer](https://semver.org/).
 First public version, in beta: the software is tested; the hardware and the long test in a real room are not
 finished yet. 1.0.0 comes out when they are.
 
-- **Master** on an ESP32-S3 with ESPHome (experimental, not yet tested on a board) or on a Windows PC: phases, humidistat, thermostat, VPD and CO₂, When / If /
+- **Master** on an ESP32-S3 with ESPHome (not yet tested on a board) or on a Windows PC: phases, humidistat, thermostat, VPD and CO₂, When / If /
   Do rules, shortcuts, irrigation per zone, one CSV per day, charts, alerts via Telegram and the web UI from your
   phone.
 - **PC master without compiling:** a zip in Releases that installs with a double click.
 - **Master on Linux:** a package in Releases that installs with `sudo ./instalar.sh`; tested on a PC with Debian 13.
-  On a Raspberry Pi it is experimental: not tested on one yet. With Tailscale, the
+  It has not been tested on a Raspberry Pi yet. With Tailscale, the
   web opens from your phone away from home, same as with the PC. The web warns if the data goes to the system microSD.
 - **Factory password:** a new installation starts with user `admin` and password `canopilot` already active. Change
   it in Settings. The web UI warns while that password is still in use. Existing installations keep their access

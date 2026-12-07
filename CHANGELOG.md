@@ -11,12 +11,12 @@ y web): vive en [`VERSION`](VERSION) y sigue [SemVer](https://semver.org/). Cóm
 Primera versión pública, en beta: el software está probado; el hardware y la prueba larga en un cuarto real
 todavía no terminaron. La 1.0.0 sale cuando terminen.
 
-- **Master** en un ESP32-S3 con ESPHome (experimental, sin probar en placa) o en una PC con Windows: fases, higrostato, termostato, VPD y CO₂, reglas
+- **Master** en un ESP32-S3 con ESPHome (todavía sin probar en placa) o en una PC con Windows: fases, higrostato, termostato, VPD y CO₂, reglas
   Cuando / Si / Hacer, atajos, riego por zona, un CSV por día, gráficos, alertas por Telegram y la web desde el
   celular.
 - **Master de PC sin compilar:** un zip en Releases que se instala con doble clic.
 - **Master en Linux:** un paquete en Releases que se instala con `sudo ./instalar.sh`; probado en una PC con Debian 13.
-  En una Raspberry Pi es experimental: todavía no se probó en una. Con Tailscale, la
+  En una Raspberry Pi todavía no se probó. Con Tailscale, la
   web se abre desde el celu afuera de casa, igual que con la PC. La web avisa si los datos van a la microSD del sistema.
 - **Contraseña de fábrica:** una instalación nueva arranca con el usuario `admin` y la contraseña `canopilot` ya
   activos. Hay que cambiarla en Ajustes. La web avisa mientras siga esa contraseña. Cada instalación existente

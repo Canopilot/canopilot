@@ -23,7 +23,7 @@ Sí: todo es local, sin nube. Internet se usa sólo para los avisos por Telegram
 ([SISTEMA §5.10](docs/SISTEMA.md#510-alertas)).
 
 **¿Necesito una PC prendida todo el tiempo?**
-El master, el que decide por el cuarto, es una PC con Windows o una Raspberry Pi siempre prendidas, o un ESP32-S3 (experimental, sin probar en placa)
+El master, el que decide por el cuarto, es una PC con Windows o una Raspberry Pi siempre prendidas, o un ESP32-S3 (todavía sin probar en placa)
 ([README › Cómo está armado](README.md#cómo-está-armado)).
 
 **¿Qué pasa si se cae el master?**

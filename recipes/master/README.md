@@ -120,7 +120,7 @@ Una Raspberry Pi, o cualquier equipo con Linux, también puede ser el master. Es
 Windows: misma lógica, misma web, mismos datos. Con Tailscale se entra desde el celu afuera de casa
 ([Entrar desde afuera](../../guias/entrar-desde-afuera.md)).
 
-> En una Raspberry Pi es experimental: el paquete está probado en una PC con Debian 13, todavía no en una Pi.
+> En una Raspberry Pi todavía no se probó: el paquete está probado en una PC con Debian 13.
 
 Sirve:
 

@@ -36,7 +36,7 @@ hardware: cada pieza se compra suelta y cada nodo trae su guía.
 ## Cómo está armado
 
 ```text
-celular ──▶ MASTER   un ESP32-S3 con ESPHome (experimental, sin probar en placa), o una PC con Windows o una Raspberry Pi (experimental) siempre prendidas
+celular ──▶ MASTER   un ESP32-S3 con ESPHome (todavía sin probar en placa), o una PC con Windows o una Raspberry Pi (todavía sin probar) siempre prendidas
               │      fases · controladores · reglas · riego · datos · Telegram · web
               ├──▶ nodos Canopilot (ESPHome + cp_node): Clima · Potencia · Riego · Aire · Cámara (sólo con master de PC)
               ├──▶ ESPHome, Shelly y Tasmota que ya estén en la red
@@ -82,7 +82,7 @@ manejando un cuarto simulado en el navegador, con gráficos que muestran cada ca
 
 El camino principal, para arrancar:
 
-1. **El master:** un ESP32-S3 (experimental, sin probar en placa) o una PC con Windows o una Raspberry Pi (experimental) siempre prendidas ([Armar el master](guias/armar-el-master.md)).
+1. **El master:** un ESP32-S3 (todavía sin probar en placa) o una PC con Windows o una Raspberry Pi (todavía sin probar) siempre prendidas ([Armar el master](guias/armar-el-master.md)).
 2. **Un Clima y sus lecturas en Estado:** grabalo, dalo de alta en Equipos y mirá que su temperatura y su humedad
    aparezcan en Estado ([Armar el Clima](guias/armar-el-clima.md)).
 3. **Después, una salida y un objetivo:** la Potencia con un equipo, por ejemplo el deshumidificador
@@ -99,7 +99,7 @@ Cada paso tiene su recorrido, con qué comprar, cómo probarlo en el simulador y
    corta, como `C:\canopilot`: si está muy adentro de otras carpetas, la instalación de ESPHome falla por el largo de
    las rutas.
 4. Grabá cada nodo con `tools/flash.ps1`; el README de cada uno dice cómo.
-5. Elegí el master: un [ESP32-S3](recipes/master/README.md) (experimental, sin probar en placa) o
+5. Elegí el master: un [ESP32-S3](recipes/master/README.md) (todavía sin probar en placa) o
    [una PC con Windows](recipes/master/README.md#sin-esp32-el-master-en-una-pc-con-windows) o
    [una Raspberry Pi](recipes/master/README.md#sin-esp32-el-master-en-linux-raspberry-pi). Con la PC o la Pi, la web
    se abre también desde afuera de casa ([Entrar desde afuera](guias/entrar-desde-afuera.md)).

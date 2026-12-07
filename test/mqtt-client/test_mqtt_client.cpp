@@ -23,11 +23,11 @@ constexpr TestSocket kInvalidSocket = -1;
 static void close_socket(TestSocket socket) { close(socket); }
 #endif
 
+#include <httplib.h>
+// winsock2.h y el <netdb.h> que httplib trae en Linux definen NO_DATA, que pisaría ControllerWhy::NO_DATA.
 #ifdef NO_DATA
 #undef NO_DATA
 #endif
-
-#include <httplib.h>
 #include "mqtt_client.h"
 
 namespace {

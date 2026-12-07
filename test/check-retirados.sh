@@ -58,3 +58,12 @@ if [ -n "$hits" ]; then
   exit 1
 fi
 echo "retirados: ningún aviso de hardware sin verificar"
+
+# La marca de Canopilot es la C con el horizonte (web/icono.svg): el brote en círculo era otro dibujo.
+hits=$(git grep -n -F 'M17 27c0-7 0-11 0-15' -- . ':!test/check-retirados.sh')
+if [ -n "$hits" ]; then
+  echo "$hits" | cut -c1-120
+  echo "retirados: el brote en círculo no es la marca de Canopilot (usar la de web/icono.svg)"
+  exit 1
+fi
+echo "retirados: la marca es la de web/icono.svg"

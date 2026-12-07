@@ -28,8 +28,7 @@ El contacto tiene tres bornes:
 
 «Normal» quiere decir **relé suelto**: sin alimentación o durante un reinicio. En la Potencia, el calefactor va en NA
 porque, si el ESP32 se queda sin energía o se reinicia, mejor que se apague. La ventilación va en NC: así sigue
-andando. Un ESP32 colgado no suelta el relé: el pin queda como estaba hasta que el watchdog reinicia la placa, y ese
-tiempo está *(sin medir)* ([DESARROLLO › Banco del autor](../docs/DESARROLLO.md#banco-del-autor)).
+andando. Un ESP32 colgado no suelta el relé: el pin queda como estaba hasta que el watchdog reinicia la placa.
 
 **El módulo.** Los que pide Canopilot, con opto y jumper JD-VCC ([Qué comprar](../guias/que-comprar.md)), traen en
 cada canal un optoacoplador, un transistor y un LED. En los de disparo en bajo, el IN a GND

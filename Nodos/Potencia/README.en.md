@@ -16,8 +16,6 @@ what to look for in each part, in [What to buy](../../guias/que-comprar.en.md).
 
 ESP32 WROOM-32 (38- or 30-pin devkit, `esp32dev`) with an 8-relay module and a 4-relay one (12 outputs). It drives the loads of the room: lamps, light dimming, exhaust, dehumidifier, ventilation, the CO₂ valve, heating, humidification, and two free outputs. It also reads one input: the room door.
 
-Anything marked *(unverified)* has not been measured.
-
 - **Node web page:** [web.html](web.html), interactive pinout, wiring, flashing and bench. It opens on its own, without internet.
 - Recipe: [`potencia.yaml`](potencia.yaml) (this folder). Its `!include` lines point to `comun/packages/`.
 - Build: copy [`secrets.example.yaml`](secrets.example.yaml) to `secrets.yaml`, fill it in, and run `esphome run potencia.yaml` (ESPHome 2026.8.2). The shared parts it uses (components, packages and general docs) are in `comun/`.
@@ -139,7 +137,6 @@ Many devkit boards do not enter download mode on their own: **hold BOOT pressed*
 
 ## Pending
 
-- The entire bench in PUESTA-EN-MARCHA §1 *(not measured)*.
 - What the author measures, not the user: the level of the relay pins before setup and the dimming with a real driver
   ([DESARROLLO › Author's bench](../../docs/DESARROLLO.en.md#authors-bench)).
 - Heater power vs. relay current: *(no data)*.

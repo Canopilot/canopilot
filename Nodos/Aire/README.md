@@ -34,7 +34,7 @@ Desde `Nodos/Aire`, con ESPHome **2026.8.2**:
 esphome run aire.yaml
 ```
 
-Primera carga por USB: con la fuente de 5 V desconectada y **BOOT apretado** mientras conecta, porque muchas placas devkit no entran solas en modo descarga (`docs/HARDWARE.md` §1). Las siguientes cargas, por red (OTA), *(sin verificar)*.
+Primera carga por USB: con la fuente de 5 V desconectada y **BOOT apretado** mientras conecta, porque muchas placas devkit no entran solas en modo descarga (`docs/HARDWARE.md` §1). Las siguientes cargas, por red (OTA).
 
 `comun/` lo genera `tools/sincronizar_nodos.py`; no se edita a mano.
 
@@ -42,23 +42,23 @@ La fábrica ofrece consigna de **18–28 °C**, inicial 24 °C. `consigna_min` y
 
 ## Alta en Canopilot
 
-1. Encendé el nodo y esperá la WiFi. En **Equipos**, confirmá el nodo `cp-aire` *(sin verificar el nombre final en la red)*.
+1. Encendé el nodo y esperá la WiFi. En **Equipos**, confirmá el nodo `cp-aire`.
 2. Asigná el rol **Aire** al switch del nodo. Aire va sólo en un equipo que maneja el aire por IR: un relé o un enchufe no. La casilla «Apagar si queda prendida sin dueño» no aplica a ese aire: el master lo maneja por consigna. Si otro equipo (un `climate/` o el `IRHVAC` de un Tasmota IR) también tiene el rol Aire, manda el nodo y un aviso nombra el que queda sin control.
 3. En la página Aire del master, **Configurar equipo** si todavía no hay equipo confirmado; **Cambiar protocolo** si lo hay. Elegí **Tipo: Frío** o **Frío y calor**. Sólo con «Frío y calor» aparece Calor en Modo. El botón Calor sigue visible en la web del nodo, pero rechaza la orden para un equipo sólo frío.
 4. Modos: **Dinámico**, **Fijo** y **Manual**. El master reenvía ON cada 30 min. Tras una emergencia de calor el modo queda en **Frío**: si usabas Calor, volvé a elegirlo. Estados e incidencias en [docs/API.md](../../docs/API.md), lista de estados.
 
-Hace falta el master con el módulo Aire; flashear el nodo no lo actualiza *(sin verificar)*.
+Hace falta el master con el módulo Aire; flashear el nodo no lo actualiza.
 
 ## Protocolo
 
 Inicialmente queda **Sin elegir**: un nombre de marca no asegura compatibilidad.
 
 1. Si conocés el protocolo, elegilo en **Protocolo**.
-2. Si no, apuntá el LED y tocá **Buscar**. Envía frío con el ventilador elegido, a la temperatura de prueba del firmware *(sin verificar el valor)*, un candidato cada 8 s. Seguí **Asistente** y tocá **¡Ese!** cuando responda el equipo. Se conservan el último protocolo enviado y el anterior, para cubrir tu demora.
+2. Si no, apuntá el LED y tocá **Buscar**. Envía frío con el ventilador elegido, a la temperatura de prueba del firmware, un candidato cada 8 s. Seguí **Asistente** y tocá **¡Ese!** cuando responda el equipo. Se conservan el último protocolo enviado y el anterior, para cubrir tu demora.
 3. Probá el candidato con **Prender** (modo, consigna y ventilador actuales), **Apagar**, **Mínima** y **Máxima** (pruebas con la consigna mínima y máxima) y **Calor** si corresponde. Las pruebas no cambian tus ajustes. Un pitido no alcanza: verificá el display, la temperatura y que el equipo apague. Respetá las pausas del compresor que indique el fabricante.
 4. Guardá el equipo confirmado en el master. Un candidato o la selección del nodo no prueban recepción ni compatibilidad.
 
-**Cancelar** detiene la búsqueda *(sin verificar si envía algo al equipo)*. Lo ya emitido no se puede retirar. Mientras corre el barrido, Prender, Apagar y las pruebas no envían nada: frenalo con ¡Ese! o Cancelar. Cambiar Protocolo también detiene la búsqueda.
+**Cancelar** detiene la búsqueda. Lo ya emitido no se puede retirar. Mientras corre el barrido, Prender, Apagar y las pruebas no envían nada: frenalo con ¡Ese! o Cancelar. Cambiar Protocolo también detiene la búsqueda.
 
 Si ninguno responde, revisá alimentación, orientación y cableado del LED, y repetí. Eso no alcanza para declarar incompatible al split. Algunos protocolos no ofrecen todos los modos o ventiladores: el Asistente avisa si el codificador rechaza una combinación.
 
@@ -78,7 +78,7 @@ Orden de prueba: **BGH AUD, Philco PHS32, Carrier MCA/NQV/Qlima 1/Qlima 2, Midea
 
 Los nombres son exactos, con acentos; codificalos al armar una URL. Ajustes y botones son de configuración; el asistente y sus candidatos, de diagnóstico.
 
-Al arrancar o restaurar, el nodo no transmite *(sin verificar)*. Cambiar Protocolo o Tipo cancela las reaplicaciones pendientes. Tras un Prender o un Aire ON, los cambios de Modo, Consigna y Ventilador se reenvían por IR con una espera de 300 ms *(sin verificar en equipo)*. Apagar envía OFF por el protocolo elegido. Buscar actualiza el último comando y pausa la reaplicación hasta una prueba o un nuevo ON.
+Al arrancar o restaurar, el nodo no transmite. Cambiar Protocolo o Tipo cancela las reaplicaciones pendientes. Tras un Prender o un Aire ON, los cambios de Modo, Consigna y Ventilador se reenvían por IR con una espera de 300 ms. Apagar envía OFF por el protocolo elegido. Buscar actualiza el último comando y pausa la reaplicación hasta una prueba o un nuevo ON.
 
 El protocolo se guarda **por nombre**, no por posición en el catálogo, así un cambio de orden no lo cambia. Confirmación y fecha de prueba viven en el master. Protocolo y Tipo se guardan en flash a los 2 s de cambiarlos; los demás ajustes y el último comando, dentro del minuto. El control original puede dejar desfasado el estado que muestra Aire.
 
@@ -86,4 +86,4 @@ El protocolo se guarda **por nombre**, no por posición en el catálogo, así un
 
 - Cada protocolo de la lista, uno por uno: sólo se probó el del split propio.
 - Página de banco (`web.html`) y diagramas: sin hacer.
-- Varios aires: hoy el master maneja uno solo; un segundo quedaría sin control *(sin verificar en código)*.
+- Varios aires: hoy el master maneja uno solo; un segundo quedaría sin control.

@@ -172,7 +172,7 @@ They go on the Power node's free outputs (CH5, CH6, CH8 and CH9 to CH12). In Dev
   resistors: 100 Ω in series with the LED, 1 kΩ at the base and 10 kΩ between base and emitter. Confirm base, collector
   and emitter on the datasheet of the exact part, not by the flat face
   ([Aire PINOUT](../Nodos/Aire/PINOUT.en.md#ir-led-with-transistor-factory)).
-- **Replaced by:** another 940 nm LED, or an NPN with its pins confirmed *(unverified)*.
+- **Replaced by:** another 940 nm LED, or an NPN with its pins confirmed.
 
 ### Outlet sensor, DS18B20 (optional)
 

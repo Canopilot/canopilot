@@ -26,8 +26,7 @@ They are in the [PINOUT › Materials](../Nodos/Riego/PINOUT.en.md#materials), w
 - **The solution tank**, a few meters from the node: the float switches are read by cable. Their heights: [README › Float switches](../Nodos/Riego/README.en.md#nutrient-solution-tank-float-switches).
 - **The relay module:** loads on **NO** (COM–NO). Without 5 V or during a reboot, the relay
   drops out and everything stays off, with the valves closed. With the node hung, the pin stays as it was until the
-  watchdog restarts the board, and that time is *(not measured)*
-  ([DESARROLLO › Author's bench](../docs/DESARROLLO.en.md#authors-bench)). If one load is 220 V and the rest is low voltage, leave one
+  watchdog restarts the board. If one load is 220 V and the rest is low voltage, leave one
   channel free between them
   ([PINOUT › Relay module](../Nodos/Riego/PINOUT.en.md#relay-module-4-or-8-channels)).
 - **With 220 V**, the box with two zones, like the panel: low voltage on one side, 220 V on the other, and the module

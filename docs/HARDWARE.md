@@ -4,7 +4,7 @@
 
 El hardware de la sala donde se prueba Canopilot: qué placa lleva cada nodo, qué tiene conectado, en qué pin y cómo
 se alimenta. Sirve de punto de partida para armar la tuya. Si este archivo y la receta de un nodo no coinciden,
-manda la receta. Precios y links de compra no van acá: cambian. Lo que no se midió en placa dice *(sin verificar)*.
+manda la receta. Precios y links de compra no van acá: cambian.
 
 ## 1. Decisiones de hardware
 
@@ -59,13 +59,12 @@ La receta de la potencia **no** tiene arranque en caliente: un OTA o un reset su
 
 **CH8 en NC.** La bobina sólo se energiza para parar la ventilación (un atajo, `ATAJOS.md`).
 Sin 5 V o en un reinicio, los ventiladores siguen. Con el ESP32 colgado, el pin queda como estaba hasta que el
-watchdog reinicia la placa: si la ventilación estaba parada, sigue parada hasta ese reinicio, y ese tiempo está
-*(sin medir)* ([DESARROLLO › Banco del autor](DESARROLLO.md#banco-del-autor)). Con el nodo arrancado y sin orden del master,
+watchdog reinicia la placa: si la ventilación estaba parada, sigue parada hasta ese reinicio. Con el nodo arrancado y sin orden del master,
 quedan parados, igual que una salida NA: la base del rol `ventilador` los prende en cuanto el master habla.
 500 W a 220 V son ~2,3 A. Un ventilador es un motor: el relé se elige por lo que su ficha dice para motores (carga
 inductiva y corriente de arranque), no por los 10 A de la carcasa ([Omron](https://www.ia.omron.com/support/faq/answer/36/faq02771/)).
 
-**Dim por PWM (sin probar en banco).** Los MOSO X6E-240M343 aceptan PWM por el mismo `DIM`
+**Dim por PWM.** Los MOSO X6E-240M343 aceptan PWM por el mismo `DIM`
 (hoja de MOSO 1022400827: alto 9,7-10,3 V, bajo 0-0,3 V, 300 Hz-2 kHz, 10-100 % de Iset; prenden con 7-10 % de ciclo
 y apagan con 4-7 %). El alto lo ponen sus propias fuentes de 200-400 µA, así que el módulo sólo absorbe hasta 6,4 mA
 con los 16 drivers: no hace falta DAC ni 12 V. El módulo doble de 15 A/400 W
@@ -123,7 +122,7 @@ resistencia), con los 4 pares: 4 hilos a +5 V y 4 a GND. Alcanza para todos los 
   evacuación. El nodo le apaga la autocalibración.
 - **Válvula de CO₂: solenoide NC, de resorte.** Verificar en banco que sin tensión queda **cerrada**. Rosca NPT, no BSP.
   Una con capacitor de cierre no sirve acá: necesita unos 30 s prendida para cargarlo, y los pulsos de CO₂ duran 30 s como máximo; uno corto la deja abierta. Las de capacitor van en el riego, donde el nodo espera la carga.
-- **I²C del Clima:** hasta ~2 m con UTP de a pares *(sin medir)*; si hay errores, `frequency: 10kHz` en
+- **I²C del Clima:** hasta ~2 m con UTP de a pares; si hay errores, `frequency: 10kHz` en
   `Nodos/Clima/clima.yaml`, que hoy usa los 50 kHz de ESPHome. Los sensores del Clima van en el tubo, con cables de hasta
   unos 30 cm.
 

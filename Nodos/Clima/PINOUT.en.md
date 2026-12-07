@@ -2,7 +2,7 @@
 
 # Climate sensor — pinout and connections
 
-Board: ESP32 WROOM-32 devkit with 38 or 30 pins (the drawing is the 30-pin one, DOIT DevKit V1 type), with USB, a 3.3 V regulator and a 5V/VIN input. **The pin order changes between clones and between 38- and 30-pin boards: follow your board's silkscreen, not the drawing.** Do not use this map for the S3, C3 or WROVER. The bare WROOM module has no 5 V input. On a board, the I²C (SHT31, SHT30 and BH1750) and the OTA were tested ([PRUEBAS](PRUEBAS.en.md)); the rest, like the BSS138 and the DHTs, not energized yet. The CO₂ sensors (SCD, MH-Z19, S8) and the buzzer are compiled; the board test is *(unverified)*.
+Board: ESP32 WROOM-32 devkit with 38 or 30 pins (the drawing is the 30-pin one, DOIT DevKit V1 type), with USB, a 3.3 V regulator and a 5V/VIN input. **The pin order changes between clones and between 38- and 30-pin boards: follow your board's silkscreen, not the drawing.** Do not use this map for the S3, C3 or WROVER. The bare WROOM module has no 5 V input. On a board, the I²C (SHT31, SHT30 and BH1750) and the OTA were tested ([PRUEBAS](PRUEBAS.en.md)); the rest, like the BSS138 and the DHTs, not energized yet.
 
 ```
                                 antena
@@ -112,10 +112,10 @@ MH-Z19B/C and SenseAir S8 speak UART at 9600 baud, with the sensor powered at 5 
 | Sensor TX | GPIO33 (ESP32 RX) | GPIO1 |
 | Sensor RX | GPIO32 (ESP32 TX) | GPIO0 |
 
-Sensor logic level: 3.3 V according to the MH-Z19B and S8 datasheets, wired directly to the ESP32 *(not measured)*. The UART code is compiled; the board test is *(unverified)*.
+Sensor logic level: 3.3 V according to the MH-Z19B and S8 datasheets, wired directly to the ESP32.
 
 ## Buzzer · CO₂ alarm
-Active 3-pin module (VCC, GND, I/O), with its own transistor: the I/O goes directly to **GPIO18** on the devkit or **GPIO20** on the C3. VCC and GND, as printed on the module's silkscreen. CO₂ firmware compiled; the board test is *(unverified)*.
+Active 3-pin module (VCC, GND, I/O), with its own transistor: the I/O goes directly to **GPIO18** on the devkit or **GPIO20** on the C3. VCC and GND, as printed on the module's silkscreen.
 
 ## Aspirated tube
 

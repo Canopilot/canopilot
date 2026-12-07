@@ -3,7 +3,7 @@
 # Climate sensor node
 
 **What it lets you do:** see the temperature and humidity at plant height, with alerts on your phone; with the
-Power node, control the humidity and the temperature; with a BH1750, let the master know whether the lights are on. A CO₂ measurement with an alarm is compiled; the board test is *(unverified)*.
+Power node, control the humidity and the temperature; with a BH1750, let the master know whether the lights are on. A CO₂ measurement with an alarm is compiled.
 Walkthroughs: [See the temperature and humidity](../../guias/recorrido-clima-y-avisos.en.md),
 [Control the humidity](../../guias/recorrido-humedad.en.md) and [Control the temperature](../../guias/recorrido-temperatura.en.md).
 
@@ -16,7 +16,7 @@ ESP32 WROOM-32 (38- or 30-pin devkit, `esp32dev`) that measures the climate at p
 
 I built it inside a PVC tube that a fan draws air through, and everyone is free to come up with their own: sensor at the bottom, ESP32, fan and BH1750 at the top (see [PINOUT.md](PINOUT.en.md#aspirated-tube)).
 
-Status: **firmware tested on a board with SHT31 (0x44), SHT30 (0x45) and BH1750 (0x5C):** it detects all three, publishes them and onboards itself on the master. Still to be tested with DHT, fan, tube and the central power supply. CO₂ and buzzer: compiled; the board test is *(unverified)*. Anything marked *(unverified)* has not been measured.
+Status: **firmware tested on a board with SHT31 (0x44), SHT30 (0x45) and BH1750 (0x5C):** it detects all three, publishes them and onboards itself on the master.
 
 - **Node web page:** [web.html](web.html), interactive pinout, wiring, flashing and bench. It opens by itself, without internet.
 - Recipe: [`clima.yaml`](clima.yaml) (this folder), the same for all three. Do not copy it per node.
@@ -48,7 +48,7 @@ All I²C sensors go to SDA = GPIO21 and SCL = GPIO22. Families can be mixed; eac
 
 C3 pins: see [PINOUT › Other boards](PINOUT.en.md#other-boards).
 
-Out of scope for this version: RS485, I²C multiplexers and analog sensors. CO₂ and the buzzer are compiled; the board test is *(unverified)*. A sensor outside the catalog must be added once to the common firmware. A commercial name does not prove that a clone is compatible.
+Out of scope for this version: RS485, I²C multiplexers and analog sensors. A sensor outside the catalog must be added once to the common firmware. A commercial name does not prove that a clone is compatible.
 
 Examples of keys on the master: `clima1/sht3x_45/temp`, `clima1/sht3x_45/rh`, `clima1/dht_1/temp`, `clima1/bh1750_23/lux`, `clima1/bme280_76/pressure`: model or family, address or port, and data.
 
@@ -58,7 +58,7 @@ Examples of keys on the master: `clima1/sht3x_45/temp`, `clima1/sht3x_45/rh`, `c
 - **Publishes** each channel only after its first finite reading. It does not average or replace values between sensors.
 - **Reads** the I²C every 2 s and the DHTs every 5 s; DHT11 or DHT22 is determined from the frame and its checksum.
 - **I²C is detected only at startup:** to add or change a sensor, power off, connect and restart. There is no hot-plugging.
-- **CO₂ and buzzer:** compiled. Each CO₂ sensor gives its entity («CO2 clima_scd4x_62», «CO2 clima_scd30_61», «CO2 clima_mhz19_uart» or «CO2 clima_s8_uart»; SCD4x and SCD30 can coexist) and «Alarma CO2» (ON at ≥5000 ppm on any, OFF with all <4000), which sounds the buzzer. «Calibrar CO2» and «Calibracion CO2» come with the CO₂ sensor. The entities appear only if a CO₂ sensor is detected; the board test is *(unverified)*.
+- **CO₂ and buzzer:** compiled. Each CO₂ sensor gives its entity («CO2 clima_scd4x_62», «CO2 clima_scd30_61», «CO2 clima_mhz19_uart» or «CO2 clima_s8_uart»; SCD4x and SCD30 can coexist) and «Alarma CO2» (ON at ≥5000 ppm on any, OFF with all <4000), which sounds the buzzer. «Calibrar CO2» and «Calibracion CO2» come with the CO₂ sensor. The entities appear only if a CO₂ sensor is detected.
 
 ## What happens on failures
 
@@ -110,11 +110,7 @@ The master needs Climate sensor support: flashing the node does not update the m
 
 ## Pending
 
-- Rest of the first board test (PRUEBAS.md, "First test on a board"): boot without sensors, DHT, failures, central power supply and OTA *(not done)*.
 - Measure the inside of the tube before cutting: make sure the devkit with its Dupont connectors fits.
-- Actual heating of the ESP32 on the SHT with the fan running (estimated ~0.9 °C if it were upstream): *(not measured)*.
-- Actual fan current (multimeter in series) and voltage at the node with WiFi active: *(not measured)*.
 - Salt test with the SHT30 and SHT31: *(not done)*.
 - BSS138 with DHT at 5 V, electrically on the bench: *(untested)*.
-- CO₂ (SCD, MH-Z19, S8) and buzzer: compiled; board test *(unverified)*.
 - Comparison between sensors: the master handles the primary/backup pair within the same tube (source «Principal con respaldo» («primary with backup»), alert if they differ by too much); between different Climate sensor nodes, by eye in Charts (no alert).

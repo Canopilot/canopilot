@@ -3,7 +3,7 @@
 # Nodo Clima
 
 **Qué te deja hacer:** ver la temperatura y la humedad a la altura de las plantas, con avisos al celular; con la
-Potencia, controlar la humedad y la temperatura; con un BH1750, que el master sepa si las luces están prendidas. El CO₂ del cuarto con alarma está compilado; la prueba en placa queda *(sin verificar)*.
+Potencia, controlar la humedad y la temperatura; con un BH1750, que el master sepa si las luces están prendidas. El CO₂ del cuarto con alarma está compilado.
 Recorridos: [Ver temperatura y humedad](../../guias/recorrido-clima-y-avisos.md),
 [Controlar la humedad](../../guias/recorrido-humedad.md) y [Controlar la temperatura](../../guias/recorrido-temperatura.md).
 
@@ -21,8 +21,7 @@ Yo lo armé dentro de un tubo de PVC aspirado por un cooler, y cada uno es libre
 [PINOUT.md](PINOUT.md#tubo-aspirado)).
 
 Estado: **firmware probado en una placa con SHT31 (0x44), SHT30 (0x45) y BH1750 (0x5C):** detecta los tres,
-publica y se da de alta solo en el master. Falta probarlo con DHT, cooler, tubo y la fuente central; CO₂ y buzzer, compilados; la prueba en placa queda *(sin verificar)*. Lo que dice
-*(sin verificar)* no se midió.
+publica y se da de alta solo en el master.
 
 - **Web del nodo:** [web.html](web.html), pinout interactivo, cableado, grabado y banco. Se abre sola, sin internet.
 - Receta: [`clima.yaml`](clima.yaml) (esta carpeta), la misma para los tres. No copiarla por nodo.
@@ -56,7 +55,7 @@ divisor, `Riel 5V` no sirve.
 
 Pines del C3: ver [PINOUT › Otras placas](PINOUT.md#otras-placas).
 
-Fuera de esta versión: RS485, multiplexores I²C y sensores analógicos. El CO₂ y el buzzer están compilados; la prueba en placa queda *(sin verificar)*. Un sensor fuera del catálogo requiere
+Fuera de esta versión: RS485, multiplexores I²C y sensores analógicos. Un sensor fuera del catálogo requiere
 agregarlo una vez al firmware común. El nombre comercial no prueba que un clon sea compatible.
 
 Ejemplos de claves en el master: `clima1/sht3x_45/temp`, `clima1/sht3x_45/rh`, `clima1/dht_1/temp`,
@@ -71,7 +70,7 @@ Ejemplos de claves en el master: `clima1/sht3x_45/temp`, `clima1/sht3x_45/rh`, `
 - **Lee** el I²C cada 2 s y los DHT cada 5 s; DHT11 o DHT22 se decide por la trama y su checksum.
 - **I²C se detecta sólo al iniciar:** para agregar o cambiar un sensor, apagar, conectar y reiniciar. No hay
   conexión en caliente.
-- **CO₂ y buzzer:** compilados. Cada sensor de CO₂ da su entidad («CO2 clima_scd4x_62», «CO2 clima_scd30_61», «CO2 clima_mhz19_uart» o «CO2 clima_s8_uart»; SCD4x y SCD30 pueden convivir) y «Alarma CO2» (ON con ≥5000 ppm en cualquiera, OFF con todas <4000), que hace sonar el buzzer. «Calibrar CO2» y «Calibracion CO2» acompañan al sensor de CO₂. Las entidades aparecen sólo si se detecta un CO₂; la prueba en placa queda *(sin verificar)*.
+- **CO₂ y buzzer:** compilados. Cada sensor de CO₂ da su entidad («CO2 clima_scd4x_62», «CO2 clima_scd30_61», «CO2 clima_mhz19_uart» o «CO2 clima_s8_uart»; SCD4x y SCD30 pueden convivir) y «Alarma CO2» (ON con ≥5000 ppm en cualquiera, OFF con todas <4000), que hace sonar el buzzer. «Calibrar CO2» y «Calibracion CO2» acompañan al sensor de CO₂. Las entidades aparecen sólo si se detecta un CO₂.
 
 ## Qué pasa ante fallas
 
@@ -138,14 +137,8 @@ retirarlo y confirmar las señales nuevas.
 
 ## Pendiente
 
-- Resto de la primera prueba en placa (PRUEBAS.md, "Primera prueba con una placa"): arranque sin sensores, DHT,
-  fallas, fuente central y OTA *(sin hacer)*.
 - Medir el tubo por dentro antes de cortar: que entre el devkit con los Dupont.
-- Calentamiento real del ESP32 sobre el SHT con el cooler andando (estimado ~0,9 °C si estuviera aguas arriba):
-  *(sin medir)*.
-- Corriente real del cooler (tester en serie) y tensión en el nodo con WiFi activo: *(sin medir)*.
 - Prueba de la sal con los SHT30 y SHT31: *(sin hacer)*.
 - BSS138 con DHT a 5 V, eléctricamente en banco: *(sin probar)*.
-- CO₂ (SCD, MH-Z19, S8) y buzzer: compilados; prueba en placa *(sin verificar)*.
 - Comparación entre sensores: el par principal/respaldo de un mismo tubo la hace el master (fuente «Principal con
   respaldo», aviso si difieren de más); entre climas distintos, a ojo en Gráficos (sin aviso).

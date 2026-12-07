@@ -673,7 +673,6 @@ font:12.5px/1.6 var(--fm);white-space:pre-wrap;max-height:220px;overflow:auto}
   <h1><span lang="es">Clima<small>El clima a la altura de las plantas</small></span><span lang="en">Climate sensor<small>The climate at plant height</small></span></h1>
   <p class="bajada"><span lang="es">Un mismo firmware para todos los Clima: conectás sensores del catálogo, encendés el nodo y publica cada lectura por separado. No lleva relés: sólo mide y, si le ponés buzzer, avisa. Va adentro de un tubo de PVC aspirado por un cooler.</span><span lang="en">One firmware for all the Climate sensors: you connect sensors from the catalog, power the node and it publishes each reading separately. It has no relays: it only measures and, if you add a buzzer, it alerts. It goes inside a PVC tube with a cooler pulling air through.</span></p>
   <div class="chips">
-    <span class="chip warn"><span lang="es">Firmware probado en PC · sin probar en placa</span><span lang="en">Firmware tested on a PC · untested on a board</span></span>
     <span class="chip ok"><span lang="es">Una receta para todos los Clima</span><span lang="en">One recipe for all the Climate sensors</span></span>
     <span class="chip"><span lang="es">ESPHome 2026.8.2</span><span lang="en">ESPHome 2026.8.2</span></span>
   </div>
@@ -1031,12 +1030,8 @@ const NODO = {
       c: [[{es: 'La lectura llegó a 5000 ppm o más', en: 'The reading reached 5000 ppm or more'}, {es: 'ventilá el lugar. La alarma se apaga por debajo de 4000 ppm, no antes.', en: 'ventilate the room. The alarm turns off below 4000 ppm, not before.'}]]},
   ],
   pendiente: [
-    [{es: 'Primera prueba en placa con sensores reales', en: 'First test on a board with real sensors'}, {es: 'sin hacer', en: 'not done'}],
     [{es: 'Medir el tubo por dentro: que entre el devkit con los Dupont', en: 'Measure the tube inside: the devkit with the Dupont headers must fit'}, ''],
-    [{es: 'Calentamiento real del ESP32 sobre el SHT con el cooler andando (estimado ~0,9 °C si estuviera aguas arriba)', en: 'Real ESP32 heating on the SHT with the cooler running (estimated ~0.9 °C if it were upstream)'}, {es: 'sin medir', en: 'not measured'}],
-    [{es: 'Corriente real del cooler y tensión en el nodo con WiFi activo', en: 'Real cooler current and voltage at the node with WiFi active'}, {es: 'sin medir', en: 'not measured'}],
     [{es: 'Prueba de la sal con los SHT30 y SHT31', en: 'Salt test with the SHT30 and SHT31'}, {es: 'sin hacer', en: 'not done'}],
-    [{es: 'Primera prueba de CO₂ en placa con un sensor real (SCD y MH-Z19 o S8)', en: 'First CO₂ test on a board with a real sensor (SCD and MH-Z19 or S8)'}, {es: 'no probado en placa', en: 'not tested on a board'}],
     [{es: 'BSS138 con DHT a 5 V, eléctricamente en banco', en: 'BSS138 with DHT at 5 V, electrically on the bench'}, {es: 'sin probar', en: 'untested'}],
     [{es: 'Comparación automática de deriva entre sensores del mismo cuarto', en: 'Automatic drift comparison between sensors of the same room'}, {es: 'propuesta', en: 'proposal'}],
   ],

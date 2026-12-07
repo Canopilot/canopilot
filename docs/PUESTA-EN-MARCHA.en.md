@@ -2,7 +2,7 @@
 
 # Commissioning
 
-Checklist for commissioning an installation like the reference one ([HARDWARE.md](HARDWARE.en.md)), in the order you do it. Each step says what to do and what you must see to accept it as done; if something doesn't match, stop right there. Commands go in PowerShell, in the repo folder. Anything marked *(unverified)* could not be checked without the board in hand; anything marked *(not measured)* is a measurement not yet taken, and its result is noted next to it once it is done.
+Checklist for commissioning an installation like the reference one ([HARDWARE.md](HARDWARE.en.md)), in the order you do it. Each step says what to do and what you must see to accept it as done; if something doesn't match, stop right there. Commands go in PowerShell, in the repo folder.
 
 ⚡ Step 1 runs **with no loads**: the board powered by USB (or its 5 V supply), and no 220 V on the relays until 1.7.
 
@@ -34,11 +34,11 @@ Recipe: `Nodos/Potencia/potencia.yaml` (the Waveshare S3 variant, `Nodos/Potenci
   jumper switches nothing. Jumper one IN to the module's GND. Pass: that channel
   closes (beep, and the channel's LED lights up); when you remove the jumper, it opens. That confirms low-trigger, which is what
   `reles_invertidos: "true"` assumes, the factory value in `Nodos/Potencia/potencia.yaml`. If with IN to GND the channel **does not** close, the module
-  is high-trigger: set `reles_invertidos: "false"` before flashing. *(not measured)*
+  is high-trigger: set `reles_invertidos: "false"` before flashing.
 - [ ] **1.1 Flash.**
   `powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Potencia/potencia.yaml COMn`
   Pass: it compiles, flashes, and the log shows the IP over WiFi. Write the IP down. Ctrl+C exits the log. If Windows doesn't show a
-  COM port, hold BOOT down while plugging in the USB *(unverified on this board)*.
+  COM port, hold BOOT down while plugging in the USB.
 - [ ] **1.2 Cold start.** With no loads and no cables, cut the power, wait 10 s and turn it back on. Pass:
   - CH1, CH2, CH3 and CH4 come back one at a time. If the lamps were left on, they start on their own, staggered by design
     (if they were off, they stay off);
@@ -110,19 +110,19 @@ Recipe: `Nodos/Potencia/potencia.yaml` (the Waveshare S3 variant, `Nodos/Potenci
   any of them is missing, the cylinder stays disconnected. The electric valve is not a barrier for people: it is NC and can get
   stuck open.
   - **Manual shutoff valve on the cylinder:** a valve closed by hand, within reach, tested: it shuts by hand and the
-    cylinder is closed at rest. *(unverified)*
+    cylinder is closed at rest.
   - **Flow and hourly cap:** the flow is what the regulator's flow meter shows, at the working pressure
     (HARDWARE §6). With that flow you choose the hourly cap («CO2 tope por hora» (CO2 hourly cap), 120 s by default, from 1 to 3600 s, in
     More → Configure → Devices, "Advanced" on the Power node's card): the calculation is in
     [15 · Cylinder, regulator and flow](../aprender/15-garrafa-regulador-caudal.en.md). Without the flow, the ppm per hour is
-    unknown. Flow: *(not measured)*.
+    unknown.
   - **Independent CO₂ alarm, with its own sensor, armed by whoever installs it:** it sounds even if the master and the Power node are down. It is wired in series with the valve relay: the alarm contact sits between CH7 and the valve, and it closes only when the alarm is powered and not tripped. With no power or tripped, it opens and the valve gets no voltage even if the master sends ON. The valve alone does not pass gas (it is NC). The Climate node's SCD does not count: it is the same sensor that doses, and its buzzer is driven by that same sensor. Alarm sensor: *(to be confirmed by whoever installs it)*.
     Test with the valve wired and **no cylinder**, with the master
     sending ON to CH7. Measure at the valve terminals with the multimeter: with voltage, it opens.
     - Alarm powered and not tripped: the valve opens. *(positive control: if it doesn't open, the test is void)*
     - Alarm tripped (the alarm's test button, no gas): the valve does not open, no voltage.
     - Alarm unplugged: the valve does not open, no voltage.
-    If any of them doesn't do what it says, the cylinder stays disconnected. *(not measured)*
+    If any of them doesn't do what it says, the cylinder stays disconnected.
 
 ## 2. Flash the other nodes
 
@@ -144,7 +144,7 @@ Power off, connect and restart to detect I2C. Temperature/humidity together in t
 
 | Node | Recipe | Chip | Pass if the node's web UI (`http://<IP>/`) shows… |
 |---|---|---|---|
-| Climate sensor 1, 2 and 3 | `Nodos/Clima/clima.yaml` | ESP32 WROOM-32 | One entity per channel that has given a valid reading; no fake sensors. Each SHT and DHT shows its own values; BH1750 shows light if it is connected. With a CO₂ sensor: «CO2 clima_scd4x_62» (or its variant) gives ppm within a few seconds *(unverified)*; «Alarma CO2» off. |
+| Climate sensor 1, 2 and 3 | `Nodos/Clima/clima.yaml` | ESP32 WROOM-32 | One entity per channel that has given a valid reading; no fake sensors. Each SHT and DHT shows its own values; BH1750 shows light if it is connected. With a CO₂ sensor: «CO2 clima_scd4x_62» (or its variant) gives ppm within a few seconds; «Alarma CO2» off. |
 | Irrigation | `Nodos/Riego/riego.yaml` | ESP32 WROOM | Pump and the zones, Zone 1 to Zone 6 (no water in the circuit, don't turn them on) |
 | Irrigation (solution tank) | `Nodos/Riego/riego.yaml` | ESP32 WROOM | Before testing: install the two floats and tick «Flotantes instalados» (Floats installed) in More → Configure → Devices, "Advanced" on the irrigation node's card (unticked, the factory setting, there is no lock and no alert). Test each one by wetting and drying it: the sensor in Devices and the node's log must follow the change. With CORTE dry, the pump doesn't start and isn't left pending, and the log says «bomba: trabada por tanque de solución vacío» ("pump: locked by empty solution tank") once; with BAJO (low) dry, «Tanque de riego bajo» ("irrigation tank low") turns on and irrigation runs. When CORTE is wet again it unlocks by itself. Cut cable = dry (fail-safe) |
 

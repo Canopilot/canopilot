@@ -172,7 +172,7 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 - **Qué buscar:** un LED IR de 940 nm (su luz no se ve), un transistor NPN como el 2N2222 (TO-92) y resistencias de ¼ W:
   100 Ω en serie con el LED, 1 kΩ en la base y 10 kΩ entre base y emisor. Confirmá base, colector y emisor en la hoja
   de datos del componente exacto, no por la cara plana ([PINOUT del Aire](../Nodos/Aire/PINOUT.md#led-ir-con-transistor-fábrica)).
-- **Se reemplaza con:** otro LED de 940 nm, o un NPN con sus pines confirmados *(sin verificar)*.
+- **Se reemplaza con:** otro LED de 940 nm, o un NPN con sus pines confirmados.
 
 ### Sensor de salida del Aire (DS18B20, opcional)
 

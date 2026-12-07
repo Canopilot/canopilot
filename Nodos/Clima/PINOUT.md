@@ -6,7 +6,7 @@ Placa: devkit ESP32 WROOM-32 de 38 o 30 pines (el dibujo es el de 30, tipo DOIT 
 orden de los pines cambia entre clones y entre placas de 38 y 30 pines: guiate por la serigrafía de tu placa, no por
 el dibujo.** No usar este mapa para S3, C3 ni WROVER. El módulo WROOM suelto no tiene entrada de 5 V. En placa se
 probaron el I²C (SHT31, SHT30 y BH1750) y la OTA ([PRUEBAS](PRUEBAS.md)); el resto, como el BSS138 y los DHT, sin
-energizar. El CO₂ (SCD, MH-Z19, S8) y el buzzer están compilados; la prueba en placa queda *(sin verificar)*.
+energizar.
 
 ```
                                 antena
@@ -132,10 +132,10 @@ MH-Z19B/C y SenseAir S8 hablan UART a 9600 baudios, con el sensor alimentado a 5
 | TX del sensor | GPIO33 (RX del ESP32) | GPIO1 |
 | RX del sensor | GPIO32 (TX del ESP32) | GPIO0 |
 
-Nivel lógico del sensor: 3,3 V según la hoja de datos de MH-Z19B y S8, directo al ESP32 *(sin medir)*. El código UART está compilado; la prueba en placa queda *(sin verificar)*.
+Nivel lógico del sensor: 3,3 V según la hoja de datos de MH-Z19B y S8, directo al ESP32.
 
 ## Buzzer · alarma de CO₂
-Módulo activo de 3 pines (VCC, GND, I/O), con transistor propio: el I/O va directo a **GPIO18** del devkit o **GPIO20** del C3. VCC y GND, según la serigrafía del módulo. Firmware de CO₂ compilado; la prueba en placa queda *(sin verificar)*.
+Módulo activo de 3 pines (VCC, GND, I/O), con transistor propio: el I/O va directo a **GPIO18** del devkit o **GPIO20** del C3. VCC y GND, según la serigrafía del módulo.
 
 ## Tubo aspirado
 

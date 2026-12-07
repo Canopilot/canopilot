@@ -4,9 +4,7 @@
 
 Checklist para poner en marcha una instalación como la de referencia ([HARDWARE.md](HARDWARE.md)), en el orden en
 que lo hacés. Cada paso dice qué hacer y qué tenés que ver para darlo por
-bueno; si algo no da, pará ahí. Los comandos van en PowerShell, en la carpeta del repo. Lo marcado
-*(sin verificar)* no se pudo comprobar sin la placa en la mano; lo marcado *(sin medir)* es una medición
-que todavía no se hizo, y su resultado va anotado al lado cuando se haga.
+bueno; si algo no da, pará ahí. Los comandos van en PowerShell, en la carpeta del repo.
 
 ⚡ El paso 1 va **sin cargas**: la placa alimentada por el USB (o su fuente de 5 V), y nada
 de 220 V en los relés hasta el 1.7.
@@ -41,11 +39,11 @@ Ethernet. Tester en continuidad (con pitido) entre COM y NA del canal que se ind
   puente no prende nada. Puente de un IN a GND del módulo. Bien: ese canal
   cierra (pitido, y el LED del canal prende); al sacar el puente, abre. Eso confirma disparo en bajo, que es lo que
   asume `reles_invertidos: "true"`, el de fábrica en `Nodos/Potencia/potencia.yaml`. Si con IN a GND el canal **no** cierra, el módulo
-  es de disparo en alto: poné `reles_invertidos: "false"` antes de grabar. *(sin medir)*
+  es de disparo en alto: poné `reles_invertidos: "false"` antes de grabar.
 - [ ] **1.1 Grabar.**
   `powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Potencia/potencia.yaml COMn`
   Bien: compila, graba y el log muestra la IP por WiFi. Anotá la IP. Ctrl+C sale del log. Si Windows no muestra un
-  COM, mantené BOOT apretado al enchufar el USB *(sin verificar en esta placa)*.
+  COM, mantené BOOT apretado al enchufar el USB.
 - [ ] **1.2 Arranque en frío.** Sin cargas ni cables, cortá la alimentación, esperá 10 s y volvé. Bien:
   - CH1, CH2, CH3 y CH4 vuelven de a una. Si las lámparas quedaron prendidas, arrancan solas escalonadas por diseño
     (apagadas, siguen apagadas);
@@ -123,12 +121,12 @@ Ethernet. Tester en continuidad (con pitido) entre COM y NA del canal que se ind
   alguno falta, la garrafa queda desconectada. La válvula eléctrica no es barrera de personas: es NC y puede quedar
   trabada abierta.
   - **Llave manual en la garrafa:** válvula de corte a mano, al alcance, probada: cierra con la mano y la
-    garrafa queda cerrada en reposo. *(sin verificar)*
+    garrafa queda cerrada en reposo.
   - **Caudal y tope por hora:** el caudal lo indica el caudalímetro del regulador, a la presión de trabajo
     (HARDWARE §6). Con ese caudal elegís el tope por hora («CO2 tope por hora», 120 s de fábrica, de 1 a 3600 s, en
     Más → Configurar → Equipos, «Avanzado» de la tarjeta de la potencia): la cuenta está en
     15 · Garrafa, regulador y caudal. Sin el caudal, los ppm por hora no
-    se conocen. Caudal: *(sin medir)*.
+    se conocen.
   - **Alarma de CO₂ independiente, con su propio sensor, armada por quien lo instala:** suena aunque el master y el nodo de
     potencia estén caídos. Va en serie con el relé de la válvula: el contacto de la alarma queda entre
     CH7 y la válvula, y cierra sólo con la alarma alimentada y sin disparo. Sin tensión o disparada, abre y la válvula
@@ -139,7 +137,7 @@ Ethernet. Tester en continuidad (con pitido) entre COM y NA del canal que se ind
     - Alarma alimentada y sin disparo: la válvula abre. *(control positivo: si no abre, la prueba no vale)*
     - Alarma disparada (botón de prueba de la alarma, sin gas): la válvula no abre, sin tensión.
     - Alarma desenchufada: la válvula no abre, sin tensión.
-    Si alguna no da lo que dice, la garrafa queda desconectada. *(sin medir)*
+    Si alguna no da lo que dice, la garrafa queda desconectada.
 
 ## 2. Grabar los otros nodos
 
@@ -163,7 +161,7 @@ Apagar, conectar y reiniciar para detectar I2C. Temperatura/humedad juntas en el
 
 | Nodo | Receta | Chip | Bien si en la web del nodo (`http://<IP>/`) ves… |
 |---|---|---|---|
-| Clima 1, 2 y 3 | `Nodos/Clima/clima.yaml` | ESP32 WROOM-32 | Una entidad por canal que haya dado una lectura válida; sin sensores ficticios. Cada SHT y DHT muestra sus propios valores; BH1750 muestra luz si está conectado. Con sensor de CO₂: «CO2 clima_scd4x_62» (o su variante) da ppm a los pocos segundos *(sin verificar)*; «Alarma CO2» apagada. |
+| Clima 1, 2 y 3 | `Nodos/Clima/clima.yaml` | ESP32 WROOM-32 | Una entidad por canal que haya dado una lectura válida; sin sensores ficticios. Cada SHT y DHT muestra sus propios valores; BH1750 muestra luz si está conectado. Con sensor de CO₂: «CO2 clima_scd4x_62» (o su variante) da ppm a los pocos segundos; «Alarma CO2» apagada. |
 | Riego | `Nodos/Riego/riego.yaml` | ESP32 WROOM | Bomba y las zonas, de Zona 1 a Zona 6 (sin agua en el circuito, no las prendas) |
 | Riego (tanque de solución) | `Nodos/Riego/riego.yaml` | ESP32 WROOM | Antes de probar: instalar los dos flotantes y tildar «Flotantes instalados» en Más → Configurar → Equipos, «Avanzado» de la tarjeta del riego (destildado, lo de fábrica, no hay traba ni aviso). Probar cada uno mojando y secando: el sensor en Equipos y el log del nodo tienen que seguir el cambio. Con CORTE seco la bomba no arranca ni queda pendiente, y el log dice «bomba: trabada por tanque de solución vacío» una sola vez; con BAJO seco prende «Tanque de riego bajo» y el riego anda. Al volver CORTE mojado se destraba sola. Cable cortado = seco (falla segura) |
 

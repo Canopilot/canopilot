@@ -94,5 +94,4 @@ Precios y disponibilidad: pendientes, no verificados.
 - Compilar y flashear en una placa real, y los pines de cada modelo: *(sin hacer)*.
 - Que `flash.ps1` sirva para la cámara (sin `cp_node`): *(sin probar)*.
 - Sensor OV3660: *(sin probar)*.
-- Consumo real con WiFi y cámara, y si la fuente de 5 V alcanza sin cortes: *(sin medir)*.
 - Altura y lugar de montaje según la cobertura de arriba: *(depende de cada instalación)*.

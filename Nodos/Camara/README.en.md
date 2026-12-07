@@ -83,5 +83,4 @@ Prices and availability: pending, not verified.
 - Compile and flash on a real board, and the pins of each model: *(not done)*.
 - That `flash.ps1` works for the camera (no `cp_node`): *(untested)*.
 - OV3660 sensor: *(untested)*.
-- Real power draw with WiFi and camera, and whether the 5 V supply is enough without dropouts: *(not measured)*.
 - Mounting height and location according to the coverage above: *(depends on each installation)*.

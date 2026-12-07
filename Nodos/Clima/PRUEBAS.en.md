@@ -50,6 +50,5 @@ Confirmed on the board: detection of SHT31 at 0x44, SHT30 at 0x45 and BH1750 at 
 - Deferred registration reserves capacity in `CORE` and adds the entity with `App.register_sensor()` when its first reading arrives. The SSE in this version uses names with `/` that the master already parses. This delivery includes tests of the parser/gateway, but arrival with the stream open requires test 6.
 - The master keeps its persistent links as the expected inventory. No other NVS inventory or erase button was added to the node. A loss since startup is reflected by the master's expiry, not by a new fictitious entity.
 - Names and hostname are those of this version. The migration is explicit in the README; automatic compatibility of old links is not promised.
-- CO₂ (SCD30/40/41, MH-Z19B/C, S8) and buzzer: compiled; board test *(unverified)*.
 - This component only tests the **Climate sensor** ports, which have no relays or loads; the buzzer is its only output. Do not install it in the Power/Irrigation nodes to “detect everything”: their GPIOs have a different function. RS485 is not part of this code.
 - The I2C measurement drivers are ESPHome's. The probe validates protocol/CRC where available, but it is not claimed that all those drivers validate CRC on every reading, nor that they tell apart the manufacturer of each clone.

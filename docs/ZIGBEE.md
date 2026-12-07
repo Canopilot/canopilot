@@ -3,19 +3,18 @@
 # Zigbee (opcional)
 
 No hace falta para la puesta en marcha: va después de terminarla
-([PUESTA-EN-MARCHA](PUESTA-EN-MARCHA.md)). Lo marcado *(sin verificar)* no se pudo comprobar todavía.
+([PUESTA-EN-MARCHA](PUESTA-EN-MARCHA.md)).
 
 Sólo con el master de PC (el ESP32 no tiene MQTT). Nada de seguridad de personas ni de riego crítico va
 por Zigbee: esos equipos no tienen respaldo, y si la PC o el broker se caen, quedan como estaban.
 
 - [ ] **1. Dongle.** Sonoff Zigbee 3.0 USB Plus, enchufado en la PC con un alargue USB, lejos de los
   puertos USB 3. Fijate en la etiqueta si es la versión **P** o la **E**: cambia el `adapter` del paso 3.
-  Anotá su COM igual que en [PUESTA §0](PUESTA-EN-MARCHA.md). Si no aparece, falta el driver USB-serie *(sin verificar)*.
+  Anotá su COM igual que en [PUESTA §0](PUESTA-EN-MARCHA.md). Si no aparece, falta el driver USB-serie.
 - [ ] **2. Mosquitto.** Instalalo desde mosquitto.org (instalador de Windows) y dejá el servicio andando:
   `Start-Service mosquitto; Set-Service mosquitto -StartupType Automatic` (PowerShell como administrador).
   Bien: `Get-NetTCPConnection -State Listen -LocalPort 1883` muestra `127.0.0.1`. Z2M se conecta sin usuario: en
-  Mosquitto 2.x `allow_anonymous` queda en false si el conf define algún `listener` (mosquitto-conf(5)). *(sin
-  verificar)* Si Z2M da «not authorised», poné `allow_anonymous true` junto
+  Mosquitto 2.x `allow_anonymous` queda en false si el conf define algún `listener` (mosquitto-conf(5)). Si Z2M da «not authorised», poné `allow_anonymous true` junto
   a `listener 1883 127.0.0.1`, o usuario y clave en Z2M.
 - [ ] **3. Zigbee2MQTT.** Zigbee2MQTT 2.14.2 pide en `engines` del `package.json` `"node": "^22.2.0 || ^24 || <=26.2"` (fuente: `https://raw.githubusercontent.com/Koenkk/zigbee2mqtt/2.14.2/package.json`): sirven Node desde 22.2 hasta 26.2 (saltea 23); Node 20 queda fuera. Verificar con `node --version`.
   `corepack enable` (si da EPERM, en una PowerShell como administrador), después

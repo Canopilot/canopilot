@@ -45,7 +45,7 @@ al arrancar.
 - **Qué se hace:** desde `Nodos/Aire`, con ESPHome 2026.8.2, `esphome run aire.yaml`, con **BOOT apretado** mientras
   conecta. Las claves van antes, según [README › Cargar el nodo](../Nodos/Aire/README.md#cargar-el-nodo). Sin LED, sin
   transistor y sin sensor conectados.
-- **Prueba:** el log termina con la IP del nodo, y el nodo responde a un ping en esa IP *(sin verificar en placa)*.
+- **Prueba:** el log termina con la IP del nodo, y el nodo responde a un ping en esa IP.
 
 ### Etapa 2 · LED y transistor
 
@@ -54,7 +54,7 @@ al arrancar.
   LED; cátodo → colector; emisor → GND; GPIO25 → 1 kΩ → base; 10 kΩ entre base y emisor.
 - **Prueba:** con el nodo encendido y en reposo, sin consigna enviándose, medí en DC con el tester los dos extremos de la
   resistencia de 100 Ω. Debe leer cerca de **0 V**, porque el transistor no conduce. Si lee varios voltios, el transistor
-  está conduciendo: apagá y revisá el transistor y su orientación *(sin verificar en placa)*.
+  está conduciendo: apagá y revisá el transistor y su orientación.
 
 ### Etapa 3 · El DS18B20 (opcional)
 
@@ -62,7 +62,7 @@ al arrancar.
   traiga. Va en la rejilla ([README › Sensor opcional](../Nodos/Aire/README.md#sensor-opcional-de-salida)). Sin él, el nodo
   funciona igual.
 - **Prueba:** con el nodo arrancado, publica `sensor/Salida del aire` cada 30 s. Sacá el cable de DATA y reiniciá: la
-  señal queda sin dato *(sin verificar en placa)*.
+  señal queda sin dato.
 
 ### Etapa 4 · Alta en Canopilot y protocolo
 

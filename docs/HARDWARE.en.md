@@ -2,7 +2,7 @@
 
 # Reference installation hardware
 
-The hardware of the test room where Canopilot is tested: which board each node uses, what is connected to it, on which pin, and how it is powered. It serves as a starting point for building your own. If this file and a node's recipe disagree, the recipe wins. Prices and purchase links are not included here: they change. Anything not measured on the board says *(unverified)*.
+The hardware of the test room where Canopilot is tested: which board each node uses, what is connected to it, on which pin, and how it is powered. It serves as a starting point for building your own. If this file and a node's recipe disagree, the recipe wins. Prices and purchase links are not included here: they change.
 
 ## 1. Hardware decisions
 
@@ -48,10 +48,10 @@ Active-low trigger module: **without the JD-VCC jumper**, the module's VCC at 3.
 The Power recipe has **no** hot start: an OTA update or a reset releases the 12 relays for a few seconds, and the lamps restart in the dark.
 
 **CH8 on NC.** The coil is energized only to stop ventilation (a shortcut, `ATAJOS.md`).
-Without 5 V or during a restart, the fans keep running. With the ESP32 hung, the pin stays as it was until the watchdog restarts the board: if the ventilation was stopped, it stays stopped until that restart, and that time is *(not measured)* ([DESARROLLO › Author's bench](DESARROLLO.en.md#authors-bench)). With the node started and no order from the master, they stay stopped, just like a NO output: the `ventilador` role's base logic turns them on as soon as the master talks.
+Without 5 V or during a restart, the fans keep running. With the ESP32 hung, the pin stays as it was until the watchdog restarts the board: if the ventilation was stopped, it stays stopped until that restart. With the node started and no order from the master, they stay stopped, just like a NO output: the `ventilador` role's base logic turns them on as soon as the master talks.
 500 W at 220 V is ~2.3 A. A fan is a motor: the relay is chosen by what its datasheet says for motors (inductive load and inrush current), not by the 10 A on the housing ([Omron](https://www.ia.omron.com/support/faq/answer/36/faq02771/)).
 
-**PWM dimming (not tested on the bench).** The MOSO X6E-240M343 accept PWM on the same `DIM` (MOSO datasheet 1022400827: high 9.7-10.3 V, low 0-0.3 V, 300 Hz-2 kHz, 10-100 % of Iset; they switch on at 7-10 % duty and off at 4-7 %). The high level is set by their own 200-400 µA sources, so the module only sinks up to 6.4 mA with the 16 drivers: no DAC or 12 V is needed. The dual 15 A/400 W module drives the gates directly from TRIG and its GND is VIN−, so it does not need VIN; a small NPN does the same. Lights off means dimming at 0. If the module or its cable is left open at night (full light), the master cuts CH1-CH4 (GPIO16, 17, 18 and 19) with the factory-enabled light-leak rule (PUESTA 1.7c) until the next day.
+**PWM dimming.** The MOSO X6E-240M343 accept PWM on the same `DIM` (MOSO datasheet 1022400827: high 9.7-10.3 V, low 0-0.3 V, 300 Hz-2 kHz, 10-100 % of Iset; they switch on at 7-10 % duty and off at 4-7 %). The high level is set by their own 200-400 µA sources, so the module only sinks up to 6.4 mA with the 16 drivers: no DAC or 12 V is needed. The dual 15 A/400 W module drives the gates directly from TRIG and its GND is VIN−, so it does not need VIN; a small NPN does the same. Lights off means dimming at 0. If the module or its cable is left open at night (full light), the master cuts CH1-CH4 (GPIO16, 17, 18 and 19) with the factory-enabled light-leak rule (PUESTA 1.7c) until the next day.
 The `DIM` runs in a ring: a break at one point is still fed from the other side.
 Connect the node's GND to the room's `DIM−`; the MOSO isolate the `DIM` from the mains (3750 Vac). The datasheet warns of residual glow with dimming off: check it with the room in the dark.
 
@@ -98,7 +98,7 @@ resistance), using all 4 pairs: 4 wires to +5 V and 4 to GND. It is enough for e
   The node turns off its self-calibration.
 - **CO₂ valve: NC solenoid, spring return.** Verify on the bench that without voltage it stays **closed**. NPT thread, not BSP.
   One with a closing capacitor does not work here: it needs about 30 s powered on to charge it, and the CO₂ pulses last 30 s at most; a short one leaves it open. Capacitor valves belong in irrigation, where the node waits for the charge.
-- **Climate node I²C:** up to ~2 m with UTP twisted-pair cable *(not measured)*; if there are errors, `frequency: 10kHz` in
+- **Climate node I²C:** up to ~2 m with UTP twisted-pair cable; if there are errors, `frequency: 10kHz` in
   `Nodos/Clima/clima.yaml`, which today uses ESPHome's 50 kHz. The Climate sensor's sensors go in the tube, with cables of up to
   about 30 cm.
 

@@ -30,8 +30,7 @@ herramientas, en [Herramientas](herramientas.md).
   [README › Flotantes](../Nodos/Riego/README.md#flotantes-del-tanque-de-solución).
 - **El módulo de relés:** las cargas en **NA** (COM–NO). Sin 5 V o durante un reinicio, el relé
   suelta y todo queda apagado, con las válvulas cerradas. Con el nodo colgado, el pin queda como estaba hasta que el
-  watchdog reinicia la placa, y ese tiempo está *(sin medir)*
-  ([DESARROLLO › Banco del autor](../docs/DESARROLLO.md#banco-del-autor)). Si una carga es de 220 V y el resto de baja tensión, dejá un
+  watchdog reinicia la placa. Si una carga es de 220 V y el resto de baja tensión, dejá un
   canal libre entre unas y otras
   ([PINOUT › Módulo de relés](../Nodos/Riego/PINOUT.md#módulo-de-relés-4-u-8-canales)).
 - **Con 220 V**, la caja con dos zonas, como el tablero: baja tensión de un lado, 220 V del otro, y el módulo a

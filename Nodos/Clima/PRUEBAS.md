@@ -52,6 +52,5 @@ alta con sensores I²C (paso 6), y la actualización OTA con el mismo binario (p
 - El registro diferido reserva capacidad en `CORE` y agrega la entidad con `App.register_sensor()` al recibir su primer dato. El SSE de esta versión usa nombres con `/` que el master ya parsea. La entrega incluye pruebas del parser/gateway, pero la llegada con el stream abierto requiere la prueba 6.
 - El master conserva como inventario esperado sus vínculos persistentes. No se agregó otro inventario NVS ni un botón de borrado al nodo. Una pérdida desde el arranque se refleja por vencimiento del master, no por una entidad ficticia nueva.
 - Los nombres y hostname son los de esta versión. La migración es explícita en el README; no se promete compatibilidad automática de vínculos antiguos.
-- CO₂ (SCD30/40/41, MH-Z19B/C, S8) y buzzer: compilados; prueba en placa *(sin verificar)*.
 - Este componente sólo prueba los puertos de **Clima**, que no tiene relés ni cargas; el buzzer es su única salida. No instalarlo en potencia/riego para “detectar todo”: sus GPIO tienen otra función. RS485 no forma parte de este código.
 - Los controladores I2C de medida son los de ESPHome. El sondeo valida protocolo/CRC donde se dispone, pero no se afirma que todos esos controladores validen CRC en cada lectura ni que distingan el fabricante de cada clon.

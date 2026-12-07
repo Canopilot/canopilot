@@ -45,7 +45,7 @@ detected only at boot.
 - **What to do:** from `Nodos/Aire`, with ESPHome 2026.8.2, run `esphome run aire.yaml`, with **BOOT held down** while it
   connects. Set the keys first, as in [README › Flash the node](../Nodos/Aire/README.en.md#flash-the-node). Nothing else
   connected: no LED, no transistor, no sensor.
-- **Test:** the log ends with the node's IP, and the node answers a ping to that IP *(unverified on a board)*.
+- **Test:** the log ends with the node's IP, and the node answers a ping to that IP.
 
 ### Stage 2 · The LED and transistor
 
@@ -54,7 +54,7 @@ detected only at boot.
   anode; LED cathode → collector; emitter → GND; GPIO25 → 1 kΩ → base; 10 kΩ between base and emitter.
 - **Test:** with the node on and at rest, with no setpoint being sent, measure DC with the tester across the two ends of
   the 100 Ω resistor. It should read close to **0 V**, because the transistor is not conducting. If it reads several
-  volts, the transistor is conducting: switch off and check the transistor and its orientation *(unverified on a board)*.
+  volts, the transistor is conducting: switch off and check the transistor and its orientation.
 
 ### Stage 3 · The DS18B20 (optional)
 
@@ -62,7 +62,7 @@ detected only at boot.
   module that already has it. It goes in the grille ([README › Optional outlet sensor](../Nodos/Aire/README.en.md#optional-outlet-sensor)).
   Without it, the node works the same.
 - **Test:** with the node running, it publishes `sensor/Salida del aire` every 30 s. Unplug DATA and restart: the signal
-  has no data *(unverified on a board)*.
+  has no data.
 
 ### Stage 4 · Onboarding in Canopilot and protocol
 

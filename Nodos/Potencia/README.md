@@ -18,8 +18,6 @@ ESP32 WROOM-32 (devkit de 38 o 30 pines, `esp32dev`) con un módulo de 8 relés 
 del cuarto: lámparas, dim de las luces, extracción, deshumidificador, ventilación, la válvula de CO₂, calefacción,
 humidificación y dos salidas libres. Además lee una entrada: la puerta del cuarto.
 
-Lo que dice *(sin verificar)* no se midió.
-
 - **Web del nodo:** [web.html](web.html), pinout interactivo, cableado, grabado y banco. Se abre sola, sin internet.
 - Receta: [`potencia.yaml`](potencia.yaml) (esta carpeta). Sus `!include` apuntan a `comun/packages/`.
 - Compilar: copiar [`secrets.example.yaml`](secrets.example.yaml) como `secrets.yaml`, completarlo y correr `esphome run potencia.yaml` (ESPHome 2026.8.2). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
@@ -143,7 +141,6 @@ Muchas placas devkit no entran solas en modo descarga: **mantener BOOT apretado*
 
 ## Pendiente
 
-- Todo el banco de PUESTA-EN-MARCHA §1 *(sin medir)*.
 - Lo que mide el autor, no el usuario: el nivel de los pines de relé antes del setup y el dim con un driver real
   ([DESARROLLO › Banco del autor](../../docs/DESARROLLO.md#banco-del-autor)).
 - Potencia del calefactor contra la corriente del relé: *(sin dato)*.

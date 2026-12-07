@@ -21,7 +21,7 @@ The contact has three terminals:
 - **NO** (normally open, marked NA in Spanish): it connects to COM with the coil on;
 - **NC** (normally closed): it connects to COM with the coil off.
 
-"Normal" means **unpowered relay**: no power or during a reboot. On the Power node, the heater is on NO because, if the ESP32 loses power or restarts, it is better that it turns off. Ventilation is on NC: that way it keeps running. A hung ESP32 does not release the relay: the pin stays as it was until the watchdog restarts the board, and that time is *(not measured)* ([DESARROLLO › Author's bench](../docs/DESARROLLO.en.md#authors-bench)).
+"Normal" means **unpowered relay**: no power or during a reboot. On the Power node, the heater is on NO because, if the ESP32 loses power or restarts, it is better that it turns off. Ventilation is on NC: that way it keeps running. A hung ESP32 does not release the relay: the pin stays as it was until the watchdog restarts the board.
 
 **The module.** The ones Canopilot asks for, with opto and JD-VCC jumper ([What to buy](../guias/que-comprar.en.md)), have an optocoupler, a transistor and an LED on each channel. On the low-trigger ones, IN to GND turns the relay on. Without the JD-VCC jumper (the little plastic bridge that joins two pins), the INs get 3.3 V (VCC) and the coils get 5 V (JD-VCC). So the ESP32's 3.3 V high really releases the relay. All 12 relays on draw ~1 A from the power supply ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md)).
 

@@ -61,10 +61,11 @@ inline std::string show(int8_t v) { return std::to_string(v); }
       cptest::report(__FILE__, __LINE__, "CHECK(" #expr ")"); \
   } while (0)
 
+// Copia los valores: una referencia a io.to(x).back() quedaría colgando del vector temporal.
 #define CHECK_EQ(a, b) \
   do { \
-    const auto &cp_a_ = (a); \
-    const auto &cp_b_ = (b); \
+    const auto cp_a_ = (a); \
+    const auto cp_b_ = (b); \
     if (!(cp_a_ == cp_b_)) \
       cptest::report(__FILE__, __LINE__, \
                      "CHECK_EQ(" #a ", " #b "): " + cptest::show(cp_a_) + " != " + cptest::show(cp_b_)); \

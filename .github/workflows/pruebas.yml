@@ -88,7 +88,7 @@ jobs:
             <alias binding="strong"><family>sans-serif</family><prefer><family>Liberation Sans</family></prefer></alias>
           </fontconfig>
           XML
-          fc-match system-ui && fc-match system-ui | grep -q 'Liberation Sans'
+          letra=$(fc-match system-ui) && echo "$letra" && grep -q 'Liberation Sans' <<< "$letra"
       - name: Compilar el simulador
         id: sim
         run: bash sim/build.sh

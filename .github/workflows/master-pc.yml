@@ -98,8 +98,11 @@ jobs:
             > master.log 2>&1 &
           for i in $(seq 40); do curl -sf http://127.0.0.1:8080/cp/api/ping > /dev/null && break; sleep 0.5; done
           # La web y la API piden usuario y contraseña: la de fábrica es admin / canopilot (la dice la página del 401).
-          curl -sf -u admin:canopilot http://127.0.0.1:8080/cp/ | grep -q '<html' || { cat master.log; exit 1; }
-          curl -sf -u admin:canopilot http://127.0.0.1:8080/cp/api/state | grep -q "\"version\":\"$ver\"" || { cat master.log; exit 1; }
+          # Sin tubería: con pipefail, grep -q corta al primer acierto y curl muere escribiendo la web de 1,2 MB.
+          web=$(curl -sf -u admin:canopilot http://127.0.0.1:8080/cp/) || { cat master.log; exit 1; }
+          estado=$(curl -sf -u admin:canopilot http://127.0.0.1:8080/cp/api/state) || { cat master.log; exit 1; }
+          grep -q '<html' <<< "$web" || { cat master.log; exit 1; }
+          grep -q "\"version\":\"$ver\"" <<< "$estado" || { cat master.log; exit 1; }
           echo "ok: arranca, sirve la web y dice $ver"
           taskkill //F //IM cp_master_host.exe
       - uses: actions/upload-artifact@v4
@@ -177,9 +180,9 @@ jobs:
             web=$(curl -sf -u admin:canopilot http://127.0.0.1:8080/cp/ || true)
             docker logs prueba; docker rm -f prueba > /dev/null
             [ "$ok" = 1 ] || { echo "::error::$bin no arrancó"; exit 1; }
-            echo "$web" | grep -q '<html' || { echo "::error::$bin no sirve la web"; exit 1; }
-            echo "$estado" | grep -q "\"version\":\"$ver\"" || { echo "::error::$bin no dice $ver"; exit 1; }
-            echo "$estado" | grep -q '"platform":"linux"' || { echo "::error::$bin no dice platform linux"; exit 1; }
+            grep -q '<html' <<< "$web" || { echo "::error::$bin no sirve la web"; exit 1; }
+            grep -q "\"version\":\"$ver\"" <<< "$estado" || { echo "::error::$bin no dice $ver"; exit 1; }
+            grep -q '"platform":"linux"' <<< "$estado" || { echo "::error::$bin no dice platform linux"; exit 1; }
             echo "ok: $bin arranca en bullseye, sirve la web y dice $ver"
           done
       - uses: actions/upload-artifact@v4

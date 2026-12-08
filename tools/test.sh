@@ -30,6 +30,7 @@ bash test/check-docs-alarma.sh
 bash test/check-docs-causa.sh
 bash test/check-flash-secrets.sh
 bash test/check-retirados.sh
+bash test/check-workflows.sh
 
 # ArduinoJson como -isystem: es la misma 7.4.3 que trae ESPHome en target (third_party/README.md).
 CP_FLAGS=(-std=c++17 -Wall -Wextra -Werror -O1 -pthread -Icomponents/cp_core -Itest -I"$OUT" -isystem third_party/arduinojson)

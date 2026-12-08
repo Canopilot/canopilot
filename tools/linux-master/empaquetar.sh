@@ -11,6 +11,9 @@ export CANDIDATE_COMMIT="${CANDIDATE_COMMIT:?falta CANDIDATE_COMMIT (SHA complet
 node tools/candidato.mjs verify
 node tools/build_web.mjs --check
 node tools/embed_web.mjs --check
+# Antes del contenedor: en Linux, Docker corre como root y la .build que creara él quedaría sin permiso para el
+# usuario que arma el paquete («mkdir: cannot create directory '.build/release'»).
+mkdir -p .build/release
 MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W 2>/dev/null || pwd):/w" -w /w debian:bullseye bash tools/linux-master/compilar.sh
 nombre=canopilot-master-linux-$(bash tools/version.sh)
 dir=.build/release/$nombre

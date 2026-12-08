@@ -286,7 +286,15 @@ int main(int argc, char **argv) {
         send_lock.unlock();
       }
     };
-    pc::DispatchHttpClient cli(r.host, r.port, [&, operation]() {
+    // Un cliente por hilo de equipo (cada equipo tiene su hilo, que vive lo que el master): ver DispatchHttpClient.
+    thread_local std::unique_ptr<pc::DispatchHttpClient> reused;
+    if (!reused || !reused->serves(r.host, r.port)) {
+      reused = std::make_unique<pc::DispatchHttpClient>(r.host, r.port);
+      reused->set_connection_timeout(2, 0);
+      reused->set_read_timeout(3, 0);
+    }
+    pc::DispatchHttpClient &cli = *reused;
+    cli.arm([&, operation]() {
       send_sample.start_us = timing.now_us();
       send_lock.lock();
       send_sample.acquired_us = timing.now_us();
@@ -298,13 +306,15 @@ int main(int argc, char **argv) {
       if (r.purpose != cp::HttpRequest::Purpose::COMMAND) finish_send();
       return true;
     }, finish_send);
-    cli.set_connection_timeout(2, 0);
-    cli.set_read_timeout(3, 0);
+    // Siempre se fija (vacío = sin auth): el cliente reutilizado no arrastra credenciales del pedido anterior.
     if (!r.user.empty() && !r.digest)
       cli.set_basic_auth(r.user, r.password);  // digest necesita TLS: conserva el soporte existente
+    else
+      cli.set_basic_auth("", "");
     http_sample.start_us = http_sample.acquired_us = timing.now_us();
     httplib::Result res =
         r.method == "POST" ? cli.Post(r.path, r.body, r.body.empty() ? "text/plain" : "application/json") : cli.Get(r.path);
+    cli.disarm();  // las funciones apuntan a variables de este pedido
     http_sample.end_us = timing.now_us();
     // Status/body son del worker. Aplicar nunca conserva referencias a equipos durante la red.
     const int status = res ? res->status : -1;

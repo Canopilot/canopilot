@@ -46,13 +46,25 @@ class HttpWriteStream : public httplib::Stream {
   mutable bool finished_{false};
 };
 
+// Se reutiliza pedido a pedido (uno por equipo): con MinGW, cada std::mutex de un ClientImpl destruido pierde lo que
+// winpthreads reserva en su primer lock (std::mutex no llama a pthread_mutex_destroy). Un cliente por pedido eran
+// ~20 B por pedido, 0,7 MB por día simulado en el soak. Sin keep-alive, httplib igual cierra la conexión en cada pedido.
 class DispatchHttpClient : public httplib::ClientImpl {
  public:
+  DispatchHttpClient(const std::string &host, int port) : httplib::ClientImpl(host, port), host_(host), port_(port) {}
   DispatchHttpClient(const std::string &host, int port, std::function<bool()> begin, std::function<void()> finish)
-      : httplib::ClientImpl(host, port), begin_(std::move(begin)), finish_(std::move(finish)) {}
+      : DispatchHttpClient(host, port) { this->arm(std::move(begin), std::move(finish)); }
+  bool serves(const std::string &host, int port) const { return this->host_ == host && this->port_ == port; }
+  // El gate de un pedido: armar antes de Get/Post y desarmar después (las funciones apuntan a variables del pedido).
+  void arm(std::function<bool()> begin, std::function<void()> finish) {
+    this->begin_ = std::move(begin);
+    this->finish_ = std::move(finish);
+  }
+  void disarm() { this->arm(nullptr, nullptr); }
  protected:
   bool process_socket(const Socket &socket, std::chrono::steady_clock::time_point start,
                       std::function<bool(httplib::Stream &)> callback) override {
+    if (!this->begin_ || !this->finish_) return false;  // sin armar no sale nada
     // process_socket es virtual privado en esta versión: reproducir su único adaptador de stream.
     return httplib::detail::process_client_socket(
         socket.sock, read_timeout_sec_, read_timeout_usec_, write_timeout_sec_, write_timeout_usec_,
@@ -64,6 +76,8 @@ class DispatchHttpClient : public httplib::ClientImpl {
     });
   }
  private:
+  std::string host_;
+  int port_;
   std::function<bool()> begin_;
   std::function<void()> finish_;
 };

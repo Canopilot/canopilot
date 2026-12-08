@@ -12,7 +12,7 @@ Not from the start either. [Learn](aprender/README.en.md) starts from zero, in s
 Yes. The front page runs the master's web app driving a simulated room, and the simulator also runs on your PC ([README › Try it without hardware](README.en.md#try-it-without-hardware)).
 
 **How much does it cost?**
-To start, a Climate sensor is enough, with your PC as the master: from about US$ 15. One node of each kind, with power supply and master, US$ 169-253. It is only the electronics: no loads, alarm, enclosures or tools ([front page › How much it costs](sitio/inicio.html#costo)).
+To start, a Climate sensor is enough, with your PC as the master: from about US$ 15. One node of each kind, with power supply and master, ~US$ 105-255. It is only the electronics: no loads, alarm, enclosures or tools ([front page › How much it costs](sitio/inicio.html#costo)).
 
 **Does it work without internet?**
 Yes: everything is local, with no cloud. Internet is used only for Telegram alerts ([SISTEMA §5.10](docs/SISTEMA.en.md#510-alerts)).

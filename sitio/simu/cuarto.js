@@ -10,13 +10,13 @@ const Cuarto = (() => {
 // Por segundo. Con luces, las lámparas calientan, las plantas transpiran (sube la HR) y consumen CO₂; de noche,
 // respiran. El aire de afuera tira todo hacia lo suyo, y mucho más rápido con la puerta abierta.
 const F = {
-  tAfuera: [20, 22.5], rhAfuera: 50, co2Afuera: 420,
+  tAfuera: [22, 22.5], rhAfuera: 50, co2Afuera: 420,
   tau: {t: 1500, rh: 2000, co2: 3600}, tauPuerta: {t: 90, rh: 90, co2: 40},
   luces: 0.0038,                // °C/s
   aire: 0.02, aireSeca: 0.019,  // °C/s y %HR/s con el aire enfriando
   aireHist: 0.15,               // el termostato propio del aire: enfría desde su consigna + 0,15 y corta en − 0,15
-  aireSensor: [0.3, 0.8, 0.3],  // el canopy, más caliente que el sensor del aire: base, + con luces, + por °C de afuera sobre 21
-  calorTarde: 2.5,              // °C que suma afuera a las 16 h (y resta a las 4 h)
+  aireSensor: [0.3, 0.3, 0.3],  // el canopy, más caliente que el sensor del aire: base, + con luces, + por °C de afuera sobre 21
+  calorTarde: 1.5,              // °C que suma afuera a las 16 h (y resta a las 4 h)
   transpira: [0.009, 0.028],    // %HR/s de noche y de día
   deshumidificador: 0.105,                 // %HR/s
   riego: 0.03, riegoTau: 900,   // %HR/s que evapora el sustrato recién regado, y en cuánto se va

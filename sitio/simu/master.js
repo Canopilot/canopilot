@@ -28,6 +28,10 @@ const corrimiento = Math.round((new Date(fecha(Date.now()) + 'T12:00').getTime()
 // Las luces prendieron hace unas horas: la muestra se ve de día a cualquier hora (todas las fases prenden a la misma hora).
 const prenden = dos((new Date().getHours() + 19) % 24) + ':00';
 for (const p of G.phases.phases) p.lights_on = prenden;
+// Como la tendría armada alguien: «Estoy en el cuarto» con la mano y, en Estado, las luces y el deshumidificador a la
+// vista (las demás, en «Más salidas»).
+for (const a of G.shortcuts.shortcuts) if (a.id === 'presencia') a.icon ??= 'mano';
+G.views.pantalla.salidas ??= ['potencia/luces', 'potencia/deshumidificador'];
 
 const salidas = {};
 for (const d of G.devices.devices) for (const l of d.links || []) if (l.role && G.state.outputs.some((o) => o.key === l.key)) salidas[l.key] = l.role;

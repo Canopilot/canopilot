@@ -555,7 +555,8 @@ await prueba('portada: «¿Qué querés lograr?» da, para cada combinación, un
       if (!document.querySelector('#plan [data-copiar-lista]')) malas.push(`${que}: sin «Copiar la lista de compras»`);
       // Con CO₂, el Clima del resumen suma el SCD41: el rango del nodo solo no lo cubre.
       const clima = [...document.querySelectorAll('#resumen li')].find((li) => /^Clima/.test(li.firstElementChild.textContent));
-      const extra = ids.includes('co2') ? D.costos.piezas.scd41 : 0, esperado = 'US$ ' + D.costos.nodos.clima.map((x) => x + extra).join('–');
+      const extra = ids.includes('co2') ? D.costos.piezas.scd41 : 0;
+      const esperado = '~US$ ' + [...new Set(D.costos.nodos.clima.map((x) => Math.ceil((x + extra) / 5) * 5))].join('–');
       if (clima && clima.querySelector('.v').textContent !== esperado) malas.push(`${que}: el Clima cuesta ${clima.querySelector('.v').textContent}, no ${esperado}`);
       if (document.documentElement.scrollWidth > innerWidth) malas.push(`${que}: scroll horizontal en 390 px`);
     }
@@ -676,6 +677,19 @@ await prueba('master falso: cada pantalla carga sin errores ni datos sueltos', a
     await cerrar();
   }
   cierto(!malas.length, malas.join('\n         '));
+});
+
+await prueba('master falso: Estado muestra las luces y el deshumidificador arriba, y «Estoy en el cuarto» con la mano', async () => {
+  const { page, cerrar } = await abrir('master.html#estado', { width: 390, height: 844 });
+  await page.waitForFunction(() => document.querySelector('.atajo-glifo'), null, { timeout: 15000 });
+  await page.waitForTimeout(1500);
+  const r = await page.evaluate(() => ({
+    salidas: [...document.querySelectorAll('#app section, #app .card, #app article')].find((x) => /^\s*Salidas/.test(x.innerText))?.innerText.replace(/\s+/g, ' '),
+    mano: [...document.querySelectorAll('.atajo-glifo')].some((g) => g.dataset.icono === 'mano' && /Estoy en el cuarto/.test(g.parentElement.innerText)),
+  }));
+  await cerrar();
+  cierto(/^Salidas Luz .* Deshumidificador .* Más salidas \(2\)/.test(r.salidas || ''), 'Salidas: ' + r.salidas);
+  cierto(r.mano, '«Estoy en el cuarto» sin la mano');
 });
 
 // Las pruebas de causa y efecto adelantan el cuarto en la página del master, con su motor (window.cpMuestra).

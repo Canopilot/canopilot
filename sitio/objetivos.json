@@ -5,7 +5,7 @@
     "que la sección 2 de cada recorrido nombre cada pieza (clave) y enlace sólo a sus entradas de que-comprar.",
     "piezas: comprar = ancla de guias/que-comprar.md (en inglés, la de anclas_en). clave: texto que el recorrido tiene",
     "que nombrar, en cada idioma (todas, si es una lista).",
-    "piezas.instalacion: true = se suma al llevarlo al cuarto; sin la marca, se prueba en la mesa. costos: rangos USD ya publicados, por nodo completo y fuente; no son precios por pieza. costos.piezas: lo que suma al nodo una pieza necesaria que el rango del nodo no cubre (SCD41: $ 53.389 en Starware, Buenos Aires, diciembre de 2026, a $ 1.560). Riego (devkit + 4 relés + capacitor), Potencia (Waveshare ESP32-S3-ETH-8DI-8RO, común o POE: $ 129.990 y $ 145.990 en Hobbytronica, 2026-12-04) Cámara (ESP32-CAM con base MB + capacitor) y Aire (devkit + LED IR 940 nm + NPN + resistencias, 2026-12-06): del más barato al más caro razonable en Starware, Nubbeo, Cyberofice y Elemon, 2026-12-03, a $ 1.560 (artifacts/precios-2026-12-03.md). costos.conjunto lo calcula tools/sitio.mjs.",
+    "piezas.instalacion: true = se suma al llevarlo al cuarto; sin la marca, se prueba en la mesa. costos: rangos USD ya publicados, por nodo completo y fuente; no son precios por pieza. costos.piezas: lo que suma al nodo una pieza necesaria que el rango del nodo no cubre (SCD41: $ 53.389 en Starware, Buenos Aires, diciembre de 2026, a $ 1.560). Riego (devkit + 4 relés + capacitor), Potencia (de devkit + 8 relés + capacitor a la Waveshare ESP32-S3-ETH-8DI-8RO POE recomendada, $ 145.990 en Hobbytronica, 2026-12-04) Cámara (ESP32-CAM con base MB + capacitor) y Aire (devkit + LED IR 940 nm + NPN + resistencias, 2026-12-06): del más barato al más caro razonable en Starware, Nubbeo, Cyberofice y Elemon, 2026-12-03, a $ 1.560 (artifacts/precios-2026-12-03.md). costos.conjunto lo calcula tools/sitio.mjs.",
     "nodos: necesario = lo que lleva siempre; basico = lo mínimo que se ve de entrada (sin basico, todo lo necesario), el resto va en «Ver más». grabar.placas: la primera es la recomendada; con pregunta, se elige entre",
     "ellas y si no, las otras quedan en «Otra placa»; guia: dónde se graba a mano (por placa, [es, en] del repo). v220: suma el enlace al electricista, sin que se pueda sacar.",
     "objetivos, en el orden de los recorridos: piezas por nodo (si el nodo no está elegido, van a «Para todo»); ya =",
@@ -58,7 +58,7 @@
     "caja_camara": {"instalacion": true, "es": "Una caja para el cuarto, con la lente libre", "en": "A box for the room, with the lens clear", "comprar": "cajas", "clave": ["caja", "box"]}
   },
   "costos": {
-    "nodos": {"clima": [15, 30], "riego": [13, 22], "potencia": [83, 94], "camara": [16, 27], "aire": [10, 19]},
+    "nodos": {"clima": [15, 30], "riego": [13, 22], "potencia": [19, 94], "camara": [16, 27], "aire": [10, 19]},
     "fuente5": [10, 25], "fuente12": [10, 20], "master": [12, 16], "pc": 0, "fuente12sola": [5, 10], "buck": [1, 2],
     "piezas": {"scd41": 34}
   },

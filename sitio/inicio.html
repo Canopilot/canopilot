@@ -450,6 +450,17 @@ dialog.grabar details.otra .opciones{margin-top:8px}
 :root[data-theme="dark"] .estado.diseno{color:#AFC0EE;background:#26355A}
 /*CUARTO_CSS*/
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media(min-width:901px){.heroe{padding-top:94px}.heroe .acciones{margin-top:20px}.heroe .chico{max-width:none;margin-top:12px}}
+.prueba-aire{margin:12px 0 0;font-size:18px;line-height:1.4;color:var(--s-noche)}
+.ejemplo{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:center;border:1px solid var(--linea);border-radius:14px;padding:16px 20px;margin:0 0 24px;background:var(--papel)}
+.ejemplo img{width:100%;height:auto}
+.ejemplo-rotulo{font:600 13px/1 var(--f);letter-spacing:.04em;text-transform:uppercase;color:var(--suave);margin:0 0 8px}
+.ejemplo-texto{font-size:18px;line-height:1.5;margin:0 0 14px}
+@media(max-width:900px){.ejemplo{grid-template-columns:1fr}.ejemplo img{max-width:240px}}
+/* En PC, la portada se escala con --z (zoom: los tamaños están en px y los escala juntos). encajarPortada() la ajusta para que
+   la barra del día entre justo en la primera pantalla; .88 es el respaldo sin JS. El ancho, los márgenes y el aire de arriba se
+   compensan para que quede alineada con la barra y el resto de la página; la columna del cuarto se achica con la misma escala. */
+@media(min-width:901px){.heroe{--z:.88;zoom:var(--z);padding-top:calc(94px / var(--z))}.heroe .envase{max-width:calc(var(--ancho) / var(--z));padding:0 calc(28px / var(--z))}.heroe>.envase{grid-template-columns:minmax(0,1fr) minmax(0,calc((100% - 24px) * 7 / 12 * var(--z)))}}
 </style>
 </head>
 <body>
@@ -480,11 +491,12 @@ dialog.grabar details.otra .opciones{margin-top:8px}
     <div>
       <h1 id="titulo"><span lang="es">Tu cuarto de cultivo, en piloto automático.</span><span lang="en">Your grow room, on autopilot.</span></h1>
       <p class="bajada"><span lang="es">Decidís qué querés en cada etapa, de día y de noche. Canopilot <strong>controla la luz, el clima y el riego</strong> para mantenerlo, y te anota por qué lo hizo.</span><span lang="en">You decide what you want at each stage, day and night. Canopilot <strong>controls the lights, climate and watering</strong> to keep it there, and writes down why it did each thing.</span></p>
+      <p class="prueba-aire"><span lang="es">El termostato del aire mide junto al equipo. Canopilot ajusta la consigna según la temperatura de las plantas.</span><span lang="en">Your AC’s thermostat measures at the unit. Canopilot adjusts the AC setpoint using readings near the plants.</span></p>
       <div class="acciones">
-        <a class="boton principal" href="#primero"><span lang="es">Armá tu primer Clima</span><span lang="en">Build your first Climate sensor</span></a>
-        <a class="boton secundario" href="#muestra"><span lang="es">Probá la demo</span><span lang="en">Try the demo</span></a>
+        <a class="boton principal" href="#ejemplo"><span lang="es">Mirá un ejemplo</span><span lang="en">See an example</span></a>
+        <a class="boton secundario" href="#primero"><span lang="es">Empezá con un sensor</span><span lang="en">Start with a sensor</span></a>
       </div>
-      <p class="chico"><span class="beta">Beta {{version}}</span><span lang="es">Código abierto, todo local, sin nube y sin cuentas.</span><span lang="en">Open source, fully local, no cloud and no accounts.</span></p>
+      <p class="chico"><span class="beta">Beta {{version}}</span><span lang="es">Proyecto libre para armar vos mismo: no se vende nada. Código abierto, todo local, sin nube ni cuentas.</span><span lang="en">A free, build-it-yourself project: nothing is for sale. Open source, fully local, no cloud and no accounts.</span></p>
     </div>
     <div class="cuarto" id="cuarto" role="img" aria-label="Un cuarto de cultivo visto en corte: lámpara, plantas, extractor, deshumidificador, garrafa de CO₂ y un nodo Clima que mide. La lámpara sigue un día de 18 horas de luz." data-aria-en="A grow room seen in cutaway: lamp, plants, exhaust fan, dehumidifier, CO₂ cylinder and a Climate sensor taking readings. The lamp follows an 18-hour day.">
       <!--CUARTO-->
@@ -511,6 +523,26 @@ dialog.grabar details.otra .opciones{margin-top:8px}
     </div>
   </div>
 </section>
+<script>
+// En PC, la portada entera (hasta la barra del día) entra justo en la primera pantalla: nunca más grande que el diseño ni más
+// chica que ESCALA_MIN, donde la letra ya no se lee bien. El aire de arriba no se escala; lo demás crece con --z, así que dos
+// medidas alcanzan.
+const ESCALA_MIN = .75;
+function encajarPortada() {
+  const h = document.querySelector('.heroe');
+  if (!matchMedia('(min-width:901px)').matches) return h.style.removeProperty('--z');
+  let z = 1;
+  for (let i = 0; i < 2; i++) {
+    h.style.setProperty('--z', z);
+    const caja = h.getBoundingClientRect(), arriba = h.querySelector('.envase').getBoundingClientRect().top - caja.top;
+    z = Math.min(1, Math.max(ESCALA_MIN, z * (innerHeight - arriba) / (caja.height - arriba)));
+  }
+  h.style.setProperty('--z', z.toFixed(3));
+}
+encajarPortada();
+addEventListener('resize', encajarPortada);
+document.fonts?.ready.then(encajarPortada);
+</script>
 
 <main id="principal">
 <section class="sec demo" id="muestra" aria-labelledby="muestra-t">
@@ -521,6 +553,14 @@ dialog.grabar details.otra .opciones{margin-top:8px}
     </div>
     <div class="escena">
       <div>
+        <div class="ejemplo" id="ejemplo">
+          <img src="figuras/aire.svg" alt="" width="400" height="300" loading="lazy">
+          <div>
+            <p class="ejemplo-rotulo"><span lang="es">Ejemplo simulado</span><span lang="en">Simulated example</span></p>
+            <p class="ejemplo-texto"><span lang="es">Afuera subió 5 °C durante 15 minutos. Canopilot bajó la consigna del aire de 24 a 22 °C: junto a las plantas hacía 26,5 °C en promedio, y el objetivo era 25 °C.</span><span lang="en">It got 5 °C hotter outside for 15 minutes. Canopilot lowered the AC setpoint from 24 to 22 °C: near the plants it averaged 26.5 °C, and the target was 25 °C.</span></p>
+            <a class="boton chico borde" href="#calor"><span lang="es">Probalo en vivo</span><span lang="en">Try it live</span></a>
+          </div>
+        </div>
         <div class="vivo" id="vivo">
           <div class="panel" id="p-temp"></div>
           <div class="panel" id="p-rh"></div>
@@ -531,7 +571,7 @@ dialog.grabar details.otra .opciones{margin-top:8px}
         <div class="provocar">
           <button type="button" data-orden="puerta"><span lang="es">Abrir la puerta 30 s</span><span lang="en">Open the door for 30 s</span>
             <small><span lang="es">El CO₂ se va y el master vuelve a dosificar.</span><span lang="en">CO₂ escapes and the master doses again.</span></small></button>
-          <button type="button" data-orden="calor"><span lang="es">Calor afuera, +5 °C 15 min</span><span lang="en">Heat outside, +5 °C for 15 min</span>
+          <button type="button" data-orden="calor" id="calor"><span lang="es">Calor afuera, +5 °C 15 min</span><span lang="en">Heat outside, +5 °C for 15 min</span>
             <small><span lang="es">En unos minutos el master le baja la consigna al aire.</span><span lang="en">Within minutes the master lowers the AC setpoint.</span></small></button>
           <button type="button" data-orden="deshu"><span lang="es">Deshumidificador 1 min, a mano</span><span lang="en">Dehumidifier 1 min, by hand</span>
             <small><span lang="es">Después vuelve a mandar el higrostato.</span><span lang="en">Then the hygrostat takes over again.</span></small></button>
@@ -558,8 +598,7 @@ dialog.grabar details.otra .opciones{margin-top:8px}
 <section class="sec raro" id="distinto" aria-labelledby="raro-t" style="padding-top:0">
   <div class="envase">
     <div class="intro">
-      <h2 id="raro-t"><span lang="es">Lo que casi nadie hace.</span><span lang="en">What almost nobody does.</span></h2>
-      <p><span lang="es">Prender y apagar con un número lo hace cualquier controlador. Esto, no.</span><span lang="en">Any controller can switch things at a number. Not this.</span></p>
+      <h2 id="raro-t"><span lang="es">Lo que hace además de prender y apagar.</span><span lang="en">What it does beyond switching things on and off.</span></h2>
     </div>
     <div class="rarezas">
       <article class="item grande">
@@ -599,7 +638,7 @@ dialog.grabar details.otra .opciones{margin-top:8px}
   <div class="envase">
     <div class="intro">
       <h2 id="lograr-t"><span lang="es">¿Qué querés lograr?</span><span lang="en">What do you want to do?</span></h2>
-      <p><span lang="es">Tildá lo que quieras y te armamos el plan: qué nodos, qué piezas, cuánto sale y en qué orden. Podés empezar por una cosa y sumar el resto después.</span><span lang="en">Tick what you want and we put the plan together: which nodes, which parts, what it costs and in what order. Start with one thing and add the rest later.</span></p>
+      <p><span lang="es">Tildá lo que quieras y sale el plan: qué nodos, qué piezas, cuánto salen y en qué orden. Podés empezar por una cosa y sumar el resto después.</span><span lang="en">Tick what you want and get the plan: which nodes, which parts, what they cost and in what order. Start with one thing and add the rest later.</span></p>
     </div>
     <div class="selector">
       <fieldset class="metas" id="objetivos"><legend><span lang="es">Quiero…</span><span lang="en">I want to…</span></legend></fieldset>
@@ -607,7 +646,7 @@ dialog.grabar details.otra .opciones{margin-top:8px}
     </div>
     <div class="plan" id="plan" hidden></div>
     <div class="mas-lograr">
-      <details class="desplegable" id="costo"><summary><span lang="es">Cuánto sale cada cosa</span><span lang="en">What each thing costs</span></summary>
+      <details class="desplegable" id="costo"><summary><span lang="es">Cuánto salen las piezas</span><span lang="en">What the parts cost</span></summary>
         <p class="lead"><span lang="es">Un Clima: <span data-costo="clima"></span> en electrónica del nodo. La PC con Windows que ya tenés sirve de master y no suma: <span data-costo="pc"></span>. Un nodo de cada uno, con fuente y master, <span data-costo="conjunto"></span>.</span><span lang="en">A Climate sensor: <span data-costo="clima"></span> for the node's electronics. The Windows PC you already have can be the master and adds nothing: <span data-costo="pc"></span>. One of each node, with power supply and master, <span data-costo="conjunto"></span>.</span></p>
         <div class="costos">
           <div>
@@ -676,6 +715,7 @@ dialog.grabar details.otra .opciones{margin-top:8px}
         <div class="dibujo"><img src="figuras/potencia.svg" alt="El nodo Potencia: una placa ESP32 con un módulo de ocho relés y otro de cuatro, en su caja con borneras." data-alt-en="The Power node: an ESP32 board with an eight-relay and a four-relay module, in its box with terminal blocks." loading="lazy" width="400" height="300"></div>
         <h3><span lang="es">Potencia</span><span lang="en">Power node</span> <span class="precio"><span data-costo="potencia"></span></span></h3>
         <p><span lang="es">Ocho salidas (doce en un devkit con módulos de relés) que prenden y apagan equipos, y cada una hace lo que le asignes: luces, deshumidificador, extracción, válvula de CO₂. También el dimmer de las luces y la puerta del cuarto.</span><span lang="en">Eight outputs (twelve on a devkit with relay modules) that switch devices on and off, each doing whatever you assign it: lights, dehumidifier, exhaust, CO₂ valve. Also light dimming and the room door.</span></p>
+        <p><span lang="es"><b>Recomendada:</b> Waveshare ESP32-S3-ETH-8DI-8RO, con 8 relés. Va por cable de red: necesitás uno hasta el tablero.</span><span lang="en"><b>Recommended:</b> Waveshare ESP32-S3-ETH-8DI-8RO, with 8 relays. It runs over a network cable: you'll need one to the panel.</span></p>
         <span class="estado listo"><span lang="es">Listo para grabar</span><span lang="en">Ready to flash</span></span>
         <details class="config"><summary><span lang="es">Después de grabar</span><span lang="en">After flashing</span></summary><ol>
           <li><span lang="es">La Waveshare 8DI-8RO va por cable de red; las otras placas, por la WiFi de tu casa, de 2,4 GHz, que le cargás al grabar.</span><span lang="en">The Waveshare 8DI-8RO goes over a network cable; the other boards use your home Wi-Fi, a 2.4 GHz one, which you enter while flashing.</span></li>
@@ -699,10 +739,10 @@ dialog.grabar details.otra .opciones{margin-top:8px}
         <div class="acciones"><button class="boton chico claro" type="button" data-grabar="riego"><span lang="es">Grabar</span><span lang="en">Flash</span></button><a class="mas" href="nodos/riego.html"><span lang="es">Cómo se arma</span><span lang="en">How to build it</span></a></div>
       </article>
       <article class="nodo" data-nodo="camara">
-        <div class="dibujo"><img src="figuras/camara.svg" alt="El nodo Cámara: una ESP32-CAM sobre su base de programación." data-alt-en="The Camera node: an ESP32-CAM on its programming base." loading="lazy" width="400" height="300"></div>
+        <div class="dibujo"><img src="figuras/camara.svg" alt="El nodo Cámara: una ESP32-CAM en una caja abierta, con la lente hacia afuera." data-alt-en="The Camera node: an ESP32-CAM in an open box, with the lens facing out." loading="lazy" width="400" height="300"></div>
         <h3><span lang="es">Cámara</span><span lang="en">Camera</span> <span class="precio"><span data-costo="camara"></span></span></h3>
         <p><span lang="es">Una foto de la sala cuando la pedís desde el master, o programada. Sin video.</span><span lang="en">A photo of the room when you ask for it from the master, or on a schedule. No video.</span></p>
-        <span class="estado pendiente"><span lang="es">Se graba con ESPHome</span><span lang="en">Flashed with ESPHome</span></span>
+        <span class="estado pendiente"><span lang="es">En desarrollo</span><span lang="en">In development</span></span>
         <details class="config"><summary><span lang="es">Después de grabar</span><span lang="en">After flashing</span></summary><ol>
           <li><span lang="es">Se graba sobre su base USB (ESP32-CAM-MB), y en el mismo paso le cargás la WiFi de 2,4 GHz.</span><span lang="en">It is flashed on its USB base (ESP32-CAM-MB), and in the same step you give it your 2.4 GHz Wi-Fi.</span></li>
           <li><span lang="es">Probala: <code>http://&lt;IP del nodo&gt;:8080/</code> en el celular muestra una foto.</span><span lang="en">Test it: <code>http://&lt;node IP&gt;:8080/</code> on your phone shows a photo.</span></li>
@@ -718,9 +758,9 @@ dialog.grabar details.otra .opciones{margin-top:8px}
         <div class="acciones"><button class="boton chico claro" type="button" data-grabar="aire"><span lang="es">Grabar</span><span lang="en">Flash</span></button><a class="mas" href="guias/armar-el-aire.html"><span lang="es">Cómo se arma</span><span lang="en">How to build it</span></a></div>
       </article>
       <article class="nodo" data-nodo="master">
-        <div class="dibujo"><img src="figuras/master.svg" alt="El master: una placa ESP32-S3, el que decide por el cuarto." data-alt-en="The master: an ESP32-S3 board, the one that decides for the room." loading="lazy" width="400" height="300"></div>
-        <h3>Master <span class="precio"><span lang="es">gratis en tu PC</span><span lang="en">free on your PC</span></span></h3>
-        <p><span lang="es">El que decide: fases, reglas, riego, datos y avisos por Telegram. Uno por cuarto, en una PC con Windows o una Raspberry Pi siempre prendidas (las dos se abren desde afuera de casa), o en un ESP32-S3.</span><span lang="en">The one that decides: phases, rules, irrigation, data and Telegram alerts. One per room, on an always-on Windows PC or Raspberry Pi (both open from outside home), or an ESP32-S3.</span></p>
+        <div class="dibujo"><img src="figuras/master.svg" alt="El master, el que decide por el cuarto: una PC, una Raspberry Pi o una placa ESP32-S3." data-alt-en="The master, the one that decides for the room: a PC, a Raspberry Pi or an ESP32-S3 board." loading="lazy" width="400" height="300"></div>
+        <h3>Master <span class="precio"><span lang="es">US$ 0 en tu PC</span><span lang="en">US$ 0 on your PC</span></span></h3>
+        <p><span lang="es">El que decide: fases, reglas, riego, datos y avisos por Telegram. Uno por cuarto. Para empezar, una PC con Windows que ya tengas y puedas dejar prendida. También va en una Raspberry Pi o en un ESP32-S3; desde afuera de casa se entra con la PC o la Pi.</span><span lang="en">The one that decides: phases, rules, irrigation, data and Telegram alerts. One per room. To get started, a Windows PC you already have and can leave on. It also runs on a Raspberry Pi or an ESP32-S3; from outside home you can reach it on the PC or the Pi.</span></p>
         <span class="estado listo"><span lang="es">Listo para instalar</span><span lang="en">Ready to install</span></span>
         <div class="acciones"><button class="boton chico claro" type="button" data-grabar="master"><span lang="es">Instalar</span><span lang="en">Install</span></button><a class="mas" data-sitio="guias/armar-el-master.html"><span lang="es">Cómo se instala</span><span lang="en">How to install it</span></a></div>
       </article>
@@ -738,7 +778,7 @@ dialog.grabar details.otra .opciones{margin-top:8px}
       <li class="paso"><b><span lang="es">Conseguí las piezas</span><span lang="en">Get the parts</span></b><p><span lang="es">Una placa ESP32 DevKit, un sensor SHT3x o SHT4x y cables Dupont.</span><span lang="en">An ESP32 DevKit board, an SHT3x or SHT4x sensor and Dupont wires.</span></p><a class="t" data-sitio="guias/recorrido-clima-y-avisos.html#2-qué-necesitás" data-sitio-en="guias/recorrido-clima-y-avisos.en.html#2-what-you-need"><span data-costo="clima"></span></a></li>
       <li class="paso"><b><span lang="es">Grabalo desde el navegador</span><span lang="en">Flash it from the browser</span></b><p><span lang="es">La placa sola, por USB: elegís el puerto y tocás Conectar. En el mismo paso le pasás tu WiFi.</span><span lang="en">The board alone, over USB: pick the port and tap Connect. In the same step you give it your Wi-Fi.</span></p><button class="t mas" type="button" data-grabar="clima"><span lang="es">Grabar el Clima</span><span lang="en">Flash the Climate sensor</span></button></li>
       <li class="paso"><b><span lang="es">Conectá el sensor</span><span lang="en">Connect the sensor</span></b><p><span lang="es">Con la placa apagada, cuatro cables. Ves temperatura y humedad en su web, desde el celular.</span><span lang="en">With the board off, four wires. You see temperature and humidity on its web page, from your phone.</span></p><a class="t" data-sitio="guias/armar-el-clima.html#etapa-3--los-sensores-i²c" data-sitio-en="guias/armar-el-clima.en.html#stage-3--the-i²c-sensors"><span lang="es">Cómo se conecta</span><span lang="en">How to wire it</span></a></li>
-      <li class="paso"><b><span lang="es">Sumalo al master</span><span lang="en">Add it to the master</span></b><p><span lang="es">Instalás el master en una PC con Windows o una Raspberry Pi que ya tengas y te llegan los avisos por Telegram.</span><span lang="en">Install the master on a Windows PC or Raspberry Pi you already have and get alerts on Telegram.</span></p><a class="t" data-sitio="guias/armar-el-master.html"><span lang="es">Instalar el master</span><span lang="en">Install the master</span></a></li>
+      <li class="paso"><b><span lang="es">Sumalo al master</span><span lang="en">Add it to the master</span></b><p><span lang="es">Instalás el master en una PC con Windows que ya tengas y puedas dejar prendida, y te llegan los avisos por Telegram.</span><span lang="en">Install the master on a Windows PC you already have and can leave on, and get alerts on Telegram.</span></p><a class="t" data-sitio="guias/armar-el-master.html"><span lang="es">Instalar el master</span><span lang="en">Install the master</span></a></li>
       <li class="paso"><b><span lang="es">Llevalo al cuarto</span><span lang="en">Move it into the room</span></b><p><span lang="es">Cuando quieras: tubo, cooler y fuente de 5 V, a la altura de las plantas. Ahí dejás los Dupont y soldás o usás borneras.</span><span lang="en">Whenever you like: tube, fan and 5 V supply, at canopy height. That's where Dupont gives way to soldering or terminal blocks.</span></p><a class="t" href="nodos/clima.html#tubo"><span lang="es">El armado, en 3D</span><span lang="en">The build, in 3D</span></a></li>
     </ol>
     <div class="empezar">
@@ -958,6 +998,7 @@ function aplicarIdioma() {
   for (const e of $$('[data-alt-en]')) { e.dataset.altEs ??= e.getAttribute('alt') || ''; e.setAttribute('alt', L(e.dataset.altEs, e.dataset.altEn)); }
   document.title = L('Canopilot: tu cuarto de cultivo, en piloto automático', 'Canopilot: your grow room, on autopilot');
   enlazarRepo();
+  encajarPortada();
   pintarRegistro();
 }
 const avisarIdioma = () => frame.contentWindow?.postMessage({fuente: 'cp-portada', tipo: 'idioma', idioma: raiz.lang}, '*');
@@ -1125,7 +1166,8 @@ function grupos(g, v220) {
   };
   return parte(false) + parte(true);
 }
-const usd = (r) => 'US$ ' + [].concat(r).join('–');  // como lo escribe tools/sitio.mjs en «Cuánto sale»
+const cinco = (r) => [...new Set([].concat(r).map((n) => Math.ceil(n / 5) * 5))];
+const usd = (r) => (cinco(r).some(Boolean) ? '~' : '') + 'US$ ' + cinco(r).join('–');  // como lo escribe tools/sitio.mjs en «Cuánto sale»
 // El rango del nodo, más lo que suman sus piezas necesarias que el rango no cubre (el SCD41 del CO₂).
 const costoNodo = (g) => {
   if (g.id === 'master') return [O.costos.pc, O.costos.pc];
@@ -1146,10 +1188,10 @@ function pintarResumen(plan) {
   for (const g of plan.nodos) { const r = costoNodo(g); if (r) { mesa[0] += r[0]; mesa[1] += r[1]; } }
   const fila = (nombre, valor) => `<li><span>${nombre}</span><span class="v">${valor}</span></li>`;
   const filas = plan.nodos.map((g) => g.id === 'master'
-    ? fila(dos(['Master en tu PC', 'Master on your PC']), dos(['gratis', 'free']))
+    ? fila(dos(['Master en tu PC', 'Master on your PC']), usd(O.costos.pc))
     : fila(dos(O.nodos[g.id]), usd(costoNodo(g)))).join('');
   caja.innerHTML = `<h3>${dos(['Tu plan', 'Your plan'])}</h3>` +
-    `<p class="costo" id="costo-plan"><i>US$</i>${mesa.join('–')}</p>` +
+    `<p class="costo" id="costo-plan"><i>~US$</i>${cinco(mesa).join('–')}</p>` +
     `<p class="nota">${dos(['En la mesa: la electrónica de los nodos, con tu PC de master. Un ESP32-S3 de master suma ' + usd(O.costos.master) + '.',
       'On the bench: the nodes\' electronics, with your PC as the master. An ESP32-S3 master adds ' + usd(O.costos.master) + '.'])}</p>` +
     `<ul>${filas}${fila(dos(['Para el cuarto, la fuente de 5 V', 'For the room, the 5 V supply']), usd(O.costos.fuente5))}</ul>` +

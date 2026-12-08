@@ -108,14 +108,16 @@ if (!manifests.size) falla('ningún nodo de sitio/objetivos.json se graba desde 
 if (inicio.split('/*DATOS*/null').length !== 2) falla('/*DATOS*/null tiene que estar una vez en sitio/inicio.html');
 // «Un nodo de cada uno, con fuente y master»: la suma de los rangos de cada nodo, las dos fuentes y el master S3, así
 // no se desfasa cuando cambia un nodo. El FAQ lo escribe a mano: tiene que decir lo mismo.
+// Los precios se muestran aproximados: para arriba, a múltiplos de 5, con «~» (salvo el cero).
+const cinco = (r) => [...new Set([].concat(r).map((n) => Math.ceil(n / 5) * 5))];
 if (O.costos.conjunto) falla('sitio/objetivos.json: costos.conjunto se calcula, no se escribe');
 O.costos.conjunto = [...Object.values(O.costos.nodos), O.costos.fuente5, O.costos.fuente12, O.costos.master]
   .reduce(([a, b], [x, y]) => [a + x, b + y], [0, 0]);
 for (const faq of ['FAQ.md', 'FAQ.en.md'])
-  if (!leer(faq).includes(`US$ ${O.costos.conjunto.join('-')}.`)) falla(`${faq}: el conjunto no dice US$ ${O.costos.conjunto.join('-')}`);
+  if (!leer(faq).includes(`~US$ ${cinco(O.costos.conjunto).join('-')}.`)) falla(`${faq}: el conjunto no dice ~US$ ${cinco(O.costos.conjunto).join('-')}`);
 const datos = JSON.stringify({ objetivos: O, manifests: [...manifests.keys()] }).replace(/</g, '\\u003c');
 // los rangos de «Cuánto sale» salen de objetivos.json y quedan escritos en la página, para que se lean también sin JS
-const usd = (r) => 'US$ ' + [].concat(r).join('–');
+const usd = (r) => (cinco(r).some(Boolean) ? '~' : '') + 'US$ ' + cinco(r).join('–');
 const costo = (k) => O.costos.nodos[k] ?? O.costos.piezas?.[k] ?? O.costos[k] ?? falla(`sitio/inicio.html: data-costo="${k}" no está en los costos de objetivos.json`);
 const portada = inicio.replace('/*DATOS*/null', () => datos)
   .replace('<!--CUARTO-->', () => cuarto.figura).replace('/*CUARTO_CSS*/', () => cuarto.css).replace('/*CUARTO_JS*/', () => cuarto.js)

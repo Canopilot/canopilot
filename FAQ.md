@@ -16,7 +16,7 @@ Sí. La portada trae la web del master manejando un cuarto simulado, y el simula
 
 **¿Cuánto sale?**
 Para empezar alcanza un Clima, con tu PC de master: desde unos US$ 15. Un nodo de cada uno, con fuente y master,
-US$ 169-253. Es sólo la electrónica: sin cargas, alarma, cajas ni herramientas ([portada › Cuánto sale](sitio/inicio.html#costo)).
+~US$ 105-255. Es sólo la electrónica: sin cargas, alarma, cajas ni herramientas ([portada › Cuánto sale](sitio/inicio.html#costo)).
 
 **¿Anda sin internet?**
 Sí: todo es local, sin nube. Internet se usa sólo para los avisos por Telegram

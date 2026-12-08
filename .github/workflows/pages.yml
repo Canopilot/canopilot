@@ -70,11 +70,8 @@ jobs:
     needs: [candidato, comprobaciones]
     env:
       CANDIDATE_COMMIT: ${{ needs.candidato.outputs.commit }}
-    name: Armar, probar y publicar
+    name: Armar y probar el sitio
     runs-on: ubuntu-24.04
-    environment:
-      name: github-pages
-      url: ${{ steps.publicar.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -119,5 +116,16 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .build/sitio
+
+  desplegar:
+    # En un job aparte, como en el ejemplo de GitHub: en el mismo job, deploy-pages a veces todavía no ve el
+    # artifact recién subido («No artifacts named github-pages»).
+    needs: publicar
+    name: Publicar en Pages
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
       - id: publicar
         uses: actions/deploy-pages@v4

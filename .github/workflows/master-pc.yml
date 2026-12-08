@@ -97,8 +97,9 @@ jobs:
           PATH=/c/Windows/System32 ./cp_master_host.exe --port 8080 --web web/index.html --state estado --data datos \
             > master.log 2>&1 &
           for i in $(seq 40); do curl -sf http://127.0.0.1:8080/cp/api/ping > /dev/null && break; sleep 0.5; done
-          curl -sf http://127.0.0.1:8080/cp/ | grep -q '<html' || { cat master.log; exit 1; }
-          curl -sf http://127.0.0.1:8080/cp/api/state | grep -q "\"version\":\"$ver\"" || { cat master.log; exit 1; }
+          # La web y la API piden usuario y contraseña: la de fábrica es admin / canopilot (la dice la página del 401).
+          curl -sf -u admin:canopilot http://127.0.0.1:8080/cp/ | grep -q '<html' || { cat master.log; exit 1; }
+          curl -sf -u admin:canopilot http://127.0.0.1:8080/cp/api/state | grep -q "\"version\":\"$ver\"" || { cat master.log; exit 1; }
           echo "ok: arranca, sirve la web y dice $ver"
           taskkill //F //IM cp_master_host.exe
       - uses: actions/upload-artifact@v4
@@ -171,8 +172,9 @@ jobs:
               sh -c "mkdir -p /tmp/e /tmp/d && ./$bin --port 8080 --web web/index.html --state /tmp/e --data /tmp/d --esperar-ntp 1"
             ok=0
             for i in $(seq 120); do curl -sf http://127.0.0.1:8080/cp/api/ping > /dev/null && { ok=1; break; }; sleep 1; done
-            estado=$(curl -sf http://127.0.0.1:8080/cp/api/state || true)
-            web=$(curl -sf http://127.0.0.1:8080/cp/ || true)
+            # Con la contraseña de fábrica (admin / canopilot): sin ella, la web y la API contestan 401.
+            estado=$(curl -sf -u admin:canopilot http://127.0.0.1:8080/cp/api/state || true)
+            web=$(curl -sf -u admin:canopilot http://127.0.0.1:8080/cp/ || true)
             docker logs prueba; docker rm -f prueba > /dev/null
             [ "$ok" = 1 ] || { echo "::error::$bin no arrancó"; exit 1; }
             echo "$web" | grep -q '<html' || { echo "::error::$bin no sirve la web"; exit 1; }

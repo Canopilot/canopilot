@@ -38,12 +38,15 @@ async function prueba(nombre, fn) {
 }
 const cierto = (c, m) => { if (!c) throw new Error(m); };
 const browser = await chromium.launch();
+// Como lo ve un visitante de acá: sin esto, el Chromium del CI arranca en en-US y UTC, y el sitio sale en inglés.
+const ACA = { locale: 'es-AR', timezoneId: 'America/Argentina/Buenos_Aires' };
 // Lo que una página pide a otro origen: el sitio no carga nada de afuera (ni CDN ni fuentes).
 const afuera = new Set();
 const vigilar = (page) => { page.on('request', (r) => { const u = r.url(); if (!u.startsWith(base) && !/^(data|blob):/.test(u)) afuera.add(u); }); return page; };
 // Errores de consola y de página, de la portada y del iframe.
-async function abrir(url, viewport = { width: 1440, height: 900 }, extra = {}) {
-  const ctx = await browser.newContext({ viewport, ...extra });
+async function abrir(url, viewport = { width: 1440, height: 900 }, extra = {}, reloj = null) {
+  const ctx = await browser.newContext({ ...ACA, viewport, ...extra });
+  if (reloj) await ctx.clock.install({ time: reloj });
   const page = vigilar(await ctx.newPage()), errores = [];
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) errores.push(m.text()); });
   page.on('pageerror', (e) => errores.push(e.message));
@@ -105,7 +108,7 @@ await prueba('llms: sin marcadores ni datos de instalación; cada URL del sitio 
 
 await prueba('sitio: sitemap completo, pares es/en y metadatos por página', async () => {
   const htmls = readdirSync(raiz, { recursive: true }).map((p) => p.replace(/\\/g, '/')).filter((p) => p.endsWith('.html')).sort();
-  const page = vigilar(await browser.newPage());
+  const page = vigilar(await browser.newPage(ACA));
   try {
     const resultado = await page.evaluate(({ xml, paginas }) => {
       const parser = new DOMParser(), mapa = parser.parseFromString(xml, 'application/xml'), malas = [];
@@ -261,7 +264,7 @@ await prueba('portada: cada «(N)» y «Las N lecciones» cuenta lo que hay en s
 });
 
 await prueba('sitio: desde la portada, cada enlace lleva a una página y un ancla que existen', async () => {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const ctx = await browser.newContext({ ...ACA, viewport: { width: 390, height: 844 } });
   const page = vigilar(await ctx.newPage());
   await page.route(/\/master\.html$/, (r) => r.abort());  // la muestra no hace falta para los enlaces
   const ids = new Map(), anclasPedidas = [], cola = ['index.html'], malas = [], repos = new Set();
@@ -318,7 +321,7 @@ await prueba('sitio: desde la portada, cada enlace lleva a una página y un ancl
 // Las webs de nodo: cada prueba del banco dice qué revisar si no da y lleva a un problema o a una sección de
 // la misma guía que existe.
 await prueba('webs de nodo: cada prueba del banco dice qué revisar si no da y lleva a algo que existe en la guía', async () => {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const ctx = await browser.newContext({ ...ACA, viewport: { width: 1280, height: 900 } });
   const page = vigilar(await ctx.newPage()), malas = [];
   for (const n of ['clima', 'potencia', 'riego', 'camara']) {
     const respuesta = await page.goto(base + `nodos/${n}.html`);
@@ -630,7 +633,10 @@ await prueba('master falso: cada pantalla carga sin errores ni datos sueltos', a
 });
 
 // Las pruebas de causa y efecto adelantan el cuarto en la página del master, con su motor (window.cpMuestra).
-const { page: m, errores: errM, cerrar: cerrarM } = await abrir('master.html#estado');
+// El cuarto sigue la hora del día (afuera hace más calor a la tarde): la página arranca hoy a las 14 h, así el
+// resultado no depende de a qué hora corre la prueba. Argentina no tiene horario de verano.
+const hoyAca = new Date().toLocaleDateString('en-CA', { timeZone: ACA.timezoneId });
+const { page: m, errores: errM, cerrar: cerrarM } = await abrir('master.html#estado', undefined, {}, new Date(hoyAca + 'T14:00:00-03:00'));
 await m.waitForFunction(() => window.cpMuestra?.cuarto.segundos.length > 0);
 const cuarto = (fn, arg) => m.evaluate(fn, arg);
 
@@ -763,7 +769,7 @@ await prueba('master falso: el historial trae series con estadísticas y eventos
   cierto(r.deshumidificador > 20, `pocos eventos del deshumidificador en 24 h: ${r.deshumidificador}`);
 });
 await prueba('master.html en inglés: con cp-web:idioma en "en", lang="en" y la barra, el título y el panel en inglés', async () => {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const ctx = await browser.newContext({ ...ACA, viewport: { width: 390, height: 844 } });
   await ctx.addInitScript(() => { try { localStorage.setItem('cp-web:idioma', JSON.stringify('en')); } catch (e) { /* sin almacenamiento */ } });
   const page = vigilar(await ctx.newPage()), errores = [];
   page.on('pageerror', (e) => errores.push(e.message));

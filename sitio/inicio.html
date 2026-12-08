@@ -527,7 +527,7 @@ dialog.grabar details.otra .opciones{margin-top:8px}
 // En PC, la portada entera (hasta la barra del día) entra justo en la primera pantalla: nunca más grande que el diseño ni más
 // chica que ESCALA_MIN, donde la letra ya no se lee bien. El alto no sigue a la escala en línea recta (en pantallas angostas, al
 // achicar, el texto se reacomoda en menos renglones) y depende de las fuentes de cada sistema, así que la escala se busca por
-// bisección: la más grande que entra, con siete medidas como mucho.
+// bisección, con siete medidas como mucho, y siempre queda una que se midió entrando.
 const ESCALA_MIN = .75;
 function encajarPortada() {
   const h = document.querySelector('.heroe');

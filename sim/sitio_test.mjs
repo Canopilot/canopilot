@@ -424,7 +424,9 @@ await prueba('portada: en PC entra entera en la primera pantalla, sin achicarse 
     const m = await page.evaluate(() => {
       const h = document.querySelector('.heroe'), z = parseFloat(h.style.getPropertyValue('--z'));
       const fin = h.getBoundingClientRect().bottom;
-      h.style.setProperty('--z', Math.min(1, z + .02));
+      // El alto no siempre crece con la escala: en Linux, a 1000×768, 0,906 no entra y 0,922 sí (renglones que cambian
+      // con el redondeo de la letra). Por eso el margen para «se achicó de más» es 5 %, no la precisión del encaje.
+      h.style.setProperty('--z', Math.min(1, z + .05));
       const finMas = h.getBoundingClientRect().bottom;
       h.style.setProperty('--z', z);
       // Si falla, dice si el encaje quedó viejo (uno nuevo da otra escala) y cómo estaban las fuentes.
@@ -436,7 +438,7 @@ await prueba('portada: en PC entra entera en la primera pantalla, sin achicarse 
     const pista = `(encajada de nuevo: ${m.ahora}; fuentes ${m.fuentes})`;
     // En la escala mínima puede no entrar: ahí la letra ya no se achica más.
     if (m.fin > m.alto + 1 && m.z > m.min + .001) malas.push(`${width}×${height}: termina en ${Math.round(m.fin)} con escala ${m.z} ${pista}`);
-    if (m.z < 1 && m.finMas <= m.alto + .5) malas.push(`${width}×${height}: escala ${m.z} y entraba más grande ${pista}`);
+    if (m.z < 1 && m.finMas <= m.alto + .5) malas.push(`${width}×${height}: escala ${m.z} y entraba un 5 % más grande ${pista}`);
     await cerrar();
   }
   cierto(!malas.length, malas.join(', '));

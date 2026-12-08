@@ -541,9 +541,12 @@ function encajarPortada() {
   }
   h.style.setProperty('--z', Math.floor(z * 1000) / 1000);
 }
+// Se rehace cuando cambia lo que mide: el tamaño de la ventana y la letra, que llega después (font-display: swap) y cambia
+// los anchos en ch del título y la bajada.
 encajarPortada();
 addEventListener('resize', encajarPortada);
-document.fonts?.ready.then(encajarPortada);
+addEventListener('load', encajarPortada);
+document.fonts?.addEventListener('loadingdone', encajarPortada);
 </script>
 
 <main id="principal">

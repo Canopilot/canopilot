@@ -427,11 +427,16 @@ await prueba('portada: en PC entra entera en la primera pantalla, sin achicarse 
       h.style.setProperty('--z', Math.min(1, z + .02));
       const finMas = h.getBoundingClientRect().bottom;
       h.style.setProperty('--z', z);
-      return { z, fin, finMas, alto: innerHeight, min: ESCALA_MIN };
+      // Si falla, dice si el encaje quedó viejo (uno nuevo da otra escala) y cómo estaban las fuentes.
+      encajarPortada();
+      const ahora = parseFloat(h.style.getPropertyValue('--z'));
+      h.style.setProperty('--z', z);
+      return { z, fin, finMas, alto: innerHeight, min: ESCALA_MIN, ahora, fuentes: document.fonts.status };
     });
+    const pista = `(encajada de nuevo: ${m.ahora}; fuentes ${m.fuentes})`;
     // En la escala mínima puede no entrar: ahí la letra ya no se achica más.
-    if (m.fin > m.alto + 1 && m.z > m.min + .001) malas.push(`${width}×${height}: termina en ${Math.round(m.fin)} con escala ${m.z}`);
-    if (m.z < 1 && m.finMas <= m.alto + .5) malas.push(`${width}×${height}: escala ${m.z} y entraba más grande`);
+    if (m.fin > m.alto + 1 && m.z > m.min + .001) malas.push(`${width}×${height}: termina en ${Math.round(m.fin)} con escala ${m.z} ${pista}`);
+    if (m.z < 1 && m.finMas <= m.alto + .5) malas.push(`${width}×${height}: escala ${m.z} y entraba más grande ${pista}`);
     await cerrar();
   }
   cierto(!malas.length, malas.join(', '));

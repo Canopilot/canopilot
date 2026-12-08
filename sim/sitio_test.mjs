@@ -413,6 +413,30 @@ await prueba('portada: ninguna lectura del héroe queda cortada, de 920 a 1600 p
   cierto(!malas.length, malas.join(', '));
 });
 
+// Entre 901 y ~1100 px, al achicar la portada el texto se reacomoda en menos renglones y el alto no sigue a la escala:
+// ahí un ajuste proporcional se pasa de largo (950×830 y 1000×768 son de esa zona).
+await prueba('portada: en PC entra entera en la primera pantalla, sin achicarse de más', async () => {
+  const malas = [];
+  for (const [width, height] of [[950, 830], [1000, 768], [1024, 768], [1100, 768], [1280, 830], [1536, 730], [1707, 960]]) {
+    const { page, cerrar } = await abrir('', { width, height });
+    await page.waitForLoadState('networkidle');
+    await page.evaluate(() => document.fonts.ready);
+    const m = await page.evaluate(() => {
+      const h = document.querySelector('.heroe'), z = parseFloat(h.style.getPropertyValue('--z'));
+      const fin = h.getBoundingClientRect().bottom;
+      h.style.setProperty('--z', Math.min(1, z + .02));
+      const finMas = h.getBoundingClientRect().bottom;
+      h.style.setProperty('--z', z);
+      return { z, fin, finMas, alto: innerHeight, min: ESCALA_MIN };
+    });
+    // En la escala mínima puede no entrar: ahí la letra ya no se achica más.
+    if (m.fin > m.alto + 1 && m.z > m.min + .001) malas.push(`${width}×${height}: termina en ${Math.round(m.fin)} con escala ${m.z}`);
+    if (m.z < 1 && m.finMas <= m.alto + .5) malas.push(`${width}×${height}: escala ${m.z} y entraba más grande`);
+    await cerrar();
+  }
+  cierto(!malas.length, malas.join(', '));
+});
+
 // El grabador (ESP Web Tools) va con el sitio, en ewt/: esta prueba no necesita internet. Con --sin-firmware prueba
 // sólo el diálogo. Los nodos y sus placas salen de sitio/objetivos.json; tienen binario de fábrica 38, c3 y las Waveshare.
 const OBJ = JSON.parse(readFileSync(join(repoRaiz, 'sitio', 'objetivos.json'), 'utf8'));

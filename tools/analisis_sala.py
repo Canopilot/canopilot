@@ -351,8 +351,13 @@ def main():
                         anotar(f"{s} se apagó", tt)
                 espera = [ta for ta, i, v, cause in acciones if i == s and v == "on" and "demand" in cause
                           and ini <= ta <= t1 and valor_en(serie, ta) == "off"]
-                if espera and valor_en(serie, t0) == "off":
-                    causas[f"{s} pedida y frenada por el mínimo de apagado"] = min(espera[0], t0)
+                # Frenada de verdad: el nodo sigue apagado más de 10 s después del pedido. Si prende al toque,
+                # el pedido llegó tarde (el promedio del controlador), no lo frenó el mínimo de apagado.
+                frenada = [ta for ta in espera if valor_en(serie, ta + timedelta(seconds=10)) == "off"]
+                if frenada and valor_en(serie, t0) == "off":
+                    causas[f"{s} pedida y frenada por el mínimo de apagado"] = min(frenada[0], t0)
+                elif espera and valor_en(serie, t0) == "off":
+                    causas[f"{s} pedida tarde"] = t0
                 elif valor_en(serie, t0) == "on" and all(v == "on" for tt, v in serie if t0 <= tt <= t1):
                     causas[f"{s} prendida y no alcanzó"] = t0
             orden = sorted(causas.items(), key=lambda x: x[1])

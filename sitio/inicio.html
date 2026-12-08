@@ -525,19 +525,23 @@ dialog.grabar details.otra .opciones{margin-top:8px}
 </section>
 <script>
 // En PC, la portada entera (hasta la barra del día) entra justo en la primera pantalla: nunca más grande que el diseño ni más
-// chica que ESCALA_MIN, donde la letra ya no se lee bien. El aire de arriba no se escala; lo demás crece con --z, así que dos
-// medidas alcanzan.
+// chica que ESCALA_MIN, donde la letra ya no se lee bien. El alto no sigue a la escala en línea recta (en pantallas angostas, al
+// achicar, el texto se reacomoda en menos renglones), así que se acota: `entra` es la escala más grande que se midió entrando,
+// `sobra` la más chica que no, y cada prueba cae entre las dos. El aire de arriba no se escala.
 const ESCALA_MIN = .75;
 function encajarPortada() {
   const h = document.querySelector('.heroe');
   if (!matchMedia('(min-width:901px)').matches) return h.style.removeProperty('--z');
-  let z = 1;
-  for (let i = 0; i < 2; i++) {
+  let entra = ESCALA_MIN, sobra = Infinity, z = 1;
+  for (let i = 0; i < 10 && sobra - entra > .005; i++) {
     h.style.setProperty('--z', z);
     const caja = h.getBoundingClientRect(), arriba = h.querySelector('.envase').getBoundingClientRect().top - caja.top;
-    z = Math.min(1, Math.max(ESCALA_MIN, z * (innerHeight - arriba) / (caja.height - arriba)));
+    if (caja.height <= innerHeight + .5) entra = z; else sobra = z;
+    if (entra === 1) break;
+    const p = z * (innerHeight - arriba) / (caja.height - arriba);  // lo que daría si el alto siguiera a la escala
+    z = p > entra && p < sobra ? p : (entra + Math.min(sobra, 1)) / 2;
   }
-  h.style.setProperty('--z', z.toFixed(3));
+  h.style.setProperty('--z', Math.floor(entra * 1000) / 1000);
 }
 encajarPortada();
 addEventListener('resize', encajarPortada);

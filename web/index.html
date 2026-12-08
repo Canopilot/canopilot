@@ -14207,8 +14207,8 @@ async function ajustes(gen = generation) {
         field(L("Nodo que se reinicia: avisar con más de (por hora)", "Node that restarts: alert with more than (per hour)"), reinicios,
           L("0 = no avisa. Cada reinicio queda igual en el historial y en la ficha del equipo, con su motivo.", "0 = no alert. Each restart still goes to the history and to the device card, with its reason.")),
         s.duty_high_pct === undefined ? null : field(L("Equipo prendido casi todo el día, avisar desde (% del día)", "Device on almost all day, alert from (% of the day)"), aTope,
-          L("Al empezar el día avisa por cada deshumidificador, humidificador, extractor, aire o calefactor que ayer estuvo prendido al menos este porcentaje del tiempo. 0 = no avisa.",
-            "At the start of the day, alerts for each dehumidifier, humidifier, exhaust fan, air conditioner or heater that was on at least this share of yesterday. 0 = no alert.")),
+          L("Al empezar el día avisa por cada deshumidificador, humidificador, extractor o calefactor que ayer estuvo prendido al menos este porcentaje del tiempo. 0 = no avisa.",
+            "At the start of the day, alerts for each dehumidifier, humidifier, exhaust fan or heater that was on at least this share of yesterday. 0 = no alert.")),
         s.duty_high_pct === undefined ? null : estadoAviso(aTope)),
       h("h3", {class: "subtitulo"}, L("Bloqueos del CO2", "CO2 blocks")),
       h("p", {class: "mute"}, L("Cortan el gas mientras dure la falla y lo sueltan solos. Con la válvula cerrada, subir más rápido que esto se ", "They cut the gas while the fault lasts and release it on their own. With the valve closed, rising faster than this is ") +

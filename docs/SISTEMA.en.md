@@ -356,7 +356,7 @@ Examples the catalog can express:
   its reason, but does not alert; many in an hour do. It tells whether a node that drops out restarts (power,
   brownout, watchdog) or only loses the WiFi.
 - **Device on almost all day** (Settings → Alerts, 90 % from the factory, 0 = no alert; otherwise 50 to 100): past
-  midnight, each dehumidifier, humidifier, extractor, air or heater that was on that share of yesterday or more alerts
+  midnight, each dehumidifier, humidifier, extractor or heater that was on that share of yesterday or more alerts
   once: "Yesterday the dehumidifier was on 94 % of the time: check the device (it may be undersized, have a full tank, a
   fault or be switched off)". With a label, the label goes; the full tank is the dehumidifier's and the empty one the
   humidifier's. It is cleared at the next midnight. What the master did not see (restart, no clock) counts as off: a

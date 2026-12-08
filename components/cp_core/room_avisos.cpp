@@ -471,9 +471,10 @@ void Room::set_alert_timing(uint32_t repeat_ms, uint32_t device_silent_ms, uint3
   this->sensor_minutes_.set_max_age(signal_max_age_ms);
 }
 
-// Equipos regulados que vigila el aviso «a tope», en orden de rol.
+// Equipos regulados que vigila el aviso «a tope», en orden de rol. El aire no: la página Aire lo deja prendido y le
+// mueve la consigna, así que estaría al 100 % todos los días; su tiempo prendido no es el de su compresor.
 std::vector<std::pair<std::string, std::string>> Room::duty_high_outputs_() const {
-  static constexpr const char *kRoles[] = {"deshumidificador", "humidificador", "extractor", "aire", "calefactor"};
+  static constexpr const char *kRoles[] = {"deshumidificador", "humidificador", "extractor", "calefactor"};
   std::vector<std::pair<std::string, std::string>> out;
   for (const char *role : kRoles) {
     const auto it = this->config_.roles.find(role);

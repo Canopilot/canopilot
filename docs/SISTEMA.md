@@ -491,7 +491,7 @@ Ejemplos que el catálogo puede expresar:
   motivo, pero no avisa; muchos en una hora sí. Sirve para saber si un nodo que se corta se reinicia (alimentación,
   brownout, watchdog) o sólo pierde la WiFi.
 - **Equipo prendido casi todo el día** (Ajustes → Avisos, 90 % de fábrica, 0 = no avisa; si no, entre 50 y 100): pasada
-  la medianoche, cada deshumidificador, humidificador, extractor, aire o calefactor que ayer estuvo prendido ese
+  la medianoche, cada deshumidificador, humidificador, extractor o calefactor que ayer estuvo prendido ese
   porcentaje del día o más avisa una vez: «Ayer el deshumidificador estuvo prendido 94 % del tiempo: revisá el equipo
   (puede no dar abasto, tener el tanque lleno, una falla o estar apagado)». Con rótulo va el rótulo; el tanque lleno es
   del deshumidificador y el vacío, del humidificador. Se borra a la medianoche siguiente. Lo que el master no vio

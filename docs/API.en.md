@@ -345,7 +345,7 @@ from 2001 to 5000 stays at 2000, which is the hard injection cap.
 before the light-at-night alert (key `luz-noche`). It comes in `GET /settings` and is saved with `POST /settings`.
 
 `duty_high_pct` (integer, 0 or 50-100, factory 90; 0 = no alert): once a day, past local midnight, it alerts about each
-dehumidifier, humidifier, extractor, air or heater output that was on that share of yesterday or more (key
+dehumidifier, humidifier, extractor or heater output that was on that share of yesterday or more (key
 `a-tope:<output>`; cleared at the next midnight). The whole day counts: what the master did not see (restart, no clock)
 counts as off, so a restart may cost that day's alert, never add an extra one. A device with its alerts paused does not alert. Out of range: 400 without touching anything.
 

@@ -336,7 +336,7 @@ Los ajustes van en `POST /settings`: `co2_max_ppm` (entero, 500-5000, de fábric
 avisar de luz en la noche (clave `luz-noche`). Sale en `GET /settings` y se guarda con `POST /settings`.
 
 `duty_high_pct` (entero, 0 o 50-100, de fábrica 90; 0 = sin aviso): una vez por día, pasada la medianoche local, avisa
-de cada salida de deshumidificador, humidificador, extractor, aire o calefactor que estuvo prendida ayer ese porcentaje
+de cada salida de deshumidificador, humidificador, extractor o calefactor que estuvo prendida ayer ese porcentaje
 del día o más (clave `a-tope:<salida>`; se borra a la medianoche siguiente). El día cuenta entero: lo que el master no
 vio (reinicio, sin hora) cuenta como apagado, así que un reinicio puede costar el aviso de ese día, nunca agregar uno de
 más. Un equipo con los avisos en pausa no avisa. Fuera de rango: 400 sin tocar nada.

@@ -1,5 +1,5 @@
 // Aviso «a tope». Resumen al día siguiente, no por hora: si ayer un equipo regulado
-// (deshumidificador, humidificador, extractor, aire, calefactor) estuvo prendido al menos el umbral (de fábrica 90 %,
+// (deshumidificador, humidificador, extractor, calefactor) estuvo prendido al menos el umbral (de fábrica 90 %,
 // Ajustes › Avisos) del día local, un aviso por equipo, con el tiempo prendido real que calcula el master.
 #include <string>
 #include <ArduinoJson.h>
@@ -31,9 +31,10 @@ struct TopeRoom {
   FakeIo io;
   cptest::FakeNotifier notify;
   Room room{&io, &notify, nullptr};
-  explicit TopeRoom(uint32_t pct = 90) {
+  explicit TopeRoom(uint32_t pct = 90, std::map<std::string, std::vector<std::string>> roles = {
+                                           {"deshumidificador", {"dh/rele"}}, {"extractor", {"ex/rele"}}, {"luz", {"luz/rele"}}}) {
     RoomConfig config;
-    config.roles = {{"deshumidificador", {"dh/rele"}}, {"extractor", {"ex/rele"}}, {"luz", {"luz/rele"}}};
+    config.roles = std::move(roles);
     room.configure(config);
     room.set_alert_timing(kDefaultAlertRepeatMs, 3 * kTopeDay, 3 * kTopeDay, kDefaultSignalMaxAgeMs);
     room.set_duty_high_pct(pct);
@@ -131,6 +132,15 @@ TEST_CASE("a tope: el humidificador dice tanque vacío; con rótulo va el rótul
            "Ayer Humi chico estuvo prendido 94 % del tiempo: revisá el equipo (puede no dar abasto, tener el tanque vacío, una falla o estar apagado)");
   CHECK_EQ(t.text("a-tope:ex/rele"),
            "Ayer el extractor · Salida 2 estuvo prendido 94 % del tiempo: revisá el equipo (puede no dar abasto, tener una falla o estar apagado)");
+}
+
+TEST_CASE("a tope: el aire prendido todo el día no avisa ni se vigila") {
+  // La página Aire lo deja prendido y le mueve la consigna: su tiempo prendido no es el de su compresor.
+  TopeRoom t(90, {{"aire", {"dh/rele"}}});
+  t.day(0, 1440, 0);
+  t.midnight(1);
+  CHECK(!t.active("a-tope:dh/rele"));
+  for (const auto &x : t.room.alert_watch(at(10, 0, 0, 1), kTopeT0)) CHECK(std::string(x.id) != "duty_high");
 }
 
 TEST_CASE("a tope: watch lo lista con un equipo regulado; off con 0 y sin hora no se evalúa") {

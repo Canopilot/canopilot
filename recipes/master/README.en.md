@@ -63,23 +63,40 @@ Without an SD card, delete the `sd:` block of `cp_master` in the recipe.
 
 ## No ESP32: the master on a Windows PC
 
-If the network has a PC that is always on, it can be the master. It does the same as the ESP32, with the same logic and the same web interface. These things change:
+If the network has a PC that is always on, it can be the master. It does the same as the ESP32, with the same logic and the same web interface.
+
+### Install it (or update it)
+
+You don't need to install anything first. On the PC that will stay on:
+
+1. Download `canopilot-master-pc-<version>.zip` from the [latest version](https://github.com/canopilot/canopilot/releases/latest): it's at the very bottom, under **Assets**. It lands in **Downloads**.
+2. Right-click the zip → **Extract All** → **Extract**. The folder opens.
+3. Double-click **instalar**. There are two with that name: the right one says «Windows Command Script» when you hover over it.
+4. If Windows warns about an unknown publisher, click **Run**.
+5. It asks for administrator permission twice: click **Yes** both times. If the second one doesn't show up, a shield is flashing in the taskbar: click it.
+6. When it's done, the black window says `listo` and the address for your phone (it starts with `http://` and ends in `:8080/cp/`). Write it down and close the window with any key.
+7. On your phone, on the same Wi-Fi, open that address. The browser asks for a username and password: `admin` and `canopilot`. At the top it says «Factory password in use»: tap **Change it** and set your own.
+
+Done: it keeps running on its own, also after restarting the PC. Then reserve the PC's IP in your router and continue from step 3 of [How to get it running](#how-to-get-it-running).
+
+To update to a new version, do the same with the new zip: it doesn't ask for permissions and keeps the config and the data.
+
+### How it works
+
+What changes compared with the ESP32:
 
 - the data goes to `datos\` (one CSV per day, same format; downloaded from the web interface);
 - the config is kept in `estado\`;
 - Telegram goes out through Windows' `curl.exe`;
 - the time is Windows' time, and the master passes it to the nodes over UDP/123.
 
-Install or update (keeps `estado\` and `datos\`): download `canopilot-master-pc-<version>.zip` from the latest version, under the repo's **Releases**, unzip it and double-click `instalar.cmd`. If Windows warns that the file comes from the internet, allow it to run. From the repo, with g++:
+From the repo, with g++:
 
 ```
 bash sim/build.sh
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/pc-master/instalar.ps1
 ```
 
-- When it finishes, the console shows the address for your phone, `http://<PC-ip>:8080/cp/`: continue from step 2
-  of [How to get it running](#how-to-get-it-running). The second administrator prompt often stays flashing in the
-  taskbar (a shield): click it.
 - The first time it asks for administrator permission, for two firewall rules in the `canopilot` group (the web interface, from the local network and from Tailscale; the time and discovery, only from the local network) and for the `Canopilot master` task.
 - It is installed in `%USERPROFILE%\canopilot-master\`, with the log in `master.log`. **24/7, with no off button**, in three layers:
   1. the supervisor (`correr.ps1`) restarts it after ~6 s if it crashes; if its tick has not advanced for more than 120 s (`tick_age_ms` of `/cp/api/ping`, adjustable with `-TickMaxS`) or if it stops answering the ping for 1 min, it kills it and restarts it. The ping does not wait for the tick: a slow tick (the disk, a build) no longer gets it killed;

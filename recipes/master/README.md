@@ -69,25 +69,46 @@ Sin SD, borrá el bloque `sd:` de `cp_master` en la receta.
 ## Sin ESP32: el master en una PC con Windows
 
 Si en la red hay una PC que está siempre prendida, puede ser el master. Hace lo mismo que el ESP32, con
-la misma lógica y la misma web. Cambia esto:
+la misma lógica y la misma web.
+
+### Instalarlo (o actualizarlo)
+
+No hace falta instalar nada antes. En la PC que va a quedar prendida:
+
+1. Bajá `canopilot-master-pc-<versión>.zip` de la [última versión](https://github.com/canopilot/canopilot/releases/latest):
+   está abajo de todo, en **Assets**. Queda en **Descargas**.
+2. Clic derecho sobre el zip → **Extraer todo** → **Extraer**. Se abre la carpeta.
+3. Doble clic en **instalar**. Hay dos con ese nombre: el que va dice «Script de comandos de Windows» si pasás el
+   mouse por arriba.
+4. Si Windows avisa «Editor desconocido», tocá **Ejecutar**.
+5. Pide permiso de administrador dos veces: tocá **Sí** las dos. Si el segundo no aparece, está titilando un escudo en
+   la barra de tareas: tocalo.
+6. Al terminar, la ventana negra dice `listo` y la dirección para el celular (empieza con `http://` y termina en
+   `:8080/cp/`). Anotala y cerrá la ventana con cualquier tecla.
+7. En el celular, conectado a la misma WiFi, abrí esa dirección. El navegador pide usuario y contraseña: `admin` y
+   `canopilot`. Arriba dice «Usás contraseña de fábrica»: tocá **Cambiarla** y poné una tuya.
+
+Listo: queda andando solo, también después de reiniciar la PC. Después, reservá en el router la IP de la PC y seguí
+desde el paso 3 de [Cómo dejarlo andando](#cómo-dejarlo-andando).
+
+Para actualizar a una versión nueva, lo mismo con el zip nuevo: no pide permisos y conserva la config y los datos.
+
+### Cómo funciona
+
+Cambia esto respecto del ESP32:
 
 - los datos van a `datos\` (un CSV por día, el mismo formato; se bajan desde la web);
 - la config queda en `estado\`;
 - Telegram sale por el `curl.exe` de Windows;
 - la hora es la de Windows, y el master se la pasa a los nodos por UDP/123.
 
-Instalar o actualizar (conserva `estado\` y `datos\`): bajá `canopilot-master-pc-<versión>.zip` de la última versión, en
-**Releases** del repo, descomprimilo y hacé doble clic en `instalar.cmd`. Si Windows avisa que el archivo viene de
-internet, aceptá ejecutarlo. Desde el repo, con g++:
+Desde el repo, con g++:
 
 ```
 bash sim/build.sh
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/pc-master/instalar.ps1
 ```
 
-- Al terminar, la consola dice la dirección para el celular, `http://<ip-de-la-PC>:8080/cp/`: seguí desde el paso 2
-  de [Cómo dejarlo andando](#cómo-dejarlo-andando). El segundo permiso de administrador suele quedar titilando en la
-  barra de tareas (un escudo): tocalo.
 - La primera vez pide privilegios de administrador, para dos reglas de firewall del grupo `canopilot` (la
   web, desde la red local y desde Tailscale; la hora y el descubrimiento, sólo desde la red local) y para
   la tarea `Canopilot master`.

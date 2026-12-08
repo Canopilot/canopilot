@@ -30,7 +30,7 @@ nodos se graban pero nadie los da de alta.
 | Dónde guarda los datos | en la PC | en el pendrive. En la microSD también anda, pero la web avisa: un corte de luz puede dañarla | en la microSD; sin tarjeta, sólo lo último, para el gráfico corto, y la web lo avisa ([ARQUITECTURA §4.7](../docs/ARQUITECTURA.md#47-datos-en-sd)) |
 | Desde afuera de casa | sí, con Tailscale | sí, con Tailscale | no |
 | Zigbee | sí, con Zigbee2MQTT ([Zigbee](../docs/ZIGBEE.md)) | sí, con Zigbee2MQTT | no |
-| Instalarlo | la tarjeta **Master** de la portada, **Cómo instalarlo** | el [README del master](../recipes/master/README.md#sin-esp32-el-master-en-linux-raspberry-pi) | la tarjeta **Master** de la portada, **Instalar** |
+| Instalarlo | con doble clic: [los pasos](../recipes/master/README.md#instalarlo-o-actualizarlo) | el [README del master](../recipes/master/README.md#sin-esp32-el-master-en-linux-raspberry-pi) | la tarjeta **Master** de la portada, **Instalar** |
 
 Con cualquiera de los tres, el router tiene que dejarte reservar una IP: los nodos usan al master de reloj
 ([PUESTA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)).
@@ -43,7 +43,7 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
 
 #### Etapa P1 · Instalarlo
 
-- **Qué se hace:** instalar el master como dice la tarjeta **Master** de la portada.
+- **Qué se hace:** instalarlo con doble clic, con [estos pasos](../recipes/master/README.md#instalarlo-o-actualizarlo).
 - **Prueba:** abrí `http://<ip-de-la-pc>:8080` desde la PC y desde el celular: abre Estado. En el Programador de
   tareas de Windows está la tarea `Canopilot master`
   ([PUESTA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)).

@@ -25,7 +25,7 @@ It has no sensors or relays: the tutorials put those on separate nodes. Build it
 | Where the data is stored | on the PC | on the USB stick. The microSD works too, but the web warns you: a power cut can damage it | on the microSD card; without a card, only the latest readings, for the short chart, and the web warns you ([ARCHITECTURE §4.7](../docs/ARQUITECTURA.en.md#47-data-on-sd)) |
 | From outside home | yes, with Tailscale | yes, with Tailscale | no |
 | Zigbee | yes, with Zigbee2MQTT ([Zigbee](../docs/ZIGBEE.en.md)) | yes, with Zigbee2MQTT | no |
-| How to install it | the **Master** card on the home page, **Cómo instalarlo** (how to install) | the [master README](../recipes/master/README.en.md#no-esp32-the-master-on-linux-raspberry-pi) | the **Master** card on the home page, **Flash** |
+| How to install it | with a double click: [the steps](../recipes/master/README.en.md#install-it-or-update-it) | the [master README](../recipes/master/README.en.md#no-esp32-the-master-on-linux-raspberry-pi) | the **Master** card on the home page, **Flash** |
 
 With any of the three, the router must let you reserve an IP address: the nodes use the master as their clock ([PUESTA §0](../docs/PUESTA-EN-MARCHA.en.md#0-once-before-you-start)).
 
@@ -37,7 +37,7 @@ Each stage ends with a test that you measure or see in the web. **If it does not
 
 #### Stage P1 · Install it
 
-- **What to do:** install the master the way the **Master** card on the home page says.
+- **What to do:** install it with a double click, following [these steps](../recipes/master/README.en.md#install-it-or-update-it).
 - **Test:** open `http://<pc-ip>:8080` from the PC and from your phone: **Status** opens. In the Windows Task Scheduler there is a task called `Canopilot master` ([PUESTA §0](../docs/PUESTA-EN-MARCHA.en.md#0-once-before-you-start)).
 
 #### Stage P2 · Make it come back on its own

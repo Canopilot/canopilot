@@ -15,6 +15,7 @@
 //                   de .build/fabrica/)
 //   ewt/           ESP Web Tools 10.4.0 (third_party/esp-web-tools, con su LICENSE): el grabador va con el sitio, sin CDN
 //   icono.svg, icono-180.png
+//   canopilot.png  la imagen para compartir el enlace (og:image), la misma de docs/img
 // Falla si algo lleva un dato de una instalación (como tools/webs.py), si la web del master cambió y el injerto no entra,
 // si un .md enlaza a algo que no está en el repo, si objetivos.json nombra una pieza, un nodo o una página que no existe o
 // si falta un binario de fábrica; con --sin-firmware arma igual, sin firmware/ (para probar la portada sin compilar).
@@ -291,6 +292,7 @@ writeFileSync(join(salida, 'index.html'), portada);
 writeFileSync(join(salida, 'master.html'), master);
 writeFileSync(join(salida, '.nojekyll'), '');
 for (const f of ['icono.svg', 'icono-180.png']) copyFileSync(join(root, 'web', f), join(salida, f));
+copyFileSync(join(root, 'docs', 'img', 'canopilot.png'), join(salida, 'canopilot.png'));
 mkdirSync(join(salida, 'fuentes'), { recursive: true });
 for (const f of readdirSync(join(root, 'sitio', 'fuentes'))) copyFileSync(join(root, 'sitio', 'fuentes', f), join(salida, 'fuentes', f));
 mkdirSync(join(salida, 'figuras'), { recursive: true });

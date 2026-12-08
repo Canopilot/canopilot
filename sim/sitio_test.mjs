@@ -132,7 +132,8 @@ await prueba('sitio: sitemap completo, pares es/en y metadatos por página', asy
         for (const k of ['title', 'description', 'url', 'type', 'locale']) if (!doc.querySelector(`[property="og:${k}"]`)?.content) malas.push(`${ruta}: falta og:${k}`);
         if (doc.querySelector('[property="og:url"]')?.content !== canonical || doc.querySelector('[property="og:title"]')?.content !== doc.title) malas.push(`${ruta}: OG no coincide con la página`);
         if (doc.querySelector('[property="og:locale"]')?.content !== (en ? 'en_US' : 'es_AR')) malas.push(`${ruta}: locale incorrecto`);
-        if (doc.querySelector('[name="twitter:card"]')?.content !== 'summary') malas.push(`${ruta}: falta twitter:card`);
+        if (doc.querySelector('[name="twitter:card"]')?.content !== 'summary_large_image') malas.push(`${ruta}: falta twitter:card`);
+        if (doc.querySelector('[property="og:image"]')?.content !== new URL('canopilot.png', sitio).href) malas.push(`${ruta}: falta og:image`);
         const llms = `llms${en ? '.en' : ''}.txt`;
         if (![...doc.querySelectorAll('link[rel=alternate][type="text/markdown"]')].some((a) => a.getAttribute('href') === new URL(llms, sitio).href)) malas.push(`${ruta}: falta el alternate de agentes`);
         if (![...doc.querySelectorAll('footer a')].some((a) => a.getAttribute('href')?.endsWith(llms))) malas.push(`${ruta}: falta el pie de agentes`);
@@ -140,6 +141,7 @@ await prueba('sitio: sitemap completo, pares es/en y metadatos por página', asy
       return malas;
     }, { xml: readFileSync(join(raiz, 'sitemap.xml'), 'utf8'), paginas: htmls.map((p) => [p, readFileSync(join(raiz, p), 'utf8')]) });
     cierto(!resultado.length, resultado.join('\n         '));
+    cierto(existsSync(join(raiz, 'canopilot.png')), 'falta canopilot.png, la imagen de og:image');
   } finally { await page.close(); }
 });
 

@@ -15,6 +15,12 @@ const post = (path, payload) => window.fetch('/cp/api/' + path, {method: 'POST',
 const state = async () => (await window.fetch('/cp/api/state')).json();
 const co2 = doc => doc.outputs.find(o => o.key === 'potencia/co2');
 
+// El controlador de CO₂ va por pulsos: si al cortar el atajo justo pide CO₂, su orden reemplaza a la del atajo, y
+// eso también está bien. Para probar el caso en que nadie la reemplaza, el controlador queda apagado un segundo antes.
+const {cuarto} = window.cpMuestra;
+cuarto.controles.find(k => k.variable === 'co2').cfg.enabled = false;
+cuarto.hasta(cuarto.t + 1000);
+
 assert.equal((await post('shortcut', {id: 'presencia'})).status, 200);
 const durante = await state();
 assert.equal(durante.shortcut.active, true);

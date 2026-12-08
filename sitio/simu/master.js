@@ -36,6 +36,17 @@ const cuarto = Cuarto.crear({salidas, controladores: G.controllers, fases: G.pha
 const reconfigurar = () => cuarto.configurar({controladores: G.controllers.controllers, fases: G.phases,
   programas: G['irrigation/programs'].zones, primeS: G.room.prime_s, atajos: G.shortcuts.shortcuts});
 const ahoraS = () => Math.floor(cuarto.t / 1000);
+// Lo que se provoca desde la portada se ve en segundos: el cuarto corre a ×RAPIDO hasta que se ve qué hizo el master
+// (minutos de cuarto medidos en cada orden) y después vuelve a tiempo real. Su reloj queda adelantado lo que se aceleró.
+const RAPIDO = 10;
+let adelanto = 0, rapidoHasta = 0, ultimoReal = Date.now();
+const ahora = () => {
+  const real = Date.now();
+  if (cuarto.t < rapidoHasta) adelanto += (real - ultimoReal) * (RAPIDO - 1);
+  ultimoReal = real;
+  return real + adelanto;
+};
+const acelerar = (minutos) => { ahora(); rapidoHasta = Math.max(rapidoHasta, cuarto.t + minutos * 60e3); };
 const hoy = () => Cuarto.diaLocal(cuarto.t);
 
 // ------------------------------------------------------------------------------------------------- GET /state
@@ -109,7 +120,7 @@ function progreso() {
   return {fase, ciclo};
 }
 function estado() {
-  cuarto.hasta(Date.now());
+  cuarto.hasta(ahora());
   const s = clon(G.state), t = cuarto.t, lz = cuarto.luz(), a = cuarto.atajoActivo && cuarto.atajoActivo.hasta > t ? cuarto.atajoActivo : null;
   const d = new Date(t), {fase, ciclo} = progreso();
   s.time = {valid: true, est: false, epoch: ahoraS(), local: `${fecha(t)} ${dos(d.getHours())}:${dos(d.getMinutes())}`};
@@ -159,7 +170,7 @@ function sumar(e, [avg, min, max]) {
 }
 const cerrar = (e) => { const {suma, ...r} = e; return {...r, avg: e.n ? suma / e.n : null}; };
 function historia(q) {
-  cuarto.hasta(Date.now());
+  cuarto.hasta(ahora());
   const claves = (q.get('keys') || '').split(',').filter(Boolean).slice(0, 16);
   const stats = q.get('stats') === '1', observadas = q.get('observed') === '1';
   const fijo = q.has('from') && q.has('to'), horas = fijo ? 0 : Number(q.get('hours')) || 24;
@@ -348,10 +359,11 @@ const resumen = () => ({
   luz: cuarto.luz(), riego: !!cuarto.riego, atajo: cuarto.atajoActivo ? {id: cuarto.atajoActivo.id, nombre: cuarto.atajoActivo.name, hasta: cuarto.atajoActivo.hasta} : null,
   controles: cuarto.controles.map((k) => ({id: k.id, variable: k.variable, why: k.why, active: k.active, value: k.value, target: k.target,
     band: k.cfg.band, wait_s: k.cfg.wait_s, pulse_s: k.cfg.pulse_s, pulse_max_s: k.cfg.pulse_max_s, roles: k.cfg.outputs.map((o) => o.role)})),
+  rapido: cuarto.t < rapidoHasta ? RAPIDO : 0,
 });
 let enviado = cuarto.t;
 setInterval(() => {
-  cuarto.hasta(Date.now());
+  cuarto.hasta(ahora());
   const nuevos = cuarto.segundos.filter((x) => x.t > enviado);
   if (!nuevos.length) return;
   enviado = nuevos.at(-1).t;
@@ -369,11 +381,14 @@ window.addEventListener('message', (e) => {
       location.reload();
     }
   }
-  else if (m.orden === 'puerta') cuarto.puerta(30);
-  else if (m.orden === 'regar') escribir('irrigate', {zone: 1, seconds: 60});
-  else if (m.orden === 'deshu') escribir('manual', {output: 'potencia/deshumidificador', on: true, minutes: 1});
-  else if (m.orden === 'calor') cuarto.calor(5, 15);
-  else if (m.orden === 'presencia') escribir(cuarto.atajoActivo ? 'shortcut/stop' : 'shortcut', {id: 'presencia'});
+  else if (m.orden === 'puerta') { cuarto.puerta(30); acelerar(4); }
+  else if (m.orden === 'deshu') { escribir('manual', {output: 'potencia/deshumidificador', on: true, minutes: 1}); acelerar(3); }
+  else if (m.orden === 'calor') { cuarto.calor(5, 15); acelerar(7); }
+  else if (m.orden === 'presencia') {
+    const prender = !cuarto.atajoActivo;
+    escribir(prender ? 'shortcut' : 'shortcut/stop', {id: 'presencia'});
+    if (prender) acelerar(3);
+  }
 });
 // master.html suelto (sin la portada): un panel chico para mover el aire del cuarto y ver qué hace el master. Lo usan
 // los recorridos de guias/ («Probalo antes de comprar»). En el idioma de la web: cp-web:idioma o el del navegador.

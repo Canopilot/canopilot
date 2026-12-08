@@ -349,7 +349,7 @@
      "name": "",
      "cp_node": true,
      "status": "confirmed",
-     "room": "cuarto",
+     "room": "Cuarto",
      "kind": "clima",
      "known_project": "canopilot.sim",
      "links": [
@@ -485,7 +485,7 @@
      "name": "",
      "cp_node": true,
      "status": "confirmed",
-     "room": "cuarto",
+     "room": "Cuarto",
      "kind": "clima",
      "known_project": "canopilot.sim",
      "links": [
@@ -596,7 +596,7 @@
      "name": "",
      "cp_node": true,
      "status": "confirmed",
-     "room": "cuarto",
+     "room": "Cuarto",
      "kind": "potencia",
      "known_project": "canopilot.sim",
      "links": [
@@ -875,7 +875,7 @@
      "name": "",
      "cp_node": true,
      "status": "confirmed",
-     "room": "cuarto",
+     "room": "Cuarto",
      "kind": "riego",
      "known_project": "canopilot.sim",
      "links": [
@@ -1356,7 +1356,7 @@
    "light_pct_notice": null
   },
   "room": {
-   "id": "cuarto",
+   "id": "Cuarto",
    "light_mode": "schedule",
    "on_lux": 1000,
    "off_lux": 100,
@@ -1678,7 +1678,7 @@
     "local": "2026-12-07 15:15"
    },
    "version": "0.9.0-dev",
-   "room": "cuarto",
+   "room": "Cuarto",
    "factory_password": false,
    "cameras": true,
    "leaf_wet_min": 0,

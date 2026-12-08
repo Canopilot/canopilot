@@ -20,11 +20,15 @@
 <link rel="preload" href="fuentes/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fuentes/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>
-// El idioma antes de pintar, con la misma preferencia que las guías de los nodos (cp-web:idioma). La portada no tiene
-// tema: el cuarto de arriba es de noche y el resto de la página, de día.
+// El idioma y el tema antes de pintar, con la misma preferencia que las guías (cp-web:idioma, cp-web:tema); sin tema
+// elegido, el del sistema. En el claro, el cuarto de arriba es de noche y el resto de la página, de día; en el oscuro,
+// toda la página es de noche.
 (function () {
-  var i = null; try { i = JSON.parse(localStorage.getItem('cp-web:idioma')); } catch (e) { /* sin almacenamiento */ }
-  document.documentElement.lang = i === 'es' || i === 'en' ? i : /^es\b/i.test(navigator.language || '') ? 'es' : 'en';
+  var i = null, t = null;
+  try { i = JSON.parse(localStorage.getItem('cp-web:idioma')); t = JSON.parse(localStorage.getItem('cp-web:tema')); } catch (e) { /* sin almacenamiento */ }
+  var r = document.documentElement;
+  r.lang = i === 'es' || i === 'en' ? i : /^es\b/i.test(navigator.language || '') ? 'es' : 'en';
+  r.dataset.theme = t === 'oscuro' || (t !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
 })();
 </script>
 <style>
@@ -39,6 +43,12 @@
   --hoja:#0B7A56; --hoja-noche:#7FD3A8; --lampara:#FFB547; --alerta:#B3261E; --aviso:#8A5A00;
   --f-tit:"Bricolage",system-ui,sans-serif; --f:"Atkinson",system-ui,sans-serif; --f-num:"Atkinson Mono",ui-monospace,monospace;
   --ancho:1180px; --r:14px;
+}
+/* Tema oscuro: las secciones de día pasan a la noche del cuarto de arriba. */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --dia:#0F1A2C; --papel:#172540; --tinta:#E6ECF5; --suave:#9AA8BF; --linea:#2C3D5E; --rocio:#183A36;
+  --hoja:#7FD3A8; --alerta:#FF7A70; --aviso:#E8B04A;
 }
 :root[lang="es"] body [lang="en"],:root[lang="en"] body [lang="es"]{display:none!important}
 *{box-sizing:border-box}
@@ -82,6 +92,9 @@ code{font:500 .92em var(--f-num);background:var(--rocio);padding:1px 6px;border-
 .barra nav a:hover{color:var(--t-noche)}
 .barra .idioma{color:var(--s-noche);font:600 15px var(--f);background:none;border:1px solid #33456A;border-radius:999px;padding:7px 13px;cursor:pointer}
 .barra .idioma:hover{color:var(--t-noche);border-color:var(--s-noche)}
+.barra .der{display:flex;align-items:center;gap:10px}
+.barra .tema{display:grid;place-items:center;width:36px;height:36px;padding:0;color:var(--s-noche);background:none;border:1px solid #33456A;border-radius:999px;cursor:pointer}
+.barra .tema:hover{color:var(--t-noche);border-color:var(--s-noche)}
 
 /* ── hero: el cuarto de noche ───────── */
 .heroe{background:radial-gradient(1100px 700px at 72% 38%,var(--noche2),var(--noche) 70%);color:var(--t-noche);padding:150px 0 0;overflow:hidden;position:relative}
@@ -136,6 +149,7 @@ details.desplegable>:not(summary){margin-top:18px}
 /* demo */
 .demo .escena{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:64px;align-items:start}
 .vivo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#p-temp{--c:#C25A12} #p-rh{--c:#2F6FB5} #p-vpd{--c:#0B7A56} #p-co2{--c:#7A4FB0}
 .vivo .panel{min-width:0;min-height:168px;padding:14px 16px 12px;border:1.5px solid var(--linea);border-radius:var(--r);background:var(--papel)}
 .vivo .cab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px}
 .vivo .panel>*{min-width:0}
@@ -377,7 +391,7 @@ dialog.grabar details.otra .opciones{margin-top:8px}
 @media (max-width:900px){
   body{font-size:17px}
   .barra nav{display:none}
-  .barra .idioma{margin-left:auto}
+  .barra .der{margin-left:auto}
   .heroe{padding-top:112px}
   .heroe>.envase,.sec .intro,.demo .escena,.selector,.costos,dl.preguntas,.aprender .dos{grid-template-columns:minmax(0,1fr);row-gap:44px}
   .heroe h1{max-width:none}
@@ -408,6 +422,28 @@ dialog.grabar details.otra .opciones{margin-top:8px}
   .pie .envase>div:first-child{grid-column:1/-1}
 }
 @media (min-width:901px) and (max-width:1100px){.estante,.raro .rarezas{grid-template-columns:repeat(2,minmax(0,1fr))}.casa .columnas{grid-template-columns:1fr 1fr}}
+/* tema oscuro: lo que no sale de las variables */
+:root[data-theme="dark"] .saltar{color:#18221C}
+:root[data-theme="dark"] :is(.noche,.pie){border-top:1px solid var(--noche3)}
+:root[data-theme="dark"] .boton.claro{color:#06241A}
+:root[data-theme="dark"] .boton.claro:hover{background:#A3E6C3}
+:root[data-theme="dark"] :is(.boton.borde,.provocar button,.meta):hover{border-color:#46618F}
+:root[data-theme="dark"] #p-temp{--c:#F0904F} :root[data-theme="dark"] #p-rh{--c:#6FA8F0} :root[data-theme="dark"] #p-vpd{--c:#7FD3A8} :root[data-theme="dark"] #p-co2{--c:#B794F0}
+:root[data-theme="dark"] .grafico .obj{stroke:#5E6E8A}
+:root[data-theme="dark"] :is(.meta,.nodo-plan) input:not(:checked){background:transparent;border-color:#5E6E8A}
+:root[data-theme="dark"] :is(.meta,.nodo-plan) input:checked::after{border-color:#06241A}
+:root[data-theme="dark"] .resumen{background:var(--noche3)}
+:root[data-theme="dark"] .resumen :is(ul,li){border-color:#3A4C6E}
+:root[data-theme="dark"] .cmd pre{background:#0A1220;border:1px solid var(--linea)}
+:root[data-theme="dark"] .telefono{background:#070C16;box-shadow:0 40px 80px -30px #00000099,0 0 0 1px var(--linea) inset}
+:root[data-theme="dark"] .telefono iframe{background:var(--noche)}
+/* Los dibujos de los nodos son claros: atenuados quedan grises sobre la noche, con el verde en su lugar. */
+:root[data-theme="dark"] .nodo .dibujo{background:linear-gradient(180deg,var(--noche3),var(--noche2))}
+:root[data-theme="dark"] :is(.nodo .dibujo,.raro .grande) img{filter:brightness(.7) saturate(.9)}
+:root[data-theme="dark"] .raro .grande{border-color:#2C5A4A}
+:root[data-theme="dark"] .paso::before{color:#33456A}
+:root[data-theme="dark"] :is(.estado.pendiente,dialog.grabar .todavia){background:#3A2F17}
+:root[data-theme="dark"] .estado.diseno{color:#AFC0EE;background:#26355A}
 /*CUARTO_CSS*/
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
@@ -428,7 +464,10 @@ dialog.grabar details.otra .opciones{margin-top:8px}
       <a href="#primero"><span lang="es">Empezar</span><span lang="en">Start</span></a>
       <a href="#aprender"><span lang="es">Aprender</span><span lang="en">Learn</span></a>
     </nav>
-    <button class="idioma" type="button" id="cp-idioma" title="Read this page in English" data-title-en="Leer esta página en castellano"><span lang="es">English</span><span lang="en">Castellano</span></button>
+    <div class="der">
+      <button class="idioma" type="button" id="cp-idioma" title="Read this page in English" data-title-en="Leer esta página en castellano"><span lang="es">English</span><span lang="en">Castellano</span></button>
+      <button class="tema" type="button" id="cp-tema" aria-label="Tema claro u oscuro" data-aria-en="Light or dark theme" title="Tema claro u oscuro" data-title-en="Light or dark theme"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor"/></svg></button>
+    </div>
   </div>
 </header>
 
@@ -436,12 +475,12 @@ dialog.grabar details.otra .opciones{margin-top:8px}
   <div class="envase">
     <div>
       <h1 id="titulo"><span lang="es">Tu cuarto de cultivo, en piloto automático.</span><span lang="en">Your grow room, on autopilot.</span></h1>
-      <p class="bajada"><span lang="es">Decidís qué querés en cada etapa, de día y de noche. Canopilot <strong>prende y apaga la luz, el clima y el riego</strong> para mantenerlo, y te anota por qué lo hizo.</span><span lang="en">You decide what you want at each stage, day and night. Canopilot <strong>switches the lights, climate and watering</strong> to keep it there, and writes down why it did each thing.</span></p>
+      <p class="bajada"><span lang="es">Decidís qué querés en cada etapa, de día y de noche. Canopilot <strong>controla la luz, el clima y el riego</strong> para mantenerlo, y te anota por qué lo hizo.</span><span lang="en">You decide what you want at each stage, day and night. Canopilot <strong>controls the lights, climate and watering</strong> to keep it there, and writes down why it did each thing.</span></p>
       <div class="acciones">
         <a class="boton principal" href="#primero"><span lang="es">Armá tu primer Clima</span><span lang="en">Build your first Climate sensor</span></a>
         <a class="boton secundario" href="#muestra"><span lang="es">Probá la demo</span><span lang="en">Try the demo</span></a>
       </div>
-      <p class="chico"><span class="beta">Beta {{version}}</span><span lang="es">Código abierto, todo en tu red, sin nube y sin cuentas.</span><span lang="en">Open source, all on your network, no cloud and no accounts.</span></p>
+      <p class="chico"><span class="beta">Beta {{version}}</span><span lang="es">Código abierto, todo local, sin nube y sin cuentas.</span><span lang="en">Open source, fully local, no cloud and no accounts.</span></p>
     </div>
     <div class="cuarto" id="cuarto" role="img" aria-label="Un cuarto de cultivo visto en corte: lámpara, plantas, extractor, deshumidificador, garrafa de CO₂ y un nodo Clima que mide. La lámpara sigue un día de 18 horas de luz." data-aria-en="A grow room seen in cutaway: lamp, plants, exhaust fan, dehumidifier, CO₂ cylinder and a Climate sensor taking readings. The lamp follows an 18-hour day.">
       <!--CUARTO-->
@@ -479,10 +518,10 @@ dialog.grabar details.otra .opciones{margin-top:8px}
     <div class="escena">
       <div>
         <div class="vivo" id="vivo">
-          <div class="panel" id="p-temp" style="--c:#C25A12"></div>
-          <div class="panel" id="p-rh" style="--c:#2F6FB5"></div>
-          <div class="panel" id="p-vpd" style="--c:#0B7A56"></div>
-          <div class="panel" id="p-co2" style="--c:#7A4FB0"></div>
+          <div class="panel" id="p-temp"></div>
+          <div class="panel" id="p-rh"></div>
+          <div class="panel" id="p-vpd"></div>
+          <div class="panel" id="p-co2"></div>
         </div>
         <p class="vivo-nota"><span lang="es">Los últimos diez minutos. El sombreado de color es una salida prendida; el ámbar, una lectura fuera de su banda.</span><span lang="en">The last ten minutes. Colored shading is an output switched on; amber, a reading outside its band.</span></p>
         <div class="provocar">
@@ -490,8 +529,6 @@ dialog.grabar details.otra .opciones{margin-top:8px}
             <small><span lang="es">El CO₂ se va y el master vuelve a dosificar.</span><span lang="en">CO₂ escapes and the master doses again.</span></small></button>
           <button type="button" data-orden="calor"><span lang="es">Calor afuera, +5 °C 15 min</span><span lang="en">Heat outside, +5 °C for 15 min</span>
             <small><span lang="es">En unos minutos el master le baja la consigna al aire.</span><span lang="en">Within minutes the master lowers the AC setpoint.</span></small></button>
-          <button type="button" data-orden="regar"><span lang="es">Prender la bomba 1 min</span><span lang="en">Run the pump for 1 min</span>
-            <small><span lang="es">El sustrato mojado sube la humedad.</span><span lang="en">The wet substrate raises humidity.</span></small></button>
           <button type="button" data-orden="deshu"><span lang="es">Deshumidificador 1 min, a mano</span><span lang="en">Dehumidifier 1 min, by hand</span>
             <small><span lang="es">Después vuelve a mandar el higrostato.</span><span lang="en">Then the hygrostat takes over again.</span></small></button>
           <button type="button" data-orden="presencia" aria-pressed="false"><span lang="es">Estoy en el cuarto</span><span lang="en">I'm in the room</span>
@@ -538,7 +575,7 @@ dialog.grabar details.otra .opciones{margin-top:8px}
       <article class="item">
         <span class="n">03</span>
         <h3><span lang="es">Desconfía de su sensor de CO₂.</span><span lang="en">It distrusts its own CO₂ sensor.</span></h3>
-        <p><span lang="es">Si el sensor repite el mismo número o salta a valores imposibles, deja de inyectar. Si el CO₂ sube con la válvula cerrada, te avisa que cierres la garrafa. Y la Potencia lleva su propio tope: de fábrica, la válvula no abre más de 2 minutos por hora, pase lo que pase en el master.</span><span lang="en">If the sensor repeats the same number or jumps to impossible values, it stops injecting. If CO₂ rises with the valve closed, it tells you to shut the tank. And the Power node has its own cap: from the factory, the valve opens no more than 2 minutes per hour, whatever happens in the master.</span></p>
+        <p><span lang="es">Si el sensor repite el mismo número o salta a valores imposibles, deja de inyectar. Si el CO₂ sube con la válvula cerrada, te avisa que cierres la garrafa. Y la Potencia lleva su propio tope por hora para la válvula, que ajustás según el caudal de tu regulador y vale pase lo que pase en el master.</span><span lang="en">If the sensor repeats the same number or jumps to impossible values, it stops injecting. If CO₂ rises with the valve closed, it tells you to shut the tank. And the Power node keeps its own hourly cap on the valve, which you set for your regulator's flow and which holds whatever happens in the master.</span></p>
       </article>
       <article class="item">
         <span class="n">04</span>
@@ -922,6 +959,22 @@ function aplicarIdioma() {
 const avisarIdioma = () => frame.contentWindow?.postMessage({fuente: 'cp-portada', tipo: 'idioma', idioma: raiz.lang}, '*');
 $('#cp-idioma').addEventListener('click', () => { raiz.lang = L('en', 'es'); guardar('idioma', raiz.lang); aplicarIdioma(); avisarIdioma(); });
 
+// ---- tema: el botón lo elige y lo guarda (cp-web:tema, el mismo de las guías); sin elegir, sigue al del sistema
+const ponerTema = (oscuro) => {
+  raiz.dataset.theme = oscuro ? 'dark' : 'light';
+  frame.contentWindow?.postMessage({fuente: 'cp-portada', tipo: 'tema', tema: oscuro ? 'oscuro' : 'claro'}, '*');
+};
+$('#cp-tema').addEventListener('click', () => {
+  const oscuro = raiz.dataset.theme !== 'dark';
+  ponerTema(oscuro);
+  guardar('tema', oscuro ? 'oscuro' : 'claro');
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+  let elegido = null;
+  try { elegido = JSON.parse(localStorage.getItem('cp-web:tema')); } catch (err) { /* sin almacenamiento */ }
+  if (elegido !== 'claro' && elegido !== 'oscuro') ponerTema(e.matches);
+});
+
 // ---- grabar desde el navegador: ESP Web Tools graba firmware/<nodo>-<placa>.json (tools/sitio.mjs) y carga la WiFi por
 // Improv. Qué placas tiene cada nodo y dónde se graba a mano sale de sitio/objetivos.json (DATOS, que inyecta sitio.mjs):
 // la primera placa es la recomendada; si el nodo no pregunta, las otras quedan en «Otra placa». Sin binario para esa
@@ -1155,7 +1208,7 @@ for (const b of $$('[data-copiar]')) b.addEventListener('click', async () => {
 
 // ---- la demo: la web del master en el iframe, con su cuarto; acá llegan sus avisos y se cuentan con su causa
 const frame = $('#master');
-frame.src = 'master.html?tema=claro#estado';
+frame.src = `master.html?tema=${raiz.dataset.theme === 'dark' ? 'oscuro' : 'claro'}#estado`;
 // táctil: «Tocá para probarla» le da el dedo a la demo; «Listo», o sacarla de la pantalla, se lo devuelve a la página
 const lado = $('#muestra .lado');
 $('#activar-muestra').addEventListener('click', () => { lado.classList.add('activa'); lado.scrollIntoView({block: 'center'}); });
@@ -1170,11 +1223,18 @@ const enVivo = () => {
   $('#estado-sim').innerHTML = '<span lang="es">En vivo</span><span lang="en">Live</span>';
 };
 const pintarAtajo = () => $('[data-orden="presencia"]').setAttribute('aria-pressed', String(!!S.resumen?.atajo));
+// Lo que se provoca corre acelerado (sitio/simu/master.js): el cartel lo dice mientras dura.
+const pintarRitmo = () => {
+  const r = S.resumen?.rapido || 0;
+  if (!S.vivo || r === S.ritmo) return;
+  S.ritmo = r;
+  $('#estado-sim').innerHTML = r ? `<span lang="es">Acelerado ×${r}</span><span lang="en">Sped up ×${r}</span>` : '<span lang="es">En vivo</span><span lang="en">Live</span>';
+};
 window.addEventListener('message', (e) => {
   const m = e.data;
   if (e.source !== frame.contentWindow || !m || m.fuente !== 'cp-muestra') return;
-  if (m.tipo === 'todo') { S.segundos = m.segundos; S.avisos = m.avisos; S.resumen = m.resumen; enVivo(); pintarVivo(); pintarRegistro(); pintarAtajo(); }
-  else if (m.tipo === 'segundos') { S.segundos.push(...m.segundos); S.segundos.splice(0, Math.max(0, S.segundos.length - 900)); S.resumen = m.resumen; enVivo(); pintarVivo(); pintarAtajo(); }
+  if (m.tipo === 'todo') { S.segundos = m.segundos; S.avisos = m.avisos; S.resumen = m.resumen; enVivo(); pintarRitmo(); pintarVivo(); pintarRegistro(); pintarAtajo(); }
+  else if (m.tipo === 'segundos') { S.segundos.push(...m.segundos); S.segundos.splice(0, Math.max(0, S.segundos.length - 900)); S.resumen = m.resumen; enVivo(); pintarRitmo(); pintarVivo(); pintarAtajo(); }
   else if (m.tipo === 'aviso') { S.avisos.push(m.aviso); S.avisos.splice(0, Math.max(0, S.avisos.length - 200)); pintarRegistro(m.aviso); }
 });
 frame.addEventListener('load', () => {

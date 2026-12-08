@@ -208,6 +208,50 @@ await prueba('portada: el registro junta los pulsos de CO₂ en una fila y cuent
   await cerrar();
 });
 
+await prueba('portada: lo que se provoca se ve en segundos (el cuarto corre acelerado mientras dura)', async () => {
+  const { page, errores, cerrar } = await abrir('');
+  await page.waitForFunction(() => document.querySelectorAll('#registro li .txt').length > 0, null, { timeout: 15000 });
+  const f = page.frame({ url: /master\.html/ });
+  const antes = await f.evaluate(() => ({ t: window.cpMuestra.cuarto.t, co2: window.cpMuestra.cuarto.verdad.co2 }));
+  await page.click('[data-orden="puerta"]');
+  await page.waitForFunction(() => /Acelerado ×\d+/.test(document.querySelector('#estado-sim').textContent), null, { timeout: 5000 });
+  // Con la puerta abierta el CO₂ se escapa: en un cuarto a tiempo real tarda medio minuto; acelerado, un par de segundos.
+  await f.waitForFunction((c0) => window.cpMuestra.cuarto.verdad.co2 < c0 - 100, antes.co2, { timeout: 10000 }).catch(() => {});
+  const durante = await f.evaluate(() => ({ t: window.cpMuestra.cuarto.t, co2: window.cpMuestra.cuarto.verdad.co2 }));
+  cierto(durante.co2 < antes.co2 - 100, `con la puerta abierta el CO₂ no cayó en segundos: ${Math.round(antes.co2)} -> ${Math.round(durante.co2)}`);
+  const t1 = await f.evaluate(() => [window.cpMuestra.cuarto.t, Date.now()]);
+  await page.waitForTimeout(2000);
+  const t2 = await f.evaluate(() => [window.cpMuestra.cuarto.t, Date.now()]);
+  const ritmo = (t2[0] - t1[0]) / (t2[1] - t1[1]);
+  cierto(ritmo > 5, `el cuarto no se aceleró: anduvo a ×${ritmo.toFixed(1)}`);
+  // Pasado el rato de la orden vuelve a tiempo real, con el cartel.
+  await page.waitForFunction(() => /En vivo/.test(document.querySelector('#estado-sim').textContent), null, { timeout: 45000 }).catch(() => {});
+  cierto(await page.evaluate(() => /En vivo/.test(document.querySelector('#estado-sim').textContent)), 'la muestra no volvió a tiempo real');
+  cierto(!errores.length, 'errores en consola: ' + errores.join(' | '));
+  await cerrar();
+});
+
+await prueba('portada: tema oscuro con el del sistema, y el botón lo cambia y lo guarda', async () => {
+  const { page, errores, cerrar } = await abrir('', undefined, { colorScheme: 'dark' });
+  const claros = () => [...document.querySelectorAll('body, .sec, .lograr, .vivo .panel, .provocar button, .meta, .nodo-plan, .raro .item, .compat > span, dialog.grabar')]
+    .filter((e) => { const [r, g, b] = getComputedStyle(e).backgroundColor.match(/\d+/g).map(Number); return r + g + b > 600; })
+    .map((e) => e.className || e.tagName);
+  const oscuro = await page.evaluate(() => ({ tema: document.documentElement.dataset.theme, demo: document.querySelector('#master').getAttribute('src') }));
+  oscuro.claros = await page.evaluate(claros);
+  cierto(oscuro.tema === 'dark' && /tema=oscuro/.test(oscuro.demo), `con el sistema oscuro: tema ${oscuro.tema}, demo ${oscuro.demo}`);
+  cierto(!oscuro.claros.length, 'fondos claros en el tema oscuro: ' + oscuro.claros.join(', '));
+  await page.click('#cp-tema');
+  const elegido = await page.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem('cp-web:tema')]);
+  cierto(elegido[0] === 'light' && elegido[1] === '"claro"', `el botón no pasó al claro ni lo guardó: ${elegido}`);
+  await page.reload();
+  cierto(await page.evaluate(() => document.documentElement.dataset.theme) === 'light', 'al recargar no quedó el tema elegido');
+  cierto(!errores.length, 'errores en consola: ' + errores.join(' | '));
+  await cerrar();
+  const claro = await abrir('', undefined, { colorScheme: 'light' });
+  cierto(await claro.page.evaluate(() => document.documentElement.dataset.theme) === 'light', 'con el sistema claro la portada no arranca clara');
+  await claro.cerrar();
+});
+
 await prueba('portada: sin scroll horizontal en 390 px', async () => {
   const { page, cerrar } = await abrir('', { width: 390, height: 844 }, { isMobile: true, hasTouch: true });
   await page.waitForLoadState('networkidle');

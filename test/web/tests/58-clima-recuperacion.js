@@ -17,7 +17,7 @@ await test("riego: nodo nuevo con firmware Riego tiene enlace para configurar sa
 
 await test("estado: clima caído conserva la última lectura y enlaza su ficha", async () => {
   const id = "clima/cuarto %1";
-  const equipo = {id, label: "Clima del cuarto", kind: "clima", status: "confirmed", silent: true,
+  const equipo = {id, label: "Clima de la sala", kind: "clima", status: "confirmed", silent: true,
     last_seen_age_s: 600, links: [{key: id + "/temp", entity: "sensor/Temperatura"}]};
   const s = {room: "test-clima-caido", devices: {silent: [id]},
     sensors: [{key: id + "/temp", value: null, age_s: 600, last_value: 23, last_value_age_s: 620}]};

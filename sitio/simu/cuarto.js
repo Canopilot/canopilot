@@ -1,8 +1,8 @@
-// Cuarto simulado de la muestra (sitio/): el clima de un cuarto chico y lo que decide el master, segundo a segundo y en
+// Sala simulada de la muestra (sitio/): el clima de una sala chica y lo que decide el master, segundo a segundo y en
 // tiempo real. Los controladores son los de components/cp_core/controller.cpp: higrostato y termostato con la banda
 // como histéresis, y CO₂ por pulsos con espera de mezcla (pulso proporcional entre pulse_s y pulse_max_s); además, la
 // consigna del aire (ver AIRE). La física
-// es inventada: alcanza para que cada causa muestre su efecto en un par de minutos, no para predecir un cuarto real.
+// es inventada: alcanza para que cada causa muestre su efecto en un par de minutos, no para predecir una sala real.
 // No toca el DOM: lo usa el master falso (master.js), que lo arma con la configuración grabada del master real.
 const Cuarto = (() => {
 'use strict';
@@ -38,7 +38,7 @@ const CO2_AFUERA = 400;  // kCo2AmbientPpm de cp_core: el pulso proporcional lle
 const AIRE = {paso_s: 180, ventana_s: 120, puerta_s: 60, asentar_s: 600, banda: 0.4, mejora: 0.2, deriva: 0.3, pasoMax: 2,
   min: 20, max: 27, arranque: 24};
 const SENSOR_S = 5;      // los nodos publican cada 5 s
-// Cada sensor lee el cuarto con su corrimiento: los dos Clima no dan lo mismo.
+// Cada sensor lee la sala con su corrimiento: los dos Clima no dan lo mismo.
 const SENSORES = {
   'clima1/sht4x_44/temp': ['t', 0.18, 0.04], 'clima1/sht4x_44/rh': ['rh', -0.9, 0.25],
   'clima2/sht4x_44/temp': ['t', -0.15, 0.04], 'clima2/sht4x_44/rh': ['rh', 0.8, 0.25],
@@ -52,7 +52,7 @@ const hhmm = (min) => String(Math.floor(min / 60) % 24).padStart(2, '0') + ':' +
 const aMin = (s) => { const [h, m] = String(s).split(':').map(Number); return h * 60 + m; };
 const diaLocal = (ms) => { const d = new Date(ms); return d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); };
 
-// Ruido reproducible (xorshift): con la misma semilla, el mismo cuarto.
+// Ruido reproducible (xorshift): con la misma semilla, la misma sala.
 function azar(semilla) {
   let s = (semilla >>> 0) || 1;
   return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
@@ -404,7 +404,7 @@ function crear({salidas, controladores, fases, programas, primeS, atajos, ahora,
     aplicarSalidas(luz().on);
   }
 
-  // Arranca el cuarto: cerca del equilibrio, con un día y pico de historia ya andado.
+  // Arranca la sala: cerca del equilibrio, con un día y pico de historia ya andado.
   publicar();
   hasta(ahora);
 

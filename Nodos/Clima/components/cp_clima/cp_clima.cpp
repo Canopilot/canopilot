@@ -189,7 +189,7 @@ void Clima::mark_calib_detected_(Component *driver) {
     if (slot.driver == driver) slot.detected = true;
   }
 }
-// Calibra cada slot con la racha lista. Rechaza todo si la alarma de CO2 está prendida (cuarto enriquecido).
+// Calibra cada slot con la racha lista. Rechaza todo si la alarma de CO2 está prendida (sala enriquecida).
 void Clima::calibrate_co2() {
   if (co2_alarm_state_) {
     ESP_LOGW(TAG, "Calibracion rechazada: alarma de CO2 activa");

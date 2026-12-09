@@ -1,5 +1,5 @@
   // El aviso de DIM sin relé (links[].warning) y el bloqueo de una orden (command.block) los publica el
-  // master; la web no los deduce del cuarto ni del texto de la causa.
+  // master; la web no los deduce de la sala ni del texto de la causa.
   const f272Texto = (el) => (el?.textContent || "").replace(/\s+/g, " ").trim();
   await test("equipo: el aviso de DIM sin relé es el que publica el master, no el que deduce la web", async () => {
     const dim = (extra) => c13Pot([{entity: "light/Luces dim", key: "pot13/luz", role: "luz", label: "", ...extra}]);

@@ -1,9 +1,9 @@
-await test("atajos: Estoy en el cuarto muestra el cartel antes de lanzar, con minutos y qué toca", () => conAtajos(async (ctx) => {
+await test("atajos: Estoy en la sala muestra el cartel antes de lanzar, con minutos y qué toca", () => conAtajos(async (ctx) => {
   await abrir("estado");
   const antes = ctx.posts.length;
   await clic($('[data-shortcut="presencia"]'));
   const cartel = $("[data-atajo-alcance]");
-  assert(cartel && !cartel.hidden, "Estoy en el cuarto lanzó sin cartel");
+  assert(cartel && !cartel.hidden, "Estoy en la sala lanzó sin cartel");
   assert(ctx.posts.length === antes, "lanzó antes de confirmar");
   assert(/15\s?min/.test(cartel.textContent) && /CO₂/.test(cartel.textContent), "el cartel no dice minutos ni qué toca: " + cartel.textContent.slice(0, 200));
   await clic($("[data-atajo-lanzar]", cartel));

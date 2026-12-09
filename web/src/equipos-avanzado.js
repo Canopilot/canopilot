@@ -124,7 +124,7 @@ function avanzado(d, room, conexion, claves, soloGrupos = false) {
   const revalidar = () => { sincronizadores.forEach((f) => f()); validadores.forEach((x) => x.refresh()); avisos.forEach((f) => f()); };
   const informado = (nombre) => settings.find((s) => s.name.toLowerCase() === nombre)?.value ?? null;
   const hermano = (nombre) => { const i = filas.get(nombre); return i ? fval(i) : informado(nombre); };
-  // Salida N -> cómo se llama en el cuarto (sale de su clave o rol, nunca la clave cruda) y su rol.
+  // Salida N -> cómo se llama en la sala (sale de su clave o rol, nunca la clave cruda) y su rol.
   const enlaceSalida = (n) => d.links.find((l) => l.entity === "switch/Salida " + n);
   const rolDe = (n) => (enlaceSalida(n) || {}).role || "";
 
@@ -223,7 +223,7 @@ function avanzado(d, room, conexion, claves, soloGrupos = false) {
       });
       no.addEventListener("click", () => {
         cerrar();
-        mostrar(L("Sacalo afuera o ventilá el cuarto a fondo, esperá que la lectura se quede quieta y volvé a apretar.", "Take it outside or air the room out thoroughly, wait for the reading to settle and press again."));
+        mostrar(L("Sacalo afuera o ventilá la sala a fondo, esperá que la lectura se quede quieta y volvé a apretar.", "Take it outside or air the room out thoroughly, wait for the reading to settle and press again."));
       });
       pregunta = h("div", {}, h("p", {class: "mute"}, L("¿El sensor está al aire libre?", "Is the sensor in the open air?")), h("div", {class: "row"}, si, no));
       boton.after(pregunta);

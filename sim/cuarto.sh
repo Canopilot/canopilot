@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cuarto simulado típico: 2 Clima, potencia (deshumidificador, CO2, aire), riego, un virtual `clima`,
+# Sala simulada típico: 2 Clima, potencia (deshumidificador, CO2, aire), riego, un virtual `clima`,
 # un controlador de HR y una regla. Todo en loopback. Para `source` desde vivo.sh y web_test.sh.
 #   source sim/cuarto.sh
 #   cuarto_arrancar PUERTO_MASTER PUERTO_BASE_EQUIPOS   (usa 6 puertos desde la base; el base+5 es un ESPHome «candidato» que contesta y no está registrado: lo usan los tests de alta)
@@ -73,7 +73,7 @@ cuarto_arrancar() {
   kill -0 "$MAS" 2>/dev/null && kill -0 "$DEV" 2>/dev/null ||
     { echo "cuarto: el master o los equipos no arrancaron (ver $STATE)" >&2; kill "$DEV" "$MAS" 2>/dev/null; exit 1; }
   # El master contesta antes de que los equipos simulados abran sus puertos (con la PC cargada, segundos después):
-  # sin esta espera el POST de abajo falla y el cuarto no arranca. Tope 20 s, mirando la tabla de sockets.
+  # sin esta espera el POST de abajo falla y la sala no arranca. Tope 20 s, mirando la tabla de sockets.
   local listos=0
   for i in $(seq 1 40); do
     escuchando=$(cuarto_escuchando)
@@ -85,7 +85,7 @@ cuarto_arrancar() {
     sleep 0.5
   done
   ((listos)) || { echo "cuarto: los equipos simulados no abrieron sus puertos en 20 s (ver $STATE)" >&2; exit 1; }
-  # Este cuarto representa un riego ya instalado; un equipo de la sala vacía arranca con 0 como el firmware.
+  # Esta sala representa un riego ya instalado; un equipo de la sala vacía arranca con 0 como el firmware.
   curl -fsS -m 5 -X POST "http://$H:$((b + 3))/number/Zona%20max%20abierta/set?value=300" >/dev/null || exit 1
   local d
   for d in clima1:$b clima2:$((b + 1)) potencia:$((b + 2)) riego:$((b + 3)); do
@@ -98,7 +98,7 @@ cuarto_arrancar() {
   for c in clima2; do
     confirmar "{\"id\":\"$c\",\"kind\":\"clima\",\"links\":[{\"entity\":\"sensor/Temperatura clima_sht4x_44\",\"key\":\"$c/clima/temp\"},{\"entity\":\"sensor/Humedad clima_sht4x_44\",\"key\":\"$c/clima/rh\"}]}"
   done
-  # La válvula de CO2 se arma sólo con un sensor de CO2 en el cuarto: el SCD41 del clima1 va antes que la Potencia.
+  # La válvula de CO2 se arma sólo con un sensor de CO2 en la sala: el SCD41 del clima1 va antes que la Potencia.
   confirmar '{"id":"clima1","kind":"clima","links":[{"entity":"sensor/Temperatura clima_sht4x_44","key":"clima1/clima/temp"},{"entity":"sensor/Humedad clima_sht4x_44","key":"clima1/clima/rh"},{"entity":"sensor/CO2 clima_scd4x_62","key":"clima1/scd4x_62/co2"}]}'
   if [[ ${WEB_TEST_AIRE:-0} == 1 ]]; then
     confirmar '{"id":"potencia","kind":"potencia","links":[{"entity":"switch/Salida 1","key":"potencia/deshumidificador","role":"deshumidificador"},{"entity":"switch/Valvula CO2","key":"potencia/co2","role":"co2_valvula"}]}'
@@ -136,7 +136,7 @@ cuarto_parar() {
 api() { curl -s -m 5 -X POST "http://$H:$M/cp/api/$1" -H "Content-Type: application/json" -d "$2"; echo " <- $1"; }
 # Confirma un equipo, reintentando hasta 20 s: el master valida contra lo que el equipo ya publicó (la Potencia
 # con válvula de CO2 tiene que haber mandado «CO2 tope por hora») y ese inventario llega segundos después del alta.
-# Un confirm rechazado no cambia nada, así que reintentar es seguro; si nunca entra, el cuarto no arranca.
+# Un confirm rechazado no cambia nada, así que reintentar es seguro; si nunca entra, la sala no arranca.
 confirmar() {
   local i r
   for i in $(seq 1 40); do

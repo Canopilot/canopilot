@@ -168,7 +168,7 @@ TEST_CASE("API manual: salida inexistente no debe responder ok") {
   CHECK(resp.status != 200);
 }
 
-// Un room con id vacío se acepta y queda como nombre del cuarto.
+// Un room con id vacío se acepta y queda como nombre de la sala.
 TEST_CASE("API room: id vacio no debe aceptarse") {
   HRig r;
   const ApiResponse vacio = hcall(r.m, "POST", "/cp/api/room", R"({"id":"","light_mode":"schedule","on_lux":1000,"off_lux":100})");
@@ -208,7 +208,7 @@ TEST_CASE("API manual: riego sin plazo no queda prendido") {
   CHECK(r.m.room().arbiter().resolve("potencia1/aire").on);
 }
 
-// Dispositivo confirmado sin room válido: se acepta y su clave no entra al cuarto (probe).
+// Dispositivo confirmado sin room válido: se acepta y su clave no entra a la sala (probe).
 TEST_CASE("API probe: devices room vacio vs cuarto") {
   HRig r;
   r.m.on_discovered(DriverKind::ESPHOME, "192.168.1.50", "cp-sr", true, 0);
@@ -234,8 +234,8 @@ TEST_CASE("API backup: POST parcial no debe borrar reglas ni equipos") {
   CHECK(vacio.status != 200 || hsize(hcall(r.m, "GET", "/cp/api/rules", "").body, "rules") == 1);
 }
 
-// Room vacío deja el equipo fuera del cuarto. kind vacío se acepta: no es obligatorio.
-// Un equipo con cuarto válido sí se confirma (control).
+// Room vacío deja el equipo fuera de la sala. kind vacío se acepta: no es obligatorio.
+// Un equipo con sala válida sí se confirma (control).
 TEST_CASE("API devices/confirm: room vacio no debe aceptarse, kind vacio si") {
   HRig r;
   r.m.on_discovered(DriverKind::ESPHOME, "192.168.1.50", "cp-sr", true, 0);
@@ -254,7 +254,7 @@ TEST_CASE("API devices/confirm: room vacio no debe aceptarse, kind vacio si") {
   CHECK_EQ(bien.status, 200);
 }
 
-// Un cuarto que no es el del master no existe: el alta da 404 (como "no existe ese dispositivo") y no confirma nada.
+// Una sala que no es el del master no existe: el alta da 404 (como "no existe ese dispositivo") y no confirma nada.
 TEST_CASE("API devices/confirm: room inexistente da 4xx") {
   HRig r;
   r.m.on_discovered(DriverKind::ESPHOME, "192.168.1.53", "cp-sx", true, 0);

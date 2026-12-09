@@ -123,5 +123,5 @@ Una carpeta por nodo, con las fotos nombradas por etapa (por ejemplo `E2-flotant
 - [PINOUT del nodo de riego](../Nodos/Riego/PINOUT.md) y su [README](../Nodos/Riego/README.md).
 - [PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.md): §2, §3 y §4.
 - [Dónde va cada sensor](donde-va-cada-sensor.md#riego).
-- [Montaje en un cuarto húmedo](montaje-cuarto-humedo.md).
+- [Montaje en una sala húmeda](montaje-sala-humeda.md).
 - [Todas las guías](README.md).

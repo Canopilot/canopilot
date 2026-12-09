@@ -100,7 +100,7 @@ canopilot/
 - **Tasmota no aparece por mDNS** (viene apagado, G1.14/G2.19) → alta manual por IP. En Tasmota
   ≥15.5, además, la web del master muestra la instrucción `SetOption128 1` (G2.17).
 - Un dispositivo descubierto queda **"nuevo"** hasta que el usuario lo confirma y le asigna
-  **cuarto, rol y qué entidad es cada cosa**. Sólo los confirmados reciben órdenes y latido.
+  **sala, rol y qué entidad es cada cosa**. Sólo los confirmados reciben órdenes y latido.
 - **Un "nuevo" se lee, pero no se manda:** se sondea en sólo lectura para que la tarjeta de alta muestre sus
   entidades, con menos prioridad que los confirmados y como mucho cada 60 s (de fábrica).
 - **Puerto de un ESPHome:** con `api:`, el nodo anuncia `_esphomelib._tcp` en el puerto de la API (6053,
@@ -213,7 +213,7 @@ Mensajes MQTT hasta 1 MiB; JSON inválido o ajeno se ignora. Los sensores conser
 existente de 180 s. Cambiar broker/credenciales/base corta la conexión y descarta órdenes pendientes.
 
 Alta: descubrir, `POST /devices/confirm` con las propiedades de `exposes` como `entity`, asignar
-keys/roles del cuarto. Participan del mismo arbitraje, controladores, reglas y `<salida>_duty`.
+keys/roles de la sala. Participan del mismo arbitraje, controladores, reglas y `<salida>_duty`.
 No tienen `cp_node`, latido ni respaldo autónomo. Desconectar el broker invalida datos y observación;
 QoS0 y ausencia de protección local no garantizan que un OFF llegue a una carga real.
 TCP no tiene TLS: configuración destinada al broker de la red local; no implementa QoS1/2 ni MQTT5.
@@ -234,7 +234,7 @@ Pruebas: `test/test_zigbee.cpp`, mini broker + plug/power, temperatura/HR y suel
 ### 4.6 Configuración persistente
 
 - NVS directo con **namespace propio `canopilot`** (G1.9): un blob por sección (dispositivos,
-  cuartos/fases, controladores, reglas, ajustes), con byte de versión y largo.
+  salas/fases, controladores, reglas, ajustes), con byte de versión y largo.
 - No usar `make_preference`: exige largo fijo y difiere a NVS hasta 60 s (G1.6-7).
 - Escritura desde el loop, con commit explícito.
 
@@ -460,16 +460,16 @@ Numeración de la variante S3 (la WROOM usa lámparas en CH1-CH4 y extracción e
 
 | Módulo | Qué resuelve |
 |---|---|
-| `devices_*` | registro: id, driver, dirección, cuarto, rol, mapeo de entidades; estado "nuevo" o confirmado |
+| `devices_*` | registro: id, driver, dirección, sala, rol, mapeo de entidades; estado "nuevo" o confirmado |
 | `signal_*` | valor + timestamp + válido; vencido pasados N s sin dato (de fábrica 180 s). Lectura fuera de rango plausible = sin dato: CO₂ fuera de 20 a 10000 ppm (`kCo2MinPpm`, `kCo2MaxPpm` en `signal_table.h`) |
-| `phase_*` | fases por cuarto con presets (`SISTEMA.md` §5.2) y edición; fase activa |
+| `phase_*` | fases por sala con presets (`SISTEMA.md` §5.2) y edición; fase activa |
 | `light_*` | modo horario (de la fase) o modo sensor (umbral con histéresis); eventos on/off; **próximo evento previsto**. En modo sensor se predice con el último ciclo observado + 24 h |
 | `ctrl_*` | higrostato, termostato, VPD, CO₂. Variable T/HR/VPD/CO₂; **fuente**: sensor A, sensor B, promedio, mínimo, máximo o diferencia A−B (de fábrica promedio); objetivo día/noche por fase; banda; salidas por rol. CO₂: sólo con luces prendidas y nunca con el extractor corriendo |
 | `vpd_*` | presión de vapor saturada (Magnus-Tetens); VPD del aire y de hoja. El offset de hoja es uno de la sala (`RoomSettings::leaf_offset_c`, de fábrica 0) y vale con luz (`Room::leaf_offset_now`) |
 | `rules_*` | Cuando / Si / Hacer con el catálogo de `SISTEMA.md` §5.5; disparo por flanco; "sostenido N min"; offsets de luz ±; acciones con duración. Un disparador por sensor **fija su base en la primera evaluación** y no dispara sin un cruce real; reconfigurar conserva el estado de los disparadores cuya regla no cambió (mismo id y mismo Cuando). Sin esto, guardar la config vuelve a regar: el patrón de los 31 L |
 | `irrigation_*` | "regar zona N por M min" = abrir válvula → prender bomba → M min → apagar bomba → cerrar válvula. La bomba sólo prende con una válvula abierta. Una zona por vez, con cola. Chequeo de flujo: sin flujo a los **15 s** de prender (de fábrica) → aviso; **sólo cuentan muestras posteriores al encendido de la bomba**. Un riego en curso termina su secuencia aunque se reconfigure; la cola descarta zonas que ya no existen |
 | `arbiter_*` | una salida, un dueño a la vez. Precedencia de fábrica: manual > regla con duración activa > controlador > respaldo. **Reclamos por reclamante dentro de cada nivel** (`controlador:hr`, `regla:x`): en controlador gana prendido si alguno lo pide; en regla gana la más reciente, y al vencer vuelve la anterior. Una orden puntual con un dueño de mayor nivel se descarta y se registra como ignorada: no queda latente. Reconfigurar suelta todos los reclamos de controlador, y los controladores nuevos reclaman en el tick siguiente. **Luz en modo horario:** las salidas del rol `luz` las reclama el horario a nivel controlador, con causa `luz:horario`, así un reinicio a mitad de ciclo las vuelve a prender; en modo sensor el master no las manda. **Reafirmación:** si el estado observado difiere de la orden vigente por más de 5 s, se reenvía, como mucho una vez cada 30 s |
-| `co2_guard` | bloqueos del gas: tope, subida con la válvula cerrada, sensor congelado y sensor errático; se sueltan solos. Lee la lectura cruda de la fuente de CO₂ y el estado mandado u observado de las salidas de gas. El cuarto corta en `gas_safe_` y en `command_allowed` toda orden de prender gas mientras bloquea |
+| `co2_guard` | bloqueos del gas: tope, subida con la válvula cerrada, sensor congelado y sensor errático; se sueltan solos. Lee la lectura cruda de la fuente de CO₂ y el estado mandado u observado de las salidas de gas. La sala corta en `gas_safe_` y en `command_allowed` toda orden de prender gas mientras bloquea |
 | `alerts_*` | dispositivo sin señal (de fábrica 5 min), bomba sin flujo, y la acción "avisar" de las reglas; anti-repetición |
 | `datalog_*` | formato de la línea CSV y del ring del gráfico corto |
 | `profile_*` | grabador y repetidor de 48 h de `cp_node` (§5.2) |
@@ -513,7 +513,7 @@ Queda listado para el bring-up. **`platform: host` no corre en Windows** (G4.8):
 - **Latch** de fuga o riego, **pánico** y **topes**: módulos opcionales de `cp_node`.
 - **Home Assistant:** los nodos suman `api:`.
 - **Asistente:** lee el CSV exportado y propone cambios por la API del master.
-- **Un master para varios cuartos:** el modelo ya tiene `room` en todo.
+- **Un master para varias salas:** el modelo ya tiene `room` en todo.
 - **Control remoto** por HA o VPN.
 
 ## 9. Trampas verificadas — leer antes de escribir código
@@ -559,11 +559,11 @@ De la versión anterior del firmware, que no usaba ESPHome:
 - **Test de alta:** el camino "recién flasheado, sin confirmar" lleva su propio test. Antes ningún test arrancaba
   sin identidad, y eso escondió dos bugs de arranque.
 - **Descubrimiento con límite de tasa:** un loop de anuncio sin límite llegó a hacer 3,5 M publicaciones en 12 s.
-- **Datos:** filas en orden de **medición**, no de llegada; el id de un dispositivo va **sin el cuarto**, así
+- **Datos:** filas en orden de **medición**, no de llegada; el id de un dispositivo va **sin la sala**, así
   mudarlo no le fractura la historia.
 
 **Datos de una instalación real, útiles para valores de fábrica y recetas:**
-- cuarto de 42.100 L;
+- sala de 42.100 L;
 - lámparas de 960 W, driver MOSO X6E-240M343, que apaga de verdad con dim a 0,4-0,7 V;
 - el deshumidificador sube el VPD (~80 % del efecto es su propio calor);
 - un sensor de riego roto pidiendo agua son 31 L en 12 eventos.

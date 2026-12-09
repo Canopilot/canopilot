@@ -145,7 +145,7 @@ ConfigurationResult detail::update_controllers(JsonObjectConst req, std::vector<
     const std::string uso = sigue ? std::string() : rule_using_controller(rules, old.id);
     if (!uso.empty()) return ConfigurationResult{409, uso};
   }
-  // Un ambiente de CO2 que sube no se arma sin un sensor de CO2 en el cuarto; el que ya subía lo conserva.
+  // Un ambiente de CO2 que sube no se arma sin un sensor de CO2 en la sala; el que ya subía lo conserva.
   const auto sube = [](const ControllerConfig &c) {
     return c.variable == Variable::CO2 && std::any_of(c.outputs.begin(), c.outputs.end(),
         [](const ControllerOutput &o) { return o.direction == Direction::RAISES; });
@@ -155,7 +155,7 @@ ConfigurationResult detail::update_controllers(JsonObjectConst req, std::vector<
     const bool ya = std::any_of(controllers.begin(), controllers.end(),
         [&](const ControllerConfig &old) { return old.id == c.id && sube(old); });
     if (!ya && !co2_sensor_linked)
-      return ConfigurationResult{400, "controlador " + c.id + ": sin un sensor de CO2 en el cuarto no se arma un ambiente "
+      return ConfigurationResult{400, "controlador " + c.id + ": sin un sensor de CO2 en la sala no se arma un ambiente "
                                "de CO2 que lo suba: dá de alta primero el sensor de CO2"};
   }
   // Una fuente se rechaza sólo si es nueva o cambió. El mismo id, la misma variable y un punto que
@@ -223,7 +223,7 @@ ConfigurationResult detail::update_rules(JsonObjectConst req, std::vector<Rule> 
   const auto problems = rule_problems(list, controllers, phases, catalog);
   if (!problems.empty())
     return ConfigurationResult{400, problems.front()};
-  // Las plantillas ocultas no llegaron en el pedido: siguen en el cuarto hasta que existan sus salidas.
+  // Las plantillas ocultas no llegaron en el pedido: siguen en la sala hasta que existan sus salidas.
   std::vector<Rule> hidden;
   for (const auto &old : rules)
     if (hidden_factory_rule(old, rules, controllers, phases, catalog) &&

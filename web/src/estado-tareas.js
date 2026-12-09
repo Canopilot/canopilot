@@ -148,7 +148,7 @@ async function ejecutarTareaGuardada(outputs, task, override, draw, ancla) {
     toast(L("La tarea manual guardada no tiene una salida y acción válidas.", "The saved manual task does not have a valid output and action.")); return;
   }
   const o = outputs.find((item) => item.key === body.output);
-  if (!o) { toast(L("La salida de esta tarea ya no está publicada en este cuarto.", "This task's output is no longer published in this room.")); return; }
+  if (!o) { toast(L("La salida de esta tarea ya no está publicada en esta sala.", "This task's output is no longer published in this room.")); return; }
   if (o.climate && body.on && (!['cool', 'heat'].includes(body.mode) || !Number.isFinite(Number(body.temp)) || Number(body.temp) < 5 || Number(body.temp) > 40)) {
     toast(L("La tarea del aire necesita modo frío/calor y temperatura entre 5 y 40\u00a0°C.", "The air conditioner task needs cool/heat mode and a temperature between 5 and 40 °C.")); return;
   }
@@ -228,7 +228,7 @@ function tareasGuardadasCard(s, tasks, error, saving, draw, reloadTasks, devices
       const minutes = Number(minutos.value);
       if (!Number.isFinite(minutes) || !Number.isInteger(minutes) || minutes < 1 || minutes > 10080) { toast(L("La duración guardada debe ser de 1 a 10080 minutos.", "The saved duration must be from 1 to 10080 minutes.")); return; }
       path = "manual";
-      if (!output) { toast(L("Este cuarto no publica una salida manual para la tarea.", "This room does not publish a manual output for the task.")); return; }
+      if (!output) { toast(L("Esta sala no publica una salida manual para la tarea.", "This room does not publish a manual output for the task.")); return; }
       const mode = accion.value, on = mode !== "off";
       if (on && output.co2 && minutes > 5) { toast(L("CO₂: el manual no pasa de 5 min.", "CO₂: manual on does not go past 5 min.")); return; }
       body = {output: output.key, minutes, on};

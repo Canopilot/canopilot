@@ -49,7 +49,7 @@ The technical words in the lessons and the guides, one line each. The link goes 
 - **PPFD:** the light the plant uses to grow. Lux does not measure it. → [11](11-sensores.en.md)
 - **ppm:** parts per million. It is how much CO₂ there is in the air: outside, about 430 today; the sensors calibrate it as
   400. → [11](11-sensores.en.md)
-- **Cable gland:** the piece that seals the hole where a cable enters a box. → [Mounting in a humid room](../guias/montaje-cuarto-humedo.en.md)
+- **Cable gland:** the piece that seals the hole where a cable enters a box. → [Mounting in a humid room](../guias/montaje-sala-humeda.en.md)
 - **Pull-up and pull-down:** a resistor that holds an input high or low when nothing is driving it. → [06](06-gpio-pull-ups.en.md)
 - **Serial port (COM):** the USB connection between the PC and the board. → [10](10-grabar-y-logs.en.md)
 - **Recipe:** the configuration file of each node, ready to flash. → [README](../README.en.md#how-it-is-built)

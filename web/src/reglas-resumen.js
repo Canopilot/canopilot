@@ -154,7 +154,7 @@ function ruleForm(r, v) {
     h("div", {class: "section-label"}, h("b", {}, L("Si · Condiciones", "If · Conditions")), help(L("Condiciones", "Conditions"))),
     h("p", {class: "mute"}, L("Sin condiciones, alcanza con que ocurra el evento de Cuando.", "Without conditions, the When event happening is enough.")),
     ifBox, h("button", {class: "ghost", onclick: () => { added(ifBox.appendChild(part(ifs, {kind: "lights", on: true}, IF, "if-").el)); v.refresh(); }}, L("Agregar condición", "Add condition")),
-    h("div", {class: "section-label"}, h("b", {}, L("Hacer", "Do")), ayuda(L("Lo que hace el cuarto cuando ocurre el evento y se cumplen las condiciones. Puede haber varias acciones.", "What the room does when the event happens and the conditions hold. There can be several actions."), L("Hacer", "Do"))), doBox, acciones));
+    h("div", {class: "section-label"}, h("b", {}, L("Hacer", "Do")), ayuda(L("Lo que hace la sala cuando ocurre el evento y se cumplen las condiciones. Puede haber varias acciones.", "What the room does when the event happens and the conditions hold. There can be several actions."), L("Hacer", "Do"))), doBox, acciones));
   f.el._acciones = acciones;
   if (r.review === true) {
     const editor = f.el.querySelector("details.editor");

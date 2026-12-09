@@ -370,7 +370,7 @@ async function luces(gen = generation) {
     let paso = "";
     let cuartoEnMemoria = false, reglaRestaurada = false;
     const nombreReglas = L("reglas de luz", "light rules");
-    const nombreCuarto = L("ajustes del cuarto", "room settings");
+    const nombreCuarto = L("ajustes de la sala", "room settings");
     try {
       for (const cambio of cambiosNodo) {
         paso = cambio.etiqueta;
@@ -408,7 +408,7 @@ async function luces(gen = generation) {
         if (cambiaClave) body.light_power_key = clave;
         try { await api("room", body); }
         catch (e) {
-          // Un fallo de persistencia del cuarto deja la nueva clave en uso en el master.
+          // Un fallo de persistencia de la sala deja la nueva clave en uso en el master.
           cuartoEnMemoria = e.status === 500 && e.message === "no se pudo guardar room";
           if (duplicadas.length && e.status >= 400 && !e.uncertain && !cuartoEnMemoria) {
             try {

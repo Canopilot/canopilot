@@ -582,7 +582,7 @@
   });
 
   await test("validación: umbrales iguales o invertidos bloquean guardar y relacion valida habilita", async () => {
-    // El modo de las luces se elige en Luces: el GET del cuarto dice «sensor» (sin tocar el master) para que Luces pida los lux.
+    // El modo de las luces se elige en Luces: el GET de la sala dice «sensor» (sin tocar el master) para que Luces pida los lux.
     const sala=await get("room"),f0=window.fetch;let posts=0;
     window.fetch=(u,o)=>{if(String(u).includes("/cp/api/room")&&o?.method==="POST")posts++;if(String(u).endsWith("/cp/api/room")&&!o?.method)return Promise.resolve(new Response(JSON.stringify({...sala,light_mode:"sensor"}),{status:200,headers:{"Content-Type":"application/json"}}));return f0(u,o);};
     try {await abrir("luces");const card=$("[data-luces-modo]").closest(".card"),on=campo(card,"Prende con lux ≥"),off=campo(card,"Apaga con lux ≤"),button=guardarPantalla();
@@ -639,7 +639,7 @@
     // Las filas siguen el orden de las fases; una fase que fija VPD no le da objetivo a un control de humedad (como el master).
     const fases = (await get("phases")).phases, filas = $$(".targets-fila:not(.targets-cab)", c);
     const vacios = filas.flatMap((fila, i) => $$("input", fila).map((inp, j) => ({inp, sp: fases[i][j ? "night" : "day"]}))).filter((x) => x.inp.value === "");
-    assert(vacios.length && vacios.some((x) => Number.isFinite(x.sp.rh)), "el cuarto simulado no tiene una fase por humedad con la casilla vacía");
+    assert(vacios.length && vacios.some((x) => Number.isFinite(x.sp.rh)), "la sala simulada no tiene una fase por humedad con la casilla vacía");
     assert(vacios.every((x) => (x.inp.placeholder !== "") === Number.isFinite(x.sp.rh)), "los objetivos vacíos no muestran el de la fase (y sólo ése): " + vacios.map((x) => x.inp.placeholder + "/" + x.sp.rh));
     await escribir(campo(c, "Banda total (puntos)"), 3);
     assert(/arriba de 61,5\u00a0% y para al bajar a 58,5\u00a0%/.test($(".frase-banda", c).textContent), "la frase no sigue a la banda: " + $(".frase-banda", c).textContent);
@@ -887,7 +887,7 @@
       assert(barra.hidden && getComputedStyle(barra).position === "fixed", pantalla + ": barra visible limpia o no fija");
       const input = pantalla === "dispositivos" ? $("details.virtual input[type=text]", tarjeta("Sensores virtuales")) : pantalla === "controladores" ? campo(control("control-diseno"), "Nombre (opcional)") :
         pantalla === "fases" ? campo($("#app details.fase[open]"), "Horas de luz") :
-        pantalla === "reglas" ? campo(tarjeta("Prueba de diseño"), "Nombre") : campo(tarjeta("Cuarto"), "Nombre");
+        pantalla === "reglas" ? campo(tarjeta("Prueba de diseño"), "Nombre") : campo(tarjeta("Sala"), "Nombre");
       const base = input.value, a = pantalla === "fases" ? "17" : "borrador_a", b = pantalla === "fases" ? "16" : "borrador_b";
       await escribir(input, a);
       assert(!barra.hidden && visible(boton), pantalla + ": no mostró Guardar cambios");

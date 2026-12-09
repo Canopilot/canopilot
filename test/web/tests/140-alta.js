@@ -54,13 +54,13 @@ await test("un equipo sin contacto tiene Corregir dirección, que reabre el alta
 // Quitar un equipo lista por nombre los ambientes y reglas que dependen de él (mismo criterio que referenciasDelEquipo).
 await test("quitar lista por nombre el ambiente y la regla que dependen del equipo, y no los que no", () => {
   const rele = {
-    id: "clima1", label: "Relé del cuarto", driver: "esphome", kind: "clima", room: "cuarto",
+    id: "clima1", label: "Relé de la sala", driver: "esphome", kind: "clima", room: "cuarto",
     status: "confirmed", host: "192.0.2.20", port: 80, settings: [], seen: ["switch/Calefactor"],
     links: [{entity: "switch/Calefactor", key: "clima1/calefactor", role: "aire"}],
   };
   const controles = [
-    {id: "aire-cuarto", name: "Aire del cuarto", variable: "temp", enabled: true, source: {op: "average", points: ["otro"]}, targets: [], band: 1, outputs: [{role: "aire", direction: "lowers"}], pulse_s: 5, wait_s: 120},
-    {id: "humedad-cuarto", name: "Humedad del cuarto", variable: "rh", enabled: true, source: {op: "average", points: ["otro"]}, targets: [], band: 1, outputs: [{role: "deshumidificador", direction: "lowers"}], pulse_s: 5, wait_s: 120},
+    {id: "aire-cuarto", name: "Aire de la sala", variable: "temp", enabled: true, source: {op: "average", points: ["otro"]}, targets: [], band: 1, outputs: [{role: "aire", direction: "lowers"}], pulse_s: 5, wait_s: 120},
+    {id: "humedad-cuarto", name: "Humedad de la sala", variable: "rh", enabled: true, source: {op: "average", points: ["otro"]}, targets: [], band: 1, outputs: [{role: "deshumidificador", direction: "lowers"}], pulse_s: 5, wait_s: 120},
   ];
   const reglas = [
     {id: "calor-manana", name: "Calor de la mañana", enabled: true, when: {kind: "time", at: "07:00"}, if: [], do: [{kind: "switch", output: "clima1/calefactor", on: true, minutes: 5}]},
@@ -73,8 +73,8 @@ await test("quitar lista por nombre el ambiente y la regla que dependen del equi
     await clic($("[data-quitar-equipo]", card));
     const dependientes = await until(() => $("[data-quitar-dependientes]", card), "la lista de ambientes y reglas que dependen del equipo");
     const texto = dependientes.textContent;
-    assert(texto.includes("Aire del cuarto"), "no lista el ambiente que depende del equipo: " + texto);
+    assert(texto.includes("Aire de la sala"), "no lista el ambiente que depende del equipo: " + texto);
     assert(texto.includes("Calor de la mañana"), "no lista la regla que depende del equipo: " + texto);
-    assert(!texto.includes("Humedad del cuarto") && !texto.includes("Luz de la noche"), "lista lo que no depende del equipo: " + texto);
+    assert(!texto.includes("Humedad de la sala") && !texto.includes("Luz de la noche"), "lista lo que no depende del equipo: " + texto);
   }, "dispositivos", {devices: {devices: [rele]}, controllers: {controllers: controles}}));
 });

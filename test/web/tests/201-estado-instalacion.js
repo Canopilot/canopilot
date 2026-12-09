@@ -1,5 +1,5 @@
   // Estado se arma a medida que hay instalación.
-  // «Sólo monitorear» se guarda por cuarto, para todos los navegadores, y es reversible.
+  // «Sólo monitorear» se guarda por sala, para todos los navegadores, y es reversible.
   // Cada caso arma un master aislado (API simulada, /views con memoria propia): nada de esto toca el master del arnés.
   const pw2Texto = (el) => (el?.innerText || el?.textContent || "").replace(/\s+/g, " ").trim();
   const pw2Clima = (puntos = ["sht3x_44"], extra = {}) => {
@@ -8,7 +8,7 @@
       units["sensor/Temperatura clima_" + p] = "°C"; units["sensor/Humedad clima_" + p] = "%";
       links.push({entity: "sensor/Temperatura clima_" + p, key: "clima-amigo/" + p + "/temp", role: ""}, {entity: "sensor/Humedad clima_" + p, key: "clima-amigo/" + p + "/rh", role: ""});
     }
-    return {id: "clima-amigo", label: "Clima del cuarto", status: "confirmed", room: "cuarto", driver: "esphome", kind: "clima", host: "127.0.0.1", port: 9310,
+    return {id: "clima-amigo", label: "Clima de la sala", status: "confirmed", room: "cuarto", driver: "esphome", kind: "clima", host: "127.0.0.1", port: 9310,
       units, seen: Object.keys(units), links, settings: [], silent: false, alive: true, last_seen_age_s: 3, ...extra};
   };
   const pw2Potencia = (extra = {}) => ({id: "pot-amigo", status: "confirmed", room: "cuarto", driver: "esphome", kind: "potencia", host: "127.0.0.1", port: 9312,
@@ -45,7 +45,7 @@
   const pw2OtroNavegador = async () => { localStorage.clear(); preferenciasSinStorage.clear(); await sincronizarPreferencias(); };
   const pw2Control = (re) => $$("#app button, #app a").find((x) => re.test(x.textContent.trim()) && visible(x));
 
-  await test("un cuarto sin equipos tiene un solo paso, el plan de fábrica queda de referencia y no hay «sin avisos» sin lecturas", async () => {
+  await test("una sala sin equipos tiene un solo paso, el plan de fábrica queda de referencia y no hay «sin avisos» sin lecturas", async () => {
     // Lo que no puede esconderse aunque no haya lectura: un aviso activo, la falla de guardado y la contraseña de fábrica.
     const alerta = {key: "nombre-repetido:127.0.0.9:x", text: "Nombre repetido: x en 127.0.0.9, ya está en 127.0.0.8", age_s: 1};
     await pw2Cuarto({alertas: {active: [alerta], history: []}, mod: ({state}) => {
@@ -62,9 +62,9 @@
       await abrir("estado", true);
       const t = pw2Texto($("#app"));
       assert(/Conectá tu primer Clima/.test(t) && pw2Control(/^Abrir Equipos$/), "falta el paso único para conectar el primer Clima");
-      assert(!/Sin avisos activos/.test(t), "afirma «Sin avisos activos» en un cuarto que todavía no vigila nada");
+      assert(!/Sin avisos activos/.test(t), "afirma «Sin avisos activos» en una sala que todavía no vigila nada");
       assert(!$(".phase-card"), "la fase, el horario y las metas ocupan la portada como si hubiera datos");
-      // El rótulo es «Plan · Fase …», sin «de fábrica», porque un cuarto restaurado trae su propio plan.
+      // El rótulo es «Plan · Fase …», sin «de fábrica», porque una sala restaurada trae su propio plan.
       const plan = $$("#app details").find((x) => /^plan · fase /i.test(pw2Texto($("summary", x))));
       assert(plan && !plan.open, "el plan de fábrica no queda como referencia compacta (un plegable cerrado)");
       assert(/Fase/.test(pw2Texto(plan)) || /vege|crec|veget/i.test(pw2Texto(plan)), "el plegable no trae el plan de fábrica");
@@ -81,7 +81,7 @@
       const paso = $$("#app section.card, #app .card").find((c) => /Primera lectura/i.test(pw2Texto(c)) && $$("button, a", c).some((x) => /Sólo monitorear/.test(x.textContent)));
       assert(paso, "la primera lectura no ofrece «Sólo monitorear»: " + pw2Texto($("#app")).slice(0, 400));
       const t = pw2Texto(paso);
-      assert(/Clima del cuarto/.test(t) && /24\s*°C/.test(t) && /hace\s*7\s*s/.test(t), "no dice fuente, valor y edad de la primera lectura: " + t);
+      assert(/Clima de la sala/.test(t) && /24\s*°C/.test(t) && /hace\s*7\s*s/.test(t), "no dice fuente, valor y edad de la primera lectura: " + t);
       const principal = $$("a.btn, button", paso).filter((x) => visible(x) && !/Sólo monitorear/.test(x.textContent));
       assert(principal.length >= 1 && /instalaci|salida|recorrido|Configurar/i.test(principal.map((x) => x.textContent).join(" ")), "no ofrece seguir con la instalación como acción principal");
       assert(document.documentElement.scrollWidth <= innerWidth, "desborda el ancho del celular");
@@ -102,7 +102,7 @@
       await until(() => enviados.some((r) => r.ruta === "views" && r.body.pantalla), "el POST de /views con la pantalla");
       const pantalla = enviados.filter((r) => r.ruta === "views").pop().body.pantalla;
       assert(JSON.stringify(pantalla.salidas) === JSON.stringify(previa.salidas), "perdió lo que ya guardaba la pantalla: " + JSON.stringify(pantalla));
-      assert(JSON.stringify(pantalla) !== JSON.stringify(previa), "no guardó la elección en la pantalla del cuarto");
+      assert(JSON.stringify(pantalla) !== JSON.stringify(previa), "no guardó la elección en la pantalla de la sala");
       assert(!enviados.some((r) => r.ruta !== "views"), "elegir monitorear tocó la configuración: " + enviados.map((r) => r.ruta).join(","));
       const monitoreando = () => !/Asigná un equipo a una salida/.test(pw2Texto($("#app"))) && !pw2Control(/Sólo monitorear/);
       await until(monitoreando, "que Estado pase a monitoreo");
@@ -136,6 +136,6 @@
       await abrir("estado", true);
       const t = pw2Texto($("#app"));
       assert(!pw2Control(/Revisar Clima/) && !/Esperá la primera lectura|Conectá tu primer Clima|Confirmá tu primer Clima/.test(t), "la pérdida de señal volvió a elegir un paso de arranque: " + t.slice(0, 300));
-      assert(/Clima del cuarto/.test(t) && /sin (señal|contacto|respuesta)/i.test(t), "la falla de contacto dejó de verse");
+      assert(/Clima de la sala/.test(t) && /sin (señal|contacto|respuesta)/i.test(t), "la falla de contacto dejó de verse");
     });
   });

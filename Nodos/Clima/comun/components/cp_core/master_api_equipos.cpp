@@ -22,7 +22,7 @@ bool entity_seen(const Device &device, const std::string &entity) {
 const char *Master::link_impediment_(const Device &device, const EntityLink &link) const {
   if (device.status != DeviceStatus::CONFIRMED || link.role.empty()) return nullptr;
   // Un Aire guardado fuera de un equipo Aire por IR (config de antes de la regla) no controla: el motivo es el lugar, no
-  // la protección del compresor ni el inventario. La regla es aire_output, la misma del confirm y de los roles del cuarto.
+  // la protección del compresor ni el inventario. La regla es aire_output, la misma del confirm y de los roles de la sala.
   if (link.role == "aire" && !aire_output(device, link.entity)) return "aire_place";
   bool climate = false;
   const bool salida = this->gateway_.output_link(device, link, climate);
@@ -35,7 +35,7 @@ const char *Master::link_impediment_(const Device &device, const EntityLink &lin
   return nullptr;
 }
 
-// Un sensor de luz en el cuarto: un enlace con clave <punto>/lux de un equipo confirmado del cuarto que sea una medición
+// Un sensor de luz en la sala: un enlace con clave <punto>/lux de un equipo confirmado de la sala que sea una medición
 // (no una salida ni un binario; en ESPHome, un sensor/).
 bool Master::light_sensor_linked_(const std::string &room) const {
   for (const auto &device : this->registry_.devices()) {
@@ -600,7 +600,7 @@ std::optional<ApiResponse> Master::api_equipos_(ApiCtx &c) {
         // La válvula de CO2 sin sensor de CO2: la sala no la abriría (Room::gas_safe_).
         if (valvula && (!actual || actual->role != "co2_valvula") && !this->co2_sensor_linked_("", {}))
           reason(entity, "co2_valvula", "co2_sensor");
-        // Alimentación (switch/Lámparas sin rol) sin sensor de luz en el cuarto, salvo que ya alimentara.
+        // Alimentación (switch/Lámparas sin rol) sin sensor de luz en la sala, salvo que ya alimentara.
         if (entity == "switch/Lámparas" && !(actual && actual->role.empty() && !actual->no_use) &&
             !this->light_sensor_linked_(this->room_.config().id))
           reason(entity, "", "light_sensor");

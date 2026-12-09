@@ -163,7 +163,7 @@ function lineasValvula(d, enlace, st) {
   const lineas = [], pedido = (st?.outputs || []).find((o) => o.key === enlace.key)?.valve_port, guardia = st?.co2_guard;
   const conLectura = typeof guardia?.ppm === "number";
   if (guardia) lineas.push(h("p", {class: conLectura ? "mute" : "nota warn", "data-valvula-sensor": ""}, conLectura ? "CO₂: " + Math.round(guardia.ppm) + " ppm"
-    : guardia.reading_block === "sin sensor de CO2" ? L("Falta un sensor de CO₂ en el cuarto: no abre", "There is no CO₂ sensor in the room: it won't open")
+    : guardia.reading_block === "sin sensor de CO2" ? L("Falta un sensor de CO₂ en la sala: no abre", "There is no CO₂ sensor in the room: it won't open")
     : L("Sin lectura de CO₂: no abre", "No CO₂ reading: it won't open")));
   if (pedido && !pedido.confirmed) {
     const canal = pedido.channel, puerto = puertoValvula(d);
@@ -705,7 +705,7 @@ const MOTIVO_IMPEDIMENTO = {
   absent: () => L("El nodo no publica esta salida", "The node does not publish this output"),
   valve_port: () => L("El nodo no confirmó el borne de la válvula", "The node has not confirmed the valve channel"),
   protection: () => L("Falta que el nodo confirme la protección", "The node has not confirmed the protection yet"),
-  co2_sensor: () => L("Falta un sensor de CO₂ en el cuarto", "There is no CO₂ sensor in the room")
+  co2_sensor: () => L("Falta un sensor de CO₂ en la sala", "There is no CO₂ sensor in the room")
 };
 const AVISO_ENLACE = {no_power_relay: () => L("Sin relé de alimentación", "No power relay")};
 function progresoDelEquipo(ficha) {

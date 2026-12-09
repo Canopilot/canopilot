@@ -1,13 +1,13 @@
 // riego sin funciones asignadas y descarte explícito del horario en Fases.
 await test("riego: orienta al nodo agregado sin funciones y enlaza su ficha", async () => {
   const id = "riego/cuarto %1";
-  const devices = {devices: [{id, label: "Riego del cuarto", status: "confirmed", kind: "riego", links: [], settings: []}]};
+  const devices = {devices: [{id, label: "Riego de la sala", status: "confirmed", kind: "riego", links: [], settings: []}]};
   await conEstado((s) => { s.outputs = []; s.irrigation.running = false; }, async () => {
     const nota = $('[data-riego="ahora"]');
     assert(nota.textContent.includes("Configurar salidas") && nota.textContent.includes("Bomba") && nota.textContent.includes("Zona"), "falta explicar cómo asignar las funciones de riego");
     const enlace = $("a", nota);
     assert(enlace?.getAttribute("href") === "#dispositivos/" + encodeURIComponent(id), "no enlaza al nodo agregado");
-    assert(enlace.textContent.includes("Riego del cuarto"), "el enlace no nombra al equipo");
+    assert(enlace.textContent.includes("Riego de la sala"), "el enlace no nombra al equipo");
     assert(!$("button", nota), "la orientación ofrece órdenes de riego");
   }, "riego", {devices});
 });

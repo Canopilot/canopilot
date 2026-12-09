@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 H=127.0.0.1
 P=${PING_TEST_PORT:-18397}
 STATE=$(mktemp -d)
-# Sección presente: no es instalación nueva, así que el cuarto de prueba sigue abierto.
+# Sección presente: no es instalación nueva, así que la sala de prueba sigue abierta.
 printf '{}\n' >"$STATE/settings.json"
 .build/sim/cp_master_host.exe --bind "$H" --port "$P" --state "$STATE" --test-tick-lento-ms 3000 >"$STATE/master.log" 2>&1 &
 MAS=$!

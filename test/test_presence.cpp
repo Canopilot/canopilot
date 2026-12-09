@@ -27,10 +27,25 @@ JsonDocument shortcut(cp::Master &m, const cp::WallTime &wall, uint32_t now) {
   JsonDocument result; result.set(doc["shortcut"]); return result;
 }
 void configure(cp::Master &m, int minutes) {
-  const std::string body = R"({"shortcuts":[{"id":"presencia","name":"Estoy en el cuarto","minutes":)" +
+  const std::string body = R"({"shortcuts":[{"id":"presencia","name":"Estoy en la sala","minutes":)" +
       std::to_string(minutes) + R"(,"actions":[{"target":"co2","do":"off"}]}]})";
   CHECK_EQ(m.api("POST", "/cp/api/shortcuts", "", body, cptest::at(10,0), 0).status,200);
 }
+}
+
+TEST_CASE("atajos: el de fábrica guardado como «Estoy en el cuarto» arranca como «Estoy en la sala»; uno renombrado queda") {
+  ShortcutStore store;
+  // 10 minutos y no los 15 de fábrica: el de fábrica tal cual se oculta en una sala sin CO₂ y no se vería.
+  store.data["shortcuts"] = R"({"shortcuts":[{"id":"presencia","name":"Estoy en el cuarto","minutes":10,"actions":[{"target":"co2","do":"off"}]},)"
+                            R"({"id":"otro","name":"Estoy en el cuarto","minutes":5,"actions":[{"target":"co2","do":"off"}]}]})";
+  cp::Master m(&store, nullptr, nullptr);
+  m.begin();
+  const auto response = m.api("GET", "/cp/api/shortcuts", "", "", cptest::at(10, 0), 0);
+  CHECK_EQ(response.status, 200);
+  JsonDocument doc;
+  CHECK(!deserializeJson(doc, response.body));
+  CHECK_EQ(doc["shortcuts"][0]["name"].as<std::string>(), std::string("Estoy en la sala"));
+  CHECK_EQ(doc["shortcuts"][1]["name"].as<std::string>(), std::string("Estoy en el cuarto"));
 }
 
 TEST_CASE("atajos: vencimiento confirmado no revive al perder hora ni reiniciar") {
@@ -69,7 +84,7 @@ TEST_CASE("atajos: el snapshot activo conserva el icono elegido después de rein
   cp::Master m(&store, nullptr, nullptr);
   m.begin();
   const auto wall = cptest::at(10, 0);
-  const auto body = R"({"shortcuts":[{"id":"presencia","name":"Estoy en el cuarto","minutes":2,"actions":[{"target":"co2","do":"off"}],"icon":"mano"}]})";
+  const auto body = R"({"shortcuts":[{"id":"presencia","name":"Estoy en la sala","minutes":2,"actions":[{"target":"co2","do":"off"}],"icon":"mano"}]})";
   CHECK_EQ(m.api("POST", "/cp/api/shortcuts", "", body, wall, 0).status, 200);
   CHECK_EQ(m.api("POST", "/cp/api/shortcut", "", R"({"id":"presencia"})", wall, 1000).status, 200);
   CHECK_EQ(m.api("POST", "/cp/api/shortcuts", "", R"({"shortcuts":[]})", wall, 1000).status, 200);

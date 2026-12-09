@@ -2,7 +2,7 @@
 
 # La alarma de CO₂ independiente
 
-Con inyección de CO₂ y gente entrando al cuarto, **es obligatoria**. Si no la tenés armada y probada, la garrafa
+Con inyección de CO₂ y gente entrando a la sala, **es obligatoria**. Si no la tenés armada y probada, la garrafa
 queda desconectada ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md)).
 
 ## Por qué no alcanza con Canopilot
@@ -23,7 +23,7 @@ queda desconectada ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md)).
 | 3 | **Un contacto que cierre sólo con la alarma alimentada y sin disparo.** Sin tensión o disparada, abre. Se le dice relé **fail-safe** o normalmente energizado. | [HARDWARE §4](../docs/HARDWARE.md#4-buzzer-y-alarma-independiente) |
 | 4 | **Ese contacto banca la tensión y la corriente de tu válvula.** Mirá la hoja de la alarma y la de la válvula. | La de tu válvula: conviene una de 220 V ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)) |
 | 5 | **El sensor va abajo**, porque el CO₂ es más pesado que el aire (densidad relativa 1,53). Los fabricantes lo piden a unos 30 a 45 cm del piso. | [NIOSH](https://www.cdc.gov/niosh/npg/npgd0103.html), [Analox, manual Ax60+ §1](https://www.keison.co.uk/products/analox/AX60+Manual.pdf), [CO2Meter, manual RAD-0102-6](https://cdn.shopify.com/s/files/1/0019/5952/files/MAN-RAD-0102-6-Remote-CO2-Storage-Safety-3-Alarm-CO2Meter-Rev03.08.pdf) |
-| 6 | **Se ve y se oye desde afuera del cuarto**, antes de entrar. | Práctica de fabricante: CO2Meter pone el display afuera del espacio vigilado, a la altura de los ojos ([manual RAD-0102-6](https://cdn.shopify.com/s/files/1/0019/5952/files/MAN-RAD-0102-6-Remote-CO2-Storage-Safety-3-Alarm-CO2Meter-Rev03.08.pdf)). Es una recomendación de esta guía. |
+| 6 | **Se ve y se oye desde afuera de la sala**, antes de entrar. | Práctica de fabricante: CO2Meter pone el display afuera del espacio vigilado, a la altura de los ojos ([manual RAD-0102-6](https://cdn.shopify.com/s/files/1/0019/5952/files/MAN-RAD-0102-6-Remote-CO2-Storage-Safety-3-Alarm-CO2Meter-Rev03.08.pdf)). Es una recomendación de esta guía. |
 
 Ojo con el 3: la mayoría de las alarmas traen un relé que **se activa al disparar** y queda suelto en reposo. Con
 una de esas, si se queda sin tensión, el contacto queda como en reposo y la válvula sigue recibiendo tensión. Eso

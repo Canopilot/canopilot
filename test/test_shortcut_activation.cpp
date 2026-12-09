@@ -59,7 +59,7 @@ TEST_CASE("atajo activable: un destino sin salidas no traba, se aplica lo que ha
   Fixture f;
   f.cfg.roles["extractor"] = {"p/fan"}; f.cfg.output_sources["p/fan"] = {"p", "switch/Fan"};
   f.configure();
-  // Fumigar en un cuarto sin ventilador: apaga el extractor y lo que falta no hace nada, sea apagar o prender.
+  // Fumigar en una sala sin ventilador: apaga el extractor y lo que falta no hace nada, sea apagar o prender.
   CHECK(f.room.shortcut_problem(acciones({accion("extractor", "off"), accion("ventilador", "off")})).empty());
   CHECK(f.room.shortcut_problem(acciones({accion("extractor", "off"), accion("ventilador", "on")})).empty());
   f.room.set_shortcut("fumigar", "Fumigar", acciones({accion("extractor", "off"), accion("ventilador", "off")}), 1000);

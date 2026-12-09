@@ -2,7 +2,7 @@
 const plano = (t) => (t || "").replace(/\u00a0/g, " ");
 const faseVege = (extra = {}) => ({name: "vege", lights_on: "06:00", light_minutes: 1080, day: {temp: 25, vpd: 1.2}, night: {temp: 20, rh: 60}, ...extra});
 const salaBase = (extra = {}) => ({id: "cuarto", light_mode: "schedule", on_lux: 300, off_lux: 100, programs: [{zone: 1, slots: ["06:00"]}], leaf_offset: 0, ...extra});
-const estadoBase = (light, outputs = []) => ({room: "Cuarto", time: {valid: true, local: "2026-11-05 12:00:00", epoch: 1}, phase: "vege", light, outputs, sensors: [], controllers: []});
+const estadoBase = (light, outputs = []) => ({room: "Sala", time: {valid: true, local: "2026-11-05 12:00:00", epoch: 1}, phase: "vege", light, outputs, sensors: [], controllers: []});
 const dimmer = (extraLink = {}) => ({id: "pot", status: "ok", driver: "esphome", settings: [
   {entity: "switch/Escalonar lámparas", name: "Escalonar lámparas", kind: "switch", value: 1},
   {entity: "number/Espera entre lámparas", name: "Espera entre lámparas", kind: "number", value: 60, min: 0.5, max: 120},
@@ -137,7 +137,7 @@ await test("luces: la pantalla carga, está en el menú y con el master real dic
   assert(quien.textContent.trim() !== "", "quién manda vacío");
 });
 
-await test("luces: el modo sensor avisa, deja el horario a la vista y el POST del cuarto conserva los programas", async () => {
+await test("luces: el modo sensor avisa, deja el horario a la vista y el POST de la sala conserva los programas", async () => {
   const room = salaBase({id: "floracion", leaf_offset: -2, programs_by_phase: true, phase_programs: {}});
   await abrirLuces(getsLuces({room}), async (posts) => {
     await elegir($("[data-luces-modo]"), "sensor");
@@ -148,7 +148,7 @@ await test("luces: el modo sensor avisa, deja el horario a la vista y el POST de
     await clic(guardarPantalla());
     await until(() => posts.some((p) => p.path === "room"), "POST room");
     const body = posts.find((p) => p.path === "room").body;
-    assert(body.light_mode === "sensor" && body.id === room.id && body.leaf_offset === room.leaf_offset, "cambió el id o el offset del cuarto");
+    assert(body.light_mode === "sensor" && body.id === room.id && body.leaf_offset === room.leaf_offset, "cambió el id o el offset de la sala");
     assert(["programs", "programs_by_phase", "phase_programs", "prime_s"].every((key) => !Object.hasOwn(body, key)),
       "Luces reenvió los programas de riego");
     assert(!posts.some((p) => p.path === "phases"), "en sensor se mandaron las fases");
@@ -181,7 +181,7 @@ await test("luces: con sensor, un lux vacío o apagar mayor que prender bloquea 
   });
 });
 
-await test("luces: el POST del cuarto manda los lux de la tarjeta con sensor", async () => {
+await test("luces: el POST de la sala manda los lux de la tarjeta con sensor", async () => {
   await abrirLuces(getsLuces({room: salaBase()}), async (posts) => {
     await elegir($("[data-luces-modo]"), "sensor");
     const card = $("[data-luces-modo]").closest(".card");
@@ -335,7 +335,7 @@ await test("luces: la regla que prende esa clave se deshabilita al confirmar; si
     await clic(guardarPantalla());
     const panel = await until(() => $("[data-confirmar]"), "la confirmación de la regla");
     await clic($("button.danger", panel));
-    await until(() => posts.some((p) => p.path === "room"), "no guardó el cuarto: " + JSON.stringify(posts.map((p) => p.path)));
+    await until(() => posts.some((p) => p.path === "room"), "no guardó la sala: " + JSON.stringify(posts.map((p) => p.path)));
     const reg = posts.find((p) => p.path === "rules");
     assert(posts[0].path === "rules" && reg.body.rules.find((r) => r.id === "lamparas-antes-del-dia").enabled === false, "no deshabilitó la duplicada");
     assert(reg.body.rules.find((r) => r.id === "fuga-de-luz").enabled === true, "deshabilitó la que apaga");
@@ -360,7 +360,7 @@ await test("luces: la regla que prende esa clave se deshabilita al confirmar; si
     await clic($("button.danger", panel));
     await until(() => posts.some((p) => p.path === "rules"), "no intentó la regla");
     await sleep(80);
-    assert(!posts.some((p) => p.path === "room"), "con la regla fallida igual guardó el cuarto");
+    assert(!posts.some((p) => p.path === "room"), "con la regla fallida igual guardó la sala");
   }, (path) => path === "rules" ? {status: 500, body: {error: "fallo"}} : null);
 });
 
@@ -372,12 +372,12 @@ await test("luces: un fallo parcial identifica el ajuste aplicado y reintenta s�
     await elegir($("[data-luces-modo]"), "sensor");
     await clic(guardarPantalla());
     const aviso = await until(() => $(".barra-guardar .error-guardar"), "aviso de guardado parcial");
-    assert(aviso.textContent.includes("Pedido al nodo: pot · Rampa luces") && aviso.textContent.includes("Rechazado: ajustes del cuarto"),
+    assert(aviso.textContent.includes("Pedido al nodo: pot · Rampa luces") && aviso.textContent.includes("Rechazado: ajustes de la sala"),
       "el aviso no identifica el pedido aceptado y lo rechazado: " + aviso.textContent);
     assert(posts.map((p) => p.path).join() === "devices/setting,room" && pendiente(), "el fallo limpió los cambios");
     falla = false;
     await clic(guardarPantalla());
-    await until(() => posts.length === 3 && posts.at(-1).path === "room", "reintentar sólo el cuarto");
+    await until(() => posts.length === 3 && posts.at(-1).path === "room", "reintentar sólo la sala");
   }, (path) => path === "room" && falla ? {status: 400, body: {error: "rechazado"}} : null);
 });
 
@@ -396,10 +396,10 @@ await test("luces: conserva la regla deshabilitada si la alimentación quedó ap
     assert(aviso.textContent.includes("Aplicado en el master, pendiente de guardar"), "el aviso ocultó que la alimentación ya está en uso");
     assert(posts.map((p) => p.path).join() === "rules,room" && gets.rules.rules[0].enabled === false,
       "reactivó una regla que competiría con la alimentación en uso");
-    assert(pendiente(), "el cuarto dejó de estar pendiente");
+    assert(pendiente(), "la sala dejó de estar pendiente");
     falla = false;
     await clic(guardarPantalla());
-    await until(() => posts.length === 3 && posts.at(-1).path === "room" && !pendiente?.(), "guardó el cuarto sin volver a escribir la regla");
+    await until(() => posts.length === 3 && posts.at(-1).path === "room" && !pendiente?.(), "guardó la sala sin volver a escribir la regla");
   }, (path, body) => {
     if (path === "rules") gets.rules.rules = body.rules;
     if (path === "room") {

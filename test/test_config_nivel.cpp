@@ -381,7 +381,7 @@ TEST_CASE("alimentacion: reiniciar el master con lamparas ON no corta las luces"
   CHECK(!restarted.room().light_preparing());
 }
 
-TEST_CASE("alimentacion: exige sensor lux confirmado sin mutar cuarto ni reglas") {
+TEST_CASE("alimentacion: exige sensor lux confirmado sin mutar sala ni reglas") {
   ConfigStore s;
   Master m(&s, nullptr, nullptr);
   m.begin();
@@ -475,7 +475,7 @@ TEST_CASE("alimentacion: anticipo, preparar, reporte tarde y corte") {
   room = parse(api(m, "GET", "room").body);
   room["light_power_key"] = "pot/lamparas";
   CHECK_EQ(api(m, "POST", "room", dump(room)).status, 200);
-  // Las plantillas esperan salidas que este cuarto no tiene (cp-potencia/...): GET no las lista, el respaldo las guarda.
+  // Las plantillas esperan salidas que esta sala no tiene (cp-potencia/...): GET no las lista, el respaldo las guarda.
   CHECK_EQ(parse(api(m, "GET", "rules").body)["rules"].size(), 0U);
   auto backup = parse(api(m, "GET", "backup").body);
   JsonArray stored = backup["config"]["rules"]["rules"];

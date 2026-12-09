@@ -130,5 +130,5 @@ what the closed tube no longer lets you see.
 - [PRUEBAS of Climate sensor](../Nodos/Clima/PRUEBAS.en.md): the full bench test.
 - [PINOUT of Climate sensor](../Nodos/Clima/PINOUT.en.md) and [README of Climate sensor](../Nodos/Clima/README.en.md).
 - [Where each sensor goes](donde-va-cada-sensor.en.md).
-- [Mounting in a humid room](montaje-cuarto-humedo.en.md).
+- [Mounting in a humid room](montaje-sala-humeda.en.md).
 - [All guides](README.en.md).

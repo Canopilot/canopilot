@@ -152,7 +152,7 @@ void Irrigation::start_next_(uint32_t now_ms, Arbiter &arbiter, const StartGuard
     job.run_id = ++this->run_seq_;
     this->runs_.push_back(Run{job.run_id, job.zone, job.owner, job.requested_ms, job.slot, std::string(), false, std::string()});
     job.valve = this->valve_of_(job.zone);
-    // Con presostato la bomba la tiene el cuarto: el job sale sin bomba y sólo abre su válvula.
+    // Con presostato la bomba la tiene la sala: el job sale sin bomba y sólo abre su válvula.
     job.pump = this->config_.pressure_switch ? std::string() : this->config_.pump;
     this->current_ = job;
     this->cutoff_unconfirmed_ = false;

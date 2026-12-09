@@ -123,7 +123,7 @@ void AireSetpoint::idle(AireIdle why) {
   this->idle_ = why;
   this->started_ = false;
   this->resent_once_ = false;
-  // La alarma y las muestras del canopy no se borran: el cuarto sigue calentándose aunque no se maneje la consigna.
+  // La alarma y las muestras del canopy no se borran: la sala sigue calentándose aunque no se maneje la consigna.
   this->emergency_ = false;
   this->why_ = AireWhy::NONE;
   this->franja_ = AireFranja::UNKNOWN;

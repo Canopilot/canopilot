@@ -551,9 +551,9 @@
   });
 
   await test("CO₂ estado: atajo con CO₂ apagado prevalece sobre demanda y no confunde activo con inyectando", async () => {
-    await conEstado((fx) => { sinCo2(fx); fx.controllers.push(co2Vivo()); fx.shortcut = {active: true, id: "presencia", name: "Estoy en el cuarto", actions: [{target: "co2", do: "off"}]}; }, async () => {
+    await conEstado((fx) => { sinCo2(fx); fx.controllers.push(co2Vivo()); fx.shortcut = {active: true, id: "presencia", name: "Estoy en la sala", actions: [{target: "co2", do: "off"}]}; }, async () => {
       const txt = $(".metric.co2").innerText;
-      assert(/Frenado por Estoy en el cuarto/.test(txt) && !/Inyectando/.test(txt), "atajo: " + txt);
+      assert(/Frenado por Estoy en la sala/.test(txt) && !/Inyectando/.test(txt), "atajo: " + txt);
     });
     await conEstado((fx) => { sinCo2(fx); fx.controllers.push(co2Vivo({why: "co2_wait"})); }, async () => {
       assert(!/Inyectando/.test($(".metric.co2").innerText), "active también vale durante la mezcla");
@@ -1344,10 +1344,10 @@
       text.value = "   "; text.dispatchEvent(new Event("input", {bubbles:true}));
       assert(button.disabled && text.getAttribute("aria-invalid") === "true", "espacios pasan la validacion");
       assert(card.textContent.includes('"Hacer" avisar: falta el texto'), "falta explicacion junto al mensaje");
-      text.value = "Aviso del cuarto"; text.dispatchEvent(new Event("input", {bubbles:true}));
+      text.value = "Aviso de la sala"; text.dispatchEvent(new Event("input", {bubbles:true}));
       assert(!button.disabled && !text.hasAttribute("aria-invalid"), "texto valido no habilita guardar");
       await guardar(); assert(posts === 1, "guardado valido no produjo exactamente un pedido");
-      assert((await get("rules")).rules[0].do[0].text === "Aviso del cuarto", "texto guardado distinto");
+      assert((await get("rules")).rules[0].do[0].text === "Aviso de la sala", "texto guardado distinto");
     } finally { window.fetch = f0; await post("rules", before); }
   });
 

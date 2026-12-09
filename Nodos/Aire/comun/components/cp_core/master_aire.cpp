@@ -408,7 +408,7 @@ void Master::step_aire_(const WallTime &wall, uint32_t now_ms) {
   }
   if (idle != AireIdle::NONE) {
     this->aire_.idle(idle);
-    // Sin manejar la consigna, la alarma del canopy sigue: es la que avisa que el cuarto se calienta.
+    // Sin manejar la consigna, la alarma del canopy sigue: es la que avisa que la sala se calienta.
     if (idle != AireIdle::NO_AIRE) this->aire_.watch_alarm(in);
   } else {
     // La sala intenta tenerlo prendido en los tres modos, respetando a quien tomó la salida apagada.

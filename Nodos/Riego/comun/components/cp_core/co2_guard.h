@@ -7,13 +7,13 @@
 //   sin esperar el settle (disparo rápido).
 // - Congelado: el sensor repite exactamente el mismo número mucho tiempo. Un sensor trabado bajo haría pulsar para
 //   siempre. Se suelta cuando la lectura vuelve a moverse de verdad.
-// - Errático: lecturas imposibles o saltos que ningún cuarto da (un sensor mojado). Se suelta tras un rato limpio.
-// - Puerta: la puerta de un cuarto lleva co2_door_min minutos abierta (Ajustes; 0 = apagado). No depende de la
+// - Errático: lecturas imposibles o saltos que ninguna sala da (un sensor mojado). Se suelta tras un rato limpio.
+// - Puerta: la puerta de una sala lleva co2_door_min minutos abierta (Ajustes; 0 = apagado). No depende de la
 //   lectura de CO2. Se suelta al cerrarla.
 // - Puerta sin lectura: con el corte por puerta prendido, una puerta que no informa (su equipo callado, el sensor en
 //   unknown o sin ninguna lectura desde el arranque) cuenta como abierta: no se sabe si alguien entró. Se suelta
 //   cuando la puerta vuelve a informar.
-// Que los pulsos no suban el CO2 (garrafa vacía, llave cerrada, regulador chico, cuarto que pierde) no bloquea:
+// Que los pulsos no suban el CO2 (garrafa vacía, llave cerrada, regulador chico, sala que pierde) no bloquea:
 // es dirección segura y sólo se avisa (weak).
 #pragma once
 #include <cstdint>
@@ -62,7 +62,7 @@ struct Co2GuardConfig {
   uint32_t door_min_ms{0};  // puerta abierta este tiempo corta el gas; 0 = nunca (Ajustes: co2_door_min)
 };
 
-// Lo que el cuarto le pasa en cada tick.
+// Lo que la sala le pasa en cada tick.
 struct Co2GuardInput {
   uint32_t now_ms{0};
   bool have_ppm{false};  // lectura vigente del controlador de CO2

@@ -90,7 +90,7 @@ void correr(Master &m, Traza &t, int64_t desde, int64_t hasta) {
   }
 }
 
-// Cuarto armado como en la aceptación: nodo con bomba y, si `valvulas`, zonas 1 y 2; luz de 10:00 durante 12 h;
+// Sala armada como en la aceptación: nodo con bomba y, si `valvulas`, zonas 1 y 2; luz de 10:00 durante 12 h;
 // un turno de 20 s a las 10:00 en cada zona de `zonas`. Los programas van después de confirmar porque se re-derivan de las entidades.
 void armar(Master &m, bool valvulas, const std::vector<int> &zonas) {
   m.begin();

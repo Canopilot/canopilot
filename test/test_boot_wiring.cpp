@@ -79,7 +79,7 @@ static std::string devices_json(const char *driver) {
          "\"status\":\"confirmed\",\"cp_node\":false,\"links\":[{\"entity\":\"switch/Luz\",\"key\":\"luz1/out\",\"role\":\"luz\"}]}]}";
 }
 
-TEST_CASE("BOOT control: dispositivo bien escrito llega a la config del cuarto") {
+TEST_CASE("BOOT control: dispositivo bien escrito llega a la config de la sala") {
   BootStore store;
   store.data["devices"] = devices_json("esphome");
   Master m(&store, nullptr, nullptr);

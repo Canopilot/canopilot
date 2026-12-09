@@ -130,7 +130,7 @@ TEST_CASE("extend: minute validation, zero, fractional duration, no clock and mi
 TEST_CASE("extend: shortcut cannot revive a cleared ON manual but can extend an OFF manual") {
   ExtendStore store; Master m(&store, nullptr, nullptr); m.begin(); salidas(m);
   CHECK_EQ(post(m, "manual", R"({"output":"p/co2","on":true,"minutes":1})").status, 200);
-  CHECK_EQ(post(m, "shortcuts", R"({"shortcuts":[{"id":"presencia","name":"Estoy en el cuarto","minutes":5,"actions":[{"target":"co2","do":"off"}]}]})").status, 200);
+  CHECK_EQ(post(m, "shortcuts", R"({"shortcuts":[{"id":"presencia","name":"Estoy en la sala","minutes":5,"actions":[{"target":"co2","do":"off"}]}]})").status, 200);
   CHECK_EQ(post(m, "shortcut", R"({"id":"presencia"})").status, 200);
   auto r = post(m, "manual/extend", R"({"key":"p/co2","minutes":15})");
   CHECK_EQ(r.status, 409);

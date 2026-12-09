@@ -12,7 +12,7 @@ namespace cp {
 using namespace room_detail;
 
 namespace {
-// Salidas de gas del cuarto: las que mira la guardia y sobre las que actúan sus controles (interventions).
+// Salidas de gas de la sala: las que mira la guardia y sobre las que actúan sus controles (interventions).
 std::set<std::string> gas_outputs(const Room &room) {
   std::set<std::string> gas;
   for (const auto &role : room.config().roles)
@@ -162,7 +162,7 @@ void Room::step_co2_guard_(const WallTime &wall, uint32_t now_ms) {
       if (!sensor.empty()) ref = "senal\n" + sensor;
     }
     // La puerta es un corte buscado, no una falla: se anota y se ve en la portada, pero no avisa (el que trabaja en
-    // el cuarto con la puerta abierta recibiría dos avisos por vuelta). El aviso de puerta abierta es door_open_min.
+    // la sala con la puerta abierta recibiría dos avisos por vuelta). El aviso de puerta abierta es door_open_min.
     // La puerta sin lectura tampoco: su equipo callado ya avisa «Sin señal» y un unknown sostenido, «Sin lectura».
     const bool notify = block != Co2Block::DOOR && block != Co2Block::DOOR_UNKNOWN;
     if (now_on != was_on)
@@ -184,8 +184,8 @@ void Room::step_co2_guard_(const WallTime &wall, uint32_t now_ms) {
     const auto valves = this->config_.roles.find("co2_valvula");
     const std::string ref = valves != this->config_.roles.end() && valves->second.size() == 1 ? "salida\n" + valves->second[0] : "";
     this->alerts_.raise("co2-no-sube",
-                        "El CO2 no sube con los pulsos hace 1 h: ¿garrafa vacía, llave cerrada, regulador chico o el "
-                        "cuarto pierde?",
+                        "El CO2 no sube con los pulsos hace 1 h: ¿garrafa vacía, llave cerrada, regulador chico o la "
+                        "sala pierde?",
                         now_ms, ref);
   }
   else

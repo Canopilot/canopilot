@@ -1,4 +1,4 @@
-// Un cuarto: une luz, fases, reglas, riego, controladores, árbitro y alertas en un tick de 1 s.
+// Una sala: une luz, fases, reglas, riego, controladores, árbitro y alertas en un tick de 1 s.
 // Todo lo que sale hacia un equipo pasa por acá, con su causa, y queda en el DataLog.
 #pragma once
 #include <cstdint>
@@ -81,7 +81,7 @@ constexpr uint32_t kDefaultDoorOpenMs = 0U;
 // este tiempo seguido (Ajustes, Avisos). 0 = sin aviso.
 constexpr uint32_t kDefaultLightNightMs = 10U * 60U * 1000U;
 constexpr uint32_t kFaultOnMs = 60U * 1000U;
-// Temperatura del cuarto: aviso si algún sensor pasa del límite alto o baja del bajo (Ajustes, Avisos). De fábrica
+// Temperatura de la sala: aviso si algún sensor pasa del límite alto o baja del bajo (Ajustes, Avisos). De fábrica
 // 0 = sin ese aviso. Se suelta este margen adentro del límite, para que el ruido del sensor no lo haga ir y venir.
 constexpr float kTempAlertHysteresisC = 0.5f;
 // Humedad alta (Ajustes, Avisos): se suelta este margen de HR adentro del límite, igual que la temperatura.
@@ -104,7 +104,7 @@ struct RoomConfig {
   // rol -> salidas ("deshumidificador" -> {"potencia1/deshumidificador"}). En modo horario, las del rol "luz" las
   // manda el horario de la fase.
   std::map<std::string, std::vector<std::string>> roles;
-  std::map<std::string, std::vector<std::string>> output_groups;  // título -> salidas Otro del cuarto
+  std::map<std::string, std::vector<std::string>> output_groups;  // título -> salidas Otro de la sala
   std::vector<ControllerConfig> controllers;
   // Sensores virtuales: cada tick publican `<id>/temp|rh|co2|lux` en la tabla de señales.
   std::vector<VirtualSensor> virtuals;
@@ -147,7 +147,7 @@ class Room {
   // Ajustes (Avisos): tiempo que una puerta puede quedar abierta antes de avisar.
   void set_door_open_ms(uint32_t door_open_ms) { this->door_open_ms_ = door_open_ms; }
   void set_light_night_ms(uint32_t light_night_ms) { this->light_night_ms_ = light_night_ms; }
-  // Ajustes (Avisos): límites de temperatura del cuarto en °C; 0 = sin ese aviso.
+  // Ajustes (Avisos): límites de temperatura de la sala en °C; 0 = sin ese aviso.
   void set_relative_alerts(float temp_c, float rh_pct, uint32_t co2_ppm, uint32_t sustain_ms) {
     if (temp_c != this->relative_temp_c_ || rh_pct != this->relative_rh_pct_ ||
         co2_ppm != this->relative_co2_ppm_ || sustain_ms != this->relative_sustain_ms_)
@@ -281,7 +281,7 @@ class Room {
   void block_output(const std::string &output) { this->config_.unavailable_outputs.insert(output); }
   // Vacío si el atajo se puede activar; si no, el motivo (destino sin salidas, nivel sin luz regulable).
   std::string shortcut_problem(const std::vector<ShortcutAction> &actions) const;
-  // Si el cuarto tiene alguna salida para ese destino de atajo (co2, luz, extractor...).
+  // Si la sala tiene alguna salida para ese destino de atajo (co2, luz, extractor...).
   bool shortcut_target_exists(const std::string &target) const;
   // Una sola imposición temporal, superior a todos los dueños. Id vacío termina el atajo.
   // end_ms: plazo monotónico de la activación; con él, el sello de cada orden vence sin esperar al tick.
@@ -363,7 +363,7 @@ class Room {
   // Las salidas que un ambiente toma de verdad, por cada rol de sus salidas y en ese orden: las del rol que deja su
   // `keys`, sin el aire del módulo. Las mismas que reclama cada paso (takes_output_); /state las publica en `takes`.
   std::vector<std::pair<std::string, std::vector<std::string>>> outputs_taken(const ControllerConfig &cc) const;
-  // El offset de hoja con el que se decide ahora: el de la sala con las luces prendidas (el estado de luz del cuarto:
+  // El offset de hoja con el que se decide ahora: el de la sala con las luces prendidas (el estado de luz de la sala:
   // el horario de la fase o el sensor de luz); a oscuras o sin saber, 0 = VPD del aire.
   float leaf_offset_now() const {
     return this->light().state() == LightState::ON ? this->config_.leaf_offset_c : 0.0f;
@@ -372,7 +372,7 @@ class Room {
   uint32_t leaf_wet_min() const { return this->leaf_wet_min_; }
   Alerts &alerts() { return this->alerts_; }
   const Alerts &alerts() const { return this->alerts_; }
-  // Qué vigila cada aviso del cuarto ahora (GET /alerts, watch): on = configurado y con lectura vigente,
+  // Qué vigila cada aviso de la sala ahora (GET /alerts, watch): on = configurado y con lectura vigente,
   // no_source = configurado sin nada que leer, off = apagado en Ajustes, unavailable = configurado pero no se puede
   // evaluar ahora (reason: no_clock, light_mode o no_night). Lo deciden los mismos helpers que evalúan.
   struct AlertWatch {

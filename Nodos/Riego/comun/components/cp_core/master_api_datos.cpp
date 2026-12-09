@@ -45,7 +45,7 @@ struct ChartCatalogRow {
   std::string key, point, variable, label, unit;
 };
 
-// Claves físicas confirmadas del cuarto. El sufijo temp/rh/co2/lux es el contrato que ya existe;
+// Claves físicas confirmadas de la sala. El sufijo temp/rh/co2/lux es el contrato que ya existe;
 // sin sufijo, sólo una unidad inequívoca asigna magnitud. "%" y el nombre no inventan humedad.
 std::vector<ChartCatalogRow> chart_catalog(Master &master, const std::string &room_id,
                                             const std::map<std::string, std::string> &point_names) {

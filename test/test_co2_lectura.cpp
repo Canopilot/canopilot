@@ -1,6 +1,6 @@
 // El gas se decide con la lectura del sensor de CO2, siempre: aunque el ambiente de CO2 esté apagado o sin objetivo,
 // y con las luces apagadas. Sin sensor, sin lectura vigente o desde el tope duro (2000 ppm), no abre ni en manual; sin
-// sensor de CO2 en el cuarto no se arma la válvula ni un ambiente que suba el CO2.
+// sensor de CO2 en la sala no se arma la válvula ni un ambiente que suba el CO2.
 #include <map>
 #include <string>
 
@@ -51,7 +51,7 @@ RoomConfig sala(bool con_ambiente) {
   return c;
 }
 
-// Un cuarto con la luz prendida y la lectura de CO2 que se pida cada 5 s (NAN = el sensor no manda nada).
+// Una sala con la luz prendida y la lectura de CO2 que se pida cada 5 s (NAN = el sensor no manda nada).
 struct Cuarto {
   Sim sim;
   float ppm;
@@ -90,7 +90,7 @@ TEST_CASE("CO2: con 2500 ppm y el ambiente apagado o sin objetivo, el manual no 
     CHECK(c.sim.room.co2_guard().has(Co2Block::HIGH));
     CHECK(c.sim.room.co2_reading_block(c.sim.ms()).find("tope de 2000 ppm") != std::string::npos);
   }
-  // Control: el mismo cuarto con 800 ppm sí abre a mano.
+  // Control: la misma sala con 800 ppm sí abre a mano.
   RoomConfig control = sala(true);
   control.controllers[0].enabled = false;
   Cuarto ok(control, 800.0f);

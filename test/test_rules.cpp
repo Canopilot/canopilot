@@ -160,9 +160,9 @@ TEST_CASE("reglas: la puerta se abre (binario 0/1 contra 0,5) dispara en cada ap
   CHECK_EQ(disparos, 2);  // abierta al arrancar no cuenta; dos aperturas, sin repetir mientras sigue abierta
 }
 
-// En el cuarto: la puerta con su rol llega a las señales y la regla la ve. La segunda apertura dispara la regla,
+// En la sala: la puerta con su rol llega a las señales y la regla la ve. La segunda apertura dispara la regla,
 // pero un aviso con el mismo texto lo silencia el anti-repetición: por eso acá se cuenta sólo la primera.
-TEST_CASE("reglas: en el cuarto, la puerta con rol dispara la regla al abrirse") {
+TEST_CASE("reglas: en la sala, la puerta con rol dispara la regla al abrirse") {
   Sim sim;
   RoomConfig c;
   c.roles["puerta"] = {"potencia/puerta"};
@@ -729,7 +729,7 @@ TEST_CASE("reglas: SET_TARGET de VPD sin objetivo previo toma la noche de la fas
   CHECK(sim.room.controller_steps()[0].why != ControllerWhy::NO_TARGET);
 }
 
-TEST_CASE("controlador en el cuarto: fuente vencida apaga la salida y avisa") {
+TEST_CASE("controlador en la sala: fuente vencida apaga la salida y avisa") {
   Sim sim;
   RoomConfig c;
   c.roles = {{"deshumidificador", {"potencia1/deshumidificador"}}};
@@ -943,7 +943,7 @@ TEST_CASE("dia del ciclo en la sala: dia 1 = inicio del ciclo; sin ciclo registr
     if (con_ciclo)
       sim.room.phases().add_cycle_entry(CycleEntry{"vege", phase_date(sim.wall().day - 2)});  // hoy es el día 3
     sim.run_until(6 * 24 * H + 30 * M);
-    size_t encendidos = 0;  // acciones ejecutadas: el registro del cuarto, como Sim::when
+    size_t encendidos = 0;  // acciones ejecutadas: el registro de la sala, como Sim::when
     for (const auto &rec : sim.log.records)
       if (rec.kind == cp::LogKind::ACTION && rec.id == "potencia1/extractor" && rec.value == "on")
         encendidos++;

@@ -509,7 +509,7 @@ RoleEffect role_effect(const std::string &role, Variable variable) {
   if (role == "calefactor") return temp ? RoleEffect::RAISES : RoleEffect::NONE;
   // Aire por IR: en T el sentido es el modo (frío o calor). En HR y VPD depende de cuánto condense: no se ofrece.
   if (role == "aire") return temp ? RoleEffect::CHOOSE : RoleEffect::NONE;
-  // Extractor: lleva el cuarto hacia el aire de afuera, que el master no conoce. En CO2 no es salida: es el corte fijo
+  // Extractor: lleva la sala hacia el aire de afuera, que el master no conoce. En CO2 no es salida: es el corte fijo
   // de la inyección (kExhaustRole), y la rama de pulsos nunca prende una salida que baja.
   if (role == kExhaustRole) return temp || rh || vpd ? RoleEffect::CHOOSE : RoleEffect::NONE;
   if (role == "co2_valvula" || role == "co2") return variable == Variable::CO2 ? RoleEffect::RAISES : RoleEffect::NONE;

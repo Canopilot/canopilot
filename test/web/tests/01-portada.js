@@ -88,12 +88,12 @@
       await abrir("estado");
       await until(() => $('.notice.error[role="alert"]') || $$("#app [data-portada]").length > 0, "la portada o su pantalla de error", 8000);
       assert(!$('.notice.error[role="alert"]'), "muestra la pantalla de error en vez de la portada: " + ($('.notice.error[role="alert"]')?.innerText || "").slice(0, 160));
-      assert($("#titulo").textContent === st.room, "no pintó el nombre del cuarto: " + $("#titulo").textContent);
+      assert($("#titulo").textContent === st.room, "no pintó el nombre de la sala: " + $("#titulo").textContent);
       assert(/sin respuesta de phases/.test($("#conexion").textContent), "no marca que phases falta: " + $("#conexion").textContent);
     } finally { window.fetch = f0; await abrir("estado"); }
   });
 
-  await test("portada: el editor guarda selección y orden por cuarto sin tocar vistas", async () => {
+  await test("portada: el editor guarda selección y orden por sala sin tocar vistas", async () => {
     const st = await get("state"), room = st.room || "cuarto";
     const masterAntes = await get("views");
     const prefsKey = "cp-preferencias-web-v1:" + encodeURIComponent(location.origin) + ":" + encodeURIComponent(room);
@@ -128,7 +128,7 @@
         await abrir("ajustes");
         const otra = $(`[data-portada-editor]`, tarjeta("Apariencia"));
         const sensoresOtroCuarto = otra && $(`input[data-portada-visible="sensores"]`, otra);
-        assert(sensoresOtroCuarto && sensoresOtroCuarto.checked, "la selección de un cuarto se filtró al otro");
+        assert(sensoresOtroCuarto && sensoresOtroCuarto.checked, "la selección de una sala se filtró a la otra");
       });
     } finally {
       await enviarPreferencias();
@@ -175,7 +175,7 @@
     assert(document.activeElement === $("#menu"), "al cerrar el foco vuelve al botón");
   });
 
-  await test("cabecera: el nombre de la pantalla pesa más que el del cuarto", async () => {
+  await test("cabecera: el nombre de la pantalla pesa más que el de la sala", async () => {
     await abrir("estado");
     assert(parseFloat(getComputedStyle($("#seccion")).fontSize) > parseFloat(getComputedStyle($("#titulo")).fontSize), "la pantalla debería ser más grande que la marca");
   });

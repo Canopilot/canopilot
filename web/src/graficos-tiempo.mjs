@@ -2,7 +2,7 @@
 // AAAA-MM-DD de la hora del celular: toISOString() es UTC y a las 21:30 de Argentina ya dice mañana.
 const fechaLocal = (d = new Date()) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 
-// Segundos de diferencia entre la hora del master (state.time.local) y UTC: los ejes van en la hora del cuarto, no en la del navegador.
+// Segundos de diferencia entre la hora del master (state.time.local) y UTC: los ejes van en la hora de la sala, no en la del navegador.
 const desfaseLocal = (t) => {
   const m = /^(\d+)-(\d+)-(\d+) (\d+):(\d+)/.exec(t.local || "");
   return m ? Math.round((Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5]) / 1000 - t.epoch) / 900) * 900 : 0;
@@ -40,7 +40,7 @@ function marcasEje(lo, hi, n = 5) {
   for (let k = Math.ceil(lo / paso - 1e-9); k * paso <= hi + paso * 1e-9; k++) out.push(k * paso);
   return out;
 }
-// Horas redondas del cuarto dentro del rango: cada hora (6 h), cada 4 h (24 h) o a la medianoche (7 d).
+// Horas redondas de la sala dentro del rango: cada hora (6 h), cada 4 h (24 h) o a la medianoche (7 d).
 function marcasTiempo(d, off) {
   const paso = d.hours <= 6 ? 3600 : d.hours <= 24 ? 4 * 3600 : 86400, out = [];
   for (let t = Math.ceil((d.from + off) / paso) * paso - off; t <= d.to; t += paso) out.push(t);

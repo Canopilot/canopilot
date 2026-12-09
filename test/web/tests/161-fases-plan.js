@@ -127,7 +127,7 @@
     await clic($$("button", alta).find((b) => b.textContent === "Agregar fase"));
     await until(() => planCard("Flora tardía"), "fase nueva");
     const pedido = llamadas.find((x) => x.path === "phases");
-    assert(pedido && !Object.hasOwn(pedido.body, "advanced"), "agregar una fase no debe cambiar la edición del cuarto");
+    assert(pedido && !Object.hasOwn(pedido.body, "advanced"), "agregar una fase no debe cambiar la edición de la sala");
     const selector = campoPlan("flora", "Siguiente fase");
     assert(selector.value === "secado" && [...selector.options].some((o) => o.value === "Flora tardía"), "se perdió el destino anterior o falta la fase nueva");
     await elegir(selector, "Flora tardía");

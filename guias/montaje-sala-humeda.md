@@ -1,8 +1,8 @@
-**Español** · [English](montaje-cuarto-humedo.en.md)
+**Español** · [English](montaje-sala-humeda.en.md)
 
-# Montaje en un cuarto húmedo
+# Montaje en una sala húmeda
 
-Un cuarto de cultivo tiene humedad alta, agua de riego, condensado y fumigaciones. La electrónica va **seca**: es la
+Una sala de cultivo tiene humedad alta, agua de riego, condensado y fumigaciones. La electrónica va **seca**: es la
 regla del repo ([PINOUT de Clima › Tubo aspirado](../Nodos/Clima/PINOUT.md#tubo-aspirado)). Antes, [00 ·
 Seguridad](../aprender/00-seguridad.md).
 
@@ -25,7 +25,7 @@ Seguridad](../aprender/00-seguridad.md).
   que corre por el cable gotee antes de llegar al prensacables (*drip loop*).
 - **Alivio de tracción:** el tirón lo soporta la caja, no la soldadura ni la bornera
   ([PINOUT de Clima › Materiales](../Nodos/Clima/PINOUT.md#materiales)).
-- **Baja tensión lejos de 220 V.** El DIM, la puerta y los flotantes corren por el cuarto y llegan a borneras con 220 V
+- **Baja tensión lejos de 220 V.** El DIM, la puerta y los flotantes corren por la sala y llegan a borneras con 220 V
   al lado: sin pelos sueltos ([PUESTA-EN-MARCHA §1.7](../docs/PUESTA-EN-MARCHA.md)). Si el cable de la puerta pasa al
   lado de los de 220 V, sumá 100 nF de GPIO35 a GND
   ([Potencia › La puerta](../Nodos/Potencia/README.md#la-puerta-switch-de-microondas)).
@@ -59,7 +59,7 @@ la abertura del sensor de humedad **nunca** se barniza: lo deja inservible
 
 Barnizá **después** de probar el nodo en el banco, y tapá antes lo que no va.
 
-## Los nodos en el cuarto
+## Los nodos en la sala
 
 - **Clima:** adentro del tubo aspirado, con la electrónica seca y el sensor lejos del regulador. Tubo blanco, o gris
   forrado con cinta de aluminio, para que no lo caliente la luz

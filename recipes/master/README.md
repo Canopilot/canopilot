@@ -1,12 +1,12 @@
 **Español** · [English](README.en.md)
 
-# Receta `master` — el master del cuarto
+# Receta `master` — el master de la sala
 
 Archivo: [`../master.yaml`](../master.yaml).
 
 ## Qué hace
 
-Es el cerebro del cuarto:
+Es el cerebro de la sala:
 - descubre los equipos de la red y te deja darlos de alta;
 - corre fases, luces, controladores, reglas y riego;
 - manda las órdenes a los nodos, Shelly y Tasmota;
@@ -59,7 +59,7 @@ Sin SD, borrá el bloque `sd:` de `cp_master` en la receta.
    hora: esa IP va en `master_ip` de `recipes/secrets.yaml`, que leen todas las recetas de nodo.
 2. Entrá a `http://<ip-del-master>/cp/` desde el celular. En una instalación nueva, el usuario es `admin` y la
    contraseña es `canopilot`. Cambiala en Ajustes.
-3. **Ajustes:** nombre del cuarto, Telegram si lo querés y,
+3. **Ajustes:** nombre de la sala, Telegram si lo querés y,
    si hace falta, otra red WiFi. Al guardar la red, el master se reinicia y se conecta a la nueva.
 4. **Equipos:** los nodos ESPHome y los Shelly aparecen solos como nuevos. Los Tasmota no se
    anuncian: agregalos por IP. Tocá cada uno, decile qué es y a qué rol va cada entidad, y dalo de

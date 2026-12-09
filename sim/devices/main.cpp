@@ -566,7 +566,7 @@ class FakeEsphome {
 
   // Un paso por segundo simulado de Ornstein-Uhlenbeck: vuelve a una media con ruido, sin escaparse. La temperatura
   // sigue un día suave (21 °C a las 3, 26 °C a las 15) con ±0,4 °C de ruido; la humedad va al revés que la
-  // temperatura (2 % por grado) con ±2 %. Recortadas a valores de cuarto. Lo que deje /sim/set es el nuevo punto de
+  // temperatura (2 % por grado) con ±2 %. Recortadas a valores de sala. Lo que deje /sim/set es el nuevo punto de
   // partida: la deriva vuelve a la media desde ahí en unos 20-30 min.
   // El CO2 del Clima ronda los 900 ppm con unos ppm de ruido, como un sensor real, haya --deriva o no: un número que
   // no se mueve es, para el guardián del master, un sensor trabado.

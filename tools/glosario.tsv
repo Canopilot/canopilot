@@ -2,10 +2,10 @@
 # Los nombres de entidades del firmware («Valvula CO2», «Rampa luces», «Alarma CO2») NO se
 # traducen: el master los busca por nombre. En inglés van literales, con la traducción entre paréntesis la primera vez.
 Canopilot	Canopilot	nombre del proyecto
-master	master	el ESP32 que decide, uno por cuarto
+master	master	el ESP32 que decide, uno por sala
 nodo	node
 equipo	device	cualquier cosa que el master maneja o lee
-cuarto	room	el espacio de cultivo
+sala	room	el espacio de cultivo
 carpa	tent
 Estado	Status	pantalla
 Equipos	Devices	pantalla

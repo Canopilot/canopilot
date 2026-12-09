@@ -12,7 +12,7 @@ struct ConfigurationCatalog {
   std::set<std::string> sensors;
   std::set<std::string> outputs;
   std::map<std::string, std::set<std::string>> role_outputs;  // rol -> salidas confirmadas de ese rol (para `keys`)
-  std::map<std::string, std::vector<std::string>> output_groups;  // título -> salidas Otro confirmadas del cuarto
+  std::map<std::string, std::vector<std::string>> output_groups;  // título -> salidas Otro confirmadas de la sala
   std::set<std::string> dimmable_outputs;
   std::set<std::string> climate_outputs;
   std::map<std::string, std::set<Variable>> points;

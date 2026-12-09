@@ -2,7 +2,7 @@
 
 # Nodo POTENCIA
 
-**Qué te deja hacer:** que el master prenda y apague los equipos del cuarto: el deshumidificador, el calefactor, el
+**Qué te deja hacer:** que el master prenda y apague los equipos de la sala: el deshumidificador, el calefactor, el
 extractor, las luces con su DIM y la válvula de CO₂. Es el nodo de controlar la humedad, la temperatura, las luces y
 el CO₂. Recorridos: [Controlar la humedad](../../guias/recorrido-humedad.md),
 [Controlar la temperatura](../../guias/recorrido-temperatura.md), [Manejar las luces](../../guias/recorrido-luces.md) y
@@ -15,8 +15,8 @@ La lista completa, en [Armar el tablero › Lista de materiales](../../guias/arm
 qué buscar de cada pieza, en [Qué comprar](../../guias/que-comprar.md).
 
 ESP32 WROOM-32 (devkit de 38 o 30 pines, `esp32dev`) con un módulo de 8 relés y uno de 4 (12 salidas). Maneja las cargas
-del cuarto: lámparas, dim de las luces, extracción, deshumidificador, ventilación, la válvula de CO₂, calefacción,
-humidificación y dos salidas libres. Además lee una entrada: la puerta del cuarto.
+de la sala: lámparas, dim de las luces, extracción, deshumidificador, ventilación, la válvula de CO₂, calefacción,
+humidificación y dos salidas libres. Además lee una entrada: la puerta de la sala.
 
 - **Web del nodo:** [web.html](web.html), pinout interactivo, cableado, grabado y banco. Se abre sola, sin internet.
 - Receta: [`potencia.yaml`](potencia.yaml) (esta carpeta). Sus `!include` apuntan a `comun/packages/`.
@@ -42,7 +42,7 @@ Todos los relés tienen **Salida N**: CH1–CH12 en WROOM, CH1–CH8 en la 8DI-8
 
 **Puerto de la válvula CO2** es un select persistente en la web del nodo, **CH7** de fábrica. Admite cualquier canal. Primero cierra la válvula y luego fuerza OFF y reserva el nuevo canal. Si falla la escritura I²C, conserva el puerto anterior. La **Salida N** reservada sigue visible por compatibilidad, informa OFF y rechaza órdenes comunes y del respaldo: sólo **Valvula CO2** maneja ese relé. El cambio borra los pedidos comunes pendientes de ambos puertos.
 
-**Las protecciones siguen al rol.** En la web del master, con el sensor de CO₂ del cuarto ya dado de alta (sin él, el master no la asigna), le ponés «Válvula de CO₂» a la **Salida N** donde está cableada la válvula; el master le pide al nodo el puerto CHN y, cuando el nodo lo confirma, manda y lee la válvula por **Valvula CO2**. Hasta entonces no abre: el master rechaza cualquier ON, manual o del control, y cerrar sale por **Valvula CO2**. Un **Valvula CO2** atado aparte sin rol es la misma válvula: no se guarda.
+**Las protecciones siguen al rol.** En la web del master, con el sensor de CO₂ de la sala ya dado de alta (sin él, el master no la asigna), le ponés «Válvula de CO₂» a la **Salida N** donde está cableada la válvula; el master le pide al nodo el puerto CHN y, cuando el nodo lo confirma, manda y lee la válvula por **Valvula CO2**. Hasta entonces no abre: el master rechaza cualquier ON, manual o del control, y cerrar sale por **Valvula CO2**. Un **Valvula CO2** atado aparte sin rol es la misma válvula: no se guarda.
 
 **Valvula CO2** conserva el pulso máximo («CO2 pulso máximo», 30 s de fábrica, ajustable 1–600 s), el tope por hora (120 s de fábrica, ajustable 1–3600 s), la reserva en flash antes de abrir y la espera de 15 min tras reiniciar con un pulso inconcluso. Cambiar de puerto no borra la dosis. En WROOM conserva **Puerta corta CO2**. El S3 conserva sus topes de pulso/dosis; esa receta no tiene configuradas entradas de puerta. Una escritura S3 fallida no confirma apertura/cierre; un cierre fallido se reintenta cada segundo y el OTA hace tres intentos inmediatos.
 
@@ -60,7 +60,7 @@ En S3, CH1–CH8 corresponden a los bits 0–7 del PCA9554. CH1 es libre: el DIM
 
 | GPIO | Entrada | Lectura |
 |---|---|---|
-| 35 | puerta del cuarto: switch de puerta de microondas (1 kΩ a 3,3 V obligatorio) | ver [La puerta](#la-puerta-switch-de-microondas) |
+| 35 | puerta de la sala: switch de puerta de microondas (1 kΩ a 3,3 V obligatorio) | ver [La puerta](#la-puerta-switch-de-microondas) |
 
 ## La puerta: switch de microondas
 

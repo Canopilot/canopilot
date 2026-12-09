@@ -1,4 +1,4 @@
-// Sensores virtuales: una cuenta (promedio, mínimo, máximo o diferencia) entre puntos que ya existen. El cuarto
+// Sensores virtuales: una cuenta (promedio, mínimo, máximo o diferencia) entre puntos que ya existen. La sala
 // los publica como cualquier sensor: `<id>/temp`, `<id>/rh`, `<id>/co2` y `<id>/lux`, de las variables que
 // tengan sus puntos. VPD sale de temp y rh del virtual, como en cualquier punto; en un min, máx o diff, sale del
 // VPD de cada miembro (con su T y su HR) y la operación va sobre esos VPD.

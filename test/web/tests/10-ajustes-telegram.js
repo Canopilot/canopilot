@@ -1,4 +1,4 @@
-// Ajustes y Telegram: cuartos, avisos, WiFi, MQTT, tema y guardado.
+// Ajustes y Telegram: salas, avisos, WiFi, MQTT, tema y guardado.
 
   await test("ajustes: al final dice la versión que trae /state", async () => {
     await abrir("ajustes");
@@ -80,8 +80,8 @@
   // ---- Ajustes sin lo que no aplica ----
   const hayEtiqueta = (raiz, t) => $$("label", raiz).some((l) => l.textContent === t && visible(l));
   // El modo de las luces se elige sólo en Luces: Ajustes lo dice y sigue lo guardado. Para ver el modo sensor,
-  // el GET del cuarto dice «sensor» sin tocar el master. La sección se abre para que visible() la vea.
-  const cuartoAbierto = () => { const c = tarjeta("Cuarto"); if (c) c.open = true; return c; };
+  // el GET de la sala dice «sensor» sin tocar el master. La sección se abre para que visible() la vea.
+  const cuartoAbierto = () => { const c = tarjeta("Sala"); if (c) c.open = true; return c; };
   const conCuartoSensor = async (fn) => {
     const real = await get("room"), f0 = window.fetch;
     window.fetch = (u, o) => String(u).endsWith("/cp/api/room") && !o?.method
@@ -97,7 +97,7 @@
     assert($("a[href='#luces']", texto), "falta el enlace a Luces");
   });
 
-  await test("ajustes: los lux no están en Cuarto, ni con sensor: se editan en Luces", async () => {
+  await test("ajustes: los lux no están en Sala, ni con sensor: se editan en Luces", async () => {
     await abrir("ajustes");
     const cuarto = cuartoAbierto();
     assert(campo(cuarto, "Nombre") && !hayEtiqueta(cuarto, "Prende con lux ≥") && !hayEtiqueta(cuarto, "Apaga con lux ≤"), "Ajustes muestra los lux con las luces por horario");
@@ -106,7 +106,7 @@
     });
   });
 
-  await test("ajustes: el cuarto manda los lux de una lectura fresca, no los de la carga de la página", async () => {
+  await test("ajustes: la sala manda los lux de una lectura fresca, no los de la carga de la página", async () => {
     await abrir("ajustes");
     const cuarto = cuartoAbierto(), nombre = campo(cuarto, "Nombre"), f0 = window.fetch, posts = [];
     const fresco = {...(await get("room")), on_lux: 450, off_lux: 120};
@@ -124,7 +124,7 @@
     } finally { window.fetch = f0; pendiente = null; }
   });
 
-  await test("ajustes: si la lectura fresca del cuarto falla, no guarda y muestra el error", async () => {
+  await test("ajustes: si la lectura fresca de la sala falla, no guarda y muestra el error", async () => {
     await abrir("ajustes");
     const cuarto = cuartoAbierto(), nombre = campo(cuarto, "Nombre"), f0 = window.fetch, posts = [];
     window.fetch = (u, o) => {
@@ -139,14 +139,14 @@
       await until(() => $("#app .barra-guardar .error-guardar"), "el error en la barra de guardar");
       const caja = $("#app .barra-guardar .error-guardar");
       assert(/sin lectura de prueba/.test(caja.textContent), "no muestra el error de la lectura: " + caja.textContent);
-      assert(posts.length === 0, "guardó el cuarto sin lectura fresca: " + posts.length + " POST");
+      assert(posts.length === 0, "guardó la sala sin lectura fresca: " + posts.length + " POST");
     } finally { window.fetch = f0; pendiente = null; }
   });
 
-  await test("ajustes: el resumen de Cuarto dice el nombre y quién manda las luces, y sigue lo que se edita", async () => {
+  await test("ajustes: el resumen de Sala dice el nombre y quién manda las luces, y sigue lo que se edita", async () => {
     const room = await get("room");
     await abrir("ajustes");
-    const cuarto = await until(() => tarjeta("Cuarto"), "la sección Cuarto");
+    const cuarto = await until(() => tarjeta("Sala"), "la sección Sala");
     const resumen = () => $(".fila-sub", $(":scope > summary", cuarto))?.textContent;
     assert(resumen() === room.id + " · " + (room.light_mode === "sensor" ? "Luces por sensor" : "Luces por horario"), "resumen inicial: " + resumen());
     const nombre = campo(cuarto, "Nombre"), luces = room.light_mode === "sensor" ? "Luces por sensor" : "Luces por horario";
@@ -369,7 +369,7 @@
     });
   });
 
-  await test("ajustes cuarto conserva prime_s al guardar solo el cuarto", async () => {
+  await test("ajustes sala conserva prime_s al guardar solo la sala", async () => {
     const original = await get("room");
     const prime = original.prime_s.map((_, i) => [17, 23][i] ?? 0);
     try {
@@ -384,14 +384,14 @@
       };
       try {
         await abrir("ajustes");
-        const cuarto = tarjeta("Cuarto");
-        assert(cuarto, "no se encontró la tarjeta Cuarto");
+        const cuarto = tarjeta("Sala");
+        assert(cuarto, "no se encontró la tarjeta Sala");
         await escribir(campo(cuarto, "Nombre"), original.id + " prueba");
         const guardar = guardarPantalla();
         assert(guardar && !guardar.disabled, "no se encontró Guardar cambios habilitado");
         await clic(guardar);
-        await until(() => body !== null, "POST de Guardar Cuarto");
-        assert(body.prime_s === undefined, "Guardar Cuarto no debe mandar prime_s (el API conserva el guardado): " + JSON.stringify(body));
+        await until(() => body !== null, "POST de Guardar Sala");
+        assert(body.prime_s === undefined, "Guardar Sala no debe mandar prime_s (el API conserva el guardado): " + JSON.stringify(body));
         await until(async () => JSON.stringify((await get("room")).prime_s) === JSON.stringify(prime), "prime_s conservado por el API");
       } finally { window.fetch = f0; }
     } finally {
@@ -560,8 +560,8 @@
     }, "ajustes");
   });
 
-  await test("ajustes: secciones Cuarto, Apariencia, Avisos, Historial, Integraciones, Respaldo y Acceso; el historial sólo avisa si falla", async () => {
-    const lista = ["Cuarto", "Apariencia", "Avisos", "Historial", "Integraciones", "Respaldo", "Acceso"];
+  await test("ajustes: secciones Sala, Apariencia, Avisos, Historial, Integraciones, Respaldo y Acceso; el historial sólo avisa si falla", async () => {
+    const lista = ["Sala", "Apariencia", "Avisos", "Historial", "Integraciones", "Respaldo", "Acceso"];
     const marcaHistorial = () => $(":scope > summary .marca-problema", tarjeta("Historial"));
     await conEstado((fx) => { fx.storage = {kind: "disk", ok: true, last_error: null}; }, async () => {
       const t = $$("#app > .lista > .card h2").map((x) => x.textContent).filter((x) => lista.includes(x));
@@ -695,11 +695,11 @@
     assert(s.alert_repeat_min === antes.alert_repeat_min && s.signal_max_age_s === antes.signal_max_age_s, "un valor inválido cambió el master: " + JSON.stringify(s));
   });
 
-  await test("ajustes: la barra guarda Cuarto e Integraciones y refresca MQTT sin reemplazar los campos", async () => {
+  await test("ajustes: la barra guarda Sala e Integraciones y refresca MQTT sin reemplazar los campos", async () => {
     const antes = await get("settings"), cuartoAntes = await get("room");
     try {
       await abrir("ajustes");
-      const cuarto = tarjeta("Cuarto"), zb = tarjeta("Integraciones");
+      const cuarto = tarjeta("Sala"), zb = tarjeta("Integraciones");
       await habilitarMqttParaTest(zb);
       const nombre = campo(cuarto, "Nombre"), original = nombre.value;
       await escribir(nombre, "cuarto_editado");
@@ -708,8 +708,8 @@
       await clic(guardarPantalla());
       await until(async () => (await get("settings")).mqtt_host === "broker.local", "que guarde el broker");
       await until(() => /Sin conexión con el broker/.test(tarjeta("Integraciones").innerText), "que Integraciones muestre el estado nuevo sin recargar");
-      assert(nombre.isConnected && nombre.value === "cuarto_editado", "Guardar de Zigbee2MQTT borró la edición de Cuarto: " + (nombre.isConnected ? nombre.value : "(se redibujó la pantalla)"));
-      assert($(".sin-guardar", cuarto).hidden && (await get("room")).id === "cuarto_editado", "la barra no guardó Cuarto");
+      assert(nombre.isConnected && nombre.value === "cuarto_editado", "Guardar de Zigbee2MQTT borró la edición de Sala: " + (nombre.isConnected ? nombre.value : "(se redibujó la pantalla)"));
+      assert($(".sin-guardar", cuarto).hidden && (await get("room")).id === "cuarto_editado", "la barra no guardó Sala");
       assert($(".sin-guardar", tarjeta("Integraciones")).hidden, "el aviso de Integraciones sigue encendido después de guardarla");
       await escribir(nombre, original);
       pendiente = null;
@@ -776,8 +776,8 @@
 
   await test("ajustes: cada tarjeta con Guardar avisa sus cambios sin guardar (lux, token, WiFi, Integraciones, acceso)", async () => {
     await conEstado((fx) => { fx.wifi = true; }, async () => {
-      const cu = tarjeta("Cuarto"), av = tarjeta("Avisos"), wf = tarjeta("WiFi del master"), ac = tarjeta("Acceso"), ig = tarjeta("Integraciones");
-      for (const [nombre, card] of [["Cuarto", cu], ["Avisos", av], ["WiFi del master", wf], ["Acceso", ac]]) assert(card, "no está la tarjeta " + nombre);
+      const cu = tarjeta("Sala"), av = tarjeta("Avisos"), wf = tarjeta("WiFi del master"), ac = tarjeta("Acceso"), ig = tarjeta("Integraciones");
+      for (const [nombre, card] of [["Sala", cu], ["Avisos", av], ["WiFi del master", wf], ["Acceso", ac]]) assert(card, "no está la tarjeta " + nombre);
       const campoDe = (card, etiqueta) => { const el = campo(card, etiqueta); assert(el, "no está el campo «" + etiqueta + "»"); return el; };
       const ida = async (card, nombre, el, nuevo) => {
         assert(card && $(".sin-guardar", card) && $(".sin-guardar", card).hidden, nombre + ": falta el aviso o arranca encendido");
@@ -789,9 +789,9 @@
       };
       const nombreCu = campoDe(cu, "Nombre"), nombreOriginal = nombreCu.value;
       await escribir(nombreCu, "Carpa 9");
-      assert(!$(".sin-guardar", cu).hidden, "el cuarto no avisa el nombre");
+      assert(!$(".sin-guardar", cu).hidden, "la sala no avisa el nombre");
       await escribir(nombreCu, nombreOriginal);
-      assert($(".sin-guardar", cu).hidden, "volver al nombre guardado no limpia el aviso del cuarto");
+      assert($(".sin-guardar", cu).hidden, "volver al nombre guardado no limpia el aviso de la sala");
       await ida(av, "token", campoDe(av, "Token del bot"), "123456:XYZ");
       await ida(wf, "WiFi", campoDe(wf, "Red"), "red-prueba");
       await ida(ac, "acceso", campoDe(ac, "Contraseña"), "clave-prueba");
@@ -800,19 +800,19 @@
     }, "ajustes");
   });
 
-  await test("ajustes: guardar la tarjeta del cuarto limpia su aviso sin guardar y conserva lo escrito", async () => {
+  await test("ajustes: guardar la tarjeta de la sala limpia su aviso sin guardar y conserva lo escrito", async () => {
     await abrir("ajustes");
-    const cu = tarjeta("Cuarto");
-    assert(cu, "no está la tarjeta Cuarto");
+    const cu = tarjeta("Sala");
+    assert(cu, "no está la tarjeta Sala");
     const nombre = campo(cu, "Nombre");
-    assert(nombre, "no está el campo Nombre del cuarto");
+    assert(nombre, "no está el campo Nombre de la sala");
     const orig = nombre.value, nuevo = orig + " prueba";
     await escribir(nombre, nuevo);
-    assert($(".sin-guardar", cu) && !$(".sin-guardar", cu).hidden, "el cuarto no avisa el cambio");
+    assert($(".sin-guardar", cu) && !$(".sin-guardar", cu).hidden, "la sala no avisa el cambio");
     await clic(guardarPantalla());
     await sleep(500);
-    assert(nombre.isConnected && nombre.value === nuevo, "guardar el cuarto perdió lo escrito");
-    assert($(".sin-guardar", cu).hidden, "guardado el cuarto, el aviso sigue encendido");
+    assert(nombre.isConnected && nombre.value === nuevo, "guardar la sala perdió lo escrito");
+    assert($(".sin-guardar", cu).hidden, "guardado la sala, el aviso sigue encendido");
     await escribir(nombre, orig);
     await clic(guardarPantalla());
     await sleep(500);
@@ -821,8 +821,8 @@
 
   await test("ajustes-flight-red: POST con A responde después de editar B y mantiene borrador y aviso de salida", async () => {
     await abrir("ajustes");
-    const roomOriginal = await get("room"), cu = tarjeta("Cuarto"), nombre = campo(cu, "Nombre");
-    assert(cu && nombre, "no está el campo Nombre del cuarto");
+    const roomOriginal = await get("room"), cu = tarjeta("Sala"), nombre = campo(cu, "Nombre");
+    assert(cu && nombre, "no está el campo Nombre de la sala");
     const A = roomOriginal.id + "_A", B = roomOriginal.id + "_B";
     const f0 = window.fetch;
     let liberar, bodyAntesRespuesta = null, respuestaRealizada = false;
@@ -841,7 +841,7 @@
     try {
       await escribir(nombre, A);
       const boton = guardarPantalla();
-      assert(boton, "no está Guardar en Cuarto");
+      assert(boton, "no está Guardar en Sala");
       // El «Guardado» de la cabecera reemplaza al anterior: se espera un globo nuevo, no uno más.
       const toastsAntes = new Set($$(".toast"));
       boton.click();
@@ -871,8 +871,8 @@
 
   await test("ajustes-flight-reject: POST rechazado mantiene el borrador y el aviso", async () => {
     await abrir("ajustes");
-    const cu = tarjeta("Cuarto"), nombre = campo(cu, "Nombre"), f0 = window.fetch;
-    assert(cu && nombre, "no está el campo Nombre del cuarto");
+    const cu = tarjeta("Sala"), nombre = campo(cu, "Nombre"), f0 = window.fetch;
+    assert(cu && nombre, "no está el campo Nombre de la sala");
     window.fetch = (u, o = {}) => String(u).endsWith("/cp/api/room") && o.method === "POST"
       ? Promise.resolve(new Response('{"error":"rechazo de prueba"}', {status: 400, headers: {"Content-Type": "application/json"}}))
       : f0(u, o);
@@ -880,7 +880,7 @@
       const borrador = nombre.value + "_rechazo";
       await escribir(nombre, borrador);
       const boton = guardarPantalla();
-      assert(boton, "no está Guardar en Cuarto");
+      assert(boton, "no está Guardar en Sala");
       boton.click();
       await until(() => $$(".toast").some((t) => t.textContent === "rechazo de prueba"), "el error de POST");
       assert(nombre.value === borrador && !$(".sin-guardar", cu).hidden,
@@ -1237,7 +1237,7 @@
 
   await test("diseño C: barra de Ajustes captura sólo secciones sucias y conserva el lote A aunque se edite B", () => conDiseno(async (fx) => {
     await abrir("ajustes");
-    const nombre = campo(tarjeta("Cuarto"), "Nombre"), token = campo(tarjeta("Avisos"), "Token del bot");
+    const nombre = campo(tarjeta("Sala"), "Nombre"), token = campo(tarjeta("Avisos"), "Token del bot");
     await escribir(nombre, "cuarto A"); await escribir(token, "token A");
     let liberar;
     fx.interceptar = (path) => path === "room" ? new Promise((r) => { liberar = () => r(fx.json({ok: true})); }) : null;
@@ -1247,12 +1247,12 @@
     assert(fx.llamadas[0].path === "room" && fx.llamadas[1].body.telegram_token === "token A", "el lote incorporó B o cambió de orden");
     assert(!fx.llamadas.some((p) => Object.hasOwn(p.body, "mqtt_host") || Object.hasOwn(p.body, "web_password")), "guardó secciones limpias");
     assert(token.value === "token B" && !$(".sin-guardar", tarjeta("Avisos")).hidden && !$(".barra-guardar").hidden, "el lote limpió B");
-    assert($(".sin-guardar", tarjeta("Cuarto")).hidden, "Cuarto no quedó aceptado");
+    assert($(".sin-guardar", tarjeta("Sala")).hidden, "Sala no quedó aceptado");
   }));
 
   await test("diseño C: un rechazo conserva cambios y permite reintentar desde la barra", () => conDiseno(async (fx) => {
     await abrir("ajustes");
-    const input = campo(tarjeta("Cuarto"), "Nombre"); await escribir(input, "pendiente");
+    const input = campo(tarjeta("Sala"), "Nombre"); await escribir(input, "pendiente");
     fx.interceptar = () => fx.json({error: "Rechazo de diseño"}, 400);
     await clic(guardarPantalla());
     assert(!$(".barra-guardar").hidden && !guardarPantalla().disabled && input.value === "pendiente", "el rechazo limpió o bloqueó el borrador");
@@ -1265,7 +1265,7 @@
     await abrir("ajustes", true);
     const secciones = $$("#app > .lista > details.ajustes-seccion");
     const titulos = secciones.map((d) => $("h2", d).textContent);
-    assert(titulos.join("|") === "Cuarto|Apariencia|Avisos|Historial|Integraciones|Respaldo|Diagnóstico|Acceso", "secciones incorrectas: " + titulos.join("|"));
+    assert(titulos.join("|") === "Sala|Apariencia|Avisos|Historial|Integraciones|Respaldo|Diagnóstico|Acceso", "secciones incorrectas: " + titulos.join("|"));
     assert(secciones.every((d) => !d.open && !$("details.ajustes-seccion", d)), "hay secciones abiertas o anidadas");
     const integraciones = tarjeta("Integraciones"); await clic($(":scope > summary", integraciones));
     assert(integraciones.open && !visible(campo(integraciones, "Broker (host o IP)")), "MQTT muestra los campos apagado");

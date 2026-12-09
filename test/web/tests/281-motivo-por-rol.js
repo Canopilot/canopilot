@@ -23,7 +23,7 @@
     try {
       assert(co2 && co2.disabled, "la válvula se puede elegir aunque el master dice que falta el sensor de CO₂");
       assert(alim && alim.disabled, "Alimentación se puede elegir aunque el master dice que falta el sensor de luz");
-      assert(/Falta un sensor de CO₂ en el cuarto/.test(card.textContent), "falta el motivo del CO₂");
+      assert(/Falta un sensor de CO₂ en la sala/.test(card.textContent), "falta el motivo del CO₂");
     } finally { card.remove(); }
   });
 

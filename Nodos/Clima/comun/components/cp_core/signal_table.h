@@ -32,7 +32,7 @@ std::string signal_key(const std::string &point, Variable variable);
 // /temp, /rh, /co2 o /lux (o no tiene punto). /vpd no crea otro punto: es una señal derivada.
 bool split_signal_key(const std::string &key, std::string &point, Variable &variable);
 
-// Rangos plausibles de una lectura de sensor en un cuarto. Un dato fuera de ellos es imposible (un sensor
+// Rangos plausibles de una lectura de sensor en una sala. Un dato fuera de ellos es imposible (un sensor
 // colgado da -40 °C, HR 0 % o CO2 0 ppm). HR va en (0, 100]: el 0 exacto no es lectura válida; el 100 % sí,
 // porque el aire saturado es real.
 constexpr float kTempMinC = -10.0f;
@@ -49,7 +49,7 @@ class SignalTable {
  public:
   explicit SignalTable(uint32_t max_age_ms = kDefaultSignalMaxAgeMs) : max_age_ms_(max_age_ms) {}
   void set_max_age(uint32_t max_age_ms) { this->max_age_ms_ = max_age_ms; }
-  // Definiciones de los virtuales del cuarto. Un virtual min/máx/diff tiene su VPD por miembro (cada punto con su
+  // Definiciones de los virtuales de la sala. Un virtual min/máx/diff tiene su VPD por miembro (cada punto con su
   // T y su HR) y la operación sobre esos VPD; el promedio sale de su T y su HR, como antes. Uno sin temperatura
   // (un máximo de lux) no publica VPD.
   void set_virtuals(std::vector<VirtualDef> defs);

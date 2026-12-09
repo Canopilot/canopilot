@@ -4,7 +4,7 @@ await test("luces: 0 h no usa la hora, el nivel vacio no queda al medio y la ram
     const datos = {
       phases: {active: "secado", scheduled: null, phases: [fase("secado", 0, "08:00"), fase("vege", 1080, "06:00")]},
       room: {id: "cuarto", light_mode: "schedule", on_lux: 300, off_lux: 100, leaf_offset: 0},
-      state: {room: "Cuarto", time: {valid: true, local: "2026-11-05 12:00:00", epoch: 1}, phase: "secado", light: {state: "off"}, outputs: [], sensors: [], controllers: []},
+      state: {room: "Sala", time: {valid: true, local: "2026-11-05 12:00:00", epoch: 1}, phase: "secado", light: {state: "off"}, outputs: [], sensors: [], controllers: []},
       devices: {devices: [{id: "pot", status: "ok", driver: "esphome", settings: [
         {entity: "switch/Escalonar lamparas", name: "Escalonar lámparas", kind: "switch", value: 1},
         {entity: "number/Espera entre lamparas", name: "Espera entre lámparas", kind: "number", value: 60, min: 0.5, max: 120, unit: "s"},

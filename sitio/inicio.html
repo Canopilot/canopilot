@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Canopilot: tu cuarto de cultivo, en piloto automático</title>
-<meta name="description" content="Controlador libre para cuartos de cultivo indoor: nodos ESP32 que miden y prenden, un master que decide. Todo en tu red, sin nube y de código abierto. Probalo en vivo con un cuarto simulado.">
+<title>Canopilot: tu sala de cultivo, en piloto automático</title>
+<meta name="description" content="Controlador libre para salas de cultivo indoor: nodos ESP32 que miden y prenden, un master que decide. Todo en tu red, sin nube y de código abierto. Probalo en vivo con una sala simulada.">
 <link rel="alternate" type="text/markdown" href="{{sitio}}llms.txt" hreflang="es">
 <link rel="alternate" type="text/markdown" href="{{sitio}}llms.en.txt" hreflang="en">
 <link rel="canonical" href="{{sitio}}">
-<meta property="og:title" content="Canopilot: tu cuarto de cultivo, en piloto automático">
-<meta property="og:description" content="Controlador libre para cuartos de cultivo indoor: nodos ESP32 que miden y prenden, un master que decide. Todo en tu red, sin nube y de código abierto.">
+<meta property="og:title" content="Canopilot: tu sala de cultivo, en piloto automático">
+<meta property="og:description" content="Controlador libre para salas de cultivo indoor: nodos ESP32 que miden y prenden, un master que decide. Todo en tu red, sin nube y de código abierto.">
 <meta property="og:url" content="{{sitio}}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_AR">
 <meta property="og:image" content="{{sitio}}canopilot.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="Canopilot: tu cuarto de cultivo, en piloto automático. Your grow room, on autopilot.">
+<meta property="og:image:alt" content="Canopilot: tu sala de cultivo, en piloto automático. Your grow room, on autopilot.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0F1A2C">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
@@ -25,7 +25,7 @@
 <link rel="preload" href="fuentes/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 // El idioma y el tema antes de pintar, con la misma preferencia que las guías (cp-web:idioma, cp-web:tema); sin tema
-// elegido, el del sistema. En el claro, el cuarto de arriba es de noche y el resto de la página, de día; en el oscuro,
+// elegido, el del sistema. En el claro, la sala de arriba es de noche y el resto de la página, de día; en el oscuro,
 // toda la página es de noche.
 (function () {
   var i = null, t = null;
@@ -48,7 +48,7 @@
   --f-tit:"Bricolage",system-ui,sans-serif; --f:"Atkinson",system-ui,sans-serif; --f-num:"Atkinson Mono",ui-monospace,monospace;
   --ancho:1180px; --r:14px;
 }
-/* Tema oscuro: las secciones de día pasan a la noche del cuarto de arriba. */
+/* Tema oscuro: las secciones de día pasan a la noche de la sala de arriba. */
 :root[data-theme="dark"]{
   color-scheme:dark;
   --dia:#0F1A2C; --papel:#172540; --tinta:#E6ECF5; --suave:#9AA8BF; --linea:#2C3D5E; --rocio:#183A36;
@@ -100,10 +100,10 @@ code{font:500 .92em var(--f-num);background:var(--rocio);padding:1px 6px;border-
 .barra .tema{display:grid;place-items:center;width:36px;height:36px;padding:0;color:var(--s-noche);background:none;border:1px solid #33456A;border-radius:999px;cursor:pointer}
 .barra .tema:hover{color:var(--t-noche);border-color:var(--s-noche)}
 
-/* ── hero: el cuarto de noche ───────── */
+/* ── hero: la sala de noche ───────── */
 .heroe{background:radial-gradient(1100px 700px at 72% 38%,var(--noche2),var(--noche) 70%);color:var(--t-noche);padding:150px 0 0;overflow:hidden;position:relative}
 .heroe>.envase{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:center}
-/* El cuarto sangra a la derecha hasta 90 px, sólo lo que deja libre el margen: la lectura l4 no se corta. */
+/* La sala sangra a la derecha hasta 90 px, sólo lo que deja libre el margen: la lectura l4 no se corta. */
 @media (min-width:901px){.cuarto{margin-right:calc(-1 * clamp(0px, (100vw - var(--ancho)) / 2 - 12px, 90px))}}
 .heroe h1{font-size:clamp(46px,6.2vw,88px);font-weight:720;letter-spacing:-.028em;line-height:.98;max-width:10ch}
 .heroe .bajada{font-size:21px;line-height:1.55;color:var(--s-noche);max-width:34ch;margin-top:26px}
@@ -459,7 +459,7 @@ dialog.grabar details.otra .opciones{margin-top:8px}
 @media(max-width:900px){.ejemplo{grid-template-columns:1fr}.ejemplo img{max-width:240px}}
 /* En PC, la portada se escala con --z (zoom: los tamaños están en px y los escala juntos). encajarPortada() la ajusta para que
    la barra del día entre justo en la primera pantalla; .88 es el respaldo sin JS. El ancho, los márgenes y el aire de arriba se
-   compensan para que quede alineada con la barra y el resto de la página; la columna del cuarto se achica con la misma escala. */
+   compensan para que quede alineada con la barra y el resto de la página; la columna de la sala se achica con la misma escala. */
 @media(min-width:901px){.heroe{--z:.88;zoom:var(--z);padding-top:calc(94px / var(--z))}.heroe .envase{max-width:calc(var(--ancho) / var(--z));padding:0 calc(28px / var(--z))}.heroe>.envase{grid-template-columns:minmax(0,1fr) minmax(0,calc((100% - 24px) * 7 / 12 * var(--z)))}}
 </style>
 </head>
@@ -489,7 +489,7 @@ dialog.grabar details.otra .opciones{margin-top:8px}
 <section class="heroe" aria-labelledby="titulo">
   <div class="envase">
     <div>
-      <h1 id="titulo"><span lang="es">Tu cuarto de cultivo, en piloto automático.</span><span lang="en">Your grow room, on autopilot.</span></h1>
+      <h1 id="titulo"><span lang="es">Tu sala de cultivo, en piloto automático.</span><span lang="en">Your grow room, on autopilot.</span></h1>
       <p class="bajada"><span lang="es">Decidís qué querés en cada etapa, de día y de noche. Canopilot <strong>controla la luz, el clima y el riego</strong> para mantenerlo, y te anota por qué lo hizo.</span><span lang="en">You decide what you want at each stage, day and night. Canopilot <strong>controls the lights, climate and watering</strong> to keep it there, and writes down why it did each thing.</span></p>
       <p class="prueba-aire"><span lang="es">El termostato del aire mide junto al equipo. Canopilot ajusta la consigna según la temperatura de las plantas.</span><span lang="en">Your AC’s thermostat measures at the unit. Canopilot adjusts the AC setpoint using readings near the plants.</span></p>
       <div class="acciones">
@@ -498,7 +498,7 @@ dialog.grabar details.otra .opciones{margin-top:8px}
       </div>
       <p class="chico"><span class="beta">Beta {{version}}</span><span lang="es">Proyecto libre para armar vos mismo: no se vende nada. Código abierto, todo local, sin nube ni cuentas.</span><span lang="en">A free, build-it-yourself project: nothing is for sale. Open source, fully local, no cloud and no accounts.</span></p>
     </div>
-    <div class="cuarto" id="cuarto" role="img" aria-label="Un cuarto de cultivo visto en corte: lámpara, plantas, extractor, deshumidificador, garrafa de CO₂ y un nodo Clima que mide. La lámpara sigue un día de 18 horas de luz." data-aria-en="A grow room seen in cutaway: lamp, plants, exhaust fan, dehumidifier, CO₂ cylinder and a Climate sensor taking readings. The lamp follows an 18-hour day.">
+    <div class="cuarto" id="cuarto" role="img" aria-label="Una sala de cultivo vista en corte: lámpara, plantas, extractor, deshumidificador, garrafa de CO₂ y un nodo Clima que mide. La lámpara sigue un día de 18 horas de luz." data-aria-en="A grow room seen in cutaway: lamp, plants, exhaust fan, dehumidifier, CO₂ cylinder and a Climate sensor taking readings. The lamp follows an 18-hour day.">
       <!--CUARTO-->
       <div class="lectura l1"><small><span lang="es">Temperatura</span><span lang="en">Temperature</span></small><b class="num" data-l="t">25,6<i>°C</i></b></div>
       <div class="lectura l2"><small><span lang="es">Humedad</span><span lang="en">Humidity</span></small><b class="num" data-l="hr">61<i>%</i></b></div>
@@ -554,7 +554,7 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
   <div class="envase">
     <div class="intro">
       <h2 id="muestra-t"><span lang="es">Mirá cómo decide.</span><span lang="en">Watch it decide.</span></h2>
-      <p><span lang="es">Es la web real del master, manejando un cuarto inventado. Provocá algo y mirá qué hace y por qué. Nada se guarda.</span><span lang="en">This is the master's real web app, running a made-up room. Stir something up and see what it does and why. Nothing is saved.</span></p>
+      <p><span lang="es">Es la web real del master, manejando una sala inventada. Provocá algo y mirá qué hace y por qué. Nada se guarda.</span><span lang="en">This is the master's real web app, running a made-up room. Stir something up and see what it does and why. Nothing is saved.</span></p>
     </div>
     <div class="escena">
       <div>
@@ -580,7 +580,7 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
             <small><span lang="es">En unos minutos el master le baja la consigna al aire.</span><span lang="en">Within minutes the master lowers the AC setpoint.</span></small></button>
           <button type="button" data-orden="deshu"><span lang="es">Deshumidificador 1 min, a mano</span><span lang="en">Dehumidifier 1 min, by hand</span>
             <small><span lang="es">Después vuelve a mandar el higrostato.</span><span lang="en">Then the hygrostat takes over again.</span></small></button>
-          <button type="button" data-orden="presencia" aria-pressed="false"><span lang="es">Estoy en el cuarto</span><span lang="en">I'm in the room</span>
+          <button type="button" data-orden="presencia" aria-pressed="false"><span lang="es">Estoy en la sala</span><span lang="en">I'm in the room</span>
             <small><span lang="es">El atajo corta el CO₂ 15 min.</span><span lang="en">The shortcut cuts CO₂ for 15 min.</span></small></button>
         </div>
         <div class="registro-cab">
@@ -591,7 +591,7 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
       </div>
       <figure class="lado" style="margin:0" aria-label="La web del master, simulada" data-aria-en="The master's web app, simulated">
         <button class="boton chico borde soltar" type="button" id="soltar-muestra"><span lang="es">Listo</span><span lang="en">Done</span></button>
-        <div class="telefono"><iframe id="master" title="La web del master con un cuarto simulado" data-title-en="The master's web app running a simulated room" loading="eager"></iframe>
+        <div class="telefono"><iframe id="master" title="La web del master con una sala simulada" data-title-en="The master's web app running a simulated room" loading="eager"></iframe>
           <button class="activar" type="button" id="activar-muestra"><span class="boton principal"><span lang="es">Tocá para probarla</span><span lang="en">Tap to try it</span></span></button></div>
         <figcaption class="pie-tel"><span lang="es">La web del master, en vivo.</span><span lang="en">The master's web app, live.</span>
           <a href="master.html" target="_blank" rel="noopener"><span lang="es">Abrir en pantalla completa</span><span lang="en">Open full screen</span></a></figcaption>
@@ -610,7 +610,7 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
         <div>
           <span class="n">01</span>
           <h3><span lang="es">Maneja el aire acondicionado mirando las plantas.</span><span lang="en">It runs the air conditioner by watching the plants.</span></h3>
-          <p><span lang="es">El termostato del aire mide al lado del equipo, no en el canopy. Canopilot mira la temperatura de las plantas y le mueve la consigna por infrarrojo, de a 1 o 2 °C. Aprende qué consigna deja el cuarto en el objetivo, de día y de noche, y no vuelve a una que no mejoró. Sin abrir el equipo: el control remoto sigue andando.</span><span lang="en">The AC's thermostat measures next to the unit, not at the canopy. Canopilot watches the plants' temperature and moves the setpoint over infrared, 1 or 2 °C at a time. It learns which setpoint keeps the room on target, day and night, and does not go back to one that did not help. No need to open the unit: the remote still works.</span></p>
+          <p><span lang="es">El termostato del aire mide al lado del equipo, no en el canopy. Canopilot mira la temperatura de las plantas y le mueve la consigna por infrarrojo, de a 1 o 2 °C. Aprende qué consigna deja la sala en el objetivo, de día y de noche, y no vuelve a una que no mejoró. Sin abrir el equipo: el control remoto sigue andando.</span><span lang="en">The AC's thermostat measures next to the unit, not at the canopy. Canopilot watches the plants' temperature and moves the setpoint over infrared, 1 or 2 °C at a time. It learns which setpoint keeps the room on target, day and night, and does not go back to one that did not help. No need to open the unit: the remote still works.</span></p>
           <p class="ir"><a class="mas" href="guias/armar-el-aire.html"><span lang="es">Cómo se arma el Aire</span><span lang="en">How to build the Aire</span></a></p>
         </div>
         <img src="figuras/aire.svg" alt="" width="400" height="300" loading="lazy">
@@ -686,8 +686,8 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
             <dd><span lang="es">No hay cuenta de Canopilot. Usás la web del master en la red de tu casa.</span><span lang="en">There is no Canopilot account. Use the master's web app on your home network.</span></dd></div>
           <div><dt><span lang="es">¿Puedo entrar desde afuera de casa?</span><span lang="en">Can I access it away from home?</span></dt>
             <dd><span lang="es">Sólo por una VPN a tu red de casa. Los avisos de Telegram te llegan igual.</span><span lang="en">Only through a VPN to your home network. Telegram alerts still reach you.</span></dd></div>
-          <div><dt><span lang="es">¿El cuarto de la demo es real?</span><span lang="en">Is the demo room real?</span></dt>
-            <dd><span lang="es">El cuarto es inventado. La web del master es la real.</span><span lang="en">The room is made up. The master's web app is the real one.</span></dd></div>
+          <div><dt><span lang="es">¿La sala de la demo es real?</span><span lang="en">Is the demo room real?</span></dt>
+            <dd><span lang="es">La sala es inventada. La web del master es la real.</span><span lang="en">The room is made up. The master's web app is the real one.</span></dd></div>
           <div><dt><span lang="es">¿Qué no hace?</span><span lang="en">What doesn't it do?</span></dt>
             <dd><span lang="es">No mide caudal ni humedad del sustrato.</span><span lang="en">It does not measure flow rate or substrate moisture.</span> <a data-sitio="guias/que-no-hace.html"><span lang="es">Todos los límites</span><span lang="en">All the limits</span></a></dd></div>
         </dl>
@@ -719,7 +719,7 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
       <article class="nodo" data-nodo="potencia">
         <div class="dibujo"><img src="figuras/potencia.svg" alt="El nodo Potencia: una placa ESP32 con un módulo de ocho relés y otro de cuatro, en su caja con borneras." data-alt-en="The Power node: an ESP32 board with an eight-relay and a four-relay module, in its box with terminal blocks." loading="lazy" width="400" height="300"></div>
         <h3><span lang="es">Potencia</span><span lang="en">Power node</span> <span class="precio"><span data-costo="potencia"></span></span></h3>
-        <p><span lang="es">Ocho salidas (doce en un devkit con módulos de relés) que prenden y apagan equipos, y cada una hace lo que le asignes: luces, deshumidificador, extracción, válvula de CO₂. También el dimmer de las luces y la puerta del cuarto.</span><span lang="en">Eight outputs (twelve on a devkit with relay modules) that switch devices on and off, each doing whatever you assign it: lights, dehumidifier, exhaust, CO₂ valve. Also light dimming and the room door.</span></p>
+        <p><span lang="es">Ocho salidas (doce en un devkit con módulos de relés) que prenden y apagan equipos, y cada una hace lo que le asignes: luces, deshumidificador, extracción, válvula de CO₂. También el dimmer de las luces y la puerta de la sala.</span><span lang="en">Eight outputs (twelve on a devkit with relay modules) that switch devices on and off, each doing whatever you assign it: lights, dehumidifier, exhaust, CO₂ valve. Also light dimming and the room door.</span></p>
         <p><span lang="es"><b>Recomendada:</b> Waveshare ESP32-S3-ETH-8DI-8RO, con 8 relés. Va por cable de red: necesitás uno hasta el tablero.</span><span lang="en"><b>Recommended:</b> Waveshare ESP32-S3-ETH-8DI-8RO, with 8 relays. It runs over a network cable: you'll need one to the panel.</span></p>
         <span class="estado listo"><span lang="es">Listo para grabar</span><span lang="en">Ready to flash</span></span>
         <details class="config"><summary><span lang="es">Después de grabar</span><span lang="en">After flashing</span></summary><ol>
@@ -763,9 +763,9 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
         <div class="acciones"><button class="boton chico claro" type="button" data-grabar="aire"><span lang="es">Grabar</span><span lang="en">Flash</span></button><a class="mas" href="guias/armar-el-aire.html"><span lang="es">Cómo se arma</span><span lang="en">How to build it</span></a></div>
       </article>
       <article class="nodo" data-nodo="master">
-        <div class="dibujo"><img src="figuras/master.svg" alt="El master, el que decide por el cuarto: una PC, una Raspberry Pi o una placa ESP32-S3." data-alt-en="The master, the one that decides for the room: a PC, a Raspberry Pi or an ESP32-S3 board." loading="lazy" width="400" height="300"></div>
+        <div class="dibujo"><img src="figuras/master.svg" alt="El master, el que decide por la sala: una PC, una Raspberry Pi o una placa ESP32-S3." data-alt-en="The master, the one that decides for the room: a PC, a Raspberry Pi or an ESP32-S3 board." loading="lazy" width="400" height="300"></div>
         <h3>Master <span class="precio"><span lang="es">US$ 0 en tu PC</span><span lang="en">US$ 0 on your PC</span></span></h3>
-        <p><span lang="es">El que decide: fases, reglas, riego, datos y avisos por Telegram. Uno por cuarto. Para empezar, una PC con Windows que ya tengas y puedas dejar prendida. También va en una Raspberry Pi o en un ESP32-S3; desde afuera de casa se entra con la PC o la Pi.</span><span lang="en">The one that decides: phases, rules, irrigation, data and Telegram alerts. One per room. To get started, a Windows PC you already have and can leave on. It also runs on a Raspberry Pi or an ESP32-S3; from outside home you can reach it on the PC or the Pi.</span></p>
+        <p><span lang="es">El que decide: fases, reglas, riego, datos y avisos por Telegram. Uno por sala. Para empezar, una PC con Windows que ya tengas y puedas dejar prendida. También va en una Raspberry Pi o en un ESP32-S3; desde afuera de casa se entra con la PC o la Pi.</span><span lang="en">The one that decides: phases, rules, irrigation, data and Telegram alerts. One per room. To get started, a Windows PC you already have and can leave on. It also runs on a Raspberry Pi or an ESP32-S3; from outside home you can reach it on the PC or the Pi.</span></p>
         <span class="estado listo"><span lang="es">Listo para instalar</span><span lang="en">Ready to install</span></span>
         <div class="acciones"><button class="boton chico claro" type="button" data-grabar="master"><span lang="es">Instalar</span><span lang="en">Install</span></button><a class="mas" data-sitio="guias/armar-el-master.html"><span lang="es">Cómo se instala</span><span lang="en">How to install it</span></a></div>
       </article>
@@ -776,7 +776,7 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
 <section class="sec" id="primero" aria-labelledby="primero-t" style="padding-top:0">
   <div class="envase">
     <div class="intro apilada">
-      <h2 id="primero-t"><span lang="es">Tu primer Clima, de la mesa al cuarto.</span><span lang="en">Your first Climate sensor, from bench to room.</span></h2>
+      <h2 id="primero-t"><span lang="es">Tu primer Clima, de la mesa a la sala.</span><span lang="en">Your first Climate sensor, from bench to room.</span></h2>
       <p><span lang="es">No hace falta saber electrónica. Empezás en la mesa, por USB, y cada paso termina en algo que podés comprobar. El siguiente puede esperar.</span><span lang="en">No electronics experience needed. You start on the bench, over USB, and each step ends in something you can check. The next one can wait.</span></p>
     </div>
     <ol class="pasos">
@@ -784,7 +784,7 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
       <li class="paso"><b><span lang="es">Grabalo desde el navegador</span><span lang="en">Flash it from the browser</span></b><p><span lang="es">La placa sola, por USB: elegís el puerto y tocás Conectar. En el mismo paso le pasás tu WiFi.</span><span lang="en">The board alone, over USB: pick the port and tap Connect. In the same step you give it your Wi-Fi.</span></p><button class="t mas" type="button" data-grabar="clima"><span lang="es">Grabar el Clima</span><span lang="en">Flash the Climate sensor</span></button></li>
       <li class="paso"><b><span lang="es">Conectá el sensor</span><span lang="en">Connect the sensor</span></b><p><span lang="es">Con la placa apagada, cuatro cables. Ves temperatura y humedad en su web, desde el celular.</span><span lang="en">With the board off, four wires. You see temperature and humidity on its web page, from your phone.</span></p><a class="t" data-sitio="guias/armar-el-clima.html#etapa-3--los-sensores-i²c" data-sitio-en="guias/armar-el-clima.en.html#stage-3--the-i²c-sensors"><span lang="es">Cómo se conecta</span><span lang="en">How to wire it</span></a></li>
       <li class="paso"><b><span lang="es">Sumalo al master</span><span lang="en">Add it to the master</span></b><p><span lang="es">Instalás el master en una PC con Windows que ya tengas y puedas dejar prendida, y te llegan los avisos por Telegram.</span><span lang="en">Install the master on a Windows PC you already have and can leave on, and get alerts on Telegram.</span></p><a class="t" data-sitio="guias/armar-el-master.html"><span lang="es">Instalar el master</span><span lang="en">Install the master</span></a></li>
-      <li class="paso"><b><span lang="es">Llevalo al cuarto</span><span lang="en">Move it into the room</span></b><p><span lang="es">Cuando quieras: tubo, cooler y fuente de 5 V, a la altura de las plantas. Ahí dejás los Dupont y soldás o usás borneras.</span><span lang="en">Whenever you like: tube, fan and 5 V supply, at canopy height. That's where Dupont gives way to soldering or terminal blocks.</span></p><a class="t" href="nodos/clima.html#tubo"><span lang="es">El armado, en 3D</span><span lang="en">The build, in 3D</span></a></li>
+      <li class="paso"><b><span lang="es">Llevalo a la sala</span><span lang="en">Move it into the room</span></b><p><span lang="es">Cuando quieras: tubo, cooler y fuente de 5 V, a la altura de las plantas. Ahí dejás los Dupont y soldás o usás borneras.</span><span lang="en">Whenever you like: tube, fan and 5 V supply, at canopy height. That's where Dupont gives way to soldering or terminal blocks.</span></p><a class="t" href="nodos/clima.html#tubo"><span lang="es">El armado, en 3D</span><span lang="en">The build, in 3D</span></a></li>
     </ol>
     <div class="empezar">
       <a class="boton claro" data-sitio="guias/recorrido-clima-y-avisos.html"><span lang="es">Seguí la guía del primer Clima</span><span lang="en">Follow the first Climate sensor guide</span></a>
@@ -808,7 +808,7 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
       <span class="ic" aria-hidden="true">!</span>
       <div>
         <b><span lang="es">Canopilot no es un dispositivo de seguridad.</span><span lang="en">Canopilot is not a safety device.</span></b>
-        <p><span lang="es">Puede manejar 220 V y una válvula de CO₂ en un cuarto donde entra gente. Con inyección de CO₂ hace falta una alarma de CO₂ independiente, con su propio sensor y cableada en serie con la válvula, además de la llave manual de la garrafa. Los relés van en caja cerrada, con térmica y diferencial; si nunca cableaste 220 V, lo hace un electricista matriculado.</span><span lang="en">It can switch mains power and a CO₂ valve in a room people walk into. CO₂ injection needs an independent CO₂ alarm with its own sensor, wired in series with the valve, plus the manual shut-off on the cylinder. Relays go in a closed box, behind a breaker and an RCD; if you have never wired mains, a licensed electrician does it.</span></p>
+        <p><span lang="es">Puede manejar 220 V y una válvula de CO₂ en una sala donde entra gente. Con inyección de CO₂ hace falta una alarma de CO₂ independiente, con su propio sensor y cableada en serie con la válvula, además de la llave manual de la garrafa. Los relés van en caja cerrada, con térmica y diferencial; si nunca cableaste 220 V, lo hace un electricista matriculado.</span><span lang="en">It can switch mains power and a CO₂ valve in a room people walk into. CO₂ injection needs an independent CO₂ alarm with its own sensor, wired in series with the valve, plus the manual shut-off on the cylinder. Relays go in a closed box, behind a breaker and an RCD; if you have never wired mains, a licensed electrician does it.</span></p>
         <p class="enlaces"><a data-repo="README.md#seguridad" data-repo-en="README.en.md#safety"><span lang="es">Qué cubre el software y qué no</span><span lang="en">What the software covers and what it doesn't</span></a>
           <a data-sitio="aprender/00-seguridad.html"><span lang="es">220 V, térmica, diferencial y CO₂</span><span lang="en">Mains, breakers, RCDs and CO₂</span></a>
           <a data-sitio="guias/alarma-co2.html"><span lang="es">La alarma de CO₂</span><span lang="en">The CO₂ alarm</span></a></p>
@@ -821,7 +821,7 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
   <div class="envase">
     <div class="intro">
       <h2 id="casa-t"><span lang="es">Todo queda en tu casa.</span><span lang="en">Everything stays at home.</span></h2>
-      <p><span lang="es">No hay nube, ni cuenta, ni suscripción. Si se corta internet, el cuarto sigue igual; sólo dejan de llegar los avisos de Telegram.</span><span lang="en">No cloud, no account, no subscription. If the internet goes down the room carries on; only the Telegram alerts stop.</span></p>
+      <p><span lang="es">No hay nube, ni cuenta, ni suscripción. Si se corta internet, la sala sigue igual; sólo dejan de llegar los avisos de Telegram.</span><span lang="en">No cloud, no account, no subscription. If the internet goes down the room carries on; only the Telegram alerts stop.</span></p>
     </div>
     <div class="columnas">
       <div class="col"><h3><span lang="es">Decide el master</span><span lang="en">The master decides</span></h3><p><span lang="es">Humedad, temperatura, VPD y CO₂ con objetivo y banda de día y de noche por fase, y tus reglas desde su web.</span><span lang="en">Humidity, temperature, VPD and CO₂ with day and night targets and bands per phase, plus your rules from its web app.</span></p></div>
@@ -832,7 +832,7 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
     <div class="compat"><em><span lang="es">Funciona con</span><span lang="en">Works with</span></em><span>ESPHome</span><span>Shelly Gen2</span><span>Tasmota</span><span>Zigbee2MQTT</span><span>Telegram</span></div>
     <p class="limite"><span lang="es">Un límite: los equipos de otras marcas no tienen el respaldo de los nodos propios. Si se cae el master quedan como estaban, salvo un Shelly de riego, que se apaga solo.</span><span lang="en">One limit: other brands' devices don't have the Canopilot nodes' backup. If the master goes down they stay as they were, except a Shelly used for irrigation, which turns itself off.</span></p>
     <details class="desplegable"><summary><span lang="es">Probalo en tu compu</span><span lang="en">Try it on your computer</span></summary>
-      <p><span lang="es">El mismo cuarto simulado, con el master de verdad compilado para la PC. Hace falta bash y g++ (en Windows, Git Bash y MinGW-w64).</span><span lang="en">The same simulated room, with the real master built for a PC. You need bash and g++ (on Windows, Git Bash and MinGW-w64).</span></p>
+      <p><span lang="es">La misma sala simulada, con el master de verdad compilado para la PC. Hace falta bash y g++ (en Windows, Git Bash y MinGW-w64).</span><span lang="en">The same simulated room, with the real master built for a PC. You need bash and g++ (on Windows, Git Bash and MinGW-w64).</span></p>
       <div class="cmd"><pre>bash sim/build.sh &amp;&amp; bash sim/vivo.sh</pre><button class="boton chico borde" type="button" data-copiar><span lang="es">Copiar</span><span lang="en">Copy</span></button></div>
     </details>
   </div>
@@ -857,9 +857,9 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
         <details class="desplegable"><summary><span lang="es">Cinco recorridos más</span><span lang="en">Five more walkthroughs</span></summary>
           <ol class="lista">
             <li><a data-sitio="guias/recorrido-luces.html"><span class="n">6</span><span><b><span lang="es">¿Cómo manejo las luces?</span><span lang="en">How do I run the lights?</span></b><small><span lang="es">El horario de la fase y el dimmer.</span><span lang="en">The phase schedule and dimming.</span></small></span></a></li>
-            <li><a data-sitio="guias/recorrido-camara.html"><span class="n">7</span><span><b><span lang="es">¿Cómo veo el cuarto con una cámara?</span><span lang="en">How do I see the room with a camera?</span></b><small><span lang="es">Fotos a pedido y programadas.</span><span lang="en">Photos on demand and on a schedule.</span></small></span></a></li>
+            <li><a data-sitio="guias/recorrido-camara.html"><span class="n">7</span><span><b><span lang="es">¿Cómo veo la sala con una cámara?</span><span lang="en">How do I see the room with a camera?</span></b><small><span lang="es">Fotos a pedido y programadas.</span><span lang="en">Photos on demand and on a schedule.</span></small></span></a></li>
             <li><a data-sitio="guias/usar-reglas.html"><span class="n">8</span><span><b><span lang="es">¿Cómo armo una regla?</span><span lang="en">How do I set up a rule?</span></b><small><span lang="es">Cuando, Si y Hacer, con una prueba en el simulador.</span><span lang="en">When, If and Do, with a simulator test.</span></small></span></a></li>
-            <li><a data-sitio="guias/usar-atajos.html"><span class="n">9</span><span><b><span lang="es">¿Cómo freno todo cuando entro al cuarto?</span><span lang="en">How do I stop everything when I walk in?</span></b><small><span lang="es">El atajo «Estoy en el cuarto».</span><span lang="en">The “I'm in the room” shortcut.</span></small></span></a></li>
+            <li><a data-sitio="guias/usar-atajos.html"><span class="n">9</span><span><b><span lang="es">¿Cómo freno todo cuando entro a la sala?</span><span lang="en">How do I stop everything when I walk in?</span></b><small><span lang="es">El atajo «Estoy en la sala».</span><span lang="en">The “I'm in the room” shortcut.</span></small></span></a></li>
             <li><a data-sitio="guias/cortes-de-luz-y-wifi.html"><span class="n">10</span><span><b><span lang="es">¿Qué pasa si se corta la luz o la WiFi?</span><span lang="en">What happens if the power or Wi-Fi goes out?</span></b><small><span lang="es">El respaldo de los nodos y la vuelta del master.</span><span lang="en">Node backup and the master's return.</span></small></span></a></li>
           </ol>
         </details>
@@ -929,7 +929,7 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
     <p class="todavia" data-aviso="sin-grabador" hidden><b><span lang="es">No pude cargar el grabador.</span><span lang="en">The flasher didn't load.</span></b> <span lang="es">Revisá la conexión a internet y volvé a abrir esta ventana.</span><span lang="en">Check your internet connection and open this window again.</span></p>
     </div>
     <div class="despues" data-despues hidden>
-      <p><b><span lang="es">¿Llegó a «Installation complete!» y a «Device connected to the network!»?</span><span lang="en">Did it reach «Installation complete!» and «Device connected to the network!»?</span></b> <span lang="es">Va a aparecer en tu master, en Equipos: la das de alta ahí, con su cuarto y un nombre corto.</span><span lang="en">It will show up on your master, under Devices: you add it there, with its room and a short name.</span>
+      <p><b><span lang="es">¿Llegó a «Installation complete!» y a «Device connected to the network!»?</span><span lang="en">Did it reach «Installation complete!» and «Device connected to the network!»?</span></b> <span lang="es">Va a aparecer en tu master, en Equipos: la das de alta ahí, con su sala y un nombre corto.</span><span lang="en">It will show up on your master, under Devices: you add it there, with its room and a short name.</span>
         <a data-sitio="aprender/13-web-del-master.html"><span lang="es">Qué es darla de alta</span><span lang="en">What adding it means</span></a></p>
       <p><span lang="es">¿Se cortó antes? Tocá «Grabar de nuevo». Si dice que no pudo conectar, mantené apretado BOOT mientras tocás Conectar.</span><span lang="en">Did it stop before that? Tap «Flash again». If it says it couldn't connect, hold BOOT while you tap Connect.</span></p>
     </div>
@@ -947,7 +947,7 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
   <div class="envase">
     <div>
       <a class="marca" href="#"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="27" fill="#0B7A56"/><g transform="translate(60 60)"><circle r="33" fill="#075A40"/><path d="M-32.76 4a10.92 8.5 0 0 1 21.84 0a10.92 8.5 0 0 1 21.84 0a10.92 8.5 0 0 1 21.84 0A33 33 0 0 1 -32.76 4Z" fill="#86C29E"/><path d="M26.16 -26.16A37 37 0 1 0 26.16 26.16" fill="none" stroke="#E3F2EC" stroke-width="8" stroke-linecap="round"/><path d="M-7 -53H7L0 -44Z" fill="#E3F2EC"/><path d="M-20 -7h8l12 9l12 -9h8" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>Canopilot</a>
-      <p><span lang="es">Controlador libre para cuartos de cultivo indoor. GPL-3.0 · © 2026 cogordium.</span><span lang="en">Free controller for indoor grow rooms. GPL-3.0 · © 2026 cogordium.</span></p>
+      <p><span lang="es">Controlador libre para salas de cultivo indoor. GPL-3.0 · © 2026 cogordium.</span><span lang="en">Free controller for indoor grow rooms. GPL-3.0 · © 2026 cogordium.</span></p>
       <p><span lang="es">La demo corre entera en tu navegador: los números son inventados.</span><span lang="en">The demo runs entirely in your browser: the numbers are made up.</span></p>
     </div>
     <div><h4><span lang="es">Empezar</span><span lang="en">Start</span></h4>
@@ -1001,7 +1001,7 @@ function aplicarIdioma() {
   for (const e of $$('[data-aria-en]')) { e.dataset.ariaEs ??= e.getAttribute('aria-label') || ''; e.setAttribute('aria-label', L(e.dataset.ariaEs, e.dataset.ariaEn)); }
   for (const e of $$('[data-title-en]')) { e.dataset.titleEs ??= e.getAttribute('title') || ''; e.setAttribute('title', L(e.dataset.titleEs, e.dataset.titleEn)); }
   for (const e of $$('[data-alt-en]')) { e.dataset.altEs ??= e.getAttribute('alt') || ''; e.setAttribute('alt', L(e.dataset.altEs, e.dataset.altEn)); }
-  document.title = L('Canopilot: tu cuarto de cultivo, en piloto automático', 'Canopilot: your grow room, on autopilot');
+  document.title = L('Canopilot: tu sala de cultivo, en piloto automático', 'Canopilot: your grow room, on autopilot');
   enlazarRepo();
   encajarPortada();
   pintarRegistro();
@@ -1164,7 +1164,7 @@ function grupos(g, v220) {
     const filtrar = (ids) => [...ids].filter((id) => !!O.piezas[id].instalacion === instalacion);
     const necesarios = filtrar(g.necesario), opcionales = filtrar(g.opcional), propios = filtrar(g.ya);
     if (!necesarios.length && !opcionales.length && !propios.length && !(instalacion && electricista)) return '';
-    const titulo = instalacion ? ['Para instalarlo en el cuarto', 'To install in the room'] : ['Para probarlo en la mesa', 'To try on the bench'];
+    const titulo = instalacion ? ['Para instalarlo en la sala', 'To install in the room'] : ['Para probarlo en la mesa', 'To try on the bench'];
     const mas = (ids, t) => ids.length ? '<h4>' + dos(t) + '</h4><ul>' + lista(ids, false) + '</ul>' : '';
     return '<h4>' + dos(titulo) + '</h4><ul>' + lista(necesarios, true) + (instalacion ? electricista : '') + '</ul>' +
       mas(opcionales, ['Opcional', 'Optional']) + mas(propios, ['Quizás ya tenés', 'You may already have']);
@@ -1181,7 +1181,7 @@ const costoNodo = (g) => {
   const extra = [...g.necesario].reduce((x, id) => x + (O.costos.piezas?.[id] ?? 0), 0);
   return [r[0] + extra, r[1] + extra];
 };
-// El resumen: la suma de los nodos del plan, en la mesa y con la PC de master; la fuente va aparte, con lo del cuarto.
+// El resumen: la suma de los nodos del plan, en la mesa y con la PC de master; la fuente va aparte, con lo de la sala.
 function pintarResumen(plan) {
   const caja = $('#resumen');
   if (!plan) {
@@ -1199,7 +1199,7 @@ function pintarResumen(plan) {
     `<p class="costo" id="costo-plan"><i>~US$</i>${cinco(mesa).join('–')}</p>` +
     `<p class="nota">${dos(['En la mesa: la electrónica de los nodos, con tu PC de master. Un ESP32-S3 de master suma ' + usd(O.costos.master) + '.',
       'On the bench: the nodes\' electronics, with your PC as the master. An ESP32-S3 master adds ' + usd(O.costos.master) + '.'])}</p>` +
-    `<ul>${filas}${fila(dos(['Para el cuarto, la fuente de 5 V', 'For the room, the 5 V supply']), usd(O.costos.fuente5))}</ul>` +
+    `<ul>${filas}${fila(dos(['Para la sala, la fuente de 5 V', 'For the room, the 5 V supply']), usd(O.costos.fuente5))}</ul>` +
     `<a class="boton" href="#plan">${dos(['Ver el plan paso a paso', 'See the step-by-step plan'])}</a>`;
 }
 function pintarPlan() {
@@ -1257,7 +1257,7 @@ for (const b of $$('[data-copiar]')) b.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1600); } catch (e) { /* sin portapapeles */ }
 });
 
-// ---- la demo: la web del master en el iframe, con su cuarto; acá llegan sus avisos y se cuentan con su causa
+// ---- la demo: la web del master en el iframe, con su sala; acá llegan sus avisos y se cuentan con su causa
 const frame = $('#master');
 frame.src = `master.html?tema=${raiz.dataset.theme === 'dark' ? 'oscuro' : 'claro'}#estado`;
 // táctil: «Tocá para probarla» le da el dedo a la demo; «Listo», o sacarla de la pantalla, se lo devuelve a la página
@@ -1383,7 +1383,7 @@ function pintarVivo() {
   }
 }
 
-// ---- el registro: cada aviso del cuarto, dicho con su causa
+// ---- el registro: cada aviso de la sala, dicho con su causa
 function texto(a) {
   const v = a.valor, manual = a.cause === 'manual';
   if (a.tipo === 'salida') {

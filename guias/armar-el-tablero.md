@@ -93,7 +93,7 @@ salvo quizás la válvula de CO₂ en CH7, que queda entre CH6 y CH8: conviene u
 tensión, CH7 no cumple esa regla.
 
 **Por dónde entran los cables:** cada cable, por su prensacables
-([Montaje en un cuarto húmedo](montaje-cuarto-humedo.md)). Los de baja tensión (5 V a los nodos, DIM y
+([Montaje en una sala húmeda](montaje-sala-humeda.md)). Los de baja tensión (5 V a los nodos, DIM y
 puerta) por un lado, y los de 220 V por otro: es un criterio de esta guía, para que no se crucen al abrir la caja.
 
 **Acceso sin desarmar** al USB y a los botones BOOT y EN del devkit
@@ -205,7 +205,7 @@ después lo que la caja cerrada ya no deja ver.
 
 - [PUESTA-EN-MARCHA §1](../docs/PUESTA-EN-MARCHA.md): cada paso de banco.
 - [PINOUT de Potencia](../Nodos/Potencia/PINOUT.md) y [README de Potencia](../Nodos/Potencia/README.md).
-- [Montaje en un cuarto húmedo](montaje-cuarto-humedo.md).
+- [Montaje en una sala húmeda](montaje-sala-humeda.md).
 - [La alarma de CO₂ independiente](alarma-co2.md).
 - [Checklist de puesta en marcha](checklist-puesta-en-marcha.md).
 - [Todas las guías](README.md).

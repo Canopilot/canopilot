@@ -1,4 +1,4 @@
-"""cp_master: el master del cuarto sobre ESPHome. La lógica vive en cp_core (cp::Master); acá van la
+"""cp_master: el master de la sala sobre ESPHome. La lógica vive en cp_core (cp::Master); acá van la
 red (HTTP, SSE por nodo, mDNS, SNTP), la web, NVS y la SD.
 
 cp_master:

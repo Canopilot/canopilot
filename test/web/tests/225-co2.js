@@ -26,7 +26,7 @@
       const {card, fila, sel} = await p4Fila(d, p4Ctx(equipos, {ppm: null, reading_block: "sin sensor de CO2", blocks: []}));
       try {
         assert(sel.querySelector('option[value="co2_valvula"]').disabled, "sin sensor, la válvula se puede elegir");
-        assert(/Falta un sensor de CO₂ en el cuarto/.test(p4Texto(fila)), "no dice que falta el sensor");
+        assert(/Falta un sensor de CO₂ en la sala/.test(p4Texto(fila)), "no dice que falta el sensor");
         const ir = $("[data-co2-sensor]", fila);
         assert(ir && ir.getAttribute("href") === destino, `no lleva a ${destino}: ` + ir?.getAttribute("href"));
       } finally { card.remove(); }

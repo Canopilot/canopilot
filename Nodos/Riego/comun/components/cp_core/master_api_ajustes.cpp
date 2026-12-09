@@ -190,7 +190,7 @@ std::optional<ApiResponse> Master::api_ajustes_(ApiCtx &c) {
       const bool lux = std::any_of(catalog.points.begin(), catalog.points.end(),
           [](const auto &point) { return point.second.count(Variable::LUX) != 0; });
       if (!lux)
-        return this->error_(400, "light_power_key exige un sensor de luz enlazado en el cuarto para el corte por fuga de luz");
+        return this->error_(400, "light_power_key exige un sensor de luz enlazado en la sala para el corte por fuga de luz");
     }
     if (!next.light_power_key.empty() && !this->disable_duplicate_light_rule_())
       return this->error_(503, "no se pudo deshabilitar la regla Lámparas antes del día");

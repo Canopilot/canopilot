@@ -11,12 +11,12 @@ andando.
   ([Clima › Qué mide](../Nodos/Clima/README.md)).
 - **El sensor de CO₂ del Clima** mide CO₂ en ppm, y con eso suena el buzzer de evacuación
   ([Clima](../Nodos/Clima/README.md)).
-- **El master decide con esas lecturas:** si un sensor mide mal, el cuarto se maneja mal aunque todo lo demás ande.
+- **El master decide con esas lecturas:** si un sensor mide mal, la sala se maneja mal aunque todo lo demás ande.
 
 ## Teoría mínima
 
 **Un sensor mide el aire que lo toca, a la temperatura que él tiene.** Si algo lo calienta (el ESP32, la lámpara, el
-sol), mide de más. Por eso el Clima va adentro de un tubo blanco o forrado de aluminio, con un cooler que trae aire del cuarto
+sol), mide de más. Por eso el Clima va adentro de un tubo blanco o forrado de aluminio, con un cooler que trae aire de la sala
 ([dónde va cada sensor](../guias/donde-va-cada-sensor.md)).
 
 **La humedad relativa depende de la temperatura.** El mismo aire, un grado más caliente, marca menos humedad: cerca de
@@ -30,9 +30,9 @@ Por eso la instalación de referencia lleva dos: si se separan mucho, uno está 
 otra cosa (PPFD), y la relación entre las dos cambia con cada lámpara. El BH1750 sirve para saber si la luz está
 prendida o si bajó con la misma lámpara, no para medir la dosis ([qué no hace](../guias/que-no-hace.md)).
 
-**El CO₂ no se calibra solo en un cuarto de cultivo.** Muchos sensores traen una autocalibración que supone que cada
+**El CO₂ no se calibra solo en una sala de cultivo.** Muchos sensores traen una autocalibración que supone que cada
 tanto ven aire de afuera y lo toman como 400 ppm; el de verdad anda hoy por los 430
-([NOAA](https://gml.noaa.gov/ccgg/trends/)), menos que el error del sensor. En un cuarto con CO₂ agregado eso no pasa y la corrección los corre. Por eso
+([NOAA](https://gml.noaa.gov/ccgg/trends/)), menos que el error del sensor. En una sala con CO₂ agregado eso no pasa y la corrección los corre. Por eso
 el nodo la apaga en todos los modelos ([Clima](../Nodos/Clima/README.md)).
 
 ## Práctica: hacé reaccionar a cada sensor
@@ -61,11 +61,11 @@ el nodo la apaga en todos los modelos ([Clima](../Nodos/Clima/README.md)).
 
 - **El sensor pegado al ESP32 o a su regulador.** Mide el calor de la placa.
 - **El sensor bajo la lámpara, sin tubo.** La luz lo calienta.
-- **El cooler parado.** No hay aviso: se ve como «el cuarto subió 1 o 2 °C»
+- **El cooler parado.** No hay aviso: se ve como «la sala subió 1 o 2 °C»
   ([Clima › Fallas](../Nodos/Clima/README.md)).
 - **Comparar sensores en aires distintos.** Uno bajo la copa de las plantas y otro en el tubo pueden diferir y estar bien los dos.
 - **Creer en los decimales.** Un sensor solo no dice cuánto se equivoca; dos en el mismo aire, sí.
-- **Calibrar el CO₂ adentro del cuarto.** La única referencia es el aire de afuera.
+- **Calibrar el CO₂ adentro de la sala.** La única referencia es el aire de afuera.
 - **Leer lux como si fuera la luz que recibe la planta.** Sirve para comparar, no para dosificar.
 
 ## Seguí en

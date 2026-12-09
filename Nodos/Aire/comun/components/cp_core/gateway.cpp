@@ -973,7 +973,7 @@ void DeviceGateway::on_shelly_status(const std::string &device_id, const std::st
     if (std::isfinite(st.energy_wh))
       this->registry_->saw_entity(device_id, base + "/energy");
 
-    // link_for_entity sólo devuelve links de equipos confirmados: un nuevo se ve, no entra al cuarto.
+    // link_for_entity sólo devuelve links de equipos confirmados: un nuevo se ve, no entra a la sala.
     if (const EntityLink *l = this->registry_->link_for_entity(*device, base)) {
       if (st.ok) {
         room.on_device_state(l->key, st.output, wall, now_ms);

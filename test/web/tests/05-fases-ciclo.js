@@ -39,7 +39,7 @@
       await abrir(p);
       const input = p === "dispositivos" ? $("details.virtual input[type=text]", tarjeta("Sensores virtuales")) : p === "fases" ? campo($("#app details.fase[open]"), "Horas de luz") :
         p === "controladores" ? campo(control("hr"), "Nombre (opcional)") :
-        p === "reglas" ? campo($("#app .card[data-regla]"), "Nombre") : campo(tarjeta("Cuarto"), "Nombre");
+        p === "reglas" ? campo($("#app .card[data-regla]"), "Nombre") : campo(tarjeta("Sala"), "Nombre");
       const original = input.value;
       await escribir(input, p === "fases" ? (original === "17" ? "18" : "17") : original + " prueba");
       const barra = $(".barra-guardar"), b = guardarPantalla(), r = b.getBoundingClientRect();

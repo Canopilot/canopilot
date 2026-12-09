@@ -1,4 +1,4 @@
-// Iluminación del cuarto: estado de la luz (horario o sensor), alimentación de las lámparas y nivel automático del
+// Iluminación de la sala: estado de la luz (horario o sensor), alimentación de las lámparas y nivel automático del
 // dimmer. Decide con lo que Room le pasa; Room reclama, despacha y manda las órdenes.
 #pragma once
 #include <cstdint>

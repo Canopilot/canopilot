@@ -114,11 +114,11 @@ TEST_CASE("luz-noche: un corte reinicia la cuenta (sostenido sin cortes)") {
 
 TEST_CASE("luz-noche: lux 300 de noche avisa con el sensor; lux 300 de día no") {
   Setup night;
-  night.room.set_point_names({{"luz1", "Luz del cuarto"}});
+  night.room.set_point_names({{"luz1", "Luz de la sala"}});
   for (int n = 0; n <= 10; ++n) night.minute(n, false, 300.0f);
   CHECK_EQ(night.notify.texts.size(), 1U);
   CHECK(night.notify.texts.size() == 1U &&
-        night.notify.texts[0] == "⚠️ Luz detectada en la noche hace 10 min: Luz del cuarto marca 300 lx");
+        night.notify.texts[0] == "⚠️ Luz detectada en la noche hace 10 min: Luz de la sala marca 300 lx");
   Setup day;
   for (int n = 0; n <= 30; ++n) day.minute(n, false, 300.0f, 10);  // 10:00, flora prendida de 6 a 18
   CHECK(day.notify.texts.empty());

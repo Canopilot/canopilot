@@ -61,7 +61,7 @@
   await test("alta: sin equipos, el alta arranca en ESPHome", () => a80Mock("dispositivos", [], async () => {
     const alta = a80Alta();
     assert(campo(alta, "Tipo").value === "esphome" && campo(alta, "Nombre").placeholder === "equipo1",
-      "cuarto vacío: " + campo(alta, "Tipo").value + " / " + campo(alta, "Nombre").placeholder);
+      "sala vacía: " + campo(alta, "Tipo").value + " / " + campo(alta, "Nombre").placeholder);
   }));
 
   // lo escrito queda en el mismo formulario, con el Puerto marcado; se corrige ahí y se vuelve a probar.

@@ -9,7 +9,7 @@ Qué hace Canopilot y cómo se comporta, visto desde quien lo usa. Cómo está c
 
 ## 1. En una frase
 
-Nodos ESPHome baratos más **un master por cuarto** (un ESP32 o una PC siempre prendida) que junta todo, decide con reglas que se
+Nodos ESPHome baratos más **un master por sala** (un ESP32 o una PC siempre prendida) que junta todo, decide con reglas que se
 arman desde el celular, guarda los datos y avisa por Telegram. Maneja también cualquier ESPHome,
 Shelly o Tasmota que ya tengas. Se aprende con tutoriales; no se vende hardware.
 
@@ -35,7 +35,7 @@ Shelly o Tasmota que ya tengas. Se aprende con tutoriales; no se vende hardware.
 
 ## 4. Las piezas
 
-### 4.1 Master — uno por cuarto (opcional: uno para varios cuartos)
+### 4.1 Master — uno por sala (opcional: uno para varias salas)
 
 Un ESP32 con 5 V y WiFi, corriendo ESPHome más **nuestro componente**; o el mismo motor compilado para una PC
 con Windows o para Linux (una Raspberry Pi) que quede prendida ([recipes/master/README.md](../recipes/master/README.md)). Puede llevar sensores o
@@ -43,7 +43,7 @@ relés, pero no es la intención y los tutoriales los ponen en nodos aparte.
 
 Hace:
 - descubre dispositivos en la red y los suma **con un toque**;
-- lleva la **fase** del cuarto, el **horario de luz** y los **eventos de luz**;
+- lleva la **fase** de la sala, el **horario de luz** y los **eventos de luz**;
 - corre los **controladores** de clima y CO₂;
 - evalúa las **reglas** Cuando / Si / Hacer;
 - **manda órdenes** a nodos y a equipos ajenos;
@@ -91,13 +91,13 @@ debería depender de un Zigbee.
 ### 5.1 Alta de un dispositivo
 
 Flasheás o enchufás → aparece en el master como **nuevo** → tocás "agregar" y le decís **a qué
-cuarto pertenece y qué es** (deshumidificador, extractor, aire, bomba, válvula de zona 2, luz, sensor de clima…)
+sala pertenece y qué es** (deshumidificador, extractor, aire, bomba, válvula de zona 2, luz, sensor de clima…)
 → listo. Nada de consola ni bautismo por serie. Un dispositivo que no confirmaste no recibe órdenes: el
 master sólo lo lee, para mostrarte qué tiene (sensores, relés, canales) antes de que lo agregues.
 
 **Capacidades: la interfaz muestra sólo lo que hay.** Cada dispositivo
 dice qué tiene: un ESPHome/HA/Shelly/Tasmota lista sus entidades y un nodo nuestro además declara su
-receta. Del conjunto de dispositivos confirmados de un cuarto el master **deriva las capacidades**:
+receta. Del conjunto de dispositivos confirmados de una sala el master **deriva las capacidades**:
 - variables disponibles = las señales que existen: sin ningún sensor de temperatura y humedad no hay
   Temperatura, Humedad ni VPD para elegir; **VPD** exige temperatura y humedad **del mismo punto**; CO₂
   exige un sensor de CO₂; y así con luz, humedad de sustrato, EC, pH, etc.;
@@ -109,7 +109,7 @@ receta. Del conjunto de dispositivos confirmados de un cuarto el master **deriva
 
 ### 5.2 Fases
 
-Cada cuarto tiene una fase: **vege, flora, secado** (se pueden agregar, renombrar y ordenar). Cambiar la fase cambia de
+Cada sala tiene una fase: **vege, flora, secado** (se pueden agregar, renombrar y ordenar). Cambiar la fase cambia de
 una el horario de luz y los objetivos de los controladores. Las fases **vienen con valores por
 defecto** y el primer uso del master te lleva a revisarlos: tienen que poder tocarse apenas entrás.
 
@@ -195,7 +195,7 @@ porque las fases de fábrica no traen uno. El CO₂ usa sólo el objetivo de dí
   configurado, esa barrera se da por cumplida: no exige instalar un extractor para guardar o usar el
   controlador. Con extractor asignado debe estar observado apagado y fresco. Cada pulso dura `pulse` y después espera `wait` para que el aire se
   mezcle antes de volver a medir (de fábrica: 5 s de pulso y 120 s de espera). Dependen del caudal
-  del regulador y del tamaño del cuarto: cada uno los ajusta al suyo.
+  del regulador y del tamaño de la sala: cada uno los ajusta al suyo.
   El ciclo arranca con una lectura ≤ objetivo − banda/2; después de cada espera repite si sigue por debajo del objetivo.
   **Pulso proporcional:** con `pulse_max` (opcional, hasta 30 s) el pulso crece con la
   distancia al objetivo, lineal entre `pulse` en el objetivo y `pulse_max` en el aire de afuera (400 ppm) o
@@ -206,7 +206,7 @@ porque las fases de fábrica no traen uno. El CO₂ usa sólo el objetivo de dí
   5 s; sin duración conocida, 30 s (el pulso máximo). Si el master se cuelga con la válvula abierta, el Shelly la
   cierra solo.
   **Sin lectura de CO₂ no hay gas.** Sin un sensor de CO₂ con lectura vigente, la salida de CO₂ no abre, ni en
-  automático ni en manual; tampoco desde 2000 ppm, el tope duro. Sin sensor de CO₂ en el cuarto no se arma: no se
+  automático ni en manual; tampoco desde 2000 ppm, el tope duro. Sin sensor de CO₂ en la sala no se arma: no se
   asigna el rol co2_valvula ni un ambiente de CO₂ que suba. Si ya estaba armada y el sensor o su nodo se cae, el ON
   manual aparece deshabilitado con el motivo.
 
@@ -224,7 +224,7 @@ bloquea, ninguna orden abre la válvula (ni el controlador, ni un manual, ni una
 - **Sensor errático:** tres lecturas imposibles (menos de 20 o más de 10000 ppm) o saltos de más de 300 ppm a más de
   30 ppm/s en 5 min, como un sensor mojado. Los saltos cuentan sólo con la válvula quieta: cerca de la salida del gas
   un pulso da picos reales. Se suelta tras 10 min de lecturas normales.
-- **Puerta abierta:** la puerta de un cuarto lleva abierta los minutos de Ajustes → Avisos (1-60; de fábrica 0 = apagado).
+- **Puerta abierta:** la puerta de una sala lleva abierta los minutos de Ajustes → Avisos (1-60; de fábrica 0 = apagado).
   No depende de la lectura de CO₂: corta el gas aunque el sensor esté bien. Se suelta al cerrar la puerta.
   Sin una puerta elegida (rol puerta) nunca corta. Es un corte buscado, no una falla: la portada lo muestra en amarillo
   con su causa y queda en el historial, pero no manda aviso: Avisos lo dice («Salen por Telegram, salvo Corte por puerta»).
@@ -233,7 +233,7 @@ bloquea, ninguna orden abre la válvula (ni el controlador, ni un manual, ni una
   si su nodo se cae con la puerta cerrada no se sabe si después alguien la abrió. Se suelta cuando vuelve a informar.
   No manda aviso propio: ya avisan «Sin señal» del equipo o «Sin lectura» del sensor.
 
-Que los pulsos no suban el CO₂ en una hora (garrafa vacía, llave cerrada, regulador chico, cuarto que pierde) **no
+Que los pulsos no suban el CO₂ en una hora (garrafa vacía, llave cerrada, regulador chico, sala que pierde) **no
 bloquea**: es dirección segura, así que sólo avisa y sigue dosificando. El guardián no reemplaza la alarma de CO₂
 independiente: un sensor que lee de menos pero se mueve no se distingue de uno sano (§8).
 
@@ -254,7 +254,7 @@ allá de ella (de fábrica: 2 % del valor, editable por regla).
 - **la fuente**: un sensor, otro, el promedio de varios, o una cuenta entre ellos (por ejemplo, el
   máximo).
 
-De fábrica usa el **promedio** de los sensores del cuarto.
+De fábrica usa el **promedio** de los sensores de la sala.
 
 **Promediar la medición (opcional, por controlador):** en lugar de la última lectura, el controlador usa el promedio de
 las lecturas de los últimos minutos que elijas (de 2 a 30). Sirve cuando el equipo mueve una variable lenta y el ruido
@@ -338,7 +338,7 @@ Ejemplos que el catálogo puede expresar:
   completa, un riego de 5 min sale inicialmente con 450 s; cada reafirmación recalcula el tiempo
   restante. Una vez confirmada la válvula, el ON de la bomba lleva el tiempo de riego que queda más 30 s. Si el
   master se cuelga a mitad de riego, el Shelly cierra solo. Un riego a mano o una regla sin duración no lleva tope
-  (no hay un tope de zona en la configuración), y con presostato la bomba tampoco: la tiene prendida el cuarto a
+  (no hay un tope de zona en la configuración), y con presostato la bomba tampoco: la tiene prendida la sala a
   propósito.
 - **Una válvula por zona** y **una zona por vez**. Las zonas son mutuamente excluyentes: con una sola bomba y el flujo a su salida, dos zonas
   abiertas se reparten el caudal y el sí/no de flujo deja de decir de cuál es.
@@ -466,8 +466,8 @@ Ejemplos que el catálogo puede expresar:
   resolverse, si había salido, cierra con ✅ y su propio texto («✅ CO₂ volvió tras 7 min sin señal», «✅ Puerta
   cerrada», «✅ Temperatura normal de nuevo»). Lo que escribe una regla con «avisar» sale tal cual, sin ⚠️.
 - De fábrica: dispositivo sin señal por N minutos, y bomba sin flujo.
-- **Temperatura alta y baja** (Ajustes → Avisos, en 0 de fábrica: no avisan): si algún sensor de temperatura del
-  cuarto pasa del límite alto o baja del bajo, avisa con el peor valor y dónde. Se cierra con «✅ Temperatura normal de nuevo» medio
+- **Temperatura alta y baja** (Ajustes → Avisos, en 0 de fábrica: no avisan): si algún sensor de temperatura de la
+  sala pasa del límite alto o baja del bajo, avisa con el peor valor y dónde. Se cierra con «✅ Temperatura normal de nuevo» medio
   grado adentro del límite. Sirve aunque Canopilot no maneje el aire: mide igual.
 - **Humedad alta** (Ajustes → Avisos, 85 % de HR de fábrica, 0 = no avisa; si no, entre 50 y 100): si la lectura principal
   de humedad (la fuente del primer ambiente de humedad) se queda sobre el límite el tiempo del «Desvío sostenido» (15 min
@@ -516,7 +516,7 @@ Ejemplos que el catálogo puede expresar:
 ### 5.11 La web del master
 
 Pensada para el celular:
-- **estado del cuarto**, con los atajos configurados en una fila de botones;
+- **estado de la sala**, con los atajos configurados en una fila de botones;
 - **dispositivos** (alta y asignación);
 - **fases**;
 - **controladores**;
@@ -533,11 +533,11 @@ ejemplo, clave mal escrita), levanta su propia red WiFi de rescate, protegida co
 corregirla desde el celular.
 
 **Manual:** prender o apagar un equipo a mano desde la web le gana a reglas y controladores, con o sin duración. Sin
-duración queda así hasta que el usuario toca **"volver a automático"**, así que el estado del cuarto
+duración queda así hasta que el usuario toca **"volver a automático"**, así que el estado de la sala
 muestra siempre qué equipos están en manual y desde cuándo.
 
 **Atajos:** reemplazan la pausa fija de personas; contrato: [ATAJOS.md](ATAJOS.md). De fábrica:
-**Estoy en el cuarto** (15 min, CO₂ apagado) y **Fumigar** (30 min, CO₂, extractor, ventilador y
+**Estoy en la sala** (15 min, CO₂ apagado) y **Fumigar** (30 min, CO₂, extractor, ventilador y
 luz apagados). Cada botón muestra sólo su nombre; el activo pasa a **Stop** con cuenta regresiva.
 Stop termina ya; otro botón reemplaza al activo y volver a iniciarlo arranca de cero. No hay Extender.
 
@@ -569,7 +569,7 @@ error visible; la ausencia de salidas para un rol conocido sigue dando por cumpl
 
 | Base (v1) | Upgrade (después, opcional) |
 |---|---|
-| master + nodos, alta con un toque | un master para varios cuartos |
+| master + nodos, alta con un toque | un master para varias salas |
 | fases con defaults editables | recetas de fase compartibles |
 | luces: el master manda o mide | timelapse con la cámara |
 | controladores: higrostato, termostato, VPD, CO₂ | varios sensores con "peor punto", estratificación |
@@ -593,7 +593,7 @@ error visible; la ausencia de salidas para un rol conocido sigue dando por cumpl
 ## 8. Seguridad de personas
 
 No es upgrade, y se dice una sola vez:
-- Con inyección de CO₂ y gente entrando al cuarto, hace falta una **alarma de CO₂ independiente**, con su
+- Con inyección de CO₂ y gente entrando a la sala, hace falta una **alarma de CO₂ independiente**, con su
   propio sensor, en serie con la válvula, que la corte y avise. Canopilot no la reemplaza: cómo se cablea, en
   [HARDWARE.md](HARDWARE.md) y [PUESTA-EN-MARCHA.md](PUESTA-EN-MARCHA.md) §1.8.
 - El tutorial base **no hace cablear 220 V** a quien nunca tocó un ESP32 (§5.7).

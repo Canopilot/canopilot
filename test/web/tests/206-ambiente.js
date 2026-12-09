@@ -3,7 +3,7 @@
   // arreglarlo. Control dice lo mismo. Qué salidas toma de verdad cada ambiente lo publica el master en /state (`takes`).
   // El offset de hoja está siempre en Medición: lo usan los ambientes de VPD, las reglas, los objetivos y la hoja mojada.
   const p6Devices = (rol = "deshumidificador") => ({devices: [
-    {id: "clima-p6", label: "Clima del cuarto", status: "confirmed", room: "cuarto", driver: "esphome", kind: "clima", host: "127.0.0.1", port: 9310,
+    {id: "clima-p6", label: "Clima de la sala", status: "confirmed", room: "cuarto", driver: "esphome", kind: "clima", host: "127.0.0.1", port: 9310,
       seen: ["sensor/T", "sensor/H"], settings: [], silent: false, alive: true,
       links: [{entity: "sensor/T", key: "clima-p6/sht3x_44/temp", role: ""}, {entity: "sensor/H", key: "clima-p6/sht3x_44/rh", role: ""}]},
     {id: "pot-p6", label: "Potencia", status: "confirmed", room: "cuarto", driver: "esphome", kind: "potencia", host: "127.0.0.1", port: 9312,

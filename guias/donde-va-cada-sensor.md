@@ -15,8 +15,8 @@ Un sensor bien elegido pero mal ubicado mide mal. Lo que no está en el repo va 
   BH1750 arriba, afuera del tubo ([PINOUT de Clima › Tubo aspirado](../Nodos/Clima/PINOUT.md#tubo-aspirado)).
 - **El tubo, blanco** o forrado con cinta de aluminio, para que no lo caliente la luz de las lámparas.
 - **Dos sensores para comparar, juntos** en el mismo escudo ([HARDWARE §2](../docs/HARDWARE.md#2-nodos)).
-- **Cuántos Clima:** con uno alcanza para controlar. La instalación de referencia lleva tres: el punto del
-  cuarto promedia los que están sobre las plantas, y uno queda suelto para medir rincones
+- **Cuántos Clima:** con uno alcanza para controlar. La instalación de referencia lleva tres: el punto de la
+  sala promedia los que están sobre las plantas, y uno queda suelto para medir rincones
   ([HARDWARE §2](../docs/HARDWARE.md#2-nodos)).
 
 ![El tubo aspirado: SHT abajo, ESP32, cooler arriba como tapa y BH1750 afuera](img/clima-tubo.svg)
@@ -65,6 +65,6 @@ Un sensor bien elegido pero mal ubicado mide mal. Lo que no está en el repo va 
 
 ## Seguí en
 
-- [Montaje en un cuarto húmedo](montaje-cuarto-humedo.md).
+- [Montaje en una sala húmeda](montaje-sala-humeda.md).
 - [PINOUT de Clima](../Nodos/Clima/PINOUT.md).
 - [Todas las guías](README.md).

@@ -762,7 +762,7 @@ void CpMaster::sntp_task_(void *arg) {
 void CpMaster::dump_config() {
   ESP_LOGCONFIG(TAG,
                 "Canopilot master:\n"
-                "  Cuarto: %s\n"
+                "  Sala: %s\n"
                 "  Dispositivos: %u\n"
                 "  SD: %s\n"
                 "  Streams SSE: hasta %d",

@@ -29,7 +29,7 @@ herramientas, en [Herramientas](herramientas.md).
 Es el armado de la instalación de referencia: cada uno es libre de inventar el suyo, siempre que el sensor quede
 primero en el camino del aire y el calor del ESP32 después. El orden, las medidas y el porqué:
 [PINOUT › Tubo aspirado](../Nodos/Clima/PINOUT.md#tubo-aspirado). **Medí el devkit antes de cortar:** con Dupont
-entra justo. Dónde va el tubo en el cuarto: [Dónde va cada sensor](donde-va-cada-sensor.md#clima-clima).
+entra justo. Dónde va el tubo en la sala: [Dónde va cada sensor](donde-va-cada-sensor.md#clima-clima).
 
 ## 3. Etapas de armado
 
@@ -94,7 +94,7 @@ sensores se conectan siempre con el nodo apagado: el I²C se detecta sólo al ar
 
 ### Etapa 7 · Alta en Canopilot
 
-- **Qué se hace:** en Equipos, confirmar `cp-clima-...` y darle cuarto y nombre corto, por ejemplo `clima1`. El master
+- **Qué se hace:** en Equipos, confirmar `cp-clima-...` y darle sala y nombre corto, por ejemplo `clima1`. El master
   agrega solo las señales; la fuente principal se elige en Control › Ambiente
   ([README › Alta](../Nodos/Clima/README.md#alta-en-canopilot), [PUESTA §3](../docs/PUESTA-EN-MARCHA.md)).
 - **Prueba:**
@@ -135,5 +135,5 @@ lo que el tubo cerrado ya no deja ver.
 - [PRUEBAS de Clima](../Nodos/Clima/PRUEBAS.md): la prueba completa en banco.
 - [PINOUT de Clima](../Nodos/Clima/PINOUT.md) y [README de Clima](../Nodos/Clima/README.md).
 - [Dónde va cada sensor](donde-va-cada-sensor.md).
-- [Montaje en un cuarto húmedo](montaje-cuarto-humedo.md).
+- [Montaje en una sala húmeda](montaje-sala-humeda.md).
 - [Todas las guías](README.md).

@@ -32,7 +32,7 @@ int main() {
     check(g.refuse(now, kCalibStableMhz19Ms) == nullptr, "MH-Z19 tras 20 min estable: calibra");
   }
   {
-    co2::CalibGate g;  // cuarto enriquecido, estable: nunca
+    co2::CalibGate g;  // sala enriquecida, estable: nunca
     uint32_t now = run(g, 0, kCalibStableMhz19Ms * 2, 1200.0f);
     check(g.refuse(now, kCalibStableMs) != nullptr, "1200 ppm estable no calibra");
     now = run(g, now, kCalibStableMs * 2, 850.0f);
@@ -104,7 +104,7 @@ int main() {
     check(co2::calib_verdict(324.9f) == CalibState::kNoTomo, "324.9 ppm: no tomo");
     check(co2::calib_verdict(475.1f) == CalibState::kNoTomo, "475.1 ppm: no tomo");
     check(co2::calib_verdict(NAN) == CalibState::kNoTomo, "sin lectura: no tomo");
-    check(co2::calib_verdict(1200.0f) == CalibState::kNoTomo, "cuarto enriquecido: no tomo");
+    check(co2::calib_verdict(1200.0f) == CalibState::kNoTomo, "sala enriquecida: no tomo");
     check(std::strcmp(co2::calib_text(CalibState::kSinCalibrar), "sin calibrar") == 0, "texto sin calibrar");
     check(std::strcmp(co2::calib_text(CalibState::kOk), "ok") == 0, "texto ok");
     check(std::strcmp(co2::calib_text(CalibState::kNoTomo), "no tomo") == 0, "texto no tomo");

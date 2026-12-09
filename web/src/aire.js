@@ -526,7 +526,7 @@ async function pantallaAire(gen) {
     motivo.hidden = !motivo.textContent;
     // Por qué el aire pide esa consigna (a.why del firmware); la lógica no cambia, sólo se explica.
     const porqueAire = {
-      fija: L("Pide la consigna fija de la franja (modo Fijo): no mira la sala, aunque el cuarto esté frío.", "Asks for the fixed setpoint of the time slot (Fixed mode): it does not look at the room, even when the room is cold."),
+      fija: L("Pide la consigna fija de la franja (modo Fijo): no mira la sala, aunque la sala esté fría.", "Asks for the fixed setpoint of the time slot (Fixed mode): it does not look at the room, even when the room is cold."),
       franja: L("Al cambiar de franja pidió la mejor consigna conocida, o corrió la que tenía lo mismo que el objetivo; desde ahí la sala la recalcula.", "On the time slot change it asked for the best known setpoint, or shifted the current one as much as the target; from there the room recalculates it."),
       limite: L("Lo que calculó la sala estaba fuera de los límites del equipo: pide el borde permitido.", "What the room calculated was outside the equipment limits: it asks for the allowed edge."),
     };

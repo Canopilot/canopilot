@@ -1,6 +1,6 @@
 // Prueba la portada armada (node tools/sitio.mjs) en Chromium, servida en 127.0.0.1: que la portada y la web del master
-// carguen sin errores contra el master falso, en cada pantalla; que la portada reciba los segundos del cuarto; y que cada
-// causa dé su efecto en el cuarto simulado: el deshumidificador baja la humedad, un pulso sube el CO₂, el atajo de presencia corta
+// carguen sin errores contra el master falso, en cada pantalla; que la portada reciba los segundos de la sala; y que cada
+// causa dé su efecto en la sala simulada: el deshumidificador baja la humedad, un pulso sube el CO₂, el atajo de presencia corta
 // el gas y la puerta abierta lo hace caer. Si cambia lo que contesta la API, falla acá: se vuelve a grabar con
 // node tools/sitio_grabar.mjs. Además recorre los enlaces del sitio desde la portada, con las lecciones y las guías.
 // Y «¿Qué querés lograr?»: que sitio/objetivos.json coincida con los recorridos y con que-comprar, y que cada
@@ -160,14 +160,14 @@ await prueba('portada: carga, la muestra arranca, el registro se llena y una ord
     scroll: document.documentElement.scrollWidth > innerWidth,
   }));
   cierto(r.vivo, 'la portada no marca la simulación en vivo');
-  cierto(r.lecturas.length === 4 && r.lecturas.every((l) => /\d/.test(l)), `el cuarto del hero no muestra las lecturas: ${r.lecturas}`);
-  cierto(r.equipos === 4 && /^\d\d:\d\d$/.test(r.hora), `el cuarto del hero sin equipos o sin hora: ${r.equipos} ${r.hora}`);
+  cierto(r.lecturas.length === 4 && r.lecturas.every((l) => /\d/.test(l)), `la sala del hero no muestra las lecturas: ${r.lecturas}`);
+  cierto(r.equipos === 4 && /^\d\d:\d\d$/.test(r.hora), `la sala del hero sin equipos o sin hora: ${r.equipos} ${r.hora}`);
   cierto(!r.scroll, 'la portada tiene scroll horizontal en 1440 px');
   const f = page.frame({ url: /master\.html/ });
   await f.waitForFunction(() => document.querySelectorAll('.metric .big').length >= 4, null, { timeout: 10000 }).catch(() => {});
   const metricas = await f.evaluate(() => [...document.querySelectorAll('.metric .big')].map((x) => x.textContent));
   cierto(metricas.length >= 4 && metricas.every((m) => /\d/.test(m)), `la web del master no muestra las lecturas: ${metricas}`);
-  // «Estoy en el cuarto»: la orden va al master y el atajo vuelve en sus segundos, con el botón apretado.
+  // «Estoy en la sala»: la orden va al master y el atajo vuelve en sus segundos, con el botón apretado.
   await page.click('[data-orden="presencia"]');
   await page.waitForFunction(() => document.querySelector('[data-orden="presencia"]').getAttribute('aria-pressed') === 'true', null, { timeout: 10000 });
   // Las figuras del estante de nodos cargan.
@@ -201,7 +201,7 @@ await prueba('portada: el registro junta los pulsos de CO₂ en una fila y cuent
   // Diez minutos con luces: el CO₂ pulsa seguido y, sin juntar, llenaría las cuatro filas.
   await f.evaluate(() => { const c = window.cpMuestra.cuarto; c.hasta(c.t + 10 * 60e3); });
   await page.click('[data-orden="calor"]');
-  // La orden viaja por postMessage: adelantar recién cuando el cuarto la tomó.
+  // La orden viaja por postMessage: adelantar recién cuando la sala la tomó.
   await f.waitForFunction(() => window.cpMuestra.cuarto.calorHasta > window.cpMuestra.cuarto.t, null, { timeout: 10000 });
   await f.evaluate(() => { const c = window.cpMuestra.cuarto; c.hasta(c.t + 15 * 60e3); });
   await page.waitForFunction(() => [...document.querySelectorAll('#registro li .txt')].some((x) => /consigna del aire/.test(x.textContent)), null, { timeout: 10000 }).catch(() => {});
@@ -214,14 +214,14 @@ await prueba('portada: el registro junta los pulsos de CO₂ en una fila y cuent
   await cerrar();
 });
 
-await prueba('portada: lo que se provoca se ve en segundos (el cuarto corre acelerado mientras dura)', async () => {
+await prueba('portada: lo que se provoca se ve en segundos (la sala corre acelerada mientras dura)', async () => {
   const { page, errores, cerrar } = await abrir('');
   await page.waitForFunction(() => document.querySelectorAll('#registro li .txt').length > 0, null, { timeout: 15000 });
   const f = page.frame({ url: /master\.html/ });
   const antes = await f.evaluate(() => ({ t: window.cpMuestra.cuarto.t, co2: window.cpMuestra.cuarto.verdad.co2 }));
   await page.click('[data-orden="puerta"]');
   await page.waitForFunction(() => /Acelerado ×\d+/.test(document.querySelector('#estado-sim').textContent), null, { timeout: 5000 });
-  // Con la puerta abierta el CO₂ se escapa: en un cuarto a tiempo real tarda medio minuto; acelerado, un par de segundos.
+  // Con la puerta abierta el CO₂ se escapa: en una sala a tiempo real tarda medio minuto; acelerada, un par de segundos.
   await f.waitForFunction((c0) => window.cpMuestra.cuarto.verdad.co2 < c0 - 100, antes.co2, { timeout: 10000 }).catch(() => {});
   const durante = await f.evaluate(() => ({ t: window.cpMuestra.cuarto.t, co2: window.cpMuestra.cuarto.verdad.co2 }));
   cierto(durante.co2 < antes.co2 - 100, `con la puerta abierta el CO₂ no cayó en segundos: ${Math.round(antes.co2)} -> ${Math.round(durante.co2)}`);
@@ -229,7 +229,7 @@ await prueba('portada: lo que se provoca se ve en segundos (el cuarto corre acel
   await page.waitForTimeout(2000);
   const t2 = await f.evaluate(() => [window.cpMuestra.cuarto.t, Date.now()]);
   const ritmo = (t2[0] - t1[0]) / (t2[1] - t1[1]);
-  cierto(ritmo > 5, `el cuarto no se aceleró: anduvo a ×${ritmo.toFixed(1)}`);
+  cierto(ritmo > 5, `la sala no se aceleró: anduvo a ×${ritmo.toFixed(1)}`);
   // Pasado el rato de la orden vuelve a tiempo real, con el cartel.
   await page.waitForFunction(() => /En vivo/.test(document.querySelector('#estado-sim').textContent), null, { timeout: 45000 }).catch(() => {});
   cierto(await page.evaluate(() => /En vivo/.test(document.querySelector('#estado-sim').textContent)), 'la muestra no volvió a tiempo real');
@@ -398,7 +398,7 @@ await prueba('portada: en un celular de 390 px no hay scroll horizontal', async 
   await cerrar();
 });
 
-// El cuarto del héroe sangra a la derecha y .heroe corta lo que se sale: entre 920 y 1340 px la lectura de CO₂ quedaba
+// La sala del héroe sangra a la derecha y .heroe corta lo que se sale: entre 920 y 1340 px la lectura de CO₂ quedaba
 // cortada.
 await prueba('portada: ninguna lectura del héroe queda cortada, de 920 a 1600 px', async () => {
   const malas = [];
@@ -714,28 +714,28 @@ await prueba('master falso: cada pantalla carga sin errores ni datos sueltos', a
   cierto(!malas.length, malas.join('\n         '));
 });
 
-await prueba('master falso: Estado muestra las luces y el deshumidificador arriba, y «Estoy en el cuarto» con la mano', async () => {
+await prueba('master falso: Estado muestra las luces y el deshumidificador arriba, y «Estoy en la sala» con la mano', async () => {
   const { page, cerrar } = await abrir('master.html#estado', { width: 390, height: 844 });
   await page.waitForFunction(() => document.querySelector('.atajo-glifo'), null, { timeout: 15000 });
   await page.waitForTimeout(1500);
   const r = await page.evaluate(() => ({
     salidas: [...document.querySelectorAll('#app section, #app .card, #app article')].find((x) => /^\s*Salidas/.test(x.innerText))?.innerText.replace(/\s+/g, ' '),
-    mano: [...document.querySelectorAll('.atajo-glifo')].some((g) => g.dataset.icono === 'mano' && /Estoy en el cuarto/.test(g.parentElement.innerText)),
+    mano: [...document.querySelectorAll('.atajo-glifo')].some((g) => g.dataset.icono === 'mano' && /Estoy en la sala/.test(g.parentElement.innerText)),
   }));
   await cerrar();
   cierto(/^Salidas Luz .* Deshumidificador .* Más salidas \(2\)/.test(r.salidas || ''), 'Salidas: ' + r.salidas);
-  cierto(r.mano, '«Estoy en el cuarto» sin la mano');
+  cierto(r.mano, '«Estoy en la sala» sin la mano');
 });
 
-// Las pruebas de causa y efecto adelantan el cuarto en la página del master, con su motor (window.cpMuestra).
-// El cuarto sigue la hora del día (afuera hace más calor a la tarde): la página arranca hoy a las 14 h, así el
+// Las pruebas de causa y efecto adelantan la sala en la página del master, con su motor (window.cpMuestra).
+// La sala sigue la hora del día (afuera hace más calor a la tarde): la página arranca hoy a las 14 h, así el
 // resultado no depende de a qué hora corre la prueba. Argentina no tiene horario de verano.
 const hoyAca = new Date().toLocaleDateString('en-CA', { timeZone: ACA.timezoneId });
 const { page: m, errores: errM, cerrar: cerrarM } = await abrir('master.html#estado', undefined, {}, new Date(hoyAca + 'T14:00:00-03:00'));
 await m.waitForFunction(() => window.cpMuestra?.cuarto.segundos.length > 0);
 const cuarto = (fn, arg) => m.evaluate(fn, arg);
 
-await prueba('cuarto: con la humedad alta prende el deshumidificador y la humedad baja', async () => {
+await prueba('sala: con la humedad alta prende el deshumidificador y la humedad baja', async () => {
   const r = await cuarto(() => {
     const c = window.cpMuestra.cuarto;
     c.auto('potencia/deshumidificador');
@@ -770,7 +770,7 @@ await prueba('master.html suelto: el panel Simulador sube la humedad y el ambien
   cierto(r.despues === 'demand', `con 70 % el ambiente de humedad no pide el deshumidificador: ${r.despues}`);
 });
 
-await prueba('cuarto: con el CO₂ bajo y luces, el master abre un pulso y el CO₂ sube', async () => {
+await prueba('sala: con el CO₂ bajo y luces, el master abre un pulso y el CO₂ sube', async () => {
   const r = await cuarto(() => {
     const c = window.cpMuestra.cuarto;
     c.finAtajo();
@@ -786,7 +786,7 @@ await prueba('cuarto: con el CO₂ bajo y luces, el master abre un pulso y el CO
   cierto(r.despues > r.minimo + 60, `el CO₂ no subió después del pulso: mínimo ${Math.round(r.minimo)}, después ${Math.round(r.despues)}`);
 });
 
-await prueba('cuarto: la Potencia no abre la válvula más de 120 s por hora aunque el master la pida', async () => {
+await prueba('sala: la Potencia no abre la válvula más de 120 s por hora aunque el master la pida', async () => {
   const r = await cuarto(() => {
     const c = window.cpMuestra.cuarto;
     c.finAtajo();
@@ -806,7 +806,7 @@ await prueba('cuarto: la Potencia no abre la válvula más de 120 s por hora aun
   cierto(r.hora <= 121, `abrió ${Math.round(r.hora)} s en una hora (tope 120): ${r.abiertos.map(Math.round)}`);
 });
 
-await prueba('cuarto: el atajo «Estoy en el cuarto» (POST /shortcut) corta el CO₂', async () => {
+await prueba('sala: el atajo «Estoy en la sala» (POST /shortcut) corta el CO₂', async () => {
   const r = await m.evaluate(async () => {
     const c = window.cpMuestra.cuarto;
     const res = await fetch('/cp/api/shortcut', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: 'presencia' }) });
@@ -824,7 +824,7 @@ await prueba('cuarto: el atajo «Estoy en el cuarto» (POST /shortcut) corta el 
   cierto(r.activo && r.dueno === 'atajo', `el estado no muestra el atajo: activo ${r.activo}, dueño ${r.dueno}`);
 });
 
-await prueba('cuarto: con la puerta abierta el CO₂ cae hacia el de afuera', async () => {
+await prueba('sala: con la puerta abierta el CO₂ cae hacia el de afuera', async () => {
   const r = await cuarto(() => {
     const c = window.cpMuestra.cuarto;
     c.verdad.co2 = 1250; c.nube = 0;
@@ -837,7 +837,7 @@ await prueba('cuarto: con la puerta abierta el CO₂ cae hacia el de afuera', as
   cierto(r.despues < r.antes - 150, `el CO₂ no cayó con la puerta abierta: ${Math.round(r.antes)} -> ${Math.round(r.despues)}`);
 });
 
-await prueba('cuarto: con calor afuera el master le baja la consigna al aire, y se la vuelve a subir cuando pasa', async () => {
+await prueba('sala: con calor afuera el master le baja la consigna al aire, y se la vuelve a subir cuando pasa', async () => {
   const r = await cuarto(() => {
     const c = window.cpMuestra.cuarto, t0 = c.t;
     c.calor(5, 15);
@@ -846,7 +846,7 @@ await prueba('cuarto: con calor afuera el master le baja la consigna al aire, y 
     return { aire: aire.map((a) => [Math.round((a.t - t0) / 60e3), a.de, a.a, +a.canopy.toFixed(1)]), calor: c.avisos.some((a) => a.tipo === 'calor' && a.t >= t0) };
   });
   const baja = r.aire.findIndex((a) => a[0] <= 15 && a[2] < a[1]);
-  cierto(r.calor, 'el cuarto no avisó el calor');
+  cierto(r.calor, 'la sala no avisó el calor');
   cierto(baja >= 0, 'con calor afuera la consigna no bajó en 15 min: ' + JSON.stringify(r.aire));
   cierto(r.aire.slice(baja).some((a) => a[0] > 15 && a[2] > a[1]), 'pasado el calor la consigna no volvió a subir: ' + JSON.stringify(r.aire));
 });

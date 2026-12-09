@@ -7,7 +7,7 @@ suman una salida y un objetivo ([Controlar la humedad](recorrido-humedad.md)).
 
 ## 1. Qué vas a lograr
 
-Ver en el celular la temperatura y la humedad del cuarto, y que Telegram te avise si algo falla.
+Ver en el celular la temperatura y la humedad de la sala, y que Telegram te avise si algo falla.
 
 ## 2. Qué necesitás
 
@@ -20,12 +20,12 @@ Ver en el celular la temperatura y la humedad del cuarto, y que Telegram te avis
 | 1 | Sensor de clima: un módulo SHT30 o SHT31 | US$ 5 | [Sensores de clima](que-comprar.md#sensores-de-clima) |
 | 1 | Capacitor de 1000 µF, de 10 V o más, en la entrada del Clima | US$ 0,17–0,35 | [Fuentes](que-comprar.md#fuentes) |
 | 2 | Resistencias de 10 kΩ para el divisor del riel | US$ 0,26 el paquete de 10 | — |
-| 1 | Protoboard de 400 puntos, opcional: para probar en la mesa sin soldar, éste y los demás nodos; nunca queda en el cuarto | US$ 2 | — |
+| 1 | Protoboard de 400 puntos, opcional: para probar en la mesa sin soldar, éste y los demás nodos; nunca queda en la sala | US$ 2 | — |
 | 1 | Tira de 40 cables Dupont: hembra-hembra para el sensor directo al devkit; macho-hembra si usás la protoboard | US$ 1,50 | — |
 | 1 | Cable USB de datos; quizás ya tenés | US$ 2 | — |
 | | **Total del Clima, con protoboard, sin USB y con tu PC de master** | **US$ 15–20** | |
 
-**Para el cuarto** — etapas 5 y 6 de [Armar el Clima](armar-el-clima.md#etapa-5--el-tubo-y-el-cooler). Se suma a lo de la mesa.
+**Para la sala** — etapas 5 y 6 de [Armar el Clima](armar-el-clima.md#etapa-5--el-tubo-y-el-cooler). Se suma a lo de la mesa.
 
 | Cant. | Qué | Precio aprox. | Dónde se elige |
 |---|---|---|---|

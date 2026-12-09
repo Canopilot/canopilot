@@ -11,7 +11,7 @@ de 220 V en los relés hasta el 1.7.
 
 ## 0. Una sola vez, antes de empezar
 
-- [ ] **Primer acceso:** abrí `/cp/` en la dirección del master. Una instalación nueva pide usuario `admin` y clave `canopilot`; no hay una bienvenida pública antes del diálogo. En el primer recorrido podés elegir **Nombre del cuarto (opcional)** o **Ahora no**, y **Cambiar clave** abre Ajustes → Acceso con **Usuario: admin** visible. Al cambiarla, el navegador vuelve a pedirla en la próxima solicitud; también al entrar desde otro navegador o si olvidó el acceso guardado. Bien: el nombre queda en la cabecera y podés entrar con la clave vigente.
+- [ ] **Primer acceso:** abrí `/cp/` en la dirección del master. Una instalación nueva pide usuario `admin` y clave `canopilot`; no hay una bienvenida pública antes del diálogo. En el primer recorrido podés elegir **Nombre de la sala (opcional)** o **Ahora no**, y **Cambiar clave** abre Ajustes → Acceso con **Usuario: admin** visible. Al cambiarla, el navegador vuelve a pedirla en la próxima solicitud; también al entrar desde otro navegador o si olvidó el acceso guardado. Bien: el nombre queda en la cabecera y podés entrar con la clave vigente.
 
 - [ ] **La web del master anda:** abrí `http://<ip-del-master>:8080` desde la PC y desde el celular.
   Bien: abre Estado (barra inferior). Si no abre, fijate en el Programador de tareas que corra `Canopilot master`.
@@ -91,12 +91,12 @@ Ethernet. Tester en continuidad (con pitido) entre COM y NA del canal que se ind
   | Salida 11 (CH11) como `salida11` y Salida 12 (CH12) como `salida12` | **Sin rol:** son libres; las maneja una regla (Reglas, en la web del master) o la mano |
 
 - [ ] **1.7 Cablear.** Con la placa sin energía y las térmicas bajas: lámparas a CH1-CH4 (NA), DIM al 2N2222
-  (1.7b), extractor a CH5 (COM–NA), deshumidificador a CH6, ventilación a CH8 (**COM–NC**), calefactor a CH9 (COM–NA), humidificador a CH10 (COM–NA), lo que vaya en las salidas libres a CH11 y CH12 (COM–NA), válvula a CH7 con el contacto de la alarma de CO₂ en serie (§1.8). El DIM es baja tensión que recorre todo el cuarto y en la bornera
+  (1.7b), extractor a CH5 (COM–NA), deshumidificador a CH6, ventilación a CH8 (**COM–NC**), calefactor a CH9 (COM–NA), humidificador a CH10 (COM–NA), lo que vaya en las salidas libres a CH11 y CH12 (COM–NA), válvula a CH7 con el contacto de la alarma de CO₂ en serie (§1.8). El DIM es baja tensión que recorre toda la sala y en la bornera
   queda al lado de bornes de 220 V: sin pelos de cable sueltos. Subí las térmicas y energizá la placa.
   Bien: las lámparas se conectan de a una **sin prender**, porque el DIM está en corto. En Estado → Salidas
   del master, prendé "Luces dim" (Minutos vacío = 30 min): en 5 s las 4 prenden. Apagalas: se apagan del todo, sin ninguna tenue.
-  ⚡ Con el DIM abierto van al 100 %: son ~18 A las 4, más el deshumidificador y el split. La térmica y el cable del
-  cuarto tienen que bancarlo.
+  ⚡ Con el DIM abierto van al 100 %: son ~18 A las 4, más el deshumidificador y el split. La térmica y el cable de la
+  sala tienen que bancarlo.
 
 - [ ] **1.7b Dim.** Sin energía: 2N2222 en la caja de la potencia
   (`Nodos/Potencia/PINOUT.md`, "Dim por PWM"): base por 1 kΩ a GPIO32 y 10 kΩ de base a emisor; colector al `DIM+`
@@ -221,7 +221,7 @@ repite acá: ver temperatura y humedad, humedad, temperatura, riego, CO₂ y luc
 | Cada objetivo | El «Comprobar que anda» del recorrido de cada uno que armaste | lo que dice cada recorrido |
 | Orden manual | Estado → Salidas: en **Lámparas** (sin rol), completá Minutos y tocá **Prender**; después **Apagar**. Minutos vacío = 30 min (en un aire, **Frío** o **Calor**) | prende y apaga; se ve quién lo manda y cuándo vence |
 | Reinicio de potencia | OTA como en 1.3, ahora con cargas | las lámparas se apagan unos segundos y, si estaban prendidas, vuelven escalonadas (apagadas, siguen apagadas; sin arranque en caliente); el deshumidificador y la válvula hacen lo del banco |
-| CO₂ pausado | Estado → Estoy en el cuarto: completá Minutos, tocá **Pausar** y reiniciá el master | la válvula (rol `co2_valvula`) queda inhibida también después del reinicio |
+| CO₂ pausado | Estado → Estoy en la sala: completá Minutos, tocá **Pausar** y reiniciá el master | la válvula (rol `co2_valvula`) queda inhibida también después del reinicio |
 | PC caída | Reiniciá la PC | la automatización vuelve sola (tarea `Canopilot master`). Si configuraste el latido, llega el aviso externo (README del master) |
 | Configuración descargada | Más → Configurar → Ajustes → Respaldo: **Descargar respaldo** (`http://<ip-del-master>:8080/cp/api/backup`) | baja un JSON con equipos, fases, ambientes y reglas. **Tiene credenciales: guardalo privado** |
 

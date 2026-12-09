@@ -12,31 +12,31 @@ reemplaza a la alarma: sin ella armada y probada, la garrafa queda desconectada.
   [HARDWARE §6](../docs/HARDWARE.md#6-lo-que-decide-quien-lo-instala-antes-de-energizar)).
 - **El tope por hora** («CO2 tope por hora», 120 s de fábrica) es cuánto puede estar abierta la válvula en cualquier
   hora, aunque el sensor lea de menos ([SISTEMA §5.8](../docs/SISTEMA.md#58-cuando-falta-el-master)).
-- **El pulso y la espera de mezcla** dependen del caudal y del tamaño del cuarto
+- **El pulso y la espera de mezcla** dependen del caudal y del tamaño de la sala
   ([SISTEMA §5.4](../docs/SISTEMA.md)).
 
 ## Teoría mínima
 
 **La cadena.** La garrafa, con su llave de mano. El regulador, que baja la presión de la garrafa a la de trabajo,
-con su caudalímetro. La electroválvula de CH7, solenoide normal cerrada de resorte ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)). La manguera al
-cuarto.
+con su caudalímetro. La electroválvula de CH7, solenoide normal cerrada de resorte ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)). La manguera a la
+sala.
 
 **Caudal** es cuántos litros de gas pasan por minuto con la válvula abierta. Lo fija cómo ajustaste el regulador: si
 lo tocás, cambia y hay que leerlo de nuevo.
 
-**Cuánto sube el cuarto.** El volumen, en litros, es largo × ancho × alto en metros, por 1000. Por cada segundo de
+**Cuánto sube la sala.** El volumen, en litros, es largo × ancho × alto en metros, por 1000. Por cada segundo de
 válvula abierta, el CO₂ sube:
 
 > ppm por segundo = caudal (L/min) ÷ 60 ÷ volumen (L) × 1.000.000
 
-Es el peor caso: cuarto cerrado, sin pérdidas y sin plantas. **Redondeá el caudal para arriba y el volumen para
+Es el peor caso: sala cerrada, sin pérdidas y sin plantas. **Redondeá el caudal para arriba y el volumen para
 abajo:** los dos errores quedan del lado seguro.
 
-**Ejemplo, con números inventados para la cuenta.** Cuarto de 2 × 2 × 2 m: 8000 L. Caudal de 4 L/min: 4 ÷ 60 ÷ 8000 ×
+**Ejemplo, con números inventados para la cuenta.** Sala de 2 × 2 × 2 m: 8000 L. Caudal de 4 L/min: 4 ÷ 60 ÷ 8000 ×
 1.000.000 = **8,3 ppm por segundo**. Un pulso de 5 s sube unos 42 ppm. Los 120 s de fábrica, en una hora, suben unos
 1000 ppm.
 
-**El tope.** Elegilo para que una hora de tope no lleve el cuarto cerrado del aire de afuera (unas 430 ppm hoy,
+**El tope.** Elegilo para que una hora de tope no lleve la sala cerrada del aire de afuera (unas 430 ppm hoy,
 [11](11-sensores.md)) a 2000 ppm. En el ejemplo: (2000 − 430) ÷ 8,3 = 189 s, y se redondea para abajo: los 120 s de
 fábrica entran con margen. El tope se cambia en la web del master, en Más → Configurar → Equipos, «Avanzado» de la tarjeta de la
 Potencia: «CO2 tope por hora», en segundos, de 1 a 3600 ([13](13-web-del-master.md)). Queda guardado en la Potencia y
@@ -63,7 +63,7 @@ la garrafa, cuando la conectes: después de cumplir [PUESTA §1.8](../docs/PUEST
 
 **Hacés:**
 
-1. Medí el cuarto por dentro y calculá su volumen en litros. Redondeá para abajo.
+1. Medí la sala por dentro y calculá su volumen en litros. Redondeá para abajo.
 2. Leé el caudal en el caudalímetro del regulador, ajustado como va a quedar. Redondeá para arriba.
 3. Hacé la cuenta: ppm por segundo, cuánto sube un pulso y tu tope. Cargá el tope en «CO2 tope por hora».
 4. Al conectar la garrafa: sujetala, abrí la llave despacio, parado al costado, y pasá agua con jabón por cada unión.
@@ -78,7 +78,7 @@ la garrafa, cuando la conectes: después de cumplir [PUESTA §1.8](../docs/PUEST
 ## Errores típicos
 
 - **Leer el caudal y después tocar el regulador.** El número ya no vale.
-- **Quedarse con los 120 s de fábrica sin hacer la cuenta.** En el ejemplo entran, pero en un cuarto de 1 × 1 × 2 m
+- **Quedarse con los 120 s de fábrica sin hacer la cuenta.** En el ejemplo entran, pero en una sala de 1 × 1 × 2 m
   (2000 L) con el mismo caudal son unos 4000 ppm en una hora.
 - **Redondear para el lado equivocado.** Caudal para arriba, volumen para abajo.
 - **Creer que el tope protege a las personas.** Es un límite del software de la Potencia; a las personas las protege

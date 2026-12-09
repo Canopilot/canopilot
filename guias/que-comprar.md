@@ -37,8 +37,8 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 
 ### El master: una PC o un ESP32-S3
 
-- **Para qué:** decide por el cuarto: junta las lecturas, corre fases, controladores y reglas, guarda los datos y
-  manda los avisos. Hay uno por cuarto ([Armar el master](armar-el-master.md)).
+- **Para qué:** decide por la sala: junta las lecturas, corre fases, controladores y reglas, guarda los datos y
+  manda los avisos. Hay uno por sala ([Armar el master](armar-el-master.md)).
 - **Qué buscar:** una PC con Windows, o una Raspberry Pi 3 o más nueva con un pendrive para los datos, que quede siempre
   prendida, en la misma red que los nodos. O un ESP32-S3 N16R8
   (16 MB de flash, 8 MB de PSRAM octal) en una placa tipo DevKitC-1, un módulo microSD por SPI con su tarjeta y una
@@ -74,7 +74,7 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 
 ### Cooler y tubo del Clima
 
-- **Para qué:** el tubo de PVC es la caja del Clima, y el cooler lo aspira: el aire del cuarto pasa por el sensor
+- **Para qué:** el tubo de PVC es la caja del Clima, y el cooler lo aspira: el aire de la sala pasa por el sensor
   ([PINOUT de Clima › Tubo aspirado](../Nodos/Clima/PINOUT.md#tubo-aspirado)).
 - **Qué buscar:** un cooler de 5 V de 30×30×10 mm, **mejor de rulemán** (*ball bearing*), y un tubo de PVC de 40 mm,
   blanco o gris forrado con cinta de aluminio ([PINOUT de Clima › Materiales](../Nodos/Clima/PINOUT.md#materiales)).
@@ -120,7 +120,7 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 
 ### Módulos de 8 y de 4 relés
 
-- **Para qué:** prenden las cargas de 220 V. En la Potencia, elegí módulos según las salidas que uses: para un cuarto chico, uno de 4 puede llevar dos lámparas (CH1-CH2) y dos salidas libres; agregá otro módulo sólo si te faltan salidas. El Riego usa uno de 4 o de 8 ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
+- **Para qué:** prenden las cargas de 220 V. En la Potencia, elegí módulos según las salidas que uses: para una sala chica, uno de 4 puede llevar dos lámparas (CH1-CH2) y dos salidas libres; agregá otro módulo sólo si te faltan salidas. El Riego usa uno de 4 o de 8 ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
 - **Qué buscar:** **disparo en bajo, con un optoacoplador por canal y el jumper JD-VCC.** Contactos de 10 A a 250 V:
   mirá la carcasa ([07 · Relés](../aprender/07-reles.md)).
 - **Evitá:**
@@ -160,7 +160,7 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 
 ### Extractor
 
-- **Para qué:** saca el aire del cuarto. En el ejemplo, en una salida libre (por ejemplo, la Salida 5).
+- **Para qué:** saca el aire de la sala. En el ejemplo, en una salida libre (por ejemplo, la Salida 5).
 - **Qué buscar:** que su corriente entre en el relé.
 - **Se reemplaza con:** uno más grande, con un contactor.
 
@@ -185,7 +185,7 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 
 ### Lámparas
 
-- **Para qué:** la luz del cuarto, con el horario de la fase. CH1 a CH4, una lámpara por canal
+- **Para qué:** la luz de la sala, con el horario de la fase. CH1 a CH4, una lámpara por canal
   ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
 - **Qué buscar:** que la corriente de cada una entre en su relé; si no, un contactor. Para regular el brillo, drivers
   que acepten PWM por su entrada DIM. Con el DIM abierto, las 4 lámparas tiran ~18 A: la térmica la decide quien
@@ -245,15 +245,15 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 - **Para qué:** lleva la Potencia, o el nodo de riego, con su lado de 220 V: baja tensión de un lado y 220 V del otro.
 - **Qué buscar:** **IP65 cerrada, con prensacables.** El 6, hermética al polvo; el 5, aguanta chorros de agua a baja
   presión. Cada agujero que le hacés sin su prensacables le saca el IP
-  ([Montaje en un cuarto húmedo](montaje-cuarto-humedo.md#la-caja-de-220-v)). Arriba, un diferencial de 30 mA; la
+  ([Montaje en una sala húmeda](montaje-sala-humeda.md#la-caja-de-220-v)). Arriba, un diferencial de 30 mA; la
   térmica y los fusibles los decide quien instala ([Qué pedirle al electricista](que-pedirle-al-electricista.md)).
-- **Se reemplaza con:** nada: en un cuarto húmedo, lo de 220 V va cerrado.
+- **Se reemplaza con:** nada: en una sala húmeda, lo de 220 V va cerrado.
 
-### Caja de los nodos del cuarto
+### Caja de los nodos de la sala
 
-- **Para qué:** proteger el nodo que va adentro del cuarto. El Clima va en su tubo; la Cámara, en una caja con la
+- **Para qué:** proteger el nodo que va adentro de la sala. El Clima va en su tubo; la Cámara, en una caja con la
   lente libre.
-- **Qué buscar:** lo que dice [Montaje › Los nodos en el cuarto](montaje-cuarto-humedo.md#los-nodos-en-el-cuarto).
+- **Qué buscar:** lo que dice [Montaje › Los nodos en la sala](montaje-sala-humeda.md#los-nodos-en-la-sala).
 - **Se reemplaza con:** la que inventes, con lo que pide esa guía.
 
 ## Gas, riego y puerta
@@ -277,7 +277,7 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 
 ### Manguera y abrazaderas de CO₂
 
-- **Para qué:** del regulador a la válvula, y de la válvula al cuarto.
+- **Para qué:** del regulador a la válvula, y de la válvula a la sala.
 - **Qué buscar:** la que entre en la espiga del regulador que compraste.
 - **Se reemplaza con:** —
 
@@ -313,7 +313,7 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 
 ### Switch de puerta
 
-- **Para qué:** que la Potencia sepa si la puerta del cuarto está abierta, para reglas y avisos.
+- **Para qué:** que la Potencia sepa si la puerta de la sala está abierta, para reglas y avisos.
 - **Qué buscar:** **switch de puerta de microondas, NO** (cierra con el émbolo apretado)
   ([Potencia › La puerta](../Nodos/Potencia/README.md#la-puerta-switch-de-microondas)).
 - **Se reemplaza con:** un reed NA. Uno NC sirve tildando «Invertir puerta», pero un cable cortado se lee «cerrada».

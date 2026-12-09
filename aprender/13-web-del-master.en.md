@@ -14,7 +14,7 @@ Before that, [Assembling the master](../guias/armar-el-master.en.md). You can st
 
 **Where it is.** With the PC master, at `http://<master-ip>:8080`, from your phone or any PC on your network ([PUESTA §0](../docs/PUESTA-EN-MARCHA.en.md#0-once-before-you-start)). At the bottom there is a bar: **Status**, **Control**, **Charts** and **More**. Under **More** are **Phases**, **Devices** and **Settings**.
 
-**Status** is the room's front page: the phase, each reading with its target, the outputs and what is driving each one, the shortcuts such as «Estoy en el cuarto» (I'm in the room), and the active alerts.
+**Status** is the room's front page: the phase, each reading with its target, the outputs and what is driving each one, the shortcuts such as «Estoy en la sala» (I'm in the room), and the active alerts.
 
 **Devices**, under **More** → **Configure**, has one card per device. The master finds the nodes on your network by itself. With Devices empty it says «Connect your node; it will show up here» and looks again on its own while the screen is open. If one does not show up, add it by IP in **Add device** ([PUESTA §2](../docs/PUESTA-EN-MARCHA.en.md#2-flash-the-other-nodes)).
 
@@ -66,6 +66,6 @@ With your first real node, onboarding follows that node's guide; for example, [A
 
 - [PUESTA-EN-MARCHA §3 and §4](../docs/PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices): onboarding each node and the first checks.
 - [SISTEMA §5](../docs/SISTEMA.en.md#5-how-it-behaves): phases, controllers, rules and alerts, in detail.
-- [ATAJOS](../docs/ATAJOS.en.md): shortcuts such as «Estoy en el cuarto» (I'm in the room) and «Fumigar» (spray).
+- [ATAJOS](../docs/ATAJOS.en.md): shortcuts such as «Estoy en la sala» (I'm in the room) and «Fumigar» (spray).
 - [Assembling the master](../guias/armar-el-master.en.md).
 - [All lessons](README.en.md).

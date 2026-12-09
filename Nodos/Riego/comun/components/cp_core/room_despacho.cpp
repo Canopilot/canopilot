@@ -314,8 +314,8 @@ bool Room::build_command_(const std::string &out, const TickPlan &plan, Dispatch
       }
     }
   }
-  // Sin válvulas configuradas (sólo bomba) no hay interlock que aplicar. Con presostato la bomba la tiene el
-  // cuarto y el bloqueo no la apaga: el riego sólo abre válvulas.
+  // Sin válvulas configuradas (sólo bomba) no hay interlock que aplicar. Con presostato la bomba la tiene la
+  // sala y el bloqueo no la apaga: el riego sólo abre válvulas.
   // La prueba de bomba sin válvula salta el bloqueo, y sólo mientras dura.
   // Con un cierre de válvula en espera la bomba sale primero y no vuelve a prender hasta que la válvula cierre.
   if (!pump.empty() && out == pump && cmd.on && this->irrigation_recovery_) {

@@ -6,7 +6,7 @@ Si nunca cableaste 220 V, esa parte de la Potencia y del Riego la hace un electr
 ([Armar el tablero](armar-el-tablero.md), [Armar el nodo de riego](armar-el-riego.md)). Esta guía dice qué le pedís,
 qué le mostrás y qué tiene que medir. Quién puede firmar y con qué matrícula depende de tu municipio o tu provincia.
 
-Antes: [00 · Seguridad](../aprender/00-seguridad.md). La práctica de esa lección ya te deja la térmica del cuarto
+Antes: [00 · Seguridad](../aprender/00-seguridad.md). La práctica de esa lección ya te deja la térmica de la sala
 rotulada y el diferencial probado.
 
 ## 1. Antes de llamarlo
@@ -20,9 +20,9 @@ rotulada y el diferencial probado.
 
 ## 2. Qué le pedís
 
-**Para todo el cuarto:**
+**Para toda la sala:**
 
-- **Un circuito para el cuarto**, que salga del tablero eléctrico de la casa con su térmica y un diferencial de 30 mA
+- **Un circuito para la sala**, que salga del tablero eléctrico de la casa con su térmica y un diferencial de 30 mA
   ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)). Que el cable y la térmica banquen
   todo junto: con el DIM abierto, las 4 lámparas al 100 % son unos 18 A, más el deshumidificador y el aire (HARDWARE
   §5).
@@ -33,7 +33,7 @@ rotulada y el diferencial probado.
 - las protecciones, la entrada de la fuente central y la tierra;
 - cada carga en su relé: **el relé corta la fase**, con fusible antes
   ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder));
-- la caja cerrada, con prensacables ([Montaje](montaje-cuarto-humedo.md)).
+- la caja cerrada, con prensacables ([Montaje](montaje-sala-humeda.md)).
 
 **En la caja del Riego** ([Armar el nodo de riego, etapa 4](armar-el-riego.md#etapa-4--las-cargas-al-final-con-las-térmicas-bajas)):
 

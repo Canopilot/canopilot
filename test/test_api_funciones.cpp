@@ -40,7 +40,7 @@ struct Banco {
     return m.api("POST", "/cp/api/" + path, "", body, wall, ms);
   }
   void tick(uint32_t dt = 0) { ms += dt; wall = cptest::at_second(36000 + ms / 1000); m.tick(wall, ms); }
-  // Una válvula de gas necesita un sensor de CO2 en el cuarto para armarse: va en el mismo equipo (p/co2).
+  // Una válvula de gas necesita un sensor de CO2 en la sala para armarse: va en el mismo equipo (p/co2).
   // El equipo publica el tope de CO2: sin ese ajuste no se confirma una válvula con rol co2 o co2_valvula.
   void ajuste_co2() { m.on_esphome_event("p", SseEvent{"state", R"({"id":"number/CO2 tope por hora","name":"CO2 tope por hora","state":"500 ppm","value":500,"min_value":"0","max_value":"5000","step":"1","uom":"ppm","entity_category":1})", ""}, wall, ms); }
   void output(const std::string &role = "deshumidificador", const char *kind = "potencia") {
@@ -53,7 +53,7 @@ struct Banco {
     m.take_outbox();
   }
   void shortcut_config(int minutes, const std::string &actions = R"([{"target":"co2","do":"off"}])") {
-    CHECK_EQ(post("shortcuts", R"({"shortcuts":[{"id":"presencia","name":"Estoy en el cuarto","minutes":)" +
+    CHECK_EQ(post("shortcuts", R"({"shortcuts":[{"id":"presencia","name":"Estoy en la sala","minutes":)" +
         std::to_string(minutes) + R"(,"actions":)" + actions + R"(}]})").status, 200);
   }
   ApiResponse start_shortcut(int minutes, const std::string &actions = R"([{"target":"co2","do":"off"}])") {
@@ -322,7 +322,7 @@ TEST_CASE("RSSI SSE se engancha solo, ultimo contacto e IP, sin dato al vencer o
   CHECK_EQ(reboot.registry().find("p")->links.size(), count);
 }
 
-TEST_CASE("equipo nuevo muestra RSSI pero no publica sensores al cuarto") {
+TEST_CASE("equipo nuevo muestra RSSI pero no publica sensores a la sala") {
   Banco p;
   p.m.on_discovered(DriverKind::ESPHOME, "127.0.0.2", "nuevo", false, p.ms);
   p.m.on_esphome_event("nuevo", SseEvent{"state", R"({"id":"sensor/WiFi senal","value":-80})", ""}, p.wall, p.ms);
@@ -577,7 +577,7 @@ TEST_CASE("Stop persiste sin hora, otro atajo reemplaza y el mismo id arranca de
   auto current=shortcut_state(p.get("state").body);
   CHECK(current["until_epoch"].as<int64_t>()>first_until);
   CHECK_EQ(current["remaining_s"].as<int>(),900);
-  CHECK_EQ(p.post("shortcuts",R"({"shortcuts":[{"id":"presencia","name":"Estoy en el cuarto","minutes":1,"actions":[{"target":"co2","do":"off"}]},{"id":"fumigar","name":"Fumigar","minutes":30,"actions":[{"target":"luz","do":"off"}]}]})").status,200);
+  CHECK_EQ(p.post("shortcuts",R"({"shortcuts":[{"id":"presencia","name":"Estoy en la sala","minutes":1,"actions":[{"target":"co2","do":"off"}]},{"id":"fumigar","name":"Fumigar","minutes":30,"actions":[{"target":"luz","do":"off"}]}]})").status,200);
   CHECK_EQ(p.post("shortcut",R"({"id":"presencia"})").status,200);
   current=shortcut_state(p.get("state").body);
   CHECK_EQ(current["remaining_s"].as<int>(),60);
@@ -607,7 +607,7 @@ TEST_CASE("editar o restaurar shortcuts no cambia la copia activa y el respaldo 
   const auto backup_body=p.get("backup").body;
   auto backup=json(backup_body);
   CHECK_EQ(p.post("backup",backup_body).status,200);
-  // Vaciar la lista visible borra «Estoy en el cuarto» (hay CO2); «Fumigar» sigue oculta (faltan sus otras salidas) y se conserva.
+  // Vaciar la lista visible borra «Estoy en la sala» (hay CO2); «Fumigar» sigue oculta (faltan sus otras salidas) y se conserva.
   CHECK_EQ(backup["config"]["shortcuts"]["shortcuts"].size(),1U);
   CHECK_EQ(backup["config"]["shortcuts"]["shortcuts"][0]["id"].as<std::string>(),std::string("fumigar"));
   CHECK(backup["config"]["shortcut"].isNull());
@@ -802,7 +802,7 @@ TEST_CASE("atajo pausa la salida con rol co2_valvula aunque no haya controlador 
   cfg.roles["co2_valvula"] = {"potencia/valvula"};
   room.configure(cfg);
   CHECK(!room.output_paused("potencia/valvula"));
-  room.set_shortcut("presencia", "Estoy en el cuarto", {{"co2", "off", 0}}, 0);
+  room.set_shortcut("presencia", "Estoy en la sala", {{"co2", "off", 0}}, 0);
   CHECK(room.output_paused("potencia/valvula"));
 }
 
@@ -814,7 +814,7 @@ TEST_CASE("atajo distingue inyector de extractor que baja CO2 y corta bomba ante
   ControllerConfig ctrl; ctrl.id = "gas"; ctrl.variable = Variable::CO2;
   ctrl.outputs = {{"gas", Direction::RAISES}, {"extractor", Direction::LOWERS}};
   cfg.controllers = {ctrl};
-  room.configure(cfg); room.set_shortcut("presencia", "Estoy en el cuarto", {{"co2", "off", 0}}, 0);
+  room.configure(cfg); room.set_shortcut("presencia", "Estoy en la sala", {{"co2", "off", 0}}, 0);
   CHECK(room.output_paused("p/gas")); CHECK(!room.output_paused("p/extractor"));
   Room irrigation(&io, nullptr, nullptr);
   RoomConfig water;

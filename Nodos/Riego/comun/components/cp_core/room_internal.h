@@ -51,7 +51,7 @@ constexpr const char *kLightRole = "luz";
 constexpr const char *kLightClaimant = "luz:horario";
 constexpr const char *kManualClaimant = "manual";  // el manual de la web (el riego manual reclama como "riego")
 constexpr const char *kTestClaimant = "prueba";  // la prueba de riego: Owner::MANUAL, aparte del manual
-constexpr const char *kPressureClaimant = "presostato";  // la bomba de riego con presostato: la tiene el cuarto tomada ON
+constexpr const char *kPressureClaimant = "presostato";  // la bomba de riego con presostato: la tiene la sala tomada ON
 // A mano (manual o atajo) una luz regulable tarda esto de cualquier nivel a cualquier otro; el horario usa la
 // rampa del equipo.
 constexpr uint32_t kHandRampMs = 5000;

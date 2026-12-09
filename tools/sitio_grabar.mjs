@@ -1,7 +1,7 @@
-// Graba lo que el master del simulador le contesta a su web, para la muestra viva de sitio/. Arma un cuarto con
+// Graba lo que el master del simulador le contesta a su web, para la muestra viva de sitio/. Arma una sala con
 // deshumidificador, CO₂ por pulsos, luces y la bomba de riego (los equipos falsos de sim/devices), recorre cada pantalla de la web con
 // Playwright y guarda cada GET de /cp/api en sitio/simu/grabado.json. El master falso de la muestra contesta con eso
-// y pone encima los valores de su cuarto simulado. Se vuelve a grabar cuando cambia lo que contesta la API.
+// y pone encima los valores de su sala simulada. Se vuelve a grabar cuando cambia lo que contesta la API.
 // Uso: node tools/sitio_grabar.mjs   (antes: bash sim/build.sh)
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -42,7 +42,8 @@ for (let i = 0; ; i++) {
   await espera(200);
 }
 
-// El cuarto de la muestra. Los valores de los sensores no importan: los pone el cuarto simulado del navegador.
+// La sala de la muestra. Los valores de los sensores no importan: los pone la sala simulada del navegador.
+await api('room', { id: 'Flora 1' });
 for (const [i, [id]] of EQUIPOS.entries()) await api('devices/add', { driver: 'esphome', host: H, port: BASE + i, id });
 for (const id of ['clima1', 'clima2']) {
   await api('devices/confirm', { id, kind: 'clima', links: [{ entity: 'sensor/Temperatura clima_sht4x_44', key: `${id}/sht4x_44/temp` },
@@ -126,7 +127,7 @@ await espera(500);
 rmSync(carpeta, { recursive: true, force: true });
 if (errores.length) throw new Error('la web tiró errores: ' + errores.join(' | '));
 
-// El historial lo arma el master falso con su propio cuarto. Los equipos van con direcciones de documentación
+// El historial lo arma el master falso con su propia sala. Los equipos van con direcciones de documentación
 // (192.0.2.0/24, RFC 5737) y el puerto de la web de ESPHome, no con los del simulador.
 for (const k of Object.keys(get)) if (k.startsWith('history')) delete get[k];
 for (const d of get.devices.devices) {

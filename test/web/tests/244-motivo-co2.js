@@ -22,7 +22,7 @@
       const ir = $("[data-co2-sensor]", fila);
       assert(ir, "falta el enlace al sensor");
       const conEnlace = raTexto(ir.closest("p"));
-      assert(/^Falta un sensor de CO₂ en el cuarto/.test(conEnlace), "el enlace va con «" + conEnlace + "»");
+      assert(/^Falta un sensor de CO₂ en la sala/.test(conEnlace), "el enlace va con «" + conEnlace + "»");
       assert(/Esperando los ajustes de protección del equipo/.test(raTexto(fila)), "falta el motivo de la protección: " + raTexto(fila));
     } finally { card.remove(); }
   });

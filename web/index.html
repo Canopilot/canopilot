@@ -85,7 +85,7 @@ b,strong{font-weight:650}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 ::selection{background:var(--accent-soft)}
 
-/* Barra de arriba y marca: el logo, «Canopilot» en monoespaciada, una raya y el nombre (el nodo o el cuarto). */
+/* Barra de arriba y marca: el logo, «Canopilot» en monoespaciada, una raya y el nombre (el nodo o la sala). */
 .barra,.topbar{display:flex;align-items:center;gap:14px;height:var(--alto-barra);border-bottom:1px solid var(--line);
 background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:saturate(1.4) blur(12px);
 -webkit-backdrop-filter:saturate(1.4) blur(12px)}
@@ -409,7 +409,7 @@ svg.icon.small{width:18px;height:18px}
 .topbar{position:sticky;top:0;z-index:4;height:calc(var(--alto-barra) + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between}
 .brand-mark{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:var(--accent);color:var(--on-accent)}
 .brand-mark svg{width:20px;height:20px}
-/* En el HTML va el cuarto y después «Canopilot»; se dibujan al revés, como en las guías: Canopilot | cuarto. */
+/* En el HTML va la sala y después «Canopilot»; se dibujan al revés, como en las guías: Canopilot | sala. */
 .brand{display:flex;align-items:center;flex:1 1 auto;min-width:0}
 .brand-text{display:flex;flex-direction:row-reverse;align-items:center;gap:10px;min-width:0}
 .brand-name{min-width:0;overflow-wrap:anywhere}
@@ -1948,7 +1948,7 @@ for (const [rotulo, texto] of [
     "What you use this signal for in your grow. For a sensor, it says what it measures, such as light or CO₂. For an output, it says which device it operates, such as an exhaust fan or pump. Climates and protections use that function to recognize it.")],
   [{es: "Pulso mínimo s", en: "Minimum pulse s"}, L("Segundos que abre la válvula de CO₂ cuando está cerca del objetivo. Sin pulso máximo, es el pulso de siempre. Nunca inyecta con extracción; con luces apagadas, sólo si está tildado «Inyectar también de noche».",
     "Seconds the CO₂ valve opens when it is close to the target. Without a maximum pulse, it is the usual pulse. It never injects with the exhaust on; with the lights off, only if «Inject at night too» is ticked.")],
-  [{es: "Pulso máximo s", en: "Maximum pulse s"}, L("Segundos que abre cuando el cuarto está en el aire de afuera (400\u00a0ppm) o más abajo. Entre los dos, el pulso crece con la distancia al objetivo: a mitad de camino, mitad. Vacío = pulso fijo. No puede pasar del «Pulso máximo del equipo» (30\u00a0s de fábrica, hasta 600).",
+  [{es: "Pulso máximo s", en: "Maximum pulse s"}, L("Segundos que abre cuando la sala está en el aire de afuera (400\u00a0ppm) o más abajo. Entre los dos, el pulso crece con la distancia al objetivo: a mitad de camino, mitad. Vacío = pulso fijo. No puede pasar del «Pulso máximo del equipo» (30\u00a0s de fábrica, hasta 600).",
     "Seconds it opens when the room is at outside air (400\u00a0ppm) or lower. In between, the pulse grows with the distance to the target: halfway, half. Empty = fixed pulse. It cannot exceed the «Device maximum pulse» (30\u00a0s by default, up to 600).")],
   [{es: "Espera de mezcla s", en: "Mixing wait s"}, L("Segundos de espera después de cada pulso para que el CO₂ se mezcle y el sensor mida el cambio, antes de decidir el próximo.",
     "Seconds of waiting after each pulse so the CO₂ mixes and the sensor measures the change, before deciding the next one.")],
@@ -2044,7 +2044,7 @@ function leerPreferencias(room) {
       portada: normalizarPortada(raw.portada), ultima: raw.ultima && typeof raw.ultima === "object" ? raw.ultima : null,
       // Salidas que Estado muestra siempre; null = nunca se eligió (van arriba las que tienen algo).
       salidasVista: Array.isArray(raw.salidasVista) ? raw.salidasVista.filter((k) => typeof k === "string") : null,
-      // «Sólo monitorear»: Estado deja la guía de puesta en marcha. Por cuarto y para todos sus navegadores.
+      // «Sólo monitorear»: Estado deja la guía de puesta en marcha. Por sala y para todos sus navegadores.
       monitorear: raw.monitorear === true};
   } catch { return {vistas: [], portada: portadaPorDefecto(), ultima: null, salidasVista: null, monitorear: false}; }
 }
@@ -2328,7 +2328,7 @@ function rolesSalida(familia, fila) {
     if (fila === "gas") return ["co2_valvula"];
     return [];
   }
-  // Un nodo Aire tiene una sola salida útil: la que maneja el aire por IR. El resto del cuarto no la usa.
+  // Un nodo Aire tiene una sola salida útil: la que maneja el aire por IR. El resto de la sala no la usa.
   if (familia === "aire") return fila === "comun" ? ["aire"] : [];
   if (familia === "riego" && fila === "comun") return ["bomba", "zona1", "zona2", "zona3", "zona4", "zona5", "zona6", "zona7", "zona8", "otro"];
   return [];
@@ -2411,7 +2411,7 @@ const TRADUCCIONES_AVISOS = [
   {re: /^No se pudo guardar la marca del turno de riego; no se inicia\.$/, en: "The irrigation run marker could not be saved; the run will not start."},
   {re: /^La válvula de la zona (\d+) no confirmó$/, en: "The valve in zone $1 did not confirm"},
   {re: /^Riego cortado \(zona (\d+)\): el nodo no confirmó (.+?) en (\d+) s$/, en: "Irrigation stopped (zone $1): the node did not confirm $2 within $3 s"},
-  {re: /^El CO2 no sube con los pulsos hace 1 h: ¿garrafa vacía, llave cerrada, regulador chico o el cuarto pierde\?$/, en: "CO2 has not risen with the pulses for 1 h: empty cylinder, closed tap, undersized regulator or room leak?"},
+  {re: /^El CO2 no sube con los pulsos hace 1 h: ¿garrafa vacía, llave cerrada, regulador chico o la sala pierde\?$/, en: "CO2 has not risen with the pulses for 1 h: empty cylinder, closed tap, undersized regulator or room leak?"},
   {re: /^CO2 bloqueado: la lectura pasó los (.+?) ppm\. Se desbloquea solo cuando baje de (.+?) ppm\.$/, en: "CO2 blocked: the reading exceeded $1 ppm. Unblocks automatically below $2 ppm."},
   {re: /^CO2 bloqueado: sube con la válvula cerrada\. Cerrá la llave de la garrafa y revisá la válvula y el regulador\. Se desbloquea solo cuando deje de subir\.$/, en: "CO2 blocked: rising with the valve closed. Close the cylinder tap and check the valve and regulator. Unblocks automatically when it stops rising."},
   {re: /^CO2 bloqueado: el sensor de CO2 repite exactamente el mismo número hace (.+?) min; puede estar trabado\. Se desbloquea solo cuando la lectura se mueva\.$/, en: "CO2 blocked: the CO2 sensor has repeated exactly the same number for $1 min; it may be stuck. Unblocks automatically when the reading changes."},
@@ -2452,7 +2452,7 @@ const TRADUCCIONES_AVISOS = [
 // Atajos de fábrica (components/cp_core/restoration.cpp): sólo se traducen si el id y el nombre son los de fábrica;
 // un atajo que el usuario renombró queda con su nombre.
 const ATAJOS_DE_FABRICA = {
-  presencia: {es: "Estoy en el cuarto", en: "I'm in the room"},
+  presencia: {es: "Estoy en la sala", en: "I'm in the room"},
   fumigar: {es: "Fumigar", en: "Fumigate"},
 };
 // Iconos propios: trazo de 1,8 px en una grilla de 24, sin biblioteca. Los decorativos van con aria-hidden; el texto dice lo mismo.
@@ -2495,7 +2495,7 @@ document.getElementById("marca").append(icono("canopilot"));
 // Los rótulos fijos de cuerpo.html, para los lectores de pantalla, en el idioma de la web.
 for (const [sel, rotulo] of [[".brand", L("Canopilot: ir a Estado", "Canopilot: go to Status")], ["#nav", L("Todas las pantallas", "All screens")],
   ["#atajos", L("Accesos", "Quick access")]]) document.querySelector(sel)?.setAttribute("aria-label", rotulo);
-// Caché de portada y salidas por URL y cuarto; el master las comparte entre dispositivos.
+// Caché de portada y salidas por URL y sala; el master las comparte entre dispositivos.
 // La última selección sigue local. Las vistas antiguas se migran al master (ver graficos).
 // Sólo guardan keys técnicas; los nombres visibles nunca cambian la identidad de una señal.
 const clavePreferencias = (room) => "cp-preferencias-web-v1:" + encodeURIComponent(location.origin) + ":" + encodeURIComponent(String(room || "cuarto"));
@@ -3192,7 +3192,7 @@ function go() {
   $("#app").dataset.pantalla = name;
   pintarReloj();
   pintarAtajos(name);
-  // El nombre del cuarto va en la cabecera de todas las pantallas, no sólo en Estado.
+  // El nombre de la sala va en la cabecera de todas las pantallas, no sólo en Estado.
   if (!$("#titulo").textContent) api("state").then((s) => { $("#titulo").textContent = s.room; pintarFrescura(); }).catch(() => {});
   pintarMenu(name);
   clearInterval(timer);
@@ -3390,8 +3390,8 @@ function tarjetaAtajos(shortcuts, activo, draw, alcance) {
   // Antes de lanzar un atajo con acciones sin salida se dice cuáles actúan y cuáles no. Sin ninguna que actúe, o con un
   // nivel de luz sin luz regulable (el master lo rechaza), no hay botón de lanzar: sólo el motivo.
   // Lo que cada acción hace mientras dura el atajo. Sólo «off» tiene texto propio; el resto dice que queda como pide el atajo.
-  const PARA_OFF = {co2: L("no inyecta CO₂ mientras dura, así no hay gas en el cuarto con gente", "no CO₂ while it runs, so no gas builds up with people in the room"),
-    extractor: L("lo apaga mientras dura, el aire del cuarto no sale", "off while it runs, room air is not exhausted"),
+  const PARA_OFF = {co2: L("no inyecta CO₂ mientras dura, así no hay gas en la sala con gente", "no CO₂ while it runs, so no gas builds up with people in the room"),
+    extractor: L("lo apaga mientras dura, el aire de la sala no sale", "off while it runs, room air is not exhausted"),
     ventilador: L("lo apaga mientras dura, no mueve el aire", "off while it runs, it does not move the air"),
     luz: L("la apaga mientras dura", "off while it runs"),
     riego: L("frena el riego mientras dura", "stops irrigation while it runs")};
@@ -3410,7 +3410,7 @@ function tarjetaAtajos(shortcuts, activo, draw, alcance) {
       Number.isFinite(atajo.minutes) ? h("p", {"data-alcance-duracion": ""}, L("Dura ", "Lasts ") + atajo.minutes + " min") : null,
       a.actuan.length ? h("div", {"data-alcance-actuan": ""}, h("p", {}, L("Actúan:", "Will act:")),
         ...a.actuan.map((x) => h("p", {"data-alcance-accion": ""}, x.nombre + ": " + x.que))) : null,
-      a.sin.length ? h("p", {"data-alcance-sin": ""}, L("No hacen nada, este cuarto no tiene la salida: ", "Do nothing, this room has no such output: ") + a.sin.join(", ")) : null,
+      a.sin.length ? h("p", {"data-alcance-sin": ""}, L("No hacen nada, esta sala no tiene la salida: ", "Do nothing, this room has no such output: ") + a.sin.join(", ")) : null,
       a.sinBrillo.length ? h("p", {"data-alcance-brillo": ""}, L("Sin una luz regulable el master no lo activa: ", "Without a dimmable light the master will not start it: ") + a.sinBrillo.join(", ")) : null,
       h("div", {class: "acciones"},
         a.lanzable ? h("button", {type: "button", "data-atajo-lanzar": atajo.id, onclick: () => { panel.hidden = true; alcanceAbierto = null; lanzar(); }}, a.sin.length ? L("Lanzar igual", "Start anyway") : L("Lanzar", "Start")) : null,
@@ -3536,7 +3536,7 @@ async function atajos(gen = generation) {
         ks.map((k) => h("option", {value: k, selected: k === accion.target}, DESTINOS_ATAJOS[k]))) : null;
       const destinoVacio = accion.target ? null : h("option", {value: ""}, L("Salida", "Output"));
       x.destino = h("select", {required: true, "aria-label": L("Destino", "Target")}, destinoVacio,
-        grupo(L("En el cuarto", "In the room"), todos.filter((k) => destinos.includes(k))),
+        grupo(L("En la sala", "In the room"), todos.filter((k) => destinos.includes(k))),
         grupo(L("Sin salidas todavía", "No outputs yet"), todos.filter((k) => !destinos.includes(k) && k === accion.target)));
       x.accion = h("select", {required: true, "aria-label": L("Acción", "Action")});
       x.percent = num(accion.percent, 1); x.percent.required = true;
@@ -3600,7 +3600,7 @@ async function atajos(gen = generation) {
     };
     forms.push(f); box.append(card); if (nuevo) added(card);
   };
-  const vacio = empty(L("Todavía no hay atajos. Por ejemplo: pausar el CO₂ al entrar al cuarto y recuperar el automático al terminar.", "No shortcuts yet. For example: pause CO₂ when entering the room and resume automatic control when finished.")), agregar = h("button", {type: "button", class: "agregar", "data-shortcut-add": "", "aria-describedby": "atajos-tope", onclick: () => {
+  const vacio = empty(L("Todavía no hay atajos. Por ejemplo: pausar el CO₂ al entrar a la sala y recuperar el automático al terminar.", "No shortcuts yet. For example: pause CO₂ when entering the room and resume automatic control when finished.")), agregar = h("button", {type: "button", class: "agregar", "data-shortcut-add": "", "aria-describedby": "atajos-tope", onclick: () => {
     if (forms.filter((f) => !f.removed).length >= 4) return;
     const usados = new Set(forms.filter((f) => !f.removed).map((f) => f.collect().id));
     let n = 1; while (usados.has("atajo" + n)) n++;
@@ -5321,7 +5321,7 @@ function grupoHistorial(g, devices) {
     h("ul", {}, g.filas.slice().reverse().map((a) => filaAviso(a, devices, true))));
 }
 const avisosActivos = (datos) => Array.isArray(datos?.active) ? datos.active.filter((a) => a.dismissed !== true) : [];
-// vigilando=false (cuarto sin ninguna lectura todavía): nada que vigilar, así que no afirma «Sin avisos activos» y, sin
+// vigilando=false (sala sin ninguna lectura todavía): nada que vigilar, así que no afirma «Sin avisos activos» y, sin
 // nada que mostrar, no hay tarjeta.
 // Qué vigila cada aviso y adónde sale: lo dice el master (GET /alerts, watch y notify); sin esos campos no se afirma nada.
 // conApagados: Ajustes también lista los apagados, que se prenden ahí mismo.
@@ -5475,8 +5475,8 @@ function identidadArranque(s) {
     nombre.remove();
   }}, L("Ahora no", "Not now"));
   const nombre = hitosArranque()[s.room]?.nombre ? null : h("div", {class: "acciones", "data-arranque-nombre": ""},
-    h("span", {class: "mute"}, L("Nombre del cuarto (opcional)", "Room name (optional)")),
-    h("a", {href: "#ajustes/cuarto/id"}, L("Elegir nombre", "Choose a name")), saltar);
+    h("span", {class: "mute"}, L("Nombre de la sala (opcional)", "Room name (optional)")),
+    h("a", {href: "#ajustes/sala/id"}, L("Elegir nombre", "Choose a name")), saltar);
   const usuario = h("p", {class: "mute", "data-usuario-admin": "", hidden: accesoConClave === false}, L("Usuario: admin", "User: admin"), " · ", clave);
   if (accesoConClave === null) cargarAcceso();
   return h("div", {"data-arranque-identidad": ""}, nombre, usuario);
@@ -5512,7 +5512,7 @@ function pasoArranque(s, devices, salidas, sinSenal, verSalida) {
   const climas = confirmados.filter((d) => d.kind === "clima" || enlacesClima(d).length);
   const sinContacto = (d) => d.silent || d.alive === false || s.devices.silent?.includes(d.id);
   const claves = new Set(climas.filter((d) => !sinContacto(d)).flatMap((d) => enlacesClima(d).map((l) => l.key)));
-  // La primera lectura de Clima es la temperatura si la hay: la luz de un nodo sola no dice cómo está el cuarto.
+  // La primera lectura de Clima es la temperatura si la hay: la luz de un nodo sola no dice cómo está la sala.
   const lecturas = s.sensors.filter((x) => claves.has(x.key) && Number.isFinite(x.value));
   const lectura = lecturas.find((x) => variableDe(x.key) === "temp") || lecturas[0];
   const enlazadas = new Set(enlacesDeSalidas(confirmados).filter((l) => l.role).map((l) => l.key));
@@ -5765,7 +5765,7 @@ async function estado(gen = generation) {
     const lugares = [...new Set(sensores.map((x) => lugarDe(x.key)))];
     const validadores = [];
     const nombres = nombresSalidas(s.outputs);
-    // Qué tiene el cuarto: la pantalla sale de sus equipos, no de una lista universal de tarjetas.
+    // Qué tiene la sala: la pantalla sale de sus equipos, no de una lista universal de tarjetas.
     const clavesRiego = new Set(devices.flatMap((d) => d.links.filter((l) => ROL_RIEGO.test(l.role || "")).map((l) => l.key)));
     // Lo que el equipo informa distinto de lo que se le ordenó es una alerta, igual que la hora, el disco y las señales perdidas.
     // La alimentación sin dueño publica el estado esperado en on, aunque no se haya enviado una orden.
@@ -5781,7 +5781,7 @@ async function estado(gen = generation) {
       // Bloqueos del CO2: se sueltan solos cuando la falla pasa. El kind elige el campo; el texto no.
       // La puerta es un corte buscado, no una falla: amarillo, con su causa igual.
       ...guardia.blocks.map((b) => conCausa(b.kind === "puerta" ? "warning" : "error", avisoEnIdioma(b.text),{key: "co2-" + (b.kind || "")})),
-      guardia.weak ? conCausa("warning", L("El CO2 no sube con los pulsos hace 1 h: ¿garrafa vacía, llave cerrada, regulador chico o el cuarto pierde? Sigue dosificando.", "CO2 has not risen with the pulses for 1 h: empty cylinder, closed valve, undersized regulator or a leaky room? It keeps dosing."), {key: "co2-no-sube"}) : null,
+      guardia.weak ? conCausa("warning", L("El CO2 no sube con los pulsos hace 1 h: ¿garrafa vacía, llave cerrada, regulador chico o la sala pierde? Sigue dosificando.", "CO2 has not risen with the pulses for 1 h: empty cylinder, closed valve, undersized regulator or a leaky room? It keeps dosing."), {key: "co2-no-sube"}) : null,
       !s.time.valid ? aviso("warning", T.sinHora) : null,
       s.time.est ? aviso("warning", T.horaEstimada) : null,
       // El texto es el enlace: un botón aparte le suma un renglón y, en un celular, saca el VPD de la primera pantalla.
@@ -5906,7 +5906,7 @@ async function estado(gen = generation) {
     const equiposPrendidos = (control) => control ? (s.outputs || []).filter((o) => o.on === true && o.observed === true && /^controlador:(\S+)/.exec(o.cause || "")?.[1] === control.id).map((o) => ({nombre: nombreSalidaVisible(o.key), icono: ICONO_EQUIPO[o.role] || ICONO_EQUIPO[variableDe(o.key)] || "enchufe"})) : [];
     const valido = (x) => typeof x.value === "number" && Number.isFinite(x.value);
     // Si el punto que representa la sala publica la variable, la tarjeta es sólo suya: sin dato queda en "—", no toma
-    // otro punto (un clima suelto bajo las mesas, o el segundo Clima, no pasa por la lectura del cuarto).
+    // otro punto (un clima suelto bajo las mesas, o el segundo Clima, no pasa por la lectura de la sala).
     const reading = (variable) => sensores.some((x) => x.key === principal + "/" + variable)
       ? sensores.find((x) => x.key === principal + "/" + variable && valido(x)) : sensores.find((x) => variableDe(x.key) === variable && valido(x));
     const ICONO_VAR = {temp: "termometro", rh: "gota", vpd: "aire"};
@@ -6201,12 +6201,12 @@ async function estado(gen = generation) {
       h("div", {class: "fila-texto"}, h("span", {}, nombres.get(o.key) + ": " + L("Estado reportado distinto de la orden", "Reported state differs from command"))),
       h("a", {class: "causa-aviso btn ghost chico", href: hashSalida(o.key)}, L("Ver el equipo", "See the device"))));
     const paso = !caidos.includes("devices") && pasoArranque(s, devices, ordenadas.map((o) => conRoles.get(o.key)), sinSenal, verSalida);
-    // Antes de la primera lectura del cuarto no hay qué medir ni vigilar: la portada es el paso, los avisos
+    // Antes de la primera lectura de la sala no hay qué medir ni vigilar: la portada es el paso, los avisos
     // y fallas reales, y el plan como referencia plegada. Las tarjetas de datos vuelven con el primer dato. Un ambiente
     // armado ya es instalación: si se queda sin dato es una falla y su tarjeta se ve.
     const sinDatos = paso && !["asignar", "verificar"].includes(paso[0]) && !(s.controllers || []).length &&
       !s.sensors.some((x) => Number.isFinite(x.value ?? x.last_value));
-    // «Sólo monitorear» (decisión 2): se elige y se retoma desde acá, por cuarto y en /views; no toca la configuración.
+    // «Sólo monitorear» (decisión 2): se elige y se retoma desde acá, por sala y en /views; no toca la configuración.
     const elegirMonitoreo = (si) => {
       const pref = leerPreferencias(s.room);
       pref.monitorear = si;
@@ -6229,7 +6229,7 @@ async function estado(gen = generation) {
             h("a", {class: "btn ghost", href: hayRiego ? "#riego" : "#riego-config/instalacion"}, L("Preparar riego", "Set up irrigation")))) : null,
         identidadArranque(s));
     const planInicial = sinDatos ? marcarTarjetaPortada("fase", h("details", {class: "card secundario", "data-plan-inicial": ""},
-      // Sin «de fábrica»: un cuarto restaurado o con las fases ya editadas trae su propio plan antes de la primera lectura.
+      // Sin «de fábrica»: una sala restaurada o con las fases ya editadas trae su propio plan antes de la primera lectura.
       sumFlecha(L("Plan · Fase ", "Plan · Phase ") + nombreFase(s.phase)),
       h("p", {}, fotoperiodoDe(s, fp) ? L("Luz ", "Light ") + fotoperiodoDe(s, fp) + ". " : "",
         h("a", {class: "enlace", href: "#fases"}, L("Ver o cambiar el plan", "See or change the plan"))))) : null;
@@ -6627,7 +6627,7 @@ function nombresSalidas(outputs, devices = equiposRotulos) {
 function nombreSalidaVisible(key, devices = equiposRotulos) {
   return nombresSalidas([{key}], devices).get(key);
 }
-// El estado contiene las salidas confirmadas del cuarto; el título exacto agrupa sólo las de rol Otro.
+// El estado contiene las salidas confirmadas de la sala; el título exacto agrupa sólo las de rol Otro.
 function gruposDeSalidasOtro(outputs, devices) {
   const claves = new Set(outputs.map((o) => o.key)), grupos = new Map();
   for (const d of devices) for (const l of d.links || []) {
@@ -7088,7 +7088,7 @@ async function ejecutarTareaGuardada(outputs, task, override, draw, ancla) {
     toast(L("La tarea manual guardada no tiene una salida y acción válidas.", "The saved manual task does not have a valid output and action.")); return;
   }
   const o = outputs.find((item) => item.key === body.output);
-  if (!o) { toast(L("La salida de esta tarea ya no está publicada en este cuarto.", "This task's output is no longer published in this room.")); return; }
+  if (!o) { toast(L("La salida de esta tarea ya no está publicada en esta sala.", "This task's output is no longer published in this room.")); return; }
   if (o.climate && body.on && (!['cool', 'heat'].includes(body.mode) || !Number.isFinite(Number(body.temp)) || Number(body.temp) < 5 || Number(body.temp) > 40)) {
     toast(L("La tarea del aire necesita modo frío/calor y temperatura entre 5 y 40\u00a0°C.", "The air conditioner task needs cool/heat mode and a temperature between 5 and 40 °C.")); return;
   }
@@ -7168,7 +7168,7 @@ function tareasGuardadasCard(s, tasks, error, saving, draw, reloadTasks, devices
       const minutes = Number(minutos.value);
       if (!Number.isFinite(minutes) || !Number.isInteger(minutes) || minutes < 1 || minutes > 10080) { toast(L("La duración guardada debe ser de 1 a 10080 minutos.", "The saved duration must be from 1 to 10080 minutes.")); return; }
       path = "manual";
-      if (!output) { toast(L("Este cuarto no publica una salida manual para la tarea.", "This room does not publish a manual output for the task.")); return; }
+      if (!output) { toast(L("Esta sala no publica una salida manual para la tarea.", "This room does not publish a manual output for the task.")); return; }
       const mode = accion.value, on = mode !== "off";
       if (on && output.co2 && minutes > 5) { toast(L("CO₂: el manual no pasa de 5 min.", "CO₂: manual on does not go past 5 min.")); return; }
       body = {output: output.key, minutes, on};
@@ -8329,7 +8329,7 @@ function referenciasDelEquipo(d, contexto, soloAusentes = false) {
     if (esSalidaDeIluminacion(l, d.driver, state.light?.power?.key)) return h("div", attrs, titulo);
     const href = o && !o.climate && hayPuntoGrafico ? "#graficos?salida=" + encodeURIComponent(l.key) : null;
     const accion = href ? h("a", {class: "btn ghost chico", href}, L("Ver historial y detalle", "See history and detail"))
-      : h("span", {class: "mute"}, o && !o.climate ? L("Detalle binario no disponible desde Gráficos en este cuarto", "Binary detail not available from Charts in this room") : L("Sin detalle binario publicado", "No published binary detail"));
+      : h("span", {class: "mute"}, o && !o.climate ? L("Detalle binario no disponible desde Gráficos en esta sala", "Binary detail not available from Charts in this room") : L("Sin detalle binario publicado", "No published binary detail"));
     return h("div", attrs, titulo, " · ", accion);
   }) : [h("p", {class: "mute"}, L("Este equipo no tiene salidas enlazadas.", "This device has no linked outputs."))];
   const vacios = [!sensores.length ? L("señales", "signals") : null, !salidas.length ? L("salidas", "outputs") : null, !controllerHits.length ? L("ambientes", "climates") : null, !ruleHits.length ? L("reglas", "rules") : null].filter(Boolean);
@@ -8613,7 +8613,7 @@ function lineasValvula(d, enlace, st) {
   const lineas = [], pedido = (st?.outputs || []).find((o) => o.key === enlace.key)?.valve_port, guardia = st?.co2_guard;
   const conLectura = typeof guardia?.ppm === "number";
   if (guardia) lineas.push(h("p", {class: conLectura ? "mute" : "nota warn", "data-valvula-sensor": ""}, conLectura ? "CO₂: " + Math.round(guardia.ppm) + " ppm"
-    : guardia.reading_block === "sin sensor de CO2" ? L("Falta un sensor de CO₂ en el cuarto: no abre", "There is no CO₂ sensor in the room: it won't open")
+    : guardia.reading_block === "sin sensor de CO2" ? L("Falta un sensor de CO₂ en la sala: no abre", "There is no CO₂ sensor in the room: it won't open")
     : L("Sin lectura de CO₂: no abre", "No CO₂ reading: it won't open")));
   if (pedido && !pedido.confirmed) {
     const canal = pedido.channel, puerto = puertoValvula(d);
@@ -9155,7 +9155,7 @@ const MOTIVO_IMPEDIMENTO = {
   absent: () => L("El nodo no publica esta salida", "The node does not publish this output"),
   valve_port: () => L("El nodo no confirmó el borne de la válvula", "The node has not confirmed the valve channel"),
   protection: () => L("Falta que el nodo confirme la protección", "The node has not confirmed the protection yet"),
-  co2_sensor: () => L("Falta un sensor de CO₂ en el cuarto", "There is no CO₂ sensor in the room")
+  co2_sensor: () => L("Falta un sensor de CO₂ en la sala", "There is no CO₂ sensor in the room")
 };
 const AVISO_ENLACE = {no_power_relay: () => L("Sin relé de alimentación", "No power relay")};
 function progresoDelEquipo(ficha) {
@@ -9449,7 +9449,7 @@ function baseDelEditor(ficha) {
   Object.assign(ficha, {ESPECIALES_TXT, filasEditor, enlaceActual, enlaceBase, nombreSalida, nombreRol, esRol, ed, potencia, fijarLuz});
 }
 
-// Los sensores del cuarto de los que dependen la válvula de CO₂ y el grupo de lámparas.
+// Los sensores de la sala de los que dependen la válvula de CO₂ y el grupo de lámparas.
 function sensoresDelCuarto(ficha) {
   const {d, contexto} = ficha;
   const equiposVistos = () => Array.isArray(contexto?.devices) ? contexto.devices : [];
@@ -9477,7 +9477,7 @@ function bloqueDeLuz(ficha) {
   const {d, ed, nombresValidos, motivoRol} = ficha;
   const explica = h("p", {class: "mute", "data-luz-explica": ""}, L("Canopilot da corriente automáticamente a las salidas de la lista «Lámparas». El horario regula el brillo; de noche lo baja a cero y esas salidas siguen con corriente. Las demás salidas se manejan según su función, a mano o por reglas.",
     "Canopilot automatically powers the outputs in the “Lamps” list. The schedule sets the brightness; at night it dims to zero while those outputs stay powered. Other outputs follow their assigned function, manual controls or rules."));
-  const motivo = h("p", {class: "mute", "data-motivo-luz": "", hidden: true}, L("Falta un sensor de luz en el cuarto", "There is no light sensor in the room"));
+  const motivo = h("p", {class: "mute", "data-motivo-luz": "", hidden: true}, L("Falta un sensor de luz en la sala", "There is no light sensor in the room"));
   const filasLuz = h("div", {});
   const lamparasBox = h("div", {"data-lamparas-filas": ""});
   const resumen = h("span", {"data-lamparas": ""});
@@ -9513,7 +9513,7 @@ function bloqueDeLuz(ficha) {
   // Las piezas se montan sólo con el bloque Luz: una ayuda escondida no queda en la tarjeta.
   const cajaLuz = h("div", {class: "sub", "data-bloque-luz": "", hidden: true});
   const piezasLuz = [h("h3", {}, L("Luz", "Light")), explica, filasLuz, motivo, seccion];
-  // Sin sensor de luz en el cuarto (y sin que ya alimentara antes, lo decide el master) el grupo no se enciende: ningún CH nuevo pasa a lámpara.
+  // Sin sensor de luz en la sala (y sin que ya alimentara antes, lo decide el master) el grupo no se enciende: ningún CH nuevo pasa a lámpara.
   const puedeLampara = () => motivoRol("switch/Lámparas", "") !== "light_sensor";
   // Agregar: un CH de Salidas pasa a Lámparas si su contacto leído (o el del borrador) es NA.
   agregar.addEventListener("change", () => {
@@ -9593,14 +9593,14 @@ function notasDeSalidas(ficha) {
     const proteccion = co2 && esperaProteccionCo2(f) ? L("Esperando los ajustes de protección del equipo", "Waiting for the device's protection settings") : null;
     // Sin sensor, el motivo lleva a conectarlo; con sensor y sin lectura, elegir la válvula avisa que no abre hasta que llegue.
     const ir = co2 && faltaSensorCo2(f) ? destinoSensorCo2() : null;
-    const sensor = ir ? h("p", {class: "mute"}, L("Falta un sensor de CO₂ en el cuarto", "There is no CO₂ sensor in the room"), " ",
+    const sensor = ir ? h("p", {class: "mute"}, L("Falta un sensor de CO₂ en la sala", "There is no CO₂ sensor in the room"), " ",
       h("a", {class: "btn ghost chico", href: ir.href, "data-co2-sensor": ""}, ir.texto)) : null;
     const sinLectura = f.sel.value === "co2_valvula" && !proteccion && !sensor && lecturaCo2() === null
       ? L("Sin lectura de CO₂: se guarda, pero no abre hasta que llegue", "No CO₂ reading: it is saved, but won't open until one arrives") : null;
     if (co2) co2.disabled = !!(proteccion || sensor);
     const alimentacion = f.sel.querySelector(`option[value="${OPCION_ALIMENTACION}"]`);
     const motivoLuz = alimentacion && motivoRol(f.e, "") === "light_sensor"
-      ? L("Falta un sensor de luz en el cuarto", "There is no light sensor in the room") : null;
+      ? L("Falta un sensor de luz en la sala", "There is no light sensor in the room") : null;
     if (alimentacion) alimentacion.disabled = !!motivoLuz;
     const extra = f.tipo === "lamparas" && f.sel.value === OPCION_NO_USO
       ? L("Si esta salida alimenta las lámparas, apagarla corta su alimentación aunque Luces dim siga configurada", "If this output feeds the lamps, turning it off cuts their power even if Luces dim is still set") : null;
@@ -9956,7 +9956,7 @@ function revisionDeSalidas(ficha) {
     };
     const contactoDe = (f) => f.entNC ? textoNC(f.contacto?.() ?? valorContacto(ajusteDeEquipo(d, f.entNC))) : null;
     const controles = contexto?.controllers || [], nombresControl = nombresControladores(controles);
-    // Ambientes que usaban esa función y, tras guardar, no tendrían ninguna salida con ella en el cuarto.
+    // Ambientes que usaban esa función y, tras guardar, no tendrían ninguna salida con ella en la sala.
     const ambientesSinSalida = (rol) => {
       const queda = ed.filas.some((g) => enlaceDeFila(id, g).role === rol) || (contexto?.devices || []).some((o) => o.id !== d.id &&
         o.status === "confirmed" && o.room === d.room && (o.links || []).some((l) => l.role === rol && esSalidaEntidad(l.entity || "", o.driver)));
@@ -10219,7 +10219,7 @@ function avanzado(d, room, conexion, claves, soloGrupos = false) {
   const revalidar = () => { sincronizadores.forEach((f) => f()); validadores.forEach((x) => x.refresh()); avisos.forEach((f) => f()); };
   const informado = (nombre) => settings.find((s) => s.name.toLowerCase() === nombre)?.value ?? null;
   const hermano = (nombre) => { const i = filas.get(nombre); return i ? fval(i) : informado(nombre); };
-  // Salida N -> cómo se llama en el cuarto (sale de su clave o rol, nunca la clave cruda) y su rol.
+  // Salida N -> cómo se llama en la sala (sale de su clave o rol, nunca la clave cruda) y su rol.
   const enlaceSalida = (n) => d.links.find((l) => l.entity === "switch/Salida " + n);
   const rolDe = (n) => (enlaceSalida(n) || {}).role || "";
 
@@ -10318,7 +10318,7 @@ function avanzado(d, room, conexion, claves, soloGrupos = false) {
       });
       no.addEventListener("click", () => {
         cerrar();
-        mostrar(L("Sacalo afuera o ventilá el cuarto a fondo, esperá que la lectura se quede quieta y volvé a apretar.", "Take it outside or air the room out thoroughly, wait for the reading to settle and press again."));
+        mostrar(L("Sacalo afuera o ventilá la sala a fondo, esperá que la lectura se quede quieta y volvé a apretar.", "Take it outside or air the room out thoroughly, wait for the reading to settle and press again."));
       });
       pregunta = h("div", {}, h("p", {class: "mute"}, L("¿El sensor está al aire libre?", "Is the sensor in the open air?")), h("div", {class: "row"}, si, no));
       boton.after(pregunta);
@@ -11957,7 +11957,7 @@ async function luces(gen = generation) {
     let paso = "";
     let cuartoEnMemoria = false, reglaRestaurada = false;
     const nombreReglas = L("reglas de luz", "light rules");
-    const nombreCuarto = L("ajustes del cuarto", "room settings");
+    const nombreCuarto = L("ajustes de la sala", "room settings");
     try {
       for (const cambio of cambiosNodo) {
         paso = cambio.etiqueta;
@@ -11995,7 +11995,7 @@ async function luces(gen = generation) {
         if (cambiaClave) body.light_power_key = clave;
         try { await api("room", body); }
         catch (e) {
-          // Un fallo de persistencia del cuarto deja la nueva clave en uso en el master.
+          // Un fallo de persistencia de la sala deja la nueva clave en uso en el master.
           cuartoEnMemoria = e.status === 500 && e.message === "no se pudo guardar room";
           if (duplicadas.length && e.status >= 400 && !e.uncertain && !cuartoEnMemoria) {
             try {
@@ -12620,7 +12620,7 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
   const faltasCo2 = []; // {falta, t}: marcador «Falta» por fase, visible sólo con CO₂ y sin objetivo de día.
   const co2Noche = h("input", {type: "checkbox", checked: !!c.co2_night});
   co2Noche.addEventListener("change", () => { f.actualizar(); cambio(); });
-  // Promedio de la medición: de fábrica apagado (cuarto chico). Tildado, el control mira el promedio de los últimos N minutos.
+  // Promedio de la medición: de fábrica apagado (sala chica). Tildado, el control mira el promedio de los últimos N minutos.
   const promedioOn = h("input", {type: "checkbox", checked: c.avg_s > 0});
   const promedioMin = num(c.avg_s > 0 ? c.avg_s / 60 : "", "1");
   const campoPromedio = field(L("Minutos del promedio (de 2 a 30)", "Averaging minutes (2 to 30)"), promedioMin);
@@ -12801,7 +12801,7 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
       "Averages the reading over the last minutes before deciding. It delays the reaction by about half the window. It helps when the equipment moves the variable slowly against sensor noise, for example a dehumidifier against the split cycle. To cut a periodic back-and-forth, use a window equal to its period. Do not use it on fast controls such as the CO₂ valve: it overdoses while the average catches up.")),
     co2Avanzado = h("div", {class: "co2-avanzado"}, h("h3", {class: "subtitulo"}, "CO₂"),
       h("label", {class: "chk"}, co2Noche, L("Inyectar también de noche", "Inject at night too")),
-      h("p", {class: "mute"}, L("De fábrica no inyecta con las luces apagadas: de noche las plantas no lo usan y el cuarto suele tener de sobra. Tildado, de noche rige el objetivo de noche y, si está vacío, el de día.",
+      h("p", {class: "mute"}, L("De fábrica no inyecta con las luces apagadas: de noche las plantas no lo usan y la sala suele tener de sobra. Tildado, de noche rige el objetivo de noche y, si está vacío, el de día.",
         "By default it does not inject with the lights off: at night the plants do not use it and the room usually has plenty. Ticked, at night the night target applies and, if empty, the day one.")),
       h("p", {class: "mute"}, L("El pulso crece con la distancia al objetivo: el mínimo cerca del objetivo, el máximo en 400\u00a0ppm o menos, y en el medio, proporcional.",
         "The pulse grows with the distance to the target: the minimum close to the target, the maximum at 400\u00a0ppm or lower, and proportional in between.")),
@@ -12898,7 +12898,7 @@ async function reglas(gen = generation) {
   const draw = () => {
     const filas = forms.filter((f) => !f.removed && !alta.contains(f.el)).map((f) => f.el);
     renderApp(gen,
-      filas.length ? h("div", {class: "lista"}, ...filas) : null, forms.some((f) => !f.removed) ? null : empty(L("No hay reglas. Agregá una para reaccionar a una lectura, un horario o un cambio del cuarto. Por ejemplo: mandar un aviso cuando sube la temperatura.", "No rules. Add one to react to a reading, a schedule or a change in the room. For example: send an alert when the temperature rises.")),
+      filas.length ? h("div", {class: "lista"}, ...filas) : null, forms.some((f) => !f.removed) ? null : empty(L("No hay reglas. Agregá una para reaccionar a una lectura, un horario o un cambio de la sala. Por ejemplo: mandar un aviso cuando sube la temperatura.", "No rules. Add one to react to a reading, a schedule or a change in the room. For example: send an alert when the temperature rises.")),
       alta, barra);
     for (const f of forms) f.el.addEventListener("toggle", sincronizarInterruptores, true);
     alta.addEventListener("toggle", sincronizarInterruptores);
@@ -12930,7 +12930,7 @@ const FIELDS = {
 // Qué es cada tipo de evento, condición y acción, y los campos que no se explican solos ("tipo.campo").
 const AYUDA_TIPO = {
   cuando: {
-    time: L("Dispara la regla todos los días a la hora que pongas (la del cuarto).", "Fires the rule every day at the time you set (the room's time)."),
+    time: L("Dispara la regla todos los días a la hora que pongas (la de la sala).", "Fires the rule every day at the time you set (the room's time)."),
     light: L("Dispara la regla cuando las luces se prenden o se apagan; el desplazamiento la adelanta o la atrasa respecto del cambio. En luz continua de 24 horas, el encendido usa la referencia diaria de la fase; no hay apagado.", "Fires the rule when the lights turn on or off; the offset moves it earlier or later than the change. With 24-hour continuous light, turning on uses the phase's daily reference; there is no turning off."),
     sensor: L("Dispara la regla cuando un sensor cruza un valor y se queda de ese lado el tiempo que pongas.", "Fires the rule when a sensor crosses a value and stays on that side for the time you set."),
     device: L("Dispara la regla cuando un equipo (una salida) pasa a prendido o apagado, lo haya cambiado quien lo haya cambiado.", "Fires the rule when a device (an output) turns on or off, whoever changed it."),
@@ -12938,7 +12938,7 @@ const AYUDA_TIPO = {
   },
   si: {
     lights: L("Sólo sigue si las luces están prendidas (o apagadas) cuando ocurre el evento.", "It only goes on if the lights are on (or off) when the event happens."),
-    phase: L("Sólo sigue si el cuarto está en esa fase de cultivo cuando ocurre el evento.", "It only goes on if the room is in that growth phase when the event happens."),
+    phase: L("Sólo sigue si la sala está en esa fase de cultivo cuando ocurre el evento.", "It only goes on if the room is in that growth phase when the event happens."),
     between: L("Sólo sigue si la hora del evento cae dentro de ese rango.", "It only goes on if the time of the event falls within that range."),
     sensor: L("Sólo sigue si un sensor está por encima o por debajo de un valor cuando ocurre el evento.", "It only goes on if a sensor is above or below a value when the event happens."),
     device: L("Sólo sigue si un equipo está prendido o apagado cuando ocurre el evento.", "It only goes on if a device is on or off when the event happens."),
@@ -12949,13 +12949,13 @@ const AYUDA_TIPO = {
     target: L("Cambia el objetivo de día y de noche de un ambiente, para una fase o para la que esté activa.", "Changes a climate's day and night target, for one phase or for whichever is active."),
     dim: L("Lleva un equipo regulable a un porcentaje, de golpe o con una rampa.", "Takes a dimmable device to a percentage, at once or with a ramp."),
     ir: L("Manda una orden por infrarrojo al aire acondicionado: modo y temperatura.", "Sends an infrared command to the air conditioner: mode and temperature."),
-    notify: L("Manda un mensaje por Telegram cuando se dispara la regla. Podés incluir valores del cuarto en el texto. Se configura en Ajustes.", "Sends a Telegram message when the rule fires. You can include room values in the text. It is set up in Settings."),
+    notify: L("Manda un mensaje por Telegram cuando se dispara la regla. Podés incluir valores de la sala en el texto. Se configura en Ajustes.", "Sends a Telegram message when the rule fires. You can include room values in the text. It is set up in Settings."),
     rule: L("Activa o desactiva otra regla: una regla desactivada no se dispara.", "Enables or disables another rule: a disabled rule does not fire.")
   }
 };
 const AYUDA_CAMPOS = {
-  "time.at": L("Hora del cuarto (la que figura arriba en la pantalla).", "Room time (the one shown at the top of the screen)."),
-  "sensor.key": L("Lectura que se vigila. Las opciones son las que publica el cuarto: punto y variable, por ejemplo clima/temp.", "Reading that is watched. The options are the ones the room publishes: point and variable, for example clima/temp."),
+  "time.at": L("Hora de la sala (la que figura arriba en la pantalla).", "Room time (the one shown at the top of the screen)."),
+  "sensor.key": L("Lectura que se vigila. Las opciones son las que publica la sala: punto y variable, por ejemplo clima/temp.", "Reading that is watched. The options are the ones the room publishes: point and variable, for example clima/temp."),
   "if-sensor.key": L("Lectura que se mira cuando ocurre el evento: punto y variable, por ejemplo clima/rh.", "Reading that is checked when the event happens: point and variable, for example clima/rh."),
   "every.minutes": L("Cada cuántos minutos se repite el evento; tiene que ser al menos 1.", "Every how many minutes the event repeats; it must be at least 1."),
   "between.from": L("Hora desde la que se cumple la condición.", "Time from which the condition holds."),
@@ -12992,7 +12992,7 @@ const VALIDAR = {
   "day.to": RULE.varias(RULE.entre(1, 999), (n) => n === null || Number.isInteger(n) ? null : L("Usá un día entero", "Use a whole day"))
 };
 
-// Lo que hay en el cuarto para elegir en las reglas: se carga al abrir la pantalla. Un valor guardado que ya no
+// Lo que hay en la sala para elegir en las reglas: se carga al abrir la pantalla. Un valor guardado que ya no
 // está en la lista sigue a la vista (marcado) para que guardar no lo borre en silencio.
 let CTX = {telegram: true, salidas: [], sensores: [], controladores: [], fases: [], reglas: [], ventiladores: new Set(), binarios: new Map(), dimmables: new Set(), aires: new Set()};
 // Sensor binario (0/1) del equipo: una puerta se abre o se cierra; el resto se prende o se apaga. La regla lo guarda como umbral 0,5.
@@ -13431,7 +13431,7 @@ function ruleForm(r, v) {
     h("div", {class: "section-label"}, h("b", {}, L("Si · Condiciones", "If · Conditions")), help(L("Condiciones", "Conditions"))),
     h("p", {class: "mute"}, L("Sin condiciones, alcanza con que ocurra el evento de Cuando.", "Without conditions, the When event happening is enough.")),
     ifBox, h("button", {class: "ghost", onclick: () => { added(ifBox.appendChild(part(ifs, {kind: "lights", on: true}, IF, "if-").el)); v.refresh(); }}, L("Agregar condición", "Add condition")),
-    h("div", {class: "section-label"}, h("b", {}, L("Hacer", "Do")), ayuda(L("Lo que hace el cuarto cuando ocurre el evento y se cumplen las condiciones. Puede haber varias acciones.", "What the room does when the event happens and the conditions hold. There can be several actions."), L("Hacer", "Do"))), doBox, acciones));
+    h("div", {class: "section-label"}, h("b", {}, L("Hacer", "Do")), ayuda(L("Lo que hace la sala cuando ocurre el evento y se cumplen las condiciones. Puede haber varias acciones.", "What the room does when the event happens and the conditions hold. There can be several actions."), L("Hacer", "Do"))), doBox, acciones));
   f.el._acciones = acciones;
   if (r.review === true) {
     const editor = f.el.querySelector("details.editor");
@@ -13533,7 +13533,7 @@ function resumenRespaldo(obj) {
     [L("Ambientes", "Climates"), ambientes.length, nombres(ambientes, "id")],
     [L("Fases", "Phases"), fases.length, nombres(fases, "name") + (c.phases && c.phases.active ? L(" · activa: ", " · active: ") + c.phases.active : "")],
     [L("Reglas", "Rules"), reglas.length, ""],
-    [L("Cuarto", "Room"), null, c.room && c.room.id ? c.room.id : ""],
+    [L("Sala", "Room"), null, c.room && c.room.id ? c.room.id : ""],
   ];
 }
 // Campo de clave con "Ver" al lado: alterna password/text sin tocar el valor. El botón va después del input, porque campo() lo busca como hermano.
@@ -13876,7 +13876,7 @@ async function ajustes(gen = generation) {
     avisosv.check(r.input, RULE.varias(RULE.requerido(L("Falta el umbral o el tiempo", "The threshold or duration is missing")),
       (n) => r.apagable && n === 0 ? null : rango(n), (n) => r.entero && n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
   }
-  // Temperatura alta y baja (antes «Avisos globales» de Control › Ambiente): miran todos los sensores de temperatura del cuarto. Vacío o 0 = no avisa.
+  // Temperatura alta y baja (antes «Avisos globales» de Control › Ambiente): miran todos los sensores de temperatura de la sala. Vacío o 0 = no avisa.
   const tAlta = num(s.temp_high_c, "0.5"), tBaja = num(s.temp_low_c, "0.5");
   tAlta.dataset.campo = "temp_high_c"; tBaja.dataset.campo = "temp_low_c";
   avisosv.check(tAlta, RULE.entre(0, 50, " °C"));
@@ -14051,7 +14051,7 @@ async function ajustes(gen = generation) {
   const mqEstado = h("p", {class: "mute"}, textoMqtt(s));
   const problemaMq = (cfg) => cfg.mqtt_host && !(cfg.mqtt || {}).connected ? L("Sin conexión con el broker", "No connection with the broker") : null, marcaMq = marcaProblema(problemaMq(s));
   let mqttRefreshSerial = 0;
-  // Guardar de Zigbee2MQTT rehace sólo su tarjeta: Cuarto, Avisos, WiFi y Acceso siguen con lo que tengan escrito.
+  // Guardar de Zigbee2MQTT rehace sólo su tarjeta: Sala, Avisos, WiFi y Acceso siguen con lo que tengan escrito.
   const guardarMqtt = (enviado, serial) => {
     const gen = generation;
     vig.guardado("integraciones", JSON.stringify(enviado));
@@ -14104,7 +14104,7 @@ async function ajustes(gen = generation) {
       sinClave.hidden = false;
       return;
     }
-    // Los lux no están en Ajustes: si el cuarto cambia, se manda lo que el master tiene ahora, no lo de la carga de la página (que pisaría lo que guardó Luces).
+    // Los lux no están en Ajustes: si la sala cambia, se manda lo que el master tiene ahora, no lo de la carga de la página (que pisaría lo que guardó Luces).
     const cuartoSucio = vig.sucio("cuarto");
     const luxFresco = cuartoSucio ? await api("room") : null;
     if (gen !== generation) return;
@@ -14170,7 +14170,7 @@ async function ajustes(gen = generation) {
   const pintarAcceso = () => { resumenAcceso.textContent = passOn.checked ? L("Pide contraseña", "Asks for a password") : L("Sin contraseña", "No password"); };
   passOn.addEventListener("change", pintarAcceso);
   pintarAcceso();
-  // Cuarto dice su nombre y quién manda las luces; sigue lo que se edita antes de guardar.
+  // Sala dice su nombre y quién manda las luces; sigue lo que se edita antes de guardar.
   const resumenCuarto = h("span", {class: "fila-sub"});
   const pintarCuarto = () => { resumenCuarto.textContent = (val(roomId).trim() || L("Sin nombre", "No name")) + " · " + (modoLuces === "sensor" ? L("Luces por sensor", "Lights by sensor") : L("Luces por horario", "Lights by schedule")); };
   roomId.addEventListener("input", pintarCuarto);
@@ -14185,14 +14185,14 @@ async function ajustes(gen = generation) {
   pintarEscalon();
   renderApp(gen, ...revisionPendiente(gen), s.web_password_enabled !== false ? h("p", {class: "mute", "data-usuario-admin": ""}, L("Usuario: admin", "User: admin"), " · ",
     h("a", {href: "#ajustes/acceso"}, L("Cambiar clave", "Change password"))) : null, h("div", {class: "lista"}, ...[
-    [h("div", {class: "card"}, h("h2", {}, L("Cuarto", "Room")), vig.aviso("cuarto"), field(L("Nombre", "Name"), roomId), textoModoLuces), resumenCuarto, "cuarto"],
+    [h("div", {class: "card"}, h("h2", {}, L("Sala", "Room")), vig.aviso("cuarto"), field(L("Nombre", "Name"), roomId), textoModoLuces), resumenCuarto, "sala"],
     [rolesEscalon.length ? h("div", {class: "card"}, h("h2", {}, L("Arranque escalonado", "Staggered start")), vig.aviso("escalonado"),
       h("p", {class: "mute"}, L("Si dos salidas de la misma función piden prender, la segunda espera. Apagar no espera.", "If two outputs of the same function ask to turn on, the second one waits. Turning off does not wait.")),
       ...rolesEscalon.map((rol) => field(nombreClave(rol), selEscalon[rol]))) : null, resumenEscalon, "escalonado"],
     [apariencia(st.room, resumenApariencia), resumenApariencia, "apariencia"],
     [h("div", {class: "card"}, h("h2", {}, L("Avisos", "Alerts")), vig.aviso("avisos"), h("div", {"data-ajustes-vigilancia": ""}, lineasVigilancia(alertas, true)),
-      h("h3", {class: "subtitulo"}, L("Temperatura del cuarto", "Room temperature")),
-      field(L("Temperatura alta, avisar desde (°C)", "High temperature, alert from (°C)"), tAlta, L("0 = no avisa (de fábrica). Mira todos los sensores de temperatura del cuarto.", "0 = no alert (factory default). It watches all the room's temperature sensors.")), estadoAviso(tAlta),
+      h("h3", {class: "subtitulo"}, L("Temperatura de la sala", "Room temperature")),
+      field(L("Temperatura alta, avisar desde (°C)", "High temperature, alert from (°C)"), tAlta, L("0 = no avisa (de fábrica). Mira todos los sensores de temperatura de la sala.", "0 = no alert (factory default). It watches all the room's temperature sensors.")), estadoAviso(tAlta),
       field(L("Temperatura baja, avisar por debajo de (°C)", "Low temperature, alert below (°C)"), tBaja, L("0 = no avisa (de fábrica).", "0 = no alert (factory default).")), estadoAviso(tBaja),
       h("h3", {class: "subtitulo"}, L("Tiempos", "Times")),
       h("div", {class: "grid2"}, field(L("Repetir el mismo aviso cada (min, 0 = una vez)", "Repeat the same alert every (min, 0 = once)"), repetir), field(L("Equipo sin señal, avisar tras (min)", "Device without signal, alert after (min)"), silencio),
@@ -14761,7 +14761,7 @@ async function pantallaAire(gen) {
     motivo.hidden = !motivo.textContent;
     // Por qué el aire pide esa consigna (a.why del firmware); la lógica no cambia, sólo se explica.
     const porqueAire = {
-      fija: L("Pide la consigna fija de la franja (modo Fijo): no mira la sala, aunque el cuarto esté frío.", "Asks for the fixed setpoint of the time slot (Fixed mode): it does not look at the room, even when the room is cold."),
+      fija: L("Pide la consigna fija de la franja (modo Fijo): no mira la sala, aunque la sala esté fría.", "Asks for the fixed setpoint of the time slot (Fixed mode): it does not look at the room, even when the room is cold."),
       franja: L("Al cambiar de franja pidió la mejor consigna conocida, o corrió la que tenía lo mismo que el objetivo; desde ahí la sala la recalcula.", "On the time slot change it asked for the best known setpoint, or shifted the current one as much as the target; from there the room recalculates it."),
       limite: L("Lo que calculó la sala estaba fuera de los límites del equipo: pide el borde permitido.", "What the room calculated was outside the equipment limits: it asks for the allowed edge."),
     };
@@ -15238,7 +15238,7 @@ export async function crearPantallaCamara(servicios, ciclo) {
 // AAAA-MM-DD de la hora del celular: toISOString() es UTC y a las 21:30 de Argentina ya dice mañana.
 const fechaLocal = (d = new Date()) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 
-// Segundos de diferencia entre la hora del master (state.time.local) y UTC: los ejes van en la hora del cuarto, no en la del navegador.
+// Segundos de diferencia entre la hora del master (state.time.local) y UTC: los ejes van en la hora de la sala, no en la del navegador.
 const desfaseLocal = (t) => {
   const m = /^(\d+)-(\d+)-(\d+) (\d+):(\d+)/.exec(t.local || "");
   return m ? Math.round((Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5]) / 1000 - t.epoch) / 900) * 900 : 0;
@@ -15276,7 +15276,7 @@ function marcasEje(lo, hi, n = 5) {
   for (let k = Math.ceil(lo / paso - 1e-9); k * paso <= hi + paso * 1e-9; k++) out.push(k * paso);
   return out;
 }
-// Horas redondas del cuarto dentro del rango: cada hora (6 h), cada 4 h (24 h) o a la medianoche (7 d).
+// Horas redondas de la sala dentro del rango: cada hora (6 h), cada 4 h (24 h) o a la medianoche (7 d).
 function marcasTiempo(d, off) {
   const paso = d.hours <= 6 ? 3600 : d.hours <= 24 ? 4 * 3600 : 86400, out = [];
   for (let t = Math.ceil((d.from + off) / paso) * paso - off; t <= d.to; t += paso) out.push(t);
@@ -15375,7 +15375,7 @@ function enBandaFranja(serie, ciclo, dia, objetivo, banda) {
   }
   return total ? Math.round(100 * dentro / total) : null;
 }
-// El color de un punto sale de su lugar en el cuarto, no del orden en que se tildó; si dos elegidos caen en el mismo, el
+// El color de un punto sale de su lugar en la sala, no del orden en que se tildó; si dos elegidos caen en el mismo, el
 // segundo toma el siguiente libre.
 function coloresPuntosGrafico(puntos, lugares, COLORES_SERIE) {
   const usados = new Set(), out = new Map();
@@ -15731,7 +15731,7 @@ function dibujarGraficoUnificado({L, VARS, inicial, conUnidad, prendidoApagado, 
   const x = (t) => ML + pw * (t - rango.from) / Math.max(1, rango.to - rango.from);
   const bucket = Math.max(60, rango.bucket_s || 60);
   const svg = svgEl("svg", {class: "grafico-u", width: W, height: H, viewBox: "0 0 " + W + " " + H, tabindex: 0, role: "img",
-    "aria-label": L("Gráfico del cuarto: ", "Room chart: ") + paneles.map((p) => VARS[p.variable].nombre).concat(carriles.map((c) => c.nombre)).join(", ") +
+    "aria-label": L("Gráfico de la sala: ", "Room chart: ") + paneles.map((p) => VARS[p.variable].nombre).concat(carriles.map((c) => c.nombre)).join(", ") +
       L(". Tocá o arrastrá para mover el cursor; con el teclado, flechas.", ". Tap or drag to move the cursor; with the keyboard, the arrows.")});
   const proy = carriles.find((c) => c.id === proyectada);
   const horas = marcasTiempo(rango, off).filter((t) => x(t) >= ML + 12 && x(t) <= W - MR - 12);
@@ -15966,7 +15966,7 @@ function dibujarDeltaExactoGrafico({L, h, fmt, p2}, fijarCursorCompartido, delta
     y2: y(0).toFixed(1), stroke: "currentColor", "stroke-opacity": 0.6, "stroke-width": 1.5}));
   svg.append(svgEl("line", {x1: ML, x2: W - MR, y1: H - MB, y2: H - MB, stroke: "currentColor"}),
     svgEl("line", {x1: ML, x2: ML, y1: MT, y2: H - MB, stroke: "currentColor"}),
-    svgEl("text", {class: "titulo-eje", x: (ML + W - MR) / 2, y: H - 4, "text-anchor": "middle"}, L("Hora del cuarto", "Room time")),
+    svgEl("text", {class: "titulo-eje", x: (ML + W - MR) / 2, y: H - 4, "text-anchor": "middle"}, L("Hora de la sala", "Room time")),
     svgEl("text", {class: "titulo-eje", x: 12, y: H / 2, transform: "rotate(-90 12 " + H / 2 + ")", "text-anchor": "middle"},
       L("Diferencia (", "Difference (") + unidad + ")"));
   const cursorX = x(cursorEpoch);
@@ -16115,7 +16115,7 @@ export function crearGraficos(servicios) {
     const repetida = graficoCatalogoMeta.some((e) => e && e.point !== p && typeof e.label === "string" && e.label.trim() === limpio);
     return repetida ? limpio + " · " + base : limpio;
   }
-  // Lo elegido en Gráficos: {puntos, keys, eventos, proyectada}. Dura mientras la app esté abierta y queda como la última del cuarto
+  // Lo elegido en Gráficos: {puntos, keys, eventos, proyectada}. Dura mientras la app esté abierta y queda como la última de la sala
   // en este navegador, así Gráficos abre donde se dejó.
   let graficoSeleccion = null, graficoCuarto = null;
   const CLAVE_PLEGADAS = "cp.graficos.plegadas";
@@ -16199,7 +16199,7 @@ export function crearGraficos(servicios) {
       return " " + (/s$/i.test(nombre) ? p.replace(/o$/, "os").replace(/a$/, "as") : p);
     };
     if (graficoIntervaloFijo && graficoIntervaloFijo.room !== prefRoom) { graficoIntervaloFijo = null; graficoCursorEpoch = null; }
-    if (graficoCuarto !== prefRoom) { graficoSeleccion = null; graficoCuarto = prefRoom; }  // otro cuarto abre en su última selección
+    if (graficoCuarto !== prefRoom) { graficoSeleccion = null; graficoCuarto = prefRoom; }  // otra sala abre en su última selección
     const porDefecto = () => {
       const conTemp = lugares.filter((x) => variablesDePunto(x).some((v) => VARIABLES_INICIALES.includes(v)));
       const p = conTemp.find((x) => x === "clima" || x.startsWith("clima")) || conTemp[0] || lugares[0];
@@ -16276,7 +16276,7 @@ export function crearGraficos(servicios) {
       const from = epochInputMaster(desdeInput.value, offsetCampos), to = epochInputMaster(hastaInput.value, offsetCampos);
       if (!Number.isFinite(from) || !Number.isFinite(to)) { estadoExploracion.textContent = L("Completá desde y hasta con fecha y hora.", "Fill in From and To with date and time."); return; }
       if (to <= from) { estadoExploracion.textContent = L("El fin debe ser posterior al inicio.", "The end must be after the start."); return; }
-      if (to > st.time.epoch) { estadoExploracion.textContent = L("Hasta no puede ser posterior a la hora actual del cuarto.", "To cannot be later than the room's current time."); return; }
+      if (to > st.time.epoch) { estadoExploracion.textContent = L("Hasta no puede ser posterior a la hora actual de la sala.", "To cannot be later than the room's current time."); return; }
       if (to - from > 604800) { estadoExploracion.textContent = L("El intervalo no puede superar siete días.", "The interval cannot be longer than seven days."); return; }
       graficoIntervaloFijo = {room: prefRoom, from, to, offset_s: offsetCampos}; graficoCursorEpoch = null; marcarRango(); cargar(true);
     };
@@ -16293,7 +16293,7 @@ export function crearGraficos(servicios) {
     explorarForm.addEventListener("submit", (e) => { e.preventDefault(); aplicarIntervalo(); });
     for (const input of [desdeInput, hastaInput]) input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); aplicarIntervalo(); } });
     const explorar = h("details", {class: "avanzado grafico-exploracion", "data-exploration": ""}, h("summary", {}, L("Elegir fechas", "Pick dates")),
-      h("p", {class: "mute"}, L("Fechas en hora del cuarto (", "Dates in room time (") + etiquetaOffset(offsetCampos) + L("), hasta 7 días.", "), up to 7 days.")), explorarForm, estadoExploracion, h("div", {class: "row"}, historicos));
+      h("p", {class: "mute"}, L("Fechas en hora de la sala (", "Dates in room time (") + etiquetaOffset(offsetCampos) + L("), hasta 7 días.", "), up to 7 days.")), explorarForm, estadoExploracion, h("div", {class: "row"}, historicos));
     if (st.time && st.time.valid) {
       const fijo = fijoActual();
       desdeInput.value = fechaInputMaster(fijo ? fijo.from : st.time.epoch - graficoHoras * 3600, offsetCampos);
@@ -16378,7 +16378,7 @@ export function crearGraficos(servicios) {
       const cuenta = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
       contSelector.replaceChildren(
         seccion("curvas", L("Mediciones", "Measurements"), cuenta(s.keys.length, L("elegida", "selected"), L("elegidas", "selected")),
-          curvas.length || falloCatalogo ? curvas : [h("p", {class: "mute"}, L("Este cuarto no publica señales de clima. Podés consultar sensores históricos en «Elegir fechas».", "This room publishes no climate signals. You can query historical sensors in «Pick dates»."))]),
+          curvas.length || falloCatalogo ? curvas : [h("p", {class: "mute"}, L("Esta sala no publica señales de clima. Podés consultar sensores históricos en «Elegir fechas».", "This room publishes no climate signals. You can query historical sensors in «Pick dates»."))]),
         seccion("eventos", L("Eventos de salidas", "Output events"), cuenta(s.eventos.length, L("elegido", "selected"), L("elegidos", "selected")), [
           ...grupos,
           ...(historicos.length ? [h("details", {class: "historicas-sel"}, h("summary", {}, L("Históricas", "Past") + " (" + historicos.length + ")"), h("div", {class: "grilla-sel"}, historicos.map(chipEvento)))] : [])]),
@@ -16634,7 +16634,7 @@ export function crearGraficos(servicios) {
         const descartadas = guardadas.length - seleccion.keys.length;
         temporal = false;
         marcarRango(); guardarUltima(); pintarSelector(); cargar(true);
-        estadoPreferencias.textContent = descartadas > 0 ? L("Vista cargada; ", "View loaded; ") + descartadas + L(" señal(es) guardada(s) ya no se publican en este cuarto.", " saved signal(s) are no longer published in this room.") : L("Vista cargada.", "View loaded.");
+        estadoPreferencias.textContent = descartadas > 0 ? L("Vista cargada; ", "View loaded; ") + descartadas + L(" señal(es) guardada(s) ya no se publican en esta sala.", " saved signal(s) are no longer published in this room.") : L("Vista cargada.", "View loaded.");
       }}, L("Cargar vista", "Load view"));
       const borrarVista = h("button", {type: "button", class: "danger", onclick: async () => {
         const id = vistasSelect.value;
@@ -16703,7 +16703,7 @@ export function crearGraficos(servicios) {
         if (gen !== generation) return;
         if (vivo) {
           const room = vivo.room || "cuarto";
-          if (room !== prefRoom) { $("#titulo").textContent = room; go(); return; }  // rehace sensores, selector y preferencias con el cuarto vigente
+          if (room !== prefRoom) { $("#titulo").textContent = room; go(); return; }  // rehace sensores, selector y preferencias con la sala vigente
           st = vivo;
         }
         // El intervalo fijo congela el payload: no refresca historial ni mezcla estado/series vivos.

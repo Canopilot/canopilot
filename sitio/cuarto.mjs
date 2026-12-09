@@ -1,4 +1,4 @@
-// El hero de la portada: un cuarto oscuro con una carpa de cultivo en corte.
+// El hero de la portada: una sala oscura con una carpa de cultivo en corte.
 // Unidades: centímetros. x a la derecha-abajo, y a la izquierda-abajo, z arriba. Las paredes de la carpa en x = ANCHO
 // e y = FONDO están cortadas para ver adentro.
 // Lo usa tools/sitio.mjs: figura (el SVG en su <div>), css y js van a los marcadores <!--CUARTO-->, /*CUARTO_CSS*/ y
@@ -39,7 +39,7 @@ const prof = (p) => k.depthOf(p, P);
 let semilla = 7;
 const azar = () => ((semilla = (semilla * 16807) % 2147483647) - 1) / 2147483646;
 
-// ── El cuarto ────────────────────────────────────────────
+// ── La sala ────────────────────────────────────────────
 function cuarto() {
   const { x0, x1, y0, y1, alto } = CUARTO;
   const out = [];
@@ -59,7 +59,7 @@ function cuarto() {
   return out.join("");
 }
 
-// La luz que sale por el corte de la carpa y cae al piso del cuarto.
+// La luz que sale por el corte de la carpa y cae al piso de la sala.
 function derrame() {
   return `<path class="c-derrame" fill="url(#derrame)" d="${poly([[0, FONDO, 0.2], [ANCHO, FONDO, 0.2], [ANCHO, 0, 0.2], [ANCHO + 60, 0, 0.2], [ANCHO + 60, FONDO + 30, 0.2], [0, CUARTO.y1, 0.2]])}"/>`;
 }
@@ -456,7 +456,7 @@ const cuerpo = [
   garrafa(),
   marcoFrente(),
 ];
-const svg0 = k.figureSvg({ width: 760, height: 700, label: "Una carpa de cultivo en corte dentro de un cuarto oscuro", body: cuerpo });
+const svg0 = k.figureSvg({ width: 760, height: 700, label: "Una carpa de cultivo en corte dentro de una sala oscura", body: cuerpo });
 // una décima de unidad alcanza: el SVG pesa la mitad
 const svg = svg0.replace(/-?\d+\.\d{2,}/g, (m) => String(+(+m).toFixed(1)));
 
@@ -526,7 +526,7 @@ ${k.ISO_CSS}
 `;
 
 const JS = `
-// ── El cuarto del hero: el día comprimido (24 h en 48 s, luz de 6 a 24 h) mueve las lecturas y los equipos ──
+// ── La sala del hero: el día comprimido (24 h en 48 s, luz de 6 a 24 h) mueve las lecturas y los equipos ──
 (() => {
 const ASPAS = ${JSON.stringify(CUADROS_ASPAS)};
 const fig = document.querySelector('.cuarto-fig');

@@ -1,7 +1,7 @@
 # Canopilot
 
 > Automatización de cultivo indoor con ESP32 y ESPHome.
-> Nodos que miden y mandan; un master por cuarto decide. Todo local y de código abierto.
+> Nodos que miden y mandan; un master por sala decide. Todo local y de código abierto.
 
 Este archivo es la versión en texto de {{sitio}} para agentes de IA. [Read in English]({{sitio}}llms.en.txt).
 

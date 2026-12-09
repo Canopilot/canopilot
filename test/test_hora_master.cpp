@@ -38,7 +38,7 @@ std::string heartbeat_body(const std::vector<HttpRequest> &out) {
     if (r.purpose == HttpRequest::Purpose::HEARTBEAT) return r.body;
   return "";
 }
-// Un nodo cp confirmado en el cuarto: sólo así el master le manda latido.
+// Un nodo cp confirmado en la sala: sólo así el master le manda latido.
 void add_cp_node(Master &m) {
   m.registry().discovered(DriverKind::ESPHOME, "192.168.1.20", "cp-riego", true, 0);
   m.registry().confirm("cp-riego", "", "cuarto", "riego", {});
@@ -185,7 +185,7 @@ TEST_CASE("atajo persistido sin hora real espera hora confiable y no inventa res
   Master m{&store, nullptr, nullptr};
   m.begin();
   m.tick(cptest::at(10, 0), 1000);
-  CHECK_EQ(m.api("POST", "/cp/api/shortcuts", "", R"({"shortcuts":[{"id":"presencia","name":"Estoy en el cuarto","minutes":2,"actions":[{"target":"co2","do":"off"}]}]})", cptest::at(10, 0), 1000).status, 200);
+  CHECK_EQ(m.api("POST", "/cp/api/shortcuts", "", R"({"shortcuts":[{"id":"presencia","name":"Estoy en la sala","minutes":2,"actions":[{"target":"co2","do":"off"}]}]})", cptest::at(10, 0), 1000).status, 200);
   CHECK_EQ(m.api("POST", "/cp/api/shortcut", "", R"({"id":"presencia"})", cptest::at(10, 0), 1000).status, 200);
   Master reboot{&store, nullptr, nullptr};
   reboot.begin();

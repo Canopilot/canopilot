@@ -3,7 +3,7 @@
 # 13 · La web del master, primeros pasos
 
 Antes, [Armar el master](../guias/armar-el-master.md). Sin hardware sirve igual: la portada del sitio trae esta misma
-web manejando un cuarto simulado ([README › Probalo sin hardware](../README.md#probalo-sin-hardware)).
+web manejando una sala simulada ([README › Probalo sin hardware](../README.md#probalo-sin-hardware)).
 
 ## Para qué te sirve en Canopilot
 
@@ -19,8 +19,8 @@ web manejando un cuarto simulado ([README › Probalo sin hardware](../README.md
 ([PUESTA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)). Abajo hay una barra: **Estado**,
 **Control**, **Gráficos** y **Más**. En **Más** están Fases, Equipos y Ajustes.
 
-**Estado** es la portada del cuarto: la fase, cada medición con su objetivo, las salidas con quién las maneja, los
-atajos como «Estoy en el cuarto» y los avisos activos.
+**Estado** es la portada de la sala: la fase, cada medición con su objetivo, las salidas con quién las maneja, los
+atajos como «Estoy en la sala» y los avisos activos.
 
 **Equipos** (Más → Configurar → Equipos) tiene una tarjeta por equipo. El master encuentra solos los nodos de tu red.
 Con Equipos vacío dice «Conectá tu nodo; va a aparecer acá» y vuelve a mirar sola mientras la pantalla está abierta.
@@ -49,7 +49,7 @@ escribió todavía, un webhook) te dice qué hacer. El token no se muestra ni va
 en Ajustes → Acceso. Usá la web en tu red y, desde afuera, con una VPN
 ([README › Seguridad](../README.md#seguridad)).
 
-## Práctica: recorrer el cuarto simulado
+## Práctica: recorrer la sala simulada
 
 **Necesitás:** el celular o la PC, con la portada del sitio abierta en «La web del master · simulada». Tocá
 **Tocá para probarla**. Nada de lo que hagas se guarda.
@@ -91,6 +91,6 @@ Con tu primer nodo de verdad, el alta va como en la guía de ese nodo; por ejemp
 - [PUESTA-EN-MARCHA §3 y §4](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos): el alta de cada nodo y las primeras
   comprobaciones.
 - [SISTEMA §5](../docs/SISTEMA.md#5-cómo-se-comporta): fases, controladores, reglas y avisos, en detalle.
-- [ATAJOS](../docs/ATAJOS.md): «Estoy en el cuarto» y «Fumigar».
+- [ATAJOS](../docs/ATAJOS.md): «Estoy en la sala» y «Fumigar».
 - [Armar el master](../guias/armar-el-master.md).
 - [Todas las lecciones](README.md).

@@ -685,7 +685,7 @@ target appears only once per shortcut. Empty lists of shortcuts and of actions a
 - `extractor`, `ventilador`, `deshumidificador`, `humidificador`, `calefactor`: `off` or `on`.
 
 Targets that are temporarily absent can be saved. The web offers all of them and marks those that have no outputs.
-Without a `shortcuts` section, `presencia` («Estoy en el cuarto», “I am in the room”, 15 min, `co2:off`) and
+Without a `shortcuts` section, `presencia` («Estoy en la sala», “I am in the room”, 15 min, `co2:off`) and
 `fumigar` («Fumigar», “Fumigate”, 30 min, `co2`, `extractor`, `ventilador`, `luz`: `off`) are created.
 `shortcuts:[]` removes the buttons; it does not restore the defaults on restart.
 

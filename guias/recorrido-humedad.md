@@ -7,7 +7,7 @@ que anda. Los números de ejemplo son para aprender a usarlo, no una recomendaci
 
 ## 1. Qué vas a lograr
 
-Que el deshumidificador mantenga la humedad del cuarto en el número que elijas, solo.
+Que el deshumidificador mantenga la humedad de la sala en el número que elijas, solo.
 
 ## 2. Qué necesitás
 
@@ -32,7 +32,7 @@ Que el deshumidificador mantenga la humedad del cuarto en el número que elijas,
 | 1 | Caja IP65 con prensacables para la Potencia, con su diferencial, térmica y fusible: los pide el electricista | [Cajas](que-comprar.md#cajas), [Qué pedirle al electricista](que-pedirle-al-electricista.md) |
 
 **Opcional:** un humidificador en una salida libre, por ejemplo la Salida 5, para que también suba la humedad cuando baja
-([Equipos de clima](que-comprar.md#equipos-de-clima)); un segundo Clima, para promediar dos puntos del cuarto o usar
+([Equipos de clima](que-comprar.md#equipos-de-clima)); un segundo Clima, para promediar dos puntos de la sala o usar
 uno de respaldo ([Sensores de clima](que-comprar.md#sensores-de-clima)).
 
 **Quizás ya tenés:** la PC, el router WiFi, el celular, el tester y el deshumidificador.

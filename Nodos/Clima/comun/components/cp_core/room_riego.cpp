@@ -363,7 +363,7 @@ void Room::settle_arbiter_(uint32_t now_ms, TickPlan &plan) {
   // Árbitro: vence lo cumplido y manda lo que cambió, con la causa del dueño que ganó.
   this->arbiter_.expire(now_ms);
   const std::string &pump = this->config_.irrigation.pump;
-  // Presostato: el cuarto toma la bomba ON en cada tick (idempotente) en nivel respaldo. BASE no sirve: resolve()
+  // Presostato: la sala toma la bomba ON en cada tick (idempotente) en nivel respaldo. BASE no sirve: resolve()
   // no mira sus reclamos, y BASE es la orden puntual. Apagado el presostato, la suelta.
   if (!pump.empty()) {
     if (this->config_.irrigation.pressure_switch)

@@ -4,12 +4,12 @@
 #include "co2_probe.h"
 
 // Freno de la calibración a aire libre. Calibrar deja la lectura actual en 400 ppm: hecho con el
-// cuarto enriquecido, el sensor pasa a leer bajo, da permiso y corre la alarma. El botón también llega por REST sin
+// sala enriquecida, el sensor pasa a leer bajo, da permiso y corre la alarma. El botón también llega por REST sin
 // clave, así que el nodo decide solo: la lectura tiene que estar dentro de [kCalibMinPpm, kCalibMaxPpm] y no moverse
 // más de kCalibBandPpm durante el tiempo que pide el sensor. Sin ESPHome: el mismo código corre en tests/calib_test.cpp.
 namespace co2 {
 constexpr float kCalibMinPpm = 350.0f;   // aire libre ~420 ppm; debajo, sensor corrido o roto
-constexpr float kCalibMaxPpm = 550.0f;   // un cuarto cerrado de noche o a medio ventilar no pasa
+constexpr float kCalibMaxPpm = 550.0f;   // una sala cerrada de noche o a medio ventilar no pasa
 constexpr float kCalibBandPpm = 100.0f;  // máximo - mínimo de la racha (±50 ppm)
 // Tiempo estable que pide cada sensor antes de calibrar. MH-Z19B: más de 20 min a 400 ppm (hoja de datos de Winsen).
 // SCD4x: más de 3 min midiendo (comentario de perform_forced_calibration en el driver). SCD30 y S8: sin dato, 3 min.

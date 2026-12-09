@@ -1230,7 +1230,7 @@
     }, "los dos selectores de equipo de la regla");
     for (const sel of sels) {
       const v = opciones(sel);
-      assert(v.includes("clima1/rele"), "la acción no ofrece la salida del cuarto: " + v.join(", "));
+      assert(v.includes("clima1/rele"), "la acción no ofrece la salida de la sala: " + v.join(", "));
       for (const k of ["riego/bomba", "riego/zona1", "riego/zona2"]) assert(!v.includes(k), "la acción ofrece " + k + ": " + v.join(", "));
     }
   }));

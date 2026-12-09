@@ -361,7 +361,7 @@ function nombresSalidas(outputs, devices = equiposRotulos) {
 function nombreSalidaVisible(key, devices = equiposRotulos) {
   return nombresSalidas([{key}], devices).get(key);
 }
-// El estado contiene las salidas confirmadas del cuarto; el título exacto agrupa sólo las de rol Otro.
+// El estado contiene las salidas confirmadas de la sala; el título exacto agrupa sólo las de rol Otro.
 function gruposDeSalidasOtro(outputs, devices) {
   const claves = new Set(outputs.map((o) => o.key)), grupos = new Map();
   for (const d of devices) for (const l of d.links || []) {

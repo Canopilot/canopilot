@@ -1,20 +1,20 @@
 **Español** · [English](README.en.md)
 
-<img src="docs/img/canopilot.png" alt="Canopilot: tu cuarto de cultivo, en piloto automático.">
+<img src="docs/img/canopilot.png" alt="Canopilot: tu sala de cultivo, en piloto automático.">
 
 # Canopilot
 
-Automatización de cultivo indoor con ESP32 y ESPHome. Nodos baratos miden y mandan; un master por cuarto decide
+Automatización de cultivo indoor con ESP32 y ESPHome. Nodos baratos miden y mandan; un master por sala decide
 con fases, controladores y reglas que armás desde el celular. Todo local, sin nube y sin recompilar para cambiar
 nada.
 
 Pensado para cultivo indoor (cannabis primero), y sirve igual para otros cultivos, hongos y secado. No vende
 hardware: cada pieza se compra suelta y cada nodo trae su guía.
 
-![La web del master: estado del cuarto](docs/img/estado.png)
+![La web del master: estado de la sala](docs/img/estado.png)
 
 > [!WARNING]
-> Canopilot puede manejar 220 V y una válvula de CO₂ en un cuarto donde entra gente. **No es un dispositivo de
+> Canopilot puede manejar 220 V y una válvula de CO₂ en una sala donde entra gente. **No es un dispositivo de
 > seguridad.** Antes de conectar nada, leé [Seguridad](#seguridad).
 
 ## Qué hace
@@ -25,7 +25,7 @@ hardware: cada pieza se compra suelta y cada nodo trae su guía.
 - **Reglas Cuando / Si / Hacer**, desde el celular. Por ejemplo: *"60 min antes de que prendan las luces → regar
   la zona 1"* o *"el deshumidificador está al 95 % hace 24 h → avisar"*.
 - **Riego:** programa por zona, riego manual, cola, cebado, caudal por gotero, y enclavamientos de bomba y válvulas.
-- **Atajos:** botones como *Estoy en el cuarto* (corta el CO₂ 15 min) o *Fumigar*.
+- **Atajos:** botones como *Estoy en la sala* (corta el CO₂ 15 min) o *Fumigar*.
 - **Datos:** un CSV por día, gráficos con el objetivo y la banda, y el historial de cada acción con su causa.
 - **Alertas** por Telegram.
 - **Lo que ya tenés:** cualquier ESPHome, Shelly o Tasmota de la red. Con el master de PC, también Zigbee por
@@ -73,10 +73,10 @@ bash sim/build.sh
 bash sim/vivo.sh
 ```
 
-Abrí <http://127.0.0.1:8095/cp/>: es un cuarto simulado, con sensores, salidas y el clima moviéndose solo, a 60×.
+Abrí <http://127.0.0.1:8095/cp/>: es una sala simulada, con sensores, salidas y el clima moviéndose solo, a 60×.
 
 Sin instalar nada: la portada del proyecto (GitHub Pages, la arma `node tools/sitio.mjs`) trae la misma web del master
-manejando un cuarto simulado en el navegador, con gráficos que muestran cada causa y su efecto.
+manejando una sala simulada en el navegador, con gráficos que muestran cada causa y su efecto.
 
 ## Armar una instalación
 
@@ -110,7 +110,7 @@ Cada paso tiene su recorrido, con qué comprar, cómo probarlo en el simulador y
 
 Canopilot **no es un dispositivo de seguridad**: un ESP32 se cuelga, un relé se pega, un sensor se traba.
 
-- **CO₂:** con inyección de CO₂ y gente entrando al cuarto hace falta una **alarma de CO₂ independiente**, con su
+- **CO₂:** con inyección de CO₂ y gente entrando a la sala hace falta una **alarma de CO₂ independiente**, con su
   propio sensor y cableada en serie con la válvula, para que la corte sin pasar por el software. Cómo se cablea y
   cómo se prueba antes de conectar la garrafa: [PUESTA-EN-MARCHA.md §1.8](docs/PUESTA-EN-MARCHA.md). Además: llave
   manual en la garrafa y el tope por hora elegido con el caudal del caudalímetro del regulador.

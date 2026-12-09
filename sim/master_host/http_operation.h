@@ -59,7 +59,7 @@ class HttpOperation {
 };
 using PendingHttp = std::shared_ptr<HttpOperation>;
 
-// Datos del despacho, no intención del cuarto. Las referencias débiles no retienen colas canceladas.
+// Datos del despacho, no intención de la sala. Las referencias débiles no retienen colas canceladas.
 class HttpDispatchLedger {
  public:
   PendingHttp prepare(cp::HttpRequest request) {

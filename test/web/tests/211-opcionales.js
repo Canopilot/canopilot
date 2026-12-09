@@ -103,7 +103,7 @@
       await abrir("control/reglas", true);
       assert(/Por ejemplo:.*temperatura/.test($("#app").textContent), "Reglas vacío no explica un caso de uso");
       await abrir("control/atajos", true);
-      assert(/Por ejemplo:.*entrar al cuarto/.test($("#app").textContent), "Atajos vacío no explica un caso de uso");
+      assert(/Por ejemplo:.*entrar a la sala/.test($("#app").textContent), "Atajos vacío no explica un caso de uso");
       await abrir("control/tareas", true);
       assert(/Por ejemplo:.*riego puntual/.test($("#app").textContent), "Tareas vacío no explica un caso de uso");
       assert([...$("#app").querySelectorAll("button")].some((b) => b.textContent === "Nueva tarea"), "se perdió Nueva tarea");

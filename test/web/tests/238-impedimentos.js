@@ -17,7 +17,7 @@
       assert(!$("[data-impedimentos]", sinImpedimento), "la web copia la regla del sensor de CO₂");
     } finally { sinImpedimento.remove(); }
     const casos = [["absent", "El nodo no publica esta salida"], ["valve_port", "El nodo no confirmó el borne de la válvula"],
-      ["protection", "Falta que el nodo confirme la protección"], ["co2_sensor", "Falta un sensor de CO₂ en el cuarto"]];
+      ["protection", "Falta que el nodo confirme la protección"], ["co2_sensor", "Falta un sensor de CO₂ en la sala"]];
     for (const [codigo, texto] of casos) {
       const card = c13Tarjeta(c13Pot([{entity: "switch/Salida 3", key: "pot13/f", role: "extractor", label: "Extractor del fondo", impediment: codigo},
         {entity: "switch/Salida 4", key: "pot13/g", role: "ventilador", label: "Ventilador", impediment: null}]));
@@ -29,7 +29,7 @@
     }
   });
 
-  // El aviso lo publica el master (links[].warning); el cuarto ya no lo decide en la web.
+  // El aviso lo publica el master (links[].warning); la sala ya no lo decide en la web.
   await test("un DIM sin relé de alimentación avisa y el equipo queda Listo; con alimentación no avisa", async () => {
     const d = c13Pot([{entity: "light/Luces dim", key: "pot13/luz", role: "luz", label: "", warning: "no_power_relay"}]);
     const sin = c13Tarjeta(d, {id: "cuarto", prime_s: [], light_power_key: ""});

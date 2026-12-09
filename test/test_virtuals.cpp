@@ -365,7 +365,7 @@ TEST_CASE("virtuales: si sus puntos se vencen el virtual se vence en ese mismo t
   CHECK_NEAR(c.val("prom/temp"), 21.0, 1e-4);  // vuelve solo cuando hay dato
 }
 
-TEST_CASE("virtuales: al sacar o renombrar uno, sus señales dejan de figurar en el cuarto") {
+TEST_CASE("virtuales: al sacar o renombrar uno, sus señales dejan de figurar en la sala") {
   Cuarto c;
   dos_climas(c);
   CHECK_EQ(c.post("virtuals", R"({"virtuals":[{"id":"prom","op":"average","points":["clima1","clima2"]}]})").status, 200);
@@ -517,7 +517,7 @@ TEST_CASE("equipos: dos entidades con la misma clave en un equipo dan un error c
 
 namespace {
 
-// Un cuarto con todo lo que apunta a claves: un controlador, un virtual y cuatro reglas.
+// Una sala con todo lo que apunta a claves: un controlador, un virtual y cuatro reglas.
 // SWITCH/DIM comparten una light regulable; IR usa climate. El riego no se maneja desde reglas.
 // El riego queda sólo como condición (Si, Cuando), que sí se permite.
 void cuarto_con_referencias(Cuarto &c) {
@@ -584,7 +584,7 @@ TEST_CASE("renombrar un equipo: controladores, virtuales y reglas siguen a sus c
   CHECK(saved_section("rules").find("clima1/temp") == std::string::npos);
   CHECK(saved_section("rules").find("clima1/rh") == std::string::npos);
 
-  // El cuarto en marcha usa lo nuevo: el promedio del virtual sale de clima.
+  // La sala en marcha usa lo nuevo: el promedio del virtual sale de clima.
   c.set("clima/temp", 20.0f);
   c.set("clima2/temp", 24.0f);
   c.step();

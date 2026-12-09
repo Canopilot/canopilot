@@ -54,7 +54,7 @@ JsonDocument json(const std::string &s) {
 TEST_CASE("reinicio: el historial de avisos vuelve del registro y dice cuándo arrancó el master") {
   Disco disco;
   MemStore store;
-  disco.put(at(22, 0, 0, kDay - 1), LogKind::EVENT, "temp-alta", "Temperatura alta: 31 °C en cuarto", "temp-alta");
+  disco.put(at(22, 0, 0, kDay - 1), LogKind::EVENT, "temp-alta", "Temperatura alta: 31 °C en sala", "temp-alta");
   disco.put(at(23, 30, 0, kDay - 1), LogKind::SENSOR, "cuarto/temp", "25", "");
   disco.put(at(3, 15, 0, kDay), LogKind::EVENT, "puerta", "Puerta abierta", "puerta");
   disco.put(at(3, 16, 0, kDay), LogKind::EVENT, "fase", "flora", "manual");  // evento, no aviso

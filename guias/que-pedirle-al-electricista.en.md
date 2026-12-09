@@ -22,7 +22,7 @@ If you have never wired 220 V, a licensed electrician does that part of the Powe
 
 - the breakers, the input from the central supply, and the earth;
 - each load on its relay: **the relay cuts the live wire**, with a fuse before it ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite));
-- the box closed, with cable glands ([Mounting in a humid room](montaje-cuarto-humedo.en.md)).
+- the box closed, with cable glands ([Mounting in a humid room](montaje-sala-humeda.en.md)).
 
 **In the irrigation box** ([Assembling the irrigation node, stage 4](armar-el-riego.en.md#stage-4--the-loads-last-with-the-breakers-off)):
 

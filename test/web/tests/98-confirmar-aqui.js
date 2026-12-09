@@ -20,8 +20,8 @@ await test("confirmar en el lugar: Ciclo nuevo pregunta junto al botón y Cancel
 });
 
 // Forzar apagado sólo existe con salida de aire, y Soltar (forzado ya activo) no pregunta: por eso el test se registra sólo en ese caso, como 17-aire.js.
-// El cuarto arranca con el aire forzado (manual de cuarto.sh) y en la corrida entera lo suelta 17-aire.js; en una tanda de
-// sim/web_test.sh que empieza después, el cuarto llega recién armado: se suelta acá para no depender del orden.
+// La sala arranca con el aire forzado (manual de cuarto.sh) y en la corrida entera lo suelta 17-aire.js; en una tanda de
+// sim/web_test.sh que empieza después, la sala llega recién armada: se suelta acá para no depender del orden.
 if ((await get("state")).aire?.output && (await get("state")).aire.idle === "apagado_forzado") {
   await post("auto", {output: (await get("state")).aire.output});
   await until(async () => (await get("state")).aire.idle !== "apagado_forzado", "el aire soltado antes de Forzar apagado");

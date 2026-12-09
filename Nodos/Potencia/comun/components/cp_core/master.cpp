@@ -98,7 +98,7 @@ bool dimmable_light(const Device &device, const EntityLink &link, const std::str
          device.driver == DriverKind::ESPHOME && link.role == "luz" && link.entity.compare(0, 6, "light/") == 0;
 }
 
-// Roles con nombre fijo que arman el riego y la luz del cuarto.
+// Roles con nombre fijo que arman el riego y la luz de la sala.
 constexpr const char *kRolePump = "bomba";
 constexpr const char *kRoleFlow = "flujo";
 constexpr const char *kRoleLightSensor = "luz_sensor";
@@ -284,7 +284,10 @@ bool read_shortcuts(JsonObjectConst root, std::vector<SavedShortcut> &shortcuts,
         !ids.insert(item["id"].as<std::string>()).second)
       return bad("id de atajo inválido o repetido");
     if (!item["name"].is<const char *>()) return bad("nombre de atajo inválido");
-    const std::string name = item["name"].as<std::string>();
+    // Hasta la 0.9.1 el atajo de fábrica se llamaba «Estoy en el cuarto»: el guardado con ese nombre pasa al de ahora.
+    // Se borra cuando ningún master conserve el nombre viejo.
+    const std::string name = item["id"].as<std::string>() == "presencia" && item["name"].as<std::string>() == "Estoy en el cuarto"
+                                 ? "Estoy en la sala" : item["name"].as<std::string>();
     if (name.empty() || name.size() > 96 || name.find_first_not_of(" \t\r\n") == std::string::npos)
       return bad("nombre de atajo vacío o mayor de 96 bytes");
     if (!item["minutes"].is<int>() || item["minutes"].is<bool>() ||
@@ -704,7 +707,7 @@ std::vector<std::string> rules_with_irrigate(JsonObjectConst root) {
   return ids;
 }
 
-// Salidas de riego del cuarto: la primera bomba y la primera válvula de zona1..zona8 (mismo criterio que apply_room_config_).
+// Salidas de riego de la sala: la primera bomba y la primera válvula de zona1..zona8 (mismo criterio que apply_room_config_).
 std::vector<std::string> riego_outputs(const DeviceRegistry &registry, const std::string &room) {
   std::vector<std::string> out;
   for (const auto &role : registry.roles(room)) {
@@ -1182,7 +1185,7 @@ void Master::begin() {
         }
       }
       this->factory_password_if_unread_(settings_seen);
-      // Arranque: el cuarto ya cargó en el bucle; el riego de las reglas se descarta antes de aplicar.
+      // Arranque: la sala ya cargó en el bucle; el riego de las reglas se descarta antes de aplicar.
       for (const std::string &aviso : quitar_riego(this->rules_, riego_outputs(this->registry_, this->room_settings_.id)))
         this->report_config_("rules", aviso);
       this->check_rule_references_();
@@ -1219,7 +1222,7 @@ void Master::begin() {
     }
     this->factory_password_if_unread_(settings_seen);
   }
-  // Arranque: el cuarto ya cargó en el bucle; el riego de las reglas se descarta antes de aplicar.
+  // Arranque: la sala ya cargó en el bucle; el riego de las reglas se descarta antes de aplicar.
   for (const std::string &aviso : quitar_riego(this->rules_, riego_outputs(this->registry_, this->room_settings_.id)))
     this->report_config_("rules", aviso);
   this->check_rule_references_();
@@ -1400,7 +1403,7 @@ void detail::persist_room_update(const RoomSettings &next, RoomSettings &current
         moved = true;
       }
     }
-    // Con bundle, esta primera escritura todavía incluye el cuarto anterior. La segunda intenta
+    // Con bundle, esta primera escritura todavía incluye la sala anterior. La segunda intenta
     // guardar la configuración completa nueva incluso si ésta falló: es la política histórica.
     if (moved) effects.persist_devices();
   }

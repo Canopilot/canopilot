@@ -16703,7 +16703,8 @@ export function crearGraficos(servicios) {
         if (gen !== generation) return;
         if (vivo) {
           const room = vivo.room || "cuarto";
-          if (room !== prefRoom) { $("#titulo").textContent = room; go(); return; }  // rehace sensores, selector y preferencias con la sala vigente
+          // «cuarto» es sólo la clave de una sala sin nombre: el título muestra el nombre, como Estado.
+          if (room !== prefRoom) { $("#titulo").textContent = vivo.room; go(); return; }  // rehace sensores, selector y preferencias con la sala vigente
           st = vivo;
         }
         // El intervalo fijo congela el payload: no refresca historial ni mezcla estado/series vivos.

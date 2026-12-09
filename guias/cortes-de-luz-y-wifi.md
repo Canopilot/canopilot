@@ -23,7 +23,7 @@ completa en esos dos días (un nodo recién grabado, o con menos de un día con 
 
 ## 3. Probalo antes de comprar
 
-En el [simulador del sitio](../web/index.html), mirá Estado y las lecturas mientras corre el cuarto simulado. El simulador
+En el [simulador del sitio](../web/index.html), mirá Estado y las lecturas mientras corre la sala simulada. El simulador
 no representa un corte real de alimentación o WiFi; para los detalles del respaldo, leé lo que sigue.
 
 ## 4. Armarlo

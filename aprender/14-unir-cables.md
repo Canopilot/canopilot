@@ -23,7 +23,7 @@ también. Es para probar: un Dupont se sale con un tirón.
 
 **Placa perforada.** Es la protoboard, pero soldada ([05](05-soldar.md)). El devkit va enchufado en dos tiras de pines
 hembra soldadas, así se saca para cambiarlo. El cable de la fuente entra en una bornera de tornillo soldada a la placa,
-y el tirón lo aguanta la caja ([Montaje](../guias/montaje-cuarto-humedo.md)).
+y el tirón lo aguanta la caja ([Montaje](../guias/montaje-sala-humeda.md)).
 
 **Shield de borneras.** Una placa donde se enchufa el devkit, con una bornera de tornillo por pin: no se suelda. Tiene
 que ser para tu devkit, porque cambian los pines y el ancho entre filas; el de CZH-Labs, por ejemplo, sólo garantiza la
@@ -89,7 +89,7 @@ más entradas, seis pedazos cortos de cable de cobre de 0,5 mm² y el pelacables
 
 ## Errores típicos
 
-- **Dejar la protoboard en el cuarto.** Un Dupont se afloja y el nodo falla a veces sí y a veces no.
+- **Dejar la protoboard en la sala.** Un Dupont se afloja y el nodo falla a veces sí y a veces no.
 - **Pasar la fuente por la protoboard o por un Dupont.** Son para señales y para el banco.
 - **Un Dupont en un Wago.** Es más fino que el mínimo del conector.
 - **Pelar de menos o de más.** De menos, la palanca muerde el aislante; de más, queda cobre al aire.
@@ -97,12 +97,12 @@ más entradas, seis pedazos cortos de cable de cobre de 0,5 mm² y el pelacables
 - **Estañar la punta que va a un tornillo.** Se afloja con el tiempo.
 - **Un shield que no es para tu devkit.** Medí tu placa antes de comprarlo.
 - **El tirón en la soldadura o en la bornera.** Lo aguanta la caja, con un prensacables
-  ([Montaje](../guias/montaje-cuarto-humedo.md)).
+  ([Montaje](../guias/montaje-sala-humeda.md)).
 
 ## Seguí en
 
 - [HARDWARE §3](../docs/HARDWARE.md#3-alimentación): la fuente, la sección del cable y el capacitor.
-- [Montaje en un cuarto húmedo](../guias/montaje-cuarto-humedo.md): cajas, prensacables y alivio de tracción.
+- [Montaje en una sala húmeda](../guias/montaje-sala-humeda.md): cajas, prensacables y alivio de tracción.
 - [Herramientas](../guias/herramientas.md).
 - La guía de armado de cada nodo, desde [Guías](../guias/README.md).
 - [Todas las lecciones](README.md).

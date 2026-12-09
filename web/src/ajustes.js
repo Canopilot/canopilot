@@ -88,7 +88,7 @@ function resumenRespaldo(obj) {
     [L("Ambientes", "Climates"), ambientes.length, nombres(ambientes, "id")],
     [L("Fases", "Phases"), fases.length, nombres(fases, "name") + (c.phases && c.phases.active ? L(" · activa: ", " · active: ") + c.phases.active : "")],
     [L("Reglas", "Rules"), reglas.length, ""],
-    [L("Cuarto", "Room"), null, c.room && c.room.id ? c.room.id : ""],
+    [L("Sala", "Room"), null, c.room && c.room.id ? c.room.id : ""],
   ];
 }
 // Campo de clave con "Ver" al lado: alterna password/text sin tocar el valor. El botón va después del input, porque campo() lo busca como hermano.
@@ -431,7 +431,7 @@ async function ajustes(gen = generation) {
     avisosv.check(r.input, RULE.varias(RULE.requerido(L("Falta el umbral o el tiempo", "The threshold or duration is missing")),
       (n) => r.apagable && n === 0 ? null : rango(n), (n) => r.entero && n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
   }
-  // Temperatura alta y baja (antes «Avisos globales» de Control › Ambiente): miran todos los sensores de temperatura del cuarto. Vacío o 0 = no avisa.
+  // Temperatura alta y baja (antes «Avisos globales» de Control › Ambiente): miran todos los sensores de temperatura de la sala. Vacío o 0 = no avisa.
   const tAlta = num(s.temp_high_c, "0.5"), tBaja = num(s.temp_low_c, "0.5");
   tAlta.dataset.campo = "temp_high_c"; tBaja.dataset.campo = "temp_low_c";
   avisosv.check(tAlta, RULE.entre(0, 50, " °C"));
@@ -606,7 +606,7 @@ async function ajustes(gen = generation) {
   const mqEstado = h("p", {class: "mute"}, textoMqtt(s));
   const problemaMq = (cfg) => cfg.mqtt_host && !(cfg.mqtt || {}).connected ? L("Sin conexión con el broker", "No connection with the broker") : null, marcaMq = marcaProblema(problemaMq(s));
   let mqttRefreshSerial = 0;
-  // Guardar de Zigbee2MQTT rehace sólo su tarjeta: Cuarto, Avisos, WiFi y Acceso siguen con lo que tengan escrito.
+  // Guardar de Zigbee2MQTT rehace sólo su tarjeta: Sala, Avisos, WiFi y Acceso siguen con lo que tengan escrito.
   const guardarMqtt = (enviado, serial) => {
     const gen = generation;
     vig.guardado("integraciones", JSON.stringify(enviado));
@@ -659,7 +659,7 @@ async function ajustes(gen = generation) {
       sinClave.hidden = false;
       return;
     }
-    // Los lux no están en Ajustes: si el cuarto cambia, se manda lo que el master tiene ahora, no lo de la carga de la página (que pisaría lo que guardó Luces).
+    // Los lux no están en Ajustes: si la sala cambia, se manda lo que el master tiene ahora, no lo de la carga de la página (que pisaría lo que guardó Luces).
     const cuartoSucio = vig.sucio("cuarto");
     const luxFresco = cuartoSucio ? await api("room") : null;
     if (gen !== generation) return;
@@ -725,7 +725,7 @@ async function ajustes(gen = generation) {
   const pintarAcceso = () => { resumenAcceso.textContent = passOn.checked ? L("Pide contraseña", "Asks for a password") : L("Sin contraseña", "No password"); };
   passOn.addEventListener("change", pintarAcceso);
   pintarAcceso();
-  // Cuarto dice su nombre y quién manda las luces; sigue lo que se edita antes de guardar.
+  // Sala dice su nombre y quién manda las luces; sigue lo que se edita antes de guardar.
   const resumenCuarto = h("span", {class: "fila-sub"});
   const pintarCuarto = () => { resumenCuarto.textContent = (val(roomId).trim() || L("Sin nombre", "No name")) + " · " + (modoLuces === "sensor" ? L("Luces por sensor", "Lights by sensor") : L("Luces por horario", "Lights by schedule")); };
   roomId.addEventListener("input", pintarCuarto);
@@ -740,14 +740,14 @@ async function ajustes(gen = generation) {
   pintarEscalon();
   renderApp(gen, ...revisionPendiente(gen), s.web_password_enabled !== false ? h("p", {class: "mute", "data-usuario-admin": ""}, L("Usuario: admin", "User: admin"), " · ",
     h("a", {href: "#ajustes/acceso"}, L("Cambiar clave", "Change password"))) : null, h("div", {class: "lista"}, ...[
-    [h("div", {class: "card"}, h("h2", {}, L("Cuarto", "Room")), vig.aviso("cuarto"), field(L("Nombre", "Name"), roomId), textoModoLuces), resumenCuarto, "cuarto"],
+    [h("div", {class: "card"}, h("h2", {}, L("Sala", "Room")), vig.aviso("cuarto"), field(L("Nombre", "Name"), roomId), textoModoLuces), resumenCuarto, "sala"],
     [rolesEscalon.length ? h("div", {class: "card"}, h("h2", {}, L("Arranque escalonado", "Staggered start")), vig.aviso("escalonado"),
       h("p", {class: "mute"}, L("Si dos salidas de la misma función piden prender, la segunda espera. Apagar no espera.", "If two outputs of the same function ask to turn on, the second one waits. Turning off does not wait.")),
       ...rolesEscalon.map((rol) => field(nombreClave(rol), selEscalon[rol]))) : null, resumenEscalon, "escalonado"],
     [apariencia(st.room, resumenApariencia), resumenApariencia, "apariencia"],
     [h("div", {class: "card"}, h("h2", {}, L("Avisos", "Alerts")), vig.aviso("avisos"), h("div", {"data-ajustes-vigilancia": ""}, lineasVigilancia(alertas, true)),
-      h("h3", {class: "subtitulo"}, L("Temperatura del cuarto", "Room temperature")),
-      field(L("Temperatura alta, avisar desde (°C)", "High temperature, alert from (°C)"), tAlta, L("0 = no avisa (de fábrica). Mira todos los sensores de temperatura del cuarto.", "0 = no alert (factory default). It watches all the room's temperature sensors.")), estadoAviso(tAlta),
+      h("h3", {class: "subtitulo"}, L("Temperatura de la sala", "Room temperature")),
+      field(L("Temperatura alta, avisar desde (°C)", "High temperature, alert from (°C)"), tAlta, L("0 = no avisa (de fábrica). Mira todos los sensores de temperatura de la sala.", "0 = no alert (factory default). It watches all the room's temperature sensors.")), estadoAviso(tAlta),
       field(L("Temperatura baja, avisar por debajo de (°C)", "Low temperature, alert below (°C)"), tBaja, L("0 = no avisa (de fábrica).", "0 = no alert (factory default).")), estadoAviso(tBaja),
       h("h3", {class: "subtitulo"}, L("Tiempos", "Times")),
       h("div", {class: "grid2"}, field(L("Repetir el mismo aviso cada (min, 0 = una vez)", "Repeat the same alert every (min, 0 = once)"), repetir), field(L("Equipo sin señal, avisar tras (min)", "Device without signal, alert after (min)"), silencio),

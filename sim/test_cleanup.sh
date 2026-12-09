@@ -33,7 +33,7 @@ while read -r pid; do
   if kill -0 "$pid" 2>/dev/null; then echo "FALLA: E2E dejó vivo $pid"; exit 1; fi
 done < "$state/pids"
 rc=0
-# Dos tandas: cada una con su cuarto (18293/21201 y 18294/21211); las dos tienen que quedar paradas.
+# Dos tandas: cada una con su sala (18293/21201 y 18294/21211); las dos tienen que quedar paradas.
 WEB_TEST_TANDAS=2 WEB_TEST_MASTER=18293 WEB_TEST_BASE=21201 bash sim/web_test.sh > "$WORK/web.log" 2>&1 || rc=$?
 [[ $rc == 37 ]] || { cat "$WORK/web.log"; echo "FALLA: web debía salir 37, salió $rc"; exit 1; }
 escuchando=$(cuarto_escuchando)

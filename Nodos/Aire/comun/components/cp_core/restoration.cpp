@@ -10,7 +10,7 @@ std::string formato_mas_nuevo(const char *que, int formato) {
 }
 
 std::vector<SavedShortcut> default_shortcuts() {
-  return {{"presencia", "Estoy en el cuarto", 15, {{"co2", "off", 0}}},
+  return {{"presencia", "Estoy en la sala", 15, {{"co2", "off", 0}}},
           {"fumigar", "Fumigar", 30, {{"co2", "off", 0}, {"extractor", "off", 0},
                                    {"ventilador", "off", 0}, {"luz", "off", 0}}}};
 }

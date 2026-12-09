@@ -78,7 +78,7 @@ export function crearGraficos(servicios) {
     const repetida = graficoCatalogoMeta.some((e) => e && e.point !== p && typeof e.label === "string" && e.label.trim() === limpio);
     return repetida ? limpio + " · " + base : limpio;
   }
-  // Lo elegido en Gráficos: {puntos, keys, eventos, proyectada}. Dura mientras la app esté abierta y queda como la última del cuarto
+  // Lo elegido en Gráficos: {puntos, keys, eventos, proyectada}. Dura mientras la app esté abierta y queda como la última de la sala
   // en este navegador, así Gráficos abre donde se dejó.
   let graficoSeleccion = null, graficoCuarto = null;
   const CLAVE_PLEGADAS = "cp.graficos.plegadas";
@@ -162,7 +162,7 @@ export function crearGraficos(servicios) {
       return " " + (/s$/i.test(nombre) ? p.replace(/o$/, "os").replace(/a$/, "as") : p);
     };
     if (graficoIntervaloFijo && graficoIntervaloFijo.room !== prefRoom) { graficoIntervaloFijo = null; graficoCursorEpoch = null; }
-    if (graficoCuarto !== prefRoom) { graficoSeleccion = null; graficoCuarto = prefRoom; }  // otro cuarto abre en su última selección
+    if (graficoCuarto !== prefRoom) { graficoSeleccion = null; graficoCuarto = prefRoom; }  // otra sala abre en su última selección
     const porDefecto = () => {
       const conTemp = lugares.filter((x) => variablesDePunto(x).some((v) => VARIABLES_INICIALES.includes(v)));
       const p = conTemp.find((x) => x === "clima" || x.startsWith("clima")) || conTemp[0] || lugares[0];
@@ -239,7 +239,7 @@ export function crearGraficos(servicios) {
       const from = epochInputMaster(desdeInput.value, offsetCampos), to = epochInputMaster(hastaInput.value, offsetCampos);
       if (!Number.isFinite(from) || !Number.isFinite(to)) { estadoExploracion.textContent = L("Completá desde y hasta con fecha y hora.", "Fill in From and To with date and time."); return; }
       if (to <= from) { estadoExploracion.textContent = L("El fin debe ser posterior al inicio.", "The end must be after the start."); return; }
-      if (to > st.time.epoch) { estadoExploracion.textContent = L("Hasta no puede ser posterior a la hora actual del cuarto.", "To cannot be later than the room's current time."); return; }
+      if (to > st.time.epoch) { estadoExploracion.textContent = L("Hasta no puede ser posterior a la hora actual de la sala.", "To cannot be later than the room's current time."); return; }
       if (to - from > 604800) { estadoExploracion.textContent = L("El intervalo no puede superar siete días.", "The interval cannot be longer than seven days."); return; }
       graficoIntervaloFijo = {room: prefRoom, from, to, offset_s: offsetCampos}; graficoCursorEpoch = null; marcarRango(); cargar(true);
     };
@@ -256,7 +256,7 @@ export function crearGraficos(servicios) {
     explorarForm.addEventListener("submit", (e) => { e.preventDefault(); aplicarIntervalo(); });
     for (const input of [desdeInput, hastaInput]) input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); aplicarIntervalo(); } });
     const explorar = h("details", {class: "avanzado grafico-exploracion", "data-exploration": ""}, h("summary", {}, L("Elegir fechas", "Pick dates")),
-      h("p", {class: "mute"}, L("Fechas en hora del cuarto (", "Dates in room time (") + etiquetaOffset(offsetCampos) + L("), hasta 7 días.", "), up to 7 days.")), explorarForm, estadoExploracion, h("div", {class: "row"}, historicos));
+      h("p", {class: "mute"}, L("Fechas en hora de la sala (", "Dates in room time (") + etiquetaOffset(offsetCampos) + L("), hasta 7 días.", "), up to 7 days.")), explorarForm, estadoExploracion, h("div", {class: "row"}, historicos));
     if (st.time && st.time.valid) {
       const fijo = fijoActual();
       desdeInput.value = fechaInputMaster(fijo ? fijo.from : st.time.epoch - graficoHoras * 3600, offsetCampos);
@@ -341,7 +341,7 @@ export function crearGraficos(servicios) {
       const cuenta = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
       contSelector.replaceChildren(
         seccion("curvas", L("Mediciones", "Measurements"), cuenta(s.keys.length, L("elegida", "selected"), L("elegidas", "selected")),
-          curvas.length || falloCatalogo ? curvas : [h("p", {class: "mute"}, L("Este cuarto no publica señales de clima. Podés consultar sensores históricos en «Elegir fechas».", "This room publishes no climate signals. You can query historical sensors in «Pick dates»."))]),
+          curvas.length || falloCatalogo ? curvas : [h("p", {class: "mute"}, L("Esta sala no publica señales de clima. Podés consultar sensores históricos en «Elegir fechas».", "This room publishes no climate signals. You can query historical sensors in «Pick dates»."))]),
         seccion("eventos", L("Eventos de salidas", "Output events"), cuenta(s.eventos.length, L("elegido", "selected"), L("elegidos", "selected")), [
           ...grupos,
           ...(historicos.length ? [h("details", {class: "historicas-sel"}, h("summary", {}, L("Históricas", "Past") + " (" + historicos.length + ")"), h("div", {class: "grilla-sel"}, historicos.map(chipEvento)))] : [])]),
@@ -597,7 +597,7 @@ export function crearGraficos(servicios) {
         const descartadas = guardadas.length - seleccion.keys.length;
         temporal = false;
         marcarRango(); guardarUltima(); pintarSelector(); cargar(true);
-        estadoPreferencias.textContent = descartadas > 0 ? L("Vista cargada; ", "View loaded; ") + descartadas + L(" señal(es) guardada(s) ya no se publican en este cuarto.", " saved signal(s) are no longer published in this room.") : L("Vista cargada.", "View loaded.");
+        estadoPreferencias.textContent = descartadas > 0 ? L("Vista cargada; ", "View loaded; ") + descartadas + L(" señal(es) guardada(s) ya no se publican en esta sala.", " saved signal(s) are no longer published in this room.") : L("Vista cargada.", "View loaded.");
       }}, L("Cargar vista", "Load view"));
       const borrarVista = h("button", {type: "button", class: "danger", onclick: async () => {
         const id = vistasSelect.value;
@@ -666,7 +666,7 @@ export function crearGraficos(servicios) {
         if (gen !== generation) return;
         if (vivo) {
           const room = vivo.room || "cuarto";
-          if (room !== prefRoom) { $("#titulo").textContent = room; go(); return; }  // rehace sensores, selector y preferencias con el cuarto vigente
+          if (room !== prefRoom) { $("#titulo").textContent = room; go(); return; }  // rehace sensores, selector y preferencias con la sala vigente
           st = vivo;
         }
         // El intervalo fijo congela el payload: no refresca historial ni mezcla estado/series vivos.

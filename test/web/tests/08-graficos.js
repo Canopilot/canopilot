@@ -283,7 +283,7 @@
     });
   });
 
-  await test("gráficos: cambio de cuarto en refresh rehace el selector, conserva el borrador del mismo cuarto y las vistas son del master", () => conVistas(async () => {
+  await test("gráficos: cambio de sala en refresh rehace el selector, conserva el borrador de la misma sala y las vistas son del master", () => conVistas(async () => {
     const ms0 = STATE_MS, f0 = window.fetch, catalogo0 = graficosApp.sesion.catalogo, sel0 = graficosApp.sesion.seleccion;
     const roomA = "m3-cuarto-a", roomB = "m3-cuarto-b";
     const prefKey = (room) => "cp-preferencias-web-v1:" + encodeURIComponent(location.origin) + ":" + encodeURIComponent(room);
@@ -295,7 +295,7 @@
     // Vistas con la forma vieja (una variable y sus claves): se abren como los puntos de esas claves.
     const vistaA = {id: "m3-view-a", nombre: "Solo A", variable: "temp", keys: ["clima1/clima/temp", "clima2/clima/temp"], hours: 24};
     const vistaB = {id: "m3-view-b", nombre: "Solo B", variable: "temp", keys: ["otro1/temp", "otro2/temp"], hours: 24};
-    // Las vistas son del master, no del cuarto: las dos se ven en A y en B. Lo local de cada cuarto sigue aparte.
+    // Las vistas son del master, no de la sala: las dos se ven en A y en B. Lo local de cada sala sigue aparte.
     const rawA = JSON.stringify({vistas: []});
     const rawB = JSON.stringify({vistas: []});
     localStorage.setItem(keyA, rawA); localStorage.setItem(keyB, rawB);
@@ -306,7 +306,7 @@
         estados++;
         return Promise.resolve(new Response(JSON.stringify(usarB ? stB : stA), {status: 200, headers: {"Content-Type": "application/json"}}));
       }
-      // El índice de datos también es del master que cambió de cuarto: el de B no trae los puntos de A.
+      // El índice de datos también es del master que cambió de sala: el de B no trae los puntos de A.
       if (usarB && String(u).endsWith("/cp/api/data") && o.method !== "POST")
         return Promise.resolve(new Response(JSON.stringify({keys: stB.sensors.map((x) => x.key)}), {status: 200, headers: {"Content-Type": "application/json"}}));
       return f0(u, o);
@@ -315,52 +315,52 @@
     STATE_MS = 100; graficosApp.sesion.catalogo = null; graficosApp.sesion.seleccion = null;
     try {
       await abrir("graficos");
-      await until(() => $("svg.grafico-u"), "el gráfico del cuarto A");
+      await until(() => $("svg.grafico-u"), "el gráfico de la sala A");
       if (!elegido(chipSenal("clima/temp"))) await clic(chipSenal("clima/temp"));
       if (!elegido(chipSenal("clima/rh"))) await clic(chipSenal("clima/rh"));
       const selector = () => $("select[aria-label='Vistas guardadas']");
-      await until(() => selector()?.querySelector(`option[value="${vistaA.id}"]`), "vista del cuarto A");
+      await until(() => selector()?.querySelector(`option[value="${vistaA.id}"]`), "vista de la sala A");
       selector().value = vistaA.id;
       const nombre = $("input[placeholder='Nombre de la vista']");
       nombre.value = "Borrador que conserva A";
-      // Sacar una señal es un borrador del selector: el refresco del mismo cuarto no lo pisa.
+      // Sacar una señal es un borrador del selector: el refresco de la misma sala no lo pisa.
       const humedad = () => chipSenal("clima/rh");
       assert(humedad() && elegido(humedad()), "la humedad del punto por defecto no está elegida");
       await clic(humedad());
       assert(!elegido(humedad()), "no se pudo sacar la humedad");
       const antesA = estados;
-      await until(() => estados > antesA, "refresh del mismo cuarto"); await sleep(50);
-      assert($("input[placeholder='Nombre de la vista']")?.value === "Borrador que conserva A", "refresh del mismo cuarto perdió el nombre editado");
-      assert(selector()?.value === vistaA.id, "refresh del mismo cuarto perdió la selección de vista");
-      assert(humedad() && !elegido(humedad()) && graficosApp.sesion.seleccion.keys.includes("clima/temp"), "refresh del mismo cuarto rehízo la selección de señales");
+      await until(() => estados > antesA, "refresh de la misma sala"); await sleep(50);
+      assert($("input[placeholder='Nombre de la vista']")?.value === "Borrador que conserva A", "refresh de la misma sala perdió el nombre editado");
+      assert(selector()?.value === vistaA.id, "refresh de la misma sala perdió la selección de vista");
+      assert(humedad() && !elegido(humedad()) && graficosApp.sesion.seleccion.keys.includes("clima/temp"), "refresh de la misma sala rehízo la selección de señales");
 
       usarB = true;
       const antesB = estados;
-      await until(() => estados > antesB, "refresh que acepta el cuarto B"); await sleep(50);
-      // La ayuda de vistas ya no nombra el cuarto: esperar el selector reconstruido y su contexto real.
+      await until(() => estados > antesB, "refresh que acepta la sala B"); await sleep(50);
+      // La ayuda de vistas ya no nombra la sala: esperar el selector reconstruido y su contexto real.
       await until(() => graficosApp.sesion.cuarto === roomB && chipSenal("otro1/temp") && !chipSenal("clima/temp"),
-        "preferencias y selector del cuarto B");
-      assert($("#titulo").textContent === roomB, "la cabecera no acompañó el cambio al cuarto B");
+        "preferencias y selector de la sala B");
+      assert($("#titulo").textContent === roomB, "la cabecera no acompañó el cambio a la sala B");
       await until(() => selector()?.querySelector(`option[value="${vistaB.id}"]`) && selector().querySelector(`option[value="${vistaA.id}"]`),
-        "las vistas del master en el cuarto B");
+        "las vistas del master en la sala B");
       selector().value = vistaB.id;
       // Lo último elegido en A ya se guardó en A (es suyo); lo que se compara es que quitar en B no lo toque.
       const crudoA = localStorage.getItem(keyA);
       await clic($$("button").find((b) => b.textContent === "Quitar vista"));
       const quedan = await until(async () => { const v = (await get("views")).views; return !v.some((x) => x.id === vistaB.id) && v; }, "Quitar vista en el master");
       assert(quedan.map((v) => v.id).join() === vistaA.id, "Quitar vista tocó otra vista: " + JSON.stringify(quedan));
-      assert(localStorage.getItem(keyA) === crudoA, "Quitar vista alteró preferencias del cuarto A");
+      assert(localStorage.getItem(keyA) === crudoA, "Quitar vista alteró preferencias de la sala A");
 
       const chips = puntosSelector();
-      assert(chips.join() === "otro1,otro2", "el selector no reconstruyó los puntos propios del cuarto B: " + chips);
-      assert(graficosApp.sesion.seleccion.puntos.join() === "otro1", "el cuarto B no abrió en su punto por defecto: " + JSON.stringify(graficosApp.sesion.seleccion));
+      assert(chips.join() === "otro1,otro2", "el selector no reconstruyó los puntos propios de la sala B: " + chips);
+      assert(graficosApp.sesion.seleccion.puntos.join() === "otro1", "la sala B no abrió en su punto por defecto: " + JSON.stringify(graficosApp.sesion.seleccion));
       await elegirPuntos(["otro1", "otro2"]);
-      await until(() => elegido(chipSenal("otro2/temp")) && elegido(chipSenal("otro1/temp")), "las dos temperaturas del cuarto B elegidas");
+      await until(() => elegido(chipSenal("otro2/temp")) && elegido(chipSenal("otro1/temp")), "las dos temperaturas de la sala B elegidas");
       $("input[placeholder='Nombre de la vista']").value = "Nueva solo B";
       await clic($$("button").find((b) => b.textContent === "Guardar vista"));
       const nueva = await until(async () => ((await get("views")).views || []).find((v) => v.nombre === "Nueva solo B"), "Guardar vista en el master");
       assert(nueva.puntos.join() === "otro1,otro2" && nueva.keys.includes("otro2/temp"), "la vista guardada no tiene lo elegido: " + JSON.stringify(nueva));
-      assert(localStorage.getItem(keyA) === crudoA, "Guardar vista migró o alteró preferencias del cuarto A");
+      assert(localStorage.getItem(keyA) === crudoA, "Guardar vista migró o alteró preferencias de la sala A");
     } finally {
       window.fetch = f0; STATE_MS = ms0; graficosApp.sesion.catalogo = catalogo0; graficosApp.sesion.seleccion = sel0;
       if (anteriorA === null) localStorage.removeItem(keyA); else localStorage.setItem(keyA, anteriorA);
@@ -570,7 +570,7 @@
       const nombre = (m) => m.getAttribute("aria-label").replace(" (orden enviada)", "");
       assert(tramos().length === 3 && !$$("svg.grafico-u .marca").length, tramos().length + " tramos y " + $$("svg.grafico-u .marca").length + " marcas (esperaba 3 y ninguna)");
       const titulos = $$("svg.grafico-u .carril-u > .gu-titulo").map((x) => x.textContent);
-      // Los carriles van en el orden de los chips, no en el que se tocaron (el orden de las salidas del cuarto simulado varía entre corridas).
+      // Los carriles van en el orden de los chips, no en el que se tocaron (el orden de las salidas de la sala simulada varía entre corridas).
       const enChips = $$("button.chip-u[data-evento]").filter(elegido).map((b) => b.textContent);
       assert(enChips.slice().sort().join() === "Aire,Deshumidificador" && titulos.join() === enChips.map((n) => n + " · orden enviada").join(),
         "carriles: " + titulos + " / chips: " + enChips);
@@ -884,7 +884,7 @@
       await hastaGrafico(2);
       assert(!franja("co2") && !pedidos[0].keys.includes("/co2") && !$('.fila-sel[data-variable="co2"]'), "sin CO₂ se pide o se ofrece CO₂");
     }, "graficos", {state: (st) => { sinCo2(st); return st; }, controllers: () => ({controllers: []}),
-      // La grilla ofrece todo punto con historia: sin CO₂ en el cuarto, el índice de datos tampoco lo tiene.
+      // La grilla ofrece todo punto con historia: sin CO₂ en la sala, el índice de datos tampoco lo tiene.
       data: (st) => ({keys: st.sensors.map((s) => s.key).filter((k) => !k.endsWith("/co2"))})});
   });
 
@@ -2374,7 +2374,7 @@
           badgeFijo.textContent.includes(fechaFrom) && badgeFijo.textContent.includes(fechaTo) &&
           !badgeFijo.textContent.includes(String(from)) &&
           !badgeFijo.textContent.includes(String(to)),
-          "el badge fijo perdió bounds exactos o dejó de mostrar la fecha/hora del cuarto con detalles cerrados");
+          "el badge fijo perdió bounds exactos o dejó de mostrar la fecha/hora de la sala con detalles cerrados");
         const previas = pedidos.length;
         selectVista.value = "invalid-c"; await clic($$('button').find((b) => b.textContent === "Cargar vista"));
         assert(pedidos.length === previas && graficosApp.sesion.intervalo?.from === from && graficosApp.sesion.intervalo?.to === to &&
@@ -2418,7 +2418,7 @@
           puntos.length === 2 &&
           $('[data-delta-selected]', host).textContent.includes("Punto A − Punto B") &&
           $$('text.delta-y-label', svg).length > 0 && $$('text.delta-x-label', svg).some((n) => /^\d{2}:\d{2}$/.test(n.textContent)) &&
-          $$('text', svg).some((n) => n.textContent === "Hora del cuarto") &&
+          $$('text', svg).some((n) => n.textContent === "Hora de la sala") &&
           svg.getAttribute("aria-label").includes("°C") && $$('text', svg).some((n) => n.textContent === "Diferencia (°C)"),
           "el renderer no dibujó una curva visible con ejes en unidades y horas");
         puntos.find((p) => p.dataset.deltaEpoch === "120").dispatchEvent(new MouseEvent("click", {bubbles: true}));

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Suite web repartida en N cuartos simulados a la vez (cada uno con su master, sus equipos y su navegador).
+# Suite web repartida en N salas simuladas a la vez (cada una con su master, sus equipos y su navegador).
 # Uso: bash sim/web_test_paralelo.sh [N] [trozos]    N por defecto 4; trozos opcional, p. ej. 02,160,170
 # Sin trozos corren todos. Un trozo que usa helpers de otro lo arrastra (test/web/armar.mjs), así que un test
-# puede correr en más de un cuarto: el resumen cuenta por cuarto, y cualquier FALLA en cualquiera es fallo.
+# puede correr en más de una sala: el resumen cuenta por sala, y cualquier FALLA en cualquiera es fallo.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 N=${1:-4}
@@ -41,7 +41,7 @@ done
 rc=0
 for ((i = 0; i < N; i++)); do
   wait "${pids[i]}" || rc=1
-  echo "cuarto $i: $(grep -E '^web: ' "$LOGS/cuarto-$i.log" | tail -1 || echo 'sin resumen') (log: $LOGS/cuarto-$i.log)"
+  echo "sala $i: $(grep -E '^web: ' "$LOGS/cuarto-$i.log" | tail -1 || echo 'sin resumen') (log: $LOGS/cuarto-$i.log)"
 done
 grep -h -A1 '  FALLA' "$LOGS"/cuarto-*.log | grep -v '^--$' | sort -u
 exit $rc

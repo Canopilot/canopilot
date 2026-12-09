@@ -4,7 +4,7 @@ const tareaManual = (key, minutes) => ({id: "ventilar", name: "Ventilar", path: 
 async function conTareas(modoAlClick, fn) {
   const st = await get("state");
   const key = (st.outputs || []).find((o) => o && o.key && !o.climate)?.key;
-  assert(key, "el cuarto de prueba no publica una salida");
+  assert(key, "la sala de prueba no publica una salida");
   const lista = [tareaManual(key, 10)];
   const posts = [];
   let modo = "lista";

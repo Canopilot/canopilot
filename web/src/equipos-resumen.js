@@ -155,7 +155,7 @@ function referenciasDelEquipo(d, contexto, soloAusentes = false) {
     if (esSalidaDeIluminacion(l, d.driver, state.light?.power?.key)) return h("div", attrs, titulo);
     const href = o && !o.climate && hayPuntoGrafico ? "#graficos?salida=" + encodeURIComponent(l.key) : null;
     const accion = href ? h("a", {class: "btn ghost chico", href}, L("Ver historial y detalle", "See history and detail"))
-      : h("span", {class: "mute"}, o && !o.climate ? L("Detalle binario no disponible desde Gráficos en este cuarto", "Binary detail not available from Charts in this room") : L("Sin detalle binario publicado", "No published binary detail"));
+      : h("span", {class: "mute"}, o && !o.climate ? L("Detalle binario no disponible desde Gráficos en esta sala", "Binary detail not available from Charts in this room") : L("Sin detalle binario publicado", "No published binary detail"));
     return h("div", attrs, titulo, " · ", accion);
   }) : [h("p", {class: "mute"}, L("Este equipo no tiene salidas enlazadas.", "This device has no linked outputs."))];
   const vacios = [!sensores.length ? L("señales", "signals") : null, !salidas.length ? L("salidas", "outputs") : null, !controllerHits.length ? L("ambientes", "climates") : null, !ruleHits.length ? L("reglas", "rules") : null].filter(Boolean);

@@ -5,7 +5,7 @@ out="$1"
 awk '
   /const uint32_t now = clock.millis\(\);/ { active=1; }
   /\/\/ host-timing[[:space:]]*$/ { next; }
-  active { if (/\/\/ El nombre del cuarto/) exit; sub(/\r$/, ""); print; }
+  active { if (/\/\/ El nombre de la sala/) exit; sub(/\r$/, ""); print; }
 ' sim/master_host/main.cpp > "$out/host-tick.inc"
 test -s "$out/host-tick.inc"
 

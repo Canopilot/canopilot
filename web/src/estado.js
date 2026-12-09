@@ -174,7 +174,7 @@ async function estado(gen = generation) {
     const lugares = [...new Set(sensores.map((x) => lugarDe(x.key)))];
     const validadores = [];
     const nombres = nombresSalidas(s.outputs);
-    // Qué tiene el cuarto: la pantalla sale de sus equipos, no de una lista universal de tarjetas.
+    // Qué tiene la sala: la pantalla sale de sus equipos, no de una lista universal de tarjetas.
     const clavesRiego = new Set(devices.flatMap((d) => d.links.filter((l) => ROL_RIEGO.test(l.role || "")).map((l) => l.key)));
     // Lo que el equipo informa distinto de lo que se le ordenó es una alerta, igual que la hora, el disco y las señales perdidas.
     // La alimentación sin dueño publica el estado esperado en on, aunque no se haya enviado una orden.
@@ -190,7 +190,7 @@ async function estado(gen = generation) {
       // Bloqueos del CO2: se sueltan solos cuando la falla pasa. El kind elige el campo; el texto no.
       // La puerta es un corte buscado, no una falla: amarillo, con su causa igual.
       ...guardia.blocks.map((b) => conCausa(b.kind === "puerta" ? "warning" : "error", avisoEnIdioma(b.text),{key: "co2-" + (b.kind || "")})),
-      guardia.weak ? conCausa("warning", L("El CO2 no sube con los pulsos hace 1 h: ¿garrafa vacía, llave cerrada, regulador chico o el cuarto pierde? Sigue dosificando.", "CO2 has not risen with the pulses for 1 h: empty cylinder, closed valve, undersized regulator or a leaky room? It keeps dosing."), {key: "co2-no-sube"}) : null,
+      guardia.weak ? conCausa("warning", L("El CO2 no sube con los pulsos hace 1 h: ¿garrafa vacía, llave cerrada, regulador chico o la sala pierde? Sigue dosificando.", "CO2 has not risen with the pulses for 1 h: empty cylinder, closed valve, undersized regulator or a leaky room? It keeps dosing."), {key: "co2-no-sube"}) : null,
       !s.time.valid ? aviso("warning", T.sinHora) : null,
       s.time.est ? aviso("warning", T.horaEstimada) : null,
       // El texto es el enlace: un botón aparte le suma un renglón y, en un celular, saca el VPD de la primera pantalla.
@@ -315,7 +315,7 @@ async function estado(gen = generation) {
     const equiposPrendidos = (control) => control ? (s.outputs || []).filter((o) => o.on === true && o.observed === true && /^controlador:(\S+)/.exec(o.cause || "")?.[1] === control.id).map((o) => ({nombre: nombreSalidaVisible(o.key), icono: ICONO_EQUIPO[o.role] || ICONO_EQUIPO[variableDe(o.key)] || "enchufe"})) : [];
     const valido = (x) => typeof x.value === "number" && Number.isFinite(x.value);
     // Si el punto que representa la sala publica la variable, la tarjeta es sólo suya: sin dato queda en "—", no toma
-    // otro punto (un clima suelto bajo las mesas, o el segundo Clima, no pasa por la lectura del cuarto).
+    // otro punto (un clima suelto bajo las mesas, o el segundo Clima, no pasa por la lectura de la sala).
     const reading = (variable) => sensores.some((x) => x.key === principal + "/" + variable)
       ? sensores.find((x) => x.key === principal + "/" + variable && valido(x)) : sensores.find((x) => variableDe(x.key) === variable && valido(x));
     const ICONO_VAR = {temp: "termometro", rh: "gota", vpd: "aire"};
@@ -610,12 +610,12 @@ async function estado(gen = generation) {
       h("div", {class: "fila-texto"}, h("span", {}, nombres.get(o.key) + ": " + L("Estado reportado distinto de la orden", "Reported state differs from command"))),
       h("a", {class: "causa-aviso btn ghost chico", href: hashSalida(o.key)}, L("Ver el equipo", "See the device"))));
     const paso = !caidos.includes("devices") && pasoArranque(s, devices, ordenadas.map((o) => conRoles.get(o.key)), sinSenal, verSalida);
-    // Antes de la primera lectura del cuarto no hay qué medir ni vigilar: la portada es el paso, los avisos
+    // Antes de la primera lectura de la sala no hay qué medir ni vigilar: la portada es el paso, los avisos
     // y fallas reales, y el plan como referencia plegada. Las tarjetas de datos vuelven con el primer dato. Un ambiente
     // armado ya es instalación: si se queda sin dato es una falla y su tarjeta se ve.
     const sinDatos = paso && !["asignar", "verificar"].includes(paso[0]) && !(s.controllers || []).length &&
       !s.sensors.some((x) => Number.isFinite(x.value ?? x.last_value));
-    // «Sólo monitorear» (decisión 2): se elige y se retoma desde acá, por cuarto y en /views; no toca la configuración.
+    // «Sólo monitorear» (decisión 2): se elige y se retoma desde acá, por sala y en /views; no toca la configuración.
     const elegirMonitoreo = (si) => {
       const pref = leerPreferencias(s.room);
       pref.monitorear = si;
@@ -638,7 +638,7 @@ async function estado(gen = generation) {
             h("a", {class: "btn ghost", href: hayRiego ? "#riego" : "#riego-config/instalacion"}, L("Preparar riego", "Set up irrigation")))) : null,
         identidadArranque(s));
     const planInicial = sinDatos ? marcarTarjetaPortada("fase", h("details", {class: "card secundario", "data-plan-inicial": ""},
-      // Sin «de fábrica»: un cuarto restaurado o con las fases ya editadas trae su propio plan antes de la primera lectura.
+      // Sin «de fábrica»: una sala restaurada o con las fases ya editadas trae su propio plan antes de la primera lectura.
       sumFlecha(L("Plan · Fase ", "Plan · Phase ") + nombreFase(s.phase)),
       h("p", {}, fotoperiodoDe(s, fp) ? L("Luz ", "Light ") + fotoperiodoDe(s, fp) + ". " : "",
         h("a", {class: "enlace", href: "#fases"}, L("Ver o cambiar el plan", "See or change the plan"))))) : null;

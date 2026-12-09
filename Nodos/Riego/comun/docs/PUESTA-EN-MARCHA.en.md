@@ -204,7 +204,7 @@ here: see temperature and humidity, humidity, temperature, irrigation, CO₂ and
 | Each goal | The «Check that it works» of the walkthrough of each one you built | what each walkthrough says |
 | Manual command | Status → Outputs: on **Lámparas** (no role), fill in Minutes and tap **Turn on**; then **Turn off**. Empty Minutes = 30 min (on an air conditioner, **Cool** or **Heat**) | it turns on and off; you can see who sent it and when it expires |
 | Power node restart | OTA as in 1.3, now with loads | the lamps turn off for a few seconds and, if they were on, come back staggered (if they were off, they stay off; no hot start); the dehumidifier and the valve do what they did on the bench |
-| CO₂ paused | Status → "Estoy en el cuarto" ("I'm in the room"): fill in Minutes, tap **Pause**, and restart the master | the valve (role `co2_valvula`) stays inhibited after the restart too |
+| CO₂ paused | Status → "Estoy en la sala" ("I'm in the room"): fill in Minutes, tap **Pause**, and restart the master | the valve (role `co2_valvula`) stays inhibited after the restart too |
 | PC down | Restart the PC | the automation comes back by itself (task `Canopilot master`). If you set up the heartbeat, the external alert arrives (master README) |
 | Configuration downloaded | More → Configure → Settings → Backup: **Download backup** (`http://<master-ip>:8080/cp/api/backup`) | downloads a JSON with devices, phases, climates and rules. **It has credentials: keep it private** |
 

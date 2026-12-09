@@ -40,7 +40,7 @@
 
   await test("fases nombre y orden: el master renombra, rechaza un nombre repetido y guarda el orden", () => conFases(async () => {
     const antes = await ordenDelMaster();
-    assert(antes.length >= 2, "el cuarto de prueba tiene menos de dos fases");
+    assert(antes.length >= 2, "la sala de prueba tiene menos de dos fases");
     const [primera, segunda] = antes;
     try {
       await abrir("fases", true);
@@ -65,5 +65,5 @@
       if (ahora.includes("Fase renombrada")) await post("phases/rename", {from: "Fase renombrada", to: primera});
       await post("phases/order", {names: antes});
     }
-    assert((await ordenDelMaster()).join() === antes.join(), "no se restauró el cuarto de prueba");
+    assert((await ordenDelMaster()).join() === antes.join(), "no se restauró la sala de prueba");
   }));

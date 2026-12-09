@@ -58,7 +58,7 @@
         const nombres = pw3Texto(card);
         assert(["Responde", "Registrado", "Funciones asignadas", "Listo"].every((e) => nombres.includes(e)), nombre + ": la progresión no muestra sus cuatro etapas");
         if (nombre === "impedimento") {
-          assert(/Válvula de CO₂[^|]*Falta un sensor de CO₂ en el cuarto|Falta un sensor de CO₂ en el cuarto[^|]*Válvula de CO₂/.test(nombres), "el impedimento no nombra la función y su motivo en la tarjeta: " + nombres.slice(0, 500));
+          assert(/Válvula de CO₂[^|]*Falta un sensor de CO₂ en la sala|Falta un sensor de CO₂ en la sala[^|]*Válvula de CO₂/.test(nombres), "el impedimento no nombra la función y su motivo en la tarjeta: " + nombres.slice(0, 500));
         }
       } finally { card.remove(); }
     }

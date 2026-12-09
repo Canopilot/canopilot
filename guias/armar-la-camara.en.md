@@ -11,7 +11,7 @@ The Camera takes a JPEG photo of the plant when the master asks for one, on dema
 - One of the boards in the table in [Camera › Board](../Nodos/Camara/README.en.md#board). The factory one is the AI-Thinker ESP32-CAM.
 - With the AI-Thinker, the ESP32-CAM-MB base to flash it: the board has no USB ([What to buy](que-comprar.en.md#camera)).
 - For the power: 0.5 mm² copper cable per pole, and a 1000 µF capacitor ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)). Female Dupont wires for the bench, and for the box, whatever you choose in [14 · Joining wires](../aprender/14-unir-cables.en.md).
-- A box for the room, with the lens clear ([Mounting in a humid room](montaje-cuarto-humedo.en.md#the-nodes-in-the-room)).
+- A box for the room, with the lens clear ([Mounting in a humid room](montaje-sala-humeda.en.md#the-nodes-in-the-room)).
 
 The tools are in [Tools](herramientas.en.md).
 
@@ -63,5 +63,5 @@ A folder for the camera, with the photos named by stage (for example `E2-capacit
 
 - [Camera](../Nodos/Camara/README.en.md): boards, pins and what is pending.
 - [Where each sensor goes](donde-va-cada-sensor.en.md#camera).
-- [Mounting in a humid room](montaje-cuarto-humedo.en.md).
+- [Mounting in a humid room](montaje-sala-humeda.en.md).
 - [All guides](README.en.md).

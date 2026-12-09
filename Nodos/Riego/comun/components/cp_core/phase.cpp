@@ -77,7 +77,7 @@ float setpoint_vpd(const ClimateSetpoint &sp) {
 
 namespace {
 
-// Un VPD de aire objetivo razonable para un cuarto: sobre 0 y hasta 5 kPa.
+// Un VPD de aire objetivo razonable para una sala: sobre 0 y hasta 5 kPa.
 bool setpoint_ok(const ClimateSetpoint &sp, bool effective_targets) {
   if (sp.by != HumidityBy::VPD) return true;
   const float vpd = sp.vpd_kpa;

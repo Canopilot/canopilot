@@ -2,7 +2,7 @@
 
 # How do I stop everything when I enter the room?
 
-The **Estoy en el cuarto** (“I'm in the room”) shortcut turns the CO₂ output off for 15 minutes. It does not replace the independent alarm.
+The **Estoy en la sala** (“I'm in the room”) shortcut turns the CO₂ output off for 15 minutes. It does not replace the independent alarm.
 
 ## 1. What you will achieve
 
@@ -17,11 +17,11 @@ Start the presence shortcut with one tap and keep CO₂ off for the configured t
 | 1 | The master: an always-on Windows PC or Raspberry Pi, or an ESP32-S3 | [Boards](que-comprar.en.md#boards) |
 | 1 | A CO₂ output configured on the master | [Building the panel](armar-el-tablero.en.md) |
 
-The factory shortcut is called **Estoy en el cuarto**, lasts 15 minutes and turns CO₂ off. Shortcuts do not add devices.
+The factory shortcut is called **Estoy en la sala**, lasts 15 minutes and turns CO₂ off. Shortcuts do not add devices.
 
 ## 3. Try it before buying
 
-In the [site simulator](../web/index.html), tap **Estoy en el cuarto** in Status. The shortcut appears active with a
+In the [site simulator](../web/index.html), tap **Estoy en la sala** in Status. The shortcut appears active with a
 countdown. Tap **Stop** to end it early.
 
 ## 4. Build it
@@ -30,7 +30,7 @@ countdown. Tap **Stop** to end it early.
 
 ## 5. Set it up on the master
 
-In More → Operate → Shortcuts, edit **Estoy en el cuarto**: choose its duration and which outputs it turns off. A shortcut
+In More → Operate → Shortcuts, edit **Estoy en la sala**: choose its duration and which outputs it turns off. A shortcut
 can only turn CO₂ off; it cannot turn it on. It can be saved even if the selected output does not exist yet.
 
 ## 6. Check that it works

@@ -76,9 +76,9 @@ await test("ajustes: cambiar la contraseña confirma que el navegador la va a pe
 });
 
 await test("390 px: el nombre de la sala entra en la cabecera", async () => {
-  await conEstado((s) => { s.room = "Cuarto de floración y secado norte"; }, async () => {
+  await conEstado((s) => { s.room = "Sala de floración y secado norte"; }, async () => {
     const t = $("#titulo"), barra = $(".topbar");
-    assert(t.textContent === "Cuarto de floración y secado norte", "la cabecera no refrescó el nombre de la sala");
+    assert(t.textContent === "Sala de floración y secado norte", "la cabecera no refrescó el nombre de la sala");
     const medir = (e) => Math.round(e.getBoundingClientRect().width);
     // sistema.css corta la marca con «…» a propósito; lo que pide es lugar reservado para la sala.
     assert(t.scrollWidth <= t.clientWidth + 1 || t.clientWidth >= 140, "no queda lugar para el nombre de la sala: texto " + t.scrollWidth + " px en caja de " + t.clientWidth + " px; topbar " + barra.clientWidth + ", brand " + medir($(".brand")) + ", brand-text " + medir($(".brand-text")) + ", top-tools " + medir($(".top-tools")) + ", titulo " + medir(t));

@@ -32,7 +32,7 @@
           }, "estado", {devices: {devices: []}});
           if (cuerpo) {
             await abrir("ajustes", true);
-            await until(() => $('[data-seccion-ajustes="cuarto"]'), "Ajustes");
+            await until(() => $('[data-seccion-ajustes="sala"]'), "Ajustes");
             assert($("#app [data-usuario-admin]"), "Ajustes oculta «Cambiar clave» sin el dato del acceso");
           }
         });

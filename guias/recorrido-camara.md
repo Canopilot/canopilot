@@ -1,6 +1,6 @@
 **Español** · [English](recorrido-camara.en.md)
 
-# ¿Cómo veo el cuarto con una cámara?
+# ¿Cómo veo la sala con una cámara?
 
 La Cámara entrega una foto JPEG cuando la pedís desde la web del master o según el horario que configures. No transmite
 video ni guarda un timelapse.
@@ -21,7 +21,7 @@ Ver una foto de la sala en vivo y dejar programadas hasta 48 fotos por día.
 | 1 | Una placa de cámara de la tabla de Cámara; con la AI-Thinker, también la base ESP32-CAM-MB | [Cámara](que-comprar.md#cámara) |
 | 1 | Capacitor de 1000 µF, de 10 V o más, en la entrada del nodo | [Fuentes](que-comprar.md#fuentes) |
 | — | Cable de cobre de dos polos, 0,5 mm² por polo, hasta 10 m | [Fuentes](que-comprar.md#fuentes) |
-| 1 | Una caja para el cuarto, con la lente libre | [Cajas](que-comprar.md#cajas) |
+| 1 | Una caja para la sala, con la lente libre | [Cajas](que-comprar.md#cajas) |
 
 **Lo que se olvida**
 

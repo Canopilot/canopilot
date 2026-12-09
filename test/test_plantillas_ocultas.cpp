@@ -104,7 +104,7 @@ TEST_CASE("plantillas ocultas: aparecen solas cuando existe todo lo que usan") {
   CHECK_EQ(ids(master, "/cp/api/rules", "rules"), std::string("lamparas-antes-del-dia"));
   confirm_sensor(master);
   CHECK_EQ(ids(master, "/cp/api/rules", "rules"), std::string("fuga-de-luz,lamparas-antes-del-dia"));
-  // Atajos: «Fumigar» nombra CO₂, extractor, ventilador y luz; «Estoy en el cuarto» sólo CO₂.
+  // Atajos: «Fumigar» nombra CO₂, extractor, ventilador y luz; «Estoy en la sala» sólo CO₂.
   confirm_power(master, {kDim, kLamparas, kExtractor, kVentilador});
   CHECK_EQ(ids(master, "/cp/api/shortcuts", "shortcuts"), std::string(""));
   confirm_power(master, {kDim, kLamparas, kExtractor, kCo2});

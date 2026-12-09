@@ -126,7 +126,7 @@ bool read_controllers(JsonObjectConst root, std::vector<ControllerConfig> &out, 
       error = "controlador " + label + ": la banda tiene que ser un numero";
       return false;
     }
-    // Config vieja con banda chica: no es error (dejaría el cuarto sin control al arrancar); se usa el piso.
+    // Config vieja con banda chica: no es error (dejaría la sala sin control al arrancar); se usa el piso.
     if (c.band < band_floor(c.variable)) {
       c.band = band_floor(c.variable);
       c.band_piso = true;

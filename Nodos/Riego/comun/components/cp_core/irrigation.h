@@ -52,7 +52,7 @@ struct IrrigationConfig {
   float flow_min{0.5f};  // umbral de la señal de flujo sí/no: >= flow_min = hay flujo (RoomSettings::flow_min)
   uint32_t signal_max_age_ms{kDefaultSignalMaxAgeMs};  // edad máxima de la señal de válvula (Ajustes, Avisos)
   std::vector<uint32_t> prime_s;         // cebado por zona (1..N), segundos que se suman a cada riego pedido
-  // Presostato: la bomba la tiene el cuarto tomada ON; cada riego sólo abre y cierra su válvula.
+  // Presostato: la bomba la tiene la sala tomada ON; cada riego sólo abre y cierra su válvula.
   bool pressure_switch{false};
   // Vencido sin confirmación, la corrida se corta: suelta sus reclamos y vuelve a idle.
   uint32_t confirm_timeout_ms{kDefaultConfirmTimeoutMs};
@@ -246,7 +246,7 @@ class Irrigation {
   std::string cause_of_(const Job &job) const;
   // Zonas regables: las válvulas configuradas o, sin ninguna y con bomba, la zona 1 que es la bomba sola.
   size_t zones_() const {
-    // Con presostato la bomba no es zona: la tiene el cuarto. Sin válvulas no hay nada que regar.
+    // Con presostato la bomba no es zona: la tiene la sala. Sin válvulas no hay nada que regar.
     if (this->config_.pressure_switch) return this->config_.zone_valves.size();
     return this->config_.zone_valves.empty() && !this->config_.pump.empty() ? 1 : this->config_.zone_valves.size();
   }

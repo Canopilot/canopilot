@@ -182,7 +182,7 @@ TEST_CASE("después de reiniciar, el riego confirmado sigue andando") {
   CHECK_EQ(zone1_opens(again, 10 * H, 10 * H + 5, ms), 1);
 }
 
-TEST_CASE("cambiar el nombre del cuarto no deja a los equipos sin roles") {
+TEST_CASE("cambiar el nombre de la sala no deja a los equipos sin roles") {
   MemStore store;
   {
     Master m(&store, nullptr, nullptr);
@@ -296,7 +296,7 @@ TEST_CASE("la página Aire prende el climate/ en frío con su consigna, nunca en
   CHECK_EQ(status, 200);
   CHECK(!paths.empty() && paths[0] == "/climate/Aire/set?mode=COOL&target_temperature=24");
   CHECK(all_cool(paths));
-  // Con el cuarto frío tampoco calienta ni lo apaga (decisión 1: un climate/ prende siempre en frío).
+  // Con la sala fría tampoco calienta ni lo apaga (decisión 1: un climate/ prende siempre en frío).
   paths = aire_climate(R"({"mode":"fixed","fixed_day_c":24,"fixed_night_c":24})", "", 15.0f);
   CHECK(!paths.empty() && paths[0] == "/climate/Aire/set?mode=COOL&target_temperature=24");
   CHECK(all_cool(paths));
@@ -422,7 +422,7 @@ void confirm_riego_with_flow(Master &m) {
 
 }  // namespace
 
-TEST_CASE("tras reiniciar, un nodo confirmado sigue con latido y en su cuarto") {
+TEST_CASE("tras reiniciar, un nodo confirmado sigue con latido y en su sala") {
   MemStore store;
   {
     Master m(&store, nullptr, nullptr);
@@ -482,7 +482,7 @@ TEST_CASE("reglas y controladores guardados vuelven tras reiniciar, con sus cond
   CHECK_EQ(std::string(controllers["controllers"][0]["outputs"][0]["role"] | ""), std::string("deshumidificador"));
 }
 
-TEST_CASE("el estado de las salidas de ESPHome, Shelly y Tasmota entra al cuarto") {
+TEST_CASE("el estado de las salidas de ESPHome, Shelly y Tasmota entra a la sala") {
   cptest::FakeIo io;
   Room room(&io, nullptr, nullptr);
   DeviceRegistry reg;

@@ -1,4 +1,4 @@
-// Fases del cuarto: horario de luz y objetivos de clima de día y de noche.
+// Fases de la sala: horario de luz y objetivos de clima de día y de noche.
 #pragma once
 #include <cmath>
 #include <cstddef>

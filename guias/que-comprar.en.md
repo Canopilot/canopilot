@@ -246,7 +246,7 @@ They go on the Power node's free outputs (CH5, CH6, CH8 and CH9 to CH12). In Dev
   220 V on the other.
 - **What to look for:** **closed IP65, with cable glands.** The 6, dust-tight; the 5, it withstands low-pressure water
   jets. Every hole you make without its cable gland takes away the IP
-  ([Mounting in a humid room](montaje-cuarto-humedo.en.md#the-220-v-box)). Upstream, a 30 mA RCD; the breaker and the
+  ([Mounting in a humid room](montaje-sala-humeda.en.md#the-220-v-box)). Upstream, a 30 mA RCD; the breaker and the
   fuses are decided by whoever installs it ([What to ask the electrician](que-pedirle-al-electricista.en.md)).
 - **Replaced by:** nothing: in a humid room, the 220 V side stays closed.
 
@@ -254,7 +254,7 @@ They go on the Power node's free outputs (CH5, CH6, CH8 and CH9 to CH12). In Dev
 
 - **What for:** protecting the node that goes inside the room. The Climate sensor goes in its tube; the Camera, in a box with
   the lens clear.
-- **What to look for:** what [Mounting › The nodes in the room](montaje-cuarto-humedo.en.md#the-nodes-in-the-room)
+- **What to look for:** what [Mounting › The nodes in the room](montaje-sala-humeda.en.md#the-nodes-in-the-room)
   says.
 - **Replaced by:** whatever you come up with, with what that guide asks for.
 

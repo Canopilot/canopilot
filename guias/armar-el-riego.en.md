@@ -114,5 +114,5 @@ One folder per node, with the photos named by stage (for example `E2-flotantes.j
 - [PINOUT of the irrigation node](../Nodos/Riego/PINOUT.en.md) and its [README](../Nodos/Riego/README.en.md).
 - [PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.en.md): §2, §3 and §4.
 - [Where each sensor goes](donde-va-cada-sensor.en.md#irrigation).
-- [Mounting in a humid room](montaje-cuarto-humedo.en.md).
+- [Mounting in a humid room](montaje-sala-humeda.en.md).
 - [All guides](README.en.md).

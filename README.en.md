@@ -24,7 +24,7 @@ not sell hardware: each part is bought separately and each node comes with its o
 - **Lights:** schedule per phase with dimming and ramp, or a light-sensor reading if a timer runs them.
 - **When / If / Do rules**, from your phone. For example: *"60 min before the lights turn on → water zone 1"* or *"the dehumidifier has been at 95 % for 24 h → send an alert"*.
 - **Irrigation:** schedule per zone, manual irrigation, queue, priming, drip flow rate, and pump and valve interlocks.
-- **Shortcuts:** buttons such as *Estoy en el cuarto* ("I'm in the room"), which cuts CO₂ for 15 min, or *Fumigar* ("Fumigate").
+- **Shortcuts:** buttons such as *Estoy en la sala* ("I'm in the room"), which cuts CO₂ for 15 min, or *Fumigar* ("Fumigate").
 - **Data:** one CSV per day, charts with the target and band, and the history of each action with its cause.
 - **Alerts** via Telegram.
 - **What you already have:** any ESPHome, Shelly or Tasmota device on the network. With the PC master, also Zigbee through Zigbee2MQTT.

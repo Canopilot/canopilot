@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test de sim/cuarto.sh: si un puerto que el cuarto necesita ya está en escucha (otra corrida en paralelo),
+# Test de sim/cuarto.sh: si un puerto que la sala necesita ya está en escucha (otra corrida en paralelo),
 # cuarto_arrancar corta con su mensaje antes de arrancar nada. Sin netstat (Linux sin net-tools) ese chequeo
 # no corría y dos corridas se pisaban en silencio.
 set -uo pipefail

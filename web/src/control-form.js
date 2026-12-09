@@ -55,7 +55,7 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
   const faltasCo2 = []; // {falta, t}: marcador «Falta» por fase, visible sólo con CO₂ y sin objetivo de día.
   const co2Noche = h("input", {type: "checkbox", checked: !!c.co2_night});
   co2Noche.addEventListener("change", () => { f.actualizar(); cambio(); });
-  // Promedio de la medición: de fábrica apagado (cuarto chico). Tildado, el control mira el promedio de los últimos N minutos.
+  // Promedio de la medición: de fábrica apagado (sala chica). Tildado, el control mira el promedio de los últimos N minutos.
   const promedioOn = h("input", {type: "checkbox", checked: c.avg_s > 0});
   const promedioMin = num(c.avg_s > 0 ? c.avg_s / 60 : "", "1");
   const campoPromedio = field(L("Minutos del promedio (de 2 a 30)", "Averaging minutes (2 to 30)"), promedioMin);
@@ -236,7 +236,7 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
       "Averages the reading over the last minutes before deciding. It delays the reaction by about half the window. It helps when the equipment moves the variable slowly against sensor noise, for example a dehumidifier against the split cycle. To cut a periodic back-and-forth, use a window equal to its period. Do not use it on fast controls such as the CO₂ valve: it overdoses while the average catches up.")),
     co2Avanzado = h("div", {class: "co2-avanzado"}, h("h3", {class: "subtitulo"}, "CO₂"),
       h("label", {class: "chk"}, co2Noche, L("Inyectar también de noche", "Inject at night too")),
-      h("p", {class: "mute"}, L("De fábrica no inyecta con las luces apagadas: de noche las plantas no lo usan y el cuarto suele tener de sobra. Tildado, de noche rige el objetivo de noche y, si está vacío, el de día.",
+      h("p", {class: "mute"}, L("De fábrica no inyecta con las luces apagadas: de noche las plantas no lo usan y la sala suele tener de sobra. Tildado, de noche rige el objetivo de noche y, si está vacío, el de día.",
         "By default it does not inject with the lights off: at night the plants do not use it and the room usually has plenty. Ticked, at night the night target applies and, if empty, the day one.")),
       h("p", {class: "mute"}, L("El pulso crece con la distancia al objetivo: el mínimo cerca del objetivo, el máximo en 400\u00a0ppm o menos, y en el medio, proporcional.",
         "The pulse grows with the distance to the target: the minimum close to the target, the maximum at 400\u00a0ppm or lower, and proportional in between.")),

@@ -5,7 +5,7 @@
 Antes de publicar, el sistema armado corre 15 días seguidos en una instalación real. La pregunta no es sólo «¿se
 cayó?», sino «¿funciona?»:
 
-- ¿mantiene el cuarto donde tiene que estar?
+- ¿mantiene la sala donde tiene que estar?
 - ¿se da cuenta cuando algo falla, y avisa?
 - ¿vuelve solo?
 
@@ -173,7 +173,7 @@ Lo que vale es el CSV.
     - sin lectura de CO₂ no hay gas: la válvula no abre, ni en automático ni en manual;
     - a los 5 min, el aviso de sin señal; si el CO₂ no tiene otra fuente, también el `sin-dato` de su controlador;
     - el resto de los sensores del Clima sigue publicando;
-    - el CO₂ del cuarto baja, sin inyección.
+    - el CO₂ de la sala baja, sin inyección.
   - **Al volver:** el CO₂ queda sin lectura hasta la primera lectura válida, y la válvula sólo vuelve a abrir con lectura vigente.
 - **En el informe:**
   - el `gap` de CO₂ y el aviso de sin señal;

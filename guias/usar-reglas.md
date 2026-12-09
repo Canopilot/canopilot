@@ -14,7 +14,7 @@ Armar una regla sencilla y ver en el simulador cómo cambia el objetivo del ambi
 
 | Cant. | Qué | Dónde se elige |
 |---|---|---|
-| 1 | El simulador del sitio, que trae un cuarto y sus lecturas de ejemplo | [Simulador](../web/index.html) |
+| 1 | El simulador del sitio, que trae una sala y sus lecturas de ejemplo | [Simulador](../web/index.html) |
 | 1 | Una lectura de sensor y un ambiente en la configuración del master | [Armar el master](armar-el-master.md) |
 
 La regla se ejecuta en el master. No necesitás comprar otro nodo para probarla.
@@ -27,7 +27,7 @@ En el [simulador](../web/index.html), abrí Más → Control → Reglas y agreg�
 2. **Si:** el sensor `clima/temp` está por encima de 20 °C.
 3. **Hacer:** cambiar el objetivo del ambiente de temperatura; poné 26 °C de día y 20 °C de noche.
 
-Guardá y esperá el siguiente minuto: como el cuarto de ejemplo supera 20 °C, el objetivo del ambiente cambia. Miralo en
+Guardá y esperá el siguiente minuto: como la sala de ejemplo supera 20 °C, el objetivo del ambiente cambia. Miralo en
 Control → Ambiente. Bajá la lectura con **T −1 °C** hasta dejarla debajo de 20 °C; en el siguiente minuto la condición
 **Si** no se cumple y el objetivo ya no cambia.
 

@@ -51,7 +51,7 @@ velocidad (9600 baudios: bits por segundo; para el MH-Z19 y el S8). El MH-Z19 se
 **Hacés:**
 
 1. Con el nodo apagado, conectá los dos al bus. En uno, el pin ADDR a GND con un Dupont; en el otro, el pin ADDR a 3V3.
-2. Prendé el nodo y mirá la web del nodo y, en la web del master (la PC o el ESP32-S3 que decide por el cuarto), la pantalla Equipos.
+2. Prendé el nodo y mirá la web del nodo y, en la web del master (la PC o el ESP32-S3 que decide por la sala), la pantalla Equipos.
 3. Con el nodo andando, desconectá el SCL de los dos sensores y esperá medio minuto.
 4. Reconectalo.
 

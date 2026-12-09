@@ -75,7 +75,7 @@ que dice «Bien si», pará ahí** y seguí con [12 · Diagnosticar](../aprender
 | ☐ | Cada objetivo que armaste: el «Comprobar que anda» de su recorrido ([ver temperatura y humedad](recorrido-clima-y-avisos.md#6-comprobar-que-anda), [humedad](recorrido-humedad.md#6-comprobar-que-anda), [temperatura](recorrido-temperatura.md#6-comprobar-que-anda), [riego](recorrido-riego.md#6-comprobar-que-anda), [CO₂](recorrido-co2.md#6-comprobar-que-anda) y [luces](recorrido-luces.md#6-comprobar-que-anda)) | lo que dice cada recorrido |
 | ☐ | Orden manual a Lámparas | prende y apaga; se ve quién la manda y cuándo vence |
 | ☐ | Reinicio de la Potencia, con cargas | las lámparas vuelven escalonadas y en oscuro |
-| ☐ | Estoy en el cuarto + reinicio del master | la válvula sigue inhibida |
+| ☐ | Estoy en la sala + reinicio del master | la válvula sigue inhibida |
 | ☐ | Reiniciar la PC | la automatización vuelve sola |
 | ☐ | Descargar el respaldo | baja el JSON. **Tiene credenciales: guardalo privado** |
 

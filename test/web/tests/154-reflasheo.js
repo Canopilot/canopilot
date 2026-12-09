@@ -29,7 +29,7 @@ await test("Estado avisa en rojo «<nombre> ahora es <tipo>» con Reasignar como
 
 await test("Reasignar abre la ficha, que repite el aviso rojo y lista los ambientes y reglas que dependían de sus puntos", async () => {
   const controles = [
-    {id: "clima-cuarto", name: "Clima del cuarto", variable: "temp", enabled: true, source: {op: "average", points: ["clima2"]}, targets: [], band: 1, outputs: [{role: "aire", direction: "lowers"}], pulse_s: 5, wait_s: 120},
+    {id: "clima-cuarto", name: "Clima de la sala", variable: "temp", enabled: true, source: {op: "average", points: ["clima2"]}, targets: [], band: 1, outputs: [{role: "aire", direction: "lowers"}], pulse_s: 5, wait_s: 120},
     {id: "otro-cuarto", name: "Otro ambiente", variable: "temp", enabled: true, source: {op: "average", points: ["otro"]}, targets: [], band: 1, outputs: [{role: "aire", direction: "lowers"}], pulse_s: 5, wait_s: 120},
   ];
   const reglas = [
@@ -47,7 +47,7 @@ await test("Reasignar abre la ficha, que repite el aviso rojo y lista los ambien
     assert(boton && boton.textContent === "Reasignar" && boton.classList.contains("ghost") && !$("a", aviso), "la acción de la ficha no es un botón Reasignar");
     const lista = await until(() => $("[data-reflasheo-dependientes]", aviso), "la lista de ambientes y reglas que dependían del equipo");
     const texto = lista.textContent;
-    assert(texto.includes("Clima del cuarto") && texto.includes("Aviso de calor"), "no lista el ambiente y la regla que dependían de sus puntos: " + texto);
+    assert(texto.includes("Clima de la sala") && texto.includes("Aviso de calor"), "no lista el ambiente y la regla que dependían de sus puntos: " + texto);
     assert(!texto.includes("Otro ambiente") && !texto.includes("Otra regla"), "lista lo que no dependía del equipo: " + texto);
   }, "estado", {devices: {devices: [reflasheoClima2()]}, controllers: {controllers: controles}}));
 });

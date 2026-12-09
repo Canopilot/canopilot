@@ -43,7 +43,7 @@ void seed(Master &m, RecordingStore &store, bool bundle) {
 }
 }
 
-TEST_CASE("config operations: datos invalidos no mutan ni guardan cuarto, equipos, MQTT o ajustes") {
+TEST_CASE("config operations: datos invalidos no mutan ni guardan sala, equipos, MQTT o ajustes") {
   RecordingStore store; cptest::FakeLog log; Master m(&store, &log, nullptr); m.begin();
   seed(m, store, false);
   const auto before = get(m, "backup"); const auto generation = m.mqtt_generation();

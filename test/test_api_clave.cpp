@@ -78,7 +78,7 @@ void exige_fabrica(Master &m, const std::string &auth) {
 
 TEST_CASE("clave de fábrica: una instalación nueva queda con canopilot, persiste y publica el booleano") {
   MemStore store;
-  store.data["views"] = R"({"views":[]})";  // Preferencias de pantalla, no configuración del cuarto.
+  store.data["views"] = R"({"views":[]})";  // Preferencias de pantalla, no configuración de la sala.
   Master m(&store, nullptr, nullptr);
   m.begin();
   const std::string auth = "Basic " + base64_encode("admin:canopilot");

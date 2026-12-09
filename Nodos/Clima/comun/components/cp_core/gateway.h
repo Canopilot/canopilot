@@ -1,5 +1,5 @@
-// Lo puro de los drivers: órdenes del cuarto -> pedidos HTTP a cada equipo,
-// y lo que responden los equipos -> entradas del cuarto. La red de verdad la hace cp_master.
+// Lo puro de los drivers: órdenes de la sala -> pedidos HTTP a cada equipo,
+// y lo que responden los equipos -> entradas de la sala. La red de verdad la hace cp_master.
 #pragma once
 #include <cstdint>
 #include <map>

@@ -6,7 +6,7 @@
 namespace cp {
 namespace {
 constexpr float kCanopyMinC = 5.0f;
-// Hasta 60 °C es una lectura real de un cuarto que se calienta (la alarma tiene que verla); más es un sensor roto.
+// Hasta 60 °C es una lectura real de una sala que se calienta (la alarma tiene que verla); más es un sensor roto.
 constexpr float kCanopyMaxC = 60.0f;
 constexpr float kCanopyMaxJumpC = 3.0f;
 constexpr uint32_t kCanopyJumpWindowMs = 60000;

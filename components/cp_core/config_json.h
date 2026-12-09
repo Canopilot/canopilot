@@ -24,7 +24,7 @@ constexpr float kPulsoCo2MaxS = 600.0f;
 constexpr float kAvgMinS = 120.0f;
 constexpr float kAvgMaxS = 1800.0f;
 
-// Lo del cuarto que no es de fases, controladores ni reglas.
+// Lo de la sala que no es de fases, controladores ni reglas.
 struct PointSlotAssignment {
   std::string device;
   std::string slot;
@@ -36,7 +36,7 @@ struct RoomSettings {
   LightThresholds light_thresholds;
   // Cebado por zona (1..kProgramZones), en segundos: se suma a cada riego pedido de esa zona (agua para llenar el caño).
   std::vector<uint32_t> prime_s = std::vector<uint32_t>(static_cast<size_t>(kProgramZones), 0u);
-  // Presostato de la bomba de riego: el cuarto la mantiene tomada y el riego sólo abre válvulas. De fábrica apagado.
+  // Presostato de la bomba de riego: la sala la mantiene tomada y el riego sólo abre válvulas. De fábrica apagado.
   bool pressure_switch{false};
   // Programa de riego por zona (1..kProgramZones); de fábrica apagado. Ver irrigation_program.h.
   std::vector<ZoneProgram> programs{static_cast<size_t>(kProgramZones)};

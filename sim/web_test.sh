@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Tests de la web en la página real: arma el cuarto simulado (sim/cuarto.sh) y corre los tests de test/web/
+# Tests de la web en la página real: arma la sala simulada (sim/cuarto.sh) y corre los tests de test/web/
 # (tests/NN-tema.js, armados por test/web/run.mjs) en un celular de 390 px con el navegador propio.
-# En tandas paralelas: cada una con su cuarto (master y equipos) y su navegador corre los tests de un tramo de trozos;
+# En tandas paralelas: cada una con su sala (master y equipos) y su navegador corre los tests de un tramo de trozos;
 # al final, un único resumen «web: ok/total».
 # Uso: bash sim/web_test.sh [filtro] [--archivos 03,05]
 #   WEB_TEST_TANDAS=N   tandas (por defecto la mitad de los núcleos, entre 1 y 4)
@@ -28,7 +28,7 @@ trap parar EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-# tanda <i>: un cuarto propio y el runner con --tanda i/N. Sale con el código del runner.
+# tanda <i>: una sala propia y el runner con --tanda i/N. Sale con el código del runner.
 tanda() {
   local i=$1 t0=$SECONDS rc
   shift

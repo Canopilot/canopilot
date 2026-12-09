@@ -61,6 +61,6 @@ A well-chosen sensor placed badly measures badly. What is not in the repo is mar
 
 ## Continue in
 
-- [Mounting in a humid room](montaje-cuarto-humedo.en.md).
+- [Mounting in a humid room](montaje-sala-humeda.en.md).
 - [Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md).
 - [All guides](README.en.md).

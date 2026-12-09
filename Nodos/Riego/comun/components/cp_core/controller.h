@@ -105,14 +105,14 @@ struct ControllerConfig {
   // usa ni se escribe. El que vale es ControllerContext::leaf_offset_c.
   float leaf_offset_c{0.0f};
   // CO2: la válvula abre `pulse_ms` y espera `wait_ms` a que se mezcle antes de volver a mirar.
-  // Por defecto, editable: 5 s y 120 s (dependen del regulador y del cuarto).
+  // Por defecto, editable: 5 s y 120 s (dependen del regulador y de la sala).
   uint32_t pulse_ms{5000};
   uint32_t wait_ms{120000};
   // CO2 proporcional: con `pulse_max_ms` > `pulse_ms`, el pulso crece con la distancia al
   // objetivo. Cerca del objetivo es `pulse_ms` (el mínimo); en el aire de afuera (kCo2AmbientPpm) o más abajo, el
   // máximo. 0 o no mayor que `pulse_ms` = pulso fijo de `pulse_ms`.
   uint32_t pulse_max_ms{0};
-  // CO2 de noche: por defecto no inyecta con las luces apagadas (las plantas no lo usan y de noche el cuarto suele
+  // CO2 de noche: por defecto no inyecta con las luces apagadas (las plantas no lo usan y de noche la sala suele
   // tener de sobra). Tildado, inyecta igual; de noche rige el objetivo de noche y, si está vacío, el de día.
   bool co2_night{false};
   // Promedio de la medición: 0 = la lectura cruda (como siempre). Mayor = el control usa el promedio de los últimos
@@ -120,7 +120,7 @@ struct ControllerConfig {
   uint32_t avg_ms{0};
 };
 
-// Piso del CO2 de un cuarto: el aire de afuera. Más abajo sólo se llega con un sensor mal calibrado.
+// Piso del CO2 de una sala: el aire de afuera. Más abajo sólo se llega con un sensor mal calibrado.
 constexpr float kCo2AmbientPpm = 400.0f;
 // Espera continua con la fuente inválida antes de apagar y avisar; también al arrancar sin lectura.
 constexpr uint32_t kDefaultControllerNoDataGraceMs = 60000;

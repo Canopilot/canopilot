@@ -35,8 +35,8 @@ inline constexpr float kFactoryTempLowC = 15.0f;
 // pasa al volver al binario anterior después de actualizar.
 inline constexpr int kConfigFormat = 1;
 
-// Efectos de cuarto/ajustes: no expone Master, Store ni secciones arbitrarias.
-// Cuarto conserva el primer error por sección en el adaptador HTTP; ajustes devuelve el resultado
+// Efectos de sala/ajustes: no expone Master, Store ni secciones arbitrarias.
+// La sala conserva el primer error por sección en el adaptador HTTP; ajustes devuelve el resultado
 // para avisar que sigue vigente en RAM. Aplicar es explícito y corresponde aun si persistir falla.
 class ConfigurationEffects {
  public:

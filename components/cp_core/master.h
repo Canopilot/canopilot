@@ -1,4 +1,4 @@
-// El master sin hardware: registro de dispositivos, drivers, cuarto, config
+// El master sin hardware: registro de dispositivos, drivers, sala, config
 // persistida por secciones, API JSON de la web, datalog y Telegram. cp_master lo envuelve con la red,
 // la SD y NVS de verdad; el simulador lo usa tal cual en la PC.
 #pragma once
@@ -135,7 +135,7 @@ class Master {
   std::vector<MqttPublish> take_mqtt_outbox() { return this->take_mqtt_outbox(this->last_now_ms_); }
   uint32_t mqtt_generation() const { return this->mqtt_generation_; }
   // Sube al restaurar un respaldo: el host reabre los streams SSE y el volcado inicial devuelve lo que los nodos
-  // muestran (consignas, protocolo del aire, estados), como en un arranque. El cuarto restaurado empieza sin eso.
+  // muestran (consignas, protocolo del aire, estados), como en un arranque. La sala restaurada empieza sin eso.
   uint32_t streams_generation() const { return this->streams_generation_; }
 
   // ---- web ----
@@ -360,14 +360,14 @@ class Master {
   std::map<std::pair<std::string, std::string>, ProtectionWrite> protection_writes_;
   uint32_t protection_tag_{0};
   void write_mqtt_status_(JsonObject root) const { this->zigbee_.write_status(root); }
-  // Hay un sensor de CO2 en el cuarto: una entidad de sensor con clave <punto>/co2 en un equipo dado de alta. links
+  // Hay un sensor de CO2 en la sala: una entidad de sensor con clave <punto>/co2 en un equipo dado de alta. links
   // reemplaza los del equipo device_id (el que se está guardando, confirmado o no).
   bool co2_sensor_linked_(const std::string &device_id, const std::vector<EntityLink> &links) const;
-  // Hay un sensor de luz (clave <punto>/lux, una medición) en un equipo confirmado del cuarto `room`.
+  // Hay un sensor de luz (clave <punto>/lux, una medición) en un equipo confirmado de la sala `room`.
   bool light_sensor_linked_(const std::string &room) const;
   // Por qué el master no prendería esta función del equipo, o nullptr: «absent» (la salida no está en el inventario del nodo),
   // «valve_port» (el nodo no confirmó el borne de la válvula), «protection» (falta que el nodo confirme la protección) o
-  // «co2_sensor» (no hay sensor de CO2 en el cuarto) o «aire_place» (Aire guardado fuera de un equipo Aire por IR, va antes
+  // «co2_sensor» (no hay sensor de CO2 en la sala) o «aire_place» (Aire guardado fuera de un equipo Aire por IR, va antes
   // que los demás). La regla vive acá; la web sólo la muestra (links[].impediment).
   const char *link_impediment_(const Device &device, const EntityLink &link) const;
   // Buscar el chat: getUpdates (o deleteWebhook, a pedido) con el token pegado, que queda en memoria hasta elegir.

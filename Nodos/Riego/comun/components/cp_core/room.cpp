@@ -121,7 +121,7 @@ void Room::drop_reassigned_outputs_(const RoomConfig &config) {
 }
 
 void Room::drop_removed_virtuals_(const RoomConfig &config) {
-  // Un virtual que ya no está deja de figurar en el cuarto: se borran sus señales en vez de dejarlas colgadas.
+  // Un virtual que ya no está deja de figurar en la sala: se borran sus señales en vez de dejarlas colgadas.
   for (const auto &old : this->config_.virtuals) {
     bool kept = false;
     for (const auto &v : config.virtuals)

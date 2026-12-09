@@ -7,7 +7,7 @@ await test("Avisos enlaza la reasignación y lista reglas y ambientes afectados"
     inventory: {known: true, missing: ["sensor/CO2"]}};
   const key = "inventario-sensor:perdida/co2";
   const alert = {key, text: "Clima principal perdió el sensor configurado: CO2", age_s: 3, ref: ["reasignar", d.id]};
-  const co2 = {id: "co2-perdida", name: "CO₂ del cuarto", variable: "co2", source: {op: "single", points: ["perdida"]}};
+  const co2 = {id: "co2-perdida", name: "CO₂ de la sala", variable: "co2", source: {op: "single", points: ["perdida"]}};
   const temperature = {id: "temp-vigente", variable: "temp", source: co2.source};
   const rule = {id: "regla-co2", name: "Aviso de CO₂", when: {kind: "sensor", key: "perdida/co2"}};
   const fetchOriginal = window.fetch;

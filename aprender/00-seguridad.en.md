@@ -50,7 +50,7 @@ The CO₂ valve is normally closed, but it can get stuck open. The software does
 - **Using the CO₂ sensor of the Climate sensor as an alarm.** It is the same one that doses the gas, so it does not count as an alarm ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md)).
 - **Having the gas cylinder connected while you test.** It stays disconnected until you meet all of §1.8.
 - **Leaving loose wire strands.** The DIM (the wire that lowers the intensity of the lamps) and the door are low voltage, but on the terminal block they sit right beside the 220 V terminals ([PUESTA-EN-MARCHA §1.7](../docs/PUESTA-EN-MARCHA.en.md)).
-- **Leaving the box open or without cable glands in a humid room.** Closed box, cable glands, earth continuity and a fuse, all in place before you energize it ([HARDWARE §6](../docs/HARDWARE.en.md#6-what-the-installer-decides-before-powering-up)). More on the cable gland, in the [glossary](glosario.en.md); how it is mounted, in [Mounting in a humid room](../guias/montaje-cuarto-humedo.en.md).
+- **Leaving the box open or without cable glands in a humid room.** Closed box, cable glands, earth continuity and a fuse, all in place before you energize it ([HARDWARE §6](../docs/HARDWARE.en.md#6-what-the-installer-decides-before-powering-up)). More on the cable gland, in the [glossary](glosario.en.md); how it is mounted, in [Mounting in a humid room](../guias/montaje-sala-humeda.en.md).
 
 ## Keep reading
 
@@ -59,5 +59,5 @@ The CO₂ valve is normally closed, but it can get stuck open. The software does
 - [HARDWARE §5 and §6](../docs/HARDWARE.en.md): traps, and what the installer decides.
 - [The independent CO₂ alarm](../guias/alarma-co2.en.md).
 - [07 · Relays](07-reles.en.md).
-- [Mounting in a humid room](../guias/montaje-cuarto-humedo.en.md): the 220 V box.
+- [Mounting in a humid room](../guias/montaje-sala-humeda.en.md): the 220 V box.
 - [All lessons](README.en.md).

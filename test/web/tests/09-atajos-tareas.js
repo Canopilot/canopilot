@@ -2,7 +2,7 @@
 
   await test("atajos portada: íconos con nombres, reemplazo, Stop y arranque desde cero", () => conAtajos(async (ctx) => {
     await abrir("estado");
-    assert($$(".atajos > button .atajo-nombre").map((b) => b.textContent).join("|") === "Estoy en el cuarto|Fumigar", "los botones perdieron los nombres: " + $(".atajos").textContent);
+    assert($$(".atajos > button .atajo-nombre").map((b) => b.textContent).join("|") === "Estoy en la sala|Fumigar", "los botones perdieron los nombres: " + $(".atajos").textContent);
     assert(!$(".atajos input") && !/Extender/.test($(".atajos").textContent), "sobrevivió el formulario de presencia");
     await clic(botonAtajo("presencia"));
     await clic($('[data-atajo-lanzar="presencia"]'));
@@ -22,7 +22,7 @@
   await test("atajos portada: combina íconos elegidos, iniciales y acceso a Control", () => conAtajos(async (ctx) => {
     ctx.config[0].icon = "mano";
     ctx.config[1].icon = "futuro";
-    const nombreLargo = "Ventilar el cuarto antes de entrar";
+    const nombreLargo = "Ventilar la sala antes de entrar";
     const tasks = [
       {id: "riego-grid", name: "Regar", path: "irrigate", body: {zone: 1, seconds: 30}},
       {id: "luz-grid", name: "Apagar luz", path: "manual", body: {output: "atajo/luz", on: false, minutes: 10, icon: "lampara"}},
@@ -173,8 +173,8 @@
     ctx.state.shortcut = {...atajosDePrueba()[0], active: true, remaining_s: null};
     ctx.state.controllers = [...ctx.state.controllers.filter((c) => c.variable !== "co2"), {id: "gas", variable: "co2", value: 850, target: 1000, active: true, why: "demand"}];
     await abrir("estado");
-    assert($$(".atajos > button").length === 1 && botonAtajo("presencia").getAttribute("aria-label") === "Parar Estoy en el cuarto", "se perdió el Stop del snapshot");
-    assert(/Frenado por Estoy en el cuarto/.test($(".metric.co2").textContent), "la métrica no usa el snapshot");
+    assert($$(".atajos > button").length === 1 && botonAtajo("presencia").getAttribute("aria-label") === "Parar Estoy en la sala", "se perdió el Stop del snapshot");
+    assert(/Frenado por Estoy en la sala/.test($(".metric.co2").textContent), "la métrica no usa el snapshot");
     ctx.state.shortcut.actions = [{target: "luz", do: "off"}];
     await abrir("estado");
     assert(/Inyectando/.test($(".metric.co2").textContent), "cualquier atajo se presentó como pausa de CO₂");
@@ -609,7 +609,7 @@
   await test("tasks: GET reconcilia respuesta perdida y conserva borradores si falla", async () => {
     const fx = JSON.parse(JSON.stringify(await get("state")));
     // 334b4c3 rechaza un CO₂ de más de 5 min antes del POST. potencia/co2 es la segunda
-    // salida binaria del cuarto: con 30 min el guardado no llega a reconciliar.
+    // salida binaria de la sala: con 30 min el guardado no llega a reconciliar.
     const roles = new Map((await get("devices")).devices.flatMap((d) => (d.links || []).map((l) => [l.key, l.role])));
     const esCo2 = (key) => ["co2", "co2_valvula"].includes(roles.get(key)) || /\/co2$/.test(key);
     const salidas = fx.outputs.filter((o) => !o.climate && !esCo2(o.key)).map((o) => o.key);
@@ -740,7 +740,7 @@
 {
   const h13Tareas = async (fn, semilla = () => []) => {
     const fx = JSON.parse(JSON.stringify(await get("state")));
-    // Tareas prueba ambos tipos de salida, aunque el cuarto dedicado no tenga climate legado.
+    // Tareas prueba ambos tipos de salida, aunque la sala dedicada no tenga climate legado.
     const salida = (key, climate) => ({key, climate, on: false, observed: false, manual: false,
       manual_cmd: null, manual_remaining_s: null, owner: "base", cause: "", since_s: 2});
     if (!fx.outputs.some((o) => o.climate)) fx.outputs.push(salida("h13/aire", true));

@@ -3,7 +3,7 @@
 # Shortcuts — configurable buttons that force outputs for a while
 
 A shortcut is a button on the home page that forces a group of outputs for a while and then hands control back to
-automation. By default there are **Estoy en el cuarto** (I'm in the room) and **Fumigar** (fumigate); you can have up to 4.
+automation. By default there are **Estoy en la sala** (I'm in the room) and **Fumigar** (fumigate); you can have up to 4.
 
 ## What the user sees
 
@@ -32,7 +32,7 @@ output either, nor by the baseline of `ventilador`. It includes the pump and val
 A `level` action can be saved without a dimmable light: it is kept and does nothing until one exists.
 
 Defaults (if the config has no `shortcuts`):
-- `presencia` · "Estoy en el cuarto" · 15 min · co2 turn off.
+- `presencia` · "Estoy en la sala" · 15 min · co2 turn off.
 - `fumigar` · "Fumigar" · 30 min · co2, exhaust fan, fan and light: turn off.
 
 ## How it works

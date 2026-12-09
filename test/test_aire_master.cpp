@@ -511,7 +511,7 @@ TEST_CASE("aire master: la emergencia baja a 17, avisa y al pasar vuelve con un 
   CHECK(!a.any_off());
 }
 
-TEST_CASE("aire master: «Apagar si queda prendida sin dueño» no frena al módulo: el cuarto ya exime a su aire") {
+TEST_CASE("aire master: «Apagar si queda prendida sin dueño» no frena al módulo: la sala ya exime a su aire") {
   Aire a(true);
   a.reporte_on = false;
   CHECK_EQ(a.post("settings", R"({"aire":{"enabled":true,"points":["clima1"]}})").status, 200);
@@ -901,7 +901,7 @@ TEST_CASE("aire master: restaurar el respaldo recién bajado conserva el histori
   JsonDocument after;
   CHECK(!deserializeJson(after, a.get("alerts").body));
   CHECK_EQ(after["history"].as<JsonArray>().size(), history);
-  // El cuarto nuevo no sabe lo que los nodos mostraron: el host reabre los streams y vuelve el volcado, como al arrancar.
+  // La sala nueva no sabe lo que los nodos mostraron: el host reabre los streams y vuelve el volcado, como al arrancar.
   CHECK_EQ(a.m.streams_generation(), generation + 1U);
   a.volcado();
   a.asistente_publico();

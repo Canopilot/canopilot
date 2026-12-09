@@ -19,7 +19,7 @@ Consultar estado informa lo disponible; no demuestra por sí solo un efecto fís
 
 ## Contraseña de fábrica
 
-La aplicación sigue entrando por `/cp/` con el desafío de autenticación cuando corresponde, sin bienvenida pública. El primer recorrido ofrece nombre de cuarto opcional y acceso al cambio de clave con `admin` visible; usa los mismos `POST /room` y `POST /settings` de Ajustes.
+La aplicación sigue entrando por `/cp/` con el desafío de autenticación cuando corresponde, sin bienvenida pública. El primer recorrido ofrece nombre de sala opcional y acceso al cambio de clave con `admin` visible; usa los mismos `POST /room` y `POST /settings` de Ajustes.
 
 Una instalación nueva es un almacén donde faltan el respaldo `config`, la marca `formato` y todas las secciones
 de configuración que el master carga al iniciar. El reloj, las vistas y el historial no cuentan. Un error de
@@ -81,7 +81,7 @@ total que usa el control, con bordes en `target ± band/2`. El piso depende de l
 1 °C se usa como 2 °C.
 
 Al cargar una configuración vieja con una banda menor que el piso, el master la acepta y eleva la
-banda efectiva al piso para no dejar el cuarto sin control. En `GET /controllers`, `band_piso:true`
+banda efectiva al piso para no dejar la sala sin control. En `GET /controllers`, `band_piso:true`
 indica que ocurrió esa corrección; si no hubo corrección, el campo se omite. La web también muestra
 la banda efectiva y no permite guardar un valor inferior al piso.
 
@@ -101,7 +101,7 @@ salidas va con la lista vacía. Estado y Control dicen si el ambiente regula a p
 
 Fechas civiles locales `AAAA-MM-DD`, no UTC. Día 1 en el inicio, semana = `(día-1)/7+1`.
 Sin fecha o sin hora válida, contadores null. Se conserva la fecha de cada fase al editar su horario.
-Una programación pendiente por cuarto; al volver con hora válida aplica incluso si el master estuvo
+Una programación pendiente por sala; al volver con hora válida aplica incluso si el master estuvo
 apagado en la fecha. Su inicio es la fecha programada. Activar manualmente cancela la programación.
 
 - `GET /phases`: conserva `active` y `phases`; cada fase agrega `started_on` (fecha o null).
@@ -300,14 +300,14 @@ con listas de roles en el orden del catálogo. La web ofrece «Sólo manual y re
 - En una salida la clave de familia es `potencia` o `riego`. Si el firmware (`canopilot.potencia` / `canopilot.riego`) o, sin firmware, el `kind` ya confirmado fija la familia, se publica sólo esa clave. Si no hay familia, se publican las dos: quien confirma elige. En una señal la clave es `""`: el rol no depende de la familia.
 - Las salidas usan el catálogo de `known_output_role`, filtrado con las mismas reglas de entidad, familia y pulso que al confirmar. La excepción es `switch/Valvula CO2`: no publica `co2`. `switch/Lámparas` de un Potencia queda en lista vacía. `switch/Luces` y `light/` admiten `luz` y `otro`.
 - Las señales usan `sensor_role_allowed`. Un binario admite `puerta`, `falla` y `flujo` aunque el nombre no diga flujo. La lista `""` se calcula con la clave guardada o la de descubrimiento de Clima. La lista opcional `"/lux"` indica qué roles dependen de que la clave enviada termine en `/lux`. Para una clave en edición, quitá esos roles de la lista base y agregalos si la clave cumple la condición. Con unidad observada `lx` o `lux`, `luz_sensor` entra con cualquier clave. Sin unidad, depende de `/lux`. La unidad Zigbee del expose pisa la observada.
-- `aire` maneja el aire por IR con modo y consigna: sólo entra en `switch/Aire` (el nodo Aire), en un `climate/` de un equipo ESPHome o en el `IRHVAC` de un Tasmota IR. En un relé, un enchufe, un Shelly o un switch genérico confirmar responde 400. Uno guardado de antes sigue en `links`, pero no entra en los roles del cuarto: el control no lo usa y la tarjeta del equipo avisa.
-- `role_reasons` (junto a `admitted_roles`, sólo si hay algo que decir): `{"<entidad>": {"<rol>": "<motivo>"}}`, por qué no se puede elegir ese rol ahí. `co2_valvula` → `co2_sensor` (no hay un sensor `<punto>/co2` confirmado). En `switch/Lámparas`, el rol vacío (Alimentación) → `light_sensor` (no hay un sensor `<punto>/lux` confirmado en el cuarto). Lo que el enlace ya tiene no se traba. La web lo muestra sin recalcularlo.
+- `aire` maneja el aire por IR con modo y consigna: sólo entra en `switch/Aire` (el nodo Aire), en un `climate/` de un equipo ESPHome o en el `IRHVAC` de un Tasmota IR. En un relé, un enchufe, un Shelly o un switch genérico confirmar responde 400. Uno guardado de antes sigue en `links`, pero no entra en los roles de la sala: el control no lo usa y la tarjeta del equipo avisa.
+- `role_reasons` (junto a `admitted_roles`, sólo si hay algo que decir): `{"<entidad>": {"<rol>": "<motivo>"}}`, por qué no se puede elegir ese rol ahí. `co2_valvula` → `co2_sensor` (no hay un sensor `<punto>/co2` confirmado). En `switch/Lámparas`, el rol vacío (Alimentación) → `light_sensor` (no hay un sensor `<punto>/lux` confirmado en la sala). Lo que el enlace ya tiene no se traba. La web lo muestra sin recalcularlo.
 - Un rol ya guardado que no está en la lista sigue en `links` y la web lo muestra. Volver a guardar un rol de salida desconocido (no está en el catálogo y confirmar no lo rechaza) sigue aceptándose.
 - `switch/Valvula CO2` lista `co2_valvula` aunque falte el ajuste «CO2 tope por hora». Confirmar `co2` o `co2_valvula` sin el ajuste sigue en 400. Con el ajuste, confirmar `co2` por la API sigue en 200. La web deshabilita la opción `co2_valvula` de la válvula cuando falta ese ajuste o `role_reasons` dice `co2_sensor`. Un `co2` guardado se reabre como `co2_valvula`. Para `switch/Salida N` de un Potencia, el rol de CO₂ publicado es `co2_valvula` cuando «Salida N max prendido» está entre 1 y 60 s. Confirmarlo ahí exige apagado sin dueño. Asignar `co2` o `co2_valvula` por primera vez exige un sensor `<punto>/co2`.
 - **Válvula con puerto.** Si el Potencia publica el `select` «Puerto de la válvula CO2» y entre sus opciones está `CHN`, `co2_valvula` también se admite en `switch/Salida N` sin «Salida N max prendido»: las protecciones son las de `switch/Valvula CO2`. El master pide ese puerto al nodo cada 60 s hasta verlo. Mientras el nodo no lo confirma (o falta el dato del puerto), la salida no abre: `POST /manual` con `on: true` responde 409 «falta que el nodo confirme el borne de la válvula», y cerrar sale por `switch/Valvula CO2`, que cierra la válvula en el borne donde está. Con el puerto confirmado, ON, OFF y estado van por `switch/Valvula CO2`.
 - `GET /devices` trae `co2_valve_hour_s` en el Potencia que publica «CO2 valvula ultima hora»: segundos que la válvula estuvo abierta en la última hora. Vale `null` si la lectura no es válida o tiene más de 3 min.
-- `GET /devices` trae `impediment` en cada elemento de `links`: por qué el master no prendería esa función; sin impedimento no viaja. Sólo en un equipo confirmado y en un enlace con rol. Valores: `absent` (con el inventario completo, el nodo no publica esa salida), `valve_port` (el nodo no confirmó el borne de la válvula), `protection` (falta que el nodo confirme la protección del compresor) `co2_sensor` (no hay un sensor `<punto>/co2` en el cuarto) y `aire_place` (una función Aire guardada fuera de un equipo Aire por IR, de antes de la regla: el control no la usa, no lleva bloqueo de compresor y tiene prioridad sobre los demás; la tarjeta lo dice una sola vez, en su aviso, no en la lista de impedimentos). La web lo muestra como impedimento sin recalcularlo; lo demás es aviso. No se guarda.
-- `warning` (aditivo, en `links`): un aviso del master sobre ese enlace. Hoy `no_power_relay`: una luz regulable (DIM) de un cuarto sin relé de alimentación de luces (`light_power_key` vacío). Sin aviso no viaja. La web lo muestra tal cual, sin deducirlo.
+- `GET /devices` trae `impediment` en cada elemento de `links`: por qué el master no prendería esa función; sin impedimento no viaja. Sólo en un equipo confirmado y en un enlace con rol. Valores: `absent` (con el inventario completo, el nodo no publica esa salida), `valve_port` (el nodo no confirmó el borne de la válvula), `protection` (falta que el nodo confirme la protección del compresor) `co2_sensor` (no hay un sensor `<punto>/co2` en la sala) y `aire_place` (una función Aire guardada fuera de un equipo Aire por IR, de antes de la regla: el control no la usa, no lleva bloqueo de compresor y tiene prioridad sobre los demás; la tarjeta lo dice una sola vez, en su aviso, no en la lista de impedimentos). La web lo muestra como impedimento sin recalcularlo; lo demás es aviso. No se guarda.
+- `warning` (aditivo, en `links`): un aviso del master sobre ese enlace. Hoy `no_power_relay`: una luz regulable (DIM) de una sala sin relé de alimentación de luces (`light_power_key` vacío). Sin aviso no viaja. La web lo muestra tal cual, sin deducirlo.
 - El control no usa este campo. Sigue usando `efectos` de `GET /limits`.
 
 ## Guardián del CO2
@@ -329,7 +329,7 @@ con listas de roles en el orden del catálogo. La web ofrece «Sólo manual y re
   `sin lectura de CO2` o `CO2 en el tope de 2000 ppm`. Vacío si la deja. La web deshabilita el ON manual con este texto.
 
 Los ajustes van en `POST /settings`: `co2_max_ppm` (entero, 500-5000, de fábrica 2000), `co2_rise_ppm_min` (entero,
-5-500, de fábrica 30) y `co2_door_min` (entero, 0-60, de fábrica 0 = apagado: minutos con la puerta de un cuarto abierta que cortan el gas; sin rol `puerta` nunca corta. Es un corte buscado: se ve en `blocks` y en la portada, pero no levanta aviso. Con el corte prendido, una puerta que no informa (su equipo sin señal, el sensor en unknown o sin ninguna lectura desde el arranque) también corta, como `puerta_sin_lectura`, y se suelta cuando vuelve a informar; tampoco levanta aviso propio, porque ya avisan «Sin señal» o «Sin lectura»). Fuera de rango o no entero: 400 sin tocar nada. El tope se puede bajar, nunca subir: un valor de
+5-500, de fábrica 30) y `co2_door_min` (entero, 0-60, de fábrica 0 = apagado: minutos con la puerta de una sala abierta que cortan el gas; sin rol `puerta` nunca corta. Es un corte buscado: se ve en `blocks` y en la portada, pero no levanta aviso. Con el corte prendido, una puerta que no informa (su equipo sin señal, el sensor en unknown o sin ninguna lectura desde el arranque) también corta, como `puerta_sin_lectura`, y se suelta cuando vuelve a informar; tampoco levanta aviso propio, porque ya avisan «Sin señal» o «Sin lectura»). Fuera de rango o no entero: 400 sin tocar nada. El tope se puede bajar, nunca subir: un valor de
 2001 a 5000 queda en 2000, que es el tope duro de inyección.
 
 `light_night_min` (entero, 0-240, de fábrica 10; 0 = sin aviso) es el tiempo seguido de luz en la noche programada antes de
@@ -341,7 +341,7 @@ del día o más (clave `a-tope:<salida>`; se borra a la medianoche siguiente). E
 vio (reinicio, sin hora) cuenta como apagado, así que un reinicio puede costar el aviso de ese día, nunca agregar uno de
 más. Un equipo con los avisos en pausa no avisa. Fuera de rango: 400 sin tocar nada.
 
-Sin un sensor de CO2 en el cuarto (una entidad de sensor con clave `<equipo>/<slot>/co2`), `POST /devices/confirm` no asigna el
+Sin un sensor de CO2 en la sala (una entidad de sensor con clave `<equipo>/<slot>/co2`), `POST /devices/confirm` no asigna el
 rol `co2_valvula` (ni `co2`) y `POST /controllers` no arma un ambiente de CO2 con una salida que lo suba: 400 con el
 motivo. Lo que ya estaba armado se puede volver a guardar.
 
@@ -371,7 +371,7 @@ El Aire nuevo espera la confirmación del equipo antes de aplicar el control y l
 ```
 
 - `idle`: por qué el master no la maneja, vacío si la maneja. `apagado`: antes del primer tick. `sin_aire`: ninguna salida
-  con rol `aire` es el nodo Aire, un `climate/` o un `IRHVAC`. `apagar_sin_dueno`: el cuarto apagaría el ON de la salida, que no tiene dueño. Para el aire que maneja el master
+  con rol `aire` es el nodo Aire, un `climate/` o un `IRHVAC`. `apagar_sin_dueno`: la sala apagaría el ON de la salida, que no tiene dueño. Para el aire que maneja el master
   la casilla «Apagar si queda prendida sin dueño» no aplica, esté tildada o no. `sin_configurar`: falta guardar el equipo.
   `buscando`: el nodo está buscando. `apagado_forzado`: la salida tiene un OFF manual. `sin_respuesta`: Dinámico mantiene
   la consigna porque el canopy no baja. `sin_canopy`: Dinámico volvió a la mejor conocida o conservó la actual tras perder
@@ -584,7 +584,7 @@ Reconocer `WiFi senal` de la receta común (también `WiFi señal`, `WiFi Signal
 `WiFi RSSI` y el id legado `sensor-wifi_senal`). Al llegar en un equipo confirmado,
 agregar automáticamente el link a `<id>/rssi` si no está enlazado y la clave está libre.
 Conservar enlaces WiFi elegidos por el usuario. Equipos nuevos muestran diagnóstico pero no
-publican señales del cuarto. El link automático se persiste; valores y último contacto no.
+publican señales de la sala. El link automático se persiste; valores y último contacto no.
 `GET /state`, `/data?key=clima1%2Frssi` y CSV reciben la señal como los otros sensores.
 Sin parámetros ni errores nuevos.
 
@@ -678,7 +678,7 @@ atajos y de acciones. Destinos/acciones:
 - `extractor`, `ventilador`, `deshumidificador`, `humidificador`, `calefactor`: `off` u `on`.
 
 Se pueden guardar destinos temporalmente ausentes. La web ofrece todos y marca los que no tienen salidas.
-Sin sección `shortcuts`, se crean `presencia` ("Estoy en el cuarto", 15 min, `co2:off`) y `fumigar`
+Sin sección `shortcuts`, se crean `presencia` ("Estoy en la sala", 15 min, `co2:off`) y `fumigar`
 ("Fumigar", 30 min, `co2`, `extractor`, `ventilador`, `luz`: `off`). `shortcuts:[]` quita los botones;
 no repone defaults al reiniciar.
 

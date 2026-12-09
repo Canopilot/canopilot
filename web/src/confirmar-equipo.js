@@ -131,7 +131,7 @@ function baseDelEditor(ficha) {
   Object.assign(ficha, {ESPECIALES_TXT, filasEditor, enlaceActual, enlaceBase, nombreSalida, nombreRol, esRol, ed, potencia, fijarLuz});
 }
 
-// Los sensores del cuarto de los que dependen la válvula de CO₂ y el grupo de lámparas.
+// Los sensores de la sala de los que dependen la válvula de CO₂ y el grupo de lámparas.
 function sensoresDelCuarto(ficha) {
   const {d, contexto} = ficha;
   const equiposVistos = () => Array.isArray(contexto?.devices) ? contexto.devices : [];
@@ -159,7 +159,7 @@ function bloqueDeLuz(ficha) {
   const {d, ed, nombresValidos, motivoRol} = ficha;
   const explica = h("p", {class: "mute", "data-luz-explica": ""}, L("Canopilot da corriente automáticamente a las salidas de la lista «Lámparas». El horario regula el brillo; de noche lo baja a cero y esas salidas siguen con corriente. Las demás salidas se manejan según su función, a mano o por reglas.",
     "Canopilot automatically powers the outputs in the “Lamps” list. The schedule sets the brightness; at night it dims to zero while those outputs stay powered. Other outputs follow their assigned function, manual controls or rules."));
-  const motivo = h("p", {class: "mute", "data-motivo-luz": "", hidden: true}, L("Falta un sensor de luz en el cuarto", "There is no light sensor in the room"));
+  const motivo = h("p", {class: "mute", "data-motivo-luz": "", hidden: true}, L("Falta un sensor de luz en la sala", "There is no light sensor in the room"));
   const filasLuz = h("div", {});
   const lamparasBox = h("div", {"data-lamparas-filas": ""});
   const resumen = h("span", {"data-lamparas": ""});
@@ -195,7 +195,7 @@ function bloqueDeLuz(ficha) {
   // Las piezas se montan sólo con el bloque Luz: una ayuda escondida no queda en la tarjeta.
   const cajaLuz = h("div", {class: "sub", "data-bloque-luz": "", hidden: true});
   const piezasLuz = [h("h3", {}, L("Luz", "Light")), explica, filasLuz, motivo, seccion];
-  // Sin sensor de luz en el cuarto (y sin que ya alimentara antes, lo decide el master) el grupo no se enciende: ningún CH nuevo pasa a lámpara.
+  // Sin sensor de luz en la sala (y sin que ya alimentara antes, lo decide el master) el grupo no se enciende: ningún CH nuevo pasa a lámpara.
   const puedeLampara = () => motivoRol("switch/Lámparas", "") !== "light_sensor";
   // Agregar: un CH de Salidas pasa a Lámparas si su contacto leído (o el del borrador) es NA.
   agregar.addEventListener("change", () => {
@@ -275,14 +275,14 @@ function notasDeSalidas(ficha) {
     const proteccion = co2 && esperaProteccionCo2(f) ? L("Esperando los ajustes de protección del equipo", "Waiting for the device's protection settings") : null;
     // Sin sensor, el motivo lleva a conectarlo; con sensor y sin lectura, elegir la válvula avisa que no abre hasta que llegue.
     const ir = co2 && faltaSensorCo2(f) ? destinoSensorCo2() : null;
-    const sensor = ir ? h("p", {class: "mute"}, L("Falta un sensor de CO₂ en el cuarto", "There is no CO₂ sensor in the room"), " ",
+    const sensor = ir ? h("p", {class: "mute"}, L("Falta un sensor de CO₂ en la sala", "There is no CO₂ sensor in the room"), " ",
       h("a", {class: "btn ghost chico", href: ir.href, "data-co2-sensor": ""}, ir.texto)) : null;
     const sinLectura = f.sel.value === "co2_valvula" && !proteccion && !sensor && lecturaCo2() === null
       ? L("Sin lectura de CO₂: se guarda, pero no abre hasta que llegue", "No CO₂ reading: it is saved, but won't open until one arrives") : null;
     if (co2) co2.disabled = !!(proteccion || sensor);
     const alimentacion = f.sel.querySelector(`option[value="${OPCION_ALIMENTACION}"]`);
     const motivoLuz = alimentacion && motivoRol(f.e, "") === "light_sensor"
-      ? L("Falta un sensor de luz en el cuarto", "There is no light sensor in the room") : null;
+      ? L("Falta un sensor de luz en la sala", "There is no light sensor in the room") : null;
     if (alimentacion) alimentacion.disabled = !!motivoLuz;
     const extra = f.tipo === "lamparas" && f.sel.value === OPCION_NO_USO
       ? L("Si esta salida alimenta las lámparas, apagarla corta su alimentación aunque Luces dim siga configurada", "If this output feeds the lamps, turning it off cuts their power even if Luces dim is still set") : null;
@@ -638,7 +638,7 @@ function revisionDeSalidas(ficha) {
     };
     const contactoDe = (f) => f.entNC ? textoNC(f.contacto?.() ?? valorContacto(ajusteDeEquipo(d, f.entNC))) : null;
     const controles = contexto?.controllers || [], nombresControl = nombresControladores(controles);
-    // Ambientes que usaban esa función y, tras guardar, no tendrían ninguna salida con ella en el cuarto.
+    // Ambientes que usaban esa función y, tras guardar, no tendrían ninguna salida con ella en la sala.
     const ambientesSinSalida = (rol) => {
       const queda = ed.filas.some((g) => enlaceDeFila(id, g).role === rol) || (contexto?.devices || []).some((o) => o.id !== d.id &&
         o.status === "confirmed" && o.room === d.room && (o.links || []).some((l) => l.role === rol && esSalidaEntidad(l.entity || "", o.driver)));

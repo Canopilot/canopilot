@@ -33,7 +33,7 @@ button:
     name: Reiniciar
 
 # Señal WiFi del nodo en su lugar definitivo, en los datos del master: por debajo de -75 dBm conviene
-# acercarle la WiFi (un AP en el cuarto). Se suma a los sensores de cada receta.
+# acercarle la WiFi (un AP en la sala). Se suma a los sensores de cada receta.
 sensor:
   - platform: wifi_signal
     id: wifi_senal   # una placa por Ethernet lo saca con «- id: !remove wifi_senal»

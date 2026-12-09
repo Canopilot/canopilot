@@ -1,4 +1,4 @@
-// Un cuarto simulado segundo a segundo, con fakes que anotan órdenes, avisos y registros.
+// Una sala simulada segundo a segundo, con fakes que anotan órdenes, avisos y registros.
 #pragma once
 #include <cstdint>
 #include <functional>

@@ -150,7 +150,7 @@ TEST_CASE("humedad-alta: ajustes tienen default 85, persisten y sólo aceptan 0 
   CHECK_NEAR(s.rh_high_pct, 72.5, 0.01);
 }
 
-TEST_CASE("humedad-alta: el master pasa el límite al cuarto (85 de fábrica, y el que se guarda en Ajustes)") {
+TEST_CASE("humedad-alta: el master pasa el límite a la sala (85 de fábrica, y el que se guarda en Ajustes)") {
   const auto run = [](Master &m) {
     m.room().configure(config_with(Variable::RH));
     m.room().set_alert_timing(kDefaultAlertRepeatMs, kDay, kDay, kDefaultSignalMaxAgeMs);

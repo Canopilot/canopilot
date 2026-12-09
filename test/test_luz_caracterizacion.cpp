@@ -1,4 +1,4 @@
-// Caracterización de la iluminación del cuarto: órdenes, causas y estado visible tick a tick.
+// Caracterización de la iluminación de la sala: órdenes, causas y estado visible tick a tick.
 // Las trazas originales fijan la conducta anterior a separar la iluminación de Room (3782cd8).
 #include <cmath>
 #include <cstdio>

@@ -2,9 +2,9 @@
 
 # Armar el master
 
-El master decide por el cuarto: junta las lecturas, corre fases, controladores y reglas, guarda los datos y manda los
-avisos. Hay uno por cuarto, y puede ser una de tres cosas
-([SISTEMA §4.1](../docs/SISTEMA.md#41-master--uno-por-cuarto-opcional-uno-para-varios-cuartos)):
+El master decide por la sala: junta las lecturas, corre fases, controladores y reglas, guarda los datos y manda los
+avisos. Hay uno por sala, y puede ser una de tres cosas
+([SISTEMA §4.1](../docs/SISTEMA.md#41-master--uno-por-sala-opcional-uno-para-varias-salas)):
 
 - una **PC con Windows** que quede siempre prendida;
 - una **Raspberry Pi** (o cualquier Linux) que quede siempre prendida;
@@ -125,7 +125,7 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
 
 - **Qué se hace:**
   - al entrar a `/cp/`, usá el usuario `admin` y la clave de fábrica `canopilot` en una instalación nueva. La entrada pide autenticación; no hay bienvenida pública previa;
-  - en el primer recorrido, **Nombre del cuarto (opcional)** permite nombrarlo o elegir **Ahora no**. **Usuario: admin** y **Cambiar clave**, que se ven con el acceso habilitado, llevan a Ajustes → Acceso; el nombre también se cambia en Ajustes → Cuarto;
+  - en el primer recorrido, **Nombre de la sala (opcional)** permite nombrarla o elegir **Ahora no**. **Usuario: admin** y **Cambiar clave**, que se ven con el acceso habilitado, llevan a Ajustes → Acceso; el nombre también se cambia en Ajustes → sala;
   - al cambiar la clave, el navegador vuelve a pedirla en la próxima solicitud. También la pide al entrar desde otro navegador o si olvidó el acceso guardado;
   - configurá Telegram en Ajustes
     ([13 · La web del master](../aprender/13-web-del-master.md));

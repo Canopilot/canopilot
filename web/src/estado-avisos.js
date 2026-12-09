@@ -324,7 +324,7 @@ function grupoHistorial(g, devices) {
     h("ul", {}, g.filas.slice().reverse().map((a) => filaAviso(a, devices, true))));
 }
 const avisosActivos = (datos) => Array.isArray(datos?.active) ? datos.active.filter((a) => a.dismissed !== true) : [];
-// vigilando=false (cuarto sin ninguna lectura todavía): nada que vigilar, así que no afirma «Sin avisos activos» y, sin
+// vigilando=false (sala sin ninguna lectura todavía): nada que vigilar, así que no afirma «Sin avisos activos» y, sin
 // nada que mostrar, no hay tarjeta.
 // Qué vigila cada aviso y adónde sale: lo dice el master (GET /alerts, watch y notify); sin esos campos no se afirma nada.
 // conApagados: Ajustes también lista los apagados, que se prenden ahí mismo.
@@ -478,8 +478,8 @@ function identidadArranque(s) {
     nombre.remove();
   }}, L("Ahora no", "Not now"));
   const nombre = hitosArranque()[s.room]?.nombre ? null : h("div", {class: "acciones", "data-arranque-nombre": ""},
-    h("span", {class: "mute"}, L("Nombre del cuarto (opcional)", "Room name (optional)")),
-    h("a", {href: "#ajustes/cuarto/id"}, L("Elegir nombre", "Choose a name")), saltar);
+    h("span", {class: "mute"}, L("Nombre de la sala (opcional)", "Room name (optional)")),
+    h("a", {href: "#ajustes/sala/id"}, L("Elegir nombre", "Choose a name")), saltar);
   const usuario = h("p", {class: "mute", "data-usuario-admin": "", hidden: accesoConClave === false}, L("Usuario: admin", "User: admin"), " · ", clave);
   if (accesoConClave === null) cargarAcceso();
   return h("div", {"data-arranque-identidad": ""}, nombre, usuario);
@@ -515,7 +515,7 @@ function pasoArranque(s, devices, salidas, sinSenal, verSalida) {
   const climas = confirmados.filter((d) => d.kind === "clima" || enlacesClima(d).length);
   const sinContacto = (d) => d.silent || d.alive === false || s.devices.silent?.includes(d.id);
   const claves = new Set(climas.filter((d) => !sinContacto(d)).flatMap((d) => enlacesClima(d).map((l) => l.key)));
-  // La primera lectura de Clima es la temperatura si la hay: la luz de un nodo sola no dice cómo está el cuarto.
+  // La primera lectura de Clima es la temperatura si la hay: la luz de un nodo sola no dice cómo está la sala.
   const lecturas = s.sensors.filter((x) => claves.has(x.key) && Number.isFinite(x.value));
   const lectura = lecturas.find((x) => variableDe(x.key) === "temp") || lecturas[0];
   const enlazadas = new Set(enlacesDeSalidas(confirmados).filter((l) => l.role).map((l) => l.key));

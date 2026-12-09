@@ -45,7 +45,7 @@ b,strong{font-weight:650}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 ::selection{background:var(--accent-soft)}
 
-/* Barra de arriba y marca: el logo, «Canopilot» en monoespaciada, una raya y el nombre (el nodo o el cuarto). */
+/* Barra de arriba y marca: el logo, «Canopilot» en monoespaciada, una raya y el nombre (el nodo o la sala). */
 .barra,.topbar{display:flex;align-items:center;gap:14px;height:var(--alto-barra);border-bottom:1px solid var(--line);
 background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:saturate(1.4) blur(12px);
 -webkit-backdrop-filter:saturate(1.4) blur(12px)}
@@ -635,8 +635,8 @@ display:block;margin-bottom:5px}
 <main id="guia">
 <header class="heroe">
   <span class="ceja"><span lang="es">Canopilot · nodo de salidas</span><span lang="en">Canopilot · output node</span></span>
-  <h1><span lang="es">Potencia<small>Las cargas del cuarto: luces, aire, CO₂ y más</small></span><span lang="en">Power<small>The room loads: lights, air, CO₂ and more</small></span></h1>
-  <p class="bajada"><span lang="es">Doce relés (un módulo de 8 y uno de 4) para las lámparas, la extracción, el deshumidificador, la válvula de CO₂, la ventilación, la calefacción, la humidificación y dos salidas libres; el dim de las luces por PWM; y una entrada: la puerta del cuarto.</span><span lang="en">Twelve relays (an 8-relay module and a 4-relay one) for the lamps, exhaust, dehumidifier, CO₂ valve, ventilation, heating, humidification and two free outputs; PWM dimming for the lights; and one input: the room door.</span></p>
+  <h1><span lang="es">Potencia<small>Las cargas de la sala: luces, aire, CO₂ y más</small></span><span lang="en">Power<small>The room loads: lights, air, CO₂ and more</small></span></h1>
+  <p class="bajada"><span lang="es">Doce relés (un módulo de 8 y uno de 4) para las lámparas, la extracción, el deshumidificador, la válvula de CO₂, la ventilación, la calefacción, la humidificación y dos salidas libres; el dim de las luces por PWM; y una entrada: la puerta de la sala.</span><span lang="en">Twelve relays (an 8-relay module and a 4-relay one) for the lamps, exhaust, dehumidifier, CO₂ valve, ventilation, heating, humidification and two free outputs; PWM dimming for the lights; and one input: the room door.</span></p>
   <div class="chips">
     <span class="chip mal"><span lang="es">220 V en los bornes</span><span lang="en">220 V on the terminals</span></span>
     <span class="chip"><span lang="es">Waveshare S3: receta aparte</span><span lang="en">Waveshare S3: separate recipe</span></span>
@@ -684,7 +684,7 @@ display:block;margin-bottom:5px}
   <p class="lead"><span lang="es">Primero lo de baja tensión, con todo desenergizado. Los bornes de carga, al final y con las térmicas bajas. Tildá cada cable cuando lo hacés. Lo opcional no cuenta para el total.</span><span lang="en">Low voltage first, with everything de-energized. The load terminals last, with the breakers off. Tick each wire when you make it. Optional items do not count toward the total.</span></p>
   <div class="aviso ok"><span class="ico">✓</span><div><p><span lang="es"><b>Consejo para los puentes y las conexiones cortas:</b> usá hilos sueltos de un cable UTP. Son rígidos y se sueldan fácil: cortás el largo justo y, al acercarle el soldador con estaño, la cubierta se retrae sola, sin pelarlo. Usá sólo los hilos que hacen falta. Para los 220 V, nunca UTP: cable de instalación eléctrica con la sección que pida la carga.</span><span lang="en"><b>Tip for jumpers and short connections:</b> use loose wires from a UTP cable. They are stiff and solder easily: cut them to length and, when you bring the iron with solder close, the insulation shrinks back by itself, no stripping needed. Use only the wires you need. For the 220 V, never UTP: electrical installation cable with the gauge the load calls for.</span></p></div></div>
   <div data-render="conex" data-grupos="pwr m8 m4 dim puerta"></div>
-  <div class="aviso peligro"><span class="ico">⚡</span><div><p><span lang="es"><b>Antes de energizar la caja de 220 V:</b> caja cerrada, prensacables, continuidad de la tierra, fusible y una prueba con una lámpara común en lugar del deshumidificador. Con el DIM abierto las lámparas van al 100 %: son ~18 A las cuatro, más el deshumidificador y el aire. La térmica y el cable del cuarto tienen que bancarlo: eso lo corta la térmica, nunca un ESP32.</span><span lang="en"><b>Before energizing the 220 V box:</b> closed box, cable glands, earth continuity, a fuse and a test with an ordinary lamp in place of the dehumidifier. With DIM open the lamps run at 100 %: that is ~18 A for the four, plus the dehumidifier and the air. The room breaker and cable have to handle it: the breaker cuts that, never an ESP32.</span></p></div></div>
+  <div class="aviso peligro"><span class="ico">⚡</span><div><p><span lang="es"><b>Antes de energizar la caja de 220 V:</b> caja cerrada, prensacables, continuidad de la tierra, fusible y una prueba con una lámpara común en lugar del deshumidificador. Con el DIM abierto las lámparas van al 100 %: son ~18 A las cuatro, más el deshumidificador y el aire. La térmica y el cable de la sala tienen que bancarlo: eso lo corta la térmica, nunca un ESP32.</span><span lang="en"><b>Before energizing the 220 V box:</b> closed box, cable glands, earth continuity, a fuse and a test with an ordinary lamp in place of the dehumidifier. With DIM open the lamps run at 100 %: that is ~18 A for the four, plus the dehumidifier and the air. The room breaker and cable have to handle it: the breaker cuts that, never an ESP32.</span></p></div></div>
   <div data-render="conex" data-grupos="bornes"></div>
 </section>
 

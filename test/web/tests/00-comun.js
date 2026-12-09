@@ -1,4 +1,4 @@
-// Tests de la web dentro de la página real (celular de 390 px, cuarto de sim/cuarto.sh). Lo corre test/web/run.mjs,
+// Tests de la web dentro de la página real (celular de 390 px, sala de sim/cuarto.sh). Lo corre test/web/run.mjs,
 // que arma la fuente con este trozo, los elegidos y 99-fin.js: una expresión async que devuelve [{name, ok, error}].
 // Lo visual se mira a ojo con sim/vivo.sh; acá van la carga de cada pantalla y los flujos.
 (async () => {
@@ -112,7 +112,7 @@
     try { await fn(enviados); } finally { window.fetch = f0; }
   };
   const atajosDePrueba = () => [
-    {id: "presencia", name: "Estoy en el cuarto", minutes: 15, actions: [{target: "co2", do: "off"}]},
+    {id: "presencia", name: "Estoy en la sala", minutes: 15, actions: [{target: "co2", do: "off"}]},
     {id: "fumigar", name: "Fumigar", minutes: 30, actions: ["co2", "extractor", "ventilador", "luz"].map((target) => ({target, do: "off"}))}
   ];
   // API aislada: cada caso conserva su config/snapshot y registra todos los POST. No altera el master del arnés.
@@ -307,7 +307,7 @@
   const franja = (variable) => $(`svg.grafico-u g.franja[data-variable="${variable}"]`);
   const carril = (id) => $(`svg.grafico-u g.carril-u[data-evento="${CSS.escape(id)}"]`);
   const hastaGrafico = (n = 3) => until(() => franjas().length === n, "que dibuje las " + n + " franjas");
-  // Lo elegido en Gráficos dura en la página y queda como la última del cuarto: cada test arranca de lo elegido por defecto.
+  // Lo elegido en Gráficos dura en la página y queda como la última de la sala: cada test arranca de lo elegido por defecto.
   const limpiarGrafico = async () => {
     const st = await get("state"), room = st.room || "cuarto", pref = leerPreferencias(room);
     if (pref.ultima) { pref.ultima = null; escribirPreferencias(room, pref); }
@@ -449,7 +449,7 @@
     const antes = await get("phases");
     try { await fn(); } finally { await post("phases", antes); }
   };
-  // Fixtures de API para probar presentación y órdenes sin modificar el cuarto real.
+  // Fixtures de API para probar presentación y órdenes sin modificar la sala real.
   const conDiseno = async (fn) => {
     pedidoRiego = null; // un pedido de riego aceptado por un test no bloquea al siguiente
     const endpoints = ["state", "room", "settings", "telegram", "phases", "controllers", "rules", "virtuals", "devices", "data"];
@@ -522,7 +522,7 @@
   const selectorDe = (row, modo) => $("button[data-modo=" + modo + "]", row);
   const abrirDuracion = (row) => { const d = $("details.campos-manual", row); if (d) d.open = true; };
   // Pantalla Riego.
-  // El device "riego" (bomba + zona1 + zona2) y su "Zona max abierta" van en el fixture; el resto del cuarto sale de conDiseno.
+  // El device "riego" (bomba + zona1 + zona2) y su "Zona max abierta" van en el fixture; el resto de la sala sale de conDiseno.
   const zonaMax = (valor) => ({kind: "number", name: "Zona max abierta", entity: "zona_max_abierta", value: valor, min: 0, max: 600, step: 1});
   const conRiego = (fn) => conDiseno(async (fx) => {
     const salidaRiego = (key) => ({key, climate: false, on: false, observed: false, manual: false, manual_cmd: null,

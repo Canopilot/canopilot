@@ -446,7 +446,7 @@ std::vector<Phase> fases_vege() {
   return {vege};
 }
 
-// Sube la T de 10 a 35 °C y la vuelve a bajar, como pasa en el cuarto: la histéresis depende del camino.
+// Sube la T de 10 a 35 °C y la vuelve a bajar, como pasa en la sala: la histéresis depende del camino.
 // true si en algún paso los dos quedan prendidos a la vez, con la luz dada (de día o de noche).
 bool se_pisan_barriendo(const ControllerConfig &a, const ControllerConfig &b, LightState light) {
   Controller ca(a);

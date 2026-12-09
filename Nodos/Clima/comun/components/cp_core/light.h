@@ -1,4 +1,4 @@
-// Luces del cuarto: por horario de la fase o leídas con un sensor.
+// Luces de la sala: por horario de la fase o leídas con un sensor.
 // En los dos modos genera "luces prendidas" / "luces apagadas" y prevé el próximo evento.
 #pragma once
 #include <cstdint>

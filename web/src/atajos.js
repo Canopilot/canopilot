@@ -77,8 +77,8 @@ function tarjetaAtajos(shortcuts, activo, draw, alcance) {
   // Antes de lanzar un atajo con acciones sin salida se dice cuáles actúan y cuáles no. Sin ninguna que actúe, o con un
   // nivel de luz sin luz regulable (el master lo rechaza), no hay botón de lanzar: sólo el motivo.
   // Lo que cada acción hace mientras dura el atajo. Sólo «off» tiene texto propio; el resto dice que queda como pide el atajo.
-  const PARA_OFF = {co2: L("no inyecta CO₂ mientras dura, así no hay gas en el cuarto con gente", "no CO₂ while it runs, so no gas builds up with people in the room"),
-    extractor: L("lo apaga mientras dura, el aire del cuarto no sale", "off while it runs, room air is not exhausted"),
+  const PARA_OFF = {co2: L("no inyecta CO₂ mientras dura, así no hay gas en la sala con gente", "no CO₂ while it runs, so no gas builds up with people in the room"),
+    extractor: L("lo apaga mientras dura, el aire de la sala no sale", "off while it runs, room air is not exhausted"),
     ventilador: L("lo apaga mientras dura, no mueve el aire", "off while it runs, it does not move the air"),
     luz: L("la apaga mientras dura", "off while it runs"),
     riego: L("frena el riego mientras dura", "stops irrigation while it runs")};
@@ -97,7 +97,7 @@ function tarjetaAtajos(shortcuts, activo, draw, alcance) {
       Number.isFinite(atajo.minutes) ? h("p", {"data-alcance-duracion": ""}, L("Dura ", "Lasts ") + atajo.minutes + " min") : null,
       a.actuan.length ? h("div", {"data-alcance-actuan": ""}, h("p", {}, L("Actúan:", "Will act:")),
         ...a.actuan.map((x) => h("p", {"data-alcance-accion": ""}, x.nombre + ": " + x.que))) : null,
-      a.sin.length ? h("p", {"data-alcance-sin": ""}, L("No hacen nada, este cuarto no tiene la salida: ", "Do nothing, this room has no such output: ") + a.sin.join(", ")) : null,
+      a.sin.length ? h("p", {"data-alcance-sin": ""}, L("No hacen nada, esta sala no tiene la salida: ", "Do nothing, this room has no such output: ") + a.sin.join(", ")) : null,
       a.sinBrillo.length ? h("p", {"data-alcance-brillo": ""}, L("Sin una luz regulable el master no lo activa: ", "Without a dimmable light the master will not start it: ") + a.sinBrillo.join(", ")) : null,
       h("div", {class: "acciones"},
         a.lanzable ? h("button", {type: "button", "data-atajo-lanzar": atajo.id, onclick: () => { panel.hidden = true; alcanceAbierto = null; lanzar(); }}, a.sin.length ? L("Lanzar igual", "Start anyway") : L("Lanzar", "Start")) : null,
@@ -223,7 +223,7 @@ async function atajos(gen = generation) {
         ks.map((k) => h("option", {value: k, selected: k === accion.target}, DESTINOS_ATAJOS[k]))) : null;
       const destinoVacio = accion.target ? null : h("option", {value: ""}, L("Salida", "Output"));
       x.destino = h("select", {required: true, "aria-label": L("Destino", "Target")}, destinoVacio,
-        grupo(L("En el cuarto", "In the room"), todos.filter((k) => destinos.includes(k))),
+        grupo(L("En la sala", "In the room"), todos.filter((k) => destinos.includes(k))),
         grupo(L("Sin salidas todavía", "No outputs yet"), todos.filter((k) => !destinos.includes(k) && k === accion.target)));
       x.accion = h("select", {required: true, "aria-label": L("Acción", "Action")});
       x.percent = num(accion.percent, 1); x.percent.required = true;
@@ -287,7 +287,7 @@ async function atajos(gen = generation) {
     };
     forms.push(f); box.append(card); if (nuevo) added(card);
   };
-  const vacio = empty(L("Todavía no hay atajos. Por ejemplo: pausar el CO₂ al entrar al cuarto y recuperar el automático al terminar.", "No shortcuts yet. For example: pause CO₂ when entering the room and resume automatic control when finished.")), agregar = h("button", {type: "button", class: "agregar", "data-shortcut-add": "", "aria-describedby": "atajos-tope", onclick: () => {
+  const vacio = empty(L("Todavía no hay atajos. Por ejemplo: pausar el CO₂ al entrar a la sala y recuperar el automático al terminar.", "No shortcuts yet. For example: pause CO₂ when entering the room and resume automatic control when finished.")), agregar = h("button", {type: "button", class: "agregar", "data-shortcut-add": "", "aria-describedby": "atajos-tope", onclick: () => {
     if (forms.filter((f) => !f.removed).length >= 4) return;
     const usados = new Set(forms.filter((f) => !f.removed).map((f) => f.collect().id));
     let n = 1; while (usados.has("atajo" + n)) n++;

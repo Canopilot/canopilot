@@ -47,7 +47,7 @@ ControllerConfig vpd_aire(const char *id) {
   return c;
 }
 
-// Un tick del cuarto a esa hora con 25 °C / 60 % en clima1; devuelve el VPD con el que decidió el controlador.
+// Un tick de la sala a esa hora con 25 °C / 60 % en clima1; devuelve el VPD con el que decidió el controlador.
 float vpd_decidido(Room &r, uint32_t &ms, int hora) {
   ms += 1000;
   r.on_sensor("clima1/temp", 25.0f, ms);

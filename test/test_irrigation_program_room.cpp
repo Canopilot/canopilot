@@ -46,7 +46,7 @@ class PersistentIo : public cptest::FakeIo {
   std::set<std::string> *started_;
 };
 
-// Un cuarto armado como lo arma Master: el store sobrevive al reinicio, la RAM no.
+// Una sala armada como lo arma Master: el store sobrevive al reinicio, la RAM no.
 struct Cuarto {
   Cuarto(std::set<std::string> *store, const RoomConfig &cfg) : io(store), room(&io, &notifier, &log) {
     room.configure(cfg);

@@ -121,7 +121,7 @@ std::optional<ApiResponse> Master::api_general_(ApiCtx &c) {
     write_saved_views(doc["views"].to<JsonArray>(), views);
     if (!pantalla.empty()) doc["pantalla"] = serialized(pantalla);
     if (!revision.empty()) doc["revision"] = serialized(revision);
-    // Fuera de la config: una vista es una preferencia de pantalla, no un cambio del cuarto ni parte del respaldo.
+    // Fuera de la config: una vista es una preferencia de pantalla, no un cambio de la sala ni parte del respaldo.
     if ((!req["views"].isUnbound() || !req["pantalla"].isUnbound() || !req["revision"].isUnbound()) &&
         !this->store_views_(views, pantalla, revision))
       return this->error_(503, "no se pudieron guardar las vistas");
@@ -194,7 +194,7 @@ std::optional<ApiResponse> Master::api_general_(ApiCtx &c) {
     }
     doc["capacity"] = 128;
     // watch: qué vigila cada aviso ahora; notify: adónde salen. Los dice el master para que la web no los deduzca.
-    // Están todos los avisos que evalúa: los del cuarto (Room::alert_watch), el equipo sin señal y las fallas de riego,
+    // Están todos los avisos que evalúa: los de la sala (Room::alert_watch), el equipo sin señal y las fallas de riego,
     // aire y órdenes (failures, sin ajuste: siempre on).
     auto watch = doc["watch"].to<JsonArray>();
     for (const auto &w : this->room_.alert_watch(wall, now_ms)) {

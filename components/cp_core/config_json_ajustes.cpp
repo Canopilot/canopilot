@@ -18,7 +18,7 @@ constexpr const char *kMasked = "***";
 
 }  // namespace
 
-// ---- cuarto y ajustes ---------------------------------------------------------------------------
+// ---- sala y ajustes ---------------------------------------------------------------------------
 
 void write_room_settings(JsonObject root, const RoomSettings &s) {
   root["id"] = s.id;
@@ -109,7 +109,7 @@ bool read_room_settings(JsonObjectConst root, RoomSettings &out, std::string &er
     return false;
   }
   if (!valid_key(s.id)) {
-    error = "cuarto sin id";
+    error = "sala sin id";
     return false;
   }
   if (!root["prime_s"].isNull()) {

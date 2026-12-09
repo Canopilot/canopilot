@@ -56,7 +56,7 @@
       assert(!enviados.length, "mostrar el arranque escribió en el master");
       d.devices = null;
       await abrir("estado", true);
-      assert(!arranquePaso(), "se anunció un cuarto vacío después de fallar /devices");
+      assert(!arranquePaso(), "se anunció una sala vacía después de fallar /devices");
     });
   });
 
@@ -145,7 +145,7 @@
   await test("Estado: al perder el Clima se ve la última lectura y vuelve solo", async () => {
     await conArranque(async (d) => {
       const clima = lecturaArranque(d);
-      clima.label = "Clima del cuarto";
+      clima.label = "Clima de la sala";
       await abrir("estado", true);
       assert(arranquePaso()?.dataset.arranquePaso === "asignar", "no se vio la lectura inicial");
       clima.silent = true; clima.alive = false; clima.last_seen_age_s = 600;
@@ -153,7 +153,7 @@
       for (const s of d.state.sensors) Object.assign(s, {last_value: s.value, last_value_age_s: 600, value: null});
       await abrir("estado", true);
       const texto = arranquePaso()?.textContent || "";
-      assert(/Clima del cuarto sin contacto.*Último contacto hace 10\s*min.*Última lectura.*24\s*°C/.test(texto), texto);
+      assert(/Clima de la sala sin contacto.*Último contacto hace 10\s*min.*Última lectura.*24\s*°C/.test(texto), texto);
       assert(!/primera lectura/i.test(texto), "el corte volvió al estado inicial");
       clima.silent = false; clima.alive = true; d.state.devices.silent = [];
       for (const s of d.state.sensors) { s.value = s.last_value; delete s.last_value; delete s.last_value_age_s; }

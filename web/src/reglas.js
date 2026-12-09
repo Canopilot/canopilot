@@ -53,7 +53,7 @@ async function reglas(gen = generation) {
   const draw = () => {
     const filas = forms.filter((f) => !f.removed && !alta.contains(f.el)).map((f) => f.el);
     renderApp(gen,
-      filas.length ? h("div", {class: "lista"}, ...filas) : null, forms.some((f) => !f.removed) ? null : empty(L("No hay reglas. Agregá una para reaccionar a una lectura, un horario o un cambio del cuarto. Por ejemplo: mandar un aviso cuando sube la temperatura.", "No rules. Add one to react to a reading, a schedule or a change in the room. For example: send an alert when the temperature rises.")),
+      filas.length ? h("div", {class: "lista"}, ...filas) : null, forms.some((f) => !f.removed) ? null : empty(L("No hay reglas. Agregá una para reaccionar a una lectura, un horario o un cambio de la sala. Por ejemplo: mandar un aviso cuando sube la temperatura.", "No rules. Add one to react to a reading, a schedule or a change in the room. For example: send an alert when the temperature rises.")),
       alta, barra);
     for (const f of forms) f.el.addEventListener("toggle", sincronizarInterruptores, true);
     alta.addEventListener("toggle", sincronizarInterruptores);
@@ -85,7 +85,7 @@ const FIELDS = {
 // Qué es cada tipo de evento, condición y acción, y los campos que no se explican solos ("tipo.campo").
 const AYUDA_TIPO = {
   cuando: {
-    time: L("Dispara la regla todos los días a la hora que pongas (la del cuarto).", "Fires the rule every day at the time you set (the room's time)."),
+    time: L("Dispara la regla todos los días a la hora que pongas (la de la sala).", "Fires the rule every day at the time you set (the room's time)."),
     light: L("Dispara la regla cuando las luces se prenden o se apagan; el desplazamiento la adelanta o la atrasa respecto del cambio. En luz continua de 24 horas, el encendido usa la referencia diaria de la fase; no hay apagado.", "Fires the rule when the lights turn on or off; the offset moves it earlier or later than the change. With 24-hour continuous light, turning on uses the phase's daily reference; there is no turning off."),
     sensor: L("Dispara la regla cuando un sensor cruza un valor y se queda de ese lado el tiempo que pongas.", "Fires the rule when a sensor crosses a value and stays on that side for the time you set."),
     device: L("Dispara la regla cuando un equipo (una salida) pasa a prendido o apagado, lo haya cambiado quien lo haya cambiado.", "Fires the rule when a device (an output) turns on or off, whoever changed it."),
@@ -93,7 +93,7 @@ const AYUDA_TIPO = {
   },
   si: {
     lights: L("Sólo sigue si las luces están prendidas (o apagadas) cuando ocurre el evento.", "It only goes on if the lights are on (or off) when the event happens."),
-    phase: L("Sólo sigue si el cuarto está en esa fase de cultivo cuando ocurre el evento.", "It only goes on if the room is in that growth phase when the event happens."),
+    phase: L("Sólo sigue si la sala está en esa fase de cultivo cuando ocurre el evento.", "It only goes on if the room is in that growth phase when the event happens."),
     between: L("Sólo sigue si la hora del evento cae dentro de ese rango.", "It only goes on if the time of the event falls within that range."),
     sensor: L("Sólo sigue si un sensor está por encima o por debajo de un valor cuando ocurre el evento.", "It only goes on if a sensor is above or below a value when the event happens."),
     device: L("Sólo sigue si un equipo está prendido o apagado cuando ocurre el evento.", "It only goes on if a device is on or off when the event happens."),
@@ -104,13 +104,13 @@ const AYUDA_TIPO = {
     target: L("Cambia el objetivo de día y de noche de un ambiente, para una fase o para la que esté activa.", "Changes a climate's day and night target, for one phase or for whichever is active."),
     dim: L("Lleva un equipo regulable a un porcentaje, de golpe o con una rampa.", "Takes a dimmable device to a percentage, at once or with a ramp."),
     ir: L("Manda una orden por infrarrojo al aire acondicionado: modo y temperatura.", "Sends an infrared command to the air conditioner: mode and temperature."),
-    notify: L("Manda un mensaje por Telegram cuando se dispara la regla. Podés incluir valores del cuarto en el texto. Se configura en Ajustes.", "Sends a Telegram message when the rule fires. You can include room values in the text. It is set up in Settings."),
+    notify: L("Manda un mensaje por Telegram cuando se dispara la regla. Podés incluir valores de la sala en el texto. Se configura en Ajustes.", "Sends a Telegram message when the rule fires. You can include room values in the text. It is set up in Settings."),
     rule: L("Activa o desactiva otra regla: una regla desactivada no se dispara.", "Enables or disables another rule: a disabled rule does not fire.")
   }
 };
 const AYUDA_CAMPOS = {
-  "time.at": L("Hora del cuarto (la que figura arriba en la pantalla).", "Room time (the one shown at the top of the screen)."),
-  "sensor.key": L("Lectura que se vigila. Las opciones son las que publica el cuarto: punto y variable, por ejemplo clima/temp.", "Reading that is watched. The options are the ones the room publishes: point and variable, for example clima/temp."),
+  "time.at": L("Hora de la sala (la que figura arriba en la pantalla).", "Room time (the one shown at the top of the screen)."),
+  "sensor.key": L("Lectura que se vigila. Las opciones son las que publica la sala: punto y variable, por ejemplo clima/temp.", "Reading that is watched. The options are the ones the room publishes: point and variable, for example clima/temp."),
   "if-sensor.key": L("Lectura que se mira cuando ocurre el evento: punto y variable, por ejemplo clima/rh.", "Reading that is checked when the event happens: point and variable, for example clima/rh."),
   "every.minutes": L("Cada cuántos minutos se repite el evento; tiene que ser al menos 1.", "Every how many minutes the event repeats; it must be at least 1."),
   "between.from": L("Hora desde la que se cumple la condición.", "Time from which the condition holds."),
@@ -147,7 +147,7 @@ const VALIDAR = {
   "day.to": RULE.varias(RULE.entre(1, 999), (n) => n === null || Number.isInteger(n) ? null : L("Usá un día entero", "Use a whole day"))
 };
 
-// Lo que hay en el cuarto para elegir en las reglas: se carga al abrir la pantalla. Un valor guardado que ya no
+// Lo que hay en la sala para elegir en las reglas: se carga al abrir la pantalla. Un valor guardado que ya no
 // está en la lista sigue a la vista (marcado) para que guardar no lo borre en silencio.
 let CTX = {telegram: true, salidas: [], sensores: [], controladores: [], fases: [], reglas: [], ventiladores: new Set(), binarios: new Map(), dimmables: new Set(), aires: new Set()};
 // Sensor binario (0/1) del equipo: una puerta se abre o se cierra; el resto se prende o se apaga. La regla lo guarda como umbral 0,5.

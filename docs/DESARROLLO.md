@@ -46,7 +46,7 @@ los mismos bytes en Windows que en Linux.
 - `components/cp_master/`, `components/cp_node/`, `components/pca9554_caliente/`: componentes ESPHome: master, nodo y `pca9554_caliente`.
 - `web/src/`: fuentes de la web (JS y HTML sueltos). `web/index.html` es generado: no se edita a mano.
 - `test/`: tests host en C++ (`test/*.cpp`, fixtures y fakes en `test/`). `test/web/tests/`: tests de la web en la página real (`NN-tema.js`).
-- `sim/`: simulador del cuarto y del navegador (`sim/build.sh`, `sim/cuarto.sh`, `sim/vivo.sh`, `sim/recipes/run.sh`).
+- `sim/`: simulador de la sala y del navegador (`sim/build.sh`, `sim/cuarto.sh`, `sim/vivo.sh`, `sim/recipes/run.sh`).
 - `tools/`: scripts de build, prueba y validación.
 
 ## Cómo probar
@@ -54,7 +54,7 @@ los mismos bytes en Windows que en Linux.
 - `bash tools/test.sh [filtro]`: tests host de cp_core. El filtro es un substring del nombre del test; en Windows,
   sin tildes (`guardi` y no `guardián`), porque la consola puede cambiar la codificación del argumento.
 - `bash sim/web_test.sh [filtro] [--archivos 03,05]`: tests de la web en un navegador a 390 px, en tandas paralelas
-  (`WEB_TEST_TANDAS`, por defecto la mitad de los núcleos, entre 1 y 4): cada tanda arma su cuarto y corre un tramo
+  (`WEB_TEST_TANDAS`, por defecto la mitad de los núcleos, entre 1 y 4): cada tanda arma su sala y corre un tramo
   seguido de trozos; el resumen `web: ok/total` suma todas.
 - `bash sim/e2e.sh`: recorrido API → master → equipos falsos (ESPHome, Shelly, Tasmota y MQTT), control, restauración (revisión pendiente en el master) y respaldo. Compila antes de arrancar.
 - `node sim/control_blocking.mjs`: regresiones de continuidad del control durante COMMAND demorado y lectura de historial. Además, `--scenario command --timeout` y `--scenario command --connection-error` comprueban errores reales de transporte. Requiere `bash sim/build.sh`.
@@ -62,7 +62,7 @@ los mismos bytes en Windows que en Linux.
 - `bash sim/test_cleanup.sh`: provoca fallas con procesos reales (E2E con latidor vivo y web antes del navegador), exige rc 1 y 37 y verifica PIDs terminados y puertos libres.
 - `bash sim/recipes/run.sh`: simulación de barreras de recetas.
 - `bash tools/validar_recetas.sh`: valida recetas y Nodos con ESPHome (necesita ESPHome instalado).
-- `bash sim/vivo.sh [velocidad] [semilla]`: un cuarto simulado con el clima moviéndose solo, para mirar la web en
+- `bash sim/vivo.sh [velocidad] [semilla]`: una sala simulada con el clima moviéndose solo, para mirar la web en
   `http://127.0.0.1:8095/cp/` sin hardware.
 - `bash tools/probar.sh [--plan] [--todo] [base]`: corre sólo las suites que corresponden a lo que cambió contra la base. `--plan` muestra qué correría sin correrlo; `--todo` corre todas, incluida la comprobación de artefactos web (`node tools/build_web.mjs --check` y `node tools/embed_web.mjs --check`). Logs en `.build/probar/`.
 
@@ -86,7 +86,7 @@ En `.github/workflows/pruebas.yml`, el job web ejecuta web, E2E, latencia y la p
 
 ## Contratos del primer recorrido y Cámara
 
-- `/cp/` conserva la entrada autenticada tanto en PC como en ESP32; no se agrega bienvenida pública. `admin` se muestra en el acceso al cambio de clave. El primer recorrido ofrece nombre de cuarto opcional: «Elegir nombre» abre `#ajustes/cuarto/id`; «Ahora no» oculta sólo esa propuesta y permite seguir al Clima. `#ajustes/acceso` abre el cambio de clave. Se reutilizan `POST /cp/api/room` y `POST /cp/api/settings`; no hay un alta paralela ni otra operación de renombre. El navegador vuelve a pedir credenciales en la solicitud siguiente al cambio de clave.
+- `/cp/` conserva la entrada autenticada tanto en PC como en ESP32; no se agrega bienvenida pública. `admin` se muestra en el acceso al cambio de clave. El primer recorrido ofrece nombre de sala opcional: «Elegir nombre» abre `#ajustes/sala/id`; «Ahora no» oculta sólo esa propuesta y permite seguir al Clima. `#ajustes/acceso` abre el cambio de clave. Se reutilizan `POST /cp/api/room` y `POST /cp/api/settings`; no hay un alta paralela ni otra operación de renombre. El navegador vuelve a pedir credenciales en la solicitud siguiente al cambio de clave.
 - `GET /cp/api/state` publica `cameras`: capacidad del master, no conectividad de una cámara. PC la admite; ESP32 muestra la explicación al abrir Cámara por menú o enlace directo. La ausencia de capacidad no borra cámaras guardadas.
 - Sólo PC: `POST /cp/api/cameras/probe` recibe `{"host":"192.168.1.40","port":8080}` y comprueba `GET http://host:port/`. Valida host y puerto 1–65535; responde 400 si no sirven, 503 si no conecta, 504 por timeout, 422 si no recibe HTTP 200 con marcadores JPEG de inicio y fin, o 200 `{"ok":true}`. La sonda tiene plazo total de 5 s y no crea configuración, fotos ni ficha. El alta web espera su éxito antes de guardar la lista por `POST /cp/api/cameras`. Cambiar dirección después de una falla obliga a probar de nuevo.
 - El transporte existente es HTTP a `/`, puerto 8080 por defecto: no implementa TLS, RTSP ni rutas personalizadas. Pegar una URL en la web toma host y puerto; no promete usar la ruta pegada. La comprobación de marcadores identifica el formato esperado; no es una decodificación completa de imagen.
@@ -103,10 +103,10 @@ sólo lo propio: el armado de las pantallas del master (con 48 px de área táct
 
 ## La portada y la muestra viva
 
-`node tools/sitio.mjs` arma en `.build/sitio/` la portada del proyecto (`sitio/inicio.html`, con el cuarto del
+`node tools/sitio.mjs` arma en `.build/sitio/` la portada del proyecto (`sitio/inicio.html`, con la sala del
 hero de `sitio/cuarto.mjs` y los dibujos de los nodos de `sitio/figuras/`), las guías de los nodos y `master.html`: la web del master con un master falso adelante que contesta `/cp/api`
 sin red. Lo que casi no cambia sale de `sitio/simu/grabado.json`, lo que contestó el master del simulador a su web; lo
-vivo sale de un cuarto simulado en el navegador (`sitio/simu/cuarto.js`), con los mismos controladores que
+vivo sale de una sala simulada en el navegador (`sitio/simu/cuarto.js`), con los mismos controladores que
 `cp_core` y una física inventada para que cada causa muestre su efecto en un par de minutos. `node sim/sitio_test.mjs`
 lo prueba en Chromium (la CI también); si cambia lo que contesta la API, falla, y se vuelve a grabar con
 `node tools/sitio_grabar.mjs` (antes: `bash sim/build.sh`). `.github/workflows/pages.yml` lo publica en GitHub Pages

@@ -14,7 +14,7 @@
       estado.aire = {...estado.aire, enabled: true, mode: "phase", idle: "", output: "aire/aire", device: "aire", setpoint: 26, target: 27, temp: 28,
         emergency: false, alarm: false, door_open: false, equipment: {device: "aire", assistant: true, configured: true}};
       estado.shortcut = {active: false};
-      const shortcuts = [...atajosDePrueba().map((a) => ({...a, actions: []})), {id: "columna-atajo", name: "Ventilar todo el cuarto antes de entrar", minutes: 15, actions: [], icon: "aire"}];
+      const shortcuts = [...atajosDePrueba().map((a) => ({...a, actions: []})), {id: "columna-atajo", name: "Ventilar toda la sala antes de entrar", minutes: 15, actions: [], icon: "aire"}];
       const tasks = ["Regar", "Regar durante el día"].map((name, i) => ({id: "columna-tarea-" + i, name, path: "irrigate", body: {zone: 1, seconds: 30}}));
       let alerta = false;
       w.fetch = (u, o) => {

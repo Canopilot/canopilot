@@ -1,4 +1,4 @@
-// Aviso de temperatura del cuarto (Ajustes, Avisos): alta y baja, en 0 de fábrica (no avisan).
+// Aviso de temperatura de la sala (Ajustes, Avisos): alta y baja, en 0 de fábrica (no avisan).
 // Mira todos los sensores de temperatura, avisa con el peor y se cierra con «Volvió» medio grado adentro del límite.
 #include <string>
 

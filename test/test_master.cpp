@@ -294,7 +294,7 @@ TEST_CASE("vistas del gráfico: el master las guarda para todos los dispositivos
   Master rebooted(&store, nullptr, nullptr);
   rebooted.begin();
   CHECK_EQ(parse(rebooted.api("GET", "/cp/api/views", "", "", at(10, 0), 0).body)["views"][1]["nombre"].as<std::string>(), std::string("Fija"));
-  // Una preferencia de pantalla no es configuración del cuarto: ni respaldo ni evento de cambio.
+  // Una preferencia de pantalla no es configuración de la sala: ni respaldo ni evento de cambio.
   CHECK(parse(master.api("GET", "/cp/api/backup", "", "", at(10, 0), 0).body)["config"]["views"].isUnbound());
 
   const auto before = master.api("GET", "/cp/api/views", "", "", at(10, 0), 0).body;
@@ -791,7 +791,7 @@ TEST_CASE("drivers: un canal Shelly con sufijo no decimal no genera una orden") 
   CHECK(!gw.build_command(sw, request));
 }
 
-TEST_CASE("drivers: estados que llegan de ESPHome, Shelly y Tasmota entran al cuarto") {
+TEST_CASE("drivers: estados que llegan de ESPHome, Shelly y Tasmota entran a la sala") {
   cptest::FakeIo io;
   Room room(&io, nullptr, nullptr);
   DeviceRegistry reg;
@@ -820,7 +820,7 @@ TEST_CASE("drivers: estados que llegan de ESPHome, Shelly y Tasmota entran al cu
   CHECK_NEAR(v, 11.679, 1e-3);
   CHECK(room.signals().get("tasmota1/temp", 1000, v));
   CHECK_NEAR(v, 25.0, 1e-3);  // 77 °F
-  // La entidad sin atar se ve para el alta, pero no entra al cuarto.
+  // La entidad sin atar se ve para el alta, pero no entra a la sala.
   const Device *clima = reg.find("clima1");
   bool seen = false;
   for (const auto &e : clima->seen_entities)

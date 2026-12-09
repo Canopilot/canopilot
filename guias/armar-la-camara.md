@@ -20,7 +20,7 @@ Las capturas requieren el **master en PC**. En el master ESP32, la ruta Cámara 
 - Para la alimentación: cable de cobre de 0,5 mm² por polo y un capacitor de 1000 µF
   ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)); Dupont hembra para el banco, y para la caja, lo que elijas en
   [14 · Unir cables](../aprender/14-unir-cables.md).
-- Una caja para el cuarto, con la lente libre ([Montaje](montaje-cuarto-humedo.md#los-nodos-en-el-cuarto)).
+- Una caja para la sala, con la lente libre ([Montaje](montaje-sala-humeda.md#los-nodos-en-la-sala)).
 
 Las herramientas, en [Herramientas](herramientas.md).
 
@@ -65,7 +65,7 @@ Cada etapa termina con una prueba que se mide. **Si no da, no pasás a la siguie
   ([Cámara](../Nodos/Camara/README.md)).
 - **Prueba:**
   - **Sacar foto** muestra la foto en la web.
-  - Desenchufá la cámara: la web dice que está sin conexión y el resto del cuarto sigue igual
+  - Desenchufá la cámara: la web dice que está sin conexión y el resto de la sala sigue igual
     ([Cámara › Qué pasa ante fallas](../Nodos/Camara/README.md#qué-pasa-ante-fallas)).
 
 ## 3. Fotos de control
@@ -83,5 +83,5 @@ Una carpeta para la Cámara, con las fotos nombradas por etapa (por ejemplo `E2-
 
 - [Cámara](../Nodos/Camara/README.md): placas, pines y lo pendiente.
 - [Dónde va cada sensor](donde-va-cada-sensor.md#cámara).
-- [Montaje en un cuarto húmedo](montaje-cuarto-humedo.md).
+- [Montaje en una sala húmeda](montaje-sala-humeda.md).
 - [Todas las guías](README.md).

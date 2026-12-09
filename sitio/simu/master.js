@@ -1,9 +1,9 @@
 // Master falso de la muestra (sitio/): contesta /cp/api como el master real, sin red. Lo que casi no cambia sale de
 // GRABADO (lo que contestó el master del simulador a su web, tools/sitio_grabar.mjs); lo vivo (estado, historial,
-// controladores, equipos) sale del cuarto simulado (cuarto.js). Las órdenes y los cambios de configuración se aplican
-// al cuarto y a la grabación en memoria: nada se guarda, y al recargar vuelve a empezar.
+// controladores, equipos) sale de la sala simulada (cuarto.js). Las órdenes y los cambios de configuración se aplican
+// a la sala y a la grabación en memoria: nada se guarda, y al recargar vuelve a empezar.
 // Va antes que la web del master (tools/sitio.mjs lo pone al principio del <head>), así la web usa este fetch. Si la
-// página está adentro de la portada, le cuenta cada segundo del cuarto y recibe sus órdenes por postMessage.
+// página está adentro de la portada, le cuenta cada segundo de la sala y recibe sus órdenes por postMessage.
 (() => {
 'use strict';
 const G = structuredClone(GRABADO.get);
@@ -28,7 +28,7 @@ const corrimiento = Math.round((new Date(fecha(Date.now()) + 'T12:00').getTime()
 // Las luces prendieron hace unas horas: la muestra se ve de día a cualquier hora (todas las fases prenden a la misma hora).
 const prenden = dos((new Date().getHours() + 19) % 24) + ':00';
 for (const p of G.phases.phases) p.lights_on = prenden;
-// Como la tendría armada alguien: «Estoy en el cuarto» con la mano y, en Estado, las luces y el deshumidificador a la
+// Como la tendría armada alguien: «Estoy en la sala» con la mano y, en Estado, las luces y el deshumidificador a la
 // vista (las demás, en «Más salidas»).
 for (const a of G.shortcuts.shortcuts) if (a.id === 'presencia') a.icon ??= 'mano';
 G.views.pantalla.salidas ??= ['potencia/luces', 'potencia/deshumidificador'];
@@ -40,8 +40,8 @@ const cuarto = Cuarto.crear({salidas, controladores: G.controllers, fases: G.pha
 const reconfigurar = () => cuarto.configurar({controladores: G.controllers.controllers, fases: G.phases,
   programas: G['irrigation/programs'].zones, primeS: G.room.prime_s, atajos: G.shortcuts.shortcuts});
 const ahoraS = () => Math.floor(cuarto.t / 1000);
-// Lo que se provoca desde la portada se ve en segundos: el cuarto corre a ×RAPIDO hasta que se ve qué hizo el master
-// (minutos de cuarto medidos en cada orden) y después vuelve a tiempo real. Su reloj queda adelantado lo que se aceleró.
+// Lo que se provoca desde la portada se ve en segundos: la sala corre a ×RAPIDO hasta que se ve qué hizo el master
+// (minutos de sala medidos en cada orden) y después vuelve a tiempo real. Su reloj queda adelantado lo que se aceleró.
 const RAPIDO = 10;
 let adelanto = 0, rapidoHasta = 0, ultimoReal = Date.now();
 const ahora = () => {
@@ -151,7 +151,7 @@ function estado() {
 }
 
 // ----------------------------------------------------------------------------------------------- GET /history
-// Lo que guarda el cuarto por minuto se reparte en los baldes que pide el gráfico, con las mismas estadísticas que
+// Lo que guarda la sala por minuto se reparte en los baldes que pide el gráfico, con las mismas estadísticas que
 // master_historial.cpp: [inicio, promedio, mín, máx, n, muestras, cobertura, peso, derivadas].
 const CORRIDO = {'clima1/sht4x_44/temp': 0.165, 'clima2/sht4x_44/temp': -0.165, 'clima1/sht4x_44/rh': -0.85, 'clima2/sht4x_44/rh': 0.85};
 function deMinuto(clave, m) {
@@ -356,7 +356,7 @@ window.fetch = async (entrada, opciones = {}) => {
 };
 
 // --------------------------------------------------------------------------------------------- la portada
-// Cada segundo nuevo del cuarto va a la portada (si la hay) con un resumen de lo que mira cada controlador.
+// Cada segundo nuevo de la sala va a la portada (si la hay) con un resumen de lo que mira cada controlador.
 const padre = window.parent !== window ? window.parent : null;
 const aPadre = (m) => padre && padre.postMessage({fuente: 'cp-muestra', ...m}, '*');
 const resumen = () => ({
@@ -394,7 +394,7 @@ window.addEventListener('message', (e) => {
     if (prender) acelerar(3);
   }
 });
-// master.html suelto (sin la portada): un panel chico para mover el aire del cuarto y ver qué hace el master. Lo usan
+// master.html suelto (sin la portada): un panel chico para mover el aire de la sala y ver qué hace el master. Lo usan
 // los recorridos de guias/ («Probalo antes de comprar»). En el idioma de la web: cp-web:idioma o el del navegador.
 if (!padre) {
   let en = false;
@@ -403,7 +403,7 @@ if (!padre) {
     const panel = document.createElement('div');
     panel.id = 'simulador';
     panel.setAttribute('role', 'group');
-    panel.setAttribute('aria-label', en ? 'Simulated room' : 'Cuarto simulado');
+    panel.setAttribute('aria-label', en ? 'Simulated room' : 'Sala simulada');
     panel.style.cssText = 'position:fixed;right:8px;bottom:calc(env(safe-area-inset-bottom) + 76px);z-index:60;display:flex;' +
       'flex-wrap:wrap;gap:4px;align-items:center;max-width:150px;padding:4px 6px;border:1px solid var(--line, #888);' +
       'border-radius:10px;background:var(--surface, #fff);font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.25)';

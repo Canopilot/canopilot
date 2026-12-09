@@ -3,7 +3,7 @@
 # Nodo Clima
 
 **Qué te deja hacer:** ver la temperatura y la humedad a la altura de las plantas, con avisos al celular; con la
-Potencia, controlar la humedad y la temperatura; con un BH1750, que el master sepa si las luces están prendidas. El CO₂ del cuarto con alarma está compilado.
+Potencia, controlar la humedad y la temperatura; con un BH1750, que el master sepa si las luces están prendidas. El CO₂ de la sala con alarma está compilado.
 Recorridos: [Ver temperatura y humedad](../../guias/recorrido-clima-y-avisos.md),
 [Controlar la humedad](../../guias/recorrido-humedad.md) y [Controlar la temperatura](../../guias/recorrido-temperatura.md).
 
@@ -80,7 +80,7 @@ Ejemplos de claves en el master: `clima1/sht3x_45/temp`, `clima1/sht3x_45/rh`, `
   lectura vence a los 180 s y queda sin dato. Se retira desde Equipos si la baja es definitiva.
 - **Nodo sin energía o colgado:** todas sus lecturas vencen en el master a los 180 s.
 - **Cooler parado:** **no hay aviso** (2 cables, sin tacómetro). El SHT empieza a medir el calor del ESP32 y se ve
-  como "el cuarto subió 1-2 °C". Se detecta comparando contra los otros Clima. Un cooler de buje con eje vertical y
+  como "la sala subió 1-2 °C". Se detecta comparando contra los otros Clima. Un cooler de buje con eje vertical y
   24/7 dura 1-2 años.
 - **Riel bajo:** `Riel 5V` lo muestra. Bajo ~4,3 V el regulador del devkit deja de regular (ver
   [PINOUT.md](PINOUT.md#consumo)).
@@ -126,10 +126,10 @@ claves). **Los binarios llevan las credenciales de la instalación: no publicarl
 
 ## Alta en Canopilot
 
-1. Encender el nodo y esperar la WiFi. En Equipos, confirmar `cp-clima-...` y darle cuarto y nombre corto (`clima1`).
+1. Encender el nodo y esperar la WiFi. En Equipos, confirmar `cp-clima-...` y darle sala y nombre corto (`clima1`).
 2. El master agrega solo las señales observadas, también las de sensores agregados después. No asigna roles ni cambia
    fuentes de control.
-3. Qué señal usa cada controlador lo decide el cuarto; las demás quedan como datos.
+3. Qué señal usa cada controlador lo decide la sala; las demás quedan como datos.
 
 Hace falta el master con el soporte de Clima: flashear el nodo no lo actualiza. Con un master anterior, las
 entidades se vinculan a mano. Si un vínculo usa nombres de recetas anteriores,

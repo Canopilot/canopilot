@@ -1,4 +1,4 @@
-// Guardián del CO2 (co2_guard.h) en un cuarto simulado: cada falla se reproduce con un modelo simple del aire.
+// Guardián del CO2 (co2_guard.h) en una sala simulada: cada falla se reproduce con un modelo simple del aire.
 // Escala de la instalación de referencia: 42 m³ y un regulador de 2 L/min = 0,8 ppm/s con la válvula abierta.
 // Todos los bloqueos se sueltan solos cuando la causa desaparece.
 #include <ArduinoJson.h>
@@ -36,7 +36,7 @@ RoomConfig guard_room(uint32_t pulse_ms) {
   return c;
 }
 
-// El aire del cuarto y lo que puede salir mal.
+// El aire de la sala y lo que puede salir mal.
 struct Air {
   double ppm{800.0};
   double flow{0.8};  // ppm/s con la válvula abierta
@@ -108,7 +108,7 @@ struct GuardSim {
 
 }  // namespace
 
-TEST_CASE("guardián CO2: un cuarto que anda bien no bloquea ni avisa en 3 h") {
+TEST_CASE("guardián CO2: una sala que anda bien no bloquea ni avisa en 3 h") {
   GuardSim g;
   g.air.noise = 3.0;
   g.run(13 * H);
@@ -146,10 +146,10 @@ TEST_CASE("guardián CO2: con la válvula pegada bloquea en minutos y se suelta 
   CHECK(g.valve_ons_between(released, g.sim.s) > 0);  // vuelve a dosificar
 }
 
-TEST_CASE("guardián CO2: una persona respirando en el cuarto no bloquea") {
+TEST_CASE("guardián CO2: una persona respirando en la sala no bloquea") {
   GuardSim g;
   g.air.ppm = 1250.0;  // sobre el objetivo: la válvula no pulsa
-  g.air.person = 0.17;  // ~10 ppm/min: una persona cerca del sensor en un cuarto chico
+  g.air.person = 0.17;  // ~10 ppm/min: una persona cerca del sensor en una sala chica
   g.run(10 * H + 25 * M);
   CHECK(!g.guard().has(Co2Block::RISES_CLOSED));
 }
@@ -327,7 +327,7 @@ TEST_CASE("guardián CO2: tras una caída por la puerta, la subida con los pulso
   GuardSim g;
   g.run(11 * H);
   CHECK(!g.guard().weak());
-  g.air.leak = 0.003;  // puerta abierta: el cuarto se vacía hacia afuera aunque siga pulsando
+  g.air.leak = 0.003;  // puerta abierta: la sala se vacía hacia afuera aunque siga pulsando
   g.run(11 * H + 45 * M);
   CHECK(g.air.ppm < 700.0);
   g.air.leak = 0.00005;  // se cerró: los pulsos vuelven a subirlo
@@ -398,7 +398,7 @@ TEST_CASE("guardián CO2: la ventana no sube se reinicia sin lectura de CO2") {
   comprobar_ventana_no_sube(WeakPause::CO2_UNKNOWN);
 }
 
-TEST_CASE("guardián CO2: con pulsos chicos, un cuarto que pierde y ruido, no bloquea nada") {
+TEST_CASE("guardián CO2: con pulsos chicos, una sala que pierde y ruido, no bloquea nada") {
   GuardSim g(5000);  // pulso de fábrica: ~4 ppm por pulso, menos que el ruido
   g.air.leak = 0.0002;
   g.air.noise = 3.0;
@@ -495,7 +495,7 @@ namespace {
 constexpr uint32_t kPuertaT0 = 1000000U;  // ms de arranque: lejos de cero
 constexpr uint32_t kPuertaMinuto = 60000U;
 
-// Un cuarto con válvula de gas y una puerta. El CO2 llega una sola vez: después sólo corren ticks, así que un bloqueo
+// Una sala con válvula de gas y una puerta. El CO2 llega una sola vez: después sólo corren ticks, así que un bloqueo
 // de puerta sale del tiempo y no de un evento nuevo.
 void cuarto_con_puerta(Master &m) {
   RoomConfig cfg;
@@ -505,7 +505,7 @@ void cuarto_con_puerta(Master &m) {
   m.room().on_sensor("gas/co2", 800.0f, kPuertaT0, at(10, 0));
 }
 
-// Corre el cuarto cada 10 s, sólo con ticks, desde `desde` hasta `hasta` (ms).
+// Corre la sala cada 10 s, sólo con ticks, desde `desde` hasta `hasta` (ms).
 void correr_sin_eventos(Master &m, uint32_t desde, uint32_t hasta) {
   for (uint32_t ms = desde; ms <= hasta; ms += 10000U) m.room().tick(at(10, 0), ms);
 }

@@ -11,7 +11,7 @@ Tampoco de entrada. [Aprender](aprender/README.md) arranca de cero, en dieciséi
 para cada nodo.
 
 **¿Puedo probarlo sin comprar nada?**
-Sí. La portada trae la web del master manejando un cuarto simulado, y el simulador también corre en tu PC
+Sí. La portada trae la web del master manejando una sala simulada, y el simulador también corre en tu PC
 ([README › Probalo sin hardware](README.md#probalo-sin-hardware)).
 
 **¿Cuánto sale?**
@@ -23,7 +23,7 @@ Sí: todo es local, sin nube. Internet se usa sólo para los avisos por Telegram
 ([SISTEMA §5.10](docs/SISTEMA.md#510-alertas)).
 
 **¿Necesito una PC prendida todo el tiempo?**
-El master, el que decide por el cuarto, es una PC con Windows o una Raspberry Pi siempre prendidas, o un ESP32-S3 (todavía sin probar en placa)
+El master, el que decide por la sala, es una PC con Windows o una Raspberry Pi siempre prendidas, o un ESP32-S3 (todavía sin probar en placa)
 ([README › Cómo está armado](README.md#cómo-está-armado)).
 
 **¿Qué pasa si se cae el master?**
@@ -56,7 +56,7 @@ Sólo si armás la Potencia o el Riego con cargas de 220 V. Si nunca cableaste 2
 ([Armar el tablero](guias/armar-el-tablero.md), [00 · Seguridad](aprender/00-seguridad.md)).
 
 **¿Es seguro con CO₂?**
-Canopilot no es un dispositivo de seguridad. Con inyección de CO₂ y gente entrando al cuarto hace falta una alarma de
+Canopilot no es un dispositivo de seguridad. Con inyección de CO₂ y gente entrando a la sala hace falta una alarma de
 CO₂ independiente, que corte la válvula sola ([README › Seguridad](README.md#seguridad),
 [La alarma de CO₂](guias/alarma-co2.md)).
 

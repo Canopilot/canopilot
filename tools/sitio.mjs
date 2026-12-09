@@ -1,5 +1,5 @@
 // Arma la portada de Canopilot con su muestra viva en .build/sitio/, lo que publica GitHub Pages:
-//   index.html      la portada: sitio/inicio.html con el cuarto del hero (sitio/cuarto.mjs, dibujado con tools/anatomy) y
+//   index.html      la portada: sitio/inicio.html con la sala del hero (sitio/cuarto.mjs, dibujado con tools/anatomy) y
 //                   sitio/objetivos.json (lo que pide cada objetivo de «¿Qué querés lograr?» y las placas de Grabar)
 //   fuentes/, figuras/   las tipografías de la portada (sitio/fuentes, OFL) y los dibujos de los nodos (sitio/figuras)
 //   master.html     la web del master (web/index.html) con el master falso adelante: sitio/simu/grabado.json, cuarto.js

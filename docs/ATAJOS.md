@@ -3,7 +3,7 @@
 # Atajos — botones configurables que fuerzan salidas por un rato
 
 Un atajo es un botón de la portada que fuerza un grupo de salidas por un rato y después devuelve el control a
-la automatización. De fábrica vienen **Estoy en el cuarto** y **Fumigar**; se pueden tener hasta 4.
+la automatización. De fábrica vienen **Estoy en la sala** y **Fumigar**; se pueden tener hasta 4.
 
 ## Qué ve el usuario
 
@@ -16,7 +16,7 @@ la automatización. De fábrica vienen **Estoy en el cuarto** y **Fumigar**; se 
 
 ## Destinos y acciones
 
-Un destino es un rol del cuarto (todas sus salidas) o uno de dos grupos:
+Un destino es un rol de la sala (todas sus salidas) o uno de dos grupos:
 
 | Destino | Acciones posibles |
 |---|---|
@@ -25,14 +25,14 @@ Un destino es un rol del cuarto (todas sus salidas) o uno de dos grupos:
 | `luz` | apagar · luz al X % (1-100, sólo si alguna salida `luz` es una `light` con la tilde Regulable) |
 | `extractor`, `ventilador`, `deshumidificador`, `humidificador`, `calefactor` | apagar · prender |
 
-La web ofrece todos los destinos; los que todavía no tienen salidas en el cuarto van en el grupo "Sin salidas
+La web ofrece todos los destinos; los que todavía no tienen salidas en la sala van en el grupo "Sin salidas
 todavía" y se guardan igual: así se configuran antes de tener los equipos. **Nunca prender CO₂ ni riego desde un atajo.**
 La restricción se aplica a la salida física: tampoco se fuerza `on` por otro destino que alcance esa
 salida, ni por la base de `ventilador`. Incluye la bomba y válvula conservadas por un riego en curso.
 Una acción `level` se puede guardar sin luz regulable: se conserva y no hace nada hasta que exista.
 
 De fábrica (si la config no trae `shortcuts`):
-- `presencia` · "Estoy en el cuarto" · 15 min · co2 apagar.
+- `presencia` · "Estoy en la sala" · 15 min · co2 apagar.
 - `fumigar` · "Fumigar" · 30 min · co2, extractor, ventilador y luz: apagar.
 
 ## Cómo actúa

@@ -54,11 +54,11 @@ post time "{\"epoch\":$(date +%s)}" > /dev/null
 post devices/add "{\"id\":\"p\",\"driver\":\"esphome\",\"host\":\"127.0.0.1\",\"port\":$DEV}" > /dev/null
 post devices/add "{\"id\":\"c\",\"driver\":\"esphome\",\"host\":\"127.0.0.1\",\"port\":$((DEV+1))}" > /dev/null
 settled
-# La válvula (rol co2_valvula) pide un sensor de CO2 en el cuarto: una lectura <punto>/co2.
+# La válvula (rol co2_valvula) pide un sensor de CO2 en la sala: una lectura <punto>/co2.
 post devices/confirm '{"id":"c","kind":"clima","links":[{"entity":"sensor/CO2 clima_scd4x_62","key":"c/scd4x_62/co2"}]}' > /dev/null
 post devices/confirm '{"id":"p","kind":"potencia","links":[{"entity":"switch/Valvula CO2","key":"p/co2","role":"co2_valvula"}]}' > /dev/null
 settled
-post shortcuts '{"shortcuts":[{"id":"presencia","name":"Estoy en el cuarto","minutes":5,"actions":[{"target":"co2","do":"off"}]}]}' > /dev/null
+post shortcuts '{"shortcuts":[{"id":"presencia","name":"Estoy en la sala","minutes":5,"actions":[{"target":"co2","do":"off"}]}]}' > /dev/null
 post shortcut '{"id":"presencia"}' > /dev/null
 shortcut_is 's.active === true'
 [ "$(status manual '{"output":"p/co2","on":true,"minutes":1}')" = 409 ]

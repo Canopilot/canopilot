@@ -132,7 +132,7 @@ await test("riego: con foco en Cantidad el equipo que vuelve mudo bloquea sin pi
       const cant = campo(ahora, "Cantidad");
       assert(cant, "falta Cantidad");
       cant.focus();
-      await escribir(cant, "3");  // dentro del máximo de la zona del cuarto (300 s): 7 min ya lo bloquea el tope
+      await escribir(cant, "3");  // dentro del máximo de la zona de la sala (300 s): 7 min ya lo bloquea el tope
       assert(!($("button.regar-ya", ahora) || {}).disabled, "Regar arranco bloqueado");
       fx.devices.silent = ["riego"];
       await until(() => {

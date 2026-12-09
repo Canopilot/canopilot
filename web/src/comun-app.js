@@ -490,7 +490,7 @@ function go() {
   $("#app").dataset.pantalla = name;
   pintarReloj();
   pintarAtajos(name);
-  // El nombre del cuarto va en la cabecera de todas las pantallas, no sólo en Estado.
+  // El nombre de la sala va en la cabecera de todas las pantallas, no sólo en Estado.
   if (!$("#titulo").textContent) api("state").then((s) => { $("#titulo").textContent = s.room; pintarFrescura(); }).catch(() => {});
   pintarMenu(name);
   clearInterval(timer);

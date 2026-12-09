@@ -1,4 +1,4 @@
-[Español](montaje-cuarto-humedo.md) · **English**
+[Español](montaje-sala-humeda.md) · **English**
 
 # Mounting in a humid room
 

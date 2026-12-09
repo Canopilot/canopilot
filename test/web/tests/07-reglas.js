@@ -138,12 +138,12 @@
     });
   });
 
-  await test("CO2 sin lectura: con lectura o sin CO2 en el cuarto no hay aviso", async () => {
+  await test("CO2 sin lectura: con lectura o sin CO2 en la sala no hay aviso", async () => {
     await sinLecturaCo2((fx) => fx.controllers.push(co2Vivo()), (m, avisos) => assert(m && !avisos.some((t) => t.includes(TXT_SIN_LECTURA_CO2)), "con lectura: " + JSON.stringify(avisos)));
     await sinLecturaCo2(() => {}, (m, avisos) => assert(!m && !avisos.some((t) => t.includes(TXT_SIN_LECTURA_CO2)), "sin CO2: " + JSON.stringify(avisos)));
   });
 
-  await test("reglas: el equipo de Hacer es un selector con las salidas del cuarto", async () => {
+  await test("reglas: el equipo de Hacer es un selector con las salidas de la sala", async () => {
     await conReglas([REGLA], async () => {
       await abrir("reglas");
       const equipos = $$("label", reglaCard()).filter((x) => x.firstChild?.textContent === "Equipo").map((x) => x.nextElementSibling);
@@ -160,7 +160,7 @@
 
   await test("reglas: sensores, controladores, fases y reglas también son selectores", async () => {
     await conReglas([REGLA], async () => {
-      // los tests de antes crean y borran virtuales y renombran equipos: que el cuarto vuelva a publicar
+      // los tests de antes crean y borran virtuales y renombran equipos: que la sala vuelva a publicar
       for (let i = 0; i < 100; i++) { const k = (await get("state")).sensors.map((x) => x.key); if (["clima/temp", "clima/rh"].every((x) => k.includes(x))) break; await sleep(100); }
       await abrir("reglas");
       const c = reglaCard();
@@ -431,7 +431,7 @@
     });
   });
 
-  await test("avisos: la regla de ejemplo del cuarto avisa de verdad (calor → notify con el valor)", async () => {
+  await test("avisos: la regla de ejemplo de la sala avisa de verdad (calor → notify con el valor)", async () => {
     const r = (await get("rules")).rules.find((x) => x.id === "aviso_calor");
     assert(r && r.when.kind === "sensor" && r.when.key === "clima/temp" && r.do.length === 1 && r.do[0].kind === "notify" && /\{clima\/temp\}/.test(r.do[0].text),
       "aviso_calor: " + JSON.stringify(r));
@@ -563,7 +563,7 @@
     }));
   });
 
-  // Estos helpers prueban climate legado; el cuarto de aire dedicado publica switch/number.
+  // Estos helpers prueban climate legado; la sala de aire dedicado publica switch/number.
   const aireClimateManualParaTest = (fx) => {
     let salida = fx.outputs.find((o) => o.key === "potencia/aire");
     if (!salida) {

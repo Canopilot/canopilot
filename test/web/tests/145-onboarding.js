@@ -5,7 +5,7 @@ const salida145 = (key, verificada) => ({key, on: true, observed: verificada, ma
   command: {cause: "prueba"}, effective_command: {on: true}});
 const enlace145 = (n, rol) => ({entity: "switch/Salida " + n, key: "g145-pot/salida_" + n, role: rol});
 
-// Un cuarto con Clima vigente y dos salidas asignadas (extractor y ventilador). fn(datos, potencia) los modifica entre visitas.
+// Una sala con Clima vigente y dos salidas asignadas (extractor y ventilador). fn(datos, potencia) los modifica entre visitas.
 const cuarto145 = async (room, fn) => {
   const state = await get("state");
   Object.assign(state, {room, sensors: [{key: "g145-clima/sht3x_44/temp", value: 24, age_s: 0}], outputs: [], controllers: [],

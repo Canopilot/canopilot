@@ -106,13 +106,13 @@ test('Estado, selectores y Gráficos comparten los rótulos de equipo y virtual'
 test('las mediciones de terceros tienen nombre aunque su clave sea arbitraria', () => {
   context.terceros = [{id: 'tasmota', driver: 'tasmota', links: [
     {entity: 'SHT3X.Temperature', key: 'tasmota/t'},
-    {entity: 'SHT3X.Humidity', key: 'tasmota/h', label: 'HR del cuarto'}
+    {entity: 'SHT3X.Humidity', key: 'tasmota/h', label: 'HR de la sala'}
   ]}, {id: 'shelly', driver: 'shelly', links: [
     {entity: 'switch:0/apower', key: 'shelly/consumo'},
     {entity: 'switch:0/energy', key: 'shelly/energía'}
   ]}];
   assert.equal(vm.runInContext('nombreMedicion("tasmota/t", terceros)', context), 'Temperatura');
-  assert.equal(vm.runInContext('nombreMedicion("tasmota/h", terceros)', context), 'HR del cuarto');
+  assert.equal(vm.runInContext('nombreMedicion("tasmota/h", terceros)', context), 'HR de la sala');
   assert.equal(vm.runInContext('nombreMedicion("shelly/consumo", terceros)', context), 'Potencia');
   assert.equal(vm.runInContext('nombreMedicion("shelly/energía", terceros)', context), 'Energía');
 });

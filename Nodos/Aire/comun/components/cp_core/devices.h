@@ -35,10 +35,10 @@ bool driver_from_string(const std::string &text, DriverKind &out);
 
 enum class CompressorGuard : uint8_t { NONE, FLOOR, LEGACY };
 
-// Una entidad del equipo atada a algo del cuarto.
+// Una entidad del equipo atada a algo de la sala.
 // entity: ESPHome "switch/Bomba" o "sensor/Temperatura"; Shelly "switch:0", "switch:0/apower",
 //         "switch:0/energy"; Tasmota "POWER1" o la clave de sensor "SHT3X.Temperature".
-// key:    "<dispositivo>/<nombre>" para el cuarto: salida ("riego1/bomba") o señal ("clima1/temp").
+// key:    "<dispositivo>/<nombre>" para la sala: salida ("riego1/bomba") o señal ("clima1/temp").
 // role:   rol de la salida para controladores y riego ("deshumidificador", "bomba", "zona1"), o vacío.
 // apagar_sin_dueno: false deja una salida observada ON sin dueño como está. Lámparas (alimentación,
 // sin rol) lo lleva en false; el resto, en true.
@@ -205,7 +205,7 @@ class DeviceRegistry {
   // new_id/label: el nombre por tipo de un alta sin nombre escrito; vacío o tomado, queda el del alta.
   void promote_probe(const std::string &id, const std::string &new_id = {}, const std::string &label = {});
 
-  // El usuario confirma: cuarto, qué es y qué es cada entidad. false si el id no existe o el
+  // El usuario confirma: sala, qué es y qué es cada entidad. false si el id no existe o el
   // nuevo id ya lo usa otro dispositivo.
   bool confirm(const std::string &id, const std::string &new_id, const std::string &room, const std::string &kind,
                const std::vector<EntityLink> &links);
@@ -248,7 +248,7 @@ class DeviceRegistry {
   // Link de una entidad de un dispositivo confirmado.
   const EntityLink *link_for_entity(const Device &device, const std::string &entity) const;
 
-  // Roles del cuarto armados con los links confirmados: rol -> claves.
+  // Roles de la sala armadas con los links confirmados: rol -> claves.
   std::vector<std::pair<std::string, std::vector<std::string>>> roles(const std::string &room) const;
 
   void replace_all(std::vector<Device> devices) { this->devices_ = std::move(devices); }

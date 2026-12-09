@@ -92,7 +92,7 @@ CO₂ valve on CH7, which sits between CH6 and CH8: a 220 V valve is preferable.
 meet that rule.
 
 **Where the cables enter:** each cable through its own cable gland
-([Mounting in a humid room](montaje-cuarto-humedo.en.md)). Low-voltage cables (5 V to the nodes, DIM and door) on
+([Mounting in a humid room](montaje-sala-humeda.en.md)). Low-voltage cables (5 V to the nodes, DIM and door) on
 one side, and 220 V cables on the other: a criterion of this guide, so they do not cross when the box is opened.
 
 **Access without disassembly** to the USB and to the BOOT and EN buttons of the devkit
@@ -205,7 +205,7 @@ what the closed box no longer shows.
 
 - [PUESTA-EN-MARCHA §1](../docs/PUESTA-EN-MARCHA.en.md): each bench step.
 - [Power PINOUT](../Nodos/Potencia/PINOUT.en.md) and [Power README](../Nodos/Potencia/README.en.md).
-- [Mounting in a humid room](montaje-cuarto-humedo.en.md).
+- [Mounting in a humid room](montaje-sala-humeda.en.md).
 - [The independent CO₂ alarm](alarma-co2.en.md).
 - [Commissioning checklist](checklist-puesta-en-marcha.en.md).
 - [All guides](README.en.md).

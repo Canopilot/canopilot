@@ -2,7 +2,7 @@
 await test("tareas: la fila dice que apaga y confirma si pasa de un dia", async () => {
   const st = await get("state");
   const key = (st.outputs || []).find((o) => o && o.key && !o.climate)?.key;
-  assert(key, "el cuarto de prueba no publica una salida");
+  assert(key, "la sala de prueba no publica una salida");
   const tarea = {id: "larga", name: "Apagar largo", path: "manual", body: {output: key, on: false, minutes: 9999}};
   const posts = [];
   const f0 = window.fetch;

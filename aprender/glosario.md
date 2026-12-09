@@ -8,9 +8,9 @@ Las palabras técnicas de las lecciones y las guías, en una línea cada una. El
 - **ADC:** la parte del ESP32 que mide una tensión en un pin. Sirve para ver tendencias, no para medir fino. →
   [02](02-tension-corriente-gnd.md)
 - **Alarma de CO₂ independiente:** un equipo aparte, con su propio sensor, que corta la válvula sin pasar por
-  Canopilot. Con inyección de CO₂ y gente entrando al cuarto, es obligatoria. → [La alarma de CO₂](../guias/alarma-co2.md)
+  Canopilot. Con inyección de CO₂ y gente entrando a la sala, es obligatoria. → [La alarma de CO₂](../guias/alarma-co2.md)
 - **Autocalibración (ASC o ABC):** corrección automática de un sensor de CO₂ que supone que cada tanto ve aire de
-  afuera. En un cuarto de cultivo lo corre, por eso el nodo la apaga. → [11](11-sensores.md)
+  afuera. En una sala de cultivo lo corre, por eso el nodo la apaga. → [11](11-sensores.md)
 - **Banco:** las pruebas en la mesa, antes de instalar. → [PUESTA §1](../docs/PUESTA-EN-MARCHA.md)
 - **Bobina:** el electroimán que mueve el contacto de un relé. → [07](07-reles.md)
 - **BOOT:** el botón del devkit que se aprieta para que arranque en modo descarga y se pueda grabar. →
@@ -55,7 +55,7 @@ Las palabras técnicas de las lecciones y las guías, en una línea cada una. El
 - **Log:** lo que el firmware va contando mientras anda. → [10](10-grabar-y-logs.md)
 - **Lux:** cuánta luz ve el ojo humano. Lo mide el BH1750, y no es la luz que usa la planta. →
   [11](11-sensores.md)
-- **Master:** la PC o el ESP32-S3 que decide por el cuarto: junta los datos y les manda a los nodos. →
+- **Master:** la PC o el ESP32-S3 que decide por la sala: junta los datos y les manda a los nodos. →
   [README](../README.md#cómo-está-armado)
 - **Módulo de relés:** una placa con varios relés, cada uno con su entrada IN. → [07](07-reles.md)
 - **Multímetro (tester):** el aparato que mide tensión, continuidad y resistencia. → [04](04-multimetro.md)
@@ -68,7 +68,7 @@ Las palabras técnicas de las lecciones y las guías, en una línea cada una. El
 - **ppm:** partes por millón. Es cuánto CO₂ hay en el aire: afuera, unas 430 hoy; los sensores lo calibran como
   400. → [11](11-sensores.md)
 - **Prensacables:** la pieza que sella el agujero por donde un cable entra a una caja. →
-  [Montaje en un cuarto húmedo](../guias/montaje-cuarto-humedo.md)
+  [Montaje en una sala húmeda](../guias/montaje-sala-humeda.md)
 - **Pull-up y pull-down:** una resistencia que deja una entrada en alto o en bajo cuando nadie la maneja. →
   [06](06-gpio-pull-ups.md)
 - **Puerto serie (COM):** la conexión por USB entre la PC y la placa. → [10](10-grabar-y-logs.md)

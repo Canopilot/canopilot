@@ -445,7 +445,7 @@
       assert(no, "falta el No de la pregunta");
       await clic(no); await sleep(60);
       assert(enviados.length === 0, "No no manda nada: " + JSON.stringify(enviados));
-      const consejo = "Sacalo afuera o ventilá el cuarto a fondo, esperá que la lectura se quede quieta y volvé a apretar.";
+      const consejo = "Sacalo afuera o ventilá la sala a fondo, esperá que la lectura se quede quieta y volvé a apretar.";
       assert($$("p", av).some((p) => p.textContent === consejo), "falta el consejo para el No");
       assert(!preguntaAire(av), "la pregunta sigue después de contestar");
     }, [calibrar]);
@@ -487,7 +487,7 @@
       }
       await clic($("[data-revisar]", tarjeta("potencia")));
       assert($("[data-guardar-salidas]", tarjeta("potencia")), "Revisar no mostró Guardar salidas");
-      for (const cb of $$("[data-confirma-conexion]", tarjeta("potencia"))) if (!cb.checked) await clic(cb);  // la válvula de CO₂ del cuarto pide su tilde
+      for (const cb of $$("[data-confirma-conexion]", tarjeta("potencia"))) if (!cb.checked) await clic(cb);  // la válvula de CO₂ de la sala pide su tilde
       await clic($("[data-guardar-salidas]", tarjeta("potencia")));
       await sleep(400);
       // Potencia ya tiene «Salida 1» con deshumidificador: se pide confirmar el rol repetido antes de guardar. El ventilador no repite.
@@ -499,7 +499,7 @@
       await guardarRol("ventilador");
       let d = (await get("devices")).devices.find((x) => x.id === "potencia");
       // El nombre de una salida no se edita en el editor: el label guardado tiene que quedar como estaba.
-      // En el cuarto del sim la Salida 2 arranca libre; si tuviera enlace, su clave y su label se conservan.
+      // En la sala del sim la Salida 2 arranca libre; si tuviera enlace, su clave y su label se conservan.
       const previa = original.find((x) => x.entity === "switch/Salida 2");
       assert(d.links.some((l) => l.entity === "switch/Salida 2" && l.role === "ventilador" && (!previa || (l.key === previa.key && (l.label || "") === previa.label))), "el label o la clave existente cambiaron inesperadamente: " + JSON.stringify(d.links));
       assert(numero(d, "Salida 2 min apagado") === 0, "un rol sin protecciones no tendría que proponer nada");
@@ -967,7 +967,7 @@
     }
   });
 
-  await test("roles admitidos: un binary_sensor del cuarto ofrece Puerta, Falla y Flujo, y el que elegís viaja en el Guardar", async () => {
+  await test("roles admitidos: un binary_sensor de la sala ofrece Puerta, Falla y Flujo, y el que elegís viaja en el Guardar", async () => {
     const f0 = window.fetch, pedidos = [];
     window.fetch = async (u, o) => {
       const ruta = String(u), metodo = o?.method ?? "GET";
@@ -1033,7 +1033,7 @@
         await elegir(s, ops.includes("@sin_funcion") ? "@sin_funcion" : ops.find((v) => v && !v.startsWith("@")));
       }
       await clic($("[data-revisar]", card));
-      for (const cb of $$("[data-confirma-conexion]", card)) if (!cb.checked) await clic(cb);  // la válvula de CO₂ del cuarto pide su tilde
+      for (const cb of $$("[data-confirma-conexion]", card)) if (!cb.checked) await clic(cb);  // la válvula de CO₂ de la sala pide su tilde
       await clic($("[data-guardar-salidas]", card));
       await until(() => pedidos.length === 1, "el pedido de devices/confirm");
       const enviado = pedidos[0].links.find((l) => l.entity === "light/Luces dim");
@@ -1078,7 +1078,7 @@
       }
       assert(!$("[data-revisar]", card).disabled, "con todas las filas con rol, Revisar no queda habilitado");
       await clic($("[data-revisar]", card));
-      for (const cb of $$("[data-confirma-conexion]", card)) if (!cb.checked) await clic(cb);  // la válvula de CO₂ del cuarto pide su tilde
+      for (const cb of $$("[data-confirma-conexion]", card)) if (!cb.checked) await clic(cb);  // la válvula de CO₂ de la sala pide su tilde
       await clic($("[data-guardar-salidas]", card));
       await until(() => pedidos.length === 1, "el pedido de devices/confirm");
       const de = (e) => pedidos[0].links.find((l) => l.entity === e);
@@ -1622,8 +1622,8 @@
     };
     try {
       await abrir("ajustes");
-      const cardCuarto = tarjeta("Cuarto"), nombreCuarto = campo(cardCuarto, "Nombre");
-      assert(cardCuarto && nombreCuarto, "no se encontró el editor de Cuarto");
+      const cardCuarto = tarjeta("Sala"), nombreCuarto = campo(cardCuarto, "Nombre");
+      assert(cardCuarto && nombreCuarto, "no se encontró el editor de Sala");
       $$(".toast").forEach((t) => t.remove());
       avisoViejo = h("div", {class: "toast"}, "Guardado");
       document.body.append(avisoViejo);
@@ -1631,11 +1631,11 @@
       assert(avisosPrevios.size === 1, "el control debe partir de un único toast DOM anterior");
       await escribir(nombreCuarto, nombreCuarto.value + "_ack_viejo");
       guardarPantalla().click();
-      await until(() => liberarCuarto, "POST de Cuarto retenido");
+      await until(() => liberarCuarto, "POST de Sala retenido");
       location.hash = "#dispositivos"; await sleep(120);
       const salidaCuarto = $(".aviso-salida");
       assert(location.hash === "#ajustes" && salidaCuarto && /Hay cambios sin guardar en Ajustes/.test(salidaCuarto.innerText),
-        "la edición de Cuarto no pidió confirmación de salida");
+        "la edición de Sala no pidió confirmación de salida");
       await clic($$("button", salidaCuarto).find((b) => b.textContent === "Descartar y salir"));
       await until(() => $("#app").dataset.pantalla === "dispositivos" && tarjeta("clima-vuelo"), "pantalla Equipos");
       const cardEquipo = tarjeta("clima-vuelo"), nombreEquipo = campo(cardEquipo, "Nombre visible");
@@ -1643,10 +1643,10 @@
       assert(!$(".sin-guardar", cardEquipo).hidden, "el borrador B no está dirty antes del ACK viejo");
       avisoViejo.remove();
       liberarCuarto();
-      await until(() => $$(".toast").some((t) => !avisosPrevios.has(t) && t.textContent === "Guardado"), "ACK de Cuarto");
+      await until(() => $$(".toast").some((t) => !avisosPrevios.has(t) && t.textContent === "Guardado"), "ACK de Sala");
       const despues = {dom: nombreEquipo.value, connected: nombreEquipo.isConnected, dirty: !$(".sin-guardar", cardEquipo).hidden};
       assert(despues.connected && despues.dom === "clima-b" && despues.dirty,
-        "el ACK de Cuarto limpió o reemplazó B en Equipos: " + JSON.stringify(despues));
+        "el ACK de Sala limpió o reemplazó B en Equipos: " + JSON.stringify(despues));
       location.hash = "#controladores"; await sleep(120);
       const salidaEquipo = $(".aviso-salida");
       assert(location.hash === "#dispositivos" && salidaEquipo && /Hay cambios sin guardar en Equipos/.test(salidaEquipo.innerText),
@@ -3019,7 +3019,7 @@
     };
     const opcion = (card) => $('[data-salida="switch/Valvula CO2"] option[value="co2_valvula"]', card);
     const motivo = (card) => $('[data-editor-fila="switch/Valvula CO2"]', card).textContent;
-    const falta = /Falta un sensor de CO₂ en el cuarto/;
+    const falta = /Falta un sensor de CO₂ en la sala/;
     let sinSensor, propuesta, confirmado;
     try {
       sinSensor = await abrirGas(contextoSalidas.devices);
@@ -3232,7 +3232,7 @@
 
   await test("alta salidas: alimentacion exige sensor lux confirmado y conserva la previa", async () => {
     const tarjetas = [];
-    const falta = "Falta un sensor de luz en el cuarto";
+    const falta = "Falta un sensor de luz en la sala";
     const casos = [
       [[], false, false],
       [[v10Lux({status: "new"})], false, false],

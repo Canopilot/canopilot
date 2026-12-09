@@ -18,14 +18,14 @@ Lo que hace falta para armar y probar los nodos. Ni precios ni marcas: en cada c
 | **Cable USB de datos** | El primer grabado de cada nodo. | Hay cables que sólo cargan y no pasan datos: son la causa más común de que la PC no vea la placa ([Adafruit](https://learn.adafruit.com/adafruit-metro-m0-express/metro-m0-help)). Usá uno que sepas que pasa datos. |
 | **Termocontraíble** | Aislar empalmes ([14 · Unir cables](../aprender/14-unir-cables.md)). | Varios diámetros. |
 | **Anteojos de seguridad** | Al soldar y al cortar alambre: el estaño salta ([Stony Brook EHS](https://www.stonybrook.edu/ehs/safety-information/Safety-Guide-Soldering-Safety.html)). | — |
-| **Cinta de papel y marcador** | Marcar la térmica del cuarto ([00 · Seguridad](../aprender/00-seguridad.md)) y etiquetar cada nodo y sus conectores ([PINOUT de Clima › Materiales](../Nodos/Clima/PINOUT.md#materiales)). | — |
+| **Cinta de papel y marcador** | Marcar la térmica de la sala ([00 · Seguridad](../aprender/00-seguridad.md)) y etiquetar cada nodo y sus conectores ([PINOUT de Clima › Materiales](../Nodos/Clima/PINOUT.md#materiales)). | — |
 
 ## Para el banco de la Potencia
 
 | Herramienta | Para qué | Qué mirar |
 |---|---|---|
 | **Cables puente** | Puente de IN a GND (§1.0b) y de GPIO26 a GND (§1.5). | Con cocodrilos o Dupont. |
-| **Velador o lámpara común** | Probar la caja de 220 V antes de conectar el deshumidificador ([HARDWARE §6](../docs/HARDWARE.md#6-lo-que-decide-quien-lo-instala-antes-de-energizar)), y encontrar la térmica del cuarto. | — |
+| **Velador o lámpara común** | Probar la caja de 220 V antes de conectar el deshumidificador ([HARDWARE §6](../docs/HARDWARE.md#6-lo-que-decide-quien-lo-instala-antes-de-energizar)), y encontrar la térmica de la sala. | — |
 | **Protoboard** | Armar circuitos de prueba sin soldar. | — |
 | **Cables Dupont macho-macho** | Los cables del armado del [Clima](armar-el-clima.md). | — |
 

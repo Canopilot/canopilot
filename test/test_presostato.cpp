@@ -1,4 +1,4 @@
-// Presostato (CONTRATO): con el flag, el cuarto mantiene la bomba tomada ON y cada riego abre y cierra sólo su
+// Presostato (CONTRATO): con el flag, la sala mantiene la bomba tomada ON y cada riego abre y cierra sólo su
 // válvula. Apagarlo suelta la bomba y el riego vuelve a la secuencia de siempre: válvula, después bomba.
 #include "harness.h"
 #include "room_sim.h"
@@ -64,7 +64,7 @@ TEST_CASE("presostato: flujo que se corta a mitad de riego cierra la válvula, d
   const int64_t off = sim.when("riego1/zona1", false);
   CHECK(off >= 0);
   CHECK(off < start + M);
-  CHECK_EQ(sim.when("riego1/bomba", false), -1);  // la bomba la mantiene el cuarto
+  CHECK_EQ(sim.when("riego1/bomba", false), -1);  // la bomba la mantiene la sala
   bool warned = false;
   for (const auto &t : sim.notifier.texts)
     if (t.find("Sin flujo a mitad de riego (zona 1)") != std::string::npos) warned = true;

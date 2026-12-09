@@ -45,7 +45,7 @@
     // «Configurar salidas» y se enlazan con ?salida, así que la entidad técnica de Editar es un sensor o binary_sensor.
     const deSensor = (d) => (d.links || []).find((l) => /^(sensor|binary_sensor)\//.test(l.entity || ""));
     const dev = [lista.devices.find((d) => d.id === "potencia"), ...lista.devices].find((d) => d && deSensor(d));
-    assert(dev, "el cuarto no tiene un equipo con un sensor enlazado");
+    assert(dev, "la sala no tiene un equipo con un sensor enlazado");
     const entidad = deSensor(dev).entity;
     assert(entidad, "el equipo no tiene una entidad técnica");
     await postsDurante(async (vistos) => {

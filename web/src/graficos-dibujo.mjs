@@ -20,7 +20,7 @@ function dibujarGraficoUnificado({L, VARS, inicial, conUnidad, prendidoApagado, 
   const x = (t) => ML + pw * (t - rango.from) / Math.max(1, rango.to - rango.from);
   const bucket = Math.max(60, rango.bucket_s || 60);
   const svg = svgEl("svg", {class: "grafico-u", width: W, height: H, viewBox: "0 0 " + W + " " + H, tabindex: 0, role: "img",
-    "aria-label": L("Gráfico del cuarto: ", "Room chart: ") + paneles.map((p) => VARS[p.variable].nombre).concat(carriles.map((c) => c.nombre)).join(", ") +
+    "aria-label": L("Gráfico de la sala: ", "Room chart: ") + paneles.map((p) => VARS[p.variable].nombre).concat(carriles.map((c) => c.nombre)).join(", ") +
       L(". Tocá o arrastrá para mover el cursor; con el teclado, flechas.", ". Tap or drag to move the cursor; with the keyboard, the arrows.")});
   const proy = carriles.find((c) => c.id === proyectada);
   const horas = marcasTiempo(rango, off).filter((t) => x(t) >= ML + 12 && x(t) <= W - MR - 12);
@@ -255,7 +255,7 @@ function dibujarDeltaExactoGrafico({L, h, fmt, p2}, fijarCursorCompartido, delta
     y2: y(0).toFixed(1), stroke: "currentColor", "stroke-opacity": 0.6, "stroke-width": 1.5}));
   svg.append(svgEl("line", {x1: ML, x2: W - MR, y1: H - MB, y2: H - MB, stroke: "currentColor"}),
     svgEl("line", {x1: ML, x2: ML, y1: MT, y2: H - MB, stroke: "currentColor"}),
-    svgEl("text", {class: "titulo-eje", x: (ML + W - MR) / 2, y: H - 4, "text-anchor": "middle"}, L("Hora del cuarto", "Room time")),
+    svgEl("text", {class: "titulo-eje", x: (ML + W - MR) / 2, y: H - 4, "text-anchor": "middle"}, L("Hora de la sala", "Room time")),
     svgEl("text", {class: "titulo-eje", x: 12, y: H / 2, transform: "rotate(-90 12 " + H / 2 + ")", "text-anchor": "middle"},
       L("Diferencia (", "Difference (") + unidad + ")"));
   const cursorX = x(cursorEpoch);

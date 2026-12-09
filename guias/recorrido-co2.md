@@ -1,6 +1,6 @@
 **Español** · [English](recorrido-co2.en.md)
 
-# ¿Cómo sumo CO₂ a mi cuarto?
+# ¿Cómo sumo CO₂ a mi sala?
 
 El Clima mide el CO₂, la Potencia abre la electroválvula por pulsos y una alarma independiente corta el gas aunque todo
 lo demás falle. Antes de conectar la garrafa: [00 · Seguridad](../aprender/00-seguridad.md) y
@@ -33,7 +33,7 @@ El resto de los materiales del Clima está en su [PINOUT](../Nodos/Clima/PINOUT.
 |---|---|---|
 | 1 | Tubo de PVC de 40 mm y cooler de 5 V de 30×30×10 mm: el tubo es la caja del Clima | [Sensores de clima](que-comprar.md#sensores-de-clima) |
 | 1 | Capacitor de 1000 µF y cable de cobre de dos polos, 0,5 mm² por polo, hasta la fuente central | [Fuentes](que-comprar.md#fuentes) |
-| — | Manguera y abrazaderas del regulador a la válvula, y de la válvula al cuarto | [Gas, riego y puerta](que-comprar.md#gas-riego-y-puerta) |
+| — | Manguera y abrazaderas del regulador a la válvula, y de la válvula a la sala | [Gas, riego y puerta](que-comprar.md#gas-riego-y-puerta) |
 | 1 | Fuente central de 5 V y 5 A, ajustable a 5,1-5,2 V | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Fuente de 12 o 24 V y 1 A o más, para la placa de la Potencia | [Fuentes](que-comprar.md#fuentes) |
 | — | Conectores de palanca tipo Wago 221 para unir los cables de la fuente | [Fuentes](que-comprar.md#fuentes) |
@@ -51,7 +51,7 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de CO₂ armado, 
 1. **Predecí.** Con esos números, abre un pulso cuando el CO₂ baja de 1100 ppm y después espera que se mezcle antes de
    medir otra vez.
 2. En Estado, mirá el CO₂: dice «Inyectando» o «Esperando que se mezcle» mientras dosifica.
-3. Prendé el atajo «Estoy en el cuarto» en Estado: el CO₂ se frena mientras dura.
+3. Prendé el atajo «Estoy en la sala» en Estado: el CO₂ se frena mientras dura.
 
 ## 4. Armarlo
 
@@ -63,7 +63,7 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de CO₂ armado, 
 ## 5. Configurarlo en el master
 
 1. **Primero el sensor.** En Más → Configurar → Equipos, confirmá el Clima: su CO₂ aparece como un punto más, por
-   ejemplo `clima1/scd4x_62/co2`. Tocá **Guardar equipo**. Sin un sensor de CO₂ en el cuarto, el master no deja asignar la válvula.
+   ejemplo `clima1/scd4x_62/co2`. Tocá **Guardar equipo**. Sin un sensor de CO₂ en la sala, el master no deja asignar la válvula.
 2. En la Potencia, la entidad **Valvula CO2** (sale por CH7; se cambia con «Puerto de la válvula CO2») con **Rol** «Válvula de CO₂». **Guardar equipo**.
 3. En Control → Ambiente, **Agregar ambiente**: **Mira** CO₂, el **Objetivo** (el CO₂ usa sólo el de día), la **Banda**, la
    **Fuente de medición** (el punto del sensor) y una salida con **Rol** «Válvula de CO₂». En **Avanzado**: Pulso mínimo
@@ -82,7 +82,7 @@ la lectura que sube.
 
 - **El ON de la válvula aparece deshabilitado.** Dice por qué: sin sensor de CO₂, sin lectura o en el tope. Revisá en
   Estado que el CO₂ tenga lectura ([Armar el Clima](armar-el-clima.md)).
-- **Avisa que el CO₂ no sube con los pulsos.** Garrafa vacía, llave cerrada, regulador chico o el cuarto pierde
+- **Avisa que el CO₂ no sube con los pulsos.** Garrafa vacía, llave cerrada, regulador chico o la sala pierde
   ([15](../aprender/15-garrafa-regulador-caudal.md)).
 
 ## Seguí en

@@ -7,7 +7,7 @@ números de ejemplo son para aprender a usarlo, no una recomendación de cultivo
 
 ## 1. Qué vas a lograr
 
-Que el calefactor y el extractor mantengan la temperatura del cuarto en el número de la fase, solos.
+Que el calefactor y el extractor mantengan la temperatura de la sala en el número de la fase, solos.
 
 ## 2. Qué necesitás
 

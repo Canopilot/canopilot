@@ -171,7 +171,7 @@
     const nueva = p12Luz({links: [], role_reasons: {"switch/Lámparas": {"": "light_sensor"}}, settings: p12Luz().settings.map((s) => s.entity === "switch/Salida 1 en Lámparas" ? {...s, value: 0} : s)});
     const c2 = await p12Abrir(nueva);
     try {
-      assert(p12Texto($("[data-motivo-luz]", c2)) === "Falta un sensor de luz en el cuarto" && !$("[data-motivo-luz]", c2).hidden, "no avisa la falta del sensor de luz");
+      assert(p12Texto($("[data-motivo-luz]", c2)) === "Falta un sensor de luz en la sala" && !$("[data-motivo-luz]", c2).hidden, "no avisa la falta del sensor de luz");
       assert($("[data-agregar-lampara]", c2).disabled, "Agregar lámpara se puede usar sin sensor de luz");
     } finally { c2.remove(); }
   });

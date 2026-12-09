@@ -72,8 +72,8 @@ mueve los gates directo desde TRIG y su GND es VIN−, así que no necesita VIN;
 oscuro es el dim en 0. Si el módulo o su cable quedan abiertos de noche (luz plena), el master corta CH1-CH4 (GPIO16,
 17, 18 y 19) con la regla de fuga de luz, activa de fábrica (PUESTA 1.7c), hasta el próximo día.
 El `DIM` va en anillo: un corte en un punto lo sigue alimentando el otro lado.
-Une el GND del nodo con el `DIM−` del cuarto; los MOSO aíslan el `DIM` de la red (3750 Vac). La hoja avisa de
-resplandor residual con el dim apagado: mirarlo con el cuarto a oscuras.
+Une el GND del nodo con el `DIM−` de la sala; los MOSO aíslan el `DIM` de la red (3750 Vac). La hoja avisa de
+resplandor residual con el dim apagado: mirarlo con la sala a oscuras.
 
 **Rampa.** "Luces dim" nunca corta de golpe: al prender sube desde el 10 % hasta el último
 brillo; al apagar baja hasta el 10 % y corta. En horario (master o respaldo) dura lo que diga el ajuste "Rampa luces"
@@ -116,7 +116,7 @@ resistencia), con los 4 pares: 4 hilos a +5 V y 4 a GND. Alcanza para todos los 
 - **Deshumidificador de 220 V:** el relé corta la fase; las fichas argentinas no fijan fase y neutro (buscapolo); fusible
   cerámico, caja IP65 cerrada y prensacables; diferencial de 30 mA arriba. El deshumidificador tiene que volver a arrancar solo
   cuando vuelve la tensión: si no, la Salida 6 no lo puede manejar.
-- **DIM abierto = lámparas al 100 %:** ~18 A las 4, más deshumidificador y aire. La térmica y el cable del cuarto tienen que
+- **DIM abierto = lámparas al 100 %:** ~18 A las 4, más deshumidificador y aire. La térmica y el cable de la sala tienen que
   bancarlo. La corta la térmica física, nunca un ESP32.
 - **MH-Z19 (si se usara):** leer la variante impresa (0-2000, 0-5000 o 0-10000); con 0-5000 satura justo en el umbral de
   evacuación. El nodo le apaga la autocalibración.

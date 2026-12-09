@@ -13,10 +13,10 @@ await test("acceso recorrido: nombre opcional abre el formulario existente y se 
       const panel = await until(() => $('[data-arranque-identidad]'), "el nombre opcional del primer recorrido");
       assert(panel.textContent.includes("admin"), "el recorrido no muestra el usuario admin");
       assert(panel.querySelector('a[href="#ajustes/acceso"]'), "falta acceso directo al cambio de clave");
-      const nombre = panel.querySelector('a[href="#ajustes/cuarto/id"]');
-      assert(nombre, "falta el acceso al nombre del cuarto");
+      const nombre = panel.querySelector('a[href="#ajustes/sala/id"]');
+      assert(nombre, "falta el acceso al nombre de la sala");
       await clic(nombre);
-      await until(() => $('[data-seccion-ajustes="cuarto"]')?.open && document.activeElement === $('[data-seccion-ajustes="cuarto"] input'), "el formulario Cuarto abierto y con foco");
+      await until(() => $('[data-seccion-ajustes="sala"]')?.open && document.activeElement === $('[data-seccion-ajustes="sala"] input'), "el formulario Sala abierto y con foco");
       await abrir("estado");
       const salto = await until(() => $('[data-arranque-nombre] button'), "Ahora no");
       await clic(salto);
@@ -41,7 +41,7 @@ await test("acceso directo: admin visible y explica cuándo vuelve a pedir la cl
   assert(/al cambiarla|Al cambiarla/.test(seccion.textContent) && /navegador/.test(seccion.textContent), "falta explicar el nuevo desafío del navegador");
 });
 
-await test("acceso recorrido: guardar el nombre del cuarto retira la propuesta del primer recorrido", async () => {
+await test("acceso recorrido: guardar el nombre de la sala retira la propuesta del primer recorrido", async () => {
   const previo = localStorage.getItem(CLAVE_HITOS);
   const fetchPrevio = window.fetch;
   window.fetch = (u, o) => o?.method === "POST" && String(u).endsWith("/cp/api/room")

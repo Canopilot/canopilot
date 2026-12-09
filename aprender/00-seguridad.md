@@ -10,13 +10,13 @@ garrafa.
 - Los bornes de los relés (los tornillos donde van los cables de cada aparato; un relé es un interruptor que maneja el ESP32, ver [07](07-reles.md)) de la **Potencia** (CH1 a CH12) llevan **220 V**: lámparas, deshumidificador, extracción,
   ventilación, calefacción y humidificación ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)). En
   **Riego**, la bomba y las válvulas pueden ser de 220 V ([Riego](../Nodos/Riego/README.md)).
-- La **válvula de CO₂** (CH7) deja pasar gas de una garrafa a un cuarto donde entra gente.
+- La **válvula de CO₂** (CH7) deja pasar gas de una garrafa a una sala donde entra gente.
 - Canopilot **no es un dispositivo de seguridad**: un ESP32 se cuelga, un relé se pega, un sensor se traba
   ([README](../README.md#seguridad)).
 
 ## Teoría mínima
 
-En un cuarto con Canopilot hay dos cosas que te pueden matar: la red de 220 V y el CO₂.
+En una sala con Canopilot hay dos cosas que te pueden matar: la red de 220 V y el CO₂.
 
 **220 V.** Lo que lastima es la corriente que pasa por tu cuerpo, y la red la puede hacer pasar. Hay dos
 protecciones y ninguna reemplaza a la otra:
@@ -43,16 +43,16 @@ La válvula de CO₂ es normal cerrada, pero puede quedar trabada abierta. El so
 ([SISTEMA §5.4](../docs/SISTEMA.md)). Por eso, antes de conectar la garrafa hacen falta tres cosas: llave manual,
 **el regulador de presión de la garrafa** con su caudalímetro, y una **alarma de CO₂ independiente** ([guía de la alarma](../guias/alarma-co2.md)).
 
-## Práctica: encontrá la térmica del cuarto y probá el diferencial
+## Práctica: encontrá la térmica de la sala y probá el diferencial
 
 **Necesitás:** un velador que sepas que anda, cinta de papel y un marcador.
 
 **Hacés:**
 
-1. Enchufá el velador en un tomacorriente del cuarto y prendelo.
+1. Enchufá el velador en un tomacorriente de la sala y prendelo.
 2. En el tablero eléctrico de la casa (donde están las térmicas), apretá el botón de prueba del diferencial (suele decir **T** o **Test**; mirá cuál es en el tuyo).
    Después volvé a subirlo.
-3. Bajá las térmicas de a una hasta que el velador se apague. Pegale una cinta a esa que diga «Cuarto de cultivo» y
+3. Bajá las térmicas de a una hasta que el velador se apague. Pegale una cinta a esa que diga «Sala de cultivo» y
    volvé a subirla.
 4. Repetí el paso 3 con cada tomacorriente que vaya a alimentar la Potencia o el Riego.
 
@@ -60,7 +60,7 @@ La válvula de CO₂ es normal cerrada, pero puede quedar trabada abierta. El so
 
 - En el paso 2, el diferencial salta y **el velador se apaga**. Si no salta, si el velador sigue prendido o si el
   tablero de tu casa no tiene diferencial, no cablees nada: eso lo resuelve un electricista matriculado, antes que Canopilot.
-- En el paso 3, **una** térmica apaga el velador. Si el cuarto toma de más de un circuito, anotá todas: se bajan
+- En el paso 3, **una** térmica apaga el velador. Si la sala toma de más de un circuito, anotá todas: se bajan
   todas antes de abrir la caja de la Potencia.
 
 ## Errores típicos
@@ -76,8 +76,8 @@ La válvula de CO₂ es normal cerrada, pero puede quedar trabada abierta. El so
 - **Tener la garrafa conectada mientras probás.** Va desconectada hasta cumplir §1.8 entero.
 - **Dejar pelos de cable sueltos.** El DIM (el cable que les baja la intensidad a las lámparas) y la puerta son baja tensión, pero en la bornera quedan al lado
   de los bornes de 220 V ([PUESTA-EN-MARCHA §1.7](../docs/PUESTA-EN-MARCHA.md)).
-- **Dejar la caja abierta o sin prensacables en un cuarto húmedo.** Caja cerrada, prensacables, continuidad de tierra
-  y fusible antes de energizar ([HARDWARE §6](../docs/HARDWARE.md#6-lo-que-decide-quien-lo-instala-antes-de-energizar)). Más sobre el prensacables, en el [glosario](glosario.md); cómo se monta, en [Montaje en un cuarto húmedo](../guias/montaje-cuarto-humedo.md).
+- **Dejar la caja abierta o sin prensacables en una sala húmeda.** Caja cerrada, prensacables, continuidad de tierra
+  y fusible antes de energizar ([HARDWARE §6](../docs/HARDWARE.md#6-lo-que-decide-quien-lo-instala-antes-de-energizar)). Más sobre el prensacables, en el [glosario](glosario.md); cómo se monta, en [Montaje en una sala húmeda](../guias/montaje-sala-humeda.md).
 
 ## Seguí en
 
@@ -87,5 +87,5 @@ La válvula de CO₂ es normal cerrada, pero puede quedar trabada abierta. El so
 - [HARDWARE §5 y §6](../docs/HARDWARE.md): trampas y lo que decide quien lo instala.
 - [La alarma de CO₂ independiente](../guias/alarma-co2.md).
 - [07 · Relés](07-reles.md).
-- [Montaje en un cuarto húmedo](../guias/montaje-cuarto-humedo.md): la caja de 220 V.
+- [Montaje en una sala húmeda](../guias/montaje-sala-humeda.md): la caja de 220 V.
 - [Todas las lecciones](README.md).

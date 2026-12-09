@@ -164,7 +164,7 @@ await test("la tarjeta VPD con chip de equipo no repite «Ambiente «…»»", a
 await test("un sensor de CO₂ sin señal deja una sola franja en Estado y «Sin lectura» en su tarjeta", async () => {
   const equipos = (await get("devices")).devices || [];
   const co2Dev = equipos.find((d) => (d.links || []).some((l) => l && (l.role === "co2" || /\/co2$/.test(l.key || ""))));
-  assert(co2Dev, "ningún equipo del cuarto de prueba tiene sensor de CO₂");
+  assert(co2Dev, "ningún equipo de la sala de prueba tiene sensor de CO₂");
   await conEstado((fx) => {
     fx.phase = "prueba"; fx.light.state = "on";
     fx.devices.silent = [co2Dev.id];

@@ -2,7 +2,7 @@
 // Corre los tests de la web (test/web/tests/NN-tema.js, armados por armar.mjs) dentro de la web real del master,
 // en un celular de 390 px, con Playwright (navegador-playwright.mjs):
 // nunca el Chrome del usuario.
-// Uso: node test/web/run.mjs URL_DEL_MASTER [filtro] [--archivos 03,05] [--tanda i/n]   (sim/web_test.sh arma el cuarto)
+// Uso: node test/web/run.mjs URL_DEL_MASTER [filtro] [--archivos 03,05] [--tanda i/n]   (sim/web_test.sh arma la sala)
 // Sin --archivos corren todos. Con --archivos corren esos trozos más los que declaran helpers que usan (se listan).
 // Con --tanda i/n (i desde 0) corren sólo los tests del tramo i de n (armar.mjs, tramo); sim/web_test.sh suma las n.
 // Sale con 1 si falla un test, si no corre ninguno (salvo un tramo vacío o filtrado) o si la página tira un error de JS

@@ -113,7 +113,7 @@ TEST_CASE("zigbee: binary de solo lectura entra como sensor 1 0 igual que ESPHom
   CHECK(m.room().signals().get("zig-plug/contacto", 6000, value)); CHECK_NEAR(value, 0, 0.01);
 }
 
-TEST_CASE("zigbee: NEW no mete señales, observaciones ni comandos al cuarto") {
+TEST_CASE("zigbee: NEW no mete señales, observaciones ni comandos a la sala") {
   Master m(nullptr, nullptr, nullptr); discover(m);
   m.on_mqtt_message("zigbee2mqtt/zig-plug", R"({"state":true,"power":80})", cptest::at(10, 0), 0);
   float value = 0; bool on = false;

@@ -37,7 +37,7 @@ function rolesSalida(familia, fila) {
     if (fila === "gas") return ["co2_valvula"];
     return [];
   }
-  // Un nodo Aire tiene una sola salida útil: la que maneja el aire por IR. El resto del cuarto no la usa.
+  // Un nodo Aire tiene una sola salida útil: la que maneja el aire por IR. El resto de la sala no la usa.
   if (familia === "aire") return fila === "comun" ? ["aire"] : [];
   if (familia === "riego" && fila === "comun") return ["bomba", "zona1", "zona2", "zona3", "zona4", "zona5", "zona6", "zona7", "zona8", "otro"];
   return [];

@@ -28,7 +28,7 @@ function leerPreferencias(room) {
       portada: normalizarPortada(raw.portada), ultima: raw.ultima && typeof raw.ultima === "object" ? raw.ultima : null,
       // Salidas que Estado muestra siempre; null = nunca se eligió (van arriba las que tienen algo).
       salidasVista: Array.isArray(raw.salidasVista) ? raw.salidasVista.filter((k) => typeof k === "string") : null,
-      // «Sólo monitorear»: Estado deja la guía de puesta en marcha. Por cuarto y para todos sus navegadores.
+      // «Sólo monitorear»: Estado deja la guía de puesta en marcha. Por sala y para todos sus navegadores.
       monitorear: raw.monitorear === true};
   } catch { return {vistas: [], portada: portadaPorDefecto(), ultima: null, salidasVista: null, monitorear: false}; }
 }

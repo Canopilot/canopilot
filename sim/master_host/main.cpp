@@ -235,7 +235,7 @@ int main(int argc, char **argv) {
   auto sync_streams = [&]() {
     for (const auto &d : master.registry().devices()) {
       // Al confirmarse, el stream se reabre: el volcado inicial trae los valores para los links nuevos.
-      // Al restaurar un respaldo también (streams_generation): el cuarto nuevo necesita el volcado de cada nodo.
+      // Al restaurar un respaldo también (streams_generation): la sala nueva necesita el volcado de cada nodo.
       const std::string stream_key = d.id + "@" + d.host + ":" + std::to_string(d.port) +
                                      (d.status == cp::DeviceStatus::CONFIRMED ? "#ok" : "#nuevo") + "#" +
                                      std::to_string(master.streams_generation()) + "#" + std::to_string(d.endpoint_revision);
@@ -421,7 +421,7 @@ int main(int argc, char **argv) {
           previous_tick_us = tick_start_us;  // host-timing
           if (std::chrono::steady_clock::now() >= suelta) break;
         }
-        // El nombre del cuarto se puede cambiar desde la web: el CSV lo toma al vuelo.
+        // El nombre de la sala se puede cambiar desde la web: el CSV lo toma al vuelo.
         log.room = master.room().config().id.empty() ? "cuarto" : master.room().config().id;
         tick_ms.store(last);
         for (auto &r : master.take_outbox()) out.push_back(http_dispatch.prepare(std::move(r)));

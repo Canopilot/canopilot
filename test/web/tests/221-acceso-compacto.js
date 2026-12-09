@@ -2,7 +2,7 @@
   await test("acceso deshabilitado: Ajustes y el primer recorrido no muestran «Usuario: admin · Cambiar clave»", async () => {
     await conDiseno(async () => {
       await abrir("ajustes", true);
-      await until(() => $('[data-seccion-ajustes="cuarto"]') || $("#app .lista"), "Ajustes");
+      await until(() => $('[data-seccion-ajustes="sala"]') || $("#app .lista"), "Ajustes");
       assert(!/Usuario: admin/.test($("#app").textContent), "Ajustes muestra el usuario con el acceso deshabilitado");
     });
     accesoConClave = null;

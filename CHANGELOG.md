@@ -8,7 +8,7 @@ y web): vive en [`VERSION`](VERSION) y sigue [SemVer](https://semver.org/). Cóm
 
 ## 0.9.1 — 2026-12-07
 
-Primera versión pública, en beta: el software está probado; el hardware y la prueba larga en un cuarto real
+Primera versión pública, en beta: el software está probado; el hardware y la prueba larga en una sala real
 todavía no terminaron. La 1.0.0 sale cuando terminen.
 
 - **Master** en un ESP32-S3 con ESPHome (todavía sin probar en placa) o en una PC con Windows: fases, higrostato, termostato, VPD y CO₂, reglas

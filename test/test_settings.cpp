@@ -208,7 +208,7 @@ TEST_CASE("ajustes: un valor con decimales se manda sin ruido y con el nombre es
   if (out.size() == 1) CHECK_EQ(out[0].path, std::string("/number/Pendiente%20pH/set?value=-5.75"));
 }
 
-TEST_CASE("cebado: es por zona, se guarda con el cuarto y se lee de vuelta") {
+TEST_CASE("cebado: es por zona, se guarda con la sala y se lee de vuelta") {
   Riego r;
   auto room = json(r.get("room").body);
   CHECK_EQ(room["prime_s"].size(), 8U);

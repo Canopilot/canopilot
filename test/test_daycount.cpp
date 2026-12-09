@@ -1,5 +1,5 @@
 // Contadores del día por controlador (minutos en banda y fuera; día = luces prendidas, el resto noche)
-// y hoja mojada del cuarto (minutos con VPD de hoja <= 0, antes del recorte a 0).
+// y hoja mojada de la sala (minutos con VPD de hoja <= 0, antes del recorte a 0).
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -19,7 +19,7 @@ struct WallFeed {
   SignalTable signals;
   PhaseTable phases;
   LightState light{LightState::ON};
-  float leaf_offset{0.0f};  // el offset de hoja de la sala que ya resolvió el cuarto (con luz)
+  float leaf_offset{0.0f};  // el offset de hoja de la sala que ya resolvió la sala (con luz)
   uint32_t now{0};
   int32_t day{0};
   int32_t sec{0};
@@ -77,7 +77,7 @@ ControllerConfig vpd_controller(const char *id, const char *role, const char *po
   return c;
 }
 
-// Cuarto con un equipo por controlador (cada rol va a su propio device). `leaf_offset_c`: el offset de hoja de la
+// Sala con un equipo por controlador (cada rol va a su propio device). `leaf_offset_c`: el offset de hoja de la
 // sala (negativo = hoja más fría que el aire); vale con las luces prendidas, y al mediodía lo están (vege 18/6).
 RoomConfig room_with(const std::vector<ControllerConfig> &list, float leaf_offset_c = 0.0f) {
   RoomConfig r;
@@ -90,7 +90,7 @@ RoomConfig room_with(const std::vector<ControllerConfig> &list, float leaf_offse
   return r;
 }
 
-// Un minuto de pared en el cuarto: publica T y HR del aire y corre el cuarto a esa hora. clima2 queda siempre seco
+// Un minuto de pared en la sala: publica T y HR del aire y corre la sala a esa hora. clima2 queda siempre seco
 // (20 °C / 50 %: con hoja 2 °C más fría, VPD de hoja ~0,9 kPa).
 void room_minute(Room &r, uint32_t &ms, float temp, float rh, int32_t day, int32_t minute) {
   ms += 1000;
@@ -328,7 +328,7 @@ TEST_CASE("reconfigurar: guardar otra sección no apaga un lazo prendido dentro 
   CHECK(r.controller_steps()[0].demands[0].on);
   room_minute(r, ms, 20.0f, 51.0f, 0, 721);  // dentro del nuevo semiancho: perder el estado ya no lo rearranca
   CHECK(r.controller_steps()[0].demands[0].on);
-  r.configure(cfg);  // guardar otra sección: reaplica la config de todo el cuarto
+  r.configure(cfg);  // guardar otra sección: reaplica la config de toda la sala
   room_minute(r, ms, 20.0f, 51.0f, 0, 722);
   CHECK(r.controller_steps()[0].demands[0].on);
   CHECK_EQ(minutes_today(r.controllers()[0]), 3u);  // el conteo del día sigue, no vuelve a cero

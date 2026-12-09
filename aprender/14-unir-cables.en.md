@@ -16,7 +16,7 @@ Before that, [05 · Soldering](05-soldar.en.md). It is short: just what you need
 
 **Dupont wires.** You buy them ready-made. They are for signals and for the bench. The power supply does not go on Dupont wires.
 
-**Perfboard.** It is a breadboard, but soldered ([05](05-soldar.en.md)). The devkit plugs into two strips of soldered female pins, so you can take it out to change it. The power cable goes into a screw terminal soldered to the board, and the box takes the strain ([Mounting in a humid room](../guias/montaje-cuarto-humedo.en.md)).
+**Perfboard.** It is a breadboard, but soldered ([05](05-soldar.en.md)). The devkit plugs into two strips of soldered female pins, so you can take it out to change it. The power cable goes into a screw terminal soldered to the board, and the box takes the strain ([Mounting in a humid room](../guias/montaje-sala-humeda.en.md)).
 
 **Screw-terminal shield.** A board where the devkit plugs in, with one screw terminal per pin. Nothing is soldered. It must be made for your devkit, because the pins and the spacing between the rows change. The CZH-Labs one, for example, only guarantees Espressif's DevKitC ([datasheet D-1356](https://www.czh-labs.com/tmp/madeimg/datasheet/d-1356.pdf)). In a screw terminal, stranded wire goes in twisted and not tinned: solder gives under the clamping pressure, and the joint loosens ([RepRap](https://reprap.org/wiki/Wire_termination_for_screw_terminals)).
 
@@ -77,12 +77,12 @@ AWG converted to mm², with the [AWG table](https://en.wikipedia.org/wiki/Americ
 - **+5 V and GND in the same Wago.** That is a short on the supply. One per pole, labeled.
 - **Tinning the tip that goes under a screw.** It loosens over time.
 - **A shield that is not for your devkit.** Measure your board before you buy.
-- **Pulling on the solder joint or the terminal.** The box takes the strain, with a cable gland ([Mounting in a humid room](../guias/montaje-cuarto-humedo.en.md)).
+- **Pulling on the solder joint or the terminal.** The box takes the strain, with a cable gland ([Mounting in a humid room](../guias/montaje-sala-humeda.en.md)).
 
 ## Where to go next
 
 - [HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply): the power supply, the cable size and the capacitor.
-- [Mounting in a humid room](../guias/montaje-cuarto-humedo.en.md): boxes, cable glands and strain relief.
+- [Mounting in a humid room](../guias/montaje-sala-humeda.en.md): boxes, cable glands and strain relief.
 - [Tools](../guias/herramientas.en.md).
 - The assembly guide for each node, from [Guides](../guias/README.en.md).
 - [All lessons](README.en.md).

@@ -334,12 +334,12 @@ ConfigurationResult detail::prepare_device_confirmation(JsonObjectConst req, con
   const std::string id = req["id"].is<const char *>() ? req["id"].as<const char *>() : "";
   // links tiene que venir como lista (vacía sí vale): si no, el registro la tomaría como vacía y borraría el cableado.
   if (!req["links"].is<JsonArrayConst>()) return ConfigurationResult{400, "links tiene que ser una lista, aunque sea vacía"};
-  // Un cuarto vacío deja el equipo fuera del cuarto. Sin room, el registro usa el del master.
+  // Una sala vacía deja el equipo fuera de la sala. Sin room, el registro usa el del master.
   if (req["room"].is<const char *>() && std::string(req["room"].as<const char *>()).empty())
-    return ConfigurationResult{400, "el cuarto no puede estar vacío"};
+    return ConfigurationResult{400, "la sala no puede estar vacía"};
   // Un room que no es el del master no existe: 404, como una salida o un equipo inexistente.
   if (req["room"].is<const char *>() && std::string(req["room"].as<const char *>()) != state.room.id)
-    return ConfigurationResult{404, "no existe ese cuarto"};
+    return ConfigurationResult{404, "no existe esa sala"};
   if (!valid_label(req["label"])) return ConfigurationResult{400, "el nombre visible tiene que ser texto de hasta 128 bytes"};
   const auto *zigbee_device = state.devices.find(id);
   std::vector<EntityLink> links;
@@ -347,7 +347,7 @@ ConfigurationResult detail::prepare_device_confirmation(JsonObjectConst req, con
     EntityLink link{l["entity"].is<const char *>() ? l["entity"].as<const char *>() : "",
                     l["key"].is<const char *>() ? l["key"].as<const char *>() : "",
                     l["role"].is<const char *>() ? l["role"].as<const char *>() : ""};
-    // Un campo que no viene se conserva por entidad aunque se haya renombrado la clave del cuarto. La web manda
+    // Un campo que no viene se conserva por entidad aunque se haya renombrado la clave de la sala. La web manda
     // apagar_sin_dueno sólo para las salidas, y dimmable sólo para light/.
     const EntityLink *previo = nullptr;
     if (const Device *before = state.devices.find(id))
@@ -455,7 +455,7 @@ ConfigurationResult detail::prepare_device_confirmation(JsonObjectConst req, con
   const std::string clash = device_clash(state.virtuals, device_name, links);
   if (!clash.empty())
     return ConfigurationResult{400, clash};
-  // Sin un sensor de CO2 en el cuarto no se arma una válvula de gas: asignar el rol se rechaza. La que ya lo tenía lo
+  // Sin un sensor de CO2 en la sala no se arma una válvula de gas: asignar el rol se rechaza. La que ya lo tenía lo
   // conserva; si el sensor se cae, la sala igual no la abre (Room::gas_safe_).
   for (const auto &link : links) {
     if (link.role != "co2_valvula" && link.role != "co2") continue;
@@ -463,7 +463,7 @@ ConfigurationResult detail::prepare_device_confirmation(JsonObjectConst req, con
     if (const Device *before = state.devices.find(id))
       for (const auto &old : before->links) ya = ya || (old.entity == link.entity && old.role == link.role);
     if (!ya && !co2_sensor_linked(state.devices, gateway, id, links))
-      return ConfigurationResult{400, "sin un sensor de CO2 en el cuarto no se puede asignar el rol " + link.role + " a " +
+      return ConfigurationResult{400, "sin un sensor de CO2 en la sala no se puede asignar el rol " + link.role + " a " +
                                    link.key + ": dá de alta primero el sensor de CO2 (una lectura <punto>/co2)"};
   }
   // La función se pide sólo cuando el rol nuevo vuelve operativo un programa o un ambiente que todavía no tiene salida.

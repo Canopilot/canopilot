@@ -82,7 +82,7 @@ function enBandaFranja(serie, ciclo, dia, objetivo, banda) {
   }
   return total ? Math.round(100 * dentro / total) : null;
 }
-// El color de un punto sale de su lugar en el cuarto, no del orden en que se tildó; si dos elegidos caen en el mismo, el
+// El color de un punto sale de su lugar en la sala, no del orden en que se tildó; si dos elegidos caen en el mismo, el
 // segundo toma el siguiente libre.
 function coloresPuntosGrafico(puntos, lugares, COLORES_SERIE) {
   const usados = new Set(), out = new Map();

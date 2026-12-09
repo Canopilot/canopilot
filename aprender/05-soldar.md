@@ -87,5 +87,5 @@ es una **soldadura fría**: anda a veces sí y a veces no.
   [de Riego](../Nodos/Riego/PINOUT.md): qué se suelda en cada nodo.
 - [Herramientas](../guias/herramientas.md): el soldador, el estaño y lo demás.
 - [06 · GPIO, pull-up y pull-down](06-gpio-pull-ups.md).
-- [Montaje en un cuarto húmedo](../guias/montaje-cuarto-humedo.md): barniz y cajas.
+- [Montaje en una sala húmeda](../guias/montaje-sala-humeda.md): barniz y cajas.
 - [Todas las lecciones](README.md).

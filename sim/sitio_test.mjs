@@ -115,10 +115,14 @@ await prueba('sitio: sitemap completo, pares es/en y metadatos por página', asy
       if (mapa.querySelector('parsererror')) return ['sitemap.xml inválido'];
       const sitio = new URL(parser.parseFromString(paginas.find(([p]) => p === 'index.html')[1], 'text/html').querySelector('[rel=canonical]').href);
       const urls = [...mapa.getElementsByTagName('url')];
-      const rutas = urls.map((u) => new URL(u.querySelector('loc').textContent).pathname.slice(sitio.pathname.length));
+      const archivo = (loc) => new URL(loc).pathname.slice(sitio.pathname.length) || 'index.html';
+      const rutas = urls.map((u) => archivo(u.querySelector('loc').textContent));
       if (rutas.sort().join() !== paginas.map(([p]) => p).sort().join()) malas.push('el sitemap no lista cada .html una sola vez');
       for (const u of urls) {
-        const loc = u.querySelector('loc').textContent, ruta = new URL(loc).pathname.slice(sitio.pathname.length);
+        const loc = u.querySelector('loc').textContent, ruta = archivo(loc);
+        // Google toma el canonical como la dirección de la página: un loc distinto lo marca como duplicada.
+        const canonical = parser.parseFromString(paginas.find(([p]) => p === ruta)?.[1] ?? '', 'text/html').querySelector('[rel=canonical]')?.href;
+        if (canonical && canonical !== loc) malas.push(`${ruta}: el sitemap dice ${loc} y el canonical ${canonical}`);
         const es = ruta.replace(/\.en\.html$/, '.html'), en = es.replace(/\.html$/, '.en.html');
         const pares = [...u.getElementsByTagNameNS('http://www.w3.org/1999/xhtml', 'link')];
         if (rutas.includes(es) && rutas.includes(en)) {

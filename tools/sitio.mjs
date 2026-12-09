@@ -279,7 +279,8 @@ const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n' +
     const es = p.replace(/\.en\.html$/, '.html'), en = es.replace(/\.html$/, '.en.html');
     const pares = htmls.includes(es) && htmls.includes(en) ? [['es', es], ['en', en]].map(([lang, ruta]) =>
       `    <xhtml:link rel="alternate" hreflang="${lang}" href="${escapar(absoluta(ruta))}"/>\n`).join('') : '';
-    return `  <url>\n    <loc>${escapar(absoluta(p))}</loc>\n${pares}  </url>`;
+    // La portada se anuncia con su canonical (la raíz), no como index.html.
+    return `  <url>\n    <loc>${escapar(absoluta(p === 'index.html' ? '' : p))}</loc>\n${pares}  </url>`;
   }).join('\n') + '\n</urlset>\n';
 textos.set('robots.txt', `# ${absoluta('llms.txt')}\nUser-agent: *\nAllow: /\nSitemap: ${absoluta('sitemap.xml')}\n`);
 

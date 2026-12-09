@@ -10,14 +10,14 @@
     admitted_roles: Object.fromEntries(["switch/Salida 7", "switch/Salida 11", "switch/Valvula CO2"].map((e) => [e, {potencia: ["extractor", "co2_valvula", "otro"]}]))});
   const p4Ctx = (devices, guardia) => ({state: {outputs: [], sensors: [], co2_guard: guardia}, rules: [], keys: [], virtuals: [], programs: [], controllers: [], devices});
   const p4Fila = async (d, contexto) => {
-    const card = deviceCard(d, {id: "cuarto", prime_s: []}, () => {}, contexto);
+    const card = deviceCard(d, {id: "Sala", prime_s: []}, () => {}, contexto);
     card.open = true;
     document.body.append(card);
     await clic($("[data-configurar-salidas]", card));
     const fila = $$("[data-editor-fila]", card).find((x) => x.dataset.editorFila === "switch/Salida 11");
     return {card, fila, sel: $('[data-salida="switch/Salida 11"]', card)};
   };
-  const p4Clima = (extra) => ({id: "clima4", name: "clima4", status: "new", driver: "esphome", room: "cuarto", seen: ["sensor/CO2 clima_scd4x_62", "sensor/Temperatura"], links: [], ...extra});
+  const p4Clima = (extra) => ({id: "clima4", name: "clima4", status: "new", driver: "esphome", room: "Sala", seen: ["sensor/CO2 clima_scd4x_62", "sensor/Temperatura"], links: [], ...extra});
 
   await test("sin sensor de CO₂, Configurar salidas lleva al sensor (alta o ficha del Clima); con sensor y sin lectura, elegir la válvula lo dice", async () => {
     for (const [equipos, destino] of [[[], "#dispositivos?alta=clima"], [[p4Clima()], "#dispositivos/clima4"]]) {

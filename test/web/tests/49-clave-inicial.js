@@ -10,7 +10,7 @@
         const ruta = new URL(url, document.baseURI).pathname;
         window.pedidosClave.push(ruta);
         const body = ruta === "/cp/api/state" ? {
-          room: "cuarto", time: {valid: false}, sensors: [], outputs: [], devices: {total: 0, new: 0, silent: []}
+          room: "Sala", time: {valid: false}, sensors: [], outputs: [], devices: {total: 0, new: 0, silent: []}
         } : {};
         if (ruta === "/cp/api/state" && window.__fabrica !== "ausente") body.factory_password = window.__fabrica === true;
         return new Response(JSON.stringify(body), {status: 200, headers: {"Content-Type": "application/json"}});
@@ -62,10 +62,10 @@
       assert(avisoEn.querySelector('a[href="#ajustes"]')?.textContent === "Change it", "falta el enlace a Settings");
 
       const ausente = abrir("es", "ausente");
-      await until(() => ausente.contentDocument?.querySelector("#titulo")?.textContent === "cuarto", "no aplicó el estado sin el booleano", 3000);
+      await until(() => ausente.contentDocument?.querySelector("#titulo")?.textContent === "Sala", "no aplicó el estado sin el booleano", 3000);
       assert(ausente.contentDocument.querySelector("#clave-fabrica")?.hidden === true, "un booleano ausente mostró el aviso");
       const falso = abrir("es", false);
-      await until(() => falso.contentDocument?.querySelector("#titulo")?.textContent === "cuarto", "no aplicó el estado con el booleano en falso", 3000);
+      await until(() => falso.contentDocument?.querySelector("#titulo")?.textContent === "Sala", "no aplicó el estado con el booleano en falso", 3000);
       assert(falso.contentDocument.querySelector("#clave-fabrica")?.hidden === true, "factory_password false mostró el aviso");
     } finally {
       for (const frame of frames) frame.remove();

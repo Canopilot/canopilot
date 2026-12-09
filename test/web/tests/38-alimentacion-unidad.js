@@ -8,7 +8,7 @@ await test("luces: si la sala falla, la regla de la alimentacion vuelve a como e
     ];
     const gets = {
       phases: {active: "vege", scheduled: null, phases: [{name: "vege", lights_on: "06:00", light_minutes: 1080, day: {temp: 25, vpd: 1.2}, night: {temp: 20, rh: 60}}]},
-      room: {id: "cuarto", light_mode: "schedule", on_lux: 300, off_lux: 100, programs: [{zone: 1, slots: ["06:00"]}], leaf_offset: 0},
+      room: {id: "Sala", light_mode: "schedule", on_lux: 300, off_lux: 100, programs: [{zone: 1, slots: ["06:00"]}], leaf_offset: 0},
       state: {room: "Sala", time: {valid: true, local: "2026-11-05 12:00:00", epoch: 1}, phase: "vege", light: {state: "on"}, outputs: [], sensors: [], controllers: []},
       devices: {devices: [{id: "pot", status: "ok", driver: "esphome", settings: [], links: [{entity: "switch/Lamparas", key: clave, role: ""}]}]},
       rules: {rules: reglas}

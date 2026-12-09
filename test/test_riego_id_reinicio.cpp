@@ -20,7 +20,7 @@ WallTime at(int32_t hh, int32_t mm, int32_t ss = 0, int32_t day = kDay) {
 }
 struct Disco : DataLog {
   std::map<int32_t, std::vector<std::string>> rows;
-  void append(const LogRecord &r) override { rows[r.day].push_back(csv_line(r, "cuarto")); }
+  void append(const LogRecord &r) override { rows[r.day].push_back(csv_line(r, "Sala")); }
   bool read_day(int32_t day, const ReadCallback &cb) override {
     for (const auto &row : rows[day]) cb(row);
     return true;
@@ -44,7 +44,7 @@ JsonDocument json(const std::string &s) {
 void confirm_riego(Master &m, const WallTime &t) {
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.20", "cp-riego", true, 0);
   m.api("POST", "/cp/api/devices/confirm", "",
-        R"({"id":"cp-riego","new_id":"riego1","room":"cuarto","kind":"riego","links":[
+        R"({"id":"cp-riego","new_id":"riego1","room":"Sala","kind":"riego","links":[
         {"entity":"switch/Zona 1","key":"riego1/zona1","role":"zona1"},
         {"entity":"switch/Zona 2","key":"riego1/zona2","role":"zona2"}]})",
         t, 0);
@@ -88,7 +88,7 @@ TEST_CASE("riego id: la corrida de programa restaurada tras el reinicio conserva
   Master a(&store, &disco, nullptr);
   a.begin();
   confirm_riego(a, at(10, 0));
-  CHECK_EQ(a.api("POST", "/cp/api/room", "", R"({"id":"cuarto","light_mode":"schedule","on_lux":100,"off_lux":50})", at(10, 0), 0).status, 200);
+  CHECK_EQ(a.api("POST", "/cp/api/room", "", R"({"id":"Sala","light_mode":"schedule","on_lux":100,"off_lux":50})", at(10, 0), 0).status, 200);
   const std::string prog =
       R"({"zones":[{"zone":1,"enabled":true,"unit":"s","flow_ml_min":0,)"
       R"("blocks":[{"count":4,"amount":30,"start_min":300,"every_min":180}]}]})";

@@ -68,12 +68,12 @@ SseEvent state_event(const std::string &json) {
 void confirm_riego(Master &m, uint32_t now_ms, bool with_zone2 = false) {
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.20", "cp-riego", true, now_ms);
   const std::string body = with_zone2
-      ? R"({"id":"cp-riego","new_id":"riego1","room":"cuarto","kind":"riego","links":[
+      ? R"({"id":"cp-riego","new_id":"riego1","room":"Sala","kind":"riego","links":[
     {"entity":"switch/Bomba","key":"riego1/bomba","role":"bomba"},
     {"entity":"switch/Zona 1","key":"riego1/zona1","role":"zona1"},
     {"entity":"switch/Zona 2","key":"riego1/zona2","role":"zona2"},
     {"entity":"binary_sensor/Flujo","key":"riego1/flujo","role":"flujo"}]})"
-      : R"({"id":"cp-riego","new_id":"riego1","room":"cuarto","kind":"riego","links":[
+      : R"({"id":"cp-riego","new_id":"riego1","room":"Sala","kind":"riego","links":[
     {"entity":"switch/Bomba","key":"riego1/bomba","role":"bomba"},
     {"entity":"switch/Zona 1","key":"riego1/zona1","role":"zona1"},
     {"entity":"binary_sensor/Flujo","key":"riego1/flujo","role":"flujo"}]})";
@@ -453,7 +453,7 @@ std::string named_controller_body(const std::string &name) {
 ApiResponse post_named_controller(Master &master, const std::string &name) {
   if (master.registry().find("clima1") == nullptr) {
     CHECK(master.registry().add_manual(DriverKind::ESPHOME, "192.0.2.25", "clima1"));
-    CHECK(master.registry().confirm("clima1", "clima1", "cuarto", "clima", {{"sensor/HR", "clima1/rh", ""}}));
+    CHECK(master.registry().confirm("clima1", "clima1", "Sala", "clima", {{"sensor/HR", "clima1/rh", ""}}));
   }
   return master.api("POST", "/cp/api/controllers", "", named_controller_body(name), at(10, 0), 0);
 }
@@ -625,7 +625,7 @@ TEST_CASE("alta: lo descubierto queda nuevo y no recibe órdenes ni latido; se l
   CHECK_EQ(new_due.size(), 1U);  // el Shelly nuevo se lee para mostrar sus entidades
   CHECK_EQ(gw.esphome_streams().size(), 1U);  // igual se escucha: así se ven sus entidades para el alta
 
-  CHECK(reg.confirm("cp-riego", "riego1", "cuarto", "riego", {{"switch/Bomba", "riego1/bomba", "bomba"}}));
+  CHECK(reg.confirm("cp-riego", "riego1", "Sala", "riego", {{"switch/Bomba", "riego1/bomba", "bomba"}}));
   CHECK(gw.build_command(cmd, req));
   CHECK_EQ(req.method, std::string("POST"));
   CHECK_EQ(req.path, std::string("/switch/Bomba/turn_on"));
@@ -727,12 +727,12 @@ TEST_CASE("drivers: órdenes a ESPHome, Shelly y Tasmota con sus URLs") {
   reg.add_manual(DriverKind::ESPHOME, "192.168.1.21", "potencia1");
   reg.add_manual(DriverKind::SHELLY, "192.168.1.30", "enchufe1");
   reg.add_manual(DriverKind::TASMOTA, "192.168.1.40", "tasmota1");
-  reg.confirm("potencia1", "", "cuarto", "potencia",
+  reg.confirm("potencia1", "", "Sala", "potencia",
               {{"switch/Salida 1", "potencia1/deshumidificador", "deshumidificador"},
                {"light/Luces dim", "potencia1/dim", ""},
                {"climate/Aire", "potencia1/aire", ""}});
-  reg.confirm("enchufe1", "", "cuarto", "extractor", {{"switch:0", "enchufe1/extractor", "extractor"}});
-  reg.confirm("tasmota1", "", "cuarto", "humidificador", {{"POWER2", "tasmota1/humi", "humidificador"}});
+  reg.confirm("enchufe1", "", "Sala", "extractor", {{"switch:0", "enchufe1/extractor", "extractor"}});
+  reg.confirm("tasmota1", "", "Sala", "humidificador", {{"POWER2", "tasmota1/humi", "humidificador"}});
   DeviceGateway gw(&reg);
   HttpRequest r;
 
@@ -781,7 +781,7 @@ TEST_CASE("drivers: órdenes a ESPHome, Shelly y Tasmota con sus URLs") {
 TEST_CASE("drivers: un canal Shelly con sufijo no decimal no genera una orden") {
   DeviceRegistry reg;
   reg.add_manual(DriverKind::SHELLY, "192.168.1.30", "enchufe1");
-  CHECK(reg.confirm("enchufe1", "", "cuarto", "extractor", {{"switch:1x", "enchufe1/extractor", ""}}));
+  CHECK(reg.confirm("enchufe1", "", "Sala", "extractor", {{"switch:1x", "enchufe1/extractor", ""}}));
   DeviceGateway gw(&reg);
   Command sw;
   sw.output = "enchufe1/extractor";
@@ -798,11 +798,11 @@ TEST_CASE("drivers: estados que llegan de ESPHome, Shelly y Tasmota entran a la 
   reg.add_manual(DriverKind::ESPHOME, "192.168.1.22", "clima1");
   reg.add_manual(DriverKind::SHELLY, "192.168.1.30", "enchufe1");
   reg.add_manual(DriverKind::TASMOTA, "192.168.1.40", "tasmota1");
-  reg.confirm("clima1", "", "cuarto", "clima",
+  reg.confirm("clima1", "", "Sala", "clima",
               {{"sensor/Temperatura", "clima1/temp", ""}, {"sensor/Humedad", "clima1/rh", ""}});
-  reg.confirm("enchufe1", "", "cuarto", "extractor",
+  reg.confirm("enchufe1", "", "Sala", "extractor",
               {{"switch:0", "enchufe1/extractor", "extractor"}, {"switch:0/energy", "enchufe1/energia", ""}});
-  reg.confirm("tasmota1", "", "cuarto", "clima2", {{"SHT3X.Temperature", "tasmota1/temp", ""}});
+  reg.confirm("tasmota1", "", "Sala", "clima2", {{"SHT3X.Temperature", "tasmota1/temp", ""}});
   DeviceGateway gw(&reg);
   const WallTime w = at(12, 0);
 
@@ -832,8 +832,8 @@ TEST_CASE("drivers: latido cada 30 s y sondeo cada 10 s tolerando la vuelta de m
   DeviceRegistry reg;
   reg.discovered(DriverKind::ESPHOME, "192.168.1.20", "cp-riego", true, 0);
   reg.add_manual(DriverKind::TASMOTA, "192.168.1.40", "tasmota1");
-  reg.confirm("cp-riego", "", "cuarto", "riego", {});
-  reg.confirm("tasmota1", "", "cuarto", "x", {{"POWER1", "tasmota1/r1", ""}});
+  reg.confirm("cp-riego", "", "Sala", "riego", {});
+  reg.confirm("tasmota1", "", "Sala", "x", {{"POWER1", "tasmota1/r1", ""}});
   DeviceGateway gw(&reg);
   const uint32_t start = 0xFFFFFFFFU - 25000U;
   int heartbeats = 0;
@@ -1271,7 +1271,7 @@ struct NoteLog : cp::DataLog {
   void append(const cp::LogRecord &record) override { this->records.push_back(record); }
   bool read_day(int32_t day, const ReadCallback &callback) override {
     for (const auto &r : this->records)
-      if (r.day == day) callback(cp::csv_line(r, "cuarto"));
+      if (r.day == day) callback(cp::csv_line(r, "Sala"));
     return true;
   }
 };
@@ -1449,12 +1449,12 @@ TEST_CASE("datos: línea CSV con causa, escape y archivo por día") {
   r.id = "riego1/bomba";
   r.value = "on";
   r.cause = "riego:zona1 regla:pre-luz";
-  CHECK_EQ(csv_line(r, "cuarto"), std::string("2026-09-13T05:00:01-03:00,cuarto,action,riego1/bomba,on,riego:zona1 regla:pre-luz,,,"));
+  CHECK_EQ(csv_line(r, "Sala"), std::string("2026-09-13T05:00:01-03:00,Sala,action,riego1/bomba,on,riego:zona1 regla:pre-luz,,,"));
   r.cause = "texto, con \"comillas\"";
-  CHECK_EQ(csv_line(r, "cuarto"),
-           std::string("2026-09-13T05:00:01-03:00,cuarto,action,riego1/bomba,on,\"texto, con \"\"comillas\"\"\",,,"));
+  CHECK_EQ(csv_line(r, "Sala"),
+           std::string("2026-09-13T05:00:01-03:00,Sala,action,riego1/bomba,on,\"texto, con \"\"comillas\"\"\",,,"));
   r.time_valid = false;
-  CHECK(csv_line(r, "cuarto").compare(0, 8, ",cuarto,") == 0);
+  CHECK(csv_line(r, "Sala").compare(0, 6, ",Sala,") == 0);
   CHECK_EQ(daily_file_name(20709), std::string("/sd/cp/2026-09-13.csv"));
   CHECK_EQ(civil_from_days(0).year, 1970);
 }
@@ -1846,7 +1846,7 @@ TEST_CASE("master: el sostenido de rampa sigue la Rampa luces que mostró el nod
   Master m(&store, nullptr, nullptr);
   m.begin();
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.31", "clima", false, 0);
-  const std::string confirm = R"({"id":"clima","room":"cuarto","kind":"potencia","user":"admin","password":"secret","links":[
+  const std::string confirm = R"({"id":"clima","room":"Sala","kind":"potencia","user":"admin","password":"secret","links":[
     {"entity":"light/Luz","key":"clima/luz","role":"luz","dimmable":true,"apagar_sin_dueno":false},
     {"entity":"switch/Lampara","key":"clima/lampara"},
     {"entity":"sensor/Lux","key":"clima/lux"}]})";
@@ -1881,7 +1881,7 @@ TEST_CASE("master: renombrar equipo conserva policy de links y ajustes ESPHome r
   Master m(&store, nullptr, nullptr);
   m.begin();
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.31", "clima", false, 0);
-  const std::string initial = R"({"id":"clima","room":"cuarto","kind":"potencia","user":"admin","password":"secret","links":[
+  const std::string initial = R"({"id":"clima","room":"Sala","kind":"potencia","user":"admin","password":"secret","links":[
     {"entity":"light/Luz","key":"clima/luz","role":"","apagar_sin_dueno":false},
     {"entity":"climate/Aire","key":"clima/aire","role":"aire","protection":false},
     {"entity":"sensor/Temperatura","key":"clima/temp"},
@@ -1912,7 +1912,7 @@ TEST_CASE("master: renombrar equipo conserva policy de links y ajustes ESPHome r
     return;
   CHECK_EQ(renamed->host, std::string("192.168.1.31"));
   CHECK_EQ(renamed->name, std::string("clima"));  // el nombre mDNS sigue técnico; sólo cambia el ID elegido
-  CHECK_EQ(renamed->room, std::string("cuarto"));
+  CHECK_EQ(renamed->room, std::string("Sala"));
   CHECK_EQ(renamed->kind, std::string("potencia"));
   CHECK(renamed->status == DeviceStatus::CONFIRMED);
   CHECK_EQ(renamed->user, std::string("admin"));
@@ -1992,7 +1992,7 @@ TEST_CASE("nombres de puntos: SHT A/B se guardan como rótulos sin cambiar ident
   CHECK_EQ(state["point_slots"]["sht-a"]["slot"].as<std::string>(), std::string("A"));
   CHECK_EQ(state["point_slots"]["sht-b"]["slot"].as<std::string>(), std::string("B"));
 
-  CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"id":"cuarto","light_mode":"schedule","on_lux":100,"off_lux":50})", at(10, 0), 0).status, 200);
+  CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"id":"Sala","light_mode":"schedule","on_lux":100,"off_lux":50})", at(10, 0), 0).status, 200);
   const auto saved_room = parse(store.data["room"]);
   CHECK_EQ(saved_room["point_names"]["sht-a"].as<std::string>(), std::string("Clima arriba"));
   CHECK_EQ(saved_room["point_names"]["sht-b"].as<std::string>(), std::string("Clima abajo"));
@@ -2103,7 +2103,7 @@ TEST_CASE("nombres de puntos: una colisión persistida no se pisa ni reemplaza e
     {"entity":"SHT_A.Temperature","key":"clima1/sht-a/temp"},{"entity":"SHT_A.Humidity","key":"clima1/sht-a/rh"},
     {"entity":"SHT_B.Temperature","key":"clima1/sht-b/temp"},{"entity":"SHT_B.Humidity","key":"clima1/sht-b/rh"}]})";
   CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "", device, at(10, 0), 0).status, 200);
-  const std::string room = R"({"id":"cuarto","light_mode":"schedule","on_lux":100,"off_lux":50,
+  const std::string room = R"({"id":"Sala","light_mode":"schedule","on_lux":100,"off_lux":50,
     "point_names":{"clima1/sht-a":"Elegido"},
     "point_slots":{"clima1/sht-a":{"device":"otro","slot":"A"}}})";
   CHECK_EQ(m.api("POST", "/cp/api/room", "", room, at(10, 0), 0).status, 200);
@@ -2381,7 +2381,7 @@ TEST_CASE("web: el estado dice de qué variable es cada controlador, para poner 
   Master m(nullptr, nullptr, nullptr);
   m.begin();
   CHECK(m.registry().add_manual(DriverKind::ESPHOME, "192.0.2.26", "clima1"));
-  CHECK(m.registry().confirm("clima1", "clima1", "cuarto", "clima",
+  CHECK(m.registry().confirm("clima1", "clima1", "Sala", "clima",
       {{"sensor/T", "clima1/temp", ""}, {"sensor/HR", "clima1/rh", ""}}));
   const std::string body =
       R"({"controllers":[{"id":"hr","variable":"rh","source":{"op":"single","points":["clima1"]},"targets":[{"phase":"vege","day":60,"night":60}],"band":5,"outputs":[]},)"
@@ -2595,7 +2595,7 @@ TEST_CASE("web: el master ESP32 no imprime el token ni pierde la respuesta de Te
 TEST_CASE("equipos: el firmware que dice el nodo al contestar el latido sale en devices, sin contar como contacto") {
   Master m(nullptr, nullptr, nullptr);
   m.registry().discovered(DriverKind::ESPHOME, "192.168.1.20", "cp-clima", true, 0);
-  m.registry().confirm("cp-clima", "clima1", "cuarto", "clima", {});
+  m.registry().confirm("cp-clima", "clima1", "Sala", "clima", {});
   m.tick(at(10, 0), 1000);
   HttpRequest hb;
   for (const auto &r : m.take_outbox())
@@ -2726,7 +2726,7 @@ TEST_CASE("controladores: calefactor 22 banda 1 y aire 20 banda 1 sobre la tempe
   Master m(nullptr, nullptr, nullptr);
   m.begin();
   CHECK(m.registry().add_manual(DriverKind::ESPHOME, "192.0.2.27", "clima1"));
-  CHECK(m.registry().confirm("clima1", "clima1", "cuarto", "clima", {{"sensor/T", "clima1/temp", ""}}));
+  CHECK(m.registry().confirm("clima1", "clima1", "Sala", "clima", {{"sensor/T", "clima1/temp", ""}}));
   // Caso: calefactor (sube T) y aire (baja T) con bandas que se pisan.
   const std::string pisan =
       two_controllers_body("calef", "calefactor", "raises", 22.0f, 1.0f, "aire", "extractor", "lowers", 20.0f, 1.0f);
@@ -2750,7 +2750,7 @@ TEST_CASE("fases: editar un objetivo heredado no deja pisarse dos controladores"
   Master m(nullptr, nullptr, nullptr);
   m.begin();
   CHECK(m.registry().add_manual(DriverKind::ESPHOME, "192.0.2.27", "clima1"));
-  CHECK(m.registry().confirm("clima1", "clima1", "cuarto", "clima", {{"sensor/T", "clima1/temp", ""}}));
+  CHECK(m.registry().confirm("clima1", "clima1", "Sala", "clima", {{"sensor/T", "clima1/temp", ""}}));
   // Ya no es válido empezar un grado por encima del aire nocturno: ambos cruzan su banda completa.
   std::string controllers = two_controllers_body("calef", "calefactor", "raises", 21.0f, 1.0f,
                                                   "aire", "extractor", "lowers", 25.0f, 1.0f);

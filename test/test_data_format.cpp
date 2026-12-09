@@ -31,7 +31,7 @@ struct DataStore : cptest::ConfiguredStore {
 };
 struct DataLogFixture : cptest::FakeLog {
   bool read_day(int32_t day, const ReadCallback &fn) override {
-    for (const auto &r : records) if (r.day == day) fn(csv_line(r, "cuarto"));
+    for (const auto &r : records) if (r.day == day) fn(csv_line(r, "Sala"));
     return true;
   }
 };
@@ -42,7 +42,7 @@ struct DataFixture {
   DataFixture() {
     m.begin();
     m.on_discovered(DriverKind::ESPHOME, "127.0.0.1", "clima", false, 0);
-    CHECK_EQ(post("devices/confirm", R"({"id":"clima","room":"cuarto","links":[
+    CHECK_EQ(post("devices/confirm", R"({"id":"clima","room":"Sala","links":[
       {"entity":"sensor/T","key":"a/temp"},{"entity":"sensor/RH","key":"a/rh"}]})").status, 200);
     log.records.clear();
     m.tick(data_wall(0), 0);
@@ -72,7 +72,7 @@ TEST_CASE("formato de datos: minuto cuenta recepciones iguales y no ticks ni val
   auto rows = f.rows(LogKind::SENSOR, "a/temp"); CHECK_EQ(rows.size(), 1U);
   if (rows.empty()) return;
   CHECK_NEAR(std::stof(rows[0].value), 1.9012337, .000005);
-  CHECK(csv_line(rows[0], "cuarto").find(",1.234567,3.234567,3") != std::string::npos);
+  CHECK(csv_line(rows[0], "Sala").find(",1.234567,3.234567,3") != std::string::npos);
   const auto *ring = f.m.chart().series("a/temp"); CHECK(ring != nullptr);
   if (ring) CHECK_NEAR(ring->back().value, 1.9012337, .000005);
   f.m.tick(data_wall(120), 120000);
@@ -86,7 +86,7 @@ TEST_CASE("formato de datos: recepcion en borde pertenece al minuto siguiente") 
   if (rows.size() != 2) return;
   CHECK_EQ(rows[0].sec_of_day, 0); CHECK_EQ(rows[1].sec_of_day, 60);
   CHECK_EQ(rows[0].value, std::string("10")); CHECK_EQ(rows[1].value, std::string("20"));
-  CHECK(csv_line(rows[0], "cuarto").find(",10,10,1") != std::string::npos);
+  CHECK(csv_line(rows[0], "Sala").find(",10,10,1") != std::string::npos);
 }
 
 TEST_CASE("formato de datos: NaN y retorno tienen una transicion con causa") {
@@ -98,7 +98,7 @@ TEST_CASE("formato de datos: NaN y retorno tienen una transicion con causa") {
   CHECK_EQ(rows[1].value, std::string("recovered")); CHECK_EQ(rows[1].cause, std::string("nan"));
   f.m.tick(data_wall(60), 60000);
   auto sensor = f.rows(LogKind::SENSOR, "a/temp"); CHECK_EQ(sensor.size(), 1U);
-  if (!sensor.empty()) CHECK(csv_line(sensor[0], "cuarto").find(",10,11,2") != std::string::npos);
+  if (!sensor.empty()) CHECK(csv_line(sensor[0], "Sala").find(",10,11,2") != std::string::npos);
 }
 
 TEST_CASE("formato de datos: vencimiento no cambia TTL y retorno entre ticks conserva hueco") {
@@ -121,7 +121,7 @@ TEST_CASE("formato de datos: binario que calla no vence, su minuto lleva cause b
   m.begin();
   m.on_discovered(DriverKind::ESPHOME, "127.0.0.1", "clima", false, 0);
   CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "",
-                 R"({"id":"clima","room":"cuarto","links":[{"entity":"binary_sensor/Puerta","key":"a/puerta"}]})",
+                 R"({"id":"clima","room":"Sala","links":[{"entity":"binary_sensor/Puerta","key":"a/puerta"}]})",
                  data_wall(0), 0)
                .status,
            200);
@@ -157,21 +157,21 @@ TEST_CASE("formato de datos: binario que calla no vence, su minuto lleva cause b
 TEST_CASE("formato de datos: CSV ISO con offset propio y lector viejo nuevo") {
   LogRecord r; r.time_valid = true; r.day = data_wall(0).day; r.sec_of_day = 60;
   r.epoch_s = data_wall(60).epoch_s; r.kind = LogKind::SENSOR; r.id = "a/temp"; r.value = "1.234567";
-  CHECK(csv_line(r, "cuarto").find("2026-10-06T00:01:00-03:00,") == 0);
+  CHECK(csv_line(r, "Sala").find("2026-10-06T00:01:00-03:00,") == 0);
   LogRecord parsed;
-  CHECK(read_csv_record("2026-10-06 00:01:00,cuarto,sensor,a/temp,1.234567,", -10800, parsed));
+  CHECK(read_csv_record("2026-10-06 00:01:00,Sala,sensor,a/temp,1.234567,", -10800, parsed));
   CHECK_EQ(parsed.epoch_s, r.epoch_s);
-  CHECK(read_csv_record("2026-10-06T00:01:00-03:00,cuarto,sensor,a/temp,1.234567,,1,2,3", 7200, parsed));
+  CHECK(read_csv_record("2026-10-06T00:01:00-03:00,Sala,sensor,a/temp,1.234567,,1,2,3", 7200, parsed));
   CHECK_EQ(parsed.epoch_s, r.epoch_s);
-  CHECK(read_csv_record("2026-10-06T03:01:00Z,cuarto,event,note,hello,web", 7200, parsed));
+  CHECK(read_csv_record("2026-10-06T03:01:00Z,Sala,event,note,hello,web", 7200, parsed));
   CHECK_EQ(parsed.epoch_s, r.epoch_s);
-  CHECK(!read_csv_record("2026-10-06T00:01:00-25:00,cuarto,sensor,a/temp,1,", 0, parsed));
+  CHECK(!read_csv_record("2026-10-06T00:01:00-25:00,Sala,sensor,a/temp,1,", 0, parsed));
 }
 
 TEST_CASE("formato de datos: members y conjunto usado incluso con mismo numero de miembros") {
   for (const char *op : {"average", "min", "max"}) {
     DataFixture f;
-    CHECK(f.m.registry().confirm("clima", "clima", "cuarto", "clima",
+    CHECK(f.m.registry().confirm("clima", "clima", "Sala", "clima",
                                 {{"sensor/T", "a/temp", ""}, {"sensor/RH", "a/rh", ""}, {"sensor/T-b", "b/temp", ""}}));
     CHECK_EQ(f.post("controllers", std::string(R"({"controllers":[{"id":"t","variable":"temp","band":1,
       "source":{"op":")") + op + R"(","points":["a","b"]}}]})").status, 200);
@@ -198,7 +198,7 @@ TEST_CASE("formato de datos: notas conservan texto actor CSV e history sin dupli
   if (rows.size() != 2) return;
   CHECK_EQ(rows[0].value, text); CHECK_EQ(rows[0].cause, std::string("web"));
   CHECK_EQ(rows[1].cause, std::string("usuario"));
-  LogRecord parsed; CHECK(read_csv_record(csv_line(rows[0], "cuarto"), 0, parsed)); CHECK_EQ(parsed.value, text);
+  LogRecord parsed; CHECK(read_csv_record(csv_line(rows[0], "Sala"), 0, parsed)); CHECK_EQ(parsed.value, text);
   auto d = data_json(f.m.api("GET", "/cp/api/history", "hours=6", "", data_wall(3), 3000).body);
   size_t notes = 0;
   for (JsonArrayConst e : d["events"].as<JsonArrayConst>()) if (e[1] == "note") ++notes;
@@ -303,7 +303,7 @@ TEST_CASE("formato de datos: sin hora y rollover no inventa fecha ni cuenta tick
   m.tick({}, start + 60000U);
   for (const auto &r : log.records) if (r.kind == LogKind::SENSOR && r.id == "a/temp") {
     ++samples; CHECK(!r.time_valid); CHECK_EQ(r.value, std::string("15"));
-    CHECK(csv_line(r, "cuarto").find(",10,20,2") != std::string::npos);
+    CHECK(csv_line(r, "Sala").find(",10,20,2") != std::string::npos);
   }
   CHECK_EQ(samples, 1U);
 }
@@ -342,7 +342,7 @@ TEST_CASE("extra-datos: snapshot derivado conserva n cero y no lo confunde con r
 
 TEST_CASE("extra-datos: members identifica incluidos excluidos y pares VPD vencidos") {
   DataFixture f;
-  CHECK(f.m.registry().confirm("clima", "clima", "cuarto", "clima",
+  CHECK(f.m.registry().confirm("clima", "clima", "Sala", "clima",
                               {{"sensor/T", "a/temp", ""}, {"sensor/RH", "a/rh", ""},
                                {"sensor/T-b", "b/temp", ""}, {"sensor/RH-b", "b/rh", ""}}));
   CHECK_EQ(f.post("controllers", R"({"controllers":[{"id":"v","variable":"vpd","band":0.1,

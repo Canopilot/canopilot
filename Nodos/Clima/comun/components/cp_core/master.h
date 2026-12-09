@@ -259,6 +259,9 @@ class Master {
   // Config de antes del offset de sala: sin el campo en la sala, toma el leaf_offset del primer controlador de VPD
   // habilitado y lo deja para guardar en el próximo tick.
   void migrate_leaf_offset_();
+  // Hasta la 0.9.1 la sala de fábrica se llamaba «cuarto»: la que conserva ese nombre pasa a kFactoryRoomId con sus
+  // equipos, y queda para guardar en el próximo tick. Se borra cuando ningún master conserve el nombre viejo.
+  void migrate_factory_room_();
   // Guarda el ciclo que cierra en `close_on` como ciclo-N antes de reiniciarlo. Sin pasadas o de cero días no
   // guarda nada. false si el almacén falla: el llamador no reinicia.
   bool archive_cycle_(const std::vector<CycleEntry> &cycle, const std::string &close_on, const WallTime &wall);
@@ -489,6 +492,7 @@ class Master {
   void factory_password_if_unread_(bool settings_seen);
   bool room_leaf_offset_read_{false};    // la sala cargada traía leaf_offset (si no, se migra)
   bool leaf_offset_save_pending_{false};  // la migración del offset de hoja espera el próximo tick para guardarse
+  bool factory_room_save_pending_{false};  // lo mismo, la de la sala de fábrica: sala y equipos
   std::vector<std::string> config_errors_;
   bool cameras_supported_{true};
   // Equipos con driver que no existe: fuera del registro (no reciben nada), con su JSON para el respaldo.

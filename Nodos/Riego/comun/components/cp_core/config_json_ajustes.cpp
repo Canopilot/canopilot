@@ -100,7 +100,7 @@ bool read_irrigation_settings(JsonObjectConst root, RoomSettings &out, std::stri
 
 bool read_room_settings(JsonObjectConst root, RoomSettings &out, std::string &error) {
   RoomSettings s;
-  s.id = str(root["id"], "cuarto");
+  s.id = str(root["id"], kFactoryRoomId);
   READ_ENUM(root["light_mode"], LIGHT_MODES, LightMode, s.light_mode, "modo de luz");
   if (!finite_number(root["on_lux"], s.light_thresholds.on_lux) ||
       !finite_number(root["off_lux"], s.light_thresholds.off_lux) ||

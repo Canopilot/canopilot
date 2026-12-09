@@ -4,16 +4,16 @@
       units["sensor/Temperatura clima_" + punto] = "°C";
       units["sensor/Humedad clima_" + punto] = "%";
     }
-    return {id: "clima-amigo", status: "new", room: "cuarto", driver: "esphome", kind: "clima", host: "127.0.0.1",
+    return {id: "clima-amigo", status: "new", room: "Sala", driver: "esphome", kind: "clima", host: "127.0.0.1",
       port: 9310, units, seen: Object.keys(units), links: [], settings: []};
   };
-  const arranquePotencia = {id: "pot-amigo", status: "new", room: "cuarto", driver: "esphome", kind: "", host: "127.0.0.1",
+  const arranquePotencia = {id: "pot-amigo", status: "new", room: "Sala", driver: "esphome", kind: "", host: "127.0.0.1",
     port: 9312, seen: ["switch/Salida 2"], links: [], settings: []};
   const arranqueSalida = {key: "pot-amigo/salida_2", on: false, observed: false, owner: "", manual: false};
   const arranquePaso = () => $("[data-arranque-paso]");
   const conArranque = async (fn) => {
     const state = await get("state");
-    Object.assign(state, {room: "cuarto", sensors: [], outputs: [], controllers: [], devices: {silent: []}, shortcut: null});
+    Object.assign(state, {room: "Sala", sensors: [], outputs: [], controllers: [], devices: {silent: []}, shortcut: null});
     const datos = {state, devices: {devices: []}, controllers: {controllers: []}, virtuals: {virtuals: []},
       shortcuts: {shortcuts: [{id: "fumigar", name: "Fumigar", actions: [{target: "ventilador", do: "off"}, {target: "luz", do: "off"}]}]},
       rules: {rules: [{id: "fuga-de-luz", name: "Fuga de luz", enabled: true,

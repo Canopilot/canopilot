@@ -3,10 +3,10 @@
   // arreglarlo. Control dice lo mismo. Qué salidas toma de verdad cada ambiente lo publica el master en /state (`takes`).
   // El offset de hoja está siempre en Medición: lo usan los ambientes de VPD, las reglas, los objetivos y la hoja mojada.
   const p6Devices = (rol = "deshumidificador") => ({devices: [
-    {id: "clima-p6", label: "Clima de la sala", status: "confirmed", room: "cuarto", driver: "esphome", kind: "clima", host: "127.0.0.1", port: 9310,
+    {id: "clima-p6", label: "Clima de la sala", status: "confirmed", room: "Sala", driver: "esphome", kind: "clima", host: "127.0.0.1", port: 9310,
       seen: ["sensor/T", "sensor/H"], settings: [], silent: false, alive: true,
       links: [{entity: "sensor/T", key: "clima-p6/sht3x_44/temp", role: ""}, {entity: "sensor/H", key: "clima-p6/sht3x_44/rh", role: ""}]},
-    {id: "pot-p6", label: "Potencia", status: "confirmed", room: "cuarto", driver: "esphome", kind: "potencia", host: "127.0.0.1", port: 9312,
+    {id: "pot-p6", label: "Potencia", status: "confirmed", room: "Sala", driver: "esphome", kind: "potencia", host: "127.0.0.1", port: 9312,
       seen: ["switch/Salida 2"], settings: [], silent: false, alive: true,
       links: rol ? [{entity: "switch/Salida 2", key: "pot-p6/salida_2", role: rol}] : []}]});
   const p6Ambiente = (extra = {}) => ({controllers: [{id: "hr", name: "Humedad", variable: "rh", enabled: true, band: 6,
@@ -117,12 +117,12 @@
   // El ⚠ nombra la fuente igual que el resto de Estado: con A/B de dos Clima, «Sensor A (equipo)».
   await test("sin lectura, el ⚠ nombra el sensor con su equipo cuando hay A/B de dos Clima", () => {
     const climas = ["clima-p6", "clima-p6b"], puntos = ["sht3x_44", "sht3x_45"];
-    const clima = (id) => ({id, label: id === "clima-p6" ? "Clima canopia" : "Clima entrada", status: "confirmed", room: "cuarto", driver: "esphome", kind: "clima",
+    const clima = (id) => ({id, label: id === "clima-p6" ? "Clima canopia" : "Clima entrada", status: "confirmed", room: "Sala", driver: "esphome", kind: "clima",
       host: "127.0.0.1", port: 9310, seen: [], settings: [], silent: false, alive: true,
       links: puntos.flatMap((p) => ["temp", "rh"].map((v) => ({entity: "sensor/" + p + " " + v, key: id + "/" + p + "/" + v, role: ""})))});
     return conEstado((fx) => {
       p6Estado({why: "no_data"})(fx);
-      fx.room = "cuarto";
+      fx.room = "Sala";
       fx.sensors = climas.flatMap((d) => puntos.flatMap((p, i) => [{key: d + "/" + p + "/temp", value: 24 + i, age_s: 3}, {key: d + "/" + p + "/rh", value: 60 + i, age_s: 3}]));
       fx.point_slots = Object.fromEntries(climas.flatMap((d) => [[d + "/sht3x_44", {device: d, slot: "A"}], [d + "/sht3x_45", {device: d, slot: "B"}]]));
     }, async () => {

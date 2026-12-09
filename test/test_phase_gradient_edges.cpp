@@ -41,7 +41,7 @@ TEST_CASE("gradient edges: conversion HR VPD coincide fisicamente con next y off
     auto room = get(m, "room", at_day(0)); room["leaf_offset"] = -2;
     CHECK_EQ(post(m, "room", room), 200);
     CHECK(m.registry().add_manual(DriverKind::ESPHOME, "192.0.2.23", "fixture"));
-    CHECK(m.registry().confirm("fixture", "fixture", "cuarto", "clima", {
+    CHECK(m.registry().confirm("fixture", "fixture", "Sala", "clima", {
         {"sensor/Temperatura", "fixture/temp", ""}, {"sensor/Humedad", "fixture/rh", ""}}));
     JsonDocument controllers;
     auto controller = controllers["controllers"].to<JsonArray>().add<JsonObject>();

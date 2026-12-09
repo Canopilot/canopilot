@@ -149,7 +149,7 @@ TEST_CASE("automatic fases: Room aire today state y contexto comparten objetivo"
   cptest::FakeLog log;
   Master m(nullptr, &log, nullptr); m.begin(); plan(m);
   CHECK(m.registry().add_manual(DriverKind::ESPHOME, "192.0.2.21", "fixture"));
-  CHECK(m.registry().confirm("fixture", "fixture", "cuarto", "clima", {{"sensor/Temperatura", "fixture/temp", ""}}));
+  CHECK(m.registry().confirm("fixture", "fixture", "Sala", "clima", {{"sensor/Temperatura", "fixture/temp", ""}}));
   CHECK_EQ(post(m, R"({"controllers":[{"id":"t","variable":"temp","source":{"op":"single","points":["fixture"]},"band":2,"outputs":[{"role":"extractor","direction":"lowers"}]}]})", "controllers"), 200);
   log.records.clear();  // Medir el contexto del tick, separado de las consultas de preparación.
   m.tick(date(2), 1000);

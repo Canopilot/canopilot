@@ -58,7 +58,7 @@ inline bool system_clock_synced() {
 
 struct FileLog : cp::DataLog {
   std::string dir;           // vacío = sin datos en disco (el simulador)
-  std::string room{"cuarto"};
+  std::string room{cp::kFactoryRoomId};
   std::deque<std::string> lines;  // lo último, para /sim/log; acotado porque el master corre meses
   static constexpr size_t kKeep = 500;
   bool write_failed{false};  // latcheado hasta reiniciar: no se oculta pérdida de historia

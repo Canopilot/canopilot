@@ -14,7 +14,7 @@ struct QueryLog : DataLog {
   std::function<void()> on_read;
   bool unavailable{false};
   bool discard_appends{false};
-  void append(const LogRecord &record) override { if (!discard_appends) days[record.day].push_back(csv_line(record, "cuarto")); }
+  void append(const LogRecord &record) override { if (!discard_appends) days[record.day].push_back(csv_line(record, "Sala")); }
   bool read_day(int32_t day, const ReadCallback &read) override {
     if (on_read) { auto mutate = std::move(on_read); on_read = {}; mutate(); }
     if (unavailable) return false;
@@ -186,7 +186,7 @@ TEST_CASE("history query: dia ausente y lectura fallida conservan respuesta API 
   auto read = [&](bool ok) {
     return query_history(context, [&](int32_t day, const DataLog::ReadCallback &callback) {
       if (day == context.wall.day) callback(csv_line({true, context.wall.epoch_s - 60, day,
-          context.wall.sec_of_day - 60, 0, LogKind::SENSOR, "a/temp", "24", ""}, "cuarto"));
+          context.wall.sec_of_day - 60, 0, LogKind::SENSOR, "a/temp", "24", ""}, "Sala"));
       return ok;
     });
   };

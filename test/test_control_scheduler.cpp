@@ -38,11 +38,11 @@ TEST_CASE("control seguridad: cuatro equipos lentos no frenan corte de bomba") {
   for (int i = 0; i < 4; ++i) {
     const std::string name = "slow" + std::to_string(i);
     master.registry().add_manual(cp::DriverKind::SHELLY, "127.0.0.1", name, uint16_t(19100 + i));
-    master.registry().confirm(name, "", "cuarto", "", {});
+    master.registry().confirm(name, "", "Sala", "", {});
   }
   master.on_discovered(cp::DriverKind::ESPHOME, "127.0.0.1", "cp-riego", true, 0, 19110);
   auto response = master.api("POST", "/cp/api/devices/confirm", "",
-      R"({"id":"cp-riego","new_id":"riego1","room":"cuarto","kind":"riego","links":[{"entity":"switch/Bomba","key":"riego1/bomba","role":"bomba"}]})",
+      R"({"id":"cp-riego","new_id":"riego1","room":"Sala","kind":"riego","links":[{"entity":"switch/Bomba","key":"riego1/bomba","role":"bomba"}]})",
       cptest::at(10, 0), 0);
   CHECK_EQ(response.status, 200);
   master.take_outbox();

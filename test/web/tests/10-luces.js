@@ -1,7 +1,7 @@
 // Luces. Donde el simulador no tiene el campo, el mock lo pone y la pantalla real se prueba aparte.
 const plano = (t) => (t || "").replace(/\u00a0/g, " ");
 const faseVege = (extra = {}) => ({name: "vege", lights_on: "06:00", light_minutes: 1080, day: {temp: 25, vpd: 1.2}, night: {temp: 20, rh: 60}, ...extra});
-const salaBase = (extra = {}) => ({id: "cuarto", light_mode: "schedule", on_lux: 300, off_lux: 100, programs: [{zone: 1, slots: ["06:00"]}], leaf_offset: 0, ...extra});
+const salaBase = (extra = {}) => ({id: "Sala", light_mode: "schedule", on_lux: 300, off_lux: 100, programs: [{zone: 1, slots: ["06:00"]}], leaf_offset: 0, ...extra});
 const estadoBase = (light, outputs = []) => ({room: "Sala", time: {valid: true, local: "2026-11-05 12:00:00", epoch: 1}, phase: "vege", light, outputs, sensors: [], controllers: []});
 const dimmer = (extraLink = {}) => ({id: "pot", status: "ok", driver: "esphome", settings: [
   {entity: "switch/Escalonar lámparas", name: "Escalonar lámparas", kind: "switch", value: 1},
@@ -452,10 +452,10 @@ await test("fases luz: sin light_pct ni clave, guardar las horas no inventa esos
 await test("luces: confirmar Potencia no preselecciona Lámparas ni Luces dim y ya no ofrece la tilde de propuesta", async () => {
   const base = {id: "potencia1", label: "", host: "192.0.2.20", port: 80, driver: "esphome", status: "confirmed", kind: "potencia",
     user: "admin", auth: true, silent: false, last_seen_age_s: 2, units: {}, links: [], settings: [], firmware: {project: "canopilot.potencia", version: "1", built: 1}};
-  const sensorLuz = {id: "clima", driver: "esphome", status: "confirmed", room: "cuarto",
+  const sensorLuz = {id: "clima", driver: "esphome", status: "confirmed", room: "Sala",
     links: [{entity: "sensor/Luz", key: "clima/lux", role: ""}]};
   const abrirPot = async (seen) => {
-    const card = deviceCard({...base, seen}, {id: "cuarto", prime_s: []}, () => {}, {devices: [sensorLuz]});
+    const card = deviceCard({...base, seen}, {id: "Sala", prime_s: []}, () => {}, {devices: [sensorLuz]});
     document.body.append(card);
     await clic($("[data-configurar-salidas]", card));
     return card;

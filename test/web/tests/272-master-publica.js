@@ -3,12 +3,12 @@
   const f272Texto = (el) => (el?.textContent || "").replace(/\s+/g, " ").trim();
   await test("equipo: el aviso de DIM sin relé es el que publica el master, no el que deduce la web", async () => {
     const dim = (extra) => c13Pot([{entity: "light/Luces dim", key: "pot13/luz", role: "luz", label: "", ...extra}]);
-    const avisada = c13Tarjeta(dim({warning: "no_power_relay"}), {id: "cuarto", prime_s: [], light_power_key: "pot13/lamparas"});
+    const avisada = c13Tarjeta(dim({warning: "no_power_relay"}), {id: "Sala", prime_s: [], light_power_key: "pot13/lamparas"});
     try {
       const avisos = $$("[data-avisos-equipo] li", avisada).map(f272Texto);
       assert(avisos.length === 1 && /· Sin relé de alimentación$/.test(avisos[0]), "sin el aviso del master: " + JSON.stringify(avisos));
     } finally { avisada.remove(); }
-    const callada = c13Tarjeta(dim({}), {id: "cuarto", prime_s: [], light_power_key: ""});
+    const callada = c13Tarjeta(dim({}), {id: "Sala", prime_s: [], light_power_key: ""});
     try {
       assert(!$("[data-avisos-equipo]", callada), "la web deduce el aviso sin que el master lo publique");
     } finally { callada.remove(); }

@@ -11,7 +11,7 @@ void base(JsonDocument &d) { CHECK(!deserializeJson(d, fixture)); }
 bool read(JsonDocument &d, std::vector<ControllerConfig> &list, std::string &error) { return read_controllers(d.as<JsonObjectConst>(),list,error); }
 ApiResponse save(Master &m, JsonDocument &d) {
   if (m.registry().find("fixture") == nullptr) CHECK(m.registry().add_manual(DriverKind::ESPHOME, "127.0.0.1", "fixture"));
-  CHECK(m.registry().confirm("fixture", "fixture", "cuarto", "clima",
+  CHECK(m.registry().confirm("fixture", "fixture", "Sala", "clima",
                             {{"sensor/Temperatura", "fixture/temp", ""}, {"sensor/Humedad", "fixture/rh", ""}}));
   std::string b;serializeJson(d,b);return m.api("POST","/cp/api/controllers","",b,cptest::at(10,0),1000);
 }

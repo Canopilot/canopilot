@@ -44,7 +44,7 @@ TEST_CASE("tipos en reglas: defaults omitidos y booleanos validos conservan el c
   JsonObject a = conditions.add<JsonObject>(); a["kind"] = "lights";
   JsonObject b = conditions.add<JsonObject>(); b["kind"] = "device"; b["output"] = "fixture/r1"; b["on"] = false;
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.40", "cp-fixture", true, 1000);
-  CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "", R"({"id":"cp-fixture","new_id":"fixture","room":"cuarto","kind":"potencia","links":[{"entity":"switch/R1","key":"fixture/r1","role":"r1"}]})", at(10, 0), 1000).status, 200);
+  CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "", R"({"id":"cp-fixture","new_id":"fixture","room":"Sala","kind":"potencia","links":[{"entity":"switch/R1","key":"fixture/r1","role":"r1"}]})", at(10, 0), 1000).status, 200);
   CHECK_EQ(save(m, doc).status, 200);
   CHECK(!deserializeJson(doc, saved(m)));
   CHECK(doc["rules"][0]["if"][0]["on"].as<bool>());

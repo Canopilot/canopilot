@@ -1,7 +1,7 @@
   // En «Configurar salidas», cada motivo de la válvula de CO₂ va por separado (el enlace
   // al sensor, sólo con el del sensor) y la falta de lectura se reevalúa con el editor abierto.
   const raFilaEditor = async (d, contexto, entidad) => {
-    const card = deviceCard(d, {id: "cuarto", prime_s: []}, () => {}, contexto);
+    const card = deviceCard(d, {id: "Sala", prime_s: []}, () => {}, contexto);
     card.open = true;
     document.body.append(card);
     await clic($("[data-configurar-salidas]", card));
@@ -30,7 +30,7 @@
   await test("con el editor abierto, «Sin lectura de CO₂» se va cuando llega la lectura", async () => {
     const d = raPot("pot10b");
     d.links = d.links.map((l) => ({...l, role: ""}));
-    const sensor = {id: "clima10", name: "clima10", status: "confirmed", driver: "esphome", room: "cuarto", seen: ["sensor/CO2 clima_scd4x_62"],
+    const sensor = {id: "clima10", name: "clima10", status: "confirmed", driver: "esphome", room: "Sala", seen: ["sensor/CO2 clima_scd4x_62"],
       links: [{entity: "sensor/CO2 clima_scd4x_62", key: "clima10/scd4x_62/co2", role: "", label: ""}]};
     const {card, fila, sel} = await raFilaEditor(d, raCtx([sensor], {ppm: null, reading_block: "sin lectura de CO2", blocks: []}), "switch/Salida 11");
     try {

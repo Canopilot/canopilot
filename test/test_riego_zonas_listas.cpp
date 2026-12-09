@@ -47,7 +47,7 @@ std::string rc_missing(JsonObjectConst z) {
 void rc_confirm(Master &m, const WallTime &t) {
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.20", "cp-riego", true, 0);
   CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "",
-                 R"({"id":"cp-riego","new_id":"riego1","room":"cuarto","kind":"riego","links":[
+                 R"({"id":"cp-riego","new_id":"riego1","room":"Sala","kind":"riego","links":[
                  {"entity":"switch/Bomba","key":"riego1/bomba","role":"bomba"},
                  {"entity":"switch/Zona 1","key":"riego1/zona1","role":"zona1"},
                  {"entity":"switch/Zona 2","key":"riego1/zona2","role":"zona2"}]})",
@@ -55,7 +55,7 @@ void rc_confirm(Master &m, const WallTime &t) {
 }
 struct RcDisco : DataLog {
   std::map<int32_t, std::vector<std::string>> rows;
-  void append(const LogRecord &r) override { rows[r.day].push_back(csv_line(r, "cuarto")); }
+  void append(const LogRecord &r) override { rows[r.day].push_back(csv_line(r, "Sala")); }
   bool read_day(int32_t day, const ReadCallback &cb) override {
     for (const auto &row : rows[day]) cb(row);
     return true;
@@ -139,7 +139,7 @@ TEST_CASE("riego: today[] publica como mucho las últimas 48 corridas") {
   Master m(nullptr, nullptr, nullptr);
   m.begin();
   rc_confirm(m, rc_at(10, 0));
-  CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"id":"cuarto","light_mode":"schedule","on_lux":100,"off_lux":50})", rc_at(10, 0), 0).status, 200);
+  CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"id":"Sala","light_mode":"schedule","on_lux":100,"off_lux":50})", rc_at(10, 0), 0).status, 200);
   const std::string prog =
       R"({"zones":[{"zone":1,"enabled":true,"unit":"s","flow_ml_min":0,"blocks":[)"
       R"({"count":48,"amount":1,"start_min":0,"every_min":1},{"count":48,"amount":1,"start_min":48,"every_min":1}]}]})";

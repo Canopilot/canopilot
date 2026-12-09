@@ -43,7 +43,7 @@ TEST_CASE("programa por fase: API default persistencia y updates parciales conse
   const auto saved = programs(m);
   CHECK(saved["phase_programs"]["flora"]["zones"][0]["prime_s"].isUnbound());
   CHECK_EQ(post(m, R"({"programs_by_phase":false})"), 200);
-  CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"id":"cuarto","light_mode":"schedule","on_lux":100,"off_lux":50})", cptest::at(12, 0), 2000).status, 200);
+  CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"id":"Sala","light_mode":"schedule","on_lux":100,"off_lux":50})", cptest::at(12, 0), 2000).status, 200);
   Master reboot(&store, nullptr, nullptr); reboot.begin();
   auto out = programs(reboot);
   CHECK(!out["programs_by_phase"].as<bool>());
@@ -94,12 +94,12 @@ TEST_CASE("programa por fase: room parcial usa caudal existente y recalibra prop
   CHECK_EQ(post(m, dump(configured(m))), 200);
   auto doc = programs(m);
   JsonDocument update;
-  update["id"] = "cuarto"; update["light_mode"] = "schedule";
+  update["id"] = "Sala"; update["light_mode"] = "schedule";
   update["on_lux"] = 100; update["off_lux"] = 50;
   update["phase_programs"] = doc["phase_programs"];
   CHECK_EQ(m.api("POST", "/cp/api/room", "", dump(update), cptest::at(12, 0), 2000).status, 200);
   update.clear();
-  update["id"] = "cuarto"; update["light_mode"] = "schedule";
+  update["id"] = "Sala"; update["light_mode"] = "schedule";
   update["on_lux"] = 100; update["off_lux"] = 50;
   update["programs"] = doc["zones"];
   update["programs"][0]["flow_ml_min"] = 120;

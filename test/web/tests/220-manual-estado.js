@@ -5,8 +5,8 @@
   const P5_KEY = "pot-cinco/salida_2";
   const p5Cuarto = async (salida, fn) => {
     const state = JSON.parse(JSON.stringify(await get("state")));
-    Object.assign(state, {room: "cuarto", sensors: [], outputs: [salida], controllers: [], devices: {silent: []}, shortcut: null});
-    const equipo = {id: "pot-cinco", status: "confirmed", room: "cuarto", driver: "esphome", kind: "potencia", host: "127.0.0.1", port: 9312,
+    Object.assign(state, {room: "Sala", sensors: [], outputs: [salida], controllers: [], devices: {silent: []}, shortcut: null});
+    const equipo = {id: "pot-cinco", status: "confirmed", room: "Sala", driver: "esphome", kind: "potencia", host: "127.0.0.1", port: 9312,
       seen: ["switch/Salida 2"], links: [{entity: "switch/Salida 2", key: P5_KEY, role: "extractor", label: "Extractor"}], settings: [], silent: false, last_seen_age_s: 2};
     const datos = {state, devices: {devices: [equipo]}, controllers: {controllers: []}, virtuals: {virtuals: []}, shortcuts: {shortcuts: []},
       rules: {rules: []}, alerts: {active: [], history: []}};
@@ -30,7 +30,7 @@
   await test("un manual sin plazo queda a la vista en Estado, sin inventar plazo, con «Volver a automático» aunque se haya mandado a «Más salidas»", async () => {
     await p5Cuarto(p5Manual({manual_remaining_s: null}), async (enviados) => {
       // «Mandar a Más salidas» con todas: una lista vacía es una elección.
-      escribirPreferencias("cuarto", {...leerPreferencias("cuarto"), salidasVista: []});
+      escribirPreferencias("Sala", {...leerPreferencias("Sala"), salidasVista: []});
       try {
         await abrir("estado", true);
         const fila = $(`#app details.salida[data-key="${P5_KEY}"]`);
@@ -45,7 +45,7 @@
         assert(!$(`#app [data-key="${P5_KEY}"]`).closest("div").querySelector("[data-mover-salida]"), "un manual no se puede mandar a «Más salidas»");
         volver.click();
         await until(() => enviados.some((e) => e.ruta === "auto" && e.body.output === P5_KEY), "el pedido de automático");
-      } finally { escribirPreferencias("cuarto", {...leerPreferencias("cuarto"), salidasVista: undefined}); }
+      } finally { escribirPreferencias("Sala", {...leerPreferencias("Sala"), salidasVista: undefined}); }
     });
   });
 

@@ -41,7 +41,7 @@
   // ---- guardar salidas con la misma función en dos salidas pide confirmar antes de guardar. Mismo escenario que 61-salidas-revision.js ----
   await test("salidas: guardar con la misma zona en dos salidas pide confirmar y no guarda directo", () => {
     const riego10 = {
-      id: "riego10", label: "Riego principal", driver: "esphome", kind: "riego", room: "cuarto",
+      id: "riego10", label: "Riego principal", driver: "esphome", kind: "riego", room: "Sala",
       status: "confirmed", host: "192.0.2.10", port: 80, settings: [], seen: ["switch/Válvula 1"],
       links: [{entity: "switch/Válvula 1", key: "riego10/zona1", role: "zona1"}],
     };

@@ -33,10 +33,10 @@ ApiResponse api(Master &m, const char *method, const char *path, const std::stri
   return m.api(method, path, "", body, at(10, 0), now);
 }
 
-// Riego confirmado en la sala por defecto ("cuarto"): bomba, zona1 y flujo.
+// Riego confirmado en la sala por defecto ("Sala"): bomba, zona1 y flujo.
 int confirm_riego(Master &m, uint32_t now_ms) {
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.20", "cp-riego", true, now_ms);
-  const std::string body = R"({"id":"cp-riego","new_id":"riego1","room":"cuarto","kind":"riego","links":[
+  const std::string body = R"({"id":"cp-riego","new_id":"riego1","room":"Sala","kind":"riego","links":[
     {"entity":"switch/Bomba","key":"riego1/bomba","role":"bomba"},
     {"entity":"switch/Zona 1","key":"riego1/zona1","role":"zona1"},
     {"entity":"binary_sensor/Flujo","key":"riego1/flujo","role":"flujo"}]})";
@@ -46,7 +46,7 @@ int confirm_riego(Master &m, uint32_t now_ms) {
 // Potencia confirmada en la sala: extractor (switch) y luz (dim), para reglas que no son de riego.
 int confirm_potencia(Master &m, uint32_t now_ms) {
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.21", "cp-potencia", true, now_ms);
-  const std::string body = R"({"id":"cp-potencia","new_id":"potencia1","room":"cuarto","kind":"potencia","links":[
+  const std::string body = R"({"id":"cp-potencia","new_id":"potencia1","room":"Sala","kind":"potencia","links":[
     {"entity":"switch/Extractor","key":"potencia1/extractor","role":"extractor"},
     {"entity":"light/Luz dim","key":"potencia1/luz","role":"luz"}]})";
   return api(m, "POST", "/cp/api/devices/confirm", body, now_ms).status;

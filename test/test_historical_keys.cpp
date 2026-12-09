@@ -13,7 +13,7 @@ WallTime wall_offset(int32_t day,int32_t sec,int32_t utc_offset) { return {true,
 struct Disk : DataLog {
   std::map<int32_t,std::vector<std::string>> rows;
   uint32_t reads{0};
-  void append(const LogRecord &r) override { rows[r.day].push_back(csv_line(r,"cuarto")); }
+  void append(const LogRecord &r) override { rows[r.day].push_back(csv_line(r,"Sala")); }
   bool read_day(int32_t day,const ReadCallback &cb) override { ++reads; for(const auto &row:rows[day])cb(row);return true; }
   void sample(const WallTime &t,const char *key,const char *value,LogKind kind=LogKind::SENSOR) { LogRecord r;r.time_valid=true;r.epoch_s=t.epoch_s;r.day=t.day;r.sec_of_day=t.sec_of_day;r.id=key;r.value=value;r.kind=kind;append(r); }
   void aggregate(const WallTime &t,const char *key,const char *value,float min,float max,uint32_t n) { LogRecord r;r.time_valid=true;r.epoch_s=t.epoch_s;r.day=t.day;r.sec_of_day=t.sec_of_day;r.id=key;r.value=value;r.kind=LogKind::SENSOR;r.aggregate=true;r.min=min;r.max=max;r.n=n;append(r); }

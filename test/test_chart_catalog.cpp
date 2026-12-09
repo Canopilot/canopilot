@@ -30,7 +30,7 @@ struct MemStore : cptest::ConfiguredStore {
 
 struct Disk : DataLog {
   std::map<int32_t, std::vector<std::string>> rows;
-  void append(const LogRecord &record) override { rows[record.day].push_back(csv_line(record, "cuarto")); }
+  void append(const LogRecord &record) override { rows[record.day].push_back(csv_line(record, "Sala")); }
   bool read_day(int32_t day, const ReadCallback &fn) override {
     for (const auto &row : rows[day]) fn(row);
     return true;
@@ -89,7 +89,7 @@ TEST_CASE("catalogo de graficos: clima sin virtual, historial intacto y clave vi
   master.begin();
   master.on_discovered(DriverKind::ESPHOME, "192.0.2.30", "clima3", false, 0);
   const auto confirmed = master.api("POST", "/cp/api/devices/confirm", "",
-                                     R"({"id":"clima3","room":"cuarto","links":[
+                                     R"({"id":"clima3","room":"Sala","links":[
                                        {"entity":"sensor/T1","key":"clima3/sht3x_44/temp","label":"Aire"},
                                        {"entity":"sensor/H1","key":"clima3/sht3x_44/rh","label":"Aire"},
                                        {"entity":"sensor/T2","key":"clima3/sht3x_45/temp"},

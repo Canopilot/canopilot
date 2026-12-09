@@ -179,7 +179,7 @@ TEST_CASE("sin-lectura: arranque sin ninguna lectura espera 10 min y config no r
   Fixture f;
   f.tick(ten_min - 1);
   CHECK(!f.active());
-  CHECK_EQ(f.post("room", R"({"id":"cuarto","light_mode":"schedule","on_lux":1000,"off_lux":100,"prime_s":[10]})",
+  CHECK_EQ(f.post("room", R"({"id":"Sala","light_mode":"schedule","on_lux":1000,"off_lux":100,"prime_s":[10]})",
                   ten_min - 1).status, 200);
   f.tick(ten_min);
   CHECK(f.active());

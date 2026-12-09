@@ -34,7 +34,7 @@ TEST_CASE("riego preparación: el estado dice por zona válvula, máximo, caudal
   m.begin();
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.20", "cp-riego", true, 0);
   CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "",
-                 R"({"id":"cp-riego","new_id":"riego1","room":"cuarto","kind":"riego","links":[
+                 R"({"id":"cp-riego","new_id":"riego1","room":"Sala","kind":"riego","links":[
                  {"entity":"switch/Bomba","key":"riego1/bomba","role":"bomba"},
                  {"entity":"switch/Zona 1","key":"riego1/zona1","role":"zona1"}]})",
                  at(10, 0), 0).status, 200);

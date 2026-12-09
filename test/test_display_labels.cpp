@@ -63,7 +63,7 @@ TEST_CASE("rotulos: API persiste equipo y entidad sin renombrar identidades ni r
   CHECK(after["devices"][0]["links"][0]["label"].isUnbound());
 }
 TEST_CASE("rotulos: config vieja sin label restaura ids y claves literales") {
-  LabelStore store; store.data["devices"] = std::string(R"({"devices":[{"id":"CO₂","name":"anuncio-mdns","host":"192.0.2.17","driver":"esphome","status":"confirmed","room":"cuarto","links":)") + label_links + "}]}";
+  LabelStore store; store.data["devices"] = std::string(R"({"devices":[{"id":"CO₂","name":"anuncio-mdns","host":"192.0.2.17","driver":"esphome","status":"confirmed","room":"Sala","links":)") + label_links + "}]}";
   Master m{&store, nullptr, nullptr}; m.begin(); auto j = label_json(label_get(m, "devices"));
   CHECK_EQ(j["devices"][0]["id"].as<std::string>(), std::string("CO₂"));
   CHECK_EQ(j["devices"][0]["name"].as<std::string>(), std::string("anuncio-mdns"));

@@ -9,7 +9,7 @@
   await test("Aire en un relé: un Aire en un relé se impide por el lugar y no se ofrece para probar", async () => {
     const d = i3Pot([{entity: "switch/Salida 1", key: "pot251/s1", role: "aire", label: "", impediment: "aire_place"},
       {entity: "switch/Salida 2", key: "pot251/s2", role: "luz", label: ""}]);
-    const card = deviceCard(d, {id: "cuarto", prime_s: []}, () => {}, {state: {outputs: [], sensors: []}, rules: [], keys: [], virtuals: [], programs: [], controllers: [], devices: [d]});
+    const card = deviceCard(d, {id: "Sala", prime_s: []}, () => {}, {state: {outputs: [], sensors: []}, rules: [], keys: [], virtuals: [], programs: [], controllers: [], devices: [d]});
     card.open = true;
     document.body.append(card);
     try {

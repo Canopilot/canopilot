@@ -22,7 +22,7 @@
     return m;
   };
   const p12Abrir = async (d, contexto = p12Ctx()) => {
-    const card = deviceCard(d, {id: "cuarto", prime_s: []}, () => {}, contexto);
+    const card = deviceCard(d, {id: "Sala", prime_s: []}, () => {}, contexto);
     card.open = true;
     document.body.append(card);
     await clic($("[data-configurar-salidas]", card));
@@ -79,7 +79,7 @@
       assert(!/No la uso pide|Sin función quita/.test(card.textContent) && !$("[data-aviso-salida8]", card), "quedaron los párrafos o el aviso NC viejo");
       await elegir(p12Sel(card, "switch/Salida 8"), "otro");
       assert(config.open, "«Otro» no abrió «Configurar CH8»");
-      const av = avanzado(p12Bornera(), {id: "cuarto"}, null, null);
+      const av = avanzado(p12Bornera(), {id: "Sala"}, null, null);
       assert(!$$("[data-campo]", av).some((x) => / NC$/.test(x.dataset.campo)), "Avanzado sigue mostrando las tildes Salida N NC");
       assert($$("h3", av).some((x) => p12Texto(x) === "CH5 · Deshumidificador"), "Avanzado no titula «CH5 · Deshumidificador»: " + $$("h3", av).map(p12Texto).join(" | "));
     } finally { card.remove(); }
@@ -145,7 +145,7 @@
       const links = Object.fromEntries(m.posts.at(-1).body.links.map((l) => [l.entity, l]));
       assert(!links["switch/Salida 2"] && links["switch/Salida 1"]?.role === "extractor", "CH2 lámpara llevó enlace propio o CH1 no quedó extractor");
       assert(links["switch/Lámparas"]?.role === "" && links["switch/Lámparas"].apagar_sin_dueno === false, "«Lámparas» no quedó encendiendo el grupo: " + JSON.stringify(links["switch/Lámparas"]));
-      const av = avanzado(p12Luz(), {id: "cuarto"}, null, null);
+      const av = avanzado(p12Luz(), {id: "Sala"}, null, null);
       assert(!$$("[data-campo]", av).some((x) => /en Lámparas$|Escalonar|Espera entre/.test(x.dataset.campo)), "Avanzado repite la Luz");
     } finally { m.fin(); card.remove(); }
     // Un CH que ya era Luz la conserva; uno nuevo no la ofrece.
@@ -218,7 +218,7 @@
       assert(!p12Fila(card, "switch/Valvula CO2"), "sigue la fila «Valvula CO2»");
       assert(p12Sel(card, "switch/Salida 11").value === "co2_valvula", "CH11 no muestra la válvula");
     } finally { card.remove(); }
-    const av = avanzado(p12Valvula("CH11"), {id: "cuarto"}, null, null);
+    const av = avanzado(p12Valvula("CH11"), {id: "Sala"}, null, null);
     assert(!/Puerto de la válvula/.test(av.textContent), "Avanzado sigue ofreciendo el puerto");
     const enlace = p12Valvula("CH11").links[0];
     const hora = (v) => p12Texto(lineasValvula(p12Valvula("CH11", v === undefined ? {} : {co2_valve_hour_s: v}), enlace).find((x) => x.dataset.valvulaHora !== undefined));
@@ -247,7 +247,7 @@
   await test("potencia: Señales sin Prendido, Temperatura chip ni la apertura de la válvula; corrección sólo con unidad y con ejemplo en esa unidad", async () => {
     const d = p12Pot({seen: ["sensor/Prendido", "sensor/Temperatura chip", "sensor/CO2 valvula ultima hora", "sensor/Temperatura", "sensor/Humedad", "sensor/CO2", "sensor/WiFi senal", "sensor/Cuenta"],
       units: {"sensor/Prendido": "s", "sensor/Temperatura chip": "°C", "sensor/CO2 valvula ultima hora": "s", "sensor/Temperatura": "°C", "sensor/Humedad": "%", "sensor/CO2": "ppm", "sensor/WiFi senal": "dBm", "sensor/Cuenta": ""}});
-    const card = deviceCard(d, {id: "cuarto", prime_s: []}, () => {}, p12Ctx());
+    const card = deviceCard(d, {id: "Sala", prime_s: []}, () => {}, p12Ctx());
     try {
       const fila = (e) => $$("[data-entidad]", card).find((x) => x.dataset.entidad === e);
       for (const e of ["sensor/Prendido", "sensor/Temperatura chip", "sensor/CO2 valvula ultima hora"]) assert(!fila(e), "se ve " + e);
@@ -257,7 +257,7 @@
       assert(ayudaDe("sensor/CO2") === "Si marca 650 ppm y tu referencia es 700 ppm, poné +50.", "ppm: " + ayudaDe("sensor/CO2"));
       assert(!$("[data-offset]", fila("sensor/WiFi senal")) && !$("[data-offset]", fila("sensor/Cuenta")), "un diagnóstico o una señal sin unidad tiene Corrección");
     } finally { card.remove(); }
-    const enlazada = deviceCard(p12Pot({seen: ["sensor/Prendido"], units: {"sensor/Prendido": "s"}, links: [{entity: "sensor/Prendido", key: "pot12/arranque", role: "", label: ""}]}), {id: "cuarto", prime_s: []}, () => {}, p12Ctx());
+    const enlazada = deviceCard(p12Pot({seen: ["sensor/Prendido"], units: {"sensor/Prendido": "s"}, links: [{entity: "sensor/Prendido", key: "pot12/arranque", role: "", label: ""}]}), {id: "Sala", prime_s: []}, () => {}, p12Ctx());
     assert($$("[data-entidad]", enlazada).some((x) => x.dataset.entidad === "sensor/Prendido"), "una señal oculta ya enlazada desaparece y el guardado la perdería");
   });
 
@@ -267,7 +267,7 @@
 
   await test("potencia: la Puerta es un interruptor con lectura en vivo; invertir y cortar CO₂ viven en la fila, con su Guardar, y salen de Avanzado", async () => {
     const d = p12Puerta(), m = p12Mock(d);
-    const card = deviceCard(d, {id: "cuarto", prime_s: []}, () => {}, p12Ctx([], [{key: "pot12/puerta", value: 1}]));
+    const card = deviceCard(d, {id: "Sala", prime_s: []}, () => {}, p12Ctx([], [{key: "pot12/puerta", value: 1}]));
     document.body.append(card);
     try {
       const fila = $$("[data-entidad]", card).find((x) => x.dataset.entidad === "binary_sensor/Puerta");
@@ -282,7 +282,7 @@
       assert(m.posts[0].ruta === "devices/setting" && m.posts[0].body.entity === "switch/Invertir puerta" && m.posts[0].body.value === 1, "Guardar no mandó Invertir: " + JSON.stringify(m.posts));
       await clic(llave);
       assert(ajustes.hidden && $$("select", fila)[0].value === "", "apagado, el rol no quedó vacío o los ajustes siguen a la vista");
-      assert(!$$("[data-campo]", avanzado(p12Puerta(), {id: "cuarto"}, null, null)).some((x) => /puerta/i.test(x.dataset.campo)), "Avanzado repite los ajustes de la puerta");
+      assert(!$$("[data-campo]", avanzado(p12Puerta(), {id: "Sala"}, null, null)).some((x) => /puerta/i.test(x.dataset.campo)), "Avanzado repite los ajustes de la puerta");
     } finally { m.fin(); card.remove(); }
   });
 
@@ -293,7 +293,7 @@
       [pedido("failed", null), "CH5 · Deshumidificador: la Potencia no confirmó la protección del compresor. Hasta que la confirme no se prende. Sin lectura."],
       [pedido("pending"), "CH5 · Deshumidificador: esperando que la Potencia confirme la protección del compresor."]];
     for (const [u, esperado] of casos) {
-      const card = deviceCard(p12Pot({...p12Bornera(), protection_updates: [u]}), {id: "cuarto", prime_s: []}, () => {}, p12Ctx());
+      const card = deviceCard(p12Pot({...p12Bornera(), protection_updates: [u]}), {id: "Sala", prime_s: []}, () => {}, p12Ctx());
       document.body.append(card);
       try {
         assert(p12Texto($("[data-protection-state]", card)) === esperado, "aviso: " + p12Texto($("[data-protection-state]", card)));
@@ -308,7 +308,7 @@
     const base = p12Bornera();
     const d = (read) => ({...base, protection_updates: [piso(read)], settings: [...base.settings, p12Aj("number/Salida 5 min prendido", 0),
       p12Aj("number/Salida 5 max prendido", 0), p12Aj("number/Salida 5 descanso", 0), p12Aj("number/Salida 5 piso apagado", 0)]});
-    const tarjeta = (x) => { const card = deviceCard(x, {id: "cuarto", prime_s: []}, () => {}, p12Ctx()); card.open = true; document.body.append(card); return card; };
+    const tarjeta = (x) => { const card = deviceCard(x, {id: "Sala", prime_s: []}, () => {}, p12Ctx()); card.open = true; document.body.append(card); return card; };
     const textos = [[0, "CH5 · Deshumidificador: la Potencia tiene 0 s de piso de compresor; hace falta 180 s. Hasta que se aplique no se prende."],
       [null, "CH5 · Deshumidificador: la Potencia no informó el piso del compresor; hace falta 180 s. Hasta que se aplique no se prende."]];
     for (const [read, esperado] of textos) {

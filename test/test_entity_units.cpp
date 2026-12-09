@@ -31,7 +31,7 @@ TEST_CASE("entity units: se guardan por equipo y se actualizan sin duplicar enti
   CHECK_EQ(reg.find("otro")->entity_units.at("sensor/Temperatura"), std::string("°F"));
   CHECK(clima->entity_units.count("switch/Bomba") == 0);
 
-  CHECK(reg.confirm("clima", "clima", "cuarto", "clima", {}));
+  CHECK(reg.confirm("clima", "clima", "Sala", "clima", {}));
   CHECK_EQ(reg.find("clima")->entity_units.at("sensor/Temperatura"), std::string("°C"));
 }
 

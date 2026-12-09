@@ -67,11 +67,11 @@ const char *rule_salida = R"({"rules":[{"id":"luz","when":{"kind":"every","minut
 const char *controlador_clima = R"({"controllers":[{"id":"clima","name":"Clima","variable":"temp","enabled":true,"band":1,"source":{"op":"average","points":["clima1"]},"targets":[{"phase":"vege","day":24,"night":20}]}]})";
 void confirmar_clima(Master &m) {
   CHECK(m.registry().add_manual(DriverKind::ESPHOME, "192.0.2.20", "clima1"));
-  CHECK(m.registry().confirm("clima1", "clima1", "cuarto", "clima", {{"sensor/Temperatura", "clima1/temp", ""}}));
+  CHECK(m.registry().confirm("clima1", "clima1", "Sala", "clima", {{"sensor/Temperatura", "clima1/temp", ""}}));
 }
 void confirmar_potencia(Master &m) {
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.30", "cp-pot", true, 1000);
-  request(m, "POST", "/cp/api/devices/confirm", R"({"id":"cp-pot","new_id":"potencia1","room":"cuarto","kind":"potencia","links":[{"entity":"switch/Aire","key":"potencia1/aire","role":"aire"}]})");
+  request(m, "POST", "/cp/api/devices/confirm", R"({"id":"cp-pot","new_id":"potencia1","room":"Sala","kind":"potencia","links":[{"entity":"switch/Aire","key":"potencia1/aire","role":"aire"}]})");
 }
 std::string rule_objetivo(const char *controller, const char *day) {
   return std::string(R"({"rules":[{"id":"calor","when":{"kind":"every","minutes":1},"do":[{"kind":"target","controller":")") +

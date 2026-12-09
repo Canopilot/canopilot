@@ -5,7 +5,7 @@
     const d = {id: "pot280", name: "pot280", label: "", host: "192.0.2.80", port: 80, driver: "esphome", status: "confirmed",
       kind: "potencia", user: "", auth: false, cp_node: false, silent: false, last_seen_age_s: 1, seen: ["switch/Salida 1"], units: {},
       settings: [], links, admitted_roles: {"switch/Salida 1": {potencia: ["luz", "deshumidificador", "otro"]}}};
-    const card = deviceCard(d, {id: "cuarto", prime_s: []}, () => {}, {state: {outputs: [], sensors: []}, rules: [], keys: [], virtuals: [], programs: [], controllers: [], devices: [d]});
+    const card = deviceCard(d, {id: "Sala", prime_s: []}, () => {}, {state: {outputs: [], sensors: []}, rules: [], keys: [], virtuals: [], programs: [], controllers: [], devices: [d]});
     card.open = true;
     document.body.append(card);
     try {

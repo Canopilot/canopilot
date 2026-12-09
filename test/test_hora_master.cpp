@@ -41,7 +41,7 @@ std::string heartbeat_body(const std::vector<HttpRequest> &out) {
 // Un nodo cp confirmado en la sala: sólo así el master le manda latido.
 void add_cp_node(Master &m) {
   m.registry().discovered(DriverKind::ESPHOME, "192.168.1.20", "cp-riego", true, 0);
-  m.registry().confirm("cp-riego", "", "cuarto", "riego", {});
+  m.registry().confirm("cp-riego", "", "Sala", "riego", {});
 }
 }  // namespace
 

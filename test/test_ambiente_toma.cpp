@@ -14,10 +14,10 @@ using cptest::at;
 namespace {
 void equipos(Master &m) {
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.20", "clima", true, 0);
-  CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "", R"({"id":"clima","room":"cuarto","kind":"clima","links":[
+  CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "", R"({"id":"clima","room":"Sala","kind":"clima","links":[
     {"entity":"sensor/A Humidity","key":"sht-a/rh"}]})", at(10, 0), 0).status, 200);
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.30", "pot", true, 0);
-  CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "", R"({"id":"pot","room":"cuarto","kind":"potencia","links":[
+  CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "", R"({"id":"pot","room":"Sala","kind":"potencia","links":[
     {"entity":"switch/Salida 1","key":"pot/s1","role":"humidificador"},
     {"entity":"switch/Salida 2","key":"pot/s2","role":"humidificador"}]})", at(10, 0), 0).status, 200);
 }

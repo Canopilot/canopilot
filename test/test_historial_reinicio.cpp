@@ -21,7 +21,7 @@ struct Disco : DataLog {
   std::map<int32_t, std::vector<std::string>> rows;
   bool listo{true};
   uint32_t reads{0};
-  void append(const LogRecord &r) override { rows[r.day].push_back(csv_line(r, "cuarto")); }
+  void append(const LogRecord &r) override { rows[r.day].push_back(csv_line(r, "Sala")); }
   bool read_day(int32_t day, const ReadCallback &cb) override {
     ++reads;
     for (const auto &row : rows[day]) cb(row);
@@ -117,7 +117,7 @@ TEST_CASE("reinicio: el riego de hoy vuelve de las marcas persistidas") {
   store.data["riego_run"] = R"({"v":1,"turns":[{"slot":"prog:z1:660","day":20400},{"slot":"prog:z1:840","day":20399}]})";
   Master m(&store, &disco, nullptr);
   m.begin();
-  CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"id":"cuarto","light_mode":"schedule","on_lux":100,"off_lux":50})", at(10, 0, 0, kDay), 0).status, 200);
+  CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"id":"Sala","light_mode":"schedule","on_lux":100,"off_lux":50})", at(10, 0, 0, kDay), 0).status, 200);
   const std::string prog =
       R"({"zones":[{"zone":1,"enabled":true,"unit":"s","flow_ml_min":0,)"
       R"("blocks":[{"count":4,"amount":120,"start_min":300,"every_min":180}]}]})";

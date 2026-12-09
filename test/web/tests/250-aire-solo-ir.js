@@ -4,7 +4,7 @@
     kind: "potencia", user: "", auth: false, cp_node: false, silent: false, last_seen_age_s: 1, seen: [], units: {}, settings: [], links: [], ...extra});
   const a1Ctx = (devices = []) => ({state: {outputs: [], sensors: []}, rules: [], keys: [], virtuals: [], programs: [], controllers: [], devices});
   const a1Tarjeta = (d) => {
-    const card = deviceCard(d, {id: "cuarto", prime_s: []}, () => {}, a1Ctx([d]));
+    const card = deviceCard(d, {id: "Sala", prime_s: []}, () => {}, a1Ctx([d]));
     card.open = true;
     document.body.append(card);
     return card;

@@ -1,6 +1,6 @@
 await test("la confirmación sin tildar recibe el foco", async () => {
   const pot = {
-    id: "potliv3", label: "Potencia", name: "potliv3", driver: "esphome", kind: "potencia", room: "cuarto",
+    id: "potliv3", label: "Potencia", name: "potliv3", driver: "esphome", kind: "potencia", room: "Sala",
     status: "confirmed", host: "192.0.2.71", port: 80, settings: [], user: "", auth: false,
     seen: ["switch/Salida 1"], links: [], inventory: {missing: []},
   };

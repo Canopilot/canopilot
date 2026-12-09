@@ -100,9 +100,9 @@ TEST_CASE("host history: CSV conserva comillas multilinea CRLF limite y cola inc
   auto event = f.record(f.day); event.kind = cp::LogKind::EVENT;
   event.value = "comilla \" y coma,\nlarga " + std::string(20000, 'z');
   { std::ofstream out(f.path(), std::ios::binary);
-    out << cp::kCsvHeader << "\r\n" << cp::csv_line(event, "cuarto") << "\r\n";
+    out << cp::kCsvHeader << "\r\n" << cp::csv_line(event, "Sala") << "\r\n";
     out << std::string(cp::kCsvRecordMaxBytes + 1, 'x') << "\n";
-    out << cp::csv_line(f.record(f.day), "cuarto") << "\ncola,\"sin cerrar";
+    out << cp::csv_line(f.record(f.day), "Sala") << "\ncola,\"sin cerrar";
   }
   std::vector<std::string> baseline, actual;
   CHECK(cp::stream_csv_file(f.path(), [&](const std::string &line) { baseline.push_back(line); }));

@@ -52,7 +52,7 @@ TEST_CASE("equipos: el master recuerda el proyecto de firmware con que vio al eq
   m.begin();
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.20", "cp-clima", true, 0);
   // Se confirma por la API sin kind (el alta de un Clima no lo manda) y antes de la primera respuesta del latido.
-  CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "", R"({"id":"cp-clima","new_id":"clima2","room":"cuarto","links":[]})",
+  CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "", R"({"id":"cp-clima","new_id":"clima2","room":"Sala","links":[]})",
                  at(10, 0), 500).status, 200);
   HttpRequest hb = latido(m, 1000);
   CHECK_EQ(hb.device, std::string("clima2"));
@@ -72,7 +72,7 @@ TEST_CASE("equipos: el master recuerda el proyecto de firmware con que vio al eq
   CHECK_EQ(firmware_de(rebooted).first, std::string("canopilot.potencia"));
   CHECK_EQ(firmware_de(rebooted).second, std::string("canopilot.clima"));
   // Reasignar guarda el equipo otra vez (confirm): desde ahí su tipo conocido es el que dice hoy.
-  CHECK_EQ(rebooted.api("POST", "/cp/api/devices/confirm", "", R"({"id":"clima2","room":"cuarto","kind":"potencia","links":[]})",
+  CHECK_EQ(rebooted.api("POST", "/cp/api/devices/confirm", "", R"({"id":"clima2","room":"Sala","kind":"potencia","links":[]})",
                         at(10, 0), 5000).status, 200);
   CHECK_EQ(firmware_de(rebooted).second, std::string("canopilot.potencia"));
   // Un latido sin "fw" (firmware viejo) no borra lo conocido.

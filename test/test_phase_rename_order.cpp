@@ -58,7 +58,7 @@ JsonObjectConst phase_named(const JsonDocument &doc, const char *name) {
 void preparar(Master &m) {
   m.begin();
   CHECK(m.registry().add_manual(DriverKind::ESPHOME, "192.0.2.20", "clima1"));
-  CHECK(m.registry().confirm("clima1", "clima1", "cuarto", "clima", {{"sensor/Temperatura", "clima1/temp", ""}}));
+  CHECK(m.registry().confirm("clima1", "clima1", "Sala", "clima", {{"sensor/Temperatura", "clima1/temp", ""}}));
   CHECK_EQ(call(m, "POST", "/cp/api/phases", R"({"patch":true,"phases":[{"name":"vege","duration_days":20,"next":"flora"},{"name":"flora","next":"secado"}]})").status, 200);
   CHECK_EQ(call(m, "POST", "/cp/api/phases/activate", R"({"name":"vege","started_on":"2026-10-01"})").status, 200);
   CHECK_EQ(call(m, "POST", "/cp/api/phases/schedule", R"({"name":"flora","on":"2026-10-20"})").status, 200);

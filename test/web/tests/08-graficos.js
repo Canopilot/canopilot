@@ -2330,7 +2330,7 @@
   });
 
   await test("vistas fijas validan bounds, esperan ACK al guardar y mantienen badge", () => conVistas(async () => {
-    const key = "cp-preferencias-web-v1:" + encodeURIComponent(location.origin) + ":" + encodeURIComponent("cuarto");
+    const key = "cp-preferencias-web-v1:" + encodeURIComponent(location.origin) + ":" + encodeURIComponent("Sala");
     const fijoPrevio = graficosApp.sesion.intervalo, cursorPrevio = graficosApp.sesion.cursor, horasPrevias = graficosApp.sesion.horas;
     const seleccionPrevia = graficosApp.sesion.seleccion, catalogoPrevio = graficosApp.sesion.catalogo;
     graficosApp.sesion.intervalo = null; graficosApp.sesion.cursor = null; graficosApp.sesion.horas = 24;
@@ -2384,7 +2384,7 @@
         await until(() => pedidos.at(-1)?.hours === 6, "rango relativo legacy");
         assert(graficosApp.sesion.intervalo === null, "vista relativa legacy no limpió el intervalo fijo");
       }, "graficos", {
-        state: (s) => ({...s, room: "cuarto", sensors: ["clima/temp", "clima/rh", "clima/vpd", "clima2/temp"].map((key) =>
+        state: (s) => ({...s, room: "Sala", sensors: ["clima/temp", "clima/rh", "clima/vpd", "clima2/temp"].map((key) =>
           ({key, value: 1, age_s: 1}))}),
         data: () => ({keys: ["clima/temp", "clima/rh", "clima/vpd", "clima2/temp"]})
       });

@@ -4,8 +4,8 @@
     const texto = (el) => (el?.innerText || el?.textContent || "").replace(/\s+/g, " ").trim();
     const state = JSON.parse(JSON.stringify(await get("state")));
     // Lo que deja un respaldo recién restaurado: el Clima confirmado, todavía sin muestra.
-    Object.assign(state, {room: "cuarto", sensors: [], outputs: [], controllers: [], devices: {silent: []}, shortcut: null});
-    const clima = {id: "clima-resto", label: "Clima de la sala", status: "confirmed", room: "cuarto", driver: "esphome", kind: "clima",
+    Object.assign(state, {room: "Sala", sensors: [], outputs: [], controllers: [], devices: {silent: []}, shortcut: null});
+    const clima = {id: "clima-resto", label: "Clima de la sala", status: "confirmed", room: "Sala", driver: "esphome", kind: "clima",
       host: "127.0.0.1", port: 9310, units: {"sensor/Temperatura clima_sht3x_44": "°C"}, seen: [], settings: [], silent: false,
       links: [{entity: "sensor/Temperatura clima_sht3x_44", key: "clima-resto/sht3x_44/temp", role: ""}]};
     const datos = {state, devices: {devices: [clima]}, controllers: {controllers: []}, virtuals: {virtuals: []}, shortcuts: {shortcuts: []},

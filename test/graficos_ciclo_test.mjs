@@ -22,7 +22,7 @@ function diferido() {
 // Estado mínimo del master: una señal de un punto y un catálogo que el test puede cambiar por visita.
 function respuestasMaster(catalogo) {
   return {
-    state: { room: 'cuarto', time: { valid: true, epoch: 1_700_000_000 }, sensors: [{ key: 'clima/temp' }], outputs: [], phase: 'vege' },
+    state: { room: 'Sala', time: { valid: true, epoch: 1_700_000_000 }, sensors: [{ key: 'clima/temp' }], outputs: [], phase: 'vege' },
     data: { keys: ['clima/temp'], catalog: catalogo },
     views: { views: [] },
     phases: { phases: [] },

@@ -12,7 +12,7 @@
   });
 
   await test("Otro: Far Red ofrece un grupo de 2 salidas y guarda referencia por título", async () => {
-    const devices = ["a", "b"].map((id) => ({id, status: "confirmed", room: "cuarto", links: [{entity: "switch/Salida", key: id + "/rele", role: "otro", label: "Far Red"}]}));
+    const devices = ["a", "b"].map((id) => ({id, status: "confirmed", room: "Sala", links: [{entity: "switch/Salida", key: id + "/rele", role: "otro", label: "Far Red"}]}));
     const regla = {id: "far-red", enabled: true, when: {kind: "time", at: "10:01"}, if: [], do: [{kind: "switch", group: "Far Red", on: true, minutes: 2}]};
     await conReglasSimuladas([regla], async () => conEstado((fx) => { fx.outputs.push(...devices.map((d) => ({key: d.links[0].key, on: false}))); }, async () => {
       const c = $$("#app .card").find((x) => campo(x, "ID")?.value === "far-red");

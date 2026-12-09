@@ -100,7 +100,7 @@ TEST_CASE("shelly toggle: sondeos vencidos o congelados no alargan la espera rec
     sim.room.configure(cptest::irrigation_room());
     DeviceRegistry reg;
     reg.add_manual(DriverKind::SHELLY, "127.0.0.1", "enchufe1");
-    reg.confirm("enchufe1", "", "cuarto", "enchufe",
+    reg.confirm("enchufe1", "", "Sala", "enchufe",
                 {{"switch:0", kBomba, "bomba"}, {"switch:1", kValvula, "zona1"}});
     DeviceGateway gateway(&reg);
     const std::string status = R"({"sys":{"unixtime":1780000000},
@@ -131,7 +131,7 @@ TEST_CASE("shelly toggle: sin unixtime usa la duracion completa de toggle_after"
   sim.room.configure(cptest::irrigation_room());
   DeviceRegistry reg;
   reg.add_manual(DriverKind::SHELLY, "127.0.0.1", "enchufe1");
-  reg.confirm("enchufe1", "", "cuarto", "enchufe",
+  reg.confirm("enchufe1", "", "Sala", "enchufe",
               {{"switch:0", kBomba, "bomba"}, {"switch:1", kValvula, "zona1"}});
   DeviceGateway gateway(&reg);
   sim.s = 10 * H;
@@ -153,7 +153,7 @@ TEST_CASE("shelly toggle: sin unixtime usa la duracion completa de toggle_after"
 TEST_CASE("shelly toggle: el gateway arma la URL con el tope de la orden") {
   DeviceRegistry reg;
   reg.add_manual(DriverKind::SHELLY, "192.168.1.30", "enchufe1");
-  reg.confirm("enchufe1", "", "cuarto", "enchufe", {{"switch:0", "enchufe1/valvula", "zona1"}});
+  reg.confirm("enchufe1", "", "Sala", "enchufe", {{"switch:0", "enchufe1/valvula", "zona1"}});
   DeviceGateway gw(&reg);
   HttpRequest r;
   Command sw;
@@ -174,11 +174,11 @@ TEST_CASE("shelly toggle: el gateway arma la URL con el tope de la orden") {
 TEST_CASE("shelly toggle: sólo Shelly y Tasmota aplican por su cuenta el tope de la orden") {
   DeviceRegistry reg;
   reg.add_manual(DriverKind::SHELLY, "192.168.1.30", "enchufe1");
-  reg.confirm("enchufe1", "", "cuarto", "enchufe", {{"switch:0", "enchufe1/bomba", "bomba"}});
+  reg.confirm("enchufe1", "", "Sala", "enchufe", {{"switch:0", "enchufe1/bomba", "bomba"}});
   reg.add_manual(DriverKind::TASMOTA, "192.168.1.31", "tasmota1");
-  reg.confirm("tasmota1", "", "cuarto", "enchufe", {{"POWER2", "tasmota1/bomba", "bomba"}});
+  reg.confirm("tasmota1", "", "Sala", "enchufe", {{"POWER2", "tasmota1/bomba", "bomba"}});
   reg.add_manual(DriverKind::ESPHOME, "192.168.1.32", "esp1");
-  reg.confirm("esp1", "", "cuarto", "enchufe", {{"switch/bomba", "esp1/bomba", "bomba"}});
+  reg.confirm("esp1", "", "Sala", "enchufe", {{"switch/bomba", "esp1/bomba", "bomba"}});
   DeviceGateway gw(&reg);
   Command on;
   on.on = true;
@@ -303,7 +303,7 @@ TEST_CASE("shelly toggle: una luz manual no lleva tope ni toggle_after") {
   CHECK_EQ(light->hw_max_s, 0U);
   DeviceRegistry reg;
   reg.add_manual(DriverKind::SHELLY, "192.168.1.30", "enchufe1");
-  reg.confirm("enchufe1", "", "cuarto", "enchufe", {{"switch:0", "enchufe1/luz", "luz"}});
+  reg.confirm("enchufe1", "", "Sala", "enchufe", {{"switch:0", "enchufe1/luz", "luz"}});
   DeviceGateway gw(&reg);
   HttpRequest request;
   CHECK(gw.build_command(*light, request));

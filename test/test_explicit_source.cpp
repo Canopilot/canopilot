@@ -21,7 +21,7 @@ std::string control(const std::string &points, bool enabled=true) {
 }
 void sensors(Master &m) {
   m.on_discovered(DriverKind::ESPHOME,"192.168.1.20","clima",true,0);
-  CHECK_EQ(m.api("POST","/cp/api/devices/confirm","",R"({"id":"clima","room":"cuarto","kind":"clima","links":[
+  CHECK_EQ(m.api("POST","/cp/api/devices/confirm","",R"({"id":"clima","room":"Sala","kind":"clima","links":[
     {"entity":"sensor/A Humidity","key":"sht-a/rh"},{"entity":"sensor/B Humidity","key":"sht-b/rh"}]})",at(10,0),0).status,200);
 }
 }

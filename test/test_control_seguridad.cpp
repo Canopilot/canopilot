@@ -30,7 +30,7 @@ struct MemStore : cptest::ConfiguredStore {
 };
 static void confirm(Master &m) {
  m.on_discovered(DriverKind::ESPHOME,"127.0.0.1","cp-riego",true,0,18099);
- auto r=m.api("POST","/cp/api/devices/confirm","",R"({"id":"cp-riego","new_id":"riego1","room":"cuarto","kind":"riego","links":[{"entity":"switch/Bomba","key":"riego1/bomba","role":"bomba"},{"entity":"switch/Zona 1","key":"riego1/zona1","role":"zona1"}]})",at(10,0),0);
+ auto r=m.api("POST","/cp/api/devices/confirm","",R"({"id":"cp-riego","new_id":"riego1","room":"Sala","kind":"riego","links":[{"entity":"switch/Bomba","key":"riego1/bomba","role":"bomba"},{"entity":"switch/Zona 1","key":"riego1/zona1","role":"zona1"}]})",at(10,0),0);
  if(r.status!=200) { std::printf("setup error: %s\n",r.body.c_str());std::exit(2); } m.take_outbox();
 }
 static SseEvent state(const char *name, bool on) { SseEvent e;e.event="state";e.data=std::string("{\"name_id\":\"switch/")+name+"\",\"state\":\""+(on?"ON":"OFF")+"\"}";return e; }
@@ -207,7 +207,7 @@ TEST_CASE("control seguridad: umbral ruido") { umbral_ruido(); }
 TEST_CASE("control seguridad: histeresis editable y persistida") {
  MemStore store;Master m(&store,nullptr,nullptr);m.begin();
  CHECK(m.registry().add_manual(DriverKind::ESPHOME,"192.0.2.23","probe"));
- CHECK(m.registry().confirm("probe","probe","cuarto","clima",{{"sensor/Humedad","probe/moisture",""}}));
+ CHECK(m.registry().confirm("probe","probe","Sala","clima",{{"sensor/Humedad","probe/moisture",""}}));
  auto response=m.api("POST","/cp/api/rules","",R"({"rules":[{"id":"threshold","when":{"kind":"sensor","key":"probe/moisture","compare":"below","value":50,"hysteresis_pct":7.5},"do":[{"kind":"notify","text":"threshold"}]}]})",at(10,0),0);
  CHECK_EQ(response.status,200);
  Master restarted(&store,nullptr,nullptr);restarted.begin();

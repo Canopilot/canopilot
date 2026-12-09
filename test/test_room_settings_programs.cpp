@@ -40,7 +40,7 @@ TEST_CASE("config: una config guardada con 4 zonas carga y completa a 8, apagada
                 (z == 1 ? "true" : "false") + ",\"unit\":\"s\",\"blocks\":[{\"count\":1,\"amount\":60,\"start_min\":0,"
                 "\"every_min\":60}]}";
   programs += "]";
-  const std::string saved = R"({"id":"cuarto","light_mode":"schedule","on_lux":300,"off_lux":100,"prime_s":[20,0,5,0],"programs":)" +
+  const std::string saved = R"({"id":"Sala","light_mode":"schedule","on_lux":300,"off_lux":100,"prime_s":[20,0,5,0],"programs":)" +
                             programs + "}";
   JsonDocument doc;
   CHECK(deserializeJson(doc, saved) == DeserializationError::Ok);

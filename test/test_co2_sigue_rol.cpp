@@ -24,7 +24,7 @@ struct Potencia {
     devices.find("pot")->fw_project = "canopilot.potencia";
     std::vector<EntityLink> links = {EntityLink{"switch/Salida 11", "pot/salida_11", "co2_valvula"}};
     if (valvula_aparte) links.push_back(EntityLink{"switch/Valvula CO2", "pot/valvula", ""});
-    devices.confirm("pot", "", "cuarto", "potencia", links);
+    devices.confirm("pot", "", "Sala", "potencia", links);
   }
   void evento(const std::string &json) { gateway.on_esphome_event("pot", SseEvent{"state", json, ""}, room, WallTime{}, 0); }
   void puerto(const char *canal, bool volcado) {
@@ -102,7 +102,7 @@ TEST_CASE("co2 sigue al rol: equipo ya confirmado con co2 usa la valvula si el c
   Potencia p(true);
   JsonDocument guardado;
   CHECK(!deserializeJson(guardado, R"({"devices":[{"id":"pot","driver":"esphome","host":"192.0.2.70",
-    "status":"confirmed","room":"cuarto","kind":"potencia","links":[
+    "status":"confirmed","room":"Sala","kind":"potencia","links":[
       {"entity":"switch/Salida 11","key":"pot/salida_11","role":"co2"},
       {"entity":"switch/Valvula CO2","key":"pot/valvula","role":""}]}]})"));
   std::vector<Device> restaurados;
@@ -128,7 +128,7 @@ TEST_CASE("co2 sigue al rol: el rol viejo co2 publica el borne pedido y si el no
   Potencia p(false);
   JsonDocument guardado;
   CHECK(!deserializeJson(guardado, R"({"devices":[{"id":"pot","driver":"esphome","host":"192.0.2.70",
-    "status":"confirmed","room":"cuarto","kind":"potencia","links":[
+    "status":"confirmed","room":"Sala","kind":"potencia","links":[
       {"entity":"switch/Salida 11","key":"pot/salida_11","role":"co2"}]}]})"));
   std::vector<Device> restaurados;
   std::string error;

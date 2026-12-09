@@ -259,13 +259,13 @@ TEST_CASE("history: cruza dos archivos y devuelve eventos acciones con causa CSV
 TEST_CASE("history: ignora linea corrupta ts vacio valor invalido y cola incompleta") {
   HistoryFixture f;
   f.row(f.day, 0, "a/temp", "20");
-  f.raw(f.day, "basura\n,cuarto,sensor,a/temp,999,\n"
-               "2026-02-30 00:00:00,cuarto,sensor,a/temp,999,\n"
-               "2026-09-13 25:00:00,cuarto,sensor,a/temp,999,\n");
+  f.raw(f.day, "basura\n,Sala,sensor,a/temp,999,\n"
+               "2026-02-30 00:00:00,Sala,sensor,a/temp,999,\n"
+               "2026-09-13 25:00:00,Sala,sensor,a/temp,999,\n");
   for (const char *value : {"NaN", "inf", "24xxx", ""}) f.row(f.day, 120, "a/temp", value);
   f.row(f.day, 60, "a/temp", "22");
   // Incluso una fila aparentemente completa sin newline puede estar a medio append.
-  f.raw(f.day, "2026-09-13 00:02:00,cuarto,sensor,a/temp,999,");
+  f.raw(f.day, "2026-09-13 00:02:00,Sala,sensor,a/temp,999,");
   auto doc = f.json("keys=a/temp&hours=6");
   CHECK_EQ(doc["series"]["a/temp"].size(), 2U);
   CHECK_NEAR(doc["series"]["a/temp"][1][1].as<double>(), 22, .001);
@@ -339,9 +339,9 @@ TEST_CASE("history: sin hora responde 409 sin inventar fechas") {
 
 TEST_CASE("formato de datos history: mezcla CSV viejo nuevo y usa offset guardado") {
   HistoryFixture f;
-  f.raw(f.day, "2026-09-13 00:00:00,cuarto,sensor,a/temp,10,\n"
-               "2026-09-13T00:01:00-03:00,cuarto,sensor,a/temp,20,,19,21,30\n"
-               "2026-09-13T04:02:00+01:00,cuarto,sensor,a/temp,30,,29,31,12\n");
+  f.raw(f.day, "2026-09-13 00:00:00,Sala,sensor,a/temp,10,\n"
+               "2026-09-13T00:01:00-03:00,Sala,sensor,a/temp,20,,19,21,30\n"
+               "2026-09-13T04:02:00+01:00,Sala,sensor,a/temp,30,,29,31,12\n");
   auto doc = f.json("keys=a/temp&hours=6");
   CHECK_EQ(doc["series"]["a/temp"].size(), 3U);
   CHECK_NEAR(doc["series"]["a/temp"][2][1].as<double>(), 30, .0001);
@@ -587,7 +587,7 @@ TEST_CASE("history stats: mixed aggregate derived and six-column CSV expose exac
   HistoryFixture f;
   f.aggregate_row(f.day, 100, "a/temp", 25, 25, 25, 4);
   f.aggregate_row(f.day, 110, "a/temp", 26, 26, 26, 0);
-  f.raw(f.day, "2026-09-13 00:02:00,cuarto,sensor,a/temp,24,\n");
+  f.raw(f.day, "2026-09-13 00:02:00,Sala,sensor,a/temp,24,\n");
   const int64_t from = wall_at(f.day, 100).epoch_s;
   const int64_t to = wall_at(f.day, 130).epoch_s;
   const auto doc = f.json("keys=a/temp&from=" + std::to_string(from) + "&to=" + std::to_string(to) + "&stats=1");

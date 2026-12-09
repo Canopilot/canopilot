@@ -151,7 +151,7 @@ int main(int argc, char **argv) {
   std::atomic<uint32_t> tick_ms{0};
   cp::Master master(&store, &log, &setter);
   master.begin();
-  log.room = master.room().config().id.empty() ? "cuarto" : master.room().config().id;
+  log.room = master.room().config().id.empty() ? cp::kFactoryRoomId : master.room().config().id;
   // Lo que lee el disco entero va acá, antes de que existan los hilos y el mutex: el contexto de análisis relee
   // varios días de CSV y el primer append de hoy relee el archivo del día (4 MB). Con el mutex tomado, el tick, la
   // API y el ping esperaban ese disco.
@@ -422,7 +422,7 @@ int main(int argc, char **argv) {
           if (std::chrono::steady_clock::now() >= suelta) break;
         }
         // El nombre de la sala se puede cambiar desde la web: el CSV lo toma al vuelo.
-        log.room = master.room().config().id.empty() ? "cuarto" : master.room().config().id;
+        log.room = master.room().config().id.empty() ? cp::kFactoryRoomId : master.room().config().id;
         tick_ms.store(last);
         for (auto &r : master.take_outbox()) out.push_back(http_dispatch.prepare(std::move(r)));
         http_dispatch.invalidate_paused(master.room());

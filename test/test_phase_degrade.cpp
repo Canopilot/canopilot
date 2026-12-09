@@ -159,7 +159,7 @@ TEST_CASE("degrade: Ambiente sin objetivo propio recibe el objetivo actual de la
   ramp(m);
   const auto wall = at(2, 9);
   CHECK(m.registry().add_manual(DriverKind::ESPHOME, "192.0.2.21", "fixture"));
-  CHECK(m.registry().confirm("fixture", "fixture", "cuarto", "clima", {{"sensor/Temperatura", "fixture/temp", ""}}));
+  CHECK(m.registry().confirm("fixture", "fixture", "Sala", "clima", {{"sensor/Temperatura", "fixture/temp", ""}}));
   const auto r = m.api("POST", "/cp/api/controllers", "",
       R"({"controllers":[{"id":"t","variable":"temp","source":{"op":"single","points":["fixture"]},"band":2,"outputs":[{"role":"extractor","direction":"lowers"}]}]})",
       wall, 0);

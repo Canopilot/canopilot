@@ -5,6 +5,7 @@
 #include <sys/stat.h>
 #include "datalog.h"
 #include "harness.h"
+#include "phase.h"  // kFactoryRoomId, que usa el FileLog extraído
 #include "profile.h"
 #include "../sim/master_host/history_reader.h"
 
@@ -27,7 +28,7 @@ struct Fixture {
 
 TEST_CASE("CSV: siguiente append tras reboot no se pega a cola incompleta") {
   Fixture f;f.first.append(f.record("antes"));const auto prefix=f.bytes();
-  const auto broken=csv_line(f.record("incompleto"),"cuarto");f.raw(broken.substr(0,broken.size()/2));
+  const auto broken=csv_line(f.record("incompleto"),"Sala");f.raw(broken.substr(0,broken.size()/2));
   csv_tail_pc::FileLog reboot;reboot.dir=f.first.dir;reboot.append(f.record("despues"));CHECK(!reboot.write_failed);
   const auto rows=f.read();CHECK_EQ(rows.size(),2U);if(rows.size()==2){CHECK_EQ(rows[0].value,std::string("antes"));CHECK_EQ(rows[1].value,std::string("despues"));}
   CHECK(f.bytes().find(prefix)==0);
@@ -35,7 +36,7 @@ TEST_CASE("CSV: siguiente append tras reboot no se pega a cola incompleta") {
 
 TEST_CASE("CSV: cola cortada dentro de comillas con newline no traga registros nuevos") {
   Fixture f;f.first.append(f.record("antes"));const auto prefix=f.bytes();
-  const auto broken=csv_line(f.record("incompleto","regla \"a\"\nsegunda linea"),"cuarto");const auto cut=broken.find('\n');CHECK(cut!=std::string::npos);f.raw(broken.substr(0,cut+1));
+  const auto broken=csv_line(f.record("incompleto","regla \"a\"\nsegunda linea"),"Sala");const auto cut=broken.find('\n');CHECK(cut!=std::string::npos);f.raw(broken.substr(0,cut+1));
   csv_tail_pc::FileLog reboot;reboot.dir=f.first.dir;reboot.append(f.record("despues1"));reboot.append(f.record("despues2"));
   const auto rows=f.read();CHECK_EQ(rows.size(),3U);if(rows.size()==3){CHECK_EQ(rows[1].value,std::string("despues1"));CHECK_EQ(rows[2].value,std::string("despues2"));}
   CHECK(f.bytes().find(prefix)==0);
@@ -45,5 +46,5 @@ TEST_CASE("CSV: CSV multilinea completo y comillas dobles queda intacto al reabr
   Fixture f;const auto r=f.record("antes","primera \"comilla\"\nsegunda, con coma\r\ntercera");f.first.append(r);const auto prefix=f.bytes();
   csv_tail_pc::FileLog reboot;reboot.dir=f.first.dir;reboot.append(f.record("despues"));
   const auto rows=f.read();CHECK_EQ(rows.size(),2U);if(rows.size()==2){CHECK_EQ(rows[0].cause,r.cause);CHECK_EQ(rows[1].value,std::string("despues"));}
-  CHECK(f.bytes()==prefix+csv_line(f.record("despues"),"cuarto")+'\n');
+  CHECK(f.bytes()==prefix+csv_line(f.record("despues"),"Sala")+'\n');
 }

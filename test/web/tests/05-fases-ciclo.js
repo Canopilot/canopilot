@@ -375,7 +375,7 @@
         pedidos.push(dia);
         if (dia === "2026-07-12") progreso.dia12 = $("#app [data-ciclo-csv-estado]")?.textContent || "";
         if (dia === "2026-07-05") return Promise.resolve(new Response(JSON.stringify({ok: false, error: "no hay datos de ese día"}), {status: 404, headers: {"Content-Type": "application/json"}}));
-        return Promise.resolve(new Response(encabezado + "\n" + dia + "T12:00:00,cuarto,temp,1,20,,,,1\n", {status: 200}));
+        return Promise.resolve(new Response(encabezado + "\n" + dia + "T12:00:00,Sala,temp,1,20,,,,1\n", {status: 200}));
       };
       try {
         URL.createObjectURL = (b) => { descarga.blob = b; return "blob:ciclo-csv"; };

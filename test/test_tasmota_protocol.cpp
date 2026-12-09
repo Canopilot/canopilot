@@ -8,7 +8,7 @@ namespace {
 void configure(Master &m) {
   m.begin();
   m.registry().add_manual(DriverKind::TASMOTA, "192.0.2.1", "fixture");
-  CHECK(m.registry().confirm("fixture", "", "cuarto", "", {{"POWER1", "fixture/r1", ""}}));
+  CHECK(m.registry().confirm("fixture", "", "Sala", "", {{"POWER1", "fixture/r1", ""}}));
 }
 std::vector<HttpRequest> poll(Master &m, uint32_t now) {
   m.tick(at(10, 0), now);

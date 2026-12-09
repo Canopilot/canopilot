@@ -16,7 +16,7 @@ JsonDocument read(Master &m,const char *path) { JsonDocument doc;CHECK(!deserial
 ApiResponse post(Master &m,const char *path,JsonDocument &doc) { std::string out;serializeJson(doc,out);return m.api("POST",path,"",out,at(10,0),1000); }
 void setup(Master &m) {
   CHECK(m.registry().add_manual(DriverKind::ESPHOME, "192.0.2.22", "fixture"));
-  CHECK(m.registry().confirm("fixture", "fixture", "cuarto", "clima",
+  CHECK(m.registry().confirm("fixture", "fixture", "Sala", "clima",
       {{"sensor/T", "fixture/temp", ""}, {"sensor/HR", "fixture/rh", ""}}));
   const char *body=R"({"controllers":[{"id":"temp","name":"Temperatura","variable":"temp","source":{"op":"single","points":["fixture"]},"band":2,"targets":[{"phase":"vege","day":25,"night":21},{"phase":"flora","day":24,"night":20}],"outputs":[{"role":"extractor","direction":"lowers"}]},{"id":"rh","variable":"rh","source":{"op":"single","points":["fixture"]},"band":5,"targets":[{"phase":"flora","day":60,"night":55}],"outputs":[{"role":"deshumidificador","direction":"lowers"}]}]})";
   CHECK_EQ(m.api("POST","/cp/api/controllers","",body,at(10,0),1000).status,200);

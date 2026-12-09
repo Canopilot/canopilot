@@ -177,7 +177,7 @@ TEST_CASE("CO2: sin sensor de CO2 no se asigna la válvula ni se arma un ambient
   const auto confirm = [&m](const std::string &body) {
     return m.api("POST", "/cp/api/devices/confirm", "", body, at(10, 0), 1000);
   };
-  const std::string potencia = R"({"id":"potencia","room":"cuarto","kind":"potencia","links":[)"
+  const std::string potencia = R"({"id":"potencia","room":"Sala","kind":"potencia","links":[)"
                                R"({"entity":"switch/Valvula CO2","key":"potencia/valvula","role":"co2_valvula"},)"
                                R"({"entity":"switch/Extractor","key":"potencia/extractor","role":"extractor"}]})";
   const std::string ambiente = R"({"controllers":[{"id":"gas","variable":"co2","source":{"op":"single","points":["clima"]},)"
@@ -192,12 +192,12 @@ TEST_CASE("CO2: sin sensor de CO2 no se asigna la válvula ni se arma un ambient
   CHECK_EQ(m.api("POST", "/cp/api/controllers", "", ambiente, at(10, 0), 1000).status, 400);
   // Con un Clima que mide CO2, las dos cosas se arman.
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.30", "clima", false, 0);
-  CHECK_EQ(confirm(R"({"id":"clima","room":"cuarto","kind":"clima","links":[{"entity":"sensor/CO2","key":"clima/co2"}]})").status, 200);
+  CHECK_EQ(confirm(R"({"id":"clima","room":"Sala","kind":"clima","links":[{"entity":"sensor/CO2","key":"clima/co2"}]})").status, 200);
   CHECK_EQ(confirm(potencia).status, 200);
   CHECK_EQ(m.api("POST", "/cp/api/controllers", "", ambiente, at(10, 0), 1000).status, 200);
   // La válvula ya armada sigue armada. La fuente que el ambiente ya usaba también, aunque el
   // sensor haya dejado de publicar. Un ambiente nuevo sigue sin poder armarse.
-  CHECK_EQ(confirm(R"({"id":"clima","room":"cuarto","kind":"clima","links":[]})").status, 200);
+  CHECK_EQ(confirm(R"({"id":"clima","room":"Sala","kind":"clima","links":[]})").status, 200);
   CHECK_EQ(confirm(potencia).status, 200);
   CHECK_EQ(m.api("POST", "/cp/api/controllers", "", ambiente, at(10, 0), 1000).status, 200);
   const std::string otra = R"({"controllers":[{"id":"gas2","variable":"co2","source":{"op":"single","points":["clima"]},)"

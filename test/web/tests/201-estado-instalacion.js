@@ -8,16 +8,16 @@
       units["sensor/Temperatura clima_" + p] = "°C"; units["sensor/Humedad clima_" + p] = "%";
       links.push({entity: "sensor/Temperatura clima_" + p, key: "clima-amigo/" + p + "/temp", role: ""}, {entity: "sensor/Humedad clima_" + p, key: "clima-amigo/" + p + "/rh", role: ""});
     }
-    return {id: "clima-amigo", label: "Clima de la sala", status: "confirmed", room: "cuarto", driver: "esphome", kind: "clima", host: "127.0.0.1", port: 9310,
+    return {id: "clima-amigo", label: "Clima de la sala", status: "confirmed", room: "Sala", driver: "esphome", kind: "clima", host: "127.0.0.1", port: 9310,
       units, seen: Object.keys(units), links, settings: [], silent: false, alive: true, last_seen_age_s: 3, ...extra};
   };
-  const pw2Potencia = (extra = {}) => ({id: "pot-amigo", status: "confirmed", room: "cuarto", driver: "esphome", kind: "potencia", host: "127.0.0.1", port: 9312,
+  const pw2Potencia = (extra = {}) => ({id: "pot-amigo", status: "confirmed", room: "Sala", driver: "esphome", kind: "potencia", host: "127.0.0.1", port: 9312,
     seen: ["switch/Salida 2"], links: [{entity: "switch/Salida 2", key: "pot-amigo/salida_2", role: "extractor"}], settings: [], silent: false, last_seen_age_s: 2, ...extra});
   const pw2Cuarto = async (opciones, fn) => {
     const {pantalla = {}, alertas = {active: [], history: []}, mod = () => {}} = opciones;
     localStorage.removeItem("cp-web:hitos-arranque");
     const state = JSON.parse(JSON.stringify(await get("state")));
-    Object.assign(state, {room: "cuarto", sensors: [], outputs: [], controllers: [], devices: {silent: []}, shortcut: null});
+    Object.assign(state, {room: "Sala", sensors: [], outputs: [], controllers: [], devices: {silent: []}, shortcut: null});
     const datos = {state, devices: {devices: []}, controllers: {controllers: []}, virtuals: {virtuals: []}, shortcuts: {shortcuts: []}, rules: {rules: []}, alerts: alertas};
     const guardado = {views: [], pantalla: JSON.parse(JSON.stringify(pantalla))};
     const enviados = [], f0 = window.fetch;

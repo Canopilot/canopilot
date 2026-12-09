@@ -17,13 +17,13 @@ await test("atajos: un destino sin salidas enlaza a su rol; uno con salida no mu
 await test("guía: las reglas y atajos pendientes quedan en Avisos al cerrar la guía", async () => {
   localStorage.removeItem("cp-web:hitos-arranque");  // el hito de un test anterior no cuenta
   const state = await get("state");
-  Object.assign(state, {room: "cuarto", sensors: [], outputs: [], controllers: [], devices: {silent: []}, shortcut: null});
-  const clima = {id: "g86-clima", status: "confirmed", room: "cuarto", driver: "esphome", kind: "clima", host: "127.0.0.1", port: 9310,
+  Object.assign(state, {room: "Sala", sensors: [], outputs: [], controllers: [], devices: {silent: []}, shortcut: null});
+  const clima = {id: "g86-clima", status: "confirmed", room: "Sala", driver: "esphome", kind: "clima", host: "127.0.0.1", port: 9310,
     units: {"sensor/Temperatura clima_sht3x_44": "°C", "sensor/Humedad clima_sht3x_44": "%"},
     seen: ["sensor/Temperatura clima_sht3x_44", "sensor/Humedad clima_sht3x_44"], settings: [],
     links: [{entity: "sensor/Temperatura clima_sht3x_44", key: "g86-clima/sht3x_44/temp", role: ""},
       {entity: "sensor/Humedad clima_sht3x_44", key: "g86-clima/sht3x_44/rh", role: ""}]};
-  const potencia = {id: "g86-pot", status: "confirmed", room: "cuarto", driver: "esphome", kind: "potencia", host: "127.0.0.1", port: 9312,
+  const potencia = {id: "g86-pot", status: "confirmed", room: "Sala", driver: "esphome", kind: "potencia", host: "127.0.0.1", port: 9312,
     seen: ["switch/Salida 2"], settings: [], links: [{entity: "switch/Salida 2", key: "g86-pot/salida_2", role: "extractor"}]};
   state.sensors = [{key: "g86-clima/sht3x_44/temp", value: 24, age_s: 0}];
   state.outputs = [{key: "g86-pot/salida_2", on: true, observed: true, manual: false, owner: "", cause: "",

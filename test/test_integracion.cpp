@@ -47,7 +47,7 @@ TEST_CASE("integración: una tabla de fases rechazada por choque no poda objetiv
   Master m(nullptr, nullptr, nullptr);
   m.begin();
   CHECK(m.registry().add_manual(DriverKind::ESPHOME, "127.0.0.1", "clima"));
-  CHECK(m.registry().confirm("clima", "clima", "cuarto", "clima", {{"sensor/Temperatura", "clima/temp", ""}}));
+  CHECK(m.registry().confirm("clima", "clima", "Sala", "clima", {{"sensor/Temperatura", "clima/temp", ""}}));
   const std::string controllers = R"({"controllers":[)" +
       // Igualar los objetivos nocturnos heredados evita el choque inicial con bandas ahora centradas.
       controller_json("calef", "calefactor", "raises", {{"vege", 21}, {"flora", 20}, {"secado", 18}}) + "," +

@@ -35,7 +35,7 @@ JsonDocument parse_json(const std::string &body) {
 void confirm_riego(Master &m) {
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.20", "cp-riego", true, 0);
   m.api("POST", "/cp/api/devices/confirm", "",
-        R"({"id":"cp-riego","new_id":"riego1","room":"cuarto","kind":"riego","links":[
+        R"({"id":"cp-riego","new_id":"riego1","room":"Sala","kind":"riego","links":[
         {"entity":"switch/Bomba","key":"riego1/bomba","role":"bomba"},
         {"entity":"switch/Zona 1","key":"riego1/zona1","role":"zona1"},
         {"entity":"binary_sensor/Flujo","key":"riego1/flujo","role":"flujo"}]})",

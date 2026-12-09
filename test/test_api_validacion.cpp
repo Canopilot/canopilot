@@ -59,7 +59,7 @@ long long hlinks(Master &m, const char *id) {
 
 void hconfirm_riego(Master &m, uint32_t now_ms) {
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.20", "cp-riego", true, now_ms);
-  const std::string body = R"({"id":"cp-riego","new_id":"riego1","room":"cuarto","kind":"riego","links":[
+  const std::string body = R"({"id":"cp-riego","new_id":"riego1","room":"Sala","kind":"riego","links":[
     {"entity":"switch/Bomba","key":"riego1/bomba","role":"bomba"},
     {"entity":"switch/Zona 1","key":"riego1/zona1","role":"zona1"},
     {"entity":"binary_sensor/Flujo","key":"riego1/flujo","role":"flujo"}]})";
@@ -68,7 +68,7 @@ void hconfirm_riego(Master &m, uint32_t now_ms) {
 
 void hconfirm_aire(Master &m, uint32_t now_ms) {
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.30", "cp-pot", true, now_ms);
-  hcall(m, "POST", "/cp/api/devices/confirm", R"({"id":"cp-pot","new_id":"potencia1","room":"cuarto","kind":"potencia","links":[{"entity":"switch/Aire","key":"potencia1/aire","role":"aire","protection":false}]})", now_ms);
+  hcall(m, "POST", "/cp/api/devices/confirm", R"({"id":"cp-pot","new_id":"potencia1","room":"Sala","kind":"potencia","links":[{"entity":"switch/Aire","key":"potencia1/aire","role":"aire","protection":false}]})", now_ms);
 }
 
 const char *kHRule = R"({"rules":[{"id":"aire","when":{"kind":"every","minutes":1},"do":[{"kind":"switch","output":"potencia1/aire","on":true}]}]})";
@@ -214,7 +214,7 @@ TEST_CASE("API probe: devices room vacio vs cuarto") {
   r.m.on_discovered(DriverKind::ESPHOME, "192.168.1.50", "cp-sr", true, 0);
   hprobe("confirm room vacio", hcall(r.m, "POST", "/cp/api/devices/confirm", R"({"id":"cp-sr","new_id":"sr1","room":"","kind":"riego","links":[{"entity":"switch/S","key":"sr1/s","role":"bomba"}]})"));
   r.m.on_discovered(DriverKind::ESPHOME, "192.168.1.51", "cp-sc", true, 0);
-  hprobe("confirm room cuarto", hcall(r.m, "POST", "/cp/api/devices/confirm", R"({"id":"cp-sc","new_id":"sc1","room":"cuarto","kind":"riego","links":[{"entity":"switch/S","key":"sc1/s","role":"bomba"}]})"));
+  hprobe("confirm room cuarto", hcall(r.m, "POST", "/cp/api/devices/confirm", R"({"id":"cp-sc","new_id":"sc1","room":"Sala","kind":"riego","links":[{"entity":"switch/S","key":"sc1/s","role":"bomba"}]})"));
   std::printf("PROBE   resolve(sr1/s).known=%d  resolve(sc1/s).known=%d\n",
               static_cast<int>(r.m.room().arbiter().resolve("sr1/s").known),
               static_cast<int>(r.m.room().arbiter().resolve("sc1/s").known));
@@ -244,12 +244,12 @@ TEST_CASE("API devices/confirm: room vacio no debe aceptarse, kind vacio si") {
   CHECK_EQ(room_vacio.status, 400);
 
   r.m.on_discovered(DriverKind::ESPHOME, "192.168.1.51", "cp-sk", true, 0);
-  const ApiResponse kind_vacio = hcall(r.m, "POST", "/cp/api/devices/confirm", R"({"id":"cp-sk","new_id":"sk1","room":"cuarto","kind":"","links":[{"entity":"switch/S","key":"sk1/s","role":"bomba"}]})");
+  const ApiResponse kind_vacio = hcall(r.m, "POST", "/cp/api/devices/confirm", R"({"id":"cp-sk","new_id":"sk1","room":"Sala","kind":"","links":[{"entity":"switch/S","key":"sk1/s","role":"bomba"}]})");
   hprobe("confirm kind vacio", kind_vacio);
   CHECK_EQ(kind_vacio.status, 200);
 
   r.m.on_discovered(DriverKind::ESPHOME, "192.168.1.52", "cp-sc", true, 0);
-  const ApiResponse bien = hcall(r.m, "POST", "/cp/api/devices/confirm", R"({"id":"cp-sc","new_id":"sc1","room":"cuarto","kind":"riego","links":[{"entity":"switch/S","key":"sc1/s","role":"bomba"}]})");
+  const ApiResponse bien = hcall(r.m, "POST", "/cp/api/devices/confirm", R"({"id":"cp-sc","new_id":"sc1","room":"Sala","kind":"riego","links":[{"entity":"switch/S","key":"sc1/s","role":"bomba"}]})");
   hprobe("confirm room cuarto kind riego (control)", bien);
   CHECK_EQ(bien.status, 200);
 }

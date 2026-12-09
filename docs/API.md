@@ -626,7 +626,7 @@ la cuenta baja.
 "phases":{"active":"flora","scheduled":null,"phases":[{"name":"flora","started_on":null,
 "lights_on":"06:00","light_minutes":720,"day":{"temp":25,"rh":50},"night":{"temp":20,"rh":50}}]},
 "controllers":{"controllers":[]},"virtuals":{"virtuals":[]},"rules":{"rules":[]},
-"room":{"id":"cuarto","light_mode":"schedule","on_lux":100,"off_lux":50},
+"room":{"id":"Sala","light_mode":"schedule","on_lux":100,"off_lux":50},
 "settings":{"telegram_token":"","telegram_chat":"","web_password_enabled":false,"web_password":""},
 "tasks":{"tasks":[]},"shortcuts":{"shortcuts":[]}
 }}

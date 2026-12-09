@@ -1,6 +1,6 @@
   await test("salidas: la revisión avisa Zona 1 duplicada en dos equipos", async () => {
     const riego = {
-      id: "riego61", label: "Riego principal", driver: "esphome", kind: "riego", room: "cuarto",
+      id: "riego61", label: "Riego principal", driver: "esphome", kind: "riego", room: "Sala",
       status: "confirmed", host: "192.0.2.61", port: 80, settings: [], seen: ["switch/Válvula 1"],
       links: [{entity: "switch/Válvula 1", key: "riego61/zona1", role: "zona1"}],
     };

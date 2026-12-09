@@ -24,7 +24,7 @@ struct BootStore : cptest::ConfiguredStore {
 
 void seed_probe(BootStore &store) {
   store.data["devices"] = R"({"devices":[{"id":"probe","driver":"esphome","host":"192.0.2.28",
-    "status":"confirmed","room":"cuarto","links":[{"entity":"sensor/Humedad","key":"probe/moisture"}]}]})";
+    "status":"confirmed","room":"Sala","links":[{"entity":"sensor/Humedad","key":"probe/moisture"}]}]})";
 }
 
 const char *kValidRule =
@@ -49,7 +49,7 @@ TEST_CASE("BOOT config corrupta: una edicion posterior sobrevive al reinicio") {
   Master first(&store, nullptr, nullptr);
   first.begin();
   CHECK(first.registry().add_manual(DriverKind::ESPHOME, "192.0.2.28", "probe"));
-  CHECK(first.registry().confirm("probe", "probe", "cuarto", "clima", {{"sensor/Humedad", "probe/moisture", ""}}));
+  CHECK(first.registry().confirm("probe", "probe", "Sala", "clima", {{"sensor/Humedad", "probe/moisture", ""}}));
   auto saved = first.api("POST", "/cp/api/rules", "", std::string("{\"rules\":[") + kValidRule + "]}", at(10, 0), 0, kFab);
   CHECK_EQ(saved.status, 200);
   auto before = first.api("GET", "/cp/api/rules", "", "", at(10, 0), 0, kFab);
@@ -73,9 +73,9 @@ TEST_CASE("BOOT reglas en seccion: una regla rota tira todas sin aviso") {
 }
 
 static std::string devices_json(const char *driver) {
-  return std::string("{\"devices\":[{\"id\":\"riego1\",\"host\":\"127.0.0.1\",\"port\":80,\"driver\":\"esphome\",\"room\":\"cuarto\",") +
+  return std::string("{\"devices\":[{\"id\":\"riego1\",\"host\":\"127.0.0.1\",\"port\":80,\"driver\":\"esphome\",\"room\":\"Sala\",") +
          "\"status\":\"confirmed\",\"cp_node\":false,\"links\":[{\"entity\":\"switch/Bomba\",\"key\":\"riego1/bomba\",\"role\":\"bomba\"}]}," +
-         "{\"id\":\"luz1\",\"host\":\"127.0.0.2\",\"port\":80,\"driver\":\"" + driver + "\",\"room\":\"cuarto\"," +
+         "{\"id\":\"luz1\",\"host\":\"127.0.0.2\",\"port\":80,\"driver\":\"" + driver + "\",\"room\":\"Sala\"," +
          "\"status\":\"confirmed\",\"cp_node\":false,\"links\":[{\"entity\":\"switch/Luz\",\"key\":\"luz1/out\",\"role\":\"luz\"}]}]}";
 }
 
@@ -128,7 +128,7 @@ TEST_CASE("arranque: todos los ids de dispositivo duplicados se aíslan y los de
   BootStore store;
   const auto device = [](const char *id, const char *host, const char *key) {
     return std::string(R"({"id":")") + id + R"(","host":")" + host +
-           R"(","port":80,"driver":"esphome","status":"confirmed","room":"cuarto","links":[{"entity":"switch/Salida","key":")" +
+           R"(","port":80,"driver":"esphome","status":"confirmed","room":"Sala","links":[{"entity":"switch/Salida","key":")" +
            key + R"(","role":"deshumidificador"}]})";
   };
   store.data["devices"] = std::string("{\"devices\":[") +
@@ -155,9 +155,9 @@ TEST_CASE("arranque: todos los ids de dispositivo duplicados se aíslan y los de
 TEST_CASE("arranque: un duplicado con driver inválido también aísla el ID válido homónimo") {
   BootStore store;
   const std::string good =
-      R"({"id":"mixed","host":"192.168.1.10","port":80,"driver":"esphome","status":"confirmed","room":"cuarto","links":[{"entity":"switch/Salida","key":"mixed/out","role":"deshumidificador"}]})";
+      R"({"id":"mixed","host":"192.168.1.10","port":80,"driver":"esphome","status":"confirmed","room":"Sala","links":[{"entity":"switch/Salida","key":"mixed/out","role":"deshumidificador"}]})";
   const std::string bad =
-      R"({"id":"mixed","host":"192.168.1.11","port":80,"driver":"unknown","status":"confirmed","room":"cuarto","links":[]})";
+      R"({"id":"mixed","host":"192.168.1.11","port":80,"driver":"unknown","status":"confirmed","room":"Sala","links":[]})";
   store.data["devices"] = std::string("{\"devices\":[") + good + "," + bad + "]}";
 
   Master m(&store, nullptr, nullptr);
@@ -182,7 +182,7 @@ TEST_CASE("BOOT CO2 con pulso de 700 s en la seccion: se carga recortado a 600 y
 
 TEST_CASE("BOOT CO2 con pulso de 700 s en el respaldo: el arranque cae a secciones, recorta y no pierde el controlador") {
   BootStore store;
-  store.data["devices"] = R"JSON({"devices":[{"id":"extr1","host":"127.0.0.3","port":80,"driver":"esphome","room":"cuarto","status":"confirmed","cp_node":false,"links":[{"entity":"switch/Extractor","key":"extr1/out","role":"extractor"}]},{"id":"gas","host":"127.0.0.4","port":80,"driver":"esphome","room":"cuarto","status":"confirmed","cp_node":false,"links":[{"entity":"sensor/CO2","key":"co2a/co2","role":""},{"entity":"sensor/T","key":"t1/temp","role":""}]}]})JSON";  // El POST de CO2 exige un equipo con rol extractor y un sensor de CO2
+  store.data["devices"] = R"JSON({"devices":[{"id":"extr1","host":"127.0.0.3","port":80,"driver":"esphome","room":"Sala","status":"confirmed","cp_node":false,"links":[{"entity":"switch/Extractor","key":"extr1/out","role":"extractor"}]},{"id":"gas","host":"127.0.0.4","port":80,"driver":"esphome","room":"Sala","status":"confirmed","cp_node":false,"links":[{"entity":"sensor/CO2","key":"co2a/co2","role":""},{"entity":"sensor/T","key":"t1/temp","role":""}]}]})JSON";  // El POST de CO2 exige un equipo con rol extractor y un sensor de CO2
   Master first(&store, nullptr, nullptr);
   first.begin();
   auto saved = first.api("POST", "/cp/api/controllers", "", controllers_doc(co2_json("30") + "," + calef_json()), at(10, 0), 0);
@@ -223,7 +223,7 @@ TEST_CASE("BOOT CO2 barrido de pulse_s: ningun controlador de CO2 queda cargado 
 
 TEST_CASE("BOOT CO2 con pulso de 0.0004 s en el POST: se rechaza con 400 y no queda guardado") {
   BootStore store;
-  store.data["devices"] = R"JSON({"devices":[{"id":"extr1","host":"127.0.0.3","port":80,"driver":"esphome","room":"cuarto","status":"confirmed","cp_node":false,"links":[{"entity":"switch/Extractor","key":"extr1/out","role":"extractor"}]}]})JSON";
+  store.data["devices"] = R"JSON({"devices":[{"id":"extr1","host":"127.0.0.3","port":80,"driver":"esphome","room":"Sala","status":"confirmed","cp_node":false,"links":[{"entity":"switch/Extractor","key":"extr1/out","role":"extractor"}]}]})JSON";
   Master m(&store, nullptr, nullptr);
   m.begin();
   auto saved = m.api("POST", "/cp/api/controllers", "", controllers_doc(co2_json("0.0004")), at(10, 0), 0);
@@ -268,7 +268,7 @@ TEST_CASE("BOOT controladores opuestos en el respaldo: se cargan los dos y el pa
   first.begin();
   // Fuente confirmada: el POST también comprueba la magnitud por catálogo.
   Device sensor; sensor.id = "t1"; sensor.driver = DriverKind::ESPHOME; sensor.status = DeviceStatus::CONFIRMED;
-  sensor.room = "cuarto"; sensor.host = "127.0.0.5"; sensor.links = {{"sensor/T", "t1/temp", ""}};
+  sensor.room = "Sala"; sensor.host = "127.0.0.5"; sensor.links = {{"sensor/T", "t1/temp", ""}};
   first.registry().replace_all({sensor});
   // Al guardar el par se acepta porque el aire está deshabilitado; el respaldo lo vuelve a habilitar.
   auto saved = first.api("POST", "/cp/api/controllers", "", controllers_doc(calef_json() + "," + aire_json(false)), at(10, 0), 0);
@@ -368,6 +368,67 @@ TEST_CASE("RESPALDO de un formato más nuevo: lo rechaza diciendo por qué; uno 
   JsonDocument saved;
   deserializeJson(saved, store.data["config"]);
   CHECK_EQ(saved["version"].as<int>(), 1);
+}
+
+// Hasta la 0.9.1 la sala de fábrica se llamaba «cuarto»: arranca como «Sala» y sus equipos la siguen.
+static std::string luz_en(const std::string &room) {
+  return R"({"devices":[{"id":"luz1","host":"127.0.0.2","port":80,"driver":"esphome","room":")" + room +
+         R"(","status":"confirmed","cp_node":false,"links":[{"entity":"switch/Luz","key":"luz1/out","role":"luz"}]}]})";
+}
+
+TEST_CASE("BOOT sala de fábrica guardada como «cuarto»: arranca como «Sala», con sus equipos, y se guarda") {
+  BootStore store;
+  store.data["room"] = R"({"id":"cuarto","light_mode":"schedule","on_lux":100,"off_lux":50})";
+  store.data["devices"] = luz_en("cuarto");
+  Master m(&store, nullptr, nullptr);
+  m.begin();
+  CHECK(m.config_errors().empty());
+  CHECK_EQ(m.room().config().id, std::string("Sala"));
+  CHECK_EQ(m.room().config().output_sources.count("luz1/out"), 1u);
+  m.tick(at(10, 0), 0);
+  CHECK(store.data["room"].find("\"id\":\"Sala\"") != std::string::npos);
+  CHECK(store.data["devices"].find("\"room\":\"Sala\"") != std::string::npos);
+}
+
+TEST_CASE("BOOT sin sala guardada: los equipos de «cuarto» pasan a la sala de fábrica") {
+  BootStore store;
+  store.data["devices"] = luz_en("cuarto");
+  Master m(&store, nullptr, nullptr);
+  m.begin();
+  CHECK_EQ(m.room().config().id, std::string("Sala"));
+  m.tick(at(10, 0), 0);
+  CHECK_EQ(store.data["devices"].find("\"room\":\"cuarto\""), std::string::npos);
+  CHECK(store.data["devices"].find("\"room\":\"Sala\"") != std::string::npos);
+}
+
+TEST_CASE("BOOT una sala con otro nombre no se lleva a los equipos de «cuarto»") {
+  BootStore store;
+  store.data["room"] = R"({"id":"carpa1","light_mode":"schedule","on_lux":100,"off_lux":50})";
+  store.data["devices"] = luz_en("cuarto");
+  Master m(&store, nullptr, nullptr);
+  m.begin();
+  CHECK_EQ(m.room().config().id, std::string("carpa1"));
+  CHECK(m.api("GET", "/cp/api/backup", "", "", at(10, 0), 0).body.find("\"room\":\"cuarto\"") != std::string::npos);
+  m.tick(at(10, 0), 0);
+  CHECK_EQ(store.data["devices"], luz_en("cuarto"));
+}
+
+TEST_CASE("BOOT respaldo completo con la sala «cuarto»: arranca como «Sala», con sus equipos") {
+  BootStore viejo;
+  viejo.data["devices"] = luz_en("Sala");
+  Master antes(&viejo, nullptr, nullptr);
+  antes.begin();
+  CHECK_EQ(antes.api("POST", "/cp/api/room", "", R"({"id":"cuarto","light_mode":"schedule","on_lux":100,"off_lux":50})",
+                     at(10, 0), 0).status, 200);
+  const ApiResponse backup = antes.api("GET", "/cp/api/backup", "", "", at(10, 0), 0);
+  CHECK_EQ(backup.status, 200);
+  CHECK(backup.body.find("\"room\":\"cuarto\"") != std::string::npos);
+  BootStore store;
+  store.data["config"] = backup.body;
+  Master m(&store, nullptr, nullptr);
+  m.begin();
+  CHECK_EQ(m.room().config().id, std::string("Sala"));
+  CHECK_EQ(m.room().config().output_sources.count("luz1/out"), 1u);
 }
 
 }  // namespace

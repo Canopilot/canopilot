@@ -222,7 +222,7 @@
       if (url.endsWith("/cp/api/controllers")) return json({controllers: [{id: "control-humedad", name: "Clima", variable: "rh", source: {op: "single", points: ["clima"]}, outputs: [{role: "deshumidificador"}]}]});
       if (url.endsWith("/cp/api/rules")) return json({rules: [{id: "temperatura-alta", name: "Avisos", enabled: true, when: {kind: "sensor", key: "clima/temp"}, if: [], do: [{kind: "switch", output: "potencia/deshumidificador", on: true}]}]});
       if (url.endsWith("/cp/api/data")) return json({keys: ["clima/temp"]});
-      if (url.endsWith("/cp/api/room")) return json({name: "cuarto"});
+      if (url.endsWith("/cp/api/room")) return json({name: "Sala"});
       if (url.endsWith("/cp/api/virtuals")) return json({virtuals: []});
       return f0(u, o);
     };

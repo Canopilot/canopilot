@@ -81,7 +81,7 @@ int subidas(Bench &b, Controller &ctrl) {
 ApiResponse save(Master &m, const std::string &body) {
   if (m.registry().find("fixture") == nullptr)
     CHECK(m.registry().add_manual(DriverKind::ESPHOME, "127.0.0.1", "fixture"));
-  CHECK(m.registry().confirm("fixture", "fixture", "cuarto", "clima",
+  CHECK(m.registry().confirm("fixture", "fixture", "Sala", "clima",
                             {{"sensor/Temperatura", "fixture/temp", ""}, {"sensor/Humedad", "fixture/rh", ""}}));
   return m.api("POST", "/cp/api/controllers", "", body, cptest::at(10, 0), 1000);
 }

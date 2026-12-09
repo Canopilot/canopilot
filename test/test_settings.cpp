@@ -213,7 +213,7 @@ TEST_CASE("cebado: es por zona, se guarda con la sala y se lee de vuelta") {
   auto room = json(r.get("room").body);
   CHECK_EQ(room["prime_s"].size(), 8U);
   for (int i = 0; i < 8; i++) CHECK_EQ(room["prime_s"][i].as<int>(), 0);
-  CHECK_EQ(r.post("room", R"({"id":"cuarto","light_mode":"schedule","on_lux":300,"off_lux":100,"prime_s":[20,0,5,0]})").status, 200);
+  CHECK_EQ(r.post("room", R"({"id":"Sala","light_mode":"schedule","on_lux":300,"off_lux":100,"prime_s":[20,0,5,0]})").status, 200);
   room = json(r.get("room").body);
   CHECK_EQ(room["prime_s"][0].as<int>(), 20);
   CHECK_EQ(room["prime_s"][2].as<int>(), 5);
@@ -224,7 +224,7 @@ TEST_CASE("cebado: es por zona, se guarda con la sala y se lee de vuelta") {
 
 TEST_CASE("cebado: se rechaza un valor negativo, no numerico o demasiado largo") {
   Riego r;
-  const std::string base = R"({"id":"cuarto","light_mode":"schedule","on_lux":300,"off_lux":100,"prime_s":)";
+  const std::string base = R"({"id":"Sala","light_mode":"schedule","on_lux":300,"off_lux":100,"prime_s":)";
   CHECK_EQ(r.post("room", base + "[-1,0,0,0]}").status, 400);
   CHECK_EQ(r.post("room", base + "[\"a\",0,0,0]}").status, 400);
   CHECK_EQ(r.post("room", base + "[3601,0,0,0]}").status, 400);

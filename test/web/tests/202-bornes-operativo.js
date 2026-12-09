@@ -12,7 +12,7 @@
   const pw3Ctx = (devices = [], sensors = []) => ({state: {outputs: [], sensors}, rules: [], keys: [], virtuals: [], programs: [], controllers: [], devices});
   const pw3Texto = (el) => (el?.textContent || "").replace(/\s+/g, " ").trim();
   const pw3Tarjeta = (d, ctx = pw3Ctx([d])) => {
-    const card = deviceCard(d, {id: "cuarto", prime_s: []}, () => {}, ctx);
+    const card = deviceCard(d, {id: "Sala", prime_s: []}, () => {}, ctx);
     document.body.append(card);
     return card;
   };

@@ -661,7 +661,7 @@
   await test("SHT: cambiar el nombre visible conserva las claves de temperatura y humedad", async () => {
     const f0 = window.fetch;
     window.fetch = (u, o) => String(u).endsWith("/cp/api/devices")
-      ? Promise.resolve(new Response(JSON.stringify({devices: [{id: "clima1", status: "confirmed", room: "cuarto", links: [
+      ? Promise.resolve(new Response(JSON.stringify({devices: [{id: "clima1", status: "confirmed", room: "Sala", links: [
         {key: "sht-a/temp"}, {key: "sht-a/rh"}, {key: "sht-b/temp"}, {key: "sht-b/rh"}]}]}))) : f0(u, o);
     try {
       await conEstado((fx) => {
@@ -3219,10 +3219,10 @@
     kind: "", user: "", auth: false, cp_node: false, silent: false, last_seen_age_s: 1, seen: ["sensor/CO2 sala"], units: {}, settings: [],
     links: [{entity: "sensor/CO2 sala", key: "sala10/co2", role: "", label: ""}]});
   const v10Contexto = (...extra) => ({...contextoSalidas, devices: [...contextoSalidas.devices, ...extra]});
-  const v10Lux = (extra = {}) => ({...v10Sensor("confirmed"), room: "cuarto",
+  const v10Lux = (extra = {}) => ({...v10Sensor("confirmed"), room: "Sala",
     seen: ["sensor/Luz BH1750"], links: [{entity: "sensor/Luz BH1750", key: "sala10/bh1750_23/lux", role: "", label: ""}], ...extra});
   const v10Abrir = async (d, contexto) => {
-    const card = deviceCard(d, {id: "cuarto", prime_s: []}, () => {}, contexto);
+    const card = deviceCard(d, {id: "Sala", prime_s: []}, () => {}, contexto);
     document.body.append(card);
     await clic($("[data-configurar-salidas]", card));
     const editor = $("[data-editor-salidas]", card);
@@ -3257,7 +3257,7 @@
         const d = v10Potencia({seen: ["switch/Lámparas", "light/Luces dim"],
           links: previa ? [{entity: "switch/Lámparas", key: "potencia1/lamparas", role: "", apagar_sin_dueno: false}] : [],
           ...(habilitada ? {} : {role_reasons: {"switch/Lámparas": {"": "light_sensor"}}})});
-        const card = deviceCard(d, {id: "cuarto", prime_s: []}, () => {}, v10Contexto(...devices));
+        const card = deviceCard(d, {id: "Sala", prime_s: []}, () => {}, v10Contexto(...devices));
         document.body.append(card); tarjetas.push(card);
         await clic($('[data-configurar-salidas]', card));
         const sel = v10Sel(card, "switch/Lámparas");
@@ -3570,7 +3570,7 @@
     marco.src = location.pathname + "#dispositivos"; document.body.append(marco);
     try {
       await until(() => marco.contentWindow?.deviceCard && marco.contentDocument?.body, "Equipos en inglés");
-      const card = marco.contentWindow.deviceCard(v10Potencia({seen: v10SeenS3, settings: v10SettingsS3}), {id: "cuarto", prime_s: []}, () => {}, v10Contexto(v10Sensor("confirmed")));
+      const card = marco.contentWindow.deviceCard(v10Potencia({seen: v10SeenS3, settings: v10SettingsS3}), {id: "Sala", prime_s: []}, () => {}, v10Contexto(v10Sensor("confirmed")));
       marco.contentDocument.body.append(card);
       await clic($("[data-configurar-salidas]", card));
       const sel = v10Sel(card, "switch/Salida 6");
@@ -4244,7 +4244,7 @@
       assert(fila, entidad + " no está en el formulario de señales");
       return [...campo(fila, "Función").options].map((o) => o.value);
     };
-    const alta = deviceCard(enchufe(), {id: "cuarto", prime_s: []}, () => {}, v10Contexto());
+    const alta = deviceCard(enchufe(), {id: "Sala", prime_s: []}, () => {}, v10Contexto());
     document.body.append(alta);
     const espia = w4Espiar();
     try {
@@ -4267,7 +4267,7 @@
       status: "confirmed", kind: "potencia",
       links: [{entity: "state", key: "enchufe/state", role: "extractor", label: ""}],
       admitted_roles: {state: {potencia}, contact: {"": ["puerta", "falla", "flujo"]}},
-    }), {id: "cuarto", prime_s: []}, () => {}, v10Contexto());
+    }), {id: "Sala", prime_s: []}, () => {}, v10Contexto());
     document.body.append(confirmado);
     try {
       const ops = valores(confirmado, "state");
@@ -4330,7 +4330,7 @@
       id: "lux", status: "new", kind: "", seen: ["sensor/Luz lateral"], links: [], units: {},
       admitted_roles: {"sensor/Luz lateral": {"": [], "/lux": ["luz_sensor"]}},
       ...extra,
-    }), {id: "cuarto", prime_s: []}, () => {}, v10Contexto());
+    }), {id: "Sala", prime_s: []}, () => {}, v10Contexto());
     const card = armar();
     document.body.append(card);
     const espia = w4Espiar();
@@ -4372,7 +4372,7 @@
     const disc = deviceCard(v10Potencia({
       id: "clima", status: "new", kind: "", seen: ["sensor/Luz clima_bh1750_23"], links: [], units: {},
       admitted_roles: {"sensor/Luz clima_bh1750_23": {"": ["luz_sensor"], "/lux": ["luz_sensor"]}},
-    }), {id: "cuarto", prime_s: []}, () => {}, v10Contexto());
+    }), {id: "Sala", prime_s: []}, () => {}, v10Contexto());
     document.body.append(disc);
     try {
       const rol = campo($('[data-entidad="sensor/Luz clima_bh1750_23"]', $(".editar-equipo", disc)), "Función");

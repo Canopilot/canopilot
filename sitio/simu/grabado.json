@@ -349,7 +349,7 @@
      "name": "",
      "cp_node": true,
      "status": "confirmed",
-     "room": "Flora 1",
+     "room": "Sala 1",
      "kind": "clima",
      "known_project": "canopilot.sim",
      "links": [
@@ -436,7 +436,7 @@
      "watch_paused": false,
      "watch_pause_until": 0,
      "last_seen_age_s": 1,
-     "last_seen_epoch": 1796667310,
+     "last_seen_epoch": 1796821814,
      "rssi_age_s": null,
      "rssi_dbm": null,
      "uptime_s": null,
@@ -485,7 +485,7 @@
      "name": "",
      "cp_node": true,
      "status": "confirmed",
-     "room": "Flora 1",
+     "room": "Sala 1",
      "kind": "clima",
      "known_project": "canopilot.sim",
      "links": [
@@ -557,7 +557,7 @@
      "watch_paused": false,
      "watch_pause_until": 0,
      "last_seen_age_s": 1,
-     "last_seen_epoch": 1796667310,
+     "last_seen_epoch": 1796821814,
      "rssi_age_s": null,
      "rssi_dbm": null,
      "uptime_s": null,
@@ -596,7 +596,7 @@
      "name": "",
      "cp_node": true,
      "status": "confirmed",
-     "room": "Flora 1",
+     "room": "Sala 1",
      "kind": "potencia",
      "known_project": "canopilot.sim",
      "links": [
@@ -680,7 +680,7 @@
      "watch_paused": false,
      "watch_pause_until": 0,
      "last_seen_age_s": 1,
-     "last_seen_epoch": 1796667310,
+     "last_seen_epoch": 1796821814,
      "rssi_age_s": null,
      "rssi_dbm": null,
      "uptime_s": null,
@@ -875,7 +875,7 @@
      "name": "",
      "cp_node": true,
      "status": "confirmed",
-     "room": "Flora 1",
+     "room": "Sala 1",
      "kind": "riego",
      "known_project": "canopilot.sim",
      "links": [
@@ -939,7 +939,7 @@
      "watch_paused": false,
      "watch_pause_until": 0,
      "last_seen_age_s": 1,
-     "last_seen_epoch": 1796667310,
+     "last_seen_epoch": 1796821814,
      "rssi_age_s": null,
      "rssi_dbm": null,
      "uptime_s": null,
@@ -1284,7 +1284,7 @@
     {
      "name": "vege",
      "next": null,
-     "started_on": "2026-11-14",
+     "started_on": "2026-11-16",
      "lights_on": "06:00",
      "light_minutes": 1080,
      "day": {
@@ -1336,7 +1336,7 @@
    "cycle": [
     {
      "phase": "vege",
-     "started_on": "2026-11-14"
+     "started_on": "2026-11-16"
     }
    ],
    "today": {
@@ -1356,7 +1356,7 @@
    "light_pct_notice": null
   },
   "room": {
-   "id": "Flora 1",
+   "id": "Sala 1",
    "light_mode": "schedule",
    "on_lux": 1000,
    "off_lux": 100,
@@ -1674,11 +1674,11 @@
    "time": {
     "valid": true,
     "est": false,
-    "epoch": 1796667318,
-    "local": "2026-12-07 15:15"
+    "epoch": 1796821828,
+    "local": "2026-12-09 10:10"
    },
-   "version": "0.9.0-dev",
-   "room": "Flora 1",
+   "version": "0.9.1-dev",
+   "room": "Sala 1",
    "factory_password": false,
    "cameras": true,
    "leaf_wet_min": 0,
@@ -1690,18 +1690,18 @@
    "point_slots": {},
    "phase": "vege",
    "phase_progress": {
-    "started_on": "2026-11-14",
+    "started_on": "2026-11-16",
     "day": 24,
     "week": 4
    },
    "cycle": {
-    "started_on": "2026-11-14",
+    "started_on": "2026-11-16",
     "day": 24,
     "week": 4,
     "entries": [
      {
       "phase": "vege",
-      "started_on": "2026-11-14",
+      "started_on": "2026-11-16",
       "days": 24
      }
     ]
@@ -1718,8 +1718,8 @@
    "light": {
     "mode": "schedule",
     "state": "on",
-    "next_on_s": 53082,
-    "next_off_s": 31482,
+    "next_on_s": 71372,
+    "next_off_s": 49772,
     "level_pct": null,
     "phase_level_pct": null,
     "phase_override_pct": null,
@@ -1764,55 +1764,55 @@
     {
      "key": "clima1/bh1750_23/lux",
      "value": 30000,
-     "age_s": 18,
+     "age_s": 25,
      "derived": false
     },
     {
      "key": "clima1/scd4x_62/co2",
      "value": 908.8337,
-     "age_s": 18,
+     "age_s": 25,
      "derived": false
     },
     {
      "key": "clima1/sht4x_44/rh",
      "value": 55,
-     "age_s": 18,
+     "age_s": 25,
      "derived": false
     },
     {
      "key": "clima1/sht4x_44/temp",
      "value": 24,
-     "age_s": 18,
+     "age_s": 25,
      "derived": false
     },
     {
      "key": "clima1/sht4x_44/vpd",
      "value": 1.340132,
-     "age_s": 18,
+     "age_s": 25,
      "derived": true
     },
     {
      "key": "clima2/bh1750_23/lux",
      "value": 30000,
-     "age_s": 19,
+     "age_s": 25,
      "derived": false
     },
     {
      "key": "clima2/sht4x_44/rh",
      "value": 55,
-     "age_s": 19,
+     "age_s": 25,
      "derived": false
     },
     {
      "key": "clima2/sht4x_44/temp",
      "value": 24,
-     "age_s": 19,
+     "age_s": 25,
      "derived": false
     },
     {
      "key": "clima2/sht4x_44/vpd",
      "value": 1.340132,
-     "age_s": 19,
+     "age_s": 25,
      "derived": true
     },
     {
@@ -1842,7 +1842,7 @@
     {
      "key": "riego/flujo",
      "value": 0,
-     "age_s": 19,
+     "age_s": 25,
      "derived": false
     }
    ],
@@ -1853,7 +1853,7 @@
      "on": true,
      "owner": "controlador",
      "cause": "controlador:co2 (demand)",
-     "since_s": 0,
+     "since_s": 6,
      "starts_in_s": null,
      "manual": false,
      "manual_by": null,
@@ -1862,9 +1862,9 @@
      "observed": true,
      "duty_24h": {
       "day": {
-       "on_s": 16,
-       "covered_s": 108,
-       "pct": 14.81481481
+       "on_s": 22,
+       "covered_s": 114,
+       "pct": 19.29824561
       },
       "night": {
        "on_s": 0,
@@ -1883,7 +1883,7 @@
      "dimmable": false,
      "reported": {
       "on": true,
-      "on_age_s": 0,
+      "on_age_s": 6,
       "mode": null,
       "mode_age_s": null,
       "temp": null,
@@ -1906,7 +1906,7 @@
      "on": true,
      "owner": "controlador",
      "cause": "luz:horario",
-     "since_s": 97,
+     "since_s": 103,
      "starts_in_s": null,
      "manual": false,
      "manual_by": null,
@@ -1915,9 +1915,9 @@
      "observed": true,
      "duty_24h": {
       "day": {
-       "on_s": 107,
-       "covered_s": 108,
-       "pct": 99.07407407
+       "on_s": 113,
+       "covered_s": 114,
+       "pct": 99.12280702
       },
       "night": {
        "on_s": 0,
@@ -1936,13 +1936,13 @@
      "dimmable": true,
      "reported": {
       "on": true,
-      "on_age_s": 47,
+      "on_age_s": 53,
       "mode": null,
       "mode_age_s": null,
       "temp": null,
       "temp_age_s": null,
       "level": 100,
-      "level_age_s": 47
+      "level_age_s": 53
      },
      "command": {
       "on": true,
@@ -1968,7 +1968,7 @@
      "duty_24h": {
       "day": {
        "on_s": 0,
-       "covered_s": 108,
+       "covered_s": 114,
        "pct": 0
       },
       "night": {
@@ -1987,7 +1987,7 @@
      "dimmable": false,
      "reported": {
       "on": false,
-      "on_age_s": 47,
+      "on_age_s": 53,
       "mode": null,
       "mode_age_s": null,
       "temp": null,
@@ -2014,7 +2014,7 @@
      "duty_24h": {
       "day": {
        "on_s": 0,
-       "covered_s": 108,
+       "covered_s": 114,
        "pct": 0
       },
       "night": {
@@ -2033,7 +2033,7 @@
      "dimmable": false,
      "reported": {
       "on": false,
-      "on_age_s": 47,
+      "on_age_s": 53,
       "mode": null,
       "mode_age_s": null,
       "temp": null,
@@ -2118,6 +2118,12 @@
     "today_zones": [],
     "today": [],
     "next": [
+     {
+      "zone": 1,
+      "at": "14:00",
+      "s": 40,
+      "ml": 23.33333333
+     },
      {
       "zone": 1,
       "at": "18:00",

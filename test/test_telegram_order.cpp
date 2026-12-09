@@ -83,7 +83,7 @@ TEST_CASE("telegram: el outbox tiene tope de 64 y descarta el mas viejo; las ord
   Master m(nullptr, nullptr, nullptr); configure(m);
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.21", "cp-test", false, 0);
   CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "",
-                 R"({"id":"cp-test","new_id":"nodo","room":"cuarto","kind":"potencia","links":[{"entity":"switch/Luz","key":"nodo/luz","role":"luz"}]})",
+                 R"({"id":"cp-test","new_id":"nodo","room":"Sala","kind":"potencia","links":[{"entity":"switch/Luz","key":"nodo/luz","role":"luz"}]})",
                  at(10, 0), 0).status, 200);
   m.take_outbox();
   CHECK_EQ(m.api("POST", "/cp/api/manual", "", R"({"output":"nodo/luz","on":true,"minutes":5})", at(10, 0), 1000).status, 200);
@@ -453,7 +453,7 @@ TEST_CASE("telegram: buscar chat y ordenes a dispositivos no esperan detras de u
   m.on_response(first, 503, "", at(10, 0), 6000);
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.21", "cp-test", false, 0);
   CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "",
-                R"({"id":"cp-test","new_id":"nodo","room":"cuarto","kind":"potencia","links":[{"entity":"switch/Luz","key":"nodo/luz","role":"luz"}]})",
+                R"({"id":"cp-test","new_id":"nodo","room":"Sala","kind":"potencia","links":[{"entity":"switch/Luz","key":"nodo/luz","role":"luz"}]})",
                 at(10, 0), 7000).status, 200);
   m.take_outbox();
   CHECK_EQ(m.api("POST", "/cp/api/telegram/buscar", "",

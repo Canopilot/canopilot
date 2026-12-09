@@ -3,7 +3,7 @@ await test("luces: 0 h no usa la hora, el nivel vacio no queda al medio y la ram
     const fase = (name, minutes, on) => ({name, lights_on: on, light_minutes: minutes, day: {temp: 25, vpd: 1.2}, night: {temp: 20, rh: 60}});
     const datos = {
       phases: {active: "secado", scheduled: null, phases: [fase("secado", 0, "08:00"), fase("vege", 1080, "06:00")]},
-      room: {id: "cuarto", light_mode: "schedule", on_lux: 300, off_lux: 100, leaf_offset: 0},
+      room: {id: "Sala", light_mode: "schedule", on_lux: 300, off_lux: 100, leaf_offset: 0},
       state: {room: "Sala", time: {valid: true, local: "2026-11-05 12:00:00", epoch: 1}, phase: "secado", light: {state: "off"}, outputs: [], sensors: [], controllers: []},
       devices: {devices: [{id: "pot", status: "ok", driver: "esphome", settings: [
         {entity: "switch/Escalonar lamparas", name: "Escalonar lámparas", kind: "switch", value: 1},

@@ -109,7 +109,7 @@ TEST_CASE("alta salidas: un programa activo sin salida pide la función y no man
 TEST_CASE("alta salidas: un ambiente activo sin salida pide la función; apagado o ya operativo no") {
   Sala s;
   CHECK(s.m.registry().add_manual(DriverKind::ESPHOME, "127.0.0.1", "sht-a"));
-  CHECK(s.m.registry().confirm("sht-a", "sht-a", "cuarto", "clima", {{"sensor/Humedad", "sht-a/rh", ""}}));
+  CHECK(s.m.registry().confirm("sht-a", "sht-a", "Sala", "clima", {{"sensor/Humedad", "sht-a/rh", ""}}));
   CHECK_EQ(s.post("controllers", ambiente("Humedad", true)).status, 200);
   s.descubrir(DriverKind::SHELLY, "192.168.1.41", "rele-humedad");
   s.m.take_outbox();
@@ -147,7 +147,7 @@ TEST_CASE("alta salidas: un ambiente activo sin salida pide la función; apagado
 TEST_CASE("alta salidas: un programa o un ambiente apagado no pide función") {
   Sala s;
   CHECK(s.m.registry().add_manual(DriverKind::ESPHOME, "127.0.0.1", "sht-a"));
-  CHECK(s.m.registry().confirm("sht-a", "sht-a", "cuarto", "clima", {{"sensor/Humedad", "sht-a/rh", ""}}));
+  CHECK(s.m.registry().confirm("sht-a", "sht-a", "Sala", "clima", {{"sensor/Humedad", "sht-a/rh", ""}}));
   CHECK_EQ(s.post("controllers", ambiente("Humedad", false)).status, 200);
   CHECK_EQ(s.post("irrigation/programs",
                   R"({"zones":[{"zone":3,"enabled":false,"unit":"s","flow_ml_min":0,)"

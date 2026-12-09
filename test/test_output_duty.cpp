@@ -235,9 +235,9 @@ TEST_CASE("duty: todos los drivers y dominios de salida, solo confirmados") {
   registry.add_manual(DriverKind::ESPHOME, "10.0.0.1", "e");
   registry.add_manual(DriverKind::SHELLY, "10.0.0.2", "s");
   registry.add_manual(DriverKind::TASMOTA, "10.0.0.3", "t");
-  registry.confirm("e", "", "cuarto", "", {{"light/Luz", "e/luz", ""}, {"climate/Aire", "e/aire", ""}});
-  registry.confirm("s", "", "cuarto", "", {{"switch:0", "s/relay", ""}});
-  registry.confirm("t", "", "cuarto", "", {{"POWER1", "t/relay", ""}});
+  registry.confirm("e", "", "Sala", "", {{"light/Luz", "e/luz", ""}, {"climate/Aire", "e/aire", ""}});
+  registry.confirm("s", "", "Sala", "", {{"switch:0", "s/relay", ""}});
+  registry.confirm("t", "", "Sala", "", {{"POWER1", "t/relay", ""}});
   for (uint32_t t = 0; t <= DAY; t += MINUTE) {
     gateway.on_esphome_event("e", event(R"({"id":"light/Luz","state":"ON"})"), room, no_time(), t);
     gateway.on_esphome_event("e", event(R"({"id":"climate/Aire","mode":"COOL"})"), room, no_time(), t);

@@ -36,11 +36,11 @@ void remove_phase(JsonDocument &d, const char *name) {
 const char *controllers = R"({"controllers":[{"id":"temp","variable":"temp","source":{"op":"single","points":["fixture"]},"band":2,"targets":[{"phase":"vege","day":25,"night":21},{"phase":"flora","day":24,"night":20}],"outputs":[{"role":"extractor","direction":"lowers"}]}]})";
 void confirmar_fuente(Master &m) {
   CHECK(m.registry().add_manual(DriverKind::ESPHOME, "192.0.2.21", "fixture"));
-  CHECK(m.registry().confirm("fixture", "fixture", "cuarto", "clima", {{"sensor/Temperatura", "fixture/temp", ""}}));
+  CHECK(m.registry().confirm("fixture", "fixture", "Sala", "clima", {{"sensor/Temperatura", "fixture/temp", ""}}));
 }
 void confirmar_clima(Master &m) {
   CHECK(m.registry().add_manual(DriverKind::ESPHOME, "192.0.2.20", "clima1"));
-  CHECK(m.registry().confirm("clima1", "clima1", "cuarto", "clima", {{"sensor/Temperatura", "clima1/temp", ""}}));
+  CHECK(m.registry().confirm("clima1", "clima1", "Sala", "clima", {{"sensor/Temperatura", "clima1/temp", ""}}));
 }
 void seed(Master &m, RecordingStore &store, bool bundle) {
   confirmar_fuente(m);

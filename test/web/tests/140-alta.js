@@ -54,7 +54,7 @@ await test("un equipo sin contacto tiene Corregir dirección, que reabre el alta
 // Quitar un equipo lista por nombre los ambientes y reglas que dependen de él (mismo criterio que referenciasDelEquipo).
 await test("quitar lista por nombre el ambiente y la regla que dependen del equipo, y no los que no", () => {
   const rele = {
-    id: "clima1", label: "Relé de la sala", driver: "esphome", kind: "clima", room: "cuarto",
+    id: "clima1", label: "Relé de la sala", driver: "esphome", kind: "clima", room: "Sala",
     status: "confirmed", host: "192.0.2.20", port: 80, settings: [], seen: ["switch/Calefactor"],
     links: [{entity: "switch/Calefactor", key: "clima1/calefactor", role: "aire"}],
   };

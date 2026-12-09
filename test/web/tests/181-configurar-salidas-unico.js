@@ -1,6 +1,6 @@
 await test("la tarjeta muestra un solo Configurar salidas, el de la cabecera", async () => {
   const pot = {
-    id: "potliv6", label: "Potencia", name: "potliv6", driver: "esphome", kind: "potencia", room: "cuarto",
+    id: "potliv6", label: "Potencia", name: "potliv6", driver: "esphome", kind: "potencia", room: "Sala",
     status: "confirmed", host: "192.0.2.76", port: 80, settings: [], user: "", auth: false,
     seen: ["switch/Salida 1"], links: [],
   };

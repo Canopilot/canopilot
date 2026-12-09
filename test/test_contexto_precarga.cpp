@@ -16,7 +16,7 @@ WallTime wall(int32_t day, int32_t sec) { return {true, int64_t(day) * 86400 + s
 struct Disco : DataLog {
   std::map<int32_t, std::vector<std::string>> rows;
   uint32_t reads{0};
-  void append(const LogRecord &r) override { rows[r.day].push_back(csv_line(r, "cuarto")); }
+  void append(const LogRecord &r) override { rows[r.day].push_back(csv_line(r, "Sala")); }
   bool read_day(int32_t day, const ReadCallback &cb) override {
     ++reads;
     for (const auto &row : rows[day]) cb(row);

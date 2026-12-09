@@ -14,7 +14,7 @@
     const estado = (confirmado) => ({outputs: [{key, on: false, observed: false, owner: "", cause: "", manual: false, command: null,
       reported: {on: false, on_age_s: 2}, valve_port: {channel: "CH11", confirmed: confirmado}}],
       sensors: [], co2_guard: {ppm: 800, reading_block: "", blocks: []}, devices: {silent: []}});
-    const card = deviceCard(d, {id: "cuarto", prime_s: []}, () => {},
+    const card = deviceCard(d, {id: "Sala", prime_s: []}, () => {},
       {state: estado(false), rules: [], keys: [], virtuals: [], programs: [], controllers: [], devices: [d]});
     card.open = true;
     document.body.append(card);

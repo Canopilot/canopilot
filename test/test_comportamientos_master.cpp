@@ -24,7 +24,7 @@ class SdLog : public cp::DataLog {
  public:
   std::string dir;
   bool mounted_{true};
-  std::string room_{"cuarto"};
+  std::string room_{"Sala"};
   std::string prepared_path_;
   void set_room(const std::string &room) { room_ = room; }
   bool ready() const override { return mounted_; }
@@ -152,7 +152,7 @@ TEST_CASE("valvula sensor rechazada no permite ON bomba ni por observacion venci
   // Configuración heredada: el alta por API ahora rechaza este rol de salida sobre un sensor.
   StoreA store;
   store.data["devices"] = R"({"devices":[{"id":"p","driver":"esphome","host":"127.0.0.1",
-    "room":"cuarto","status":"confirmed","links":[{"entity":"switch/Bomba","key":"p/pump","role":"bomba"},
+    "room":"Sala","status":"confirmed","links":[{"entity":"switch/Bomba","key":"p/pump","role":"bomba"},
     {"entity":"sensor/Zona","key":"p/valve","role":"zona1"}]}]})";
   Master m(&store,nullptr,nullptr); m.begin();
   m.room().irrigate_manual(1,60000);
@@ -170,7 +170,7 @@ TEST_CASE("Tasmota UNKNOWN y Shelly canal parcial invalidan duty solo ilegible")
     DeviceRegistry reg; reg.add_manual(driver,"127.0.0.1","p");
     const std::string e1=driver==DriverKind::TASMOTA?"POWER1":"switch:0";
     const std::string e2=driver==DriverKind::TASMOTA?"POWER2":"switch:1";
-    CHECK(reg.confirm("p","","cuarto","",{{e1,"p/a",""},{e2,"p/b",""}}));
+    CHECK(reg.confirm("p","","Sala","",{{e1,"p/a",""},{e2,"p/b",""}}));
     DeviceGateway gw(&reg); Room room(nullptr,nullptr,nullptr); RoomConfig cfg;
     cfg.output_sources={{"p/a",{"p",e1}},{"p/b",{"p",e2}}}; room.configure(cfg);
     for (uint32_t t=0;t<=kDutyWindowMs;t+=60000) {

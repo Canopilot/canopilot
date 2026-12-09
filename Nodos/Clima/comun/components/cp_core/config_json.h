@@ -31,7 +31,7 @@ struct PointSlotAssignment {
 };
 
 struct RoomSettings {
-  std::string id{"cuarto"};
+  std::string id{kFactoryRoomId};
   LightMode light_mode{LightMode::SCHEDULE};
   LightThresholds light_thresholds;
   // Cebado por zona (1..kProgramZones), en segundos: se suma a cada riego pedido de esa zona (agua para llenar el caño).

@@ -40,7 +40,7 @@ const char *RIEGO_LINKS = R"([{"entity":"switch/Bomba","key":"riego1/bomba","rol
 void confirm_riego(Master &m) {
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.20", "cp-riego", true, 0);
   const std::string body =
-      std::string(R"({"id":"cp-riego","new_id":"riego1","room":"cuarto","kind":"riego","links":)") + RIEGO_LINKS + "}";
+      std::string(R"({"id":"cp-riego","new_id":"riego1","room":"Sala","kind":"riego","links":)") + RIEGO_LINKS + "}";
   CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "", body, at(10, 0), 0).status, 200);
 }
 
@@ -202,7 +202,7 @@ TEST_CASE("cambiar el nombre de la sala no deja a los equipos sin roles") {
 TEST_CASE("IR en modo auto sale como HEAT_COOL, que climate_ir acepta") {
   DeviceRegistry reg;
   reg.add_manual(DriverKind::ESPHOME, "192.168.1.21", "potencia1");
-  reg.confirm("potencia1", "", "cuarto", "potencia", {{"climate/Aire", "potencia1/aire", ""}});
+  reg.confirm("potencia1", "", "Sala", "potencia", {{"climate/Aire", "potencia1/aire", ""}});
   DeviceGateway gw(&reg);
   Command ir;
   ir.output = "potencia1/aire";
@@ -217,7 +217,7 @@ TEST_CASE("IR en modo auto sale como HEAT_COOL, que climate_ir acepta") {
 TEST_CASE("dim con rampa manda transition en segundos enteros, también al bajar a 0 %") {
   DeviceRegistry reg;
   reg.add_manual(DriverKind::ESPHOME, "192.168.1.21", "potencia1");
-  reg.confirm("potencia1", "", "cuarto", "potencia", {{"light/Luces dim", "potencia1/dim", ""}});
+  reg.confirm("potencia1", "", "Sala", "potencia", {{"light/Luces dim", "potencia1/dim", ""}});
   DeviceGateway gw(&reg);
   Command dim;
   dim.output = "potencia1/dim";
@@ -391,7 +391,7 @@ TEST_CASE("con tope de streams, los nodos confirmados tienen /events antes que l
     reg.discovered(DriverKind::ESPHOME, "192.168.1." + std::to_string(100 + i), "ajeno" + std::to_string(i), false,
                    static_cast<uint32_t>(i) * 60000U);
   reg.discovered(DriverKind::ESPHOME, "192.168.1.20", "cp-riego", true, 20U * 60000U);
-  CHECK(reg.confirm("cp-riego", "riego1", "cuarto", "riego", {}));
+  CHECK(reg.confirm("cp-riego", "riego1", "Sala", "riego", {}));
   DeviceGateway gw(&reg);
   const auto streams = gw.esphome_streams();
   bool riego_in_first_12 = false;
@@ -412,7 +412,7 @@ JsonDocument parse(const std::string &body) {
 
 void confirm_riego_with_flow(Master &m) {
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.20", "cp-riego", true, 0);
-  const std::string body = R"({"id":"cp-riego","new_id":"riego1","room":"cuarto","kind":"riego","links":[
+  const std::string body = R"({"id":"cp-riego","new_id":"riego1","room":"Sala","kind":"riego","links":[
     {"entity":"switch/Bomba","key":"riego1/bomba","role":"bomba"},
     {"entity":"switch/Zona 1","key":"riego1/zona1","role":"zona1"},
     {"entity":"binary_sensor/Flujo","key":"riego1/flujo","role":"flujo"}]})";
@@ -464,12 +464,12 @@ TEST_CASE("reglas y controladores guardados vuelven tras reiniciar, con sus cond
     const std::string rules = R"({"rules":[{"id":"pre-luz","when":{"kind":"light","light":"on","offset_min":-60},
       "if":[{"kind":"phase","phase":"flora"}],"do":[{"kind":"switch","output":"potencia1/extractor","minutes":5,"on":true}]}]})";
     m.on_discovered(DriverKind::ESPHOME, "192.168.1.21", "cp-potencia", false, 0);
-    CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "", R"({"id":"cp-potencia","new_id":"potencia1","room":"cuarto","kind":"potencia","links":[{"entity":"switch/Extractor","key":"potencia1/extractor","role":"extractor"}]})", at(4, 0), 0).status, 200);
+    CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "", R"({"id":"cp-potencia","new_id":"potencia1","room":"Sala","kind":"potencia","links":[{"entity":"switch/Extractor","key":"potencia1/extractor","role":"extractor"}]})", at(4, 0), 0).status, 200);
     CHECK_EQ(m.api("POST", "/cp/api/rules", "", rules, at(4, 0), 0).status, 200);
     const std::string controllers = R"({"controllers":[{"id":"hr","variable":"rh","source":{"op":"average","points":["clima1"]},
       "targets":[{"phase":"vege","day":60,"night":65}],"band":5,"outputs":[{"role":"deshumidificador","direction":"lowers"}]}]})";
     CHECK(m.registry().add_manual(DriverKind::ESPHOME, "192.0.2.24", "clima1"));
-    CHECK(m.registry().confirm("clima1", "clima1", "cuarto", "clima", {{"sensor/HR", "clima1/rh", ""}}));
+    CHECK(m.registry().confirm("clima1", "clima1", "Sala", "clima", {{"sensor/HR", "clima1/rh", ""}}));
     CHECK_EQ(m.api("POST", "/cp/api/controllers", "", controllers, at(4, 0), 0).status, 200);
   }
   Master again(&store, nullptr, nullptr);
@@ -489,9 +489,9 @@ TEST_CASE("el estado de las salidas de ESPHome, Shelly y Tasmota entra a la sala
   reg.add_manual(DriverKind::ESPHOME, "192.168.1.21", "potencia1");
   reg.add_manual(DriverKind::SHELLY, "192.168.1.30", "enchufe1");
   reg.add_manual(DriverKind::TASMOTA, "192.168.1.40", "tasmota1");
-  reg.confirm("potencia1", "", "cuarto", "p", {{"switch/Salida 1", "potencia1/deshumidificador", ""}});
-  reg.confirm("enchufe1", "", "cuarto", "e", {{"switch:0", "enchufe1/extractor", ""}});
-  reg.confirm("tasmota1", "", "cuarto", "t", {{"POWER1", "tasmota1/r1", ""}});
+  reg.confirm("potencia1", "", "Sala", "p", {{"switch/Salida 1", "potencia1/deshumidificador", ""}});
+  reg.confirm("enchufe1", "", "Sala", "e", {{"switch:0", "enchufe1/extractor", ""}});
+  reg.confirm("tasmota1", "", "Sala", "t", {{"POWER1", "tasmota1/r1", ""}});
   DeviceGateway gw(&reg);
   room.manual("potencia1/deshumidificador", false, 0, 0);
   room.manual("enchufe1/extractor", false, 0, 0);

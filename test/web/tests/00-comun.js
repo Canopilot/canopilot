@@ -582,7 +582,7 @@
   const conLamparas = async (fn, extra = []) => {
     const real = (await get("devices")).devices.find((d) => d.id === "potencia");
     const ajuste = (entity, name, value, k = {}) => ({entity, name, value, unit: null, min: null, max: null, step: null, config: true, kind: "number", ...k});
-    const lamparas = {...real, id: "lamparas1", kind: "lamparas", room: "cuarto", host: "127.0.0.99", links: [{entity: "switch/Lámparas", key: "lamparas1/lamparas", role: "luz"}],
+    const lamparas = {...real, id: "lamparas1", kind: "lamparas", room: "Sala", host: "127.0.0.99", links: [{entity: "switch/Lámparas", key: "lamparas1/lamparas", role: "luz"}],
       seen: ["switch/Luces", "switch/Lámparas", "switch/Escalonar lámparas", "switch/Valvula CO2", "number/Espera entre lámparas"],
       settings: [ajuste("switch/Escalonar lámparas", "Escalonar lámparas", 1, {kind: "switch"}),
         ajuste("number/Espera entre lámparas", "Espera entre lámparas", 2, {unit: "s", min: 0.5, max: 30, step: 0.5}), ...extra]};

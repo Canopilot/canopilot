@@ -1185,6 +1185,7 @@ void Master::begin() {
         }
       }
       this->factory_password_if_unread_(settings_seen);
+      this->migrate_factory_room_();
       // Arranque: la sala ya cargó en el bucle; el riego de las reglas se descarta antes de aplicar.
       for (const std::string &aviso : quitar_riego(this->rules_, riego_outputs(this->registry_, this->room_settings_.id)))
         this->report_config_("rules", aviso);
@@ -1222,6 +1223,7 @@ void Master::begin() {
     }
     this->factory_password_if_unread_(settings_seen);
   }
+  this->migrate_factory_room_();
   // Arranque: la sala ya cargó en el bucle; el riego de las reglas se descarta antes de aplicar.
   for (const std::string &aviso : quitar_riego(this->rules_, riego_outputs(this->registry_, this->room_settings_.id)))
     this->report_config_("rules", aviso);
@@ -1682,6 +1684,21 @@ void Master::migrate_leaf_offset_() {
   }
 }
 
+void Master::migrate_factory_room_() {
+  static constexpr char kOldFactoryRoomId[] = "cuarto";
+  if (this->room_settings_.id == kOldFactoryRoomId) {
+    this->room_settings_.id = kFactoryRoomId;
+    this->factory_room_save_pending_ = true;
+  }
+  // También los equipos de una sala de fábrica que nunca se guardó: arranca con el id nuevo y ellos tienen el viejo.
+  if (this->room_settings_.id != kFactoryRoomId) return;
+  for (auto &device : this->registry_.devices_mut()) {
+    if (device.room != kOldFactoryRoomId) continue;
+    device.room = kFactoryRoomId;
+    this->factory_room_save_pending_ = true;
+  }
+}
+
 std::string Master::backup_json_() const {
   return write_backup({this->registry_, this->unknown_devices_, this->room_.phases(), this->controllers_,
                        this->virtuals_, this->rules_, this->factory_rules_, this->tasks_, this->shortcuts_,
@@ -1779,6 +1796,7 @@ ApiResponse Master::restore_(JsonObjectConst root, bool persist, const WallTime 
     this->on_mqtt_status(false, "", now_ms);
   }
   this->room_settings_ = next.room; this->settings_ = next.settings;
+  this->migrate_factory_room_();
   this->room_leaf_offset_read_ = next.leaf_offset_present;
   this->migrate_leaf_offset_();
   this->action_on_.clear(); this->bundle_store_ = true;
@@ -1841,6 +1859,11 @@ void Master::tick(const WallTime &wall_in, uint32_t now_ms) {
     this->set_light_maintenance_(false, 0);
   if (this->leaf_offset_save_pending_) {
     this->leaf_offset_save_pending_ = false;
+    this->save_("room");
+  }
+  if (this->factory_room_save_pending_) {
+    this->factory_room_save_pending_ = false;
+    this->save_("devices");
     this->save_("room");
   }
   // Z2M publica availability cuando cambia, no cada tick. Mantiene vida, nunca frescura de lecturas.

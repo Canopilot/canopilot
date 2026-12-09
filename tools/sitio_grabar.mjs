@@ -43,7 +43,9 @@ for (let i = 0; ; i++) {
 }
 
 // La sala de la muestra. Los valores de los sensores no importan: los pone la sala simulada del navegador.
-await api('room', { id: 'Flora 1' });
+// El POST pide la sala entera, como la manda Ajustes: se cambia sólo el nombre.
+const sala = await api('room');
+await api('room', { id: 'Sala 1', light_mode: sala.light_mode, on_lux: sala.on_lux, off_lux: sala.off_lux });
 for (const [i, [id]] of EQUIPOS.entries()) await api('devices/add', { driver: 'esphome', host: H, port: BASE + i, id });
 for (const id of ['clima1', 'clima2']) {
   await api('devices/confirm', { id, kind: 'clima', links: [{ entity: 'sensor/Temperatura clima_sht4x_44', key: `${id}/sht4x_44/temp` },

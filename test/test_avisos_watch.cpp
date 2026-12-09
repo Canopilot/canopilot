@@ -33,7 +33,7 @@ TEST_CASE("avisos: la luz de noche configurada que no se puede evaluar es unavai
   JsonObjectConst w = ra_watch(sin_hora, "light_night");
   CHECK_EQ(std::string(w["state"] | ""), "unavailable");
   CHECK_EQ(std::string(w["reason"] | ""), "no_clock");
-  CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"id":"cuarto","light_mode":"sensor","on_lux":100,"off_lux":50})", at(10, 0), 0).status, 200);
+  CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"id":"Sala","light_mode":"sensor","on_lux":100,"off_lux":50})", at(10, 0), 0).status, 200);
   JsonDocument sensor = ra_alerts(m, kRaT0);
   w = ra_watch(sensor, "light_night");
   CHECK_EQ(std::string(w["state"] | ""), "unavailable");
@@ -50,7 +50,7 @@ TEST_CASE("avisos: watch lista los avisos sin ajuste que el master evalúa") {
   m.begin();
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.30", "cp-clima", true, 0);
   CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "",
-                 R"({"id":"cp-clima","new_id":"clima1","room":"cuarto","kind":"clima","links":[
+                 R"({"id":"cp-clima","new_id":"clima1","room":"Sala","kind":"clima","links":[
                  {"entity":"sensor/Temperatura","key":"clima1/temp","role":""}]})", at(10, 0), 0).status, 200);
   m.room().on_sensor("clima1/temp", 25.0f, kRaT0, at(10, 0));
   const JsonDocument d = ra_alerts(m, kRaT0 + 1000U);
@@ -95,7 +95,7 @@ TEST_CASE("equipos: impediment no viaja en null y el DIM de luz sin relé lleva 
   m.begin();
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.40", "cp-pot", true, 0);
   CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "",
-                 R"({"id":"cp-pot","new_id":"pot1","room":"cuarto","kind":"potencia","links":[
+                 R"({"id":"cp-pot","new_id":"pot1","room":"Sala","kind":"potencia","links":[
                  {"entity":"light/Luces dim","key":"pot1/dim","role":"luz"},
                  {"entity":"switch/Salida 2","key":"pot1/extractor","role":"extractor"}]})", at(10, 0), 0).status, 200);
   const auto link = [&](const std::string &key) {
@@ -120,7 +120,7 @@ TEST_CASE("luces/salidas: la orden bloqueada lleva el código del master en comm
   m.begin();
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.20", "cp-riego", true, 0);
   CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "",
-                 R"({"id":"cp-riego","new_id":"riego1","room":"cuarto","kind":"riego","links":[
+                 R"({"id":"cp-riego","new_id":"riego1","room":"Sala","kind":"riego","links":[
                  {"entity":"switch/Bomba","key":"riego1/bomba","role":"bomba"},
                  {"entity":"switch/Zona 1","key":"riego1/zona1","role":"zona1"}]})", at(10, 0), 0).status, 200);
   m.room().manual("riego1/bomba", true, 1000);

@@ -106,7 +106,7 @@ TEST_CASE("equipment inventory: misma IP reconstruye catalogo sin borrar links y
 TEST_CASE("equipment inventory: apagar sale siempre, prender se frena durante la recoleccion o con la entidad ausente") {
   DeviceRegistry reg; DeviceGateway gw(&reg);
   reg.add_manual(DriverKind::ESPHOME, "192.0.2.9", "n", 80);
-  CHECK(reg.confirm("n", "", "cuarto", "potencia", {{"switch/Salida 1", "n/gas", "extractor"}}));
+  CHECK(reg.confirm("n", "", "Sala", "potencia", {{"switch/Salida 1", "n/gas", "extractor"}}));
   Device *d = reg.find("n");
   Command c; c.output = "n/gas";
   HttpRequest r;

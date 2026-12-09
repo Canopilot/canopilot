@@ -97,7 +97,7 @@ TEST_CASE("ambientes: el sentido de un rol conocido lo pone la física, no la co
   };
   const auto post = [&](const std::string &body) {
     if (m.registry().find("clima") == nullptr) CHECK(m.registry().add_manual(DriverKind::ESPHOME, "127.0.0.1", "clima"));
-    CHECK(m.registry().confirm("clima", "clima", "cuarto", "clima",
+    CHECK(m.registry().confirm("clima", "clima", "Sala", "clima",
                               {{"sensor/Temperatura", "clima/temp", ""}, {"sensor/Humedad", "clima/rh", ""}}));
     return m.api("POST", "/cp/api/controllers", "", body, at(10, 0), 0);
   };

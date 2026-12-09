@@ -28,7 +28,7 @@ TEST_CASE("config policy: validar preserva campos omitidos y null sin tocar esta
   JsonDocument req; std::string error;
   CHECK(!deserializeJson(req, R"({"id":"nuevo","light_mode":"schedule","on_lux":300,"off_lux":100,"prime_s":null,"leaf_offset":null})"));
   CHECK(validate_room_update(req.as<JsonObjectConst>(), room, next, error));
-  CHECK_EQ(next.id, "nuevo"); CHECK_EQ(room.id, "cuarto");
+  CHECK_EQ(next.id, "nuevo"); CHECK_EQ(room.id, "Sala");
   CHECK_EQ(next.point_names.at("punto"), "Canopia");
   CHECK_EQ(next.point_slots.at("punto").slot, "alto");
   CHECK_EQ(next.prime_s[0], 19U); CHECK(next.programs[1].enabled);
@@ -47,7 +47,7 @@ TEST_CASE("config policy: persistir conserva orden y aplicar es un efecto explic
   Effects effects(room, settings, devices); next = room; next.id = "nuevo";
   persist_room_update(next, room, devices, effects);
   CHECK_EQ(effects.trace.size(), 2U);
-  CHECK_EQ(effects.trace.at(0), "devices:cuarto:nuevo"); CHECK_EQ(effects.trace.at(1), "room:nuevo");
+  CHECK_EQ(effects.trace.at(0), "devices:Sala:nuevo"); CHECK_EQ(effects.trace.at(1), "room:nuevo");
   CHECK_EQ(devices.devices().at(1).room, "otra-sala");
   effects.apply(); CHECK_EQ(effects.trace.back(), "apply"); effects.trace.clear();
   persist_room_update(next, room, devices, effects);

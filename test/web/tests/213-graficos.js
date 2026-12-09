@@ -1,7 +1,7 @@
   // Gráficos dice por qué está vacío (sin sensores, juntando muestras, rango vacío,
   // historial sin destino o error al leerlo) y, con dos equipos de temperatura y humedad, abre una comparación con una
   // línea por fuente desde Estado y desde la tarjeta del equipo. La comparación no pisa la selección guardada.
-  const p13Clima = (id, punto) => ({id, label: id === "clima-a" ? "Clima canopia" : "Clima entrada", status: "confirmed", room: "cuarto", driver: "esphome", kind: "clima",
+  const p13Clima = (id, punto) => ({id, label: id === "clima-a" ? "Clima canopia" : "Clima entrada", status: "confirmed", room: "Sala", driver: "esphome", kind: "clima",
     host: "127.0.0.1", port: 9310, seen: [], settings: [], silent: false, alive: true,
     links: [{entity: "sensor/T", key: id + "/" + punto + "/temp", role: ""}, {entity: "sensor/H", key: id + "/" + punto + "/rh", role: ""}]});
   const p13Dos = {devices: [p13Clima("clima-a", "sht3x_44"), p13Clima("clima-b", "sht3x_45")]};

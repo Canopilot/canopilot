@@ -11,6 +11,9 @@
 
 namespace cp {
 
+// Nombre de la sala de fábrica, que también es su id: los equipos apuntan a él. Hasta la 0.9.1 era «cuarto».
+inline constexpr char kFactoryRoomId[] = "Sala";
+
 // Hora de prendido de fábrica: la misma en todas las fases.
 constexpr int32_t kDefaultLightsOnMinute = 6 * 60;
 

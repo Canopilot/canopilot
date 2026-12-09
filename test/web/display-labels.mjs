@@ -121,7 +121,7 @@ test('el arranque distingue una lectura que se perdió de la primera', () => {
   Object.assign(context, {h: (tag, attrs, ...text) => ({tag, attrs, text}), segs: (n) => n, hace: (n) => "hace " + n + " s",
     hashAncla: (...path) => path.join('/'), conUnidad: (n) => n + ' °C'});
   context.clima = [{id: 'clima', status: 'confirmed', kind: 'clima', silent: true, last_seen_age_s: 600, links: [{entity: 'sensor/T', key: 'clima/temp'}]}];
-  context.estado = {room: 'cuarto', devices: {silent: ['clima']}, sensors: [{key: 'clima/temp', value: null, last_value: 23, last_value_age_s: 600}]};
+  context.estado = {room: 'Sala', devices: {silent: ['clima']}, sensors: [{key: 'clima/temp', value: null, last_value: 23, last_value_age_s: 600}]};
   const paso = () => vm.runInContext('pasoArranque(estado, clima, [], () => false)', context);
   assert.match(paso()[1], /sin contacto/i);
   assert.match(paso()[2], /hace 600 s.*23 °C/);

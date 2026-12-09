@@ -9,7 +9,7 @@ TEST_CASE("riego sin almacenamiento: una regla con riego se rechaza y no riega a
   Master m(nullptr,nullptr,nullptr);
   m.begin();
   m.on_discovered(DriverKind::ESPHOME,"127.0.0.1","nodo",false,100);
-  const std::string device=R"({"id":"nodo","room":"cuarto","kind":"riego","links":[{"entity":"switch/Bomba","key":"nodo/bomba","role":"bomba"}]})";
+  const std::string device=R"({"id":"nodo","room":"Sala","kind":"riego","links":[{"entity":"switch/Bomba","key":"nodo/bomba","role":"bomba"}]})";
   CHECK_EQ(m.api("POST","/cp/api/devices/confirm","",device,at(9,50),100).status,200);
   const std::string phase=R"({"active":"vege","phases":[{"name":"vege","lights_on":"06:00","light_minutes":720,"day":{"temp":24,"rh":60},"night":{"temp":20,"rh":60}}]})";
   CHECK_EQ(m.api("POST","/cp/api/phases","",phase,at(9,50),100).status,200);

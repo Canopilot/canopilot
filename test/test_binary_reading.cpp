@@ -18,7 +18,7 @@ struct Riego {
   Room room{&io, &notify, nullptr};
   Riego() {
     reg.add_manual(DriverKind::ESPHOME, "192.168.1.20", "riego1");
-    reg.confirm("riego1", "", "cuarto", "riego", {{"binary_sensor/Flujo", "riego1/flujo", "flujo"}});
+    reg.confirm("riego1", "", "Sala", "riego", {{"binary_sensor/Flujo", "riego1/flujo", "flujo"}});
     room.watch_sensor("riego1/flujo", {"riego1", "binary_sensor/Flujo", "Flujo"}, 0);
   }
   void event(const char *body, uint32_t now) {

@@ -5,13 +5,13 @@
     seen: ["switch/Salida 11", "switch/Lámparas", "light/Luces dim"],
     settings: [{entity: "number/Salida 11 max prendido", name: "Salida 11 max prendido", kind: "number", value: 5}],
     admitted_roles: {"switch/Salida 11": {potencia: ["luz", "deshumidificador", "co2_valvula", "otro"]}}, ...(role_reasons ? {role_reasons} : {})});
-  const r281Sensores = [{id: "clima281", name: "clima281", status: "confirmed", driver: "esphome", room: "cuarto",
+  const r281Sensores = [{id: "clima281", name: "clima281", status: "confirmed", driver: "esphome", room: "Sala",
     seen: ["sensor/CO2 clima_scd4x_62", "sensor/Luz BH1750"], links: [
       {entity: "sensor/CO2 clima_scd4x_62", key: "clima281/scd4x_62/co2", role: "", label: ""},
       {entity: "sensor/Luz BH1750", key: "clima281/bh1750_23/lux", role: "", label: ""}]}];
   const r281Abrir = async (d, devices) => {
     const ctx = {state: {outputs: [], sensors: [], co2_guard: {ppm: 800, reading_block: "", blocks: []}}, rules: [], keys: [], virtuals: [], programs: [], controllers: [], devices};
-    const card = deviceCard(d, {id: "cuarto", prime_s: []}, () => {}, ctx);
+    const card = deviceCard(d, {id: "Sala", prime_s: []}, () => {}, ctx);
     document.body.append(card);
     await clic($("[data-configurar-salidas]", card));
     const op = (entity, valor) => [...($(`[data-salida="${entity}"]`, card)?.options || [])].find((o) => o.value === valor);

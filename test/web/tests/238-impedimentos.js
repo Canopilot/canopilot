@@ -2,7 +2,7 @@
   // (links[].impediment). Lo demás es aviso: un DIM sin relé de alimentación avisa y no impide.
   const c13Pot = (links, extra = {}) => ({id: "pot13", name: "pot13", label: "", host: "192.0.2.53", port: 80, driver: "esphome", status: "confirmed",
     kind: "potencia", user: "", auth: false, cp_node: false, silent: false, last_seen_age_s: 1, seen: links.map((l) => l.entity), units: {}, settings: [], links, ...extra});
-  const c13Tarjeta = (d, room = {id: "cuarto", prime_s: []}) => {
+  const c13Tarjeta = (d, room = {id: "Sala", prime_s: []}) => {
     const card = deviceCard(d, room, () => {}, {state: {outputs: [], sensors: []}, rules: [], keys: [], virtuals: [], programs: [], controllers: [], devices: [d]});
     document.body.append(card);
     return card;
@@ -32,14 +32,14 @@
   // El aviso lo publica el master (links[].warning); la sala ya no lo decide en la web.
   await test("un DIM sin relé de alimentación avisa y el equipo queda Listo; con alimentación no avisa", async () => {
     const d = c13Pot([{entity: "light/Luces dim", key: "pot13/luz", role: "luz", label: "", warning: "no_power_relay"}]);
-    const sin = c13Tarjeta(d, {id: "cuarto", prime_s: [], light_power_key: ""});
+    const sin = c13Tarjeta(d, {id: "Sala", prime_s: [], light_power_key: ""});
     try {
       assert(c13Etapa(sin) === "Listo", "un aviso impide: etapa «" + c13Etapa(sin) + "»");
       assert(!$("[data-impedimentos]", sin), "el DIM sin alimentación figura como impedimento");
       const avisos = $$("[data-avisos-equipo] li", sin).map(c13Texto);
       assert(avisos.length === 1 && /· Sin relé de alimentación$/.test(avisos[0]), "sin el aviso del DIM: " + JSON.stringify(avisos));
     } finally { sin.remove(); }
-    const con = c13Tarjeta(c13Pot([{entity: "light/Luces dim", key: "pot13/luz", role: "luz", label: ""}]), {id: "cuarto", prime_s: [], light_power_key: "pot13/lamparas"});
+    const con = c13Tarjeta(c13Pot([{entity: "light/Luces dim", key: "pot13/luz", role: "luz", label: ""}]), {id: "Sala", prime_s: [], light_power_key: "pot13/lamparas"});
     try {
       assert(!$("[data-avisos-equipo]", con), "avisa con el relé de alimentación asignado");
     } finally { con.remove(); }

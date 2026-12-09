@@ -23,10 +23,10 @@ ApiResponse group_request(Master &m, const char *method, const char *path, const
   return m.api(method, path, "", body, at(10, 0), 1000);
 }
 void group_device(Master &m, const char *id, const char *label = "Far Red", const char *role = "otro",
-                  const char *room = "cuarto") {
+                  const char *room = "Sala") {
   const std::string host = "192.0.2." + std::to_string(20 + m.registry().devices().size());
   CHECK(m.registry().add_manual(DriverKind::ESPHOME, host, id));
-  if (std::string(room) != "cuarto") {
+  if (std::string(room) != "Sala") {
     EntityLink link{"switch/Salida", std::string(id) + "/rele", role}; link.label = label;
     CHECK(m.registry().confirm(id, id, room, "potencia", {link}));
     return;

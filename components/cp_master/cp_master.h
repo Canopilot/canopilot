@@ -39,7 +39,7 @@ class SdLog : public cp::DataLog {
 
  private:
   bool mounted_{false};
-  std::string room_{"cuarto"};
+  std::string room_{cp::kFactoryRoomId};
   std::string prepared_path_;
 };
 

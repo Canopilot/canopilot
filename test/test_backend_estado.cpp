@@ -17,7 +17,7 @@ class SdLog : public cp::DataLog {
  public:
   std::string dir;
   bool mounted_{true};
-  std::string room_{"cuarto"};
+  std::string room_{"Sala"};
   std::string prepared_path_;
   bool ready() const override { return mounted_; }
   void append(const cp::LogRecord &) override;

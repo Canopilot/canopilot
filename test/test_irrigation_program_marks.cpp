@@ -97,7 +97,7 @@ void armar(Master &m, bool valvulas, const std::vector<int> &zonas) {
   m.on_discovered(DriverKind::ESPHOME, "127.0.0.1", "nodo", false, 100);
   JsonDocument d;
   d["id"] = "nodo";
-  d["room"] = "cuarto";
+  d["room"] = "Sala";
   d["kind"] = "riego";
   auto links = d["links"].to<JsonArray>();
   auto pump = links.add<JsonObject>();

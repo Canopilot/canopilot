@@ -88,7 +88,7 @@ std::string orden_de(const std::vector<HttpRequest> &outbox) {
 
 TEST_CASE("csv: el texto historico de la causa sigue legible") {
   const char *linea =
-      "2026-10-06T10:00:00-03:00,cuarto,action,potencia1/deshumidificador,off,atajo:pausa";
+      "2026-10-06T10:00:00-03:00,Sala,action,potencia1/deshumidificador,off,atajo:pausa";
   LogRecord leida;
   CHECK(read_csv_record(linea, 0, leida));
   CHECK(leida.kind == LogKind::ACTION);
@@ -98,11 +98,11 @@ TEST_CASE("csv: el texto historico de la causa sigue legible") {
 
   LogRecord escrita = leida;
   escrita.cause = "reafirma atajo:pausa";
-  CHECK(read_csv_record(csv_line(escrita, "cuarto"), 0, leida));
+  CHECK(read_csv_record(csv_line(escrita, "Sala"), 0, leida));
   CHECK_EQ(leida.cause, std::string("reafirma atajo:pausa"));
   escrita.cause = "regla:secar";
   escrita.value = "on";
-  CHECK(read_csv_record(csv_line(escrita, "cuarto"), 0, leida));
+  CHECK(read_csv_record(csv_line(escrita, "Sala"), 0, leida));
   CHECK_EQ(leida.cause, std::string("regla:secar"));
   CHECK_EQ(leida.value, std::string("on"));
 }

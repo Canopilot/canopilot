@@ -20,7 +20,7 @@ void discover(Master &m, const std::string &name="cp-clima-a1b2c3") {
   m.on_discovered(DriverKind::ESPHOME,"192.0.2.10",name,true,0);
 }
 void adopt(Master &m, const std::string &name="cp-clima-a1b2c3") {
-  CHECK(m.registry().confirm(name,"clima1","cuarto","clima",{}));
+  CHECK(m.registry().confirm(name,"clima1","Sala","clima",{}));
 }
 void event(Master &m,const char *body,uint32_t now=1000,const std::string &id="clima1") {
   m.on_esphome_event(id,SseEvent{"state",body,""},at(12,0),now);
@@ -42,7 +42,7 @@ TEST_CASE("adaptive clima: two temperature sensors and optional light publish in
   CHECK(unit!=d->entity_units.end());
   if(unit!=d->entity_units.end()) CHECK_EQ(unit->second,std::string("°C"));
   CHECK(m.room().controllers().empty());
-  CHECK(m.registry().roles("cuarto").empty());
+  CHECK(m.registry().roles("Sala").empty());
 }
 TEST_CASE("adaptive clima: adoption is once per board; later sensors need no mapping") {
   Master m(nullptr,nullptr,nullptr); m.begin(); discover(m);

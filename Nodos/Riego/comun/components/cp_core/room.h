@@ -97,7 +97,7 @@ struct RoomConfig {
     std::string device;
     std::string entity;
   };
-  std::string id{"cuarto"};
+  std::string id{kFactoryRoomId};
   LightMode light_mode{LightMode::SCHEDULE};
   LightThresholds light_thresholds;
   std::string light_sensor_key;                           // modo sensor: "luz1/lux"

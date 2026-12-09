@@ -20,7 +20,7 @@ void prepare_reboot(Master &m, bool valve = false) {
   m.on_discovered(DriverKind::ESPHOME, "127.0.0.1", "nodo", false, 100);
   const std::string extra = valve ? R"(,{"entity":"switch/Z1","key":"nodo/z1","role":"zona1"})" : "";
   CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "",
-    R"({"id":"nodo","room":"cuarto","kind":"riego","links":[{"entity":"switch/Bomba","key":"nodo/bomba","role":"bomba"})" + extra + "]}", {}, 100).status, 200);
+    R"({"id":"nodo","room":"Sala","kind":"riego","links":[{"entity":"switch/Bomba","key":"nodo/bomba","role":"bomba"})" + extra + "]}", {}, 100).status, 200);
   m.take_outbox();
   CHECK_EQ(m.api("POST", "/cp/api/irrigate", "", R"({"zone":1,"seconds":60})", {}, 200).status, 200);
   m.tick({}, 1000); m.take_outbox();

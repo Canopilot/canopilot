@@ -30,7 +30,7 @@ void configure_valves(Master &m) {
 void confirm_riego(Master &m) {
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.20", "cp-riego", true, 0);
   m.api("POST", "/cp/api/devices/confirm", "",
-        R"({"id":"cp-riego","new_id":"riego1","room":"cuarto","kind":"riego","links":[
+        R"({"id":"cp-riego","new_id":"riego1","room":"Sala","kind":"riego","links":[
         {"entity":"switch/Bomba","key":"riego1/bomba","role":"bomba"},
         {"entity":"switch/Zona 1","key":"riego1/zona1","role":"zona1"},
         {"entity":"binary_sensor/Flujo","key":"riego1/flujo","role":"flujo"}]})",
@@ -137,7 +137,7 @@ TEST_CASE("riego: el máximo y el mínimo se validan al escribir cualquiera") {
 TEST_CASE("programas: POST sin prime_s en la zona conserva el cebado guardado") {
   Master m(nullptr, nullptr, nullptr);
   m.begin();
-  CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"id":"cuarto","light_mode":"schedule","on_lux":100,"off_lux":50,"prime_s":[20,0,5,0]})",
+  CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"id":"Sala","light_mode":"schedule","on_lux":100,"off_lux":50,"prime_s":[20,0,5,0]})",
                  at(10, 0), 0).status, 200);
   const std::string prog =
       R"({"zones":[{"zone":1,"enabled":true,"unit":"s","flow_ml_min":0,)"
@@ -155,7 +155,7 @@ TEST_CASE("POST room sin programas en el cuerpo conserva los programas guardados
       R"({"zones":[{"zone":1,"enabled":true,"unit":"s","flow_ml_min":0,)"
       R"("blocks":[{"count":4,"amount":120,"start_min":120,"every_min":120}]}]})";
   CHECK_EQ(m.api("POST", "/cp/api/irrigation/programs", "", prog, at(10, 0), 0).status, 200);
-  CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"id":"cuarto","light_mode":"schedule","on_lux":100,"off_lux":50})",
+  CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"id":"Sala","light_mode":"schedule","on_lux":100,"off_lux":50})",
                  at(10, 0), 0).status, 200);
   JsonDocument doc = parse_json(m.api("GET", "/cp/api/irrigation/programs", "", "", at(10, 0), 0).body);
   CHECK_EQ(doc["zones"][0]["enabled"].as<bool>(), true);
@@ -169,7 +169,7 @@ TEST_CASE("POST room sin presostato ni cebado en el cuerpo conserva los guardado
       R"("blocks":[{"count":4,"amount":120,"start_min":120,"every_min":120}]}]})";
   CHECK_EQ(m.api("POST", "/cp/api/irrigation/programs", "", prog, at(10, 0), 0).status, 200);
   CHECK_EQ(m.api("POST", "/cp/api/irrigation/pump", "", R"({"pressure_switch":true})", at(10, 0), 0).status, 200);
-  CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"id":"cuarto","light_mode":"schedule","on_lux":100,"off_lux":50})",
+  CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"id":"Sala","light_mode":"schedule","on_lux":100,"off_lux":50})",
                  at(10, 0), 0).status, 200);
   JsonDocument st = parse_json(m.api("GET", "/cp/api/state", "", "", at(10, 0), 0).body);
   CHECK_EQ(st["irrigation"]["pressure_switch"].as<bool>(), true);
@@ -182,7 +182,7 @@ TEST_CASE("riego: la zona 8 cableada se prende con POST irrigate zone 8") {
   m.begin();
   m.on_discovered(DriverKind::ESPHOME, "192.168.1.20", "cp-riego", true, 0);
   CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "",
-                 R"({"id":"cp-riego","new_id":"riego1","room":"cuarto","kind":"riego","links":[
+                 R"({"id":"cp-riego","new_id":"riego1","room":"Sala","kind":"riego","links":[
                  {"entity":"switch/Bomba","key":"riego1/bomba","role":"bomba"},
                  {"entity":"switch/Zona 1","key":"riego1/zona1","role":"zona1"},
                  {"entity":"switch/Zona 8","key":"riego1/zona8","role":"zona8"},
@@ -243,14 +243,14 @@ TEST_CASE("room conserva los ajustes de riego si el cuerpo no los trae") {
   m.begin();
   CHECK_EQ(m.api("POST", "/cp/api/irrigation/settings", "", R"({"flow_check_s":30,"flow_min":2,"grace_s":300})",
                  at(10, 0), 0).status, 200);
-  CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"id":"cuarto","light_mode":"schedule","on_lux":100,"off_lux":50})",
+  CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"id":"Sala","light_mode":"schedule","on_lux":100,"off_lux":50})",
                  at(10, 0), 0).status, 200);
   JsonDocument st = parse_json(m.api("GET", "/cp/api/state", "", "", at(10, 0), 0).body);
   CHECK_EQ(st["irrigation"]["flow_check_s"].as<int>(), 30);
   CHECK_NEAR(st["irrigation"]["flow_min"].as<double>(), 2.0, .001);
   CHECK_EQ(st["irrigation"]["grace_s"].as<int>(), 300);
   // Y si el cuerpo sí los trae, POST room los aplica.
-  CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"id":"cuarto","light_mode":"schedule","on_lux":100,"off_lux":50,"grace_s":600})",
+  CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"id":"Sala","light_mode":"schedule","on_lux":100,"off_lux":50,"grace_s":600})",
                  at(10, 0), 0).status, 200);
   JsonDocument st2 = parse_json(m.api("GET", "/cp/api/state", "", "", at(10, 0), 0).body);
   CHECK_EQ(st2["irrigation"]["grace_s"].as<int>(), 600);

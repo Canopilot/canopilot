@@ -54,7 +54,7 @@ await test("la fuente de CO₂ en el selector del ambiente dice «<equipo> · CO
 }, "controladores", {controllers: {controllers: [{id: "gas", variable: "co2", enabled: true, source: {op: "single", points: ["clima"]}, band: 100, targets: [], outputs: [{role: "co2_valvula", direction: "raises"}], pulse_s: 5, wait_s: 120}]}}));
 
 // Un Clima confirmado con luz antes que temperatura en el estado: la guía de asignar lee la primera, la luz.
-const CLIMA_142 = {id: "clima", status: "confirmed", kind: "clima", room: "cuarto", driver: "esphome", host: "127.0.0.1", port: 9310,
+const CLIMA_142 = {id: "clima", status: "confirmed", kind: "clima", room: "Sala", driver: "esphome", host: "127.0.0.1", port: 9310,
   seen: [], settings: [], units: {}, links: [
     {entity: "sensor/Luz clima", key: "clima/lux", role: ""},
     {entity: "sensor/Temperatura clima", key: "clima/temp", role: ""},

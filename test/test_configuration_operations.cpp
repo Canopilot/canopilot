@@ -36,7 +36,7 @@ std::string get(Master &m, const char *path) {
 void seed(Master &m, RecordingStore &store, bool bundle) {
   CHECK_EQ(post(m, "devices/add", R"({"id":"equipo","driver":"esphome","host":"127.0.0.9"})").status, 200);
   CHECK_EQ(post(m, "devices/confirm", R"({"id":"equipo","kind":"potencia","links":[]})").status, 200);
-  CHECK_EQ(post(m, "room", R"({"id":"cuarto","light_mode":"schedule","on_lux":300,"off_lux":100,"leaf_offset":-1})").status, 200);
+  CHECK_EQ(post(m, "room", R"({"id":"Sala","light_mode":"schedule","on_lux":300,"off_lux":100,"leaf_offset":-1})").status, 200);
   CHECK_EQ(post(m, "settings", R"({"co2_max_ppm":1800})").status, 200);
   if (bundle) store.data["config"] = get(m, "backup");
   store.writes.clear();
@@ -75,9 +75,9 @@ TEST_CASE("config operations: renombrar conserva el orden y los resultados parci
     CHECK_NEAR(m.room().config().leaf_offset_c, -1, 0.001);
     CHECK_EQ(m.registry().find("equipo")->room, "nuevo");
     Master reboot(&store, &log, nullptr); reboot.begin();
-    CHECK_EQ(reboot.room().config().id, fail == 2 ? "cuarto" : "nuevo");
+    CHECK_EQ(reboot.room().config().id, fail == 2 ? "Sala" : "nuevo");
     // En bundle la segunda escritura exitosa incluye también el movimiento de equipos.
-    CHECK_EQ(reboot.registry().find("equipo")->room, !bundle && fail == 1 ? "cuarto" : "nuevo");
+    CHECK_EQ(reboot.registry().find("equipo")->room, !bundle && fail == 1 ? "Sala" : "nuevo");
   }
 }
 

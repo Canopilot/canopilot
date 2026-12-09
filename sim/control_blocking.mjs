@@ -60,12 +60,12 @@ async function freePort() {
   await new Promise(r => server.close(r));
   return port;
 }
-async function until(fn, label, timeout = 10000) {
+async function until(fn, label, timeout = 10000, every = 25) {
   const deadline = performance.now() + timeout;
   while (performance.now() < deadline) {
     const result = await fn();
     if (result) return result;
-    await sleep(25);
+    await sleep(every);
   }
   throw new Error('watchdog técnico: ' + label);
 }
@@ -233,18 +233,32 @@ async function scenario(name, data) {
       assert.deepEqual(await denied.json(), { ok: false, error: 'falta la contraseña' });
       assert(!(await timing(timingPath)).some(e => e.event === 'history_query'), 'sin auth no debe leer disco');
       assert(Array.isArray((await api('history?limit=1')).actions), 'conservar historial legado');
+      // El manual se acepta al instante pero el ON sale en el próximo tick. Sin sincronizar, ese tick
+      // caía a una fase fija de la consulta (~0,7 s, por el arranque) y competía con lo que tarda el CSV.
+      // La consulta arranca justo antes de un tick: el ON sale al principio de la lectura.
+      const ticks = async () => (await timing(timingPath)).filter(e => e.event === 'tick');
+      const lastTick = (await ticks()).at(-1);
+      await until(async () => (await ticks()).at(-1).start_us > lastTick.start_us, 'tick para sincronizar la consulta', 3000, 5);
+      const tickSeen = performance.now();
+      const tickMs = baselineTicks.at(-1).interval_us / 1000;
+      const manualAfterMs = 100; // el CSV grande debe seguir activo al empezar las entradas concurrentes
+      const tickAfterMs = 300; // tick después del manual aceptado y antes del fin de la consulta
+      await sleep(tickMs - tickAfterMs);
       const start = performance.now();
-      let historyDone = false;
-      const pending = api(report.fixture.query).finally(() => { historyDone = true; });
-      await sleep(100); // el CSV grande debe seguir activo al empezar las entradas concurrentes
+      let historyDone = false, historyMs;
+      const pending = api(report.fixture.query).finally(() => { historyDone = true; historyMs = performance.now() - start; });
+      await sleep(manualAfterMs);
       await api('manual', { output: 'fixture/aux', on: true });
       await until(() => requests.some(r => r.command && r.on), 'ON durante historial');
+      const onMs = requests.find(r => r.command && r.on).start_ms - start;
       await api('note', { text: 'escritura durante historial' });
       await api('shortcut', { id: 'fumigar' });
       pausedAt = performance.now();
       const acceptedDuringHistory = !historyDone;
       const json = await pending;
-      assert(acceptedDuringHistory, 'control, escritura y pausa deben terminar antes que la consulta');
+      assert(acceptedDuringHistory, 'control, escritura y pausa deben terminar antes que la consulta' +
+        ` (consulta ${Math.round(historyMs)} ms; ON a ${Math.round(onMs)} ms y pausa a ${Math.round(pausedAt - start)} ms` +
+        ` de empezada; tick visto ${Math.round(start - tickSeen)} ms antes)`);
       await until(() => requests.some(r => r.command && !r.on && r.start_ms >= pausedAt), 'OFF posterior a pausa durante historial');
       assert(!requests.some(r => r.command && r.on && r.start_ms > pausedAt), 'ningún ON después de pausar');
       clientMs = performance.now() - start;

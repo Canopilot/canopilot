@@ -32,3 +32,7 @@ Place **one DS18B20** at the outlet grille: VDD to **3.3 V**, GND to ESP32 GND, 
 GPIO26 is separate from IR on GPIO25 and leaves GPIO27 free. The sensor is discovered automatically at boot, without a fixed address or setting. Without a sensor, `sensor/Salida del aire` stays unavailable and the node keeps working.
 
 `ir_portadora: "100%"` exists for installations inside the equipment; it is outside this guide.
+
+## ESP32-C3 SuperMini
+
+`aire-c3.yaml` is the same firmware with the IR emitter on **GPIO4** and the optional DS18B20 on **GPIO5**; the wiring is as above. Strap pins (2, 8, 9) and USB pins (18, 19) are not used.

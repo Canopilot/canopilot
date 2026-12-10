@@ -15,6 +15,7 @@ Require ($busId.Length -gt 0) 'Outlet must select its one_wire bus'
 $wire = [regex]::Match($recipe, '(?ms)^one_wire:\r?\n(?<body>(?:[ \t]+[^\r\n]*\r?\n|\r?\n)+)').Groups['body'].Value
 Require ($wire -match ('(?m)^    id: ' + [regex]::Escape($busId) + '\r?$')) 'Outlet bus must exist'
 Require ($wire -match '(?m)^  - platform: gpio\r?$') 'Bus must use gpio'
-Require ($wire -match '(?m)^    pin: GPIO26\r?$') 'Outlet bus must use free GPIO26, leaving GPIO25 for IR and GPIO27 reserved'
+Require ($wire -match '(?m)^    pin: GPIO\$\{pin_ds\}\r?$') 'Outlet bus must take its pin from pin_ds'
+Require ($recipe -match '(?m)^  pin_ds: "26"\r?$') 'Outlet bus default must be free GPIO26, leaving GPIO25 for IR and GPIO27 reserved'
 Require ($recipe -match '(?m)^  pin_ir: "25"\r?$') 'IR must stay on GPIO25'
 Write-Output 'PASS: outlet recipe contract (boot discovery, public sensor, no fabricated fallback, independent GPIO)'

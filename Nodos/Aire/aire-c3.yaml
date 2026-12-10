@@ -1,0 +1,11 @@
+# Aire en ESP32-C3 SuperMini: el mismo firmware que aire.yaml con los pines del C3.
+# IR (base del transistor) en GPIO4 y DS18B20 opcional en GPIO5. Sin pines de strap (2, 8, 9) ni de USB (18, 19).
+substitutions:
+  pin_ir: "4"
+  pin_ds: "5"
+
+packages:
+  aire: !include aire.yaml
+
+esp32:
+  board: esp32-c3-devkitm-1

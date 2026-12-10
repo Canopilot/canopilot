@@ -6,6 +6,7 @@ substitutions:
   master_ip: !secret master_ip
   cp_components_path: comun/components
   pin_ir: "25"
+  pin_ds: "26"
   ir_portadora: "50%"  # LED IR. Advanced optocoupler: 100%, see README.
   consigna_min: "18"
   consigna_max: "28"
@@ -47,7 +48,7 @@ esp32:
 one_wire:
   - platform: gpio
     id: aire_salida_bus
-    pin: GPIO26
+    pin: GPIO${pin_ds}
 
 sensor:
   - platform: dallas_temp

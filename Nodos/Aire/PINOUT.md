@@ -32,3 +32,7 @@ Conectá **un solo DS18B20** en la rejilla: VDD a **3,3 V**, GND a GND del ESP32
 GPIO26 no comparte señal con el IR de GPIO25 ni ocupa GPIO27. Se descubre automáticamente al arrancar, sin dirección fija ni ajuste. Si no hay sensor, `sensor/Salida del aire` queda sin dato y el nodo sigue funcionando.
 
 `ir_portadora: "100%"` existe para instalaciones dentro del equipo; queda fuera de esta guía.
+
+## ESP32-C3 SuperMini
+
+`aire-c3.yaml` es el mismo firmware con el emisor IR en **GPIO4** y el DS18B20 opcional en **GPIO5**; el cableado es el de arriba. No se usan los pines de strap (2, 8, 9) ni los de USB (18, 19).

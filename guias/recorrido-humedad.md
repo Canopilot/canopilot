@@ -45,7 +45,7 @@ En el [simulador del sitio](../web/index.html) ya hay un ambiente de humedad arm
    En Control → Ambiente, abrí **Editar** en el ambiente de humedad: abajo dice «Prende desde 62,5 %; para en 57,5 %».
 2. **Cambiá la humedad simulada.** En el panel **Simulador**, tocá **HR +5 %** hasta pasar 62,5 %. En Estado, mirá que el
    deshumidificador prende; esperá a que la humedad baje a 57,5 % y mirá que para.
-3. **Mirá quién manda.** En Más → Configurar → Equipos, en la Potencia, prendé a mano el deshumidificador. En Control,
+3. **Mirá quién manda.** En Más → Equipos, en la Potencia, prendé a mano el deshumidificador. En Control,
    «Quién maneja cada salida ahora» dice que lo maneja el manual: el manual gana sobre el ambiente. Tocá **AUTO** y el
    ambiente vuelve a mandar.
 
@@ -57,7 +57,7 @@ En el [simulador del sitio](../web/index.html) ya hay un ambiente de humedad arm
 
 ## 5. Configurarlo en el master
 
-1. En Más → Configurar → Equipos, los nodos aparecen solos. En el Clima, nombrá la temperatura y la humedad del punto,
+1. En Más → Equipos, los nodos aparecen solos. En el Clima, nombrá la temperatura y la humedad del punto,
    por ejemplo `clima/temp` y `clima/rh`. En la Potencia, asigná al deshumidificador una salida libre (por ejemplo, la Salida 6) y dale el
    **Rol** «Deshumidificador». Tocá **Guardar equipo** en cada uno.
 2. En Control → Ambiente, **Agregar ambiente**:

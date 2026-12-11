@@ -53,9 +53,9 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de temperatura si
 
 ## 5. Configurarlo en el master
 
-1. En Más → Configurar → Equipos, en la Potencia: asigná el rol **«Calefactor»** a una salida libre (por ejemplo, la Salida 6) y **«Extractor»** a otra salida libre (por ejemplo, la Salida 5).
+1. En Más → Equipos, en la Potencia: asigná el rol **«Calefactor»** a una salida libre (por ejemplo, la Salida 6) y **«Extractor»** a otra salida libre (por ejemplo, la Salida 5).
    **Guardar equipo**.
-2. En Más → Configurar → Fases, la temperatura de día y de noche de cada fase: es el objetivo del termostato si el
+2. En Más → Cultivo → Fases, la temperatura de día y de noche de cada fase: es el objetivo del termostato si el
    ambiente no pone uno propio.
 3. En Control → Ambiente, **Agregar ambiente**: **Mira** Temperatura, la **Banda**, la **Fuente de medición** (el punto del
    Clima) y dos salidas: «Calefactor» y «Extractor». En el extractor, el **Sentido** se elige porque depende del aire de

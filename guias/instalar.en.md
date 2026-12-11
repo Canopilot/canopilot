@@ -71,14 +71,14 @@ something you can see.
 
 - **With the board unplugged**, connect the sensor with four Dupont wires, as [Building the Climate sensor node](armar-el-clima.en.md)
   says. Never wire with the board powered.
-- Plug it back in. On the master, **More → Configure → Devices**, `cp-clima-…` shows up as **New**: tap it, give it
-  the room and a short name, for example `clima1`, and add it
+- Plug it back in. On the master, **More → Devices** (on a computer, the menu is on the left), `cp-clima-…` shows
+  up as **New**: tap it, give it the room and a short name, for example `clima1`, and tap **Add**
   ([Building the Climate sensor node › Onboarding](armar-el-clima.en.md#stage-7--onboarding-in-canopilot)).
 - **Check:** temperature and humidity show up in **Status**. Before trusting the humidity, do the
   [salt test](../Nodos/Clima/README.en.md#calibrating-humidity-the-salt-test).
-- **Telegram alerts:** in **Settings → Alerts** paste the bot token @BotFather gives you, send the bot a message, tap
+- **Telegram alerts:** in **More → System → Settings → Alerts** paste the bot token @BotFather gives you, send the bot a message, tap
   **Find the chat** and a test alert arrives ([13 · The master's web app](../aprender/13-web-del-master.en.md)).
-- **Download a backup:** **More → Configure → Settings → Backup**, **Download backup**. It has your passwords: keep it
+- **Download a backup:** **More → System → Settings → Backup**, **Download backup**. It has your passwords: keep it
   private.
 
 With this your room is already measured, with charts and alerts.

@@ -12,11 +12,11 @@ Before that, [Assembling the master](../guias/armar-el-master.en.md). You can st
 
 ## Core theory
 
-**Where it is.** With the PC master, at `http://<master-ip>:8080`, from your phone or any PC on your network ([PUESTA §0](../docs/PUESTA-EN-MARCHA.en.md#0-once-before-you-start)). At the bottom there is a bar: **Status**, **Control**, **Charts** and **More**. Under **More** are **Phases**, **Devices** and **Settings**.
+**Where it is.** With the PC master, at `http://<master-ip>:8080`, from your phone or any PC on your network ([PUESTA §0](../docs/PUESTA-EN-MARCHA.en.md#0-once-before-you-start)). On a phone, at the bottom there is a bar: **Status**, **Control**, **Charts** and **More**. Under **More** are Irrigation, Camera, Phases, Lights, Air conditioner, Devices and Settings; Rules and Shortcuts are tabs of **Control**. On a computer there is no **More** button: everything is in the left-hand column.
 
 **Status** is the room's front page: the phase, each reading with its target, the outputs and what is driving each one, the shortcuts such as «Estoy en la sala» (I'm in the room), and the active alerts.
 
-**Devices**, under **More** → **Configure**, has one card per device. The master finds the nodes on your network by itself. With Devices empty it says «Connect your node; it will show up here» and looks again on its own while the screen is open. If one does not show up, add it by IP in **Add device** ([PUESTA §2](../docs/PUESTA-EN-MARCHA.en.md#2-flash-the-other-nodes)).
+**Devices** (More → Devices) has one card per device. The master finds the nodes on your network by itself. With Devices empty it says «Connect your node; it will show up here» and looks again on its own while the screen is open. If one does not show up, add it by IP in **Add device** ([PUESTA §2](../docs/PUESTA-EN-MARCHA.en.md#2-flash-the-other-nodes)).
 
 **Add** is telling the master what each thing is: the device's name, what kind it is, and the name and the **role** of each entity ([PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices)).
 

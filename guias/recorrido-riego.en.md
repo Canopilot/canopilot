@@ -52,7 +52,7 @@ In the [site simulator](../web/index.html):
 
 ## 5. Set it up on the master
 
-1. In More → Configure → Devices, on the irrigation node: the pump with **Role** «Pump» and each wired zone with its
+1. In More → Devices, on the irrigation node: the pump with **Role** «Pump» and each wired zone with its
    role, from «Zone 1» onwards. The float switches, if you fitted them, with role «Fault». **Save device**.
 2. In the node's **Advanced**, set «Zona max abierta»: at 0, the factory value, no zone opens
    ([Irrigation › Protections](../Nodos/Riego/README.en.md#protections-factory-defaults)).

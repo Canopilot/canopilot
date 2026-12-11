@@ -38,7 +38,7 @@ abajo:** los dos errores quedan del lado seguro.
 
 **El tope.** Elegilo para que una hora de tope no lleve la sala cerrada del aire de afuera (unas 430 ppm hoy,
 [11](11-sensores.md)) a 2000 ppm. En el ejemplo: (2000 − 430) ÷ 8,3 = 189 s, y se redondea para abajo: los 120 s de
-fábrica entran con margen. El tope se cambia en la web del master, en Más → Configurar → Equipos, «Avanzado» de la tarjeta de la
+fábrica entran con margen. El tope se cambia en la web del master, en Más → Equipos, «Avanzado» de la tarjeta de la
 Potencia: «CO2 tope por hora», en segundos, de 1 a 3600 ([13](13-web-del-master.md)). Queda guardado en la Potencia y
 sobrevive al reinicio, igual que lo que ya se abrió en la última hora.
 

@@ -61,9 +61,9 @@ Telegram is not tried in the simulator: it needs your bot.
 
 ## 5. Set it up on the master
 
-1. In More → Configure → Devices, the Climate sensor shows up on its own. Name the point's temperature and humidity, for example
+1. In More → Devices, the Climate sensor shows up on its own. Name the point's temperature and humidity, for example
    `clima/temp` and `clima/rh`, and tap **Save device**.
-2. In Telegram, open @BotFather, send `/newbot` and copy the token it gives you. In More → Configure → Settings →
+2. In Telegram, open @BotFather, send `/newbot` and copy the token it gives you. In More → System → Settings →
    Alerts, paste it in **Bot token**, send your bot any message and tap **Find the chat**: pick yours and a test alert
    goes out. If it says nobody has written to it, send it `/start` and tap **Search again**
    ([13 · The master's web app](../aprender/13-web-del-master.en.md)).

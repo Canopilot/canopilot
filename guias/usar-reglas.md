@@ -21,7 +21,7 @@ La regla se ejecuta en el master. No necesitás comprar otro nodo para probarla.
 
 ## 3. Probalo antes de comprar
 
-En el [simulador](../web/index.html), abrí Más → Control → Reglas y agregá una:
+En el [simulador](../web/index.html), abrí Control → Reglas y agregá una:
 
 1. **Cuando:** cada 1 minuto.
 2. **Si:** el sensor `clima/temp` está por encima de 20 °C.
@@ -37,7 +37,7 @@ Control → Ambiente. Bajá la lectura con **T −1 °C** hasta dejarla debajo d
 
 ## 5. Configurarlo en el master
 
-En Más → Control → Reglas, completá **Cuando**, **Si** (opcional) y **Hacer**, y guardá. Una condición se revisa cuando
+En Control → Reglas, completá **Cuando**, **Si** (opcional) y **Hacer**, y guardá. Una condición se revisa cuando
 ocurre el evento; no dispara la regla por sí sola. Para probar cambios de configuración, usá primero el simulador.
 
 ## 6. Comprobar que anda

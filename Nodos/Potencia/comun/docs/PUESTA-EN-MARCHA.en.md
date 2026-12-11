@@ -66,7 +66,7 @@ Recipe: `Nodos/Potencia/potencia.yaml` (the Waveshare S3 variant, `Nodos/Potenci
   and plug it back in. Pass: it restarts by itself, perhaps after the compressor delay. **If it stays
   off, Salida 6 cannot control it:** don't wire it there.
 - [ ] **1.6b Onboarding the Power node in Devices, before wiring.** With the Power node on the network, in the master's web UI:
-  More → Configure → Devices, the Power node's card, **Onboard** it with this map (always reviewable). The card's title comes from its id: `Potencia` if you onboarded it by IP with Name `Potencia`; `Cp-potencia` if mDNS found it, from the `name: cp-potencia` in the recipe.
+  More → Devices, the Power node's card, **Onboard** it with this map (always reviewable). The card's title comes from its id: `Potencia` if you onboarded it by IP with Name `Potencia`; `Cp-potencia` if mDNS found it, from the `name: cp-potencia` in the recipe.
   Pass: the card stops being **New**, and Status → Outputs lists the outputs with a role, with the Name you gave them or, if it is empty, the role's: Light, Exhaust fan, Dehumidifier, Fan, Heater, Humidifier. An output with no role and no Name only shows while on or in manual: Salida 7 shows up in step 3, with the CO₂ valve.
 
   | Entity | Role |
@@ -113,7 +113,7 @@ Recipe: `Nodos/Potencia/potencia.yaml` (the Waveshare S3 variant, `Nodos/Potenci
     cylinder is closed at rest.
   - **Flow and hourly cap:** the flow is what the regulator's flow meter shows, at the working pressure
     (HARDWARE §6). With that flow you choose the hourly cap («CO2 tope por hora» (CO2 hourly cap), 120 s by default, from 1 to 3600 s, in
-    More → Configure → Devices, "Advanced" on the Power node's card): the calculation is in
+    More → Devices, "Advanced" on the Power node's card): the calculation is in
     15 · Cylinder, regulator and flow. Without the flow, the ppm per hour is
     unknown.
   - **Independent CO₂ alarm, with its own sensor, armed by whoever installs it:** it sounds even if the master and the Power node are down. It is wired in series with the valve relay: the alarm contact sits between CH7 and the valve, and it closes only when the alarm is powered and not tripped. With no power or tripped, it opens and the valve gets no voltage even if the master sends ON. The valve alone does not pass gas (it is NC). The Climate node's SCD does not count: it is the same sensor that doses, and its buzzer is driven by that same sensor. Alarm sensor: *(to be confirmed by whoever installs it)*.
@@ -146,9 +146,9 @@ Power off, connect and restart to detect I2C. Temperature/humidity together in t
 |---|---|---|---|
 | Climate sensor 1, 2 and 3 | `Nodos/Clima/clima.yaml` | ESP32 WROOM-32 | One entity per channel that has given a valid reading; no fake sensors. Each SHT and DHT shows its own values; BH1750 shows light if it is connected. With a CO₂ sensor: «CO2 clima_scd4x_62» (or its variant) gives ppm within a few seconds; «Alarma CO2» off. |
 | Irrigation | `Nodos/Riego/riego.yaml` | ESP32 WROOM | Pump and the zones, Zone 1 to Zone 6 (no water in the circuit, don't turn them on) |
-| Irrigation (solution tank) | `Nodos/Riego/riego.yaml` | ESP32 WROOM | Before testing: install the two floats and tick «Flotantes instalados» (Floats installed) in More → Configure → Devices, "Advanced" on the irrigation node's card (unticked, the factory setting, there is no lock and no alert). Test each one by wetting and drying it: the sensor in Devices and the node's log must follow the change. With CORTE dry, the pump doesn't start and isn't left pending, and the log says «bomba: trabada por tanque de solución vacío» ("pump: locked by empty solution tank") once; with BAJO (low) dry, «Tanque de riego bajo» ("irrigation tank low") turns on and irrigation runs. When CORTE is wet again it unlocks by itself. Cut cable = dry (fail-safe) |
+| Irrigation (solution tank) | `Nodos/Riego/riego.yaml` | ESP32 WROOM | Before testing: install the two floats and tick «Flotantes instalados» (Floats installed) in More → Devices, "Advanced" on the irrigation node's card (unticked, the factory setting, there is no lock and no alert). Test each one by wetting and drying it: the sensor in Devices and the node's log must follow the change. With CORTE dry, the pump doesn't start and isn't left pending, and the log says «bomba: trabada por tanque de solución vacío» ("pump: locked by empty solution tank") once; with BAJO (low) dry, «Tanque de riego bajo» ("irrigation tank low") turns on and irrigation runs. When CORTE is wet again it unlocks by itself. Cut cable = dry (fail-safe) |
 
-**In the master's web UI:** More → Configure → Devices. Pass: each node appears as a card labeled **New** and
+**In the master's web UI:** More → Devices. Pass: each node appears as a card labeled **New** and
 **Onboard**; the master finds them by itself via mDNS. With Devices empty, the screen says «Connect your node; it will
 show up here». While Devices is open the list looks again on its own, including when nodes are already onboarded; **Refresh list** looks right away. If one doesn't show up: «Add device», with
 Type **ESPHome**, IP and Name, and **Add**: the master tests that address and the card appears only if the device
@@ -166,7 +166,7 @@ DESARROLLO › Author's bench.
 
 ## 3. Onboarding in Devices
 
-In More → Configure → Devices, on each card, **Onboard**: Name, What it is, and for each entity its **Name** and its **Role**.
+In More → Devices, on each card, **Onboard**: Name, What it is, and for each entity its **Name** and its **Role**.
 Then **Onboard** (**Edit** → **Save device** if it is already onboarded). Proposed map, always reviewable. The Power node card is onboarded earlier, in 1.6b; here, the rest:
 
 | Device | Entity | Name | Role |
@@ -181,7 +181,7 @@ Then **Onboard** (**Edit** → **Save device** if it is already onboarded). Prop
 - The suffixes `temp`, `rh`, `co2` and `lux` are the ones the app understands. The temperature and humidity of
   the same place must share the same prefix.
 - **Virtual Climate sensor:** in Control › Climate, at the end, under "Virtual sensors", "Add virtual sensor", with **Average** of the points you want.
-- "Escalonar lámparas" and "Espera entre lámparas" are in More → Configure → Devices, "Advanced" → "Lámparas" on the Power node's card.
+- "Escalonar lámparas" and "Espera entre lámparas" are in More → Devices, "Advanced" → "Lámparas" on the Power node's card.
 - **Lámparas (CH1-CH4) goes with «Apagar si queda prendida sin dueño» (turn off if left on with no owner) unticked** (Devices → Edit on the Power node, below the Role of Lámparas). They are the power feed, with no role, and the master cannot recognize them by role or by the device type (`potencia`). With the tick, a restart with the lamps on and unowned would turn them off. All the other outputs have it ticked by default; the CO₂ valve and irrigation (pump and zones) do not show it, because they are turned off anyway. It is saved with the rest of the master's configuration (in the API it is `"apagar_sin_dueno"` in the link). Do it before the first restart with the lamps connected.
 - **CO₂ valve, after the sensor.** With the CO₂ Clima added and its reading in Status, on the Power node, **Configure outputs** → «CO₂ valve» on the CH where it is wired (CH7 by default). Without a sensor the option is disabled and leads to the Clima. The output shows the reading, the requested or confirmed channel and, if it will not open, why. An older node without «Puerto de la válvula CO2» shows a **Valvula CO2** row: the role goes there.
 - **Luces dim has the "Dimmable" box ticked** (Devices → Edit on the Power node, below Role, only with the Light role; it comes ticked by default). With the box ticked, the master sends it brightness: light at a shortcut's %, manual level and dim rules. Without the tick it only turns it on and off, and a rule's dim is treated as on (above 0 %) or off. In the API it is `"dimmable"` in the link; a Save without the field keeps the value. The schedule's ramp is set under Advanced → Lights → "Rampa luces" ("lights ramp") on the same card (5-3600 s, 60 by default); by hand or with a shortcut, a dimmable light takes 5 s from any level to any other.
@@ -200,12 +200,12 @@ here: see temperature and humidity, humidity, temperature, irrigation, CO₂ and
 
 | Case | How | Pass if |
 |---|---|---|
-| Each node appears | Go through More → Configure → Devices and Status (bottom bar) | no card is left at **New**; the readings and roles are those from step 3 |
+| Each node appears | Go through More → Devices and Status (bottom bar) | no card is left at **New**; the readings and roles are those from step 3 |
 | Each goal | The «Check that it works» of the walkthrough of each one you built | what each walkthrough says |
 | Manual command | Status → Outputs: on **Lámparas** (no role), fill in Minutes and tap **Turn on**; then **Turn off**. Empty Minutes = 30 min (on an air conditioner, **Cool** or **Heat**) | it turns on and off; you can see who sent it and when it expires |
 | Power node restart | OTA as in 1.3, now with loads | the lamps turn off for a few seconds and, if they were on, come back staggered (if they were off, they stay off; no hot start); the dehumidifier and the valve do what they did on the bench |
 | CO₂ paused | Status → "Estoy en la sala" ("I'm in the room"): fill in Minutes, tap **Pause**, and restart the master | the valve (role `co2_valvula`) stays inhibited after the restart too |
 | PC down | Restart the PC | the automation comes back by itself (task `Canopilot master`). If you set up the heartbeat, the external alert arrives (master README) |
-| Configuration downloaded | More → Configure → Settings → Backup: **Download backup** (`http://<master-ip>:8080/cp/api/backup`) | downloads a JSON with devices, phases, climates and rules. **It has credentials: keep it private** |
+| Configuration downloaded | More → System → Settings → Backup: **Download backup** (`http://<master-ip>:8080/cp/api/backup`) | downloads a JSON with devices, phases, climates and rules. **It has credentials: keep it private** |
 
 Zigbee is optional and comes separately, after this: Zigbee.

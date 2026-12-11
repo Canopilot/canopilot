@@ -68,14 +68,14 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
 
 - **Con la placa desenchufada**, conectá el sensor con cuatro cables Dupont, como dice
   [Armar el Clima](armar-el-clima.md). Nunca cables con la placa prendida.
-- Volvé a enchufarla. En el master, **Más → Configurar → Equipos**, aparece `cp-clima-…` como **Nuevo**: tocalo,
-  dale la sala y un nombre corto, por ejemplo `clima1`, y dalo de alta
+- Volvé a enchufarla. En el master, **Más → Equipos** (en la compu, el menú está a la izquierda), aparece
+  `cp-clima-…` como **Nuevo**: tocalo, dale la sala y un nombre corto, por ejemplo `clima1`, y tocá **Dar de alta**
   ([Armar el Clima › Alta](armar-el-clima.md#etapa-7--alta-en-canopilot)).
 - **Comprobá:** la temperatura y la humedad aparecen en **Estado**. Antes de confiar en la humedad, hacé la
   [prueba de la sal](../Nodos/Clima/README.md#calibrar-humedad-prueba-de-la-sal).
-- **Avisos por Telegram:** en **Ajustes → Avisos** pegás el token del bot que te da @BotFather, le escribís al bot,
+- **Avisos por Telegram:** en **Más → Sistema → Ajustes → Avisos** pegás el token del bot que te da @BotFather, le escribís al bot,
   tocás **Buscar el chat** y te llega un aviso de prueba ([13 · La web del master](../aprender/13-web-del-master.md)).
-- **Bajá un respaldo:** **Más → Configurar → Ajustes → Respaldo**, **Descargar respaldo**. Tiene tus claves:
+- **Bajá un respaldo:** **Más → Sistema → Ajustes → Respaldo**, **Descargar respaldo**. Tiene tus claves:
   guardalo privado.
 
 Con esto ya tenés la sala medida, con gráficos y avisos.

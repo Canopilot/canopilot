@@ -16,13 +16,15 @@ web manejando una sala simulada ([README › Probalo sin hardware](../README.md#
 ## Teoría mínima
 
 **Dónde está.** Con el master de PC, en `http://<ip-del-master>:8080`, desde el celular o cualquier PC de tu red
-([PUESTA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)). Abajo hay una barra: **Estado**,
-**Control**, **Gráficos** y **Más**. En **Más** están Fases, Equipos y Ajustes.
+([PUESTA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)). En el celular, abajo hay una barra:
+**Estado**, **Control**, **Gráficos** y **Más**. En **Más** están Riego, Cámara, Fases, Luces, Aire, Equipos y
+Ajustes; Reglas y Atajos son pestañas de **Control**. En la compu no hay botón **Más**: todo está en la columna de la
+izquierda.
 
 **Estado** es la portada de la sala: la fase, cada medición con su objetivo, las salidas con quién las maneja, los
 atajos como «Estoy en la sala» y los avisos activos.
 
-**Equipos** (Más → Configurar → Equipos) tiene una tarjeta por equipo. El master encuentra solos los nodos de tu red.
+**Equipos** (Más → Equipos) tiene una tarjeta por equipo. El master encuentra solos los nodos de tu red.
 Con Equipos vacío dice «Conectá tu nodo; va a aparecer acá» y vuelve a mirar sola mientras la pantalla está abierta.
 Si alguno no aparece, se suma por IP en **Agregar equipo** ([PUESTA §2](../docs/PUESTA-EN-MARCHA.md#2-grabar-los-otros-nodos)).
 

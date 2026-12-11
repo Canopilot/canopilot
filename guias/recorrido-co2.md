@@ -62,7 +62,7 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de CO₂ armado, 
 
 ## 5. Configurarlo en el master
 
-1. **Primero el sensor.** En Más → Configurar → Equipos, confirmá el Clima: su CO₂ aparece como un punto más, por
+1. **Primero el sensor.** En Más → Equipos, confirmá el Clima: su CO₂ aparece como un punto más, por
    ejemplo `clima1/scd4x_62/co2`. Tocá **Guardar equipo**. Sin un sensor de CO₂ en la sala, el master no deja asignar la válvula.
 2. En la Potencia, la entidad **Valvula CO2** (sale por CH7; se cambia con «Puerto de la válvula CO2») con **Rol** «Válvula de CO₂». **Guardar equipo**.
 3. En Control → Ambiente, **Agregar ambiente**: **Mira** CO₂, el **Objetivo** (el CO₂ usa sólo el de día), la **Banda**, la

@@ -50,11 +50,7 @@ Ninguno se probó con Canopilot, y no todos se consiguen en Argentina: son ejemp
 | **CO2Meter RAD-0102-6-HS2** ([producto](https://www.co2meter.com/products/co2-storage-safety-alarm)) | 3 relés SPDT de contacto seco, < 2 A a 30 V DC o 250 V AC ([producto](https://www.co2meter.com/products/co2-storage-safety-alarm)) | **No.** Los relés se activan cuando el CO₂ pasa el nivel ([manual](https://cdn.shopify.com/s/files/1/0019/5952/files/MAN-RAD-0102-6-Remote-CO2-Storage-Safety-3-Alarm-CO2Meter-Rev03.08.pdf)). Desenchufada, el contacto queda como en reposo. | No corta la válvula: no sirve acá. Niveles de fábrica: 5000 ppm promedio, 5000 ppm y 3 %. Se enclava al pasar el nivel alto y hay que resetearla. El sensor va a 12" (30 cm) del piso ([manual](https://cdn.shopify.com/s/files/1/0019/5952/files/MAN-RAD-0102-6-Remote-CO2-Storage-Safety-3-Alarm-CO2Meter-Rev03.08.pdf)). |
 | **Aerosphere** (monitor con su válvula de corte) ([válvula](https://aerospheremonitoring.com/products/aerosphere-supply-line-shut-off-solenoid)) | No da un contacto: maneja su propia válvula normal cerrada, que va a la salida del regulador. | **Cumple de otra forma.** La válvula está abierta sólo con el monitor alimentado y sin alarma ([instrucciones](https://cdn.shopify.com/s/files/1/0918/6462/9543/files/Aerosphere_CO2_Supply_Line_Shut_Off_Solenoid_Install_Instructions.pdf)). | Es una **segunda válvula** en la línea de gas, no un contacto en serie con CH7. Además cubre la válvula de Canopilot trabada abierta. Va con un monitor de la misma marca: confirmá cuál con el vendedor. |
 
-**Con una alarma de 30 V DC, la válvula tiene que ser de baja tensión.** En ese caso no uses CH7, que queda entre dos
-canales de 220 V: elegí un canal con el vecino sin cablear, por ejemplo CH12 con CH11 libre, ponele a esa salida
-«Válvula de CO₂» en **Más → Equipos** y rotulá ese borne
-([Armar el tablero › Distribución](armar-el-tablero.md#2-distribución-en-la-caja),
-[HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)). Donde abajo dice CH7, va ese canal.
+**El contacto tiene que aguantar la tensión de la válvula:** con uno de 30 V DC, la válvula es de baja tensión.
 
 ## Cómo se cablea
 

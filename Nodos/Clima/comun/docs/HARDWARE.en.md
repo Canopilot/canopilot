@@ -41,7 +41,7 @@ What each channel carries, with which contact and what it does without 5 V:
 Power node › What each output does. Which cable goes to which pin:
 Power node PINOUT. What the design decides:
 
-- **CH7, the CO₂ valve,** is in series with the CO₂ alarm contact (§4). Better as 220 V: between CH6 and CH8 there is no free channel that a low-voltage one needs.
+- **CH7, the CO₂ valve,** is in series with the CO₂ alarm contact (§4).
 - **The dim** goes by PWM at 500 Hz, with a 2N2222: its emitter joins the ESP32's GND with the drivers' `DIM−`. The dual MOSFET module "15A 400W" also works.
 
 Active-low trigger module: **without the JD-VCC jumper**, the module's VCC at 3.3 V and JD-VCC to the central 5 V. If it triggers high, `reles_invertidos: "false"`. Irrigation uses a 4- or 8-channel module of the same type, with the same wiring and `reles_invertidos: "true"`. If 220 V and low-voltage loads share the module, one channel is left unwired between them. With the floats installed and the solution tank empty, the node does not allow irrigation.

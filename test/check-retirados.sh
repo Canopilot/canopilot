@@ -101,3 +101,14 @@ if [ -n "$hits" ]; then
   exit 1
 fi
 echo "retirados: el Clima descubierto se llama clima1 en las claves"
+
+# La válvula de CO₂ va en CH7, en serie con el contacto de la alarma, sea de 220 V o de baja tensión: no se muda a
+# otro canal para dejar uno libre al lado.
+VALV='CH12 con CH11 libre|CH12 with CH11 free|canal libre que pide una de baja|free channel that a low-voltage'
+hits=$(git grep -n -E "$VALV" -- . ':!CHANGELOG*' ':!test/check-retirados.sh')
+if [ -n "$hits" ]; then
+  echo "$hits" | cut -c1-200
+  echo "retirados: $(echo "$hits" | wc -l) menciones de mudar la válvula de CO₂ fuera de CH7"
+  exit 1
+fi
+echo "retirados: la válvula de CO₂ queda en CH7"

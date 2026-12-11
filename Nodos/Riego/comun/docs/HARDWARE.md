@@ -46,8 +46,7 @@ Qué lleva cada canal, con qué contacto y qué hace sin 5 V:
 Potencia › Qué hace cada salida. Qué cable va a qué pin:
 PINOUT de la Potencia. Lo que decide el diseño:
 
-- **CH7, la válvula de CO₂,** va en serie con el contacto de la alarma de CO₂ (§4). Conviene de 220 V: entre CH6 y
-  CH8 no queda el canal libre que pide una de baja tensión.
+- **CH7, la válvula de CO₂,** va en serie con el contacto de la alarma de CO₂ (§4).
 - **El dim** va por PWM a 500 Hz, con un 2N2222: su emisor une el GND del ESP32 con el `DIM−` de los drivers. Sirve
   también el módulo MOSFET doble "15A 400W".
 

@@ -87,13 +87,6 @@ encima del módulo.
 ([PUESTA §1.7](../docs/PUESTA-EN-MARCHA.md)). Si el cable de la puerta corre al lado de los de 220 V, sumá los 100 nF
 ([README › La puerta](../Nodos/Potencia/README.md#la-puerta-switch-de-microondas)).
 
-**220 V y baja tensión en canales vecinos.** HARDWARE pide un canal sin cablear entre unas y otras
-([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)). Hoy todas las cargas de la Potencia son de 220 V,
-salvo quizás la válvula de CO₂ en CH7, que queda entre CH6 y CH8: conviene una válvula de 220 V. Con una de baja
-tensión (por ejemplo, si el contacto de la alarma es de 30 V DC), CH7 no cumple esa regla: elegí un canal con el
-vecino sin cablear, por ejemplo CH12 con CH11 libre. En **Más → Equipos**, tarjeta de la Potencia, ponele a esa
-salida «Válvula de CO₂» ([README › Salidas](../Nodos/Potencia/README.md#salidas-configurables)) y rotulá ese borne.
-
 **Por dónde entran los cables:** cada cable, por su prensacables
 ([Montaje en una sala húmeda](montaje-sala-humeda.md)). Los de baja tensión (5 V a los nodos, DIM y
 puerta) por un lado, y los de 220 V por otro: es un criterio de esta guía, para que no se crucen al abrir la caja.

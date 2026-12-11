@@ -92,7 +92,7 @@ Donde dice **Ajustes → Avisos** es **Más → Sistema → Ajustes → Avisos**
 | `Luces en manual` o `Luces fuera del horario` | Las luces están distintas de lo que pide el horario: a mano (volvé a automático) o por otra causa (atajo, regla). | Sin ajuste |
 | `Luces apagadas por …` | Un atajo las tiene apagadas; la frase dice cuál. | Control → Atajos |
 | `Luces en espera de hora confiable` o `Apagado de luces en …` | El master no tiene una hora confiable y no puede seguir el horario. Con «Apagado de luces en …» dice cuánto falta para que se apaguen; con la otra frase todavía no puede decirlo. Se arregla cuando el master recupera la hora. | Sin ajuste |
-| `Alimentación cortada · Vuelve al horario en …` o `Alimentación cortada (mantenimiento) · Tocá Reanudar` | Se cortó la alimentación de las lámparas para trabajar en la sala. **Reanudar** vuelve al horario. | Luces |
+| `Alimentación cortada · Vuelve al horario en …` o `Alimentación cortada (mantenimiento) · Tocá Reanudar` | Se cortaron las lámparas para trabajar en la sala. **Reanudar** vuelve al horario. | Luces |
 
 ## 6. Riego
 

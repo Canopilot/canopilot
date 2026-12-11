@@ -120,7 +120,7 @@ de la receta ya se come los rebotes del contacto.
 
 ## Qué pasa ante fallas
 
-- **Reinicio u OTA:** al iniciar precarga OFF según los contactos guardados y vuelve a escalonar **Lámparas** sólo si quedó encendida; el OTA cierra primero la válvula. Sin alimentación del relé, las cargas NC quedan conectadas.
+- **Reinicio u OTA:** al iniciar precarga OFF según los contactos guardados y deja **Lámparas** apagada hasta que el master la pide, y entonces vuelve escalonada; el OTA cierra primero la válvula. Sin alimentación del relé, las cargas NC quedan conectadas.
 - **Master caído:** CO₂ cierra al vencer su pulso; el respaldo maneja las salidas comunes, nunca el puerto reservado a la válvula.
 - **Transistor del dim o su cable abiertos de noche:** lámparas al 100 %. Lo corta la regla de fuga de luz del master
   (PUESTA-EN-MARCHA 1.7c).

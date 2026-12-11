@@ -11,8 +11,7 @@ Antes, [05 · Soldar](05-soldar.md). Es corta: lo justo para pasar del banco a l
 - **Para instalar, eso pasa a algo que no se suelte:** soldado en una placa perforada, o atornillado en un shield de
   borneras para el devkit.
 - **Los cables de la fuente se unen con conectores de palanca tipo Wago.** A cada nodo llegan +5 V y GND al pin
-  5V/VIN, con cable de cobre de 0,5 mm² por polo hasta 10 m (1 mm² al riego), y 1000 µF en el nodo
-  ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
+  5V/VIN; qué cable y qué capacitor van: [Qué comprar › Fuentes](../guias/que-comprar.md#fuentes).
 
 ## Teoría mínima
 
@@ -78,6 +77,12 @@ más entradas, seis pedazos cortos de cable de cobre de 0,5 mm² y el pelacables
    entre 5V/VIN y GND en el nodo, respetando la polaridad.
 5. Repetís la prueba de la guía de ese nodo, por ejemplo [Armar el Clima](../guias/armar-el-clima.md).
 
+## Si una prueba no da
+
+Cada etapa de una guía de armado termina con una prueba que se mide, y **si no da, no pasás a la siguiente.** Apagá y
+desenchufá, revisá la polaridad y cada cable contra el esquema del nodo, probá otro cable USB y, si sigue sin dar,
+abrí un issue con la foto de esa etapa ([CONTRIBUTING](../CONTRIBUTING.md)).
+
 ## Fotos a sacar
 
 | Qué | Qué tiene que verse |
@@ -101,7 +106,6 @@ más entradas, seis pedazos cortos de cable de cobre de 0,5 mm² y el pelacables
 
 ## Seguí en
 
-- [HARDWARE §3](../docs/HARDWARE.md#3-alimentación): la fuente, la sección del cable y el capacitor.
 - [Montaje en una sala húmeda](../guias/montaje-sala-humeda.md): cajas, prensacables y alivio de tracción.
 - [Herramientas](../guias/herramientas.md).
 - La guía de armado de cada nodo, desde [Guías](../guias/README.md).

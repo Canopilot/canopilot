@@ -8,7 +8,7 @@ Before that, [05 · Soldering](05-soldar.en.md). It is short: just what you need
 
 - **First you test everything with Dupont wires on a breadboard,** with the devkit over USB. If something is wrong, you change it in a second.
 - **To install it, that becomes something that will not come loose:** soldered to a perfboard, or screwed into a screw-terminal shield for the devkit.
-- **The power supply wires are joined with lever connectors, like Wago.** Each node gets +5 V and GND on the 5V/VIN pin, with 0.5 mm² copper cable per pole up to 10 m (1 mm² for irrigation), and 1000 µF in the node ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
+- **The power supply wires are joined with lever connectors, like Wago.** Each node gets +5 V and GND on the 5V/VIN pin; which cable and which capacitor to use: [What to buy › Power supplies](../guias/que-comprar.en.md#power-supplies).
 
 ## Core theory
 
@@ -59,6 +59,10 @@ AWG converted to mm², with the [AWG table](https://en.wikipedia.org/wiki/Americ
 4. The power supply: one Wago for +5 V and another for GND. From there to each node's terminal block, and the 1000 µF capacitor between 5V/VIN and GND at the node, respecting polarity.
 5. Repeat the test from that node's guide, for example [Assembling the Climate sensor](../guias/armar-el-clima.en.md).
 
+## If a test does not pass
+
+Each stage of an assembly guide ends with a test you measure, and **if it does not pass, you do not move on to the next one.** Switch off and unplug, check the polarity and every wire against the node's diagram, try another USB cable and, if it still does not pass, open an issue with that stage's photo ([CONTRIBUTING](../CONTRIBUTING.en.md)).
+
 ## Photos to take
 
 | What | What must be visible |
@@ -81,7 +85,6 @@ AWG converted to mm², with the [AWG table](https://en.wikipedia.org/wiki/Americ
 
 ## Where to go next
 
-- [HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply): the power supply, the cable size and the capacitor.
 - [Mounting in a humid room](../guias/montaje-sala-humeda.en.md): boxes, cable glands and strain relief.
 - [Tools](../guias/herramientas.en.md).
 - The assembly guide for each node, from [Guides](../guias/README.en.md).

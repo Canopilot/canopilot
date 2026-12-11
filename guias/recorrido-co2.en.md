@@ -63,9 +63,7 @@ The [site simulator](../web/index.html) has a CO₂ climate set up, with target 
 - The cylinder, the regulator and the hourly cap: [15 · Cylinder, regulator and flow](../aprender/15-garrafa-regulador-caudal.en.md).
 - The gas, in this order: cylinder › regulator › valve › hose to the room. How the NPT-thread valve joins the hose:
   [15 › Core theory](../aprender/15-garrafa-regulador-caudal.en.md#core-theory).
-- Flash the Climate sensor and the Power node from canopilot.com ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser));
-  without a browser, [with ESPHome](instalar.en.md#no-browser-flashing-with-esphome). Try the Climate sensor on the
-  bench with Dupont cables; for the room, solder, or use a screw-terminal shield or Wago type connectors ([Installing Canopilot §6](instalar.en.md#6-take-it-to-the-room)).
+- Flash the Climate sensor and the Power node ([Installing §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)).
 
 ## 5. Set it up on the master
 
@@ -79,21 +77,16 @@ The [site simulator](../web/index.html) has a CO₂ climate set up, with target 
    **Advanced**: Minimum pulse s, Maximum pulse s and Mixing wait s
    ([SISTEMA §5.4](../docs/SISTEMA.en.md#54-climate-and-co₂-controllers)). Leave the card's switch on
    (**Enable climate**) and tap **Save changes**.
-4. In More → Devices, in the Power node's card › **Edit device** › **Advanced**, «CO2 tope por hora»: the dose ceiling that does not depend on the sensor; factory default 120 s, adjustable from 1 to 3600 s
-   ([15](../aprender/15-garrafa-regulador-caudal.en.md)).
+4. In More → Devices, in the Power node's card › **Edit device** › **Advanced**, «CO2 tope por hora»: the dose ceiling that does not depend on the sensor, worked out from your flow rate
+   ([15 › Practice](../aprender/15-garrafa-regulador-caudal.en.md#practice-read-the-flow-rate-and-work-out-your-cap)).
 
 ## 6. Check that it works
 
-Before the cylinder, with the valve wired and **without gas**: in Status, turn the valve on by hand (ON: it asks how many seconds, leave 60 and tap **OK**; the node cuts it off by itself after 30 s) and measure with the
-multimeter at the valve's terminals (if it is 220 V, the electrician takes that measurement and you listen for the solenoid's click). Without
-an alarm, with ON there is voltage and the valve opens. If you have an alarm, the three tests
-([PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.en.md)):
-
-- Alarm plugged in and quiet: there is voltage and the valve opens. If it does not open, the test is not valid.
-- Alarm triggered, with its test button: no voltage, it does not open.
-- Alarm unplugged: no voltage, it does not open.
-
-If any of them does not give what it says, the cylinder stays disconnected. Only then connect the cylinder, open its
+Before the cylinder, with the valve wired and **without gas**: in Status, turn the valve on by hand (ON: it asks how
+many seconds, leave 60 and tap **OK**; the node cuts it off by itself after 30 s). Without an alarm, the valve opens:
+you hear the solenoid click. With an alarm, its three tests, in
+[The CO₂ alarm › How to test it](alarma-co2.en.md#how-to-test-it). If any one fails, the cylinder stays disconnected.
+Only then connect the cylinder, open its
 valve and watch a cycle: pulse, mixing wait and the reading going up.
 
 ## 7. If it does not work
@@ -107,5 +100,5 @@ valve and watch a cycle: pulse, mixing wait and the reading going up.
 
 ## Keep reading
 
-- [The independent CO₂ alarm](alarma-co2.en.md).
+- [How do I run the lights?](recorrido-luces.en.md): the next walkthrough.
 - [All the walkthroughs](README.en.md#what-do-you-want-to-achieve).

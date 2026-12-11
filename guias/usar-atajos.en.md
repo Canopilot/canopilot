@@ -86,5 +86,4 @@ The shortcut needs a valid time on the master to start.
 ## Keep reading
 
 - [Using the master, screen by screen](usar-el-master.en.md).
-- [Building the panel](armar-el-tablero.en.md).
 - [All the walkthroughs](README.en.md#what-do-you-want-to-achieve).

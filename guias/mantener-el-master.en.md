@@ -62,13 +62,9 @@ WROOM devkit releases the relays for a few seconds while it is flashed ([What Ca
 ## Move the master to another PC
 
 There is one master per room: the old one comes out before you restore on the new one. While there is no master, the
-nodes keep doing what they were doing ([SISTEMA §5.8](../docs/SISTEMA.en.md#58-when-the-master-is-missing)).
+nodes keep doing what they were doing ([What happens if the power or WiFi goes out?](cortes-de-luz-y-wifi.en.md#1-what-each-thing-does)).
 
-1. **On the old PC, download the backup:** **More → System → Settings → Backup → Download backup**.
-   - It carries the devices, the phases, the climates, the rules, the room and the settings, with the Telegram token and
-     the web password.
-   - It does not carry the chart data or the Status Notes.
-   - It has your passwords: keep it private and take it to the new PC.
+1. **On the old PC, download the backup** ([Download a backup](#download-a-backup)) and take it to the new PC.
 2. **On the new PC, install the master** ([Installing Canopilot §2](instalar.en.md#2-install-the-master-on-the-pc)). It
    opens on Status, with no devices yet.
 3. **Take out the old master:** [Uninstall the master](#uninstall-the-master), without deleting its folder yet.
@@ -100,6 +96,16 @@ nodes keep doing what they were doing ([SISTEMA §5.8](../docs/SISTEMA.en.md#58-
 - **Raspberry Pi or Linux:** in the package folder, `sudo ./instalar.sh --desinstalar`. It removes the service and the
   program, and leaves the config and the data in `/var/lib/canopilot` and in the `--datos` folder. It does not remove
   Tailscale.
+
+## Download a backup
+
+**More → System → Settings → Backup → Download backup.** Download one when you finish setting up and another every time
+you change something big.
+
+- It carries the devices, the phases, the climates, the rules, the room and the settings, with the Telegram token and
+  the web password.
+- It does not carry the chart data or the Status Notes.
+- **It has your passwords: keep it private.**
 
 ## Restore a backup
 

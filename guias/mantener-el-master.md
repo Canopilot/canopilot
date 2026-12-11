@@ -62,13 +62,9 @@ WROOM suelta los relés unos segundos al grabarse ([Qué no hace Canopilot](que-
 ## Mover el master a otra PC
 
 Hay un master por sala: el viejo se saca antes de restaurar en el nuevo. Mientras no hay master, los nodos repiten lo
-que venían haciendo ([SISTEMA §5.8](../docs/SISTEMA.md#58-cuando-falta-el-master)).
+que venían haciendo ([¿Qué pasa si se corta la luz o la WiFi?](cortes-de-luz-y-wifi.md#1-qué-hace-cada-cosa)).
 
-1. **En la PC vieja, bajá el respaldo:** **Más → Sistema → Ajustes → Respaldo → Descargar respaldo**.
-   - Lleva los equipos, las fases, los ambientes, las reglas, la sala y los ajustes, con el token de Telegram y la clave
-     de la web.
-   - No lleva los datos de los gráficos ni las Notas de Estado.
-   - Tiene las claves: guardalo privado y pasalo a la PC nueva.
+1. **En la PC vieja, bajá el respaldo** ([Bajar un respaldo](#bajar-un-respaldo)) y pasalo a la PC nueva.
 2. **En la PC nueva, instalá el master** ([Instalar Canopilot §2](instalar.md#2-instalá-el-master-en-la-pc)). Abre en
    Estado, todavía sin equipos.
 3. **Sacá el master viejo:** [Desinstalar el master](#desinstalar-el-master), sin borrar su carpeta todavía.
@@ -100,6 +96,16 @@ que venían haciendo ([SISTEMA §5.8](../docs/SISTEMA.md#58-cuando-falta-el-mast
   del instalador y todavía no se probaron de punta a punta.
 - **Raspberry Pi o Linux:** en la carpeta del paquete, `sudo ./instalar.sh --desinstalar`. Saca el servicio y el
   programa, y deja la config y los datos en `/var/lib/canopilot` y en la carpeta de `--datos`. No saca Tailscale.
+
+## Bajar un respaldo
+
+**Más → Sistema → Ajustes → Respaldo → Descargar respaldo.** Bajá uno al terminar de configurar y otro cada vez que
+cambies algo grande.
+
+- Lleva los equipos, las fases, los ambientes, las reglas, la sala y los ajustes, con el token de Telegram y la clave
+  de la web.
+- No lleva los datos de los gráficos ni las Notas de Estado.
+- **Tiene las claves: guardalo privado.**
 
 ## Restaurar un respaldo
 

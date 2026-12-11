@@ -92,5 +92,6 @@ Para ver después qué hizo cada regla y por qué:
 
 ## Seguí en
 
+- [¿Cómo freno todo cuando entro a la sala?](usar-atajos.md): un botón en Estado que apaga lo que elijas.
 - [Usar el master, pantalla por pantalla](usar-el-master.md).
 - [Todos los recorridos](README.md#qué-querés-lograr).

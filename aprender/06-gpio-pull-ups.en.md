@@ -32,13 +32,13 @@ A **GPIO** is a pin that the program uses as an output or as an input.
 **Make the fault visible.** The pull-up is chosen so that a cut cable reads on the safe side:
 
 - the door, cut, reads **open**;
-- a cut float reads **dry** ([PUESTA-EN-MARCHA §2](../docs/PUESTA-EN-MARCHA.en.md)).
+- a cut float reads **dry** ([PUESTA-EN-MARCHA §2](../docs/PUESTA-EN-MARCHA.en.md#2-flash-the-other-nodes)).
 
 **Strapping pins** are read at boot, and they decide how the chip starts. That is why they have their own factory pulls ([ESP32 datasheet, table 3-1](https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf)). If you connect something to them, it can change the boot.
 
 ## Practice: read the door with the multimeter
 
-**You need:** the Power node on the bench, with the door wired and the 1 kΩ in place ([PUESTA-EN-MARCHA §1.5b](../docs/PUESTA-EN-MARCHA.en.md)), and the multimeter on DC voltage.
+**You need:** the Power node on the bench, with the door wired and the 1 kΩ in place ([PUESTA-EN-MARCHA §1.5b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)), and the multimeter on DC voltage.
 
 **Without the Power node** (if you start with a Climate sensor): the devkit over USB, a breadboard, a 10 kΩ resistor from 3V3 to a free row and a Dupont from that row that you can touch to GND. It is the same door: the loose Dupont is «open», and on GND it is «closed». Measure on the row instead of GPIO35; step 4 does not apply.
 
@@ -53,7 +53,7 @@ A **GPIO** is a pin that the program uses as an output or as an input.
 
 - **Step 2:** the same as in step 1. The pull-up takes the pin to 3.3 V.
 - **Step 3:** almost 0 V, always below 0.8 V, which is the maximum the ESP32 reads as low ([03](03-5v-y-3v3.en.md)).
-- **Step 4:** «open» and «closed», as on the door. If it reads the other way round, the switch is NC: follow [PUESTA-EN-MARCHA §1.5b](../docs/PUESTA-EN-MARCHA.en.md).
+- **Step 4:** «open» and «closed», as on the door. If it reads the other way round, the switch is NC: follow [PUESTA-EN-MARCHA §1.5b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads).
 
 ## Common mistakes
 
@@ -67,10 +67,6 @@ A **GPIO** is a pin that the program uses as an output or as an input.
 
 ## Keep reading
 
-- [Power node › The door](../Nodos/Potencia/README.en.md#the-door-microwave-switch): why NO, why 1 kΩ.
-- [Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md): floats.
-- [Climate sensor PINOUT › I²C](../Nodos/Clima/PINOUT.en.md#i²c--all-sensors-at-3v3): the bus pull-ups.
-- [HARDWARE §1](../docs/HARDWARE.en.md#1-hardware-decisions): GPIO12 and boot.
 - [07 · Relays](07-reles.en.md).
 - [08 · Buses](08-buses.en.md).
 - [All lessons](README.en.md).

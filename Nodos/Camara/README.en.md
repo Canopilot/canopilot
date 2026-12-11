@@ -6,8 +6,8 @@
 [Building the Camera](../../guias/armar-la-camara.en.md).
 
 **What you need:** one of the boards under [Board](#board) (with the AI-Thinker, also the ESP32-CAM-MB base to
-flash it), a 1000 µF capacitor, the 5 V cable and a box with the lens clear. Also, the master;
-what to look for in each part, in [What to buy](../../guias/que-comprar.en.md).
+flash it), a 1000 µF capacitor, the 5 V cable and a box with the lens clear. Also, a master that supports it
+([which](#which-master-supports-it)); what to look for in each part, in [What to buy](../../guias/que-comprar.en.md).
 
 ESP32 board with a camera to watch the plant. It only delivers one JPEG photo per request: there is no video, timelapse or memory card, and **it does not talk to the master** (no `cp_node`): the master is the one that asks it for photos, on request or on a schedule (up to 48 a day, `components/cp_core/camera.h`). The camera pins are fixed by each board: there is no wiring beyond power.
 
@@ -33,9 +33,17 @@ The pins come from the examples in the ESPHome documentation (`esp32_camera` com
 
 The boards come with an OV2640 or OV3660 sensor (the Timer Camera X and the newer XIAOs, OV3660). The recipe does not name the sensor: the component detects it.
 
+## Which master supports it
+
+The master on a **Windows PC** or a **Raspberry Pi** (Linux): it is the same program
+([Building the master](../../guias/armar-el-master.en.md)); the Pi hasn't been tested yet. The **ESP32-S3** master doesn't
+support cameras and doesn't show the Camera entry.
+
 ## What it does
 
-Captures and scheduling are implemented in the **PC master**. The ESP32 master keeps the Camera route with an explanation that this capability is unavailable. On the PC master, adding a camera tests the JPEG before saving; a format error or timeout lets you correct and retry without adding a card. The current transport uses HTTP at `/`, without HTTPS, RTSP or custom paths.
+The master takes the captures and runs their schedule. When you add a camera it tests the JPEG before saving it: on a
+format error or timeout you correct and retry, without leaving a card behind. The transport is HTTP at `/`, without
+HTTPS, RTSP or custom paths.
 
 `GET http://<node-ip>:8080/` returns a JPEG (UXGA, 1600×1200, quality 10). Outside a request, the camera takes no photos (`idle_framerate: 0`).
 
@@ -49,8 +57,8 @@ Coverage with an A° diagonal lens and a 4:3 frame: at a distance `h` from the l
 
 A board with USB can also be powered through it, with a 5 V charger.
 
-Like the other nodes: copper cable of 0.5 mm² per pole up to 10 m and 1000 µF between 5V and GND on the board
-([HARDWARE §3](../../docs/HARDWARE.en.md#3-power-supply)).
+Power as on the other nodes, with 1000 µF between 5V and GND on the board: cable and supply in
+[What to buy › Power supplies](../../guias/que-comprar.en.md#power-supplies).
 
 Flash and LEDs: the recipe does not use them.
 

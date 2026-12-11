@@ -44,11 +44,11 @@ Without this, the test does not start.
   that alerts through Telegram ([master on PC](../recipes/master/README.en.md#no-esp32-the-master-on-a-windows-pc)).
   The supervisor calls it once a minute while the master answers. Without it, nobody is told that the master, the PC,
   the power or the network went down (F7, F8): when it comes back, the master sends nothing.
-- [ ] **Telegram works:** the «Sensor desconectado» check in [PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.en.md) got the alert
+- [ ] **Telegram works:** the «Sensor desconectado» check in [PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.en.md#4-first-checks) got the alert
   through.
 - [ ] **The default alerts,** noted in the logbook: no signal at 5 min ([ARQUITECTURA](ARQUITECTURA.en.md)), no reading at
   10 min ([SISTEMA §5.10](SISTEMA.en.md)), and the temperature limits you set.
-- [ ] **The configuration backup downloaded** and kept in private ([PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.en.md)).
+- [ ] **The configuration backup downloaded** and kept in private ([PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.en.md#4-first-checks)).
 - [ ] **The test folder set up** (§4), and `tools/informe_prueba.py` run once on the CSV files there are, without
   errors.
 - [ ] **In the logbook, the installation:**
@@ -146,7 +146,7 @@ counts is the CSV.
   - **When it returns:**
     - the node starts;
     - the lamps that were on come back one at a time, 60 s apart (~3 min), and stay dark until the day order
-      ([PUESTA-EN-MARCHA §1.2 and §1.3](PUESTA-EN-MARCHA.en.md));
+      ([PUESTA-EN-MARCHA §1.2 and §1.3](PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads));
     - the master reasserts its own.
 - **Why at night:** in the dark, the dim is already at 0, and the failure does not cut light to the plants.
 - **In the report:** the no-signal alert. If in that time the master sent an order to some output, it shows up as an
@@ -200,7 +200,7 @@ counts is the CSV.
   sensor).
 - **F5b, 15 min:**
   - It passes all the thresholds.
-  - After 10 min without WiFi, each node raises its own rescue network (AP) ([PUESTA-EN-MARCHA §2](PUESTA-EN-MARCHA.en.md)).
+  - After 10 min without WiFi, each node raises its own rescue network (AP) ([PUESTA-EN-MARCHA §2](PUESTA-EN-MARCHA.en.md#2-flash-the-other-nodes)).
   - When the router comes back, the AP should turn off and the node should reconnect. According to the code, that is
     not verified on hardware: this test verifies it.
   - If the AP already came up once in that boot, a later cut does not raise it again.
@@ -223,7 +223,7 @@ counts is the CSV.
 
 - **What it must do:**
   - While the PC is down, the nodes enter backup at 180 s, and the valve stays closed.
-  - When the PC starts, the master comes back by itself ([PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.en.md)).
+  - When the PC starts, the master comes back by itself ([PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.en.md#4-first-checks)).
   - The nodes leave backup, and the master reasserts its own.
 - **The one that alerts is the outside check** (`latido.txt`, §0): when the master comes back, it sends nothing through
   Telegram.
@@ -242,7 +242,7 @@ counts is the CSV.
 
 #### F9 · No internet, with the network up (optional)
 
-- **What it must do:** keep controlling as usual. The nodes' time comes from the master ([PUESTA-EN-MARCHA §0](PUESTA-EN-MARCHA.en.md)),
+- **What it must do:** keep controlling as usual. The nodes' time comes from the master ([PUESTA-EN-MARCHA §0](PUESTA-EN-MARCHA.en.md#0-once-before-you-start)),
   so nothing is lost. Only Telegram loses its way out: the master goes to the internet only for that
   ([SISTEMA §5.10](SISTEMA.en.md)).
 - **In the report:** no `gap` and no starts. The alerts that did not go out are retried for about 8 min and a half, and
@@ -252,7 +252,7 @@ counts is the CSV.
 
 - **What it must do:**
   - With CORTE dry, the irrigation pump does not start.
-  - At 60 s, the alert «Riego trabado por tanque vacío» ([PUESTA-EN-MARCHA §3](PUESTA-EN-MARCHA.en.md)).
+  - At 60 s, the alert «Riego trabado por tanque vacío» ([PUESTA-EN-MARCHA §3](PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices)).
   - When the float returns to the water, it unlocks by itself ([Irrigation › Floats](../Nodos/Riego/README.en.md#nutrient-solution-tank-float-switches)).
 - **When:** away from a scheduled irrigation.
 - **In the report:** the alert, and its close when it returns.
@@ -277,9 +277,9 @@ No Canopilot sensor detects these failures. The daily physical round (§4) cover
 | A welded relay | The order changes, but the contact does not | By the effect | Only for CO₂: the guard sees it rise with the valve closed ([SISTEMA §5.4](SISTEMA.en.md)) |
 | A Climate sensor's cooler stopped | It has no tachometer | That Climate sensor reads 1-2 °C higher than the others ([Climate sensor](../Nodos/Clima/README.en.md#what-happens-on-failures)) | The round: check that they spin |
 | A CO₂ sensor that reads low but still moves | It cannot be told apart from a healthy one ([SISTEMA §5.4](SISTEMA.en.md)) | — | The independent alarm |
-| The dim open at night | The lamps stay at 100 % | Light at night | The light-leak rule ([PUESTA-EN-MARCHA §1.7c](PUESTA-EN-MARCHA.en.md)) |
+| The dim open at night | The lamps stay at 100 % | Light at night | The light-leak rule ([PUESTA-EN-MARCHA §1.7c](PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)) |
 | A burnt-out lamp | The relay does not measure | Fewer lux on the BH1750 | The round |
-| An irrigation valve stuck, or a dripper clogged | Without a flow sensor, it is not measured ([PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.en.md)) | Dry substrate, plants | The round |
+| An irrigation valve stuck, or a dripper clogged | Without a flow sensor, it is not measured ([PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.en.md#4-first-checks)) | Dry substrate, plants | The round |
 | A water leak | There is no sensor | Water on the floor | The round |
 
 **Optional, to see the limit:** turn off the dehumidifier from its panel for 1 h, during the day.

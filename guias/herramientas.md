@@ -11,7 +11,7 @@ qué mirar al comprar.
 |---|---|---|
 | **Cable USB de datos** | El primer grabado de cada nodo. | Hay cables que sólo cargan y no pasan datos: son la causa más común de que la compu no vea la placa. Si tiene el mismo conector que tu celu, probalo con el celu: si la compu ve sus fotos, pasa datos. |
 | **Cables Dupont** | Unir el sensor a la placa sin soldar ([Instalar Canopilot §4](instalar.md#4-conectá-el-sensor-y-dalo-de-alta-en-el-master)). | Un kit de los tres tipos: macho-macho, macho-hembra y hembra-hembra (suelen venir 40 de cada uno). El sensor va directo a la placa con hembra-hembra. |
-| **Protoboard** | Sumar el capacitor y las resistencias del [Clima](armar-el-clima.md) sin soldar. | — |
+| **Protoboard** | Sumar el capacitor y las resistencias del [Clima](armar-el-clima.md) sin soldar. | Una común: no queda en la sala. |
 
 Nada más: en la mesa no se suelda ni se mide.
 
@@ -40,7 +40,7 @@ Antes, [00 · Seguridad](../aprender/00-seguridad.md). Si nunca cableaste 220 V,
 |---|---|---|
 | **Destornilladores chicos** | Las borneras de los módulos de relés y de la fuente. | Para la caja de 220 V, mejor aislados según IEC 60900: llevan el doble triángulo con «1000 V». Igual se trabaja **con las térmicas bajas** ([00 · Seguridad](../aprender/00-seguridad.md)). |
 | **Buscapolo** | Encontrar la fase: las fichas argentinas no la fijan ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)). | El buscapolo es un destornillador con una lucecita: prende cuando la punta toca la fase. |
-| **Cables puente** | Puente de un IN a GND del módulo de relés ([PUESTA §1.0b](../docs/PUESTA-EN-MARCHA.md)). | Con cocodrilos o Dupont. |
+| **Cables puente** | Puente de un IN a GND del módulo de relés ([PUESTA §1.0b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)). | Con cocodrilos o Dupont. |
 | **Velador o lámpara común** | Probar la caja de 220 V antes de conectar el deshumidificador ([HARDWARE §6](../docs/HARDWARE.md#6-lo-que-decide-quien-lo-instala-antes-de-energizar)), y encontrar la térmica de la sala. | — |
 
 ## Útiles

@@ -42,7 +42,7 @@ limpio el contacto de plata del switch y aguantan un cable largo. Con un reed (u
 **Que la falla quede a la vista.** El pull-up se elige para que un cable cortado se lea del lado seguro:
 
 - la puerta, cortada, se lee **abierta**;
-- un flotante cortado, **seco** ([PUESTA-EN-MARCHA §2](../docs/PUESTA-EN-MARCHA.md)).
+- un flotante cortado, **seco** ([PUESTA-EN-MARCHA §2](../docs/PUESTA-EN-MARCHA.md#2-grabar-los-otros-nodos)).
 
 **Los pines de strap** se leen al arrancar y deciden cómo arranca el chip. Por eso tienen sus propios pulls de
 fábrica ([hoja del ESP32, tabla 3-1](https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf)).
@@ -51,7 +51,7 @@ Si les colgás algo, puede cambiar el arranque.
 ## Práctica: leé la puerta con el multímetro
 
 **Necesitás:** la Potencia en el banco, con la puerta cableada y el 1 kΩ puesto
-([PUESTA-EN-MARCHA §1.5b](../docs/PUESTA-EN-MARCHA.md)), y el multímetro en tensión continua.
+([PUESTA-EN-MARCHA §1.5b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)), y el multímetro en tensión continua.
 
 **Sin la Potencia** (si empezás por un Clima): el devkit por USB, una protoboard, una resistencia de 10 kΩ de 3V3 a
 una fila libre y un Dupont de esa fila que puedas apoyar en GND. Es la misma puerta: el Dupont suelto es «abierta» y
@@ -69,7 +69,7 @@ apoyado en GND, «cerrada». Medí en la fila en vez de GPIO35; el paso 4 no va.
 - **Paso 2:** lo mismo que en el paso 1. El pull-up lleva el pin a 3,3 V.
 - **Paso 3:** casi 0 V, siempre por debajo de 0,8 V, que es el máximo que el ESP32 lee como bajo ([03](03-5v-y-3v3.md)).
 - **Paso 4:** «abierta» y «cerrada», como en la puerta. Si se lee al revés, el switch es NC: seguí
-  [PUESTA-EN-MARCHA §1.5b](../docs/PUESTA-EN-MARCHA.md).
+  [PUESTA-EN-MARCHA §1.5b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas).
 
 ## Errores típicos
 
@@ -86,10 +86,6 @@ apoyado en GND, «cerrada». Medí en la fila en vez de GPIO35; el paso 4 no va.
 
 ## Seguí en
 
-- [Potencia › La puerta](../Nodos/Potencia/README.md#la-puerta-switch-de-microondas): por qué NO, por qué 1 kΩ.
-- [PINOUT de Riego](../Nodos/Riego/PINOUT.md): flotantes.
-- [PINOUT de Clima › I²C](../Nodos/Clima/PINOUT.md#i²c--todos-los-sensores-a-3v3): pull-ups del bus.
-- [HARDWARE §1](../docs/HARDWARE.md#1-decisiones-de-hardware): GPIO12 y el arranque.
 - [07 · Relés](07-reles.md).
 - [08 · Buses](08-buses.md).
 - [Todas las lecciones](README.md).

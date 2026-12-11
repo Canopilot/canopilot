@@ -74,17 +74,17 @@ independiente**: es lo único que corta la válvula si falla el software o se pe
 - **Abrir la caja de la Potencia con el ESP32 apagado y creer que no hay 220 V.** Con las térmicas arriba, los
   bornes tienen tensión aunque la placa esté desenchufada.
 - **Usar el sensor de CO₂ del Clima como alarma.** Es el mismo que dosifica: no cuenta
-  ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md)).
+  ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)).
 - **Tener la garrafa conectada mientras probás.** Va desconectada hasta cumplir §1.8.
 - **Dejar pelos de cable sueltos.** El DIM (el cable que les baja la intensidad a las lámparas) y la puerta son baja tensión, pero en la bornera quedan al lado
-  de los bornes de 220 V ([PUESTA-EN-MARCHA §1.7](../docs/PUESTA-EN-MARCHA.md)).
+  de los bornes de 220 V ([PUESTA-EN-MARCHA §1.7](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)).
 - **Dejar la caja abierta o sin prensacables en una sala húmeda.** Caja cerrada, prensacables, continuidad de tierra
   y fusible antes de energizar ([HARDWARE §6](../docs/HARDWARE.md#6-lo-que-decide-quien-lo-instala-antes-de-energizar)). Más sobre el prensacables, en el [glosario](glosario.md); cómo se monta, en [Montaje en una sala húmeda](../guias/montaje-sala-humeda.md).
 
 ## Seguí en
 
 - [README › Seguridad](../README.md#seguridad) y [SECURITY.md](../SECURITY.md): qué cubre el software y qué no.
-- [PUESTA-EN-MARCHA §1.7 y §1.8](../docs/PUESTA-EN-MARCHA.md): cablear las cargas y lo que tiene que estar antes de
+- [PUESTA-EN-MARCHA §1.7 y §1.8](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas): cablear las cargas y lo que tiene que estar antes de
   la garrafa.
 - [HARDWARE §5 y §6](../docs/HARDWARE.md): trampas y lo que decide quien lo instala.
 - [La alarma de CO₂ independiente](../guias/alarma-co2.md).

@@ -14,7 +14,7 @@ Esta lección junta las anteriores: casi toda falla se separa con un multímetro
   ([SISTEMA §5.10](../docs/SISTEMA.md)).
 - **La web de cada nodo** (`web.html`) tiene una vista de Problemas.
 - **`tools/bringup.ps1 -Nodo <IP>`** revisa un nodo contra el master después de grabarlo
-  ([PUESTA-EN-MARCHA §2](../docs/PUESTA-EN-MARCHA.md)).
+  ([PUESTA-EN-MARCHA §2](../docs/PUESTA-EN-MARCHA.md#2-grabar-los-otros-nodos)).
 
 ## Teoría mínima
 
@@ -59,7 +59,7 @@ La prueba más chica es mirar si el cooler gira. Después, compararlo contra los
 - **A los ~15 s:** el nodo publica `NA` en ese sensor; el resto sigue
   ([Clima](../Nodos/Clima/README.md#qué-pasa-ante-fallas)).
 - **A los 180 s:** en el master, la lectura vence: «—» y «Sin lectura»
-  ([PUESTA-EN-MARCHA §4](../docs/PUESTA-EN-MARCHA.md)).
+  ([PUESTA-EN-MARCHA §4](../docs/PUESTA-EN-MARCHA.md#4-primeras-comprobaciones)).
 - **A los 10 min:** llega el aviso «Sin lectura de … hace 10 min» ([SISTEMA §5.10](../docs/SISTEMA.md)).
 - **Al reconectar,** vuelve la lectura en el mismo lugar de la web y el aviso se cierra solo
   ([Clima](../Nodos/Clima/README.md#qué-pasa-ante-fallas), [SISTEMA §5.10](../docs/SISTEMA.md)).
@@ -79,8 +79,6 @@ Si algo no coincidió con lo que escribiste, ahí hay algo para aprender: o del 
 
 ## Seguí en
 
-- «Qué pasa ante fallas» en el README de cada nodo.
-- [SISTEMA §5.10](../docs/SISTEMA.md): qué avisa el master y cuándo.
-- [PUESTA-EN-MARCHA §4](../docs/PUESTA-EN-MARCHA.md): las primeras comprobaciones.
+- [Avisos: qué significa cada uno y qué hacer](../guias/avisos.md).
 - [Checklist de puesta en marcha](../guias/checklist-puesta-en-marcha.md).
 - [Todas las lecciones](README.md).

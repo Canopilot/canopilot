@@ -148,35 +148,50 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 
 Van en las salidas libres de la Potencia: en la 8DI-8RO, CH3 a CH6 y CH8 (CH8 es NC); en la Relay-6CH, CH3 a CH5; con
 el devkit WROOM, CH5, CH6, CH8 y CH9 a CH12. CH3 y CH4 quedan libres si no los sumás a Lámparas. En Equipos les
-asignás el equipo y su rol; varias
-salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
+asignás el equipo y su Función; varias salidas con la misma Función se prenden juntas
+([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
+
+**Un reparto de ejemplo.** Las guías dicen «una salida libre» y vuelven a esta tabla. La Salida N de la web es el CHN.
+
+| Equipo | 8DI-8RO | Relay-6CH | Devkit WROOM |
+|---|---|---|---|
+| Calefactor | CH3 | CH3 | CH9 |
+| Humidificador | CH4 | CH4 | CH10 |
+| Extractor | CH5 | CH5 | CH5 |
+| Deshumidificador | CH6 | — | CH6 |
+
+La Relay-6CH deja tres salidas libres (CH6 es la válvula de CO₂): de estos cuatro equipos, elegí tres.
+
+Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin gastar una salida
+([Enchufes WiFi: Shelly y Tasmota](enchufes-wifi.md)).
 
 ### Deshumidificador
 
-- **Para qué:** baja la humedad. En el ejemplo, en la Salida 6 (en la Relay-6CH, otra: la 6 es la válvula de CO₂).
+- **Para qué:** baja la humedad.
 - **Qué buscar:** que **vuelva a arrancar solo** cuando vuelve la tensión. Si queda apagado, la salida no lo puede
-  manejar ([PUESTA-EN-MARCHA §1.6](../docs/PUESTA-EN-MARCHA.md)). Es un compresor: de fábrica, 5 min prendido y 5 min
-  apagado como mínimo.
-- **Se reemplaza con:** dos deshumidificadores en dos salidas con el mismo rol.
+  manejar ([PUESTA-EN-MARCHA §1.6](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)).
+- **Mínimos del compresor:** a un compresor no le sirve arrancar seguido; mirá qué pide el manual de tu equipo.
+  Canopilot impone los suyos: de fábrica, la salida lo deja 5 min prendido y 5 min apagado como mínimo, y la web del
+  master no deja bajar el apagado de 3 min (180 s). Si tu equipo pide más, subilo en Más → Equipos, en el
+  **Avanzado** de la Potencia, en la sección de esa salida: **Mínimo apagado**.
+- **Se reemplaza con:** dos deshumidificadores en dos salidas con la misma Función.
 
 ### Humidificador
 
-- **Para qué:** sube la humedad cuando baja. En el ejemplo, en una salida libre (la Salida 4 en las Waveshare, la
-  Salida 10 en el devkit WROOM).
+- **Para qué:** sube la humedad cuando baja.
 - **Qué buscar:** que su corriente entre en el relé.
 - **Se reemplaza con:** nada: es opcional. Sin él, el control de humedad sólo la baja.
 
 ### Calefactor
 
-- **Para qué:** sube la temperatura. En el ejemplo, en una salida libre (la Salida 3 en las Waveshare, la Salida 9 en
-  el devkit WROOM). Como criterio, elegí NA (normal abierto; en la placa dice NO) para que sin 5 V se apague.
+- **Para qué:** sube la temperatura. Como criterio, elegí NA (normal abierto; en la placa dice NO) para que sin 5 V se apague.
 - **Qué buscar:** que su corriente entre en el relé y que tenga **su propio termostato o corte térmico**
   ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
 - **Se reemplaza con:** uno más grande, con un contactor.
 
 ### Extractor
 
-- **Para qué:** saca el aire de la sala. En el ejemplo, en una salida libre (por ejemplo, la Salida 5).
+- **Para qué:** saca el aire de la sala.
 - **Qué buscar:** que su corriente entre en el relé.
 - **Se reemplaza con:** uno más grande, con un contactor.
 
@@ -204,8 +219,8 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 - **Para qué:** la luz de la sala, con el horario de la fase. CH1 a CH4, una lámpara por canal; en las Waveshare, CH1
   y CH2 de fábrica, y CH3 y CH4 se suman ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
 - **Qué buscar:** que la corriente de cada una entre en su relé; si no, un contactor. Para regular el brillo, drivers
-  que acepten PWM por su entrada DIM. Con el DIM abierto, las 4 lámparas tiran ~18 A: la térmica la decide quien
-  instala ([HARDWARE §6](../docs/HARDWARE.md#6-lo-que-decide-quien-lo-instala-antes-de-energizar)).
+  que acepten PWM por su entrada DIM. Con el DIM abierto, las lámparas van al 100 %: la térmica la decide quien
+  instala ([Qué pedirle al electricista](que-pedirle-al-electricista.md)).
 - **Se reemplaza con:** menos lámparas: de 1 a 4.
 
 ### DIM
@@ -216,15 +231,15 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 - **Se reemplaza con:** un módulo MOSFET doble «15A 400W» (2× D4184). Sin DIM, las lámparas sólo prenden y apagan.
 - **Además:** si tus drivers toman el DIM por una ficha RJ45, como los de la instalación de referencia, una ficha RJ45
   hembra para placa, en el tablero: se usan el pin 3 (`DIM+`) y el 5 (`DIM−`)
-  ([PUESTA §1.7b](../docs/PUESTA-EN-MARCHA.md)).
+  ([PUESTA §1.7b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)).
 
 ## Armado: protoboard, cables y resistencias
 
 ### Protoboard y cables Dupont
 
 - **Para qué:** armar y probar el nodo en la mesa, sin soldar. No queda en la sala.
-- **Qué buscar:** una protoboard común y un kit de cables Dupont de los tres tipos: macho-macho, macho-hembra y
-  hembra-hembra (suelen venir 40 de cada uno). El sensor va directo a la placa con hembra-hembra.
+- **Qué buscar:** una protoboard común y un kit de cables Dupont: cuáles, en
+  [Herramientas › En la mesa](herramientas.md#en-la-mesa-el-primer-clima-sin-soldar).
 - **Se reemplaza con:** nada: sin esto hay que soldar desde el primer día.
 
 ### Shield de borneras o placa perforada
@@ -254,17 +269,24 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 
 ### Fuente central de 5 V
 
-- **Para qué:** alimenta todos los nodos. Un Clima tira ~0,6 A en los picos de WiFi y las bobinas de la Potencia ~1 A
-  ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#consumo), [PINOUT de Potencia](../Nodos/Potencia/PINOUT.md)).
+- **Para qué:** alimenta todos los nodos: el +5 V va al pin 5V/VIN de cada uno y el GND, a su pin GND. Un Clima tira
+  ~0,6 A en los picos de WiFi y las bobinas de la Potencia ~1 A
+  ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#consumo), [PINOUT de Potencia](../Nodos/Potencia/PINOUT.md)). La Potencia
+  con devkit WROOM lleva su fuente adentro de la caja, con cable corto: a 10 m no le alcanza ni 1 mm² para ese amper.
 - **Qué buscar:**
   - **que dé la corriente con margen.** La instalación de referencia usa una central de 5 V y 5 A
     ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación));
   - **que se pueda ajustar** a 5,1-5,2 V, como en la instalación de referencia;
   - **que tenga marca.** Una sin marca no tiene a nadie que responda por su seguridad.
-- **Se reemplaza con:** para tiradas de más de 10 m, una fuente de 12 V y 3 A y un buck LM2596 por nodo, con preset
-  para ajustar la salida ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)). **Ajustá el buck antes de conectar el
-  nodo:** de fábrica puede dar hasta los 12 V de la entrada, y eso quema el ESP32. Con 12 V en la entrada y nada en la
-  salida, medí la salida con el tester y girá el tornillo del preset hasta 5,1-5,2 V (suele ser de muchas vueltas).
+- **Evitá:** la fuente y el USB conectados a la vez al mismo nodo. Para grabar por USB, desenchufá del nodo el cable de
+  la fuente ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
+- **Se reemplaza con:** para tiradas de más de 10 m, una fuente central de 12 V y 3 A y un buck LM2596 (3 A) en cada
+  nodo, también en los cercanos, con preset para ajustar la salida. El buck baja los 12 V a 5 V en el nodo: aunque en
+  el cable caigan unos volts, al 5V/VIN le llegan 5 V parejos, y con 0,5 mm² por polo llega a unos 50 m. Su salida va
+  al 5V/VIN, con el capacitor de 1000 µF ahí, y su entrada y su salida comparten GND
+  ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)). **Ajustá el buck antes de conectar el nodo:** de fábrica puede
+  dar hasta los 12 V de la entrada, y eso quema el ESP32. Con 12 V en la entrada y nada en la salida, medí la salida con
+  el tester y girá el tornillo del preset hasta 5,1-5,2 V (suele ser de muchas vueltas).
 
 ### Cargador de celular de 5 V, para un Clima solo
 
@@ -273,8 +295,7 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 - **Qué buscar:** de 5 V y 1 A o más, con marca, y un cable USB que entre en tu placa: un Clima tira ~0,6 A en los
   picos de WiFi ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#consumo)). Su entrada es de 220 V: enchufalo fuera de la
   sala húmeda y llevá hasta el nodo sólo el cable USB ([Montaje en una sala húmeda](montaje-sala-humeda.md)).
-- **Evitá:** el cargador y la fuente central en el mismo nodo: USB y fuente nunca a la vez
-  ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
+- **Evitá:** el cargador y la fuente central en el mismo nodo ([Fuente central de 5 V](#fuente-central-de-5-v)).
 - **Se reemplaza con:** la [fuente central de 5 V](#fuente-central-de-5-v), si el Clima va con los demás nodos.
 
 ### Fuente de 12 o 24 V de la Potencia Waveshare
@@ -290,18 +311,18 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 ### Capacitor de 1000 µF
 
 - **Para qué:** sostiene el riel de 5 V en la entrada de cada nodo: va entre VIN y GND
-  ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
+  ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)). Respetá la polaridad: la franja del capacitor marca el −, que va
+  a GND.
 - **Qué buscar:** electrolítico, de 1000 µF y de 10 V o más.
 - **Se reemplaza con:** uno de más tensión.
 
 ### Cable de 5 V a los nodos
 
-- **Para qué:** lleva los 5 V de la fuente a cada nodo.
-- **Qué buscar:** **cobre, de dos polos, de 0,5 mm² por polo** (por ejemplo, el paralelo de 2 × 0,5 mm²), para cada
-  nodo hasta 10 m; **1 mm²** para el riego ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
-- **Se reemplaza con:** cable de red (UTP) de cobre, con los 4 pares: 4 hilos a +5 V y 4 a GND; con un solo par no
-  alcanza. El «CCA» (aluminio cobreado) tiene cerca de 1,5 veces más resistencia y no
-  llega. No sirve para el riego (1 mm²).
+- **Para qué:** lleva los 5 V de la fuente al 5V/VIN de cada nodo, y el GND de la fuente a su GND.
+- **Qué buscar:** **cobre, de dos polos, de 0,5 mm² por polo como mínimo** (por ejemplo, el paralelo de 2 × 0,5 mm²),
+  para cada nodo hasta 10 m; **1 mm²** para el riego ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
+- **Se reemplaza con:** otro cable de cobre de dos polos de esa sección, no «CCA» (aluminio cobreado): tiene cerca de
+  1,5 veces más resistencia y no llega.\*
 
 ### Conectores de palanca
 
@@ -315,10 +336,10 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 ### Caja IP65 del tablero y del riego
 
 - **Para qué:** lleva la Potencia, o el nodo de riego, con su lado de 220 V: baja tensión de un lado y 220 V del otro.
-- **Qué buscar:** **IP65 cerrada, con prensacables.** El 6, hermética al polvo; el 5, aguanta chorros de agua a baja
-  presión. Cada agujero que le hacés sin su prensacables le saca el IP
-  ([Montaje en una sala húmeda](montaje-sala-humeda.md#la-caja-de-220-v)). Arriba, un diferencial de 30 mA; la
-  térmica y los fusibles los decide quien instala ([Qué pedirle al electricista](que-pedirle-al-electricista.md)).
+- **Qué buscar:** **IP65 cerrada, con prensacables.** Qué quiere decir el IP65, y que cada agujero sin su prensacables
+  le saca el IP: [Montaje en una sala húmeda](montaje-sala-humeda.md#la-caja-de-220-v). Arriba, un diferencial de
+  30 mA; la térmica y los fusibles los decide quien instala
+  ([Qué pedirle al electricista](que-pedirle-al-electricista.md)).
 - **Se reemplaza con:** nada: en una sala húmeda, lo de 220 V va cerrado.
 
 ### Caja de los nodos de la sala
@@ -341,8 +362,8 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
   - un diodo en paralelo con la bobina, con la banda (el cátodo) del lado del +;
   - el relé corta el + de esa fuente, con un fusible antes de su COM, y su hoja tiene que admitir en continua la
     corriente de la válvula ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
-- **Evitá:** una con capacitor de cierre: necesita unos 30 s prendida para cargarlo y los pulsos de CO₂ son de 5 s,
-  así que uno corto la deja abierta ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)).
+- **Evitá:** una con capacitor de cierre: necesita unos 30 s prendida para cargarlo y los pulsos de CO₂ son de 5 s
+  de fábrica, así que uno corto la deja abierta ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)).
 - **Se reemplaza con:** nada que no cumpla lo de arriba.
 
 ### Garrafa y regulador de CO₂
@@ -409,6 +430,8 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 
 ## Seguí en
 
-- [Herramientas](herramientas.md).
 - [08 · Buses](../aprender/08-buses.md): direcciones y por qué dos sensores iguales chocan.
 - [Todas las guías](README.md).
+
+\* También sirve un cable de red (UTP) de cobre, con los 4 pares: 4 hilos a +5 V y 4 a GND; con un solo par no alcanza.
+Alcanza para todos los nodos menos el riego (1 mm²).

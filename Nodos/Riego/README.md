@@ -6,7 +6,7 @@
 con el tanque vacío. Le alcanza con el master: no necesita la Potencia. Recorrido: [Regar](../../guias/recorrido-riego.md).
 
 **Qué necesitás:** un devkit ESP32-WROOM-32, un módulo de relés de 4 u 8 canales, un capacitor de 1000 µF, cable de
-1 mm² hasta la fuente central, una caja IP65, la bomba y una válvula por zona que cierre sola sin tensión. Lo de
+5 V hasta la fuente central, una caja IP65, la bomba y una válvula por zona que cierre sola sin tensión. Lo de
 220 V, si nunca lo cableaste, lo hace un electricista matriculado
 ([Qué pedirle al electricista](../../guias/que-pedirle-al-electricista.md)). La lista completa, en
 [PINOUT › Materiales](PINOUT.md#materiales);
@@ -52,8 +52,8 @@ de JD-VCC ninguna bobina puede cerrar.
   unos 30 s prendidas para cargarlo; el nodo lo hace cumplir (HARDWARE §5). Verificar en banco que sin tensión queda
   cerrada, y la tensión en la etiqueta antes de conectarla (HARDWARE §3). Ojo con la rosca
   (NPT o BSP).
-- **Zonas 2 a 6:** opcionales. Una zona sin relé cableado no hace nada, y en el master queda sin rol (Equipos).
-- **Qué se usa:** todo es opcional: cablear sólo lo que se use y asignar los roles en el master (Equipos). Lo mínimo es
+- **Zonas 2 a 6:** opcionales. Una zona sin relé cableado no hace nada, y en el master queda sin función (Equipos).
+- **Qué se usa:** todo es opcional: cablear sólo lo que se use y asignar las funciones en el master (Equipos). Lo mínimo es
   sólo la bomba; bomba de demanda, presostato o gravedad = sólo zonas. Lo que no
   se usa (zonas, bomba) se borra con su bloque y se saca de `cp_node.outputs`.
 - **Libres:** GPIO19, 25, 26 y 33 no se usan ([PINOUT](PINOUT.md#pines-libres)).
@@ -85,7 +85,7 @@ de JD-VCC ninguna bobina puede cerrar.
 - **Encendido:** con "Flotantes instalados" destildado, lo de fábrica, no hay traba ni aviso (los binary_sensor dan OFF).
   Se tilda en la web del master, en Equipos › el equipo de riego › Avanzado, recién cuando los flotantes estén
   instalados. Queda guardado en el nodo y sobrevive al reinicio.
-- **Avisos:** tres sensores llegan a Avisos con el rol Falla de Equipos: "Tanque de riego
+- **Avisos:** tres sensores llegan a Avisos con la función «Falla»: "Tanque de riego
   bajo", "Riego trabado por tanque vacío" y "Flotantes incoherentes".
 
 ## Protecciones (valores de fábrica)

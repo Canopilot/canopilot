@@ -3,7 +3,7 @@
 # ¿Cómo veo la temperatura y la humedad, y recibo avisos?
 
 El primer recorrido, el más corto: el master, un Clima y Telegram. Es el camino principal para arrancar; después se
-suman una salida y un objetivo ([Controlar la humedad](recorrido-humedad.md)).
+suman una salida y un objetivo.
 
 ## 1. Qué vas a lograr
 
@@ -59,8 +59,7 @@ Telegram no se prueba en el simulador: necesita tu bot.
 
 - El master: [Armar el master](armar-el-master.md).
 - El Clima: [Armar el Clima](armar-el-clima.md) y [Dónde va cada sensor](donde-va-cada-sensor.md).
-- Grabá el Clima desde canopilot.com ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador));
-  sin navegador, [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome).
+- Grabá el Clima ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)).
 
 ## 5. Configurarlo en el master
 

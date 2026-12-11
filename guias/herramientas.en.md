@@ -11,7 +11,7 @@ check when you buy.
 |---|---|---|
 | **USB data cable** | Flashing each node for the first time. | Some cables only charge and do not carry data: they are the most common reason the computer cannot see the board. If it has the same connector as your phone, test it with the phone: if the computer sees its photos, it carries data. |
 | **Dupont cables** | Joining the sensor to the board without soldering ([Installing Canopilot §4](instalar.en.md#4-connect-the-sensor-and-add-it-on-the-master)). | A kit of the three kinds: male-to-male, male-to-female and female-to-female (they usually come 40 of each). The sensor goes straight to the board with female-to-female. |
-| **Breadboard** | Adding the capacitor and the resistors of the [Climate sensor](armar-el-clima.en.md) without soldering. | — |
+| **Breadboard** | Adding the capacitor and the resistors of the [Climate sensor](armar-el-clima.en.md) without soldering. | A regular one: it does not stay in the room. |
 
 Nothing else: on the table you don't solder or measure.
 
@@ -40,7 +40,7 @@ First, [00 · Safety](../aprender/00-seguridad.en.md). If you have never wired 2
 |---|---|---|
 | **Small screwdrivers** | The terminal blocks on the relay modules and the power supply. | For the 220 V box, better insulated to IEC 60900: they carry the double triangle with "1000 V". You still work **with the circuit breakers off** ([00 · Safety](../aprender/00-seguridad.en.md)). |
 | **Phase tester** | Finding the live wire: Argentine plugs do not fix which pin is live ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)). | The buscapolo is a screwdriver with a little light: it lights up when the tip touches the phase. |
-| **Jumper wires** | Jumper from an IN to GND on the relay module ([PUESTA §1.0b](../docs/PUESTA-EN-MARCHA.en.md)). | With alligator clips or Dupont connectors. |
+| **Jumper wires** | Jumper from an IN to GND on the relay module ([PUESTA §1.0b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)). | With alligator clips or Dupont connectors. |
 | **Table lamp** | Testing the 220 V box before connecting the dehumidifier ([HARDWARE §6](../docs/HARDWARE.en.md#6-what-the-installer-decides-before-powering-up)), and finding the room's circuit breaker. | — |
 
 ## Useful extras

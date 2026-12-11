@@ -54,8 +54,7 @@ remote and that you can put the LED 1–3 cm from it.
 - The Climate sensor: [Assembling the Climate sensor](armar-el-clima.en.md) and [Where each sensor goes](donde-va-cada-sensor.en.md).
 - The Aire node: [Assembling the Aire](armar-el-aire.en.md). Each stage ends with a test you measure; the LED one is
   done with the tester and the phone camera.
-- Flash the Climate sensor and the Aire node from canopilot.com ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser));
-  without a browser, [with ESPHome](instalar.en.md#no-browser-flashing-with-esphome).
+- Flash the Climate sensor and the Aire node ([Installing §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)).
 
 ## 5. Add it to the master
 
@@ -65,7 +64,7 @@ remote and that you can put the LED 1–3 cm from it.
    ESPHome `climate/` or the `IRHVAC` of an IR Tasmota) also has the Air function, the node wins and an alert
    names the one left without control.
 3. In More → Crop → Air conditioner, **Equipment** card, tap **Set up equipment** (or **Change protocol** if there is
-   already one). The assistant opens:
+   already one). The assistant opens (the detail of the search is in [Aire › Protocol](../Nodos/Aire/README.en.md#protocol)):
    - **Equipment type:** **Cool only**, or **Cool and heat** if your air conditioner also heats. Only with «Cool and heat» does Heat appear.
    - Choose the protocol, the language the remote speaks to the air conditioner. Three ways:
      - **I know it:** type the brand in «Search brands or protocols» and tap the protocol in the list.
@@ -137,7 +136,7 @@ in an emergency. **Resume control** releases it.
 
 ## Keep reading
 
-- [All the walkthroughs](README.en.md#what-do-you-want-to-achieve).
-- [Alerts](avisos.en.md).
+- [How do I irrigate a zone?](recorrido-riego.en.md).
 - [Aire node](../Nodos/Aire/README.en.md).
-- [13 · The master's web](../aprender/13-web-del-master.en.md).
+- [Using the master, screen by screen](usar-el-master.en.md).
+- [All the walkthroughs](README.en.md#what-do-you-want-to-achieve).

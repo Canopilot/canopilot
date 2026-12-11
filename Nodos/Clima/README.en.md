@@ -109,7 +109,7 @@ Over USB, with the 5 V supply disconnected and **BOOT held down** while connecti
 
 1. Power on the node and wait for WiFi. In Devices it shows up as **Clima 1** (the second one, **Clima 2**): tap
    **Register the 2 ticked ones** (with more sensors, the number is different).
-2. The master adds only the observed signals, including those of sensors added later. It does not assign roles or change control sources.
+2. The master adds only the observed signals, including those of sensors added later. It does not assign functions or change control sources.
 3. The room decides which signal each controller uses; the others remain as data.
 
 The master needs Climate sensor support: flashing the node does not update the master. With an older master, the entities are linked by hand. If a link uses the names of earlier recipes, remove it and confirm the new signals.

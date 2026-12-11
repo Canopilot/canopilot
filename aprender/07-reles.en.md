@@ -8,7 +8,8 @@ Read first: [00 · Safety](00-seguridad.en.md). This practice is done **without 
 
 - The **Power node** has an 8-relay module and a 4-relay one: 12 outputs, from CH1 to CH12. They are **low-trigger** modules, with the **JD-VCC jumper removed**, VCC at 3.3 V and JD-VCC at the 5 V of the power supply ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md)).
 - CH8 (ventilation) is on **NC** and the rest on **NO**. Choosing one or the other means choosing what happens when the ESP32 loses power or restarts ([Power node › What each output does](../Nodos/Potencia/README.en.md#configurable-outputs)).
-- CH6 drives a compressor (dehumidifier): it needs at least 180 s off before it starts again.
+- An output that drives a compressor (dehumidifier or air conditioner) does not start again right away: its minimums
+  are in [What to buy › Dehumidifier](../guias/que-comprar.en.md#dehumidifier).
 - **Irrigation** uses a 4- or 8-relay module of the same type: pump and up to 6 zones ([HARDWARE §2](../docs/HARDWARE.en.md#2-nodes)).
 
 ## Core theory
@@ -45,7 +46,7 @@ The contact has three terminals:
 **You should see:**
 
 - **Step 1:** it beeps **only one** pair. That is COM–NC and the other terminal is NO. Write it down, even if the printed letters on the board (the silkscreen) already label it.
-- **Step 2:** the channel LED turns on, you hear the click, and now COM–NO beeps, not COM–NC. If nothing changes with the jumper, it may be a high-trigger module: continue with [PUESTA-EN-MARCHA §1.0b](../docs/PUESTA-EN-MARCHA.en.md) before flashing.
+- **Step 2:** the channel LED turns on, you hear the click, and now COM–NO beeps, not COM–NC. If nothing changes with the jumper, it may be a high-trigger module: continue with [PUESTA-EN-MARCHA §1.0b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads) before flashing.
 - **Step 3:** without the power supply, COM–NC beeps again even with the jumper still on. That is an «unpowered relay», the same as what happens during a reboot.
 
 ## Common mistakes
@@ -53,7 +54,8 @@ The contact has three terminals:
 - **Leaving the JD-VCC jumper on with VCC at 3.3 V.** With the jumper, the 3.3 V high may not release the relay ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md)).
 - **Choosing NO or NC out of habit.** Ask yourself what must happen with the relay unpowered: the column «Without 5 V or during a reboot» in [Power node › What each output does](../Nodos/Potencia/README.en.md#configurable-outputs) says it channel by channel.
 - **A heater bigger than the relay.** 2000 W at 220 V is ~9 A, right at the limit; above that, use a contactor (a large relay, for heavy loads) ([Power node › What each output does](../Nodos/Potencia/README.en.md#configurable-outputs)).
-- **Starting a compressor before 180 s.** The master's web page does not let «min apagado» (min off) go below 180 s on a dehumidifier or an air conditioner.
+- **Starting a compressor in quick succession.** Every start wears it: leave it off for its minimum before turning it
+  on again ([What to buy › Dehumidifier](../guias/que-comprar.en.md#dehumidifier)).
 - **Cutting the neutral instead of the live.** See [00 · Safety](00-seguridad.en.md#common-mistakes).
 - **Using any GPIO for a relay.** The strapping pins (0, 2, 5, 12 and 15) and GPIO14, which toggles at boot, are off limits ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md)).
 - **Relying on CH7 alone to shut off the CO₂.** If the contact welds, the valve stays energized. That is why the independent alarm in series is recommended: it cuts even if the software fails ([alarm guide](../guias/alarma-co2.en.md)).
@@ -62,11 +64,7 @@ The contact has three terminals:
 
 ## Where to go next
 
-- [Power node PINOUT](../Nodos/Potencia/PINOUT.en.md): the two modules, pin by pin.
-- [Power node › What each output does](../Nodos/Potencia/README.en.md#configurable-outputs).
-- [PUESTA-EN-MARCHA §1.0 to §1.3](../docs/PUESTA-EN-MARCHA.en.md): assembly, polarity, cold start and reboot.
-- [HARDWARE §2.1 and §5](../docs/HARDWARE.en.md).
+- [PUESTA-EN-MARCHA §1.0 to §1.3](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads): assembly, polarity, cold start and reboot.
 - [Irrigation](../Nodos/Riego/README.en.md).
 - [03 · 5 V and 3.3 V](03-5v-y-3v3.en.md) and [06 · GPIO](06-gpio-pull-ups.en.md): VCC, JD-VCC and pins that move at boot.
-- [What to buy › Relays](../guias/que-comprar.en.md#relays).
 - [All lessons](README.en.md).

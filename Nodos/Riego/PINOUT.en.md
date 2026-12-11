@@ -111,7 +111,8 @@ The recipe does not use them: they are left for whatever you add.
 - The irrigation pump.
 - Per load, a fuse before the COM of its relay. Per DC load, also a diode in parallel with the load, with the band (the cathode) on the + side, and its supply ([`comun/docs/HARDWARE.md`](comun/docs/HARDWARE.en.md) §3).
 - 2 reed float switches with M16 thread, 0.5 A max., and for each one a 10 kΩ resistor, a 1 kΩ resistor and a 100 nF capacitor.
-- Cable to the central supply, up to 10 m: 5 V and GND, 1 mm² per pole (the coils).
+- 5 V and GND cable to the central supply, thicker than on the other nodes because of the coils
+  ([What to buy › Power supplies](../../guias/que-comprar.en.md#power-supplies)).
 
 ## Other boards
 

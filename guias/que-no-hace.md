@@ -25,13 +25,14 @@ comprar, qué no vas a tener.
   ([SISTEMA §5.4](../docs/SISTEMA.md)).
 - **El CO₂ se dosifica sólo con luces prendidas,** y no mientras corre un extractor asignado
   ([SISTEMA §5.4](../docs/SISTEMA.md)).
-- **No lee el control remoto del aire:** un aire por IR sin nodo Aire (`climate/` o Tasmota IR) queda con lo último
-  que le mandó el master; si lo tocás con el control, el master no se entera ([SISTEMA](../docs/SISTEMA.md)).
+- **No lee el control remoto del aire, tampoco con el nodo Aire:** el nodo sólo transmite IR, no tiene receptor. Si
+  tocás el aire con el control, el master no se entera y el equipo queda con lo que le mandaste
+  ([Aire](../Nodos/Aire/README.md), [SISTEMA](../docs/SISTEMA.md)).
 
 ## Riego
 
 - **No mide caudal:** sólo flujo sí/no, y la receta del nodo de Riego no trae sensor de flujo
-  ([SISTEMA §5.6](../docs/SISTEMA.md), [PUESTA-EN-MARCHA §4](../docs/PUESTA-EN-MARCHA.md)).
+  ([SISTEMA §5.6](../docs/SISTEMA.md), [PUESTA-EN-MARCHA §4](../docs/PUESTA-EN-MARCHA.md#4-primeras-comprobaciones)).
 - **No hay humedad de sustrato ni nivel continuo de tanque** en v1. El tanque de solución tiene dos flotantes: bajo y
   vacío ([SISTEMA §5.6](../docs/SISTEMA.md)).
 - **Una zona por vez.** Si pedís otra, queda en cola ([SISTEMA §5.6](../docs/SISTEMA.md)).
@@ -40,13 +41,12 @@ comprar, qué no vas a tener.
 ## Cuando falta el master
 
 - **Los equipos ajenos** (ESPHome de terceros, Shelly, Tasmota, Zigbee) **no tienen respaldo:** quedan como estaban
-  ([SISTEMA §4.3 y §5.8](../docs/SISTEMA.md)). Una excepción: la bomba y la válvula de riego en un
-  **Shelly** se apagan solas al vencer el tiempo que el master les mandó con el ON.
-- **La válvula de CO₂ no se repite en respaldo:** queda cerrada hasta que vuelva el master
-  ([SISTEMA §5.8](../docs/SISTEMA.md)).
-- **Si vuelve la tensión sin red,** el nodo sigue con la hora estimada, corrida en lo que duró el corte: el riego sigue
-  su perfil, el CO₂ queda cerrado, el resto repite su ciclo promedio hasta sincronizar y **las luces quedan apagadas
-  hasta que vuelva el master**. El RTC es un upgrade ([SISTEMA §5.8](../docs/SISTEMA.md#58-cuando-falta-el-master)).
+  ([SISTEMA §4.3 y §5.8](../docs/SISTEMA.md)). Una excepción: la bomba y la válvula de riego en un **Shelly** o un
+  **Tasmota** se apagan solas al vencer el tope que el master les mandó con el ON
+  ([Enchufes WiFi](enchufes-wifi.md#3-qué-pasa-si-se-cae-el-master-o-la-wifi)).
+- **Los nodos Canopilot no repiten las luces ni el CO₂:** qué hace cada uno y qué pasa si vuelve la tensión sin red,
+  en [¿Qué pasa si se corta la luz o la WiFi?](cortes-de-luz-y-wifi.md#1-qué-hace-cada-cosa). El RTC es un upgrade
+  ([SISTEMA §5.8](../docs/SISTEMA.md#58-cuando-falta-el-master)).
 - **Un OTA o un reinicio de la Potencia apagan las lámparas a propósito,** en la WROOM y en la Waveshare: nunca
   restauran un ON, y vuelven escalonadas cuando el master las pide. La WROOM, además, no tiene arranque en caliente y
   suelta los 12 relés unos segundos ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)).
@@ -55,7 +55,7 @@ comprar, qué no vas a tener.
 
 - **No usa la nube.** El master sale a internet sólo para Telegram ([SISTEMA §5.10](../docs/SISTEMA.md)). Los nodos
   toman la hora del master; si su IP cambia, la buscan en `pool.ntp.org`
-  ([PUESTA-EN-MARCHA §0](../docs/PUESTA-EN-MARCHA.md)).
+  ([PUESTA-EN-MARCHA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)).
 - **No se abre a internet:** la web va por HTTP. Una instalación nueva arranca con usuario `admin` y contraseña
   `canopilot` (cambiala). Desde afuera se entra por Tailscale, una VPN ([Entrar desde afuera](entrar-desde-afuera.md),
   [README](../README.md#seguridad), [SECURITY](../SECURITY.md)).

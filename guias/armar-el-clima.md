@@ -36,28 +36,23 @@ primero en el camino del aire y el calor del ESP32 después. El orden, las medid
 Poné todo en fila sobre la mesa, en el orden del dibujo y con el SHT colgado 3-5 cm debajo de la placa, y medí el
 largo total y el ancho del devkit con sus cables. Fijá el devkit para que la vibración del cooler no lo mueva, por
 ejemplo con una brida a un trozo de placa perforada que entre justo. Dónde va el tubo en la sala:
-[Dónde va cada sensor](donde-va-cada-sensor.md#clima-clima).
+[Dónde va cada sensor](donde-va-cada-sensor.md#clima).
 
 ## 3. Etapas de armado
 
-Cada etapa termina con una prueba que se mide. **Si no da, no pasás a la siguiente.** Hasta la etapa 6, el devkit va
-por USB, sin la fuente central: USB y fuente nunca a la vez ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)). Los
-sensores se conectan siempre con el nodo apagado: el I²C se detecta sólo al arrancar.
-
-**Banco y definitivo:** en la mesa, todo con Dupont sobre la protoboard, por USB. Para la sala, soldado en placa
-perforada (la fuente entra por una bornera de tornillo soldada) o en un shield de borneras. Pasalo pin por pin, de a
-uno, con el esquema al lado, y repetí la prueba de la etapa
-([14 · Unir cables › Del banco a la caja](../aprender/14-unir-cables.md#del-banco-a-la-caja)).
-
-**Si una prueba no da:** apagá y desenchufá, revisá la polaridad y cada cable contra el PINOUT, probá otro cable USB
-y, si sigue sin dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../CONTRIBUTING.md)).
+Cada etapa termina con una prueba que se mide. **Si no da, no pasás a la siguiente**
+([qué hacer](../aprender/14-unir-cables.md#si-una-prueba-no-da)). Primero en la mesa, con Dupont sobre la protoboard;
+para la sala, en placa perforada o en un shield de borneras
+([14 · Unir cables › Del banco a la caja](../aprender/14-unir-cables.md#del-banco-a-la-caja)). Hasta la etapa 6, el
+devkit va por USB, sin la fuente central: USB y fuente nunca a la vez
+([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)). Los sensores se conectan siempre con el nodo apagado: el I²C se
+detecta sólo al arrancar.
 
 ### Etapa 1 · El devkit solo, grabado
 
-- **Qué se hace:** en [canopilot.com](https://canopilot.com), tarjeta del Clima, **Grabar**. Elegí tu placa, enchufá
-  la placa sola, sin sensores, tocá **Conectar**, elegí su puerto y **Install**. Al final le pasás la WiFi. Pasos y qué
-  hacer si no conecta: [Instalar › 3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador). Sin navegador, o para
-  cambiar la receta: [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome).
+- **Qué se hace:** grabá el Clima con la placa sola, sin sensores. Pasos y qué hacer si no conecta:
+  [Instalar › 3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador). Sin navegador, o para cambiar la receta:
+  [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome).
 - **Prueba:** termina en «Device connected to the network!» y, en el master, **Más → Equipos** muestra `cp-clima-…`
   como **Nuevo**.
 
@@ -110,8 +105,8 @@ Dos caminos, uno por nodo: **USB y fuente central nunca a la vez**
 - **Qué se hace:**
   - **con un cargador de celular,** si el Clima va solo: uno de 5 V y 1 A o más, con su cable USB al devkit, sin cable
     a VIN;
-  - **con la fuente central:** desenchufar el USB. Un cable de 0,5 mm² por polo desde la fuente hasta la bornera del
-    nodo, que va a VIN (+5 V) y GND.
+  - **con la fuente central:** desenchufar el USB. Un cable desde la fuente hasta la bornera del nodo
+    ([qué cable](que-comprar.md#fuentes)), que va a VIN (+5 V) y GND.
 - **Prueba:** con el WiFi activo y el cooler andando, medí entre VIN y GND **en el nodo**.
   - Con la fuente central en 5,1-5,2 V tiene que dar 4,8 V o más (el criterio de
     [Armar el tablero](armar-el-tablero.md)).
@@ -124,7 +119,7 @@ Dos caminos, uno por nodo: **USB y fuente central nunca a la vez**
 - **Qué se hace:** en **Más → Equipos**, tocar **Clima 1** (el segundo Clima, **Clima 2**) y
   **Registrar las 2 marcadas** (con más sensores, el número es otro). El master
   agrega solo las señales; la fuente principal se elige en Control › Ambiente
-  ([README › Alta](../Nodos/Clima/README.md#alta-en-canopilot), [PUESTA §3](../docs/PUESTA-EN-MARCHA.md)).
+  ([README › Alta](../Nodos/Clima/README.md#alta-en-canopilot), [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos)).
 - **Prueba:**
   - Apagá el nodo, sacá el cable de un sensor y encendelo otra vez: la lectura pasa a «—» con «Sin lectura» y, a los
     10 minutos, llega por Telegram el aviso «<sensor> sin lectura» (se configura en [Instalar › 4](instalar.md#4-conectá-el-sensor-y-dalo-de-alta-en-el-master)). Volvé a conectarlo con el nodo apagado.
@@ -142,7 +137,6 @@ El CO₂ y el buzzer vienen en el firmware, pero todavía no se probaron en banc
   - MH-Z19B/C o SenseAir S8 por UART a 9600: alimentado a 5 V desde VIN, el TX del sensor a GPIO33 y el RX del sensor a GPIO32. Medí el TX con el multímetro antes de conectarlo: nunca 5 V en un GPIO;
   - el buzzer activo de 3 pines: VCC según la hoja del módulo, GND a GND, I/O a GPIO18 (C3: GPIO20). El módulo trae su propio transistor;
   - si la placa es un ESP32-C3, el TX del sensor de CO₂ va a GPIO1 y su RX a GPIO0.
-- **La válvula:** no es de este nodo. Es el relé CH7 de la [Potencia](../Nodos/Potencia/README.md), con un tope por hora de 120 s de fábrica (ajustable de 1 a 3600 s). Va en [Armar el tablero](armar-el-tablero.md) y en [recorrido CO₂](recorrido-co2.md).
 - **Prueba:**
   - En Canopilot aparece «CO2 clima_scd4x_62» (o `scd30_61`, `mhz19_uart` o `s8_uart`, según el sensor), con el valor en ppm.
   - Calibrar: sacá el Clima afuera (o ventilá la sala a fondo) y esperá que la lectura quede quieta 3 minutos (20 con
@@ -167,8 +161,6 @@ lo que el tubo cerrado ya no deja ver.
 
 ## Seguí en
 
-- [PRUEBAS de Clima](../Nodos/Clima/PRUEBAS.md): la prueba completa en banco.
-- [PINOUT de Clima](../Nodos/Clima/PINOUT.md) y [README de Clima](../Nodos/Clima/README.md).
-- [Dónde va cada sensor](donde-va-cada-sensor.md).
+- [¿Cómo veo la temperatura y la humedad, y recibo avisos?](recorrido-clima-y-avisos.md): el master y Telegram.
 - [Montaje en una sala húmeda](montaje-sala-humeda.md).
 - [Todas las guías](README.md).

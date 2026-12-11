@@ -8,8 +8,10 @@ el CO₂. Recorridos: [Controlar la humedad](../../guias/recorrido-humedad.md),
 [Controlar la temperatura](../../guias/recorrido-temperatura.md), [Manejar las luces](../../guias/recorrido-luces.md) y
 [Sumar CO₂](../../guias/recorrido-co2.md).
 
-**Qué necesitás:** un devkit ESP32-WROOM-32, un módulo de 8 relés de disparo en bajo con jumper JD-VCC (y uno de 4
-para las salidas 9 a 12), un capacitor de 1000 µF y una caja IP65 con prensacables. Lo de 220 V, si nunca lo
+**Qué necesitás:** una placa Waveshare con el ESP32 y los relés juntos (la recomendada, ESP32-S3-ETH-8DI-8RO, va
+por cable de red; la ESP32-S3-Relay-6CH, por WiFi) y su fuente de 12 o 24 V; o un devkit ESP32-WROOM-32 con un módulo
+de 8 relés de disparo en bajo con jumper JD-VCC (y uno de 4 para las salidas 9 a 12) y un capacitor de 1000 µF. Con
+cualquiera, una caja IP65 con prensacables. Lo de 220 V, si nunca lo
 cableaste, lo hace un electricista matriculado ([Qué pedirle al electricista](../../guias/que-pedirle-al-electricista.md)).
 La lista completa, en [Armar el tablero › Lista de materiales](../../guias/armar-el-tablero.md#1-lista-de-materiales);
 qué buscar de cada pieza, en [Qué comprar](../../guias/que-comprar.md).
@@ -23,13 +25,13 @@ humidificación y dos salidas libres. Además lee una entrada: la puerta de la s
 - Compilar: copiar [`secrets.example.yaml`](secrets.example.yaml) como `secrets.yaml`, completarlo y correr `esphome run potencia.yaml` (ESPHome 2026.8.2). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
 - Cableado pin por pin: [PINOUT.md](PINOUT.md). Esquemas: [relés](diagramas/esquema-reles.png) y
   [dim y puerta](diagramas/esquema-dim-puerta.png).
-- Banco y puesta en marcha paso a paso: [`comun/docs/PUESTA-EN-MARCHA.md`](comun/docs/PUESTA-EN-MARCHA.md) §1.
+- Banco y puesta en marcha paso a paso: [`comun/docs/PUESTA-EN-MARCHA.md`](comun/docs/PUESTA-EN-MARCHA.md) §1; con una placa Waveshare, el banco es el de [Armar el tablero §5](../../guias/armar-el-tablero.md#5-con-una-placa-waveshare).
 - Por qué está así cada canal: [`comun/docs/HARDWARE.md`](comun/docs/HARDWARE.md) §2.1.
 - Placas Waveshare con los relés incluidos, el mismo firmware: ESP32-S3-ETH-8DI-8RO o POE-ETH-8DI-8RO en `potencia-s3.yaml` (8 relés, por cable de red) y ESP32-S3-Relay-6CH en `potencia-s3-6ch.yaml` (6 relés, WiFi). Cableado: [PINOUT.md](PINOUT.md#placas-waveshare).
 
 ## Salidas configurables
 
-Todos los relés tienen **Salida N**: CH1–CH12 en WROOM, CH1–CH8 en la 8DI-8RO y CH1–CH6 en la Relay-6CH. El master asigna el rol y su perfil de protección. Se conserva **Lámparas** (`id: lamparas`, entidad `cp-potencia/lamparas`) como alimentación del master, con `lampara1..4`, **Escalonar lámparas** y **Espera entre lámparas**. De fábrica son cuatro en WROOM (CH1–CH4) y dos en la 8DI-8RO y la Relay-6CH (CH1 y CH2); en esas dos se pueden sumar CH3 y CH4 (los otros se suman desde la web del nodo). La espera es 60 s de fábrica (0,5–120 s) en WROOM y Relay-6CH y 2 s (0,5–30 s) en la 8DI-8RO. La válvula de CO₂ arranca en CH7, salvo en la Relay-6CH, que arranca en CH6. Las tres placas tienen el PWM **Luces dim**, brillo 10–100 % y rampa ajustable, y la puerta.
+Todos los relés tienen **Salida N**: CH1–CH12 en WROOM, CH1–CH8 en la 8DI-8RO y CH1–CH6 en la Relay-6CH. El master asigna la Función y su perfil de protección. Se conserva **Lámparas** (`id: lamparas`, entidad `cp-potencia/lamparas`) como alimentación del master, con `lampara1..4`, **Escalonar lámparas** y **Espera entre lámparas**. De fábrica son cuatro en WROOM (CH1–CH4) y dos en la 8DI-8RO y la Relay-6CH (CH1 y CH2); en esas dos se pueden sumar CH3 y CH4 (los otros se suman desde la web del nodo). La espera es 60 s de fábrica (0,5–120 s) en WROOM y Relay-6CH y 2 s (0,5–30 s) en la 8DI-8RO. La válvula de CO₂ arranca en CH7, salvo en la Relay-6CH, que arranca en CH6. Las tres placas tienen el PWM **Luces dim**, brillo 10–100 % y rampa ajustable, y la puerta.
 
 **Un solo mando por canal.** Los canales del grupo vienen reservados a **Lámparas**: su **Salida N** informa OFF y rechaza órdenes individuales y del respaldo. Para otra función, primero desmarcá **Salida N en Lámparas** en la web del nodo; fuerza OFF y guarda la cesión. El grupo deja de tocar ese canal tanto al prender como al apagar. Volver a marcarlo también fuerza OFF: prendé **Lámparas** para incorporarlo a la secuencia. CO₂ tiene prioridad: elegir un canal del grupo lo retira y guarda fuera de éste; mover luego CO₂ no lo reincorpora automáticamente.
 
@@ -38,11 +40,11 @@ Todos los relés tienen **Salida N**: CH1–CH12 en WROOM, CH1–CH8 en la 8DI-8
 - **Salida N NC** es un switch de configuración persistente por canal. CH8 viene NC; las demás NA. Debe coincidir con el borne COM–NC o COM–NA cableado. En el master se elige en Equipos › Configurar CHN › Contacto. No reemplaza `reles_invertidos`, que describe el disparo eléctrico del módulo.
 - Al iniciar el firmware restaura el contacto y precarga OFF antes de habilitar el pin. No restaura pedidos individuales ON ni el de **Lámparas**: éstas arrancan apagadas y vuelven, escalonadas, cuando el master las pide. Cambiar NC fuerza primero OFF, sin esperar el mínimo prendido; después cambia la polaridad y la guarda.
 - En NC, OFF energiza la bobina; en NA, OFF la suelta. Sin alimentación del relé, una carga NC queda conectada. Durante el reset del ESP32 el firmware no controla el contacto: ese intervalo se mide en banco.
-- Los mínimos prendido/apagado, tope de marcha y descanso son ajustes persistentes del perfil, sin protección fija por canal. Los perfiles de fábrica son salidas libres; elegí el rol antes de usarlas.
+- Los mínimos prendido/apagado, tope de marcha y descanso son ajustes persistentes del perfil, sin protección fija por canal. Los perfiles de fábrica son salidas libres; elegí la Función antes de usarlas.
 
 **Puerto de la válvula CO2** es un select persistente en la web del nodo, **CH7** de fábrica. Admite cualquier canal. Primero cierra la válvula y luego fuerza OFF y reserva el nuevo canal. Si falla la escritura I²C, conserva el puerto anterior. La **Salida N** reservada sigue visible por compatibilidad, informa OFF y rechaza órdenes comunes y del respaldo: sólo **Valvula CO2** maneja ese relé. El cambio borra los pedidos comunes pendientes de ambos puertos.
 
-**Las protecciones siguen al rol.** En la web del master, con el sensor de CO₂ de la sala ya dado de alta (sin él, el master no la asigna), le ponés «Válvula de CO₂» a la **Salida N** donde está cableada la válvula; el master le pide al nodo el puerto CHN y, cuando el nodo lo confirma, manda y lee la válvula por **Valvula CO2**. Hasta entonces no abre: el master rechaza cualquier ON, manual o del control, y cerrar sale por **Valvula CO2**. Un **Valvula CO2** atado aparte sin rol es la misma válvula: no se guarda.
+**Las protecciones siguen a la Función.** En la web del master, con el sensor de CO₂ de la sala ya dado de alta (sin él, el master no la asigna), le ponés «Válvula de CO₂» a la **Salida N** donde está cableada la válvula; el master le pide al nodo el puerto CHN y, cuando el nodo lo confirma, manda y lee la válvula por **Valvula CO2**. Hasta entonces no abre: el master rechaza cualquier ON, manual o del control, y cerrar sale por **Valvula CO2**. Un **Valvula CO2** atado aparte sin rol es la misma válvula: no se guarda.
 
 **Valvula CO2** conserva el pulso máximo («CO2 pulso máximo», 30 s de fábrica, ajustable 1–600 s), el tope por hora (120 s de fábrica, ajustable 1–3600 s), la reserva en flash antes de abrir y la espera de 15 min tras reiniciar con un pulso inconcluso. Cambiar de puerto no borra la dosis. Las tres placas tienen la puerta y **Puerta corta CO2**: en la 8DI-8RO la puerta va en DI1, y en la Relay-6CH, en GPIO4 del conector H1 ([PINOUT › Placas Waveshare](PINOUT.md#placas-waveshare)). Una escritura S3 fallida no confirma apertura/cierre; un cierre fallido se reintenta cada segundo y el OTA hace tres intentos inmediatos.
 

@@ -31,29 +31,23 @@ This is the build of the reference installation: each one is free to design thei
 first in the air path and the ESP32's heat comes after. The order, the measurements and the reasoning: [PINOUT › Suction tube](../Nodos/Clima/PINOUT.en.md#aspirated-tube). **Before cutting:** 34-36 mm are left inside.
 Lay everything out in a row on the bench, in the order of the drawing and with the SHT hanging 3-5 cm below the board,
 and measure the total length and the width of the devkit with its wires. Secure the devkit so the cooler's vibration
-doesn't move it, for example with a cable tie to a piece of perfboard that fits snugly. Where the tube goes in the room: [Where each sensor goes](donde-va-cada-sensor.en.md#climate-climate-sensor).
+doesn't move it, for example with a cable tie to a piece of perfboard that fits snugly. Where the tube goes in the room: [Where each sensor goes](donde-va-cada-sensor.en.md#climate-sensor).
 
 ## 3. Assembly stages
 
-Each stage ends with a measured test. **If it doesn't pass, you don't move on to the next one.** Up to stage 6, the
-devkit runs from USB, without the central supply: USB and the supply are never on at the same time
+Each stage ends with a measured test. **If it doesn't pass, you don't move on to the next one**
+([what to do](../aprender/14-unir-cables.en.md#if-a-test-does-not-pass)). First on the bench, with Dupont wires on the
+breadboard; for the room, on perfboard or on a terminal shield
+([14 · Joining wires › From the bench to the box](../aprender/14-unir-cables.en.md#from-the-bench-to-the-box)). Up to
+stage 6, the devkit runs from USB, without the central supply: USB and the supply are never on at the same time
 ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)). The sensors are always connected with the node off: I²C is only
 detected at startup.
 
-**Bench and final build:** on the bench, everything with Dupont wires on the breadboard, on USB. For the room,
-soldered on perfboard (the supply comes in through a screw terminal soldered to it) or on a terminal shield. Move it
-over pin by pin, one at a time, with the diagram beside you, and repeat the stage's test
-([14 · Joining wires › From the bench to the box](../aprender/14-unir-cables.en.md#from-the-bench-to-the-box)).
-
-**If a test doesn't pass:** switch off and unplug, check the polarity and every wire against the PINOUT, try another
-USB cable and, if it still doesn't pass, open an issue with that stage's photo ([CONTRIBUTING](../CONTRIBUTING.en.md)).
-
 ### Stage 1 · The devkit alone, flashed
 
-- **What to do:** on [canopilot.com](https://canopilot.com), Climate sensor card, **Flash**. Pick your board, plug in
-  the board alone, with no sensors, tap **Connect**, pick its port and **Install**. At the end you give it the Wi-Fi.
-  Steps and what to do if it doesn't connect: [Installing › 3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser).
-  Without a browser, or to change the recipe: [with ESPHome](instalar.en.md#no-browser-flashing-with-esphome).
+- **What to do:** flash the Climate sensor with the board alone, with no sensors. Steps and what to do if it doesn't
+  connect: [Installing › 3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser). Without a browser,
+  or to change the recipe: [with ESPHome](instalar.en.md#no-browser-flashing-with-esphome).
 - **Test:** it ends with «Device connected to the network!» and, on the master, **More → Devices** shows
   `cp-clima-…` as **New**.
 
@@ -105,8 +99,8 @@ Two ways, one per node: **USB and the central supply are never on at the same ti
 - **What to do:**
   - **with a phone charger,** if the Climate sensor runs on its own: one of 5 V and 1 A or more, with its USB cable to
     the devkit, no wire to VIN;
-  - **with the central supply:** unplug the USB. A 0.5 mm² wire per pole from the supply to the node's terminal
-    block, which goes to VIN (+5 V) and GND.
+  - **with the central supply:** unplug the USB. A wire from the supply to the node's terminal block
+    ([which cable](que-comprar.en.md#power-supplies)), which goes to VIN (+5 V) and GND.
 - **Test:** with WiFi active and the cooler running, measure between VIN and GND **at the node**.
   - With the central supply at 5.1-5.2 V it must read 4.8 V or more (the criterion in
     [Assembling the panel](armar-el-tablero.en.md)).
@@ -119,7 +113,7 @@ Two ways, one per node: **USB and the central supply are never on at the same ti
 - **What to do:** in **More → Devices**, tap **Clima 1** (the second Climate sensor, **Clima 2**) and
   **Register the 2 ticked ones** (with more sensors, the number is different). The master
   adds the signals on its own; the primary source is chosen in Control › Climate
-  ([README › Onboarding](../Nodos/Clima/README.en.md#onboarding-in-canopilot), [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md)).
+  ([README › Onboarding](../Nodos/Clima/README.en.md#onboarding-in-canopilot), [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices)).
 - **Test:**
   - Power the node off, unplug one sensor's cable and power it on again: the reading changes to «—» with «Sin lectura» (No reading) and, after 10 minutes, the
     alert «<sensor> sin lectura» arrives on Telegram (set it up in [Installing › 4](instalar.en.md#4-connect-the-sensor-and-add-it-on-the-master)). Reconnect it with the node off.
@@ -137,7 +131,6 @@ CO₂ and the buzzer are in the firmware, but haven't been tested on the bench y
   - MH-Z19B/C or SenseAir S8 over UART at 9600: powered at 5 V from VIN, the sensor's TX to GPIO33 and the sensor's RX to GPIO32. Measure the TX with the multimeter before connecting it: never 5 V on a GPIO;
   - the 3-pin active buzzer: VCC per the module's datasheet, GND to GND, I/O to GPIO18 (C3: GPIO20). The module has its own transistor;
   - if the board is an ESP32-C3, the CO₂ sensor's TX goes to GPIO1 and its RX to GPIO0.
-- **The valve:** it is not on this node. It is the CH7 relay of the [Power node](../Nodos/Potencia/README.en.md), with an hourly cap of 120 s by default (adjustable from 1 to 3600 s). It goes in [Building the control panel](armar-el-tablero.en.md) and in [CO₂ walkthrough](recorrido-co2.en.md).
 - **Test:**
   - On Canopilot, «CO2 clima_scd4x_62» appears (or `scd30_61`, `mhz19_uart` or `s8_uart`, depending on the sensor), with the value in ppm.
   - Calibrate: take the Climate sensor outside (or air the room out thoroughly) and wait for the reading to stay steady
@@ -163,8 +156,6 @@ what the closed tube no longer lets you see.
 
 ## Keep reading
 
-- [PRUEBAS of Climate sensor](../Nodos/Clima/PRUEBAS.en.md): the full bench test.
-- [PINOUT of Climate sensor](../Nodos/Clima/PINOUT.en.md) and [README of Climate sensor](../Nodos/Clima/README.en.md).
-- [Where each sensor goes](donde-va-cada-sensor.en.md).
+- [How do I see the temperature and humidity, and get alerts?](recorrido-clima-y-avisos.en.md): the master and Telegram.
 - [Mounting in a humid room](montaje-sala-humeda.en.md).
 - [All guides](README.en.md).

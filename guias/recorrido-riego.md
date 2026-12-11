@@ -51,10 +51,10 @@ En el [simulador del sitio](../web/index.html):
 
 ## 4. Armarlo
 
-- El nodo: [Armar el nodo de riego](armar-el-riego.md). Lo de 220 V: [Qué pedirle al electricista](que-pedirle-al-electricista.md).
-- Grabá el nodo desde canopilot.com, como el Clima ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador));
-  sin navegador, [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome). Probalo en la mesa con cables Dupont;
-  para la sala, soldá o usá un shield de borneras o conectores tipo Wago ([Instalar Canopilot §6](instalar.md#6-llevalo-a-la-sala)).
+- El nodo: [Armar el Riego](armar-el-riego.md). Lo de 220 V: [Qué pedirle al electricista](que-pedirle-al-electricista.md).
+- Grabá el Riego ([Instalar §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)). Probalo en la mesa con cables
+  Dupont; para la sala, soldá o usá un shield de borneras o conectores tipo Wago
+  ([Instalar §6](instalar.md#6-llevalo-a-la-sala)).
 
 ## 5. Configurarlo en el master
 
@@ -87,5 +87,6 @@ en la pantalla y para sola.
 
 ## Seguí en
 
-- [Armar el nodo de riego](armar-el-riego.md).
+- [¿Cómo sumo CO₂ a mi sala?](recorrido-co2.md).
+- [Dónde va cada sensor › Riego](donde-va-cada-sensor.md#riego): las alturas de los flotantes.
 - [Todos los recorridos](README.md#qué-querés-lograr).

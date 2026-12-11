@@ -47,7 +47,7 @@ La fábrica ofrece consigna de **18–28 °C**, inicial 24 °C. `consigna_min` y
 ## Alta en Canopilot
 
 1. Encendé el nodo y esperá la WiFi. En **Equipos**, confirmá el nodo `cp-aire`.
-2. Asigná el rol **Aire** al switch del nodo. Aire va sólo en un equipo que maneja el aire por IR: un relé o un enchufe no. La casilla «Apagar si queda prendida sin dueño» no aplica a ese aire: el master lo maneja por consigna. Si otro equipo (un `climate/` o el `IRHVAC` de un Tasmota IR) también tiene el rol Aire, manda el nodo y un aviso nombra el que queda sin control.
+2. En **Configurar salidas**, elegí la **Función** «Aire» para el switch del nodo. Aire va sólo en un equipo que maneja el aire por IR: un relé o un enchufe no. La casilla «Apagar si queda prendida sin dueño» no aplica a ese aire: el master lo maneja por consigna. Si otro equipo (un `climate/` o el `IRHVAC` de un Tasmota IR) también tiene la función Aire, manda el nodo y un aviso nombra el que queda sin control.
 3. En la página Aire del master, **Configurar equipo** si todavía no hay equipo confirmado; **Cambiar protocolo** si lo hay. Elegí **Tipo: Frío** o **Frío y calor**. Sólo con «Frío y calor» aparece Calor en Modo. El botón Calor sigue visible en la web del nodo, pero rechaza la orden para un equipo sólo frío.
 4. Modos: **Dinámico**, **Fijo** y **Manual**. El master reenvía ON cada 30 min. Tras una emergencia de calor el modo queda en **Frío**: si usabas Calor, volvé a elegirlo. Estados e incidencias en [docs/API.md](../../docs/API.md), lista de estados.
 

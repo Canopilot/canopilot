@@ -8,8 +8,9 @@ master](mantener-el-master.en.md); what each alert means, in [Alerts](avisos.en.
 
 ## Where each screen is
 
-On a phone, at the bottom there are **Status**, **Control**, **Charts** and **More**; **More** opens the rest. On a
-computer everything is in the left-hand column. **Camera** only shows up if you have a camera.
+On a phone, at the bottom there are **Status**, **Control**, **Charts** and **More**; **More** opens the rest, in four
+groups: **Operate** (Irrigation and Camera), **Crop** (Phases, Lights and Air conditioner), **Devices** and **System**
+(Settings). On a computer everything is in the left-hand column. **Camera** only shows up if you have a camera.
 
 | Screen | Where | What you do there | Guide |
 |---|---|---|---|
@@ -23,7 +24,7 @@ computer everything is in the left-hand column. **Camera** only shows up if you 
 | Camera | More | photos | [Camera](recorrido-camara.en.md) |
 | Phases | More | the crop plan and the cycle | [Phases](#phases) |
 | Lights | More | schedule, level and power cut | [Lights](recorrido-luces.en.md) |
-| Air conditioner | More | the air conditioner | [Air conditioner](armar-el-aire.en.md) |
+| Air conditioner | More | the air conditioner | [Air conditioner](recorrido-aire.en.md) |
 | Devices | More | adding, outputs and protections | [Devices](#devices) |
 | Settings | More | room, alerts, access, backup and appearance | [Settings](#settings) |
 

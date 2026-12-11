@@ -35,7 +35,7 @@ Each chip responds to an **address**. Two chips with the same address collide: t
 **Do this:**
 
 1. With the node off, connect both to the bus. On one, the ADDR pin to GND with a Dupont; on the other, the ADDR pin to 3V3.
-2. Power on the node and check the node's web page and, on the master's web page (the PC or the ESP32-S3 that decides for the room), the Devices screen.
+2. Power on the node and check the node's web page and, on the master's web page (the PC, the Raspberry Pi or the ESP32-S3 that decides for the room), the Devices screen.
 3. With the node running, disconnect the SCL of both sensors and wait half a minute.
 4. Reconnect it.
 

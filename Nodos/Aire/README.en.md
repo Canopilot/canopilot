@@ -47,7 +47,7 @@ The factory setpoint range is **18–28 °C**, starting at 24 °C. `consigna_min
 ## Add it to Canopilot
 
 1. Power the node and wait for WiFi. In **Devices**, confirm the node `cp-aire`.
-2. Assign the **Aire** role to the node's switch. Air only goes on a device that drives the air conditioner by IR: a relay or a plug does not. The «Turn off if left on without an owner» checkbox does not apply to this air conditioner: the master runs it by setpoint. If another device (a `climate/` or the `IRHVAC` of a Tasmota IR) also has the Air role, the node wins and an alert names the one left without control.
+2. In **Configure outputs**, choose the **Function** «Air» for the node's switch. Air only goes on a device that drives the air conditioner by IR: a relay or a plug does not. The «Turn off if left on without an owner» checkbox does not apply to this air conditioner: the master runs it by setpoint. If another device (a `climate/` or the `IRHVAC` of a Tasmota IR) also has the Air function, the node wins and an alert names the one left without control.
 3. On the master's Air page, use **Configure equipment** if no equipment is confirmed yet, or **Change protocol** if one is. Choose **Type: Cooling** or **Cooling and heating**. Only «Cooling and heating» shows Heat in Mode. The Heat button stays visible on the node's web page, but it rejects the command for cooling-only equipment.
 4. Modes: **Dynamic**, **Fixed** and **Manual**. The master resends ON every 30 min. After a heat emergency the mode stays **Cool**: if you were using Heat, select it again. States and faults are listed in [docs/API.en.md](../../docs/API.en.md).
 

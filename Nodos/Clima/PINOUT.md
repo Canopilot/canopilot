@@ -184,8 +184,8 @@ margen.
 - Conectores distintos para **PWR (5V/GND)**, **I²C (3V3/GND/SDA/SCL)** y **DHT1/2/3 (5V/DATA/GND)**, con ese orden
   escrito en la caja y en ambos extremos: no intercambiar I²C y DHT por usar la misma ficha.
 - Hilos sueltos de cable UTP para los puentes y las conexiones cortas (ver [Alimentación](#alimentación)).
-- Alimentación, una de dos: cable hasta la fuente central, de hasta 10 m (5 V y GND, 0,5 mm² por polo), o un
-  cargador de celular de 5 V y 1 A o más con su cable USB.
+- Alimentación, una de dos: cable de 5 V hasta la fuente central ([Qué comprar › Fuentes](../../guias/que-comprar.md#fuentes)),
+  o un cargador de celular de 5 V y 1 A o más con su cable USB.
 - Alivio de tracción, acceso al USB y a BOOT/EN, antena lejos del metal. Etiqueta con `cp-clima-...`, su nombre en
   Canopilot, fecha y puertos ocupados.
 

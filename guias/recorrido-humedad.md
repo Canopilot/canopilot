@@ -32,8 +32,9 @@ Que el deshumidificador mantenga la humedad de la sala en el número que elijas,
 | — | Conectores de palanca tipo Wago 221 para unir los cables de la fuente | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Caja IP65 con prensacables para la Potencia, con su diferencial, térmica y fusible: los pide el electricista | [Cajas](que-comprar.md#cajas), [Qué pedirle al electricista](que-pedirle-al-electricista.md) |
 
-**Opcional:** un humidificador en una salida libre, por ejemplo la Salida 3, para que también suba la humedad cuando baja
-([Equipos de clima](que-comprar.md#equipos-de-clima)); un segundo Clima, para promediar dos puntos de la sala o usar
+**Opcional:** un humidificador en una salida libre, para que también suba la humedad cuando baja
+([Equipos de clima](que-comprar.md#equipos-de-clima)), o en un enchufe WiFi, sin gastar una salida
+([Enchufes WiFi](enchufes-wifi.md)); un segundo Clima, para promediar dos puntos de la sala o usar
 uno de respaldo ([Sensores de clima](que-comprar.md#sensores-de-clima)).
 
 **Quizás ya tenés:** la PC, el router WiFi, el celular, el tester y el deshumidificador.
@@ -56,17 +57,15 @@ En el [simulador del sitio](../web/index.html) ya hay un ambiente de humedad arm
 - El master: [Armar el master](armar-el-master.md).
 - El Clima: [Armar el Clima](armar-el-clima.md) y [Dónde va cada sensor](donde-va-cada-sensor.md).
 - La Potencia: [Armar el tablero](armar-el-tablero.md). Lo de 220 V: [Qué pedirle al electricista](que-pedirle-al-electricista.md).
-- Grabá el Clima y la Potencia desde canopilot.com ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador));
-  sin navegador, [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome). Probá el Clima en la mesa con cables
-  Dupont; para la sala, soldá o usá un shield de borneras o conectores tipo Wago ([Instalar Canopilot §6](instalar.md#6-llevalo-a-la-sala)).
+- Grabá el Clima y la Potencia ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)).
 
 ## 5. Configurarlo en el master
 
 1. En Más → Equipos, los nodos aparecen como **Nuevo**:
    - En el Clima, con sus señales ya nombradas (por ejemplo `clima1/sht3x_44/rh`), tocá **Registrar las 2 marcadas**.
-   - En la Potencia, tocá **Dar de alta**. Después, en su tarjeta, **Configurar salidas**: en la salida libre del
-     deshumidificador (por ejemplo, la Salida 6) elegí en **Función** «Deshumidificador», tocá **Revisar y guardar** y
-     después **Guardar salidas**.
+   - En la Potencia, tocá **Dar de alta**. Después, en su tarjeta, **Configurar salidas**: en una salida libre
+     ([un reparto de ejemplo](que-comprar.md#equipos-de-clima)) elegí en **Función** «Deshumidificador», tocá **Revisar y
+     guardar** y después **Guardar salidas**.
 2. En Control → Ambiente, **Agregar ambiente**:
    - **Mira:** Humedad.
    - **Objetivo** y **Banda total:** por ejemplo 60 y 5. Con el objetivo vacío sigue a la fase, sólo si la fase fija la
@@ -80,8 +79,8 @@ En el [simulador del sitio](../web/index.html) ya hay un ambiente de humedad arm
 ## 6. Comprobar que anda
 
 Con el deshumidificador conectado a su salida de la Potencia, en Control → Ambiente bajá el objetivo hasta que la humedad actual
-quede arriba del número en que arranca (lo dice la frase del editor), y tocá **Guardar cambios**. El deshumidificador prende y en Estado su salida dice ON. De fábrica
-espera 5 min apagado antes de prender ([Potencia › Qué hace cada salida](../Nodos/Potencia/README.md#salidas-configurables)).
+quede arriba del número en que arranca (lo dice la frase del editor), y tocá **Guardar cambios**. El deshumidificador prende y en Estado su salida dice ON. Si estuvo
+apagado hace poco, espera su mínimo apagado antes de prender ([Deshumidificador](que-comprar.md#deshumidificador)).
 Volvé a poner tu objetivo.
 
 ## 7. Si no anda
@@ -93,5 +92,5 @@ Volvé a poner tu objetivo.
 
 ## Seguí en
 
+- [Controlar la temperatura](recorrido-temperatura.md): calefactor y extractor.
 - [Todos los recorridos](README.md#qué-querés-lograr).
-- [13 · La web del master](../aprender/13-web-del-master.md).

@@ -28,7 +28,7 @@ not sell hardware: each part is bought separately and each node comes with its o
 - **Data:** one CSV per day, charts with the target and band, and the history of each action with its cause.
 - **Alerts** via Telegram.
 - **What you already have:** any ESPHome, Shelly or Tasmota device on the network. With the PC master, also Zigbee through Zigbee2MQTT.
-- **If the master goes down:** each of your own nodes keeps repeating what it was doing in the last 48 h, and the CO₂ valve stays closed.
+- **If the master goes down:** each of your own nodes keeps repeating what it was doing in the last 48 h, except the lights and the CO₂ ([What happens if the power or WiFi goes out?](guias/cortes-de-luz-y-wifi.en.md#1-what-each-thing-does)).
 
 ## How it is built
 
@@ -89,7 +89,7 @@ installation, node by node, is in [HARDWARE](docs/HARDWARE.en.md), and the full 
 
 Canopilot is **not a safety device**: an ESP32 can hang, a relay can stick, a sensor can freeze.
 
-- **CO₂:** with CO₂ injection and people entering the room, an **independent CO₂ alarm** is recommended, with its own sensor: it is the only thing that cuts the valve if the software fails or the relay sticks. Without an alarm, CH7 goes straight to the valve; with one, its contact goes in series with the valve and cuts it without going through the software. How to wire it and how to test it before connecting the gas cylinder: [PUESTA-EN-MARCHA.md §1.8](docs/PUESTA-EN-MARCHA.en.md). Also: a manual shut-off valve on the cylinder and the hourly cap chosen with the flow shown by the regulator's flow meter.
+- **CO₂:** with CO₂ injection and people entering the room, an **independent CO₂ alarm** is recommended, with its own sensor: it is the only thing that cuts the valve if the software fails or the relay sticks. Without an alarm, CH7 goes straight to the valve; with one, its contact goes in series with the valve and cuts it without going through the software. How to wire it and how to test it before connecting the gas cylinder: [PUESTA-EN-MARCHA.md §1.8](docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads). Also: a manual shut-off valve on the cylinder and the hourly cap chosen with the flow shown by the regulator's flow meter.
 - **What the software covers:** the master cuts the gas by itself, and reopens it by itself once the problem clears, if CO₂ exceeds the cap, if it rises with the valve closed (stuck valve or leak), if the sensor always repeats the same number, or if it gives readings that jump around senselessly ([SISTEMA §5.4](docs/SISTEMA.en.md)).
 - **What it does not cover:** the software does not close a stuck valve; it only tells you to shut the manual valve. A sensor that reads low but still moves cannot be told apart from a healthy one. That is why the independent alarm is recommended.
 - **220 V:** the relay terminals carry mains voltage. Wire them with the breakers switched off, in a closed box and with an RCD. Overcurrent is cut by the **breaker**, never by an ESP32.
@@ -114,7 +114,7 @@ To report a security problem, follow [SECURITY.md](SECURITY.en.md).
 | [Aprender](aprender/README.en.md) | all the electronics you need to build the nodes, from zero, with measurable exercises |
 | [FAQ](FAQ.en.md) | programming, cost, internet, power cuts, 220 V and CO₂ |
 | [Glossary](aprender/glosario.en.md) | every technical word, in one line |
-| [Guías](guias/README.en.md) | tools, what to buy, where each sensor goes, mounting, CO₂ alarm and printable checklist |
+| [Guías](guias/README.en.md) | one path per goal (humidity, temperature, irrigation, CO₂, lights, air conditioner, camera, climate and alerts), installing, building each node, using the master, what to buy, mounting, CO₂ alarm and printable checklist |
 
 ## Development
 

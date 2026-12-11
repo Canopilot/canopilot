@@ -3,8 +3,10 @@
 # What happens if the power or WiFi goes out?
 
 If the master becomes unavailable, Canopilot nodes with outputs repeat recent activity as a backup, except the
-lights and CO₂. Third-party devices stay as they were, except a pump or irrigation valve on a Shelly, which switch
-themselves off when the time the master sent runs out. There is nothing to turn on: it comes that way.
+lights and CO₂. Third-party devices stay as they were, except a pump or irrigation valve on a Shelly or a Tasmota,
+which switch themselves off when the limit the master sent with the ON runs out
+([WiFi plugs](enchufes-wifi.en.md#3-what-happens-if-the-master-or-the-wifi-goes-down)). There is nothing to turn on:
+it comes that way.
 
 ## 1. What each thing does
 
@@ -45,6 +47,8 @@ With a Climate sensor running and the master on for at least 10 minutes:
   doesn't come back until you turn it on yourself.
 - **Scheduled actions do not resume.** Check whether the master's web says «Clock not set»: without internet, it takes
   the time from your phone when you open the web. The node's estimated time does not replace the master's clock.
+  Without a clock, an on light completes its slot according to elapsed time and stays off until the clock returns;
+  time rules and scheduled phase changes stay paused.
 - **The Camera does not appear.** Check its WiFi; if it is disconnected, its recovery access point lets you configure
   it again.
 

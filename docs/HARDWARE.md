@@ -120,7 +120,7 @@ resistencia), con los 4 pares: 4 hilos a +5 V y 4 a GND. Alcanza para todos los 
 - **MH-Z19 (si se usara):** leer la variante impresa (0-2000, 0-5000 o 0-10000); con 0-5000 satura justo en el umbral de
   evacuación. El nodo le apaga la autocalibración.
 - **Válvula de CO₂: solenoide NC, de resorte.** Verificar en banco que sin tensión queda **cerrada**. Rosca NPT, no BSP.
-  Una con capacitor de cierre no sirve acá: necesita unos 30 s prendida para cargarlo, y los pulsos de CO₂ duran 30 s como máximo; uno corto la deja abierta. Las de capacitor van en el riego, donde el nodo espera la carga.
+  Una con capacitor de cierre no sirve acá: necesita unos 30 s prendida para cargarlo, y los pulsos de CO₂ son de 5 s de fábrica (el nodo corta cada apertura a los 30 s, «CO2 pulso máximo»); uno corto la deja abierta. Las de capacitor van en el riego, donde el nodo espera la carga.
 - **I²C del Clima:** hasta ~2 m con UTP de a pares; si hay errores, `frequency: 10kHz` en
   `Nodos/Clima/clima.yaml`, que hoy usa los 50 kHz de ESPHome. Los sensores del Clima van en el tubo, con cables de hasta
   unos 30 cm.
@@ -130,7 +130,7 @@ resistencia), con los 4 pares: 4 hilos a +5 V y 4 a GND. Alcanza para todos los 
 - **Energizar la caja de 220 V:** caja cerrada, prensacables, continuidad de tierra, fusible y una prueba con
   lámpara común en lugar del deshumidificador.
 - **Abrir la garrafa:** buzzer probado, SCD instalado (o variante del MH-Z19 leída), el caudal que marca el caudalímetro del
-  regulador y el tope por hora elegido con ese caudal (120 s de fábrica; ajustable de 1 a 3600 s).
+  regulador y el tope por hora elegido con ese caudal ([la cuenta, en la lección 15](../aprender/15-garrafa-regulador-caudal.md#práctica-leer-el-caudal-y-calcular-tu-tope)).
 - **Alarma de CO₂ independiente para personas, recomendada: armada por quien lo instala, en serie con el relé de la válvula
   (§4).** Sin verificar: si la tenés, la prueba de `PUESTA-EN-MARCHA.md` §1.8 es la que la acepta.
 El orden del día del hardware está en [PUESTA-EN-MARCHA](PUESTA-EN-MARCHA.md).

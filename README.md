@@ -30,8 +30,8 @@ hardware: cada pieza se compra suelta y cada nodo trae su guía.
 - **Alertas** por Telegram.
 - **Lo que ya tenés:** cualquier ESPHome, Shelly o Tasmota de la red. Con el master de PC, también Zigbee por
   Zigbee2MQTT.
-- **Si el master se cae:** cada nodo propio repite lo que venía haciendo en las últimas 48 h, y la válvula de CO₂
-  queda cerrada.
+- **Si el master se cae:** cada nodo propio repite lo que venía haciendo en las últimas 48 h, salvo las luces y el CO₂
+  ([¿Qué pasa si se corta la luz o la WiFi?](guias/cortes-de-luz-y-wifi.md#1-qué-hace-cada-cosa)).
 
 ## Cómo está armado
 
@@ -97,7 +97,7 @@ Canopilot **no es un dispositivo de seguridad**: un ESP32 se cuelga, un relé se
 - **CO₂:** con inyección de CO₂ y gente entrando a la sala se recomienda una **alarma de CO₂ independiente**, con su
   propio sensor: es lo único que corta la válvula si falla el software o se pega el relé. Sin alarma, CH7 va directo a
   la válvula; con alarma, su contacto va en serie con la válvula y la corta sin pasar por el software. Cómo se cablea y
-  cómo se prueba antes de conectar la garrafa: [PUESTA-EN-MARCHA.md §1.8](docs/PUESTA-EN-MARCHA.md). Además: llave
+  cómo se prueba antes de conectar la garrafa: [PUESTA-EN-MARCHA.md §1.8](docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas). Además: llave
   manual en la garrafa y el tope por hora elegido con el caudal del caudalímetro del regulador.
 - **Qué cubre el software:** el master corta el gas solo, y lo suelta solo cuando pasa, si el CO₂ supera el tope, si
   sube con la válvula cerrada (válvula pegada o pérdida), si el sensor repite siempre el mismo número o si da lecturas
@@ -129,7 +129,7 @@ Para reportar un problema de seguridad, seguí [SECURITY.md](SECURITY.md).
 | [Aprender](aprender/README.md) | toda la electrónica que hace falta para armar los nodos, desde cero, con prácticas que se miden |
 | [Preguntas frecuentes](FAQ.md) | programar, costo, internet, cortes de luz, 220 V y CO₂ |
 | [Glosario](aprender/glosario.md) | cada palabra técnica, en una línea |
-| [Guías](guias/README.md) | herramientas, qué comprar, dónde va cada sensor, montaje, alarma de CO₂ y checklist imprimible |
+| [Guías](guias/README.md) | un recorrido por objetivo (humedad, temperatura, riego, CO₂, luces, aire, cámara, clima y avisos), instalar, armar cada nodo, usar el master, qué comprar, montaje, alarma de CO₂ y checklist imprimible |
 
 ## Desarrollo
 

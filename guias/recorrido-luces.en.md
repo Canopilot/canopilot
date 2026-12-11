@@ -51,8 +51,7 @@ In the [site simulator](../web/index.html):
 
 - The Power node and the DIM: [Building the control panel](armar-el-tablero.en.md). The lamps go on the NO contact
   (normally open; the board says NO). The 220 V side: [What to ask the electrician](que-pedirle-al-electricista.en.md).
-- Flash the Power node from canopilot.com, like the Climate sensor ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser));
-  without a browser, [with ESPHome](instalar.en.md#no-browser-flashing-with-esphome).
+- Flash the Power node ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)).
 
 ## 5. Set it up on the master
 
@@ -68,7 +67,7 @@ In the [site simulator](../web/index.html):
    factory (from 0.5 to 30 s); on the Power node with a WROOM devkit and on the Relay-6CH, 60 s (from 0.5 to 120 s).
 5. With DIM, in Control → Rules, turn on «Fuga de luz» (Light leak: if the dim fails at night, the lamps go to 100 %, and the
    rule turns them off) and «Lámparas antes del día» (Lamps before day). They come **paused** from the factory: tick each
-   one's checkbox (it goes from «Paused» to «Active») ([PUESTA §1.7c](../docs/PUESTA-EN-MARCHA.en.md)). They appear
+   one's checkbox (it goes from «Paused» to «Active») ([PUESTA §1.7c](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)). They appear
    once the Power node and the Climate sensor with its BH1750 exist; if your BH1750 is another one, «Fuga de luz» does not
    appear and you build it with **Add rule**.
 
@@ -87,5 +86,5 @@ with the wait between lamps, and in Status the cycle bar marks the lights on. Pu
 
 ## Keep reading
 
-- [Building the control panel](armar-el-tablero.en.md).
+- [See the room with a camera](recorrido-camara.en.md).
 - [All the walkthroughs](README.en.md#what-do-you-want-to-achieve).

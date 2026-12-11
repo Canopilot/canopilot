@@ -4,7 +4,7 @@
 
 Con inyección de CO₂ y gente entrando a la sala, **es recomendada, no obligatoria**: es lo único que corta la válvula
 si falla el software o se pega el relé, y suena con su propio sensor si la válvula se traba abierta
-([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md)).
+([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)).
 
 **Antes de empezar:** [00 · Seguridad](../aprender/00-seguridad.md) y [04 · Multímetro](../aprender/04-multimetro.md).
 
@@ -15,14 +15,14 @@ si falla el software o se pega el relé, y suena con su propio sensor si la vál
 - **El relé de CH7 se puede soldar** y dejar la válvula con tensión ([07 · Relés](../aprender/07-reles.md)).
 - **Un sensor que lee de menos, pero se mueve,** no se distingue de uno sano ([README](../README.md#seguridad)).
 - **El sensor del Clima no cuenta.** Es el mismo que dosifica, y su buzzer suena con ese mismo sensor
-  ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md)).
+  ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)).
 
 ## Qué tiene que cumplir
 
 | # | Requisito | De dónde sale |
 |---|---|---|
-| 1 | **Sensor propio**, que no sea el del Clima. | [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md) |
-| 2 | **Suena sola**, aunque el master, la Potencia y el Clima estén caídos. Va con su propia alimentación, no con los 5 V de Canopilot. | [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md) |
+| 1 | **Sensor propio**, que no sea el del Clima. | [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas) |
+| 2 | **Suena sola**, aunque el master, la Potencia y el Clima estén caídos. Va con su propia alimentación, no con los 5 V de Canopilot. | [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas) |
 | 3 | **Un contacto que cierre sólo con la alarma alimentada y sin disparo.** Sin tensión o disparada, abre. Se le dice relé **fail-safe** o normalmente energizado. | [HARDWARE §4](../docs/HARDWARE.md#4-buzzer-y-alarma-independiente) |
 | 4 | **Ese contacto banca la tensión y la corriente de tu válvula.** Mirá la hoja de la alarma y la de la válvula. | La de tu válvula: conviene una de 220 V ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)) |
 | 5 | **El sensor va abajo**, porque el CO₂ es más pesado que el aire (densidad relativa 1,53). Los fabricantes lo piden a unos 30 a 45 cm del piso. | [NIOSH](https://www.cdc.gov/niosh/npg/npgd0103.html), [Analox, manual Ax60+ §1](https://www.keison.co.uk/products/analox/AX60+Manual.pdf), [CO2Meter, manual RAD-0102-6](https://cdn.shopify.com/s/files/1/0019/5952/files/MAN-RAD-0102-6-Remote-CO2-Storage-Safety-3-Alarm-CO2Meter-Rev03.08.pdf) |
@@ -56,7 +56,8 @@ Ninguno se probó con Canopilot, y no todos se consiguen en Argentina: son ejemp
 ## Cómo se cablea
 
 Sin alarma, CH7 va directo a la válvula. Con alarma, su contacto va **entre CH7 y la válvula**
-([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md), [HARDWARE §4](../docs/HARDWARE.md#4-buzzer-y-alarma-independiente)):
+([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md), [HARDWARE §4](../docs/HARDWARE.md#4-buzzer-y-alarma-independiente)).
+En la Relay-6CH la válvula va en **CH6** (no tiene CH7): donde esta guía dice CH7, leé CH6:
 
 ```
 alimentación de la válvula ──► CH7 COM ──► CH7 NA ──► contacto de la alarma ──► válvula ──► vuelta
@@ -81,22 +82,24 @@ Si no encontrás un par que haga las tres cosas, el relé no está en fail-safe:
 
 ## Cómo se prueba
 
-Si tenés alarma, antes de la garrafa, con la válvula cableada y **sin gas**: las tres pruebas de
-[PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md). Con la alarma tranquila, la válvula abre; disparada, no abre;
-desenchufada, no abre. Si alguna no da, la garrafa queda desconectada.
+Antes de la garrafa, con la válvula cableada y **sin gas**. En cada prueba, mandá ON a la válvula y fijate si abre:
 
-- **Cómo mandar ON sin el master:** en la web de la Potencia, `http://<IP>/`, prendé **Valvula CO2**: se apaga sola a
-  los 30 s ([PUESTA §1.5](../docs/PUESTA-EN-MARCHA.md)).
-- **Cómo saber si abre:** se oye el clic del solenoide. Si la válvula es de 220 V y hay que medir en sus bornes, esa
-  medida la hace el electricista.
-- Repetí la primera con la alarma tranquila al final, para confirmar que vuelve a abrir.
+- **ON, aun sin el master:** en la web de la Potencia, `http://<IP>/`, prendé **Valvula CO2**: el nodo la corta solo a
+  los 30 s. Con la válvula ya asignada, también sirve el ON de Estado.
+- **Si abre:** se oye el clic del solenoide. Si la válvula es de 220 V y hay que medir en sus bornes, esa medida la hace
+  el electricista.
 
-Mantenimiento, calibración y cada cuánto probarla: lo que pida el fabricante de tu alarma. Las tres pruebas de
-arriba se repiten cada vez que tocás ese cableado.
+1. **Alarma alimentada y sin disparo:** la válvula abre. Si no abre, las otras dos no valen.
+2. **Alarma disparada,** con su botón de prueba: no abre.
+3. **Alarma desenchufada:** no abre.
+4. Al final, repetí la 1: vuelve a abrir.
+
+Si alguna no da lo que dice, la garrafa queda desconectada. Las pruebas se repiten cada vez que tocás ese cableado.
+Mantenimiento, calibración y cada cuánto probarla: lo que pida el fabricante de tu alarma.
 
 ## Seguí en
 
-- [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md): las tres pruebas.
+- [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas): lo que se cumple antes de conectar la garrafa.
 - [HARDWARE §4 y §6](../docs/HARDWARE.md).
 - [00 · Seguridad](../aprender/00-seguridad.md) y [07 · Relés](../aprender/07-reles.md).
 - [Dónde va cada sensor](donde-va-cada-sensor.md) y [Qué comprar y qué evitar](que-comprar.md).

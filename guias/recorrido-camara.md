@@ -9,7 +9,7 @@ video ni guarda un timelapse.
 
 Ver una foto de la sala en vivo y dejar programadas hasta 48 fotos por día.
 
-**Necesitás el master en una PC o una Raspberry Pi.** La ruta Cámara sigue disponible en ESP32 para explicar que ese master no admite capturas; no ofrece un alta que no pueda ejecutar.
+**Necesitás un master que admita la Cámara:** [cuál](../Nodos/Camara/README.md#qué-master-la-admite).
 
 ## 2. Qué necesitás
 
@@ -39,8 +39,8 @@ enchufada (§6).
 
 ## 4. Armarlo
 
-- La placa, la fuente, la altura y el alta en el master: [Armar la Cámara](armar-la-camara.md).
-- La Cámara no se graba desde el navegador: va con ESPHome ([Sin navegador](instalar.md#sin-navegador-grabar-con-esphome)).
+- La placa, la fuente y la altura: [Armar la Cámara](armar-la-camara.md).
+- Grabala con ESPHome, no desde el navegador ([Sin navegador](instalar.md#sin-navegador-grabar-con-esphome)).
 - Para encuadrar la sala, mirá [Dónde va cada sensor › Cámara](donde-va-cada-sensor.md#cámara).
 
 ## 5. Configurarlo en el master
@@ -59,13 +59,16 @@ enchufada (§6).
 ## 6. Comprobar que anda
 
 Tocá **Sacar foto** y comprobá que se vea la sala. Después elegí una frecuencia de fotos y revisá que la tarjeta muestre la
-programación. El equipo real todavía no se probó con esta receta.
+programación. Desenchufá la cámara: la tarjeta pasa a **Sin conexión** y el resto de la sala sigue igual
+([Cámara › Qué pasa ante fallas](../Nodos/Camara/README.md#qué-pasa-ante-fallas)). El equipo real todavía no se probó
+con esta receta.
 
 ## 7. Si no anda
 
 - **La tarjeta dice sin conexión.** Revisá que la cámara y el master estén en la misma WiFi y que la IP y el puerto sean los del nodo.
-- **La prueba no recibe JPEG o vence el plazo.** Abrí el endpoint de snapshot, no la web de ajustes. Comprobá que el master PC pueda acceder y volvé a probar antes de agregar.
-- **El master dice que Cámara no está disponible.** El master ESP32 no implementa el transporte de capturas; usá el master PC para esta función.
+- **La prueba no recibe JPEG o vence el plazo.** Abrí `http://<IP>:8080/` en el navegador: tiene que mostrar una foto,
+  no una página de ajustes. Comprobá que el master y la cámara estén en la misma red y volvé a probar antes de agregar.
+- **No aparece Cámara en el menú.** Ese master no la admite ([cuál sí](../Nodos/Camara/README.md#qué-master-la-admite)).
 - **No aparece una foto nueva.** La placa sólo toma una foto cuando el master se la pide; no hay video ni timelapse.
 - **La cámara no tiene WiFi.** Levanta su propia red de rescate, con la clave `fallback_password` de `secrets.yaml`, pero esa
   red no trae página para cargar la WiFi (la receta no incluye el portal cautivo). Corregí `wifi_ssid` y `wifi_password` en
@@ -73,5 +76,5 @@ programación. El equipo real todavía no se probó con esta receta.
 
 ## Seguí en
 
-- [Armar la Cámara](armar-la-camara.md).
+- [¿Cómo armo una regla?](usar-reglas.md).
 - [Todos los recorridos](README.md#qué-querés-lograr).

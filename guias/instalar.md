@@ -41,7 +41,7 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
   barra de tareas. Al final muestra la dirección de la web, que termina en `:8080/cp/`: anotala. El detalle:
   [README del master](../recipes/master/README.md#instalarlo-o-actualizarlo).
 - Abrí esa dirección en el celular, conectado a la misma WiFi. Usuario `admin`, clave `canopilot`: cambiala apenas
-  entrás.
+  entrás ([Armar el master › Etapa C](armar-el-master.md#etapa-c--ajustes-y-respaldo)).
 - **Si la ventana negra termina en un error**, dice qué pasó: [esta PC ya tiene un master](mantener-el-master.md#el-instalador-dice-que-esta-pc-ya-tiene-un-master)
   o [el puerto 8080 está tomado](mantener-el-master.md#el-instalador-dice-que-el-puerto-8080-está-tomado). Más adelante,
   para actualizarlo, pasarlo a otra PC, sacarlo o si olvidaste la clave: [Mantener el master](mantener-el-master.md).
@@ -66,10 +66,8 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
      si cae adentro, usá otro número.
      **La dirección de la web cambia:** ahora es `http://<la IPv4 con el 200>:8080/cp/`. Anotala en lugar de la de antes
      y usá esa en el celular.
-- **Que la PC prenda sola cuando vuelve la luz** (recomendado): al prenderla, apretá varias veces F2, F10 o Supr
-  (según la marca) para entrar al BIOS, y poné «Restore on AC power loss» en **Power On**; el nombre cambia según la
-  marca. Si no lo tiene (pasa en muchas notebooks), después de un corte que agote la batería el master no vuelve
-  hasta que la prendas vos.
+- **Que la PC prenda sola cuando vuelve la luz** (recomendado): en el BIOS, «Restore on AC power loss» en **Power On**
+  ([cómo se entra y qué pasa si no está](cortes-de-luz-y-wifi.md#3-si-no-anda)).
 - **Que Windows no se quede esperando:** si la luz se corta dos veces seguidas mientras Windows arranca, aparece
   «Reparación automática» y espera a que alguien apriete Enter: el master no vuelve. Para evitarlo: Inicio → escribí
   `powershell` → clic derecho → **Ejecutar como administrador**, pegá estas dos líneas y reiniciá una vez:
@@ -123,15 +121,11 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
   en la de invitados). Si sigue sin aparecer: **Agregar equipo**, con el tipo ESPHome (viene puesto), la IP de la
   placa (está en la lista de equipos conectados del router) y un nombre, y tocá **Agregar**.
 - **Comprobá:** la temperatura y la humedad aparecen en **Estado**.
-- **Prueba de la sal** (recomendada; no hace falta para empezar): lleva de 8 a 12 horas. Dejá el sensor en un frasco
-  con tapa hermética, junto a sal fina con unas gotas de agua (una pasta, no un charco), sin tocarla. Al final
-  tendría que marcar 75,3 %. La diferencia va en **Más → Equipos**, tarjeta del Clima › **Editar equipo**, **Corrección** de la humedad, y
-  es 75,3 menos lo que marca: si marca 78,6 %, poné −3,3
-  ([el detalle](../Nodos/Clima/README.md#calibrar-humedad-prueba-de-la-sal)).
-- **Avisos por Telegram:** en **Más → Sistema → Ajustes → Avisos** pegás el token del bot que te da @BotFather, le escribís al bot,
-  tocás **Buscar el chat** y te llega un aviso de prueba ([13 · La web del master](../aprender/13-web-del-master.md)).
-- **Bajá un respaldo:** **Más → Sistema → Ajustes → Respaldo**, **Descargar respaldo**. Tiene tus claves:
-  guardalo privado. Cómo se carga de nuevo: [Restaurar un respaldo](mantener-el-master.md#restaurar-un-respaldo).
+- **Prueba de la sal** (recomendada; no hace falta para empezar): corrige la humedad del sensor en 8 a 12 horas
+  ([Armar el Clima › Etapa 7](armar-el-clima.md#etapa-7--alta-en-canopilot)).
+- **Avisos por Telegram:** [¿Cómo veo la temperatura y la humedad, y recibo avisos? §5](recorrido-clima-y-avisos.md#5-configurarlo-en-el-master).
+- **Bajá un respaldo:** **Más → Sistema → Ajustes → Respaldo**, **Descargar respaldo**
+  ([qué lleva y cómo se restaura](mantener-el-master.md#bajar-un-respaldo)).
 
 Con esto ya tenés la sala medida, con gráficos y avisos.
 
@@ -146,6 +140,8 @@ Con esto ya tenés la sala medida, con gráficos y avisos.
 - **Lo demás, de a una cosa:** temperatura, riego, luces y cámara, cada una con su recorrido en
   [¿Qué querés lograr?](README.md#qué-querés-lograr). En el simulador se ve la web antes de comprar; las reglas y la
   cámara se prueban en el master real.
+- **Lo que ya tenés en un enchufe WiFi** (Shelly o Tasmota): qué conectarle y qué no, en
+  [Enchufes WiFi](enchufes-wifi.md).
 - **CO₂: la alarma independiente es recomendada:** es lo único que corta la válvula si falla el software o se pega el
   relé. Sin alarma, CH7 va directo a la válvula; con alarma, va en serie y se prueba antes de conectar la garrafa
   ([La alarma de CO₂](alarma-co2.md), [¿Cómo sumo CO₂?](recorrido-co2.md)).
@@ -154,11 +150,8 @@ Con esto ya tenés la sala medida, con gráficos y avisos.
 
 - Lo que anduvo en la mesa con Dupont se suelda, o va a un shield de borneras, o a conectores tipo Wago
   ([14 · Unir cables](../aprender/14-unir-cables.md)).
-- **Alimentación:** llevá 5 V y GND al pin 5V/VIN de cada nodo desde una fuente de 5 V, con cable de al menos
-  0,5 mm² por polo hasta 10 m (1 mm² para el riego). En cada nodo, un capacitor de 1000 µF entre 5V/VIN y GND. La
-  Potencia lleva su fuente adentro de la caja. Más lejos, fuente de 12 V y un buck por nodo, **ajustado con el tester
-  antes de conectar el nodo** ([Qué comprar](que-comprar.md#fuente-central-de-5-v)). **Nunca la fuente y el USB a la
-  vez.**
+- **Alimentación:** 5 V al pin 5V/VIN de cada nodo, con el cable, el capacitor y la fuente que dice
+  [Qué comprar › Fuentes](que-comprar.md#fuentes). **Nunca la fuente y el USB a la vez.**
 - Dónde va cada cosa y cómo se protege de la humedad: [Dónde va cada sensor](donde-va-cada-sensor.md) y
   [Montaje en una sala húmeda](montaje-sala-humeda.md).
 - Imprimí el [Checklist de puesta en marcha](checklist-puesta-en-marcha.md) y tildá en orden las hojas que te tocan
@@ -181,12 +174,9 @@ Hace falta para la Cámara, para el master ESP32-S3 o para cambiar una receta. E
    .venv\Scripts\python -m pip install -r requirements.txt
    ```
 
-4. Copiá `recipes\secrets.example.yaml` como `recipes\secrets.yaml` y completá la WiFi de 2,4 GHz, las dos claves
-   (8 caracteres o más) y la IP del master. Con valores de ejemplo no graba.
-5. Buscá el puerto de la placa: en PowerShell, con la placa desenchufada, escribí
-   `[System.IO.Ports.SerialPort]::GetPortNames()`; enchufala y escribilo de nuevo: el que aparece de más es el de la
-   placa (también se ve en el Administrador de dispositivos, en **Puertos (COM y LPT)**). Grabá con el script,
-   cambiando `COMn` por ese puerto:
+4. Completá `recipes\secrets.yaml` y buscá el puerto de la placa, como dice
+   [10 · Grabar y leer logs](../aprender/10-grabar-y-logs.md#secretsyaml-y-puerto).
+5. Grabá con el script, cambiando `COMn` por ese puerto:
 
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File tools\flash.ps1 Nodos\Camara\camara.yaml COMn
@@ -198,14 +188,11 @@ Hace falta para la Cámara, para el master ESP32-S3 o para cambiar una receta. E
    guardá y grabá de nuevo. El master ESP32-S3:
    [README del master › Cómo flashear](../recipes/master/README.md#cómo-flashear).
 
-**Los binarios que salen de acá llevan tu WiFi:** no los compartas. Más detalle:
-[10 · Grabar y leer logs](../aprender/10-grabar-y-logs.md).
+**Los binarios que salen de acá llevan tu WiFi:** no los compartas.
 
 ## Seguí en
 
-- [Armar el master](armar-el-master.md): las tres opciones de master, por etapas.
-- [Mantener el master](mantener-el-master.md): clave olvidada, actualizar, mover, desinstalar y restaurar.
-- [Armar el Clima](armar-el-clima.md): del devkit al tubo en la sala.
+- [Usar el master](usar-el-master.md): cada pantalla de la web.
 - [PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.md): la instalación completa, paso por paso.
 - [Glosario](../aprender/glosario.md): cada palabra técnica, en una línea.
 - [Todas las guías](README.md).

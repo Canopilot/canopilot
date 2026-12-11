@@ -2,7 +2,7 @@
 
 # The independent CO₂ alarm
 
-With CO₂ injection and people going into the room, **it is recommended, not mandatory**: it is the only thing that cuts the valve if the software fails or the relay sticks, and it sounds on its own sensor if the valve sticks open ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md)).
+With CO₂ injection and people going into the room, **it is recommended, not mandatory**: it is the only thing that cuts the valve if the software fails or the relay sticks, and it sounds on its own sensor if the valve sticks open ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)).
 
 **Before you start:** [00 · Safety](../aprender/00-seguridad.en.md) and [04 · Multimeter](../aprender/04-multimetro.en.md).
 
@@ -11,14 +11,14 @@ With CO₂ injection and people going into the room, **it is recommended, not ma
 - **The CO₂ valve can get stuck open.** It is normally closed, but the software cannot close it: it only warns you to close the cylinder tap ([SISTEMA §5.4](../docs/SISTEMA.en.md)).
 - **The CH7 relay can weld shut** and leave the valve energized ([07 · Relays](../aprender/07-reles.en.md)).
 - **A sensor that reads low but still changes** cannot be told apart from a healthy one ([README](../README.en.md#safety)).
-- **The Climate sensor's CO₂ sensor does not count.** It is the same one that doses, and its buzzer is driven by that same sensor ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md)).
+- **The Climate sensor's CO₂ sensor does not count.** It is the same one that doses, and its buzzer is driven by that same sensor ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)).
 
 ## What it must meet
 
 | # | Requirement | Where it comes from |
 |---|---|---|
-| 1 | **Its own sensor**, not the Climate sensor's. | [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md) |
-| 2 | **It sounds on its own**, even if the master, the Power node, and the Climate sensor are down. It runs on its own power supply, not on Canopilot's 5 V. | [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md) |
+| 1 | **Its own sensor**, not the Climate sensor's. | [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads) |
+| 2 | **It sounds on its own**, even if the master, the Power node, and the Climate sensor are down. It runs on its own power supply, not on Canopilot's 5 V. | [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads) |
 | 3 | **A contact that closes only with the alarm powered and not tripped.** Without power or when tripped, it opens. It is called a **fail-safe** relay, or normally energized. | [HARDWARE §4](../docs/HARDWARE.en.md#4-buzzer-and-independent-alarm) |
 | 4 | **That contact withstands your valve's voltage and current.** Check the alarm's datasheet and the valve's. | Your valve's: a 220 V one is advisable ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)) |
 | 5 | **The sensor goes low,** because CO₂ is heavier than air (relative density 1.53). Manufacturers ask for about 30 to 45 cm above the floor. | [NIOSH](https://www.cdc.gov/niosh/npg/npgd0103.html), [Analox, Ax60+ manual §1](https://www.keison.co.uk/products/analox/AX60+Manual.pdf), [CO2Meter, RAD-0102-6 manual](https://cdn.shopify.com/s/files/1/0019/5952/files/MAN-RAD-0102-6-Remote-CO2-Storage-Safety-3-Alarm-CO2Meter-Rev03.08.pdf) |
@@ -50,7 +50,8 @@ None has been tested with Canopilot, and not all of them are sold in Argentina: 
 ## How to wire it
 
 Without an alarm, CH7 goes straight to the valve. With one, its contact goes **between CH7 and the valve**
-([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md), [HARDWARE §4](../docs/HARDWARE.en.md#4-buzzer-and-independent-alarm)):
+([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md), [HARDWARE §4](../docs/HARDWARE.en.md#4-buzzer-and-independent-alarm)).
+On the Relay-6CH the valve goes on **CH6** (it has no CH7): where this guide says CH7, read CH6:
 
 ```
 alimentación de la válvula ──► CH7 COM ──► CH7 NA ──► contacto de la alarma ──► válvula ──► vuelta
@@ -73,21 +74,25 @@ If you cannot find a pair that does all three things, the relay is not fail-safe
 
 ## How to test it
 
-If you have an alarm, before the gas cylinder, with the valve wired and **no gas**: the three tests in
-[PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md). With the alarm quiet, the valve opens; tripped, it does not open;
-unplugged, it does not open. If any one fails, the gas cylinder stays disconnected.
+Before the gas cylinder, with the valve wired and **no gas**. In each test, send ON to the valve and check whether it
+opens:
 
-- **How to send ON without the master:** on the Power node's web page, `http://<IP>/`, turn on **Valvula CO2**: it
-  switches itself off after 30 s ([PUESTA §1.5](../docs/PUESTA-EN-MARCHA.en.md)).
-- **How to tell it opens:** you hear the solenoid click. If the valve is 220 V and its terminals need measuring, the
+- **ON, even without the master:** on the Power node's web page, `http://<IP>/`, turn on **Valvula CO2**: the node
+  cuts it off after 30 s. Once the valve is assigned, the ON in Status also works.
+- **Whether it opens:** you hear the solenoid click. If the valve is 220 V and its terminals need measuring, the
   electrician takes that measurement.
-- Repeat the first one at the end with the alarm quiet, to confirm it opens again.
 
-Maintenance, calibration, and how often to test: whatever your alarm's manufacturer requires. The three tests above are repeated every time you touch that wiring.
+1. **Alarm powered and not tripped:** the valve opens. If it does not open, the other two are void.
+2. **Alarm tripped,** with its test button: it does not open.
+3. **Alarm unplugged:** it does not open.
+4. At the end, repeat 1: it opens again.
+
+If any one fails, the gas cylinder stays disconnected. The tests are repeated every time you touch that wiring.
+Maintenance, calibration, and how often to test: whatever your alarm's manufacturer requires.
 
 ## Continue in
 
-- [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md): the three tests.
+- [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads): what must be met before connecting the gas cylinder.
 - [HARDWARE §4 and §6](../docs/HARDWARE.en.md).
 - [00 · Safety](../aprender/00-seguridad.en.md) and [07 · Relays](../aprender/07-reles.en.md).
 - [Where each sensor goes](donde-va-cada-sensor.en.md) and [What to buy and what to avoid](que-comprar.en.md).

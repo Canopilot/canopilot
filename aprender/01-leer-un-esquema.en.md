@@ -44,7 +44,7 @@ The others (relay, transistor, switch) are explained by the lesson that uses the
 **The name of a pin.** The schematic and the PINOUT say `GPIO21`, the chip's name for the pin. On the board, that pin
 may be printed as `21`, `D21`, `G21` or `IO21`, and some carry another name: on the 30-pin devkit, the
 GPIO17 is labeled `TX2` ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md)). **The pin order changes between boards:
-look for the printed name, don't count pins.**
+look for the printed name (the silkscreen), don't count pins.**
 
 ## Practice: trace the Climate sensor wires
 

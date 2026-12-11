@@ -6,7 +6,7 @@ Before that, [00 · Safety](00-seguridad.en.md) and [The independent CO₂ alarm
 
 ## What it's for in Canopilot
 
-- **Before you open the cylinder, commissioning asks for two numbers:** the flow rate, which the regulator's flow meter shows, and the per-hour cap, chosen using that flow rate ([PUESTA §1.8](../docs/PUESTA-EN-MARCHA.en.md), [HARDWARE §6](../docs/HARDWARE.en.md#6-what-the-installer-decides-before-powering-up)).
+- **Before you open the cylinder, commissioning asks for two numbers:** the flow rate, which the regulator's flow meter shows, and the per-hour cap, chosen using that flow rate ([PUESTA §1.8](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads), [HARDWARE §6](../docs/HARDWARE.en.md#6-what-the-installer-decides-before-powering-up)).
 - **The per-hour cap** («CO2 tope por hora» (CO2 hourly cap), 120 s from the factory) is how long the valve can stay open in any hour, even if the sensor reads low ([SISTEMA §5.8](../docs/SISTEMA.en.md#58-when-the-master-is-missing)).
 - **The pulse and the mixing wait** depend on the flow rate and the size of the room ([SISTEMA §5.4](../docs/SISTEMA.en.md)).
 
@@ -48,7 +48,7 @@ This is the worst case: closed room, no leaks and no plants. **Round the flow ra
 
 ## Practice: read the flow rate and work out your cap
 
-**You need:** the regulator with its flow meter, a tape measure, paper, and your phone's calculator. For the last step, the cylinder, when you connect it: after meeting [PUESTA §1.8](../docs/PUESTA-EN-MARCHA.en.md).
+**You need:** the regulator with its flow meter, a tape measure, paper, and your phone's calculator. For the last step, the cylinder, when you connect it: after meeting [PUESTA §1.8](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads).
 
 **You do:**
 
@@ -76,7 +76,7 @@ This is the worst case: closed room, no leaks and no plants. **Round the flow ra
 
 ## Where to go next
 
-- [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md): the three requirements before you connect the cylinder.
+- [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads): the three requirements before you connect the cylinder.
 - [The independent CO₂ alarm](../guias/alarma-co2.en.md).
 - [SISTEMA §5.4](../docs/SISTEMA.en.md): the pulse, the mixing wait and the CO₂ guard.
 - [Assembling the Climate sensor](../guias/armar-el-clima.en.md).

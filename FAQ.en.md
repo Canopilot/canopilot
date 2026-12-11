@@ -6,7 +6,7 @@
 No. The nodes are flashed with a script that already comes made, and everything else is configured from the master's web app, without recompiling ([README](README.en.md), [10 · Flashing](aprender/10-grabar-y-logs.en.md)).
 
 **And electronics?**
-Not from the start either. [Learn](aprender/README.en.md) starts from zero, in sixteen short lessons, and tells you which ones you need for each node.
+Not from the start either. [Learn](aprender/README.en.md) starts from zero, in short lessons, and tells you which ones you need for each node.
 
 **Can I try it without buying anything?**
 Yes. The front page runs the master's web app driving a simulated room, and the simulator also runs on your PC ([README › Try it without hardware](README.en.md#try-it-without-hardware)).
@@ -20,11 +20,8 @@ Yes: everything is local, with no cloud. Internet is used only for Telegram aler
 **Do I need a PC on all the time?**
 The master, the one that decides for the room, is an always-on Windows PC or Raspberry Pi, or an ESP32-S3 (not yet tested on a board) ([README › How it is built](README.en.md#how-it-is-built)).
 
-**What happens if the master goes down?**
-Each Canopilot node repeats what it was doing over the last 48 hours, and the CO₂ valve stays closed. Other brands' devices stay as they were ([SISTEMA §5.8](docs/SISTEMA.en.md#58-when-the-master-is-missing)).
-
-**What if the power goes out?**
-If power comes back but the network does not, the node goes on with the estimated time, behind by however long the outage lasted: irrigation follows its profile on that time, the lights stay off until the master is back, the CO₂ stays closed and the rest repeats its average duty until it syncs. With no saved time at all, irrigation stays off ([SISTEMA §5.8](docs/SISTEMA.en.md#58-when-the-master-is-missing)).
+**What happens if the master goes down or the power goes out?**
+Each Canopilot node repeats what it was doing over the last 48 hours, except the lights and the CO₂; other brands' devices stay as they were. What each node does, also if power returns without network, in [What happens if the power or WiFi goes out?](guias/cortes-de-luz-y-wifi.en.md#1-what-each-thing-does).
 
 **Does it tell me when something fails?**
 Yes, via Telegram: a device with no signal, a sensor with no reading, and whatever you build with rules ([SISTEMA §5.10](docs/SISTEMA.en.md#510-alerts)). If the master itself goes down, it cannot report that itself; with the master on a PC, an outside check alerts you, if you set it up ([master README](recipes/master/README.en.md#no-esp32-the-master-on-a-windows-pc)).

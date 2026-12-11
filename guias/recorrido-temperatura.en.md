@@ -17,7 +17,7 @@ The heater and the exhaust fan keep the room's temperature at the phase's number
 |---|---|---|
 | 1 | The master: an always-on Windows PC or Raspberry Pi, or an ESP32-S3 | [Boards](que-comprar.en.md#boards) |
 | 1 | Climate sensor: an ESP32-WROOM-32 devkit and a climate sensor (SHT3x or SHT4x), in its PVC tube with the 5 V fan | [Boards](que-comprar.en.md#boards), [Climate sensors](que-comprar.en.md#climate-sensors) |
-| 1 | The Waveshare Power node (ESP32-S3-ETH-8DI-8RO), the recommended one: it carries the ESP32 and 8 relays, two for lamps (CH1-CH2) and six free outputs (for example, the exhaust fan on Output 5 and the heater on Output 6) | [Boards](que-comprar.en.md#boards) |
+| 1 | The Waveshare Power node (ESP32-S3-ETH-8DI-8RO), the recommended one: it carries the ESP32 and 8 relays, two for lamps (CH1-CH2) and six free outputs (for example, the exhaust fan on Output 5 and the heater on Output 4) | [Boards](que-comprar.en.md#boards) |
 | 1 | Heater whose current fits the relay; if it does not, a contactor | [Climate equipment](que-comprar.en.md#climate-equipment) |
 | 1 | Exhaust fan, on a free output | [Climate equipment](que-comprar.en.md#climate-equipment) |
 
@@ -61,7 +61,7 @@ The [site simulator](../web/index.html) has a temperature climate without output
 ## 5. Set it up on the master
 
 1. In More → Devices, the Power node shows up as **New**: tap **Add**. Then, on its card, **Configure outputs**: on a
-   free output (for example, Output 6) choose «Heater» in **Function**, and on another one (for example, Output 5),
+   free output (for example, Output 4) choose «Heater» in **Function**, and on another one (for example, Output 5),
    «Exhaust fan». Tap **Review and save** and then **Save outputs**.
 2. In More → Crop → Phases, each phase's day and night temperature: it is the thermostat's target if the climate
    does not set its own.
@@ -87,4 +87,5 @@ the phase's applies.
 ## Keep reading
 
 - [Control the humidity](recorrido-humedad.en.md).
+- [Control the air conditioner](recorrido-aire.en.md), if the room has one.
 - [All the walkthroughs](README.en.md#what-do-you-want-to-achieve).

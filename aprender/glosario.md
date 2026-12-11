@@ -23,6 +23,8 @@ Las palabras técnicas de las lecciones y las guías, en una línea cada una. El
   al revés, se calienta. → [01](01-leer-un-esquema.md)
 - **COM, NA y NC:** los tres bornes del contacto de un relé: el común, el normal abierto y el normal cerrado. →
   [07](07-reles.md)
+- **Contactor:** un relé grande, para cargas pesadas: el relé del módulo le prende la bobina y sus contactos pasan la
+  corriente de la carga. → [07](07-reles.md)
 - **Continuidad:** el modo del multímetro que pita si dos puntos están unidos. → [04](04-multimetro.md)
 - **Corriente (A, amperes):** lo que circula por un cable. La pide la carga. → [02](02-tension-corriente-gnd.md)
 - **Dar de alta:** registrar un nodo en la web del master (Equipos), con su nombre y el rol de cada salida. →
@@ -36,12 +38,18 @@ Las palabras técnicas de las lecciones y las guías, en una línea cada una. El
   [02](02-tension-corriente-gnd.md)
 - **Dupont:** cable con fichas en las puntas, para unir pines sin soldar. Se compran hechos. →
   [Herramientas](../guias/herramientas.md)
+- **Electroválvula:** una válvula que una bobina abre o cierra. Las de Canopilot tienen que cerrar solas sin tensión.
+  La del CO₂ va en CH7; en el riego, una por zona. → [15](15-garrafa-regulador-caudal.md)
 - **ESP32:** el chip con WiFi que es el cerebro de cada nodo. → [03](03-5v-y-3v3.md)
 - **ESPHome:** el programa con el que se arma y se graba el firmware de los nodos. → [10](10-grabar-y-logs.md)
 - **Falla segura:** que, si algo se corta o se apaga, todo quede del lado que no hace daño. →
   [06](06-gpio-pull-ups.md)
+- **Fase (de cultivo):** cada etapa del cultivo, con su horario de luz y sus objetivos. Se cargan en Más → Cultivo →
+  Fases. → [¿Cómo manejo las luces?](../guias/recorrido-luces.md)
 - **Fase y neutro:** los dos cables de 220 V. La fase tiene tensión; el neutro es la vuelta. → [00](00-seguridad.md)
 - **Firmware:** el programa que corre adentro del ESP32. → [10](10-grabar-y-logs.md)
+- **Flotante:** un interruptor que flota en un tanque y cierra o abre un contacto según el nivel del agua. El Riego lee dos:
+  BAJO, que avisa, y CORTE, que traba la bomba. → [Riego › Flotantes](../Nodos/Riego/README.md#flotantes-del-tanque-de-solución)
 - **Flux:** lo que trae adentro el estaño para que moje el metal. → [05](05-soldar.md)
 - **GND (masa):** el negativo común. Las tensiones se miden contra GND. → [02](02-tension-corriente-gnd.md)
 - **GPIO:** cada pin del ESP32 que el programa usa como entrada o como salida. → [06](06-gpio-pull-ups.md)
@@ -72,14 +80,22 @@ Las palabras técnicas de las lecciones y las guías, en una línea cada una. El
 - **Pull-up y pull-down:** una resistencia que deja una entrada en alto o en bajo cuando nadie la maneja. →
   [06](06-gpio-pull-ups.md)
 - **Puerto serie (COM):** la conexión por USB entre la PC y la placa. → [10](10-grabar-y-logs.md)
+- **PWM:** una señal que se prende y se apaga muy rápido: cuánto está prendida en cada ciclo fija la intensidad. El DIM de
+  las lámparas la usa. → [HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)
 - **Receta:** el archivo de configuración de cada nodo, listo para grabar. → [README](../README.md#cómo-está-armado)
-- **Regulador:** el componente del devkit que baja los 5 V a 3,3 V. Necesita ~4,3 V a la entrada. →
+- **Regulador (del devkit):** el componente del devkit que baja los 5 V a 3,3 V. Necesita ~4,3 V a la entrada. →
   [03](03-5v-y-3v3.md)
+- **Regulador (de la garrafa):** baja la presión del gas de la garrafa a la de trabajo y trae el caudalímetro (L/min). →
+  [15](15-garrafa-regulador-caudal.md)
 - **Relé:** un interruptor movido por un electroimán, la bobina. El ESP32 lo prende con muy poca corriente. →
   [07](07-reles.md)
+- **Reserva de IP:** pedirle al router que le dé siempre la misma dirección a un equipo, para que la web del master no
+  cambie de dirección. → [Instalar](../guias/instalar.md#2-instalá-el-master-en-la-pc)
 - **Resistencia (Ω, ohmios):** cuánto se opone algo al paso de la corriente. Ley de Ohm: V = I × R. →
   [02](02-tension-corriente-gnd.md)
 - **Serigrafía:** las letras impresas en la placa. Manda sobre cualquier dibujo. → [01](01-leer-un-esquema.md)
+- **Shield de borneras:** una placa donde se enchufa el devkit, con una bornera de tornillo por pin: no se suelda. →
+  [14](14-unir-cables.md)
 - **Soldadura fría:** una soldadura que no mojó bien. Anda a veces sí y a veces no. → [05](05-soldar.md)
 - **Tensión (V, voltios):** la diferencia entre dos puntos. «5 V» quiere decir 5 V contra GND. →
   [02](02-tension-corriente-gnd.md)
@@ -87,8 +103,12 @@ Las palabras técnicas de las lecciones y las guías, en una línea cada una. El
   diferencial, se nombra entero: tablero eléctrico de la casa. → [Armar el tablero](../guias/armar-el-tablero.md)
 - **Térmica (termomagnética):** la llave del tablero eléctrico que corta si un cable se sobrecarga. Protege los cables,
   no a vos. → [00](00-seguridad.md)
+- **Transistor:** un interruptor electrónico: una señal chica del ESP32 maneja una corriente más grande. Los módulos de
+  relés y el del buzzer traen el suyo. → [03](03-5v-y-3v3.md)
 - **UART:** dos cables cruzados, el TX de uno al RX del otro. Lo usa el MH-Z19. → [08](08-buses.md)
 - **UTP (cable de red):** el cable de internet, de 4 pares trenzados.
 - **VIN:** el pin por donde entran los 5 V al devkit. → [02](02-tension-corriente-gnd.md)
 - **VPD:** cuánto «seca» el aire a la planta. El master lo calcula con la temperatura y la humedad del mismo punto. →
   [SISTEMA §5.4](../docs/SISTEMA.md)
+- **Wago:** el conector de palanca para unir cables sin soldar: levantás la palanca, metés el cable pelado y la bajás.
+  → [14](14-unir-cables.md)

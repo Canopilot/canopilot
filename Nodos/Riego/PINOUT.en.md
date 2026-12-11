@@ -38,7 +38,7 @@ None of the irrigation GPIOs is a strapping pin (0, 2, 5, 12, 15) or a flash pin
 | +5 V and GND from the supply | VIN and GND | |
 | — | VIN–GND | 1000 µF on the node |
 | One wire of each load's power: the live if it is 220 V, the + if it is DC | COM of its relay; the NO, to the load | fuse upstream |
-| The other wire: neutral or − | the load, direct | with 220 V, the earth also direct; if it is DC, a diode in parallel with the load |
+| The other wire: neutral or − | the load, direct | with 220 V, the earth also direct; if it is DC, a diode in parallel with the load, with the band (the cathode) on the + side |
 
 To flash over USB, disconnect the 5 V supply from the node.
 
@@ -109,7 +109,7 @@ The recipe does not use them: they are left for whatever you add.
 - Electrolytic capacitor, 1000 µF, 10 V or more, between VIN and GND.
 - Per zone, a motorized ball valve with a return capacitor, that closes on its own without power. Check the voltage on the label and the thread: NPT or BSP.
 - The irrigation pump.
-- Per load, a fuse before the COM of its relay. Per DC load, also a diode in parallel with the load and its supply ([`comun/docs/HARDWARE.md`](comun/docs/HARDWARE.en.md) §3).
+- Per load, a fuse before the COM of its relay. Per DC load, also a diode in parallel with the load, with the band (the cathode) on the + side, and its supply ([`comun/docs/HARDWARE.md`](comun/docs/HARDWARE.en.md) §3).
 - 2 reed float switches with M16 thread, 0.5 A max., and for each one a 10 kΩ resistor, a 1 kΩ resistor and a 100 nF capacitor.
 - Cable to the central supply, up to 10 m: 5 V and GND, 1 mm² per pole (the coils).
 

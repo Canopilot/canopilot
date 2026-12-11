@@ -32,8 +32,20 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
   of the other nodes ([Power PINOUT](../Nodos/Potencia/PINOUT.en.md#waveshare-boards)).
 - **What to look for:** ESP32-S3-ETH-8DI-8RO, or the POE-ETH-8DI-8RO, which is the same board with PoE. The -C (with
   CAN) also works.
-- **Replaced by:** the ESP32-S3-Relay-6CH (6 relays, over WiFi), or a WROOM devkit with relay modules, up to 12 outputs
-  ([Power README](../Nodos/Potencia/README.en.md)).
+- **Replaced by:** the [ESP32-S3-Relay-6CH](#power-node-board-over-wifi-waveshare-esp32-s3-relay-6ch) (6 relays, over
+  WiFi), or a WROOM devkit with relay modules, up to 12 outputs ([Power README](../Nodos/Potencia/README.en.md)).
+
+### Power node board over WiFi: Waveshare ESP32-S3-Relay-6CH
+
+- **What for:** the Power node on a single board when you cannot run a network cable to the panel: the ESP32 and 6
+  10 A relays, over 2.4 GHz WiFi. It is powered with 7 to 36 V through a terminal block, from the same 12 or 24 V
+  supply as the 8DI-8RO ([Waveshare Power node supply](#12-or-24-v-supply-for-the-waveshare-power-node)).
+- **What to look for:** ESP32-S3-Relay-6CH, by Waveshare.
+- **Avoid:** using it for a Power node that must not go down: the 8DI-8RO goes over a cable and its inputs are
+  isolated.
+- **Replaced by:** the 8DI-8RO, or a WROOM devkit with relay modules.
+- **Also:** it has no inputs: the door and the dim go to its H1 expansion header, and the CO₂ valve goes on CH6
+  ([Building the panel §5.2](armar-el-tablero.en.md#52-esp32-s3-relay-6ch)).
 ### The master: a PC or an ESP32-S3
 
 - **What for:** it decides for the room: it gathers the readings, runs phases, controllers and rules, stores the data
@@ -68,6 +80,15 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
     modules, follow the silkscreen ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#dht--5-v-with-bss138)).
 - **Also, if you want:** a second sensor in the same Climate sensor, as a backup, or a second Climate sensor.
 
+### BSS138 level shifter (only with DHT)
+
+- **What for:** the DHT11, DHT22 and AM2302 run at 5 V and the ESP32 reads at 3.3 V: the BSS138 passes DATA from one
+  to the other. Without it, a DHT cannot be connected
+  ([Building the Climate sensor, stage 4](armar-el-clima.en.md#stage-4--the-dhts-through-the-bss138-if-you-fit-them)).
+- **What to look for:** a 4-channel bidirectional BSS138 module, with pull-ups on both sides. One per Climate sensor
+  covers the three DHTs ([Climate sensor PINOUT › DHT](../Nodos/Clima/PINOUT.en.md#dht--5-v-with-bss138)).
+- **Replaced by:** nothing. With an SHT3x or an SHT4x it is not needed.
+
 ### The Climate sensor's fan and tube
 
 - **What for:** the PVC tube is the Climate sensor's box, and the fan draws air through it: the room's air passes over the
@@ -83,7 +104,9 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
 - **What for:** so the master knows whether the lights are on, and the CO₂ and the lights follow what is measured.
 - **What to look for:** a BH1750 module over I²C. ADDR to GND is 0x23; to 3V3, 0x5C. It publishes lux, not PPFD
   ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#i²c--all-sensors-at-3v3)). It goes above the fan, seeing the light.
-- **Replaced by:** nothing: without it, the master follows the phase schedule.
+- **Replaced by:** nothing: without it, the master follows the phase schedule. But without it the Power node's
+  **Lámparas** group cannot be set up (adding it says «There is no light sensor in the room»): each lamp goes on its
+  own output, with **Function** «Light».
 
 ## CO₂ sensor
 
@@ -125,11 +148,14 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
 
 ## Climate equipment
 
-They go on the Power node's free outputs (CH5, CH6, CH8 and CH9 to CH12). In Devices, assign each one its equipment and role; several outputs with the same role switch on together ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
+They go on the Power node's free outputs: on the 8DI-8RO, CH3 to CH6 and CH8 (CH8 is NC); on the Relay-6CH, CH3 to
+CH5; with the WROOM devkit, CH5, CH6, CH8 and CH9 to CH12. CH3 and CH4 stay free if you do not add them to Lámparas.
+In Devices, assign each one its equipment and role; several outputs with the same role switch on together ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
 
 ### Dehumidifier
 
-- **What for:** it lowers the humidity. In the example, on Output 6.
+- **What for:** it lowers the humidity. In the example, on Output 6 (on the Relay-6CH, another one: 6 is the CO₂
+  valve).
 - **What to look for:** that it **starts again on its own** when power comes back. If it stays off, the output cannot
   drive it ([PUESTA-EN-MARCHA §1.6](../docs/PUESTA-EN-MARCHA.en.md)). It is a compressor: by default, 5 min on and
   5 min off at least.
@@ -137,13 +163,15 @@ They go on the Power node's free outputs (CH5, CH6, CH8 and CH9 to CH12). In Dev
 
 ### Humidifier
 
-- **What for:** it raises the humidity when it drops. In the example, on a free output (for example, Output 10).
+- **What for:** it raises the humidity when it drops. In the example, on a free output (Output 4 on the Waveshare boards, Output 10 on the WROOM
+  devkit).
 - **What to look for:** that its current fits the relay.
 - **Replaced by:** nothing: it is optional. Without it, humidity control only lowers it.
 
 ### Heater
 
-- **What for:** it raises the temperature. In the example, on a free output (for example, Output 9). As a criterion, use NO (normally open) so it switches off without 5 V.
+- **What for:** it raises the temperature. In the example, on a free output (Output 3 on the Waveshare boards, Output 9 on the WROOM
+  devkit). As a criterion, use NO (normally open) so it switches off without 5 V.
 - **What to look for:** that its current fits the relay and that it has **its own thermostat or thermal cut-off**
   ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
 - **Replaced by:** a bigger one, with a contactor.
@@ -176,8 +204,8 @@ They go on the Power node's free outputs (CH5, CH6, CH8 and CH9 to CH12). In Dev
 
 ### Lamps
 
-- **What for:** the room's light, on the phase schedule. CH1 to CH4, one lamp per channel
-  ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
+- **What for:** the room's light, on the phase schedule. CH1 to CH4, one lamp per channel; on the Waveshare boards,
+  CH1 and CH2 from the factory, and CH3 and CH4 are added ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
 - **What to look for:** that the current of each one fits its relay; if it does not, a contactor. To set the
   brightness, drivers that accept PWM on their DIM input. With the DIM open, the 4 lamps draw ~18 A: the breaker is
   decided by whoever installs it ([HARDWARE §6](../docs/HARDWARE.en.md#6-what-the-installer-decides-before-powering-up)).
@@ -189,6 +217,9 @@ They go on the Power node's free outputs (CH5, CH6, CH8 and CH9 to CH12). In Dev
 - **What to look for:** a 2N2222 transistor (TO-92) with a 1 kΩ resistor (base) and a 10 kΩ one (base-emitter)
   ([Power PINOUT › Dimming by PWM](../Nodos/Potencia/PINOUT.en.md#dimming-by-pwm-2n2222)).
 - **Replaced by:** a «15A 400W» dual MOSFET module (2× D4184). Without the DIM, the lamps only switch on and off.
+- **Also:** if your drivers take the DIM through an RJ45 jack, like the ones in the reference installation, a
+  PCB-mount female RJ45 jack in the panel: pin 3 (`DIM+`) and pin 5 (`DIM−`) are used
+  ([PUESTA §1.7b](../docs/PUESTA-EN-MARCHA.en.md)).
 
 ## Assembly: breadboard, cables and resistors
 
@@ -221,7 +252,8 @@ They go on the Power node's free outputs (CH5, CH6, CH8 and CH9 to CH12). In Dev
 
 - **What for:** it joins the Waveshare Power node to the router: it goes over cable, not WiFi.
 - **What to look for:** a ready-made network cable, as long as you need.
-- **Replaced by:** the ESP32-S3-Relay-6CH, which goes over WiFi.
+- **Replaced by:** the [ESP32-S3-Relay-6CH](#power-node-board-over-wifi-waveshare-esp32-s3-relay-6ch), which goes
+  over WiFi.
 
 ## Power supplies
 
@@ -239,6 +271,16 @@ They go on the Power node's free outputs (CH5, CH6, CH8 and CH9 to CH12). In Dev
   node:** out of the box it can put out up to the 12 V of its input, and that burns the ESP32. With 12 V at the input
   and nothing at the output, measure the output with the tester and turn the trimmer screw until 5.1-5.2 V (it is
   usually many turns).
+
+### 12 or 24 V supply for the Waveshare Power node
+
+- **What for:** it powers the Power node's Waveshare board (the 8DI-8RO or the Relay-6CH) through its terminal block,
+  which accepts 7 to 36 V. It is separate from the central 5 V supply, which still powers the other nodes
+  ([Power PINOUT › Waveshare boards](../Nodos/Potencia/PINOUT.en.md#waveshare-boards)).
+- **What to look for:** 12 or 24 V and 1 A or more, branded. Its input is 220 V: it goes in the panel's 220 V zone
+  and is connected by whoever does that part ([What to ask the electrician](que-pedirle-al-electricista.en.md)).
+- **Replaced by:** the central 12 V supply, if you use that one (runs over 10 m) and it has 1 A to spare. With the
+  WROOM devkit it is not needed: it runs on the central 5 V supply.
 
 ### 1000 µF capacitor
 
@@ -287,7 +329,7 @@ They go on the Power node's free outputs (CH5, CH6, CH8 and CH9 to CH12). In Dev
 
 ### CO₂ solenoid valve
 
-- **What for:** it lets the gas through, on output CH7 of the Power node.
+- **What for:** it lets the gas through, on output CH7 of the Power node (CH6 on the Relay-6CH).
 - **What to look for:** **normally closed, spring-return solenoid, NPT thread, not BSP.** Preferably 220 V
   ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)). Check on the bench that without power it stays
   **closed**.
@@ -321,7 +363,8 @@ They go on the Power node's free outputs (CH5, CH6, CH8 and CH9 to CH12). In Dev
 
 - **What for:** it irrigates; the irrigation node switches it on at the pump output.
 - **What to look for:** that its current fits the relay. Per load, a fuse before its relay's COM; if it is DC, also a
-  diode in parallel with the load ([Irrigation PINOUT › Materials](../Nodos/Riego/PINOUT.en.md#materials)).
+  diode in parallel with the coil, with the band (the cathode) on the + side
+  ([Irrigation PINOUT › Materials](../Nodos/Riego/PINOUT.en.md#materials)).
 - **Replaced by:** a bigger one, with a contactor.
 
 ### Irrigation valves

@@ -40,7 +40,7 @@ First, [00 · Safety](../aprender/00-seguridad.en.md). If you have never wired 2
 |---|---|---|
 | **Small screwdrivers** | The terminal blocks on the relay modules and the power supply. | For the 220 V box, better insulated to IEC 60900: they carry the double triangle with "1000 V". You still work **with the circuit breakers off** ([00 · Safety](../aprender/00-seguridad.en.md)). |
 | **Phase tester** | Finding the live wire: Argentine plugs do not fix which pin is live ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)). | The buscapolo is a screwdriver with a little light: it lights up when the tip touches the phase. |
-| **Jumper wires** | Jumper from IN to GND (§1.0b) and from GPIO26 to GND (§1.5). | With alligator clips or Dupont connectors. |
+| **Jumper wires** | Jumper from an IN to GND on the relay module ([PUESTA §1.0b](../docs/PUESTA-EN-MARCHA.en.md)). | With alligator clips or Dupont connectors. |
 | **Table lamp** | Testing the 220 V box before connecting the dehumidifier ([HARDWARE §6](../docs/HARDWARE.en.md#6-what-the-installer-decides-before-powering-up)), and finding the room's circuit breaker. | — |
 
 ## Useful extras

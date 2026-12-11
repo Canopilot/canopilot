@@ -29,7 +29,7 @@ The contact has three terminals:
 
 **The contact has a limit.** It is printed on the case; typically 10 A at 250 V. A motor starts at 5 to 10 times its normal current, and an incandescent lamp at 10 to 15 ([Omron](https://www.ia.omron.com/support/faq/answer/36/faq02165/index.html)). If you go over the limit, or switch more often than the relay allows, the contact can **weld**: it stays closed even when the coil is off ([Omron](https://www.ia.omron.com/support/faq/answer/29/faq02182/index.html)). That is why a relay is not a safety barrier.
 
-**DC loads.** A pump or valve of 12 or 24 V needs a diode in parallel with the load ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
+**DC loads.** A pump or valve of 12 or 24 V needs a diode in parallel with the load, with the band (the cathode) on the + side ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
 
 ## Practice: COM, NO and NC, and what happens when the relay drops
 
@@ -58,7 +58,8 @@ The contact has three terminals:
 - **Putting 220 V and low voltage on neighboring channels.** Leave an unwired channel between them ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)).
 - **Using any GPIO for a relay.** The strapping pins (0, 2, 5, 12 and 15) and GPIO14, which toggles at boot, are off limits ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md)).
 - **Relying on CH7 to shut off the CO₂.** If the contact welds, the valve stays energized. That is why the independent alarm goes in series ([alarm guide](../guias/alarma-co2.en.md)).
-- **A DC load without a diode.**
+- **A DC load without a diode.** When the relay releases, the load's coil gives a voltage spike that wears the
+  contact. The diode goes in parallel with the load, with the band (the cathode) on the + side.
 
 ## Where to go next
 

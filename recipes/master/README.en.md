@@ -79,7 +79,7 @@ You don't need to install anything first. On the PC that will stay on:
 
 Done: it keeps running on its own, also after restarting the PC. Then reserve the PC's IP in your router and continue from step 3 of [How to get it running](#how-to-get-it-running).
 
-To update to a new version, do the same with the new zip: it doesn't ask for permissions and keeps the config and the data.
+To update to a new version, do the same with the new zip: it usually doesn't ask for permissions and keeps the config and the data. If the black window ends in an error, or to move it to another PC, uninstall it or restore a backup: [Maintaining the master](../../guias/mantener-el-master.en.md).
 
 ### How it works
 
@@ -108,6 +108,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/pc-master/instalar.ps1
 - From outside home, and to install the web as an app on the phone (https): Tailscale on the PC and `tailscale serve --bg 8080` ([Getting in from outside](../../guias/entrar-desde-afuera.en.md)).
 - `estado\settings.json` stores the Telegram token and the web password, the same way the ESP32's flash does. Do not share that folder.
 - A Shelly with a password does not work from the PC (it uses digest authentication). Without a password, it does.
+- To take it off the PC: [Uninstall the master](../../guias/mantener-el-master.en.md#uninstall-the-master).
 
 ## No ESP32: the master on Linux (Raspberry Pi)
 
@@ -124,7 +125,7 @@ It does not work on a Pi 1, 2 or the first Zero, or on a 32-bit system: the inst
 
 **The data, on a USB stick or drive.** A Pi boots from the microSD, and a microSD that writes all day can get damaged by a power cut; if it does, the master won't boot again. With the data on the microSD it works the same, but the web always warns about it. Even better: have the Pi boot from a USB drive (Pi 4 and 5).
 
-Install or update (keeps the config and the data): download `canopilot-master-linux-<version>.tar.gz` from the latest version, under the repo's **Releases**, and on the Pi:
+Install or update (keeps the config and the data; when updating, repeat the same options shown below): download `canopilot-master-linux-<version>.tar.gz` from the latest version, under the repo's **Releases**, and on the Pi:
 
 ```
 tar xzf canopilot-master-linux-<versión>.tar.gz
@@ -135,7 +136,7 @@ sudo ./instalar.sh --datos /mnt/usb/canopilot --tailscale
 - `--datos <folder>`: where the data goes. Without this option, `/var/lib/canopilot/datos` (the microSD on a Pi). The USB stick has to mount by itself at boot (one line in `/etc/fstab`; see below).
 - `--tailscale`: installs Tailscale and shows a link to sign in to your account. Then it tries `tailscale serve`, for https; the first time Tailscale asks you to enable it with another link. Without this option, the web works only at home.
 - `--puerto <n>`: the web port, 8080 if not given.
-- `--desinstalar`: removes it. It does not delete the config or the data.
+- `--desinstalar`: removes it. It does not delete the config or the data, and it does not remove Tailscale.
 
 How it ends up:
 
@@ -187,4 +188,4 @@ A private copy `recipes/mi-*.yaml` is still ignored by git. To flash from Window
 - **"No SD".** There is no card, it did not mount, or the wiring is wrong. The rest works the same.
 - **A node does not show up as new.** It has to be on the same network and with `web_server:` (the node recipes already include it). Check that it is not on another VLAN or a guest network.
 - **"No signal from X".** The device has not talked in 5 minutes: no power, off the network, or it changed IP and has not announced itself again yet.
-- **I forgot the password.** The user is `admin`. A new installation starts with `canopilot`. If you already changed it and cannot remember it, erase the master's flash (for example `esptool erase-flash`), flash it again and configure it again.
+- **I forgot the password.** The user is `admin`. A new installation starts with `canopilot`. On the PC and on the Pi the password is kept in `estado\settings.json` (on the Pi, `/var/lib/canopilot/estado/settings.json`) and in every backup, as `web_password`: [how to read it](../../guias/mantener-el-master.en.md#i-forgot-the-password). On the ESP32-S3 there is no file: if you already changed it and cannot remember it and have no backup, erase the master's flash (for example `esptool erase-flash`), flash it again and configure it again.

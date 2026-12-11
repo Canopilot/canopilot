@@ -25,8 +25,8 @@ A target is a room role (all of its outputs) or one of two groups:
 | `luz` | turn off · light to X % (1-100, only if some `luz` output is a `light` with the Dimmable box ticked) |
 | `extractor`, `ventilador`, `deshumidificador`, `humidificador`, `calefactor` | turn off · turn on |
 
-The web UI offers all targets; those that don't have outputs in the room yet go in the group "No outputs
-yet" and are saved anyway: that way they can be configured before the devices are there. **Never turn on CO₂ or irrigation from a shortcut.**
+The web UI offers the targets the room has. A saved action whose target has no outputs left shows up in the
+group "No outputs yet" and is saved anyway: when the shortcut runs, that action does nothing. **Never turn on CO₂ or irrigation from a shortcut.**
 The restriction applies to the physical output: `on` is not forced by another target that reaches that
 output either, nor by the baseline of `ventilador`. It includes the pump and valve held by an irrigation in progress.
 A `level` action can be saved without a dimmable light: it is kept and does nothing until one exists.

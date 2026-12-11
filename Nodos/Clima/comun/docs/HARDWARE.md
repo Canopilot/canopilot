@@ -54,7 +54,7 @@ Módulo de disparo en bajo: **sin el jumper JD-VCC**, VCC del módulo a 3,3 V y 
 dispara en alto, `reles_invertidos: "false"`. El riego usa un módulo de 4 u 8 canales del mismo tipo,
 con el mismo cableado y `reles_invertidos: "true"`. Si en el módulo conviven cargas de 220 V y de baja tensión,
 queda un canal sin cablear entre unas y otras. Con los flotantes instalados y el tanque de solución vacío, el nodo no deja regar.
-La receta de la potencia **no** tiene arranque en caliente: un OTA o un reset sueltan los 12 relés unos segundos y las lámparas rearrancan en oscuro.
+La receta de la potencia **no** tiene arranque en caliente: un OTA o un reset sueltan los 12 relés unos segundos y las lámparas quedan apagadas hasta que el master las pide.
 
 **CH8 en NC.** La bobina sólo se energiza para parar la ventilación (un atajo, `ATAJOS.md`).
 Sin 5 V o en un reinicio, los ventiladores siguen. Con el ESP32 colgado, el pin queda como estaba hasta que el
@@ -99,7 +99,7 @@ respaldo la maneja con el switch "Luces", interno: el master no lo ve.
 - Para grabar por USB, desenchufar del nodo el cable de la fuente.
 - **Válvula de cada zona**, que cierre sola sin tensión (solenoide normal cerrada o motorizada con retorno).
 - **Bomba y válvulas**, de 220 V o de una fuente aparte: el relé corta la fase o el +, con fusible antes; con
-  220 V, la tierra directa a la carga, y si es de continua, diodo en paralelo.
+  220 V, la tierra directa a la carga, y si es de continua, diodo en paralelo, con la banda (cátodo) del lado del +.
 
 \* También sirve un cable de red (UTP) de cobre, no «CCA» (aluminio cobreado, con cerca de 1,5 veces más
 resistencia), con los 4 pares: 4 hilos a +5 V y 4 a GND. Alcanza para todos los nodos menos el riego.

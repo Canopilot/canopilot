@@ -60,6 +60,8 @@ The [site simulator](../web/index.html) has a CO₂ climate set up, with target 
 - The alarm: [The independent CO₂ alarm](alarma-co2.en.md).
 - The valve on the Power node: [Building the control panel](armar-el-tablero.en.md).
 - The cylinder, the regulator and the hourly cap: [15 · Cylinder, regulator and flow](../aprender/15-garrafa-regulador-caudal.en.md).
+- The gas, in this order: cylinder › regulator › valve › hose to the room. How the NPT-thread valve joins the hose:
+  [15 › Core theory](../aprender/15-garrafa-regulador-caudal.en.md#core-theory).
 - Flash the Climate sensor and the Power node from canopilot.com ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser));
   without a browser, [with ESPHome](instalar.en.md#no-browser-flashing-with-esphome). Try the Climate sensor on the
   bench with Dupont cables; for the room, solder, or use a screw-terminal shield or Wago type connectors ([Installing Canopilot §6](instalar.en.md#6-take-it-to-the-room)).
@@ -83,7 +85,7 @@ The [site simulator](../web/index.html) has a CO₂ climate set up, with target 
 
 Before the cylinder, with the valve wired and **without gas**, the three alarm tests
 ([PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.en.md)). In Status, turn the valve on by hand (ON: it asks how many seconds, leave 60 and tap **OK**; the node cuts it off by itself after 30 s) and measure with the
-multimeter at the valve's terminals:
+multimeter at the valve's terminals (if it is 220 V, the electrician takes that measurement and you listen for the solenoid's click):
 
 - Alarm plugged in and quiet: there is voltage and the valve opens. If it does not open, the test is not valid.
 - Alarm triggered, with its test button: no voltage, it does not open.
@@ -96,6 +98,8 @@ valve and watch a cycle: pulse, mixing wait and the reading going up.
 
 - **The valve's ON shows disabled.** It says why: no CO₂ sensor, no reading or at the cap. Check in Status that the CO₂
   has a reading ([Building the Climate sensor](armar-el-clima.en.md)).
+- **It does not inject and Status says «extractor prendido, sin CO₂» (exhaust fan on, no CO₂).** With an exhaust fan assigned, the CO₂ does not inject while
+  it runs, and the fan has to show as off and up to date on the master. With no exhaust fan assigned, none is needed.
 - **It warns that the CO₂ does not rise with the pulses.** Empty cylinder, closed valve, undersized regulator or a leaky
   room ([15](../aprender/15-garrafa-regulador-caudal.en.md)).
 

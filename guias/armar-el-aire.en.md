@@ -55,7 +55,7 @@ USB cable and, if it still doesn't pass, open an issue with that stage's photo (
   LED, no transistor and no sensor, tap **Connect**, pick its port and **Install**; at the end you give it the Wi-Fi
   ([Installing › 3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)). Without a browser, or to
   change the recipe: [with ESPHome](instalar.en.md#no-browser-flashing-with-esphome).
-- **Test:** on the master, **More → Devices** shows `cp-aire-…` as **New**, with its IP. Open `http://<IP>/` on your
+- **Test:** on the master, **More → Devices** shows `cp-aire` as **New**, with its IP. Open `http://<IP>/` on your
   phone: the node's page shows up, with **Prender** (On), **Apagar** (Off) and **Buscar** (Search).
 
 ### Stage 2 · The LED and transistor
@@ -84,10 +84,10 @@ USB cable and, if it still doesn't pass, open an issue with that stage's photo (
 
 - **What to do:** follow [README › Add it to Canopilot](../Nodos/Aire/README.en.md#add-it-to-canopilot) to confirm the
   node, assign the Aire role and choose the unit type (cooling, or cooling and heating). Then
-  [README › Protocol](../Nodos/Aire/README.en.md#protocol), in **More → Crop → Aire**: under **I know it**, pick the
+  [README › Protocol](../Nodos/Aire/README.en.md#protocol), in **More → Crop → Air conditioner**: under **I know it**, pick the
   protocol if you know it; if not, under **Search**, with the LED aimed, tap **Start the search** and **That one!**
   when the unit responds. Tick **The air conditioner responded to the test** only once you have seen it respond, and
-  **Apply changes**.
+  **Save**.
 - **Test:** the unit switches on and off with the master's test actions, and you confirm it on its display and by the
   temperature, not by a beep. Respect the compressor pauses the manufacturer specifies.
 

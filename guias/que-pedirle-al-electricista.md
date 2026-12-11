@@ -11,9 +11,10 @@ rotulada y el diferencial probado.
 
 ## 1. Antes de llamarlo
 
-- **La baja tensión, armada y probada.** El ESP32, los módulos de relés y la placa de baja tensión pasan su banco sin
-  cargas: [Armar el tablero](armar-el-tablero.md), etapas 1 a 5, y [Armar el nodo de riego](armar-el-riego.md), etapas
-  1 a 3. El electricista conecta 220 V a algo que ya anda.
+- **La baja tensión, armada y probada.** La Potencia pasa su banco sin cargas: con el devkit WROOM, el ESP32, los
+  módulos de relés y la placa de baja tensión ([Armar el tablero](armar-el-tablero.md), etapas 1 a 5); con una placa
+  Waveshare, su banco de [Armar el tablero §5](armar-el-tablero.md#5-con-una-placa-waveshare). El Riego,
+  [Armar el nodo de riego](armar-el-riego.md), etapas 1 a 3. El electricista conecta 220 V a algo que ya anda.
 - **Lo que no le pedís:** el alta en Equipos, el dim, las reglas de fuga de luz y la prueba antes de la garrafa
   ([Armar el tablero, etapa 6](armar-el-tablero.md#etapa-6--220-v-al-final-con-las-térmicas-bajas)), ni el alta y el
   primer riego (etapa 5 del riego). Eso lo hacés vos.
@@ -33,15 +34,18 @@ rotulada y el diferencial probado.
 
 **En la caja de la Potencia** ([Armar el tablero, etapa 6](armar-el-tablero.md#etapa-6--220-v-al-final-con-las-térmicas-bajas)):
 
-- las protecciones, la entrada de la fuente central y la tierra;
+- las protecciones, la entrada de la fuente central (con una placa Waveshare, también la de su fuente de 12 o 24 V) y
+  la tierra;
 - cada carga en su relé: **el relé corta la fase**, con fusible antes
   ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder));
+- un equipo que viene con ficha, con un tomacorriente por salida o con la ficha cortada, como prefiera
+  ([Armar el tablero › Lado de 220 V](armar-el-tablero.md#lado-de-220-v));
 - la caja cerrada, con prensacables ([Montaje](montaje-sala-humeda.md)).
 
 **En la caja del Riego** ([Armar el nodo de riego, etapa 4](armar-el-riego.md#etapa-4--las-cargas-al-final-con-las-térmicas-bajas)):
 
 - por cada carga, la fase (o el +, si es de continua) al COM de su relé, con el fusible antes, y el NA a la carga;
-- el neutro (o el −) y la tierra, directos a la carga; si es de continua, el diodo en paralelo
+- el neutro (o el −) y la tierra, directos a la carga; si es de continua, el diodo en paralelo, con la banda del lado del +
   ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
 
 **Un informe por escrito** con lo que midió, los valores y la fecha.

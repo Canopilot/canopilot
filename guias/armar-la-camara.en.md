@@ -28,7 +28,8 @@ still doesn't pass, open an issue with that stage's photo ([CONTRIBUTING](../CON
 ### Stage 1 · The board, flashed
 
 - **What to do:**
-  - If your board is not the AI-Thinker, `modelo` (model) in the recipe must point to yours ([Camera › Board](../Nodos/Camara/README.en.md#board)).
+  - If your board is not the AI-Thinker, in `Nodos/Camara/camara.yaml` change the line `modelo: modelos/ai-thinker.yaml` to
+    your board's file, for example `modelo: modelos/wrover-kit.yaml` ([Camera › Board](../Nodos/Camara/README.en.md#board)).
   - Flash it with ESPHome: the Camera can't be flashed from canopilot.com yet. Follow
     [Installing › No browser](instalar.en.md#no-browser-flashing-with-esphome); the command in step 5 is already the
     Camera's. The AI-Thinker, plugged into the ESP32-CAM-MB base, with a USB data cable. The log ends with the node's

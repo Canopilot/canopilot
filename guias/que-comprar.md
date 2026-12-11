@@ -32,8 +32,19 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
   ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md#placas-waveshare)).
 - **Qué buscar:** ESP32-S3-ETH-8DI-8RO, o la POE-ETH-8DI-8RO, que es la misma placa con PoE. La -C (con CAN) también
   sirve.
-- **Se reemplaza con:** la ESP32-S3-Relay-6CH (6 relés, por WiFi), o un devkit WROOM con módulos de relés, hasta 12
-  salidas ([README de Potencia](../Nodos/Potencia/README.md)).
+- **Se reemplaza con:** la [ESP32-S3-Relay-6CH](#placa-de-la-potencia-por-wifi-waveshare-esp32-s3-relay-6ch) (6 relés,
+  por WiFi), o un devkit WROOM con módulos de relés, hasta 12 salidas ([README de Potencia](../Nodos/Potencia/README.md)).
+
+### Placa de la Potencia por WiFi: Waveshare ESP32-S3-Relay-6CH
+
+- **Para qué:** la Potencia en una sola placa cuando no podés llevar un cable de red hasta el tablero: el ESP32 y 6
+  relés de 10 A, por la WiFi de 2,4 GHz. Se alimenta de 7 a 36 V por bornera, con la misma fuente de 12 o 24 V que la
+  8DI-8RO ([Fuente de la Potencia Waveshare](#fuente-de-12-o-24-v-de-la-potencia-waveshare)).
+- **Qué buscar:** ESP32-S3-Relay-6CH, de Waveshare.
+- **Evitá:** usarla en una Potencia que no se puede caer: la 8DI-8RO va por cable y sus entradas están aisladas.
+- **Se reemplaza con:** la 8DI-8RO, o un devkit WROOM con módulos de relés.
+- **Además:** no trae entradas: la puerta y el dim van a su conector de expansión H1, y la válvula de CO₂ va en CH6
+  ([Armar el tablero §5.2](armar-el-tablero.md#52-esp32-s3-relay-6ch)).
 
 ### El master: una PC o un ESP32-S3
 
@@ -68,6 +79,14 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
     tres pines, seguí la serigrafía ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#dht--5-v-con-bss138)).
 - **Además, si querés:** un segundo sensor en el mismo Clima, como respaldo, o un segundo Clima.
 
+### Adaptador de nivel BSS138 (sólo con DHT)
+
+- **Para qué:** los DHT11, DHT22 y AM2302 van a 5 V y el ESP32 lee a 3,3 V: el BSS138 pasa el DATA de uno al otro.
+  Sin él, un DHT no se conecta ([Armar el Clima, etapa 4](armar-el-clima.md#etapa-4--los-dht-por-el-bss138-si-van)).
+- **Qué buscar:** un módulo BSS138 bidireccional de 4 canales, con pull-ups de los dos lados. Uno por Clima alcanza
+  para los tres DHT ([PINOUT de Clima › DHT](../Nodos/Clima/PINOUT.md#dht--5-v-con-bss138)).
+- **Se reemplaza con:** nada. Con un SHT3x o un SHT4x no hace falta.
+
 ### Cooler y tubo del Clima
 
 - **Para qué:** el tubo de PVC es la caja del Clima, y el cooler lo aspira: el aire de la sala pasa por el sensor
@@ -83,7 +102,9 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 - **Para qué:** que el master sepa si las luces están prendidas, y que el CO₂ y las luces sigan lo medido.
 - **Qué buscar:** un módulo BH1750 por I²C. ADDR a GND es 0x23; a 3V3, 0x5C. Publica lux, no PPFD
   ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#i²c--todos-los-sensores-a-3v3)). Va arriba del cooler, viendo la luz.
-- **Se reemplaza con:** nada: sin él, el master sigue el horario de la fase.
+- **Se reemplaza con:** nada: sin él, el master sigue el horario de la fase. Pero sin él no se arma el grupo
+  **Lámparas** de la Potencia (el alta dice «Falta un sensor de luz en la sala»): cada lámpara va en su salida, con
+  Función «Luz».
 
 ## Sensor de CO₂
 
@@ -125,12 +146,14 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 
 ## Equipos de clima
 
-Van en las salidas libres de la Potencia (CH5, CH6, CH8 y CH9 a CH12). En Equipos les asignás el equipo y su rol; varias
+Van en las salidas libres de la Potencia: en la 8DI-8RO, CH3 a CH6 y CH8 (CH8 es NC); en la Relay-6CH, CH3 a CH5; con
+el devkit WROOM, CH5, CH6, CH8 y CH9 a CH12. CH3 y CH4 quedan libres si no los sumás a Lámparas. En Equipos les
+asignás el equipo y su rol; varias
 salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
 
 ### Deshumidificador
 
-- **Para qué:** baja la humedad. En el ejemplo, en la Salida 6.
+- **Para qué:** baja la humedad. En el ejemplo, en la Salida 6 (en la Relay-6CH, otra: la 6 es la válvula de CO₂).
 - **Qué buscar:** que **vuelva a arrancar solo** cuando vuelve la tensión. Si queda apagado, la salida no lo puede
   manejar ([PUESTA-EN-MARCHA §1.6](../docs/PUESTA-EN-MARCHA.md)). Es un compresor: de fábrica, 5 min prendido y 5 min
   apagado como mínimo.
@@ -138,13 +161,15 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 
 ### Humidificador
 
-- **Para qué:** sube la humedad cuando baja. En el ejemplo, en una salida libre (por ejemplo, la Salida 10).
+- **Para qué:** sube la humedad cuando baja. En el ejemplo, en una salida libre (la Salida 4 en las Waveshare, la
+  Salida 10 en el devkit WROOM).
 - **Qué buscar:** que su corriente entre en el relé.
 - **Se reemplaza con:** nada: es opcional. Sin él, el control de humedad sólo la baja.
 
 ### Calefactor
 
-- **Para qué:** sube la temperatura. En el ejemplo, en una salida libre (por ejemplo, la Salida 9). Como criterio, elegí NA (normal abierto; en la placa dice NO) para que sin 5 V se apague.
+- **Para qué:** sube la temperatura. En el ejemplo, en una salida libre (la Salida 3 en las Waveshare, la Salida 9 en
+  el devkit WROOM). Como criterio, elegí NA (normal abierto; en la placa dice NO) para que sin 5 V se apague.
 - **Qué buscar:** que su corriente entre en el relé y que tenga **su propio termostato o corte térmico**
   ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
 - **Se reemplaza con:** uno más grande, con un contactor.
@@ -176,8 +201,8 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 
 ### Lámparas
 
-- **Para qué:** la luz de la sala, con el horario de la fase. CH1 a CH4, una lámpara por canal
-  ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
+- **Para qué:** la luz de la sala, con el horario de la fase. CH1 a CH4, una lámpara por canal; en las Waveshare, CH1
+  y CH2 de fábrica, y CH3 y CH4 se suman ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
 - **Qué buscar:** que la corriente de cada una entre en su relé; si no, un contactor. Para regular el brillo, drivers
   que acepten PWM por su entrada DIM. Con el DIM abierto, las 4 lámparas tiran ~18 A: la térmica la decide quien
   instala ([HARDWARE §6](../docs/HARDWARE.md#6-lo-que-decide-quien-lo-instala-antes-de-energizar)).
@@ -189,6 +214,9 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 - **Qué buscar:** un transistor 2N2222 (TO-92) con una resistencia de 1 kΩ (base) y una de 10 kΩ (base-emisor)
   ([PINOUT de Potencia › Dim por PWM](../Nodos/Potencia/PINOUT.md#dim-por-pwm-2n2222)).
 - **Se reemplaza con:** un módulo MOSFET doble «15A 400W» (2× D4184). Sin DIM, las lámparas sólo prenden y apagan.
+- **Además:** si tus drivers toman el DIM por una ficha RJ45, como los de la instalación de referencia, una ficha RJ45
+  hembra para placa, en el tablero: se usan el pin 3 (`DIM+`) y el 5 (`DIM−`)
+  ([PUESTA §1.7b](../docs/PUESTA-EN-MARCHA.md)).
 
 ## Armado: protoboard, cables y resistencias
 
@@ -219,7 +247,8 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 
 - **Para qué:** une la Potencia Waveshare al router: va por cable, no por WiFi.
 - **Qué buscar:** un cable de red armado, del largo que necesites.
-- **Se reemplaza con:** la ESP32-S3-Relay-6CH, que va por WiFi.
+- **Se reemplaza con:** la [ESP32-S3-Relay-6CH](#placa-de-la-potencia-por-wifi-waveshare-esp32-s3-relay-6ch), que va
+  por WiFi.
 
 ## Fuentes
 
@@ -236,6 +265,16 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
   para ajustar la salida ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)). **Ajustá el buck antes de conectar el
   nodo:** de fábrica puede dar hasta los 12 V de la entrada, y eso quema el ESP32. Con 12 V en la entrada y nada en la
   salida, medí la salida con el tester y girá el tornillo del preset hasta 5,1-5,2 V (suele ser de muchas vueltas).
+
+### Fuente de 12 o 24 V de la Potencia Waveshare
+
+- **Para qué:** alimenta la placa Waveshare de la Potencia (la 8DI-8RO o la Relay-6CH) por su bornera, que acepta de
+  7 a 36 V. Va aparte de la fuente central de 5 V, que sigue alimentando a los otros nodos
+  ([PINOUT de Potencia › Placas Waveshare](../Nodos/Potencia/PINOUT.md#placas-waveshare)).
+- **Qué buscar:** de 12 o 24 V y 1 A o más, con marca. Su entrada es de 220 V: va en la zona de 220 V del tablero
+  y la conecta quien hace esa parte ([Qué pedirle al electricista](que-pedirle-al-electricista.md)).
+- **Se reemplaza con:** la central de 12 V, si usás esa (tiradas de más de 10 m) y le sobra 1 A. Con el devkit WROOM
+  no hace falta: va con la central de 5 V.
 
 ### Capacitor de 1000 µF
 
@@ -282,7 +321,7 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 
 ### Electroválvula de CO₂
 
-- **Para qué:** deja pasar el gas, en la Salida CH7 de la Potencia.
+- **Para qué:** deja pasar el gas, en la Salida CH7 de la Potencia (CH6 en la Relay-6CH).
 - **Qué buscar:** **solenoide normal cerrada, de resorte, rosca NPT, no BSP.** Conviene de 220 V
   ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)). Verificá en el banco que sin tensión queda
   **cerrada**.
@@ -314,7 +353,8 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 
 - **Para qué:** riega; el nodo de riego la prende en la salida de la bomba.
 - **Qué buscar:** que su corriente entre en el relé. Por carga, un fusible antes del COM de su relé; si es de
-  continua, además, un diodo en paralelo con la carga ([PINOUT de Riego › Materiales](../Nodos/Riego/PINOUT.md#materiales)).
+  continua, además, un diodo en paralelo con la bobina, con la banda (el cátodo) del lado del +
+  ([PINOUT de Riego › Materiales](../Nodos/Riego/PINOUT.md#materiales)).
 - **Se reemplaza con:** una más grande, con un contactor.
 
 ### Válvulas de riego

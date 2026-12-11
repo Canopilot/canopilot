@@ -4,7 +4,7 @@
 
 El Clima mide el clima a la altura de las plantas. Adentro van:
 
-- un devkit ESP32 WROOM-32;
+- un devkit ESP32 WROOM-32, o un ESP32-C3 SuperMini (sus pines van marcados «C3» en cada etapa);
 - los sensores que consigas, del catálogo: no hay combinación mínima;
 - el divisor del riel de 5 V;
 - en la instalación de referencia, un tubo aspirado por un cooler.
@@ -64,7 +64,9 @@ y, si sigue sin dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../
 
 - **Qué se hace** ([PINOUT › Alimentación](../Nodos/Clima/PINOUT.md#alimentación)):
   - el capacitor de 1000 µF entre VIN y GND, respetando la polaridad;
-  - una de 10 kΩ de VIN a GPIO35 y otra de GPIO35 a GND. Nunca GPIO35 directo al riel.
+  - una de 10 kΩ de VIN a GPIO35 y otra de GPIO35 a GND. Nunca GPIO35 directo al riel;
+  - C3: el pin es GPIO3 y el divisor cambia, una de 15 kΩ de VIN a GPIO3 y una de 10 kΩ de GPIO3 a GND (con 5 V,
+    el pin queda en 2,0 V: el ADC del C3 satura cerca de 2,5 V).
 - **Prueba:** con el nodo por USB, `Riel 5V` en la web del nodo da un valor parecido al del multímetro entre VIN y GND.
   Parecido, no igual: la medida que vale es la del multímetro ([02](../aprender/02-tension-corriente-gnd.md)).
 
@@ -73,7 +75,7 @@ y, si sigue sin dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../
 - **Qué se hace** ([PINOUT › I²C](../Nodos/Clima/PINOUT.md#i²c--todos-los-sensores-a-3v3),
   [08 · Buses](../aprender/08-buses.md)):
   - VCC a 3V3, aunque el módulo diga que admite 5 V; GND a GND;
-  - SDA a GPIO21 y SCL a GPIO22, todos en paralelo;
+  - SDA a GPIO21 y SCL a GPIO22 (C3: SDA a GPIO6 y SCL a GPIO7), todos en paralelo;
   - una dirección distinta por sensor: dos SHT3x, uno con ADDR a GND (0x44) y otro con ADDR a 3V3 (0x45);
   - los pull-ups de 4,7 kΩ, sólo si ningún módulo los trae.
 - **Prueba:** al encender aparece cada sensor, con su dirección y sus propios valores
@@ -84,7 +86,7 @@ y, si sigue sin dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../
 
 - **Qué se hace** ([PINOUT › DHT](../Nodos/Clima/PINOUT.md#dht--5-v-con-bss138)):
   - el BSS138 con LV a 3V3, HV a 5 V y sus GND a GND;
-  - LV1, LV2 y LV3 a GPIO4, GPIO16 y GPIO17; HV1, HV2 y HV3 al DATA de cada DHT;
+  - LV1, LV2 y LV3 a GPIO4, GPIO16 y GPIO17 (C3: GPIO4, GPIO5 y GPIO10); HV1, HV2 y HV3 al DATA de cada DHT;
   - VCC de cada DHT a 5 V. Un DHT de cuatro patas, con la rejilla de frente y las patas abajo: 1 VCC, 2 DATA, 3 NC,
     4 GND. Uno de tres pines, según su serigrafía.
 - **Prueba:** cada DHT aparece como un par propio de temperatura y humedad. En el DATA del lado del ESP32, el
@@ -113,8 +115,8 @@ y, si sigue sin dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../
   agrega solo las señales; la fuente principal se elige en Control › Ambiente
   ([README › Alta](../Nodos/Clima/README.md#alta-en-canopilot), [PUESTA §3](../docs/PUESTA-EN-MARCHA.md)).
 - **Prueba:**
-  - Sacá el cable de un sensor: la lectura pasa a «—» con «Sin lectura» y, a los 10 minutos, llega por Telegram el aviso
-    «<sensor> sin lectura» (se configura en [Instalar › 4](instalar.md#4-conectá-el-sensor-y-dalo-de-alta-en-el-master)).
+  - Apagá el nodo, sacá el cable de un sensor y encendelo otra vez: la lectura pasa a «—» con «Sin lectura» y, a los
+    10 minutos, llega por Telegram el aviso «<sensor> sin lectura» (se configura en [Instalar › 4](instalar.md#4-conectá-el-sensor-y-dalo-de-alta-en-el-master)). Volvé a conectarlo con el nodo apagado.
   - La prueba de la sal ([README](../Nodos/Clima/README.md#calibrar-humedad-prueba-de-la-sal)) lleva de 8 a 12 h y no
     hace falta para empezar. El sensor va en el frasco: con el tubo cerrado, abrilo. Si marca 78,6 % y la referencia
     es 75,3 %, en **Más → Equipos**, tarjeta del Clima › **Editar equipo**, poné −3,3 (75,3 − 78,6) en **Corrección** de la humedad y
@@ -125,10 +127,10 @@ y, si sigue sin dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../
 El CO₂ y el buzzer vienen en el firmware, pero todavía no se probaron en banco.
 
 - **Qué se hace** ([PINOUT](../Nodos/Clima/PINOUT.md)); pueden ir varios a la vez (por UART, uno solo), y el recomendado es el SCD41:
-  - SCD30, SCD40 o SCD41 por I²C, en el mismo bus que las demás (SDA a GPIO21, SCL a GPIO22; 0x61 el SCD30, 0x62 el SCD4x). Va en el tubo, después del SHT: si el tubo ya está cerrado, abrilo;
+  - SCD30, SCD40 o SCD41 por I²C, en el mismo bus que las demás (SDA a GPIO21, SCL a GPIO22, en el C3 GPIO6 y GPIO7; 0x61 el SCD30, 0x62 el SCD4x). Va en el tubo, después del SHT: si el tubo ya está cerrado, abrilo;
   - MH-Z19B/C o SenseAir S8 por UART a 9600: alimentado a 5 V desde VIN, el TX del sensor a GPIO33 y el RX del sensor a GPIO32. Medí el TX con el multímetro antes de conectarlo: nunca 5 V en un GPIO;
-  - el buzzer activo de 3 pines: VCC según la hoja del módulo, GND a GND, I/O a GPIO18. El módulo trae su propio transistor;
-  - si el devkit es un ESP32-C3: I²C en 6 y 7, TX a GPIO1, RX a GPIO0 y buzzer en GPIO20.
+  - el buzzer activo de 3 pines: VCC según la hoja del módulo, GND a GND, I/O a GPIO18 (C3: GPIO20). El módulo trae su propio transistor;
+  - si la placa es un ESP32-C3, el TX del sensor de CO₂ va a GPIO1 y su RX a GPIO0.
 - **La válvula:** no es de este nodo. Es el relé CH7 de la [Potencia](../Nodos/Potencia/README.md), con un tope por hora de 120 s de fábrica (ajustable de 1 a 3600 s). Va en [Armar el tablero](armar-el-tablero.md) y en [recorrido CO₂](recorrido-co2.md).
 - **Prueba:**
   - En Canopilot aparece «CO2 clima_scd4x_62» (o `scd30_61`, `mhz19_uart` o `s8_uart`, según el sensor), con el valor en ppm.

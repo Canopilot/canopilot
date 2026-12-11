@@ -25,8 +25,8 @@ Un destino es un rol de la sala (todas sus salidas) o uno de dos grupos:
 | `luz` | apagar · luz al X % (1-100, sólo si alguna salida `luz` es una `light` con la tilde Regulable) |
 | `extractor`, `ventilador`, `deshumidificador`, `humidificador`, `calefactor` | apagar · prender |
 
-La web ofrece todos los destinos; los que todavía no tienen salidas en la sala van en el grupo "Sin salidas
-todavía" y se guardan igual: así se configuran antes de tener los equipos. **Nunca prender CO₂ ni riego desde un atajo.**
+La web ofrece los destinos que la sala tiene. Una acción guardada cuyo destino se quedó sin salidas aparece en el
+grupo "Sin salidas todavía" y se guarda igual: al activar el atajo, esa acción no hace nada. **Nunca prender CO₂ ni riego desde un atajo.**
 La restricción se aplica a la salida física: tampoco se fuerza `on` por otro destino que alcance esa
 salida, ni por la base de `ventilador`. Incluye la bomba y válvula conservadas por un riego en curso.
 Una acción `level` se puede guardar sin luz regulable: se conserva y no hace nada hasta que exista.

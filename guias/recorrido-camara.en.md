@@ -68,7 +68,9 @@ schedule. The real board has not yet been tested with this recipe.
 - **The test receives no JPEG or times out.** Open the snapshot endpoint, not the settings page. Check that the PC master can reach it and retry before adding.
 - **The master says Camera is unavailable.** The ESP32 master does not implement photo transport; use the PC master for this feature.
 - **No new photo appears.** The board only takes a photo when the master requests one; there is no video or time-lapse.
-- **The Camera has no WiFi.** It brings up its own recovery access point; its credentials are in the recipe.
+- **The Camera has no WiFi.** It brings up its own recovery network, with the `fallback_password` key from `secrets.yaml`, but that
+  network has no page to enter the WiFi (the recipe does not include the captive portal). Fix `wifi_ssid` and `wifi_password` in
+  `secrets.yaml` and flash it again over USB ([Installing › No-browser flashing](instalar.en.md#no-browser-flashing-with-esphome)).
 
 ## Keep reading
 

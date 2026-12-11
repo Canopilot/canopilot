@@ -29,7 +29,8 @@ El resto de los materiales del nodo está en su [PINOUT › Materiales](../Nodos
 | 1 | Fuente central de 5 V y 5 A, ajustable a 5,1-5,2 V | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Cable de cobre de dos polos de 1 mm² hasta la fuente central de 5 V | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Capacitor de 1000 µF en la entrada del nodo | [Fuentes](que-comprar.md#fuentes) |
-| 1 por carga | Un fusible antes del COM de su relé; con una carga de continua, además un diodo en paralelo | [PINOUT › Materiales](../Nodos/Riego/PINOUT.md#materiales) |
+| 1 por carga | Un fusible antes del COM de su relé; con una carga de continua, además un diodo en paralelo con la carga, con la banda (el cátodo) del lado del + | [PINOUT › Materiales](../Nodos/Riego/PINOUT.md#materiales) |
+| 1 | Si las válvulas o la bomba son de continua: una fuente de la tensión de su etiqueta, aparte de la de 5 V del nodo y con corriente de sobra para lo que prenda a la vez | La etiqueta de la válvula o la bomba |
 | — | Conectores de palanca tipo Wago 221 para unir los cables de la fuente | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Caja IP65 con prensacables para el nodo, con lo de 220 V que pide el electricista | [Cajas](que-comprar.md#cajas), [Qué pedirle al electricista](que-pedirle-al-electricista.md) |
 
@@ -60,8 +61,9 @@ En el [simulador del sitio](../web/index.html):
 1. En Más → Equipos, el nodo de riego aparece como **Nuevo**: tocá **Dar de alta**. Después, en su tarjeta,
    **Configurar salidas**: la bomba con **Función** «Bomba» y cada zona cableada con la suya, de «Zona 1» en adelante.
    Tocá **Revisar y guardar** y después **Guardar salidas**.
-2. Si pusiste los flotantes: en **Editar equipo** › **Avanzado** del nodo tildá «Flotantes instalados», y en **Editar equipo** sus tres
-   señales van con **Función** «Falla»; tocá **Guardar equipo**.
+2. Si pusiste los flotantes: en **Editar equipo** › **Avanzado** del nodo tildá «Flotantes instalados», y en **Editar equipo** las tres
+   señales que salen de los dos flotantes («Tanque de riego bajo», «Riego trabado por tanque vacío» y «Flotantes
+   incoherentes») van con **Función** «Falla»; tocá **Guardar equipo**.
 3. En **Editar equipo** › **Avanzado** del nodo, poné «Zona max abierta» un poco más largo que el riego más largo que programes, cebado
    incluido (por ejemplo, 120 s si regás 1 min). En 0, que es el valor de fábrica, ninguna zona abre: la pantalla
    Riego lo avisa con «subir el máximo, está en 0 s» y el enlace **Cambiar máximo**

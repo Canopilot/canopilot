@@ -12,6 +12,7 @@ something you can see.
 
 - **A Windows 10 or 11, 64-bit PC that can stay on all the time.** It is the master. An old one will do. It also runs on a
   Raspberry Pi (not tested yet) or on an ESP32-S3 (not yet tested on a board): [Building the master](armar-el-master.en.md).
+  A Mac won't do: [what doesn't work as a master](mantener-el-master.en.md#what-doesnt-work-as-a-master).
 - **2.4 GHz Wi-Fi.** ESP32 boards don't see 5 GHz networks. If your router has two networks, use the 2.4 one.
 - **Chrome or Edge on a computer**, to flash the nodes. It can't be done from a phone.
 - **A USB data cable.** Many phone charging cables only charge, and the computer doesn't see the board.
@@ -42,6 +43,9 @@ something you can see.
   details: [master README](../recipes/master/README.en.md#install-it-or-update-it).
 - Open that address on your phone, connected to the same Wi-Fi. User `admin`, password `canopilot`: change it as soon
   as you're in.
+- **If the black window ends in an error**, it says what happened: [this PC already has a master](mantener-el-master.en.md#the-installer-says-this-pc-already-has-a-master)
+  or [port 8080 is taken](mantener-el-master.en.md#the-installer-says-port-8080-is-taken). Later on, to update it, move it
+  to another PC, remove it or if you forgot the password: [Maintaining the master](mantener-el-master.en.md).
 - **Make sure the PC never sleeps: with the PC asleep there is no master.** The master asks Windows not to put it to
   sleep on its own, but **that doesn't stop what you do**: closing the lid, the power button or Start → Sleep put it
   to sleep all the same. So do it anyway: in Windows Settings → System → Power (or «Power & sleep»), **Sleep: Never**.
@@ -59,7 +63,10 @@ something you can see.
   4. **If your router doesn't have that option**, set it in Windows: Settings → Network & internet → your connection
      → IP assignment → **Edit** → **Manual**, with IPv4 on. Enter the IPv4 you wrote down with its last number changed to
      200, mask `255.255.255.0` (or subnet prefix length `24`), the gateway you wrote down and DNS
-     `8.8.8.8`.
+     `8.8.8.8`. That 200 has to be outside the range the router hands out (you can see it in its DHCP section): if it
+     falls inside, use another number.
+     **The web address changes:** it is now `http://<the IPv4 with the 200>:8080/cp/`. Write it down in place of the old
+     one and use that one on your phone.
 - **Have the PC turn on by itself when power comes back** (recommended): as it starts, press F2, F10 or Del several
   times (depending on the brand) to enter the BIOS, and set «Restore on AC power loss» to **Power On**; the name
   changes from brand to brand. If it doesn't have it (many laptops don't), after an outage that drains the battery
@@ -126,7 +133,7 @@ something you can see.
 - **Telegram alerts:** in **More → System → Settings → Alerts** paste the bot token @BotFather gives you, send the bot a message, tap
   **Find the chat** and a test alert arrives ([13 · The master's web app](../aprender/13-web-del-master.en.md)).
 - **Download a backup:** **More → System → Settings → Backup**, **Download backup**. It has your passwords: keep it
-  private.
+  private. How to load it again: [Restore a backup](mantener-el-master.en.md#restore-a-backup).
 
 With this your room is already measured, with charts and alerts.
 
@@ -165,23 +172,31 @@ You need it for the Camera, for the ESP32-S3 master or to change a recipe. It is
 
 1. Install **Python 3.12 or 3.13**, from [python.org](https://www.python.org/downloads/windows/).
 2. Download the repo (**Code → Download ZIP**, or `git clone`) and put it in a short path, such as `C:\canopilot`:
-   if it is buried deep inside other folders, ESPHome fails because of the path length.
-3. In PowerShell, in that folder, install ESPHome at the pinned version:
+   if it is buried deep inside other folders, ESPHome fails because of the path length. `requirements.txt` has to sit
+   directly inside that folder.
+3. In PowerShell, go into that folder and install ESPHome at the pinned version:
 
    ```powershell
+   cd C:\canopilot
    py -3.12 -m venv .venv    # with Python 3.13: py -3.13
    .venv\Scripts\python -m pip install -r requirements.txt
    ```
 
 4. Copy `recipes\secrets.example.yaml` as `recipes\secrets.yaml` and fill in the 2.4 GHz Wi-Fi, the two passwords
    (8 characters or more) and the master's IP. With example values it won't flash.
-5. Plug in the board and see which COM port is new. Flash with the script, replacing `COMn` with that port:
+5. Find the board's port: in PowerShell, with the board unplugged, type
+   `[System.IO.Ports.SerialPort]::GetPortNames()`; plug it in and type it again: the one that shows up extra is the
+   board's (it is also in Device Manager, under **Ports (COM & LPT)**). Flash with the script, replacing `COMn` with
+   that port:
 
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File tools\flash.ps1 Nodos\Camara\camara.yaml COMn
    ```
 
-   The following times, over Wi-Fi: the node's IP instead of the COM port. The ESP32-S3 master:
+   The following times, over Wi-Fi: the node's IP instead of the COM port. For another node, change the recipe to
+   `Nodos\<Nodo>\<recipe>.yaml`, for example `Nodos\Potencia\potencia.yaml` or `Nodos\Riego\riego.yaml`. To change a
+   value in it, open it with Notepad (`notepad Nodos\Potencia\potencia.yaml`), edit with spaces, not Tab, save and
+   flash again. The ESP32-S3 master:
    [master README › How to flash](../recipes/master/README.en.md#how-to-flash).
 
 **The binaries built here carry your Wi-Fi:** don't share them. More detail:
@@ -190,6 +205,7 @@ You need it for the Camera, for the ESP32-S3 master or to change a recipe. It is
 ## Next
 
 - [Building the master](armar-el-master.en.md): the three master options, stage by stage.
+- [Maintaining the master](mantener-el-master.en.md): forgotten password, update, move, uninstall and restore.
 - [Building the Climate sensor node](armar-el-clima.en.md): from the devkit to the tube in the room.
 - [PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.en.md): the full installation, step by step.
 - [Glossary](../aprender/glosario.en.md): every technical word, in one line.

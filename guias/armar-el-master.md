@@ -16,7 +16,7 @@ ESP32, sólo en casa.
 No lleva sensores ni relés: los tutoriales los ponen en nodos aparte. Conviene armarlo primero, porque sin master los
 nodos se graban pero nadie los da de alta.
 
-**Antes de empezar:** [13 · La web del master](../aprender/13-web-del-master.md). Con el ESP32-S3, también
+**Antes de empezar:** con la PC o la Pi, nada. Con el ESP32-S3,
 [03 · 5 V y 3,3 V](../aprender/03-5v-y-3v3.md) y [14 · Unir cables](../aprender/14-unir-cables.md).
 
 ## 1. PC, Raspberry Pi o ESP32-S3
@@ -48,6 +48,8 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
 - **Prueba:** abrí `http://<ip-de-la-pc>:8080` desde la PC y desde el celular: abre Estado. En el Programador de
   tareas de Windows está la tarea `Canopilot master`
   ([PUESTA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)).
+- **Si el instalador termina en un error:** [Mantener el master](mantener-el-master.md#el-instalador-dice-que-esta-pc-ya-tiene-un-master)
+  explica los dos más comunes.
 
 #### Etapa P2 · Que vuelva solo
 
@@ -130,7 +132,8 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
   1. Abrí `http://<ip-del-master>:8080/cp/`. Usuario `admin`, clave `canopilot`.
   2. Si pregunta el **Nombre de la sala (opcional)**, escribilo o tocá **Ahora no**. Después se cambia en Ajustes.
   3. Tocá **Cambiar clave** (o, en el aviso «Usás contraseña de fábrica», **Cambiarla**). Se abre Ajustes → Acceso:
-     poné una clave tuya y guardá. El navegador te la vuelve a pedir una vez.
+     poné una clave tuya y guardá. El navegador te la vuelve a pedir una vez. Si la olvidás:
+     [Me olvidé la contraseña](mantener-el-master.md#me-olvidé-la-contraseña).
   4. En **Más → Sistema → Ajustes → Avisos**, pegá el token de Telegram y tocá **Buscar el chat**
      ([13 · La web del master](../aprender/13-web-del-master.md)).
   5. En **Más → Sistema → Ajustes → Respaldo**, tocá **Descargar respaldo**
@@ -178,5 +181,6 @@ Una carpeta para el master, con las fotos nombradas por etapa (por ejemplo `S2-m
 - [PUESTA-EN-MARCHA §0, §3 y §4](../docs/PUESTA-EN-MARCHA.md).
 - [SISTEMA §5.8](../docs/SISTEMA.md#58-cuando-falta-el-master): qué hacen los nodos sin master.
 - [README del master](../recipes/master/README.md).
+- [Mantener el master](mantener-el-master.md): actualizar, mover, desinstalar y restaurar un respaldo.
 - [Entrar desde afuera](entrar-desde-afuera.md).
 - [Todas las guías](README.md).

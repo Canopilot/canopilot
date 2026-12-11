@@ -17,7 +17,7 @@ Que el calefactor y el extractor mantengan la temperatura de la sala en el núme
 |---|---|---|
 | 1 | El master: una PC con Windows o una Raspberry Pi siempre prendidas, o un ESP32-S3 | [Placas](que-comprar.md#placas) |
 | 1 | Clima: un devkit ESP32-WROOM-32 y un sensor de clima (SHT3x o SHT4x), en su tubo de PVC con el cooler de 5 V | [Placas](que-comprar.md#placas), [Sensores de clima](que-comprar.md#sensores-de-clima) |
-| 1 | La Potencia Waveshare (ESP32-S3-ETH-8DI-8RO), la recomendada: trae el ESP32 y 8 relés, dos para lámparas (CH1-CH2) y seis salidas libres (por ejemplo, el extractor en la Salida 5 y el calefactor en la Salida 6) | [Placas](que-comprar.md#placas) |
+| 1 | La Potencia Waveshare (ESP32-S3-ETH-8DI-8RO), la recomendada: trae el ESP32 y 8 relés, dos para lámparas (CH1-CH2) y seis salidas libres (por ejemplo, el extractor en la Salida 5 y el calefactor en la Salida 4) | [Placas](que-comprar.md#placas) |
 | 1 | Calefactor cuya corriente entre en el relé; si no entra, un contactor | [Equipos de clima](que-comprar.md#equipos-de-clima) |
 | 1 | Extractor, en una salida libre | [Equipos de clima](que-comprar.md#equipos-de-clima) |
 
@@ -59,7 +59,7 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de temperatura si
 ## 5. Configurarlo en el master
 
 1. En Más → Equipos, la Potencia aparece como **Nuevo**: tocá **Dar de alta**. Después, en su tarjeta, **Configurar
-   salidas**: en una salida libre (por ejemplo, la Salida 6) elegí en **Función** «Calefactor» y en otra (por ejemplo,
+   salidas**: en una salida libre (por ejemplo, la Salida 4) elegí en **Función** «Calefactor» y en otra (por ejemplo,
    la Salida 5), «Extractor». Tocá **Revisar y guardar** y después **Guardar salidas**.
 2. En Más → Cultivo → Fases, la temperatura de día y de noche de cada fase: es el objetivo del termostato si el
    ambiente no pone uno propio.
@@ -85,4 +85,5 @@ objetivo vacío para que rija el de la fase.
 ## Seguí en
 
 - [Controlar la humedad](recorrido-humedad.md).
+- [Controlar el aire acondicionado](recorrido-aire.md), si la sala tiene uno.
 - [Todos los recorridos](README.md#qué-querés-lograr).

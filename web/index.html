@@ -2192,7 +2192,7 @@ function slotsVisiblesTempRh(groups, saved) {
   return {visible, needsSave};
 }
 function motivoAire(a) {
-  if (a.idle === "apagado_forzado") return L("Apagado forzado. Tocá Soltar para reanudar el control y la emergencia.", "Forced off. Tap Release to resume control and emergency cooling.");
+  if (a.idle === "apagado_forzado") return L("Apagado forzado. Tocá Retomar control para reanudar el control y la emergencia.", "Forced off. Tap Resume control to resume control and emergency cooling.");
   if (a.emergency) return L("Emergencia: el master pide Frío con la consigna mínima del equipo. Revisá que esté prendido y enfriando.", "Emergency: the master requests Cool at the equipment’s minimum setpoint. Check that it is on and cooling.");
   if (a.idle === "sin_respuesta") {
     if (Number.isFinite(a.outlet_c) && Number.isFinite(a.mean)) {

@@ -5,7 +5,7 @@
 El nodo de riego maneja, con un módulo de relés de 4 u 8 canales:
 
 - la bomba de riego;
-- hasta seis zonas, una válvula por zona.
+- hasta seis zonas, una válvula por zona (en un ESP32-C3 SuperMini, hasta dos).
 
 Y lee los dos flotantes del tanque de solución: con el tanque vacío, el riego se traba solo en el nodo, sin pasar por
 WiFi. **Todo es opcional:** cableá sólo lo que uses. Lo mínimo es la bomba; con bomba de demanda o gravedad, sólo zonas
@@ -54,7 +54,8 @@ y, si sigue sin dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../
 
 - **Qué se hace** ([PINOUT › Módulo de relés](../Nodos/Riego/PINOUT.md#módulo-de-relés-4-u-8-canales)):
   - sacar el jumper JD-VCC;
-  - IN1 a GPIO16 (bomba), IN2 a GPIO17 (zona 1), IN3 a GPIO18 (zona 2) y el resto según la tabla del PINOUT;
+  - IN1 a GPIO16 (bomba), IN2 a GPIO17 (zona 1), IN3 a GPIO18 (zona 2) y el resto según la tabla del PINOUT. En el
+    C3 SuperMini: bomba a GPIO4, zona 1 a GPIO5 y zona 2 a GPIO6, y no hay más zonas;
   - VCC a 3V3, JD-VCC a +5 V y GND a GND;
   - el capacitor de 1000 µF entre VIN y GND, respetando la polaridad.
 - **Prueba:**
@@ -73,10 +74,11 @@ y, si sigue sin dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../
 ### Etapa 2 · Los flotantes del tanque de solución
 
 - **Qué se hace** ([PINOUT › Flotantes](../Nodos/Riego/PINOUT.md#flotantes-del-tanque-de-solución)):
-  - probar los dos reed con el tester antes de instalarlos, y montarlos para que **con agua cierren**, cada uno a
-    su altura;
+  - probar los dos reed con el tester antes de instalarlos. Son de rosca M16 (agujero de 16 mm) y se invierten dando
+    vuelta el flotante en su vástago: montalos para que **con agua el contacto cierre** y en seco abra, cada uno a su
+    altura (CORTE, 3-5 cm arriba de la toma de la bomba de riego);
   - por cada uno, en la placa del nodo: 10 kΩ del GPIO a 3V3, 100 nF del GPIO a GND y 1 kΩ en serie hacia el cable;
-  - BAJO a GPIO27 y CORTE a GPIO32; el otro cable de cada flotante, a GND;
+  - BAJO a GPIO27 y CORTE a GPIO32 (C3: GPIO10 y GPIO20); el otro cable de cada flotante, a GND;
   - en la web del master, **Más → Equipos** › el equipo de riego › **Editar equipo** › **Avanzado**, tildá «Flotantes instalados» y Guardar. Queda
     guardado en el nodo.
 - **Prueba** ([PUESTA §2](../docs/PUESTA-EN-MARCHA.md), fila «Riego (tanque de solución)»):
@@ -104,9 +106,10 @@ Si nunca cableaste 220 V, esta etapa la hace un electricista matriculado
    tensión, tiene que quedar **cerrada** ([README](../Nodos/Riego/README.md#qué-hace-cada-salida)): soplá por ella o
    pasale agua, y no pasa nada. Si es de 220 V, esta prueba también la hace el electricista.
 2. Por cada carga, un cable de su alimentación (la fase si es de 220 V, el + si es de continua) al COM de su relé, con
-   el fusible antes; el NA, a la carga.
+   el fusible antes; el NA, a la carga. Una carga de continua tiene su propia fuente, de la tensión de su etiqueta,
+   aparte de la de 5 V del nodo.
 3. El otro cable (neutro o −), directo a la carga. Con 220 V, la tierra también directa; si es de continua, el diodo
-   en paralelo con la carga.
+   en paralelo con la carga, con la banda (el cátodo) del lado del +.
 4. Antes de energizar: caja cerrada, prensacables y continuidad de tierra
    ([HARDWARE §6](../docs/HARDWARE.md#6-lo-que-decide-quien-lo-instala-antes-de-energizar)).
 
@@ -114,8 +117,8 @@ Si nunca cableaste 220 V, esta etapa la hace un electricista matriculado
 
 ### Etapa 5 · Alta en Canopilot y el primer riego
 
-- **Qué se hace:** en **Más → Equipos**, Bomba con rol **Bomba** y cada zona cableada con su rol, de **Zona 1** a **Zona 6**.
-  Los tres sensores de los flotantes, con rol **Falla**
+- **Qué se hace:** en **Más → Equipos**, Bomba con rol **Bomba** y cada zona cableada con su rol, de **Zona 1** a **Zona 6** (en el C3, hasta **Zona 2**).
+  Las tres señales que salen de los dos flotantes («Tanque de riego bajo», «Riego trabado por tanque vacío» y «Flotantes incoherentes»), con rol **Falla**
   ([PUESTA §3](../docs/PUESTA-EN-MARCHA.md)). En la misma tarjeta, **Editar equipo** › **Avanzado**, poné «Zona max abierta» más largo
   que el riego más largo que vayas a dar (para la prueba de 1 minuto, 120 s) y **Guardar**: en 0, que es el valor de
   fábrica, ninguna zona abre ([README › Protecciones](../Nodos/Riego/README.md#protecciones-valores-de-fábrica)).

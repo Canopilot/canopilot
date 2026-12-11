@@ -45,7 +45,7 @@ What each channel carries, with which contact and what it does without 5 V:
 - **The dim** goes by PWM at 500 Hz, with a 2N2222: its emitter joins the ESP32's GND with the drivers' `DIM−`. The dual MOSFET module "15A 400W" also works.
 
 Active-low trigger module: **without the JD-VCC jumper**, the module's VCC at 3.3 V and JD-VCC to the central 5 V. If it triggers high, `reles_invertidos: "false"`. Irrigation uses a 4- or 8-channel module of the same type, with the same wiring and `reles_invertidos: "true"`. If 220 V and low-voltage loads share the module, one channel is left unwired between them. With the floats installed and the solution tank empty, the node does not allow irrigation.
-The Power recipe has **no** hot start: an OTA update or a reset releases the 12 relays for a few seconds, and the lamps restart in the dark.
+The Power recipe has **no** hot start: an OTA update or a reset releases the 12 relays for a few seconds, and the lamps stay off until the master asks for them.
 
 **CH8 on NC.** The coil is energized only to stop ventilation (a shortcut, `ATAJOS.md`).
 Without 5 V or during a restart, the fans keep running. With the ESP32 hung, the pin stays as it was until the watchdog restarts the board: if the ventilation was stopped, it stays stopped until that restart. With the node started and no order from the master, they stay stopped, just like a NO output: the `ventilador` role's base logic turns them on as soon as the master talks.
@@ -77,7 +77,7 @@ Connect the node's GND to the room's `DIM−`; the MOSO isolate the `DIM` from t
 - To flash over USB, unplug the supply cable from the node.
 - **Valve for each zone**, one that closes by itself without power (normally closed solenoid or motorized with return).
 - **Pump and valves**, on 220 V or on a separate supply: the relay breaks the line or the +, with a fuse
-  ahead; with 220 V, the earth goes direct to the load, and if it is DC, a diode in parallel.
+  ahead; with 220 V, the earth goes direct to the load, and if it is DC, a diode in parallel, with the band (cathode) on the + side.
 
 \* A copper network cable (UTP) also works, not "CCA" (copper-clad aluminium, with about 1.5 times the
 resistance), using all 4 pairs: 4 wires to +5 V and 4 to GND. It is enough for every node except the irrigation one.

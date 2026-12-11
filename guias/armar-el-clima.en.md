@@ -4,7 +4,7 @@
 
 The Climate sensor measures the climate at plant height. Inside go:
 
-- an ESP32 WROOM-32 devkit;
+- an ESP32 WROOM-32 devkit, or an ESP32-C3 SuperMini (its pins are marked «C3» in each stage);
 - the sensors you get, from the catalog: there is no minimum combination;
 - the 5 V rail divider;
 - in the reference build, a tube pulled by a cooler.
@@ -61,7 +61,9 @@ USB cable and, if it still doesn't pass, open an issue with that stage's photo (
 
 - **What to do** ([PINOUT › Power](../Nodos/Clima/PINOUT.en.md#power-supply)):
   - the 1000 µF capacitor between VIN and GND, respecting polarity;
-  - one 10 kΩ from VIN to GPIO35 and another from GPIO35 to GND. Never GPIO35 directly to the rail.
+  - one 10 kΩ from VIN to GPIO35 and another from GPIO35 to GND. Never GPIO35 directly to the rail;
+  - C3: the pin is GPIO3 and the divider changes, one 15 kΩ from VIN to GPIO3 and one 10 kΩ from GPIO3 to GND (at 5 V
+    the pin sits at 2.0 V: the C3's ADC saturates near 2.5 V).
 - **Test:** with the node on USB, `Riel 5V` (5 V rail) on the node's web page gives a value close to the multimeter
   reading between VIN and GND.
   Close, not equal: the reading that counts is the multimeter's ([02](../aprender/02-tension-corriente-gnd.en.md)).
@@ -71,7 +73,7 @@ USB cable and, if it still doesn't pass, open an issue with that stage's photo (
 - **What to do** ([PINOUT › I²C](../Nodos/Clima/PINOUT.en.md#i²c--all-sensors-at-3v3),
   [08 · Buses](../aprender/08-buses.en.md)):
   - VCC to 3V3, even if the module says it accepts 5 V; GND to GND;
-  - SDA to GPIO21 and SCL to GPIO22, all in parallel;
+  - SDA to GPIO21 and SCL to GPIO22 (C3: SDA to GPIO6 and SCL to GPIO7), all in parallel;
   - a different address per sensor: two SHT3x, one with ADDR to GND (0x44) and the other with ADDR to 3V3 (0x45);
   - 4.7 kΩ pull-ups, only if no module includes them.
 - **Test:** on power-up each sensor appears, with its address and its own values
@@ -82,7 +84,7 @@ USB cable and, if it still doesn't pass, open an issue with that stage's photo (
 
 - **What to do** ([PINOUT › DHT](../Nodos/Clima/PINOUT.en.md#dht--5-v-with-bss138)):
   - the BSS138 with LV to 3V3, HV to 5 V and its GNDs to GND;
-  - LV1, LV2 and LV3 to GPIO4, GPIO16 and GPIO17; HV1, HV2 and HV3 to the DATA of each DHT;
+  - LV1, LV2 and LV3 to GPIO4, GPIO16 and GPIO17 (C3: GPIO4, GPIO5 and GPIO10); HV1, HV2 and HV3 to the DATA of each DHT;
   - VCC of each DHT to 5 V. A four-pin DHT, with the grille facing you and the pins down: 1 VCC, 2 DATA, 3 NC,
     4 GND. A three-pin one, following its silkscreen.
 - **Test:** each DHT appears as its own pair of temperature and humidity. On the DATA line at the ESP32 side, the
@@ -110,8 +112,8 @@ USB cable and, if it still doesn't pass, open an issue with that stage's photo (
   adds the signals on its own; the primary source is chosen in Control › Climate
   ([README › Onboarding](../Nodos/Clima/README.en.md#onboarding-in-canopilot), [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md)).
 - **Test:**
-  - Unplug one sensor's cable: the reading changes to «—» with «Sin lectura» (No reading) and, after 10 minutes, the
-    alert «<sensor> sin lectura» arrives on Telegram (set it up in [Installing › 4](instalar.en.md#4-connect-the-sensor-and-add-it-on-the-master)).
+  - Power the node off, unplug one sensor's cable and power it on again: the reading changes to «—» with «Sin lectura» (No reading) and, after 10 minutes, the
+    alert «<sensor> sin lectura» arrives on Telegram (set it up in [Installing › 4](instalar.en.md#4-connect-the-sensor-and-add-it-on-the-master)). Reconnect it with the node off.
   - The salt test ([README](../Nodos/Clima/README.en.md#calibrating-humidity-the-salt-test)) takes 8 to 12 h and isn't
     needed to get started. The sensor goes in the jar: if the tube is closed, open it. If it reads 78.6 % and the
     reference is 75.3 %, in **More → Devices**, Climate card › **Edit device**, enter −3.3 (75.3 − 78.6) in **Correction** for the
@@ -122,10 +124,10 @@ USB cable and, if it still doesn't pass, open an issue with that stage's photo (
 CO₂ and the buzzer are in the firmware, but haven't been tested on the bench yet.
 
 - **What to do** ([PINOUT](../Nodos/Clima/PINOUT.en.md)); several can go at once (only one over UART), and the recommended one is the SCD41:
-  - SCD30, SCD40 or SCD41 over I²C, on the same bus as the others (SDA to GPIO21, SCL to GPIO22; 0x61 for the SCD30, 0x62 for the SCD4x). It goes in the tube, after the SHT: if the tube is already closed, open it;
+  - SCD30, SCD40 or SCD41 over I²C, on the same bus as the others (SDA to GPIO21, SCL to GPIO22, on the C3 GPIO6 and GPIO7; 0x61 for the SCD30, 0x62 for the SCD4x). It goes in the tube, after the SHT: if the tube is already closed, open it;
   - MH-Z19B/C or SenseAir S8 over UART at 9600: powered at 5 V from VIN, the sensor's TX to GPIO33 and the sensor's RX to GPIO32. Measure the TX with the multimeter before connecting it: never 5 V on a GPIO;
-  - the 3-pin active buzzer: VCC per the module's datasheet, GND to GND, I/O to GPIO18. The module has its own transistor;
-  - if the devkit is an ESP32-C3: I²C on 6 and 7, TX to GPIO1, RX to GPIO0 and buzzer on GPIO20.
+  - the 3-pin active buzzer: VCC per the module's datasheet, GND to GND, I/O to GPIO18 (C3: GPIO20). The module has its own transistor;
+  - if the board is an ESP32-C3, the CO₂ sensor's TX goes to GPIO1 and its RX to GPIO0.
 - **The valve:** it is not on this node. It is the CH7 relay of the [Power node](../Nodos/Potencia/README.en.md), with an hourly cap of 120 s by default (adjustable from 1 to 3600 s). It goes in [Building the control panel](armar-el-tablero.en.md) and in [CO₂ walkthrough](recorrido-co2.en.md).
 - **Test:**
   - On Canopilot, «CO2 clima_scd4x_62» appears (or `scd30_61`, `mhz19_uart` or `s8_uart`, depending on the sensor), with the value in ppm.

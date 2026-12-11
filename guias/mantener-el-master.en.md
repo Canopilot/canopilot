@@ -1,0 +1,173 @@
+[Español](mantener-el-master.md) · **English**
+
+# Maintaining the master
+
+What to do with a master that is already running: read the password if you forgot it, update it, move it to another PC,
+remove it and load a backup again. It applies to the Windows PC and to the Raspberry Pi; the ESP32-S3 is noted where it
+differs. How it is built: [Building the master](armar-el-master.en.md).
+
+## I forgot the password
+
+The web password (user `admin`) is stored in plain text on the master and in every backup you downloaded: reading it is
+enough, nothing needs restarting.
+
+- **Windows PC:** with the Windows account that installed the master, open PowerShell (Start → type `powershell`) and
+  paste this:
+
+  ```powershell
+  Select-String -Path $env:USERPROFILE\canopilot-master\estado\settings.json -Pattern '"web_password":"[^"]*"' | ForEach-Object { $_.Matches.Value }
+  ```
+
+  It prints `"web_password":"your-password"`: the password is what sits between the second pair of quotes.
+- **Raspberry Pi or Linux:** in the Pi's terminal, or over SSH:
+
+  ```
+  sudo grep -o '"web_password":"[^"]*"' /var/lib/canopilot/estado/settings.json
+  ```
+
+- **ESP32-S3:** there is no file to open. If you have a downloaded backup, open it with Notepad and look for
+  `web_password`: it is the same password. Without a backup, you have to erase the master's flash (`esptool erase-flash`),
+  flash it again ([How to flash](../recipes/master/README.en.md#how-to-flash)) and set it up again: the password goes back
+  to `canopilot`.
+
+Sign in with that password and, if you want another one: **More → System → Settings → Access**, **Password** and
+**Repeat password**, **Save changes**. The browser asks you for it again once.
+
+## Update the master
+
+On the PC and the Pi it keeps the config and the data. The master gets updated; the nodes are not touched.
+
+1. **See which version you have:** **More → System → Settings**, at the very bottom, says «Version …». If it is the one in
+   the [latest release](https://github.com/canopilot/canopilot/releases/latest), there is nothing to do.
+2. **Download the new package** like the first time ([Installing Canopilot §2](instalar.en.md#2-install-the-master-on-the-pc)):
+   the `.zip` for the PC, the `.tar.gz` for the Pi.
+3. **Install it on top:**
+   - PC: extract the zip and double-click the **instalar** that says «Windows Command Script». With the same Windows
+     account as the first time and without moving the folder. It usually doesn't ask for permissions.
+   - Pi: in the new folder, repeat the options from the first time, for example
+     `sudo ./instalar.sh --datos /mnt/usb/canopilot --tailscale`. If you leave out `--datos` or `--puerto`, they go back
+     to their default: the data goes to the microSD.
+   - ESP32-S3: download a backup and flash it again with ESPHome ([How to flash](../recipes/master/README.en.md#how-to-flash));
+     from the second time on it goes over the network.
+4. **Check:** at the very bottom of Settings is the new version, and Status shows the readings. While the master
+   restarts, the nodes keep doing what they were doing ([SISTEMA §5.8](../docs/SISTEMA.en.md#58-when-the-master-is-missing)).
+
+**The nodes** keep running with the firmware they have and stay onboarded. In **More → Devices**, a node with
+`(there is a newer one)` next to its firmware has older firmware than another node of the same type: it is a notice, not
+a fault. To update it, flash it again: from [canopilot.com](https://canopilot.com), like the first time
+([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)), or over Wi-Fi with ESPHome, with the
+node's IP in place of the COM port ([No browser](instalar.en.md#no-browser-flashing-with-esphome)). The Power node with a
+WROOM devkit releases the relays for a few seconds while it is flashed ([What Canopilot doesn't do](que-no-hace.en.md)).
+
+## Move the master to another PC
+
+There is one master per room: the old one comes out before you restore on the new one. While there is no master, the
+nodes keep doing what they were doing ([SISTEMA §5.8](../docs/SISTEMA.en.md#58-when-the-master-is-missing)).
+
+1. **On the old PC, download the backup:** **More → System → Settings → Backup → Download backup**.
+   - It carries the devices, the phases, the climates, the rules, the room and the settings, with the Telegram token and
+     the web password.
+   - It does not carry the chart data or the Status Notes.
+   - It has your passwords: keep it private and take it to the new PC.
+2. **On the new PC, install the master** ([Installing Canopilot §2](instalar.en.md#2-install-the-master-on-the-pc)). It
+   opens on Status, with no devices yet.
+3. **Take out the old master:** [Uninstall the master](#uninstall-the-master), without deleting its folder yet.
+4. **Hand the IP to the new one:** on the router, change the MAC of the old PC's reservation to the new PC's
+   (`ipconfig /all`, as in Installing Canopilot §2). If you set the IP in Windows, set the same one on the new PC. With
+   another IP, the nodes look for the time at `pool.ntp.org` ([What Canopilot doesn't do](que-no-hace.en.md)).
+5. **Restore the backup** on the new master: [Restore a backup](#restore-a-backup).
+6. **The charts** (optional, untested): copy the files from the old master's `datos` folder
+   (`%USERPROFILE%\canopilot-master\datos` on Windows, `/var/lib/canopilot/datos` on the Pi) into the new one's `datos`,
+   without replacing today's.
+7. **What does not travel in the backup:** the outside alert (`latido.txt`), and keeping the PC from sleeping, turning
+   on by itself and getting stuck on «Automatic Repair» ([Installing Canopilot §2](instalar.en.md#2-install-the-master-on-the-pc)).
+8. **Check:** Status shows the readings from all the nodes. When everything works, delete the old master's folder.
+
+## Uninstall the master
+
+- **Windows:** as administrator. Start → type `powershell` → right-click → **Run as administrator**, and paste:
+
+  ```powershell
+  Unregister-ScheduledTask -TaskName 'Canopilot master' -Confirm:$false
+  Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" | Where-Object { $_.CommandLine -like '*canopilot-master\correr.ps1*' } | ForEach-Object { taskkill.exe /F /PID $_.ProcessId }
+  Get-Process cp_master_host -ErrorAction SilentlyContinue | ForEach-Object { taskkill.exe /F /PID $_.Id }
+  Remove-NetFirewallRule -Group 'canopilot'
+  ```
+
+  It removes the task, stops the program and removes its firewall rules. The `canopilot-master` folder stays in your user
+  folder, with the config and the data: delete it only if you already downloaded the backup and don't want the charts.
+  These steps come from the installer and have not been tested end to end yet.
+- **Raspberry Pi or Linux:** in the package folder, `sudo ./instalar.sh --desinstalar`. It removes the service and the
+  program, and leaves the config and the data in `/var/lib/canopilot` and in the `--datos` folder. It does not remove
+  Tailscale.
+
+## Restore a backup
+
+It loads a file from **Download backup** onto this master and replaces what is there.
+
+1. **Open Restore backup:** **More → System → Settings → Backup → Restore backup**.
+2. **Choose the file:** **Choose file**. It shows «This is what will be loaded, instead of what is there now» with the
+   devices, the climates, the phases, the rules and the room.
+   - If it says it is not a Canopilot backup, it is not the one **Download backup** gives you.
+3. **Download the current configuration** with **Download…**, in case you want to go back.
+4. **Restore:** **Restore backup** and **Confirm restore**. If it says the backup is from a newer version,
+   [update the master](#update-the-master) and try again.
+
+What it replaces: everything the backup carries (devices, climates, phases, virtual sensors, rules, tasks, shortcuts,
+room, cameras on the PC and the Pi, and settings). The web password and the Telegram token become the backup's. Before
+loading it, it turns off the outputs of the current configuration and releases the manual overrides and the irrigation
+queue: pick a moment when that doesn't matter. It does not touch the chart data, the alert history or the Notes.
+
+When it finishes, the **Review after restoring** card appears at the top of Settings. It stays, in every browser, until
+you tap **Done**:
+
+- **Devices:** «Every device answered», or «No contact yet: …» with **Go to Devices**. At first it is normal. If it
+  persists, the device is off, on another Wi-Fi or changed IP: on its card, **Fix address**.
+- **Inventory:** «Inventory matches». With «Inventory differs, …», the device lacks a signal the backup had or has a new
+  output: **Check terminals**.
+- **Outputs:** «Every output reported», or «Outputs not reported: …» with **Go to Status**.
+- **Rules and Tasks:** «Rules to review» or «Tasks to review», with **Go to Rules** or **Go to Tasks**. Check each one
+  before enabling it.
+
+The card looks again by itself while something is missing. When everything is in order, **Done**.
+
+## The installer says this PC already has a master
+
+There is one master per PC, and the Windows task launches it from the folder of the account that installed it. The message
+says which one.
+
+- **You wanted to update it:** sign in to Windows with the account that installed it and repeat
+  [Update the master](#update-the-master).
+- **You wanted to move it to another account or folder:** it is [Move the master to another PC](#move-the-master-to-another-pc), on
+  the same PC.
+
+## The installer says port 8080 is taken
+
+The message names the program that uses that port. If it isn't resolved, the master would start and crash over and over,
+so the installer stops. Two ways out:
+
+- **Close that program** and install again.
+- **Install on another port.** In the zip's folder, click the Explorer address bar, type `cmd` and Enter. In that window:
+
+  ```
+  instalar.cmd -Puerto 8081
+  ```
+
+  The web ends up at `http://<pc-ip>:8081/cp/`. When updating, repeat the same `-Puerto`. On the Pi it is
+  `--puerto 8081`.
+
+## What doesn't work as a master
+
+- **A Mac (macOS):** there is no program for macOS.
+- **A NAS:** untested. The Linux package installs only on a 64-bit Linux with systemd, and if it doesn't have them the
+  installer says so and installs nothing.
+- **A 32-bit Linux, or a Raspberry Pi 1, 2 or Zero (the first one):** same, the installer says so and installs
+  nothing.
+- **A Windows that is not 10 or 11, 64-bit:** untested.
+- **A PC that goes to sleep or gets turned off:** with the PC asleep there is no master ([Installing Canopilot §2](instalar.en.md#2-install-the-master-on-the-pc)).
+
+## Next
+
+- [Building the master](armar-el-master.en.md): the three master options, stage by stage.
+- [master README](../recipes/master/README.en.md): every installer option.
+- [All guides](README.en.md).

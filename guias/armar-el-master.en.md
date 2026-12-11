@@ -12,7 +12,7 @@ With the PC or the Pi you can open the web from outside home ([Getting in from o
 
 It has no sensors or relays: the tutorials put those on separate nodes. Build it first, because without a master the nodes can be flashed but nobody can onboard them.
 
-**Before you start:** [13 · The master's web app](../aprender/13-web-del-master.en.md). With the ESP32-S3, also [03 · 5 V and 3.3 V](../aprender/03-5v-y-3v3.en.md) and [14 · Joining wires](../aprender/14-unir-cables.en.md).
+**Before you start:** with the PC or the Pi, nothing. With the ESP32-S3, [03 · 5 V and 3.3 V](../aprender/03-5v-y-3v3.en.md) and [14 · Joining wires](../aprender/14-unir-cables.en.md).
 
 ## 1. PC, Raspberry Pi or ESP32-S3
 
@@ -41,6 +41,7 @@ Each stage ends with a test that you measure or see in the web. **If it does not
 
 - **What to do:** install it with a double click, following [these steps](../recipes/master/README.en.md#install-it-or-update-it).
 - **Test:** open `http://<pc-ip>:8080` from the PC and from your phone: **Status** opens. In the Windows Task Scheduler there is a task called `Canopilot master` ([PUESTA §0](../docs/PUESTA-EN-MARCHA.en.md#0-once-before-you-start)).
+- **If the installer ends in an error:** [Maintaining the master](mantener-el-master.en.md#the-installer-says-this-pc-already-has-a-master) explains the two most common ones.
 
 #### Stage P2 · Make it come back on its own
 
@@ -106,7 +107,8 @@ Each stage ends with a test that you measure or see in the web. **If it does not
   1. Open `http://<master-ip>:8080/cp/`. User `admin`, password `canopilot`.
   2. If it asks for the **Room name (optional)**, type it or tap **Not now**. You can change it later in Settings.
   3. Tap **Change password** (or, on the «Factory password in use.» notice, **Change it**). Settings → Access opens:
-     enter a password of your own and save. The browser asks you for it again once.
+     enter a password of your own and save. The browser asks you for it again once. If you forget it:
+     [I forgot the password](mantener-el-master.en.md#i-forgot-the-password).
   4. In **More → System → Settings → Alerts**, paste the Telegram token and tap **Find the chat**
      ([13 · The master's web app](../aprender/13-web-del-master.en.md)).
   5. In **More → System → Settings → Backup**, tap **Download backup**
@@ -151,5 +153,6 @@ A folder for the master, with the photos named by stage (for example `S2-microsd
 - [PUESTA-EN-MARCHA §0, §3 and §4](../docs/PUESTA-EN-MARCHA.en.md).
 - [SISTEMA §5.8](../docs/SISTEMA.en.md#58-when-the-master-is-missing): what the nodes do without a master.
 - [master README](../recipes/master/README.en.md).
+- [Maintaining the master](mantener-el-master.en.md): update, move, uninstall and restore a backup.
 - [Getting in from outside](entrar-desde-afuera.en.md).
 - [All guides](README.en.md).

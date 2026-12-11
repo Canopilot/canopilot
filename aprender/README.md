@@ -2,7 +2,7 @@
 
 # Aprender
 
-Toda la electrónica que hace falta para armar los nodos, desde cero, en dieciséis lecciones cortas. Cada una tiene cinco partes:
+Toda la electrónica que hace falta para armar los nodos, desde cero, en quince lecciones cortas. Cada una tiene cinco partes:
 
 1. para qué te sirve en Canopilot;
 2. la teoría que hace falta;
@@ -27,7 +27,7 @@ Lo que hace falta para las prácticas está en [Herramientas](../guias/herramien
 | 10 | [Grabar y leer logs](10-grabar-y-logs.md) | puerto serie, modo descarga, OTA, niveles de log | grabar cada nodo |
 | 11 | [Sensores](11-sensores.md) | qué mide de verdad cada uno, calor, decimales, lux, CO₂ sin autocalibración | confiar en las lecturas |
 | 12 | [Diagnosticar](12-diagnosticar.md) | el método: varias causas, la prueba más chica, predecir antes de mirar | cuando algo no anda |
-| 13 | [La web del master, primeros pasos](13-web-del-master.md) | Estado, Equipos, dar de alta, roles, avisos | dar de alta cada nodo y recibir los avisos |
+| 13 | [La web del master, primeros pasos](13-web-del-master.md) | las pantallas, Estado, Equipos, dar de alta, roles, prender a mano, avisos | dar de alta cada nodo y recibir los avisos |
 | 14 | [Unir cables](14-unir-cables.md) | Dupont y protoboard, placa perforada, shield de borneras, Wago | pasar del banco a la caja |
 | 15 | [Garrafa, regulador y caudal](15-garrafa-regulador-caudal.md) | la cadena del gas, el caudal, el tope por hora, seguridad con la garrafa | antes de conectar la garrafa |
 

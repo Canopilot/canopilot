@@ -389,8 +389,8 @@ Ejemplos que el catálogo puede expresar:
   (`climate_ir`) o, si no, el `IRHVAC` de un Tasmota IR. Si hay varios, manda el primero y un aviso nombra los que quedan
   sin control. En el nodo Aire, configurá el protocolo con el asistente. Un `climate/` o un `IRHVAC` no tiene asistente
   y su estado es asumido: lo último que se le mandó. Al `IRHVAC` elegile la marca en la página Aire. De fábrica
-  queda en **Manual** y el master deja la consigna a tu cargo. **Fija** aplica una consigna de día y otra de noche
-  según las luces. **Sigue la fase** mueve la consigna para acercar la media del canopy al objetivo de la fase.
+  queda en **Manual** y el master deja la consigna a tu cargo. **Fijo** aplica una consigna de día y otra de noche
+  según las luces. **Dinámico** mueve la consigna para acercar la media del canopy al objetivo de la fase.
   Cada 30 min mide los últimos 15 sin contar la puerta abierta. A más de 0.4 °C del objetivo, mueve la consigna
   1 o 2 °C. Al pasar de día a noche o al revés la consigna salta en el acto, sin esperar esos 30 min: a la que
   mejor anduvo en esa franja o, sin nada aprendido, corrida lo mismo que cambia el objetivo (27 → 23: 4 °C menos).
@@ -515,15 +515,21 @@ Ejemplos que el catálogo puede expresar:
 
 ### 5.11 La web del master
 
-Pensada para el celular:
-- **estado de la sala**, con los atajos configurados en una fila de botones;
-- **dispositivos** (alta y asignación);
-- **fases**;
-- **controladores**;
-- **reglas**;
-- **gráficos** (gráfico corto y export);
-- **Control › Atajos** (hasta 4, con nombre, minutos y acciones);
-- **ajustes** (WiFi, Telegram, contraseña).
+Pensada para el celular: abajo, **Estado**, **Control**, **Gráficos** y **Más**; en la compu, una columna a la
+izquierda. Las pantallas:
+- **Estado:** fase, mediciones, salidas con quién las maneja, los atajos en una fila de botones, avisos, riego y notas;
+- **Control:** **Ambiente** (objetivos y equipos de clima y CO₂), **Reglas**, **Atajos** (hasta 4, con nombre,
+  minutos y acciones) y **Tareas** (órdenes guardadas);
+- **Gráficos:** curvas, eventos de salidas, estadísticas de día y de noche, y exportar (CSV del día, JSON del rango);
+- **Riego:** Hoy, Programas e Instalación;
+- **Cámara**, si hay una;
+- **Fases:** el plan y el ciclo;
+- **Luces** y **Aire**;
+- **Equipos:** alta, salidas, sensores virtuales, protecciones y dados de baja;
+- **Ajustes:** sala, avisos y Telegram, acceso, respaldo, WiFi del master (sólo en un ESP32), integraciones,
+  apariencia, arranque escalonado, diagnóstico e historial.
+
+Paso a paso de cada una: [Usar el master, pantalla por pantalla](../guias/usar-el-master.md).
 
 En una instalación nueva, el usuario es `admin` y la contraseña es `canopilot`, ya activa. Las instalaciones
 existentes conservan su configuración de acceso. Cambiala en Ajustes → Acceso.
@@ -533,13 +539,13 @@ ejemplo, clave mal escrita), levanta su propia red WiFi de rescate, protegida co
 corregirla desde el celular.
 
 **Manual:** prender o apagar un equipo a mano desde la web le gana a reglas y controladores, con o sin duración. Sin
-duración queda así hasta que el usuario toca **"volver a automático"**, así que el estado de la sala
-muestra siempre qué equipos están en manual y desde cuándo.
+duración queda así hasta que el usuario toca **AUTO**, así que Estado marca cada salida en manual («Manual · sin
+vencimiento» o el tiempo que le queda) y a las 12 h avisa.
 
 **Atajos:** reemplazan la pausa fija de personas; contrato: [ATAJOS.md](ATAJOS.md). De fábrica:
 **Estoy en la sala** (15 min, CO₂ apagado) y **Fumigar** (30 min, CO₂, extractor, ventilador y
-luz apagados). Cada botón muestra sólo su nombre; el activo pasa a **Stop** con cuenta regresiva.
-Stop termina ya; otro botón reemplaza al activo y volver a iniciarlo arranca de cero. No hay Extender.
+luz apagados). Cada botón muestra sólo su nombre; el activo queda marcado, con cuenta regresiva.
+Tocarlo de nuevo lo para ya; otro botón reemplaza al activo y volver a iniciarlo arranca de cero. No hay Extender.
 
 En **Control › Atajos** se editan nombre, duración (1..1440 min) y acciones por destino existente.
 CO₂ y riego sólo se apagan; luz se apaga o se fija al X % si admite brillo; extractor, ventilador,
@@ -548,12 +554,12 @@ reglas y controladores. Al terminar vuelve la automatización sin reproducir ór
 La pausa de riego corta también la cola. Luz al X % respeta las apagadas y restaura el último nivel
 normal al terminar (100 % si nunca se conoció otro), también tras reiniciar. La copia activa persiste aparte de
 la configuración: editarla no cambia un atajo que ya está corriendo. Sin hora tras reiniciar retiene
-el atajo hasta comparar su fin; registro ilegible mantiene CO₂ pausado hasta Stop.
+el atajo hasta comparar su fin; registro ilegible mantiene CO₂ pausado hasta pararlo.
 Si termina con la luz apagada, conserva el nivel normal pendiente hasta que vuelva a prenderse.
 Un nivel sin luz regulable se guarda y queda inactivo: no invalida configuración ni respaldo.
 La prohibición de prender CO₂/riego se aplica a la salida física aunque otro rol del atajo o la base
 de ventilación la alcance. Un manual con brillo sólo envía DIM a una salida regulable; una lectura
-vieja posterior a Stop no vuelve a armar ese pedido.
+vieja posterior a pararlo no vuelve a armar ese pedido.
 
 **Ventilación:** las salidas con rol `ventilador` prenden por defecto y la base se reafirma cada tick
 (causa "ventilación"). Manual, regla con duración y atajo le ganan; al terminar, vuelve sola.
@@ -561,7 +567,8 @@ Apagarla por regla exige duración: sin ella se ignora con un evento, sin pulso 
 Un `exhaust_role` desconocido se conserva en configuración y respaldos, pero bloquea CO₂ con un
 error visible; la ausencia de salidas para un rol conocido sigue dando por cumplida esa barrera.
 
-**Idioma:** español; los textos están separados para sumar otros idiomas.
+**Idioma:** español o inglés. La primera vez usa el del navegador; se cambia en Ajustes › Apariencia › **Idioma**, y
+la elección es la misma del sitio y las guías. Cambiarlo recarga la página.
 
 ---
 

@@ -46,8 +46,9 @@ will not get.
   lasted: irrigation follows its profile, the CO₂ stays closed, the rest repeats its average duty until it syncs and
   **the lights stay off until the master returns**. The RTC is an upgrade
   ([SISTEMA §5.8](../docs/SISTEMA.en.md#58-when-the-master-is-missing)).
-- **The Power node with a WROOM devkit has no hot restart:** an OTA update or a reboot drops the 12 relays for a few seconds
-  ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)).
+- **An OTA update or a reboot of the Power node turns the lamps off on purpose,** on the WROOM and on the Waveshare: they
+  never restore an ON, and they come back staggered when the master asks for them. The WROOM also has no hot start and
+  drops the 12 relays for a few seconds ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)).
 
 ## Network and data
 
@@ -67,10 +68,11 @@ will not get.
 
 - **Climate sensor:**
   - it does not detect sensors while running: you have to reboot;
-  - it does not read UART, RS485, I²C multiplexers or analog sensors;
+  - it does not read RS485, I²C multiplexers or analog sensors, and its UART is only for the CO₂ sensor (MH-Z19 or S8);
   - it does not warn if the cooler stops ([Climate sensor](../Nodos/Clima/README.en.md)).
 - **BH1750:** gives lux, not PPFD ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#i²c--all-sensors-at-3v3)).
-- **Camera:** one JPEG photo per request. No video or timelapse, and it does not talk to the master
+- **Camera:** one JPEG photo per request. No video or timelapse, and it does not talk to the master on its own: the PC master
+  asks it for each photo, on demand or scheduled (the ESP32 master does not have that function)
   ([Camera](../Nodos/Camara/README.en.md)).
 - **The Climate sensor's CO₂ is not a people alarm:** the sensor that doses is the same one that sounds the buzzer
   ([Climate sensor](armar-el-clima.en.md)).

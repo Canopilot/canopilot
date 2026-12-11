@@ -66,6 +66,11 @@ In the [site simulator](../web/index.html):
 4. With DIM: in the same **Configure outputs**, tick **Dimmable** on the light. In the Power node's card, **Edit device** › **Advanced**,
    «Rampa luces» (from 5 to 3600 s, 60 s from the factory) and «Espera entre lámparas»: on the Waveshare, 2 s from the
    factory (from 0.5 to 30 s); on the Power node with a WROOM devkit and on the Relay-6CH, 60 s (from 0.5 to 120 s).
+5. With DIM, in Control → Rules, turn on «Fuga de luz» (Light leak: if the dim fails at night, the lamps go to 100 %, and the
+   rule turns them off) and «Lámparas antes del día» (Lamps before day). They come **paused** from the factory: tick each
+   one's checkbox (it goes from «Paused» to «Active») ([PUESTA §1.7c](../docs/PUESTA-EN-MARCHA.en.md)). They appear
+   once the Power node and the Climate sensor with its BH1750 exist; if your BH1750 is another one, «Fuga de luz» does not
+   appear and you build it with **Add rule**.
 
 ## 6. Check that it works
 

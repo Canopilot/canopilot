@@ -45,7 +45,7 @@ más seguido de lo que el relé admite, el contacto se puede **soldar**: queda c
 ([Omron](https://www.ia.omron.com/support/faq/answer/29/faq02182/index.html)). Por eso un relé no es una barrera de
 seguridad.
 
-**Cargas de continua.** Una bomba o una válvula de 12 o 24 V llevan un diodo en paralelo con la carga
+**Cargas de continua.** Una bomba o una válvula de 12 o 24 V llevan un diodo en paralelo con la carga, con la banda (el cátodo) del lado del +
 ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
 
 ## Práctica: COM, NA y NC, y qué pasa al soltar
@@ -87,7 +87,8 @@ seguridad.
   ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md)).
 - **Confiar en CH7 para cortar el CO₂.** Si el contacto se suelda, la válvula queda con tensión. Por eso va la alarma
   independiente en serie ([guía de la alarma](../guias/alarma-co2.md)).
-- **Una carga de continua sin diodo.**
+- **Una carga de continua sin diodo.** Al soltar el relé, la bobina de la carga da un pico de tensión que desgasta el
+  contacto. El diodo va en paralelo con la carga, con la banda (el cátodo) del lado del +.
 
 ## Seguí en
 

@@ -15,10 +15,12 @@
     "placas": "boards", "sensores-de-clima": "climate-sensors", "sensor-de-co₂": "co₂-sensor", "relés": "relays",
     "fuentes": "power-supplies", "optoacoplador": "optocoupler", "gas-riego-y-puerta": "gas-irrigation-and-door",
     "cámara": "camera", "cajas": "boxes", "equipos-de-clima": "climate-equipment", "luces-y-dim": "lights-and-dim",
-    "led-ir-de-940-nm-y-transistor-npn": "ir-led-940-nm-and-npn-transistor"
+    "led-ir-de-940-nm-y-transistor-npn": "ir-led-940-nm-and-npn-transistor",
+    "sensor-de-salida-del-aire-ds18b20-opcional": "outlet-sensor-ds18b20-optional"
   },
   "piezas": {
     "led_ir": {"es": "LED IR de 940 nm con transistor NPN, que manda la consigna al aire", "en": "940 nm IR LED with an NPN transistor, that sends the setpoint to the air conditioner", "comprar": "led-ir-de-940-nm-y-transistor-npn", "clave": ["LED IR", "IR LED"]},
+    "ds18b20_aire": {"es": "DS18B20 con su resistencia de 4,7 kΩ en la rejilla de salida del aire", "en": "DS18B20 with its 4.7 kΩ resistor on the air conditioner's outlet grille", "comprar": "sensor-de-salida-del-aire-ds18b20-opcional", "clave": ["DS18B20", "DS18B20"]},
     "placa_master": {"es": "El master: una PC con Windows siempre prendida o un ESP32-S3 N16R8", "en": "The master: an always-on Windows PC or an ESP32-S3 N16R8", "comprar": "placas", "clave": ["PC con Windows", "Windows PC"]},
     "placa_potencia": {"es": "Waveshare ESP32-S3-ETH-8DI-8RO (o POE-ETH): el ESP32 y 8 relés en una placa, por cable de red", "en": "Waveshare ESP32-S3-ETH-8DI-8RO (or POE-ETH): the ESP32 and 8 relays on one board, over a network cable", "comprar": "placas", "clave": ["8DI-8RO", "8DI-8RO"]},
     "fuente_potencia": {"instalacion": true, "es": "Fuente de 12 o 24 V y 1 A o más, para la placa de la Potencia (acepta de 7 a 36 V)", "en": "12 or 24 V, 1 A or more power supply, for the Power node board (it takes 7 to 36 V)", "comprar": "fuentes", "clave": ["12 o 24 V", "12 or 24 V"]},
@@ -92,6 +94,8 @@
     {"id": "luces", "es": "Manejar las luces", "en": "Run the lights", "bajada": ["El horario de cada etapa y el dimmer.", "Each stage's schedule and dimming."], "recorrido": "guias/recorrido-luces.md",
      "nodos": ["master", "potencia"], "piezas": {"potencia": {"necesario": ["lamparas"], "opcional": ["dim"]}, "clima": {"opcional": ["bh1750"]}},
      "ya": ["lamparas"]},
+    {"id": "aire", "es": "Controlar el aire acondicionado", "en": "Control the air conditioner", "bajada": ["Le manda la consigna al aire por IR, como el control remoto.", "Sends the setpoint to the air conditioner over IR, like the remote."], "recorrido": "guias/recorrido-aire.md",
+     "nodos": ["master", "clima", "aire"], "piezas": {"aire": {"opcional": ["ds18b20_aire"]}}},
     {"id": "camara", "es": "Ver la sala con la cámara", "en": "See the room with the camera", "bajada": ["Fotos a pedido o programadas, sin video.", "Photos on demand or on a schedule, no video."], "recorrido": "guias/recorrido-camara.md",
      "nodos": ["master", "camara"], "piezas": {}}
   ]

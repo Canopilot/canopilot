@@ -37,6 +37,9 @@ Seguridad](../aprender/00-seguridad.md).
 Cuando una caja se enfría, chupa aire húmedo de afuera, y la humedad y el condensado corroen los componentes
 ([AutomationDirect](https://www.automationdirect.com/adc/overview/catalog/enclosure_thermal_management_-a-_lights/breathers_-a-_drains)).
 
+**Opcional.** Respiraderos, drenajes y barniz hacen falta sólo si la caja queda en la sala y se enfría y se calienta
+con las luces. Si dudás, no barnices: un barniz mal puesto deja inservible el sensor.
+
 - **Respiraderos (*breathers*):** igualan la presión de adentro con la de afuera sin perder el IP de la caja
   (AutomationDirect).
 - **Drenajes:** dejan salir el agua que se junta adentro (AutomationDirect). Van en el punto más bajo de la caja,
@@ -64,6 +67,12 @@ Barnizá **después** de probar el nodo en el banco, y tapá antes lo que no va.
 - **Clima:** adentro del tubo aspirado, con la electrónica seca y el sensor lejos del regulador. Tubo blanco, o gris
   forrado con cinta de aluminio, para que no lo caliente la luz
   ([PINOUT de Clima › Tubo aspirado](../Nodos/Clima/PINOUT.md#tubo-aspirado)).
+- **Cámara:** en su caja, con la lente libre, a la altura que da la cuenta de
+  [Dónde va cada sensor](donde-va-cada-sensor.md#cámara).
+- **Aire:** el LED afuera del split, a 1-3 cm de la ventana del receptor, sin tapar las ventilaciones. Ningún cable
+  entra al equipo ([Armar el Aire](armar-el-aire.md)).
+- **Riego:** si lleva 220 V, una caja con las dos zonas, como el tablero; el tanque de solución, a pocos metros, porque
+  los flotantes se leen por cable ([Armar el nodo de riego](armar-el-riego.md)).
 - **Antena lejos del metal,** y acceso al USB y a BOOT/EN sin desarmar
   ([PINOUT de Clima › Materiales](../Nodos/Clima/PINOUT.md#materiales)).
 - **Etiqueta en cada nodo** con su nombre en Canopilot, la fecha y los puertos ocupados (ídem).

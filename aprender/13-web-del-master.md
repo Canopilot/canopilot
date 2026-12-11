@@ -39,7 +39,7 @@ existe: sin sensor de CO₂ no hay controlador de CO₂ ([SISTEMA §5.1](../docs
 **A mano.** Prender o apagar algo desde la web le gana a reglas y controladores. Sin duración, queda así hasta que lo
 volvés a automático ([SISTEMA §5.11](../docs/SISTEMA.md#511-la-web-del-master)).
 
-**Avisos.** De fábrica avisa un equipo sin señal, un sensor sin lectura y una luz prendida en la noche, todos tras 10 minutos. Los de temperatura alta y baja
+**Avisos.** De fábrica avisa un equipo sin señal a los 5 minutos, y un sensor sin lectura y una luz prendida en la noche a los 10. Los de temperatura alta y baja
 vienen en 0, que es «no avisar» ([SISTEMA §5.10](../docs/SISTEMA.md#510-alertas)). Se ajustan en Ajustes → Avisos,
 donde también se configura Telegram: pegás el token del bot (te lo da @BotFather:
 [Telegram](https://core.telegram.org/bots/tutorial#obtain-your-bot-token)), le escribís cualquier cosa al bot, tocás

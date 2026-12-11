@@ -8,8 +8,11 @@ ESP32 con la cámara incluida: sus pines son fijos y no hay nada que cablear sal
 
 Las capturas requieren el **master en PC**. En el master ESP32, la ruta Cámara explica que no está disponible.
 
+**Estado:** la receta de la Cámara valida, pero todavía no se grabó ni se probó con una placa real. Si una prueba no
+da, abrí un issue ([CONTRIBUTING](../CONTRIBUTING.md)).
+
 **Antes de empezar:** [02 · Tensión, corriente y GND](../aprender/02-tension-corriente-gnd.md),
-[14 · Unir cables](../aprender/14-unir-cables.md) y [13 · La web del master](../aprender/13-web-del-master.md).
+[04 · Multímetro](../aprender/04-multimetro.md), [14 · Unir cables](../aprender/14-unir-cables.md) y [13 · La web del master](../aprender/13-web-del-master.md).
 
 ## 1. Lista de materiales
 
@@ -18,8 +21,8 @@ Las capturas requieren el **master en PC**. En el master ESP32, la ruta Cámara 
 - Con la AI-Thinker, la base ESP32-CAM-MB para grabarla: la placa no trae USB
   ([Qué comprar](que-comprar.md#cámara)).
 - Para la alimentación: cable de cobre de 0,5 mm² por polo y un capacitor de 1000 µF
-  ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)); Dupont hembra para el banco, y para la caja, lo que elijas en
-  [14 · Unir cables](../aprender/14-unir-cables.md).
+  ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)); una bornera de tornillo soldada a una placa perforada, o un
+  shield de borneras, para que la fuente entre a la placa ([14 · Unir cables](../aprender/14-unir-cables.md)).
 - Una caja para la sala, con la lente libre ([Montaje](montaje-sala-humeda.md#los-nodos-en-la-sala)).
 
 Las herramientas, en [Herramientas](herramientas.md).
@@ -29,13 +32,18 @@ Las herramientas, en [Herramientas](herramientas.md).
 Cada etapa termina con una prueba que se mide. **Si no da, no pasás a la siguiente.** USB y fuente nunca a la vez
 ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
 
+**Si una prueba no da:** apagá y desenchufá, revisá la polaridad y cada cable, probá otro cable USB y, si sigue sin
+dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../CONTRIBUTING.md)).
+
 ### Etapa 1 · La placa, grabada
 
 - **Qué se hace:**
   - Si tu placa no es la AI-Thinker, `modelo` en la receta tiene que apuntar a la suya
     ([Cámara › Placa](../Nodos/Camara/README.md#placa)).
-  - Grabarla por USB, con el botón **Grabar** de la tarjeta Cámara en la portada. La AI-Thinker, encajada en la base
-    ESP32-CAM-MB.
+  - Grabarla con ESPHome: la Cámara todavía no se graba desde canopilot.com. Seguí
+    [Instalar › Sin navegador](instalar.md#sin-navegador-grabar-con-esphome); el comando del paso 5 ya es el de la
+    Cámara. La AI-Thinker, encajada en la base ESP32-CAM-MB, con un cable USB de datos. El log termina con la IP del
+    nodo: anotala.
 - **Prueba:** desde el celular, `http://<ip-del-nodo>:8080/` muestra una foto
   ([Cámara › Qué hace](../Nodos/Camara/README.md#qué-hace)).
 
@@ -46,8 +54,8 @@ Cada etapa termina con una prueba que se mide. **Si no da, no pasás a la siguie
   - +5 V y GND de la fuente al pin 5V y al GND de la placa, con cable de 0,5 mm² por polo hasta 10 m
     ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
   - El capacitor de 1000 µF entre 5V y GND, respetando la polaridad.
-  - En el banco, con Dupont hembra; para la caja, soldado en una placa perforada o con una bornera
-    ([14 · Unir cables](../aprender/14-unir-cables.md)).
+  - La fuente no va por Dupont: los cables entran a la bornera, soldada en una placa perforada, o a un shield de
+    borneras ([14 · Unir cables › Del banco a la caja](../aprender/14-unir-cables.md#del-banco-a-la-caja)).
 - **Prueba:** con el WiFi activo, pedí varias fotos seguidas y medí entre 5V y GND **en la placa**. Con la fuente en
   5,1-5,2 V tiene que dar 4,8 V o más (el criterio de [Armar el tablero](armar-el-tablero.md)).
 
@@ -60,9 +68,12 @@ Cada etapa termina con una prueba que se mide. **Si no da, no pasás a la siguie
 
 ### Etapa 4 · Alta en el master
 
-- **Qué se hace:** en la web del master, Más → Operar → Cámara → **Agregar cámara**, con un nombre, la IP del nodo y el puerto
-  8080. **Agregar cámara** comprueba primero que `GET http://<IP>:8080/` entregue un JPEG; si falla por formato o por tiempo agotado, corregí y reintentá sin crear una ficha. No admite HTTPS, RTSP, video ni rutas personalizadas. Ahí mismo elegís cuántas fotos por día saca sola: hasta 48
-  ([Cámara](../Nodos/Camara/README.md)).
+- **Qué se hace:**
+  - En la web del master, **Más → Operar → Cámara → Agregar cámara**: un nombre y, en «IP o nombre de red», la IP
+    del nodo seguida de `:8080`. Antes de crearla comprueba que
+    `http://<IP>:8080/` entregue una foto; si falla, corregí la IP y reintentá.
+  - Después, en la tarjeta de la cámara, **Configurar › Fotos por día** (de 0 a 48; arranca en 4) y **Guardar**. Las
+    fotos programadas se toman sólo durante las horas de luz ([Cámara](../Nodos/Camara/README.md)).
 - **Prueba:**
   - **Sacar foto** muestra la foto en la web.
   - Desenchufá la cámara: la web dice que está sin conexión y el resto de la sala sigue igual

@@ -38,6 +38,10 @@ running the installer again with `--tailscale` doesn't touch the config or the d
 Download Tailscale from [tailscale.com/download](https://tailscale.com/download), install it and sign in with your
 account. The master's installer already lets the web in from Tailscale (a firewall rule).
 
+**Connect without anyone signing in:** right-click the Tailscale icon, next to the clock →
+**Preferences → Run unattended**. Without it, after a power cut the PC turns on and the master runs, but Tailscale
+doesn't connect until someone signs in to Windows, and it won't open from outside.
+
 ## 3. Open the web
 
 With the Tailscale app on, on the phone open:
@@ -57,7 +61,7 @@ Installing the web as an app on the phone ("Add to home screen") needs https. Ta
 `tailscale serve`:
 
 1. on the master, run `tailscale serve --bg 8080`:
-   - on the Windows PC, in PowerShell;
+   - on the Windows PC, in PowerShell (if it was open before you installed Tailscale, close it and open it again);
    - on the Pi, with `sudo` in front. If you installed with `--tailscale`, the installer already tried it;
 2. the first time, Tailscale shows a link to enable Serve on your network and waits. Open it, accept with your
    account and the command carries on by itself;
@@ -73,8 +77,9 @@ Safari: **Share › Add to Home Screen**).
 
 - Only devices on your Tailscale account get in. The web still asks for its password: change the factory one
   ([Assembling the master › Stage C](armar-el-master.en.md#stage-c--settings-and-backup)).
-- Tailscale expires each device's access after 180 days. For the master, in the console, in the device's menu:
-  **Disable key expiry**.
+- Tailscale expires each device's access after 180 days. For the master: at
+  [login.tailscale.com/admin/machines](https://login.tailscale.com/admin/machines), in the master's (⋯) menu,
+  **Disable key expiry**. On the phone, when it expires, the app asks you to sign in again with your account.
 - If the master is off or the internet at home is down, it won't open from outside. The nodes keep going
   ([What happens if the power or WiFi goes out?](cortes-de-luz-y-wifi.en.md)).
 

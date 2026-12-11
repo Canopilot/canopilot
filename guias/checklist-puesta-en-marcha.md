@@ -8,21 +8,31 @@ Resumen de [PUESTA-EN-MARCHA.md](../docs/PUESTA-EN-MARCHA.md): el cómo está ah
 que dice «Bien si», pará ahí** y seguí con [12 · Diagnosticar](../aprender/12-diagnosticar.md). ⚡ El paso 1 va
 **sin 220 V** hasta el 1.7. La garrafa, desconectada hasta el 1.8.
 
+**Qué hojas te tocan:**
+
+- **Sólo Clima** (con o sin Telegram): la 0, la 2, la 3 y la 4. Salteá la 1.
+- **Potencia con devkit WROOM y módulos de relés:** todas.
+- **Potencia Waveshare (ESP32-S3-ETH-8DI-8RO), la recomendada:** la hoja 1 está escrita para la WROOM. Salteá 1.0,
+  1.0b y 1.1 (no lleva módulos y se graba desde el navegador) y, en el resto, sus canales son otros: los del
+  [PINOUT › Placas Waveshare](../Nodos/Potencia/PINOUT.md#placas-waveshare). La 1.8 vale igual.
+- Los renglones de `secrets.yaml`, puerto COM y `bringup.ps1` son sólo para quien graba con ESPHome
+  ([Sin navegador](instalar.md#sin-navegador-grabar-con-esphome)).
+
 ## 0. Antes de empezar
 
 | ☐ | Paso | Bien si |
 |---|---|---|
 | ☐ | Web del master | abre `http://<ip-del-master>:8080` desde la PC y el celular |
 | ☐ | IP fija de la PC reservada en el router | IP: ____________________ |
-| ☐ | `recipes/secrets.yaml` completo (WiFi de 2,4 GHz) | `flash.ps1` no dice «sigue con un valor de ejemplo» |
-| ☐ | Puerto COM de cada placa anotado | COM: ______ ______ ______ ______ |
+| ☐ | Sólo con ESPHome: `recipes/secrets.yaml` completo (WiFi de 2,4 GHz) | `flash.ps1` no dice «sigue con un valor de ejemplo» |
+| ☐ | Sólo con ESPHome: puerto COM de cada placa anotado | COM: ______ ______ ______ ______ |
 
 ## 1. Banco de la Potencia, sin cargas
 
 | ☐ | Paso | Bien si |
 |---|---|---|
 | ☐ | 1.0 Módulos armados, ESP32 sin energía | jumper JD-VCC **sacado**, VCC a 3,3 V, JD-VCC a 5 V |
-| ☐ | 1.0b Polaridad (IN a GND) | el canal cierra COM–NA. Disparo: ☐ bajo ☐ alto (`reles_invertidos: "false"`) |
+| ☐ | 1.0b Polaridad (IN a GND) | el canal cierra COM–NA (NA: normal abierto; en la placa dice NO). Disparo: ☐ bajo ☐ alto (`reles_invertidos: "false"`) |
 | ☐ | 1.1 Grabar | el log muestra la IP: ____________________ |
 | ☐ | 1.2 Arranque en frío | CH1-CH4 vuelven de a una; CH5-CH7 y CH9-CH12 abiertos; CH8 COM–NC abre al arrancar |
 | ☐ | 1.3 Reinicio por OTA | el pitido de CH1 se corta y CH1-CH4 vuelven de a una |
@@ -57,7 +67,7 @@ que dice «Bien si», pará ahí** y seguí con [12 · Diagnosticar](../aprender
 | ☐ | Clima 3 | ____________ | ídem |
 | ☐ | Riego | ____________ | Bomba y las zonas que cableaste; con flotantes, «Flotantes instalados» tildado en Equipos |
 | ☐ | CO₂ | ____________ | CO₂ en ppm; el valor aparece en el Clima |
-| ☐ | `bringup.ps1 -Nodo <IP>` en cada uno | | no queda ninguno en Nuevo |
+| ☐ | Sólo con ESPHome: `bringup.ps1 -Nodo <IP>` en cada uno | | no queda ninguno en Nuevo |
 
 ## 3. Alta en Equipos
 
@@ -71,6 +81,9 @@ que dice «Bien si», pará ahí** y seguí con [12 · Diagnosticar](../aprender
 
 | ☐ | Caso | Bien si |
 |---|---|---|
+| ☐ | Clave de fábrica cambiada (Más → Sistema → Ajustes → Acceso) | la web pide la clave nueva |
+| ☐ | Telegram (si lo usás) | llegó el aviso de prueba al celu |
+| ☐ | Fases: el horario de luces es el tuyo (Más → Cultivo → Fases) | no queda el de ejemplo: los valores de fábrica son de ejemplo |
 | ☐ | «Zona max abierta» configurada, antes del primer riego | ya no es 0 |
 | ☐ | Cada objetivo que armaste: el «Comprobar que anda» de su recorrido ([ver temperatura y humedad](recorrido-clima-y-avisos.md#6-comprobar-que-anda), [humedad](recorrido-humedad.md#6-comprobar-que-anda), [temperatura](recorrido-temperatura.md#6-comprobar-que-anda), [riego](recorrido-riego.md#6-comprobar-que-anda), [CO₂](recorrido-co2.md#6-comprobar-que-anda) y [luces](recorrido-luces.md#6-comprobar-que-anda)) | lo que dice cada recorrido |
 | ☐ | Orden manual a Lámparas | prende y apaga; se ve quién la manda y cuándo vence |

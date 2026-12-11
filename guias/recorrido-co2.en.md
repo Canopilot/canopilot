@@ -18,7 +18,7 @@ The master adds CO₂ in pulses with the lights on, up to the target, and never 
 | Qty | What | Where to choose it |
 |---|---|---|
 | 1 | The master: an always-on Windows PC or Raspberry Pi, or an ESP32-S3 | [Boards](que-comprar.en.md#boards) |
-| 1 | Power node: a Waveshare ESP32-S3-ETH-8DI-8RO, which carries the ESP32 and 8 relays: the valve goes on CH7 | [Boards](que-comprar.en.md#boards) |
+| 1 | The Waveshare Power node (ESP32-S3-ETH-8DI-8RO), the recommended one: it carries the ESP32 and 8 relays; the valve goes on CH7 | [Boards](que-comprar.en.md#boards) |
 | 1 | Climate sensor: an ESP32-WROOM-32 devkit and an SHT3x, SHT4x or DHT22 climate sensor | [Climate sensors](que-comprar.en.md#climate-sensors) |
 | 1 | CO₂ sensor in the Climate sensor: SCD41, SCD40 or SCD30 over I²C, or MH-Z19 or Senseair S8 over UART, and a 3-pin active buzzer with its own transistor | [CO₂ sensor](que-comprar.en.md#co₂-sensor) |
 | 1 | Independent CO₂ alarm, with a fail-safe contact, in series with the valve | [Gas, irrigation and door](que-comprar.en.md#gas-irrigation-and-door) |
@@ -35,7 +35,8 @@ The rest of the Climate sensor's materials is in its [PINOUT](../Nodos/Clima/PIN
 | 1 | 1000 µF capacitor and two-conductor copper cable, 0.5 mm² per conductor, up to the central power supply | [Power supplies](que-comprar.en.md#power-supplies) |
 | — | Hose and clamps from the regulator to the valve, and from the valve to the room | [Gas, irrigation and door](que-comprar.en.md#gas-irrigation-and-door) |
 | 1 | Central 5 V, 5 A power supply, adjustable to 5.1-5.2 V | [Power supplies](que-comprar.en.md#power-supplies) |
-| 1 | 12 or 24 V, 1 A or more power supply, for the Power node board | [Power supplies](que-comprar.en.md#power-supplies) |
+| 1 | 12 or 24 V, 1 A or more power supply for the Power node (it accepts 7 to 36 V): separate, on its terminal block | [Power supplies](que-comprar.en.md#power-supplies) |
+| 1 | Network cable from the Power node to the router: the Waveshare goes by cable, not by WiFi | [Boards](que-comprar.en.md#boards) |
 | — | Wago 221 type lever connectors to join the power supply wires | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | IP65 box with cable glands for the Power node, with its RCD, breaker and fuses | [Boxes](que-comprar.en.md#boxes), [What to ask the electrician](que-pedirle-al-electricista.en.md) |
 
@@ -48,10 +49,10 @@ The rest of the Climate sensor's materials is in its [PINOUT](../Nodos/Clima/PIN
 
 The [site simulator](../web/index.html) has a CO₂ climate set up, with target 1200 ppm and band 100 ppm.
 
-1. **Predict.** With those numbers, it opens a pulse when the CO₂ drops below 1100 ppm and then waits for it to mix
-   before measuring again.
+1. **Predict.** With those numbers, it opens a pulse when the CO₂ drops below 1150 ppm (the target minus half the band)
+   and then waits for it to mix before measuring again.
 2. In Status, look at the CO₂: it says «Injecting» or «Waiting for it to mix» while it doses.
-3. Turn on the «Estoy en la sala» shortcut in Status: the CO₂ is held back while it lasts.
+3. Tap the «Estoy en la sala» shortcut in Status and then **Start**: the CO₂ is held back while it lasts.
 
 ## 4. Build it
 
@@ -59,24 +60,37 @@ The [site simulator](../web/index.html) has a CO₂ climate set up, with target 
 - The alarm: [The independent CO₂ alarm](alarma-co2.en.md).
 - The valve on the Power node: [Building the control panel](armar-el-tablero.en.md).
 - The cylinder, the regulator and the hourly cap: [15 · Cylinder, regulator and flow](../aprender/15-garrafa-regulador-caudal.en.md).
+- Flash the Climate sensor and the Power node from canopilot.com ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser));
+  without a browser, [with ESPHome](instalar.en.md#no-browser-flashing-with-esphome). Try the Climate sensor on the
+  bench with Dupont cables; for the room, solder, or use a screw-terminal shield or Wago type connectors ([Installing Canopilot §6](instalar.en.md#6-take-it-to-the-room)).
 
 ## 5. Set it up on the master
 
-1. **The sensor first.** In More → Devices, confirm the Climate sensor: its CO₂ shows up as one more
-   point, for example `clima1/scd4x_62/co2`. Tap **Save device**. Without a CO₂ sensor in the room, the master will not let you assign the valve.
-2. On the Power node, the **Valvula CO2** entity (it drives CH7; change it with «Puerto de la válvula CO2») with **Role** «CO₂ valve». **Save device**.
-3. In Control → Climate, **Add climate**: **Watches** CO₂, the **Target** (CO₂ uses only the day one), the **Band**, the
-   **Measurement source** (the sensor's point) and one output with **Role** «CO₂ valve». In **Advanced**: Minimum pulse s,
-   Maximum pulse s and Mixing wait s ([SISTEMA §5.4](../docs/SISTEMA.en.md#54-climate-and-co₂-controllers)).
-4. On the Power node, in **Advanced**, «CO2 tope por hora»: the dose ceiling that does not depend on the sensor; factory default 120 s, adjustable from 1 to 3600 s
+1. **The sensor first.** In More → Devices, the Climate sensor shows up as **New**, with its CO₂ as one more signal,
+   for example `cp-clima-…/scd4x_62/co2`. Tap **Register the 3 ticked ones** (temperature, humidity and CO₂). Without a
+   CO₂ sensor in the room, the master will not let you assign the valve.
+2. On the Power node, tap **Add**. Then, on its card, **Configure outputs**: on Output 7 (CH7) choose «CO₂ valve» in
+   **Function**, tap **Review and save** and then **Save outputs**.
+3. In Control → Climate, **Add climate**: **Watches** CO₂, the **Target** (CO₂ uses only the day one), the **Total
+   band**, the **Measurement source** (the sensor's point) and one output with **Function** «CO₂ valve». In
+   **Advanced**: Minimum pulse s, Maximum pulse s and Mixing wait s
+   ([SISTEMA §5.4](../docs/SISTEMA.en.md#54-climate-and-co₂-controllers)). Leave the card's switch on
+   (**Enable climate**) and tap **Save changes**.
+4. In More → Devices, in the Power node's card › **Edit device** › **Advanced**, «CO2 tope por hora»: the dose ceiling that does not depend on the sensor; factory default 120 s, adjustable from 1 to 3600 s
    ([15](../aprender/15-garrafa-regulador-caudal.en.md)).
 
 ## 6. Check that it works
 
-With the cylinder valve **closed**, follow the alarm tests of the commissioning: with the alarm triggered or unplugged
-the valve does not open, and with the alarm healthy, it does
-([PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.en.md)). Only then open the cylinder valve and watch a cycle: pulse, mixing
-wait and the reading going up.
+Before the cylinder, with the valve wired and **without gas**, the three alarm tests
+([PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.en.md)). In Status, turn the valve on by hand (ON: it asks how many seconds, leave 60 and tap **OK**; the node cuts it off by itself after 30 s) and measure with the
+multimeter at the valve's terminals:
+
+- Alarm plugged in and quiet: there is voltage and the valve opens. If it does not open, the test is not valid.
+- Alarm triggered, with its test button: no voltage, it does not open.
+- Alarm unplugged: no voltage, it does not open.
+
+If any of them does not give what it says, the cylinder stays disconnected. Only then connect the cylinder, open its
+valve and watch a cycle: pulse, mixing wait and the reading going up.
 
 ## 7. If it does not work
 

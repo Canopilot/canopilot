@@ -17,7 +17,7 @@ ramp.
 | Qty | What | Where to choose it |
 |---|---|---|
 | 1 | The master: an always-on Windows PC or Raspberry Pi, or an ESP32-S3 | [Boards](que-comprar.en.md#boards) |
-| 1 | Power node: a Waveshare ESP32-S3-ETH-8DI-8RO, which carries the ESP32 and 8 relays: one lamp per channel, CH2 and CH3, or up to CH5 with four | [Boards](que-comprar.en.md#boards) |
+| 1 | The Waveshare Power node (ESP32-S3-ETH-8DI-8RO), the recommended one: it carries the ESP32 and 8 relays; one lamp per channel, CH1 and CH2, or up to CH4 with four | [Boards](que-comprar.en.md#boards) |
 | 1 to 4 | Lamps, each with a current that fits its relay; if it does not, a contactor | [Lights and DIM](que-comprar.en.md#lights-and-dim) |
 
 **What gets forgotten**
@@ -25,13 +25,15 @@ ramp.
 | Qty | What | Where to choose it |
 |---|---|---|
 | 1 | Central 5 V, 5 A power supply, adjustable to 5.1-5.2 V | [Power supplies](que-comprar.en.md#power-supplies) |
-| 1 | 12 or 24 V, 1 A or more power supply, for the Power node board | [Power supplies](que-comprar.en.md#power-supplies) |
+| 1 | 12 or 24 V, 1 A or more power supply for the Power node (it accepts 7 to 36 V): separate, on its terminal block | [Power supplies](que-comprar.en.md#power-supplies) |
+| 1 | Network cable from the Power node to the router: the Waveshare goes by cable, not by WiFi | [Boards](que-comprar.en.md#boards) |
 | — | Wago 221 type lever connectors to join the power supply wires | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | IP65 box with cable glands, with its RCD and breaker: with the DIM open, the 4 lamps draw ~18 A | [Boxes](que-comprar.en.md#boxes), [What to ask the electrician](que-pedirle-al-electricista.en.md) |
 
 **Optional:** the DIM, to set the brightness: a 2N2222 with a 1 kΩ and a 10 kΩ resistor, or a dual MOSFET module, up to
-the drivers that accept PWM on their DIM input ([Lights and DIM](que-comprar.en.md#lights-and-dim)). A BH1750 light sensor in the Climate sensor,
-so the master follows the measured lights instead of the schedule ([Climate sensors](que-comprar.en.md#climate-sensors)).
+the drivers that accept PWM on their DIM input ([Lights and DIM](que-comprar.en.md#lights-and-dim)). A BH1750 light sensor
+in a Climate sensor: without it, the master does not let you set up the **Lámparas** group, and each lamp goes on a free
+output with **Function** «Light», which follows the phase's schedule all the same ([Climate sensors](que-comprar.en.md#climate-sensors)).
 
 **You may already have:** the lamps and the multimeter.
 
@@ -47,16 +49,23 @@ In the [site simulator](../web/index.html):
 
 ## 4. Build it
 
-- The Power node and the DIM: [Building the control panel](armar-el-tablero.en.md). The 220 V side: [What to ask the electrician](que-pedirle-al-electricista.en.md).
+- The Power node and the DIM: [Building the control panel](armar-el-tablero.en.md). The lamps go on the NO contact
+  (normally open; the board says NO). The 220 V side: [What to ask the electrician](que-pedirle-al-electricista.en.md).
+- Flash the Power node from canopilot.com, like the Climate sensor ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser));
+  without a browser, [with ESPHome](instalar.en.md#no-browser-flashing-with-esphome).
 
 ## 5. Set it up on the master
 
 1. In More → Crop → Phases, **Lights on at** and **Hours of light** of each phase.
 2. In More → Crop → Lights, under **Mode**, have the lights go «By schedule» (the master drives them) or with a light
    sensor.
-3. With DIM: in More → Devices, on the Power node, the dimmable light with the **Dimmable** tick. In its
-   **Advanced**, «Rampa luces» (from 5 to 3600 s, 60 s from the factory) and «Espera entre lámparas» (from 0.5 to 120 s,
-   60 s from the factory).
+3. In More → Devices, the Power node shows up as **New**: tap **Add**. Then, on its card, **Configure outputs**: in the
+   **Light** block, the **Lamps** section brings CH1 and CH2; to add CH3 or CH4, pick them in that section's list. If it
+   says «There is no light sensor in the room», first add the Climate sensor with its BH1750. Tap **Review and save**
+   and then **Save outputs**.
+4. With DIM: in the same **Configure outputs**, tick **Dimmable** on the light. In the Power node's card, **Edit device** › **Advanced**,
+   «Rampa luces» (from 5 to 3600 s, 60 s from the factory) and «Espera entre lámparas»: on the Waveshare, 2 s from the
+   factory (from 0.5 to 30 s); on the Power node with a WROOM devkit and on the Relay-6CH, 60 s (from 0.5 to 120 s).
 
 ## 6. Check that it works
 

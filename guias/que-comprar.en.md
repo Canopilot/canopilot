@@ -19,8 +19,7 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
 - **Avoid:** a **WROVER** for Climate sensor or Power. On the WROVER, GPIO16 and 17 belong to the PSRAM, and the recipes
   use them ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md)).
 - **Replaced by:** the ESP32-C3 SuperMini, only if you need it. Climate sensor and Irrigation have a recipe for it, but
-  the antenna varies from batch to batch: −62 dBm against −33 dBm from another board in the same place
-  ([HARDWARE §1](../docs/HARDWARE.en.md#1-hardware-decisions)). The Power node does not fit on a C3, and the
+  the antenna varies a lot from batch to batch ([HARDWARE §1](../docs/HARDWARE.en.md#1-hardware-decisions)). The Power node does not fit on a C3, and the
   Irrigation recipe for the C3 lacks zones 3 to 6 ([Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md#other-boards)).
 - **Also:** a spare board. The reference installation recommends it
   ([HARDWARE §1](../docs/HARDWARE.en.md#1-hardware-decisions)).
@@ -28,8 +27,8 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
 
 ### Power node board: Waveshare ESP32-S3-ETH-8DI-8RO
 
-- **What for:** the Power node on a single board: the ESP32, 8 relays rated 10 A and 8 isolated inputs, over a network
-  cable. It is powered with 7 to 36 V on screw terminals: a 12 or 24 V, 1 A or more supply, separate from the 5 V one
+- **What for:** the Power node on a single board, the recommended one: the ESP32, 8 relays rated 10 A and 8 isolated
+  inputs. It goes over a network cable to the router. It is powered with 7 to 36 V on screw terminals: a 12 or 24 V, 1 A or more supply, separate from the 5 V one
   of the other nodes ([Power PINOUT](../Nodos/Potencia/PINOUT.en.md#waveshare-boards)).
 - **What to look for:** ESP32-S3-ETH-8DI-8RO, or the POE-ETH-8DI-8RO, which is the same board with PoE. The -C (with
   CAN) also works.
@@ -57,12 +56,8 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
   ([Climate sensor › What it measures](../Nodos/Clima/README.en.md#what-it-measures)), but «the trade name does not prove a
   clone is compatible». Buy where you can return it, and test it before mounting it
   ([TESTS](../Nodos/Clima/PRUEBAS.en.md)).
-  - **SHT3x: watch out for fakes.** On the reference installation's bench, a SHT30 showed up that identifies itself as
-    another part: it answered the serial number request of the SHT4x (0x89), and the detector took it for one of
-    those. Climate sensor validates each SHT by its responses and its CRC, not just because it answers the address
-    ([Climate sensor](../Nodos/Clima/README.en.md#how-it-behaves)). Every original SHT3x has a unique serial number that can
-    be read over I²C ([Sensirion](https://sensirion.com/en/media/documents/E5762713/63D103C2/Sensirion_electronic_identification_code_SHT3x.pdf)).
-    Reading it does not prove it is original: the clone above also answered a serial number request.
+  - **There are fake SHT3x.** Once connected, Status has to show reasonable temperature and humidity. How the firmware
+    detects them: [Climate sensor › How it behaves](../Nodos/Clima/README.en.md#how-it-behaves).
   - **SHT4x:** the address depends on the variant (0x44, 0x45 or 0x46). Before buying two of the same, check the part
     number ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#i²c--all-sensors-at-3v3)).
 - **Replaced by:** another one from the Climate sensor catalog.
@@ -100,12 +95,8 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
   - **SCD30, SCD40 or S8.** The SCD40 is specified only up to 2000 ppm ([Climate sensor](armar-el-clima.en.md)).
   - **MH-Z19:** read the printed variant. The recipe calls for the **0-10000** one; the 0-5000 saturates right at the
     venting threshold ([Climate sensor](armar-el-clima.en.md)).
-  - **Fake MH-Z19s.** Revspace documents a fake MH-Z19B ([Revspace](https://www.revspace.nl/MH-Z19B)):
-    - a **black** board instead of green, and the silkscreen says `Hd/Txd/Rxd/V-/V+` instead of `HD/Tx/Rx/GND/Vin`;
-    - the housing lacks the round bump over the lamp and is more yellowish;
-    - black sealant instead of transparent;
-    - readings jump up to 50 ppm peak to peak, and the autocalibration does not work well;
-    - the firmware answers with version 0436.
+  - **There are fake MH-Z19s** (black board instead of green, jumpy readings): how to spot them, at
+    [Revspace](https://www.revspace.nl/MH-Z19B).
 
 ### Evacuation buzzer
 
@@ -152,7 +143,7 @@ They go on the Power node's free outputs (CH5, CH6, CH8 and CH9 to CH12). In Dev
 
 ### Heater
 
-- **What for:** it raises the temperature. In the example, on a free output (for example, Output 9). As a criterion, use NO so it switches off without 5 V.
+- **What for:** it raises the temperature. In the example, on a free output (for example, Output 9). As a criterion, use NO (normally open) so it switches off without 5 V.
 - **What to look for:** that its current fits the relay and that it has **its own thermostat or thermal cut-off**
   ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
 - **Replaced by:** a bigger one, with a contactor.
@@ -199,6 +190,39 @@ They go on the Power node's free outputs (CH5, CH6, CH8 and CH9 to CH12). In Dev
   ([Power PINOUT › Dimming by PWM](../Nodos/Potencia/PINOUT.en.md#dimming-by-pwm-2n2222)).
 - **Replaced by:** a «15A 400W» dual MOSFET module (2× D4184). Without the DIM, the lamps only switch on and off.
 
+## Assembly: breadboard, cables and resistors
+
+### Breadboard and Dupont cables
+
+- **What for:** building and testing the node on the table, without soldering. It does not stay in the room.
+- **What to look for:** a regular breadboard and a kit of Dupont cables of the three kinds: male-to-male,
+  male-to-female and female-to-female (they usually come 40 of each). The sensor goes straight to the board with
+  female-to-female.
+- **Replaced by:** nothing: without it you have to solder from day one.
+
+### Screw terminal shield or perfboard
+
+- **What for:** taking to the room what worked on the table: the board plugs into the shield and each wire is
+  screwed down, without soldering ([14 · Joining wires](../aprender/14-unir-cables.en.md)).
+- **What to look for:** a screw terminal shield for your devkit, with the same number of pins (38 or 30).
+- **Replaced by:** a perfboard, soldering.
+
+### Resistors
+
+- **What for:** two 10 kΩ per Climate sensor, so it measures its 5 V rail
+  ([Assembling the Climate sensor](armar-el-clima.en.md)). On the Power node with a WROOM devkit, one 1 kΩ for the
+  door and, with the DIM through a transistor, one more 1 kΩ and one 10 kΩ
+  ([Building the control panel](armar-el-tablero.en.md)). On the Irrigation node, for each float switch, one 10 kΩ,
+  one 1 kΩ and a 100 nF capacitor ([Building the irrigation node](armar-el-riego.en.md)).
+- **What to look for:** regular ones, ¼ W; the capacitor, ceramic (marked 104).
+- **Replaced by:** nothing.
+
+### Network cable for the Waveshare Power node
+
+- **What for:** it joins the Waveshare Power node to the router: it goes over cable, not WiFi.
+- **What to look for:** a ready-made network cable, as long as you need.
+- **Replaced by:** the ESP32-S3-Relay-6CH, which goes over WiFi.
+
 ## Power supplies
 
 ### Central 5 V power supply
@@ -209,12 +233,12 @@ They go on the Power node's free outputs (CH5, CH6, CH8 and CH9 to CH12). In Dev
   - **that it delivers the current with margin.** The reference installation uses a central 5 V, 5 A supply
     ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply));
   - **that it can be adjusted** to 5.1-5.2 V, as in the reference installation;
-  - **that it has a brand.** In Argentina, since Resolution 16/2025, the manufacturer or importer answers for the
-    safety of electrical equipment with a sworn declaration of conformity; it repealed 169/2018
-    ([Boletín Oficial](https://www.boletinoficial.gob.ar/detalleAviso/primera/321814/20250225)). An unbranded one has
-    no one to answer for it.
+  - **that it has a brand.** An unbranded one has no one to answer for its safety.
 - **Replaced by:** for runs longer than 10 m, a 12 V, 3 A supply and an LM2596 buck at each node, with a trimmer to
-  set the output ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
+  set the output ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)). **Adjust the buck before connecting the
+  node:** out of the box it can put out up to the 12 V of its input, and that burns the ESP32. With 12 V at the input
+  and nothing at the output, measure the output with the tester and turn the trimmer screw until 5.1-5.2 V (it is
+  usually many turns).
 
 ### 1000 µF capacitor
 
@@ -228,8 +252,9 @@ They go on the Power node's free outputs (CH5, CH6, CH8 and CH9 to CH12). In Dev
 - **What for:** it carries the 5 V from the supply to each node.
 - **What to look for:** **copper, two-conductor, 0.5 mm² per conductor** (for example, 2 × 0.5 mm² zip cord), for each
   node up to 10 m; **1 mm²** for the irrigation node ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
-- **Replaced by:** network cable (UTP), if it is copper: "CCA" (copper-clad aluminium) has about 1.5 times the
-  resistance and falls short.
+- **Replaced by:** copper network cable (UTP), with all 4 pairs: 4 wires to +5 V and 4 to GND; a single pair is not
+  enough. "CCA" (copper-clad aluminium) has about 1.5 times the resistance and falls short. It does not work for the
+  irrigation node (1 mm²).
 
 ### Lever connectors
 
@@ -318,7 +343,7 @@ They go on the Power node's free outputs (CH5, CH6, CH8 and CH9 to CH12). In Dev
 ### Door switch
 
 - **What for:** so the Power node knows whether the room's door is open, for rules and alerts.
-- **What to look for:** **microwave door switch, NO** (it closes with the plunger pressed in)
+- **What to look for:** **microwave door switch, NO** (normally open): it closes with the plunger pressed in
   ([Power › The door](../Nodos/Potencia/README.en.md#the-door-microwave-switch)).
 - **Replaced by:** an NO reed. An NC one works by ticking «Invertir puerta» (Invert door), but a cut wire then reads
   «closed».

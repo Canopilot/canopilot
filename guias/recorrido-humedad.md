@@ -17,7 +17,7 @@ Que el deshumidificador mantenga la humedad de la sala en el número que elijas,
 |---|---|---|
 | 1 | El master: una PC con Windows o una Raspberry Pi siempre prendidas, o un ESP32-S3 | [Placas](que-comprar.md#placas) |
 | 1 | Clima: un devkit ESP32-WROOM-32 y un sensor de clima (SHT3x o SHT4x), en su tubo de PVC con el cooler de 5 V | [Placas](que-comprar.md#placas), [Sensores de clima](que-comprar.md#sensores-de-clima) |
-| 1 | Potencia: una Waveshare ESP32-S3-ETH-8DI-8RO, que trae el ESP32 y 8 relés: dos lámparas (CH2-CH3) y seis salidas libres | [Placas](que-comprar.md#placas) |
+| 1 | La Potencia Waveshare (ESP32-S3-ETH-8DI-8RO), la recomendada: trae el ESP32 y 8 relés, dos para lámparas (CH1-CH2) y seis salidas libres | [Placas](que-comprar.md#placas) |
 | 1 | Un deshumidificador que vuelva a arrancar solo cuando vuelve la tensión | [Equipos de clima](que-comprar.md#equipos-de-clima) |
 
 **Lo que se olvida**
@@ -25,7 +25,8 @@ Que el deshumidificador mantenga la humedad de la sala en el número que elijas,
 | Cant. | Qué | Dónde se elige |
 |---|---|---|
 | 1 | Fuente central de 5 V y 5 A, ajustable a 5,1-5,2 V | [Fuentes](que-comprar.md#fuentes) |
-| 1 | Fuente de 12 o 24 V y 1 A o más, para la placa de la Potencia | [Fuentes](que-comprar.md#fuentes) |
+| 1 | Fuente de 12 o 24 V y 1 A o más para la Potencia (acepta de 7 a 36 V): va aparte, por bornera | [Fuentes](que-comprar.md#fuentes) |
+| 1 | Cable de red de la Potencia al router: la Waveshare va por cable, no por WiFi | [Placas](que-comprar.md#placas) |
 | 1 por nodo | Capacitor de 1000 µF, de 10 V o más, en la entrada de cada nodo | [Fuentes](que-comprar.md#fuentes) |
 | 1 por nodo | Cable de cobre de dos polos, 0,5 mm² por polo, hasta 10 m | [Fuentes](que-comprar.md#fuentes) |
 | — | Conectores de palanca tipo Wago 221 para unir los cables de la fuente | [Fuentes](que-comprar.md#fuentes) |
@@ -39,10 +40,11 @@ uno de respaldo ([Sensores de clima](que-comprar.md#sensores-de-clima)).
 
 ## 3. Probalo antes de comprar
 
-En el [simulador del sitio](../web/index.html) ya hay un ambiente de humedad armado, con objetivo 60 % y banda 5 %.
+En el [simulador del sitio](../web/index.html) ya hay un ambiente de humedad armado, con el deshumidificador.
 
-1. **Predecí.** Con esos números, la banda se reparte alrededor del objetivo: el deshumidificador prende a 62,5 % y para a 57,5 %.
-   En Control → Ambiente, abrí **Editar** en el ambiente de humedad: abajo dice «Prende desde 62,5 %; para en 57,5 %».
+1. **Poné tus números.** En Control → Ambiente, abrí **Editar** en el ambiente de humedad, escribí **Objetivo** 60 y
+   **Banda total** 5, y tocá **Guardar cambios**. La frase de abajo dice «el deshumidificador arranca en 62,5 % y para
+   en 57,5 %»: la banda se reparte mitad arriba y mitad abajo del objetivo.
 2. **Cambiá la humedad simulada.** En el panel **Simulador**, tocá **HR +5 %** hasta pasar 62,5 %. En Estado, mirá que el
    deshumidificador prende; esperá a que la humedad baje a 57,5 % y mirá que para.
 3. **Mirá quién manda.** En Más → Equipos, en la Potencia, prendé a mano el deshumidificador. En Control,
@@ -54,26 +56,31 @@ En el [simulador del sitio](../web/index.html) ya hay un ambiente de humedad arm
 - El master: [Armar el master](armar-el-master.md).
 - El Clima: [Armar el Clima](armar-el-clima.md) y [Dónde va cada sensor](donde-va-cada-sensor.md).
 - La Potencia: [Armar el tablero](armar-el-tablero.md). Lo de 220 V: [Qué pedirle al electricista](que-pedirle-al-electricista.md).
+- Grabá el Clima y la Potencia desde canopilot.com ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador));
+  sin navegador, [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome). Probá el Clima en la mesa con cables
+  Dupont; para la sala, soldá o usá un shield de borneras o conectores tipo Wago ([Instalar Canopilot §6](instalar.md#6-llevalo-a-la-sala)).
 
 ## 5. Configurarlo en el master
 
-1. En Más → Equipos, los nodos aparecen solos. En el Clima, nombrá la temperatura y la humedad del punto,
-   por ejemplo `clima/temp` y `clima/rh`. En la Potencia, asigná al deshumidificador una salida libre (por ejemplo, la Salida 6) y dale el
-   **Rol** «Deshumidificador». Tocá **Guardar equipo** en cada uno.
+1. En Más → Equipos, los nodos aparecen como **Nuevo**:
+   - En el Clima, con sus señales ya nombradas (por ejemplo `cp-clima-…/sht3x_44/rh`), tocá **Registrar las 2 marcadas**.
+   - En la Potencia, tocá **Dar de alta**. Después, en su tarjeta, **Configurar salidas**: en la salida libre del
+     deshumidificador (por ejemplo, la Salida 6) elegí en **Función** «Deshumidificador», tocá **Revisar y guardar** y
+     después **Guardar salidas**.
 2. En Control → Ambiente, **Agregar ambiente**:
    - **Mira:** Humedad.
-   - **Objetivo** y **Banda:** el objetivo de la fase actual queda al lado de la banda y dice si viene de la fase o es
-     propio. Vacío, rige el de la fase.
+   - **Objetivo** y **Banda total:** por ejemplo 60 y 5. Con el objetivo vacío sigue a la fase, sólo si la fase fija la
+     humedad en %; si la fase va por VPD, el ambiente dice «la fase controla por VPD» y no regula.
    - **Fuente de medición:** el punto del Clima. Con dos o más puntos se despliega «Cómo se combinan los puntos»
      (promedio, uno solo, principal con respaldo…).
-   - **Agregar salida:** el **Rol** «Deshumidificador».
-   - Abajo dice cuándo prende y cuándo para, y cambia mientras editás.
-3. Dejá **Activo** tildado y guardá.
+   - **Salidas:** una con **Función** «Deshumidificador»; si no está, **Agregar salida**.
+   - Abajo dice cuándo arranca y cuándo para, y cambia mientras editás.
+3. Dejá prendido el interruptor de la tarjeta (**Habilitar ambiente**) y tocá **Guardar cambios**.
 
 ## 6. Comprobar que anda
 
 Con el deshumidificador enchufado a la Potencia, en Control → Ambiente bajá el objetivo hasta que la humedad actual
-quede arriba del objetivo más la banda, y guardá. El deshumidificador prende y en Estado su salida dice ON. De fábrica
+quede arriba del número en que arranca (lo dice la frase del editor), y tocá **Guardar cambios**. El deshumidificador prende y en Estado su salida dice ON. De fábrica
 espera 5 min apagado antes de prender ([Potencia › Qué hace cada salida](../Nodos/Potencia/README.md#salidas-configurables)).
 Volvé a poner tu objetivo.
 

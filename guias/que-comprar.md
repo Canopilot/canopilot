@@ -19,15 +19,15 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 - **Evitá:** un **WROVER** para Clima o Potencia. En el WROVER, GPIO16 y 17 son de la PSRAM, y las recetas los
   usan ([PINOUT de Clima](../Nodos/Clima/PINOUT.md)).
 - **Se reemplaza con:** el ESP32-C3 SuperMini, sólo si lo necesitás. Clima y Riego tienen receta para él, pero la
-  antena es lotería de lote: −62 dBm contra −33 dBm de otra placa en el mismo lugar
-  ([HARDWARE §1](../docs/HARDWARE.md#1-decisiones-de-hardware)). La Potencia no entra en un C3, y la receta de Riego
+  antena varía mucho de un lote a otro ([HARDWARE §1](../docs/HARDWARE.md#1-decisiones-de-hardware)). La Potencia no entra en un C3, y la receta de Riego
   para el C3 no tiene las zonas 3 a 6 ([PINOUT de Riego](../Nodos/Riego/PINOUT.md#otras-placas)).
 - **Además:** una placa de repuesto. La instalación de referencia lo recomienda
   ([HARDWARE §1](../docs/HARDWARE.md#1-decisiones-de-hardware)).
 
 ### Placa de la Potencia: Waveshare ESP32-S3-ETH-8DI-8RO
 
-- **Para qué:** la Potencia en una sola placa: el ESP32, 8 relés de 10 A y 8 entradas aisladas, por cable de red.
+- **Para qué:** la Potencia en una sola placa, la recomendada: el ESP32, 8 relés de 10 A y 8 entradas aisladas. Va
+  por cable de red al router.
   Se alimenta de 7 a 36 V por bornera: una fuente de 12 o 24 V y 1 A o más, aparte de la de 5 V de los otros nodos
   ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md#placas-waveshare)).
 - **Qué buscar:** ESP32-S3-ETH-8DI-8RO, o la POE-ETH-8DI-8RO, que es la misma placa con PoE. La -C (con CAN) también
@@ -56,12 +56,8 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 - **Qué buscar:** un SHT3x o un SHT4x. Clima detecta solo los sensores de su catálogo
   ([Clima › Qué mide](../Nodos/Clima/README.md#qué-mide)), pero «el nombre comercial no prueba que un clon sea
   compatible». Comprá donde puedas devolverlo, y probalo antes de montarlo ([PRUEBAS](../Nodos/Clima/PRUEBAS.md)).
-  - **SHT3x: ojo con los falsos.** En el banco de la instalación de referencia apareció un SHT30 que se identifica
-    como otro: contestaba el pedido de número de serie de los SHT4x (0x89), y el detector lo tomaba por uno de ésos.
-    Clima valida cada SHT por sus respuestas y su CRC, no sólo porque conteste la dirección
-    ([Clima](../Nodos/Clima/README.md#cómo-se-comporta)). Cada SHT3x original trae un número de serie único que se
-    lee por I²C ([Sensirion](https://sensirion.com/en/media/documents/E5762713/63D103C2/Sensirion_electronic_identification_code_SHT3x.pdf)).
-    Leerlo no prueba que sea original: el clon de arriba también contestaba un pedido de número de serie.
+  - **Hay SHT3x falsos.** Al conectarlo, Estado tiene que mostrar temperatura y humedad razonables. Cómo los detecta
+    el firmware: [Clima › Cómo se comporta](../Nodos/Clima/README.md#cómo-se-comporta).
   - **SHT4x:** la dirección depende de la variante (0x44, 0x45 o 0x46). Antes de comprar dos iguales, mirá la
     referencia ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#i²c--todos-los-sensores-a-3v3)).
 - **Se reemplaza con:** otro del catálogo de Clima.
@@ -100,13 +96,8 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
   - **SCD30, SCD40 o S8.** El SCD40 está especificado sólo hasta 2000 ppm ([Clima](armar-el-clima.md)).
   - **MH-Z19:** leé la variante impresa. La receta pide la de **0-10000**; la de 0-5000 satura justo en el umbral de
     evacuación ([Clima](armar-el-clima.md)).
-  - **MH-Z19 truchos.** Revspace documenta un MH-Z19B falso
-    ([Revspace](https://www.revspace.nl/MH-Z19B)):
-    - placa **negra** en lugar de verde, y la serigrafía dice `Hd/Txd/Rxd/V-/V+` en vez de `HD/Tx/Rx/GND/Vin`;
-    - la carcasa no tiene el bulto redondo sobre la lámpara y es más amarillenta;
-    - sellador negro en lugar de transparente;
-    - las lecturas saltan hasta 50 ppm pico a pico y la autocalibración no anda bien;
-    - el firmware responde versión 0436.
+  - **Hay MH-Z19 truchos** (placa negra en vez de verde, lecturas que saltan): cómo reconocerlos, en
+    [Revspace](https://www.revspace.nl/MH-Z19B).
 
 ### Buzzer de evacuación
 
@@ -153,7 +144,7 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 
 ### Calefactor
 
-- **Para qué:** sube la temperatura. En el ejemplo, en una salida libre (por ejemplo, la Salida 9). Como criterio, elegí NA para que sin 5 V se apague.
+- **Para qué:** sube la temperatura. En el ejemplo, en una salida libre (por ejemplo, la Salida 9). Como criterio, elegí NA (normal abierto; en la placa dice NO) para que sin 5 V se apague.
 - **Qué buscar:** que su corriente entre en el relé y que tenga **su propio termostato o corte térmico**
   ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
 - **Se reemplaza con:** uno más grande, con un contactor.
@@ -199,6 +190,37 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
   ([PINOUT de Potencia › Dim por PWM](../Nodos/Potencia/PINOUT.md#dim-por-pwm-2n2222)).
 - **Se reemplaza con:** un módulo MOSFET doble «15A 400W» (2× D4184). Sin DIM, las lámparas sólo prenden y apagan.
 
+## Armado: protoboard, cables y resistencias
+
+### Protoboard y cables Dupont
+
+- **Para qué:** armar y probar el nodo en la mesa, sin soldar. No queda en la sala.
+- **Qué buscar:** una protoboard común y un kit de cables Dupont de los tres tipos: macho-macho, macho-hembra y
+  hembra-hembra (suelen venir 40 de cada uno). El sensor va directo a la placa con hembra-hembra.
+- **Se reemplaza con:** nada: sin esto hay que soldar desde el primer día.
+
+### Shield de borneras o placa perforada
+
+- **Para qué:** llevar a la sala lo que anduvo en la mesa: la placa se enchufa en el shield y cada cable queda
+  atornillado, sin soldar ([14 · Unir cables](../aprender/14-unir-cables.md)).
+- **Qué buscar:** un shield de borneras para tu devkit, con la misma cantidad de pines (38 o 30).
+- **Se reemplaza con:** una placa perforada, soldando.
+
+### Resistencias
+
+- **Para qué:** dos de 10 kΩ por Clima, para que mida su riel de 5 V ([Armar el Clima](armar-el-clima.md)). En la
+  Potencia con devkit WROOM, una de 1 kΩ para la puerta y, con el DIM por transistor, una de 1 kΩ y una de 10 kΩ más
+  ([Armar el tablero](armar-el-tablero.md)). En el Riego, por cada flotante, una de 10 kΩ, una de 1 kΩ y un capacitor
+  de 100 nF ([Armar el riego](armar-el-riego.md)).
+- **Qué buscar:** comunes, de ¼ W; el capacitor, cerámico (dice 104).
+- **Se reemplaza con:** nada.
+
+### Cable de red de la Potencia Waveshare
+
+- **Para qué:** une la Potencia Waveshare al router: va por cable, no por WiFi.
+- **Qué buscar:** un cable de red armado, del largo que necesites.
+- **Se reemplaza con:** la ESP32-S3-Relay-6CH, que va por WiFi.
+
 ## Fuentes
 
 ### Fuente central de 5 V
@@ -209,12 +231,11 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
   - **que dé la corriente con margen.** La instalación de referencia usa una central de 5 V y 5 A
     ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación));
   - **que se pueda ajustar** a 5,1-5,2 V, como en la instalación de referencia;
-  - **que tenga marca.** En Argentina, desde la Resolución 16/2025, el fabricante o el importador responde por la
-    seguridad del equipamiento eléctrico con una declaración jurada de conformidad; derogó la 169/2018
-    ([Boletín Oficial](https://www.boletinoficial.gob.ar/detalleAviso/primera/321814/20250225)). Una sin marca no
-    tiene a nadie que responda.
+  - **que tenga marca.** Una sin marca no tiene a nadie que responda por su seguridad.
 - **Se reemplaza con:** para tiradas de más de 10 m, una fuente de 12 V y 3 A y un buck LM2596 por nodo, con preset
-  para ajustar la salida ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
+  para ajustar la salida ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)). **Ajustá el buck antes de conectar el
+  nodo:** de fábrica puede dar hasta los 12 V de la entrada, y eso quema el ESP32. Con 12 V en la entrada y nada en la
+  salida, medí la salida con el tester y girá el tornillo del preset hasta 5,1-5,2 V (suele ser de muchas vueltas).
 
 ### Capacitor de 1000 µF
 
@@ -228,8 +249,9 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 - **Para qué:** lleva los 5 V de la fuente a cada nodo.
 - **Qué buscar:** **cobre, de dos polos, de 0,5 mm² por polo** (por ejemplo, el paralelo de 2 × 0,5 mm²), para cada
   nodo hasta 10 m; **1 mm²** para el riego ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
-- **Se reemplaza con:** cable de red (UTP), si es de cobre: el «CCA» (aluminio cobreado) tiene cerca de 1,5 veces más
-  resistencia y no llega.
+- **Se reemplaza con:** cable de red (UTP) de cobre, con los 4 pares: 4 hilos a +5 V y 4 a GND; con un solo par no
+  alcanza. El «CCA» (aluminio cobreado) tiene cerca de 1,5 veces más resistencia y no
+  llega. No sirve para el riego (1 mm²).
 
 ### Conectores de palanca
 
@@ -314,7 +336,8 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 ### Switch de puerta
 
 - **Para qué:** que la Potencia sepa si la puerta de la sala está abierta, para reglas y avisos.
-- **Qué buscar:** **switch de puerta de microondas, NO** (cierra con el émbolo apretado)
+- **Qué buscar:** **switch de puerta de microondas, NA** (normal abierto; en el switch dice NO): cierra con el émbolo
+  apretado
   ([Potencia › La puerta](../Nodos/Potencia/README.md#la-puerta-switch-de-microondas)).
 - **Se reemplaza con:** un reed NA. Uno NC sirve tildando «Invertir puerta», pero un cable cortado se lee «cerrada».
 

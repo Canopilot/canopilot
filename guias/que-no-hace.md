@@ -43,10 +43,10 @@ comprar, qué no vas a tener.
   **Shelly** se apagan solas al vencer el tiempo que el master les mandó con el ON.
 - **La válvula de CO₂ no se repite en respaldo:** queda cerrada hasta que vuelva el master
   ([SISTEMA §5.8](../docs/SISTEMA.md)).
-- **Si vuelve la tensión sin red,** el nodo sigue con la hora estimada, corrida en lo que duró el corte: luces y riego
-  siguen su perfil, el CO₂ queda cerrado y el resto repite su ciclo promedio hasta sincronizar. El RTC es un upgrade
-  ([SISTEMA §5.8](../docs/SISTEMA.md)).
-- **La Potencia en WROOM no tiene arranque en caliente:** un OTA o un reinicio sueltan los 12 relés unos segundos
+- **Si vuelve la tensión sin red,** el nodo sigue con la hora estimada, corrida en lo que duró el corte: el riego sigue
+  su perfil, el CO₂ queda cerrado, el resto repite su ciclo promedio hasta sincronizar y **las luces quedan apagadas
+  hasta que vuelva el master**. El RTC es un upgrade ([SISTEMA §5.8](../docs/SISTEMA.md#58-cuando-falta-el-master)).
+- **La Potencia con devkit WROOM no tiene arranque en caliente:** un OTA o un reinicio sueltan los 12 relés unos segundos
   ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)).
 
 ## Red y datos
@@ -54,12 +54,12 @@ comprar, qué no vas a tener.
 - **No usa la nube.** El master sale a internet sólo para Telegram ([SISTEMA §5.10](../docs/SISTEMA.md)). Los nodos
   toman la hora del master; si su IP cambia, la buscan en `pool.ntp.org`
   ([PUESTA-EN-MARCHA §0](../docs/PUESTA-EN-MARCHA.md)).
-- **No tiene acceso desde afuera:** la web va por HTTP. Una instalación nueva arranca con usuario `admin` y
-  contraseña `canopilot` (cambiala). Para verla de afuera, VPN
-  ([README](../README.md#seguridad), [SECURITY](../SECURITY.md)).
+- **No se abre a internet:** la web va por HTTP. Una instalación nueva arranca con usuario `admin` y contraseña
+  `canopilot` (cambiala). Desde afuera se entra por Tailscale, una VPN ([Entrar desde afuera](entrar-desde-afuera.md),
+  [README](../README.md#seguridad), [SECURITY](../SECURITY.md)).
 - **El master ESP32 no tiene MQTT,** así que tampoco Zigbee: eso es sólo con el master de PC
   ([SISTEMA §4.3](../docs/SISTEMA.md)).
-- **El cliente MQTT no usa TLS** ni implementa QoS 1/2 ni MQTT 5 ([ARQUITECTURA](../docs/ARQUITECTURA.md)).
+- **El MQTT (el de Zigbee) no va cifrado:** el broker tiene que estar en tu red local ([ARQUITECTURA](../docs/ARQUITECTURA.md)).
 - **Los avisos, las causas y los errores que manda el firmware siguen en castellano**, aunque la web del master esté en
   inglés ([portada](../sitio/inicio.html)).
 
@@ -78,7 +78,8 @@ comprar, qué no vas a tener.
 
 ## El proyecto
 
-- **No vende hardware,** y no compite con Home Assistant: se integra con él ([SISTEMA §7](../docs/SISTEMA.md)).
+- **No vende hardware,** y no compite con Home Assistant, pero **todavía no se integra con él**: está planeado
+  ([SISTEMA §4.3](../docs/SISTEMA.md#43-equipos-ajenos)).
 - **Una sola versión de ESPHome:** 2026.8.2 ([README](../README.md)).
 
 ## Seguí en

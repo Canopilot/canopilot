@@ -21,8 +21,8 @@ nodos se graban pero nadie los da de alta.
 
 ## 1. PC, Raspberry Pi o ESP32-S3
 
-> El ESP32-S3 todavía no está probado en una placa. La Raspberry Pi corre el mismo programa que la PC, probado
-> en Linux de PC (Debian 13), pero todavía no en una Pi.
+> **El ESP32-S3 todavía no está probado en una placa, y la Raspberry Pi todavía no se probó en una Pi** (corre el
+> mismo programa que la PC, probado en Linux de PC, Debian 13). **Si no sabés cuál elegir, usá la PC.**
 
 | | PC con Windows | Raspberry Pi (Linux) | ESP32-S3 |
 |---|---|---|---|
@@ -32,7 +32,8 @@ nodos se graban pero nadie los da de alta.
 | Zigbee | sí, con Zigbee2MQTT ([Zigbee](../docs/ZIGBEE.md)) | sí, con Zigbee2MQTT | no |
 | Instalarlo | con doble clic: [los pasos](../recipes/master/README.md#instalarlo-o-actualizarlo) | el [README del master](../recipes/master/README.md#sin-esp32-el-master-en-linux-raspberry-pi) | con ESPHome: [cómo flashear](../recipes/master/README.md#cómo-flashear) |
 
-Con cualquiera de los tres, el router tiene que dejarte reservar una IP: los nodos usan al master de reloj
+Con cualquiera de los tres, el router tiene que dejarte reservar una IP: así la dirección de la web no cambia y, si
+grabás con ESPHome, la `master_ip` de los nodos sigue valiendo
 ([PUESTA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)).
 
 ## 2. Etapas de armado
@@ -50,10 +51,9 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
 
 #### Etapa P2 · Que vuelva solo
 
-- **Qué se hace:** reiniciar la PC. Además, que la PC vuelva a prender sola cuando vuelve la luz: es un ajuste de la
-  PC, que explica el [README del master](../recipes/master/README.md#sin-esp32-el-master-en-una-pc-con-windows). Y que
-  no se suspenda nunca: el master no la deja suspenderse sola, pero la tapa, el botón o Suspender sí
-  ([Instalar Canopilot](instalar.md#2-instalá-el-master-en-la-pc)).
+- **Qué se hace:** los ajustes de [Instalar Canopilot §2](instalar.md#2-instalá-el-master-en-la-pc): que no se
+  suspenda nunca (el master no la deja suspenderse sola, pero la tapa, el botón o Suspender sí), que prenda sola
+  cuando vuelve la luz y que Windows no se quede en «Reparación automática». Después, reiniciar la PC.
 - **Prueba:** después del reinicio, la web vuelve sin que toques nada
   ([PUESTA §4](../docs/PUESTA-EN-MARCHA.md#4-primeras-comprobaciones)).
 
@@ -110,8 +110,9 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
 
 #### Etapa A · La IP fija
 
-- **Qué se hace:** reservar en el router la IP del master
-  ([PUESTA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)).
+- **Qué se hace:** reservar en el router la IP del master, como dice
+  [Instalar Canopilot §2](instalar.md#2-instalá-el-master-en-la-pc). Con la Pi o el ESP32-S3, su MAC y su IP están en
+  la lista de equipos conectados del router.
 - **Prueba:** reiniciá el master y el router: la web vuelve a abrir en la misma IP.
 
 #### Etapa B · La hora
@@ -126,13 +127,14 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
 #### Etapa C · Ajustes y respaldo
 
 - **Qué se hace:**
-  - al entrar a `/cp/`, usá el usuario `admin` y la clave de fábrica `canopilot` en una instalación nueva. La entrada pide autenticación; no hay bienvenida pública previa;
-  - en el primer recorrido, **Nombre de la sala (opcional)** permite nombrarla o elegir **Ahora no**. **Usuario: admin** y **Cambiar clave**, que se ven con el acceso habilitado, llevan a Ajustes → Acceso; el nombre también se cambia en Ajustes → sala;
-  - al cambiar la clave, el navegador vuelve a pedirla en la próxima solicitud. También la pide al entrar desde otro navegador o si olvidó el acceso guardado;
-  - configurá Telegram en Ajustes
-    ([13 · La web del master](../aprender/13-web-del-master.md));
-  - en Más → Sistema → Ajustes → Respaldo, **Descargar respaldo**
-    ([PUESTA §4](../docs/PUESTA-EN-MARCHA.md#4-primeras-comprobaciones)).
+  1. Abrí `http://<ip-del-master>:8080/cp/`. Usuario `admin`, clave `canopilot`.
+  2. Si pregunta el **Nombre de la sala (opcional)**, escribilo o tocá **Ahora no**. Después se cambia en Ajustes.
+  3. Tocá **Cambiar clave** (o, en el aviso «Usás contraseña de fábrica», **Cambiarla**). Se abre Ajustes → Acceso:
+     poné una clave tuya y guardá. El navegador te la vuelve a pedir una vez.
+  4. En **Más → Sistema → Ajustes → Avisos**, pegá el token de Telegram y tocá **Buscar el chat**
+     ([13 · La web del master](../aprender/13-web-del-master.md)).
+  5. En **Más → Sistema → Ajustes → Respaldo**, tocá **Descargar respaldo**
+     ([PUESTA §4](../docs/PUESTA-EN-MARCHA.md#4-primeras-comprobaciones)).
 - **Prueba:**
   - el aviso de prueba de Telegram llega al celular;
   - se baja un archivo JSON con equipos, fases, ambientes y reglas. **Tiene credenciales: guardalo privado.**
@@ -146,10 +148,13 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
 
 #### Etapa E · Que se caiga y vuelva
 
-- **Qué se hace:** con el nodo andando, apagar el master un rato y volver a prenderlo.
+- **Qué se hace:** con el nodo andando, apagar el master 5 minutos y volver a prenderlo. La PC, con Inicio → Apagar:
+  cerrar sólo el programa no prueba nada, porque se relanza solo a los ~6 s. La Pi o el ESP32-S3, desenchufándolos.
 - **Prueba:** al volver, las lecturas aparecen solas en Estado. Mientras no está, los nodos repiten lo que venían
   haciendo ([SISTEMA §5.8](../docs/SISTEMA.md#58-cuando-falta-el-master)). El master no puede avisar su propia caída:
-  con la PC o la Pi, te avisa el check de afuera si lo configuraste ([README del master](../recipes/master/README.md#sin-esp32-el-master-en-una-pc-con-windows)).
+  con la PC o la Pi, te avisa el check de afuera si lo configuraste (la PC:
+  [Instalar Canopilot §2](instalar.md#2-instalá-el-master-en-la-pc); la Pi:
+  [README del master](../recipes/master/README.md#sin-esp32-el-master-en-linux-raspberry-pi)).
 
 ## 3. Fotos de control
 

@@ -12,7 +12,8 @@ No abre el equipo ni toca su placa, y no lleva 220 V ni relés. Todavía no tien
 IR no confirma si el equipo está prendido. La prueba del LED se hace con el tester.
 
 **Antes de empezar:** [02 · Tensión, corriente y GND](../aprender/02-tension-corriente-gnd.md),
-[03 · 5 V y 3,3 V](../aprender/03-5v-y-3v3.md) y [05 · Soldar](../aprender/05-soldar.md).
+[03 · 5 V y 3,3 V](../aprender/03-5v-y-3v3.md), [04 · Multímetro](../aprender/04-multimetro.md) y
+[05 · Soldar](../aprender/05-soldar.md).
 
 ## 1. Lista de materiales
 
@@ -40,12 +41,22 @@ Cada etapa termina con una prueba que se mide. **Si no da, no pasás a la siguie
 sus 5 V de ese mismo 5 V USB, nunca de un GPIO. Los sensores se conectan con el nodo apagado: el DS18B20 se detecta sólo
 al arrancar.
 
+**Banco y definitivo:** primero armá el LED, el transistor y las resistencias con Dupont sobre la protoboard, y pasá
+las pruebas. Para dejarlo fijo, soldado en placa perforada o en un shield de borneras. Pasalo pin por pin, de a uno,
+con el esquema al lado, y repetí la prueba de la etapa
+([14 · Unir cables › Del banco a la caja](../aprender/14-unir-cables.md#del-banco-a-la-caja)).
+
+**Si una prueba no da:** apagá y desenchufá, revisá la polaridad y cada cable contra el PINOUT, probá otro cable USB
+y, si sigue sin dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../CONTRIBUTING.md)).
+
 ### Etapa 1 · El devkit solo, grabado
 
-- **Qué se hace:** desde `Nodos/Aire`, con ESPHome 2026.8.2, `esphome run aire.yaml`, con **BOOT apretado** mientras
-  conecta. Las claves van antes, según [README › Cargar el nodo](../Nodos/Aire/README.md#cargar-el-nodo). Sin LED, sin
-  transistor y sin sensor conectados.
-- **Prueba:** el log termina con la IP del nodo, y el nodo responde a un ping en esa IP.
+- **Qué se hace:** en [canopilot.com](https://canopilot.com), tarjeta del Aire, **Grabar**. Enchufá el devkit solo,
+  sin LED, sin transistor y sin sensor, tocá **Conectar**, elegí su puerto e **Install**; al final le pasás la WiFi
+  ([Instalar › 3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)). Sin navegador, o para cambiar la receta:
+  [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome).
+- **Prueba:** en el master, **Más → Equipos** muestra `cp-aire-…` como **Nuevo**, con su IP. Abrí `http://<IP>/` en
+  el celular: se ve la página del nodo, con **Prender**, **Apagar** y **Buscar**.
 
 ### Etapa 2 · LED y transistor
 
@@ -55,21 +66,26 @@ al arrancar.
 - **Prueba:** con el nodo encendido y en reposo, sin consigna enviándose, medí en DC con el tester los dos extremos de la
   resistencia de 100 Ω. Debe leer cerca de **0 V**, porque el transistor no conduce. Si lee varios voltios, el transistor
   está conduciendo: apagá y revisá el transistor y su orientación.
+- **Prueba de que el LED emite:** en `http://<IP>/` tocá **Buscar** mientras mirás el LED con la cámara del celular:
+  en la mayoría se ve una luz violeta o blanca que parpadea (algunas cámaras traseras filtran el IR: probá con la
+  frontal). Después tocá **Cancelar**. Si no se ve nada, apagá y revisá, en este orden: el LED invertido, las patas
+  del transistor y GPIO25.
 
 ### Etapa 3 · El DS18B20 (opcional)
 
-- **Qué se hace:** con el nodo apagado, VDD a 3,3 V, DATA a GPIO26 y 4,7 kΩ entre DATA y 3,3 V, o un módulo que ya la
-  traiga. Va en la rejilla ([README › Sensor opcional](../Nodos/Aire/README.md#sensor-opcional-de-salida)). Sin él, el nodo
+- **Qué se hace:** con el nodo apagado, VDD a 3,3 V, GND a GND, DATA a GPIO26 y 4,7 kΩ entre DATA y 3,3 V, o un
+  módulo que ya la traiga. Qué pata es cada una, según la hoja de tu sonda: el color de los cables no es garantía. Va en la rejilla ([README › Sensor opcional](../Nodos/Aire/README.md#sensor-opcional-de-salida)). Sin él, el nodo
   funciona igual.
-- **Prueba:** con el nodo arrancado, publica `sensor/Salida del aire` cada 30 s. Sacá el cable de DATA y reiniciá: la
-  señal queda sin dato.
+- **Prueba:** con el nodo arrancado, en `http://<IP>/` el sensor **Salida del aire** muestra la temperatura y se
+  actualiza cada 30 s. Sacá el cable de DATA y reiniciá: queda sin dato.
 
 ### Etapa 4 · Alta en Canopilot y protocolo
 
 - **Qué se hace:** seguí [README › Alta en Canopilot](../Nodos/Aire/README.md#alta-en-canopilot) para confirmar el nodo,
   asignar el rol Aire y elegir el tipo de equipo (frío, o frío y calor). Después
-  [README › Protocolo](../Nodos/Aire/README.md#protocolo): elegí el protocolo si lo conocés, o buscalo con **Buscar**
-  apuntando el LED, y tocá **¡Ese!** cuando responda el equipo. Guardá el equipo confirmado sólo cuando lo viste responder.
+  [README › Protocolo](../Nodos/Aire/README.md#protocolo), en **Más → Cultivo → Aire**: en **Lo sé**, elegí el
+  protocolo si lo conocés; si no, en **Buscar**, con el LED apuntado, tocá **Empezar la búsqueda** y **¡Ese!** cuando
+  responda el equipo. Tildá **El aire respondió a la prueba** sólo cuando lo viste responder, y **Aplicar cambios**.
 - **Prueba:** el equipo prende y apaga con las pruebas del master, y lo confirmás en su display y en la temperatura, no con
   un pitido. Respetá las pausas del compresor que indique el fabricante.
 
@@ -80,7 +96,7 @@ que el equipo y la rejilla tapan.
 
 | Etapa | Qué fotografiar |
 |---|---|
-| 1 | La pantalla con el log de grabado, donde se lea la IP. |
+| 1 | La tarjeta **Nuevo** del Aire en Más → Equipos, donde se lea la IP. |
 | 2 | El LED con sus patas identificadas, y las resistencias de 100 Ω, 1 kΩ y 10 kΩ, con su valor legible. |
 | 3 | El DS18B20 con la pata 1 marcada, y las conexiones de DATA y 3,3 V, si va. |
 | 4 | La página Aire del master, con el equipo confirmado y el tipo elegido. |

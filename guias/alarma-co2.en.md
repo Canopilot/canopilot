@@ -4,6 +4,8 @@
 
 With CO₂ injection and people going into the room, **it is mandatory**. If you do not have it built and tested, the gas cylinder stays disconnected ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md)).
 
+**Before you start:** [00 · Safety](../aprender/00-seguridad.en.md) and [04 · Multimeter](../aprender/04-multimetro.en.md).
+
 ## Why Canopilot alone is not enough
 
 - **The CO₂ valve can get stuck open.** It is normally closed, but the software cannot close it: it only warns you to close the cylinder tap ([SISTEMA §5.4](../docs/SISTEMA.en.md)).
@@ -34,11 +36,20 @@ limit ([NIOSH](https://www.cdc.gov/niosh/npg/npgd0103.html)). The alarms below c
 
 None has been tested with Canopilot, and not all of them are sold in Argentina: they are examples of what complies.
 
+**No model is confirmed today.** The Ax60+ qualifies only if Analox confirms in writing that its relay is fail-safe
+(normally energized); the RAD-0102-6 does not qualify; the Aerosphere is a different system.
+
 | Model | Contact | Meets item 3? | Things to keep in mind |
 |---|---|---|---|
 | **Analox Ax60+** ([product](https://analoxgroup.com/product/ax60/)) | 2 SPDT relays in the main unit. The user manual says **30 V DC, 1 A**; the datasheet, **250 V AC / 30 V DC, 3 A** ([manual P0159-800](https://www.keison.co.uk/products/analox/AX60+Manual.pdf), [datasheet](https://www.rockallsafety.co.uk/wp-content/uploads/2018/08/Ax60Datasheet.pdf)). They do not match: use the lower one, 30 V DC and 1 A. | **Only if the relay is fail-safe.** Confirm it with the [service manual](https://www.safelincs.co.uk/templates_safelincs/files/datasheets/5421_Ax60+%20Service%20Manual.pdf) or with Analox before you buy, and test it as described below. | The manual requires that what is connected to the relays has double or reinforced insulation from mains. With 30 V DC and 1 A, a 220 V valve does not connect directly: you need a low-voltage valve. Up to 80 m³ per sensor, at 30.5-45.7 cm above the floor ([manual](https://www.keison.co.uk/products/analox/AX60+Manual.pdf)). |
 | **CO2Meter RAD-0102-6-HS2** ([product](https://www.co2meter.com/products/co2-storage-safety-alarm)) | 3 dry-contact SPDT relays, < 2 A at 30 V DC or 250 V AC ([product](https://www.co2meter.com/products/co2-storage-safety-alarm)) | **No.** The relays activate when CO₂ passes the level ([manual](https://cdn.shopify.com/s/files/1/0019/5952/files/MAN-RAD-0102-6-Remote-CO2-Storage-Safety-3-Alarm-CO2Meter-Rev03.08.pdf)). Unplugged, the contact sits at rest. | It does not cut the valve: it does not work here. Factory levels: 5000 ppm average, 5000 ppm, and 3%. It latches when it passes the high level, and it must be reset. The sensor goes 12" (30 cm) above the floor ([manual](https://cdn.shopify.com/s/files/1/0019/5952/files/MAN-RAD-0102-6-Remote-CO2-Storage-Safety-3-Alarm-CO2Meter-Rev03.08.pdf)). |
 | **Aerosphere** (monitor with its shut-off valve) ([valve](https://aerospheremonitoring.com/products/aerosphere-supply-line-shut-off-solenoid)) | It does not give a contact: it drives its own normally closed valve, which goes on the regulator outlet. | **Meets it another way.** The valve is open only with the monitor powered and no alarm ([instructions](https://cdn.shopify.com/s/files/1/0918/6462/9543/files/Aerosphere_CO2_Supply_Line_Shut_Off_Solenoid_Install_Instructions.pdf)). | It is a **second valve** on the gas line, not a contact in series with CH7. It also covers the Canopilot valve if it gets stuck open. It must be paired with a monitor of the same brand: confirm which one with the seller. |
+
+**With a 30 V DC alarm, the valve has to be low-voltage.** In that case don't use CH7, which sits between two 220 V
+channels: pick a channel whose neighbor is unwired, for example CH12 with CH11 free, give that output «Válvula de CO₂»
+(CO₂ valve) in **More → Devices** and label that terminal
+([Building the control panel › Layout](armar-el-tablero.en.md#2-layout-inside-the-box),
+[HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)). Wherever CH7 appears below, use that channel.
 
 ## How to wire it
 
@@ -69,6 +80,12 @@ If you cannot find a pair that does all three things, the relay is not fail-safe
 Before the gas cylinder, with the valve wired and **no gas**: the three tests in
 [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md). With the alarm quiet, the valve opens; tripped, it does not open;
 unplugged, it does not open. If any one fails, the gas cylinder stays disconnected.
+
+- **How to send ON without the master:** on the Power node's web page, `http://<IP>/`, turn on **Valvula CO2**: it
+  switches itself off after 30 s ([PUESTA §1.5](../docs/PUESTA-EN-MARCHA.en.md)).
+- **How to tell it opens:** you hear the solenoid click. If the valve is 220 V and its terminals need measuring, the
+  electrician takes that measurement.
+- Repeat the first one at the end with the alarm quiet, to confirm it opens again.
 
 Maintenance, calibration, and how often to test: whatever your alarm's manufacturer requires. The three tests above are repeated every time you touch that wiring.
 

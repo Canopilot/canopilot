@@ -18,7 +18,7 @@ Que el master sume CO₂ por pulsos con las luces prendidas, hasta el objetivo, 
 | Cant. | Qué | Dónde se elige |
 |---|---|---|
 | 1 | El master: una PC con Windows o una Raspberry Pi siempre prendidas, o un ESP32-S3 | [Placas](que-comprar.md#placas) |
-| 1 | Potencia: una Waveshare ESP32-S3-ETH-8DI-8RO, que trae el ESP32 y 8 relés: la válvula va en CH7 | [Placas](que-comprar.md#placas) |
+| 1 | La Potencia Waveshare (ESP32-S3-ETH-8DI-8RO), la recomendada: trae el ESP32 y 8 relés; la válvula va en CH7 | [Placas](que-comprar.md#placas) |
 | 1 | Clima: un devkit ESP32-WROOM-32 y un sensor de clima SHT3x, SHT4x o DHT22 | [Sensores de clima](que-comprar.md#sensores-de-clima) |
 | 1 | Sensor de CO₂ en el Clima: SCD41, SCD40 o SCD30 por I²C, o MH-Z19 o Senseair S8 por UART, y un buzzer activo de 3 pines con transistor propio | [Sensor de CO₂](que-comprar.md#sensor-de-co₂) |
 | 1 | Alarma de CO₂ independiente, con contacto fail-safe, en serie con la válvula | [Gas, riego y puerta](que-comprar.md#gas-riego-y-puerta) |
@@ -35,7 +35,8 @@ El resto de los materiales del Clima está en su [PINOUT](../Nodos/Clima/PINOUT.
 | 1 | Capacitor de 1000 µF y cable de cobre de dos polos, 0,5 mm² por polo, hasta la fuente central | [Fuentes](que-comprar.md#fuentes) |
 | — | Manguera y abrazaderas del regulador a la válvula, y de la válvula a la sala | [Gas, riego y puerta](que-comprar.md#gas-riego-y-puerta) |
 | 1 | Fuente central de 5 V y 5 A, ajustable a 5,1-5,2 V | [Fuentes](que-comprar.md#fuentes) |
-| 1 | Fuente de 12 o 24 V y 1 A o más, para la placa de la Potencia | [Fuentes](que-comprar.md#fuentes) |
+| 1 | Fuente de 12 o 24 V y 1 A o más para la Potencia (acepta de 7 a 36 V): va aparte, por bornera | [Fuentes](que-comprar.md#fuentes) |
+| 1 | Cable de red de la Potencia al router: la Waveshare va por cable, no por WiFi | [Placas](que-comprar.md#placas) |
 | — | Conectores de palanca tipo Wago 221 para unir los cables de la fuente | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Caja IP65 con prensacables para la Potencia, con su diferencial, térmica y fusibles | [Cajas](que-comprar.md#cajas), [Qué pedirle al electricista](que-pedirle-al-electricista.md) |
 
@@ -48,10 +49,10 @@ El resto de los materiales del Clima está en su [PINOUT](../Nodos/Clima/PINOUT.
 
 En el [simulador del sitio](../web/index.html) hay un ambiente de CO₂ armado, con objetivo 1200 ppm y banda 100 ppm.
 
-1. **Predecí.** Con esos números, abre un pulso cuando el CO₂ baja de 1100 ppm y después espera que se mezcle antes de
-   medir otra vez.
+1. **Predecí.** Con esos números, abre un pulso cuando el CO₂ baja de 1150 ppm (el objetivo menos media banda) y
+   después espera que se mezcle antes de medir otra vez.
 2. En Estado, mirá el CO₂: dice «Inyectando» o «Esperando que se mezcle» mientras dosifica.
-3. Prendé el atajo «Estoy en la sala» en Estado: el CO₂ se frena mientras dura.
+3. Tocá el atajo «Estoy en la sala» en Estado y después **Lanzar**: el CO₂ se frena mientras dura.
 
 ## 4. Armarlo
 
@@ -59,24 +60,37 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de CO₂ armado, 
 - La alarma: [La alarma de CO₂ independiente](alarma-co2.md).
 - La válvula en la Potencia: [Armar el tablero](armar-el-tablero.md).
 - La garrafa, el regulador y el tope por hora: [15 · Garrafa, regulador y caudal](../aprender/15-garrafa-regulador-caudal.md).
+- Grabá el Clima y la Potencia desde canopilot.com ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador));
+  sin navegador, [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome). Probá el Clima en la mesa con cables
+  Dupont; para la sala, soldá o usá un shield de borneras o conectores tipo Wago ([Instalar Canopilot §6](instalar.md#6-llevalo-a-la-sala)).
 
 ## 5. Configurarlo en el master
 
-1. **Primero el sensor.** En Más → Equipos, confirmá el Clima: su CO₂ aparece como un punto más, por
-   ejemplo `clima1/scd4x_62/co2`. Tocá **Guardar equipo**. Sin un sensor de CO₂ en la sala, el master no deja asignar la válvula.
-2. En la Potencia, la entidad **Valvula CO2** (sale por CH7; se cambia con «Puerto de la válvula CO2») con **Rol** «Válvula de CO₂». **Guardar equipo**.
-3. En Control → Ambiente, **Agregar ambiente**: **Mira** CO₂, el **Objetivo** (el CO₂ usa sólo el de día), la **Banda**, la
-   **Fuente de medición** (el punto del sensor) y una salida con **Rol** «Válvula de CO₂». En **Avanzado**: Pulso mínimo
-   s, Pulso máximo s y Espera de mezcla s ([SISTEMA §5.4](../docs/SISTEMA.md#54-controladores-de-clima-y-co₂)).
-4. En la Potencia, en **Avanzado**, «CO2 tope por hora»: el techo de dosis que no depende del sensor; de fábrica 120 s, ajustable de 1 a 3600 s
+1. **Primero el sensor.** En Más → Equipos, el Clima aparece como **Nuevo**, con su CO₂ como una señal más, por
+   ejemplo `cp-clima-…/scd4x_62/co2`. Tocá **Registrar las 3 marcadas** (temperatura, humedad y CO₂). Sin un sensor de
+   CO₂ en la sala, el master no deja asignar la válvula.
+2. En la Potencia, tocá **Dar de alta**. Después, en su tarjeta, **Configurar salidas**: en la Salida 7 (CH7) elegí en
+   **Función** «Válvula de CO₂», tocá **Revisar y guardar** y después **Guardar salidas**.
+3. En Control → Ambiente, **Agregar ambiente**: **Mira** CO₂, el **Objetivo** (el CO₂ usa sólo el de día), la **Banda
+   total**, la **Fuente de medición** (el punto del sensor) y una salida con **Función** «Válvula de CO₂». En
+   **Avanzado**: Pulso mínimo s, Pulso máximo s y Espera de mezcla s
+   ([SISTEMA §5.4](../docs/SISTEMA.md#54-controladores-de-clima-y-co₂)). Dejá prendido el interruptor de la tarjeta
+   (**Habilitar ambiente**) y tocá **Guardar cambios**.
+4. En Más → Equipos, en la tarjeta de la Potencia › **Editar equipo** › **Avanzado**, «CO2 tope por hora»: el techo de dosis que no depende del sensor; de fábrica 120 s, ajustable de 1 a 3600 s
    ([15](../aprender/15-garrafa-regulador-caudal.md)).
 
 ## 6. Comprobar que anda
 
-Con la llave de la garrafa **cerrada**, seguí las pruebas de la alarma de la puesta en marcha: con la alarma disparada o
-desenchufada la válvula no abre, y con la alarma sana, sí
-([PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.md)). Recién después abrí la llave y mirá un ciclo: pulso, espera de mezcla y
-la lectura que sube.
+Antes de la garrafa, con la válvula cableada y **sin gas**, las tres pruebas de la alarma
+([PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.md)). En Estado, prendé a mano la válvula (ON: te pide cuántos segundos, dejá 60 y tocá **OK**; el nodo la corta sola a los 30 s) y medí con el tester en
+los bornes de la válvula:
+
+- Alarma enchufada y tranquila: hay tensión y la válvula abre. Si no abre, la prueba no vale.
+- Alarma disparada, con su botón de prueba: sin tensión, no abre.
+- Alarma desenchufada: sin tensión, no abre.
+
+Si alguna no da lo que dice, la garrafa queda desconectada. Recién después conectá la garrafa, abrí la llave y mirá un
+ciclo: pulso, espera de mezcla y la lectura que sube.
 
 ## 7. Si no anda
 

@@ -6,21 +6,31 @@ Installation: ______________________ Date: ____ / ____ / ______ By: ____________
 
 Summary of [PUESTA-EN-MARCHA.md](../docs/PUESTA-EN-MARCHA.en.md): the how-to is there, step by step. **If a step does not give what its "Pass if" column says, stop there** and go on to [12 · Diagnose](../aprender/12-diagnosticar.en.md). ⚡ Step 1 runs **without 220 V** through 1.7. The gas cylinder stays disconnected until 1.8.
 
+**Which sheets apply to you:**
+
+- **Climate sensor only** (with or without Telegram): 0, 2, 3 and 4. Skip 1.
+- **Power node with a WROOM devkit and relay modules:** all of them.
+- **Waveshare Power node (ESP32-S3-ETH-8DI-8RO), the recommended one:** sheet 1 is written for the WROOM. Skip 1.0,
+  1.0b and 1.1 (it has no modules and is flashed from the browser) and, in the rest, its channels are different: the
+  ones in [PINOUT › Waveshare boards](../Nodos/Potencia/PINOUT.en.md#waveshare-boards). 1.8 applies the same.
+- The `secrets.yaml`, COM port and `bringup.ps1` rows are only for those who flash with ESPHome
+  ([No browser](instalar.en.md#no-browser-flashing-with-esphome)).
+
 ## 0. Before you start
 
 | ☐ | Step | Pass if |
 |---|---|---|
 | ☐ | Master web page | opens `http://<master-ip>:8080` from the PC and from the phone |
 | ☐ | The PC's fixed IP reserved in the router | IP: ____________________ |
-| ☐ | `recipes/secrets.yaml` complete (2.4 GHz WiFi) | `flash.ps1` does not print «sigue con un valor de ejemplo» (still has an example value) |
-| ☐ | COM port noted for each board | COM: ______ ______ ______ ______ |
+| ☐ | ESPHome only: `recipes/secrets.yaml` complete (2.4 GHz WiFi) | `flash.ps1` does not print «sigue con un valor de ejemplo» (still has an example value) |
+| ☐ | ESPHome only: COM port noted for each board | COM: ______ ______ ______ ______ |
 
 ## 1. Power node bench, no loads
 
 | ☐ | Step | Pass if |
 |---|---|---|
 | ☐ | 1.0 Modules assembled, ESP32 without power | JD-VCC jumper **removed**, VCC at 3.3 V, JD-VCC at 5 V |
-| ☐ | 1.0b Polarity (IN to GND) | the channel closes COM–NA. Trigger: ☐ low ☐ high (`reles_invertidos: "false"`) |
+| ☐ | 1.0b Polarity (IN to GND) | the channel closes COM–NA (NA: normally open; the board says NO). Trigger: ☐ low ☐ high (`reles_invertidos: "false"`) |
 | ☐ | 1.1 Flash | the log shows the IP: ____________________ |
 | ☐ | 1.2 Cold start | CH1-CH4 come back one at a time; CH5-CH7 and CH9-CH12 open; CH8 COM–NC opens at boot |
 | ☐ | 1.3 Reboot by OTA | the CH1 beep stops and CH1-CH4 come back one at a time |
@@ -55,20 +65,23 @@ Summary of [PUESTA-EN-MARCHA.md](../docs/PUESTA-EN-MARCHA.en.md): the how-to is 
 | ☐ | Climate sensor 3 | ____________ | same |
 | ☐ | Irrigation | ____________ | Pump and the zones you wired; with floats, «Flotantes instalados» (Floats installed) ticked in Devices |
 | ☐ | CO₂ | ____________ | CO₂ in ppm; the value shows on the Climate sensor |
-| ☐ | `bringup.ps1 -Nodo <IP>` on each one | | none left in «New» |
+| ☐ | ESPHome only: `bringup.ps1 -Nodo <IP>` on each one | | none left in «New» |
 
 ## 3. Adding in Devices
 
 | ☐ | Step | Pass if |
 |---|---|---|
 | ☐ | Each node added, with name and role | no card in **Nuevo** |
-| ☐ | Each CH with a lamp set to **Lamp** (Devices → Power node → Configure outputs), **before the first reboot with lamps** | after Save, the Light block says «Lamps:» with those CH |
+| ☐ | Each CH with a lamp in the **Lamps** section (Devices → Power node → Configure outputs → Light), **before the first reboot** with lamps | after Save, the section says «Lamps · N outputs» and lists them |
 | ☐ | «Luces dim» with the «Dimmable» tick | it comes ticked: confirm it |
 
 ## 4. First checks, from the phone
 
 | ☐ | Case | Pass if |
 |---|---|---|
+| ☐ | Factory password changed (More → System → Settings → Access) | the web asks for the new password |
+| ☐ | Telegram (if you use it) | the test alert reached the phone |
+| ☐ | Phases: the light schedule is yours (More → Crop → Phases) | not the example one: the factory values are examples |
 | ☐ | «Zona max abierta» (max zone open) set before the first irrigation run | it is no longer 0 |
 | ☐ | Each goal you built: the «Check that it works» of its walkthrough ([see temperature and humidity](recorrido-clima-y-avisos.en.md#6-check-that-it-works), [humidity](recorrido-humedad.en.md#6-check-that-it-works), [temperature](recorrido-temperatura.en.md#6-check-that-it-works), [irrigation](recorrido-riego.en.md#6-check-that-it-works), [CO₂](recorrido-co2.en.md#6-check-that-it-works) and [lights](recorrido-luces.en.md#6-check-that-it-works)) | what each walkthrough says |
 | ☐ | Manual command to Lamps | turns on and off; you can see who sent it and when it expires |

@@ -8,14 +8,15 @@ If you have never wired 220 V, a licensed electrician does that part of the Powe
 
 ## 1. Before you call them
 
-- **Low voltage, assembled and tested.** The ESP32, the relay modules and the low-voltage board pass their bench test with no loads: [Building the control panel](armar-el-tablero.en.md), stages 1 to 5, and [Assembling the irrigation node](armar-el-riego.en.md), stages 1 to 4. The electrician connects 220 V to something that already works.
-- **A list of the loads.** For each one: the channel, the name it has in **Devices**, the contact (NO or NC), whether it is 220 V or DC, and the power on its label. For example, «CH6 · Salida 6 · dehumidifier · NO · 220 V · 500 W».
+- **Low voltage, assembled and tested.** The ESP32, the relay modules and the low-voltage board pass their bench test with no loads: [Building the control panel](armar-el-tablero.en.md), stages 1 to 5, and [Assembling the irrigation node](armar-el-riego.en.md), stages 1 to 3. The electrician connects 220 V to something that already works.
+- **What you don't ask for:** adding it in Devices, the DIM, the light leak rules and the check before the gas cylinder ([Building the control panel, stage 6](armar-el-tablero.en.md#stage-6--220-v-last-with-the-breakers-down)), nor adding the irrigation node and its first watering (irrigation stage 5). You do those.
+- **A list of the loads.** For each one: the channel, the name it has in **Devices**, the contact (NO, normally open, marked NO on the board; or NC), whether it is 220 V or DC, and the power on its label. For example, «CH6 · Salida 6 · dehumidifier · NO · 220 V · 500 W».
 
 ## 2. What you ask for
 
 **For the whole room:**
 
-- **A circuit for the room,** coming from the house's electrical panel, with its circuit breaker and a 30 mA residual-current device ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)). The cable and the breaker must handle everything together: with the DIM open, the 4 lamps at 100 % draw about 18 A, plus the dehumidifier and the air conditioner (HARDWARE §5).
+- **A circuit for the room,** coming from the house's electrical panel, with its circuit breaker and a 30 mA residual-current device ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)). The cable and the breaker must handle everything together: with the DIM open, the lamps run at 100 %. Add up the current on your lamps' labels (in the reference installation, about 18 A for the 4), plus the dehumidifier and the air conditioner (HARDWARE §5).
 - **Earth wired to each load,** and to every metal part of the boxes.
 
 **In the Power node's box** ([Building the control panel, stage 6](armar-el-tablero.en.md#stage-6--220-v-last-with-the-breakers-down)):

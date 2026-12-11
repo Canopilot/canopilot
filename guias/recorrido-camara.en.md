@@ -34,19 +34,28 @@ The Camera has no `cp_node`: the master requests photos over WiFi.
 
 ## 3. Try it before buying
 
-In the [site simulator](../web/index.html), open More → Operate → Camera. Add a simulated camera and tap **Take photo**:
-the card shows the photo. Also choose photos per day and save to see the schedule.
+The [site simulator](../web/index.html) has no cameras: this recipe is tried on your real master, with the Camera
+plugged in (§6).
 
 ## 4. Build it
 
 - The board, power supply, height and adding it to the master: [Building the Camera](armar-la-camara.en.md).
+- The Camera is not flashed from the browser: it goes with ESPHome ([No browser](instalar.en.md#no-browser-flashing-with-esphome)).
 - To frame the room, see [Where each sensor goes › Camera](donde-va-cada-sensor.en.md#camera).
 
 ## 5. Set it up on the master
 
-In More → Operate → Camera → **Add camera**, enter a name, the node's IP and port 8080. The endpoint must return a JPEG from `GET http://<IP>:<port>/`: an administration page, video stream or RTSP endpoint will not work. The current transport uses HTTP; HTTPS and custom paths are not supported. Pasting a URL supplies its host and port.
+1. In More → Operate → Camera → **Add camera**, type the **Name** and, in **IP or network name**, your Camera's IP
+   followed by `:8080`. Without a port, it uses 8080.
+2. Tap **Add camera**: before saving, it checks that this address returns a JPEG photo over HTTP. If it times out or it
+   is not JPEG, correct the address and tap it again. A settings page, a video or RTSP will not work; if you paste a
+   URL, only the IP and the port are used.
+3. To choose how many photos it takes on its own per day, open **Configure** on the card, change **Photos per day
+   (0-48)** (4 from the factory) and tap **Save**. Scheduled photos are taken during daylight hours and show up in the
+   gallery.
 
-**Add camera** tests the endpoint before saving. Wait for the JPEG check: if it times out or the format is incompatible, correct the address and retry; a failed test does not add a card. Then choose how many photos a day you want, up to 48. **Take photo** requests and shows a live photo; scheduled photos appear in the gallery.
+«Live» is a photo that refreshes every few seconds (**Live interval**, in **Configure**), not video. **Take photo**
+requests a photo and saves it.
 
 ## 6. Check that it works
 

@@ -5,6 +5,8 @@
 Con inyección de CO₂ y gente entrando a la sala, **es obligatoria**. Si no la tenés armada y probada, la garrafa
 queda desconectada ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md)).
 
+**Antes de empezar:** [00 · Seguridad](../aprender/00-seguridad.md) y [04 · Multímetro](../aprender/04-multimetro.md).
+
 ## Por qué no alcanza con Canopilot
 
 - **La válvula puede quedar trabada abierta.** Es normal cerrada, pero el software no la puede cerrar: sólo avisa que
@@ -39,11 +41,20 @@ niveles en 5000 ppm y en 3 %.
 
 Ninguno se probó con Canopilot, y no todos se consiguen en Argentina: son ejemplos de lo que cumple.
 
+**Hoy ningún modelo está confirmado.** El Ax60+ vale sólo si Analox confirma por escrito que su relé es fail-safe
+(normalmente energizado); el RAD-0102-6 no vale; el Aerosphere es otro sistema.
+
 | Modelo | Contacto | ¿Cumple el 3? | A tener en cuenta |
 |---|---|---|---|
 | **Analox Ax60+** ([producto](https://analoxgroup.com/product/ax60/)) | 2 relés SPDT en la central. El manual de usuario dice **30 V DC, 1 A**; la hoja de datos, **250 V AC / 30 V DC, 3 A** ([manual P0159-800](https://www.keison.co.uk/products/analox/AX60+Manual.pdf), [hoja](https://www.rockallsafety.co.uk/wp-content/uploads/2018/08/Ax60Datasheet.pdf)). No coinciden: tomá el más bajo, 30 V DC y 1 A. | **Sólo si el relé está en fail-safe.** Confirmalo con el [manual de servicio](https://www.safelincs.co.uk/templates_safelincs/files/datasheets/5421_Ax60+%20Service%20Manual.pdf) o con Analox antes de comprar, y probalo como dice abajo. | El manual pide que lo conectado a los relés tenga aislación doble o reforzada respecto de la red. Con 30 V DC y 1 A, una válvula de 220 V no va directo: hace falta una válvula de baja tensión. Hasta 80 m³ por sensor, a 30,5-45,7 cm del piso ([manual](https://www.keison.co.uk/products/analox/AX60+Manual.pdf)). |
 | **CO2Meter RAD-0102-6-HS2** ([producto](https://www.co2meter.com/products/co2-storage-safety-alarm)) | 3 relés SPDT de contacto seco, < 2 A a 30 V DC o 250 V AC ([producto](https://www.co2meter.com/products/co2-storage-safety-alarm)) | **No.** Los relés se activan cuando el CO₂ pasa el nivel ([manual](https://cdn.shopify.com/s/files/1/0019/5952/files/MAN-RAD-0102-6-Remote-CO2-Storage-Safety-3-Alarm-CO2Meter-Rev03.08.pdf)). Desenchufada, el contacto queda como en reposo. | No corta la válvula: no sirve acá. Niveles de fábrica: 5000 ppm promedio, 5000 ppm y 3 %. Se enclava al pasar el nivel alto y hay que resetearla. El sensor va a 12" (30 cm) del piso ([manual](https://cdn.shopify.com/s/files/1/0019/5952/files/MAN-RAD-0102-6-Remote-CO2-Storage-Safety-3-Alarm-CO2Meter-Rev03.08.pdf)). |
 | **Aerosphere** (monitor con su válvula de corte) ([válvula](https://aerospheremonitoring.com/products/aerosphere-supply-line-shut-off-solenoid)) | No da un contacto: maneja su propia válvula normal cerrada, que va a la salida del regulador. | **Cumple de otra forma.** La válvula está abierta sólo con el monitor alimentado y sin alarma ([instrucciones](https://cdn.shopify.com/s/files/1/0918/6462/9543/files/Aerosphere_CO2_Supply_Line_Shut_Off_Solenoid_Install_Instructions.pdf)). | Es una **segunda válvula** en la línea de gas, no un contacto en serie con CH7. Además cubre la válvula de Canopilot trabada abierta. Va con un monitor de la misma marca: confirmá cuál con el vendedor. |
+
+**Con una alarma de 30 V DC, la válvula tiene que ser de baja tensión.** En ese caso no uses CH7, que queda entre dos
+canales de 220 V: elegí un canal con el vecino sin cablear, por ejemplo CH12 con CH11 libre, ponele a esa salida
+«Válvula de CO₂» en **Más → Equipos** y rotulá ese borne
+([Armar el tablero › Distribución](armar-el-tablero.md#2-distribución-en-la-caja),
+[HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)). Donde abajo dice CH7, va ese canal.
 
 ## Cómo se cablea
 
@@ -76,6 +87,12 @@ Si no encontrás un par que haga las tres cosas, el relé no está en fail-safe:
 Antes de la garrafa, con la válvula cableada y **sin gas**: las tres pruebas de
 [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md). Con la alarma tranquila, la válvula abre; disparada, no abre;
 desenchufada, no abre. Si alguna no da, la garrafa queda desconectada.
+
+- **Cómo mandar ON sin el master:** en la web de la Potencia, `http://<IP>/`, prendé **Valvula CO2**: se apaga sola a
+  los 30 s ([PUESTA §1.5](../docs/PUESTA-EN-MARCHA.md)).
+- **Cómo saber si abre:** se oye el clic del solenoide. Si la válvula es de 220 V y hay que medir en sus bornes, esa
+  medida la hace el electricista.
+- Repetí la primera con la alarma tranquila al final, para confirmar que vuelve a abrir.
 
 Mantenimiento, calibración y cada cuánto probarla: lo que pida el fabricante de tu alarma. Las tres pruebas de
 arriba se repiten cada vez que tocás ese cableado.

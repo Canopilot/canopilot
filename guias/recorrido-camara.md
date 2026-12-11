@@ -34,19 +34,27 @@ La cámara no lleva `cp_node`: el master le pide las fotos por WiFi.
 
 ## 3. Probalo antes de comprar
 
-En el [simulador del sitio](../web/index.html), abrí Más → Operar → Cámara. Agregá una cámara simulada y tocá **Sacar foto**:
-la tarjeta muestra la foto; elegí también fotos por día y guardá para ver cómo queda la programación.
+El [simulador del sitio](../web/index.html) no tiene cámaras: esta receta se prueba en tu master real, con la Cámara
+enchufada (§6).
 
 ## 4. Armarlo
 
 - La placa, la fuente, la altura y el alta en el master: [Armar la Cámara](armar-la-camara.md).
+- La Cámara no se graba desde el navegador: va con ESPHome ([Sin navegador](instalar.md#sin-navegador-grabar-con-esphome)).
 - Para encuadrar la sala, mirá [Dónde va cada sensor › Cámara](donde-va-cada-sensor.md#cámara).
 
 ## 5. Configurarlo en el master
 
-En Más → Operar → Cámara → **Agregar cámara**, poné un nombre, la IP del nodo y el puerto 8080. El endpoint debe entregar un JPEG con `GET http://<IP>:<puerto>/`: no sirve una página de administración, un stream de video ni RTSP. El transporte actual usa HTTP; no admite HTTPS ni rutas personalizadas. Si pegás una URL, se toman el host y el puerto.
+1. En Más → Operar → Cámara → **Agregar cámara**, escribí el **Nombre** y, en **IP o nombre de red**, la IP de tu
+   Cámara seguida de `:8080`. Sin puerto, usa 8080.
+2. Tocá **Agregar cámara**: antes de guardar, prueba que esa dirección entregue una foto JPEG por HTTP. Si vence el
+   plazo o no es JPEG, corregí la dirección y volvé a tocarlo. Una página de ajustes, un video o RTSP no sirven; si
+   pegás una URL, se usan sólo la IP y el puerto.
+3. Para elegir cuántas fotos saca sola por día, abrí **Configurar** en la tarjeta, cambiá **Fotos por día (0-48)**
+   (de fábrica 4) y tocá **Guardar**. Las programadas se toman durante las horas de luz y aparecen en la galería.
 
-**Agregar cámara** prueba el endpoint antes de guardar. Esperá la comprobación del JPEG: si vence el plazo o el formato no sirve, corregí la dirección y reintentá; no se incorpora una ficha por una prueba fallida. Después elegí cuántas fotos por día querés, hasta 48. **Sacar foto** pide y muestra una foto en vivo; las programadas aparecen en la galería.
+«En vivo» es una foto que se renueva cada tantos segundos (**Intervalo en vivo**, en **Configurar**), no video.
+**Sacar foto** pide una foto y la guarda.
 
 ## 6. Comprobar que anda
 

@@ -13,8 +13,11 @@ rotulada y el diferencial probado.
 
 - **La baja tensión, armada y probada.** El ESP32, los módulos de relés y la placa de baja tensión pasan su banco sin
   cargas: [Armar el tablero](armar-el-tablero.md), etapas 1 a 5, y [Armar el nodo de riego](armar-el-riego.md), etapas
-  1 a 4. El electricista conecta 220 V a algo que ya anda.
-- **Una lista de las cargas.** Por cada una: el canal, el nombre que tiene en Equipos, el contacto (NA o NC), si es de
+  1 a 3. El electricista conecta 220 V a algo que ya anda.
+- **Lo que no le pedís:** el alta en Equipos, el dim, las reglas de fuga de luz y la prueba antes de la garrafa
+  ([Armar el tablero, etapa 6](armar-el-tablero.md#etapa-6--220-v-al-final-con-las-térmicas-bajas)), ni el alta y el
+  primer riego (etapa 5 del riego). Eso lo hacés vos.
+- **Una lista de las cargas.** Por cada una: el canal, el nombre que tiene en Equipos, el contacto (NA, normal abierto, en la placa dice NO; o NC), si es de
   220 V o de continua, y la potencia que dice su etiqueta. Por ejemplo, «CH6 · Salida 6 · deshumidificador · NA ·
   220 V · 500 W».
 
@@ -24,8 +27,8 @@ rotulada y el diferencial probado.
 
 - **Un circuito para la sala**, que salga del tablero eléctrico de la casa con su térmica y un diferencial de 30 mA
   ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)). Que el cable y la térmica banquen
-  todo junto: con el DIM abierto, las 4 lámparas al 100 % son unos 18 A, más el deshumidificador y el aire (HARDWARE
-  §5).
+  todo junto: con el DIM abierto, las lámparas van al 100 %. Sumá la corriente de las etiquetas de las tuyas (en la
+  instalación de referencia, unos 18 A las 4), más el deshumidificador y el aire (HARDWARE §5).
 - **La tierra hasta cada carga** y hasta cada parte metálica de las cajas.
 
 **En la caja de la Potencia** ([Armar el tablero, etapa 6](armar-el-tablero.md#etapa-6--220-v-al-final-con-las-térmicas-bajas)):

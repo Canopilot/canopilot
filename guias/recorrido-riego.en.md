@@ -29,7 +29,8 @@ The rest of the node's materials is in its [PINOUT › Materials](../Nodos/Riego
 | 1 | Central 5 V, 5 A power supply, adjustable to 5.1-5.2 V | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | Two-conductor copper cable of 1 mm² up to the central 5 V power supply | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | 1000 µF capacitor at the node's input | [Power supplies](que-comprar.en.md#power-supplies) |
-| 1 per load | A fuse before its relay's COM; with a DC load, also a diode in parallel | [PINOUT › Materials](../Nodos/Riego/PINOUT.en.md#materials) |
+| 1 per load | A fuse before its relay's COM; with a DC load, also a diode in parallel with the load, with the band (the cathode) on the + side | [PINOUT › Materials](../Nodos/Riego/PINOUT.en.md#materials) |
+| 1 | If the valves or the pump are DC: a power supply at the voltage on their label, separate from the node's 5 V one and with current to spare for what runs at the same time | The valve's or pump's label |
 | — | Wago 221 type lever connectors to join the power supply wires | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | IP65 box with cable glands for the node, with the 220 V parts the electrician asks for | [Boxes](que-comprar.en.md#boxes), [What to ask the electrician](que-pedirle-al-electricista.en.md) |
 
@@ -61,7 +62,7 @@ In the [site simulator](../web/index.html):
    the pump with **Function** «Pump» and each wired zone with its own, from «Zone 1» onwards. Tap **Review and save**
    and then **Save outputs**.
 2. If you fitted the float switches: in the node's **Edit device** › **Advanced** tick «Flotantes instalados» (Floats installed), and in
-   **Edit device** their three signals go with **Function** «Fault»; tap **Save device**.
+   **Edit device** the three signals that come from the two float switches («Tanque de riego bajo», «Riego trabado por tanque vacío» and «Flotantes incoherentes») go with **Function** «Fault»; tap **Save device**.
 3. In the node's **Edit device** › **Advanced**, set «Zona max abierta» a bit longer than the longest irrigation you program, priming
    included (for example, 120 s if you irrigate 1 min). At 0, the factory value, no zone opens: the Irrigation screen
    warns about it with «raising the maximum, it is 0 s» and the **Change maximum** link

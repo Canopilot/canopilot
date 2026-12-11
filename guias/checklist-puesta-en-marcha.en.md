@@ -9,10 +9,10 @@ Summary of [PUESTA-EN-MARCHA.md](../docs/PUESTA-EN-MARCHA.en.md): the how-to is 
 **Which sheets apply to you:**
 
 - **Climate sensor only** (with or without Telegram): 0, 2, 3 and 4. Skip 1.
-- **Power node with a WROOM devkit and relay modules:** all of them.
-- **Waveshare Power node (ESP32-S3-ETH-8DI-8RO), the recommended one:** sheet 1 is written for the WROOM. Skip 1.0,
-  1.0b and 1.1 (it has no modules and is flashed from the browser) and, in the rest, its channels are different: the
-  ones in [PINOUT › Waveshare boards](../Nodos/Potencia/PINOUT.en.md#waveshare-boards). 1.8 applies the same.
+- **Power node with a WROOM devkit and relay modules:** all of them except 1W and 1R.
+- **Waveshare Power node:** 1W (ESP32-S3-ETH-8DI-8RO, the recommended one) or 1R (ESP32-S3-Relay-6CH) instead of 1.0
+  to 1.5b of sheet 1. Then sheet 1 from 1.6 on, with the channels in
+  [Building the panel §5](armar-el-tablero.en.md#5-with-a-waveshare-board). The others, all of them.
 - The `secrets.yaml`, COM port and `bringup.ps1` rows are only for those who flash with ESPHome
   ([No browser](instalar.en.md#no-browser-flashing-with-esphome)).
 
@@ -25,6 +25,40 @@ Summary of [PUESTA-EN-MARCHA.md](../docs/PUESTA-EN-MARCHA.en.md): the how-to is 
 | ☐ | ESPHome only: `recipes/secrets.yaml` complete (2.4 GHz WiFi) | `flash.ps1` does not print «sigue con un valor de ejemplo» (still has an example value) |
 | ☐ | ESPHome only: COM port noted for each board | COM: ______ ______ ______ ______ |
 
+## 1W. Waveshare 8DI-8RO bench, no loads
+
+The steps, in [Building the panel §5.1](armar-el-tablero.en.md#51-esp32-s3-eth-8di-8ro).
+
+| ☐ | Step | Pass if |
+|---|---|---|
+| ☐ | Flash from the browser | `cp-potencia` shows up in **New**. IP: ____________________ |
+| ☐ | Cold start | CH1-CH7 open; CH8 COM–NC opens at startup |
+| ☐ | Salida 3, 4, 5 and 6 | each channel beeps when on and stops beeping when off; Salida 8, the other way round |
+| ☐ | Valve | «Valvula CO2» ON: CH7 closes and **opens by itself at 30 s** |
+| ☐ | Door, on DI1 | closed = «closed»; open 1-2 cm = «open»; loose spade connector = «open» |
+| ☐ | Adding in Devices (1.6b) and Lámparas | CH1 and, 2 s later, CH2; off, they open together; «Escalonar» stays **ticked** |
+| ☐ | Reboot with Lámparas on | on return, CH1-CH7 open and Lámparas off |
+| ☐ | Reboot with the valve on | CH7 stays open and does not close again by itself |
+
+Then sheet 1 from 1.6 on, without 1.6b, 1.3 or 1.4: they are already in this sheet.
+
+## 1R. Waveshare Relay-6CH bench, no loads
+
+The steps, in [Building the panel §5.2](armar-el-tablero.en.md#52-esp32-s3-relay-6ch).
+
+| ☐ | Step | Pass if |
+|---|---|---|
+| ☐ | Flash from the browser, with the Wi-Fi | `cp-potencia` shows up in **New**. IP: ____________________ |
+| ☐ | Cold start | CH1-CH6 open |
+| ☐ | Salida 3, 4 and 5 | each channel beeps when on and stops beeping when off |
+| ☐ | Valve | «Valvula CO2» ON: CH6 closes and **opens by itself at 30 s** |
+| ☐ | Door, on GPIO4 of H1 | closed = «closed»; open 1-2 cm = «open»; loose spade connector = «open» |
+| ☐ | Adding in Devices (1.6b) and Lámparas | CH1 and, 60 s later, CH2; off, they open together; «Escalonar» stays **ticked** |
+| ☐ | Reboot with Lámparas on | on return, CH1-CH6 open and Lámparas off |
+| ☐ | Reboot with the valve on | CH6 stays open and does not close again by itself |
+
+Then sheet 1 from 1.6 on, without 1.6b, 1.3 or 1.4: they are already in this sheet.
+
 ## 1. Power node bench, no loads
 
 | ☐ | Step | Pass if |
@@ -32,15 +66,15 @@ Summary of [PUESTA-EN-MARCHA.md](../docs/PUESTA-EN-MARCHA.en.md): the how-to is 
 | ☐ | 1.0 Modules assembled, ESP32 without power | JD-VCC jumper **removed**, VCC at 3.3 V, JD-VCC at 5 V |
 | ☐ | 1.0b Polarity (IN to GND) | the channel closes COM–NA (NA: normally open; the board says NO). Trigger: ☐ low ☐ high (`reles_invertidos: "false"`) |
 | ☐ | 1.1 Flash | the log shows the IP: ____________________ |
-| ☐ | 1.2 Cold start | CH1-CH4 come back one at a time; CH5-CH7 and CH9-CH12 open; CH8 COM–NC opens at boot |
-| ☐ | 1.3 Reboot by OTA | the CH1 beep stops and CH1-CH4 come back one at a time |
-| ☐ | 1.4 Staggered start | Lamps open together and come back one at a time; «Escalonar» (stagger) stays **ticked** |
+| ☐ | 1.2 Cold start | CH1-CH7 and CH9-CH12 open (before adding it, Lámparas does not turn on); CH8 COM–NC opens at boot |
 | ☐ | 1.5 Valve | «Valvula CO2» ON: CH7 closes and **opens by itself at 30 s** |
 | ☐ | 1.5 Reboot with the valve on | CH7 stays open and does not close by itself again |
 | ☐ | 1.5 Valve without power, at the regulator | no gas flows |
 | ☐ | 1.5b Door | closed = «cerrada» (closed); open 1-2 cm = «abierta» (open); loose faston = «abierta» (open) |
 | ☐ | 1.6 Dehumidifier, without the board | unplug it while running, plug it back in: it starts by itself |
 | ☐ | 1.6b Adding the Power node in Devices | Status → Outputs lists the outputs with a role |
+| ☐ | 1.3 Reboot by OTA, once added | the CH1 beep stops and CH1-CH4 come back one at a time |
+| ☐ | 1.4 Staggered start, once added | Lamps open together and come back one at a time; «Escalonar» (stagger) stays **ticked** |
 | ☐ | 1.7 Wire up, **breakers off** | the lamps connect without lighting; «Luces dim» (dimmer lights) turns on in 5 s and turns fully off |
 | ☐ | 1.7b Dimming | the lights dim with DIM; with «Luces dim» off, dark |
 | ☐ | 1.7c «Fuga de luz» (light leak) and «Lámparas antes del día» (lamps before daylight) rules | both active under Control › Rules |

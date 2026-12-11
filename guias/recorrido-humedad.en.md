@@ -32,7 +32,7 @@ The dehumidifier keeps the room's humidity at the number you choose, on its own.
 | — | Wago 221 type lever connectors to join the power supply wires | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | IP65 box with cable glands for the Power node, with its RCD, breaker and fuse: the electrician asks for them | [Boxes](que-comprar.en.md#boxes), [What to ask the electrician](que-pedirle-al-electricista.en.md) |
 
-**Optional:** a humidifier on a free output, for example Output 5, so humidity also goes up when it drops
+**Optional:** a humidifier on a free output, for example Output 3, so humidity also goes up when it drops
 ([Climate equipment](que-comprar.en.md#climate-equipment)); a second Climate sensor, to average two points of the room or use
 one as backup ([Climate sensors](que-comprar.en.md#climate-sensors)).
 
@@ -79,7 +79,7 @@ The [site simulator](../web/index.html) already has a humidity climate set up, w
 
 ## 6. Check that it works
 
-With the dehumidifier plugged into the Power node, in Control → Climate lower the target until the current humidity is
+With the dehumidifier connected to its output on the Power node, in Control → Climate lower the target until the current humidity is
 above the value where it starts (the editor's sentence says it), and tap **Save changes**. The dehumidifier turns on and in Status its output says ON. From the factory
 it waits 5 min off before turning on ([Power node › What each output does](../Nodos/Potencia/README.en.md#configurable-outputs)).
 Put your target back.
@@ -89,7 +89,7 @@ Put your target back.
 - **The climate says «No sensor reading: not regulating».** The Climate sensor is not reaching the master: check in Status that
   its humidity shows a few seconds «ago» ([13 · The master's web app](../aprender/13-web-del-master.en.md)).
 - **The output says ON and the dehumidifier does not start.** It may not start again on its own, or it may be in its own
-  off mode ([Gas, irrigation and door](que-comprar.en.md#gas-irrigation-and-door)).
+  off mode ([Dehumidifier](que-comprar.en.md#dehumidifier)).
 
 ## Keep reading
 

@@ -372,8 +372,8 @@ Tests: `test/test_zigbee.cpp`, mini broker + plug/power, temperature/RH and soil
   - **With estimated time after a restart:** listed light and irrigation outputs follow the profile.
     Without even an estimate, they stay off. In both cases CO₂ outputs stay closed and outputs of
     type `otra` replay their average duty cycle.
-  - **Power node:** both boards keep the Lamps group outside the profile and can restore it to ON
-    at boot. The dimmer on the classic Power node participates in the profile as a light output.
+  - **Power node:** both boards keep the Lamps group outside the profile and do not restore it to ON
+    at boot: it starts off. The dimmer on the classic Power node participates in the profile as a light output.
   - **Heartbeat returns:** it leaves fallback and the master reasserts its own state.
 - **Scope v1:** on/off outputs only. Dim, IR and numbers **are not replayed**: they stay at their last
   state.
@@ -385,24 +385,28 @@ Tests: `test/test_zigbee.cpp`, mini broker + plug/power, temperature/RH and soil
 | `recipes/master.yaml` | `cp_master`, `psram`, `web_server_base` |
 | `Nodos/<Nodo>/<nodo>.yaml` | `cp_node` plus each node's own components (see its README) |
 
-**Power node: two boards.** The reference one is an ESP32 WROOM with an 8-relay module and a 4-relay one
+**Power node: three boards.** The reference one is an ESP32 WROOM with an 8-relay module and a 4-relay one
 (`Nodos/Potencia/potencia.yaml`; channels in its README). The `potencia-s3.yaml` variant is for a Waveshare
 ESP32-S3-ETH-8DI-8RO: 10 A relays with NO/NC via a TCA9554 at 0x20 (I2C SDA 42, SCL 41), W5500 Ethernet,
 8 isolated inputs on GPIO4-11 and RS485 on 17/18. Differences from the WROOM:
-- without an expander there is no hot start: an OTA or a reboot releases the relays and the lamps come back
-  staggered (at night it goes unnoticed, because `DIM` is already dark);
+- without an expander there is no hot start: an OTA or a reboot releases the relays for a few seconds. On both boards
+  the lamps turn off on purpose at every boot (they never restore an ON) and come back staggered when the master asks
+  for them;
 - the polarity of the relay module is a substitution, and it must be tested on the bench before wiring.
 
-Channel numbering of the S3 variant (the WROOM uses lamps on CH1-CH4 and exhaust on CH5):
+`potencia-s3-6ch.yaml` is for the Waveshare ESP32-S3-Relay-6CH: 6 relays on direct GPIO, WiFi, the valve on CH6
+(there is no CH7), all NO from the factory, and the door (GPIO4) and the dim (GPIO5) on its H1 header.
 
-| Channel | Use | Contact | No power |
+Channel numbering of the S3 variant, the 8DI-8RO in `potencia-s3.yaml` (the WROOM uses lamps on CH1-CH4 and exhaust on CH5). Every channel is a `cp-salida`
+and the master assigns the role:
+
+| Channel | Factory use | Contact | No power |
 |---|---|---|---|
-| CH1-CH2 | one lamp per channel | NO, coil energized in operation | lamps off |
+| CH1-CH2 | **Lámparas**, one lamp per channel | NO, coil energized in operation | lamps off |
 | CH3-CH4 | free; more lamps, if ticked in **Lámparas** | NO | off |
-| CH5 | short of the drivers' `DIM` | NC | `DIM` shorted: dark |
-| CH6 | dehumidifier (`cp-salida`, 180 s minimum) | NO | off |
-| CH7 | CO₂ valve | NO | closed (NC valve) |
-| CH8 | ventilation, role `ventilador` | NC | fans running |
+| CH5-CH6 | free | NO | off |
+| CH7 | CO₂ valve (**Puerto de la válvula CO2** accepts any channel) | NO | closed (NC valve) |
+| CH8 | free | NC | the load stays connected |
 
 - **Lights:** day and night go through the drivers' `DIM`; the ones in the reference installation (MOSO) switch off at
   0.4-0.7 V. On the WROOM the level is set by a PWM on the same `DIM` through an open-collector NPN ("Luces dim" (lights dim);
@@ -410,18 +414,18 @@ Channel numbering of the S3 variant (the WROOM uses lamps on CH1-CH4 and exhaust
   A light leak at night is cut by the master with two factory-enabled rules on the lamp channels
   (PUESTA-EN-MARCHA 1.7c). Without their confirmed devices they wait silently; each enters the engine once its
   outputs and, if used, its sensor exist. User-saved rules keep reference validation.
-  The S3 has no intermediate dimming.
-- **Startup:** `DIM` dark, lamps staggered with "Espera entre lámparas" (Wait between lamps) (factory default 60 s) and, if it is
+  On the Waveshare boards, «Luces dim» is the same PWM: on GPIO1 on the 8DI-8RO and on GPIO5 on the Relay-6CH.
+- **Startup:** `DIM` dark, lamps staggered with "Espera entre lámparas" (Wait between lamps) (factory default 60 s; 2 s on the 8DI-8RO) and, if it is
   daytime, the `DIM` opens.
 - **Configurable staggering:** the node exposes "Escalonar lámparas" (stagger lamps) (yes/no, factory default yes) and "Espera entre
-  lámparas" (0.5-120 s, factory default 60 s), without saving to flash: on reboot they return to factory values. It applies
+  lámparas" (0.5-120 s, factory default 60 s), saved to flash: they survive a reboot. It applies
   at each step from off to on, not only at startup. If unticked, they all turn on together. In the web they go in
   the Advanced section of the Power node (Devices).
 - **Pitfall (ESPHome 2026.8.2, `pca9554.cpp` `setup()`):** every boot sets the expander as input with output
   0, so on the S3 an OTA or a reboot cuts the lamps. `components/pca9554_caliente` is a copy that, on
   hot start (CONFIG_REG ≠ 0xFF), adopts OUTPUT and CONFIG instead of writing 0. On cold start the TCA9554
-  starts with output at 0xFF. The lamps' `restore_mode` goes along: on cold start, off and staggered; on
-  hot start, untouched.
+  starts with output at 0xFF. That does not keep the lamps: `cp_relay` preloads OFF in its setup and boot runs
+  `lamparas.turn_off()`, on cold and on hot start; they stay off and come back staggered when the master asks for them.
 - **CO₂:** the sensor and the buzzer go in the Climate node; the valve is the CH7 relay of the Power node. The Power node only turns the valve on or off, with an
   opening cap in the node in case the master drops with the valve open.
 - **S3 RS485 (GPIO17/18):** free. A PZEM-016 meter (the Modbus version of the PZEM-004T) and a 0-10 V output module over Modbus would go there. The 8 DIs are opto-isolated inputs (yes/no only): they are not useful for UART

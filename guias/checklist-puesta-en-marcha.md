@@ -11,10 +11,10 @@ que dice «Bien si», pará ahí** y seguí con [12 · Diagnosticar](../aprender
 **Qué hojas te tocan:**
 
 - **Sólo Clima** (con o sin Telegram): la 0, la 2, la 3 y la 4. Salteá la 1.
-- **Potencia con devkit WROOM y módulos de relés:** todas.
-- **Potencia Waveshare (ESP32-S3-ETH-8DI-8RO), la recomendada:** la hoja 1 está escrita para la WROOM. Salteá 1.0,
-  1.0b y 1.1 (no lleva módulos y se graba desde el navegador) y, en el resto, sus canales son otros: los del
-  [PINOUT › Placas Waveshare](../Nodos/Potencia/PINOUT.md#placas-waveshare). La 1.8 vale igual.
+- **Potencia con devkit WROOM y módulos de relés:** todas menos la 1W y la 1R.
+- **Potencia Waveshare:** la 1W (ESP32-S3-ETH-8DI-8RO, la recomendada) o la 1R (ESP32-S3-Relay-6CH) en lugar del
+  1.0 al 1.5b de la hoja 1. Después, la hoja 1 desde el 1.6, con los canales de
+  [Armar el tablero §5](armar-el-tablero.md#5-con-una-placa-waveshare). Las demás, todas.
 - Los renglones de `secrets.yaml`, puerto COM y `bringup.ps1` son sólo para quien graba con ESPHome
   ([Sin navegador](instalar.md#sin-navegador-grabar-con-esphome)).
 
@@ -27,6 +27,40 @@ que dice «Bien si», pará ahí** y seguí con [12 · Diagnosticar](../aprender
 | ☐ | Sólo con ESPHome: `recipes/secrets.yaml` completo (WiFi de 2,4 GHz) | `flash.ps1` no dice «sigue con un valor de ejemplo» |
 | ☐ | Sólo con ESPHome: puerto COM de cada placa anotado | COM: ______ ______ ______ ______ |
 
+## 1W. Banco de la Waveshare 8DI-8RO, sin cargas
+
+Los pasos, en [Armar el tablero §5.1](armar-el-tablero.md#51-esp32-s3-eth-8di-8ro).
+
+| ☐ | Paso | Bien si |
+|---|---|---|
+| ☐ | Grabar desde el navegador | aparece `cp-potencia` en **Nuevo**. IP: ____________________ |
+| ☐ | Arranque en frío | CH1-CH7 abiertos; CH8 COM–NC abre al arrancar |
+| ☐ | Salida 3, 4, 5 y 6 | cada canal pita al prender y deja de pitar al apagar; Salida 8, al revés |
+| ☐ | Válvula | «Valvula CO2» ON: CH7 cierra y **abre sola a los 30 s** |
+| ☐ | Puerta, en DI1 | cerrada = «cerrada»; abierta 1-2 cm = «abierta»; faston suelto = «abierta» |
+| ☐ | Alta en Equipos (1.6b) y Lámparas | CH1 y, 2 s después, CH2; apagada, abren juntas; «Escalonar» queda **tildado** |
+| ☐ | Reinicio con Lámparas prendida | al volver, CH1-CH7 abiertos y Lámparas apagada |
+| ☐ | Reinicio con la válvula prendida | CH7 queda abierta y no vuelve a cerrar sola |
+
+Después, la hoja 1 desde el 1.6, sin el 1.6b, el 1.3 ni el 1.4: ya están en esta hoja.
+
+## 1R. Banco de la Waveshare Relay-6CH, sin cargas
+
+Los pasos, en [Armar el tablero §5.2](armar-el-tablero.md#52-esp32-s3-relay-6ch).
+
+| ☐ | Paso | Bien si |
+|---|---|---|
+| ☐ | Grabar desde el navegador, con la WiFi | aparece `cp-potencia` en **Nuevo**. IP: ____________________ |
+| ☐ | Arranque en frío | CH1-CH6 abiertos |
+| ☐ | Salida 3, 4 y 5 | cada canal pita al prender y deja de pitar al apagar |
+| ☐ | Válvula | «Valvula CO2» ON: CH6 cierra y **abre sola a los 30 s** |
+| ☐ | Puerta, en GPIO4 de H1 | cerrada = «cerrada»; abierta 1-2 cm = «abierta»; faston suelto = «abierta» |
+| ☐ | Alta en Equipos (1.6b) y Lámparas | CH1 y, 60 s después, CH2; apagada, abren juntas; «Escalonar» queda **tildado** |
+| ☐ | Reinicio con Lámparas prendida | al volver, CH1-CH6 abiertos y Lámparas apagada |
+| ☐ | Reinicio con la válvula prendida | CH6 queda abierta y no vuelve a cerrar sola |
+
+Después, la hoja 1 desde el 1.6, sin el 1.6b, el 1.3 ni el 1.4: ya están en esta hoja.
+
 ## 1. Banco de la Potencia, sin cargas
 
 | ☐ | Paso | Bien si |
@@ -34,15 +68,15 @@ que dice «Bien si», pará ahí** y seguí con [12 · Diagnosticar](../aprender
 | ☐ | 1.0 Módulos armados, ESP32 sin energía | jumper JD-VCC **sacado**, VCC a 3,3 V, JD-VCC a 5 V |
 | ☐ | 1.0b Polaridad (IN a GND) | el canal cierra COM–NA (NA: normal abierto; en la placa dice NO). Disparo: ☐ bajo ☐ alto (`reles_invertidos: "false"`) |
 | ☐ | 1.1 Grabar | el log muestra la IP: ____________________ |
-| ☐ | 1.2 Arranque en frío | CH1-CH4 vuelven de a una; CH5-CH7 y CH9-CH12 abiertos; CH8 COM–NC abre al arrancar |
-| ☐ | 1.3 Reinicio por OTA | el pitido de CH1 se corta y CH1-CH4 vuelven de a una |
-| ☐ | 1.4 Escalonado | Lámparas abren juntas y vuelven de a una; «Escalonar» queda **tildado** |
+| ☐ | 1.2 Arranque en frío | CH1-CH7 y CH9-CH12 abiertos (antes del alta, Lámparas no prende); CH8 COM–NC abre al arrancar |
 | ☐ | 1.5 Válvula | «Valvula CO2» ON: CH7 cierra y **abre sola a los 30 s** |
 | ☐ | 1.5 Reinicio con la válvula prendida | CH7 queda abierta y no vuelve a cerrar sola |
 | ☐ | 1.5 Válvula sin energía, en el regulador | no pasa gas |
 | ☐ | 1.5b Puerta | cerrada = «cerrada»; abierta 1-2 cm = «abierta»; faston suelto = «abierta» |
 | ☐ | 1.6 Deshumidificador, sin la placa | desenchufado andando y vuelto a enchufar, arranca solo |
 | ☐ | 1.6b Alta de la Potencia en Equipos | Estado → Salidas lista las salidas con rol |
+| ☐ | 1.3 Reinicio por OTA, ya con el alta | el pitido de CH1 se corta y CH1-CH4 vuelven de a una |
+| ☐ | 1.4 Escalonado, ya con el alta | Lámparas abren juntas y vuelven de a una; «Escalonar» queda **tildado** |
 | ☐ | 1.7 Cablear, **térmicas bajas** | las lámparas conectan sin prender; «Luces dim» prende en 5 s y apaga del todo |
 | ☐ | 1.7b Dim | las luces bajan con DIM; con «Luces dim» apagada, oscuras |
 | ☐ | 1.7c Reglas «Fuga de luz» y «Lámparas antes del día» | las dos, activas en Control › Reglas |

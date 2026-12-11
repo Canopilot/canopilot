@@ -2,7 +2,7 @@
 
 # Learn
 
-All the electronics you need to build the nodes, from zero, in sixteen short lessons. Each one has five parts:
+All the electronics you need to build the nodes, from zero, in fifteen short lessons. Each one has five parts:
 
 1. what it's for in Canopilot;
 2. the theory you need;
@@ -27,7 +27,7 @@ What you need for the practices is in [Tools](../guias/herramientas.en.md).
 | 10 | [Flashing and reading logs](10-grabar-y-logs.en.md) | serial port, download mode, OTA, log levels | flashing each node |
 | 11 | [Sensors](11-sensores.en.md) | what each one really measures, heat, decimals, lux, CO₂ without self-calibration | trusting the readings |
 | 12 | [Troubleshooting](12-diagnosticar.en.md) | the method: several causes, the smallest test, predicting before looking | when something does not work |
-| 13 | [The master's web page, first steps](13-web-del-master.en.md) | Status, Devices, adding a node, roles, alerts | adding each node and getting the alerts |
+| 13 | [The master's web page, first steps](13-web-del-master.en.md) | the screens, Status, Devices, adding a node, roles, switching by hand, alerts | adding each node and getting the alerts |
 | 14 | [Joining wires](14-unir-cables.en.md) | Dupont and breadboard, perfboard, terminal shield, Wago | going from the bench to the enclosure |
 | 15 | [Cylinder, regulator and flow](15-garrafa-regulador-caudal.en.md) | the gas chain, the flow, the hourly cap, cylinder safety | before connecting the cylinder |
 

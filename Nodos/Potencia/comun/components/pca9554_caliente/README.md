@@ -16,12 +16,10 @@ entero (la receta reconcilia la válvula de CO2 cada segundo). Un `pin_mode` que
 falla en setup deja ese pin como entrada hasta reiniciar: el relé no prende
 (falla hacia apagado). Esto no prueba el estado físico tras un error I2C.
 
-La receta evita `gpio output`/`gpio switch` para las lámparas: sus setups escriben
-OFF aunque el expansor adopte el estado. El switch template usa DISABLED y
-adopta los bits y direcciones en on_boot; configura CH1-CH4 sólo al pedir ON
-(automático en frío). Precarga LOW en los pines que eran entradas antes de
-habilitarlos, para evitar encender todos por un OUTPUT latente alto. El resto de
-salidas sí arranca apagado, conservando los bits de las lámparas.
+La receta no usa el estado adoptado para conservar las lámparas: `cp_relay`
+precarga OFF en su setup y el arranque corre `lamparas.turn_off()`, en frío y en
+caliente. Tras un OTA o un reinicio quedan apagadas y vuelven escalonadas cuando
+el master las pide; `lamparas_guardada` nunca habilita un ON.
 
 El criterio no distingue un expansor previamente configurado por otro firmware
 de un reinicio real. Tampoco conserva estado si el TCA pierde alimentación.

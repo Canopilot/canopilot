@@ -378,8 +378,8 @@ Pruebas: `test/test_zigbee.cpp`, mini broker + plug/power, temperatura/HR y suel
   - **Con hora estimada tras reiniciar:** las salidas listadas como luz y riego siguen el perfil. Si
     tampoco hay hora estimada, quedan apagadas. En ambos casos las salidas de CO₂ quedan cerradas y
     las de tipo `otra` repiten su fracción media de encendido.
-  - **Potencia:** el grupo Lámparas queda fuera del perfil en ambas placas y puede restaurar su
-    encendido al arrancar. El dimmer del Potencia clásico participa del perfil como luz.
+  - **Potencia:** el grupo Lámparas queda fuera del perfil en ambas placas y no restaura su
+    encendido al arrancar: arranca apagado. El dimmer del Potencia clásico participa del perfil como luz.
   - **Vuelve el latido:** sale del respaldo y el master reafirma lo suyo.
 - **Alcance v1:** sólo salidas on/off. Dim, IR y números **no se repiten**: quedan en su último
   estado.
@@ -391,24 +391,28 @@ Pruebas: `test/test_zigbee.cpp`, mini broker + plug/power, temperatura/HR y suel
 | `recipes/master.yaml` | `cp_master`, `psram`, `web_server_base` |
 | `Nodos/<Nodo>/<nodo>.yaml` | `cp_node` más lo propio de cada nodo (ver su README) |
 
-**Potencia: dos placas.** La de referencia es un ESP32 WROOM con un módulo de 8 relés y uno de 4
+**Potencia: tres placas.** La de referencia es un ESP32 WROOM con un módulo de 8 relés y uno de 4
 (`Nodos/Potencia/potencia.yaml`; canales en su README). La variante `potencia-s3.yaml` es para una Waveshare
 ESP32-S3-ETH-8DI-8RO: relés de 10 A con NA/NC por un TCA9554 en 0x20 (I2C SDA 42, SCL 41), Ethernet W5500,
 8 entradas aisladas en GPIO4-11 y RS485 en 17/18. Diferencias de la WROOM:
-- sin expansor no hay arranque en caliente: un OTA o un reinicio sueltan los relés y las lámparas vuelven
-  escalonadas (de noche no se nota, porque el `DIM` ya está en oscuro);
+- sin expansor no hay arranque en caliente: un OTA o un reinicio sueltan los relés unos segundos. En las dos placas
+  las lámparas se apagan a propósito en cada arranque (nunca restauran un ON) y vuelven escalonadas cuando el master
+  las pide;
 - la polaridad del módulo de relés es una substitution, y hay que probarla en banco antes de cablear.
 
-Numeración de la variante S3 (la WROOM usa lámparas en CH1-CH4 y extracción en CH5):
+`potencia-s3-6ch.yaml` es para la Waveshare ESP32-S3-Relay-6CH: 6 relés por GPIO directo, WiFi, la válvula en CH6
+(no hay CH7), todos NA de fábrica, y la puerta (GPIO4) y el dim (GPIO5) en su conector H1.
 
-| Canal | Uso | Contacto | Sin energía |
+Numeración de la variante S3, la 8DI-8RO de `potencia-s3.yaml` (la WROOM usa lámparas en CH1-CH4 y extracción en CH5). Todos los canales son `cp-salida`
+y el rol lo asigna el master:
+
+| Canal | Uso de fábrica | Contacto | Sin energía |
 |---|---|---|---|
-| CH1-CH2 | una lámpara por canal | NA, bobina energizada en operación | lámparas apagadas |
+| CH1-CH2 | **Lámparas**, una lámpara por canal | NA, bobina energizada en operación | lámparas apagadas |
 | CH3-CH4 | libres; más lámparas, si se marcan en **Lámparas** | NA | apagadas |
-| CH5 | corto del `DIM` de los drivers | NC | `DIM` en corto: oscuro |
-| CH6 | deshumidificador (`cp-salida`, piso 180 s) | NA | apagado |
-| CH7 | válvula de CO₂ | NA | cerrada (válvula NC) |
-| CH8 | ventilación, rol `ventilador` | NC | ventiladores andando |
+| CH5-CH6 | libres | NA | apagadas |
+| CH7 | válvula de CO₂ (**Puerto de la válvula CO2** admite cualquier canal) | NA | cerrada (válvula NC) |
+| CH8 | libre | NC | la carga queda conectada |
 
 - **Luces:** día y noche van por el `DIM` de los drivers; los de la instalación de referencia (MOSO) apagan con
   0,4-0,7 V. En la WROOM el nivel lo da un PWM sobre el mismo `DIM` con un NPN a colector abierto ("Luces dim";
@@ -416,18 +420,18 @@ Numeración de la variante S3 (la WROOM usa lámparas en CH1-CH4 y extracción e
   Una fuga de luz de noche la corta el master con dos reglas activas de fábrica sobre los canales de las lámparas
   (PUESTA-EN-MARCHA 1.7c). Sin sus equipos confirmados esperan sin avisos; cada una entra al motor al existir
   sus salidas y, si usa uno, su sensor. Las reglas guardadas por el usuario mantienen la validación de referencias.
-  La S3 no tiene dimeo intermedio.
-- **Arranque:** `DIM` en oscuro, lámparas escalonadas con "Espera entre lámparas" (de fábrica 60 s) y, si es de
+  En las Waveshare, «Luces dim» es el mismo PWM: por GPIO1 en la 8DI-8RO y por GPIO5 en la Relay-6CH.
+- **Arranque:** `DIM` en oscuro, lámparas escalonadas con "Espera entre lámparas" (de fábrica 60 s; 2 s en la 8DI-8RO) y, si es de
   día, se abre el `DIM`.
 - **Escalonado configurable:** el nodo expone "Escalonar lámparas" (sí/no, de fábrica sí) y "Espera entre
-  lámparas" (0,5-120 s, de fábrica 60 s), sin guardar en flash: al reiniciar vuelven a los de fábrica. Rige en
+  lámparas" (0,5-120 s, de fábrica 60 s), guardados en flash: sobreviven a un reinicio. Rige en
   cada paso de apagadas a prendidas, no sólo en el arranque. Sin tildar, prenden todas juntas. En la web van en
   el Avanzado de la potencia (Equipos).
 - **Trampa (ESPHome 2026.8.2, `pca9554.cpp` `setup()`):** cada arranque pone el expansor como entrada con salida
   0, así que en la S3 un OTA o un reinicio cortan las lámparas. `components/pca9554_caliente` es una copia que, en
   arranque en caliente (CONFIG_REG ≠ 0xFF), adopta OUTPUT y CONFIG en vez de escribir 0. En frío el TCA9554
-  arranca con la salida en 0xFF. El `restore_mode` de las lámparas acompaña: en frío, apagadas y escalonadas; en
-  caliente, sin tocarlas.
+  arranca con la salida en 0xFF. Eso no conserva las lámparas: `cp_relay` precarga OFF en su setup y el arranque corre
+  `lamparas.turn_off()`, en frío y en caliente; quedan apagadas y vuelven escalonadas cuando el master las pide.
 - **CO₂:** el sensor y el buzzer van en el Clima; la válvula es el relé CH7 de la Potencia. La potencia sólo prende o apaga la válvula, con un
   tope de apertura en el nodo por si el master se cae con la válvula abierta.
 - **RS485 de la S3 (GPIO17/18):** libre. Ahí irían un medidor PZEM-016 (la versión Modbus del PZEM-004T) y un

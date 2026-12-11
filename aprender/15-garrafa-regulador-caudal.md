@@ -21,6 +21,12 @@ reemplaza a la alarma: sin ella armada y probada, la garrafa queda desconectada.
 con su caudalímetro. La electroválvula de CH7, solenoide normal cerrada de resorte ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)). La manguera a la
 sala.
 
+**Cómo se une.** El orden es garrafa › regulador › válvula › manguera hasta la sala, con un tramo corto de manguera
+entre el regulador y la válvula: la válvula sólo ve la presión de trabajo. La válvula tiene rosca NPT y la manguera
+no: entre las dos va una espiga, un conector con rosca NPT del lado de la válvula y una púa para manguera del otro.
+La rosca NPT es cónica y sella con cinta de teflón en la rosca; mirá si la rosca de tu válvula es hembra o macho
+para comprar la espiga que enrosque. La manguera se calza en la púa y se asegura con una abrazadera. Al conectar, agua con jabón en cada unión.
+
 **Caudal** es cuántos litros de gas pasan por minuto con la válvula abierta. Lo fija cómo ajustaste el regulador: si
 lo tocás, cambia y hay que leerlo de nuevo.
 

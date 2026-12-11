@@ -55,7 +55,7 @@ y, si sigue sin dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../
   sin LED, sin transistor y sin sensor, tocá **Conectar**, elegí su puerto e **Install**; al final le pasás la WiFi
   ([Instalar › 3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)). Sin navegador, o para cambiar la receta:
   [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome).
-- **Prueba:** en el master, **Más → Equipos** muestra `cp-aire-…` como **Nuevo**, con su IP. Abrí `http://<IP>/` en
+- **Prueba:** en el master, **Más → Equipos** muestra `cp-aire` como **Nuevo**, con su IP. Abrí `http://<IP>/` en
   el celular: se ve la página del nodo, con **Prender**, **Apagar** y **Buscar**.
 
 ### Etapa 2 · LED y transistor
@@ -85,7 +85,7 @@ y, si sigue sin dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../
   asignar el rol Aire y elegir el tipo de equipo (frío, o frío y calor). Después
   [README › Protocolo](../Nodos/Aire/README.md#protocolo), en **Más → Cultivo → Aire**: en **Lo sé**, elegí el
   protocolo si lo conocés; si no, en **Buscar**, con el LED apuntado, tocá **Empezar la búsqueda** y **¡Ese!** cuando
-  responda el equipo. Tildá **El aire respondió a la prueba** sólo cuando lo viste responder, y **Aplicar cambios**.
+  responda el equipo. Tildá **El aire respondió a la prueba** sólo cuando lo viste responder, y **Guardar**.
 - **Prueba:** el equipo prende y apaga con las pruebas del master, y lo confirmás en su display y en la temperatura, no con
   un pitido. Respetá las pausas del compresor que indique el fabricante.
 

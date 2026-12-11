@@ -38,7 +38,8 @@ dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../CONTRIBUTING.md)
 ### Etapa 1 · La placa, grabada
 
 - **Qué se hace:**
-  - Si tu placa no es la AI-Thinker, `modelo` en la receta tiene que apuntar a la suya
+  - Si tu placa no es la AI-Thinker, en `Nodos/Camara/camara.yaml` cambiá la línea `modelo: modelos/ai-thinker.yaml` por
+    el archivo de tu placa, por ejemplo `modelo: modelos/wrover-kit.yaml`
     ([Cámara › Placa](../Nodos/Camara/README.md#placa)).
   - Grabarla con ESPHome: la Cámara todavía no se graba desde canopilot.com. Seguí
     [Instalar › Sin navegador](instalar.md#sin-navegador-grabar-con-esphome); el comando del paso 5 ya es el de la

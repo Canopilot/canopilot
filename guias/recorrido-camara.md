@@ -67,7 +67,9 @@ programación. El equipo real todavía no se probó con esta receta.
 - **La prueba no recibe JPEG o vence el plazo.** Abrí el endpoint de snapshot, no la web de ajustes. Comprobá que el master PC pueda acceder y volvé a probar antes de agregar.
 - **El master dice que Cámara no está disponible.** El master ESP32 no implementa el transporte de capturas; usá el master PC para esta función.
 - **No aparece una foto nueva.** La placa sólo toma una foto cuando el master se la pide; no hay video ni timelapse.
-- **La cámara no tiene WiFi.** Levanta su propio punto de acceso de rescate; los datos de acceso salen de la receta.
+- **La cámara no tiene WiFi.** Levanta su propia red de rescate, con la clave `fallback_password` de `secrets.yaml`, pero esa
+  red no trae página para cargar la WiFi (la receta no incluye el portal cautivo). Corregí `wifi_ssid` y `wifi_password` en
+  `secrets.yaml` y grabala de nuevo por USB ([Instalar › Sin navegador](instalar.md#sin-navegador-grabar-con-esphome)).
 
 ## Seguí en
 

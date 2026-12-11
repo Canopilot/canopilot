@@ -38,7 +38,7 @@ Ningún GPIO de riego es strap (0, 2, 5, 12, 15) ni de flash (6-11). Los libres,
 | +5 V y GND de la fuente | VIN y GND | |
 | — | VIN–GND | 1000 µF en el nodo |
 | Un cable de la alimentación de cada carga: la fase si es de 220 V, el + si es de continua | COM de su relé; el NA, a la carga | fusible antes |
-| El otro cable: neutro o − | la carga, directo | con 220 V, la tierra también directa; si es de continua, diodo en paralelo con la carga |
+| El otro cable: neutro o − | la carga, directo | con 220 V, la tierra también directa; si es de continua, diodo en paralelo con la carga, con la banda (el cátodo) del lado del + |
 
 Para grabar por USB, desconectar la fuente de 5 V del nodo.
 
@@ -112,7 +112,7 @@ La receta no los usa: quedan para lo que agregues vos.
 - Por zona, una válvula esférica motorizada con capacitor de retorno, que cierre sola sin tensión. Mirá la tensión
   en la etiqueta y la rosca: NPT o BSP.
 - La bomba de riego.
-- Por carga, un fusible antes del COM de su relé. Por carga de continua, además, un diodo en paralelo con la carga y
+- Por carga, un fusible antes del COM de su relé. Por carga de continua, además, un diodo en paralelo con la carga, con la banda (el cátodo) del lado del +, y
   su fuente ([`comun/docs/HARDWARE.md`](comun/docs/HARDWARE.md) §3).
 - 2 flotantes reed con rosca M16, 0,5 A máx., y por cada uno una resistencia de 10 kΩ, una de 1 kΩ y un capacitor
   de 100 nF.

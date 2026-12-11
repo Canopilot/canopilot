@@ -15,12 +15,15 @@ el master y comprobar que anda. El primero es el camino principal: el master, un
 | [¿Cómo veo la temperatura y la humedad, y recibo avisos?](recorrido-clima-y-avisos.md) | el master, un Clima y Telegram |
 | [¿Cómo controlo la humedad de mi sala?](recorrido-humedad.md) | la primera salida y el primer objetivo: el deshumidificador |
 | [¿Cómo controlo la temperatura?](recorrido-temperatura.md) | calefactor y extractor, con la temperatura de la fase |
+| [¿Cómo controlo el aire acondicionado de mi sala?](recorrido-aire.md) | el nodo Aire, que le manda la consigna por IR |
 | [¿Cómo riego una zona?](recorrido-riego.md) | la bomba y una válvula por zona |
 | [¿Cómo sumo CO₂ a mi sala?](recorrido-co2.md) | el Clima, su alarma, la electroválvula y la garrafa |
 | [¿Cómo manejo las luces?](recorrido-luces.md) | el horario de la fase y el DIM |
 | [¿Cómo veo la sala con una cámara?](recorrido-camara.md) | fotos a pedido y programadas |
 | [¿Cómo armo una regla?](usar-reglas.md) | Cuando, Si y Hacer, y cómo probarla en el master |
-| [¿Cómo freno todo cuando entro a la sala?](usar-atajos.md) | el atajo Estoy en la sala |
+| [¿Cómo freno todo cuando entro a la sala?](usar-atajos.md) | los atajos Estoy en la sala y Fumigar |
+| [Usar el master, pantalla por pantalla](usar-el-master.md) | Estado, Fases, Gráficos, Tareas, Equipos y Ajustes: para qué sirve cada una y cómo usarla |
+| [Avisos: qué significa cada uno y qué hacer](avisos.md) | cada aviso del master, su causa y qué revisar |
 | [¿Qué pasa si se corta la luz o la WiFi?](cortes-de-luz-y-wifi.md) | el respaldo de los nodos y la vuelta del master |
 
 ## Tres recorridos cortos
@@ -40,6 +43,7 @@ el master y comprobar que anda. El primero es el camino principal: el master, un
 | [Qué comprar y qué evitar](que-comprar.md) | placas, sensores, relés, fuentes y lo que no conviene |
 | [Dónde va cada sensor](donde-va-cada-sensor.md) | ubicación de Clima, CO₂, puerta, riego y cámara |
 | [Armar el master](armar-el-master.md) | la PC, la Raspberry Pi o el ESP32-S3 que decide por la sala, por etapas con su prueba |
+| [Mantener el master](mantener-el-master.md) | clave olvidada, actualizar, mover a otra PC, desinstalar y restaurar un respaldo |
 | [Entrar desde afuera](entrar-desde-afuera.md) | la web del master desde el celu, fuera de casa, con Tailscale |
 | [Armar el tablero](armar-el-tablero.md) | la caja de la Potencia: materiales, distribución, etapas con su prueba y fotos de control |
 | [Armar el Clima](armar-el-clima.md) | el nodo de clima: materiales, el tubo, etapas con su prueba y fotos de control |

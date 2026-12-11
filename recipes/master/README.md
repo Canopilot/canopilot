@@ -91,7 +91,9 @@ No hace falta instalar nada antes. En la PC que va a quedar prendida:
 Listo: queda andando solo, también después de reiniciar la PC. Después, reservá en el router la IP de la PC y seguí
 desde el paso 3 de [Cómo dejarlo andando](#cómo-dejarlo-andando).
 
-Para actualizar a una versión nueva, lo mismo con el zip nuevo: no pide permisos y conserva la config y los datos.
+Para actualizar a una versión nueva, lo mismo con el zip nuevo: por lo general no pide permisos y conserva la config y
+los datos. Si la ventana negra termina en un error, o para pasarlo a otra PC, desinstalarlo o restaurar un respaldo:
+[Mantener el master](../../guias/mantener-el-master.md).
 
 ### Cómo funciona
 
@@ -139,6 +141,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/pc-master/instalar.ps1
 - `estado\settings.json` guarda el token de Telegram y la contraseña de la web, como la flash del
   ESP32. No compartas esa carpeta.
 - Desde la PC no anda un Shelly con contraseña (usa digest). Sin contraseña, sí.
+- Para sacarlo de la PC: [Desinstalar el master](../../guias/mantener-el-master.md#desinstalar-el-master).
 
 ## Sin ESP32: el master en Linux (Raspberry Pi)
 
@@ -159,8 +162,8 @@ No sirve una Pi 1, 2 o Zero (la primera), ni un sistema de 32 bits: el instalado
 puede dañar con un corte de luz; si se daña, el master no vuelve a arrancar. Con los datos en la microSD funciona igual,
 pero la web lo avisa siempre. Mejor todavía: que la Pi arranque de un disco USB (Pi 4 y 5).
 
-Instalar o actualizar (conserva la config y los datos): bajá `canopilot-master-linux-<versión>.tar.gz` de la última
-versión, en **Releases** del repo, y en la Pi:
+Instalar o actualizar (conserva la config y los datos; al actualizar, repetí las mismas opciones de abajo): bajá
+`canopilot-master-linux-<versión>.tar.gz` de la última versión, en **Releases** del repo, y en la Pi:
 
 ```
 tar xzf canopilot-master-linux-<versión>.tar.gz
@@ -173,7 +176,7 @@ sudo ./instalar.sh --datos /mnt/usb/canopilot --tailscale
 - `--tailscale`: instala Tailscale y muestra un link para entrar a tu cuenta. Después intenta `tailscale serve`, para
   tener https; la primera vez Tailscale pide activarlo con otro link. Sin esta opción, la web anda sólo en casa.
 - `--puerto <n>`: el puerto de la web, 8080 si no se dice.
-- `--desinstalar`: lo saca. No borra la config ni los datos.
+- `--desinstalar`: lo saca. No borra la config ni los datos, ni saca Tailscale.
 
 Cómo queda:
 
@@ -240,6 +243,8 @@ y después con la IP del nodo en lugar del COM. No flashea si `secrets.yaml` sig
   recetas de nodo ya lo traen). Revisá que no esté en otra VLAN o red de invitados.
 - **"Sin señal de X".** El equipo no habló en 5 minutos: sin alimentación, fuera de la red, o
   cambió de IP y todavía no se volvió a anunciar.
-- **No me acuerdo la contraseña.** El usuario es `admin`. Una instalación nueva arranca con `canopilot`. Si ya la
-  cambiaste y no la recordás, hay que borrar la flash del master (por ejemplo `esptool erase-flash`), volver a
-  flashear y configurar de nuevo.
+- **No me acuerdo la contraseña.** El usuario es `admin`. Una instalación nueva arranca con `canopilot`. En la PC y en
+  la Pi la clave queda en `estado\settings.json` (en la Pi, `/var/lib/canopilot/estado/settings.json`) y en cada
+  respaldo, en `web_password`: [cómo leerla](../../guias/mantener-el-master.md#me-olvidé-la-contraseña). En el ESP32-S3
+  no hay archivo: si ya la cambiaste y no la recordás ni tenés un respaldo, hay que borrar la flash del master (por
+  ejemplo `esptool erase-flash`), volver a flashear y configurar de nuevo.

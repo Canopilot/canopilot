@@ -25,7 +25,7 @@ de 220 V en los relés hasta el 1.7.
 
 ## 1. Banco de la potencia (ESP32 WROOM + módulos de 8 y 4 relés), sin cargas
 
-Receta: `Nodos/Potencia/potencia.yaml` (la variante Waveshare S3, `Nodos/Potencia/potencia-s3.yaml`, no está en esta guía). Va por WiFi: no hay
+Receta: `Nodos/Potencia/potencia.yaml` (las placas Waveshare, 8DI-8RO y Relay-6CH, tienen su banco en [Armar el tablero §5](../guias/armar-el-tablero.md#5-con-una-placa-waveshare); desde el 1.6 siguen acá, sin el 1.3 ni el 1.4). Va por WiFi: no hay
 Ethernet. Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
 
 - [ ] **1.0 Armar el módulo.** Todo con el ESP32 sin energía y con el
@@ -45,23 +45,15 @@ Ethernet. Tester en continuidad (con pitido) entre COM y NA del canal que se ind
   Bien: compila, graba y el log muestra la IP por WiFi. Anotá la IP. Ctrl+C sale del log. Si Windows no muestra un
   COM, mantené BOOT apretado al enchufar el USB.
 - [ ] **1.2 Arranque en frío.** Sin cargas ni cables, cortá la alimentación, esperá 10 s y volvé. Bien:
-  - CH1, CH2, CH3 y CH4 vuelven de a una. Si las lámparas quedaron prendidas, arrancan solas escalonadas por diseño
-    (apagadas, siguen apagadas);
+  - CH1, CH2, CH3 y CH4 quedan con COM–NA abierto: antes del alta, **Lámparas** no prende, porque el master le da
+    permiso sólo a un equipo dado de alta. Las lámparas se prueban en 1.3 y 1.4, después del alta (1.6b);
   - CH5 (Salida 5, extracción) queda con COM–NA abierto;
   - CH6, CH7 y CH9 a CH12 quedan con COM–NA abierto;
   - CH8 tiene COM–NC cerrado con el ESP32 sin energía y **abierto** apenas arranca la receta (relé prendido = ventilación
     parada), hasta que el master mande la ventilación.
-- [ ] **1.3 Reinicio.** A diferencia de la Waveshare, esta receta **no tiene arranque en caliente**: un OTA o un reset
-  sueltan los 12 relés unos segundos. Con CH1-CH4 cerrados, tester con pitido en COM–NA de CH1, y OTA:
-  `powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Potencia/potencia.yaml <IP>`.
-  Bien: el pitido **se corta** y vuelve cuando arranca la secuencia: CH1 a CH4 vuelven de a una. Luces dim arranca apagada (DIM a masa por el 2N2222) hasta que
-  vuelva la orden de día: las lámparas, si estaban prendidas, rearrancan en oscuro.
-- [ ] **1.4 Escalonado desde la web del nodo.** Abrí `http://<IP>/`. Apagá "Lámparas": CH1-CH4 abren juntos.
-  Prendela: vuelven de a una. "Escalonar lámparas" viene tildado: dejalo así. Si el nodo se reinicia, vuelve como lo
-  dejaste: "Lámparas" apagada sigue apagada, y prendida vuelve de a una.
 - [ ] **1.5 Válvula de CO₂ (CH7).** Sin tensión la válvula es NC y queda cerrada.
   - Prendé "Valvula CO2" en la web del nodo: CH7 cierra COM–NA y, sin tocar nada, **abre sola a los 30 s**.
-  - Prendela y reiniciá como en 1.3: CH7 queda suelto (abierto) y no vuelve a cerrar solo.
+  - Prendela y reiniciá por OTA, con el comando de 1.3 (más abajo): CH7 queda suelto (abierto) y no vuelve a cerrar solo.
   - Con la válvula en el regulador y sin energía, no pasa gas (es NC).
   - Sin otra condición: la cuidan el pulso de 30 s, el tope por hora y el guardián del master; la alarma de CO₂ independiente es obligatoria (§1.8).
 - [ ] **1.5b Puerta.** Antes de cablear, con el tester: el switch pita entre las patas que vas a usar con el émbolo apretado
@@ -90,6 +82,14 @@ Ethernet. Tester en continuidad (con pitido) entre COM y NA del canal que se ind
   | Salida 10 (CH10) como `salida10` | **Humidificador** (`humidificador`) |
   | Salida 11 (CH11) como `salida11` y Salida 12 (CH12) como `salida12` | **Sin rol:** son libres; las maneja una regla (Reglas, en la web del master) o la mano |
 
+- [ ] **1.3 Reinicio, ya con el alta (1.6b).** Un OTA o un reset **apagan las lámparas a propósito** (nunca restauran un ON), igual que en la Waveshare; esta receta
+  además **no tiene arranque en caliente**: los 12 relés se sueltan unos segundos. Con CH1-CH4 cerrados, tester con pitido en COM–NA de CH1, y OTA:
+  `powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Potencia/potencia.yaml <IP>`.
+  Bien: el pitido **se corta** y sigue cortado hasta que el master pide las lámparas; entonces CH1 a CH4 vuelven de a una. Luces dim arranca apagada (DIM a masa por el 2N2222) hasta que
+  vuelva la orden de día: las lámparas, cuando el master las pide, rearrancan en oscuro.
+- [ ] **1.4 Escalonado desde la web del nodo, ya con el alta.** Abrí `http://<IP>/`. Apagá "Lámparas": CH1-CH4 abren juntos.
+  Prendela: vuelven de a una. "Escalonar lámparas" viene tildado: dejalo así. Si el nodo se reinicia, las lámparas
+  quedan apagadas (nunca restaura un ON) y vuelven de a una cuando el master las pide.
 - [ ] **1.7 Cablear.** Con la placa sin energía y las térmicas bajas: lámparas a CH1-CH4 (NA), DIM al 2N2222
   (1.7b), extractor a CH5 (COM–NA), deshumidificador a CH6, ventilación a CH8 (**COM–NC**), calefactor a CH9 (COM–NA), humidificador a CH10 (COM–NA), lo que vaya en las salidas libres a CH11 y CH12 (COM–NA), válvula a CH7 con el contacto de la alarma de CO₂ en serie (§1.8). El DIM es baja tensión que recorre toda la sala y en la bornera
   queda al lado de bornes de 220 V: sin pelos de cable sueltos. Subí las térmicas y energizá la placa.
@@ -174,12 +174,16 @@ buscando. Para preparar un equipo todavía apagado: **Avanzado** → **Agregar s
 
 - [ ] **Chequeo tras grabar:** `powershell -NoProfile -ExecutionPolicy Bypass -File tools/bringup.ps1 -Nodo <IP>`; si marca Nuevo, completá el paso 3 y repetí.
 
-**Si un nodo no conecta a la WiFi** (por ejemplo, con la clave mal escrita), a los 10 min abre su propia red; la
-Cámara, a los 90 s. Conectate desde el celular y cargá la WiFi. La red se llama como el nodo en su receta (`name:`):
-`cp-potencia`, `cp-riego`, `cp-camara`, y cada Clima `cp-clima-` seguido de seis letras y números de su
+**Si un nodo no conecta a la WiFi** (por ejemplo, con la clave mal escrita), a los 10 min abre su propia red.
+Conectate desde el celular y cargá la WiFi. La red se llama como el nodo en su receta (`name:`):
+`cp-potencia` (la 8DI-8RO no: va por cable), `cp-riego`, y cada Clima `cp-clima-` seguido de seis letras y números de su
 placa. Grabado desde la portada, el Riego también lleva ese sufijo (`cp-riego-a1b2c3`). La clave es `fallback_password`, de `recipes/secrets.yaml`. Grabado desde la portada, la clave es `canopilot`, y
 mientras no tenga la WiFi cargada la red está desde que arranca. El detalle, en
 [DESARROLLO › Banco del autor](DESARROLLO.md#banco-del-autor).
+
+**La Cámara no tiene esa página:** a los 90 s levanta su red (`cp-camara`), pero no ofrece dónde cargar la WiFi.
+Corregí `wifi_ssid` y `wifi_password` en `recipes/secrets.yaml` y volvé a grabarla por USB
+([Instalar › Sin navegador](../guias/instalar.md#sin-navegador-grabar-con-esphome)).
 
 ## 3. Alta en Equipos
 
@@ -197,7 +201,7 @@ Después, **Dar de alta** (**Editar** → **Guardar equipo** si ya está dada de
 
 - Los sufijos `temp`, `rh`, `co2` y `lux` son los que la aplicación entiende. La temperatura y la humedad de
   un mismo lugar tienen que tener el mismo prefijo.
-- **Clima virtual:** en Control › Ambiente, al final, en "Sensores virtuales", "Agregar sensor virtual", con **Promedio** de los puntos que quieras.
+- **Clima virtual:** en Más → Equipos, en "Sensores virtuales", "Agregar sensor virtual", con **Promedio** de los puntos que quieras.
 - "Escalonar lámparas" y "Espera entre lámparas" están en Más → Equipos, "Avanzado" → "Lámparas" de la tarjeta de la potencia.
 - **Lámparas (CH1-CH4) va con «Apagar si queda prendida sin dueño» destildado** (Equipos → Editar de la potencia, debajo del Rol de Lámparas). Son alimentación, sin rol, y el master no las puede reconocer por rol ni por el tipo del equipo (`potencia`). Con la tilde, un reinicio con las lámparas prendidas y sin dueño las apagaría. El resto de las salidas la lleva puesta, de fábrica; la válvula de CO₂ y el riego (bomba y zonas) no la muestran, porque se apagan igual. Se guarda con el resto de la configuración del master (en la API es `"apagar_sin_dueno"` en el link). Hacelo antes del primer reinicio con las lámparas conectadas.
 - **Válvula de CO₂, después del sensor.** Con el Clima de CO₂ dado de alta y su lectura en Estado, en la potencia, **Configurar salidas** → «Válvula de CO₂» en el CH donde está cableada (CH7 de fábrica). Sin sensor, la opción sale deshabilitada y lleva al Clima. La salida muestra la lectura, el borne pedido o confirmado y, si no abre, por qué. Un nodo anterior, sin «Puerto de la válvula CO2», muestra la fila **Valvula CO2**: el rol va ahí.
@@ -220,7 +224,7 @@ repite acá: [ver temperatura y humedad](../guias/recorrido-clima-y-avisos.md#6-
 | Cada nodo aparece | Recorré Más → Equipos y Estado (barra inferior) | ninguna tarjeta queda en **Nuevo**; las lecturas y los roles son los del paso 3 |
 | Cada objetivo | El «Comprobar que anda» del recorrido de cada uno que armaste | lo que dice cada recorrido |
 | Orden manual | Estado → Salidas: en **Lámparas** (sin rol), completá Minutos y tocá **Prender**; después **Apagar**. Minutos vacío = 30 min (en un aire, **Frío** o **Calor**) | prende y apaga; se ve quién lo manda y cuándo vence |
-| Reinicio de potencia | OTA como en 1.3, ahora con cargas | las lámparas se apagan unos segundos y, si estaban prendidas, vuelven escalonadas (apagadas, siguen apagadas; sin arranque en caliente); el deshumidificador y la válvula hacen lo del banco |
+| Reinicio de potencia | OTA como en 1.3, ahora con cargas | las lámparas se apagan a propósito y vuelven escalonadas cuando el master las pide (nunca restaura un ON; la WROOM, además, sin arranque en caliente); el deshumidificador y la válvula hacen lo del banco |
 | CO₂ pausado | Estado → Estoy en la sala: completá Minutos, tocá **Pausar** y reiniciá el master | la válvula (rol `co2_valvula`) queda inhibida también después del reinicio |
 | PC caída | Reiniciá la PC | la automatización vuelve sola (tarea `Canopilot master`). Si configuraste el latido, llega el aviso externo ([README del master](../recipes/master/README.md#sin-esp32-el-master-en-una-pc-con-windows)) |
 | Configuración descargada | Más → Sistema → Ajustes → Respaldo: **Descargar respaldo** (`http://<ip-del-master>:8080/cp/api/backup`) | baja un JSON con equipos, fases, ambientes y reglas. **Tiene credenciales: guardalo privado** |

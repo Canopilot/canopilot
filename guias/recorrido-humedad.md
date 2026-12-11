@@ -32,7 +32,7 @@ Que el deshumidificador mantenga la humedad de la sala en el número que elijas,
 | — | Conectores de palanca tipo Wago 221 para unir los cables de la fuente | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Caja IP65 con prensacables para la Potencia, con su diferencial, térmica y fusible: los pide el electricista | [Cajas](que-comprar.md#cajas), [Qué pedirle al electricista](que-pedirle-al-electricista.md) |
 
-**Opcional:** un humidificador en una salida libre, por ejemplo la Salida 5, para que también suba la humedad cuando baja
+**Opcional:** un humidificador en una salida libre, por ejemplo la Salida 3, para que también suba la humedad cuando baja
 ([Equipos de clima](que-comprar.md#equipos-de-clima)); un segundo Clima, para promediar dos puntos de la sala o usar
 uno de respaldo ([Sensores de clima](que-comprar.md#sensores-de-clima)).
 
@@ -79,7 +79,7 @@ En el [simulador del sitio](../web/index.html) ya hay un ambiente de humedad arm
 
 ## 6. Comprobar que anda
 
-Con el deshumidificador enchufado a la Potencia, en Control → Ambiente bajá el objetivo hasta que la humedad actual
+Con el deshumidificador conectado a su salida de la Potencia, en Control → Ambiente bajá el objetivo hasta que la humedad actual
 quede arriba del número en que arranca (lo dice la frase del editor), y tocá **Guardar cambios**. El deshumidificador prende y en Estado su salida dice ON. De fábrica
 espera 5 min apagado antes de prender ([Potencia › Qué hace cada salida](../Nodos/Potencia/README.md#salidas-configurables)).
 Volvé a poner tu objetivo.
@@ -89,7 +89,7 @@ Volvé a poner tu objetivo.
 - **El ambiente dice «Sin lectura del sensor: no regula».** El Clima no llega al master: mirá en Estado que su
   humedad tenga «hace» unos segundos ([13 · La web del master](../aprender/13-web-del-master.md)).
 - **La salida dice ON y el deshumidificador no arranca.** Puede que no vuelva a arrancar solo, o que esté en su propio
-  modo apagado ([Gas, riego y puerta](que-comprar.md#gas-riego-y-puerta)).
+  modo apagado ([Deshumidificador](que-comprar.md#deshumidificador)).
 
 ## Seguí en
 

@@ -43,7 +43,7 @@ los instales.
 Al arrancar, ESPHome pone todas las salidas en apagado; antes de eso el pin flota y el módulo no dispara. Sin el 5 V
 de JD-VCC ninguna bobina puede cerrar.
 
-- **Bomba de riego:** fusible en el + y diodo en paralelo (HARDWARE §3). Arranca con una zona abierta, o sin zona si
+- **Bomba de riego:** fusible en el + y diodo en paralelo, con la banda del lado del + (HARDWARE §3). Arranca con una zona abierta, o sin zona si
   `bomba_sin_valvulas: "true"`. Con zona, la bomba espera "Bomba demora apertura" (10 s de fábrica) desde que la zona
   se energiza: es el tiempo para abrir la válvula esférica.
 - **Zonas:** "Zona min abierta" de fábrica 30 s (rango 30-3600). Por debajo de ese mínimo la válvula puede quedar

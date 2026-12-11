@@ -5,7 +5,7 @@
 The irrigation node drives, with a 4- or 8-channel relay module:
 
 - the irrigation pump;
-- up to six zones, one valve per zone.
+- up to six zones, one valve per zone (on an ESP32-C3 SuperMini, up to two).
 
 It also reads the two float switches of the solution tank: with the tank empty, irrigation locks out on its own at the node, without going through
 WiFi. **Everything is optional:** wire only what you use. The minimum is the pump; with a demand or gravity pump, zones only ([README](../Nodos/Riego/README.en.md#what-each-output-does)).
@@ -50,7 +50,8 @@ USB cable and, if it still doesn't pass, open an issue with that stage's photo (
 
 - **What to do** ([PINOUT › Relay module](../Nodos/Riego/PINOUT.en.md#relay-module-4-or-8-channels)):
   - remove the JD-VCC jumper;
-  - IN1 to GPIO16 (pump), IN2 to GPIO17 (zone 1), IN3 to GPIO18 (zone 2) and the rest per the PINOUT table;
+  - IN1 to GPIO16 (pump), IN2 to GPIO17 (zone 1), IN3 to GPIO18 (zone 2) and the rest per the PINOUT table. On the
+    C3 SuperMini: pump to GPIO4, zone 1 to GPIO5 and zone 2 to GPIO6, and there are no more zones;
   - VCC to 3V3, JD-VCC to +5 V and GND to GND;
   - the 1000 µF capacitor between VIN and GND, respecting polarity.
 - **Test:**
@@ -69,9 +70,11 @@ USB cable and, if it still doesn't pass, open an issue with that stage's photo (
 ### Stage 2 · The solution tank float switches
 
 - **What to do** ([PINOUT › Float switches](../Nodos/Riego/PINOUT.en.md#nutrient-solution-tank-float-switches)):
-  - test both reed switches with the tester before installing them, and mount them so they **close when in water**, each one at its height;
+  - test both reed switches with the tester before installing them. They have an M16 thread (16 mm hole) and are
+    reversed by flipping the float on its stem: mount them so the contact **closes when in water** and opens when dry, each
+    one at its height (CORTE, 3-5 cm above the irrigation pump's intake);
   - for each one, on the node's board: 10 kΩ from the GPIO to 3V3, 100 nF from the GPIO to GND and 1 kΩ in series toward the cable;
-  - BAJO to GPIO27 and CORTE to GPIO32; the other wire of each float switch, to GND;
+  - BAJO to GPIO27 and CORTE to GPIO32 (C3: GPIO10 and GPIO20); the other wire of each float switch, to GND;
   - on the master's web page, **More → Devices** › the irrigation device › **Edit device** › **Advanced**, tick «Flotantes instalados» (Floats installed) and Save. It stays
     stored on the node.
 - **Test** ([PUESTA §2](../docs/PUESTA-EN-MARCHA.en.md), row «Riego (tanque de solución)»):
@@ -99,9 +102,10 @@ If you've never wired 220 V, a licensed electrician does this stage
    power, it must end up **closed** ([README](../Nodos/Riego/README.en.md#what-each-output-does)): blow through it or
    run water through it, and nothing gets through. If it is 220 V, the electrician does this test too.
 2. For each load, one wire from its supply (the live if it is 220 V, the + if DC) to the COM of its relay, with
-   the fuse before it; the NO goes to the load.
+   the fuse before it; the NO goes to the load. A DC load has its own supply, at the voltage on its label, separate
+   from the node's 5 V one.
 3. The other wire (neutral or −), direct to the load. With 220 V, the earth wire also goes direct; if DC, the diode
-   in parallel with the load.
+   in parallel with the load, with the band (the cathode) on the + side.
 4. Before energizing: box closed, cable glands and earth continuity
    ([HARDWARE §6](../docs/HARDWARE.en.md#6-what-the-installer-decides-before-powering-up)).
 
@@ -109,7 +113,7 @@ If you've never wired 220 V, a licensed electrician does this stage
 
 ### Stage 5 · Onboarding in Canopilot and the first irrigation
 
-- **What to do:** in **More → Devices**, the irrigation pump with role **Pump** and each wired zone with its role, from **Zone 1** to **Zone 6**. The three float-switch sensors, with role **Fault** ([PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md)). On the same card, **Edit device** › **Advanced**, set «Zona max abierta» (max zone open) longer than the longest watering you will give (for the 1-minute test, 120 s) and **Save**: at 0, the factory value, no zone opens ([README › Protections](../Nodos/Riego/README.en.md#protections-factory-defaults)).
+- **What to do:** in **More → Devices**, the irrigation pump with role **Pump** and each wired zone with its role, from **Zone 1** to **Zone 6** (on the C3, up to **Zone 2**). The three signals that come from the two float switches («Tanque de riego bajo», «Riego trabado por tanque vacío» and «Flotantes incoherentes»), with role **Fault** ([PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md)). On the same card, **Edit device** › **Advanced**, set «Zona max abierta» (max zone open) longer than the longest watering you will give (for the 1-minute test, 120 s) and **Save**: at 0, the factory value, no zone opens ([README › Protections](../Nodos/Riego/README.en.md#protections-factory-defaults)).
 - **Test:** with water in the tank, **More → Operate → Irrigation**: pick a zone, 1 minute, and tap **Irrigate**. It waters the right zone, the sequence is visible, and it stops by itself ([PUESTA §4](../docs/PUESTA-EN-MARCHA.en.md)).
 
 ## 4. Control photos

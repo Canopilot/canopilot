@@ -174,12 +174,13 @@ with the board and module used. It is not a user test: what the installer does i
   component, priority 800 (`esphome/core/component.h:43`,
   `esphome/components/gpio/output/gpio_binary_output.h:13-17`, ESPHome 2026.8.2); before that, the chip decides. If an
   IN goes low, a 10 kΩ pull-up from IN to 3.3 V, only on reviewed low-trigger modules. *(not measured)*
-- **Restart over OTA (PUESTA 1.3):** with no hot start, the 12 relays release for a few seconds; CH1 comes back first
-  and the other three one at a time, 60 s between each: the fourth takes 3 min. *(not measured)*
+- **Restart over OTA (PUESTA 1.3):** the lamps turn off on purpose (it never restores an ON) and, with no hot start,
+  the 12 relays release for a few seconds; when the master asks for them, CH1 comes back first and the other three
+  one at a time, 60 s between each: the fourth takes 3 min. *(not measured)*
 - **Staggering (PUESTA 1.4):** the «Espera entre lámparas» goes from 0.5 to 120 s; at 2 s, they close every 2 s. With
   «Escalonar lámparas» (stagger lamps) unticked, all four in a row, in milliseconds. Saved in flash: «Escalonar
-  lámparas» (`RESTORE_DEFAULT_ON`), the wait (`restore_value: true`) and «Lámparas» off (global `lamparas_guardada`),
-  in `Nodos/Potencia/potencia.yaml`. *(not measured)*
+  lámparas» (`RESTORE_DEFAULT_ON`) and the wait (`restore_value: true`); «Lámparas» is not: after a restart it starts
+  off and the global `lamparas_guardada` never enables an ON (package `cp-lamparas.yaml`). *(not measured)*
 - **Polarity (PUESTA 1.0b):** the factory `reles_invertidos: "true"` is at `Nodos/Potencia/potencia.yaml:38`.
 - **Hang and watchdog:** with the ESP32 hung, each relay pin stays as it was until
   the watchdog restarts the board. How long that restart takes on the Power node and the irrigation node. *(not measured)*

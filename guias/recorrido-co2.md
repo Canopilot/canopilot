@@ -60,6 +60,8 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de CO₂ armado, 
 - La alarma: [La alarma de CO₂ independiente](alarma-co2.md).
 - La válvula en la Potencia: [Armar el tablero](armar-el-tablero.md).
 - La garrafa, el regulador y el tope por hora: [15 · Garrafa, regulador y caudal](../aprender/15-garrafa-regulador-caudal.md).
+- El gas, en este orden: garrafa › regulador › válvula › manguera hasta la sala. Cómo se une la válvula de rosca NPT a la
+  manguera: [15 › Teoría mínima](../aprender/15-garrafa-regulador-caudal.md#teoría-mínima).
 - Grabá el Clima y la Potencia desde canopilot.com ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador));
   sin navegador, [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome). Probá el Clima en la mesa con cables
   Dupont; para la sala, soldá o usá un shield de borneras o conectores tipo Wago ([Instalar Canopilot §6](instalar.md#6-llevalo-a-la-sala)).
@@ -83,7 +85,7 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de CO₂ armado, 
 
 Antes de la garrafa, con la válvula cableada y **sin gas**, las tres pruebas de la alarma
 ([PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.md)). En Estado, prendé a mano la válvula (ON: te pide cuántos segundos, dejá 60 y tocá **OK**; el nodo la corta sola a los 30 s) y medí con el tester en
-los bornes de la válvula:
+los bornes de la válvula (si es de 220 V, esa medida la hace el electricista y vos escuchás el clic del solenoide):
 
 - Alarma enchufada y tranquila: hay tensión y la válvula abre. Si no abre, la prueba no vale.
 - Alarma disparada, con su botón de prueba: sin tensión, no abre.
@@ -96,6 +98,8 @@ ciclo: pulso, espera de mezcla y la lectura que sube.
 
 - **El ON de la válvula aparece deshabilitado.** Dice por qué: sin sensor de CO₂, sin lectura o en el tope. Revisá en
   Estado que el CO₂ tenga lectura ([Armar el Clima](armar-el-clima.md)).
+- **No inyecta y Estado dice «extractor prendido, sin CO₂».** Con un extractor asignado, el CO₂ no inyecta mientras
+  corre, y el extractor tiene que figurar apagado y al día en el master. Sin extractor asignado, no hace falta ninguno.
 - **Avisa que el CO₂ no sube con los pulsos.** Garrafa vacía, llave cerrada, regulador chico o la sala pierde
   ([15](../aprender/15-garrafa-regulador-caudal.md)).
 

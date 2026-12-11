@@ -65,6 +65,10 @@ En el [simulador del sitio](../web/index.html):
 4. Con DIM: en el mismo **Configurar salidas**, tildá **Regulable** en la luz. En la tarjeta de la Potencia, **Editar equipo** › **Avanzado**,
    «Rampa luces» (de 5 a 3600 s, 60 s de fábrica) y «Espera entre lámparas»: en la Waveshare, 2 s de fábrica (de 0,5
    a 30 s); en la Potencia con devkit WROOM y en la Relay-6CH, 60 s (de 0,5 a 120 s).
+5. Con DIM, en Control → Reglas, activá «Fuga de luz» (si el dim falla de noche, las lámparas van al 100 %: la regla las
+   apaga) y «Lámparas antes del día». Vienen de fábrica **pausadas**: tildá la casilla de cada una (pasa de «Pausada» a «Activa»)
+   ([PUESTA §1.7c](../docs/PUESTA-EN-MARCHA.md)). Aparecen cuando existen la Potencia y el Clima con su BH1750; si tu
+   BH1750 es otro, «Fuga de luz» no aparece y se arma con **Agregar regla**.
 
 ## 6. Comprobar que anda
 

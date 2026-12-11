@@ -11,6 +11,7 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
 
 - **Una PC con Windows 10 u 11 de 64 bits que pueda quedar siempre prendida.** Es el master. Sirve una vieja. También va en una
   Raspberry Pi (todavía sin probar) o en un ESP32-S3 (todavía sin probar en placa): [Armar el master](armar-el-master.md).
+  Una Mac no sirve: [qué no sirve como master](mantener-el-master.md#qué-no-sirve-como-master).
 - **WiFi de 2,4 GHz.** Los ESP32 no ven la de 5 GHz. Si tu router tiene dos redes, usá la de 2,4.
 - **Chrome o Edge en una compu**, para grabar los nodos. Desde el celular no se puede.
 - **Un cable USB de datos.** Muchos cables de cargar el celular sólo cargan, y la compu no ve la placa.
@@ -41,6 +42,9 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
   [README del master](../recipes/master/README.md#instalarlo-o-actualizarlo).
 - Abrí esa dirección en el celular, conectado a la misma WiFi. Usuario `admin`, clave `canopilot`: cambiala apenas
   entrás.
+- **Si la ventana negra termina en un error**, dice qué pasó: [esta PC ya tiene un master](mantener-el-master.md#el-instalador-dice-que-esta-pc-ya-tiene-un-master)
+  o [el puerto 8080 está tomado](mantener-el-master.md#el-instalador-dice-que-el-puerto-8080-está-tomado). Más adelante,
+  para actualizarlo, pasarlo a otra PC, sacarlo o si olvidaste la clave: [Mantener el master](mantener-el-master.md).
 - **Que la PC no se suspenda nunca: con la PC dormida no hay master.** El master le pide a Windows que no la
   suspenda sola, pero **eso no frena lo que hacés vos**: cerrar la tapa, el botón de encendido o Inicio → Suspender la
   duermen igual. Por eso, igual: en Configuración de Windows → Sistema → Energía (o «Inicio/apagado y suspensión»),
@@ -58,7 +62,10 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
   4. **Si tu router no tiene esa opción**, fijala en Windows: Configuración → Red e Internet → tu conexión →
      Asignación de IP → **Editar** → **Manual**, con IPv4 activado. Poné la IPv4 que anotaste con el último número cambiado
      por 200, máscara `255.255.255.0` (o longitud de prefijo `24`), la puerta de enlace que
-     anotaste y DNS `8.8.8.8`.
+     anotaste y DNS `8.8.8.8`. Ese 200 tiene que quedar fuera del rango que reparte el router (se ve en su sección DHCP):
+     si cae adentro, usá otro número.
+     **La dirección de la web cambia:** ahora es `http://<la IPv4 con el 200>:8080/cp/`. Anotala en lugar de la de antes
+     y usá esa en el celular.
 - **Que la PC prenda sola cuando vuelve la luz** (recomendado): al prenderla, apretá varias veces F2, F10 o Supr
   (según la marca) para entrar al BIOS, y poné «Restore on AC power loss» en **Power On**; el nombre cambia según la
   marca. Si no lo tiene (pasa en muchas notebooks), después de un corte que agote la batería el master no vuelve
@@ -124,7 +131,7 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
 - **Avisos por Telegram:** en **Más → Sistema → Ajustes → Avisos** pegás el token del bot que te da @BotFather, le escribís al bot,
   tocás **Buscar el chat** y te llega un aviso de prueba ([13 · La web del master](../aprender/13-web-del-master.md)).
 - **Bajá un respaldo:** **Más → Sistema → Ajustes → Respaldo**, **Descargar respaldo**. Tiene tus claves:
-  guardalo privado.
+  guardalo privado. Cómo se carga de nuevo: [Restaurar un respaldo](mantener-el-master.md#restaurar-un-respaldo).
 
 Con esto ya tenés la sala medida, con gráficos y avisos.
 
@@ -163,23 +170,31 @@ Hace falta para la Cámara, para el master ESP32-S3 o para cambiar una receta. E
 
 1. Instalá **Python 3.12 o 3.13**, de [python.org](https://www.python.org/downloads/windows/).
 2. Bajá el repo (**Code → Download ZIP**, o `git clone`) y dejalo en una ruta corta, como `C:\canopilot`: si está
-   muy adentro de otras carpetas, ESPHome falla por el largo de las rutas.
-3. En PowerShell, en esa carpeta, instalá ESPHome en la versión fijada:
+   muy adentro de otras carpetas, ESPHome falla por el largo de las rutas. Que `requirements.txt` quede directo adentro
+   de esa carpeta.
+3. En PowerShell, entrá a esa carpeta e instalá ESPHome en la versión fijada:
 
    ```powershell
+   cd C:\canopilot
    py -3.12 -m venv .venv    # con Python 3.13: py -3.13
    .venv\Scripts\python -m pip install -r requirements.txt
    ```
 
 4. Copiá `recipes\secrets.example.yaml` como `recipes\secrets.yaml` y completá la WiFi de 2,4 GHz, las dos claves
    (8 caracteres o más) y la IP del master. Con valores de ejemplo no graba.
-5. Enchufá la placa y mirá qué puerto COM aparece nuevo. Grabá con el script, cambiando `COMn` por ese puerto:
+5. Buscá el puerto de la placa: en PowerShell, con la placa desenchufada, escribí
+   `[System.IO.Ports.SerialPort]::GetPortNames()`; enchufala y escribilo de nuevo: el que aparece de más es el de la
+   placa (también se ve en el Administrador de dispositivos, en **Puertos (COM y LPT)**). Grabá con el script,
+   cambiando `COMn` por ese puerto:
 
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File tools\flash.ps1 Nodos\Camara\camara.yaml COMn
    ```
 
-   Las siguientes veces, por WiFi: la IP del nodo en lugar del COM. El master ESP32-S3:
+   Las siguientes veces, por WiFi: la IP del nodo en lugar del COM. Para otro nodo, cambiá la receta por
+   `Nodos\<Nodo>\<receta>.yaml`, por ejemplo `Nodos\Potencia\potencia.yaml` o `Nodos\Riego\riego.yaml`. Para cambiarle
+   un valor, abrila con el Bloc de notas (`notepad Nodos\Potencia\potencia.yaml`), editá con espacios, no con Tab,
+   guardá y grabá de nuevo. El master ESP32-S3:
    [README del master › Cómo flashear](../recipes/master/README.md#cómo-flashear).
 
 **Los binarios que salen de acá llevan tu WiFi:** no los compartas. Más detalle:
@@ -188,6 +203,7 @@ Hace falta para la Cámara, para el master ESP32-S3 o para cambiar una receta. E
 ## Seguí en
 
 - [Armar el master](armar-el-master.md): las tres opciones de master, por etapas.
+- [Mantener el master](mantener-el-master.md): clave olvidada, actualizar, mover, desinstalar y restaurar.
 - [Armar el Clima](armar-el-clima.md): del devkit al tubo en la sala.
 - [PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.md): la instalación completa, paso por paso.
 - [Glosario](../aprender/glosario.md): cada palabra técnica, en una línea.

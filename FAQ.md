@@ -31,9 +31,9 @@ Cada nodo propio repite lo que venía haciendo en las últimas 48 horas, y la v�
 otras marcas quedan como estaban ([SISTEMA §5.8](docs/SISTEMA.md#58-cuando-falta-el-master)).
 
 **¿Y si se corta la luz?**
-Si vuelve la luz pero no la red, el nodo sigue con la hora estimada, corrida en lo que duró el corte: luces y riego
-siguen su perfil con esa hora, el CO₂ queda cerrado y el resto repite su ciclo promedio hasta sincronizar. Sin
-ninguna hora guardada, luces y riego quedan apagados
+Si vuelve la luz pero no la red, el nodo sigue con la hora estimada, corrida en lo que duró el corte: el riego
+sigue su perfil con esa hora, las luces quedan apagadas hasta que vuelva el master, el CO₂ queda cerrado y el resto
+repite su ciclo promedio hasta sincronizar. Sin ninguna hora guardada, el riego queda apagado
 ([SISTEMA §5.8](docs/SISTEMA.md#58-cuando-falta-el-master)).
 
 **¿Me avisa si algo falla?**
@@ -61,8 +61,8 @@ CO₂ independiente, que corte la válvula sola ([README › Seguridad](README.m
 [La alarma de CO₂](guias/alarma-co2.md)).
 
 **¿Lo puedo ver desde afuera de casa?**
-No directamente: la web del master es para tu red. Para entrar de afuera, usá una VPN
-([README › Seguridad](README.md#seguridad)).
+No directamente: la web del master es para tu red. Para entrar de afuera, usá una VPN: el paso a paso, con Tailscale,
+está en [Entrar desde afuera de casa](guias/entrar-desde-afuera.md) ([README › Seguridad](README.md#seguridad)).
 
 **¿Sirve para otros cultivos?**
 Sí. Está pensado para cannabis primero, y sirve igual para otros cultivos, hongos y secado ([README](README.md)).

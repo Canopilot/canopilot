@@ -21,7 +21,7 @@ Checklist for commissioning an installation like the reference one ([HARDWARE.md
 
 ## 1. Power node bench (ESP32 WROOM + 8-relay and 4-relay modules), no loads
 
-Recipe: `Nodos/Potencia/potencia.yaml` (the Waveshare S3 variant, `Nodos/Potencia/potencia-s3.yaml`, is not covered in this guide). It connects over WiFi: there is no Ethernet. Use a continuity tester (beep) between COM and NO of the channel indicated.
+Recipe: `Nodos/Potencia/potencia.yaml` (the Waveshare boards, 8DI-8RO and Relay-6CH, have their bench in [Building the control panel §5](../guias/armar-el-tablero.en.md#5-with-a-waveshare-board); from 1.6 on they continue here, without 1.3 or 1.4). It connects over WiFi: there is no Ethernet. Use a continuity tester (beep) between COM and NO of the channel indicated.
 
 - [ ] **1.0 Assemble the module.** Everything with the ESP32 unpowered and with the
   [Power node PINOUT](../Nodos/Potencia/PINOUT.en.md) at hand: which cable goes to which pin. The dim is wired in 1.7b, and the door takes its 1 kΩ from GPIO35 to 3.3 V: it is mandatory.
@@ -40,23 +40,15 @@ Recipe: `Nodos/Potencia/potencia.yaml` (the Waveshare S3 variant, `Nodos/Potenci
   Pass: it compiles, flashes, and the log shows the IP over WiFi. Write the IP down. Ctrl+C exits the log. If Windows doesn't show a
   COM port, hold BOOT down while plugging in the USB.
 - [ ] **1.2 Cold start.** With no loads and no cables, cut the power, wait 10 s and turn it back on. Pass:
-  - CH1, CH2, CH3 and CH4 come back one at a time. If the lamps were left on, they start on their own, staggered by design
-    (if they were off, they stay off);
+  - CH1, CH2, CH3 and CH4 stay with COM–NO open: before onboarding, **Lámparas** does not turn on, because the master
+    only gives permission to an onboarded device. The lamps are tested in 1.3 and 1.4, after onboarding (1.6b);
   - CH5 (Salida 5, exhaust) stays with COM–NO open;
   - CH6, CH7 and CH9 to CH12 stay with COM–NO open;
   - CH8 has COM–NC closed with the ESP32 unpowered and **opens** as soon as the recipe starts (relay energized = ventilation
     stopped), until the master sends the ventilation command.
-- [ ] **1.3 Restart.** Unlike the Waveshare, this recipe has **no hot start**: an OTA or a reset
-  releases all 12 relays for a few seconds. With CH1-CH4 closed, continuity tester beeping on COM–NO of CH1, and OTA:
-  `powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Potencia/potencia.yaml <IP>`.
-  Pass: the beep **cuts out** and comes back when the sequence starts: CH1 to CH4 come back one at a time. Luces dim (dimmed lights) starts off (DIM to ground through the 2N2222) until
-  the daytime command arrives: the lamps, if they were on, restart in the dark.
-- [ ] **1.4 Staggering from the node's web UI.** Open `http://<IP>/`. Turn "Lámparas" ("lamps") off: CH1-CH4 open together.
-  Turn it on: they come back one at a time. "Escalonar lámparas" ("stagger lamps") comes ticked: leave it that way. If
-  the node restarts, it comes back as you left it: "Lámparas" off stays off, and on comes back one at a time.
 - [ ] **1.5 CO₂ valve (CH7).** Without power the valve is NC and stays closed.
   - Turn on "Valvula CO2" in the node's web UI: CH7 closes COM–NO and, without touching anything, **opens by itself after 30 s**.
-  - Turn it on again and restart as in 1.3: CH7 is left released (open) and does not close again by itself.
+  - Turn it on again and restart over OTA, with the command in 1.3 (further down): CH7 is left released (open) and does not close again by itself.
   - With the valve on the regulator and unpowered, no gas flows (it is NC).
   - Without the cable: the 30 s pulse, the hourly cap and the master's guard protect it; the independent CO₂ alarm is mandatory (§1.8).
 - [ ] **1.5b Door.** Before wiring, with the tester: the switch beeps between the terminals you will use with the plunger pressed
@@ -81,6 +73,14 @@ Recipe: `Nodos/Potencia/potencia.yaml` (the Waveshare S3 variant, `Nodos/Potenci
   | Salida 10 (CH10) as `salida10` | **Humidifier** (`humidificador`) |
   | Salida 11 (CH11) as `salida11` and Salida 12 (CH12) as `salida12` | **No role:** they are free; a rule (Rules, in the master's web page) or by hand drives them |
 
+- [ ] **1.3 Restart, once onboarded (1.6b).** An OTA or a reset **turns the lamps off on purpose** (they never restore an ON), as on the Waveshare; this recipe
+  also has **no hot start**: all 12 relays release for a few seconds. With CH1-CH4 closed, continuity tester beeping on COM–NO of CH1, and OTA:
+  `powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Potencia/potencia.yaml <IP>`.
+  Pass: the beep **cuts out** and stays cut until the master asks for the lamps; then CH1 to CH4 come back one at a time. Luces dim (dimmed lights) starts off (DIM to ground through the 2N2222) until
+  the daytime command arrives: the lamps, when the master asks for them, restart in the dark.
+- [ ] **1.4 Staggering from the node's web UI, once onboarded.** Open `http://<IP>/`. Turn "Lámparas" ("lamps") off: CH1-CH4 open together.
+  Turn it on: they come back one at a time. "Escalonar lámparas" ("stagger lamps") comes ticked: leave it that way. If
+  the node restarts, the lamps stay off (it never restores an ON) and come back one at a time when the master asks for them.
 - [ ] **1.7 Wiring.** With the board unpowered and the breakers down: lamps to CH1-CH4 (NO), DIM to the 2N2222
   (1.7b), exhaust fan to CH5 (COM–NO), dehumidifier to CH6, ventilation to CH8 (**COM–NC**), heater to CH9 (COM–NO), humidifier to CH10 (COM–NO), whatever goes on the free outputs to CH11 and CH12 (COM–NO), valve to CH7 with the CO₂ alarm contact in series (§1.8). The DIM is low voltage that runs through the whole room, and at the terminal block it sits next to 220 V terminals: no loose wire strands. Switch the breakers on and power the board.
   Pass: the lamps are connected one at a time **without turning them on**, because the DIM is shorted. In Status → Outputs
@@ -157,12 +157,16 @@ master is searching. To prepare a device that is still off: **Advanced** → **A
 
 - [ ] **Check after flashing:** `powershell -NoProfile -ExecutionPolicy Bypass -File tools/bringup.ps1 -Nodo <IP>`; if it shows New, complete step 3 and repeat.
 
-**If a node doesn't connect to the WiFi** (for example, with a mistyped password), after 10 min it opens its own network;
-the Camera, after 90 s. Join it from your phone and load the WiFi. The network is named like the node in its recipe (`name:`):
-`cp-potencia`, `cp-riego`, `cp-camara`, and each Climate sensor `cp-clima-` followed by six letters and numbers from its
+**If a node doesn't connect to the WiFi** (for example, with a mistyped password), after 10 min it opens its own network.
+Join it from your phone and load the WiFi. The network is named like the node in its recipe (`name:`):
+`cp-potencia` (not the 8DI-8RO: it goes over a cable), `cp-riego`, and each Climate sensor `cp-clima-` followed by six letters and numbers from its
 board. Flashed from the home page, the Irrigation node carries that suffix too (`cp-riego-a1b2c3`). The password is `fallback_password`, from `recipes/secrets.yaml`. Flashed from the home page, the password is `canopilot`, and
 until it has the WiFi loaded the network is there from boot. The details, in
 [DESARROLLO › Author's bench](DESARROLLO.en.md#authors-bench).
+
+**The Camera does not have that page:** after 90 s it brings up its network (`cp-camara`), but it offers nowhere to
+load the WiFi. Fix `wifi_ssid` and `wifi_password` in `recipes/secrets.yaml` and flash it again over USB
+([Installing › No browser](../guias/instalar.en.md#no-browser-flashing-with-esphome)).
 
 ## 3. Onboarding in Devices
 
@@ -180,7 +184,7 @@ Then **Onboard** (**Edit** → **Save device** if it is already onboarded). Prop
 
 - The suffixes `temp`, `rh`, `co2` and `lux` are the ones the app understands. The temperature and humidity of
   the same place must share the same prefix.
-- **Virtual Climate sensor:** in Control › Climate, at the end, under "Virtual sensors", "Add virtual sensor", with **Average** of the points you want.
+- **Virtual Climate sensor:** in More → Devices, under "Virtual sensors", "Add virtual sensor", with **Average** of the points you want.
 - "Escalonar lámparas" and "Espera entre lámparas" are in More → Devices, "Advanced" → "Lámparas" on the Power node's card.
 - **Lámparas (CH1-CH4) goes with «Apagar si queda prendida sin dueño» (turn off if left on with no owner) unticked** (Devices → Edit on the Power node, below the Role of Lámparas). They are the power feed, with no role, and the master cannot recognize them by role or by the device type (`potencia`). With the tick, a restart with the lamps on and unowned would turn them off. All the other outputs have it ticked by default; the CO₂ valve and irrigation (pump and zones) do not show it, because they are turned off anyway. It is saved with the rest of the master's configuration (in the API it is `"apagar_sin_dueno"` in the link). Do it before the first restart with the lamps connected.
 - **CO₂ valve, after the sensor.** With the CO₂ Clima added and its reading in Status, on the Power node, **Configure outputs** → «CO₂ valve» on the CH where it is wired (CH7 by default). Without a sensor the option is disabled and leads to the Clima. The output shows the reading, the requested or confirmed channel and, if it will not open, why. An older node without «Puerto de la válvula CO2» shows a **Valvula CO2** row: the role goes there.
@@ -203,7 +207,7 @@ here: [see temperature and humidity](../guias/recorrido-clima-y-avisos.en.md#6-c
 | Each node appears | Go through More → Devices and Status (bottom bar) | no card is left at **New**; the readings and roles are those from step 3 |
 | Each goal | The «Check that it works» of the walkthrough of each one you built | what each walkthrough says |
 | Manual command | Status → Outputs: on **Lámparas** (no role), fill in Minutes and tap **Turn on**; then **Turn off**. Empty Minutes = 30 min (on an air conditioner, **Cool** or **Heat**) | it turns on and off; you can see who sent it and when it expires |
-| Power node restart | OTA as in 1.3, now with loads | the lamps turn off for a few seconds and, if they were on, come back staggered (if they were off, they stay off; no hot start); the dehumidifier and the valve do what they did on the bench |
+| Power node restart | OTA as in 1.3, now with loads | the lamps turn off on purpose and come back staggered when the master asks for them (it never restores an ON; the WROOM also has no hot start); the dehumidifier and the valve do what they did on the bench |
 | CO₂ paused | Status → "Estoy en la sala" ("I'm in the room"): fill in Minutes, tap **Pause**, and restart the master | the valve (role `co2_valvula`) stays inhibited after the restart too |
 | PC down | Restart the PC | the automation comes back by itself (task `Canopilot master`). If you set up the heartbeat, the external alert arrives ([master README](../recipes/master/README.en.md#no-esp32-the-master-on-a-windows-pc)) |
 | Configuration downloaded | More → System → Settings → Backup: **Download backup** (`http://<master-ip>:8080/cp/api/backup`) | downloads a JSON with devices, phases, climates and rules. **It has credentials: keep it private** |

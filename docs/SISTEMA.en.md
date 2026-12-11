@@ -281,7 +281,7 @@ Examples the catalog can express:
   `climate/` (`climate_ir`) or else the `IRHVAC` of a Tasmota IR. If several exist, the first wins and an alert names the
   ones left without control. On the Air node, set up the protocol with the assistant. A `climate/` or an `IRHVAC` has no
   assistant and its state is assumed: the last one sent. For an `IRHVAC`, choose the brand on the Air page. The factory setting is **Manual** and leaves the setpoint to you. **Fixed** applies separate day and
-  night setpoints based on the lights. **Follows the phase** moves the setpoint to bring the canopy average toward
+  night setpoints based on the lights. **Dynamic** moves the setpoint to bring the canopy average toward
   the phase target. Every 30 min it averages the last 15, excluding time with the door open. More than 0.4 °C off
   target, it moves the setpoint 1 or 2 °C within the node's range and up to a factory cap of 27 °C. When day turns
   into night or back, the setpoint jumps at once, without waiting those 30 min: to the one that worked best in that
@@ -370,30 +370,38 @@ Examples the catalog can express:
 
 ### 5.11 The master's web interface
 
-Designed for the phone:
-- **room status**, with the configured shortcuts in a row of buttons;
-- **devices** (add and assignment);
-- **phases**;
-- **controllers**;
-- **rules**;
-- **charts** (short chart and export);
-- **Control › Shortcuts** (up to 4, with name, minutes and actions);
-- **settings** (WiFi, Telegram, password).
+Designed for the phone: at the bottom, **Status**, **Control**, **Charts** and **More**; on a computer, a column on the
+left. The screens:
+- **Status:** phase, readings, outputs and who drives them, the shortcuts in a row of buttons, alerts, irrigation and
+  notes;
+- **Control:** **Climate** (climate and CO₂ targets and devices), **Rules**, **Shortcuts** (up to 4, with name,
+  minutes and actions) and **Tasks** (saved commands);
+- **Charts:** curves, output events, day and night statistics, and export (CSV of the day, JSON of the range);
+- **Irrigation:** Today, Programs and Installation;
+- **Camera**, if there is one;
+- **Phases:** the plan and the cycle;
+- **Lights** and **Air conditioner**;
+- **Devices:** adding, outputs, virtual sensors, protections and removed devices;
+- **Settings:** room, alerts and Telegram, access, backup, Master WiFi (only on an ESP32), integrations, appearance,
+  staggered start, diagnostics and history.
+
+Step by step for each one: [Using the master, screen by screen](../guias/usar-el-master.en.md).
 
 On a new installation, the user is `admin` and the password is `canopilot`, already active. Existing installations
 keep their access settings. Change it under Settings → Access.
 
 **Changing the WiFi from the web:** the master restarts on the new network. If it cannot connect (for example, a mistyped key), it raises its own rescue WiFi network, protected with a password, so you can correct it from the phone.
 
-**Manual:** turning a device on or off by hand from the web overrides rules and controllers, with or without a duration. Without a duration it stays that way until the user taps **"back to automatic"**, so the room status always shows which devices are in manual and since when.
+**Manual:** turning a device on or off by hand from the web overrides rules and controllers, with or without a duration. Without a duration it stays that way until the user taps **AUTO**, so Status marks each output on manual («Manual · no expiry» or the time it has left) and alerts at 12 h.
 
-**Shortcuts:** they replace the fixed pause for people entering; contract: [ATAJOS.md](ATAJOS.en.md). Factory defaults: **I'm in the room** (15 min, CO₂ off) and **Fumigate** (30 min, CO₂, exhaust fan, fan and light off). Each button shows only its name; the active one turns into **Stop** with a countdown. Stop ends it immediately; another button replaces the active one, and starting it again starts from zero. There is no Extend.
+**Shortcuts:** they replace the fixed pause for people entering; contract: [ATAJOS.md](ATAJOS.en.md). Factory defaults: **I'm in the room** (15 min, CO₂ off) and **Fumigate** (30 min, CO₂, exhaust fan, fan and light off). Each button shows only its name; the active one stays highlighted, with a countdown. Tapping it again stops it immediately; another button replaces the active one, and starting it again starts from zero. There is no Extend.
 
-In **Control › Shortcuts** you edit the name, the duration (1..1440 min) and the actions per existing target. CO₂ and irrigation are only turned off; the light is turned off or set to X % if it supports brightness; exhaust fan, fan, dehumidifier, humidifier and heater are turned off or on. A shortcut overrides manual, rules and controllers. When it ends, automation resumes without replaying earlier manual commands. The irrigation pause also cuts the queue. Light at X % respects lights that are off and restores the last normal level when it ends (100 % if no other level was ever known), also after a restart. The active copy is stored apart from the configuration: editing it does not change a shortcut that is already running. With no time after a restart, the shortcut is kept until its end can be compared; an unreadable record keeps CO₂ paused until Stop. If it ends with the light off, it keeps the pending normal level until the light turns back on. A level for a light that cannot be dimmed is saved and stays inactive: it does not invalidate the configuration or the backup. The ban on turning on CO₂ or irrigation applies to the physical output, even if another role in the shortcut or the ventilation base reaches it. A manual action with brightness only sends DIM to a dimmable output; a stale reading received after Stop does not re-arm that request.
+In **Control › Shortcuts** you edit the name, the duration (1..1440 min) and the actions per existing target. CO₂ and irrigation are only turned off; the light is turned off or set to X % if it supports brightness; exhaust fan, fan, dehumidifier, humidifier and heater are turned off or on. A shortcut overrides manual, rules and controllers. When it ends, automation resumes without replaying earlier manual commands. The irrigation pause also cuts the queue. Light at X % respects lights that are off and restores the last normal level when it ends (100 % if no other level was ever known), also after a restart. The active copy is stored apart from the configuration: editing it does not change a shortcut that is already running. With no time after a restart, the shortcut is kept until its end can be compared; an unreadable record keeps CO₂ paused until it is stopped. If it ends with the light off, it keeps the pending normal level until the light turns back on. A level for a light that cannot be dimmed is saved and stays inactive: it does not invalidate the configuration or the backup. The ban on turning on CO₂ or irrigation applies to the physical output, even if another role in the shortcut or the ventilation base reaches it. A manual action with brightness only sends DIM to a dimmable output; a stale reading received after it is stopped does not re-arm that request.
 
 **Ventilation:** outputs with the `ventilador` role turn on by default, and the base reasserts itself on every tick (cause "ventilation"). Manual, a timed rule and a shortcut override it; when they end, it returns on its own. Turning it off by rule requires a duration: without one it is ignored with an event, with no relay pulse. An unknown `exhaust_role` is kept in the configuration and backups, but it blocks CO₂ with a visible error; the absence of outputs for a known role still counts that barrier as met.
 
-**Language:** Spanish; the texts are kept separate so other languages can be added.
+**Language:** Spanish or English. The first time it uses the browser's; it is changed in Settings › Appearance ›
+**Language**, and the choice is the same one used by the site and the guides. Changing it reloads the page.
 
 ---
 

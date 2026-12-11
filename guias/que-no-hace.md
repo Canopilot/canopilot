@@ -46,8 +46,9 @@ comprar, qué no vas a tener.
 - **Si vuelve la tensión sin red,** el nodo sigue con la hora estimada, corrida en lo que duró el corte: el riego sigue
   su perfil, el CO₂ queda cerrado, el resto repite su ciclo promedio hasta sincronizar y **las luces quedan apagadas
   hasta que vuelva el master**. El RTC es un upgrade ([SISTEMA §5.8](../docs/SISTEMA.md#58-cuando-falta-el-master)).
-- **La Potencia con devkit WROOM no tiene arranque en caliente:** un OTA o un reinicio sueltan los 12 relés unos segundos
-  ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)).
+- **Un OTA o un reinicio de la Potencia apagan las lámparas a propósito,** en la WROOM y en la Waveshare: nunca
+  restauran un ON, y vuelven escalonadas cuando el master las pide. La WROOM, además, no tiene arranque en caliente y
+  suelta los 12 relés unos segundos ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)).
 
 ## Red y datos
 
@@ -67,10 +68,11 @@ comprar, qué no vas a tener.
 
 - **Clima:**
   - no detecta sensores en caliente: hay que reiniciar;
-  - no lee UART, RS485, multiplexores I²C ni sensores analógicos;
+  - no lee RS485, multiplexores I²C ni sensores analógicos, y su UART es sólo para el sensor de CO₂ (MH-Z19 o S8);
   - no avisa si el cooler se para ([Clima](../Nodos/Clima/README.md)).
 - **BH1750:** da lux, no PPFD ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#i²c--todos-los-sensores-a-3v3)).
-- **Cámara:** una foto JPEG por pedido. Sin video ni timelapse, y no habla con el master
+- **Cámara:** una foto JPEG por pedido. Sin video ni timelapse, y no le habla al master por su cuenta: es el master de PC
+  el que le pide cada foto, a pedido o programada (el master ESP32 no tiene esa función)
   ([Cámara](../Nodos/Camara/README.md)).
 - **El sensor de CO₂ del Clima no es la alarma de personas:** el sensor que dosifica es el mismo con el que suena el buzzer
   ([Clima](armar-el-clima.md)).

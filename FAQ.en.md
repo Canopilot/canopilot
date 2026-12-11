@@ -24,7 +24,7 @@ The master, the one that decides for the room, is an always-on Windows PC or Ras
 Each Canopilot node repeats what it was doing over the last 48 hours, and the CO₂ valve stays closed. Other brands' devices stay as they were ([SISTEMA §5.8](docs/SISTEMA.en.md#58-when-the-master-is-missing)).
 
 **What if the power goes out?**
-If power comes back but the network does not, the node goes on with the estimated time, behind by however long the outage lasted: lights and irrigation follow their profile on that time, the CO₂ stays closed and the rest repeats its average duty until it syncs. With no saved time at all, lights and irrigation stay off ([SISTEMA §5.8](docs/SISTEMA.en.md#58-when-the-master-is-missing)).
+If power comes back but the network does not, the node goes on with the estimated time, behind by however long the outage lasted: irrigation follows its profile on that time, the lights stay off until the master is back, the CO₂ stays closed and the rest repeats its average duty until it syncs. With no saved time at all, irrigation stays off ([SISTEMA §5.8](docs/SISTEMA.en.md#58-when-the-master-is-missing)).
 
 **Does it tell me when something fails?**
 Yes, via Telegram: a device with no signal, a sensor with no reading, and whatever you build with rules ([SISTEMA §5.10](docs/SISTEMA.en.md#510-alerts)). If the master itself goes down, it cannot report that itself; with the master on a PC, an outside check alerts you, if you set it up ([master README](recipes/master/README.en.md#no-esp32-the-master-on-a-windows-pc)).
@@ -42,7 +42,7 @@ Only if you build the Power node or the Irrigation node with 220 V loads. If you
 Canopilot is not a safety device. With CO₂ injection and people entering the room, you need an independent CO₂ alarm, which shuts the valve on its own ([README › Safety](README.en.md#safety), [The independent CO₂ alarm](guias/alarma-co2.en.md)).
 
 **Can I see it from outside the house?**
-Not directly: the master's web app is for your network. To connect from outside, use a VPN ([README › Safety](README.en.md#safety)).
+Not directly: the master's web app is for your network. To connect from outside, use a VPN: the step by step, with Tailscale, is in [Getting in from outside home](guias/entrar-desde-afuera.en.md) ([README › Safety](README.en.md#safety)).
 
 **Is it useful for other crops?**
 Yes. It is designed for cannabis first, and works just as well for other crops, mushrooms and drying ([README](README.en.md)).

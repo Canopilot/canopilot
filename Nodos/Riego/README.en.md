@@ -43,7 +43,7 @@ unticked until you install them.
 
 At boot, ESPHome sets all outputs to off; before that the pin floats and the module does not trigger. Without 5 V on JD-VCC no coil can pull in.
 
-- **Irrigation pump:** fuse on the + and a diode in parallel (HARDWARE §3). It starts with a zone open, or with no zone if
+- **Irrigation pump:** fuse on the + and a diode in parallel, with the band on the + side (HARDWARE §3). It starts with a zone open, or with no zone if
   `bomba_sin_valvulas: "true"`. With a zone, the pump waits for "Bomba demora apertura" (Pump opening delay) (10 s by default) from the moment the zone is energized:
   that is the time to open the ball valve.
 - **Zones:** "Zona min abierta" (Zone min open) has a factory default of 30 s (range 30-3600). Below that minimum the valve may be left

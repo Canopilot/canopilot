@@ -41,8 +41,12 @@ something you can see.
   [master README](../recipes/master/README.en.md#install-it-or-update-it).
 - Open that address on your phone, connected to the same Wi-Fi. User `admin`, password `canopilot`: change it as soon
   as you're in.
-- **Make sure the PC never sleeps.** In Windows Settings → System → Power (or «Power & sleep»), **Sleep: Never**; on a
-  laptop, also make closing the lid do nothing. The screen can turn off. A sleeping PC is a master that doesn't run.
+- **Make sure the PC never sleeps: with the PC asleep there is no master.** The master asks Windows not to put it to
+  sleep on its own, but **that doesn't stop what you do**: closing the lid, the power button or Start → Sleep put it
+  to sleep all the same. So do it anyway: in Windows Settings → System → Power (or «Power & sleep»), **Sleep: Never**.
+  On a laptop, also make closing the lid do nothing (Control Panel → Power Options → Choose what closing the lid
+  does) and, while plugged in, make the screen never turn off: on newer laptops, turning the screen off also puts it
+  to sleep. On a desktop PC, the screen can turn off.
 - **Reserve the PC's IP on the router**, in the DHCP section («address reservation» or «static IP»). That way the web
   address doesn't change.
 - Recommended: have the PC turn on by itself when power comes back. It is a BIOS setting, «Restore on AC power loss»

@@ -4,7 +4,8 @@
 # "Canopilot master" del Programador de tareas (tarea.ps1): al prender la PC, sin esperar sesión, y de nuevo
 # cada 1 min, así que si muere vuelve solo. Si latido.txt tiene una URL, se llama una vez por minuto mientras
 # el master contesta: es el aviso de afuera cuando cae la PC entera (healthchecks.io o parecido).
-# La salida va a master.log; al arrancar, si pasa de 10 MB se rota a master.log.1.
+# La salida va a master.log; al arrancar, si pasa de 10 MB se rota a master.log.1. Mientras corre, Windows no
+# suspende la PC sola (abajo, SetThreadExecutionState).
 # Recambio: lanzado por la tarea (S4U), el master corre en otra sesión de Windows y nadie más que este
 # supervisor lo puede parar sin administrador. Por eso instalar.ps1 deja el build en nuevo\ con un archivo
 # "listo" al final, y el supervisor para a su master, copia, borra nuevo\ y sale para que la tarea lo relance.
@@ -60,6 +61,19 @@ function Estado {
   }
   return 'ok'
 }
+
+# Que Windows no suspenda la PC sola mientras corre el supervisor: con la PC dormida no hay master. Es el mismo
+# pedido que hace un reproductor de video (SetThreadExecutionState con ES_CONTINUOUS | ES_SYSTEM_REQUIRED,
+# 2147483649): la pantalla se apaga igual, y no frena lo que hace la persona (cerrar la tapa, el botón de encendido,
+# Suspender en Inicio). Vale para este hilo mientras viva: si el supervisor sale, la tarea lo relanza y lo vuelve a pedir.
+try {
+  Add-Type -Namespace Canopilot -Name Energia -MemberDefinition `
+    '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint estado);'
+  [void][Canopilot.Energia]::SetThreadExecutionState(2147483649)
+  # La segunda vez devuelve el estado anterior: si trae ES_SYSTEM_REQUIRED, el pedido quedó puesto.
+  if ([Canopilot.Energia]::SetThreadExecutionState(2147483649) -band 1) { Anotar 'la PC no se suspende sola mientras corre el master' }
+  else { Anotar 'no se pudo pedir que la PC no se suspenda: dejá Suspender en Nunca' }
+} catch { Anotar "no se pudo pedir que la PC no se suspenda ($_): dejá Suspender en Nunca" }
 
 $flags = "--port $Puerto --web web\index.html --state estado --data datos --sntp 1 --mdns 1"
 if ($Lan) { $flags += " --lan $Lan" }

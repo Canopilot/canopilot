@@ -55,9 +55,9 @@ The [site simulator](../web/index.html) has a temperature climate without output
 
 ## 5. Set it up on the master
 
-1. In More → Configure → Devices, on the Power node: assign **«Heater»** to a free output (for example, Output 6) and **«Exhaust fan»** to another free output (for example, Output 5).
+1. In More → Devices, on the Power node: assign **«Heater»** to a free output (for example, Output 6) and **«Exhaust fan»** to another free output (for example, Output 5).
    **Save device**.
-2. In More → Configure → Phases, each phase's day and night temperature: it is the thermostat's target if the climate
+2. In More → Crop → Phases, each phase's day and night temperature: it is the thermostat's target if the climate
    does not set its own.
 3. In Control → Climate, **Add climate**: **Watches** Temperature, the **Band**, the **Measurement source** (the Climate sensor's
    point) and two outputs: «Heater» and «Exhaust fan». On the exhaust fan, the **Direction** is chosen because it depends

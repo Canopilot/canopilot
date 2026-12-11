@@ -46,7 +46,7 @@ The [site simulator](../web/index.html) already has a humidity climate set up, w
    57.5 %».
 2. **Change the simulated humidity.** In the **Simulator** panel, tap **RH +5 %** until it goes past 62.5 %. In Status,
    check that the dehumidifier turns on; wait for the humidity to drop to 57.5 % and check that it stops.
-3. **See who is in charge.** In More → Configure → Devices, on the Power node, turn the dehumidifier on by hand. In
+3. **See who is in charge.** In More → Devices, on the Power node, turn the dehumidifier on by hand. In
    Control, «Who drives each output now» says the manual drives it: manual wins over the climate. Tap **AUTO** and the
    climate is back in charge.
 
@@ -58,7 +58,7 @@ The [site simulator](../web/index.html) already has a humidity climate set up, w
 
 ## 5. Set it up on the master
 
-1. In More → Configure → Devices, the nodes show up on their own. On the Climate sensor, name the point's temperature and
+1. In More → Devices, the nodes show up on their own. On the Climate sensor, name the point's temperature and
    humidity, for example `clima/temp` and `clima/rh`. On the Power node, assign the dehumidifier to a free output (for example, Output 6) and give it the
    **Role** «Dehumidifier». Tap **Save device** on each one.
 2. In Control → Climate, **Add climate**:

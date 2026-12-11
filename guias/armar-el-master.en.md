@@ -101,7 +101,7 @@ Each stage ends with a test that you measure or see in the web. **If it does not
   - in the first walkthrough, **Room name (optional)** lets you name it or choose **Not now**. **User: admin** and **Change password**, shown while access is enabled, lead to Settings → Access; you can also rename the room in Settings → Room;
   - after changing the password, the browser asks for it again on the next request. It also asks in another browser or if it forgot the saved access;
   - configure Telegram in **Settings** ([13 · The master's web app](../aprender/13-web-del-master.en.md));
-  - in **More** → **Configure** → **Settings** → **Backup**, click **Download backup** ([PUESTA §4](../docs/PUESTA-EN-MARCHA.en.md#4-first-checks)).
+  - in **More** → **System** → **Settings** → **Backup**, click **Download backup** ([PUESTA §4](../docs/PUESTA-EN-MARCHA.en.md#4-first-checks)).
 - **Test:**
   - the Telegram test alert reaches your phone;
   - a JSON file is downloaded, with devices, phases, climates and rules. **It has credentials: keep it private.**

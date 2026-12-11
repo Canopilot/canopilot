@@ -67,3 +67,14 @@ if [ -n "$hits" ]; then
   exit 1
 fi
 echo "retirados: la marca es la de web/icono.svg"
+
+# El menú Más tiene Operar, Cultivo, Equipos y Sistema (web/src/comun-app.js, GRUPOS_MENU): no hay «Configurar», y
+# Reglas y Atajos son pestañas de Control, en la barra de abajo.
+RUTAS='(Más|More)\**\s*(→|&rarr;)\s*\**(Configurar|Configure)\b|(Más|More)\s*(→|&rarr;)\s*(Control|Operar|Operate)\s*(→|&rarr;)\s*(Reglas|Rules|Atajos|Shortcuts)'
+hits=$(git grep -n -E "$RUTAS" -- . ':!CHANGELOG*' ':!test/check-retirados.sh')
+if [ -n "$hits" ]; then
+  echo "$hits" | cut -c1-200
+  echo "retirados: $(echo "$hits" | wc -l) rutas de menú que la web del master no tiene"
+  exit 1
+fi
+echo "retirados: ninguna ruta de menú que la web no tenga"

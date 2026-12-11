@@ -30,7 +30,7 @@ regresiva. Tocá **Stop** para terminarlo antes.
 
 ## 5. Configurarlo en el master
 
-En Más → Operar → Atajos, editá **Estoy en la sala**: elegí cuánto dura y qué salidas apaga. Un atajo sólo puede apagar
+En Control → Atajos, editá **Estoy en la sala**: elegí cuánto dura y qué salidas apaga. Un atajo sólo puede apagar
 CO₂; no puede prenderlo. Se puede guardar aunque todavía no exista la salida elegida.
 
 ## 6. Comprobar que anda
@@ -41,7 +41,7 @@ retoma el control normal. **Stop** lo termina antes. El atajo requiere que el ma
 ## 7. Si no anda
 
 - **No arranca.** El atajo necesita hora real válida; revisá la hora del master.
-- **No ves el botón.** Revisá la lista en Más → Operar → Atajos; una lista vacía no muestra botones.
+- **No ves el botón.** Revisá la lista en Control → Atajos; una lista vacía no muestra botones.
 - **Querés que detenga otras salidas también.** Agregalas al atajo: sólo actúa sobre las salidas que elegiste.
 
 ## Seguí en

@@ -41,13 +41,13 @@ over Zigbee: those devices have no backup, and if the PC or the broker goes down
   ```
   `pnpm start`. Pass: it opens `http://127.0.0.1:8081` and the log shows no adapter errors. For now
   it runs as long as that window stays open; running it 24/7 is still pending.
-- [ ] **4. Load the broker into the master.** The web UI has More → Configure → Settings → Integrations → Zigbee2MQTT;
+- [ ] **4. Load the broker into the master.** The web UI has More → System → Settings → Integrations → Zigbee2MQTT;
   this step goes through the API (`POST /cp/api/settings`):
   `Invoke-RestMethod -Method Post -Uri http://<master-ip>:8080/cp/api/settings -ContentType 'application/json' -Body '{"mqtt_host":"127.0.0.1","mqtt_port":1883,"mqtt_base_topic":"zigbee2mqtt"}'`
-  If you turned on the web UI password in More → Configure → Settings → Access, add `-Headers @{Authorization = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('admin:TU_CLAVE'))}`.
+  If you turned on the web UI password in More → System → Settings → Access, add `-Headers @{Authorization = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('admin:TU_CLAVE'))}`.
   Pass: `(Invoke-RestMethod http://<master-ip>:8080/cp/api/settings).mqtt` shows `connected : True`.
 - [ ] **5. Pair.** In `http://127.0.0.1:8081`, "Permit join" and the device in pairing mode
   (per its manual). Pass: it shows in the Z2M list. Give it a clear name there; changing it later does not
   break the onboarding.
-- [ ] **6. Onboard.** More → Configure → Devices, in the master's web UI. Pass: the device shows as **New**, with its
+- [ ] **6. Onboard.** More → Devices, in the master's web UI. Pass: the device shows as **New**, with its
   outputs (on/off) and sensors (numeric). Onboard it as in [Commissioning §3](PUESTA-EN-MARCHA.en.md), with name and role.

@@ -62,7 +62,7 @@ The [site simulator](../web/index.html) has a CO₂ climate set up, with target 
 
 ## 5. Set it up on the master
 
-1. **The sensor first.** In More → Configure → Devices, confirm the Climate sensor: its CO₂ shows up as one more
+1. **The sensor first.** In More → Devices, confirm the Climate sensor: its CO₂ shows up as one more
    point, for example `clima1/scd4x_62/co2`. Tap **Save device**. Without a CO₂ sensor in the room, the master will not let you assign the valve.
 2. On the Power node, the **Valvula CO2** entity (it drives CH7; change it with «Puerto de la válvula CO2») with **Role** «CO₂ valve». **Save device**.
 3. In Control → Climate, **Add climate**: **Watches** CO₂, the **Target** (CO₂ uses only the day one), the **Band**, the

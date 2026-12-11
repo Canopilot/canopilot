@@ -131,7 +131,7 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
   - al cambiar la clave, el navegador vuelve a pedirla en la próxima solicitud. También la pide al entrar desde otro navegador o si olvidó el acceso guardado;
   - configurá Telegram en Ajustes
     ([13 · La web del master](../aprender/13-web-del-master.md));
-  - en Más → Configurar → Ajustes → Respaldo, **Descargar respaldo**
+  - en Más → Sistema → Ajustes → Respaldo, **Descargar respaldo**
     ([PUESTA §4](../docs/PUESTA-EN-MARCHA.md#4-primeras-comprobaciones)).
 - **Prueba:**
   - el aviso de prueba de Telegram llega al celular;

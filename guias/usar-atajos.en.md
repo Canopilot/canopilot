@@ -30,7 +30,7 @@ countdown. Tap **Stop** to end it early.
 
 ## 5. Set it up on the master
 
-In More → Operate → Shortcuts, edit **Estoy en la sala**: choose its duration and which outputs it turns off. A shortcut
+In Control → Shortcuts, edit **Estoy en la sala**: choose its duration and which outputs it turns off. A shortcut
 can only turn CO₂ off; it cannot turn it on. It can be saved even if the selected output does not exist yet.
 
 ## 6. Check that it works
@@ -41,7 +41,7 @@ master resumes normal control. **Stop** ends it early. The shortcut needs a vali
 ## 7. If it does not work
 
 - **It does not start.** The shortcut needs a valid real time; check the master's clock.
-- **You cannot see the button.** Check the list in More → Operate → Shortcuts; an empty list shows no buttons.
+- **You cannot see the button.** Check the list in Control → Shortcuts; an empty list shows no buttons.
 - **You want it to stop other outputs too.** Add them to the shortcut: it only affects the outputs you chose.
 
 ## Keep reading

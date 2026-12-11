@@ -39,7 +39,7 @@ para que el master siga a las luces medidas en lugar del horario ([Sensores de c
 En el [simulador del sitio](../web/index.html):
 
 1. En Estado, la barra del ciclo de 24 horas dice a qué hora prenden y a qué hora se apagan las luces.
-2. En Más → Configurar → Fases, cambiá **Prenden a las** y **Horas de luz** de la fase activa y guardá. Volvé a Estado:
+2. En Más → Cultivo → Fases, cambiá **Prenden a las** y **Horas de luz** de la fase activa y guardá. Volvé a Estado:
    la barra sigue al horario nuevo.
 3. Pensá qué pasa con **Luz continua (24 horas)**: no se apagan, y las reglas que miran el inicio del día usan la
    referencia diaria.
@@ -50,10 +50,10 @@ En el [simulador del sitio](../web/index.html):
 
 ## 5. Configurarlo en el master
 
-1. En Más → Configurar → Fases, **Prenden a las** y **Horas de luz** de cada fase.
+1. En Más → Cultivo → Fases, **Prenden a las** y **Horas de luz** de cada fase.
 2. En Más → Cultivo → Luces, en **Modo**, que las luces vayan «Por horario» (las manda el master) o con un sensor de
    luz.
-3. Con DIM: en Más → Configurar → Equipos, en la Potencia, la luz regulable con la tilde **Regulable**. En su
+3. Con DIM: en Más → Equipos, en la Potencia, la luz regulable con la tilde **Regulable**. En su
    **Avanzado**, «Rampa luces» (de 5 a 3600 s, 60 s de fábrica) y «Espera entre lámparas» (de 0,5 a 120 s, 60 s de
    fábrica).
 

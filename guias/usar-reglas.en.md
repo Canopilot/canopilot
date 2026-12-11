@@ -21,7 +21,7 @@ The rule runs on the master. You do not need to buy another node to try it.
 
 ## 3. Try it before buying
 
-In the [simulator](../web/index.html), open More → Control → Rules and add one:
+In the [simulator](../web/index.html), open Control → Rules and add one:
 
 1. **When:** every 1 minute.
 2. **If:** sensor `clima/temp` is above 20 °C.
@@ -37,7 +37,7 @@ so the target no longer changes.
 
 ## 5. Set it up on the master
 
-In More → Control → Rules, fill in **When**, **If** (optional) and **Do**, then save. A condition is checked when the
+In Control → Rules, fill in **When**, **If** (optional) and **Do**, then save. A condition is checked when the
 event happens; it does not trigger the rule by itself. Try configuration changes in the simulator first.
 
 ## 6. Check that it works

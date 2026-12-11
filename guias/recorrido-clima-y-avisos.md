@@ -61,9 +61,9 @@ Telegram no se prueba en el simulador: necesita tu bot.
 
 ## 5. Configurarlo en el master
 
-1. En Más → Configurar → Equipos, el Clima aparece solo. Nombrá la temperatura y la humedad del punto, por ejemplo
+1. En Más → Equipos, el Clima aparece solo. Nombrá la temperatura y la humedad del punto, por ejemplo
    `clima/temp` y `clima/rh`, y tocá **Guardar equipo**.
-2. En Telegram, abrí @BotFather, mandá `/newbot` y copiá el token que te da. En Más → Configurar → Ajustes → Avisos,
+2. En Telegram, abrí @BotFather, mandá `/newbot` y copiá el token que te da. En Más → Sistema → Ajustes → Avisos,
    pegalo en **Token del bot**, escribile cualquier cosa a tu bot y tocá **Buscar el chat**: elegí el tuyo y sale un
    aviso de prueba. Si dice que nadie le escribió, mandale `/start` y tocá **Buscar de nuevo**
    ([13 · La web del master](../aprender/13-web-del-master.md)).

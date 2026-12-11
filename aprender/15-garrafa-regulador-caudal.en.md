@@ -24,7 +24,7 @@ This is the worst case: closed room, no leaks and no plants. **Round the flow ra
 
 **Example, with made-up numbers for the arithmetic.** A 2 × 2 × 2 m room: 8000 L. Flow rate of 4 L/min: 4 ÷ 60 ÷ 8000 × 1,000,000 = **8.3 ppm per second**. A 5 s pulse raises it by about 42 ppm. The factory 120 s, in one hour, raise it by about 1000 ppm.
 
-**The cap.** Choose it so that one hour at the cap does not take the closed room from outside air (about 430 ppm today, [11](11-sensores.en.md)) up to 2000 ppm. In the example: (2000 − 430) ÷ 8.3 = 189 s, rounded down: the factory 120 s fit with room to spare. The cap is changed on the master's web page, in **More** → **Configure** → **Devices**, «Avanzado» (advanced) on the Power node card: «CO2 tope por hora», in seconds, from 1 to 3600 ([13](13-web-del-master.en.md)). It stays stored on the Power node and survives a restart, and so does what was already opened in the last hour.
+**The cap.** Choose it so that one hour at the cap does not take the closed room from outside air (about 430 ppm today, [11](11-sensores.en.md)) up to 2000 ppm. In the example: (2000 − 430) ÷ 8.3 = 189 s, rounded down: the factory 120 s fit with room to spare. The cap is changed on the master's web page, in **More** → **Devices**, «Avanzado» (advanced) on the Power node card: «CO2 tope por hora», in seconds, from 1 to 3600 ([13](13-web-del-master.en.md)). It stays stored on the Power node and survives a restart, and so does what was already opened in the last hour.
 
 ## Safety with the gas cylinder
 

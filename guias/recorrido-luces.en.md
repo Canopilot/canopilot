@@ -40,7 +40,7 @@ so the master follows the measured lights instead of the schedule ([Climate sens
 In the [site simulator](../web/index.html):
 
 1. In Status, the 24-hour cycle bar says when the lights turn on and when they turn off.
-2. In More → Configure → Phases, change **Lights on at** and **Hours of light** of the active phase and save. Go back to
+2. In More → Crop → Phases, change **Lights on at** and **Hours of light** of the active phase and save. Go back to
    Status: the bar follows the new schedule.
 3. Think about what happens with **Continuous light (24 hours)**: they do not turn off, and the rules that look at the
    start of the day use the daily reference.
@@ -51,10 +51,10 @@ In the [site simulator](../web/index.html):
 
 ## 5. Set it up on the master
 
-1. In More → Configure → Phases, **Lights on at** and **Hours of light** of each phase.
+1. In More → Crop → Phases, **Lights on at** and **Hours of light** of each phase.
 2. In More → Crop → Lights, under **Mode**, have the lights go «By schedule» (the master drives them) or with a light
    sensor.
-3. With DIM: in More → Configure → Devices, on the Power node, the dimmable light with the **Dimmable** tick. In its
+3. With DIM: in More → Devices, on the Power node, the dimmable light with the **Dimmable** tick. In its
    **Advanced**, «Rampa luces» (from 5 to 3600 s, 60 s from the factory) and «Espera entre lámparas» (from 0.5 to 120 s,
    60 s from the factory).
 

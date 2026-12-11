@@ -52,7 +52,7 @@ En el [simulador del sitio](../web/index.html):
 
 ## 5. Configurarlo en el master
 
-1. En Más → Configurar → Equipos, en el nodo de riego: la bomba con **Rol** «Bomba» y cada zona cableada con su rol, de
+1. En Más → Equipos, en el nodo de riego: la bomba con **Rol** «Bomba» y cada zona cableada con su rol, de
    «Zona 1» en adelante. Los flotantes, si los pusiste, con rol «Falla». **Guardar equipo**.
 2. En el **Avanzado** del nodo, poné «Zona max abierta»: en 0, que es el valor de fábrica, ninguna zona abre
    ([Riego › Protecciones](../Nodos/Riego/README.md#protecciones-valores-de-fábrica)).

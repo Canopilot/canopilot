@@ -94,6 +94,10 @@ si dos coinciden dentro de ±0,3 °C, confiar.
 
 ## Grabar
 
+**Desde el navegador, sin compilar:** en [canopilot.com](https://canopilot.com), tarjeta del Clima, **Grabar**,
+con Chrome o Edge en una compu y la placa sola por USB; al final te pide la WiFi. Lo que sigue es para
+cambiar la receta o grabar sin navegador.
+
 Requiere el `.venv` del repo con **ESPHome 2026.8.2**: el componente usa una interfaz interna de ESPHome, y cambiar
 de versión obliga a repetir las pruebas.
 

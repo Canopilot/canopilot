@@ -29,7 +29,7 @@ humidificación y dos salidas libres. Además lee una entrada: la puerta de la s
 
 ## Salidas configurables
 
-Todos los relés tienen **Salida N**: CH1–CH12 en WROOM, CH1–CH8 en la 8DI-8RO y CH1–CH6 en la Relay-6CH. El master asigna el rol y su perfil de protección. Se conserva **Lámparas** (`id: lamparas`, entidad `cp-potencia/lamparas`) como alimentación del master, con `lampara1..4`, **Escalonar lámparas** y **Espera entre lámparas**. Pueden entrar al grupo CH1–CH4 en WROOM y Relay-6CH y CH2–CH5 en la 8DI-8RO; de fábrica están adentro los cuatro en WROOM, CH2–CH3 en la 8DI-8RO y CH1–CH2 en la Relay-6CH (los otros se suman desde la web del nodo). La espera es 60 s de fábrica (0,5–120 s) en WROOM y Relay-6CH y 2 s (0,5–30 s) en la 8DI-8RO. La válvula de CO₂ arranca en CH7, salvo en la Relay-6CH, que arranca en CH6. Las tres placas tienen el PWM **Luces dim**, brillo 10–100 % y rampa ajustable, y la puerta.
+Todos los relés tienen **Salida N**: CH1–CH12 en WROOM, CH1–CH8 en la 8DI-8RO y CH1–CH6 en la Relay-6CH. El master asigna el rol y su perfil de protección. Se conserva **Lámparas** (`id: lamparas`, entidad `cp-potencia/lamparas`) como alimentación del master, con `lampara1..4`, **Escalonar lámparas** y **Espera entre lámparas**. Pueden entrar al grupo CH1–CH4 en las tres placas; de fábrica están adentro los cuatro en WROOM y CH1–CH2 en la 8DI-8RO y en la Relay-6CH (los otros se suman desde la web del nodo). La espera es 60 s de fábrica (0,5–120 s) en WROOM y Relay-6CH y 2 s (0,5–30 s) en la 8DI-8RO. La válvula de CO₂ arranca en CH7, salvo en la Relay-6CH, que arranca en CH6. Las tres placas tienen el PWM **Luces dim**, brillo 10–100 % y rampa ajustable, y la puerta.
 
 **Un solo mando por canal.** Los canales del grupo vienen reservados a **Lámparas**: su **Salida N** informa OFF y rechaza órdenes individuales y del respaldo. Para otra función, primero desmarcá **Salida N en Lámparas** en la web del nodo; fuerza OFF y guarda la cesión. El grupo deja de tocar ese canal tanto al prender como al apagar. Volver a marcarlo también fuerza OFF: prendé **Lámparas** para incorporarlo a la secuencia. CO₂ tiene prioridad: elegir un canal del grupo lo retira y guarda fuera de éste; mover luego CO₂ no lo reincorpora automáticamente.
 
@@ -126,6 +126,10 @@ de la receta ya se come los rebotes del contacto.
   (PUESTA-EN-MARCHA 1.7c).
 
 ## Grabar
+
+**Desde el navegador, sin compilar:** en [canopilot.com](https://canopilot.com), tarjeta de la Potencia, **Grabar**,
+con Chrome o Edge en una compu y la placa sola por USB; al final te pide la WiFi (la 8DI-8RO no: va por cable de red). En el devkit WROOM, ese binario espera un módulo de relés de disparo en bajo, el común: si el tuyo dispara en alto (PUESTA-EN-MARCHA 1.0b), grabalo con ESPHome y `reles_invertidos: "false"`. Lo que sigue es para
+cambiar la receta o grabar sin navegador.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Potencia/potencia.yaml COMn

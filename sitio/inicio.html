@@ -809,7 +809,7 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
       <span class="ic" aria-hidden="true">!</span>
       <div>
         <b><span lang="es">Canopilot no es un dispositivo de seguridad.</span><span lang="en">Canopilot is not a safety device.</span></b>
-        <p><span lang="es">Puede manejar 220 V y una válvula de CO₂ en una sala donde entra gente. Con inyección de CO₂ hace falta una alarma de CO₂ independiente, con su propio sensor y cableada en serie con la válvula, además de la llave manual de la garrafa. Los relés van en caja cerrada, con térmica y diferencial; si nunca cableaste 220 V, lo hace un electricista matriculado.</span><span lang="en">It can switch mains power and a CO₂ valve in a room people walk into. CO₂ injection needs an independent CO₂ alarm with its own sensor, wired in series with the valve, plus the manual shut-off on the cylinder. Relays go in a closed box, behind a breaker and an RCD; if you have never wired mains, a licensed electrician does it.</span></p>
+        <p><span lang="es">Puede manejar 220 V y una válvula de CO₂ en una sala donde entra gente. Con inyección de CO₂ hace falta la llave manual de la garrafa, y se recomienda una alarma de CO₂ independiente, con su propio sensor y cableada en serie con la válvula: es lo único que corta la válvula si falla el software o se pega el relé. Los relés van en caja cerrada, con térmica y diferencial; si nunca cableaste 220 V, lo hace un electricista matriculado.</span><span lang="en">It can switch mains power and a CO₂ valve in a room people walk into. CO₂ injection needs the manual shut-off on the cylinder, and an independent CO₂ alarm with its own sensor, wired in series with the valve, is recommended: it is the only thing that cuts the valve if the software fails or the relay sticks. Relays go in a closed box, behind a breaker and an RCD; if you have never wired mains, a licensed electrician does it.</span></p>
         <p class="enlaces"><a data-repo="README.md#seguridad" data-repo-en="README.en.md#safety"><span lang="es">Qué cubre el software y qué no</span><span lang="en">What the software covers and what it doesn't</span></a>
           <a data-sitio="aprender/00-seguridad.html"><span lang="es">220 V, térmica, diferencial y CO₂</span><span lang="en">Mains, breakers, RCDs and CO₂</span></a>
           <a data-sitio="guias/alarma-co2.html"><span lang="es">La alarma de CO₂</span><span lang="en">The CO₂ alarm</span></a></p>
@@ -1123,7 +1123,7 @@ new MutationObserver((cambios) => {
 
 // ---- ¿qué querés lograr?: una casilla por objetivo. Al tildar, el resumen (nodos y costo), y abajo el plan: el orden de
 // los recorridos, los nodos sin repetir con sus piezas (necesario, opcional y lo que quizás ya tenés) y Grabalo por nodo.
-// La alarma de CO₂ y el electricista de lo que lleva 220 V no se pueden destildar.
+// Lo de «seguridad» de cada objetivo (objetivos.json) y el electricista de lo que lleva 220 V no se pueden destildar.
 function armarPlan(ids) {
   const objs = O.objetivos.filter((o) => ids.includes(o.id)), nodos = new Map(), orden = [];
   const grupo = ({necesario = [], basico = necesario}) => ({necesario: new Set(necesario), basico: new Set(basico), opcional: new Set(), ya: new Set(), fijas: new Set()});

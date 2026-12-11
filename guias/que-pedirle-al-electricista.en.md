@@ -41,14 +41,13 @@ If you have never wired 220 V, a licensed electrician does that part of the Powe
 | Which wire goes to which terminal | [Power node PINOUT](../Nodos/Potencia/PINOUT.en.md) and [Irrigation node PINOUT](../Nodos/Riego/PINOUT.en.md) |
 | Why each channel is set up the way it is | [HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map) |
 | The 220 V traps that have already bitten | [HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite) |
-| The CO₂ alarm contact, in series with the valve | [The independent CO₂ alarm](alarma-co2.en.md) |
+| The CO₂ alarm contact, if you built it, in series with the valve | [The independent CO₂ alarm](alarma-co2.en.md) |
 | Your list of loads | the one from section 1 |
 
 **What is not changed,** even if it seems odd to them. These are design decisions:
 
 - **CH8 on COM–NC.** Ventilation keeps running with the relay de-energized ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)).
-- **CH7 with the CO₂ alarm contact in series.** Without the alarm powered, the valve gets no voltage ([HARDWARE §4](../docs/HARDWARE.en.md#4-buzzer-and-independent-alarm)).
-- **A free channel between the 220 V loads and the low-voltage loads,** if they share one module ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)).
+- **CH7 with the CO₂ alarm contact in series, if there is an alarm.** With the alarm unpowered, the valve gets no voltage; without an alarm, CH7 feeds the valve directly. The alarm is recommended because it is the only thing that cuts the valve if the software fails or the relay sticks ([HARDWARE §4](../docs/HARDWARE.en.md#4-buzzer-and-independent-alarm)).
 - **Low voltage, far from 220 V.** The DIM and the door reach terminal blocks next to the 220 V side: no loose strands ([Building the control panel](armar-el-tablero.en.md)).
 - **Overcurrent is cut by the circuit breaker, never by an ESP32** ([README › Safety](../README.en.md#safety)).
 
@@ -69,7 +68,7 @@ Then, each step of [PUESTA §1.7](../docs/PUESTA-EN-MARCHA.en.md) with the loads
 
 ## 5. Control photos
 
-The photos from stage 6 of [Building the control panel](armar-el-tablero.en.md#4-check-photos) and from stage 4 of [Assembling the irrigation node](armar-el-riego.en.md#4-control-photos): each terminal block labeled, CH8 on NC, the alarm contact in series with CH7, the breakers with their rating visible, the earth, the cable glands, and the closed box. Add a photo of the signed report.
+The photos from stage 6 of [Building the control panel](armar-el-tablero.en.md#4-check-photos) and from stage 4 of [Assembling the irrigation node](armar-el-riego.en.md#4-control-photos): each terminal block labeled, CH8 on NC, the alarm contact, if there is one, in series with CH7, the breakers with their rating visible, the earth, the cable glands, and the closed box. Add a photo of the signed report.
 
 ## Keep reading
 

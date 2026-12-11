@@ -9,8 +9,9 @@ will not get.
 
 - **It is not a safety device.** An ESP32 can hang, a relay can stick, a sensor can get stuck
   ([README](../README.en.md#safety)).
-- **It does not replace the independent CO₂ alarm or the circuit breaker.** Overcurrent protection is done by the
-  circuit breaker, never by an ESP32 ([SISTEMA §8](../docs/SISTEMA.en.md), [SECURITY](../SECURITY.en.md)).
+- **It does not replace the independent CO₂ alarm or the circuit breaker.** The alarm is recommended: it is the only
+  thing that cuts the valve if the software fails or the relay sticks ([The CO₂ alarm](alarma-co2.en.md)).
+  Overcurrent protection is done by the circuit breaker, never by an ESP32 ([SISTEMA §8](../docs/SISTEMA.en.md), [SECURITY](../SECURITY.en.md)).
 - **It does not close a CO₂ valve stuck open.** It warns you to shut the cylinder's valve
   ([SISTEMA §5.4](../docs/SISTEMA.en.md)).
 - **It cannot tell a CO₂ sensor that reads low but still moves** from a healthy one ([SISTEMA §5.4](../docs/SISTEMA.en.md)).

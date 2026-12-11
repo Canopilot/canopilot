@@ -2,7 +2,7 @@
 
 # 15 · Gas cylinder, regulator and flow rate
 
-Before that, [00 · Safety](00-seguridad.en.md) and [The independent CO₂ alarm](../guias/alarma-co2.en.md). This lesson does not replace the alarm: without it armed and tested, the cylinder stays disconnected.
+Before that, [00 · Safety](00-seguridad.en.md) and [The independent CO₂ alarm](../guias/alarma-co2.en.md). This lesson does not replace the alarm, which is recommended: it is the only thing that cuts the valve if the software fails or the relay sticks.
 
 ## What it's for in Canopilot
 

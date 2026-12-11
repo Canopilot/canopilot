@@ -89,9 +89,9 @@ installation, node by node, is in [HARDWARE](docs/HARDWARE.en.md), and the full 
 
 Canopilot is **not a safety device**: an ESP32 can hang, a relay can stick, a sensor can freeze.
 
-- **CO₂:** with CO₂ injection and people entering the room, you need an **independent CO₂ alarm**, with its own sensor and wired in series with the valve, so that it cuts the flow without going through the software. How to wire it and how to test it before connecting the gas cylinder: [PUESTA-EN-MARCHA.md §1.8](docs/PUESTA-EN-MARCHA.en.md). Also: a manual shut-off valve on the cylinder and the hourly cap chosen with the flow shown by the regulator's flow meter.
+- **CO₂:** with CO₂ injection and people entering the room, an **independent CO₂ alarm** is recommended, with its own sensor: it is the only thing that cuts the valve if the software fails or the relay sticks. Without an alarm, CH7 goes straight to the valve; with one, its contact goes in series with the valve and cuts it without going through the software. How to wire it and how to test it before connecting the gas cylinder: [PUESTA-EN-MARCHA.md §1.8](docs/PUESTA-EN-MARCHA.en.md). Also: a manual shut-off valve on the cylinder and the hourly cap chosen with the flow shown by the regulator's flow meter.
 - **What the software covers:** the master cuts the gas by itself, and reopens it by itself once the problem clears, if CO₂ exceeds the cap, if it rises with the valve closed (stuck valve or leak), if the sensor always repeats the same number, or if it gives readings that jump around senselessly ([SISTEMA §5.4](docs/SISTEMA.en.md)).
-- **What it does not cover:** the software does not close a stuck valve; it only tells you to shut the manual valve. A sensor that reads low but still moves cannot be told apart from a healthy one. That is why the independent alarm is not optional.
+- **What it does not cover:** the software does not close a stuck valve; it only tells you to shut the manual valve. A sensor that reads low but still moves cannot be told apart from a healthy one. That is why the independent alarm is recommended.
 - **220 V:** the relay terminals carry mains voltage. Wire them with the breakers switched off, in a closed box and with an RCD. Overcurrent is cut by the **breaker**, never by an ESP32.
 - **Network:** the master's web page runs over HTTP (Basic auth, user `admin`). A new installation starts with password `canopilot`: change it in Settings. One that already had it disabled stays open. Use it only on your local network; to reach it from outside, use a VPN.
 
@@ -139,5 +139,5 @@ When/If/Do rules, irrigation, CSV logging and Telegram alerts, all configured fr
 also drives existing ESPHome, Shelly and Tasmota devices, and Zigbee through Zigbee2MQTT.
 
 The master's web app comes in Spanish and English (Settings › Appearance › Language); every doc has its English version, linked at the top. Try it without hardware with `bash sim/build.sh` and `bash sim/vivo.sh`, then
-open <http://127.0.0.1:8095/cp/>. **It is not a safety device:** CO₂ injection needs an independent CO₂ alarm wired in
-series with the valve (see [Seguridad](#safety)).
+open <http://127.0.0.1:8095/cp/>. **It is not a safety device:** with CO₂ injection, an independent CO₂ alarm wired in
+series with the valve is recommended (see [Seguridad](#safety)).

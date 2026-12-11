@@ -55,7 +55,7 @@ Ethernet. Tester en continuidad (con pitido) entre COM y NA del canal que se ind
   - Prendé "Valvula CO2" en la web del nodo: CH7 cierra COM–NA y, sin tocar nada, **abre sola a los 30 s**.
   - Prendela y reiniciá por OTA, con el comando de 1.3 (más abajo): CH7 queda suelto (abierto) y no vuelve a cerrar solo.
   - Con la válvula en el regulador y sin energía, no pasa gas (es NC).
-  - Sin otra condición: la cuidan el pulso de 30 s, el tope por hora y el guardián del master; la alarma de CO₂ independiente es obligatoria (§1.8).
+  - Sin otra condición: la cuidan el pulso de 30 s, el tope por hora y el guardián del master; la alarma de CO₂ independiente es recomendada (§1.8).
 - [ ] **1.5b Puerta.** Antes de cablear, con el tester: el switch pita entre las patas que vas a usar con el émbolo apretado
   y no pita suelto (COM–NO). En la web del nodo, "Puerta" dice cerrada con la puerta cerrada y abierta al abrirla 1-2 cm.
   Desenchufá un faston: tiene que leer abierta (la falla queda a la vista). Esto prueba también el 1 kΩ: GPIO35 no
@@ -91,7 +91,7 @@ Ethernet. Tester en continuidad (con pitido) entre COM y NA del canal que se ind
   Prendela: vuelven de a una. "Escalonar lámparas" viene tildado: dejalo así. Si el nodo se reinicia, las lámparas
   quedan apagadas (nunca restaura un ON) y vuelven de a una cuando el master las pide.
 - [ ] **1.7 Cablear.** Con la placa sin energía y las térmicas bajas: lámparas a CH1-CH4 (NA), DIM al 2N2222
-  (1.7b), extractor a CH5 (COM–NA), deshumidificador a CH6, ventilación a CH8 (**COM–NC**), calefactor a CH9 (COM–NA), humidificador a CH10 (COM–NA), lo que vaya en las salidas libres a CH11 y CH12 (COM–NA), válvula a CH7 con el contacto de la alarma de CO₂ en serie (§1.8). El DIM es baja tensión que recorre toda la sala y en la bornera
+  (1.7b), extractor a CH5 (COM–NA), deshumidificador a CH6, ventilación a CH8 (**COM–NC**), calefactor a CH9 (COM–NA), humidificador a CH10 (COM–NA), lo que vaya en las salidas libres a CH11 y CH12 (COM–NA), válvula a CH7, directo o, si tenés alarma de CO₂, con su contacto en serie (§1.8). El DIM es baja tensión que recorre toda la sala y en la bornera
   queda al lado de bornes de 220 V: sin pelos de cable sueltos. Subí las térmicas y energizá la placa.
   Bien: las lámparas se conectan de a una **sin prender**, porque el DIM está en corto. En Estado → Salidas
   del master, prendé "Luces dim" (Minutos vacío = 30 min): en 5 s las 4 prenden. Apagalas: se apagan del todo, sin ninguna tenue.
@@ -117,9 +117,9 @@ Ethernet. Tester en continuidad (con pitido) entre COM y NA del canal que se ind
   Bien: las dos reglas quedan activas en Control › Reglas. Una configuración guardada conserva sus reglas, aunque
   la lista esté vacía: si venís de una versión anterior y faltan, agregalas con estos valores. Sin master no corren.
 
-- [ ] **1.8 Antes de conectar la garrafa de CO₂.** La garrafa no se conecta hasta cumplir los tres puntos. Si
-  alguno falta, la garrafa queda desconectada. La válvula eléctrica no es barrera de personas: es NC y puede quedar
-  trabada abierta.
+- [ ] **1.8 Antes de conectar la garrafa de CO₂.** La garrafa no se conecta hasta cumplir los dos primeros
+  puntos; el tercero, la alarma, es recomendado. Si falta uno de los dos primeros, la garrafa queda desconectada. La
+  válvula eléctrica no es barrera de personas: es NC y puede quedar trabada abierta.
   - **Llave manual en la garrafa:** válvula de corte a mano, al alcance, probada: cierra con la mano y la
     garrafa queda cerrada en reposo.
   - **Caudal y tope por hora:** el caudal lo indica el caudalímetro del regulador, a la presión de trabajo
@@ -127,12 +127,14 @@ Ethernet. Tester en continuidad (con pitido) entre COM y NA del canal que se ind
     Más → Equipos, «Avanzado» de la tarjeta de la potencia): la cuenta está en
     [15 · Garrafa, regulador y caudal](../aprender/15-garrafa-regulador-caudal.md). Sin el caudal, los ppm por hora no
     se conocen.
-  - **Alarma de CO₂ independiente, con su propio sensor, armada por quien lo instala:** suena aunque el master y el nodo de
-    potencia estén caídos. Va en serie con el relé de la válvula: el contacto de la alarma queda entre
+  - **Alarma de CO₂ independiente, recomendada, armada por quien lo instala:** es lo único que corta la válvula si
+    falla el software o se pega el relé, y suena con su propio sensor si la válvula se traba abierta, aunque el master
+    y el nodo de potencia estén caídos. Sin alarma, CH7 va directo a la válvula.
+    Con alarma, va en serie con el relé de la válvula: el contacto de la alarma queda entre
     CH7 y la válvula, y cierra sólo con la alarma alimentada y sin disparo. Sin tensión o disparada, abre y la válvula
     no recibe tensión aunque el master mande ON. La válvula sola no pasa gas (es NC). El SCD del
     Clima no cuenta: es el mismo sensor que dosifica, y su buzzer suena con ese sensor. Sensor de la alarma: *(a confirmar por quien lo instala)*.
-    Prueba con la válvula cableada y **sin garrafa**, con el master
+    Si tenés alarma, probala con la válvula cableada y **sin garrafa**, con el master
     mandando ON a CH7. Se mide en los bornes de la válvula con el multímetro: con tensión, abre.
     - Alarma alimentada y sin disparo: la válvula abre. *(control positivo: si no abre, la prueba no vale)*
     - Alarma disparada (botón de prueba de la alarma, sin gas): la válvula no abre, sin tensión.

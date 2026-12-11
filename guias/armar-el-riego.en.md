@@ -32,6 +32,34 @@ They are in the [PINOUT › Materials](../Nodos/Riego/PINOUT.en.md#materials), w
 - **With 220 V**, the box with two zones, like the panel: low voltage on one side, 220 V on the other, and the module
   straddling both (this guide's criterion, as in [Assembling the panel](armar-el-tablero.en.md)).
 
+### Hydraulics
+
+The node switches the pump on and opens the valves; the rest of the water is your installation. It is built before the
+loads and tested with water in stage 5.
+
+- **Tank and pump:** the pump intake always under water: a pump that sucks air runs dry, and that is what CORTE is for,
+  3-5 cm above the intake (stage 2). The pump does not start against all the valves closed: it waits for
+  «Bomba demora apertura» (pump opening delay, 10 s from the factory) after a zone opens. It cuts out after «Bomba max»
+  of running (600 s from the factory) and rests «Bomba descanso» (24 min)
+  ([README › Protections](../Nodos/Riego/README.en.md#protections-factory-defaults)).
+- **Valves per zone:** one per zone, all connected to the same pipe that leaves the pump, each with its own branch. The motorized
+  ones need about 30 s open to charge the capacitor that closes them: the node keeps them open at least
+  «Zona min abierta» (minimum open time, 30 s from the factory)
+  ([README › What each output does](../Nodos/Riego/README.en.md#what-each-output-does)).
+- **Hoses and connections:** the pipe between the pump and the valves should not narrow in the middle, because the
+  narrowest stretch sets the flow. Each joint, with its clamp (hose) or with PTFE tape (thread). NPT and BSP look alike
+  but are not the same thread: a mixed joint leaks, so check the thread of each part and use the adapter. If the
+  solution carries sediment, a mesh filter before the valves keeps the drippers from clogging.
+- **Priming:** when a zone opens there is air in the hose until water comes out of the drippers. That time is measured
+  per zone and entered in «Priming (s)» ([Irrigate › 5](recorrido-riego.en.md#5-set-it-up-on-the-master)). A zone that
+  is farther or higher takes longer.
+- **Losses:**
+  - Pressure: the longer the zone and the more drippers it has, the less comes out of each one. With the measuring cup,
+    measure the first dripper and the last for 1 minute ([Irrigate › 5](recorrido-riego.en.md#5-set-it-up-on-the-master));
+    if the last one gives quite a lot less, split the zone in two, each with its own valve, before adding drippers.
+  - Water: with the pump running and the zone open, run a dry hand over every joint. One that drips is tightened with
+    the pump stopped.
+
 ## 3. Assembly stages
 
 Each stage ends with a measured test. **If it doesn't pass, you don't move on to the next one.** Up to stage 3, with no loads
@@ -62,7 +90,7 @@ USB cable and, if it still doesn't pass, open an issue with that stage's photo (
   2. Flash: on [canopilot.com](https://canopilot.com), Irrigation card, **Flash**. Pick your board, plug it in over
      USB, tap **Connect**, pick its port and **Install**; at the end you give it the Wi-Fi
      ([Installing › 3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)). Check: in
-     **More → Devices**, `cp-riego-…` shows up as **New**, and its card shows the IP.
+     **More → Devices**, **Riego 1** (the second one, **Riego 2**) shows up as **New**, and its card shows the IP.
   3. From the node's web page, `http://<IP>/`, each channel you use clicks when switched on **and when switched off**
      ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)). With the node off and during a
      reboot, no relay stays on.

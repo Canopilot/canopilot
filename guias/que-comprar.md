@@ -266,6 +266,17 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
   nodo:** de fábrica puede dar hasta los 12 V de la entrada, y eso quema el ESP32. Con 12 V en la entrada y nada en la
   salida, medí la salida con el tester y girá el tornillo del preset hasta 5,1-5,2 V (suele ser de muchas vueltas).
 
+### Cargador de celular de 5 V, para un Clima solo
+
+- **Para qué:** alimenta un Clima por su USB cuando va solo, en lugar de la fuente central y del cable de 5 V
+  ([Armar el Clima, etapa 6](armar-el-clima.md#etapa-6--la-alimentación-en-la-sala)).
+- **Qué buscar:** de 5 V y 1 A o más, con marca, y un cable USB que entre en tu placa: un Clima tira ~0,6 A en los
+  picos de WiFi ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#consumo)). Su entrada es de 220 V: enchufalo fuera de la
+  sala húmeda y llevá hasta el nodo sólo el cable USB ([Montaje en una sala húmeda](montaje-sala-humeda.md)).
+- **Evitá:** el cargador y la fuente central en el mismo nodo: USB y fuente nunca a la vez
+  ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
+- **Se reemplaza con:** la [fuente central de 5 V](#fuente-central-de-5-v), si el Clima va con los demás nodos.
+
 ### Fuente de 12 o 24 V de la Potencia Waveshare
 
 - **Para qué:** alimenta la placa Waveshare de la Potencia (la 8DI-8RO o la Relay-6CH) por su bornera, que acepta de
@@ -322,9 +333,14 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 ### Electroválvula de CO₂
 
 - **Para qué:** deja pasar el gas, en la Salida CH7 de la Potencia (CH6 en la Relay-6CH).
-- **Qué buscar:** **solenoide normal cerrada, de resorte, rosca NPT, no BSP.** Conviene de 220 V
-  ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)). Verificá en el banco que sin tensión queda
-  **cerrada**.
+- **Qué buscar:** **solenoide normal cerrada, de resorte, rosca NPT, no BSP,** de 220 V o de 12 V de continua (DC):
+  la tensión está en su etiqueta ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)). Verificá en el
+  banco que sin tensión queda **cerrada**.
+- **Si es de 12 V DC** (la opción de baja tensión: sin 220 V en la válvula):
+  - su fuente de 12 V, con marca, que dé la corriente que dice la etiqueta de la válvula;
+  - un diodo en paralelo con la bobina, con la banda (el cátodo) del lado del +;
+  - el relé corta el + de esa fuente, con un fusible antes de su COM, y su hoja tiene que admitir en continua la
+    corriente de la válvula ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
 - **Evitá:** una con capacitor de cierre: necesita unos 30 s prendida para cargarlo y los pulsos de CO₂ son de 5 s,
   así que uno corto la deja abierta ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)).
 - **Se reemplaza con:** nada que no cumpla lo de arriba.
@@ -347,7 +363,8 @@ salidas con el mismo rol se prenden juntas ([Potencia](../Nodos/Potencia/README.
 - **Para qué:** corta el gas aunque Canopilot falle: va en serie con la válvula ([La alarma de CO₂](alarma-co2.md)).
 - **Qué buscar:** contacto fail-safe y lo demás de
   [La alarma de CO₂ › Qué tiene que cumplir](alarma-co2.md#qué-tiene-que-cumplir).
-- **Se reemplaza con:** nada: con CO₂, es obligatoria.
+- **Se reemplaza con:** nada. Es recomendada: sin ella, CH7 alimenta la válvula directo y, si el relé se suelda, el
+  gas queda abierto hasta que cierres la llave de la garrafa.
 
 ### Bomba de riego
 

@@ -727,7 +727,7 @@ formato anterior se convierte a un atajo con sus pausas vigentes; no queda una s
 
 400: definición, id o acción inválidos. 404: id desconocido. 409: falta hora real para arrancar
 o registro activo ilegible. 503: no se pudo guardar el cambio activo; se aplica en RAM, pero
-no se promete persistencia (incluye Stop). SISTEMA §8 sigue requiriendo alarma independiente
+no se promete persistencia (incluye Stop). SISTEMA §8 sigue recomendando la alarma independiente
 para personas; las pruebas host no confirman el efecto físico.
 
 El rol `ventilador` tiene una base `on`, reafirmada en cada tick con causa "ventilación";

@@ -68,7 +68,7 @@ by itself: no need to strip them. Use only the wires you need: two are enough to
 Without the jumper, the 3.3 V high really releases the relay. If the module triggers on high (PUESTA-EN-MARCHA 1.0b),
 set `reles_invertidos: "false"` in the recipe.
 
-Load terminals (220 V, breakers off): the channel-to-GPIO map is fixed; the load role is configurable. Match **Salida N NC** to COM–NO (OFF) or COM–NC (ON). CH8 defaults to NC and every other channel to NO. **Puerto de la válvula CO2** defaults to CH7 and accepts any channel. Keep the independent CO₂ alarm contact in series with the valve on whichever port you choose.
+Load terminals (220 V, breakers off): the channel-to-GPIO map is fixed; the load role is configurable. Match **Salida N NC** to COM–NO (OFF) or COM–NC (ON). CH8 defaults to NC and every other channel to NO. **Puerto de la válvula CO2** defaults to CH7 and accepts any channel. If you have the independent CO₂ alarm (recommended), keep its contact in series with the valve on whichever port you choose; without one, the port goes straight to the valve.
 
 ## 4-relay module (CH9 to CH12, active low)
 

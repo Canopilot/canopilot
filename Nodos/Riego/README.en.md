@@ -110,7 +110,7 @@ They live on the node, not on the master: they keep running if the master or the
 ## Flashing
 
 **From the browser, without compiling:** at [canopilot.com](https://canopilot.com), Irrigation card, **Flash**,
-with Chrome or Edge on a computer and the board alone over USB; at the end it asks for the WiFi. That binary expects a low-trigger relay module, the common kind: if yours triggers high (PUESTA-EN-MARCHA 1.0b), flash it with ESPHome and `reles_invertidos: "false"`. What
+with Chrome or Edge on a computer and the board alone over USB; at the end it asks for the WiFi. The node announces itself as `cp-riego-` plus six letters and numbers from its board, and in Devices it shows up as **Riego 1** (the second one, **Riego 2**); your own recipe is named `cp-riego`, a fixed name, and keeps it. That binary expects a low-trigger relay module, the common kind: if yours triggers high (PUESTA-EN-MARCHA 1.0b), flash it with ESPHome and `reles_invertidos: "false"`. What
 follows is for changing the recipe or flashing without a browser.
 
 ```powershell

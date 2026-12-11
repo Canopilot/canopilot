@@ -8,7 +8,8 @@ Recorridos: [Ver temperatura y humedad](../../guias/recorrido-clima-y-avisos.md)
 [Controlar la humedad](../../guias/recorrido-humedad.md) y [Controlar la temperatura](../../guias/recorrido-temperatura.md).
 
 **Qué necesitás:** un devkit ESP32-WROOM-32, un sensor de clima SHT3x o SHT4x, un tubo de PVC de 40 mm con un cooler
-de 5 V, un capacitor de 1000 µF y el cable de 5 V hasta la fuente central. Además, el master. La lista completa, en
+de 5 V, un capacitor de 1000 µF y la alimentación de 5 V: el cable hasta la fuente central o, si va solo, un cargador
+de celular de 5 V y 1 A o más por USB. Además, el master. La lista completa, en
 [PINOUT › Materiales](PINOUT.md#materiales);
 qué buscar de cada pieza, en [Qué comprar](../../guias/que-comprar.md).
 
@@ -82,8 +83,8 @@ Ejemplos de claves en el master: `clima1/sht3x_45/temp`, `clima1/sht3x_45/rh`, `
 - **Cooler parado:** **no hay aviso** (2 cables, sin tacómetro). El SHT empieza a medir el calor del ESP32 y se ve
   como "la sala subió 1-2 °C". Se detecta comparando contra los otros Clima. Un cooler de buje con eje vertical y
   24/7 dura 1-2 años.
-- **Riel bajo:** `Riel 5V` lo muestra. Bajo ~4,3 V el regulador del devkit deja de regular (ver
-  [PINOUT.md](PINOUT.md#consumo)).
+- **Riel bajo:** `Riel 5V` lo muestra, pero ningún aviso de fábrica lo vigila: se mira en la web del nodo. Bajo ~4,3 V el
+  regulador del devkit deja de regular (ver [PINOUT.md](PINOUT.md#consumo)).
 - **Dos sensores que discrepan:** el nodo publica los dos; cuál tiene razón lo dice la prueba de la sal (abajo).
 
 ## Calibrar humedad: prueba de la sal

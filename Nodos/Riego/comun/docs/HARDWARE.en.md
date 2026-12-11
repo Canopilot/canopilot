@@ -41,7 +41,7 @@ What each channel carries, with which contact and what it does without 5 V:
 Power node › What each output does. Which cable goes to which pin:
 Power node PINOUT. What the design decides:
 
-- **CH7, the CO₂ valve,** is in series with the CO₂ alarm contact (§4).
+- **CH7, the CO₂ valve,** goes straight to the valve or, if you have the CO₂ alarm (recommended), in series with its contact (§4).
 - **The dim** goes by PWM at 500 Hz, with a 2N2222: its emitter joins the ESP32's GND with the drivers' `DIM−`. The dual MOSFET module "15A 400W" also works.
 
 Active-low trigger module: **without the JD-VCC jumper**, the module's VCC at 3.3 V and JD-VCC to the central 5 V. If it triggers high, `reles_invertidos: "false"`. Irrigation uses a 4- or 8-channel module of the same type, with the same wiring and `reles_invertidos: "true"`. If 220 V and low-voltage loads share the module, one channel is left unwired between them. With the floats installed and the solution tank empty, the node does not allow irrigation.
@@ -85,7 +85,7 @@ resistance), using all 4 pairs: 4 wires to +5 V and 4 to GND. It is enough for e
 ## 4. Buzzer and independent alarm
 
 - **Evacuation buzzer.** Active 3-pin module with its own transistor; direct I/O to GPIO18 of the Climate node. It sounds at 5000 ppm and stays quiet below 4000. Test it with the fans running.
-- **Independent CO₂ alarm, armed by whoever installs it.** It goes in series with the valve relay: between CH7 and the valve, the alarm contact. It closes only with the alarm powered and not tripped: without power or tripped, it opens and the valve gets no voltage, even if the master sends ON. It does not go through the software. Unverified on the bench; the wiring and the test before the gas cylinder are in `PUESTA-EN-MARCHA.md` §1.8.
+- **Independent CO₂ alarm, recommended, armed by whoever installs it.** It is the only thing that cuts the valve if the software fails or the relay sticks, and it sounds on its own sensor if the valve sticks open. Without an alarm, CH7 goes straight to the valve. With an alarm, it goes in series with the valve relay: between CH7 and the valve, the alarm contact. It closes only with the alarm powered and not tripped: without power or tripped, it opens and the valve gets no voltage, even if the master sends ON. It does not go through the software. Unverified on the bench; the wiring and the test before the gas cylinder are in `PUESTA-EN-MARCHA.md` §1.8.
 
 ## 5. Pitfalls that have already bitten or may bite
 
@@ -106,6 +106,6 @@ resistance), using all 4 pairs: 4 wires to +5 V and 4 to GND. It is enough for e
 
 - **Powering the 220 V box:** closed box, cable glands, ground continuity, fuse, and a test with a common lamp in place of the dehumidifier.
 - **Opening the gas cylinder:** buzzer tested, SCD installed (or the MH-Z19 variant read), the flow shown by the regulator's flow meter, and the hourly cap chosen with that flow (120 s from the factory, adjustable from 1 to 3600 s).
-- **Independent CO₂ alarm for people: armed by whoever installs it, in series with the valve relay (§4).** Unverified:
-  the test in `PUESTA-EN-MARCHA.md` §1.8 is the one that accepts it.
+- **Independent CO₂ alarm for people, recommended: armed by whoever installs it, in series with the valve relay (§4).**
+  Unverified: if you have one, the test in `PUESTA-EN-MARCHA.md` §1.8 is the one that accepts it.
 The hardware sequence, in order, is in [PUESTA-EN-MARCHA](PUESTA-EN-MARCHA.en.md).

@@ -89,8 +89,13 @@ namespace {
 struct TipoAlta { const char *base; const char *rotulo; };
 constexpr TipoAlta kTiposAlta[] = {{"potencia", "Potencia"}, {"riego", "Riego"}, {"clima", "Clima"}, {"aire", "Aire"}};
 
+// El firmware de fábrica del Riego se anuncia con la MAC al final (cp-riego-a1b2c3); la receta propia, con el nombre fijo
+// cp-riego, y lo conserva.
+bool riego_de_fabrica(const Device &d) { return d.cp_node && d.name.compare(0, 9, "cp-riego-") == 0; }
+
 std::pair<std::string, std::string> nombre_por_tipo(const Device &d, const DeviceRegistry &registry) {
   std::string base = d.probe_project.rfind("canopilot.", 0) == 0 ? d.probe_project.substr(10) : "";
+  if (base.empty() && riego_de_fabrica(d)) base = "riego";
   if (base.empty() && d.cp_node) {
     bool clima = d.kind == "clima";
     for (const auto &e : d.seen_entities) {
@@ -178,13 +183,15 @@ void Master::review_probes_(uint32_t now_ms) {
 }
 
 // Un Clima se anuncia con la MAC al final (cp-clima-a1b2c3) porque puede haber varios por sala: apenas se sabe que es un
-// Clima, toma el nombre de su tipo, «Clima 1» con id clima1, como el alta por IP. Potencia, Riego y Aire se anuncian
-// con un nombre fijo, el que nombran las reglas de fábrica (cp-potencia), y lo conservan.
+// Clima, toma el nombre de su tipo, «Clima 1» con id clima1, como el alta por IP. El Riego de fábrica (cp-riego-a1b2c3)
+// hace lo mismo: «Riego 1» con id riego1. Potencia y Aire se anuncian con un nombre fijo, el que nombran las reglas de
+// fábrica (cp-potencia), y lo conservan; también la receta propia del Riego (cp-riego).
 void Master::name_discovered_() {
   bool renombrado = false;
   for (size_t i = 0; i < this->registry_.devices().size(); i++) {
     const Device &d = this->registry_.devices()[i];
-    if (d.probe || d.status != DeviceStatus::NEW || d.kind != "clima" || !d.label.empty() || d.id != d.name)
+    if (d.probe || d.status != DeviceStatus::NEW || (d.kind != "clima" && !riego_de_fabrica(d)) ||
+        !d.label.empty() || d.id != d.name)
       continue;
     const auto nombre = nombre_por_tipo(d, this->registry_);
     const std::string anunciado = d.id;

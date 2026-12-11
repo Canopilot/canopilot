@@ -40,6 +40,8 @@ A well-chosen sensor placed badly measures badly. What is not in the repo is mar
 
 ## CO₂: the independent alarm sensor
 
+If you have the alarm (it is recommended, not mandatory):
+
 - **Low down,** because CO₂ is heavier than air: manufacturers ask for about 30 to 45 cm above the floor
   ([The independent CO₂ alarm](alarma-co2.en.md)).
 - **It is a separate sensor,** not the one that doses.

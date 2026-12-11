@@ -35,6 +35,7 @@ Ver en el celular la temperatura y la humedad de la sala, y que Telegram te avis
 | 3 m | Cable de cobre de 2×0,5 mm², hasta 10 m; no CCA | US$ 0,50/m | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Shield de borneras para el devkit, o soldar | US$ 3,50–7 | — |
 | — | Conectores de palanca tipo Wago 221, sólo si la fuente reparte a varios nodos | — | [Fuentes](que-comprar.md#fuentes) |
+| 1 | O, si el Clima va solo: cargador de celular de 5 V y 1 A o más, con su cable USB, en lugar de la fuente, el cable y los Wago | — | [Fuentes](que-comprar.md#fuentes) |
 | | **Total adicional con 3 m de cable y shield, sin Wago** | **US$ 17–32** | |
 
 Precios de tiendas de electrónica de Buenos Aires, octubre de 2026, al dólar oficial (US$ 1 = $ 1.560); fuera de Argentina suelen ser más bajos; mirá la tienda antes de comprar.

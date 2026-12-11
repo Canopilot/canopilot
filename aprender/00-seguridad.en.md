@@ -24,7 +24,7 @@ The phase is the wire that carries voltage; the neutral is the return. Argentine
 
 **CO₂.** It is heavier than air (relative density 1.53) and collects low down. NIOSH sets 5000 ppm (ppm: parts per million, how much CO₂ there is in the air) as the 8-hour average, 30,000 ppm as a 15-minute ceiling, and 40,000 ppm as immediate danger to life ([NIOSH](https://www.cdc.gov/niosh/npg/npgd0103.html)). The buzzer on the Climate sensor, with its CO₂ sensor, sounds at 5000 ppm ([Climate sensor](../Nodos/Clima/README.en.md)).
 
-The CO₂ valve is normally closed, but it can get stuck open. The software does not close it, it only warns ([SISTEMA §5.4](../docs/SISTEMA.en.md)). So before you connect the gas cylinder, you need three things: a manual shut-off valve, the gas cylinder's pressure regulator with its flow meter, and an **independent CO₂ alarm** ([alarm guide](../guias/alarma-co2.en.md)).
+The CO₂ valve is normally closed, but it can get stuck open. The software does not close it, it only warns ([SISTEMA §5.4](../docs/SISTEMA.en.md)). So before you connect the gas cylinder, you need two things: a manual shut-off valve and the gas cylinder's pressure regulator with its flow meter. A third one is recommended, the **independent CO₂ alarm**: it is the only thing that cuts the valve if the software fails or the relay sticks ([alarm guide](../guias/alarma-co2.en.md)).
 
 ## Practice: find the room's breaker and test the RCD
 
@@ -48,7 +48,7 @@ The CO₂ valve is normally closed, but it can get stuck open. The software does
 - **Cutting the neutral instead of the phase.** The relay has to cut the phase ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)). If it cuts the neutral, the load stays live even when it is switched off.
 - **Opening the Power node box with the ESP32 off and thinking there is no 220 V.** With the breakers on, the terminals are live even if the board is unplugged.
 - **Using the CO₂ sensor of the Climate sensor as an alarm.** It is the same one that doses the gas, so it does not count as an alarm ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md)).
-- **Having the gas cylinder connected while you test.** It stays disconnected until you meet all of §1.8.
+- **Having the gas cylinder connected while you test.** It stays disconnected until you meet §1.8.
 - **Leaving loose wire strands.** The DIM (the wire that lowers the intensity of the lamps) and the door are low voltage, but on the terminal block they sit right beside the 220 V terminals ([PUESTA-EN-MARCHA §1.7](../docs/PUESTA-EN-MARCHA.en.md)).
 - **Leaving the box open or without cable glands in a humid room.** Closed box, cable glands, earth continuity and a fuse, all in place before you energize it ([HARDWARE §6](../docs/HARDWARE.en.md#6-what-the-installer-decides-before-powering-up)). More on the cable gland, in the [glossary](glosario.en.md); how it is mounted, in [Mounting in a humid room](../guias/montaje-sala-humeda.en.md).
 

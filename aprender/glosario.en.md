@@ -6,7 +6,7 @@ The technical words in the lessons and the guides, one line each. The link goes 
 
 - **3V3:** 3.3 V. It is also the name of the devkit pin that delivers those 3.3 V. → [03](03-5v-y-3v3.en.md)
 - **ADC:** the part of the ESP32 that measures a voltage on a pin. Good for seeing trends, not for measuring finely. → [02](02-tension-corriente-gnd.en.md)
-- **Independent CO₂ alarm:** a separate device, with its own sensor, that shuts the valve without going through Canopilot. With CO₂ injection and people entering the room, it is mandatory. → [The independent CO₂ alarm](../guias/alarma-co2.en.md)
+- **Independent CO₂ alarm:** a separate device, with its own sensor, that shuts the valve without going through Canopilot. With CO₂ injection and people entering the room, it is recommended. → [The independent CO₂ alarm](../guias/alarma-co2.en.md)
 - **Self-calibration (ASC or ABC):** automatic correction of a CO₂ sensor that assumes it sees outside air every so often. In a grow room it runs it, so the node turns it off. → [11](11-sensores.en.md)
 - **Bench:** the tests on the table, before installing. → [Commissioning §1](../docs/PUESTA-EN-MARCHA.en.md)
 - **Coil:** the electromagnet that moves a relay's contact. → [07](07-reles.en.md)

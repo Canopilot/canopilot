@@ -600,8 +600,9 @@ la elección es la misma del sitio y las guías. Cambiarlo recarga la página.
 ## 8. Seguridad de personas
 
 No es upgrade, y se dice una sola vez:
-- Con inyección de CO₂ y gente entrando a la sala, hace falta una **alarma de CO₂ independiente**, con su
-  propio sensor, en serie con la válvula, que la corte y avise. Canopilot no la reemplaza: cómo se cablea, en
+- Con inyección de CO₂ y gente entrando a la sala, se recomienda una **alarma de CO₂ independiente**, con su
+  propio sensor, que corte la válvula y avise: es lo único que corta si falla el software o se pega el relé. Sin
+  alarma, CH7 va directo a la válvula; con alarma, va en serie con la válvula. Canopilot no la reemplaza: cómo se cablea, en
   [HARDWARE.md](HARDWARE.md) y [PUESTA-EN-MARCHA.md](PUESTA-EN-MARCHA.md) §1.8.
 - El tutorial base **no hace cablear 220 V** a quien nunca tocó un ESP32 (§5.7).
 - El corte por sobrecorriente lo hace la **térmica física**, nunca un ESP32.

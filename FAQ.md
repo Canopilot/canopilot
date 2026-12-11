@@ -56,9 +56,9 @@ Sólo si armás la Potencia o el Riego con cargas de 220 V. Si nunca cableaste 2
 ([Armar el tablero](guias/armar-el-tablero.md), [00 · Seguridad](aprender/00-seguridad.md)).
 
 **¿Es seguro con CO₂?**
-Canopilot no es un dispositivo de seguridad. Con inyección de CO₂ y gente entrando a la sala hace falta una alarma de
-CO₂ independiente, que corte la válvula sola ([README › Seguridad](README.md#seguridad),
-[La alarma de CO₂](guias/alarma-co2.md)).
+Canopilot no es un dispositivo de seguridad. Con inyección de CO₂ y gente entrando a la sala se recomienda una alarma
+de CO₂ independiente: es lo único que corta la válvula si falla el software o se pega el relé
+([README › Seguridad](README.md#seguridad), [La alarma de CO₂](guias/alarma-co2.md)).
 
 **¿Lo puedo ver desde afuera de casa?**
 No directamente: la web del master es para tu red. Para entrar de afuera, usá una VPN: el paso a paso, con Tailscale,

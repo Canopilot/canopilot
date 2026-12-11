@@ -148,8 +148,9 @@ With this your room is already measured, with charts and alerts.
 - **The rest, one thing at a time:** temperature, irrigation, lights and camera, each with its path in
   [What do you want to achieve?](README.en.md#what-do-you-want-to-achieve). In the simulator you see the web app
   before buying; rules and the camera are tested on the real master.
-- **CO₂: the independent alarm is mandatory**, wired in series with the valve and tested before connecting the
-  cylinder ([The CO₂ alarm](alarma-co2.en.md), [How do I add CO₂?](recorrido-co2.en.md)).
+- **CO₂: the independent alarm is recommended:** it is the only thing that cuts the valve if the software fails or
+  the relay sticks. Without an alarm, CH7 goes straight to the valve; with one, it goes in series and is tested before
+  connecting the cylinder ([The CO₂ alarm](alarma-co2.en.md), [How do I add CO₂?](recorrido-co2.en.md)).
 
 ## 6. Take it to the room
 

@@ -81,15 +81,15 @@ Después, la hoja 1 desde el 1.6, sin el 1.6b, el 1.3 ni el 1.4: ya están en es
 | ☐ | 1.7b Dim | las luces bajan con DIM; con «Luces dim» apagada, oscuras |
 | ☐ | 1.7c Reglas «Fuga de luz» y «Lámparas antes del día» | las dos, activas en Control › Reglas |
 
-### 1.8 Antes de conectar la garrafa: los tres, o la garrafa queda desconectada
+### 1.8 Antes de conectar la garrafa: la llave y el caudal, o la garrafa queda desconectada
 
 | ☐ | Paso | Bien si |
 |---|---|---|
 | ☐ | Llave manual en la garrafa | cierra con la mano y está al alcance |
 | ☐ | Caudal, en el caudalímetro del regulador, y tope elegido con [la cuenta de la lección 15](../aprender/15-garrafa-regulador-caudal.md#teoría-mínima), cargado en «CO2 tope por hora» (Equipos, «Avanzado» de la potencia; 120 s de fábrica) | caudal: ________ · tope: ________ s |
-| ☐ | Alarma alimentada y sin disparo | la válvula **recibe tensión** (si no, la prueba no vale) |
-| ☐ | Alarma disparada (botón de prueba) | la válvula **no recibe tensión** |
-| ☐ | Alarma desenchufada | la válvula **no recibe tensión** |
+| ☐ | Si tenés alarma: alimentada y sin disparo | la válvula **recibe tensión** (si no, la prueba no vale) |
+| ☐ | Si tenés alarma: disparada (botón de prueba) | la válvula **no recibe tensión** |
+| ☐ | Si tenés alarma: desenchufada | la válvula **no recibe tensión** |
 
 ## 2. Los otros nodos
 

@@ -21,8 +21,8 @@ Sin esto la prueba no arranca.
 
 - [ ] **La puesta en marcha completa:** [PUESTA-EN-MARCHA](PUESTA-EN-MARCHA.md), con todos los equipos dados de alta y
   ninguno en **Nuevo**.
-- [ ] **Con CO₂:** la alarma independiente armada y con las tres pruebas de §1.8 aprobadas. Si no, la garrafa queda
-  desconectada y el CO₂ queda fuera de la prueba ([La alarma de CO₂](../guias/alarma-co2.md)).
+- [ ] **Con CO₂:** §1.8 cumplido (llave manual y tope por hora) y, si tenés alarma independiente, sus tres pruebas
+  aprobadas. Si no, la garrafa queda desconectada y el CO₂ queda fuera de la prueba ([La alarma de CO₂](../guias/alarma-co2.md)).
 - [ ] **Una sola versión:** la que deja `master,arranque` el día 1. Los nodos y el master no se actualizan durante la
   prueba (ver §5).
 - [ ] **La PC no se reinicia ni se suspende sola:** actualizaciones de Windows en pausa o fuera de horario, y sin
@@ -319,7 +319,7 @@ F11 y la prueba opcional del deshumidificador, si se hacen, van en el día 8 o e
    - la garrafa: llave y presión;
    - el tanque de solución;
    - los coolers de los Clima giran;
-   - la alarma de CO₂ independiente, con alimentación;
+   - la alarma de CO₂ independiente, si la tenés, con alimentación;
    - las plantas.
 4. Completá la entrada del día en `BITACORA.md`.
 

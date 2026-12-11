@@ -39,7 +39,7 @@ Almost everything that goes in a node's box is soldered: resistors, capacitors, 
 Only if you build the Power node or the Irrigation node with 220 V loads. If you have never wired 220 V, a licensed electrician does that part ([Building the control panel](guias/armar-el-tablero.en.md), [00 · Safety](aprender/00-seguridad.en.md)).
 
 **Is it safe with CO₂?**
-Canopilot is not a safety device. With CO₂ injection and people entering the room, you need an independent CO₂ alarm, which shuts the valve on its own ([README › Safety](README.en.md#safety), [The independent CO₂ alarm](guias/alarma-co2.en.md)).
+Canopilot is not a safety device. With CO₂ injection and people entering the room, an independent CO₂ alarm is recommended: it is the only thing that cuts the valve if the software fails or the relay sticks ([README › Safety](README.en.md#safety), [The independent CO₂ alarm](guias/alarma-co2.en.md)).
 
 **Can I see it from outside the house?**
 Not directly: the master's web app is for your network. To connect from outside, use a VPN: the step by step, with Tailscale, is in [Getting in from outside home](guias/entrar-desde-afuera.en.md) ([README › Safety](README.en.md#safety)).

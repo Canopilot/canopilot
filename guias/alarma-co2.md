@@ -2,8 +2,9 @@
 
 # La alarma de CO₂ independiente
 
-Con inyección de CO₂ y gente entrando a la sala, **es obligatoria**. Si no la tenés armada y probada, la garrafa
-queda desconectada ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md)).
+Con inyección de CO₂ y gente entrando a la sala, **es recomendada, no obligatoria**: es lo único que corta la válvula
+si falla el software o se pega el relé, y suena con su propio sensor si la válvula se traba abierta
+([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md)).
 
 **Antes de empezar:** [00 · Seguridad](../aprender/00-seguridad.md) y [04 · Multímetro](../aprender/04-multimetro.md).
 
@@ -54,7 +55,7 @@ Ninguno se probó con Canopilot, y no todos se consiguen en Argentina: son ejemp
 
 ## Cómo se cablea
 
-El contacto de la alarma va **entre CH7 y la válvula**
+Sin alarma, CH7 va directo a la válvula. Con alarma, su contacto va **entre CH7 y la válvula**
 ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md), [HARDWARE §4](../docs/HARDWARE.md#4-buzzer-y-alarma-independiente)):
 
 ```
@@ -80,7 +81,7 @@ Si no encontrás un par que haga las tres cosas, el relé no está en fail-safe:
 
 ## Cómo se prueba
 
-Antes de la garrafa, con la válvula cableada y **sin gas**: las tres pruebas de
+Si tenés alarma, antes de la garrafa, con la válvula cableada y **sin gas**: las tres pruebas de
 [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md). Con la alarma tranquila, la válvula abre; disparada, no abre;
 desenchufada, no abre. Si alguna no da, la garrafa queda desconectada.
 

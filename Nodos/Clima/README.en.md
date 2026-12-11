@@ -8,7 +8,8 @@ Walkthroughs: [See the temperature and humidity](../../guias/recorrido-clima-y-a
 [Control the humidity](../../guias/recorrido-humedad.en.md) and [Control the temperature](../../guias/recorrido-temperatura.en.md).
 
 **What you need:** an ESP32-WROOM-32 devkit, an SHT3x or SHT4x climate sensor, a 40 mm PVC tube with a 5 V fan, a
-1000 µF capacitor and the 5 V cable to the central power supply. Also, the master. The full list, in
+1000 µF capacitor and the 5 V power: the cable to the central power supply or, if it runs on its own, a 5 V phone
+charger of 1 A or more over USB. Also, the master. The full list, in
 [PINOUT › Materials](PINOUT.en.md#materials);
 what to look for in each part, in [What to buy](../../guias/que-comprar.en.md).
 
@@ -66,7 +67,7 @@ Examples of keys on the master: `clima1/sht3x_45/temp`, `clima1/sht3x_45/rh`, `c
 - **Sensor absent since startup:** the node does not create it again. The master keeps the historical link: the reading expires after 180 s and is left with no data. Remove it from Devices if it is gone for good.
 - **Node without power or hung:** all its readings expire on the master after 180 s.
 - **Fan stopped:** **there is no alert** (2 wires, no tachometer). The SHT starts measuring the ESP32's heat and it looks like "the room rose 1-2 °C". It is detected by comparing against the other Climate sensor nodes. A sleeve-bearing fan with a vertical shaft running 24/7 lasts 1-2 years.
-- **Low rail voltage:** `Riel 5V` shows it. Below ~4.3 V the devkit regulator stops regulating (see [PINOUT.md](PINOUT.en.md#power-draw)).
+- **Low rail voltage:** `Riel 5V` shows it, but no built-in alert watches it: you look at it on the node's web page. Below ~4.3 V the devkit regulator stops regulating (see [PINOUT.md](PINOUT.en.md#power-draw)).
 - **Two sensors that disagree:** the node publishes both; the salt test (below) tells which one is right.
 
 ## Calibrating humidity: the salt test

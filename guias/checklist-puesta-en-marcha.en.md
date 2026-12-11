@@ -79,15 +79,15 @@ Then sheet 1 from 1.6 on, without 1.6b, 1.3 or 1.4: they are already in this she
 | ☐ | 1.7b Dimming | the lights dim with DIM; with «Luces dim» off, dark |
 | ☐ | 1.7c «Fuga de luz» (light leak) and «Lámparas antes del día» (lamps before daylight) rules | both active under Control › Rules |
 
-### 1.8 Before connecting the gas cylinder: all three, or the cylinder stays disconnected
+### 1.8 Before connecting the gas cylinder: the tap and the flow, or the cylinder stays disconnected
 
 | ☐ | Step | Pass if |
 |---|---|---|
 | ☐ | Manual tap on the gas cylinder | closes by hand and is within reach |
 | ☐ | Flow, on the regulator's flow meter, and cap chosen with [the calculation in lesson 15](../aprender/15-garrafa-regulador-caudal.en.md#core-theory), entered in «CO2 tope por hora» (CO2 hourly cap) (Devices, "Advanced" on the Power node; 120 s by default) | flow: ________ · cap: ________ s |
-| ☐ | Alarm powered and not tripped | the valve **receives voltage** (if not, the test is not valid) |
-| ☐ | Alarm tripped (test button) | the valve **does not receive voltage** |
-| ☐ | Alarm unplugged | the valve **does not receive voltage** |
+| ☐ | If you have an alarm: powered and not tripped | the valve **receives voltage** (if not, the test is not valid) |
+| ☐ | If you have an alarm: tripped (test button) | the valve **does not receive voltage** |
+| ☐ | If you have an alarm: unplugged | the valve **does not receive voltage** |
 
 ## 2. The other nodes
 

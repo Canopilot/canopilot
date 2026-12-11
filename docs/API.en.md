@@ -733,7 +733,7 @@ pauses; no second pause is left.
 
 400: invalid definition, id or action. 404: unknown id. 409: no real time to start, or an unreadable active record.
 503: the active change could not be saved; it is applied in RAM, but persistence is not promised (includes Stop).
-SISTEMA §8 still requires an independent alarm for people; the host tests do not confirm the physical effect.
+SISTEMA §8 still recommends an independent alarm for people; the host tests do not confirm the physical effect.
 
 The `ventilador` role has a base `on`, reasserted on every tick with cause "ventilación" ("ventilation"); a manual, a
 rule with a duration, and a shortcut take precedence over it. For CO₂, if no output has the configured and known

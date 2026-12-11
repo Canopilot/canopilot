@@ -11,8 +11,8 @@ El banco (las pruebas en la mesa, antes de instalar) de cada nodo se hace con el
 - **Continuidad:** la polaridad del módulo de relés y el arranque en frío de la Potencia, el switch de la puerta y los
   flotantes del Riego, antes de instalarlos ([PUESTA-EN-MARCHA §1.0b, §1.2 y §1.5b](../docs/PUESTA-EN-MARCHA.md),
   [PINOUT de Riego](../Nodos/Riego/PINOUT.md#flotantes-del-tanque-de-solución)).
-- **Tensión:** el dim de las luces (9,7 V o más al 100 %, menos de 0,3 V apagado) y las tres pruebas de la alarma de
-  CO₂ en los bornes de la válvula ([PUESTA-EN-MARCHA §1.7b y §1.8](../docs/PUESTA-EN-MARCHA.md)).
+- **Tensión:** el dim de las luces (9,7 V o más al 100 %, menos de 0,3 V apagado) y, si tenés alarma de
+  CO₂, sus tres pruebas en los bornes de la válvula ([PUESTA-EN-MARCHA §1.7b y §1.8](../docs/PUESTA-EN-MARCHA.md)).
 - **Resistencia:** las resistencias de 10 kΩ al 1 % del divisor del riel, antes de soldarlas
   ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#medición-del-riel-de-5-v)).
 

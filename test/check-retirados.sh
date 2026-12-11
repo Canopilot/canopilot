@@ -102,7 +102,17 @@ if [ -n "$hits" ]; then
 fi
 echo "retirados: el Clima descubierto se llama clima1 en las claves"
 
-# La válvula de CO₂ va en CH7, en serie con el contacto de la alarma, sea de 220 V o de baja tensión: no se muda a
+# Lo mismo con el Riego de fábrica (cp-riego-<mac6>): el master lo nombra riego1, «Riego 1».
+RIEGO='cp-riego-(…|\.\.\.|xxxxxx)/'
+hits=$(git grep --untracked -n -E "$RIEGO" -- . ':!CHANGELOG*' ':!test/check-retirados.sh')
+if [ -n "$hits" ]; then
+  echo "$hits" | cut -c1-200
+  echo "retirados: $(echo "$hits" | wc -l) claves con el nombre mDNS del Riego (es riego1, «Riego 1»)"
+  exit 1
+fi
+echo "retirados: el Riego descubierto se llama riego1 en las claves"
+
+# La válvula de CO₂ va en CH7 (con alarma, en serie con su contacto), sea de 220 V o de baja tensión: no se muda a
 # otro canal para dejar uno libre al lado.
 VALV='CH12 con CH11 libre|CH12 with CH11 free|canal libre que pide una de baja|free channel that a low-voltage'
 hits=$(git grep --untracked -n -E "$VALV" -- . ':!CHANGELOG*' ':!test/check-retirados.sh')

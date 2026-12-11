@@ -109,7 +109,7 @@ in the recipe already absorbs the contact bounce.
 **The door does nothing on its own.** What it does is your choice, and everything comes off from the factory:
 
 - **Puerta corta CO2** (Door cuts CO₂; the node's Advanced): opening it closes the CO₂ valve and keeps it from opening until it is closed.
-  The node does it, even with the master down. Without the tick, whoever walks in is protected by the independent CO₂ alarm.
+  The node does it, even with the master down. Without the tick, whoever walks in is protected by the independent CO₂ alarm, if you have one.
 - **Door-open alert** (Settings → Alerts, on the master): warns if it stays open N minutes; at 0 it does not warn.
 - **A rule** (Rules, on the master's web page): *"When the door opens → …"*. For example, turn CO₂ off for
   30 min, turn the exhaust on for 15 min or send a Telegram alert.

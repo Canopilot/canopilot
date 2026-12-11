@@ -37,6 +37,7 @@ Pins free of strapping (0, 2, 5, 12, 15) and flash (6-11) functions. GPIO16/17 a
 | From | To | Note |
 |---|---|---|
 | +5 V and GND of the supply | VIN and GND | power draw: see [Power draw](#power-draw) |
+| Phone charger, 5 V and 1 A or more | USB of the devkit | if the Climate sensor runs on its own, instead of the supply: never both at once |
 | — | VIN–GND | 1000 µF / 10 V or more, observing polarity |
 | 5 V (VIN) | VCC of the DHTs, HV of the BSS138 and the fan | |
 | 3V3 of the devkit | VCC of the I²C sensors and LV of the BSS138 | |
@@ -56,6 +57,8 @@ The node publishes `Riel 5V` (5 V rail) (V, 2 decimal places, every 60 s, median
 | 10 kΩ | GPIO35 | GND |
 
 The pin sees 2.5 V with the rail at 5 V, within the 12 dB range; the firmware multiplies by 2. It draws about 0.25 mA. **Do not connect GPIO35 directly to the rail.** Without the divider the pin is left floating and the reading is useless.
+
+`Riel 5V` measures the voltage of the 5V/VIN pin, whether it arrives from the supply or from USB. On USB it can read a little under 5 V; how much is normal has not been measured. No built-in alert watches it: the node compares `Riel 5V` with no threshold.
 
 ## I²C · all sensors at 3V3
 
@@ -133,7 +136,7 @@ White tube, or grey wrapped in aluminum tape, so the lamps do not heat it. Keep 
 
 ## Power draw
 
-Per Climate sensor node: ~0.25 A average (~1.3 W) and ~0.6 A during WiFi peaks *(typical, not measured)*: ESP32 0.10-0.13 A, fan 0.06-0.15 A depending on model, sensors under 1 mA. The 5 V supply has to deliver those peaks with margin.
+Per Climate sensor node: ~0.25 A average (~1.3 W) and ~0.6 A during WiFi peaks *(typical, not measured)*: ESP32 0.10-0.13 A, fan 0.06-0.15 A depending on model, sensors under 1 mA. The 5 V supply, or the phone charger of 1 A or more, has to deliver those peaks with margin.
 
 The devkit's AMS1117 needs ~4.3 V at its input; the peaks last milliseconds and are absorbed by the 1000 µF capacitor. Measure the 5 V **at the node** with WiFi active: with a long or thin cable, the drop during the peaks leaves the regulator with no margin.
 
@@ -149,7 +152,8 @@ The devkit's AMS1117 needs ~4.3 V at its input; the peaks last milliseconds and 
 - 40 mm PVC tube, white or gray lined with aluminum tape, and a 5 V 30×30×10 mm fan, preferably with a ball bearing.
 - Different connectors for **PWR (5V/GND)**, **I²C (3V3/GND/SDA/SCL)** and **DHT1/2/3 (5V/DATA/GND)**, with that order written on the box and on both ends: do not swap I²C and DHT just because they use the same connector.
 - Loose wires from UTP cable for jumpers and short connections (see [Power supply](#power-supply)).
-- Cable to the central supply, up to 10 m: 5 V and GND, 0.5 mm² per pole.
+- Power, one of two: a cable to the central supply, up to 10 m (5 V and GND, 0.5 mm² per pole), or a 5 V phone charger
+  of 1 A or more with its USB cable.
 - Strain relief, access to the USB and to BOOT/EN, antenna away from metal. Label with `cp-clima-...`, its name in Canopilot, date and ports in use.
 
 ## Sources

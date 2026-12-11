@@ -35,6 +35,7 @@ See the room's temperature and humidity on your phone, and have Telegram alert y
 | 3 m | 2×0.5 mm² copper cable, up to 10 m; not CCA | US$ 0.50/m | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | Screw-terminal shield for the devkit, or solder the connections | US$ 3.50–7 | — |
 | — | Wago 221 type lever connectors, only if the supply feeds several nodes | — | [Power supplies](que-comprar.en.md#power-supplies) |
+| 1 | Or, if the Climate sensor runs on its own: a 5 V phone charger, 1 A or more, with its USB cable, instead of the supply, the cable and the Wagos | — | [Power supplies](que-comprar.en.md#power-supplies) |
 | | **Additional total with 3 m of cable and a shield, without Wago** | **US$ 17–32** | |
 
 Prices from Buenos Aires electronics stores, October 2026, at the official exchange rate (US$ 1 = ARS 1,560); prices are usually lower outside Argentina; check the store before buying.

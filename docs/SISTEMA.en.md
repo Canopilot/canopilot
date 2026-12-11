@@ -433,6 +433,6 @@ In **Control › Shortcuts** you edit the name, the duration (1..1440 min) and t
 ## 8. People's safety
 
 It is not an upgrade, and it is said only once:
-- With CO₂ injection and people entering the room, an **independent CO₂ alarm** is needed, with its own sensor, in series with the valve, that cuts it and alerts. Canopilot does not replace it: how it is wired is in [HARDWARE.md](HARDWARE.en.md) and [PUESTA-EN-MARCHA.md](PUESTA-EN-MARCHA.en.md) §1.8.
+- With CO₂ injection and people entering the room, an **independent CO₂ alarm** is recommended, with its own sensor, that cuts the valve and alerts: it is the only thing that cuts it if the software fails or the relay sticks. Without an alarm, CH7 goes straight to the valve; with one, it goes in series with the valve. Canopilot does not replace it: how it is wired is in [HARDWARE.md](HARDWARE.en.md) and [PUESTA-EN-MARCHA.md](PUESTA-EN-MARCHA.en.md) §1.8.
 - The base tutorial **does not ask anyone who has never touched an ESP32 to wire 220 V** (§5.7).
 - Overcurrent cut-off is done by the **physical breaker**, never by an ESP32.

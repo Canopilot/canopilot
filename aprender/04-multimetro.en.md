@@ -9,7 +9,7 @@ Before that, [00 · Safety](00-seguridad.en.md). This practice runs on 5 V, neve
 Each node's bench (the tests on the table, before installing) is done with the multimeter (the «tester» in the guides):
 
 - **Continuity:** the polarity of the relay module and the Power node's cold start, the door switch and the Irrigation tank floats, before you install them ([PUESTA-EN-MARCHA §1.0b, §1.2 and §1.5b](../docs/PUESTA-EN-MARCHA.en.md), [Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md#nutrient-solution-tank-float-switches)).
-- **Voltage:** the lights' dimming signal (9.7 V or more at 100%, less than 0.3 V when off) and the three CO₂ alarm tests at the valve terminals ([PUESTA-EN-MARCHA §1.7b and §1.8](../docs/PUESTA-EN-MARCHA.en.md)).
+- **Voltage:** the lights' dimming signal (9.7 V or more at 100%, less than 0.3 V when off) and, if you have a CO₂ alarm, its three tests at the valve terminals ([PUESTA-EN-MARCHA §1.7b and §1.8](../docs/PUESTA-EN-MARCHA.en.md)).
 - **Resistance:** the 10 kΩ 1% resistors of the rail divider, before you solder them ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#measuring-the-5-v-rail)).
 
 ## Minimum theory

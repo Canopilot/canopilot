@@ -63,7 +63,7 @@ de la Potencia, y la lista de su web.
 | — | Para un equipo que viene con ficha (deshumidificador, calefactor): un tomacorriente por salida, cableado a sus borneras, o se corta la ficha y sus tres cables van a las borneras | la fase pasa por el relé (COM–NA o COM–NC); el neutro y la tierra van directos. Las fichas no fijan cuál es la fase: se busca con un buscapolo | cuál de las dos, lo decide quien instala (HARDWARE §6) |
 | — | Cable de 220 V | | la sección, según la corriente de cada carga (HARDWARE §6) |
 | 1 (si hace falta) | Contactor | una carga que no entra en el relé: 2000 W a 220 V son ~9 A, al límite de un relé de 10 A | README › Qué hace cada salida |
-| 1 | Alarma de CO₂ independiente, con contacto | en serie con la válvula, en CH7 | [La alarma de CO₂](alarma-co2.md) |
+| 1 (recomendada) | Alarma de CO₂ independiente, con contacto | en serie con la válvula, en CH7; sin alarma, CH7 va directo a la válvula | [La alarma de CO₂](alarma-co2.md) |
 | — | Válvula de CO₂: solenoide normal cerrada, de resorte, rosca NPT (no BSP). Una con capacitor de cierre no sirve | CH7 | conviene de 220 V ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)); la corriente, la de su hoja |
 
 ## 2. Distribución en la caja
@@ -197,7 +197,7 @@ Si nunca cableaste 220 V, la parte de 220 V la hace un electricista matriculado
 1. Las protecciones, la entrada de la fuente y la tierra. Antes de energizar: caja cerrada, prensacables, continuidad de
    tierra, fusibles, y una prueba con una lámpara común en lugar del deshumidificador
    ([HARDWARE §6](../docs/HARDWARE.md#6-lo-que-decide-quien-lo-instala-antes-de-energizar)).
-2. [§1.7](../docs/PUESTA-EN-MARCHA.md): las cargas. CH8 en **COM–NC**, y CH7 con el contacto de la alarma en serie.
+2. [§1.7](../docs/PUESTA-EN-MARCHA.md): las cargas. CH8 en **COM–NC**, y CH7 a la válvula, con el contacto de la alarma en serie si la tenés.
 
 **Después (vos):**
 
@@ -224,7 +224,7 @@ después lo que la caja cerrada ya no deja ver.
 | 3 | La tarjeta de la Potencia en Más → Equipos, donde se lea la IP. |
 | 4 | La placa perforada de los dos lados, componentes y soldaduras. Que se lea el 2N2222 y las resistencias. |
 | 5 | Las salidas de 5 V rotuladas, con su alivio de tracción. |
-| 6 | El multímetro en VIN con los 12 relés prendidos, antes del electricista. Cada bornera de carga, con su rótulo. CH8 en NC. El contacto de la alarma en serie con CH7. Las protecciones, con el calibre a la vista. La tierra. Los prensacables. La caja cerrada. |
+| 6 | El multímetro en VIN con los 12 relés prendidos, antes del electricista. Cada bornera de carga, con su rótulo. CH8 en NC. El contacto de la alarma en serie con CH7, si la tenés. Las protecciones, con el calibre a la vista. La tierra. Los prensacables. La caja cerrada. |
 | Cada prueba | El multímetro en el punto medido, con el número legible: VIN, los 5,1-5,2 V de la fuente, el DIM. |
 
 ## 5. Con una placa Waveshare
@@ -287,7 +287,7 @@ pruebas de Lámparas ya están en el banco de arriba. En el alta (paso 6) y al c
 | CH3 y CH4 | lámparas 3 y 4 (marcando **Salida 3 en Lámparas** y **Salida 4 en Lámparas**), o calefactor y humidificador | COM–NA |
 | CH5 | extractor | COM–NA |
 | CH6 | deshumidificador | COM–NA |
-| CH7 | válvula de CO₂, con el contacto de la alarma en serie | COM–NA |
+| CH7 | válvula de CO₂; con alarma, su contacto en serie | COM–NA |
 | CH8 | ventilación | **COM–NC** |
 
 ### 5.2 ESP32-S3-Relay-6CH
@@ -319,7 +319,7 @@ Potencia que no se puede caer conviene la 8DI-8RO: va por cable y sus entradas e
 **Dim:** la base del 2N2222 (por su 1 kΩ) a GPIO5 del conector H1, y el emisor al GND de H1.
 
 **Etapa 6 con esta placa:** como en la 8DI-8RO, de «Antes del electricista» sólo va el paso 1. CH1 y CH2, lámparas; CH3 y CH4, lámparas 3 y 4 o dos equipos; CH5, otro equipo; CH6, la
-válvula de CO₂ con el contacto de la alarma en serie.
+válvula de CO₂, con el contacto de la alarma en serie si la tenés.
 
 ## Seguí en
 

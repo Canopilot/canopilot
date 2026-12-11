@@ -114,7 +114,7 @@ Viven en el nodo, no en el master: siguen andando si el master o la WiFi se caen
 ## Grabar
 
 **Desde el navegador, sin compilar:** en [canopilot.com](https://canopilot.com), tarjeta del Riego, **Grabar**,
-con Chrome o Edge en una compu y la placa sola por USB; al final te pide la WiFi. Ese binario espera un módulo de relés de disparo en bajo, el común: si el tuyo dispara en alto (PUESTA-EN-MARCHA 1.0b), grabalo con ESPHome y `reles_invertidos: "false"`. Lo que sigue es para
+con Chrome o Edge en una compu y la placa sola por USB; al final te pide la WiFi. El nodo se anuncia `cp-riego-` y seis letras y números de su placa, y en Equipos aparece como **Riego 1** (el segundo, **Riego 2**); la receta propia se llama `cp-riego`, con nombre fijo, y lo conserva. Ese binario espera un módulo de relés de disparo en bajo, el común: si el tuyo dispara en alto (PUESTA-EN-MARCHA 1.0b), grabalo con ESPHome y `reles_invertidos: "false"`. Lo que sigue es para
 cambiar la receta o grabar sin navegador.
 
 ```powershell

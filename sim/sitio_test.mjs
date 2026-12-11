@@ -562,10 +562,10 @@ await prueba('objetivos: cada pieza va a una entrada de que-comprar que existe, 
   cierto(!malas.length, 'sin entrada en que-comprar: ' + malas.join(', '));
 });
 // En la portada, en 390 px: las 127 combinaciones de casillas. Nodos, piezas de cada nodo y recorridos, sin repetir; los
-// nodos, los que piden los objetivos tildados; la alarma de CO₂ y el electricista de lo que lleva 220 V, tildados y sin
-// poder destildarse. Después, todo tildado y en los dos idiomas: cada enlace del plan va a una página y un ancla que
-// existen, y en inglés no queda castellano a la vista.
-await prueba('portada: «¿Qué querés lograr?» da, para cada combinación, una lista sin repetidos y con la seguridad fija', async () => {
+// nodos, los que piden los objetivos tildados; el electricista de lo que lleva 220 V, tildado y sin poder destildarse;
+// la alarma de CO₂, recomendada, en «Opcional»: sin tildar y destildable. Después, todo tildado y en los dos idiomas:
+// cada enlace del plan va a una página y un ancla que existen, y en inglés no queda castellano a la vista.
+await prueba('portada: «¿Qué querés lograr?» da, para cada combinación, una lista sin repetidos, con el electricista fijo y la alarma opcional', async () => {
   const { page, errores, cerrar } = await abrir('', { width: 390, height: 844 });
   const malas = await page.evaluate(() => {
     const casillas = [...document.querySelectorAll('#objetivos input')], malas = [], D = DATOS.objetivos;
@@ -586,7 +586,7 @@ await prueba('portada: «¿Qué querés lograr?» da, para cada combinación, un
       const recorridos = [...document.querySelectorAll('#plan ol.orden a')].map((a) => a.dataset.sitio);
       if (rep(recorridos).length || recorridos.length !== ids.length) malas.push(`${que}: recorridos ${recorridos}`);
       const alarma = [...document.querySelectorAll('#plan input[data-pieza=alarma]')];
-      if (ids.includes('co2') !== (alarma.length === 1) || alarma.some((i) => !(i.checked && i.disabled))) malas.push(`${que}: la alarma de CO₂ no está fija`);
+      if (ids.includes('co2') !== (alarma.length === 1) || alarma.some((i) => i.checked || i.disabled)) malas.push(`${que}: la alarma de CO₂ no es opcional`);
       if (!document.querySelector('#plan [data-copiar-lista]')) malas.push(`${que}: sin «Copiar la lista de compras»`);
       // Con CO₂, el Clima del resumen suma el SCD41: el rango del nodo solo no lo cubre.
       const clima = [...document.querySelectorAll('#resumen li')].find((li) => /^Clima/.test(li.firstElementChild.textContent));

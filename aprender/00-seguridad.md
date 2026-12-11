@@ -40,8 +40,10 @@ tocar, probado antes y después en un enchufe con tensión. Un buscapolo apagado
 ([Clima](../Nodos/Clima/README.md)).
 
 La válvula de CO₂ es normal cerrada, pero puede quedar trabada abierta. El software no la cierra, sólo avisa
-([SISTEMA §5.4](../docs/SISTEMA.md)). Por eso, antes de conectar la garrafa hacen falta tres cosas: llave manual,
-**el regulador de presión de la garrafa** con su caudalímetro, y una **alarma de CO₂ independiente** ([guía de la alarma](../guias/alarma-co2.md)).
+([SISTEMA §5.4](../docs/SISTEMA.md)). Por eso, antes de conectar la garrafa hacen falta dos cosas: llave manual y
+**el regulador de presión de la garrafa** con su caudalímetro. Se recomienda una tercera, la **alarma de CO₂
+independiente**: es lo único que corta la válvula si falla el software o se pega el relé
+([guía de la alarma](../guias/alarma-co2.md)).
 
 ## Práctica: encontrá la térmica de la sala y probá el diferencial
 
@@ -73,7 +75,7 @@ La válvula de CO₂ es normal cerrada, pero puede quedar trabada abierta. El so
   bornes tienen tensión aunque la placa esté desenchufada.
 - **Usar el sensor de CO₂ del Clima como alarma.** Es el mismo que dosifica: no cuenta
   ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md)).
-- **Tener la garrafa conectada mientras probás.** Va desconectada hasta cumplir §1.8 entero.
+- **Tener la garrafa conectada mientras probás.** Va desconectada hasta cumplir §1.8.
 - **Dejar pelos de cable sueltos.** El DIM (el cable que les baja la intensidad a las lámparas) y la puerta son baja tensión, pero en la bornera quedan al lado
   de los bornes de 220 V ([PUESTA-EN-MARCHA §1.7](../docs/PUESTA-EN-MARCHA.md)).
 - **Dejar la caja abierta o sin prensacables en una sala húmeda.** Caja cerrada, prensacables, continuidad de tierra

@@ -587,7 +587,7 @@ error visible; la ausencia de salidas para un rol conocido sigue dando por cumpl
 
 - No vende hardware.
 - No es military grade: la seguridad extra existe como upgrade, no como peaje de entrada.
-- No compite con Home Assistant: se integra con él.
+- No compite con Home Assistant: la integración está planeada, todavía no existe ([§4.3](#43-equipos-ajenos)).
 - No publica un tutorial de algo que no corrió en una instalación real.
 
 ## 8. Seguridad de personas

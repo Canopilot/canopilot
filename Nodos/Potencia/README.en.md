@@ -116,7 +116,7 @@ in the recipe already absorbs the contact bounce.
 
 ## What happens on faults
 
-- **Reboot or OTA:** startup preloads OFF according to saved contacts, then staggers **Lámparas** only if it was left on; OTA closes the valve before starting. Relay power loss connects NC loads.
+- **Reboot or OTA:** startup preloads OFF according to saved contacts, then leaves **Lámparas** off until the master asks for it, when it comes back staggered; OTA closes the valve before starting. Relay power loss connects NC loads.
 - **Master down:** CO₂ closes within its pulse cap; backup can operate ordinary outputs, never the reserved valve port.
 - **Dim transistor or its wire open at night:** lamps at 100 %. The master's light-leak rule catches it
   (PUESTA-EN-MARCHA 1.7c).

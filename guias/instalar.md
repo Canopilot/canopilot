@@ -110,7 +110,7 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
   | SCL | GPIO22 | GPIO7 |
 
 - Volvé a enchufarla. En el master, **Más → Equipos** (en la compu, el menú está a la izquierda), aparece
-  `cp-clima-…` como **Nuevo**: tocalo. Ya trae marcadas la temperatura y la humedad: tocá
+  **Clima 1** como **Nuevo**: tocalo. Ya trae marcadas la temperatura y la humedad: tocá
   **Registrar las 2 marcadas** (con más sensores, el número es otro).
 - **Si no aparece en un minuto:** tocá **Actualizar lista**. La PC y la placa tienen que estar en la misma WiFi (no
   en la de invitados). Si sigue sin aparecer: **Agregar equipo**, con el tipo ESPHome (viene puesto), la IP de la

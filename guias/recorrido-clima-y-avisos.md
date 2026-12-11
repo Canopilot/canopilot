@@ -63,8 +63,8 @@ Telegram no se prueba en el simulador: necesita tu bot.
 
 ## 5. Configurarlo en el master
 
-1. En Más → Equipos, el Clima aparece como **Nuevo**, como `cp-clima-…` y con sus señales ya nombradas, por ejemplo
-   `cp-clima-…/sht3x_44/temp` y `cp-clima-…/sht3x_44/rh`. Tocá **Registrar las 2 marcadas** (con más sensores, el número
+1. En Más → Equipos, el Clima aparece como **Nuevo**, como **Clima 1** y con sus señales ya nombradas, por ejemplo
+   `clima1/sht3x_44/temp` y `clima1/sht3x_44/rh`. Tocá **Registrar las 2 marcadas** (con más sensores, el número
    es otro).
 2. En Telegram, abrí @BotFather, mandá `/newbot` y copiá el token que te da. En Más → Sistema → Ajustes → Avisos,
    pegalo en **Token del bot**, escribile cualquier cosa a tu bot y tocá **Buscar el chat**: elegí el tuyo y sale un

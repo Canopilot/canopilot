@@ -1857,6 +1857,7 @@ void Master::tick(const WallTime &wall_in, uint32_t now_ms) {
   const WallTime wall = this->effective_wall_(wall_in, now_ms);
   this->last_wall_ = wall; this->last_now_ms_ = now_ms;
   this->review_probes_(now_ms);
+  this->name_discovered_();
   if (this->room_settings_.light_maintenance_until > 0 && wall.valid &&
       wall.epoch_s >= this->room_settings_.light_maintenance_until)
     this->set_light_maintenance_(false, 0);

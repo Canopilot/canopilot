@@ -111,7 +111,7 @@ something you can see.
   | SDA | GPIO21 | GPIO6 |
   | SCL | GPIO22 | GPIO7 |
 
-- Plug it back in. On the master, **More → Devices** (on a computer, the menu is on the left), `cp-clima-…` shows
+- Plug it back in. On the master, **More → Devices** (on a computer, the menu is on the left), **Clima 1** shows
   up as **New**: tap it. The temperature and the humidity come ticked: tap
   **Register the 2 ticked ones** (with more sensors, the number is different).
 - **If it doesn't show up within a minute:** tap **Refresh list**. The PC and the board have to be on the same Wi-Fi

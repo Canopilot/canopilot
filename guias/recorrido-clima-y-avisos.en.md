@@ -63,8 +63,8 @@ Telegram is not tried in the simulator: it needs your bot.
 
 ## 5. Set it up on the master
 
-1. In More → Devices, the Climate sensor shows up as **New**, as `cp-clima-…` and with its signals already named, for
-   example `cp-clima-…/sht3x_44/temp` and `cp-clima-…/sht3x_44/rh`. Tap **Register the 2 ticked ones** (with more sensors,
+1. In More → Devices, the Climate sensor shows up as **New**, as **Clima 1** and with its signals already named, for
+   example `clima1/sht3x_44/temp` and `clima1/sht3x_44/rh`. Tap **Register the 2 ticked ones** (with more sensors,
    the number is different).
 2. In Telegram, open @BotFather, send `/newbot` and copy the token it gives you. In More → System → Settings →
    Alerts, paste it in **Bot token**, send your bot any message and tap **Find the chat**: pick yours and a test alert

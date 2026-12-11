@@ -33,7 +33,7 @@ simulador guarda la regla pero no la dispara: la prueba se hace en tu master rea
 En Control → Reglas, tocá **Agregar regla**:
 
 1. **Cuando:** «un sensor cruza un umbral». En **sensor**, la temperatura de tu Clima (por ejemplo
-   `cp-clima-…/sht3x_44/temp`); «por encima de»; en **valor**, 1 °C menos que la temperatura que marca Estado; y en
+   `clima1/sht3x_44/temp`); «por encima de»; en **valor**, 1 °C menos que la temperatura que marca Estado; y en
    **sostenido min**, 1. Con 1 minuto sostenido dispara aunque la temperatura ya esté arriba; con 0 espera a que cruce.
 2. **Si:** nada. Una condición se revisa cuando ocurre el evento; no dispara la regla por sí sola.
 3. **Hacer:** «avisar por Telegram», con el **mensaje** `prueba de regla`.

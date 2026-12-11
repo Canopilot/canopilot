@@ -95,10 +95,10 @@ Recipe: `Nodos/Potencia/potencia.yaml` (the Waveshare S3 variant, `Nodos/Potenci
   [DESARROLLO › Author's bench](DESARROLLO.en.md#authors-bench).
 
 - [ ] **1.7c Light leak.** If the dimming fails at night, the lamps go to 100 %. Both rules come from the
-  factory **paused**, set for `clima1/bh1750_23/lux`, `cp-potencia/luces_dim` and `cp-potencia/lamparas`. A factory
-  rule that names a device that does not exist is not shown, and a new Climate sensor is named `cp-clima-…`: if
-  «Fuga de luz» is missing under Control › Rules, tap **Add rule** and build it with these values and your light
-  sensor. Same if «Lámparas antes del día» is missing. Then enable both.
+  factory **paused**, set for `clima1/bh1750_23/lux` (the light of the first Climate sensor), `cp-potencia/luces_dim`
+  and `cp-potencia/lamparas`. Each one shows up under Control › Rules once its devices exist: enable it. If your
+  BH1750 is `_5c` or sits on another Climate sensor, «Fuga de luz» does not show up: tap **Add rule** and build it
+  with these values and your light sensor.
   - **Light leak:** When the light sensor of Climate sensor 1 is above 1000 lx, with the "sustained = lights ramp + 1 min"
     box ticked, and if Luces dim is off (condition "a device"): Turn off Lámparas (no duration) and
     alert "Fuga de luz: corté las lámparas" ("light leak: I cut the lamps").

@@ -419,7 +419,7 @@ In **Control › Shortcuts** you edit the name, the duration (1..1440 min) and t
 
 - It does not sell hardware.
 - It is not military grade: the extra safety exists as an upgrade, not as an entry toll.
-- It does not compete with Home Assistant: it integrates with it.
+- It does not compete with Home Assistant: the integration is planned and does not exist yet ([§4.3](#43-third-party-devices)).
 - It does not publish a tutorial for anything that has not run in a real installation.
 
 ## 8. People's safety

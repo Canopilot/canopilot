@@ -238,7 +238,7 @@ details.desplegable>:not(summary){margin-top:18px}
 .plan .orden li::before{content:counter(o);grid-row:span 2;font:750 28px/1 var(--f-tit);color:var(--hoja)}
 .plan .orden a{font-weight:700;font-size:19px}
 .plan .orden small{color:var(--suave);font-size:16px}
-.nodos-plan{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+.nodos-plan{align-items:stretch;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
 .nodo-plan{border:1.5px solid var(--linea);border-radius:18px;padding:24px;background:var(--dia);display:flex;flex-direction:column}
 .nodo-plan .cab b{font:700 22px var(--f-tit);display:block}
 .nodo-plan .cab small{color:var(--suave);font-size:15px}
@@ -252,6 +252,15 @@ details.desplegable>:not(summary){margin-top:18px}
 .nodo-plan li>a{font-size:14px;white-space:nowrap}
 .nodo-plan li small{grid-column:1/-1;color:var(--aviso);font-size:14px;padding-left:30px}
 .nodo-plan .ya{font-size:15px;color:var(--suave);margin-top:12px}
+.nodo-plan .opc{border-bottom:1px dashed var(--linea)}
+.nodo-plan .opc>summary{cursor:pointer;list-style:none;font:700 14px var(--f);color:var(--suave);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0}
+.nodo-plan .opc>summary::-webkit-details-marker{display:none}
+.nodo-plan .opc>summary::after{content:"+";font:400 20px/1 var(--f)}
+.nodo-plan .opc[open]>summary::after{content:"−"}
+.nodo-plan .opc[open]>summary{color:var(--tinta)}
+.nodo-plan .opc>ul:last-child>li:last-child{border-bottom:0}
+.nodo-plan .opc .opc{margin-left:14px}
+.nodo-plan .opc .opc:last-child{border-bottom:0}
 .nodo-plan .pie-n{margin-top:auto;padding-top:18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .plan .acciones{margin-top:28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .plan .acciones small{color:var(--suave);font-size:15px}
@@ -272,6 +281,10 @@ dl.preguntas dd{margin:4px 0 0;color:var(--suave)}
 .nodo{display:flex;flex-direction:column}
 .nodo .dibujo{aspect-ratio:4/3;border-radius:18px;background:linear-gradient(180deg,#EAF0EA,#DFE8E1);display:grid;place-items:center;margin-bottom:22px;overflow:hidden}
 .nodo .dibujo img{width:88%;height:88%;object-fit:contain}
+/* La etiqueta de estado va en la esquina del dibujo; el texto crece y «Después de grabar» y los botones quedan abajo, alineados en la fila. */
+.nodo .dibujo{position:relative}
+.nodo .dibujo .estado{position:absolute;top:14px;left:14px;margin:0}
+.nodo>p:last-of-type{flex-grow:1}
 .nodo h3{display:flex;align-items:baseline;gap:12px}
 .nodo h3 .precio{margin-left:auto;font:400 15px var(--f);font-variant-numeric:tabular-nums;color:var(--suave);letter-spacing:0;white-space:nowrap}
 .nodo p{color:var(--suave);font-size:17px;margin-top:8px}
@@ -618,13 +631,13 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
       </article>
       <article class="item">
         <span class="n">02</span>
-        <h3><span lang="es">Encuentra el idioma de tu aire.</span><span lang="en">It finds your AC’s language.</span></h3>
-        <p><span lang="es">No hace falta saber la marca: apuntás el LED, tocás Buscar y prueba un protocolo cada 8 segundos. Cuando el aire contesta, tocás ¡Ese!</span><span lang="en">You don’t need to know the brand: aim the LED, tap Search and it tries one protocol every 8 seconds. When the AC answers, tap That one!</span></p>
+        <h3><span lang="es">Desconfía de su sensor de CO₂.</span><span lang="en">It distrusts its own CO₂ sensor.</span></h3>
+        <p><span lang="es">Si el sensor repite el mismo número o salta a valores imposibles, deja de inyectar. Si el CO₂ sube con la válvula cerrada, te avisa que cierres la garrafa. Y la Potencia lleva su propio tope por hora para la válvula, que ajustás según el caudal de tu regulador y vale pase lo que pase en el master.</span><span lang="en">If the sensor repeats the same number or jumps to impossible values, it stops injecting. If CO₂ rises with the valve closed, it tells you to shut the tank. And the Power node keeps its own hourly cap on the valve, which you set for your regulator's flow and which holds whatever happens in the master.</span></p>
       </article>
       <article class="item">
         <span class="n">03</span>
-        <h3><span lang="es">Desconfía de su sensor de CO₂.</span><span lang="en">It distrusts its own CO₂ sensor.</span></h3>
-        <p><span lang="es">Si el sensor repite el mismo número o salta a valores imposibles, deja de inyectar. Si el CO₂ sube con la válvula cerrada, te avisa que cierres la garrafa. Y la Potencia lleva su propio tope por hora para la válvula, que ajustás según el caudal de tu regulador y vale pase lo que pase en el master.</span><span lang="en">If the sensor repeats the same number or jumps to impossible values, it stops injecting. If CO₂ rises with the valve closed, it tells you to shut the tank. And the Power node keeps its own hourly cap on the valve, which you set for your regulator's flow and which holds whatever happens in the master.</span></p>
+        <h3><span lang="es">Encuentra el idioma de tu aire.</span><span lang="en">It finds your AC’s language.</span></h3>
+        <p><span lang="es">No hace falta saber la marca: apuntás el LED, tocás Buscar y prueba un protocolo cada 8 segundos. Cuando el aire contesta, tocás ¡Ese!</span><span lang="en">You don’t need to know the brand: aim the LED, tap Search and it tries one protocol every 8 seconds. When the AC answers, tap That one!</span></p>
       </article>
       <article class="item">
         <span class="n">04</span>
@@ -705,10 +718,9 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
     </div>
     <div class="estante" id="estante">
       <article class="nodo" data-nodo="clima">
-        <div class="dibujo"><img src="figuras/clima.svg" alt="El nodo Clima: un tubo de PVC con el sensor de temperatura y humedad adentro y un cooler que le hace pasar aire, junto a la placa ESP32." data-alt-en="The Climate sensor node: a PVC tube with the temperature and humidity sensor inside and a fan pulling air through it, next to the ESP32 board." loading="lazy" width="400" height="300"></div>
+        <div class="dibujo"><img src="figuras/clima.svg" alt="El nodo Clima: un tubo de PVC con el sensor de temperatura y humedad adentro y un cooler que le hace pasar aire, junto a la placa ESP32." data-alt-en="The Climate sensor node: a PVC tube with the temperature and humidity sensor inside and a fan pulling air through it, next to the ESP32 board." loading="lazy" width="400" height="300"><span class="estado listo"><span lang="es">Listo para grabar</span><span lang="en">Ready to flash</span></span></div>
         <h3><span lang="es">Clima</span><span lang="en">Climate sensor</span> <span class="precio"><span data-costo="clima"></span></span></h3>
         <p><span lang="es">Temperatura, humedad, presión, luz y CO₂ a la altura de las plantas. Detecta solo los sensores que tenga. Con CO₂, el sensor suma <span data-costo="scd41"></span>.</span><span lang="en">Temperature, humidity, pressure, light and CO₂ at canopy height. It detects whichever sensors are plugged in. With CO₂, the sensor adds <span data-costo="scd41"></span>.</span></p>
-        <span class="estado listo"><span lang="es">Listo para grabar</span><span lang="en">Ready to flash</span></span>
         <details class="config"><summary><span lang="es">Después de grabar</span><span lang="en">After flashing</span></summary><ol>
           <li><span lang="es">En el mismo paso de grabar le cargás la WiFi de tu casa, de 2,4 GHz.</span><span lang="en">While flashing, you also give it your home Wi-Fi, a 2.4 GHz one.</span></li>
           <li><span lang="es">En el master, <b>Más → Equipos</b>: aparece solo, con la etiqueta <b>Nuevo</b>. Tocá <b>Dar de alta</b>: los canales se nombran solos, como <code>clima1/sht4x_44/temp</code>.</span><span lang="en">On the master, <b>More → Devices</b>: it shows up by itself, tagged <b>New</b>. Tap <b>Add</b>: the channels name themselves, like <code>clima1/sht4x_44/temp</code>.</span></li>
@@ -717,38 +729,28 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
         </ol></details>
         <div class="acciones"><button class="boton chico claro" type="button" data-grabar="clima"><span lang="es">Grabar</span><span lang="en">Flash</span></button><a class="mas" href="nodos/clima.html"><span lang="es">Cómo se arma</span><span lang="en">How to build it</span></a></div>
       </article>
-      <article class="nodo" data-nodo="potencia">
-        <div class="dibujo"><img src="figuras/potencia.svg" alt="El nodo Potencia: una placa ESP32 con un módulo de ocho relés y otro de cuatro, en su caja con borneras." data-alt-en="The Power node: an ESP32 board with an eight-relay and a four-relay module, in its box with terminal blocks." loading="lazy" width="400" height="300"></div>
-        <h3><span lang="es">Potencia</span><span lang="en">Power node</span> <span class="precio"><span data-costo="potencia"></span></span></h3>
-        <p><span lang="es">Ocho salidas (doce en un devkit con módulos de relés) que prenden y apagan equipos, y cada una hace lo que le asignes: luces, deshumidificador, extracción, válvula de CO₂. También el dimmer de las luces y la puerta de la sala.</span><span lang="en">Eight outputs (twelve on a devkit with relay modules) that switch devices on and off, each doing whatever you assign it: lights, dehumidifier, exhaust, CO₂ valve. Also light dimming and the room door.</span></p>
-        <p><span lang="es"><b>Recomendada:</b> Waveshare ESP32-S3-ETH-8DI-8RO, con 8 relés. Va por cable de red: necesitás uno hasta el tablero.</span><span lang="en"><b>Recommended:</b> Waveshare ESP32-S3-ETH-8DI-8RO, with 8 relays. It runs over a network cable: you'll need one to the panel.</span></p>
-        <span class="estado listo"><span lang="es">Listo para grabar</span><span lang="en">Ready to flash</span></span>
-        <details class="config"><summary><span lang="es">Después de grabar</span><span lang="en">After flashing</span></summary><ol>
-          <li><span lang="es">La Waveshare 8DI-8RO va por cable de red; las otras placas, por la WiFi de tu casa, de 2,4 GHz, que le cargás al grabar.</span><span lang="en">The Waveshare 8DI-8RO goes over a network cable; the other boards use your home Wi-Fi, a 2.4 GHz one, which you enter while flashing.</span></li>
-          <li><span lang="es">En el master, <b>Más → Equipos</b>: aparece solo, con la etiqueta <b>Nuevo</b>. Tocá <b>Dar de alta</b> y dale a cada salida un nombre y un rol: Luz, Extractor, Deshumidificador, Válvula de CO₂, Ventilador, Calefactor, Humidificador o ninguno.</span><span lang="en">On the master, <b>More → Devices</b>: it shows up by itself, tagged <b>New</b>. Tap <b>Add</b> and give each output a name and a role: Light, Exhaust, Dehumidifier, CO₂ valve, Fan, Heater, Humidifier or none.</span></li>
-          <li><span lang="es">Sumá cada CH con una lámpara a la sección <b>Lámparas</b>: Canopilot les da corriente y el horario regula el brillo con «Luces dim».</span><span lang="en">Add each CH with a lamp to the <b>Lamps</b> section: Canopilot powers them and the schedule sets the brightness with «Luces dim».</span></li>
-          <li><span lang="es">Cableá sin energía y con las térmicas bajas. Después, en <b>Estado → Salidas</b>, prendé «Luces dim»: prenden las lámparas, de a una.</span><span lang="en">Wire it with the power off and the breakers down. Then, in <b>Status → Outputs</b>, switch «Luces dim» on: the lamps come on, one at a time.</span></li>
-        </ol></details>
-        <div class="acciones"><button class="boton chico claro" type="button" data-grabar="potencia"><span lang="es">Grabar</span><span lang="en">Flash</span></button><a class="mas" href="nodos/potencia.html"><span lang="es">Cómo se arma</span><span lang="en">How to build it</span></a></div>
+      <article class="nodo" data-nodo="aire">
+        <div class="dibujo"><img src="figuras/aire.svg" alt="El nodo Aire: una placa ESP32 con un LED infrarrojo apuntado al aire acondicionado." data-alt-en="The Aire node: an ESP32 board with an infrared LED aimed at the air conditioner." loading="lazy" width="400" height="300"><span class="estado listo"><span lang="es">Listo para grabar</span><span lang="en">Ready to flash</span></span></div>
+        <h3><span lang="es">Aire</span><span lang="en">Aire</span> <span class="precio"><span data-costo="aire"></span></span></h3>
+        <p><span lang="es">Manda la consigna a tu aire acondicionado por infrarrojo, como un control remoto, sin abrir el equipo.</span><span lang="en">It sends the setpoint to your air conditioner over infrared, like a remote control, without opening the unit.</span></p>
+        <div class="acciones"><button class="boton chico claro" type="button" data-grabar="aire"><span lang="es">Grabar</span><span lang="en">Flash</span></button><a class="mas" href="guias/armar-el-aire.html"><span lang="es">Cómo se arma</span><span lang="en">How to build it</span></a></div>
       </article>
       <article class="nodo" data-nodo="riego">
-        <div class="dibujo"><img src="figuras/riego.svg" alt="El nodo Riego: una placa ESP32 con relés para la bomba y las válvulas de cada zona, y los flotantes del tanque." data-alt-en="The Irrigation node: an ESP32 board with relays for the pump and each zone's valve, and the reservoir floats." loading="lazy" width="400" height="300"></div>
+        <div class="dibujo"><img src="figuras/riego.svg" alt="El nodo Riego: una placa ESP32 con relés para la bomba y las válvulas de cada zona, y los flotantes del tanque." data-alt-en="The Irrigation node: an ESP32 board with relays for the pump and each zone's valve, and the reservoir floats." loading="lazy" width="400" height="300"><span class="estado listo"><span lang="es">Listo para grabar</span><span lang="en">Ready to flash</span></span></div>
         <h3><span lang="es">Riego</span><span lang="en">Irrigation</span> <span class="precio"><span data-costo="riego"></span></span></h3>
         <p><span lang="es">La bomba y hasta seis zonas (dos en la C3), con los flotantes del tanque que cortan si se queda sin agua. Todo opcional.</span><span lang="en">The pump and up to six zones (two on the C3), with reservoir floats that cut it off when it runs dry. All optional.</span></p>
-        <span class="estado listo"><span lang="es">Listo para grabar</span><span lang="en">Ready to flash</span></span>
         <details class="config"><summary><span lang="es">Después de grabar</span><span lang="en">After flashing</span></summary><ol>
           <li><span lang="es">En el mismo paso de grabar le cargás la WiFi de tu casa, de 2,4 GHz.</span><span lang="en">While flashing, you also give it your home Wi-Fi, a 2.4 GHz one.</span></li>
-          <li><span lang="es">En el master, <b>Más → Equipos</b>: aparece solo, con la etiqueta <b>Nuevo</b>. Tocá <b>Dar de alta</b>: la bomba con rol Bomba y sólo las zonas que cableaste, de Zona 1 a Zona 6.</span><span lang="en">On the master, <b>More → Devices</b>: it shows up by itself, tagged <b>New</b>. Tap <b>Add</b>: the pump with role Pump and only the zones you wired, Zone 1 to Zone 6.</span></li>
+          <li><span lang="es">En el master, <b>Más → Equipos</b>: aparece solo, con la etiqueta <b>Nuevo</b>. En <b>Configurar salidas</b>, la bomba con función Bomba y sólo las zonas que cableaste, de Zona 1 a Zona 6; <b>Guardar salidas</b> lo da de alta.</span><span lang="en">On the master, <b>More → Devices</b>: it shows up by itself, tagged <b>New</b>. In <b>Configure outputs</b>, the pump with function Pump and only the zones you wired, Zone 1 to Zone 6; <b>Save outputs</b> adds it.</span></li>
           <li><span lang="es">Con los flotantes del tanque: tildá <b>Flotantes instalados</b> en Avanzado de la tarjeta y probalos mojando y secando.</span><span lang="en">With the reservoir floats: tick <b>Flotantes instalados</b> (floats installed) under the card's Advanced, and test them wet and dry.</span></li>
           <li><span lang="es">Antes del primer riego, en la web del nodo, poné <b>Zona max abierta</b>: en 0, como viene, no abre ninguna zona.</span><span lang="en">Before the first watering, set <b>Zona max abierta</b> (max zone open) on the node's web page: at 0, as it ships, no zone opens.</span></li>
         </ol></details>
         <div class="acciones"><button class="boton chico claro" type="button" data-grabar="riego"><span lang="es">Grabar</span><span lang="en">Flash</span></button><a class="mas" href="nodos/riego.html"><span lang="es">Cómo se arma</span><span lang="en">How to build it</span></a></div>
       </article>
       <article class="nodo" data-nodo="camara">
-        <div class="dibujo"><img src="figuras/camara.svg" alt="El nodo Cámara: una ESP32-CAM en una caja abierta, con la lente hacia afuera." data-alt-en="The Camera node: an ESP32-CAM in an open box, with the lens facing out." loading="lazy" width="400" height="300"></div>
+        <div class="dibujo"><img src="figuras/camara.svg" alt="El nodo Cámara: una ESP32-CAM en una caja abierta, con la lente hacia afuera." data-alt-en="The Camera node: an ESP32-CAM in an open box, with the lens facing out." loading="lazy" width="400" height="300"><span class="estado pendiente"><span lang="es">En desarrollo</span><span lang="en">In development</span></span></div>
         <h3><span lang="es">Cámara</span><span lang="en">Camera</span> <span class="precio"><span data-costo="camara"></span></span></h3>
         <p><span lang="es">Una foto de la sala cuando la pedís desde el master, o programada. Sin video.</span><span lang="en">A photo of the room when you ask for it from the master, or on a schedule. No video.</span></p>
-        <span class="estado pendiente"><span lang="es">En desarrollo</span><span lang="en">In development</span></span>
         <details class="config"><summary><span lang="es">Después de grabar</span><span lang="en">After flashing</span></summary><ol>
           <li><span lang="es">Se graba sobre su base USB (ESP32-CAM-MB), y en el mismo paso le cargás la WiFi de 2,4 GHz.</span><span lang="en">It is flashed on its USB base (ESP32-CAM-MB), and in the same step you give it your 2.4 GHz Wi-Fi.</span></li>
           <li><span lang="es">Probala: <code>http://&lt;IP del nodo&gt;:8080/</code> en el celular muestra una foto.</span><span lang="en">Test it: <code>http://&lt;node IP&gt;:8080/</code> on your phone shows a photo.</span></li>
@@ -756,18 +758,22 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
         </ol></details>
         <div class="acciones"><button class="boton chico claro" type="button" data-grabar="camara"><span lang="es">Grabar</span><span lang="en">Flash</span></button><a class="mas" href="nodos/camara.html"><span lang="es">Cómo se arma</span><span lang="en">How to build it</span></a></div>
       </article>
-      <article class="nodo" data-nodo="aire">
-        <div class="dibujo"><img src="figuras/aire.svg" alt="El nodo Aire: una placa ESP32 con un LED infrarrojo apuntado al aire acondicionado." data-alt-en="The Aire node: an ESP32 board with an infrared LED aimed at the air conditioner." loading="lazy" width="400" height="300"></div>
-        <h3><span lang="es">Aire</span><span lang="en">Aire</span> <span class="precio"><span data-costo="aire"></span></span></h3>
-        <p><span lang="es">Manda la consigna a tu aire acondicionado por infrarrojo, como un control remoto, sin abrir el equipo.</span><span lang="en">It sends the setpoint to your air conditioner over infrared, like a remote control, without opening the unit.</span></p>
-        <span class="estado listo"><span lang="es">Listo para grabar</span><span lang="en">Ready to flash</span></span>
-        <div class="acciones"><button class="boton chico claro" type="button" data-grabar="aire"><span lang="es">Grabar</span><span lang="en">Flash</span></button><a class="mas" href="guias/armar-el-aire.html"><span lang="es">Cómo se arma</span><span lang="en">How to build it</span></a></div>
+      <article class="nodo" data-nodo="potencia">
+        <div class="dibujo"><img src="figuras/potencia.svg" alt="El nodo Potencia: una placa ESP32 con un módulo de ocho relés y otro de cuatro, en su caja con borneras." data-alt-en="The Power node: an ESP32 board with an eight-relay and a four-relay module, in its box with terminal blocks." loading="lazy" width="400" height="300"><span class="estado listo"><span lang="es">Listo para grabar</span><span lang="en">Ready to flash</span></span></div>
+        <h3><span lang="es">Potencia</span><span lang="en">Power node</span> <span class="precio"><span data-costo="potencia"></span></span></h3>
+        <p><span lang="es">Ocho salidas (doce en un devkit con módulos de relés) que prenden y apagan luces, deshumidificador, extracción o la válvula de CO₂, más el dimmer de las luces y la puerta de la sala. <b>Recomendada:</b> Waveshare ESP32-S3-ETH-8DI-8RO, por cable de red hasta el tablero.</span><span lang="en">Eight outputs (twelve on a devkit with relay modules) that switch lights, dehumidifier, exhaust or the CO₂ valve, plus light dimming and the room door. <b>Recommended:</b> Waveshare ESP32-S3-ETH-8DI-8RO, over a network cable to the panel.</span></p>
+        <details class="config"><summary><span lang="es">Después de grabar</span><span lang="en">After flashing</span></summary><ol>
+          <li><span lang="es">La Waveshare 8DI-8RO va por cable de red; las otras placas, por la WiFi de tu casa, de 2,4 GHz, que le cargás al grabar.</span><span lang="en">The Waveshare 8DI-8RO goes over a network cable; the other boards use your home Wi-Fi, a 2.4 GHz one, which you enter while flashing.</span></li>
+          <li><span lang="es">En el master, <b>Más → Equipos</b>: aparece solo, con la etiqueta <b>Nuevo</b>. En <b>Configurar salidas</b>, elegí la función de cada salida: Luz, Extractor, Deshumidificador, Válvula de CO₂, Ventilador, Calefactor, Humidificador o ninguna; <b>Guardar salidas</b> la da de alta.</span><span lang="en">On the master, <b>More → Devices</b>: it shows up by itself, tagged <b>New</b>. In <b>Configure outputs</b>, pick each output's function: Light, Exhaust, Dehumidifier, CO₂ valve, Fan, Heater, Humidifier or none; <b>Save outputs</b> adds it.</span></li>
+          <li><span lang="es">Sumá cada CH con una lámpara a la sección <b>Lámparas</b>: Canopilot les da corriente y el horario regula el brillo con «Luces dim».</span><span lang="en">Add each CH with a lamp to the <b>Lamps</b> section: Canopilot powers them and the schedule sets the brightness with «Luces dim».</span></li>
+          <li><span lang="es">Cableá sin energía y con las térmicas bajas. Después, en <b>Estado → Salidas</b>, prendé «Luces dim»: prenden las lámparas, de a una.</span><span lang="en">Wire it with the power off and the breakers down. Then, in <b>Status → Outputs</b>, switch «Luces dim» on: the lamps come on, one at a time.</span></li>
+        </ol></details>
+        <div class="acciones"><button class="boton chico claro" type="button" data-grabar="potencia"><span lang="es">Grabar</span><span lang="en">Flash</span></button><a class="mas" href="nodos/potencia.html"><span lang="es">Cómo se arma</span><span lang="en">How to build it</span></a></div>
       </article>
       <article class="nodo" data-nodo="master">
-        <div class="dibujo"><img src="figuras/master.svg" alt="El master, el que decide por la sala: una PC, una Raspberry Pi o una placa ESP32-S3." data-alt-en="The master, the one that decides for the room: a PC, a Raspberry Pi or an ESP32-S3 board." loading="lazy" width="400" height="300"></div>
+        <div class="dibujo"><img src="figuras/master.svg" alt="El master, el que decide por la sala: una PC, una Raspberry Pi o una placa ESP32-S3." data-alt-en="The master, the one that decides for the room: a PC, a Raspberry Pi or an ESP32-S3 board." loading="lazy" width="400" height="300"><span class="estado listo"><span lang="es">Listo para instalar</span><span lang="en">Ready to install</span></span></div>
         <h3>Master <span class="precio"><span lang="es">US$ 0 en tu PC</span><span lang="en">US$ 0 on your PC</span></span></h3>
         <p><span lang="es">El que decide: fases, reglas, riego, datos y avisos por Telegram. Uno por sala. Para empezar, una PC con Windows que ya tengas y puedas dejar prendida. También va en una Raspberry Pi o en un ESP32-S3; desde afuera de casa se entra con la PC o la Pi.</span><span lang="en">The one that decides: phases, rules, irrigation, data and Telegram alerts. One per room. To get started, a Windows PC you already have and can leave on. It also runs on a Raspberry Pi or an ESP32-S3; from outside home you can reach it on the PC or the Pi.</span></p>
-        <span class="estado listo"><span lang="es">Listo para instalar</span><span lang="en">Ready to install</span></span>
         <div class="acciones"><button class="boton chico claro" type="button" data-grabar="master"><span lang="es">Instalar</span><span lang="en">Install</span></button><a class="mas" data-sitio="guias/armar-el-master.html"><span lang="es">Cómo se instala</span><span lang="en">How to install it</span></a></div>
       </article>
     </div>
@@ -1167,9 +1173,13 @@ function grupos(g, v220) {
     const necesarios = filtrar(g.necesario), opcionales = filtrar(g.opcional), propios = filtrar(g.ya);
     if (!necesarios.length && !opcionales.length && !propios.length && !(instalacion && electricista)) return '';
     const titulo = instalacion ? ['Para instalarlo en la sala', 'To install in the room'] : ['Para probarlo en la mesa', 'To try on the bench'];
-    const mas = (ids, t) => ids.length ? '<h4>' + dos(t) + '</h4><ul>' + lista(ids, false) + '</ul>' : '';
-    return '<h4>' + dos(titulo) + '</h4><ul>' + lista(necesarios, true) + (instalacion ? electricista : '') + '</ul>' +
-      mas(opcionales, ['Opcional', 'Optional']) + mas(propios, ['Quizás ya tenés', 'You may already have']);
+    // Lo de la sala, lo opcional y lo que quizás ya tenés, plegados: a la vista queda lo necesario para la mesa.
+    const plegable = (t, cuantos, html) => `<details class="opc"><summary>${dos([`${t[0]} (${cuantos})`, `${t[1]} (${cuantos})`])}</summary>${html}</details>`;
+    const mas = (ids, t) => ids.length ? plegable(t, ids.length, '<ul>' + lista(ids, false) + '</ul>') : '';
+    const fija = instalacion ? electricista : '';
+    const cuerpo = '<ul>' + lista(necesarios, true) + fija + '</ul>' +
+      mas(opcionales, ['Opcionales', 'Optional']) + mas(propios, ['Quizás ya tenés', 'You may already have']);
+    return instalacion ? plegable(titulo, necesarios.length + (fija ? 1 : 0), cuerpo) : '<h4>' + dos(titulo) + '</h4>' + cuerpo;
   };
   return parte(false) + parte(true);
 }

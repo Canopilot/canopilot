@@ -70,7 +70,7 @@ y apagan con 4-7 %). El alto lo ponen sus propias fuentes de 200-400 µA, así q
 con los 16 drivers: no hace falta DAC ni 12 V. El módulo doble de 15 A/400 W
 mueve los gates directo desde TRIG y su GND es VIN−, así que no necesita VIN; un NPN chico hace lo mismo. El
 oscuro es el dim en 0. Si el módulo o su cable quedan abiertos de noche (luz plena), el master corta CH1-CH4 (GPIO16,
-17, 18 y 19) con la regla de fuga de luz, activa de fábrica (PUESTA 1.7c), hasta el próximo día.
+17, 18 y 19) con la regla de fuga de luz, una vez activada (PUESTA 1.7c), hasta el próximo día.
 El `DIM` va en anillo: un corte en un punto lo sigue alimentando el otro lado.
 Une el GND del nodo con el `DIM−` de la sala; los MOSO aíslan el `DIM` de la red (3750 Vac). La hoja avisa de
 resplandor residual con el dim apagado: mirarlo con la sala a oscuras.

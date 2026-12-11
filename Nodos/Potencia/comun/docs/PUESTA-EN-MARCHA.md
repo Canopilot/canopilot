@@ -105,11 +105,11 @@ Ethernet. Tester en continuidad (con pitido) entre COM y NA del canal que se ind
   dim" apagada quedan oscuras. Lo que mide el autor (tensiones, los 16 drivers, la rampa y los lux) está en
   DESARROLLO › Banco del autor.
 
-- [ ] **1.7c Fuga de luz.** Si el dim falla de noche, las lámparas van al 100 %. Las dos reglas vienen activas de
-  fábrica en Control › Reglas: revisá que sigan activas y que apunten a tus equipos. Esperan sin avisos hasta
-  confirmar los equipos que necesitan y entonces empiezan a funcionar solas. Vienen para
-  `clima1/bh1750_23/lux`, `cp-potencia/luces_dim` y `cp-potencia/lamparas`; si les pusiste otros nombres o tu BH1750
-  es `_5c`, elegí el sensor y las salidas que correspondan en las reglas.
+- [ ] **1.7c Fuga de luz.** Si el dim falla de noche, las lámparas van al 100 %. Las dos reglas vienen de
+  fábrica **pausadas**, armadas para `clima1/bh1750_23/lux`, `cp-potencia/luces_dim` y `cp-potencia/lamparas`. Una
+  regla de fábrica que nombra un equipo que no existe no se muestra, y un Clima nuevo se llama `cp-clima-…`: si en
+  Control › Reglas falta «Fuga de luz», tocá **Agregar regla** y armala con estos valores y tu sensor de luz. Si
+  falta «Lámparas antes del día», igual. Después activá las dos.
   - **Fuga de luz:** Cuando el sensor de luz de Clima 1 está por encima de 1000 lx, con la casilla "sostenido =
     rampa de luces + 1 min", y si Luces dim está apagado (condición "un equipo"): Apagar Lámparas (sin duración) y
     avisar "Fuga de luz: corté las lámparas".

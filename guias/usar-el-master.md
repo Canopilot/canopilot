@@ -8,7 +8,8 @@ significa cada aviso, en [Avisos](avisos.md).
 
 ## Dónde está cada pantalla
 
-En el celular, abajo están **Estado**, **Control**, **Gráficos** y **Más**; **Más** abre las demás. En la compu todo
+En el celular, abajo están **Estado**, **Control**, **Gráficos** y **Más**; **Más** abre las demás, en cuatro grupos:
+**Operar** (Riego y Cámara), **Cultivo** (Fases, Luces y Aire), **Equipos** y **Sistema** (Ajustes). En la compu todo
 está en la columna de la izquierda. **Cámara** aparece sólo si tenés una cámara.
 
 | Pantalla | Dónde | Qué se hace ahí | Guía |
@@ -23,7 +24,7 @@ está en la columna de la izquierda. **Cámara** aparece sólo si tenés una cá
 | Cámara | Más | fotos | [Cámara](recorrido-camara.md) |
 | Fases | Más | el plan del cultivo y el ciclo | [Fases](#fases) |
 | Luces | Más | horario, nivel y corte | [Luces](recorrido-luces.md) |
-| Aire | Más | el aire acondicionado | [Aire](armar-el-aire.md) |
+| Aire | Más | el aire acondicionado | [Aire](recorrido-aire.md) |
 | Equipos | Más | alta, salidas y protecciones | [Equipos](#equipos) |
 | Ajustes | Más | sala, avisos, acceso, respaldo y apariencia | [Ajustes](#ajustes) |
 

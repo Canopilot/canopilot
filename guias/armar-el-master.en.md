@@ -33,14 +33,14 @@ if you flash with ESPHome, the nodes' `master_ip` stays valid
 
 ## 2. Build stages
 
-Each stage ends with a test that you measure or see in the web. **If it does not pass, you do not move on to the next one.**
+Each stage ends with a test that you measure or see in the web. **If it does not pass, you do not move on to the next one** ([If a test does not pass](../aprender/14-unir-cables.en.md#if-a-test-does-not-pass)).
 
 ### With a PC
 
 #### Stage P1 · Install it
 
 - **What to do:** install it with a double click, following [these steps](../recipes/master/README.en.md#install-it-or-update-it).
-- **Test:** open `http://<pc-ip>:8080` from the PC and from your phone: **Status** opens. In the Windows Task Scheduler there is a task called `Canopilot master` ([PUESTA §0](../docs/PUESTA-EN-MARCHA.en.md#0-once-before-you-start)).
+- **Test:** open `http://<pc-ip>:8080/cp/` from the PC and from your phone: **Status** opens. In the Windows Task Scheduler there is a task called `Canopilot master` ([PUESTA §0](../docs/PUESTA-EN-MARCHA.en.md#0-once-before-you-start)).
 - **If the installer ends in an error:** [Maintaining the master](mantener-el-master.en.md#the-installer-says-this-pc-already-has-a-master) explains the two most common ones.
 
 #### Stage P2 · Make it come back on its own
@@ -52,7 +52,7 @@ Each stage ends with a test that you measure or see in the web. **If it does not
 
 #### Stage P3 · From outside and as an app (optional)
 
-- **What to do:** Tailscale on the PC and on the phone, and `tailscale serve --bg 8080` on the PC for https ([Getting in from outside](entrar-desde-afuera.en.md)). With https, the web installs as an app: on the phone open `https://<pc>.<your-tailnet>.ts.net/cp/` and, from the browser menu, **Add to home screen** (on iPhone, from Safari: **Share › Add to Home Screen**).
+- **What to do:** [Getting in from outside](entrar-desde-afuera.en.md), with the web installed as an app (its §4).
 - **Test:** on mobile data, `https://<pc>.<your-tailnet>.ts.net/cp/` opens Status. Installed as an app, it opens without the browser bar.
 
 ### With a Raspberry Pi
@@ -96,10 +96,8 @@ Each stage ends with a test that you measure or see in the web. **If it does not
 #### Stage B · The clock
 
 - **What to do:** nothing. The master takes the time from the internet and, if there is none, from your phone when you open the web ([ARCHITECTURE §4.8](../docs/ARQUITECTURA.en.md#48-time)).
-- **Test:** **Status** shows the time on your clock. Without a reliable time, the web says “No time”
-  and **Status** shows how long remains until the cutoff. (An on light completes its slot according
-  to elapsed time and stays off until reliable time returns; time rules and scheduled phase changes
-  remain paused.)
+- **Test:** **Status** shows the time on your clock. Without a reliable time, the web says “No time”; what stays paused:
+  [Power and WiFi outages › If it does not work](cortes-de-luz-y-wifi.en.md#3-if-it-does-not-work).
 
 #### Stage C · Settings and backup
 
@@ -109,13 +107,12 @@ Each stage ends with a test that you measure or see in the web. **If it does not
   3. Tap **Change password** (or, on the «Factory password in use.» notice, **Change it**). Settings → Access opens:
      enter a password of your own and save. The browser asks you for it again once. If you forget it:
      [I forgot the password](mantener-el-master.en.md#i-forgot-the-password).
-  4. In **More → System → Settings → Alerts**, paste the Telegram token and tap **Find the chat**
-     ([13 · The master's web app](../aprender/13-web-del-master.en.md)).
+  4. Telegram: [How do I see the temperature and humidity, and get alerts? §5](recorrido-clima-y-avisos.en.md#5-set-it-up-on-the-master).
   5. In **More → System → Settings → Backup**, tap **Download backup**
-     ([PUESTA §4](../docs/PUESTA-EN-MARCHA.en.md#4-first-checks)).
+     ([what it carries and where to keep it](mantener-el-master.en.md#download-a-backup)).
 - **Test:**
   - the Telegram test alert reaches your phone;
-  - a JSON file is downloaded, with devices, phases, climates and rules. **It has credentials: keep it private.**
+  - the backup file is downloaded.
 
 #### Stage D · The first node
 
@@ -127,7 +124,7 @@ Each stage ends with a test that you measure or see in the web. **If it does not
 - **What to do:** with the node running, turn the master off for 5 minutes, then back on. The PC, with Start → Shut
   down: closing only the program proves nothing, because it relaunches itself after ~6 s. The Pi or the ESP32-S3, by
   unplugging them.
-- **Test:** when it comes back, the readings show up in **Status** by themselves. While it is off, the nodes keep doing what they were doing ([SISTEMA §5.8](../docs/SISTEMA.en.md#58-when-the-master-is-missing)). The master cannot alert about its own outage. With a PC or a Pi, a check from outside alerts you, if you set it up (the PC:
+- **Test:** when it comes back, the readings show up in **Status** by themselves. What each node does while it is off: [Power and WiFi outages](cortes-de-luz-y-wifi.en.md#1-what-each-thing-does). The master cannot alert about its own outage. With a PC or a Pi, a check from outside alerts you, if you set it up (the PC:
 [Installing Canopilot §2](instalar.en.md#2-install-the-master-on-the-pc); the Pi:
 [master README](../recipes/master/README.en.md#no-esp32-the-master-on-linux-raspberry-pi)).
 
@@ -148,11 +145,6 @@ A folder for the master, with the photos named by stage (for example `S2-microsd
 
 - The main path goes on with **an output and a target**: the Power node with one device
   ([Building the control panel](armar-el-tablero.en.md)) and a climate in Control that drives it
-  ([13 · The master's web app](../aprender/13-web-del-master.en.md)). It is the same order as in [Installing Canopilot](instalar.en.md).
-- [13 · The master's web app](../aprender/13-web-del-master.en.md).
-- [PUESTA-EN-MARCHA §0, §3 and §4](../docs/PUESTA-EN-MARCHA.en.md).
-- [SISTEMA §5.8](../docs/SISTEMA.en.md#58-when-the-master-is-missing): what the nodes do without a master.
-- [master README](../recipes/master/README.en.md).
-- [Maintaining the master](mantener-el-master.en.md): update, move, uninstall and restore a backup.
-- [Getting in from outside](entrar-desde-afuera.en.md).
+  ([How do I control the humidity of my room?](recorrido-humedad.en.md)). It is the same order as in [Installing Canopilot](instalar.en.md#5-add-what-it-controls).
+- [Using the master, screen by screen](usar-el-master.en.md): every screen of the web app.
 - [All guides](README.en.md).

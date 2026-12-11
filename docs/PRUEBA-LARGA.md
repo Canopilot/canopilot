@@ -43,11 +43,11 @@ Sin esto la prueba no arranca.
   healthchecks.io que avise por Telegram ([master en PC](../recipes/master/README.md#sin-esp32-el-master-en-una-pc-con-windows)). El supervisor lo llama una vez
   por minuto mientras el master contesta. Sin eso, nadie avisa que se cayó el master, la PC, la luz o la red
   (F7, F8): al volver, el master no manda nada.
-- [ ] **Telegram anda:** la comprobación «Sensor desconectado» de [PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.md) hizo llegar
+- [ ] **Telegram anda:** la comprobación «Sensor desconectado» de [PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.md#4-primeras-comprobaciones) hizo llegar
   el aviso.
 - [ ] **Los avisos, de fábrica,** anotados en la bitácora: sin señal a los 5 min ([ARQUITECTURA](ARQUITECTURA.md)),
   sin lectura a los 10 min ([SISTEMA §5.10](SISTEMA.md)), y los límites de temperatura que hayas puesto.
-- [ ] **El respaldo de configuración descargado** y guardado en privado ([PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.md)).
+- [ ] **El respaldo de configuración descargado** y guardado en privado ([PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.md#4-primeras-comprobaciones)).
 - [ ] **La carpeta de la prueba armada** (§4), y `tools/informe_prueba.py` corrido una vez sobre los CSV que haya, sin
   errores.
 - [ ] **En la bitácora, la instalación:**
@@ -145,7 +145,7 @@ Lo que vale es el CSV.
   - **Al volver:**
     - el nodo arranca;
     - las lámparas que estaban prendidas vuelven de a una, 60 s entre cada una (~3 min), y en oscuro hasta la orden de
-      día ([PUESTA-EN-MARCHA §1.2 y §1.3](PUESTA-EN-MARCHA.md));
+      día ([PUESTA-EN-MARCHA §1.2 y §1.3](PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas));
     - el master reafirma lo suyo.
 - **Por qué de noche:** a oscuras, el dim ya está en 0 y la falla no corta luz a las plantas.
 - **En el informe:** el aviso de sin señal. Si en ese rato el master mandó una orden a alguna salida, aparece como
@@ -198,7 +198,7 @@ Lo que vale es el CSV.
   sensor).
 - **F5b, 15 min:**
   - Pasa todos los umbrales.
-  - A los 10 min sin WiFi, cada nodo levanta su red de rescate (AP) ([PUESTA-EN-MARCHA §2](PUESTA-EN-MARCHA.md)).
+  - A los 10 min sin WiFi, cada nodo levanta su red de rescate (AP) ([PUESTA-EN-MARCHA §2](PUESTA-EN-MARCHA.md#2-grabar-los-otros-nodos)).
   - Al volver el router, el AP tendría que apagarse y el nodo reconectarse. Según el código, eso no está verificado en
     hardware: esta prueba lo verifica.
   - Si el AP ya subió una vez en ese arranque, un corte posterior no lo vuelve a levantar.
@@ -220,7 +220,7 @@ Lo que vale es el CSV.
 
 - **Qué tiene que hacer:**
   - Mientras la PC está caída, los nodos entran en respaldo a los 180 s y la válvula queda cerrada.
-  - Al arrancar la PC, el master vuelve solo ([PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.md)).
+  - Al arrancar la PC, el master vuelve solo ([PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.md#4-primeras-comprobaciones)).
   - Los nodos salen del respaldo y el master reafirma lo suyo.
 - **El que avisa es el check de afuera** (`latido.txt`, §0): al volver, el master no manda nada por Telegram.
 - **En el informe:** un `master,arranque` con el tiempo caído, y en ese rato la cobertura de todos los sensores en
@@ -238,7 +238,7 @@ Lo que vale es el CSV.
 
 #### F9 · Sin internet, con la red andando (opcional)
 
-- **Qué tiene que hacer:** seguir controlando igual. La hora de los nodos sale del master ([PUESTA-EN-MARCHA §0](PUESTA-EN-MARCHA.md)),
+- **Qué tiene que hacer:** seguir controlando igual. La hora de los nodos sale del master ([PUESTA-EN-MARCHA §0](PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)),
   así que no se pierde. Sólo Telegram se queda sin salida: el master sale a internet nada más que para eso
   ([SISTEMA §5.10](SISTEMA.md)).
 - **En el informe:** sin `gap` ni arranques. Los avisos que no salieron se reintentan unos 8 min y medio y después se
@@ -248,7 +248,7 @@ Lo que vale es el CSV.
 
 - **Qué tiene que hacer:**
   - Con CORTE seco, la bomba de riego no arranca.
-  - A los 60 s, el aviso «Riego trabado por tanque vacío» ([PUESTA-EN-MARCHA §3](PUESTA-EN-MARCHA.md)).
+  - A los 60 s, el aviso «Riego trabado por tanque vacío» ([PUESTA-EN-MARCHA §3](PUESTA-EN-MARCHA.md#3-alta-en-equipos)).
   - Al volver el flotante al agua, se destraba sola ([Riego › Flotantes](../Nodos/Riego/README.md#flotantes-del-tanque-de-solución)).
 - **Cuándo:** lejos de un riego programado.
 - **En el informe:** el aviso, y el cierre al volver.
@@ -273,9 +273,9 @@ una regla.
 | Un relé soldado | La orden cambia, pero el contacto no | Por el efecto | Sólo para el CO₂: el guardián ve que sube con la válvula cerrada ([SISTEMA §5.4](SISTEMA.md)) |
 | El cooler de un Clima parado | No tiene tacómetro | Ese Clima marca 1-2 °C más que los otros ([Clima](../Nodos/Clima/README.md#qué-pasa-ante-fallas)) | La ronda: mirar que giren |
 | Un sensor de CO₂ que lee de menos, pero se mueve | No se distingue de uno sano ([SISTEMA §5.4](SISTEMA.md)) | — | La alarma independiente |
-| El DIM abierto de noche | Las lámparas quedan al 100 % | Luz de noche | La regla de fuga de luz ([PUESTA-EN-MARCHA §1.7c](PUESTA-EN-MARCHA.md)) |
+| El DIM abierto de noche | Las lámparas quedan al 100 % | Luz de noche | La regla de fuga de luz ([PUESTA-EN-MARCHA §1.7c](PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)) |
 | Una lámpara quemada | El relé no mide | Menos lux en el BH1750 | La ronda |
-| Una válvula de riego trabada o un gotero tapado | Sin sensor de flujo, no se mide ([PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.md)) | Sustrato seco, plantas | La ronda |
+| Una válvula de riego trabada o un gotero tapado | Sin sensor de flujo, no se mide ([PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.md#4-primeras-comprobaciones)) | Sustrato seco, plantas | La ronda |
 | Una pérdida de agua | No hay sensor | Agua en el piso | La ronda |
 
 **Opcional, para ver el límite:** apagar el deshumidificador desde su panel durante 1 h, de día.

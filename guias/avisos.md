@@ -22,8 +22,9 @@ Donde dice **Ajustes → Avisos** es **Más → Sistema → Ajustes → Avisos**
 - **Qué vigila:** debajo de la lista, las líneas «Vigila: …», «Sin lectura: …» y «No se evalúa: …» dicen qué avisos
   están mirando algo, cuáles no tienen de dónde leer y cuáles están configurados pero no se pueden evaluar (con el
   motivo). En Ajustes → Avisos se suma «Apagados: …».
-- **Repetición:** el mismo aviso no vuelve a salir antes de que pase el tiempo de **Repetir el mismo aviso cada**
-  (10 min si está en 0, que es «una vez mientras siga activo»).
+- **Repetición:** con **Repetir el mismo aviso cada** en 0, un aviso sale una vez mientras siga activo; con un valor,
+  se repite cada esos minutos con «⚠️ Sigue:». Si se cierra y vuelve, no sale de nuevo antes de ese tiempo (con 0,
+  10 min).
 - **Un equipo que desenchufás a propósito:** en Más → Equipos, en su tarjeta, **Pausar avisos** (**1 h**, **8 h**,
   **24 h** o **Hasta reactivar**) calla los avisos de ese equipo y de sus sensores; **Reactivar** los vuelve. Una pausa
   por horas necesita que el master tenga la hora.
@@ -61,7 +62,7 @@ Donde dice **Ajustes → Avisos** es **Más → Sistema → Ajustes → Avisos**
 | `Temperatura baja: 17 °C en Clima 1 (avisa por debajo de 18 °C)`. Se cierra con `Temperatura normal de nuevo` | Lo mismo, hacia abajo. | Temperatura baja, avisar por debajo de (°C): 0 a 50, 0 apaga, menor que la alta |
 | `Temperatura sobre el objetivo: 29 °C en Temperatura (objetivo 25 °C) durante 15 min`; también `Temperatura bajo el objetivo`, `Humedad sobre el objetivo` y `Aire seco respecto del objetivo`. Se cierran con `Desvío respecto del objetivo resuelto en …` | La lectura se alejó del objetivo del ambiente más que el margen y no volvió en el tiempo sostenido. Sólo avisa: no cambia ninguna salida. Mirá si el equipo de ese ambiente prende, y su capacidad. | Desvío de temperatura (°C), Desvío de humedad (puntos de HR), Desvío sostenido, avisar tras (min); 0 apaga ese umbral |
 | `Humedad alta: 88 % (límite 85 %)`. Se cierra con `Humedad normal de nuevo` | La humedad principal (la del primer ambiente de humedad) se quedó sobre el límite, sea cual sea el objetivo. Se cierra 2 puntos adentro. | Humedad alta (% de HR): 50 a 100, 0 apaga; el tiempo es el de Desvío sostenido |
-| `Clima 1 y Clima 2 no coinciden: 0,8 °C y 6 % HR de diferencia` | Dos sensores que miden el mismo aire leen distinto: uno está mal puesto, mojado o dañado. Compará con otro termómetro y revisá [dónde va cada sensor](donde-va-cada-sensor.md). No cambia cuál manda. | Principal y respaldo: diferencia de temperatura (0,1 a 5 °C), de humedad (0,5 a 30 %) y avisar tras (1 a 240 min); en Control → Ambiente, el sensor virtual con «Miden el mismo aire: avisar si no coinciden» |
+| `Clima 1 y Clima 2 no coinciden: 0,8 °C y 6 % HR de diferencia` | Dos sensores que miden el mismo aire leen distinto: uno está mal puesto, mojado o dañado. Compará con otro termómetro y revisá [dónde va cada sensor](donde-va-cada-sensor.md). No cambia cuál manda. | Principal y respaldo: diferencia de temperatura (0,1 a 5 °C), de humedad (0,5 a 30 %) y avisar tras (1 a 240 min); en Más → Equipos, el sensor virtual con «Miden el mismo aire: avisar si no coinciden» |
 | `Controlador Humedad sin dato válido: apagó sus salidas`. Se cierra con `Controlador Humedad: volvió el dato, retoma el control` | El ambiente se quedó sin lectura y apagó sus salidas (con un corte de menos de 1 min no las toca; el de CO₂ las apaga en el acto). Buscá el aviso de sensor sin lectura o de equipo sin señal. En Control → Ambiente dice «Sin lectura del sensor: no regula». | Edad máxima de una señal (s): 60 a 600 |
 | `Lectura descartada fuera de rango: clima1/sht3x_44/rh = -2.000000`. Se cierra con `La lectura volvió al rango válido: …` | El sensor mandó un valor imposible (por ejemplo una humedad negativa) y el master lo ignoró. Revisá el cable y la alimentación del sensor. | Sin ajuste |
 
@@ -109,7 +110,7 @@ Donde dice **Ajustes → Avisos** es **Más → Sistema → Ajustes → Avisos**
 | `No se pudo guardar la marca del turno de riego; no se inicia.` | El master no pudo guardar la marca de que ese turno empezó, y no lo inicia para no regar dos veces. Podés regar a mano desde Riego → Hoy. | Sin ajuste |
 | `El riego perdió su límite: Riego reporta 0 s y el máximo pedido era 120 s` | El nodo de riego informa 0 s de tiempo máximo con la válvula abierta y habías pedido más. Cuando el nodo vuelve a conectar, el master se lo manda de nuevo; se cierra con `El riego recuperó su límite`. | Sin ajuste |
 | `Interrumpido por reinicio`, en la pantalla Riego, con la zona y la última etapa confirmada | El master se reinició con un riego en curso y no lo retoma solo. Mirá el estado de la zona y volvé a regar. | Sin ajuste |
-| `Tanque de riego bajo`, `Riego trabado por tanque vacío` o `Flotantes incoherentes` | Los flotantes del tanque de solución avisan, tras 60 s. Rellená el tanque o revisá los flotantes ([Regar una zona](recorrido-riego.md)). Se cierran con `…: normal de nuevo`. | Sin ajuste; el rol **Falla** de cada sensor, en Más → Equipos |
+| `Tanque de riego bajo`, `Riego trabado por tanque vacío` o `Flotantes incoherentes` | Los flotantes del tanque de solución avisan, tras 60 s. Rellená el tanque o revisá los flotantes ([Regar una zona](recorrido-riego.md)). Se cierran con `…: normal de nuevo`. | Sin ajuste; la Función **Falla** de cada sensor, en Más → Equipos |
 
 ## 7. Equipos y red
 
@@ -124,7 +125,7 @@ Donde dice **Ajustes → Avisos** es **Más → Sistema → Ajustes → Avisos**
 | `Deshumidificador está en manual hace más de 12 h` | Una salida quedó prendida o apagada a mano. Tocá **AUTO** en Estado. | Sin ajuste |
 | `Ayer el deshumidificador estuvo prendido 94 % del tiempo: revisá el equipo (puede no dar abasto, tener el tanque lleno, una falla o estar apagado)` | Sale una vez, al empezar el día. Revisá el tanque y que el equipo alcance. Vale para deshumidificador, humidificador, extractor y calefactor. | Equipo prendido casi todo el día, avisar desde (% del día): 50 a 100, 0 apaga |
 | `Puerta abierta hace 15 min`. Se cierra con `Puerta cerrada` | La puerta lleva abierta más del tiempo. | Puerta abierta, avisar tras (min): 0 a 240, 0 apaga |
-| El nombre del sensor, por ejemplo `Tanque de riego bajo` | Un sensor con rol **Falla** se activó y siguió así 60 s. Se cierra con `…: normal de nuevo`. | El rol, en Más → Equipos |
+| El nombre del sensor, por ejemplo `Tanque de riego bajo` | Un sensor con la Función **Falla** se activó y siguió así 60 s. Se cierra con `…: normal de nuevo`. | La Función, en Más → Equipos |
 | `El master arrancó a las 14:32; último registro ayer a las 23:10` | El master se reinició. Sólo informa y queda en el historial. | Sin ajuste |
 
 ## 8. Aire
@@ -139,13 +140,11 @@ español.
 | `El aire está enfriando pero no le da la potencia`, `El aire no está enfriando: revisá que reciba la señal (prendido, en Frío, LED)` o `El aire no logra bajar la temperatura. Puede que no reciba la señal (…) o que no le dé la potencia` | En Dinámico, la canopia no bajó en unos 90 min aunque el master bajó la consigna (o ya está en el piso). El primero dice que el equipo enfría pero no alcanza; el segundo, que no está enfriando; el tercero es cuando no se puede saber (sin la sonda de la rejilla, o con una diferencia intermedia). | Sin ajuste |
 | `Sin dato del canopy: el aire quedó en 24 °C`, o `…el nodo no informó la consigna` | No hay temperatura de la canopia y el aire sigue en la última consigna. Revisá los sensores. | Aire → Ajustes del control → Sensores de la canopia |
 | `El aire no obedece: el equipo perdió el protocolo «…» (pasa si se corta la luz poco después de configurarlo). Abrí Aire, tocá «Cambiar protocolo» y repetí la prueba.`, o `…tiene otro protocolo o tipo que el confirmado…` | Después de 2 min, el master ve que el nodo no tiene el protocolo que confirmaste. En Aire, **Cambiar protocolo**, elegilo de nuevo y repetí la prueba. | Sin ajuste |
-| `Hay 2 salidas con rol Aire y el master maneja una sola («…»). Quedan sin control: «…». Sacales el rol Aire en Equipos.` | Hay más de un equipo con rol Aire; el master maneja uno. Sacale el rol a los demás en Más → Equipos. | Sin ajuste |
+| `Hay 2 salidas con rol Aire y el master maneja una sola («…»). Quedan sin control: «…». Sacales el rol Aire en Equipos.` | Hay más de un equipo con la Función Aire; el master maneja uno. Sacale esa Función a los demás en Más → Equipos. | Sin ajuste |
 | `Lectura del canopy apartada de los demás puntos: Clima 3` | Con tres o más sensores de la canopia, uno lee muy distinto de los otros y se deja afuera del promedio. Revisá ese sensor. | Aire → Ajustes del control → Sensores de la canopia |
 
-En la página Aire, bajo «Ahora», salen además estos textos que se explican solos: «Apagado forzado…»,
-«El control del aire está apagado.», «Falta confirmar el protocolo. Completá el asistente.», «El nodo está buscando el
-protocolo…», «No hay un aire para manejar…» y «El aire no contesta…» (el master no llega a su nodo: no manda nada
-hasta que vuelva).
+Los textos de la página Aire, bajo «Ahora», están en
+[¿Cómo controlo el aire acondicionado de mi sala? §8](recorrido-aire.md#8-si-no-anda).
 
 ## 9. Configuración
 

@@ -84,5 +84,4 @@ El atajo necesita que el master tenga hora válida para arrancar.
 ## Seguí en
 
 - [Usar el master, pantalla por pantalla](usar-el-master.md).
-- [Armar el tablero](armar-el-tablero.md).
 - [Todos los recorridos](README.md#qué-querés-lograr).

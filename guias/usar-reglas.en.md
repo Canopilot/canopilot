@@ -93,5 +93,6 @@ To see later what each rule did and why:
 
 ## Keep reading
 
+- [How do I stop everything when I enter the room?](usar-atajos.en.md): a button in Status that turns off what you choose.
 - [Using the master, screen by screen](usar-el-master.en.md).
 - [All the walkthroughs](README.en.md#what-do-you-want-to-achieve).

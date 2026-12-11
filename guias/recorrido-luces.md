@@ -50,8 +50,7 @@ En el [simulador del sitio](../web/index.html):
 
 - La Potencia y el DIM: [Armar el tablero](armar-el-tablero.md). Las lámparas van al contacto NA (normal abierto; en
   la placa dice NO). Lo de 220 V: [Qué pedirle al electricista](que-pedirle-al-electricista.md).
-- Grabá la Potencia desde canopilot.com, como el Clima ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador));
-  sin navegador, [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome).
+- Grabá la Potencia ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)).
 
 ## 5. Configurarlo en el master
 
@@ -67,7 +66,7 @@ En el [simulador del sitio](../web/index.html):
    a 30 s); en la Potencia con devkit WROOM y en la Relay-6CH, 60 s (de 0,5 a 120 s).
 5. Con DIM, en Control → Reglas, activá «Fuga de luz» (si el dim falla de noche, las lámparas van al 100 %: la regla las
    apaga) y «Lámparas antes del día». Vienen de fábrica **pausadas**: tildá la casilla de cada una (pasa de «Pausada» a «Activa»)
-   ([PUESTA §1.7c](../docs/PUESTA-EN-MARCHA.md)). Aparecen cuando existen la Potencia y el Clima con su BH1750; si tu
+   ([PUESTA §1.7c](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)). Aparecen cuando existen la Potencia y el Clima con su BH1750; si tu
    BH1750 es otro, «Fuga de luz» no aparece y se arma con **Agregar regla**.
 
 ## 6. Comprobar que anda
@@ -85,5 +84,5 @@ la espera entre lámparas, y en Estado la barra del ciclo marca las luces prendi
 
 ## Seguí en
 
-- [Armar el tablero](armar-el-tablero.md).
+- [Ver la sala con una cámara](recorrido-camara.md).
 - [Todos los recorridos](README.md#qué-querés-lograr).

@@ -6,7 +6,8 @@ Before that, [01 · Reading a schematic](01-leer-un-esquema.en.md). Everything i
 
 ## What it is for in Canopilot
 
-- Each node receives **+5 V and GND** at VIN (the pin where the 5 V enter the board) and GND, with a **1000 µF** capacitor on the node. In the reference installation, one central 5 V supply set to 5.1-5.2 V powers all the nodes ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
+- Each node receives **+5 V and GND** at VIN (the pin where the 5 V enter the board) and GND. Which supply, which wire
+  and which capacitor: [What to buy › Power supplies](../guias/que-comprar.en.md#power-supplies).
 - The devkit steps those 5 V down to 3.3 V with an AMS1117 regulator, which needs **~4.3 V** at its input. A Climate sensor publishes `Riel 5V` so you can see how much reaches it ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#measuring-the-5-v-rail)).
 - A Climate sensor draws ~0.25 A on average and ~0.6 A at WiFi peaks (typical, not measured). The Power node's relay coils add up to ~1 A ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#power-draw), [Power node PINOUT](../Nodos/Potencia/PINOUT.en.md)).
 - On one node, everything shares the same ground, and with the central supply, all the nodes' grounds are tied together through the supply cables.

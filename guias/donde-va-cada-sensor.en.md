@@ -4,7 +4,7 @@
 
 A well-chosen sensor placed badly measures badly. What is not in the repo is marked.
 
-## Climate: Climate sensor
+## Climate sensor
 
 - **At plant height** ([Climate sensor](../Nodos/Clima/README.en.md)).
 - **Away from anything that heats.** A heat source near the sensor raises the temperature it reads and lowers the humidity.
@@ -26,7 +26,7 @@ A well-chosen sensor placed badly measures badly. What is not in the repo is mar
 - If you use it for the light leak rule, write down what it reads with the lights off and with dimming at 10%. The
   threshold of the «Fuga de luz» (light leak) rule (**Control → Rules**; 1000 lx out of the box) has to sit above the
   second value and well below what it reads with the lamps at 100 %
-  ([PUESTA-EN-MARCHA §1.7b and §1.7c](../docs/PUESTA-EN-MARCHA.en.md)).
+  ([PUESTA-EN-MARCHA §1.7b and §1.7c](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)).
 
 ## CO₂: the sensor that doses
 

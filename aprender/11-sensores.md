@@ -70,8 +70,6 @@ el nodo la apaga en todos los modelos ([Clima](../Nodos/Clima/README.md)).
 
 ## Seguí en
 
-- [Dónde va cada sensor](../guias/donde-va-cada-sensor.md).
-- [Clima](../Nodos/Clima/README.md): qué mide, fallas y la prueba de la sal.
 - [Qué comprar › Sensores de clima](../guias/que-comprar.md#sensores-de-clima).
 - [12 · Diagnosticar](12-diagnosticar.md).
 - [Todas las lecciones](README.md).

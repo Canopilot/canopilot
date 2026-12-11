@@ -97,7 +97,7 @@ resistance), using all 4 pairs: 4 wires to +5 V and 4 to GND. It is enough for e
 - **MH-Z19 (if used):** read the variant printed on it (0-2000, 0-5000 or 0-10000); with 0-5000 it saturates right at the evacuation threshold.
   The node turns off its self-calibration.
 - **CO₂ valve: NC solenoid, spring return.** Verify on the bench that without voltage it stays **closed**. NPT thread, not BSP.
-  One with a closing capacitor does not work here: it needs about 30 s powered on to charge it, and the CO₂ pulses last 30 s at most; a short one leaves it open. Capacitor valves belong in irrigation, where the node waits for the charge.
+  One with a closing capacitor does not work here: it needs about 30 s powered on to charge it, and the CO₂ pulses are 5 s from the factory (the node cuts each opening at 30 s, «CO2 pulso máximo» (CO2 maximum pulse)); a short one leaves it open. Capacitor valves belong in irrigation, where the node waits for the charge.
 - **Climate node I²C:** up to ~2 m with UTP twisted-pair cable; if there are errors, `frequency: 10kHz` in
   `Nodos/Clima/clima.yaml`, which today uses ESPHome's 50 kHz. The Climate sensor's sensors go in the tube, with cables of up to
   about 30 cm.
@@ -105,7 +105,7 @@ resistance), using all 4 pairs: 4 wires to +5 V and 4 to GND. It is enough for e
 ## 6. What the installer decides before powering up
 
 - **Powering the 220 V box:** closed box, cable glands, ground continuity, fuse, and a test with a common lamp in place of the dehumidifier.
-- **Opening the gas cylinder:** buzzer tested, SCD installed (or the MH-Z19 variant read), the flow shown by the regulator's flow meter, and the hourly cap chosen with that flow (120 s from the factory, adjustable from 1 to 3600 s).
+- **Opening the gas cylinder:** buzzer tested, SCD installed (or the MH-Z19 variant read), the flow shown by the regulator's flow meter, and the hourly cap chosen with that flow (the calculation, in lesson 15).
 - **Independent CO₂ alarm for people, recommended: armed by whoever installs it, in series with the valve relay (§4).**
   Unverified: if you have one, the test in `PUESTA-EN-MARCHA.md` §1.8 is the one that accepts it.
 The hardware sequence, in order, is in [PUESTA-EN-MARCHA](PUESTA-EN-MARCHA.en.md).

@@ -6,8 +6,8 @@
 [Armar la Cámara](../../guias/armar-la-camara.md).
 
 **Qué necesitás:** una de las placas de [Placa](#placa) (con la AI-Thinker, también la base ESP32-CAM-MB para
-grabarla), un capacitor de 1000 µF, el cable de 5 V y una caja con la lente libre. Además, el master;
-qué buscar de cada pieza, en [Qué comprar](../../guias/que-comprar.md).
+grabarla), un capacitor de 1000 µF, el cable de 5 V y una caja con la lente libre. Además, un master que la admita
+([cuál](#qué-master-la-admite)); qué buscar de cada pieza, en [Qué comprar](../../guias/que-comprar.md).
 
 Placa ESP32 con cámara para ver la planta. Sólo entrega una foto JPEG por pedido: no hay video, timelapse ni tarjeta,
 y **no le habla al master** (sin `cp_node`): es el master el que le pide las fotos, a pedido o programadas (hasta 48
@@ -40,9 +40,17 @@ Otra placa: copiar uno de esos archivos, poner sus pines y apuntar `modelo` a la
 Las placas traen sensor OV2640 u OV3660 (la Timer Camera X y las XIAO más nuevas, OV3660). La receta no nombra el
 sensor: el componente lo detecta solo.
 
+## Qué master la admite
+
+El master en **PC con Windows** o en **Raspberry Pi** (Linux): es el mismo programa
+([Armar el master](../../guias/armar-el-master.md)); la Pi todavía no se probó. El master en **ESP32-S3** no admite
+cámaras y no muestra la entrada Cámara.
+
 ## Qué hace
 
-Las capturas y su programación están implementadas en el **master PC**. El master ESP32 conserva la ruta Cámara con una explicación de que no dispone de esa capacidad. En el alta del master PC se prueba el JPEG antes de guardar la cámara; un error de formato o timeout permite corregir y reintentar sin incorporar una ficha. El transporte actual usa HTTP a `/`, sin HTTPS, RTSP ni rutas personalizadas.
+El master toma las capturas y lleva su programación. Al dar de alta la cámara prueba el JPEG antes de guardarla: ante
+un error de formato o un timeout se corrige y se reintenta, sin que quede una ficha. El transporte es HTTP a `/`, sin
+HTTPS, RTSP ni rutas personalizadas.
 
 `GET http://<ip-del-nodo>:8080/` devuelve un JPEG (UXGA, 1600×1200, calidad 10). Fuera de un pedido la cámara no saca fotos (`idle_framerate: 0`).
 
@@ -58,8 +66,8 @@ nodo lo calcula para otro ángulo.
 
 Una placa con USB también se alimenta por ahí, con un cargador de 5 V.
 
-Como los otros nodos: cable de cobre de 0,5 mm² por polo hasta 10 m y 1000 µF entre 5V y GND en la placa
-([HARDWARE §3](../../docs/HARDWARE.md#3-alimentación)).
+Alimentación como en los otros nodos, con 1000 µF entre 5V y GND en la placa: cable y fuente en
+[Qué comprar › Fuentes](../../guias/que-comprar.md#fuentes).
 
 Flash y LEDs: la receta no los usa.
 

@@ -152,8 +152,8 @@ The devkit's AMS1117 needs ~4.3 V at its input; the peaks last milliseconds and 
 - 40 mm PVC tube, white or gray lined with aluminum tape, and a 5 V 30×30×10 mm fan, preferably with a ball bearing.
 - Different connectors for **PWR (5V/GND)**, **I²C (3V3/GND/SDA/SCL)** and **DHT1/2/3 (5V/DATA/GND)**, with that order written on the box and on both ends: do not swap I²C and DHT just because they use the same connector.
 - Loose wires from UTP cable for jumpers and short connections (see [Power supply](#power-supply)).
-- Power, one of two: a cable to the central supply, up to 10 m (5 V and GND, 0.5 mm² per pole), or a 5 V phone charger
-  of 1 A or more with its USB cable.
+- Power, one of two: a 5 V cable to the central supply ([What to buy › Power supplies](../../guias/que-comprar.en.md#power-supplies)),
+  or a 5 V phone charger of 1 A or more with its USB cable.
 - Strain relief, access to the USB and to BOOT/EN, antenna away from metal. Label with `cp-clima-...`, its name in Canopilot, date and ports in use.
 
 ## Sources

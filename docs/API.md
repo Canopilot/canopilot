@@ -36,7 +36,7 @@ en `settings` en el acto, así un reinicio no vuelve a tratarla como nueva. Hay 
 
 ## Cámara: prueba antes del alta (PC)
 
-`GET /state` incluye `cameras`, la capacidad del master: PC admite capturas; ESP32 explica su ausencia en la ruta Cámara.
+`GET /state` incluye `cameras`, la capacidad del master: PC y Raspberry Pi admiten capturas; en el ESP32 el menú no muestra Cámara y un enlace directo a `#camara` explica su ausencia.
 
 `POST /cameras/probe` recibe `{"host":"192.168.1.40","port":8080}` y prueba un snapshot HTTP con `GET /`, con un plazo total de 5 s. Devuelve 200 `{"ok":true}` si recibe HTTP 200 y marcadores JPEG de inicio y fin, 400 por host/puerto inválido, 503 sin conexión, 504 por timeout o 422 por formato incompatible. Los errores usan `{"ok":false,"error":"mensaje"}`. No persiste cámaras ni fotos: el alta guarda la lista con `POST /cameras` sólo después de la prueba satisfactoria. HTTPS, RTSP y rutas personalizadas no están implementados. [Contrato y verificación](DESARROLLO.md#contratos-del-primer-recorrido-y-cámara).
 

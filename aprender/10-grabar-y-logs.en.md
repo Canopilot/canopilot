@@ -6,7 +6,7 @@ Read first: [03 · 5 V and 3.3 V](03-5v-y-3v3.en.md): to flash over USB, the 5 V
 
 ## What it's for in Canopilot
 
-- **The first time, each node is flashed over USB:** from the browser at [canopilot.com](https://canopilot.com) (Climate sensor, Power, Irrigation and Aire, with nothing to install) or with `tools/flash.ps1`; after that, over WiFi (OTA) to its IP ([PUESTA-EN-MARCHA §2](../docs/PUESTA-EN-MARCHA.en.md)). Climate sensor has its own script, `clima.ps1`, with `validar`, `compilar`, `flashear` and `logs` ([Climate sensor › Flashing](../Nodos/Clima/README.en.md#flashing)).
+- **The first time, each node is flashed over USB:** from the browser at [canopilot.com](https://canopilot.com) (Climate sensor, Power, Irrigation and Aire, with nothing to install) or with `tools/flash.ps1`; after that, over WiFi (OTA) to its IP ([PUESTA-EN-MARCHA §2](../docs/PUESTA-EN-MARCHA.en.md#2-flash-the-other-nodes)). Climate sensor has its own script, `clima.ps1`, with `validar`, `compilar`, `flashear` and `logs` ([Climate sensor › Flashing](../Nodos/Clima/README.en.md#flashing)).
 - **The reference boards have a CP2102 chip** and do not enter download mode on their own: you have to **hold BOOT** while esptool connects ([HARDWARE §1](../docs/HARDWARE.en.md#1-hardware-decisions)).
 - **The log** says whether the node started, with which IP and which sensors it found.
 - **Pinned version:** ESPHome 2026.8.2. Changing the version means repeating the tests ([Climate sensor › Flashing](../Nodos/Clima/README.en.md#flashing)).
@@ -25,9 +25,19 @@ Read first: [03 · 5 V and 3.3 V](03-5v-y-3v3.en.md): to flash over USB, the 5 V
 
 **The binary carries your WiFi.** Do not publish it or push it to Git ([Climate sensor › Flashing](../Nodos/Clima/README.en.md#flashing)).
 
+## `secrets.yaml` and port
+
+Flashing with ESPHome needs two things:
+
+1. **`recipes/secrets.yaml`, once:** copy `recipes/secrets.example.yaml` under that name and fill in the 2.4 GHz WiFi,
+   the two passwords (8 characters or more) and the master's IP. With an example value, `flash.ps1` won't flash.
+2. **The board's port:** in PowerShell, with the board unplugged, type
+   `[System.IO.Ports.SerialPort]::GetPortNames()`; plug it in and type it again: the one that shows up extra is the
+   board's. It is also in Device Manager, under **Ports (COM & LPT)**.
+
 ## Practice: flash a node and read its IP
 
-**You need:** a node with no load wires, a USB data cable ([Tools](../guias/herramientas.en.md)), the PC with the repo and a complete `recipes/secrets.yaml` ([PUESTA-EN-MARCHA §0](../docs/PUESTA-EN-MARCHA.en.md)).
+**You need:** a node with no load wires, a USB data cable ([Tools](../guias/herramientas.en.md)), the PC with the repo and a complete `recipes/secrets.yaml` (above).
 
 **Do this:**
 
@@ -50,14 +60,14 @@ Read first: [03 · 5 V and 3.3 V](03-5v-y-3v3.en.md): to flash over USB, the 5 V
 - **Not holding BOOT.** esptool does not connect. If it keeps happening, the usual fix is a 10 µF capacitor between EN and GND ([HARDWARE §1](../docs/HARDWARE.en.md#1-hardware-decisions)).
 - **A serial monitor left open.** The port stays busy.
 - **Flashing the wrong COM.** Check which one appears when you plug it in; do not guess.
-- **A 5 GHz network.** The ESP32 cannot see it: you need the 2.4 GHz one ([PUESTA-EN-MARCHA §0](../docs/PUESTA-EN-MARCHA.en.md)).
+- **A 5 GHz network.** The ESP32 cannot see it: you need the 2.4 GHz one ([PUESTA-EN-MARCHA §0](../docs/PUESTA-EN-MARCHA.en.md#0-once-before-you-start)).
 - **Leaving the example WiFi or keys in place.** `flash.ps1` will not flash while any example value is left: WiFi, keys or the master's IP.
 - **A different ESPHome version.** It changes what was tested.
 - **Sharing the binary.** It carries your WiFi.
 
 ## Where to go next
 
-- [PUESTA-EN-MARCHA §0 and §2](../docs/PUESTA-EN-MARCHA.en.md): secrets, ports and flashing each node.
+- [PUESTA-EN-MARCHA §0 and §2](../docs/PUESTA-EN-MARCHA.en.md#2-flash-the-other-nodes): secrets, ports and flashing each node.
 - [HARDWARE §1](../docs/HARDWARE.en.md#1-hardware-decisions): the boards and download mode.
 - The "Flashing" section of each node's README, for example [Climate sensor](../Nodos/Clima/README.en.md#flashing).
 - [11 · Sensors](11-sensores.en.md).

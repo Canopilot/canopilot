@@ -25,13 +25,14 @@ will not get.
   ([SISTEMA §5.4](../docs/SISTEMA.en.md)).
 - **CO₂ is dosed only with the lights on,** and not while an assigned exhaust fan is running
   ([SISTEMA §5.4](../docs/SISTEMA.en.md)).
-- **It does not read the air conditioner's remote:** an IR unit without the Air node (`climate/` or Tasmota IR) keeps
-  the last command the master sent; if you use the remote, the master does not know ([SISTEMA](../docs/SISTEMA.en.md)).
+- **It does not read the air conditioner's remote, not even with the Air node:** the node only transmits IR, it has no
+  receiver. If you use the remote, the master does not know and the unit keeps what you sent it
+  ([Air](../Nodos/Aire/README.en.md), [SISTEMA](../docs/SISTEMA.en.md)).
 
 ## Irrigation
 
 - **It does not measure flow:** only yes/no flow, and the irrigation node's recipe has no flow sensor
-  ([SISTEMA §5.6](../docs/SISTEMA.en.md), [PUESTA-EN-MARCHA §4](../docs/PUESTA-EN-MARCHA.en.md)).
+  ([SISTEMA §5.6](../docs/SISTEMA.en.md), [PUESTA-EN-MARCHA §4](../docs/PUESTA-EN-MARCHA.en.md#4-first-checks)).
 - **There is no substrate moisture and no continuous tank level** in v1. The nutrient tank has two floats: low and
   empty ([SISTEMA §5.6](../docs/SISTEMA.en.md)).
 - **One zone at a time.** If you ask for another, it waits in a queue ([SISTEMA §5.6](../docs/SISTEMA.en.md)).
@@ -40,13 +41,12 @@ will not get.
 ## When the master is missing
 
 - **Third-party devices** (third-party ESPHome, Shelly, Tasmota, Zigbee) **have no backup:** they stay as they were
-  ([SISTEMA §4.3 and §5.8](../docs/SISTEMA.en.md)) One exception: the pump and the irrigation valve on a **Shelly** switch themselves off when the time the master sent with the ON runs out.
-- **The CO₂ valve is not repeated in backup:** it stays closed until the master comes back
-  ([SISTEMA §5.8](../docs/SISTEMA.en.md)).
-- **If power returns without network,** the node goes on with the estimated time, behind by however long the outage
-  lasted: irrigation follows its profile, the CO₂ stays closed, the rest repeats its average duty until it syncs and
-  **the lights stay off until the master returns**. The RTC is an upgrade
-  ([SISTEMA §5.8](../docs/SISTEMA.en.md#58-when-the-master-is-missing)).
+  ([SISTEMA §4.3 and §5.8](../docs/SISTEMA.en.md)). One exception: the pump and the irrigation valve on a **Shelly** or
+  a **Tasmota** switch themselves off when the limit the master sent with the ON runs out
+  ([WiFi plugs](enchufes-wifi.en.md#3-what-happens-if-the-master-or-the-wifi-goes-down)).
+- **Canopilot nodes do not repeat the lights or the CO₂:** what each one does and what happens if power returns
+  without network, in [What happens if the power or WiFi goes out?](cortes-de-luz-y-wifi.en.md#1-what-each-thing-does).
+  The RTC is an upgrade ([SISTEMA §5.8](../docs/SISTEMA.en.md#58-when-the-master-is-missing)).
 - **An OTA update or a reboot of the Power node turns the lamps off on purpose,** on the WROOM and on the Waveshare: they
   never restore an ON, and they come back staggered when the master asks for them. The WROOM also has no hot start and
   drops the 12 relays for a few seconds ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)).
@@ -55,7 +55,7 @@ will not get.
 
 - **It does not use the cloud.** The master reaches the internet only for Telegram ([SISTEMA §5.10](../docs/SISTEMA.en.md)).
   The nodes take the time from the master; if its IP changes, they look for it at `pool.ntp.org`
-  ([PUESTA-EN-MARCHA §0](../docs/PUESTA-EN-MARCHA.en.md)).
+  ([PUESTA-EN-MARCHA §0](../docs/PUESTA-EN-MARCHA.en.md#0-once-before-you-start)).
 - **It is not exposed to the internet:** the web interface runs on HTTP. A new installation starts with user `admin`
   and password `canopilot` (change it). From outside you get in through Tailscale, a VPN
   ([Getting in from outside](entrar-desde-afuera.en.md), [README](../README.en.md#safety), [SECURITY](../SECURITY.en.md)).

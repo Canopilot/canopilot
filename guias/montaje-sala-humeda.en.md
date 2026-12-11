@@ -14,8 +14,7 @@ Safety](../aprender/00-seguridad.en.md).
   direction. It is not for submersion ([RS](https://uk.rs-online.com/web/content/discovery/ideas-and-advice/ip-ratings)).
   The IP rating applies to the box as assembled, as the manufacturer states: every hole you drill without its cable
   gland voids it. Follow your box manufacturer's mounting instructions.
-- **Before powering up:** box closed, cable glands fitted, earth continuity, fuse, and a test with an ordinary lamp
-  in place of the dehumidifier ([HARDWARE §6](../docs/HARDWARE.en.md#6-what-the-installer-decides-before-powering-up)).
+- **Before powering up,** what the electrician measures: [What to ask the electrician for › What it has to measure](que-pedirle-al-electricista.en.md#4-what-it-has-to-measure).
 - **The relay switches the live wire,** and earth goes straight to the load ([Irrigation PINOUT › Power](../Nodos/Riego/PINOUT.en.md#power-supply)).
 
 ## Cables
@@ -25,8 +24,8 @@ Safety](../aprender/00-seguridad.en.md).
   running along the cable drips off before it reaches the cable gland (*drip loop*).
 - **Strain relief:** the pull is taken by the box, not by the solder joint or the terminal block
   ([Climate sensor PINOUT › Materials](../Nodos/Clima/PINOUT.en.md#materials)).
-- **Low voltage far from 220 V.** The DIM, the door and the floats run through the room and reach terminals with 220 V
-  right next to them: no loose strands ([PUESTA-EN-MARCHA §1.7](../docs/PUESTA-EN-MARCHA.en.md)). If the door cable runs
+- **Low voltage far from 220 V:** the DIM, the door and the floats reach terminals with 220 V right next to them: no
+  loose strands ([why](que-pedirle-al-electricista.en.md#3-what-you-show-them)). With the devkit, if the door cable runs
   next to the 220 V cables, add 100 nF from GPIO35 to GND
   ([Power › The door](../Nodos/Potencia/README.en.md#the-door-microwave-switch)).
 
@@ -71,7 +70,7 @@ Coat **after** testing the node on the bench, and cover first whatever must stay
 - **Aire:** the LED outside the split unit, 1-3 cm from the receiver window, without covering the vents. No wire goes
   into the unit ([Building the Aire node](armar-el-aire.en.md)).
 - **Irrigation:** if it carries 220 V, a box with the two zones, like the control panel; the solution tank, a few
-  meters away, because the float switches are read by wire ([Building the irrigation node](armar-el-riego.en.md)).
+  meters away, because the float switches are read by wire ([Assembling the Irrigation node](armar-el-riego.en.md)).
 - **Antenna away from metal,** and access to the USB and to BOOT/EN without disassembly
   ([Climate sensor PINOUT › Materials](../Nodos/Clima/PINOUT.en.md#materials)).
 - **A label on each node** with its name in Canopilot, the date and the ports in use (same source).

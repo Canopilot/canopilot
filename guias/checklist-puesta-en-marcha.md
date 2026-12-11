@@ -11,10 +11,10 @@ que dice «Bien si», pará ahí** y seguí con [12 · Diagnosticar](../aprender
 **Qué hojas te tocan:**
 
 - **Sólo Clima** (con o sin Telegram): la 0, la 2, la 3 y la 4. Salteá la 1.
-- **Potencia con devkit WROOM y módulos de relés:** todas menos la 1W y la 1R.
-- **Potencia Waveshare:** la 1W (ESP32-S3-ETH-8DI-8RO, la recomendada) o la 1R (ESP32-S3-Relay-6CH) en lugar del
-  1.0 al 1.5b de la hoja 1. Después, la hoja 1 desde el 1.6, con los canales de
+- **Potencia Waveshare:** la 1W (ESP32-S3-ETH-8DI-8RO, la recomendada) o la 1R (ESP32-S3-Relay-6CH); de la hoja 1,
+  sólo el 1.6, el 1.7, el 1.7b, el 1.7c y el 1.8, con los canales de
   [Armar el tablero §5](armar-el-tablero.md#5-con-una-placa-waveshare). Las demás, todas.
+- **Potencia con devkit WROOM y módulos de relés:** todas menos la 1W y la 1R.
 - Los renglones de `secrets.yaml`, puerto COM y `bringup.ps1` son sólo para quien graba con ESPHome
   ([Sin navegador](instalar.md#sin-navegador-grabar-con-esphome)).
 
@@ -22,7 +22,7 @@ que dice «Bien si», pará ahí** y seguí con [12 · Diagnosticar](../aprender
 
 | ☐ | Paso | Bien si |
 |---|---|---|
-| ☐ | Web del master | abre `http://<ip-del-master>:8080` desde la PC y el celular |
+| ☐ | Web del master | abre `http://<ip-del-master>:8080/cp/` desde la PC y el celular |
 | ☐ | IP fija de la PC reservada en el router | IP: ____________________ |
 | ☐ | Sólo con ESPHome: `recipes/secrets.yaml` completo (WiFi de 2,4 GHz) | `flash.ps1` no dice «sigue con un valor de ejemplo» |
 | ☐ | Sólo con ESPHome: puerto COM de cada placa anotado | COM: ______ ______ ______ ______ |
@@ -42,7 +42,7 @@ Los pasos, en [Armar el tablero §5.1](armar-el-tablero.md#51-esp32-s3-eth-8di-8
 | ☐ | Reinicio con Lámparas prendida | al volver, CH1-CH7 abiertos y Lámparas apagada |
 | ☐ | Reinicio con la válvula prendida | CH7 queda abierta y no vuelve a cerrar sola |
 
-Después, la hoja 1 desde el 1.6, sin el 1.6b, el 1.3 ni el 1.4: ya están en esta hoja.
+Después, de la hoja 1, el 1.6, el 1.7, el 1.7b, el 1.7c y el 1.8: lo demás ya está en esta hoja.
 
 ## 1R. Banco de la Waveshare Relay-6CH, sin cargas
 
@@ -59,7 +59,7 @@ Los pasos, en [Armar el tablero §5.2](armar-el-tablero.md#52-esp32-s3-relay-6ch
 | ☐ | Reinicio con Lámparas prendida | al volver, CH1-CH6 abiertos y Lámparas apagada |
 | ☐ | Reinicio con la válvula prendida | CH6 queda abierta y no vuelve a cerrar sola |
 
-Después, la hoja 1 desde el 1.6, sin el 1.6b, el 1.3 ni el 1.4: ya están en esta hoja.
+Después, de la hoja 1, el 1.6, el 1.7, el 1.7b, el 1.7c y el 1.8: lo demás ya está en esta hoja.
 
 ## 1. Banco de la Potencia, sin cargas
 
@@ -86,7 +86,7 @@ Después, la hoja 1 desde el 1.6, sin el 1.6b, el 1.3 ni el 1.4: ya están en es
 | ☐ | Paso | Bien si |
 |---|---|---|
 | ☐ | Llave manual en la garrafa | cierra con la mano y está al alcance |
-| ☐ | Caudal, en el caudalímetro del regulador, y tope elegido con [la cuenta de la lección 15](../aprender/15-garrafa-regulador-caudal.md#teoría-mínima), cargado en «CO2 tope por hora» (Equipos, «Avanzado» de la potencia; 120 s de fábrica) | caudal: ________ · tope: ________ s |
+| ☐ | Caudal, en el caudalímetro del regulador, y tope elegido con [la cuenta de la lección 15](../aprender/15-garrafa-regulador-caudal.md#práctica-leer-el-caudal-y-calcular-tu-tope), cargado en «CO2 tope por hora» (Equipos, «Avanzado» de la potencia) | caudal: ________ · tope: ________ s |
 | ☐ | Si tenés alarma: alimentada y sin disparo | la válvula **recibe tensión** (si no, la prueba no vale) |
 | ☐ | Si tenés alarma: disparada (botón de prueba) | la válvula **no recibe tensión** |
 | ☐ | Si tenés alarma: desenchufada | la válvula **no recibe tensión** |
@@ -96,19 +96,18 @@ Después, la hoja 1 desde el 1.6, sin el 1.6b, el 1.3 ni el 1.4: ya están en es
 | ☐ | Nodo | IP | Bien si |
 |---|---|---|---|
 | ☐ | Si un Clima lleva dos SHT3x: el segundo con ADDR en alto | | responde en `0x45` (el primero, en `0x44`) |
-| ☐ | Clima 1 | ____________ | cada sensor conectado muestra lo suyo; ninguno ficticio |
+| ☐ | Clima 1 | ____________ | cada sensor conectado muestra lo suyo, el de CO₂ en ppm; ninguno ficticio |
 | ☐ | Clima 2 | ____________ | ídem |
 | ☐ | Clima 3 | ____________ | ídem |
 | ☐ | Riego | ____________ | Bomba y las zonas que cableaste; con flotantes, «Flotantes instalados» tildado en Equipos |
-| ☐ | CO₂ | ____________ | CO₂ en ppm; el valor aparece en el Clima |
 | ☐ | Sólo con ESPHome: `bringup.ps1 -Nodo <IP>` en cada uno | | no queda ninguno en Nuevo |
 
 ## 3. Alta en Equipos
 
 | ☐ | Paso | Bien si |
 |---|---|---|
-| ☐ | Cada nodo dado de alta, con nombre y rol | ninguna tarjeta en **Nuevo** |
-| ☐ | Cada CH con una lámpara en la sección **Lámparas** (Equipos → potencia → Configurar salidas → Luz), **antes del primer reinicio** con lámparas | después de Guardar, la sección dice «Lámparas · N salidas» y los lista |
+| ☐ | Cada nodo dado de alta, con Nombre y Función | ninguna tarjeta en **Nuevo** |
+| ☐ | Cada CH con una lámpara en la sección **Lámparas** (Equipos → potencia → **Configurar salidas**, bloque Luz, **Agregar lámpara**), **antes del primer reinicio** con lámparas | después de **Guardar salidas**, la sección dice «Lámparas · N salidas» y los lista |
 | ☐ | «Luces dim» con la tilde «Regulable» | viene puesta: confirmala |
 
 ## 4. Primeras comprobaciones, desde el celular

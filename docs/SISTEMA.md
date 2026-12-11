@@ -62,11 +62,14 @@ Todo nodo nuestro lleva además el **componente de respaldo** (§5.8).
 
 Cualquier ESPHome de terceros, Shelly o Tasmota de la red. El master los lee y los manda por la API
 local que ya traen, sin reflashear. **No tienen respaldo**: si el master falta, quedan como estaban.
-**Excepción: el Shelly de riego se apaga solo.** Cuando el master prende una bomba o una válvula de zona
-en un Shelly (Gen2 o más nuevo), le manda con el ON cuántos segundos más puede seguir
-prendido (`toggle_after`): lo que le queda al riego o la duración del manual o la regla, más un
-margen. Si el master se cuelga, el propio Shelly vuelve a apagado al vencer. Tasmota y Zigbee no tienen esa
-función: su `PulseTime` es configuración guardada en el equipo y el master no la toca.
+**Excepción: el riego en un Shelly o un Tasmota se apaga solo.** Cuando el master prende una bomba o una válvula de
+zona en un Shelly (Gen2 o más nuevo) o en un Tasmota, le manda con el ON cuántos segundos más puede seguir prendida:
+lo que le queda al riego, al manual o a la regla, más un margen.
+Al Shelly se lo manda en el mismo ON (`toggle_after`); al Tasmota, en cada ON, primero le escribe `PulseTime` con ese
+tope y después lo prende. En las demás salidas de un Tasmota, le escribe `PulseTime` 0 (sin tope). Si el master se
+cuelga, el propio equipo vuelve a apagado al vencer. Zigbee no tiene esa función. La Función Válvula de CO₂ no se
+puede poner en un equipo ajeno: va en la Potencia, que tiene su propio pulso máximo. Cómo sumar uno:
+[Enchufes WiFi](../guias/enchufes-wifi.md).
 
 **Smart home (Zigbee, Z-Wave, Matter, Tuya…).** Cualquier relé, enchufe o
 sensor de esos mundos entra por un puente, no por un protocolo nuevo cada vez:
@@ -79,7 +82,7 @@ sensor de esos mundos entra por un puente, no por un protocolo nuevo cada vez:
   `POST /api/services/<dominio>/<servicio>` con un token de larga duración. Traería de golpe todo lo que
   HA ya integra (Z-Wave, Matter, Tuya…), con el mismo cliente HTTP que Shelly/Tasmota.
 
-Un equipo de estos se da de alta como cualquier otro (§5.1) y **se comporta igual**: tiene rol, entra a
+Un equipo de estos se da de alta como cualquier otro (§5.1) y **se comporta igual**: tiene Función, entra a
 controladores y reglas, cuenta su `_duty`. Sin respaldo, como todo equipo ajeno. Límite honesto: la
 latencia y la confiabilidad son las del puente; nada de seguridad de personas (§8) ni de riego crítico
 debería depender de un Zigbee.
@@ -101,7 +104,7 @@ receta. Del conjunto de dispositivos confirmados de una sala el master **deriva 
 - variables disponibles = las señales que existen: sin ningún sensor de temperatura y humedad no hay
   Temperatura, Humedad ni VPD para elegir; **VPD** exige temperatura y humedad **del mismo punto**; CO₂
   exige un sensor de CO₂; y así con luz, humedad de sustrato, EC, pH, etc.;
-- roles y acciones disponibles = los que tienen salida: sin válvulas no hay "regar", sin equipo IR no
+- Funciones y acciones disponibles = las que tienen salida: sin válvulas no hay "regar", sin equipo IR no
   hay "mandar IR", sin dim no hay "poner el dim";
 - controladores, condiciones, disparadores y gráficos de la web se ofrecen sólo si su variable o su salida
   existe. Cuando se enchufa un sensor nuevo, aparecen; cuando se saca, un controlador que lo usaba no
@@ -191,8 +194,8 @@ porque las fases de fábrica no traen uno. El CO₂ usa sólo el objetivo de dí
   temperatura de la hoja se mide con un termómetro infrarrojo, que es opcional: si no lo mediste, dejalo en 0.
 - **CO₂**: objetivo en ppm **sólo con luces prendidas** (de fábrica; en Avanzado se puede tildar **inyectar
   también de noche**, `co2_night`: de noche rige el objetivo de noche y, vacío, el de día); abre la válvula por pulsos y **no inyecta
-  mientras corre un extractor asignado**. Si no hay ninguna salida con el rol de extracción
-  configurado, esa barrera se da por cumplida: no exige instalar un extractor para guardar o usar el
+  mientras corre un extractor asignado**. Si no hay ninguna salida con la Función Extractor
+  configurada, esa barrera se da por cumplida: no exige instalar un extractor para guardar o usar el
   controlador. Con extractor asignado debe estar observado apagado y fresco. Cada pulso dura `pulse` y después espera `wait` para que el aire se
   mezcle antes de volver a medir (de fábrica: 5 s de pulso y 120 s de espera). Dependen del caudal
   del regulador y del tamaño de la sala: cada uno los ajusta al suyo.
@@ -201,13 +204,12 @@ porque las fases de fábrica no traen uno. El CO₂ usa sólo el objetivo de dí
   distancia al objetivo, lineal entre `pulse` en el objetivo y `pulse_max` en el aire de afuera (400 ppm) o
   más abajo. Con objetivo 1200 y 5-30 s: 800 ppm abre 17,5 s; 1100 ppm, 8 s. El largo se fija al abrir, con la
   lectura de ese momento. Vacío = pulso fijo. En la web: Pulso mínimo, Pulso máximo y Espera de mezcla.
-  **En un Shelly, el pulso lleva su propio corte:** el master manda el ON con el largo del pulso más 5 s
-  (`toggle_after`), así que un pulso de 5 s sale con 10 s. Un manual o una regla con duración lleva esa duración más
-  5 s; sin duración conocida, 30 s (el pulso máximo). Si el master se cuelga con la válvula abierta, el Shelly la
-  cierra solo.
+  **La válvula va sólo en la Potencia** (`switch/Valvula CO2` o una salida común de la Potencia): un Shelly o un
+  Tasmota no la admiten. El nodo corta cada apertura con su «CO2 pulso máximo» (30 s de fábrica): si el master se
+  cuelga con la válvula abierta, la cierra el nodo.
   **Sin lectura de CO₂ no hay gas.** Sin un sensor de CO₂ con lectura vigente, la salida de CO₂ no abre, ni en
   automático ni en manual; tampoco desde 2000 ppm, el tope duro. Sin sensor de CO₂ en la sala no se arma: no se
-  asigna el rol co2_valvula ni un ambiente de CO₂ que suba. Si ya estaba armada y el sensor o su nodo se cae, el ON
+  asigna la Función Válvula de CO₂ (`co2_valvula`) ni un ambiente de CO₂ que suba. Si ya estaba armada y el sensor o su nodo se cae, el ON
   manual aparece deshabilitado con el motivo.
 
 **Guardián del CO₂.** Corta el gas mientras dure una de estas fallas y lo suelta solo cuando pasa, sin botón. Mientras
@@ -226,7 +228,7 @@ bloquea, ninguna orden abre la válvula (ni el controlador, ni un manual, ni una
   un pulso da picos reales. Se suelta tras 10 min de lecturas normales.
 - **Puerta abierta:** la puerta de una sala lleva abierta los minutos de Ajustes → Avisos (1-60; de fábrica 0 = apagado).
   No depende de la lectura de CO₂: corta el gas aunque el sensor esté bien. Se suelta al cerrar la puerta.
-  Sin una puerta elegida (rol puerta) nunca corta. Es un corte buscado, no una falla: la portada lo muestra en amarillo
+  Sin una puerta elegida (Función Puerta; en la Potencia, «Hay un contacto de puerta conectado») nunca corta. Es un corte buscado, no una falla: la portada lo muestra en amarillo
   con su causa y queda en el historial, pero no manda aviso: Avisos lo dice («Salen por Telegram, salvo Corte por puerta»).
 - **Puerta sin lectura:** con el corte por puerta prendido, una puerta que no informa cuenta como abierta: su equipo
   sin señal, el sensor en unknown o sin ninguna lectura desde el arranque. La puerta publica sólo al cambiar, así que
@@ -275,7 +277,7 @@ Se arman desde el celular con un formulario y **no se recompila nada**. Catálog
 - un equipo cambia de estado;
 - cada N minutos.
 
-**Uso de cada equipo.** Cada salida confirmada, tenga rol o no, publica una señal
+**Uso de cada equipo.** Cada salida confirmada, tenga Función o no, publica una señal
 `<clave de la salida>_duty`: el % del tiempo que estuvo prendida en las **últimas 24 h exactas**. Se usa
 como cualquier sensor, en el "Cuando" (con sostenido) y en el "Si", y queda en los datos. Es para
 *"el deshumidificador está al 100 % hace 3 días"*. Reglas:
@@ -346,8 +348,8 @@ Ejemplos que el catálogo puede expresar:
   el anterior. Pedir una zona que ya está en cola o regando no la duplica.
 - Con bomba y válvulas, el orden (válvula, bomba, bomba, válvula) no es un failsafe: es cómo se riega.
 - **Parada de riego:** el master ordena apagar la bomba antes de cerrar la válvula y espera el OFF observado. Si no llega,
-  mantiene la válvula abierta hasta que venza el plazo propio de la bomba (`toggle_after` del Shelly o `PulseTime` de Tasmota, más 5 s
-  de margen); si el equipo no aplica un plazo (ESPHome, Zigbee) o el master no lo conoce, espera el plazo de confirmación
+  mantiene la válvula abierta hasta que venza el plazo propio de la bomba que informa el equipo (`toggle_after` del Shelly o el `PulseTime` que el master le escribe al Tasmota con cada ON, que ya lleva sus 30 s de margen) más 5 s
+  de gracia; si el equipo no aplica un plazo (ESPHome, Zigbee) o el master no lo conoce, espera el plazo de confirmación
   configurado (120 s de fábrica). Al vencer, cierra con un aviso de apagado sin confirmar. Si la orden de válvula se reenvía
   durante la espera, su `toggle_after` cubre el tiempo pendiente. Tras un reinicio, una válvula de zona abierta sin dueño
   espera igual (el master apaga primero la bomba); un riego manual con plazo no cuenta como recuperación, y un riego
@@ -398,10 +400,10 @@ Ejemplos que el catálogo puede expresar:
   gradiente. Usa el rango del nodo y un tope de fábrica de 27 °C. Mientras el nodo informa ON, le reenvía ON cada
   30 min con modo, consigna y ventilador. En emergencia, con 30 °C de media sostenida 10 min, pide la consigna
   mínima y avisa. Al bajar de 29.5 °C recupera la consigna anterior menos 1 °C. La alarma está en 32 °C.
-  En Equipos, asigná el rol Aire al switch del nodo. Aire va sólo en un equipo que maneja el aire por IR (el nodo Aire, un `climate/` de ESPHome o el `IRHVAC` de un Tasmota IR): un relé o un enchufe no. La casilla «Apagar si queda prendida sin dueño» no aplica a ese
+  En Equipos, asigná la Función Aire al switch del nodo. Aire va sólo en un equipo que maneja el aire por IR (el nodo Aire, un `climate/` de ESPHome o el `IRHVAC` de un Tasmota IR): un relé o un enchufe no. La casilla «Apagar si queda prendida sin dueño» no aplica a ese
   aire, que el master maneja por consigna. Un ambiente no maneja el aire: una salida Aire guardada en un ambiente
   viejo queda sin efecto.
-- **Protección del compresor**. Cada salida con rol Deshumidificador o Aire trae la tilde «Protección del compresor»
+- **Protección del compresor**. Cada salida con Función Deshumidificador o Aire trae la tilde «Protección del compresor»
   puesta de fábrica (en Equipos, al elegir la función). Con la tilde puesta, un compresor no vuelve a prender antes de
   180 s desde su último apagado. Si el nodo sabe protegerlo (ajuste «piso apagado»), el master espera a ver el valor
   publicado. Si no sabe (otro tipo de equipo, un aire por IR, un nodo anterior), el master mismo retiene el ON hasta
@@ -447,8 +449,8 @@ Ejemplos que el catálogo puede expresar:
   agotó, espera a que venza ese consumo. Una reserva guardada por el firmware anterior también sigue contando.
 - Un toque a mano en el nodo durante el respaldo dura hasta la franja siguiente, salvo las luces de Potencia,
   que siguen la restricción anterior.
-- Los **equipos ajenos** quedan como estaban. Salvo un **Shelly de riego**: se apaga solo al vencer el
-  tope que el master le mandó con el último ON (§4.3, §5.6). Tasmota y Zigbee no.
+- Los **equipos ajenos** quedan como estaban. Salvo una salida de **riego en un Shelly o un
+  Tasmota**: se apaga sola al vencer el tope que el master le mandó con el último ON (§4.3, §5.6). Zigbee no.
 - Cuando el master vuelve, retoma el control y el nodo deja de repetir.
 
 ### 5.9 Datos
@@ -475,7 +477,7 @@ Ejemplos que el catálogo puede expresar:
   límite. No depende del objetivo del ambiente: avisa aunque el objetivo sea alto.
 - **Luz en la noche** (Ajustes → Avisos, 10 min de fábrica, 0 = no avisa): sólo con las luces por horario («el master
   las manda») y una fase que tenga noche (de 0 a 24 h de luz, sin llegar a ninguno de los dos). Si durante la noche
-  programada, N minutos seguidos, una salida con rol luz está informada prendida o un sensor de luz marca más que el
+  programada, N minutos seguidos, una salida con Función Luz está informada prendida o un sensor de luz marca más que el
   «Apaga con lux» del modo sensor (100 lx de fábrica), avisa qué vio, y distingue la salida informada de la luz medida: «Salida de luz prendida en la noche hace 10 min: <salida>»
   o «Luz detectada en la noche hace 10 min: <sensor> marca 340 lx». Se cierra con «✅ Ya no hay luz en la noche» cuando todo vuelve a oscuro o amanece. Sólo avisa: no
   cambia el control de la luz. Es el olvido típico de un manual sin duración (§5.11). La regla de fábrica «Fuga de luz»,
@@ -557,15 +559,15 @@ la configuración: editarla no cambia un atajo que ya está corriendo. Sin hora 
 el atajo hasta comparar su fin; registro ilegible mantiene CO₂ pausado hasta pararlo.
 Si termina con la luz apagada, conserva el nivel normal pendiente hasta que vuelva a prenderse.
 Un nivel sin luz regulable se guarda y queda inactivo: no invalida configuración ni respaldo.
-La prohibición de prender CO₂/riego se aplica a la salida física aunque otro rol del atajo o la base
+La prohibición de prender CO₂/riego se aplica a la salida física aunque otra Función del atajo o la base
 de ventilación la alcance. Un manual con brillo sólo envía DIM a una salida regulable; una lectura
 vieja posterior a pararlo no vuelve a armar ese pedido.
 
-**Ventilación:** las salidas con rol `ventilador` prenden por defecto y la base se reafirma cada tick
+**Ventilación:** las salidas con Función Ventilador (`ventilador`) prenden por defecto y la base se reafirma cada tick
 (causa "ventilación"). Manual, regla con duración y atajo le ganan; al terminar, vuelve sola.
 Apagarla por regla exige duración: sin ella se ignora con un evento, sin pulso de relé.
 Un `exhaust_role` desconocido se conserva en configuración y respaldos, pero bloquea CO₂ con un
-error visible; la ausencia de salidas para un rol conocido sigue dando por cumplida esa barrera.
+error visible; la ausencia de salidas para una Función conocida sigue dando por cumplida esa barrera.
 
 **Idioma:** español o inglés. La primera vez usa el del navegador; se cambia en Ajustes › Apariencia › **Idioma**, y
 la elección es la misma del sitio y las guías. Cambiarlo recarga la página.

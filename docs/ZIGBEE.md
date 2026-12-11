@@ -10,7 +10,7 @@ por Zigbee: esos equipos no tienen respaldo, y si la PC o el broker se caen, que
 
 - [ ] **1. Dongle.** Sonoff Zigbee 3.0 USB Plus, enchufado en la PC con un alargue USB, lejos de los
   puertos USB 3. Fijate en la etiqueta si es la versión **P** o la **E**: cambia el `adapter` del paso 3.
-  Anotá su COM igual que en [PUESTA §0](PUESTA-EN-MARCHA.md). Si no aparece, falta el driver USB-serie.
+  Anotá su COM igual que en [PUESTA §0](PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar). Si no aparece, falta el driver USB-serie.
 - [ ] **2. Mosquitto.** Instalalo desde mosquitto.org (instalador de Windows) y dejá el servicio andando:
   `Start-Service mosquitto; Set-Service mosquitto -StartupType Automatic` (PowerShell como administrador).
   Bien: `Get-NetTCPConnection -State Listen -LocalPort 1883` muestra `127.0.0.1`. Z2M se conecta sin usuario: en
@@ -49,4 +49,4 @@ por Zigbee: esos equipos no tienen respaldo, y si la PC o el broker se caen, que
   (según su manual). Bien: aparece en la lista de Z2M. Ponele un nombre claro ahí; cambiarlo después no
   rompe el alta.
 - [ ] **6. Dar de alta.** Más → Equipos, en la web del master. Bien: el equipo aparece como **Nuevo**, con sus
-  salidas (prender/apagar) y sensores (numéricos). Se da de alta como en [PUESTA §3](PUESTA-EN-MARCHA.md), con nombre y rol.
+  salidas (prender/apagar) y sensores (numéricos). Se da de alta como en [PUESTA §3](PUESTA-EN-MARCHA.md#3-alta-en-equipos), con nombre y rol.

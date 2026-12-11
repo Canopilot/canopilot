@@ -150,35 +150,49 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
 
 They go on the Power node's free outputs: on the 8DI-8RO, CH3 to CH6 and CH8 (CH8 is NC); on the Relay-6CH, CH3 to
 CH5; with the WROOM devkit, CH5, CH6, CH8 and CH9 to CH12. CH3 and CH4 stay free if you do not add them to Lámparas.
-In Devices, assign each one its equipment and role; several outputs with the same role switch on together ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
+In Devices, assign each one its equipment and Function; several outputs with the same Function switch on together ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
+
+**A sample layout.** The guides say «a free output» and come back to this table. Output N on the web is CHN.
+
+| Equipment | 8DI-8RO | Relay-6CH | WROOM devkit |
+|---|---|---|---|
+| Heater | CH3 | CH3 | CH9 |
+| Humidifier | CH4 | CH4 | CH10 |
+| Exhaust fan | CH5 | CH5 | CH5 |
+| Dehumidifier | CH6 | — | CH6 |
+
+The Relay-6CH leaves three free outputs (CH6 is the CO₂ valve): of these four pieces of equipment, pick three.
+
+A humidifier or a small fan can also go on a WiFi plug, without using an output
+([WiFi plugs: Shelly and Tasmota](enchufes-wifi.en.md)).
 
 ### Dehumidifier
 
-- **What for:** it lowers the humidity. In the example, on Output 6 (on the Relay-6CH, another one: 6 is the CO₂
-  valve).
+- **What for:** it lowers the humidity.
 - **What to look for:** that it **starts again on its own** when power comes back. If it stays off, the output cannot
-  drive it ([PUESTA-EN-MARCHA §1.6](../docs/PUESTA-EN-MARCHA.en.md)). It is a compressor: by default, 5 min on and
-  5 min off at least.
-- **Replaced by:** two dehumidifiers on two outputs with the same role.
+  drive it ([PUESTA-EN-MARCHA §1.6](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)).
+- **Compressor minimums:** a compressor does not like starting often; check what your unit's manual asks for.
+  Canopilot imposes its own: by default, the output keeps it on 5 min and off 5 min at least, and the master's web
+  does not let you lower the off time below 3 min (180 s). If your unit asks for more, raise it in More → Devices, in
+  the Power node's **Advanced**, in that output's section: **Minimum off**.
+- **Replaced by:** two dehumidifiers on two outputs with the same Function.
 
 ### Humidifier
 
-- **What for:** it raises the humidity when it drops. In the example, on a free output (Output 4 on the Waveshare boards, Output 10 on the WROOM
-  devkit).
+- **What for:** it raises the humidity when it drops.
 - **What to look for:** that its current fits the relay.
 - **Replaced by:** nothing: it is optional. Without it, humidity control only lowers it.
 
 ### Heater
 
-- **What for:** it raises the temperature. In the example, on a free output (Output 3 on the Waveshare boards, Output 9 on the WROOM
-  devkit). As a criterion, use NO (normally open) so it switches off without 5 V.
+- **What for:** it raises the temperature. As a criterion, use NO (normally open) so it switches off without 5 V.
 - **What to look for:** that its current fits the relay and that it has **its own thermostat or thermal cut-off**
   ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
 - **Replaced by:** a bigger one, with a contactor.
 
 ### Exhaust fan
 
-- **What for:** it takes air out of the room. In the example, on a free output (for example, Output 5).
+- **What for:** it takes air out of the room.
 - **What to look for:** that its current fits the relay.
 - **Replaced by:** a bigger one, with a contactor.
 
@@ -207,8 +221,8 @@ In Devices, assign each one its equipment and role; several outputs with the sam
 - **What for:** the room's light, on the phase schedule. CH1 to CH4, one lamp per channel; on the Waveshare boards,
   CH1 and CH2 from the factory, and CH3 and CH4 are added ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
 - **What to look for:** that the current of each one fits its relay; if it does not, a contactor. To set the
-  brightness, drivers that accept PWM on their DIM input. With the DIM open, the 4 lamps draw ~18 A: the breaker is
-  decided by whoever installs it ([HARDWARE §6](../docs/HARDWARE.en.md#6-what-the-installer-decides-before-powering-up)).
+  brightness, drivers that accept PWM on their DIM input. With the DIM open, the lamps run at 100 %: the breaker is
+  decided by whoever installs it ([What to ask the electrician](que-pedirle-al-electricista.en.md)).
 - **Replaced by:** fewer lamps: from 1 to 4.
 
 ### DIM
@@ -219,16 +233,15 @@ In Devices, assign each one its equipment and role; several outputs with the sam
 - **Replaced by:** a «15A 400W» dual MOSFET module (2× D4184). Without the DIM, the lamps only switch on and off.
 - **Also:** if your drivers take the DIM through an RJ45 jack, like the ones in the reference installation, a
   PCB-mount female RJ45 jack in the panel: pin 3 (`DIM+`) and pin 5 (`DIM−`) are used
-  ([PUESTA §1.7b](../docs/PUESTA-EN-MARCHA.en.md)).
+  ([PUESTA §1.7b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)).
 
 ## Assembly: breadboard, cables and resistors
 
 ### Breadboard and Dupont cables
 
 - **What for:** building and testing the node on the table, without soldering. It does not stay in the room.
-- **What to look for:** a regular breadboard and a kit of Dupont cables of the three kinds: male-to-male,
-  male-to-female and female-to-female (they usually come 40 of each). The sensor goes straight to the board with
-  female-to-female.
+- **What to look for:** a regular breadboard and a kit of Dupont cables: which ones, in
+  [Tools › On the table](herramientas.en.md#on-the-table-the-first-climate-sensor-no-soldering).
 - **Replaced by:** nothing: without it you have to solder from day one.
 
 ### Screw terminal shield or perfboard
@@ -259,18 +272,25 @@ In Devices, assign each one its equipment and role; several outputs with the sam
 
 ### Central 5 V power supply
 
-- **What for:** it powers all the nodes. A Climate sensor draws ~0.6 A at WiFi peaks, and the Power node's coils ~1 A
+- **What for:** it powers all the nodes: the +5 V goes to each one's 5V/VIN pin and the GND to its GND pin. A Climate
+  sensor draws ~0.6 A at WiFi peaks, and the Power node's coils ~1 A
   ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#power-draw), [Power PINOUT](../Nodos/Potencia/PINOUT.en.md)).
+  The Power node with a WROOM devkit carries its supply inside the box, with a short cable: at 10 m not even 1 mm² is
+  enough for that amp.
 - **What to look for:**
   - **that it delivers the current with margin.** The reference installation uses a central 5 V, 5 A supply
     ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply));
   - **that it can be adjusted** to 5.1-5.2 V, as in the reference installation;
   - **that it has a brand.** An unbranded one has no one to answer for its safety.
-- **Replaced by:** for runs longer than 10 m, a 12 V, 3 A supply and an LM2596 buck at each node, with a trimmer to
-  set the output ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)). **Adjust the buck before connecting the
-  node:** out of the box it can put out up to the 12 V of its input, and that burns the ESP32. With 12 V at the input
-  and nothing at the output, measure the output with the tester and turn the trimmer screw until 5.1-5.2 V (it is
-  usually many turns).
+- **Avoid:** the supply and the USB connected at the same time to the same node. To flash over USB, unplug the supply
+  cable from the node ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
+- **Replaced by:** for runs longer than 10 m, a central 12 V, 3 A supply and an LM2596 buck (3 A) at each node, the
+  near ones too, with a trimmer to set the output. The buck steps the 12 V down to 5 V at the node: even if a few volts
+  drop along the cable, the 5V/VIN gets a steady 5 V, and with 0.5 mm² per conductor it reaches about 50 m. Its output
+  goes to the 5V/VIN, with the 1000 µF capacitor there, and its input and output share GND
+  ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)). **Adjust the buck before connecting the node:** out of the
+  box it can put out up to the 12 V of its input, and that burns the ESP32. With 12 V at the input and nothing at the
+  output, measure the output with the tester and turn the trimmer screw until 5.1-5.2 V (it is usually many turns).
 
 ### 5 V phone charger, for a Climate sensor on its own
 
@@ -280,8 +300,7 @@ In Devices, assign each one its equipment and role; several outputs with the sam
   ~0.6 A at WiFi peaks ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#power-draw)). Its input is 220 V: plug it
   in outside the humid room and run only the USB cable to the node
   ([Mounting in a humid room](montaje-sala-humeda.en.md)).
-- **Avoid:** the charger and the central supply on the same node: USB and supply are never on at the same time
-  ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
+- **Avoid:** the charger and the central supply on the same node ([Central 5 V power supply](#central-5-v-power-supply)).
 - **Replaced by:** the [central 5 V power supply](#central-5-v-power-supply), if the Climate sensor shares the supply
   with the other nodes.
 
@@ -298,18 +317,18 @@ In Devices, assign each one its equipment and role; several outputs with the sam
 ### 1000 µF capacitor
 
 - **What for:** it holds up the 5 V rail at each node's input: it goes between VIN and GND
-  ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
+  ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)). Mind the polarity: the capacitor's stripe marks the −, which
+  goes to GND.
 - **What to look for:** electrolytic, 1000 µF and 10 V or more.
 - **Replaced by:** one with a higher voltage rating.
 
 ### 5 V cable to the nodes
 
-- **What for:** it carries the 5 V from the supply to each node.
-- **What to look for:** **copper, two-conductor, 0.5 mm² per conductor** (for example, 2 × 0.5 mm² zip cord), for each
-  node up to 10 m; **1 mm²** for the irrigation node ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
-- **Replaced by:** copper network cable (UTP), with all 4 pairs: 4 wires to +5 V and 4 to GND; a single pair is not
-  enough. "CCA" (copper-clad aluminium) has about 1.5 times the resistance and falls short. It does not work for the
-  irrigation node (1 mm²).
+- **What for:** it carries the 5 V from the supply to each node's 5V/VIN, and the supply's GND to its GND.
+- **What to look for:** **copper, two-conductor, 0.5 mm² per conductor at least** (for example, 2 × 0.5 mm² zip cord),
+  for each node up to 10 m; **1 mm²** for the irrigation node ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
+- **Replaced by:** another copper two-conductor cable of that gauge, not "CCA" (copper-clad aluminium): it has about
+  1.5 times the resistance and falls short.\*
 
 ### Lever connectors
 
@@ -324,10 +343,10 @@ In Devices, assign each one its equipment and role; several outputs with the sam
 
 - **What for:** it holds the Power node, or the irrigation node, with its 220 V side: low voltage on one side and
   220 V on the other.
-- **What to look for:** **closed IP65, with cable glands.** The 6, dust-tight; the 5, it withstands low-pressure water
-  jets. Every hole you make without its cable gland takes away the IP
-  ([Mounting in a humid room](montaje-sala-humeda.en.md#the-220-v-box)). Upstream, a 30 mA RCD; the breaker and the
-  fuses are decided by whoever installs it ([What to ask the electrician](que-pedirle-al-electricista.en.md)).
+- **What to look for:** **closed IP65, with cable glands.** What IP65 means, and that every hole without its cable
+  gland takes away the IP: [Mounting in a humid room](montaje-sala-humeda.en.md#the-220-v-box). Upstream, a 30 mA RCD;
+  the breaker and the fuses are decided by whoever installs it
+  ([What to ask the electrician](que-pedirle-al-electricista.en.md)).
 - **Replaced by:** nothing: in a humid room, the 220 V side stays closed.
 
 ### Box for the nodes in the room
@@ -351,8 +370,8 @@ In Devices, assign each one its equipment and role; several outputs with the sam
   - a diode in parallel with the coil, with the band (the cathode) on the + side;
   - the relay switches the + of that supply, with a fuse before its COM, and its datasheet has to allow the valve's
     current in DC ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
-- **Avoid:** one with a closing capacitor: it needs about 30 s powered to charge it, and the CO₂ pulses are 5 s long,
-  so a short one leaves it open ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)).
+- **Avoid:** one with a closing capacitor: it needs about 30 s powered to charge it, and the CO₂ pulses are 5 s long
+  by default, so a short one leaves it open ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)).
 - **Replaced by:** nothing that does not meet the above.
 
 ### CO₂ cylinder and regulator
@@ -421,6 +440,8 @@ In Devices, assign each one its equipment and role; several outputs with the sam
 
 ## Keep reading
 
-- [Tools](herramientas.en.md).
 - [08 · Buses](../aprender/08-buses.en.md): addresses, and why two identical sensors clash.
 - [All guides](README.en.md).
+
+\* Copper network cable (UTP) also works, with all 4 pairs: 4 wires to +5 V and 4 to GND; a single pair is not enough.
+It works for every node except irrigation (1 mm²).

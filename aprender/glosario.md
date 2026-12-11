@@ -11,7 +11,7 @@ Las palabras técnicas de las lecciones y las guías, en una línea cada una. El
   Canopilot. Con inyección de CO₂ y gente entrando a la sala, es recomendada. → [La alarma de CO₂](../guias/alarma-co2.md)
 - **Autocalibración (ASC o ABC):** corrección automática de un sensor de CO₂ que supone que cada tanto ve aire de
   afuera. En una sala de cultivo lo corre, por eso el nodo la apaga. → [11](11-sensores.md)
-- **Banco:** las pruebas en la mesa, antes de instalar. → [PUESTA §1](../docs/PUESTA-EN-MARCHA.md)
+- **Banco:** las pruebas en la mesa, antes de instalar. → [PUESTA §1](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)
 - **Bobina:** el electroimán que mueve el contacto de un relé. → [07](07-reles.md)
 - **BOOT:** el botón del devkit que se aprieta para que arranque en modo descarga y se pueda grabar. →
   [10](10-grabar-y-logs.md)
@@ -27,8 +27,8 @@ Las palabras técnicas de las lecciones y las guías, en una línea cada una. El
   corriente de la carga. → [07](07-reles.md)
 - **Continuidad:** el modo del multímetro que pita si dos puntos están unidos. → [04](04-multimetro.md)
 - **Corriente (A, amperes):** lo que circula por un cable. La pide la carga. → [02](02-tension-corriente-gnd.md)
-- **Dar de alta:** registrar un nodo en la web del master (Equipos), con su nombre y el rol de cada salida. →
-  [PUESTA §3](../docs/PUESTA-EN-MARCHA.md)
+- **Dar de alta:** registrar un nodo en la web del master (Equipos), con su nombre y la Función de cada salida. →
+  [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos)
 - **Devkit:** la placa del ESP32 con USB, regulador y pines. → [01](01-leer-un-esquema.md)
 - **DHT:** sensor de temperatura y humedad que va a 5 V, con un solo cable de datos. → [08](08-buses.md)
 - **Diferencial:** la protección que corta cuando la corriente se va a tierra, por ejemplo por tu cuerpo. Protege a las
@@ -39,7 +39,7 @@ Las palabras técnicas de las lecciones y las guías, en una línea cada una. El
 - **Dupont:** cable con fichas en las puntas, para unir pines sin soldar. Se compran hechos. →
   [Herramientas](../guias/herramientas.md)
 - **Electroválvula:** una válvula que una bobina abre o cierra. Las de Canopilot tienen que cerrar solas sin tensión.
-  La del CO₂ va en CH7; en el riego, una por zona. → [15](15-garrafa-regulador-caudal.md)
+  La del CO₂ va en CH7 (en la Relay-6CH, CH6); en el riego, una por zona. → [15](15-garrafa-regulador-caudal.md)
 - **ESP32:** el chip con WiFi que es el cerebro de cada nodo. → [03](03-5v-y-3v3.md)
 - **ESPHome:** el programa con el que se arma y se graba el firmware de los nodos. → [10](10-grabar-y-logs.md)
 - **Falla segura:** que, si algo se corta o se apaga, todo quede del lado que no hace daño. →
@@ -63,11 +63,11 @@ Las palabras técnicas de las lecciones y las guías, en una línea cada una. El
 - **Log:** lo que el firmware va contando mientras anda. → [10](10-grabar-y-logs.md)
 - **Lux:** cuánta luz ve el ojo humano. Lo mide el BH1750, y no es la luz que usa la planta. →
   [11](11-sensores.md)
-- **Master:** la PC o el ESP32-S3 que decide por la sala: junta los datos y les manda a los nodos. →
+- **Master:** la PC, la Raspberry Pi o el ESP32-S3 que decide por la sala: junta los datos y les manda a los nodos. →
   [README](../README.md#cómo-está-armado)
 - **Módulo de relés:** una placa con varios relés, cada uno con su entrada IN. → [07](07-reles.md)
 - **Multímetro (tester):** el aparato que mide tensión, continuidad y resistencia. → [04](04-multimetro.md)
-- **Nodo:** cada ESP32 con su trabajo: Clima, Potencia, Riego o Cámara. → [README](../README.md#cómo-está-armado)
+- **Nodo:** cada ESP32 con su trabajo: Clima, Potencia, Riego, Aire o Cámara. → [README](../README.md#cómo-está-armado)
 - **Offset de hoja:** cuántos grados está la hoja respecto del aire (negativo = más fría). Viene en 0, que es el VPD del aire, y vale sólo con las luces prendidas. Se mide con un termómetro infrarrojo, que es opcional. → [11](11-sensores.md)
 - **OTA:** grabar un nodo por WiFi, sin cable. → [10](10-grabar-y-logs.md)
 - **Placa perforada (perfboard):** placa con agujeros y un pad de cobre en cada uno, para soldar componentes. →

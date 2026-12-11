@@ -38,14 +38,14 @@ grabás con ESPHome, la `master_ip` de los nodos sigue valiendo
 
 ## 2. Etapas de armado
 
-Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da, no pasás a la siguiente.**
+Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da, no pasás a la siguiente** ([Si una prueba no da](../aprender/14-unir-cables.md#si-una-prueba-no-da)).
 
 ### Con una PC
 
 #### Etapa P1 · Instalarlo
 
 - **Qué se hace:** instalarlo con doble clic, con [estos pasos](../recipes/master/README.md#instalarlo-o-actualizarlo).
-- **Prueba:** abrí `http://<ip-de-la-pc>:8080` desde la PC y desde el celular: abre Estado. En el Programador de
+- **Prueba:** abrí `http://<ip-de-la-pc>:8080/cp/` desde la PC y desde el celular: abre Estado. En el Programador de
   tareas de Windows está la tarea `Canopilot master`
   ([PUESTA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)).
 - **Si el instalador termina en un error:** [Mantener el master](mantener-el-master.md#el-instalador-dice-que-esta-pc-ya-tiene-un-master)
@@ -61,10 +61,7 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
 
 #### Etapa P3 · Desde afuera y como app (opcional)
 
-- **Qué se hace:** Tailscale en la PC y en el celu, y `tailscale serve --bg 8080` en la PC para tener https
-  ([Entrar desde afuera](entrar-desde-afuera.md)). Con https, la web se instala como app: en el celu abrí
-  `https://<pc>.<tu-red>.ts.net/cp/` y, en el menú del navegador, **Agregar a pantalla de inicio** (en el iPhone,
-  desde Safari: **Compartir › Agregar a inicio**).
+- **Qué se hace:** [Entrar desde afuera](entrar-desde-afuera.md), con la web instalada como app (su §4).
 - **Prueba:** con datos móviles, `https://<pc>.<tu-red>.ts.net/cp/` abre Estado. Instalada como app, abre sin la
   barra del navegador.
 
@@ -121,10 +118,8 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
 
 - **Qué se hace:** nada. El master toma la hora de internet y, si no hay, la del celular cuando abrís la web
   ([ARQUITECTURA §4.8](../docs/ARQUITECTURA.md#48-hora)).
-- **Prueba:** Estado muestra la hora de tu reloj. Sin hora confiable, la web dice “Sin hora” y Estado
-  muestra cuánto falta para el corte. (La luz encendida completa su franja según el tiempo
-  transcurrido y queda apagada hasta recuperar hora confiable; las reglas por hora y las transiciones
-  programadas de fase quedan en pausa.)
+- **Prueba:** Estado muestra la hora de tu reloj. Sin hora confiable, la web dice “Sin hora”; qué queda en pausa:
+  [Cortes de luz y WiFi › Si no anda](cortes-de-luz-y-wifi.md#3-si-no-anda).
 
 #### Etapa C · Ajustes y respaldo
 
@@ -134,13 +129,12 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
   3. Tocá **Cambiar clave** (o, en el aviso «Usás contraseña de fábrica», **Cambiarla**). Se abre Ajustes → Acceso:
      poné una clave tuya y guardá. El navegador te la vuelve a pedir una vez. Si la olvidás:
      [Me olvidé la contraseña](mantener-el-master.md#me-olvidé-la-contraseña).
-  4. En **Más → Sistema → Ajustes → Avisos**, pegá el token de Telegram y tocá **Buscar el chat**
-     ([13 · La web del master](../aprender/13-web-del-master.md)).
+  4. Telegram: [¿Cómo veo la temperatura y la humedad, y recibo avisos? §5](recorrido-clima-y-avisos.md#5-configurarlo-en-el-master).
   5. En **Más → Sistema → Ajustes → Respaldo**, tocá **Descargar respaldo**
-     ([PUESTA §4](../docs/PUESTA-EN-MARCHA.md#4-primeras-comprobaciones)).
+     ([qué lleva y dónde guardarlo](mantener-el-master.md#bajar-un-respaldo)).
 - **Prueba:**
   - el aviso de prueba de Telegram llega al celular;
-  - se baja un archivo JSON con equipos, fases, ambientes y reglas. **Tiene credenciales: guardalo privado.**
+  - se baja el archivo del respaldo.
 
 #### Etapa D · El primer nodo
 
@@ -153,8 +147,8 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
 
 - **Qué se hace:** con el nodo andando, apagar el master 5 minutos y volver a prenderlo. La PC, con Inicio → Apagar:
   cerrar sólo el programa no prueba nada, porque se relanza solo a los ~6 s. La Pi o el ESP32-S3, desenchufándolos.
-- **Prueba:** al volver, las lecturas aparecen solas en Estado. Mientras no está, los nodos repiten lo que venían
-  haciendo ([SISTEMA §5.8](../docs/SISTEMA.md#58-cuando-falta-el-master)). El master no puede avisar su propia caída:
+- **Prueba:** al volver, las lecturas aparecen solas en Estado. Qué hace cada nodo mientras no está:
+  [Cortes de luz y WiFi](cortes-de-luz-y-wifi.md#1-qué-hace-cada-cosa). El master no puede avisar su propia caída:
   con la PC o la Pi, te avisa el check de afuera si lo configuraste (la PC:
   [Instalar Canopilot §2](instalar.md#2-instalá-el-master-en-la-pc); la Pi:
   [README del master](../recipes/master/README.md#sin-esp32-el-master-en-linux-raspberry-pi)).
@@ -176,11 +170,6 @@ Una carpeta para el master, con las fotos nombradas por etapa (por ejemplo `S2-m
 
 - El camino principal sigue con **una salida y un objetivo**: la Potencia con un equipo
   ([Armar el tablero](armar-el-tablero.md)) y un ambiente en Control que lo maneje
-  ([13 · La web del master](../aprender/13-web-del-master.md)). Es el mismo orden de [Instalar Canopilot](instalar.md).
-- [13 · La web del master](../aprender/13-web-del-master.md).
-- [PUESTA-EN-MARCHA §0, §3 y §4](../docs/PUESTA-EN-MARCHA.md).
-- [SISTEMA §5.8](../docs/SISTEMA.md#58-cuando-falta-el-master): qué hacen los nodos sin master.
-- [README del master](../recipes/master/README.md).
-- [Mantener el master](mantener-el-master.md): actualizar, mover, desinstalar y restaurar un respaldo.
-- [Entrar desde afuera](entrar-desde-afuera.md).
+  ([¿Cómo controlo la humedad?](recorrido-humedad.md)). Es el mismo orden de [Instalar Canopilot](instalar.md#5-sumá-lo-que-controla).
+- [Usar el master](usar-el-master.md): cada pantalla de la web.
 - [Todas las guías](README.md).

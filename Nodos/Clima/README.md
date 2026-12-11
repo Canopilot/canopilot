@@ -133,7 +133,7 @@ claves). **Los binarios llevan las credenciales de la instalación: no publicarl
 
 1. Encender el nodo y esperar la WiFi. En Equipos aparece como **Clima 1** (el segundo, **Clima 2**): tocá
    **Registrar las 2 marcadas** (con más sensores, el número es otro).
-2. El master agrega solo las señales observadas, también las de sensores agregados después. No asigna roles ni cambia
+2. El master agrega solo las señales observadas, también las de sensores agregados después. No asigna funciones ni cambia
    fuentes de control.
 3. Qué señal usa cada controlador lo decide la sala; las demás quedan como datos.
 

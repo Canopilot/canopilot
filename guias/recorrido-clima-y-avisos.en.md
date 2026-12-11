@@ -3,7 +3,7 @@
 # How do I see the temperature and humidity, and get alerts?
 
 The first walkthrough, the shortest one: the master, a Climate sensor and Telegram. It is the main path to get started; an
-output and a target come next ([Control the humidity](recorrido-humedad.en.md)).
+output and a target come next.
 
 ## 1. What you will achieve
 
@@ -59,8 +59,7 @@ Telegram is not tried in the simulator: it needs your bot.
 
 - The master: [Assembling the master](armar-el-master.en.md).
 - The Climate sensor: [Assembling the Climate sensor](armar-el-clima.en.md) and [Where each sensor goes](donde-va-cada-sensor.en.md).
-- Flash the Climate sensor from canopilot.com ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser));
-  without a browser, [with ESPHome](instalar.en.md#no-browser-flashing-with-esphome).
+- Flash the Climate sensor ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)).
 
 ## 5. Set it up on the master
 

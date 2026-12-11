@@ -9,10 +9,10 @@ Summary of [PUESTA-EN-MARCHA.md](../docs/PUESTA-EN-MARCHA.en.md): the how-to is 
 **Which sheets apply to you:**
 
 - **Climate sensor only** (with or without Telegram): 0, 2, 3 and 4. Skip 1.
-- **Power node with a WROOM devkit and relay modules:** all of them except 1W and 1R.
-- **Waveshare Power node:** 1W (ESP32-S3-ETH-8DI-8RO, the recommended one) or 1R (ESP32-S3-Relay-6CH) instead of 1.0
-  to 1.5b of sheet 1. Then sheet 1 from 1.6 on, with the channels in
+- **Waveshare Power node:** 1W (ESP32-S3-ETH-8DI-8RO, the recommended one) or 1R (ESP32-S3-Relay-6CH); from sheet 1,
+  only 1.6, 1.7, 1.7b, 1.7c and 1.8, with the channels in
   [Building the panel §5](armar-el-tablero.en.md#5-with-a-waveshare-board). The others, all of them.
+- **Power node with a WROOM devkit and relay modules:** all of them except 1W and 1R.
 - The `secrets.yaml`, COM port and `bringup.ps1` rows are only for those who flash with ESPHome
   ([No browser](instalar.en.md#no-browser-flashing-with-esphome)).
 
@@ -20,7 +20,7 @@ Summary of [PUESTA-EN-MARCHA.md](../docs/PUESTA-EN-MARCHA.en.md): the how-to is 
 
 | ☐ | Step | Pass if |
 |---|---|---|
-| ☐ | Master web page | opens `http://<master-ip>:8080` from the PC and from the phone |
+| ☐ | Master web page | opens `http://<master-ip>:8080/cp/` from the PC and from the phone |
 | ☐ | The PC's fixed IP reserved in the router | IP: ____________________ |
 | ☐ | ESPHome only: `recipes/secrets.yaml` complete (2.4 GHz WiFi) | `flash.ps1` does not print «sigue con un valor de ejemplo» (still has an example value) |
 | ☐ | ESPHome only: COM port noted for each board | COM: ______ ______ ______ ______ |
@@ -40,7 +40,7 @@ The steps, in [Building the panel §5.1](armar-el-tablero.en.md#51-esp32-s3-eth-
 | ☐ | Reboot with Lámparas on | on return, CH1-CH7 open and Lámparas off |
 | ☐ | Reboot with the valve on | CH7 stays open and does not close again by itself |
 
-Then sheet 1 from 1.6 on, without 1.6b, 1.3 or 1.4: they are already in this sheet.
+Then, from sheet 1, 1.6, 1.7, 1.7b, 1.7c and 1.8: the rest is already in this sheet.
 
 ## 1R. Waveshare Relay-6CH bench, no loads
 
@@ -57,7 +57,7 @@ The steps, in [Building the panel §5.2](armar-el-tablero.en.md#52-esp32-s3-rela
 | ☐ | Reboot with Lámparas on | on return, CH1-CH6 open and Lámparas off |
 | ☐ | Reboot with the valve on | CH6 stays open and does not close again by itself |
 
-Then sheet 1 from 1.6 on, without 1.6b, 1.3 or 1.4: they are already in this sheet.
+Then, from sheet 1, 1.6, 1.7, 1.7b, 1.7c and 1.8: the rest is already in this sheet.
 
 ## 1. Power node bench, no loads
 
@@ -84,7 +84,7 @@ Then sheet 1 from 1.6 on, without 1.6b, 1.3 or 1.4: they are already in this she
 | ☐ | Step | Pass if |
 |---|---|---|
 | ☐ | Manual tap on the gas cylinder | closes by hand and is within reach |
-| ☐ | Flow, on the regulator's flow meter, and cap chosen with [the calculation in lesson 15](../aprender/15-garrafa-regulador-caudal.en.md#core-theory), entered in «CO2 tope por hora» (CO2 hourly cap) (Devices, "Advanced" on the Power node; 120 s by default) | flow: ________ · cap: ________ s |
+| ☐ | Flow, on the regulator's flow meter, and cap chosen with [the calculation in lesson 15](../aprender/15-garrafa-regulador-caudal.en.md#practice-read-the-flow-rate-and-work-out-your-cap), entered in «CO2 tope por hora» (CO2 hourly cap) (Devices, "Advanced" on the Power node) | flow: ________ · cap: ________ s |
 | ☐ | If you have an alarm: powered and not tripped | the valve **receives voltage** (if not, the test is not valid) |
 | ☐ | If you have an alarm: tripped (test button) | the valve **does not receive voltage** |
 | ☐ | If you have an alarm: unplugged | the valve **does not receive voltage** |
@@ -94,19 +94,18 @@ Then sheet 1 from 1.6 on, without 1.6b, 1.3 or 1.4: they are already in this she
 | ☐ | Node | IP | Pass if |
 |---|---|---|---|
 | ☐ | If a Climate sensor has two SHT3x: the second with ADDR high | | responds at `0x45` (the first one at `0x44`) |
-| ☐ | Climate sensor 1 | ____________ | each connected sensor shows its own reading; none simulated |
+| ☐ | Climate sensor 1 | ____________ | each connected sensor shows its own reading, the CO₂ one in ppm; none simulated |
 | ☐ | Climate sensor 2 | ____________ | same |
 | ☐ | Climate sensor 3 | ____________ | same |
 | ☐ | Irrigation | ____________ | Pump and the zones you wired; with floats, «Flotantes instalados» (Floats installed) ticked in Devices |
-| ☐ | CO₂ | ____________ | CO₂ in ppm; the value shows on the Climate sensor |
 | ☐ | ESPHome only: `bringup.ps1 -Nodo <IP>` on each one | | none left in «New» |
 
 ## 3. Adding in Devices
 
 | ☐ | Step | Pass if |
 |---|---|---|
-| ☐ | Each node added, with name and role | no card in **Nuevo** |
-| ☐ | Each CH with a lamp in the **Lamps** section (Devices → Power node → Configure outputs → Light), **before the first reboot** with lamps | after Save, the section says «Lamps · N outputs» and lists them |
+| ☐ | Each node added, with Name and Function | no card in **Nuevo** |
+| ☐ | Each CH with a lamp in the **Lamps** section (Devices → Power node → **Configure outputs**, Light block, **Add lamp**), **before the first reboot** with lamps | after **Save outputs**, the section says «Lamps · N outputs» and lists them |
 | ☐ | «Luces dim» with the «Dimmable» tick | it comes ticked: confirm it |
 
 ## 4. First checks, from the phone

@@ -69,8 +69,6 @@ That is why the node turns it off in all models ([Climate sensor](../Nodos/Clima
 
 ## Keep reading
 
-- [Where each sensor goes](../guias/donde-va-cada-sensor.en.md).
-- [Climate sensor](../Nodos/Clima/README.en.md): what it measures, failures and the salt test.
 - [What to buy › Climate sensors](../guias/que-comprar.en.md#climate-sensors).
 - [12 · Troubleshooting](12-diagnosticar.en.md).
 - [All lessons](README.en.md).

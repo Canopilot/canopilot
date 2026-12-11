@@ -6,9 +6,8 @@ Antes, [01 · Leer un esquema](01-leer-un-esquema.md). Todo lo de esta lección 
 
 ## Para qué te sirve en Canopilot
 
-- Cada nodo recibe **+5 V y GND** en VIN (el pin por donde entran los 5 V a la placa) y GND, con un capacitor de **1000 µF** en el nodo. En la instalación de
-  referencia, una fuente central de 5 V ajustada a 5,1-5,2 V alimenta todos los nodos
-  ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
+- Cada nodo recibe **+5 V y GND** en VIN (el pin por donde entran los 5 V a la placa) y GND. Qué fuente, qué cable y
+  qué capacitor: [Qué comprar › Fuentes](../guias/que-comprar.md#fuentes).
 - El devkit baja esos 5 V a 3,3 V con un regulador AMS1117, que necesita **~4,3 V** a la entrada. Un Clima publica
   `Riel 5V` para que veas cuánto le llega ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#medición-del-riel-de-5-v)).
 - Un Clima consume ~0,25 A promedio y ~0,6 A en los picos de WiFi (típicos, no medidos). Las bobinas de la

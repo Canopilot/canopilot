@@ -36,7 +36,7 @@ In that case the master enables the factory password —user `admin`, password `
 
 ## Camera: probe before adding (PC)
 
-`GET /state` includes `cameras`, the master's capability: PC supports captures; ESP32 explains their absence on the Camera route.
+`GET /state` includes `cameras`, the master's capability: PC and Raspberry Pi support captures; on the ESP32 the menu hides Camera and a direct link to `#camara` explains their absence.
 
 `POST /cameras/probe` receives `{"host":"192.168.1.40","port":8080}` and tests an HTTP snapshot with `GET /`, with a 5 s total deadline. It returns 200 `{"ok":true}` for HTTP 200 with JPEG start/end markers, 400 for an invalid host/port, 503 if offline, 504 on timeout or 422 for an incompatible format. Errors use `{"ok":false,"error":"message"}`. It persists no cameras or photos: onboarding saves the list with `POST /cameras` only after a successful probe. HTTPS, RTSP and custom paths are not implemented. [Contract and verification](DESARROLLO.en.md#first-walkthrough-and-camera-contracts).
 

@@ -53,8 +53,7 @@ puedas poner el LED a 1–3 cm de él.
 - El Clima: [Armar el Clima](armar-el-clima.md) y [Dónde va cada sensor](donde-va-cada-sensor.md).
 - El Aire: [Armar el Aire](armar-el-aire.md). Cada etapa termina con una prueba que se mide; la del LED se hace con el
   tester y la cámara del celular.
-- Grabá el Clima y el Aire desde canopilot.com ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador));
-  sin navegador, [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome).
+- Grabá el Clima y el Aire ([Instalar §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)).
 
 ## 5. Darlo de alta en el master
 
@@ -63,7 +62,7 @@ puedas poner el LED a 1–3 cm de él.
    **Guardar salidas**. Sin esa función, la página Aire no maneja nada. Si otro equipo (un `climate/` de ESPHome o el
    `IRHVAC` de un Tasmota IR) también tiene la función Aire, manda el nodo y un aviso nombra el que queda sin control.
 3. En Más → Cultivo → Aire, tarjeta **Equipo**, tocá **Configurar equipo** (o **Cambiar protocolo** si ya hay uno).
-   Se abre el asistente:
+   Se abre el asistente (el detalle del barrido, en [Aire › Protocolo](../Nodos/Aire/README.md#protocolo)):
    - **Tipo de equipo:** **Frío**, o **Frío y calor** si tu aire también calienta. Sólo con «Frío y calor» aparece Calor.
    - Elegí el protocolo, el lenguaje en que el control le habla al aire. Tres caminos:
      - **Lo sé:** escribí la marca en «Buscá una marca o protocolo» y tocá el protocolo de la lista.
@@ -133,7 +132,7 @@ corriente.
 
 ## Seguí en
 
-- [Todos los recorridos](README.md#qué-querés-lograr).
-- [Avisos](avisos.md).
+- [¿Cómo riego una zona?](recorrido-riego.md).
 - [Nodo Aire](../Nodos/Aire/README.md).
-- [13 · La web del master](../aprender/13-web-del-master.md).
+- [Usar el master, pantalla por pantalla](usar-el-master.md).
+- [Todos los recorridos](README.md#qué-querés-lograr).

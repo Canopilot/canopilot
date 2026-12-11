@@ -11,7 +11,8 @@ Antes, [00 · Seguridad](00-seguridad.md). Esta práctica va **sin 220 V**: nada
   ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md)).
 - CH8 (ventilación) va en **NC** y el resto en **NA**. Elegir uno u otro es elegir qué pasa cuando el ESP32 se queda sin energía o se reinicia
   ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
-- CH6 maneja un compresor (deshumidificador): pide 180 s apagado como mínimo antes de volver a arrancar.
+- Una salida que maneja un compresor (deshumidificador o aire) no rearranca enseguida: sus mínimos están en
+  [Qué comprar › Deshumidificador](../guias/que-comprar.md#deshumidificador).
 - **Riego** usa un módulo de 4 u 8 relés del mismo tipo: bomba y hasta 6 zonas
   ([HARDWARE §2](../docs/HARDWARE.md#2-nodos)).
 
@@ -66,7 +67,7 @@ seguridad.
 - **Paso 1:** pita **un solo** par. Ese es COM–NC y el otro borne es NA. Anotalo, aunque lo digan las letras impresas en la placa (la serigrafía).
 - **Paso 2:** el LED del canal prende, se oye el clic y ahora pita **COM–NA**, no COM–NC. Si con el puente no cambia
   nada, puede ser un módulo de disparo en alto: seguí con
-  [PUESTA-EN-MARCHA §1.0b](../docs/PUESTA-EN-MARCHA.md) antes de grabar.
+  [PUESTA-EN-MARCHA §1.0b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas) antes de grabar.
 - **Paso 3:** sin fuente, vuelve a pitar COM–NC aunque el puente siga puesto. Eso es «relé suelto», lo mismo que
   pasa en un reinicio.
 
@@ -78,8 +79,8 @@ seguridad.
   un reinicio» de [Potencia](../Nodos/Potencia/README.md#salidas-configurables) lo dice canal por canal.
 - **Un calefactor más grande que el relé.** 2000 W a 220 V son ~9 A, al límite; más que eso, contactor (un relé grande, para cargas pesadas)
   ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
-- **Arrancar un compresor antes de los 180 s.** La web del master no deja bajar «min apagado» de 180 s en un deshumidificador o
-  un aire.
+- **Arrancar un compresor seguido.** Cada arranque lo desgasta: dejalo apagado su mínimo antes de volver a prenderlo
+  ([Qué comprar › Deshumidificador](../guias/que-comprar.md#deshumidificador)).
 - **Cortar el neutro en vez de la fase.** Ver [00 · Seguridad](00-seguridad.md#errores-típicos).
 - **Usar cualquier GPIO para un relé.** Los de strap (0, 2, 5, 12 y 15) y GPIO14, que oscila al arrancar, no van
   ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md)).
@@ -91,11 +92,7 @@ seguridad.
 
 ## Seguí en
 
-- [PINOUT de Potencia](../Nodos/Potencia/PINOUT.md): los dos módulos, pin por pin.
-- [Potencia › Qué hace cada salida](../Nodos/Potencia/README.md#salidas-configurables).
-- [PUESTA-EN-MARCHA §1.0 a §1.3](../docs/PUESTA-EN-MARCHA.md): armar, polaridad, arranque en frío y reinicio.
-- [HARDWARE §2.1 y §5](../docs/HARDWARE.md).
+- [PUESTA-EN-MARCHA §1.0 a §1.3](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas): armar, polaridad, arranque en frío y reinicio.
 - [Riego](../Nodos/Riego/README.md).
 - [03 · 5 V y 3,3 V](03-5v-y-3v3.md) y [06 · GPIO](06-gpio-pull-ups.md): VCC, JD-VCC y pines que se mueven al arrancar.
-- [Qué comprar › Relés](../guias/que-comprar.md#relés).
 - [Todas las lecciones](README.md).

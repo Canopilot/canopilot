@@ -27,7 +27,7 @@ Lo que hace falta para las prácticas está en [Herramientas](../guias/herramien
 | 10 | [Grabar y leer logs](10-grabar-y-logs.md) | puerto serie, modo descarga, OTA, niveles de log | grabar cada nodo |
 | 11 | [Sensores](11-sensores.md) | qué mide de verdad cada uno, calor, decimales, lux, CO₂ sin autocalibración | confiar en las lecturas |
 | 12 | [Diagnosticar](12-diagnosticar.md) | el método: varias causas, la prueba más chica, predecir antes de mirar | cuando algo no anda |
-| 13 | [La web del master, primeros pasos](13-web-del-master.md) | las pantallas, Estado, Equipos, dar de alta, roles, prender a mano, avisos | dar de alta cada nodo y recibir los avisos |
+| 13 | [La web del master, primeros pasos](13-web-del-master.md) | dónde está, Equipos, dar de alta, la Función de cada salida, la sala simulada | dar de alta cada nodo |
 | 14 | [Unir cables](14-unir-cables.md) | Dupont y protoboard, placa perforada, shield de borneras, Wago | pasar del banco a la caja |
 | 15 | [Garrafa, regulador y caudal](15-garrafa-regulador-caudal.md) | la cadena del gas, el caudal, el tope por hora, seguridad con la garrafa | antes de conectar la garrafa |
 
@@ -41,6 +41,8 @@ Si vas a armar un solo nodo, éstas son las lecciones que necesitás. La 12 y la
 | Potencia | 00, 01, 02, 03, 04, 05, 06, 07, 10, 14, 15 |
 | Riego | 00, 01, 02, 03, 04, 05, 06, 07, 10, 14 |
 | Cámara | 00, 01, 02, 03, 04, 05, 10, 14 |
+| Aire | 00, 01, 02, 03, 04, 05, 10, 14 |
+| Master ESP32-S3 | 01, 03, 10, 14 |
 
 ## Seguí en
 

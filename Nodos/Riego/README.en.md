@@ -6,7 +6,7 @@
 switches, it does not irrigate with the tank empty. The master is enough: it does not need the Power node.
 Walkthrough: [Irrigate](../../guias/recorrido-riego.en.md).
 
-**What you need:** an ESP32-WROOM-32 devkit, a 4 or 8-channel relay module, a 1000 µF capacitor, 1 mm² cable to the
+**What you need:** an ESP32-WROOM-32 devkit, a 4 or 8-channel relay module, a 1000 µF capacitor, 5 V cable to the
 central power supply, an IP65 box, the pump and one valve per zone that closes on its own without power. If you have
 never wired 220 V, a licensed electrician does that part
 ([What to ask the electrician](../../guias/que-pedirle-al-electricista.en.md)). The full list, in
@@ -52,8 +52,8 @@ At boot, ESPHome sets all outputs to off; before that the pin floats and the mod
   about 30 s powered to charge it; the node enforces this (HARDWARE §5). Check on the bench that with no power the valve stays
   closed, and check the voltage on the label before connecting it (HARDWARE §3). Watch the thread
   (NPT or BSP).
-- **Zones 2 to 6:** optional. A zone with no relay wired does nothing, and in the master it has no role (Equipos).
-- **What you use:** everything is optional: wire only what you use and assign the roles in the master (Equipos). The minimum is
+- **Zones 2 to 6:** optional. A zone with no relay wired does nothing, and in the master it has no function (Equipos).
+- **What you use:** everything is optional: wire only what you use and assign the functions in the master (Equipos). The minimum is
   just the pump; a demand pump, pressure switch or gravity feed = zones only. What is not
   used (zones, pump) is deleted along with its block and removed from `cp_node.outputs`.
 - **Free:** GPIO19, 25, 26 and 33 are not used ([PINOUT](PINOUT.en.md#free-pins)).
@@ -82,7 +82,7 @@ At boot, ESPHome sets all outputs to off; before that the pin floats and the mod
 - **Enabling:** with "Flotantes instalados" unticked, the factory setting, there is no interlock or alert (the binary_sensors report OFF).
   Tick it on the master's web page, in Equipos › the irrigation device › Avanzado, only once the float switches are
   installed. It is stored on the node and survives a reboot.
-- **Alerts:** three sensors feed into Alerts with the role Falla de Equipos (Device fault): "Tanque de riego
+- **Alerts:** three sensors feed into Alerts with the function «Falla» (Fault): "Tanque de riego
   bajo", "Riego trabado por tanque vacío" (Irrigation locked by empty tank) and "Flotantes incoherentes".
 
 ## Protections (factory defaults)

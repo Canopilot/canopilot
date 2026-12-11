@@ -44,7 +44,7 @@ Los demás (relé, transistor, interruptor) los explica la lección que los usa.
 **El nombre de un pin.** El esquema y el PINOUT dicen `GPIO21`, el nombre del pin en el chip. En la placa ese pin
 puede estar impreso como `21`, `D21`, `G21` o `IO21`, y algunos llevan otro nombre: en el devkit de 30 pines, el
 GPIO17 dice `TX2` ([PINOUT de Clima](../Nodos/Clima/PINOUT.md)). **El orden de los pines cambia de una placa a otra:
-buscá el nombre impreso, no cuentes patas.**
+buscá el nombre impreso (la serigrafía), no cuentes patas.**
 
 ## Práctica: seguí los cables del Clima
 

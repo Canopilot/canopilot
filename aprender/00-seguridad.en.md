@@ -47,15 +47,15 @@ The CO₂ valve is normally closed, but it can get stuck open. The software does
 - **Switching off the neighboring breaker.** The bedside lamp in step 3 is the proof that you turned off the right one.
 - **Cutting the neutral instead of the phase.** The relay has to cut the phase ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)). If it cuts the neutral, the load stays live even when it is switched off.
 - **Opening the Power node box with the ESP32 off and thinking there is no 220 V.** With the breakers on, the terminals are live even if the board is unplugged.
-- **Using the CO₂ sensor of the Climate sensor as an alarm.** It is the same one that doses the gas, so it does not count as an alarm ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md)).
+- **Using the CO₂ sensor of the Climate sensor as an alarm.** It is the same one that doses the gas, so it does not count as an alarm ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)).
 - **Having the gas cylinder connected while you test.** It stays disconnected until you meet §1.8.
-- **Leaving loose wire strands.** The DIM (the wire that lowers the intensity of the lamps) and the door are low voltage, but on the terminal block they sit right beside the 220 V terminals ([PUESTA-EN-MARCHA §1.7](../docs/PUESTA-EN-MARCHA.en.md)).
+- **Leaving loose wire strands.** The DIM (the wire that lowers the intensity of the lamps) and the door are low voltage, but on the terminal block they sit right beside the 220 V terminals ([PUESTA-EN-MARCHA §1.7](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)).
 - **Leaving the box open or without cable glands in a humid room.** Closed box, cable glands, earth continuity and a fuse, all in place before you energize it ([HARDWARE §6](../docs/HARDWARE.en.md#6-what-the-installer-decides-before-powering-up)). More on the cable gland, in the [glossary](glosario.en.md); how it is mounted, in [Mounting in a humid room](../guias/montaje-sala-humeda.en.md).
 
 ## Keep reading
 
 - [README › Safety](../README.en.md#safety) and [SECURITY.md](../SECURITY.en.md): what the software covers and what it does not.
-- [PUESTA-EN-MARCHA §1.7 and §1.8](../docs/PUESTA-EN-MARCHA.en.md): wiring the loads and what must be in place before the gas cylinder.
+- [PUESTA-EN-MARCHA §1.7 and §1.8](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads): wiring the loads and what must be in place before the gas cylinder.
 - [HARDWARE §5 and §6](../docs/HARDWARE.en.md): traps, and what the installer decides.
 - [The independent CO₂ alarm](../guias/alarma-co2.en.md).
 - [07 · Relays](07-reles.en.md).

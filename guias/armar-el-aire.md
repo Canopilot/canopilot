@@ -37,24 +37,18 @@ El Aire no lleva tubo: el LED va afuera del equipo, apuntado a su receptor IR.
 
 ## 3. Etapas de armado
 
-Cada etapa termina con una prueba que se mide. **Si no da, no pasás a la siguiente.** El devkit va por USB, y el LED toma
-sus 5 V de ese mismo 5 V USB, nunca de un GPIO. Los sensores se conectan con el nodo apagado: el DS18B20 se detecta sólo
-al arrancar.
-
-**Banco y definitivo:** primero armá el LED, el transistor y las resistencias con Dupont sobre la protoboard, y pasá
-las pruebas. Para dejarlo fijo, soldado en placa perforada o en un shield de borneras. Pasalo pin por pin, de a uno,
-con el esquema al lado, y repetí la prueba de la etapa
-([14 · Unir cables › Del banco a la caja](../aprender/14-unir-cables.md#del-banco-a-la-caja)).
-
-**Si una prueba no da:** apagá y desenchufá, revisá la polaridad y cada cable contra el PINOUT, probá otro cable USB
-y, si sigue sin dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../CONTRIBUTING.md)).
+Cada etapa termina con una prueba que se mide. **Si no da, no pasás a la siguiente**
+([qué hacer](../aprender/14-unir-cables.md#si-una-prueba-no-da)). Primero armalo con Dupont sobre la protoboard; para
+dejarlo fijo, en placa perforada o en un shield de borneras
+([14 · Unir cables › Del banco a la caja](../aprender/14-unir-cables.md#del-banco-a-la-caja)). El devkit va por USB, y
+el LED toma sus 5 V de ese mismo 5 V USB, nunca de un GPIO. Los sensores se conectan con el nodo apagado: el DS18B20
+se detecta sólo al arrancar.
 
 ### Etapa 1 · El devkit solo, grabado
 
-- **Qué se hace:** en [canopilot.com](https://canopilot.com), tarjeta del Aire, **Grabar**. Enchufá el devkit solo,
-  sin LED, sin transistor y sin sensor, tocá **Conectar**, elegí su puerto e **Install**; al final le pasás la WiFi
-  ([Instalar › 3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)). Sin navegador, o para cambiar la receta:
-  [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome).
+- **Qué se hace:** grabá el Aire con el devkit solo, sin LED, sin transistor y sin sensor
+  ([Instalar › 3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador); sin navegador, o para cambiar la receta,
+  [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome)).
 - **Prueba:** en el master, **Más → Equipos** muestra `cp-aire` como **Nuevo**, con su IP. Abrí `http://<IP>/` en
   el celular: se ve la página del nodo, con **Prender**, **Apagar** y **Buscar**.
 
@@ -79,16 +73,6 @@ y, si sigue sin dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../
 - **Prueba:** con el nodo arrancado, en `http://<IP>/` el sensor **Salida del aire** muestra la temperatura y se
   actualiza cada 30 s. Sacá el cable de DATA y reiniciá: queda sin dato.
 
-### Etapa 4 · Alta en Canopilot y protocolo
-
-- **Qué se hace:** seguí [README › Alta en Canopilot](../Nodos/Aire/README.md#alta-en-canopilot) para confirmar el nodo,
-  asignar el rol Aire y elegir el tipo de equipo (frío, o frío y calor). Después
-  [README › Protocolo](../Nodos/Aire/README.md#protocolo), en **Más → Cultivo → Aire**: en **Lo sé**, elegí el
-  protocolo si lo conocés; si no, en **Buscar**, con el LED apuntado, tocá **Empezar la búsqueda** y **¡Ese!** cuando
-  responda el equipo. Tildá **El aire respondió a la prueba** sólo cuando lo viste responder, y **Guardar**.
-- **Prueba:** el equipo prende y apaga con las pruebas del master, y lo confirmás en su display y en la temperatura, no con
-  un pitido. Respetá las pausas del compresor que indique el fabricante.
-
 ## 4. Fotos de control
 
 Una carpeta por Aire, con las fotos nombradas por etapa (por ejemplo `E2-led-100ohm.jpg`). Sirven para revisar después lo
@@ -99,11 +83,9 @@ que el equipo y la rejilla tapan.
 | 1 | La tarjeta **Nuevo** del Aire en Más → Equipos, donde se lea la IP. |
 | 2 | El LED con sus patas identificadas, y las resistencias de 100 Ω, 1 kΩ y 10 kΩ, con su valor legible. |
 | 3 | El DS18B20 con la pata 1 marcada, y las conexiones de DATA y 3,3 V, si va. |
-| 4 | La página Aire del master, con el equipo confirmado y el tipo elegido. |
 
 ## Seguí en
 
-- [README del Aire](../Nodos/Aire/README.md) y [PINOUT del Aire](../Nodos/Aire/PINOUT.md).
+- [¿Cómo controlo el aire acondicionado de mi sala?](recorrido-aire.md): el alta en el master, el protocolo y los modos.
 - [Qué comprar: Aire por IR](que-comprar.md#aire-por-ir).
-- [Herramientas](herramientas.md).
 - [Todas las guías](README.md).

@@ -7,7 +7,7 @@ Antes, [03 · 5 V y 3,3 V](03-5v-y-3v3.md): para grabar por USB, la fuente de 5 
 ## Para qué te sirve en Canopilot
 
 - **La primera vez, cada nodo se graba por USB:** desde el navegador en [canopilot.com](https://canopilot.com) (Clima, Potencia, Riego y Aire, sin instalar nada) o con `tools/flash.ps1`; las siguientes, por WiFi (OTA) a su IP
-  ([PUESTA-EN-MARCHA §2](../docs/PUESTA-EN-MARCHA.md)). Clima tiene su propio script, `clima.ps1`, con `validar`,
+  ([PUESTA-EN-MARCHA §2](../docs/PUESTA-EN-MARCHA.md#2-grabar-los-otros-nodos)). Clima tiene su propio script, `clima.ps1`, con `validar`,
   `compilar`, `flashear` y `logs` ([Clima › Grabar](../Nodos/Clima/README.md#grabar)).
 - **Las placas de referencia traen un chip CP2102** y no entran solas en modo descarga: hay que **mantener BOOT
   apretado** mientras esptool conecta ([HARDWARE §1](../docs/HARDWARE.md#1-decisiones-de-hardware)).
@@ -39,10 +39,20 @@ antes (Espressif).
 
 **El binario lleva tu WiFi.** No lo publiques ni lo subas a Git ([Clima › Grabar](../Nodos/Clima/README.md#grabar)).
 
+## `secrets.yaml` y puerto
+
+Para grabar con ESPHome hacen falta dos cosas:
+
+1. **`recipes/secrets.yaml`, una sola vez:** copiá `recipes/secrets.example.yaml` con ese nombre y completá la WiFi de
+   2,4 GHz, las dos claves (8 caracteres o más) y la IP del master. Con un valor de ejemplo, `flash.ps1` no graba.
+2. **El puerto de la placa:** en PowerShell, con la placa desenchufada, escribí
+   `[System.IO.Ports.SerialPort]::GetPortNames()`; enchufala y escribilo de nuevo: el que aparece de más es el de la
+   placa. También se ve en el Administrador de dispositivos, en **Puertos (COM y LPT)**.
+
 ## Práctica: grabar un nodo y leer su IP
 
 **Necesitás:** un nodo sin cables de carga, un cable USB de datos ([Herramientas](../guias/herramientas.md)), la PC con
-el repo y `recipes/secrets.yaml` completo ([PUESTA-EN-MARCHA §0](../docs/PUESTA-EN-MARCHA.md)).
+el repo y `recipes/secrets.yaml` completo (arriba).
 
 **Hacés:**
 
@@ -68,7 +78,7 @@ el repo y `recipes/secrets.yaml` completo ([PUESTA-EN-MARCHA §0](../docs/PUESTA
   GND ([HARDWARE §1](../docs/HARDWARE.md#1-decisiones-de-hardware)).
 - **El monitor serie abierto.** El puerto queda ocupado.
 - **Grabar al COM equivocado.** Se mira cuál aparece al enchufar; no se adivina.
-- **Una red de 5 GHz.** El ESP32 no la ve: hace falta la de 2,4 GHz ([PUESTA-EN-MARCHA §0](../docs/PUESTA-EN-MARCHA.md)).
+- **Una red de 5 GHz.** El ESP32 no la ve: hace falta la de 2,4 GHz ([PUESTA-EN-MARCHA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)).
 - **Dejar la WiFi o las claves de ejemplo.** `flash.ps1` no graba mientras quede algún valor de ejemplo: WiFi, claves
   o la IP del master.
 - **Otra versión de ESPHome.** Cambia lo que se probó.
@@ -76,7 +86,7 @@ el repo y `recipes/secrets.yaml` completo ([PUESTA-EN-MARCHA §0](../docs/PUESTA
 
 ## Seguí en
 
-- [PUESTA-EN-MARCHA §0 y §2](../docs/PUESTA-EN-MARCHA.md): secretos, puertos y grabado de cada nodo.
+- [PUESTA-EN-MARCHA §0 y §2](../docs/PUESTA-EN-MARCHA.md#2-grabar-los-otros-nodos): secretos, puertos y grabado de cada nodo.
 - [HARDWARE §1](../docs/HARDWARE.md#1-decisiones-de-hardware): las placas y el modo descarga.
 - La sección «Grabar» del README de cada nodo, por ejemplo [Clima](../Nodos/Clima/README.md#grabar).
 - [11 · Sensores](11-sensores.md).

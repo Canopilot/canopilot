@@ -116,7 +116,8 @@ La receta no los usa: quedan para lo que agregues vos.
   su fuente ([`comun/docs/HARDWARE.md`](comun/docs/HARDWARE.md) §3).
 - 2 flotantes reed con rosca M16, 0,5 A máx., y por cada uno una resistencia de 10 kΩ, una de 1 kΩ y un capacitor
   de 100 nF.
-- Cable hasta la fuente central, de hasta 10 m: 5 V y GND, 1 mm² por polo (las bobinas).
+- Cable de 5 V y GND hasta la fuente central, más grueso que en los otros nodos por las bobinas
+  ([Qué comprar › Fuentes](../../guias/que-comprar.md#fuentes)).
 
 ## Otras placas
 

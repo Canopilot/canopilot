@@ -9,7 +9,7 @@ This lesson brings the earlier ones together: almost every fault can be isolated
 - **Each node says how it fails.** Each README has «What happens on failures»: what you see and what the node does ([Climate sensor](../Nodos/Clima/README.en.md#what-happens-on-failures), [Power node](../Nodos/Potencia/README.en.md#what-happens-on-faults), [Irrigation](../Nodos/Riego/README.en.md#what-happens-on-faults)).
 - **The master warns** when a device loses its signal, or when a sensor goes 10 minutes without a valid value ([SISTEMA §5.10](../docs/SISTEMA.en.md)).
 - **Each node's web page** (`web.html`) has a «Problemas» (Problems) view.
-- **`tools/bringup.ps1 -Nodo <IP>`** checks a node against the master after flashing it ([PUESTA-EN-MARCHA §2](../docs/PUESTA-EN-MARCHA.en.md)).
+- **`tools/bringup.ps1 -Nodo <IP>`** checks a node against the master after flashing it ([PUESTA-EN-MARCHA §2](../docs/PUESTA-EN-MARCHA.en.md#2-flash-the-other-nodes)).
 
 ## Core theory
 
@@ -47,7 +47,7 @@ The smallest test is to check whether the cooler turns. Then, compare it with th
 **You should see** (compare it with what you wrote):
 
 - **At ~15 s:** the node publishes `NA` for that sensor; the rest keeps running ([Climate sensor](../Nodos/Clima/README.en.md#what-happens-on-failures)).
-- **At 180 s:** in the master, the reading goes stale: «—» and «Sin lectura» (No reading) ([PUESTA-EN-MARCHA §4](../docs/PUESTA-EN-MARCHA.en.md)).
+- **At 180 s:** in the master, the reading goes stale: «—» and «Sin lectura» (No reading) ([PUESTA-EN-MARCHA §4](../docs/PUESTA-EN-MARCHA.en.md#4-first-checks)).
 - **At 10 min:** the warning «Sin lectura de … hace 10 min» (No reading from … 10 min ago) arrives ([SISTEMA §5.10](../docs/SISTEMA.en.md)).
 - **On reconnecting,** the reading comes back on the same place in the web page and the warning closes by itself ([Climate sensor](../Nodos/Clima/README.en.md#what-happens-on-failures), [SISTEMA §5.10](../docs/SISTEMA.en.md)).
 
@@ -65,8 +65,6 @@ If something did not match what you wrote, there is something to learn there: ei
 
 ## Where to go next
 
-- «What happens on failures» in each node's README.
-- [SISTEMA §5.10](../docs/SISTEMA.en.md): what the master warns about and when.
-- [PUESTA-EN-MARCHA §4](../docs/PUESTA-EN-MARCHA.en.md): the first checks.
+- [Alerts: what each one means and what to do](../guias/avisos.en.md).
 - [Commissioning checklist](../guias/checklist-puesta-en-marcha.en.md).
 - [All lessons](README.en.md).

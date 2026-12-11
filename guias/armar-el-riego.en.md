@@ -1,6 +1,6 @@
 [Español](armar-el-riego.md) · **English**
 
-# Assembling the irrigation node
+# Assembling the Irrigation node
 
 The irrigation node drives, with a 4- or 8-channel relay module:
 
@@ -12,7 +12,8 @@ WiFi. **Everything is optional:** wire only what you use. The minimum is the pum
 
 Draining is up to you: a direct drain or your own pump, separate from the system.
 
-The pump or valves can be 220 V. That part goes last, with the breakers off, and if you've never wired 220 V, a licensed electrician does it.
+The pump or valves can be 220 V: that part goes last, with the breakers off
+([stage 4](#stage-4--the-loads-last-with-the-breakers-off)).
 
 **Before you start:** [00 · Safety](../aprender/00-seguridad.en.md), [04 · Multimeter](../aprender/04-multimetro.en.md),
 [06 · GPIO and pull-ups](../aprender/06-gpio-pull-ups.en.md) and [07 · Relays](../aprender/07-reles.en.md).
@@ -35,7 +36,7 @@ They are in the [PINOUT › Materials](../Nodos/Riego/PINOUT.en.md#materials), w
 ### Hydraulics
 
 The node switches the pump on and opens the valves; the rest of the water is your installation. It is built before the
-loads and tested with water in stage 5.
+loads and tested with water at the first irrigation ([Irrigate › 6](recorrido-riego.en.md#6-check-that-it-works)).
 
 - **Tank and pump:** the pump intake always under water: a pump that sucks air runs dry, and that is what CORTE is for,
   3-5 cm above the intake (stage 2). The pump does not start against all the valves closed: it waits for
@@ -62,17 +63,12 @@ loads and tested with water in stage 5.
 
 ## 3. Assembly stages
 
-Each stage ends with a measured test. **If it doesn't pass, you don't move on to the next one.** Up to stage 3, with no loads
-connected and no 220 V: the devkit over USB, or with a separate 5 V supply that powers the coils, with common GND. USB and
-the supply are never on at the same time ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
-
-**Bench and final build:** on the bench, everything with Dupont wires on the breadboard, on USB. For the box,
-soldered on perfboard (the supply comes in through a screw terminal soldered to it) or on a terminal shield. Move it
-over pin by pin, one at a time, with the diagram beside you, and repeat the stage's test
-([14 · Joining wires › From the bench to the box](../aprender/14-unir-cables.en.md#from-the-bench-to-the-box)).
-
-**If a test doesn't pass:** switch off and unplug, check the polarity and every wire against the PINOUT, try another
-USB cable and, if it still doesn't pass, open an issue with that stage's photo ([CONTRIBUTING](../CONTRIBUTING.en.md)).
+Each stage ends with a measured test. **If it doesn't pass, you don't move on to the next one**
+([what to do](../aprender/14-unir-cables.en.md#if-a-test-does-not-pass)). First on the bench, with Dupont wires on the
+breadboard; for the box, on perfboard or on a terminal shield
+([14 · Joining wires › From the bench to the box](../aprender/14-unir-cables.en.md#from-the-bench-to-the-box)). Up to
+stage 3, with no loads connected and no 220 V: the devkit over USB, or with a separate 5 V supply that powers the coils,
+with common GND. USB and the supply are never on at the same time ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
 
 ### Stage 1 · The relay module and flashing
 
@@ -83,14 +79,12 @@ USB cable and, if it still doesn't pass, open an issue with that stage's photo (
   - VCC to 3V3, JD-VCC to +5 V and GND to GND;
   - the 1000 µF capacitor between VIN and GND, respecting polarity.
 - **Test:**
-  1. Before flashing, [PUESTA §1.0b](../docs/PUESTA-EN-MARCHA.en.md) on the module: note whether it triggers low or high.
+  1. Before flashing, [PUESTA §1.0b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads) on the module: note whether it triggers low or high.
      **If it triggers high,** flashing from the browser won't do: change `reles_invertidos` to `"false"` (line 38 of
      `Nodos/Riego/riego.yaml`) and flash with ESPHome
      ([Installing › No browser](instalar.en.md#no-browser-flashing-with-esphome)). Low, the usual case: go on to step 2.
-  2. Flash: on [canopilot.com](https://canopilot.com), Irrigation card, **Flash**. Pick your board, plug it in over
-     USB, tap **Connect**, pick its port and **Install**; at the end you give it the Wi-Fi
-     ([Installing › 3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)). Check: in
-     **More → Devices**, **Riego 1** (the second one, **Riego 2**) shows up as **New**, and its card shows the IP.
+  2. Flash the Irrigation node ([Installing › 3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)).
+     Check: in **More → Devices**, **Riego 1** (the second one, **Riego 2**) shows up as **New**, and its card shows the IP.
   3. From the node's web page, `http://<IP>/`, each channel you use clicks when switched on **and when switched off**
      ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)). With the node off and during a
      reboot, no relay stays on.
@@ -105,7 +99,7 @@ USB cable and, if it still doesn't pass, open an issue with that stage's photo (
   - BAJO to GPIO27 and CORTE to GPIO32 (C3: GPIO10 and GPIO20); the other wire of each float switch, to GND;
   - on the master's web page, **More → Devices** › the irrigation device › **Edit device** › **Advanced**, tick «Flotantes instalados» (Floats installed) and Save. It stays
     stored on the node.
-- **Test** ([PUESTA §2](../docs/PUESTA-EN-MARCHA.en.md), row «Riego (tanque de solución)»):
+- **Test** ([PUESTA §2](../docs/PUESTA-EN-MARCHA.en.md#2-flash-the-other-nodes), row «Riego (tanque de solución)»):
   - wetting and drying each one, the sensor in Devices and the node's log follow the change;
   - with CORTE dry the pump does not start, and the log says «bomba: trabada por tanque de solución vacío» (pump: locked by empty solution tank) just once;
   - with BAJO dry, «Tanque de riego bajo» (Irrigation tank low) turns on and irrigation runs;
@@ -113,9 +107,8 @@ USB cable and, if it still doesn't pass, open an issue with that stage's photo (
 
 ### Stage 3 · The central supply
 
-- **What to do:** unplug the USB. A 1 mm² wire per pole from the supply to the node's terminal block, which goes to
-  VIN (+5 V) and GND, and JD-VCC on those same 5 V
-  ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
+- **What to do:** unplug the USB. A wire from the supply to the node's terminal block, which goes to VIN (+5 V) and GND,
+  and JD-VCC on those same 5 V ([which cable and which supply](que-comprar.en.md#power-supplies)).
 - **Test:** with WiFi active and all the relays you use on, measure between VIN and GND **at the node**. With the
   supply at 5.1-5.2 V it must read 4.8 V or more (the criterion in [Assembling the panel](armar-el-tablero.en.md)).
 
@@ -139,11 +132,6 @@ If you've never wired 220 V, a licensed electrician does this stage
 
 **Test:** each output switches on the load named after it, and when it is switched off the load stops and the valve closes.
 
-### Stage 5 · Onboarding in Canopilot and the first irrigation
-
-- **What to do:** in **More → Devices**, the irrigation pump with role **Pump** and each wired zone with its role, from **Zone 1** to **Zone 6** (on the C3, up to **Zone 2**). The three signals that come from the two float switches («Tanque de riego bajo», «Riego trabado por tanque vacío» and «Flotantes incoherentes»), with role **Fault** ([PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md)). On the same card, **Edit device** › **Advanced**, set «Zona max abierta» (max zone open) longer than the longest watering you will give (for the 1-minute test, 120 s) and **Save**: at 0, the factory value, no zone opens ([README › Protections](../Nodos/Riego/README.en.md#protections-factory-defaults)).
-- **Test:** with water in the tank, **More → Operate → Irrigation**: pick a zone, 1 minute, and tap **Irrigate**. It waters the right zone, the sequence is visible, and it stops by itself ([PUESTA §4](../docs/PUESTA-EN-MARCHA.en.md)).
-
 ## 4. Control photos
 
 One folder per node, with the photos named by stage (for example `E2-flotantes.jpg`).
@@ -157,8 +145,7 @@ One folder per node, with the photos named by stage (for example `E2-flotantes.j
 
 ## Keep reading
 
-- [PINOUT of the irrigation node](../Nodos/Riego/PINOUT.en.md) and its [README](../Nodos/Riego/README.en.md).
-- [PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.en.md): §2, §3 and §4.
+- [How do I irrigate a zone?](recorrido-riego.en.md): adding it to the master, priming and the first irrigation.
 - [Where each sensor goes](donde-va-cada-sensor.en.md#irrigation).
 - [Mounting in a humid room](montaje-sala-humeda.en.md).
 - [All guides](README.en.md).

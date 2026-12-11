@@ -32,8 +32,9 @@ The dehumidifier keeps the room's humidity at the number you choose, on its own.
 | — | Wago 221 type lever connectors to join the power supply wires | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | IP65 box with cable glands for the Power node, with its RCD, breaker and fuse: the electrician asks for them | [Boxes](que-comprar.en.md#boxes), [What to ask the electrician](que-pedirle-al-electricista.en.md) |
 
-**Optional:** a humidifier on a free output, for example Output 3, so humidity also goes up when it drops
-([Climate equipment](que-comprar.en.md#climate-equipment)); a second Climate sensor, to average two points of the room or use
+**Optional:** a humidifier on a free output, so humidity also goes up when it drops
+([Climate equipment](que-comprar.en.md#climate-equipment)), or on a WiFi plug, without using an output
+([WiFi plugs](enchufes-wifi.en.md)); a second Climate sensor, to average two points of the room or use
 one as backup ([Climate sensors](que-comprar.en.md#climate-sensors)).
 
 **You may already have:** the PC, the WiFi router, the phone, the multimeter and the dehumidifier.
@@ -56,17 +57,16 @@ The [site simulator](../web/index.html) already has a humidity climate set up, w
 - The master: [Assembling the master](armar-el-master.en.md).
 - The Climate sensor: [Assembling the Climate sensor](armar-el-clima.en.md) and [Where each sensor goes](donde-va-cada-sensor.en.md).
 - The Power node: [Building the control panel](armar-el-tablero.en.md). The 220 V side: [What to ask the electrician](que-pedirle-al-electricista.en.md).
-- Flash the Climate sensor and the Power node from canopilot.com ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser));
-  without a browser, [with ESPHome](instalar.en.md#no-browser-flashing-with-esphome). Try the Climate sensor on the
-  bench with Dupont cables; for the room, solder, or use a screw-terminal shield or Wago type connectors ([Installing Canopilot §6](instalar.en.md#6-take-it-to-the-room)).
+- Flash the Climate sensor and the Power node ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)).
 
 ## 5. Set it up on the master
 
 1. In More → Devices, the nodes show up as **New**:
    - On the Climate sensor, with its signals already named (for example `clima1/sht3x_44/rh`), tap **Register the 2
      ticked ones**.
-   - On the Power node, tap **Add**. Then, on its card, **Configure outputs**: on the dehumidifier's free output (for
-     example, Output 6) choose «Dehumidifier» in **Function**, tap **Review and save** and then **Save outputs**.
+   - On the Power node, tap **Add**. Then, on its card, **Configure outputs**: on a free output
+     ([a sample layout](que-comprar.en.md#climate-equipment)) choose «Dehumidifier» in **Function**, tap **Review and
+     save** and then **Save outputs**.
 2. In Control → Climate, **Add climate**:
    - **Watches:** Humidity.
    - **Target** and **Total band:** for example 60 and 5. With the target empty it follows the phase, only if the phase
@@ -80,8 +80,8 @@ The [site simulator](../web/index.html) already has a humidity climate set up, w
 ## 6. Check that it works
 
 With the dehumidifier connected to its output on the Power node, in Control → Climate lower the target until the current humidity is
-above the value where it starts (the editor's sentence says it), and tap **Save changes**. The dehumidifier turns on and in Status its output says ON. From the factory
-it waits 5 min off before turning on ([Power node › What each output does](../Nodos/Potencia/README.en.md#configurable-outputs)).
+above the value where it starts (the editor's sentence says it), and tap **Save changes**. The dehumidifier turns on and in Status its output says ON. If it was
+turned off a moment ago, it waits for its minimum off time before turning on ([Dehumidifier](que-comprar.en.md#dehumidifier)).
 Put your target back.
 
 ## 7. If it does not work
@@ -93,5 +93,5 @@ Put your target back.
 
 ## Keep reading
 
+- [Control the temperature](recorrido-temperatura.en.md): heater and exhaust fan.
 - [All the walkthroughs](README.en.md#what-do-you-want-to-achieve).
-- [13 · The master's web app](../aprender/13-web-del-master.en.md).

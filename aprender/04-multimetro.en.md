@@ -8,8 +8,8 @@ Before that, [00 · Safety](00-seguridad.en.md). This practice runs on 5 V, neve
 
 Each node's bench (the tests on the table, before installing) is done with the multimeter (the «tester» in the guides):
 
-- **Continuity:** the polarity of the relay module and the Power node's cold start, the door switch and the Irrigation tank floats, before you install them ([PUESTA-EN-MARCHA §1.0b, §1.2 and §1.5b](../docs/PUESTA-EN-MARCHA.en.md), [Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md#nutrient-solution-tank-float-switches)).
-- **Voltage:** the lights' dimming signal (9.7 V or more at 100%, less than 0.3 V when off) and, if you have a CO₂ alarm, its three tests at the valve terminals ([PUESTA-EN-MARCHA §1.7b and §1.8](../docs/PUESTA-EN-MARCHA.en.md)).
+- **Continuity:** the polarity of the relay module and the Power node's cold start, the door switch and the Irrigation tank floats, before you install them ([PUESTA-EN-MARCHA §1.0b, §1.2 and §1.5b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads), [Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md#nutrient-solution-tank-float-switches)).
+- **Voltage:** the lights' dimming signal (9.7 V or more at 100%, less than 0.3 V when off) and, if you have a CO₂ alarm, its three tests at the valve terminals ([PUESTA-EN-MARCHA §1.7b and §1.8](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)).
 - **Resistance:** the 10 kΩ 1% resistors of the rail divider, before you solder them ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#measuring-the-5-v-rail)).
 
 ## Minimum theory
@@ -56,7 +56,7 @@ Continuity and resistance always go **with no voltage in the circuit**: the mult
 
 ## Keep reading
 
-- [PUESTA-EN-MARCHA §1](../docs/PUESTA-EN-MARCHA.en.md): the Power node bench, almost all with the multimeter.
+- [PUESTA-EN-MARCHA §1](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads): the Power node bench, almost all with the multimeter.
 - [Irrigation PINOUT › Floats](../Nodos/Riego/PINOUT.en.md#nutrient-solution-tank-float-switches): test them before you install them.
 - [02 · Voltage, current and common GND](02-tension-corriente-gnd.en.md) and [Tools](../guias/herramientas.en.md).
 - [12 · Diagnose](12-diagnosticar.en.md).

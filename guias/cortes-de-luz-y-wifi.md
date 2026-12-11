@@ -3,8 +3,9 @@
 # ¿Qué pasa si se corta la luz o la WiFi?
 
 Si el master deja de estar disponible, los nodos Canopilot con salidas repiten su actividad reciente como respaldo,
-salvo las luces y el CO₂. Los equipos ajenos quedan como estaban, salvo la bomba y la válvula de riego en un Shelly,
-que se apagan solas al vencer el tiempo que el master les mandó. No hay nada para activar: viene así.
+salvo las luces y el CO₂. Los equipos ajenos quedan como estaban, salvo la bomba y la válvula de riego en un Shelly o
+un Tasmota, que se apagan solas al vencer el tope que el master les mandó con el ON
+([Enchufes WiFi](enchufes-wifi.md#3-qué-pasa-si-se-cae-el-master-o-la-wifi)). No hay nada para activar: viene así.
 
 ## 1. Qué hace cada cosa
 
@@ -43,7 +44,9 @@ Con un Clima andando y el master prendido hace al menos 10 minutos:
   **Power On**. Si tu PC no la tiene (pasa en muchas notebooks), después de un corte que agote la batería el master no
   vuelve hasta que la prendas vos.
 - **No vuelven las tareas con horario.** Mirá si la web del master dice «Sin hora»: si no tiene internet, toma la hora
-  del celu cuando abrís la web. La hora estimada del nodo no reemplaza la del master.
+  del celu cuando abrís la web. La hora estimada del nodo no reemplaza la del master. Sin hora, la luz encendida
+  completa su franja según el tiempo transcurrido y queda apagada hasta recuperar la hora; las reglas por hora y los
+  cambios de fase programados quedan en pausa.
 - **La Cámara no aparece.** Revisá su WiFi; si no tiene conexión, su punto de acceso de rescate permite volver a
   configurarla.
 

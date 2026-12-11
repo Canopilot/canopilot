@@ -14,8 +14,7 @@ Seguridad](../aprender/00-seguridad.md).
   dirección. No es para sumergir ([RS](https://uk.rs-online.com/web/content/discovery/ideas-and-advice/ip-ratings)).
   El IP es el de la caja armada como dice el fabricante: cada agujero que le hacés sin su prensacables lo pierde.
   Seguí las instrucciones de montaje del fabricante de tu caja.
-- **Antes de energizar:** caja cerrada, prensacables, continuidad de tierra, fusible y una prueba con una lámpara
-  común en lugar del deshumidificador ([HARDWARE §6](../docs/HARDWARE.md#6-lo-que-decide-quien-lo-instala-antes-de-energizar)).
+- **Antes de energizar,** lo que mide el electricista: [Qué pedirle al electricista › Qué tiene que medir](que-pedirle-al-electricista.md#4-qué-tiene-que-medir).
 - **El relé corta la fase,** y la tierra va directa a la carga ([PINOUT de Riego › Alimentación](../Nodos/Riego/PINOUT.md#alimentación)).
 
 ## Cables
@@ -25,9 +24,9 @@ Seguridad](../aprender/00-seguridad.md).
   que corre por el cable gotee antes de llegar al prensacables (*drip loop*).
 - **Alivio de tracción:** el tirón lo soporta la caja, no la soldadura ni la bornera
   ([PINOUT de Clima › Materiales](../Nodos/Clima/PINOUT.md#materiales)).
-- **Baja tensión lejos de 220 V.** El DIM, la puerta y los flotantes corren por la sala y llegan a borneras con 220 V
-  al lado: sin pelos sueltos ([PUESTA-EN-MARCHA §1.7](../docs/PUESTA-EN-MARCHA.md)). Si el cable de la puerta pasa al
-  lado de los de 220 V, sumá 100 nF de GPIO35 a GND
+- **Baja tensión lejos de 220 V:** el DIM, la puerta y los flotantes llegan a borneras con 220 V al lado: sin pelos
+  sueltos ([por qué](que-pedirle-al-electricista.md#3-qué-le-mostrás)). Con el devkit, si el cable de la puerta pasa
+  al lado de los de 220 V, sumá 100 nF de GPIO35 a GND
   ([Potencia › La puerta](../Nodos/Potencia/README.md#la-puerta-switch-de-microondas)).
 
 ![La curva del cable antes del prensacables: el agua gotea en lo más bajo](img/curva-cable.svg)
@@ -72,7 +71,7 @@ Barnizá **después** de probar el nodo en el banco, y tapá antes lo que no va.
 - **Aire:** el LED afuera del split, a 1-3 cm de la ventana del receptor, sin tapar las ventilaciones. Ningún cable
   entra al equipo ([Armar el Aire](armar-el-aire.md)).
 - **Riego:** si lleva 220 V, una caja con las dos zonas, como el tablero; el tanque de solución, a pocos metros, porque
-  los flotantes se leen por cable ([Armar el nodo de riego](armar-el-riego.md)).
+  los flotantes se leen por cable ([Armar el Riego](armar-el-riego.md)).
 - **Antena lejos del metal,** y acceso al USB y a BOOT/EN sin desarmar
   ([PINOUT de Clima › Materiales](../Nodos/Clima/PINOUT.md#materiales)).
 - **Etiqueta en cada nodo** con su nombre en Canopilot, la fecha y los puertos ocupados (ídem).

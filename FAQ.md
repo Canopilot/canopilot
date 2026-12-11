@@ -7,7 +7,7 @@ No. Los nodos se graban con un script que ya viene hecho, y todo lo demás se co
 recompilar ([README](README.md), [10 · Grabar](aprender/10-grabar-y-logs.md)).
 
 **¿Y saber electrónica?**
-Tampoco de entrada. [Aprender](aprender/README.md) arranca de cero, en dieciséis lecciones cortas, y te dice cuáles necesitás
+Tampoco de entrada. [Aprender](aprender/README.md) arranca de cero, en lecciones cortas, y te dice cuáles necesitás
 para cada nodo.
 
 **¿Puedo probarlo sin comprar nada?**
@@ -26,15 +26,10 @@ Sí: todo es local, sin nube. Internet se usa sólo para los avisos por Telegram
 El master, el que decide por la sala, es una PC con Windows o una Raspberry Pi siempre prendidas, o un ESP32-S3 (todavía sin probar en placa)
 ([README › Cómo está armado](README.md#cómo-está-armado)).
 
-**¿Qué pasa si se cae el master?**
-Cada nodo propio repite lo que venía haciendo en las últimas 48 horas, y la válvula de CO₂ queda cerrada. Los equipos de
-otras marcas quedan como estaban ([SISTEMA §5.8](docs/SISTEMA.md#58-cuando-falta-el-master)).
-
-**¿Y si se corta la luz?**
-Si vuelve la luz pero no la red, el nodo sigue con la hora estimada, corrida en lo que duró el corte: el riego
-sigue su perfil con esa hora, las luces quedan apagadas hasta que vuelva el master, el CO₂ queda cerrado y el resto
-repite su ciclo promedio hasta sincronizar. Sin ninguna hora guardada, el riego queda apagado
-([SISTEMA §5.8](docs/SISTEMA.md#58-cuando-falta-el-master)).
+**¿Qué pasa si se cae el master o se corta la luz?**
+Cada nodo propio repite lo que venía haciendo en las últimas 48 horas, salvo las luces y el CO₂; los equipos de otras
+marcas quedan como estaban. Qué hace cada nodo, también si vuelve la luz sin red, en
+[¿Qué pasa si se corta la luz o la WiFi?](guias/cortes-de-luz-y-wifi.md#1-qué-hace-cada-cosa).
 
 **¿Me avisa si algo falla?**
 Sí, por Telegram: un equipo sin señal, un sensor sin lectura y lo que armes con reglas

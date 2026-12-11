@@ -2,14 +2,14 @@
 
 # What to ask the electrician for
 
-If you have never wired 220 V, a licensed electrician does that part of the Power node and the Irrigation node ([Building the control panel](armar-el-tablero.en.md), [Assembling the irrigation node](armar-el-riego.en.md)). This guide says what to ask for, what to show them, and what they must measure. Who can sign off, and under which license, depends on your municipality or province.
+If you have never wired 220 V, a licensed electrician does that part of the Power node and the Irrigation node ([Building the control panel](armar-el-tablero.en.md), [Assembling the Irrigation node](armar-el-riego.en.md)). This guide says what to ask for, what to show them, and what they must measure. Who can sign off, and under which license, depends on your municipality or province. If you are only adding a humidifier or a fan, you do not need an electrician: it goes on a WiFi plug ([WiFi plugs](enchufes-wifi.en.md)).
 
 **Before that:** [00 · Safety](../aprender/00-seguridad.en.md). The practice in that lesson already leaves the room's circuit breaker labeled and the residual-current device tested.
 
 ## 1. Before you call them
 
-- **Low voltage, assembled and tested.** The Power node passes its bench test with no loads: with the WROOM devkit, the ESP32, the relay modules and the low-voltage board ([Building the control panel](armar-el-tablero.en.md), stages 1 to 5); with a Waveshare board, its bench in [Building the control panel §5](armar-el-tablero.en.md#5-with-a-waveshare-board). The irrigation node, [Assembling the irrigation node](armar-el-riego.en.md), stages 1 to 3. The electrician connects 220 V to something that already works.
-- **What you don't ask for:** adding it in Devices, the DIM, the light leak rules and the check before the gas cylinder ([Building the control panel, stage 6](armar-el-tablero.en.md#stage-6--220-v-last-with-the-breakers-down)), nor adding the irrigation node and its first watering (irrigation stage 5). You do those.
+- **Low voltage, assembled and tested.** The Power node passes its bench test with no loads, stages 1 to 3 of [Building the control panel](armar-el-tablero.en.md#3-build-stages): with a Waveshare board, the bench in its §5; with the WROOM devkit, the one in its §6, with adding it and the maximum load from §6.4. The irrigation node, [Assembling the Irrigation node](armar-el-riego.en.md), stages 1 to 3. The electrician connects 220 V to something that already works.
+- **What you don't ask for:** adding it in Devices, the DIM, the light leak rules and the check before the gas cylinder ([Building the control panel, stage 4](armar-el-tablero.en.md#stage-4--220-v-last-with-the-breakers-down)), nor adding the irrigation node and its first watering (irrigation stage 5). You do those.
 - **A list of the loads.** For each one: the channel, the name it has in **Devices**, the contact (NO, normally open, marked NO on the board; or NC), whether it is 220 V or DC, and the power on its label. For example, «CH6 · Salida 6 · dehumidifier · NO · 220 V · 500 W».
 
 ## 2. What you ask for
@@ -19,14 +19,14 @@ If you have never wired 220 V, a licensed electrician does that part of the Powe
 - **A circuit for the room,** coming from the house's electrical panel, with its circuit breaker and a 30 mA residual-current device ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)). The cable and the breaker must handle everything together: with the DIM open, the lamps run at 100 %. Add up the current on your lamps' labels (in the reference installation, about 18 A for the 4), plus the dehumidifier and the air conditioner (HARDWARE §5).
 - **Earth wired to each load,** and to every metal part of the boxes.
 
-**In the Power node's box** ([Building the control panel, stage 6](armar-el-tablero.en.md#stage-6--220-v-last-with-the-breakers-down)):
+**In the Power node's box** ([Building the control panel, stage 4](armar-el-tablero.en.md#stage-4--220-v-last-with-the-breakers-down)):
 
 - the breakers, the input from the central supply (with a Waveshare board, also its 12 or 24 V supply's input), and the earth;
 - each load on its relay: **the relay cuts the live wire**, with a fuse before it ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite));
 - a device that comes with a plug, with one socket per output or with the plug cut off, as they prefer ([Building the control panel › 220 V side](armar-el-tablero.en.md#220-v-side));
 - the box closed, with cable glands ([Mounting in a humid room](montaje-sala-humeda.en.md)).
 
-**In the irrigation box** ([Assembling the irrigation node, stage 4](armar-el-riego.en.md#stage-4--the-loads-last-with-the-breakers-off)):
+**In the irrigation box** ([Assembling the Irrigation node, stage 4](armar-el-riego.en.md#stage-4--the-loads-last-with-the-breakers-off)):
 
 - for each load, the live wire (or the +, if DC) to the COM of its relay, with the fuse before it, and the NO to the load;
 - the neutral (or −) and the earth, straight to the load. If DC, the diode in parallel, with the band on the + side ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
@@ -57,22 +57,22 @@ If you have never wired 220 V, a licensed electrician does that part of the Powe
 |---|---|---|---|
 | That the right circuit breaker is off | before touching anything | no voltage, measured with the multimeter on AC, checked before and after on a live socket | [00 · Safety](../aprender/00-seguridad.en.md) |
 | Where the live wire is | before wiring each load | the live wire goes to the relay's COM | [HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite) |
-| Earth continuity | with everything off | continuity to each load and to each metal part | [Building the control panel, stage 6](armar-el-tablero.en.md#stage-6--220-v-last-with-the-breakers-down); also required by [Res. SRT 900/2015](https://argentina.gob.ar/sites/default/files/res_srt_900_15-guia-practica_0.pdf), which is for workplaces |
+| Earth continuity | with everything off | continuity to each load and to each metal part | [Building the control panel, stage 4](armar-el-tablero.en.md#stage-4--220-v-last-with-the-breakers-down); also required by [Res. SRT 900/2015](https://argentina.gob.ar/sites/default/files/res_srt_900_15-guia-practica_0.pdf), which is for workplaces |
 | The house's earthing value | once | the value the regulation asks for (AEA 90364); write it in the report | [Res. SRT 900/2015](https://argentina.gob.ar/sites/default/files/res_srt_900_15-guia-practica_0.pdf) |
 | Insulation of the new circuit | before energizing | the value the regulation asks for (AEA 90364, part 6); write it in the report | [AEA 90364, part 6](https://editores-srl.com.ar/sites/default/files/aea_20240923_todo_sobre_instalaciones_electricas_todo_sobre_aea_90364.pdf) |
 | The residual-current device | when energizing | it trips with its test button; if it has a meter, write down the trip | [00 · Safety](../aprender/00-seguridad.en.md) |
 | A common lamp in place of the dehumidifier | before connecting the dehumidifier | it switches on and off with its channel | [HARDWARE §6](../docs/HARDWARE.en.md#6-what-the-installer-decides-before-powering-up) |
 | The central supply | when energizing | 5.1-5.2 V at its terminals; if not, adjust it | [HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply) |
 
-Then, each step of [PUESTA §1.7](../docs/PUESTA-EN-MARCHA.en.md) with the loads connected, one by one, checking that each gives what it marks as «Bien» (good).
+Then, each step of [PUESTA §1.7](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads) with the loads connected, one by one, checking that each gives what it marks as «Bien» (good).
 
 ## 5. Control photos
 
-The photos from stage 6 of [Building the control panel](armar-el-tablero.en.md#4-check-photos) and from stage 4 of [Assembling the irrigation node](armar-el-riego.en.md#4-control-photos): each terminal block labeled, CH8 on NC, the alarm contact, if there is one, in series with CH7, the breakers with their rating visible, the earth, the cable glands, and the closed box. Add a photo of the signed report.
+The photos from stage 4 of [Building the control panel](armar-el-tablero.en.md#4-check-photos) and from stage 4 of [Assembling the Irrigation node](armar-el-riego.en.md#4-control-photos): each terminal block labeled, CH8 on NC, the alarm contact, if there is one, in series with CH7, the breakers with their rating visible, the earth, the cable glands, and the closed box. Add a photo of the signed report.
 
 ## Keep reading
 
-- [Building the control panel](armar-el-tablero.en.md) and [Assembling the irrigation node](armar-el-riego.en.md).
+- [Building the control panel](armar-el-tablero.en.md) and [Assembling the Irrigation node](armar-el-riego.en.md).
 - [The independent CO₂ alarm](alarma-co2.en.md).
-- [PUESTA-EN-MARCHA §1.7 and §1.8](../docs/PUESTA-EN-MARCHA.en.md): the loads and the gas cylinder.
+- [PUESTA-EN-MARCHA §1.7 and §1.8](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads): the loads and the gas cylinder.
 - [All guides](README.en.md).

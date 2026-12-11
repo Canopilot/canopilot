@@ -1,6 +1,6 @@
 **Español** · [English](armar-el-riego.en.md)
 
-# Armar el nodo de riego
+# Armar el Riego
 
 El nodo de riego maneja, con un módulo de relés de 4 u 8 canales:
 
@@ -13,8 +13,8 @@ WiFi. **Todo es opcional:** cableá sólo lo que uses. Lo mínimo es la bomba; c
 
 El desagote lo resolvés vos: desagüe directo o tu bomba, aparte del sistema.
 
-Bomba o válvulas pueden ser de 220 V. Esa parte va al final, con las térmicas bajas, y si nunca cableaste
-220 V la hace un electricista matriculado.
+Bomba o válvulas pueden ser de 220 V: esa parte va al final, con las térmicas bajas
+([etapa 4](#etapa-4--las-cargas-al-final-con-las-térmicas-bajas)).
 
 **Antes de empezar:** [00 · Seguridad](../aprender/00-seguridad.md), [04 · Multímetro](../aprender/04-multimetro.md),
 [06 · GPIO y pull-ups](../aprender/06-gpio-pull-ups.md) y [07 · Relés](../aprender/07-reles.md).
@@ -39,7 +39,7 @@ herramientas, en [Herramientas](herramientas.md).
 ### Hidráulica
 
 El nodo prende la bomba y abre las válvulas; el resto del agua es de tu instalación. Se arma antes de las cargas y se
-prueba con agua en la etapa 5.
+prueba con agua en el primer riego ([Regar › 6](recorrido-riego.md#6-comprobar-que-anda)).
 
 - **Tanque y bomba:** la toma de la bomba, siempre bajo el agua: una bomba que aspira aire trabaja en seco, y para eso
   está CORTE, 3-5 cm arriba de la toma (etapa 2). La bomba no arranca contra todas las válvulas cerradas: espera
@@ -66,17 +66,12 @@ prueba con agua en la etapa 5.
 
 ## 3. Etapas de armado
 
-Cada etapa termina con una prueba que se mide. **Si no da, no pasás a la siguiente.** Hasta la etapa 3, sin cargas
-conectadas y sin 220 V: el devkit por USB, o con una fuente de 5 V aparte que dé las bobinas, con GND común. USB y
-fuente nunca a la vez ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
-
-**Banco y definitivo:** en la mesa, todo con Dupont sobre la protoboard, por USB. Para la caja, soldado en placa
-perforada (la fuente entra por una bornera de tornillo soldada) o en un shield de borneras. Pasalo pin por pin, de a
-uno, con el esquema al lado, y repetí la prueba de la etapa
-([14 · Unir cables › Del banco a la caja](../aprender/14-unir-cables.md#del-banco-a-la-caja)).
-
-**Si una prueba no da:** apagá y desenchufá, revisá la polaridad y cada cable contra el PINOUT, probá otro cable USB
-y, si sigue sin dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../CONTRIBUTING.md)).
+Cada etapa termina con una prueba que se mide. **Si no da, no pasás a la siguiente**
+([qué hacer](../aprender/14-unir-cables.md#si-una-prueba-no-da)). Primero en la mesa, con Dupont sobre la protoboard;
+para la caja, en placa perforada o en un shield de borneras
+([14 · Unir cables › Del banco a la caja](../aprender/14-unir-cables.md#del-banco-a-la-caja)). Hasta la etapa 3, sin
+cargas conectadas y sin 220 V: el devkit por USB, o con una fuente de 5 V aparte que dé las bobinas, con GND común. USB
+y fuente nunca a la vez ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
 
 ### Etapa 1 · El módulo de relés y el grabado
 
@@ -87,14 +82,12 @@ y, si sigue sin dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../
   - VCC a 3V3, JD-VCC a +5 V y GND a GND;
   - el capacitor de 1000 µF entre VIN y GND, respetando la polaridad.
 - **Prueba:**
-  1. Antes de grabar, [PUESTA §1.0b](../docs/PUESTA-EN-MARCHA.md) en el módulo: anotá si dispara en bajo o en alto.
+  1. Antes de grabar, [PUESTA §1.0b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas) en el módulo: anotá si dispara en bajo o en alto.
      **Si dispara en alto,** el grabado del navegador no sirve: cambiá `reles_invertidos` a `"false"` (línea 38 de
      `Nodos/Riego/riego.yaml`) y grabá con ESPHome
      ([Instalar › Sin navegador](instalar.md#sin-navegador-grabar-con-esphome)). En bajo, lo común, seguí con el paso 2.
-  2. Grabar: en [canopilot.com](https://canopilot.com), tarjeta del Riego, **Grabar**. Elegí tu placa, enchufala por
-     USB, tocá **Conectar**, elegí su puerto e **Install**; al final le pasás la WiFi
-     ([Instalar › 3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)). Comprobá: en **Más → Equipos** aparece
-     **Riego 1** (el segundo, **Riego 2**) como **Nuevo**, y su tarjeta muestra la IP.
+  2. Grabá el Riego ([Instalar › 3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)). Comprobá: en
+     **Más → Equipos** aparece **Riego 1** (el segundo, **Riego 2**) como **Nuevo**, y su tarjeta muestra la IP.
   3. Desde la web del nodo, `http://<IP>/`, cada canal que uses hace clic al prender **y al apagar**
      ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)). Con el nodo apagado y durante un
      reinicio, ningún relé queda prendido.
@@ -109,7 +102,7 @@ y, si sigue sin dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../
   - BAJO a GPIO27 y CORTE a GPIO32 (C3: GPIO10 y GPIO20); el otro cable de cada flotante, a GND;
   - en la web del master, **Más → Equipos** › el equipo de riego › **Editar equipo** › **Avanzado**, tildá «Flotantes instalados» y Guardar. Queda
     guardado en el nodo.
-- **Prueba** ([PUESTA §2](../docs/PUESTA-EN-MARCHA.md), fila «Riego (tanque de solución)»):
+- **Prueba** ([PUESTA §2](../docs/PUESTA-EN-MARCHA.md#2-grabar-los-otros-nodos), fila «Riego (tanque de solución)»):
   - mojando y secando cada uno, el sensor en Equipos y el log del nodo siguen el cambio;
   - con CORTE seco la bomba no arranca, y el log dice «bomba: trabada por tanque de solución vacío» una sola vez;
   - con BAJO seco se prende «Tanque de riego bajo» y el riego anda;
@@ -117,9 +110,8 @@ y, si sigue sin dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../
 
 ### Etapa 3 · La fuente central
 
-- **Qué se hace:** desenchufar el USB. Un cable de 1 mm² por polo desde la fuente hasta la bornera del nodo, que va a
-  VIN (+5 V) y GND, y JD-VCC de esos mismos 5 V
-  ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
+- **Qué se hace:** desenchufar el USB. Un cable desde la fuente hasta la bornera del nodo, que va a VIN (+5 V) y GND,
+  y JD-VCC de esos mismos 5 V ([qué cable y qué fuente](que-comprar.md#fuentes)).
 - **Prueba:** con el WiFi activo y todos los relés que uses prendidos, medí entre VIN y GND **en el nodo**. Con la
   fuente en 5,1-5,2 V tiene que dar 4,8 V o más (el criterio de [Armar el tablero](armar-el-tablero.md)).
 
@@ -143,16 +135,6 @@ Si nunca cableaste 220 V, esta etapa la hace un electricista matriculado
 
 **Prueba:** cada salida prende la carga que dice su nombre, y al apagarla la carga se detiene y la válvula cierra.
 
-### Etapa 5 · Alta en Canopilot y el primer riego
-
-- **Qué se hace:** en **Más → Equipos**, Bomba con rol **Bomba** y cada zona cableada con su rol, de **Zona 1** a **Zona 6** (en el C3, hasta **Zona 2**).
-  Las tres señales que salen de los dos flotantes («Tanque de riego bajo», «Riego trabado por tanque vacío» y «Flotantes incoherentes»), con rol **Falla**
-  ([PUESTA §3](../docs/PUESTA-EN-MARCHA.md)). En la misma tarjeta, **Editar equipo** › **Avanzado**, poné «Zona max abierta» más largo
-  que el riego más largo que vayas a dar (para la prueba de 1 minuto, 120 s) y **Guardar**: en 0, que es el valor de
-  fábrica, ninguna zona abre ([README › Protecciones](../Nodos/Riego/README.md#protecciones-valores-de-fábrica)).
-- **Prueba:** con agua en el tanque, **Más → Operar → Riego**: elegí una zona, 1 minuto, y tocá **Regar**. Riega la
-  zona correcta, se ve la secuencia y para sola ([PUESTA §4](../docs/PUESTA-EN-MARCHA.md)).
-
 ## 4. Fotos de control
 
 Una carpeta por nodo, con las fotos nombradas por etapa (por ejemplo `E2-flotantes.jpg`).
@@ -166,8 +148,7 @@ Una carpeta por nodo, con las fotos nombradas por etapa (por ejemplo `E2-flotant
 
 ## Seguí en
 
-- [PINOUT del nodo de riego](../Nodos/Riego/PINOUT.md) y su [README](../Nodos/Riego/README.md).
-- [PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.md): §2, §3 y §4.
+- [¿Cómo riego una zona?](recorrido-riego.md): el alta en el master, el cebado y el primer riego.
 - [Dónde va cada sensor](donde-va-cada-sensor.md#riego).
 - [Montaje en una sala húmeda](montaje-sala-humeda.md).
 - [Todas las guías](README.md).

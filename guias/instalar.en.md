@@ -42,7 +42,7 @@ something you can see.
   shield blinking on the taskbar. At the end it shows the web address, ending in `:8080/cp/`: write it down. The
   details: [master README](../recipes/master/README.en.md#install-it-or-update-it).
 - Open that address on your phone, connected to the same Wi-Fi. User `admin`, password `canopilot`: change it as soon
-  as you're in.
+  as you're in ([Building the master › Stage C](armar-el-master.en.md#stage-c--settings-and-backup)).
 - **If the black window ends in an error**, it says what happened: [this PC already has a master](mantener-el-master.en.md#the-installer-says-this-pc-already-has-a-master)
   or [port 8080 is taken](mantener-el-master.en.md#the-installer-says-port-8080-is-taken). Later on, to update it, move it
   to another PC, remove it or if you forgot the password: [Maintaining the master](mantener-el-master.en.md).
@@ -67,10 +67,8 @@ something you can see.
      falls inside, use another number.
      **The web address changes:** it is now `http://<the IPv4 with the 200>:8080/cp/`. Write it down in place of the old
      one and use that one on your phone.
-- **Have the PC turn on by itself when power comes back** (recommended): as it starts, press F2, F10 or Del several
-  times (depending on the brand) to enter the BIOS, and set «Restore on AC power loss» to **Power On**; the name
-  changes from brand to brand. If it doesn't have it (many laptops don't), after an outage that drains the battery
-  the master doesn't come back until you turn it on yourself.
+- **Have the PC turn on by itself when power comes back** (recommended): in the BIOS, «Restore on AC power loss» to
+  **Power On** ([how to get in and what happens if it is missing](cortes-de-luz-y-wifi.en.md#3-if-it-does-not-work)).
 - **Keep Windows from waiting:** if the power goes out twice in a row while Windows is starting, «Automatic Repair»
   shows up and waits for someone to press Enter: the master doesn't come back. To avoid it: Start → type
   `powershell` → right-click → **Run as administrator**, paste these two lines and restart once:
@@ -125,15 +123,11 @@ something you can see.
   (not the guest one). If it still doesn't show up: **Add device**, with the ESPHome type (it comes selected), the
   board's IP (it is in the router's list of connected devices) and a name, and tap **Add**.
 - **Check:** temperature and humidity show up in **Status**.
-- **Salt test** (recommended; you don't need it to start): it takes 8 to 12 hours. Leave the sensor in a jar with an
-  airtight lid, next to fine salt with a few drops of water (a paste, not a puddle), without touching it. At the end
-  it should read 75.3 %. The difference goes in **More → Devices**, the Climate sensor's card › **Edit device**, humidity
-  **Correction**, and it is 75.3 minus what it reads: if it reads 78.6 %, enter −3.3
-  ([the details](../Nodos/Clima/README.en.md#calibrating-humidity-the-salt-test)).
-- **Telegram alerts:** in **More → System → Settings → Alerts** paste the bot token @BotFather gives you, send the bot a message, tap
-  **Find the chat** and a test alert arrives ([13 · The master's web app](../aprender/13-web-del-master.en.md)).
-- **Download a backup:** **More → System → Settings → Backup**, **Download backup**. It has your passwords: keep it
-  private. How to load it again: [Restore a backup](mantener-el-master.en.md#restore-a-backup).
+- **Salt test** (recommended; you don't need it to start): it corrects the sensor's humidity in 8 to 12 hours
+  ([Building the Climate sensor node › Stage 7](armar-el-clima.en.md#stage-7--onboarding-in-canopilot)).
+- **Telegram alerts:** [How do I see the temperature and humidity, and get alerts? §5](recorrido-clima-y-avisos.en.md#5-set-it-up-on-the-master).
+- **Download a backup:** **More → System → Settings → Backup**, **Download backup**
+  ([what it carries and how to restore it](mantener-el-master.en.md#download-a-backup)).
 
 With this your room is already measured, with charts and alerts.
 
@@ -148,6 +142,8 @@ With this your room is already measured, with charts and alerts.
 - **The rest, one thing at a time:** temperature, irrigation, lights and camera, each with its path in
   [What do you want to achieve?](README.en.md#what-do-you-want-to-achieve). In the simulator you see the web app
   before buying; rules and the camera are tested on the real master.
+- **What you already have on a WiFi plug** (Shelly or Tasmota): what to plug into it and what not, in
+  [WiFi plugs](enchufes-wifi.en.md).
 - **CO₂: the independent alarm is recommended:** it is the only thing that cuts the valve if the software fails or
   the relay sticks. Without an alarm, CH7 goes straight to the valve; with one, it goes in series and is tested before
   connecting the cylinder ([The CO₂ alarm](alarma-co2.en.md), [How do I add CO₂?](recorrido-co2.en.md)).
@@ -156,11 +152,8 @@ With this your room is already measured, with charts and alerts.
 
 - What worked on the bench with Dupont wires gets soldered, or goes on a screw-terminal shield, or on Wago-type
   connectors ([14 · Joining wires](../aprender/14-unir-cables.en.md)).
-- **Power:** run 5 V and GND to each node's 5V/VIN pin from a 5 V supply, with wire of at least 0.5 mm² per pole up
-  to 10 m (1 mm² for the irrigation node). At each node, a 1000 µF capacitor between 5V/VIN and GND. The Power node
-  carries its supply inside its box. Farther than that, a 12 V supply and one buck per node, **adjusted with the
-  tester before connecting the node** ([What to buy](que-comprar.en.md#central-5-v-power-supply)). **Never the supply
-  and the USB at the same time.**
+- **Power:** 5 V to each node's 5V/VIN pin, with the wire, the capacitor and the supply listed in
+  [What to buy › Power supplies](que-comprar.en.md#power-supplies). **Never the supply and the USB at the same time.**
 - Where each thing goes and how to protect it from humidity: [Where each sensor goes](donde-va-cada-sensor.en.md) and
   [Mounting in a humid room](montaje-sala-humeda.en.md).
 - Print the [Commissioning checklist](checklist-puesta-en-marcha.en.md) and tick, in order, the sheets that apply to
@@ -183,12 +176,9 @@ You need it for the Camera, for the ESP32-S3 master or to change a recipe. It is
    .venv\Scripts\python -m pip install -r requirements.txt
    ```
 
-4. Copy `recipes\secrets.example.yaml` as `recipes\secrets.yaml` and fill in the 2.4 GHz Wi-Fi, the two passwords
-   (8 characters or more) and the master's IP. With example values it won't flash.
-5. Find the board's port: in PowerShell, with the board unplugged, type
-   `[System.IO.Ports.SerialPort]::GetPortNames()`; plug it in and type it again: the one that shows up extra is the
-   board's (it is also in Device Manager, under **Ports (COM & LPT)**). Flash with the script, replacing `COMn` with
-   that port:
+4. Fill in `recipes\secrets.yaml` and find the board's port, as
+   [10 · Flashing and reading logs](../aprender/10-grabar-y-logs.en.md#secretsyaml-and-port) explains.
+5. Flash with the script, replacing `COMn` with that port:
 
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File tools\flash.ps1 Nodos\Camara\camara.yaml COMn
@@ -200,14 +190,11 @@ You need it for the Camera, for the ESP32-S3 master or to change a recipe. It is
    flash again. The ESP32-S3 master:
    [master README › How to flash](../recipes/master/README.en.md#how-to-flash).
 
-**The binaries built here carry your Wi-Fi:** don't share them. More detail:
-[10 · Flashing and reading logs](../aprender/10-grabar-y-logs.en.md).
+**The binaries built here carry your Wi-Fi:** don't share them.
 
 ## Next
 
-- [Building the master](armar-el-master.en.md): the three master options, stage by stage.
-- [Maintaining the master](mantener-el-master.en.md): forgotten password, update, move, uninstall and restore.
-- [Building the Climate sensor node](armar-el-clima.en.md): from the devkit to the tube in the room.
+- [Using the master, screen by screen](usar-el-master.en.md): every screen of the web app.
 - [PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.en.md): the full installation, step by step.
 - [Glossary](../aprender/glosario.en.md): every technical word, in one line.
 - [All the guides](README.en.md).

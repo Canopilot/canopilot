@@ -23,8 +23,9 @@ Where it says **Settings → Alerts** it means **More → System → Settings �
 - **What it watches:** under the list, the lines «Watching: …», «No reading: …» and «Not evaluated: …» say which alerts
   are looking at something, which have nothing to read from and which are configured but cannot be evaluated (with the
   reason). In Settings → Alerts, «Off: …» is added.
-- **Repetition:** the same alert does not go out again before the **Repeat the same alert every** time has passed
-  (10 min if it is 0, which means «once while it stays active»).
+- **Repetition:** with **Repeat the same alert every** at 0, an alert goes out once while it stays active; with a
+  value, it repeats every that many minutes with «⚠️ Sigue:». If it closes and comes back, it does not go out again
+  before that time (with 0, 10 min).
 - **A device you unplug on purpose:** in More → Devices, on its card, **Pause alerts** (**1 h**, **8 h**, **24 h** or
   **Until re-enabled**) silences the alerts of that device and its sensors; **Re-enable** brings them back. A pause
   by hours needs the master to have the time.
@@ -62,7 +63,7 @@ Where it says **Settings → Alerts** it means **More → System → Settings �
 | `Low temperature: 17 °C in Clima 1 (alerts below 18 °C)`. Closes with `Temperature back to normal` | The same, downwards. | Low temperature, alert below (°C): 0 to 50, 0 turns it off, lower than the high one |
 | `Temperature above target: 29 °C in Temperatura (target 25 °C) for 15 min`; also `Temperature below target`, `Humidity above target` and `Dry air relative to target`. They close with `Deviation from target resolved in …` | The reading moved away from the climate's target by more than the margin and did not come back within the sustained time. It only alerts: it changes no output. See whether that climate's device turns on, and its capacity. | Temperature deviation (°C), Humidity deviation (RH points), Sustained deviation, alert after (min); 0 turns that threshold off |
 | `High humidity: 88 % (limit 85 %)`. Closes with `Humidity back to normal` | The main humidity (the first humidity climate's) stayed above the limit, whatever the target is. It closes 2 points inside. | High humidity (% RH): 50 to 100, 0 turns it off; the time is that of Sustained deviation |
-| `Clima 1 and Clima 2 disagree: 0.8 °C and 6 % RH difference` | Two sensors that measure the same air read differently: one is badly placed, wet or damaged. Compare with another thermometer and check [where each sensor goes](donde-va-cada-sensor.en.md). It does not change which one rules. | Main and backup: temperature difference (0.1 to 5 °C), humidity difference (0.5 to 30 %) and alert after (1 to 240 min); in Control → Climate, the virtual sensor with «They measure the same air: warn if they disagree» |
+| `Clima 1 and Clima 2 disagree: 0.8 °C and 6 % RH difference` | Two sensors that measure the same air read differently: one is badly placed, wet or damaged. Compare with another thermometer and check [where each sensor goes](donde-va-cada-sensor.en.md). It does not change which one rules. | Main and backup: temperature difference (0.1 to 5 °C), humidity difference (0.5 to 30 %) and alert after (1 to 240 min); in More → Devices, the virtual sensor with «They measure the same air: warn if they disagree» |
 | `Controller Humedad has no valid reading: its outputs were turned off`. Closes with `Controlador Humedad: volvió el dato, retoma el control` | The climate lost its reading and turned its outputs off (a cut shorter than 1 min does not touch them; the CO₂ one turns them off at once). Look for the sensor-without-reading or device-without-signal alert. In Control → Climate it says «No sensor reading: not regulating». | Maximum age of a signal (s): 60 to 600 |
 | `Out-of-range reading discarded: clima1/sht3x_44/rh = -2.000000`. Closes with `Reading back in the valid range: …` | The sensor sent an impossible value (for example a negative humidity) and the master ignored it. Check the sensor's cable and power. | No setting |
 
@@ -110,7 +111,7 @@ Where it says **Settings → Alerts** it means **More → System → Settings �
 | `The irrigation run marker could not be saved; the run will not start.` | The master could not save the mark that this run started, and does not start it so as not to irrigate twice. You can irrigate by hand from Irrigation → Today. | No setting |
 | `El riego perdió su límite: Riego reporta 0 s y el máximo pedido era 120 s` | The irrigation node reports 0 s of maximum time with the valve open and you had asked for more. When the node connects again, the master sends it again; it closes with `El riego recuperó su límite`. | No setting |
 | `Interrupted by restart`, on the Irrigation screen, with the zone and the last confirmed stage | The master restarted during an irrigation and does not resume it by itself. Check the zone's state and irrigate again. | No setting |
-| `Tanque de riego bajo`, `Riego trabado por tanque vacío` or `Flotantes incoherentes` | The solution tank's floats report it, after 60 s. Refill the tank or check the floats ([Irrigating a zone](recorrido-riego.en.md)). They close with `…: normal de nuevo`. | No setting; each sensor's **Fault** role, in More → Devices |
+| `Tanque de riego bajo`, `Riego trabado por tanque vacío` or `Flotantes incoherentes` | The solution tank's floats report it, after 60 s. Refill the tank or check the floats ([Irrigating a zone](recorrido-riego.en.md)). They close with `…: normal de nuevo`. | No setting; each sensor's **Fault** Function, in More → Devices |
 
 ## 7. Devices and network
 
@@ -125,7 +126,7 @@ Where it says **Settings → Alerts** it means **More → System → Settings �
 | `Deshumidificador has been in manual mode for over 12 h` | An output was left on or off by hand. Tap **AUTO** in Status. | No setting |
 | `Yesterday the dehumidifier was on 94 % of the time: check the device (it may be undersized, have a full tank, a fault or be switched off)` | It goes out once, at the start of the day. Check the tank and that the device is enough. It applies to dehumidifier, humidifier, extractor and heater. | Device on almost all day, alert from (% of the day): 50 to 100, 0 turns it off |
 | `Door open for 15 min`. Closes with `Door closed` | The door has been open longer than the time. | Door open, alert after (min): 0 to 240, 0 turns it off |
-| The sensor's name, for example `Tanque de riego bajo` | A sensor with the **Fault** role triggered and stayed that way for 60 s. It closes with `…: normal de nuevo`. | The role, in More → Devices |
+| The sensor's name, for example `Tanque de riego bajo` | A sensor with the **Fault** Function triggered and stayed that way for 60 s. It closes with `…: normal de nuevo`. | The Function, in More → Devices |
 | `The master started at 14:32; last record yesterday at 23:10` | The master restarted. It only informs and stays in the history. | No setting |
 
 ## 8. Air
@@ -140,13 +141,11 @@ writes them in Spanish.
 | `El aire está enfriando pero no le da la potencia`, `El aire no está enfriando: revisá que reciba la señal (prendido, en Frío, LED)` or `El aire no logra bajar la temperatura. Puede que no reciba la señal (…) o que no le dé la potencia` | In Dynamic, the canopy did not drop in about 90 min even though the master lowered the setpoint (or it is already at the floor). The first says the equipment cools but is not enough; the second, that it is not cooling; the third is when it cannot be known (without the grille probe, or with an in-between difference). | No setting |
 | `Sin dato del canopy: el aire quedó en 24 °C`, or `…el nodo no informó la consigna` | There is no canopy temperature and the air conditioner stays at the last setpoint. Check the sensors. | Air conditioner → Control settings → Canopy sensors |
 | `El aire no obedece: el equipo perdió el protocolo «…» (pasa si se corta la luz poco después de configurarlo). Abrí Aire, tocá «Cambiar protocolo» y repetí la prueba.`, or `…tiene otro protocolo o tipo que el confirmado…` | After 2 min, the master sees that the node does not have the protocol you confirmed. On the Air conditioner page, **Change protocol**, choose it again and repeat the test. | No setting |
-| `Hay 2 salidas con rol Aire y el master maneja una sola («…»). Quedan sin control: «…». Sacales el rol Aire en Equipos.` | More than one device has the Air role; the master drives one. Take the role off the others in More → Devices. | No setting |
+| `Hay 2 salidas con rol Aire y el master maneja una sola («…»). Quedan sin control: «…». Sacales el rol Aire en Equipos.` | More than one device has the Air Function; the master drives one. Take that Function off the others in More → Devices. | No setting |
 | `Lectura del canopy apartada de los demás puntos: Clima 3` | With three or more canopy sensors, one reads very differently from the others and is left out of the average. Check that sensor. | Air conditioner → Control settings → Canopy sensors |
 
-On the Air conditioner page, under «Now», these texts that explain themselves also appear: «Forced off…»,
-«Air conditioner control is off.», «The protocol needs confirmation. Complete the setup assistant.», «The node is
-searching for the protocol…», «There is no air conditioner to drive…» and «The air conditioner is not answering…» (the
-master cannot reach its node: it sends nothing until it comes back).
+The texts on the Air conditioner page, under «Now», are in
+[How do I control the air conditioner in my room? §8](recorrido-aire.en.md#8-if-it-does-not-work).
 
 ## 9. Configuration
 

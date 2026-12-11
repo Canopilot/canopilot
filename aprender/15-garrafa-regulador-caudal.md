@@ -8,7 +8,7 @@ reemplaza a la alarma, que es recomendada: es lo único que corta la válvula si
 ## Para qué te sirve en Canopilot
 
 - **Antes de abrir la garrafa, la puesta en marcha pide dos números:** el caudal, que indica el caudalímetro del
-  regulador, y el tope por hora, elegido con ese caudal ([PUESTA §1.8](../docs/PUESTA-EN-MARCHA.md),
+  regulador, y el tope por hora, elegido con ese caudal ([PUESTA §1.8](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas),
   [HARDWARE §6](../docs/HARDWARE.md#6-lo-que-decide-quien-lo-instala-antes-de-energizar)).
 - **El tope por hora** («CO2 tope por hora», 120 s de fábrica) es cuánto puede estar abierta la válvula en cualquier
   hora, aunque el sensor lea de menos ([SISTEMA §5.8](../docs/SISTEMA.md#58-cuando-falta-el-master)).
@@ -65,7 +65,7 @@ sobrevive al reinicio, igual que lo que ya se abrió en la última hora.
 ## Práctica: leer el caudal y calcular tu tope
 
 **Necesitás:** el regulador con su caudalímetro, un metro, papel y la calculadora del celular. Para el último paso,
-la garrafa, cuando la conectes: después de cumplir [PUESTA §1.8](../docs/PUESTA-EN-MARCHA.md).
+la garrafa, cuando la conectes: después de cumplir [PUESTA §1.8](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas).
 
 **Hacés:**
 
@@ -96,7 +96,7 @@ la garrafa, cuando la conectes: después de cumplir [PUESTA §1.8](../docs/PUEST
 
 ## Seguí en
 
-- [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md): los tres requisitos antes de conectar la garrafa.
+- [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas): los tres requisitos antes de conectar la garrafa.
 - [La alarma de CO₂ independiente](../guias/alarma-co2.md).
 - [SISTEMA §5.4](../docs/SISTEMA.md): el pulso, la espera de mezcla y el guardián.
 - [Armar el Clima](../guias/armar-el-clima.md).

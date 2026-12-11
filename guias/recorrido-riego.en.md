@@ -51,10 +51,10 @@ In the [site simulator](../web/index.html):
 
 ## 4. Build it
 
-- The node: [Assembling the irrigation node](armar-el-riego.en.md). The 220 V side: [What to ask the electrician](que-pedirle-al-electricista.en.md).
-- Flash the node from canopilot.com, like the Climate sensor ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser));
-  without a browser, [with ESPHome](instalar.en.md#no-browser-flashing-with-esphome). Try it on the bench with Dupont
-  cables; for the room, solder, or use a screw-terminal shield or Wago type connectors ([Installing Canopilot §6](instalar.en.md#6-take-it-to-the-room)).
+- The node: [Assembling the Irrigation node](armar-el-riego.en.md). The 220 V side: [What to ask the electrician](que-pedirle-al-electricista.en.md).
+- Flash the Irrigation node ([Installing §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)). Try
+  it on the bench with Dupont cables; for the room, solder, or use a screw-terminal shield or Wago type connectors
+  ([Installing §6](instalar.en.md#6-take-it-to-the-room)).
 
 ## 5. Set it up on the master
 
@@ -86,5 +86,6 @@ the sequence shows on the screen and it stops on its own.
 
 ## Keep reading
 
-- [Assembling the irrigation node](armar-el-riego.en.md).
+- [How do I add CO₂ to my room?](recorrido-co2.en.md).
+- [Where each sensor goes › Irrigation](donde-va-cada-sensor.en.md#irrigation): the float switch heights.
 - [All the walkthroughs](README.en.md#what-do-you-want-to-achieve).

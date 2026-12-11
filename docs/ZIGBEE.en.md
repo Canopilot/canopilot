@@ -10,7 +10,7 @@ over Zigbee: those devices have no backup, and if the PC or the broker goes down
 
 - [ ] **1. Dongle.** Sonoff Zigbee 3.0 USB Plus, plugged into the PC with a USB extension cable, away from the
   USB 3 ports. Check the label to see whether it is version **P** or **E**: it changes the `adapter` in step 3.
-  Note its COM port the same way as in [Commissioning §0](PUESTA-EN-MARCHA.en.md). If it doesn't show up, the USB-serial driver is missing.
+  Note its COM port the same way as in [Commissioning §0](PUESTA-EN-MARCHA.en.md#0-once-before-you-start). If it doesn't show up, the USB-serial driver is missing.
 - [ ] **2. Mosquitto.** Install it from mosquitto.org (Windows installer) and leave the service running:
   `Start-Service mosquitto; Set-Service mosquitto -StartupType Automatic` (PowerShell as administrator).
   Pass: `Get-NetTCPConnection -State Listen -LocalPort 1883` shows `127.0.0.1`. Z2M connects without a user: in
@@ -50,4 +50,4 @@ over Zigbee: those devices have no backup, and if the PC or the broker goes down
   (per its manual). Pass: it shows in the Z2M list. Give it a clear name there; changing it later does not
   break the onboarding.
 - [ ] **6. Onboard.** More → Devices, in the master's web UI. Pass: the device shows as **New**, with its
-  outputs (on/off) and sensors (numeric). Onboard it as in [Commissioning §3](PUESTA-EN-MARCHA.en.md), with name and role.
+  outputs (on/off) and sensors (numeric). Onboard it as in [Commissioning §3](PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices), with name and role.

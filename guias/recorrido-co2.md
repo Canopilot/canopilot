@@ -63,9 +63,7 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de CO₂ armado, 
 - La garrafa, el regulador y el tope por hora: [15 · Garrafa, regulador y caudal](../aprender/15-garrafa-regulador-caudal.md).
 - El gas, en este orden: garrafa › regulador › válvula › manguera hasta la sala. Cómo se une la válvula de rosca NPT a la
   manguera: [15 › Teoría mínima](../aprender/15-garrafa-regulador-caudal.md#teoría-mínima).
-- Grabá el Clima y la Potencia desde canopilot.com ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador));
-  sin navegador, [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome). Probá el Clima en la mesa con cables
-  Dupont; para la sala, soldá o usá un shield de borneras o conectores tipo Wago ([Instalar Canopilot §6](instalar.md#6-llevalo-a-la-sala)).
+- Grabá el Clima y la Potencia ([Instalar §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)).
 
 ## 5. Configurarlo en el master
 
@@ -79,21 +77,15 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de CO₂ armado, 
    **Avanzado**: Pulso mínimo s, Pulso máximo s y Espera de mezcla s
    ([SISTEMA §5.4](../docs/SISTEMA.md#54-controladores-de-clima-y-co₂)). Dejá prendido el interruptor de la tarjeta
    (**Habilitar ambiente**) y tocá **Guardar cambios**.
-4. En Más → Equipos, en la tarjeta de la Potencia › **Editar equipo** › **Avanzado**, «CO2 tope por hora»: el techo de dosis que no depende del sensor; de fábrica 120 s, ajustable de 1 a 3600 s
-   ([15](../aprender/15-garrafa-regulador-caudal.md)).
+4. En Más → Equipos, en la tarjeta de la Potencia › **Editar equipo** › **Avanzado**, «CO2 tope por hora»: el techo de dosis que no depende del sensor, calculado con tu caudal
+   ([15 › Práctica](../aprender/15-garrafa-regulador-caudal.md#práctica-leer-el-caudal-y-calcular-tu-tope)).
 
 ## 6. Comprobar que anda
 
-Antes de la garrafa, con la válvula cableada y **sin gas**: en Estado, prendé a mano la válvula (ON: te pide cuántos segundos, dejá 60 y tocá **OK**; el nodo la corta sola a los 30 s) y medí con el tester en
-los bornes de la válvula (si es de 220 V, esa medida la hace el electricista y vos escuchás el clic del solenoide). Sin
-alarma, con ON hay tensión y la válvula abre. Si tenés alarma, las tres pruebas
-([PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.md)):
-
-- Alarma enchufada y tranquila: hay tensión y la válvula abre. Si no abre, la prueba no vale.
-- Alarma disparada, con su botón de prueba: sin tensión, no abre.
-- Alarma desenchufada: sin tensión, no abre.
-
-Si alguna no da lo que dice, la garrafa queda desconectada. Recién después conectá la garrafa, abrí la llave y mirá un
+Antes de la garrafa, con la válvula cableada y **sin gas**: en Estado, prendé a mano la válvula (ON: te pide cuántos
+segundos, dejá 60 y tocá **OK**; el nodo la corta sola a los 30 s). Sin alarma, la válvula abre: se oye el clic del
+solenoide. Con alarma, sus tres pruebas, en [La alarma de CO₂ › Cómo se prueba](alarma-co2.md#cómo-se-prueba). Si
+alguna no da, la garrafa queda desconectada. Recién después conectá la garrafa, abrí la llave y mirá un
 ciclo: pulso, espera de mezcla y la lectura que sube.
 
 ## 7. Si no anda
@@ -107,5 +99,5 @@ ciclo: pulso, espera de mezcla y la lectura que sube.
 
 ## Seguí en
 
-- [La alarma de CO₂ independiente](alarma-co2.md).
+- [¿Cómo manejo las luces?](recorrido-luces.md): el recorrido siguiente.
 - [Todos los recorridos](README.md#qué-querés-lograr).

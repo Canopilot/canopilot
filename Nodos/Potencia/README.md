@@ -29,7 +29,7 @@ humidificación y dos salidas libres. Además lee una entrada: la puerta de la s
 
 ## Salidas configurables
 
-Todos los relés tienen **Salida N**: CH1–CH12 en WROOM, CH1–CH8 en la 8DI-8RO y CH1–CH6 en la Relay-6CH. El master asigna el rol y su perfil de protección. Se conserva **Lámparas** (`id: lamparas`, entidad `cp-potencia/lamparas`) como alimentación del master, con `lampara1..4`, **Escalonar lámparas** y **Espera entre lámparas**. Pueden entrar al grupo CH1–CH4 en las tres placas; de fábrica están adentro los cuatro en WROOM y CH1–CH2 en la 8DI-8RO y en la Relay-6CH (los otros se suman desde la web del nodo). La espera es 60 s de fábrica (0,5–120 s) en WROOM y Relay-6CH y 2 s (0,5–30 s) en la 8DI-8RO. La válvula de CO₂ arranca en CH7, salvo en la Relay-6CH, que arranca en CH6. Las tres placas tienen el PWM **Luces dim**, brillo 10–100 % y rampa ajustable, y la puerta.
+Todos los relés tienen **Salida N**: CH1–CH12 en WROOM, CH1–CH8 en la 8DI-8RO y CH1–CH6 en la Relay-6CH. El master asigna el rol y su perfil de protección. Se conserva **Lámparas** (`id: lamparas`, entidad `cp-potencia/lamparas`) como alimentación del master, con `lampara1..4`, **Escalonar lámparas** y **Espera entre lámparas**. De fábrica son cuatro en WROOM (CH1–CH4) y dos en la 8DI-8RO y la Relay-6CH (CH1 y CH2); en esas dos se pueden sumar CH3 y CH4 (los otros se suman desde la web del nodo). La espera es 60 s de fábrica (0,5–120 s) en WROOM y Relay-6CH y 2 s (0,5–30 s) en la 8DI-8RO. La válvula de CO₂ arranca en CH7, salvo en la Relay-6CH, que arranca en CH6. Las tres placas tienen el PWM **Luces dim**, brillo 10–100 % y rampa ajustable, y la puerta.
 
 **Un solo mando por canal.** Los canales del grupo vienen reservados a **Lámparas**: su **Salida N** informa OFF y rechaza órdenes individuales y del respaldo. Para otra función, primero desmarcá **Salida N en Lámparas** en la web del nodo; fuerza OFF y guarda la cesión. El grupo deja de tocar ese canal tanto al prender como al apagar. Volver a marcarlo también fuerza OFF: prendé **Lámparas** para incorporarlo a la secuencia. CO₂ tiene prioridad: elegir un canal del grupo lo retira y guarda fuera de éste; mover luego CO₂ no lo reincorpora automáticamente.
 
@@ -54,7 +54,7 @@ Todos los relés tienen **Salida N**: CH1–CH12 en WROOM, CH1–CH8 en la 8DI-8
 | CH9–CH12 | 13, 33, 4, 27 | NA |
 | PWM | 32 | Luces dim (no es relé) |
 
-En S3, CH1–CH8 corresponden a los bits 0–7 del PCA9554. CH1–CH4 integran **Lámparas**, como en las otras placas: CH1 y CH2 de fábrica, CH3 y CH4 se suman marcando **Salida N en Lámparas**; cada uno sale del grupo con el mismo ajuste. GPIO4 del WROOM sigue pendiente de medir durante el arranque.
+En S3, CH1–CH8 corresponden a los bits 0–7 del PCA9554. **Lámparas** son dos, CH1 y CH2. Si querés más, CH3 y CH4 se suman marcando **Salida N en Lámparas**; cada uno sale del grupo con el mismo ajuste. GPIO4 del WROOM sigue pendiente de medir durante el arranque.
 
 ## Entradas
 

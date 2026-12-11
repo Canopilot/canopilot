@@ -2,7 +2,7 @@
 
 # POTENCIA — pinout y conexiones
 
-El grupo **Lámparas** conserva CH1–CH4 en todas las placas. Para otra función, desmarcá **Salida N en Lámparas** antes de usar el canal individual; CO₂ lo retira automáticamente del grupo. Los demás roles del dibujo son ejemplos configurables. En S3, CH1–CH8 son bits 0–7 del PCA9554: NA de fábrica salvo CH8 NC. Al arrancar se restaura el contacto antes de habilitar los pines y se precarga OFF lógico; luego sólo se escalona **Lámparas** si había quedado encendida. El firmware no sostiene el pin durante reset; sin alimentación del relé, las cargas NC quedan conectadas. Ver [README](README.md#salidas-configurables).
+El grupo **Lámparas** son cuatro en WROOM (CH1–CH4) y dos en las Waveshare (CH1 y CH2; CH3 y CH4 se suman en la configuración). Para otra función, desmarcá **Salida N en Lámparas** antes de usar el canal individual; CO₂ lo retira automáticamente del grupo. Los demás roles del dibujo son ejemplos configurables. En S3, CH1–CH8 son bits 0–7 del PCA9554: NA de fábrica salvo CH8 NC. Al arrancar se restaura el contacto antes de habilitar los pines y se precarga OFF lógico; luego sólo se escalona **Lámparas** si había quedado encendida. El firmware no sostiene el pin durante reset; sin alimentación del relé, las cargas NC quedan conectadas. Ver [README](README.md#salidas-configurables).
 
 
 Placa: devkit ESP32 WROOM-32 de 38 o 30 pines; el dibujo es el de 30 (tipo DOIT DevKit V1). **El orden de los pines cambia entre clones:
@@ -119,7 +119,7 @@ El dim usa el mismo transistor que en el WROOM ([esquema](diagramas/esquema-dim-
 | Receta | `potencia-s3.yaml` | `potencia-s3-6ch.yaml` |
 | Red | cable de red (W5500), sin WiFi | WiFi |
 | Relés | CH1–CH8 | CH1–CH6 |
-| Lámparas | CH1–CH4 (CH1 y CH2 de fábrica) | CH1–CH4 (CH1 y CH2 de fábrica) |
+| Lámparas | CH1 y CH2 (CH3 y CH4 se suman en la configuración) | CH1 y CH2 (CH3 y CH4 se suman en la configuración) |
 | Puerta (switch NO) | entre **DI1** y su GND, sin resistencia | entre **GPIO4** del conector H1 y GND; pull-up interno (1 kΩ a 3V3 si el cable es largo) |
 | Dim (base del transistor) | **GPIO1**, pin 23 del conector 2x14 | **GPIO5** del conector H1 |
 | GND del dim | GND del conector 2x14 | GND del conector H1 |

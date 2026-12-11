@@ -397,7 +397,8 @@ Channel numbering of the S3 variant (the WROOM uses lamps on CH1-CH4 and exhaust
 
 | Channel | Use | Contact | No power |
 |---|---|---|---|
-| CH1-CH4 | one lamp per channel (CH1 and CH2 from the factory) | NO, coil energized in operation | lamps off |
+| CH1-CH2 | one lamp per channel | NO, coil energized in operation | lamps off |
+| CH3-CH4 | free; more lamps, if ticked in **Lámparas** | NO | off |
 | CH5 | short of the drivers' `DIM` | NC | `DIM` shorted: dark |
 | CH6 | dehumidifier (`cp-salida`, 180 s minimum) | NO | off |
 | CH7 | CO₂ valve | NO | closed (NC valve) |

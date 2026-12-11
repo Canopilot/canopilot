@@ -230,6 +230,80 @@ TEST_CASE("luz caracterización: pausa por atajo, nivel por atajo y vuelta") {
       "10:15:01 luces_dim dim 55 rampa 30 «fase»\n"));
 }
 
+TEST_CASE("luz caracterización: atajo on con porcentaje prende de noche al N%") {
+  Sala s;
+  s.set_schedule(8 * 60, 10 * 60);  // horario de 08:00 a 18:00: de noche está apagado
+  // La sala ya informó su estado antes del atajo; sin eso el arranque retiene el dimmer (power_waiting_).
+  s.report(s.power, false, at(22, 0), Sala::ms_of(at(22, 0)));
+  s.report(s.dim, false, at(22, 0), Sala::ms_of(at(22, 0)));
+  s.report(s.rele, false, at(22, 0), Sala::ms_of(at(22, 0)));
+  s.paso(at(22, 0));
+  s.paso(at(22, 0, 1));
+  s.room.set_shortcut("noche", "Noche", {ShortcutAction{"luz", "on", 40}}, Sala::ms_of(at(22, 0, 2)));
+  s.paso(at(22, 0, 2));
+  s.paso(at(22, 0, 3));
+  // El atajo fuerza la salida física; el estado lógico de Light lo sigue dando el horario, como con `on` sin porcentaje.
+  CHECK(s.planta[s.dim]);
+  CHECK(s.planta[s.rele]);
+  CHECK_EQ(s.room.light_level_pct(), 40);
+  CHECK(s.traza.find("luces_dim dim 40 rampa 5 «atajo:noche»") != std::string::npos);
+}
+
+TEST_CASE("luz caracterización: atajo on con porcentaje no lo pisa el horario ni la fase") {
+  Sala s;
+  s.set_schedule(8 * 60, 10 * 60);
+  s.paso(at(7, 30));
+  s.room.set_shortcut("noche", "Noche", {ShortcutAction{"luz", "on", 40}}, Sala::ms_of(at(7, 30, 2)));
+  s.paso(at(7, 30, 2));
+  s.paso(at(7, 30, 3));
+  s.traza.clear();
+  // El horario prende a las 08:00 con la fase en 55 %: mientras dura el atajo, ninguno de los dos cambia el nivel.
+  s.paso(at(8, 0));
+  s.paso(at(8, 0, 1));
+  s.paso(at(8, 5));
+  CHECK(s.traza.find("dim 55") == std::string::npos);
+  CHECK(s.traza.find("«fase»") == std::string::npos);
+  CHECK(s.room.light().state() == LightState::ON);
+  CHECK_EQ(s.room.light_level_pct(), 40);
+}
+
+TEST_CASE("luz caracterización: atajo on con porcentaje termina y la luz vuelve al horario") {
+  Sala s;
+  s.set_schedule(8 * 60, 10 * 60);
+  // Igual que en el caso anterior: la sala informa su estado antes del atajo.
+  s.report(s.power, false, at(22, 0), Sala::ms_of(at(22, 0)));
+  s.report(s.dim, false, at(22, 0), Sala::ms_of(at(22, 0)));
+  s.report(s.rele, false, at(22, 0), Sala::ms_of(at(22, 0)));
+  s.paso(at(22, 0));
+  s.paso(at(22, 0, 1));
+  s.room.set_shortcut("noche", "Noche", {ShortcutAction{"luz", "on", 40}}, Sala::ms_of(at(22, 0, 2)));
+  s.paso(at(22, 0, 2));
+  s.paso(at(22, 0, 3));
+  CHECK(s.planta[s.dim]);
+  CHECK(s.planta[s.rele]);
+  s.room.set_shortcut("", "", {}, Sala::ms_of(at(22, 5)));
+  s.paso(at(22, 5));
+  s.paso(at(22, 5, 1));
+  // La salida física baja al terminar el atajo: no sólo el estado lógico.
+  CHECK(!s.planta[s.dim]);
+  CHECK(!s.planta[s.rele]);
+  CHECK(s.room.light().state() == LightState::OFF);
+  CHECK_EQ(s.room.light_level_pct(), -1);
+}
+
+TEST_CASE("luz caracterización: atajo on sin porcentaje sigue igual de noche") {
+  Sala s;
+  s.set_schedule(8 * 60, 10 * 60);
+  s.paso(at(22, 0));
+  s.paso(at(22, 0, 1));
+  s.traza.clear();
+  s.room.set_shortcut("noche", "Noche", {ShortcutAction{"luz", "on", 0}}, Sala::ms_of(at(22, 0, 2)));
+  s.paso(at(22, 0, 2));
+  s.paso(at(22, 0, 3));
+  // Traza del código viejo (capturada antes de editar): sin porcentaje, de noche, sólo sale luz_rele on.
+  CHECK_EQ(s.traza, std::string("22:00:02 luz_rele on «atajo:noche»\n"));
+}
+
 TEST_CASE("luz caracterización: manual con plazo vence y vuelve al automático") {
   Sala s;
   s.prendida();

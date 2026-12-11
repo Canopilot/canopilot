@@ -3400,7 +3400,7 @@ function tarjetaAtajos(shortcuts, activo, draw, alcance) {
     if (!alcance || !atajo.actions?.length) return null;
     const acciones = atajo.actions, nombre = (a) => DESTINOS_ATAJOS[a.target] || a.target;
     const sin = acciones.filter((a) => !alcance.destinos.includes(a.target));
-    const sinBrillo = acciones.filter((a) => a.do === "level" && alcance.destinos.includes(a.target) && !alcance.nivelLuz);
+    const sinBrillo = acciones.filter((a) => conPorcentaje(a.target, a.do) && alcance.destinos.includes(a.target) && !alcance.nivelLuz);
     const actuan = acciones.filter((a) => !sin.includes(a) && !sinBrillo.includes(a));
     return {actuan: actuan.map((a) => ({nombre: nombre(a), que: queHace(a)})), sin: sin.map(nombre), sinBrillo: sinBrillo.map(nombre), lanzable: !sinBrillo.length && actuan.length > 0};
   };
@@ -3468,6 +3468,8 @@ function tarjetaAtajos(shortcuts, activo, draw, alcance) {
 
 const DESTINOS_ATAJOS = {co2: "CO₂", riego: L("Riego", "Irrigation"), luz: L("Luz", "Light"), extractor: L("Extractor", "Exhaust fan"), ventilador: L("Ventilador", "Fan"),
   deshumidificador: L("Deshumidificador", "Dehumidifier"), humidificador: L("Humidificador", "Humidifier"), calefactor: L("Calefactor", "Heater")};
+// Acciones que llevan porcentaje: `level`, y `on` de la luz (prende al N %).
+const conPorcentaje = (destino, accion) => accion === "level" || (accion === "on" && destino === "luz");
 function destinosAtajos(devices, state, controllers) {
   const salidas = new Set(state.outputs.map((o) => o.key)), roles = new Set();
   const links = devices.flatMap((d) => d.links || []).filter((l) => salidas.has(l.key));
@@ -3555,6 +3557,7 @@ async function atajos(gen = generation) {
         if (t) opciones.off = L("Apagar", "Turn off");
         if (t && !["co2", "riego", "luz"].includes(t)) opciones.on = L("Prender", "Turn on");
         // El nivel sólo se ofrece con una luz regulable; uno guardado se conserva y avisa.
+        if (t === "luz" && (nivelLuz || valor === "on")) opciones.on = L("Prender al X %", "Turn on at X %");
         if (t === "luz" && (nivelLuz || valor === "level")) opciones.level = L("Luz al X %", "Light at X %");
         const elegida = Object.hasOwn(opciones, valor);
         const lista = Object.entries(opciones).map(([k, rotulo]) => h("option", {value: k}, rotulo));
@@ -3563,9 +3566,9 @@ async function atajos(gen = generation) {
         x.accion.value = elegida ? valor : "";
         x.accion.disabled = !t;
         el.dataset.shortcutAction = t; x.accion.dataset.shortcutTarget = t; x.percent.dataset.shortcutPercent = t;
-        nivel.hidden = x.accion.value !== "level"; x.percent.disabled = nivel.hidden || !nivelLuz;
+        nivel.hidden = !conPorcentaje(t, x.accion.value); x.percent.disabled = nivel.hidden || !nivelLuz;
         controlNivel.refrescar();
-        const sinSalida = !!t && !destinos.includes(t), sinBrillo = x.accion.value === "level" && !nivelLuz;
+        const sinSalida = !!t && !destinos.includes(t), sinBrillo = conPorcentaje(t, x.accion.value) && !nivelLuz;
         // Sin salidas, esta acción no hace nada y el resto del atajo se aplica; nivel sin luz regulable traba el atajo (400).
         aviso.textContent = sinSalida ? L("Sin salidas todavía: se guarda, y al activar el atajo esta acción no hace nada.", "No outputs yet: it is saved, and this action does nothing when the shortcut starts.")
           : sinBrillo ? L("Sin una luz regulable, el atajo no se activa.", "Without a dimmable light, the shortcut will not start.") : "";
@@ -3596,7 +3599,7 @@ async function atajos(gen = generation) {
     f.collect = () => {
       const icon = glifo.value();
       return {id: atajo.id, name: nombre.value.trim(), minutes: Number(minutos.value), ...(icon ? {icon} : {}),
-        actions: vivas().map((x) => ({target: x.destino.value, do: x.accion.value, ...(x.accion.value === "level" ? {percent: Number(x.percent.value)} : {})}))};
+        actions: vivas().map((x) => ({target: x.destino.value, do: x.accion.value, ...(conPorcentaje(x.destino.value, x.accion.value) ? {percent: Number(x.percent.value)} : {})}))};
     };
     forms.push(f); box.append(card); if (nuevo) added(card);
   };
@@ -6182,7 +6185,7 @@ async function estado(gen = generation) {
     }
     const {destinos, nivelLuz} = alcanceAtajos;
     const atajosPendientes = !caidos.includes("shortcuts") && !caidos.includes("controllers") && (shortcutsData.shortcuts || []).filter((a) => a.actions?.some((x) =>
-      !destinos.includes(x.target) || (x.do === "level" && !nivelLuz))).map((a) => a.name || a.id);
+      !destinos.includes(x.target) || (conPorcentaje(x.target, x.do) && !nivelLuz))).map((a) => a.name || a.id);
     const pendientes = h("section", {class: "pendientes-config", hidden: true});
     pintarReglasArranque = () => {
       const reglas = reglasPendientes();

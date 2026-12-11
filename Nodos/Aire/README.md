@@ -26,6 +26,10 @@ Podés poner un solo **DS18B20 en la rejilla**: VDD a 3,3 V, DATA a **GPIO26** y
 
 ## Cargar el nodo
 
+**Desde el navegador, sin compilar:** en [canopilot.com](https://canopilot.com), tarjeta del Aire, **Grabar**,
+con Chrome o Edge en una compu y la placa sola por USB; al final te pide la WiFi. Lo que sigue es para
+cambiar la receta o grabar sin navegador.
+
 Las claves van en `recipes/secrets.yaml`: copiá `recipes/secrets.example.yaml` y completá WiFi, clave OTA y la IP del master. `Nodos/Aire/secrets.yaml` es un enlace que genera `tools/sincronizar_nodos.py`; no lo copies a mano. No publiques `secrets.yaml`.
 
 Desde `Nodos/Aire`, con ESPHome **2026.8.2**:

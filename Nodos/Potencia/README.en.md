@@ -27,7 +27,7 @@ ESP32 WROOM-32 (38- or 30-pin devkit, `esp32dev`) with an 8-relay module and a 4
 
 ## Configurable outputs
 
-Every relay has **Salida N**: CH1–CH12 on WROOM, CH1–CH8 on the 8DI-8RO and CH1–CH6 on the Relay-6CH. The master assigns the role and its protection profile. **Lámparas** (`id: lamparas`, entity `cp-potencia/lamparas`) remains the master's power supply group, with `lampara1..4`, **Escalonar lámparas** and **Espera entre lámparas**. CH1–CH4 can join the group on WROOM and Relay-6CH, CH2–CH5 on the 8DI-8RO; from the factory all four are in on WROOM, CH2–CH3 on the 8DI-8RO and CH1–CH2 on the Relay-6CH (the others are added from the node's web page). The default gap is 60 s (0.5–120 s) on WROOM and Relay-6CH and 2 s (0.5–30 s) on the 8DI-8RO. The CO₂ valve starts on CH7, except on the Relay-6CH, where it starts on CH6. All three boards have the PWM **Luces dim**, brightness 10–100 % and configurable ramp, and the door.
+Every relay has **Salida N**: CH1–CH12 on WROOM, CH1–CH8 on the 8DI-8RO and CH1–CH6 on the Relay-6CH. The master assigns the role and its protection profile. **Lámparas** (`id: lamparas`, entity `cp-potencia/lamparas`) remains the master's power supply group, with `lampara1..4`, **Escalonar lámparas** and **Espera entre lámparas**. CH1–CH4 can join the group on all three boards; from the factory all four are in on WROOM, and CH1–CH2 on the 8DI-8RO and on the Relay-6CH (the others are added from the node's web page). The default gap is 60 s (0.5–120 s) on WROOM and Relay-6CH and 2 s (0.5–30 s) on the 8DI-8RO. The CO₂ valve starts on CH7, except on the Relay-6CH, where it starts on CH6. All three boards have the PWM **Luces dim**, brightness 10–100 % and configurable ramp, and the door.
 
 **One owner per channel.** Group channels default to **Lámparas** ownership: their **Salida N** reports OFF and rejects individual and fallback commands. Before assigning another function, disable **Salida N en Lámparas** on the node's web page; this forces OFF and saves the release. Group ON and OFF then leave that channel alone. Rejoining also forces OFF: turn **Lámparas** on to start its sequence. CO₂ takes priority: selecting a group channel removes it from the group persistently; moving CO₂ elsewhere does not automatically rejoin it.
 
@@ -122,6 +122,10 @@ in the recipe already absorbs the contact bounce.
   (PUESTA-EN-MARCHA 1.7c).
 
 ## Flashing
+
+**From the browser, without compiling:** at [canopilot.com](https://canopilot.com), Power node card, **Flash**,
+with Chrome or Edge on a computer and the board alone over USB; at the end it asks for the WiFi (not the 8DI-8RO: it goes over a network cable). On the WROOM devkit, that binary expects a low-trigger relay module, the common kind: if yours triggers high (PUESTA-EN-MARCHA 1.0b), flash it with ESPHome and `reles_invertidos: "false"`. What
+follows is for changing the recipe or flashing without a browser.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Potencia/potencia.yaml COMn

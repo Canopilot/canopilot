@@ -36,7 +36,7 @@ check "docs: ningún GPIO20" bash -c "! grep -rqE 'GPIO ?20([^0-9]|$)' docs"
 check "PINOUT de Potencia: lámparas 1-4 en GPIO16, 17, 18 y 19" bash -c "grep -qE '\(16\) → IN1 +lámpara 1' '$PP' &&
   grep -qE '\(17\) → IN2 +lámpara 2' '$PP' && grep -qE 'D18 +→ IN3 +lámpara 3' '$PP' && grep -qE 'D19 +→ IN4 +lámpara 4' '$PP'"
 check "ARQUITECTURA: la numeración de la variante S3 queda declarada" grep -q "Numeración de la variante S3" docs/ARQUITECTURA.md
-check "docs vivas: lámparas en CH1-CH4, sin CH2-CH5 en HARDWARE, PUESTA ni Nodos/Potencia" bash -c "! grep -qE 'CH2[-–]CH5' docs/HARDWARE.md docs/PUESTA-EN-MARCHA.md Nodos/Potencia/README.md Nodos/Potencia/PINOUT.md"
+check "docs vivas: lámparas en CH1-CH4, sin CH2-CH5 en HARDWARE, PUESTA ni Nodos/Potencia" bash -c "! grep -qE 'CH2(-|–)CH5' docs/HARDWARE.md docs/PUESTA-EN-MARCHA.md Nodos/Potencia/README.md Nodos/Potencia/PINOUT.md"
 
 if [[ $fallos -gt 0 ]]; then
   echo "$fallos chequeo(s) de docs de la alarma fallaron"

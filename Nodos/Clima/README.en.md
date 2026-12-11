@@ -75,6 +75,10 @@ Recommended when installing the sensors and when two disagree. Airtight jar with
 
 ## Flashing
 
+**From the browser, without compiling:** at [canopilot.com](https://canopilot.com), Climate sensor card, **Flash**,
+with Chrome or Edge on a computer and the board alone over USB; at the end it asks for the WiFi. What
+follows is for changing the recipe or flashing without a browser.
+
 It requires the repo's `.venv` with **ESPHome 2026.8.2**: the component uses an internal ESPHome interface, and changing the version means repeating the tests.
 
 From the repo folder:

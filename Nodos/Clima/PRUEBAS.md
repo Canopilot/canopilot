@@ -43,7 +43,7 @@ alta con sensores I²C (paso 6), y la actualización OTA con el mismo binario (p
 6. Adoptar una sola vez en Canopilot. Mantener abierto el stream `/events` desde antes de la primera lectura DHT: verificar que la entidad nueva llegue y se incorpore sin reconectar ni asignar manualmente cada señal. Confirmar que la web del nodo también la muestre; recargarla si la página estaba abierta antes de la detección.
 7. Interrumpir un sensor que ya publicaba manteniendo encendido el nodo: tras 15 s I2C / 30 s DHT (más hasta 1 s del chequeo) queda sin dato, sin perder el resto. Reponer y comprobar recuperación. Si el controlador quedó en fallo durante su propio arranque, reiniciar el nodo.
 8. Reiniciar sin uno de los sensores conocidos: el nodo omite esa entidad; el master mantiene el vínculo y su dato anterior vence a los 180 s. Reiniciar el master y verificar que conserve los vínculos automáticos.
-9. Probar encendido desde la fuente de 5 V, caída de tensión con WiFi activo, reconexión WiFi, AP de rescate y una actualización OTA con el mismo binario. Recién entonces repetir el montaje en los otros Clima.
+9. Probar encendido desde la fuente de 5 V y desde un cargador de celular, caída de tensión con WiFi activo, reconexión WiFi, AP de rescate y una actualización OTA con el mismo binario. Recién entonces repetir el montaje en los otros Clima.
 
 ## Límites conocidos
 

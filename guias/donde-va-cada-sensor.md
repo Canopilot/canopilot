@@ -44,6 +44,8 @@ Un sensor bien elegido pero mal ubicado mide mal. Lo que no está en el repo va 
 
 ## CO₂: el sensor de la alarma independiente
 
+Si tenés la alarma (es recomendada, no obligatoria):
+
 - **Abajo,** porque el CO₂ es más pesado que el aire: los fabricantes lo piden a unos 30 a 45 cm del piso
   ([La alarma de CO₂](alarma-co2.md)).
 - **Es otro sensor,** no el que dosifica.

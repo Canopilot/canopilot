@@ -69,7 +69,7 @@ sola: no hace falta pelarlos. Usar sólo los hilos que hacen falta: para llevar 
 Sin el jumper, el alto de 3,3 V suelta el relé de verdad. Si el módulo dispara en alto (PUESTA-EN-MARCHA 1.0b),
 `reles_invertidos: "false"` en la receta.
 
-Bornes de carga (220 V, con las térmicas bajas): el mapa canal–GPIO es fijo; el rol de la carga es configurable. **Salida N NC** debe coincidir con COM–NA (destildado) o COM–NC (tildado). De fábrica sólo CH8 es NC. **Puerto de la válvula CO2** viene CH7 y permite cualquier canal; el contacto de la alarma independiente de CO₂ va en serie con la válvula, cualquiera sea su puerto.
+Bornes de carga (220 V, con las térmicas bajas): el mapa canal–GPIO es fijo; el rol de la carga es configurable. **Salida N NC** debe coincidir con COM–NA (destildado) o COM–NC (tildado). De fábrica sólo CH8 es NC. **Puerto de la válvula CO2** viene CH7 y permite cualquier canal; si tenés la alarma independiente de CO₂ (recomendada), su contacto va en serie con la válvula, cualquiera sea su puerto; sin alarma, el puerto va directo a la válvula.
 
 ## Módulo de 4 relés (CH9 a CH12, disparo en bajo)
 

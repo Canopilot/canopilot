@@ -50,7 +50,7 @@ Recipe: `Nodos/Potencia/potencia.yaml` (the Waveshare boards, 8DI-8RO and Relay-
   - Turn on "Valvula CO2" in the node's web UI: CH7 closes COM–NO and, without touching anything, **opens by itself after 30 s**.
   - Turn it on again and restart over OTA, with the command in 1.3 (further down): CH7 is left released (open) and does not close again by itself.
   - With the valve on the regulator and unpowered, no gas flows (it is NC).
-  - Without the cable: the 30 s pulse, the hourly cap and the master's guard protect it; the independent CO₂ alarm is mandatory (§1.8).
+  - Without the cable: the 30 s pulse, the hourly cap and the master's guard protect it; the independent CO₂ alarm is recommended (§1.8).
 - [ ] **1.5b Door.** Before wiring, with the tester: the switch beeps between the terminals you will use with the plunger pressed
   and does not beep when released (COM–NO). In the node's web UI, "Puerta" ("door") says closed with the door closed, and open when it is opened 1-2 cm.
   Unplug one spade connector: it has to read open (the fault shows up). This also checks the 1 kΩ: GPIO35 has no internal pull-up of its own, and without the resistor it can read closed with the faston unplugged. If it reads closed, the resistor is missing: do not continue until the 1 kΩ is fitted. If it reads the wrong way round (open with the door closed), the switch is NC: swap it for a NO one or tick "Invertir puerta" (Invert door) in Advanced (inverted, the loose faston reads closed). Whatever the door does ("Puerta corta CO2", the alert, a rule) comes off: turn on only what you want.
@@ -82,7 +82,7 @@ Recipe: `Nodos/Potencia/potencia.yaml` (the Waveshare boards, 8DI-8RO and Relay-
   Turn it on: they come back one at a time. "Escalonar lámparas" ("stagger lamps") comes ticked: leave it that way. If
   the node restarts, the lamps stay off (it never restores an ON) and come back one at a time when the master asks for them.
 - [ ] **1.7 Wiring.** With the board unpowered and the breakers down: lamps to CH1-CH4 (NO), DIM to the 2N2222
-  (1.7b), exhaust fan to CH5 (COM–NO), dehumidifier to CH6, ventilation to CH8 (**COM–NC**), heater to CH9 (COM–NO), humidifier to CH10 (COM–NO), whatever goes on the free outputs to CH11 and CH12 (COM–NO), valve to CH7 with the CO₂ alarm contact in series (§1.8). The DIM is low voltage that runs through the whole room, and at the terminal block it sits next to 220 V terminals: no loose wire strands. Switch the breakers on and power the board.
+  (1.7b), exhaust fan to CH5 (COM–NO), dehumidifier to CH6, ventilation to CH8 (**COM–NC**), heater to CH9 (COM–NO), humidifier to CH10 (COM–NO), whatever goes on the free outputs to CH11 and CH12 (COM–NO), valve to CH7, straight or, if you have a CO₂ alarm, with its contact in series (§1.8). The DIM is low voltage that runs through the whole room, and at the terminal block it sits next to 220 V terminals: no loose wire strands. Switch the breakers on and power the board.
   Pass: the lamps are connected one at a time **without turning them on**, because the DIM is shorted. In Status → Outputs
   of the master, turn on "Luces dim" (empty Minutes = 30 min): within 5 s all 4 come on. Turn them off: they switch off completely, with no dimmed state at all.
   ⚡ With the DIM open they go to 100 %: that is ~18 A for the 4, plus the dehumidifier and the air conditioner. The breaker and the room's cable have to handle it.
@@ -106,9 +106,9 @@ Recipe: `Nodos/Potencia/potencia.yaml` (the Waveshare boards, 8DI-8RO and Relay-
   Pass: both rules stay active under Control › Rules. A saved configuration keeps its rules, including an empty
   list: if you are coming from an earlier version and they are missing, add them with these values. Without the master they do not run.
 
-- [ ] **1.8 Before connecting the CO₂ gas cylinder.** The gas cylinder is not connected until the three points are met. If
-  any of them is missing, the cylinder stays disconnected. The electric valve is not a barrier for people: it is NC and can get
-  stuck open.
+- [ ] **1.8 Before connecting the CO₂ gas cylinder.** The gas cylinder is not connected until the first two points are met;
+  the third, the alarm, is recommended. If either of the first two is missing, the cylinder stays disconnected. The
+  electric valve is not a barrier for people: it is NC and can get stuck open.
   - **Manual shutoff valve on the cylinder:** a valve closed by hand, within reach, tested: it shuts by hand and the
     cylinder is closed at rest.
   - **Flow and hourly cap:** the flow is what the regulator's flow meter shows, at the working pressure
@@ -116,8 +116,8 @@ Recipe: `Nodos/Potencia/potencia.yaml` (the Waveshare boards, 8DI-8RO and Relay-
     More → Devices, "Advanced" on the Power node's card): the calculation is in
     [15 · Cylinder, regulator and flow](../aprender/15-garrafa-regulador-caudal.en.md). Without the flow, the ppm per hour is
     unknown.
-  - **Independent CO₂ alarm, with its own sensor, armed by whoever installs it:** it sounds even if the master and the Power node are down. It is wired in series with the valve relay: the alarm contact sits between CH7 and the valve, and it closes only when the alarm is powered and not tripped. With no power or tripped, it opens and the valve gets no voltage even if the master sends ON. The valve alone does not pass gas (it is NC). The Climate node's SCD does not count: it is the same sensor that doses, and its buzzer is driven by that same sensor. Alarm sensor: *(to be confirmed by whoever installs it)*.
-    Test with the valve wired and **no cylinder**, with the master
+  - **Independent CO₂ alarm, recommended, armed by whoever installs it:** it is the only thing that cuts the valve if the software fails or the relay sticks, and it sounds on its own sensor if the valve sticks open, even if the master and the Power node are down. Without an alarm, CH7 goes straight to the valve. With an alarm, it goes in series with the valve relay: the alarm contact sits between CH7 and the valve, and it closes only when the alarm is powered and not tripped. With no power or tripped, it opens and the valve gets no voltage even if the master sends ON. The valve alone does not pass gas (it is NC). The Climate node's SCD does not count: it is the same sensor that doses, and its buzzer is driven by that same sensor. Alarm sensor: *(to be confirmed by whoever installs it)*.
+    If you have an alarm, test it with the valve wired and **no cylinder**, with the master
     sending ON to CH7. Measure at the valve terminals with the multimeter: with voltage, it opens.
     - Alarm powered and not tripped: the valve opens. *(positive control: if it doesn't open, the test is void)*
     - Alarm tripped (the alarm's test button, no gas): the valve does not open, no voltage.

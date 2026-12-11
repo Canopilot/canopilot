@@ -3,7 +3,7 @@
 # 15 · Garrafa, regulador y caudal
 
 Antes, [00 · Seguridad](00-seguridad.md) y [La alarma de CO₂ independiente](../guias/alarma-co2.md). Esta lección no
-reemplaza a la alarma: sin ella armada y probada, la garrafa queda desconectada.
+reemplaza a la alarma, que es recomendada: es lo único que corta la válvula si falla el software o se pega el relé.
 
 ## Para qué te sirve en Canopilot
 

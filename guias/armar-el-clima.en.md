@@ -16,8 +16,8 @@ It has no relays and no 220 V: it only measures. The three Climate sensors run t
 [04 · Multimeter](../aprender/04-multimetro.en.md) and [08 · Buses](../aprender/08-buses.en.md).
 
 **Minimum path:** one Climate sensor with an SHT3x on the bench, on USB: Stage 1, Stage 3 (only VCC, GND, SDA and
-SCL) and Stage 7. Stages 2, 5 and 6 are for when you take it to the room with the central supply; 4 and 8, only if
-you have DHTs or CO₂.
+SCL) and Stage 7. Stages 2, 5 and 6 are for when you take it to the room, with a phone charger or with the central supply; 4 and 8,
+only if you have DHTs or CO₂.
 
 ## 1. Parts list
 
@@ -97,13 +97,22 @@ USB cable and, if it still doesn't pass, open an issue with that stage's photo (
   gets pulled inward (this guide's criterion). The SHT hangs without touching the board. The cooler has no alert if it stops:
   today it shows up as a Climate sensor that reads 1-2 °C higher than the others ([README](../Nodos/Clima/README.en.md#what-happens-on-failures)).
 
-### Stage 6 · The central supply
+### Stage 6 · Power in the room
 
-- **What to do:** unplug the USB. A 0.5 mm² wire per pole from the supply to the node's terminal block, which goes
-  to VIN (+5 V) and GND
-  ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
-- **Test:** with WiFi active and the cooler running, measure between VIN and GND **at the node**. With the supply at
-  5.1-5.2 V it must read 4.8 V or more (the criterion in [Assembling the panel](armar-el-tablero.en.md)).
+Two ways, one per node: **USB and the central supply are never on at the same time**
+([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
+
+- **What to do:**
+  - **with a phone charger,** if the Climate sensor runs on its own: one of 5 V and 1 A or more, with its USB cable to
+    the devkit, no wire to VIN;
+  - **with the central supply:** unplug the USB. A 0.5 mm² wire per pole from the supply to the node's terminal
+    block, which goes to VIN (+5 V) and GND.
+- **Test:** with WiFi active and the cooler running, measure between VIN and GND **at the node**.
+  - With the central supply at 5.1-5.2 V it must read 4.8 V or more (the criterion in
+    [Assembling the panel](armar-el-tablero.en.md)).
+  - With the charger, it must stay comfortably above 4.3 V, where the devkit's regulator stops regulating.
+  - `Riel 5V` on the node's web page measures what is on VIN. On USB it can read a little under 5 V; how much is
+    normal has not been measured. No built-in alert watches it: if you change the charger or the cable, look at it again.
 
 ### Stage 7 · Onboarding in Canopilot
 

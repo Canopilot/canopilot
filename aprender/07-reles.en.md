@@ -55,9 +55,8 @@ The contact has three terminals:
 - **A heater bigger than the relay.** 2000 W at 220 V is ~9 A, right at the limit; above that, use a contactor (a large relay, for heavy loads) ([Power node › What each output does](../Nodos/Potencia/README.en.md#configurable-outputs)).
 - **Starting a compressor before 180 s.** The master's web page does not let «min apagado» (min off) go below 180 s on a dehumidifier or an air conditioner.
 - **Cutting the neutral instead of the live.** See [00 · Safety](00-seguridad.en.md#common-mistakes).
-- **Putting 220 V and low voltage on neighboring channels.** Leave an unwired channel between them ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)).
 - **Using any GPIO for a relay.** The strapping pins (0, 2, 5, 12 and 15) and GPIO14, which toggles at boot, are off limits ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md)).
-- **Relying on CH7 to shut off the CO₂.** If the contact welds, the valve stays energized. That is why the independent alarm goes in series ([alarm guide](../guias/alarma-co2.en.md)).
+- **Relying on CH7 alone to shut off the CO₂.** If the contact welds, the valve stays energized. That is why the independent alarm in series is recommended: it cuts even if the software fails ([alarm guide](../guias/alarma-co2.en.md)).
 - **A DC load without a diode.** When the relay releases, the load's coil gives a voltage spike that wears the
   contact. The diode goes in parallel with the load, with the band (the cathode) on the + side.
 

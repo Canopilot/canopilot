@@ -46,7 +46,7 @@ Qué lleva cada canal, con qué contacto y qué hace sin 5 V:
 [Potencia › Qué hace cada salida](../Nodos/Potencia/README.md#salidas-configurables). Qué cable va a qué pin:
 [PINOUT de la Potencia](../Nodos/Potencia/PINOUT.md). Lo que decide el diseño:
 
-- **CH7, la válvula de CO₂,** va en serie con el contacto de la alarma de CO₂ (§4).
+- **CH7, la válvula de CO₂,** va directo a la válvula o, si tenés la alarma de CO₂ (recomendada), en serie con su contacto (§4).
 - **El dim** va por PWM a 500 Hz, con un 2N2222: su emisor une el GND del ESP32 con el `DIM−` de los drivers. Sirve
   también el módulo MOSFET doble "15A 400W".
 
@@ -107,7 +107,7 @@ resistencia), con los 4 pares: 4 hilos a +5 V y 4 a GND. Alcanza para todos los 
 ## 4. Buzzer y alarma independiente
 
 - **Buzzer de evacuación.** Módulo activo de 3 pines con transistor propio; I/O directo a GPIO18 del Clima. Suena con 5000 ppm y calla bajo 4000. Probarlo con los ventiladores andando.
-- **Alarma de CO₂ independiente, armada por quien lo instala.** Va en serie con el relé de la válvula: entre CH7 y la válvula, el contacto de la alarma. Cierra sólo con la alarma alimentada y sin disparo: sin tensión o disparada, abre y la válvula no recibe tensión, aunque el master mande ON. No pasa por el software. Sin verificar en banco; el cableado y la prueba antes de la garrafa están en `PUESTA-EN-MARCHA.md` §1.8.
+- **Alarma de CO₂ independiente, recomendada, armada por quien lo instala.** Es lo único que corta la válvula si falla el software o se pega el relé, y suena con su propio sensor si la válvula se traba abierta. Sin alarma, CH7 va directo a la válvula. Con alarma, va en serie con el relé de la válvula: entre CH7 y la válvula, el contacto de la alarma. Cierra sólo con la alarma alimentada y sin disparo: sin tensión o disparada, abre y la válvula no recibe tensión, aunque el master mande ON. No pasa por el software. Sin verificar en banco; el cableado y la prueba antes de la garrafa están en `PUESTA-EN-MARCHA.md` §1.8.
 
 ## 5. Trampas que ya mordieron o pueden morder
 
@@ -131,6 +131,6 @@ resistencia), con los 4 pares: 4 hilos a +5 V y 4 a GND. Alcanza para todos los 
   lámpara común en lugar del deshumidificador.
 - **Abrir la garrafa:** buzzer probado, SCD instalado (o variante del MH-Z19 leída), el caudal que marca el caudalímetro del
   regulador y el tope por hora elegido con ese caudal (120 s de fábrica; ajustable de 1 a 3600 s).
-- **Alarma de CO₂ independiente para personas: armada por quien lo instala, en serie con el relé de la válvula (§4).** Sin
-  verificar: la prueba de `PUESTA-EN-MARCHA.md` §1.8 es la que la acepta.
+- **Alarma de CO₂ independiente para personas, recomendada: armada por quien lo instala, en serie con el relé de la válvula
+  (§4).** Sin verificar: si la tenés, la prueba de `PUESTA-EN-MARCHA.md` §1.8 es la que la acepta.
 El orden del día del hardware está en [PUESTA-EN-MARCHA](PUESTA-EN-MARCHA.md).

@@ -50,9 +50,10 @@ el master y comprobar que anda. El primero es el camino principal: el master, un
 | [Armar el nodo de riego](armar-el-riego.md) | relés, flotantes y cargas, por etapas |
 | [Armar la Cámara](armar-la-camara.md) | la placa, la fuente, la altura y el alta en el master |
 | [Armar el Aire](armar-el-aire.md) | el nodo que manda la consigna al aire acondicionado por IR, como un control remoto |
+| [Enchufes WiFi: Shelly y Tasmota](enchufes-wifi.md) | sumar un humidificador o un ventilador sin electricista: qué conectar y qué pasa si se cae el master |
 | [Qué pedirle al electricista](que-pedirle-al-electricista.md) | qué le pedís, qué le mostrás y qué tiene que medir en la Potencia y el Riego |
 | [Montaje en una sala húmeda](montaje-sala-humeda.md) | cajas, prensacables, condensación y barniz |
-| [La alarma de CO₂ independiente](alarma-co2.md) | por qué es obligatoria, qué tiene que cumplir y cómo se cablea |
+| [La alarma de CO₂ independiente](alarma-co2.md) | por qué se recomienda, qué tiene que cumplir y cómo se cablea |
 | [Checklist de puesta en marcha](checklist-puesta-en-marcha.md) | dos hojas A4 para imprimir y tildar en el banco |
 | [Qué no hace Canopilot](que-no-hace.md) | los límites, antes de comprar |
 

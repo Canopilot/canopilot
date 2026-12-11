@@ -113,7 +113,7 @@ de la receta ya se come los rebotes del contacto.
 **La puerta sola no hace nada.** Lo que hace lo elegís vos, y todo viene apagado de fábrica:
 
 - **Puerta corta CO2** (Avanzado del nodo): abrirla cierra la válvula de CO₂ y no la deja abrir hasta que se cierre.
-  Lo hace el nodo, aunque el master esté caído. Sin la tilde, a quien entra lo cuida la alarma de CO₂ independiente.
+  Lo hace el nodo, aunque el master esté caído. Sin la tilde, a quien entra lo cuida la alarma de CO₂ independiente, si la tenés.
 - **Aviso de puerta abierta** (Ajustes → Avisos, en el master): avisa si queda abierta N minutos; en 0 no avisa.
 - **Una regla** (Reglas, en la web del master): *«Cuando la puerta se abre → …»*. Por ejemplo, apagar el CO₂ por
   30 min, prender la extracción por 15 min o avisar por Telegram.

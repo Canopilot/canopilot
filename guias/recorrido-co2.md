@@ -2,8 +2,9 @@
 
 # ¿Cómo sumo CO₂ a mi sala?
 
-El Clima mide el CO₂, la Potencia abre la electroválvula por pulsos y una alarma independiente corta el gas aunque todo
-lo demás falle. Antes de conectar la garrafa: [00 · Seguridad](../aprender/00-seguridad.md) y
+El Clima mide el CO₂ y la Potencia abre la electroválvula por pulsos. Se recomienda una alarma independiente: es lo
+único que corta la válvula si falla el software o se pega el relé, y suena con su propio sensor si la válvula se traba
+abierta. Antes de conectar la garrafa: [00 · Seguridad](../aprender/00-seguridad.md) y
 [La alarma de CO₂ independiente](alarma-co2.md). Los números de ejemplo son para aprender a usarlo, no una
 recomendación de cultivo.
 
@@ -21,7 +22,6 @@ Que el master sume CO₂ por pulsos con las luces prendidas, hasta el objetivo, 
 | 1 | La Potencia Waveshare (ESP32-S3-ETH-8DI-8RO), la recomendada: trae el ESP32 y 8 relés; la válvula va en CH7 | [Placas](que-comprar.md#placas) |
 | 1 | Clima: un devkit ESP32-WROOM-32 y un sensor de clima SHT3x, SHT4x o DHT22 | [Sensores de clima](que-comprar.md#sensores-de-clima) |
 | 1 | Sensor de CO₂ en el Clima: SCD41, SCD40 o SCD30 por I²C, o MH-Z19 o Senseair S8 por UART, y un buzzer activo de 3 pines con transistor propio | [Sensor de CO₂](que-comprar.md#sensor-de-co₂) |
-| 1 | Alarma de CO₂ independiente, con contacto fail-safe, en serie con la válvula | [Gas, riego y puerta](que-comprar.md#gas-riego-y-puerta) |
 | 1 | Electroválvula normal cerrada, de resorte, rosca NPT, sin capacitor de cierre, en la Salida CH7 | [Gas, riego y puerta](que-comprar.md#gas-riego-y-puerta) |
 | 1 | Garrafa de CO₂ con regulador con caudalímetro (L/min) | [Gas, riego y puerta](que-comprar.md#gas-riego-y-puerta) |
 
@@ -40,8 +40,9 @@ El resto de los materiales del Clima está en su [PINOUT](../Nodos/Clima/PINOUT.
 | — | Conectores de palanca tipo Wago 221 para unir los cables de la fuente | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Caja IP65 con prensacables para la Potencia, con su diferencial, térmica y fusibles | [Cajas](que-comprar.md#cajas), [Qué pedirle al electricista](que-pedirle-al-electricista.md) |
 
-**Opcional:** un sensor de luz BH1750 en el Clima, para que el CO₂ siga a las luces medidas
-([Sensores de clima](que-comprar.md#sensores-de-clima)).
+**Opcional:** la alarma de CO₂ independiente, recomendada, con contacto fail-safe en serie con la válvula
+([Gas, riego y puerta](que-comprar.md#gas-riego-y-puerta)); y un sensor de luz BH1750 en el Clima, para que el CO₂
+siga a las luces medidas ([Sensores de clima](que-comprar.md#sensores-de-clima)).
 
 **Quizás ya tenés:** la garrafa y el tester.
 
@@ -57,7 +58,7 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de CO₂ armado, 
 ## 4. Armarlo
 
 - El Clima: [Armar el Clima](armar-el-clima.md).
-- La alarma: [La alarma de CO₂ independiente](alarma-co2.md).
+- La alarma, si la tenés: [La alarma de CO₂ independiente](alarma-co2.md).
 - La válvula en la Potencia: [Armar el tablero](armar-el-tablero.md).
 - La garrafa, el regulador y el tope por hora: [15 · Garrafa, regulador y caudal](../aprender/15-garrafa-regulador-caudal.md).
 - El gas, en este orden: garrafa › regulador › válvula › manguera hasta la sala. Cómo se une la válvula de rosca NPT a la
@@ -83,9 +84,10 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de CO₂ armado, 
 
 ## 6. Comprobar que anda
 
-Antes de la garrafa, con la válvula cableada y **sin gas**, las tres pruebas de la alarma
-([PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.md)). En Estado, prendé a mano la válvula (ON: te pide cuántos segundos, dejá 60 y tocá **OK**; el nodo la corta sola a los 30 s) y medí con el tester en
-los bornes de la válvula (si es de 220 V, esa medida la hace el electricista y vos escuchás el clic del solenoide):
+Antes de la garrafa, con la válvula cableada y **sin gas**: en Estado, prendé a mano la válvula (ON: te pide cuántos segundos, dejá 60 y tocá **OK**; el nodo la corta sola a los 30 s) y medí con el tester en
+los bornes de la válvula (si es de 220 V, esa medida la hace el electricista y vos escuchás el clic del solenoide). Sin
+alarma, con ON hay tensión y la válvula abre. Si tenés alarma, las tres pruebas
+([PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.md)):
 
 - Alarma enchufada y tranquila: hay tensión y la válvula abre. Si no abre, la prueba no vale.
 - Alarma disparada, con su botón de prueba: sin tensión, no abre.

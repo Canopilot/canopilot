@@ -18,7 +18,8 @@ ordena el trabajo y se manda ahí.
 [04 · Multímetro](../aprender/04-multimetro.md) y [08 · Buses](../aprender/08-buses.md).
 
 **Camino mínimo:** un Clima con un SHT3x en la mesa, por USB: Etapa 1, Etapa 3 (sólo VCC, GND, SDA y SCL) y Etapa 7.
-La 2, la 5 y la 6 son para cuando lo lleves a la sala con la fuente central; la 4 y la 8, sólo si tenés DHT o CO₂.
+La 2, la 5 y la 6 son para cuando lo lleves a la sala, con un cargador de celular o con la fuente central; la 4 y la
+8, sólo si tenés DHT o CO₂.
 
 ## 1. Lista de materiales
 
@@ -101,12 +102,22 @@ y, si sigue sin dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../
   se va hacia adentro (criterio de esta guía). El SHT cuelga sin tocar la placa. El cooler no tiene aviso si se para:
   hoy lo delata un Clima que mide 1-2 °C más que los otros ([README](../Nodos/Clima/README.md#qué-pasa-ante-fallas)).
 
-### Etapa 6 · La fuente central
+### Etapa 6 · La alimentación en la sala
 
-- **Qué se hace:** desenchufar el USB. Un cable de 0,5 mm² por polo desde la fuente hasta la bornera del nodo, que
-  va a VIN (+5 V) y GND ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
-- **Prueba:** con el WiFi activo y el cooler andando, medí entre VIN y GND **en el nodo**. Con la fuente en
-  5,1-5,2 V tiene que dar 4,8 V o más (el criterio de [Armar el tablero](armar-el-tablero.md)).
+Dos caminos, uno por nodo: **USB y fuente central nunca a la vez**
+([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
+
+- **Qué se hace:**
+  - **con un cargador de celular,** si el Clima va solo: uno de 5 V y 1 A o más, con su cable USB al devkit, sin cable
+    a VIN;
+  - **con la fuente central:** desenchufar el USB. Un cable de 0,5 mm² por polo desde la fuente hasta la bornera del
+    nodo, que va a VIN (+5 V) y GND.
+- **Prueba:** con el WiFi activo y el cooler andando, medí entre VIN y GND **en el nodo**.
+  - Con la fuente central en 5,1-5,2 V tiene que dar 4,8 V o más (el criterio de
+    [Armar el tablero](armar-el-tablero.md)).
+  - Con el cargador, tiene que quedar holgado por encima de 4,3 V, donde el regulador del devkit deja de regular.
+  - `Riel 5V` en la web del nodo mide lo que hay en VIN. Por USB puede dar algo menos de 5 V; cuánto es lo normal,
+    sin medir. Ningún aviso de fábrica lo vigila: si cambiás el cargador o el cable, volvé a mirarlo.
 
 ### Etapa 7 · Alta en Canopilot
 

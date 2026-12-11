@@ -36,6 +36,34 @@ herramientas, en [Herramientas](herramientas.md).
 - **Con 220 V**, la caja con dos zonas, como el tablero: baja tensión de un lado, 220 V del otro, y el módulo a
   caballo (criterio de esta guía, como en [Armar el tablero](armar-el-tablero.md)).
 
+### Hidráulica
+
+El nodo prende la bomba y abre las válvulas; el resto del agua es de tu instalación. Se arma antes de las cargas y se
+prueba con agua en la etapa 5.
+
+- **Tanque y bomba:** la toma de la bomba, siempre bajo el agua: una bomba que aspira aire trabaja en seco, y para eso
+  está CORTE, 3-5 cm arriba de la toma (etapa 2). La bomba no arranca contra todas las válvulas cerradas: espera
+  «Bomba demora apertura» (10 s de fábrica) desde que se abre una zona. Corta tras «Bomba max» de marcha (600 s de
+  fábrica) y descansa «Bomba descanso» (24 min)
+  ([README › Protecciones](../Nodos/Riego/README.md#protecciones-valores-de-fábrica)).
+- **Válvulas por zona:** una por zona, todas conectadas al mismo caño que sale de la bomba, cada una con su rama. Las
+  motorizadas necesitan unos 30 s abiertas para cargar el capacitor que las cierra: el nodo las deja abiertas al menos
+  «Zona min abierta» (30 s de fábrica)
+  ([README › Qué hace cada salida](../Nodos/Riego/README.md#qué-hace-cada-salida)).
+- **Mangueras y conexiones:** que el caño entre la bomba y las válvulas no se angoste en el medio, porque el tramo más
+  angosto manda el caudal. Cada unión, con su abrazadera (manguera) o con cinta de teflón (rosca). NPT y BSP se
+  parecen pero no son la misma rosca: una unión mezclada pierde, así que mirá la rosca de cada pieza y usá el
+  adaptador. Si la solución lleva sedimento, un filtro de malla antes de las válvulas evita que se tapen los goteros.
+- **Cebado:** al abrir una zona hay aire en la manguera hasta que sale agua por los goteros. Ese tiempo se mide por
+  zona y se carga en «Cebado (s)» ([Regar › 5](recorrido-riego.md#5-configurarlo-en-el-master)). Una zona más lejos o
+  más arriba tarda más.
+- **Pérdidas:**
+  - De presión: cuanto más larga es la zona y más goteros tiene, menos sale por cada uno. Medí con el vaso, 1 minuto,
+    el primer gotero y el último ([Regar › 5](recorrido-riego.md#5-configurarlo-en-el-master)); si el último da bastante
+    menos, partí la zona en dos, cada una con su válvula, antes de sumar goteros.
+  - De agua: con la bomba andando y la zona abierta, pasá la mano seca por cada unión. La que gotea se ajusta con la
+    bomba parada.
+
 ## 3. Etapas de armado
 
 Cada etapa termina con una prueba que se mide. **Si no da, no pasás a la siguiente.** Hasta la etapa 3, sin cargas
@@ -66,7 +94,7 @@ y, si sigue sin dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../
   2. Grabar: en [canopilot.com](https://canopilot.com), tarjeta del Riego, **Grabar**. Elegí tu placa, enchufala por
      USB, tocá **Conectar**, elegí su puerto e **Install**; al final le pasás la WiFi
      ([Instalar › 3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)). Comprobá: en **Más → Equipos** aparece
-     `cp-riego-…` como **Nuevo**, y su tarjeta muestra la IP.
+     **Riego 1** (el segundo, **Riego 2**) como **Nuevo**, y su tarjeta muestra la IP.
   3. Desde la web del nodo, `http://<IP>/`, cada canal que uses hace clic al prender **y al apagar**
      ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)). Con el nodo apagado y durante un
      reinicio, ningún relé queda prendido.

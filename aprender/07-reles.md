@@ -81,12 +81,11 @@ seguridad.
 - **Arrancar un compresor antes de los 180 s.** La web del master no deja bajar «min apagado» de 180 s en un deshumidificador o
   un aire.
 - **Cortar el neutro en vez de la fase.** Ver [00 · Seguridad](00-seguridad.md#errores-típicos).
-- **Poner 220 V y baja tensión en canales vecinos.** Dejá un canal sin cablear entre unos y otros
-  ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)).
 - **Usar cualquier GPIO para un relé.** Los de strap (0, 2, 5, 12 y 15) y GPIO14, que oscila al arrancar, no van
   ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md)).
-- **Confiar en CH7 para cortar el CO₂.** Si el contacto se suelda, la válvula queda con tensión. Por eso va la alarma
-  independiente en serie ([guía de la alarma](../guias/alarma-co2.md)).
+- **Confiar en CH7 solo para cortar el CO₂.** Si el contacto se suelda, la válvula queda con tensión. Por eso se
+  recomienda la alarma independiente en serie, que corta aunque falle el software
+  ([guía de la alarma](../guias/alarma-co2.md)).
 - **Una carga de continua sin diodo.** Al soltar el relé, la bobina de la carga da un pico de tensión que desgasta el
   contacto. El diodo va en paralelo con la carga, con la banda (el cátodo) del lado del +.
 

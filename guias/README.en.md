@@ -50,9 +50,10 @@ Status.
 | [Building the irrigation node](armar-el-riego.en.md) | relays, floats, and loads, by stage |
 | [Building the Camera](armar-la-camara.en.md) | the board, the power supply, the height and adding it in the master |
 | [Assembling the Aire node](armar-el-aire.en.md) | the node that sends the setpoint to the air conditioner over IR, like a remote control |
+| [WiFi plugs: Shelly and Tasmota](enchufes-wifi.en.md) | add a humidifier or a fan without an electrician: what to plug in and what happens if the master goes down |
 | [What to ask the electrician](que-pedirle-al-electricista.en.md) | what you ask for, what you show them and what they must measure on the Power and Irrigation nodes |
 | [Mounting in a humid room](montaje-sala-humeda.en.md) | boxes, cable glands, condensation, and varnish |
-| [The independent CO₂ alarm](alarma-co2.en.md) | why it is mandatory, what it must meet, and how to wire it |
+| [The independent CO₂ alarm](alarma-co2.en.md) | why it is recommended, what it must meet, and how to wire it |
 | [Commissioning checklist](checklist-puesta-en-marcha.en.md) | two A4 sheets to print and tick off at the bench |
 | [What Canopilot does not do](que-no-hace.en.md) | its limits, before you buy |
 

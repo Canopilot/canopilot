@@ -41,6 +41,7 @@ Los DHT usan 16 y 17, así que la placa tiene que ser WROOM-32.
 | Desde | A | Nota |
 |---|---|---|
 | +5 V y GND de la fuente | VIN y GND | consumo: ver [Consumo](#consumo) |
+| Cargador de celular, 5 V y 1 A o más | USB del devkit | si el Clima va solo, en lugar de la fuente: nunca los dos a la vez |
 | — | VIN–GND | 1000 µF / 10 V o más, respetando la polaridad |
 | 5 V (VIN) | VCC de los DHT, HV del BSS138 y el cooler | |
 | 3V3 del devkit | VCC de los I²C y LV del BSS138 | |
@@ -65,6 +66,9 @@ El nodo publica `Riel 5V` (V, 2 decimales, cada 60 s, mediana de 5 lecturas) con
 
 El pin ve 2,5 V con el riel en 5 V, dentro del rango de 12 dB; el firmware multiplica por 2. Consume unos 0,25 mA.
 **No conectar GPIO35 directo al riel.** Sin el divisor el pin queda al aire y la lectura no sirve.
+
+`Riel 5V` mide la tensión del pin 5V/VIN, llegue por la fuente o por el USB. Por USB puede dar algo menos de 5 V;
+cuánto es lo normal, sin medir. Ningún aviso de fábrica la vigila: el nodo no compara `Riel 5V` con ningún umbral.
 
 ## I²C · todos los sensores a 3V3
 
@@ -159,7 +163,7 @@ electrónica seca y el sensor lejos del regulador del devkit.
 ## Consumo
 
 Por Clima: ~0,25 A promedio (~1,3 W) y ~0,6 A en los picos de WiFi *(típicos, no medidos)*: ESP32 0,10-0,13 A, cooler
-0,06-0,15 A según modelo, sensores menos de 1 mA. La fuente de 5 V tiene que dar esos picos con margen.
+0,06-0,15 A según modelo, sensores menos de 1 mA. La fuente de 5 V, o el cargador de celular de 1 A o más, tiene que dar esos picos con margen.
 
 El AMS1117 del devkit necesita ~4,3 V a la entrada; los picos duran milisegundos y los absorbe el capacitor de 1000 µF.
 Medir los 5 V **en el nodo** con WiFi activo: con un cable largo o fino, la caída en los picos deja al regulador sin
@@ -180,7 +184,8 @@ margen.
 - Conectores distintos para **PWR (5V/GND)**, **I²C (3V3/GND/SDA/SCL)** y **DHT1/2/3 (5V/DATA/GND)**, con ese orden
   escrito en la caja y en ambos extremos: no intercambiar I²C y DHT por usar la misma ficha.
 - Hilos sueltos de cable UTP para los puentes y las conexiones cortas (ver [Alimentación](#alimentación)).
-- Cable hasta la fuente central, de hasta 10 m: 5 V y GND, 0,5 mm² por polo.
+- Alimentación, una de dos: cable hasta la fuente central, de hasta 10 m (5 V y GND, 0,5 mm² por polo), o un
+  cargador de celular de 5 V y 1 A o más con su cable USB.
 - Alivio de tracción, acceso al USB y a BOOT/EN, antena lejos del metal. Etiqueta con `cp-clima-...`, su nombre en
   Canopilot, fecha y puertos ocupados.
 

@@ -9,8 +9,9 @@ comprar, qué no vas a tener.
 
 - **No es un dispositivo de seguridad.** Un ESP32 se cuelga, un relé se pega, un sensor se traba
   ([README](../README.md#seguridad)).
-- **No reemplaza la alarma de CO₂ independiente ni la térmica.** El corte por sobrecorriente lo hace la térmica,
-  nunca un ESP32 ([SISTEMA §8](../docs/SISTEMA.md), [SECURITY](../SECURITY.md)).
+- **No reemplaza la alarma de CO₂ independiente ni la térmica.** La alarma es recomendada: es lo único que corta la
+  válvula si falla el software o se pega el relé ([La alarma de CO₂](alarma-co2.md)). El corte por sobrecorriente lo
+  hace la térmica, nunca un ESP32 ([SISTEMA §8](../docs/SISTEMA.md), [SECURITY](../SECURITY.md)).
 - **No cierra una válvula de CO₂ trabada abierta.** Avisa que cierres la llave de la garrafa
   ([SISTEMA §5.4](../docs/SISTEMA.md)).
 - **No distingue un sensor de CO₂ que lee de menos, pero se mueve,** de uno sano ([SISTEMA §5.4](../docs/SISTEMA.md)).

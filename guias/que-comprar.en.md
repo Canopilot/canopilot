@@ -272,6 +272,19 @@ In Devices, assign each one its equipment and role; several outputs with the sam
   and nothing at the output, measure the output with the tester and turn the trimmer screw until 5.1-5.2 V (it is
   usually many turns).
 
+### 5 V phone charger, for a Climate sensor on its own
+
+- **What for:** it powers a Climate sensor over its USB when it runs on its own, instead of the central supply and the
+  5 V cable ([Building the Climate sensor, stage 6](armar-el-clima.en.md#stage-6--power-in-the-room)).
+- **What to look for:** 5 V and 1 A or more, branded, and a USB cable that fits your board: a Climate sensor draws
+  ~0.6 A at WiFi peaks ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#power-draw)). Its input is 220 V: plug it
+  in outside the humid room and run only the USB cable to the node
+  ([Mounting in a humid room](montaje-sala-humeda.en.md)).
+- **Avoid:** the charger and the central supply on the same node: USB and supply are never on at the same time
+  ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
+- **Replaced by:** the [central 5 V power supply](#central-5-v-power-supply), if the Climate sensor shares the supply
+  with the other nodes.
+
 ### 12 or 24 V supply for the Waveshare Power node
 
 - **What for:** it powers the Power node's Waveshare board (the 8DI-8RO or the Relay-6CH) through its terminal block,
@@ -330,9 +343,14 @@ In Devices, assign each one its equipment and role; several outputs with the sam
 ### CO₂ solenoid valve
 
 - **What for:** it lets the gas through, on output CH7 of the Power node (CH6 on the Relay-6CH).
-- **What to look for:** **normally closed, spring-return solenoid, NPT thread, not BSP.** Preferably 220 V
-  ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)). Check on the bench that without power it stays
-  **closed**.
+- **What to look for:** **normally closed, spring-return solenoid, NPT thread, not BSP,** at 220 V or 12 V direct
+  current (DC): the voltage is on its label ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)). Check on
+  the bench that without power it stays **closed**.
+- **If it is 12 V DC** (the low-voltage option: no 220 V at the valve):
+  - its own 12 V supply, branded, that delivers the current on the valve's label;
+  - a diode in parallel with the coil, with the band (the cathode) on the + side;
+  - the relay switches the + of that supply, with a fuse before its COM, and its datasheet has to allow the valve's
+    current in DC ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
 - **Avoid:** one with a closing capacitor: it needs about 30 s powered to charge it, and the CO₂ pulses are 5 s long,
   so a short one leaves it open ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)).
 - **Replaced by:** nothing that does not meet the above.
@@ -357,7 +375,8 @@ In Devices, assign each one its equipment and role; several outputs with the sam
   ([The CO₂ alarm](alarma-co2.en.md)).
 - **What to look for:** a fail-safe contact and the rest of
   [The CO₂ alarm › What it must meet](alarma-co2.en.md#what-it-must-meet).
-- **Replaced by:** nothing: with CO₂, it is mandatory.
+- **Replaced by:** nothing. It is recommended: without it, CH7 feeds the valve directly and, if the relay welds shut,
+  the gas stays open until you close the cylinder's hand valve.
 
 ### Irrigation pump
 

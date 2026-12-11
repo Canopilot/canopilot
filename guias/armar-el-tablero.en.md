@@ -64,7 +64,7 @@ From [HARDWARE](../docs/HARDWARE.en.md), the [PINOUT](../Nodos/Potencia/PINOUT.e
 | — | For a device that comes with a plug (dehumidifier, heater): one socket per output, wired to its terminal blocks, or the plug is cut off and its three wires go to the terminal blocks | the live goes through the relay (COM–NO or COM–NC); neutral and earth go straight. Plugs do not fix which pin is live: find it with a voltage tester screwdriver | which of the two is decided by whoever installs it (HARDWARE §6) |
 | — | 220 V cable | | cross-section depends on each load's current (HARDWARE §6) |
 | 1 (if needed) | Contactor | a load that does not fit the relay: 2000 W at 220 V is ~9 A, at the limit of a 10 A relay | README › What each output does |
-| 1 | Independent CO₂ alarm, with contact | in series with the valve, on CH7 | [The CO₂ alarm](alarma-co2.en.md) |
+| 1 (recommended) | Independent CO₂ alarm, with contact | in series with the valve, on CH7; without an alarm, CH7 goes straight to the valve | [The CO₂ alarm](alarma-co2.en.md) |
 | — | CO₂ valve: normally closed, spring-return solenoid, NPT thread (not BSP). One with a closing capacitor will not work | CH7 | preferably 220 V ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)); the current, from its datasheet |
 
 ## 2. Layout inside the box
@@ -200,7 +200,7 @@ If you have never wired 220 V, a licensed electrician does the 220 V part
 1. The protections, the supply input and earth. Before powering up: box closed, cable glands, earth continuity, fuses,
    and a test with an ordinary lamp in place of the dehumidifier
    ([HARDWARE §6](../docs/HARDWARE.en.md#6-what-the-installer-decides-before-powering-up)).
-2. [§1.7](../docs/PUESTA-EN-MARCHA.en.md): the loads. CH8 on **COM–NC**, and CH7 with the alarm contact in series.
+2. [§1.7](../docs/PUESTA-EN-MARCHA.en.md): the loads. CH8 on **COM–NC**, and CH7 to the valve, with the alarm contact in series if you have one.
 
 **Afterwards (you):**
 
@@ -227,7 +227,7 @@ what the closed box no longer shows.
 | 3 | The Power node's card in More → Devices, where the IP can be read. |
 | 4 | The perfboard from both sides, components and solder joints. The 2N2222 and the resistors legible. |
 | 5 | The 5 V outputs labeled, with their strain relief. |
-| 6 | The multimeter on VIN with the 12 relays on, before the electrician. Each load terminal block, with its label. CH8 on NC. The alarm contact in series with CH7. The protections, with the rating visible. The earth. The cable glands. The closed box. |
+| 6 | The multimeter on VIN with the 12 relays on, before the electrician. Each load terminal block, with its label. CH8 on NC. The alarm contact in series with CH7, if you have one. The protections, with the rating visible. The earth. The cable glands. The closed box. |
 | Each test | The multimeter on the measured point, with the number legible: VIN, the supply's 5.1-5.2 V, the DIM. |
 
 ## 5. With a Waveshare board
@@ -293,7 +293,7 @@ these channels go, which repeat the WROOM ones where they can; roles are changed
 | CH3 and CH4 | lamps 3 and 4 (ticking **Salida 3 en Lámparas** and **Salida 4 en Lámparas**), or heater and humidifier | COM–NO |
 | CH5 | extractor fan | COM–NO |
 | CH6 | dehumidifier | COM–NO |
-| CH7 | CO₂ valve, with the alarm contact in series | COM–NO |
+| CH7 | CO₂ valve; with an alarm, its contact in series | COM–NO |
 | CH8 | ventilation | **COM–NC** |
 
 ### 5.2 ESP32-S3-Relay-6CH
@@ -325,7 +325,7 @@ Power node that must not go down, the 8DI-8RO is the better choice: it goes over
 **Dim:** the 2N2222 base (through its 1 kΩ) to GPIO5 of the H1 header, and the emitter to GND of H1.
 
 **Stage 6 with this board:** as on the 8DI-8RO, from «Before the electrician» only step 1 applies. CH1 and CH2, lamps; CH3 and CH4, lamps 3 and 4 or two devices; CH5, another device; CH6,
-the CO₂ valve with the alarm contact in series.
+the CO₂ valve, with the alarm contact in series if you have one.
 
 ## Keep reading
 

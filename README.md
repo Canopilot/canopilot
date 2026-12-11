@@ -94,15 +94,16 @@ nodo, está en [HARDWARE](docs/HARDWARE.md), y el checklist completo, en [PUESTA
 
 Canopilot **no es un dispositivo de seguridad**: un ESP32 se cuelga, un relé se pega, un sensor se traba.
 
-- **CO₂:** con inyección de CO₂ y gente entrando a la sala hace falta una **alarma de CO₂ independiente**, con su
-  propio sensor y cableada en serie con la válvula, para que la corte sin pasar por el software. Cómo se cablea y
+- **CO₂:** con inyección de CO₂ y gente entrando a la sala se recomienda una **alarma de CO₂ independiente**, con su
+  propio sensor: es lo único que corta la válvula si falla el software o se pega el relé. Sin alarma, CH7 va directo a
+  la válvula; con alarma, su contacto va en serie con la válvula y la corta sin pasar por el software. Cómo se cablea y
   cómo se prueba antes de conectar la garrafa: [PUESTA-EN-MARCHA.md §1.8](docs/PUESTA-EN-MARCHA.md). Además: llave
   manual en la garrafa y el tope por hora elegido con el caudal del caudalímetro del regulador.
 - **Qué cubre el software:** el master corta el gas solo, y lo suelta solo cuando pasa, si el CO₂ supera el tope, si
   sube con la válvula cerrada (válvula pegada o pérdida), si el sensor repite siempre el mismo número o si da lecturas
   que saltan sin sentido ([SISTEMA §5.4](docs/SISTEMA.md)).
 - **Qué no cubre:** una válvula pegada no la cierra el software, sólo avisa que cierres la llave; y un sensor que lee de
-  menos pero se mueve no se distingue de uno sano. Por eso la alarma independiente no es opcional.
+  menos pero se mueve no se distingue de uno sano. Por eso se recomienda la alarma independiente.
 - **220 V:** los bornes de los relés llevan tensión de red. Cablealos con las térmicas bajas, en caja cerrada y con
   diferencial. La sobrecorriente la corta la **térmica**, nunca un ESP32.
 - **Red:** la web del master va por HTTP (Basic auth, usuario `admin`). Una instalación nueva arranca con la
@@ -156,5 +157,5 @@ When/If/Do rules, irrigation, CSV logging and Telegram alerts, all configured fr
 also drives existing ESPHome, Shelly and Tasmota devices, and Zigbee through Zigbee2MQTT.
 
 The master's web app comes in Spanish and English (Settings › Appearance › Language); every doc has its English version, linked at the top. Try it without hardware with `bash sim/build.sh` and `bash sim/vivo.sh`, then
-open <http://127.0.0.1:8095/cp/>. **It is not a safety device:** CO₂ injection needs an independent CO₂ alarm wired in
-series with the valve (see [Seguridad](#seguridad)).
+open <http://127.0.0.1:8095/cp/>. **It is not a safety device:** with CO₂ injection, an independent CO₂ alarm wired in
+series with the valve is recommended (see [Seguridad](#seguridad)).

@@ -58,17 +58,16 @@ rotulada y el diferencial probado.
 | Qué cable va a qué borne | [PINOUT de la Potencia](../Nodos/Potencia/PINOUT.md) y [PINOUT del Riego](../Nodos/Riego/PINOUT.md) |
 | Por qué cada canal está como está | [HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales) |
 | Las trampas de 220 V que ya mordieron | [HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder) |
-| El contacto de la alarma de CO₂, en serie con la válvula | [La alarma de CO₂](alarma-co2.md) |
+| El contacto de la alarma de CO₂, si la armaste, en serie con la válvula | [La alarma de CO₂](alarma-co2.md) |
 | Tu lista de cargas | la del punto 1 |
 
 **Lo que no se cambia,** aunque le parezca raro. Son decisiones de diseño:
 
 - **CH8 en COM–NC.** La ventilación sigue andando con el relé suelto
   ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)).
-- **CH7 con el contacto de la alarma de CO₂ en serie.** Sin alarma alimentada, la válvula no recibe tensión
-  ([HARDWARE §4](../docs/HARDWARE.md#4-buzzer-y-alarma-independiente)).
-- **Un canal libre entre las cargas de 220 V y las de baja tensión,** si conviven en un mismo módulo
-  ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)).
+- **CH7 con el contacto de la alarma de CO₂ en serie, si hay alarma.** Con la alarma sin alimentar, la válvula no recibe
+  tensión; sin alarma, CH7 alimenta la válvula directo. La alarma es recomendada porque es lo único que corta la
+  válvula si falla el software o se pega el relé ([HARDWARE §4](../docs/HARDWARE.md#4-buzzer-y-alarma-independiente)).
 - **La baja tensión, lejos de 220 V.** El DIM y la puerta llegan a borneras al lado de 220 V: sin pelos
   sueltos ([Armar el tablero](armar-el-tablero.md)).
 - **La sobrecorriente la corta la térmica,** nunca un ESP32 ([README › Seguridad](../README.md#seguridad)).
@@ -93,7 +92,7 @@ dice «Bien».
 
 Las de la etapa 6 de [Armar el tablero](armar-el-tablero.md#4-fotos-de-control) y las de la etapa 4 de
 [Armar el nodo de riego](armar-el-riego.md#4-fotos-de-control): cada bornera rotulada, CH8 en NC, el contacto de la
-alarma en serie con CH7, las protecciones con el calibre a la vista, la tierra, los prensacables y la caja cerrada.
+alarma, si la hay, en serie con CH7, las protecciones con el calibre a la vista, la tierra, los prensacables y la caja cerrada.
 Sumales una foto del informe firmado.
 
 ## Seguí en

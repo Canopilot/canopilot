@@ -21,8 +21,8 @@ Without this, the test does not start.
 
 - [ ] **The full commissioning:** [Commissioning](PUESTA-EN-MARCHA.en.md), with all devices added and none still in
   **New**.
-- [ ] **With CO₂:** the independent alarm armed, with the three tests of §1.8 passed. If not, the gas cylinder stays
-  disconnected and CO₂ is left out of the test ([The CO₂ alarm](../guias/alarma-co2.en.md)).
+- [ ] **With CO₂:** §1.8 met (manual valve and hourly cap) and, if you have an independent alarm, its three tests
+  passed. If not, the gas cylinder stays disconnected and CO₂ is left out of the test ([The CO₂ alarm](../guias/alarma-co2.en.md)).
 - [ ] **One version only:** the one that `master,arranque` logs on day 1. The nodes and the master are not updated
   during the test (see §5).
 - [ ] **The PC does not restart or suspend by itself:** Windows updates paused or outside working hours, and no sleep.
@@ -323,7 +323,7 @@ F11 and the optional dehumidifier test, if you do them, go on day 8 or 10, apart
    - the gas cylinder: valve and pressure;
    - the solution tank;
    - the Climate sensor coolers spin;
-   - the independent CO₂ alarm, with power;
+   - the independent CO₂ alarm, if you have one, with power;
    - the plants.
 4. Complete the day's entry in `BITACORA.md`.
 

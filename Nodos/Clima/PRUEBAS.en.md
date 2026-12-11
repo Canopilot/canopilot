@@ -41,7 +41,7 @@ Confirmed on the board: detection of SHT31 at 0x44, SHT30 at 0x45 and BH1750 at 
 6. Onboard it once in Canopilot. Keep the `/events` stream open from before the first DHT reading: verify that the new entity arrives and is incorporated without reconnecting or manually assigning each signal. Confirm that the node web page also shows it; reload it if the page was open before detection.
 7. Interrupt a sensor that was already publishing while the node stays powered: after 15 s I2C / 30 s DHT (plus up to 1 s of the check) it has no data, without losing the rest. Restore it and check recovery. If the controller ended up in failure during its own startup, restart the node.
 8. Restart without one of the known sensors: the node skips that entity; the master keeps the link and its previous reading expires after 180 s. Restart the master and verify that it keeps the automatic links.
-9. Test power-up from the 5 V supply, voltage drop with WiFi active, WiFi reconnection, the rescue AP, and an OTA update with the same binary. Only then repeat the assembly on the other Climate sensor units.
+9. Test power-up from the 5 V supply and from a phone charger, voltage drop with WiFi active, WiFi reconnection, the rescue AP, and an OTA update with the same binary. Only then repeat the assembly on the other Climate sensor units.
 
 ## Known limitations
 

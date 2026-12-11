@@ -266,3 +266,28 @@ TEST_CASE("adaptive clima: un Clima descubierto toma el nombre de su tipo; confi
   CHECK(m.registry().find("clima1")!=nullptr);
   CHECK(m.registry().find("clima3")==nullptr);
 }
+TEST_CASE("adaptive riego: un Riego descubierto toma el nombre de su tipo; con nombre fijo o confirmado, conserva el suyo") {
+  Master m(nullptr,nullptr,nullptr); m.begin();
+  discover(m);  // un Clima: su número es aparte del de los Riegos
+  m.on_discovered(DriverKind::ESPHOME,"192.0.2.20","cp-riego-a1b2c3",true,0);
+  m.on_discovered(DriverKind::ESPHOME,"192.0.2.21","cp-riego-d4e5f6",true,0);
+  m.on_discovered(DriverKind::ESPHOME,"192.0.2.22","cp-riego-0a0b0c",true,0);
+  m.on_discovered(DriverKind::ESPHOME,"192.0.2.23","cp-riego",true,0);  // la receta propia, con el nombre fijo
+  CHECK(m.registry().confirm("cp-riego-0a0b0c","","Sala","riego",{}));
+  m.tick(at(12,0),500);
+  const Device *uno=m.registry().find("riego1");
+  CHECK(uno!=nullptr);
+  if(uno!=nullptr){ CHECK_EQ(uno->label,std::string("Riego 1")); CHECK_EQ(uno->name,std::string("cp-riego-a1b2c3")); }
+  CHECK(m.registry().find("cp-riego-a1b2c3")==nullptr);
+  const Device *dos=m.registry().find("riego2");
+  CHECK(dos!=nullptr);
+  if(dos!=nullptr){ CHECK_EQ(dos->label,std::string("Riego 2")); CHECK_EQ(dos->name,std::string("cp-riego-d4e5f6")); }
+  CHECK(m.registry().find("cp-riego-0a0b0c")!=nullptr);  // confirmado: su id ya está en claves e historial
+  CHECK(m.registry().find("cp-riego")!=nullptr);        // nombre fijo: no se renombra
+  CHECK(m.registry().find("cp-clima-a1b2c3")!=nullptr);  // sin una señal todavía no se sabe que es un Clima
+  const size_t antes=m.registry().devices().size();
+  m.on_discovered(DriverKind::ESPHOME,"192.0.2.20","cp-riego-a1b2c3",true,0);  // vuelve a anunciarse: es el mismo equipo
+  m.tick(at(12,0),1000);
+  CHECK_EQ(m.registry().devices().size(),antes);
+  CHECK(m.registry().find("riego3")==nullptr);
+}

@@ -146,8 +146,9 @@ Con esto ya tenés la sala medida, con gráficos y avisos.
 - **Lo demás, de a una cosa:** temperatura, riego, luces y cámara, cada una con su recorrido en
   [¿Qué querés lograr?](README.md#qué-querés-lograr). En el simulador se ve la web antes de comprar; las reglas y la
   cámara se prueban en el master real.
-- **CO₂: la alarma independiente es obligatoria**, cableada en serie con la válvula y probada antes de conectar la
-  garrafa ([La alarma de CO₂](alarma-co2.md), [¿Cómo sumo CO₂?](recorrido-co2.md)).
+- **CO₂: la alarma independiente es recomendada:** es lo único que corta la válvula si falla el software o se pega el
+  relé. Sin alarma, CH7 va directo a la válvula; con alarma, va en serie y se prueba antes de conectar la garrafa
+  ([La alarma de CO₂](alarma-co2.md), [¿Cómo sumo CO₂?](recorrido-co2.md)).
 
 ## 6. Llevalo a la sala
 

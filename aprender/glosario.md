@@ -8,7 +8,7 @@ Las palabras técnicas de las lecciones y las guías, en una línea cada una. El
 - **ADC:** la parte del ESP32 que mide una tensión en un pin. Sirve para ver tendencias, no para medir fino. →
   [02](02-tension-corriente-gnd.md)
 - **Alarma de CO₂ independiente:** un equipo aparte, con su propio sensor, que corta la válvula sin pasar por
-  Canopilot. Con inyección de CO₂ y gente entrando a la sala, es obligatoria. → [La alarma de CO₂](../guias/alarma-co2.md)
+  Canopilot. Con inyección de CO₂ y gente entrando a la sala, es recomendada. → [La alarma de CO₂](../guias/alarma-co2.md)
 - **Autocalibración (ASC o ABC):** corrección automática de un sensor de CO₂ que supone que cada tanto ve aire de
   afuera. En una sala de cultivo lo corre, por eso el nodo la apaga. → [11](11-sensores.md)
 - **Banco:** las pruebas en la mesa, antes de instalar. → [PUESTA §1](../docs/PUESTA-EN-MARCHA.md)

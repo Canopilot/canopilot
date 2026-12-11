@@ -2,8 +2,9 @@
 
 # How do I add CO₂ to my room?
 
-The Climate sensor measures the CO₂, the Power node opens the solenoid valve in pulses and an independent alarm cuts the gas even if
-everything else fails. Before connecting the cylinder: [00 · Safety](../aprender/00-seguridad.en.md) and
+The Climate sensor measures the CO₂ and the Power node opens the solenoid valve in pulses. An independent alarm is
+recommended: it is the only thing that cuts the valve if the software fails or the relay sticks, and it sounds on its
+own sensor if the valve sticks open. Before connecting the cylinder: [00 · Safety](../aprender/00-seguridad.en.md) and
 [The independent CO₂ alarm](alarma-co2.en.md). The example numbers are for learning how to use it, not a growing
 recommendation.
 
@@ -21,7 +22,6 @@ The master adds CO₂ in pulses with the lights on, up to the target, and never 
 | 1 | The Waveshare Power node (ESP32-S3-ETH-8DI-8RO), the recommended one: it carries the ESP32 and 8 relays; the valve goes on CH7 | [Boards](que-comprar.en.md#boards) |
 | 1 | Climate sensor: an ESP32-WROOM-32 devkit and an SHT3x, SHT4x or DHT22 climate sensor | [Climate sensors](que-comprar.en.md#climate-sensors) |
 | 1 | CO₂ sensor in the Climate sensor: SCD41, SCD40 or SCD30 over I²C, or MH-Z19 or Senseair S8 over UART, and a 3-pin active buzzer with its own transistor | [CO₂ sensor](que-comprar.en.md#co₂-sensor) |
-| 1 | Independent CO₂ alarm, with a fail-safe contact, in series with the valve | [Gas, irrigation and door](que-comprar.en.md#gas-irrigation-and-door) |
 | 1 | Normally closed spring-return solenoid valve, NPT thread, without a closing capacitor, on output CH7 | [Gas, irrigation and door](que-comprar.en.md#gas-irrigation-and-door) |
 | 1 | CO₂ cylinder with a regulator with a flow meter (L/min) | [Gas, irrigation and door](que-comprar.en.md#gas-irrigation-and-door) |
 
@@ -40,8 +40,9 @@ The rest of the Climate sensor's materials is in its [PINOUT](../Nodos/Clima/PIN
 | — | Wago 221 type lever connectors to join the power supply wires | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | IP65 box with cable glands for the Power node, with its RCD, breaker and fuses | [Boxes](que-comprar.en.md#boxes), [What to ask the electrician](que-pedirle-al-electricista.en.md) |
 
-**Optional:** a BH1750 light sensor in the Climate sensor, so the CO₂ follows the measured lights
-([Climate sensors](que-comprar.en.md#climate-sensors)).
+**Optional:** the independent CO₂ alarm, recommended, with a fail-safe contact in series with the valve
+([Gas, irrigation and door](que-comprar.en.md#gas-irrigation-and-door)); and a BH1750 light sensor in the Climate
+sensor, so the CO₂ follows the measured lights ([Climate sensors](que-comprar.en.md#climate-sensors)).
 
 **You may already have:** the cylinder and the multimeter.
 
@@ -57,7 +58,7 @@ The [site simulator](../web/index.html) has a CO₂ climate set up, with target 
 ## 4. Build it
 
 - The Climate sensor: [Building the Climate sensor](armar-el-clima.en.md).
-- The alarm: [The independent CO₂ alarm](alarma-co2.en.md).
+- The alarm, if you have one: [The independent CO₂ alarm](alarma-co2.en.md).
 - The valve on the Power node: [Building the control panel](armar-el-tablero.en.md).
 - The cylinder, the regulator and the hourly cap: [15 · Cylinder, regulator and flow](../aprender/15-garrafa-regulador-caudal.en.md).
 - The gas, in this order: cylinder › regulator › valve › hose to the room. How the NPT-thread valve joins the hose:
@@ -83,9 +84,10 @@ The [site simulator](../web/index.html) has a CO₂ climate set up, with target 
 
 ## 6. Check that it works
 
-Before the cylinder, with the valve wired and **without gas**, the three alarm tests
-([PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.en.md)). In Status, turn the valve on by hand (ON: it asks how many seconds, leave 60 and tap **OK**; the node cuts it off by itself after 30 s) and measure with the
-multimeter at the valve's terminals (if it is 220 V, the electrician takes that measurement and you listen for the solenoid's click):
+Before the cylinder, with the valve wired and **without gas**: in Status, turn the valve on by hand (ON: it asks how many seconds, leave 60 and tap **OK**; the node cuts it off by itself after 30 s) and measure with the
+multimeter at the valve's terminals (if it is 220 V, the electrician takes that measurement and you listen for the solenoid's click). Without
+an alarm, with ON there is voltage and the valve opens. If you have an alarm, the three tests
+([PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.en.md)):
 
 - Alarm plugged in and quiet: there is voltage and the valve opens. If it does not open, the test is not valid.
 - Alarm triggered, with its test button: no voltage, it does not open.

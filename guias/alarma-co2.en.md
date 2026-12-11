@@ -2,7 +2,7 @@
 
 # The independent CO₂ alarm
 
-With CO₂ injection and people going into the room, **it is mandatory**. If you do not have it built and tested, the gas cylinder stays disconnected ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md)).
+With CO₂ injection and people going into the room, **it is recommended, not mandatory**: it is the only thing that cuts the valve if the software fails or the relay sticks, and it sounds on its own sensor if the valve sticks open ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md)).
 
 **Before you start:** [00 · Safety](../aprender/00-seguridad.en.md) and [04 · Multimeter](../aprender/04-multimetro.en.md).
 
@@ -49,7 +49,7 @@ None has been tested with Canopilot, and not all of them are sold in Argentina: 
 
 ## How to wire it
 
-The alarm contact goes **between CH7 and the valve**
+Without an alarm, CH7 goes straight to the valve. With one, its contact goes **between CH7 and the valve**
 ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md), [HARDWARE §4](../docs/HARDWARE.en.md#4-buzzer-and-independent-alarm)):
 
 ```
@@ -73,7 +73,7 @@ If you cannot find a pair that does all three things, the relay is not fail-safe
 
 ## How to test it
 
-Before the gas cylinder, with the valve wired and **no gas**: the three tests in
+If you have an alarm, before the gas cylinder, with the valve wired and **no gas**: the three tests in
 [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md). With the alarm quiet, the valve opens; tripped, it does not open;
 unplugged, it does not open. If any one fails, the gas cylinder stays disconnected.
 

@@ -90,3 +90,14 @@ if [ -n "$hits" ]; then
   exit 1
 fi
 echo "retirados: lámparas de la Potencia desde CH1 en todas las placas"
+
+# Un Clima descubierto toma el nombre de su tipo (clima1, «Clima 1»): sus señales nunca llevan el nombre que anuncia
+# por mDNS, y el alta no pide sala ni nombre corto.
+CLIMA='cp-clima-(…|\.\.\.|xxxxxx)/|nombre corto \(`clima1`\)|short name \(`clima1`\)|nombre corto \(<code>clima1'
+hits=$(git grep -n -E "$CLIMA" -- . ':!CHANGELOG*' ':!test/check-retirados.sh')
+if [ -n "$hits" ]; then
+  echo "$hits" | cut -c1-200
+  echo "retirados: $(echo "$hits" | wc -l) claves o altas con el nombre mDNS del Clima (es clima1, «Clima 1»)"
+  exit 1
+fi
+echo "retirados: el Clima descubierto se llama clima1 en las claves"

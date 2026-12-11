@@ -33,7 +33,7 @@ simulator saves the rule but does not fire it: the test is done on your real mas
 In Control → Rules, tap **Add rule**:
 
 1. **When:** «a sensor crosses a threshold». In **sensor**, your Climate sensor's temperature (for example
-   `cp-clima-…/sht3x_44/temp`); «above»; in **value**, 1 °C less than the temperature Status shows; and in
+   `clima1/sht3x_44/temp`); «above»; in **value**, 1 °C less than the temperature Status shows; and in
    **sustained min**, 1. With 1 minute sustained it fires even if the temperature is already above; with 0 it waits for
    a crossing.
 2. **If:** nothing. A condition is checked when the event happens; it does not trigger the rule by itself.

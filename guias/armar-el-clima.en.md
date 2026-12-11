@@ -105,7 +105,7 @@ USB cable and, if it still doesn't pass, open an issue with that stage's photo (
 
 ### Stage 7 · Onboarding in Canopilot
 
-- **What to do:** in **More → Devices**, tap `cp-clima-...` and
+- **What to do:** in **More → Devices**, tap **Clima 1** (the second Climate sensor, **Clima 2**) and
   **Register the 2 ticked ones** (with more sensors, the number is different). The master
   adds the signals on its own; the primary source is chosen in Control › Climate
   ([README › Onboarding](../Nodos/Clima/README.en.md#onboarding-in-canopilot), [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md)).

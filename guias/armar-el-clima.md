@@ -108,7 +108,7 @@ y, si sigue sin dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../
 
 ### Etapa 7 · Alta en Canopilot
 
-- **Qué se hace:** en **Más → Equipos**, tocar `cp-clima-...` y
+- **Qué se hace:** en **Más → Equipos**, tocar **Clima 1** (el segundo Clima, **Clima 2**) y
   **Registrar las 2 marcadas** (con más sensores, el número es otro). El master
   agrega solo las señales; la fuente principal se elige en Control › Ambiente
   ([README › Alta](../Nodos/Clima/README.md#alta-en-canopilot), [PUESTA §3](../docs/PUESTA-EN-MARCHA.md)).

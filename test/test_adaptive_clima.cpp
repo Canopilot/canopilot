@@ -236,3 +236,33 @@ TEST_CASE("adaptive clima: un equipo nuevo muestra la última lectura de cada se
   CHECK_EQ(m.api("POST","/cp/api/devices/confirm","","{\"id\":\"clima-ip\",\"kind\":\"\",\"links\":[]}",at(12,0),2500).status,200);
   CHECK(m.registry().find("clima-ip")->entity_values.empty());
 }
+TEST_CASE("adaptive clima: un Clima descubierto toma el nombre de su tipo; confirmado o Potencia, conserva el suyo") {
+  Master m(nullptr,nullptr,nullptr); m.begin();
+  discover(m);
+  m.on_discovered(DriverKind::ESPHOME,"192.0.2.11","cp-clima-d4e5f6",true,0);
+  m.on_discovered(DriverKind::ESPHOME,"192.0.2.12","cp-potencia",true,0);
+  m.on_discovered(DriverKind::ESPHOME,"192.0.2.13","cp-clima-0a0b0c",true,0);
+  CHECK(m.registry().confirm("cp-clima-0a0b0c","","Sala","clima",{}));
+  m.tick(at(12,0),500);
+  CHECK(m.registry().find("cp-clima-a1b2c3")!=nullptr);  // sin una señal todavía no se sabe que es un Clima
+  event(m,R"({"id":"sensor/Temperatura clima_sht4x_44","value":24})",1000,"cp-clima-a1b2c3");
+  event(m,R"({"id":"sensor/Temperatura clima_sht4x_44","value":23})",1000,"cp-clima-0a0b0c");
+  m.tick(at(12,0),1500);
+  const Device *uno=m.registry().find("clima1");
+  CHECK(uno!=nullptr);
+  if(uno!=nullptr){ CHECK_EQ(uno->label,std::string("Clima 1")); CHECK_EQ(uno->name,std::string("cp-clima-a1b2c3")); }
+  CHECK(m.registry().find("cp-clima-a1b2c3")==nullptr);
+  event(m,R"({"id":"sensor/Humedad clima_sht4x_44","value":60})",2000,"cp-clima-d4e5f6");
+  m.tick(at(12,0),2500);
+  const Device *dos=m.registry().find("clima2");
+  CHECK(dos!=nullptr);
+  if(dos!=nullptr) CHECK_EQ(dos->label,std::string("Clima 2"));
+  CHECK(m.registry().find("cp-clima-0a0b0c")!=nullptr);  // confirmado: su id ya está en claves e historial
+  CHECK(m.registry().find("cp-potencia")!=nullptr);      // las reglas de fábrica la nombran así
+  const size_t antes=m.registry().devices().size();
+  discover(m);  // vuelve a anunciarse: es el mismo equipo, con su nombre nuevo
+  m.tick(at(12,0),3000);
+  CHECK_EQ(m.registry().devices().size(),antes);
+  CHECK(m.registry().find("clima1")!=nullptr);
+  CHECK(m.registry().find("clima3")==nullptr);
+}

@@ -63,7 +63,7 @@ The [site simulator](../web/index.html) already has a humidity climate set up, w
 ## 5. Set it up on the master
 
 1. In More → Devices, the nodes show up as **New**:
-   - On the Climate sensor, with its signals already named (for example `cp-clima-…/sht3x_44/rh`), tap **Register the 2
+   - On the Climate sensor, with its signals already named (for example `clima1/sht3x_44/rh`), tap **Register the 2
      ticked ones**.
    - On the Power node, tap **Add**. Then, on its card, **Configure outputs**: on the dehumidifier's free output (for
      example, Output 6) choose «Dehumidifier» in **Function**, tap **Review and save** and then **Save outputs**.

@@ -67,7 +67,7 @@ The [site simulator](../web/index.html) has a CO₂ climate set up, with target 
 ## 5. Set it up on the master
 
 1. **The sensor first.** In More → Devices, the Climate sensor shows up as **New**, with its CO₂ as one more signal,
-   for example `cp-clima-…/scd4x_62/co2`. Tap **Register the 3 ticked ones** (temperature, humidity and CO₂). Without a
+   for example `clima1/scd4x_62/co2`. Tap **Register the 3 ticked ones** (temperature, humidity and CO₂). Without a
    CO₂ sensor in the room, the master will not let you assign the valve.
 2. On the Power node, tap **Add**. Then, on its card, **Configure outputs**: on Output 7 (CH7) choose «CO₂ valve» in
    **Function**, tap **Review and save** and then **Save outputs**.

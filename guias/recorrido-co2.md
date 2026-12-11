@@ -67,7 +67,7 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de CO₂ armado, 
 ## 5. Configurarlo en el master
 
 1. **Primero el sensor.** En Más → Equipos, el Clima aparece como **Nuevo**, con su CO₂ como una señal más, por
-   ejemplo `cp-clima-…/scd4x_62/co2`. Tocá **Registrar las 3 marcadas** (temperatura, humedad y CO₂). Sin un sensor de
+   ejemplo `clima1/scd4x_62/co2`. Tocá **Registrar las 3 marcadas** (temperatura, humedad y CO₂). Sin un sensor de
    CO₂ en la sala, el master no deja asignar la válvula.
 2. En la Potencia, tocá **Dar de alta**. Después, en su tarjeta, **Configurar salidas**: en la Salida 7 (CH7) elegí en
    **Función** «Válvula de CO₂», tocá **Revisar y guardar** y después **Guardar salidas**.

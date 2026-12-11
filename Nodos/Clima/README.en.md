@@ -106,7 +106,8 @@ Over USB, with the 5 V supply disconnected and **BOOT held down** while connecti
 
 ## Onboarding in Canopilot
 
-1. Power on the node and wait for WiFi. In Devices, confirm `cp-clima-...` and assign it a room and a short name (`clima1`).
+1. Power on the node and wait for WiFi. In Devices it shows up as **Clima 1** (the second one, **Clima 2**): tap
+   **Register the 2 ticked ones** (with more sensors, the number is different).
 2. The master adds only the observed signals, including those of sensors added later. It does not assign roles or change control sources.
 3. The room decides which signal each controller uses; the others remain as data.
 

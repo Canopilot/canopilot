@@ -52,7 +52,7 @@ Every relay has **Salida N**: CH1–CH12 on WROOM, CH1–CH8 on the 8DI-8RO and 
 | CH9–CH12 | 13, 33, 4, 27 | NO |
 | PWM | 32 | Luces dim (not a relay) |
 
-On S3, CH1–CH8 are PCA9554 bits 0–7. CH1 is generic: connect DIM on the channel you explicitly assign. CH2–CH5 belong to **Lámparas** until released through their settings. GPIO4 on WROOM still needs its startup level checked on the bench.
+On S3, CH1–CH8 are PCA9554 bits 0–7. CH1–CH4 belong to **Lámparas**, as on the other boards: CH1 and CH2 from the factory, CH3 and CH4 are added by ticking **Salida N en Lámparas**; each one leaves the group through the same setting. GPIO4 on WROOM still needs its startup level checked on the bench.
 
 ## Inputs
 

@@ -9,24 +9,24 @@ static void check(bool ok, const char *name) {
   if (!ok) { ++fails; std::printf("FAIL %s\n", name); }
 }
 int main() {
-  for (uint8_t config : {uint8_t(0x00), uint8_t(0xe1), uint8_t(0xff)}) {
+  for (uint8_t config : {uint8_t(0x00), uint8_t(0xf0), uint8_t(0xff)}) {
     PCA9554Component chip;
-    chip.registers[1] = 0x1e;
+    chip.registers[1] = 0x0f;
     chip.registers[3] = config;
     chip.setup();
     if (config != 0xff) {
-      check(chip.registers[1] == 0x1e, "warm OUTPUT adopted");
+      check(chip.registers[1] == 0x0f, "warm OUTPUT adopted");
       check(chip.registers[3] == config, "warm CONFIG adopted");
       check(chip.writes.empty(), "warm setup does not write registers");
-      // The following valve/deshumidificador GPIO setup must preserve CH2-CH5.
+      // The following valve/deshumidificador GPIO setup must preserve the lamps, CH1-CH4.
       chip.digital_write(6, false);
       chip.pin_mode(6, esphome::gpio::FLAG_OUTPUT);
-      check((chip.registers[1] & 0x1e) == 0x1e, "other output setup preserves lamps");
+      check((chip.registers[1] & 0x0f) == 0x0f, "other output setup preserves lamps");
     } else {
       check(chip.registers[1] == 0, "cold OUTPUT low");
       check(chip.registers[3] == 0xff, "cold channels remain inputs until configured");
-      chip.pin_mode(1, esphome::gpio::FLAG_OUTPUT);
-      check(chip.registers[1] == 0 && chip.registers[3] == 0xfd, "cold first lamp stays off");
+      chip.pin_mode(0, esphome::gpio::FLAG_OUTPUT);
+      check(chip.registers[1] == 0 && chip.registers[3] == 0xfe, "cold first lamp stays off");
     }
   }
   // Failed reads cannot be mistaken for cold boot; no destructive writes follow.

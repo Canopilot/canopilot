@@ -14573,7 +14573,10 @@ async function pantallaAire(gen) {
     const ajuste = ajusteNodoAire(dispositivoInicial, entity);
     if (!ajuste || (ajuste.kind === "select" && !ajuste.options?.length)) return [];
     const ventilador = entity === "select/Ventilador";
-    const opciones = ventilador ? [...new Set([...Object.keys(VELOCIDADES_AIRE), ...ajuste.options])].filter((o) => ajuste.options.includes(o)) : ajuste.options;
+    // El nodo publica Calor siempre; un equipo que no es «Frío y calor» lo rechaza sin transmitir.
+    const sinCalor = entity === "select/Modo" && st.aire.equipment?.type !== "Frío y calor";
+    const opciones = ventilador ? [...new Set([...Object.keys(VELOCIDADES_AIRE), ...ajuste.options])].filter((o) => ajuste.options.includes(o))
+      : sinCalor ? ajuste.options.filter((o) => o !== "Calor") : ajuste.options;
     const input = ajuste.kind === "number" ? num(ajuste.value, ajuste.step || "any")
       : select(Object.fromEntries([["", L("Elegí una opción", "Choose an option")], ...opciones.map((o) => [o, ventilador ? rotuloVentilador(o) : o])]), ajuste.value ?? "");
     input.dataset.aireManual = entity;

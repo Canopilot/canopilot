@@ -7,14 +7,14 @@ ESP32 WROOM-32 (`esp32dev`), devkit de 30 o 38 pines. **GPIO25 / IO25 / D25** es
 ## LED IR con transistor (fábrica)
 
 ```text
-5 V USB ----[100 Ω, ¼ W]---- ánodo LED IR 940 nm
+VIN 5 V ----[100 Ω, ¼ W]---- ánodo LED IR 940 nm
                               cátodo ---- colector NPN
 GPIO25 --------[1 kΩ]--------------------- base
 GND ESP32 ------------------------------- emisor
                            base --[10 kΩ]-- emisor
 ```
 
-- Alimentá el devkit por USB; la rama del LED usa esos 5 V, nunca un GPIO.
+- Alimentá el devkit por USB; la rama del LED toma esos 5 V del pin **VIN** (en algunas placas dice **5V**), nunca de 3V3 ni de un GPIO.
 - NPN, por ejemplo 2N2222: confirmá base/colector/emisor en la hoja de datos del componente exacto; no deduzcas el orden por su cara plana.
 - Ánodo del LED: suele ser la pata larga; cátodo: lado plano. Confirmá si no hay marcas o está recortado.
 - 100 Ω limita a unos 36 mA por marca, según caídas reales. Usá un LED que admita esa corriente; no lo conectes directo al GPIO.
@@ -35,4 +35,4 @@ GPIO26 no comparte señal con el IR de GPIO25 ni ocupa GPIO27. Se descubre autom
 
 ## ESP32-C3 SuperMini
 
-`aire-c3.yaml` es el mismo firmware con el emisor IR en **GPIO4** y el DS18B20 opcional en **GPIO5**; el cableado es el de arriba. No se usan los pines de strap (2, 8, 9) ni los de USB (18, 19).
+`aire-c3.yaml` es el mismo firmware con el emisor IR en **GPIO4** y el DS18B20 opcional en **GPIO5**; el cableado es el de arriba. No se usan los pines de strap (2, 8, 9) ni los de USB (18, 19). El C3 no se graba desde el navegador: va [con ESPHome](../../guias/instalar.md#sin-navegador-grabar-con-esphome).

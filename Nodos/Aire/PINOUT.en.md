@@ -7,14 +7,14 @@ ESP32 WROOM-32 (`esp32dev`), 30- or 38-pin devkit. **GPIO25 / IO25 / D25** ident
 ## IR LED with transistor (factory)
 
 ```text
-USB 5 V ----[100 Ω, ¼ W]---- 940 nm IR LED anode
+VIN 5 V ----[100 Ω, ¼ W]---- 940 nm IR LED anode
                               cathode ---- NPN collector
 GPIO25 --------[1 kΩ]---------------------- base
 ESP32 GND -------------------------------- emitter
                             base --[10 kΩ]-- emitter
 ```
 
-- Power the devkit over USB; the LED branch uses that 5 V supply, never a GPIO.
+- Power the devkit over USB; the LED branch takes that 5 V from the **VIN** pin (labelled **5V** on some boards), never from 3V3 or a GPIO.
 - NPN, for example 2N2222: identify base/collector/emitter in the exact part's datasheet; do not infer lead order from its flat face.
 - LED anode is usually the long lead; cathode is usually marked by a flat edge. Verify if unmarked or trimmed.
 - 100 Ω limits mark current to approximately 36 mA, depending on actual voltage drops. Use an LED rated for that current; do not drive it directly from a GPIO.
@@ -35,4 +35,4 @@ GPIO26 is separate from IR on GPIO25 and leaves GPIO27 free. The sensor is disco
 
 ## ESP32-C3 SuperMini
 
-`aire-c3.yaml` is the same firmware with the IR emitter on **GPIO4** and the optional DS18B20 on **GPIO5**; the wiring is as above. Strap pins (2, 8, 9) and USB pins (18, 19) are not used.
+`aire-c3.yaml` is the same firmware with the IR emitter on **GPIO4** and the optional DS18B20 on **GPIO5**; the wiring is as above. Strap pins (2, 8, 9) and USB pins (18, 19) are not used. The C3 cannot be flashed from the browser: it goes [with ESPHome](../../guias/instalar.en.md#no-browser-flashing-with-esphome).

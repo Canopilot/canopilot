@@ -327,6 +327,7 @@ class Master {
   void probe_cp_node_(const Device &device);
   // Sondas del alta: promueve la que contestó, descarta la que falló o venció y guarda el resultado un rato.
   void review_probes_(uint32_t now_ms);
+  void name_discovered_();
   // Muda el equipo a host:port de una vez (sonda con replace que contestó): guarda o deja todo como estaba.
   bool move_endpoint_(const std::string &id, DriverKind driver, const std::string &host, uint16_t port);
   // Revisión pendiente tras restaurar, mudar o reemplazar (GET views «revision»): la ven todos los navegadores hasta «Listo».

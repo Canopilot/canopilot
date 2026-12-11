@@ -306,14 +306,17 @@ bool read_shortcuts(JsonObjectConst root, std::vector<SavedShortcut> &shortcuts,
       const bool switchable = target == "extractor" || target == "ventilador" || target == "deshumidificador" ||
                               target == "humidificador" || target == "calefactor";
       if (!targets.insert(target).second || (!off_only && !light && !switchable) ||
-          (op != "off" && !(switchable && op == "on") && !(light && op == "level")))
+          (op != "off" && !(switchable && op == "on") && !(light && (op == "level" || op == "on"))))
         return bad("destino repetido o acción no permitida para ese destino");
       int percent = 0;
-      if (op == "level") {
+      // `on` de luz exige porcentaje: prende y deja la luz en ese nivel. En un relé el nivel se ignora.
+      if (op == "level" || (light && op == "on")) {
         if (!action["percent"].is<int>() || action["percent"].is<bool>() ||
             action["percent"].as<int>() < 1 || action["percent"].as<int>() > 100)
           return bad("percent entero entre 1 y 100");
         percent = action["percent"].as<int>();
+      } else if (op == "on" && !action["percent"].isNull() && action["percent"].as<int>() != 0) {
+        return bad("percent sólo va con luz regulable");
       }
       shortcut.actions.push_back({target, op, percent});
     }
@@ -757,7 +760,7 @@ void write_shortcut_definition(JsonObject out, const SavedShortcut &shortcut) {
   for (const auto &action : shortcut.actions) {
     auto item = actions.add<JsonObject>();
     item["target"] = action.target; item["do"] = action.action;
-    if (action.action == "level") item["percent"] = action.percent;
+    if (shortcut_sets_level(action)) item["percent"] = action.percent;
   }
 }
 
@@ -1854,6 +1857,7 @@ void Master::tick(const WallTime &wall_in, uint32_t now_ms) {
   const WallTime wall = this->effective_wall_(wall_in, now_ms);
   this->last_wall_ = wall; this->last_now_ms_ = now_ms;
   this->review_probes_(now_ms);
+  this->name_discovered_();
   if (this->room_settings_.light_maintenance_until > 0 && wall.valid &&
       wall.epoch_s >= this->room_settings_.light_maintenance_until)
     this->set_light_maintenance_(false, 0);

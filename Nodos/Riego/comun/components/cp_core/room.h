@@ -48,6 +48,11 @@ struct ShortcutAction {
   int percent{0};
 };
 
+// Nivel fijo del atajo: `level`, o `on` con porcentaje (en un dimmer; en un relé `on` se prende plano).
+inline bool shortcut_sets_level(const ShortcutAction &action) {
+  return action.action == "level" || (action.action == "on" && action.percent != 0);
+}
+
 // Una salida vista desde la web: qué se mandó, quién manda y desde cuándo.
 struct OutputView {
   std::string key;

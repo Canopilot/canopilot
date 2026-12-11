@@ -223,6 +223,7 @@ details.desplegable>:not(summary){margin-top:18px}
 .resumen h3{color:#fff}
 .resumen .costo{font:700 48px/1 var(--f-tit);font-variant-numeric:tabular-nums;margin:18px 0 4px;letter-spacing:-.02em}
 .resumen .costo i{font-style:normal;font-size:18px;color:#9DB0A2;margin-right:6px}
+.resumen .rango{font-size:16px;margin-bottom:10px}
 .resumen .nota{font-size:15px;color:#9DB0A2}
 .resumen ul{list-style:none;margin:24px 0;padding:0;border-top:1px solid #2F3D34}
 .resumen li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:12px;padding:13px 0;border-bottom:1px solid #2F3D34;font-size:17px}
@@ -643,7 +644,7 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
   <div class="envase">
     <div class="intro">
       <h2 id="lograr-t"><span lang="es">¿Qué querés lograr?</span><span lang="en">What do you want to do?</span></h2>
-      <p><span lang="es">Tildá lo que quieras y sale el plan: qué nodos, qué piezas, cuánto salen y en qué orden. Podés empezar por una cosa y sumar el resto después.</span><span lang="en">Tick what you want and get the plan: which nodes, which parts, what they cost and in what order. Start with one thing and add the rest later.</span></p>
+      <p><span lang="es">Tildá lo que quieras y sale tu armado: qué nodos, qué piezas, cuánto salen y en qué orden. Podés empezar por una cosa y sumar el resto después.</span><span lang="en">Tick what you want and get your build: which nodes, which parts, what they cost and in what order. Start with one thing and add the rest later.</span></p>
     </div>
     <div class="selector">
       <fieldset class="metas" id="objetivos"><legend><span lang="es">Quiero…</span><span lang="en">I want to…</span></legend></fieldset>
@@ -1185,7 +1186,7 @@ const costoNodo = (g) => {
 function pintarResumen(plan) {
   const caja = $('#resumen');
   if (!plan) {
-    caja.innerHTML = `<h3>${dos(['Tu plan', 'Your plan'])}</h3><p class="vacio">${dos(['Tildá una o más: acá aparecen los nodos a armar y cuánto sale en la mesa.',
+    caja.innerHTML = `<h3>${dos(['Tu armado', 'Your build'])}</h3><p class="vacio">${dos(['Tildá una o más: acá aparecen los nodos a armar y cuánto sale en la mesa.',
       'Tick one or more: the nodes to build and what it costs on the bench show up here.'])}</p>`;
     return;
   }
@@ -1195,12 +1196,14 @@ function pintarResumen(plan) {
   const filas = plan.nodos.map((g) => g.id === 'master'
     ? fila(dos(['Master en tu PC', 'Master on your PC']), usd(O.costos.pc))
     : fila(dos(O.nodos[g.id]), usd(costoNodo(g)))).join('');
-  caja.innerHTML = `<h3>${dos(['Tu plan', 'Your plan'])}</h3>` +
+  caja.innerHTML = `<h3>${dos(['Tu armado', 'Your build'])}</h3>` +
     `<p class="costo" id="costo-plan"><i>~US$</i>${cinco(mesa).join('–')}</p>` +
+    `<p class="rango">${dos(['De la versión más barata a la recomendada: hay para todos los bolsillos.',
+      'From the cheapest version to the recommended one: there is one for every budget.'])}</p>` +
     `<p class="nota">${dos(['En la mesa: la electrónica de los nodos, con tu PC de master. Un ESP32-S3 de master suma ' + usd(O.costos.master) + '.',
       'On the bench: the nodes\' electronics, with your PC as the master. An ESP32-S3 master adds ' + usd(O.costos.master) + '.'])}</p>` +
     `<ul>${filas}${fila(dos(['Para la sala, la fuente de 5 V', 'For the room, the 5 V supply']), usd(O.costos.fuente5))}</ul>` +
-    `<a class="boton" href="#plan">${dos(['Ver el plan paso a paso', 'See the step-by-step plan'])}</a>`;
+    `<a class="boton" href="#plan">${dos(['Ver el armado paso a paso', 'See the build step by step'])}</a>`;
 }
 function pintarPlan() {
   const ids = $$('#objetivos input:checked').map((i) => i.value), caja = $('#plan');

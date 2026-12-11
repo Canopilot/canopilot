@@ -6,6 +6,25 @@ One section per version, newest first. There is a single version for the whole p
 UI): it lives in [`VERSION`](VERSION) and follows [SemVer](https://semver.org/). How a version is released:
 [docs/DESARROLLO.en.md](docs/DESARROLLO.en.md#versions).
 
+## 0.10.0 — 2026-12-11
+
+- **Factory names:** the master names the Climate sensor it discovers «Clima 1», «Clima 2»…, and the irrigation node
+  «Riego 1»…, instead of its network name. The factory room is called «Sala» (it was «cuarto»); an existing install
+  migrates by itself.
+- **Shortcuts:** «Turn on at X %» on the dimmable light turns it on at night at that percentage and then goes back to
+  the schedule.
+- **PC master:** while it runs, Windows does not put the PC to sleep for inactivity. The lid, the power button or
+  Sleep still do: [Install](guias/instalar.en.md) says how to keep it always on.
+- **Aire:** it no longer triggers the device-on-all-day alert, and in Manual it no longer offers Heat for a
+  cool-only unit. It adds a recipe for the ESP32-C3 SuperMini (`aire-c3.yaml`) *(unverified)*.
+- **Power 8DI-8RO:** **Lamps** brings CH1 and CH2, and CH3 and CH4 can be added from Devices.
+- **Guides:** [Installing Canopilot](guias/instalar.en.md), from buying to the room; one path for each thing you want
+  to achieve; [WiFi plugs](guias/enchufes-wifi.en.md) (Shelly and Tasmota); the CO₂ alarm becomes recommended; the
+  CO₂ valve can be 12 V; the Climate sensor can also run on a phone charger; the irrigation plumbing. Each fact lives
+  in one place.
+- **Home page:** dark theme, the air-conditioner example and the approximate price of your build. The nodes, more
+  compact and aligned; in each one's list, the room parts, the optional ones and what you may already have are folded.
+
 ## 0.9.1 — 2026-12-07
 
 First public version, in beta: the software is tested; the hardware and the long test in a real room are not
@@ -22,8 +41,8 @@ finished yet. 1.0.0 comes out when they are.
   it in Settings. The web UI warns while that password is still in use. Existing installations keep their access
   settings. If the saved settings cannot be read, the factory password applies instead of no password.
 - **The API rejects changes from another page:** a foreign site open in the same browser cannot drive the master.
-- **Nodes without compiling:** Climate sensor, Power node, Irrigation and Aire are flashed from the website with Chrome, Edge
-  or Firefox on a computer, and the Wi-Fi is entered over the same USB cable *(unverified)*.
+- **Nodes without compiling:** Climate sensor, Power node, Irrigation and Aire are flashed from the website with Chrome or Edge
+  on a computer, and the Wi-Fi is entered over the same USB cable *(unverified)*.
 - **Nodes:** Climate sensor, Power node, Irrigation and Camera (PC master only), each with its recipe, its pinout, its schematic and its
   bench web page.
 - **Aire (beta):** air conditioner node over IR (940 nm LED with an NPN 2N2222 transistor). Still no bench web page or diagrams; see its README.

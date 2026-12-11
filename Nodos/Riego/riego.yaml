@@ -60,7 +60,7 @@ packages:
 esphome:
   project:
     name: canopilot.riego
-    version: "0.9.1"
+    version: "0.10.0"
   on_boot:
     - lambda: |-
         // Flotantes del tanque de solución: entrada con pull-up (seco = 1, mojado = GND).

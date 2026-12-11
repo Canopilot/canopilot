@@ -51,7 +51,9 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
 #### Etapa P2 · Que vuelva solo
 
 - **Qué se hace:** reiniciar la PC. Además, que la PC vuelva a prender sola cuando vuelve la luz: es un ajuste de la
-  PC, que explica el [README del master](../recipes/master/README.md#sin-esp32-el-master-en-una-pc-con-windows).
+  PC, que explica el [README del master](../recipes/master/README.md#sin-esp32-el-master-en-una-pc-con-windows). Y que
+  no se suspenda nunca: el master no la deja suspenderse sola, pero la tapa, el botón o Suspender sí
+  ([Instalar Canopilot](instalar.md#2-instalá-el-master-en-la-pc)).
 - **Prueba:** después del reinicio, la web vuelve sin que toques nada
   ([PUESTA §4](../docs/PUESTA-EN-MARCHA.md#4-primeras-comprobaciones)).
 

@@ -39,9 +39,12 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
   [README del master](../recipes/master/README.md#instalarlo-o-actualizarlo).
 - Abrí esa dirección en el celular, conectado a la misma WiFi. Usuario `admin`, clave `canopilot`: cambiala apenas
   entrás.
-- **Que la PC no se suspenda nunca.** En Configuración de Windows → Sistema → Energía (o «Inicio/apagado y
-  suspensión»), **Suspender: Nunca**; en una notebook, también que cerrar la tapa no haga nada. La pantalla sí puede
-  apagarse. Una PC suspendida es un master que no anda.
+- **Que la PC no se suspenda nunca: con la PC dormida no hay master.** El master le pide a Windows que no la
+  suspenda sola, pero **eso no frena lo que hacés vos**: cerrar la tapa, el botón de encendido o Inicio → Suspender la
+  duermen igual. Por eso, igual: en Configuración de Windows → Sistema → Energía (o «Inicio/apagado y suspensión»),
+  **Suspender: Nunca**. En una notebook, además, que cerrar la tapa no haga nada (Panel de control → Opciones de
+  energía → Elegir el comportamiento del cierre de la tapa) y, enchufada, que la pantalla no se apague nunca: en las
+  notebooks nuevas, apagar la pantalla también la duerme. En una PC de escritorio, la pantalla sí puede apagarse.
 - **Reservá la IP de la PC en el router**, en la parte de DHCP («reserva de dirección» o «IP fija»). Así la
   dirección de la web no cambia.
 - Recomendado: que la PC prenda sola cuando vuelve la luz. Es un ajuste del BIOS, «Restore on AC power loss» →

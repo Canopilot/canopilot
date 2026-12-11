@@ -42,7 +42,7 @@ Each stage ends with a test that you measure or see in the web. **If it does not
 
 #### Stage P2 · Make it come back on its own
 
-- **What to do:** restart the PC. Also, make the PC switch itself back on when the power returns. That is a PC setting, explained in the [master README](../recipes/master/README.en.md#no-esp32-the-master-on-a-windows-pc).
+- **What to do:** restart the PC. Also, make the PC switch itself back on when the power returns. That is a PC setting, explained in the [master README](../recipes/master/README.en.md#no-esp32-the-master-on-a-windows-pc). And make sure it never sleeps: the master doesn't let it go to sleep on its own, but the lid, the button or Sleep do ([Installing Canopilot](instalar.en.md#2-install-the-master-on-the-pc)).
 - **Test:** after the restart, the web is back without you touching anything ([PUESTA §4](../docs/PUESTA-EN-MARCHA.en.md#4-first-checks)).
 
 #### Stage P3 · From outside and as an app (optional)

@@ -123,6 +123,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/pc-master/instalar.ps1
   3. afuera de la PC: si `latido.txt` tiene una URL (un check de healthchecks.io con aviso a Telegram),
      el supervisor la llama una vez por minuto mientras el master contesta. Si se corta la luz, la red o
      Windows, deja de llegar y el aviso sale de afuera.
+- **La PC no se suspende sola:** mientras corre el supervisor, Windows no la suspende por inactividad (el mismo
+  pedido que hace un reproductor de video; queda anotado en `master.log`). **No frena lo que hace la persona:**
+  cerrar la tapa, el botón de encendido o Inicio → Suspender la duermen igual, y en las notebooks nuevas (con espera
+  moderna) apagar la pantalla también. Por eso, igual: **Suspender en Nunca** y, en una notebook, la tapa en «No hacer
+  nada» y la pantalla en Nunca, enchufada ([Instalar Canopilot](../../guias/instalar.md#2-instalá-el-master-en-la-pc)).
 - Lo que no cubre el software: la PC tiene que **volver a prender sola** cuando vuelve la luz (BIOS,
   "Restore on AC power loss" en *Power On*), y Windows no tiene que quedarse en «Reparación automática»
   si la luz se corta dos veces mientras arranca ([prueba larga §0](../../docs/PRUEBA-LARGA.md)). Si el

@@ -33,7 +33,7 @@ La compilación genera `firmware.factory.bin` y `firmware.ota.bin` bajo `Nodos/C
 
 Hechos en placa: la detección de SHT31 en 0x44, SHT30 en 0x45 y BH1750 en 0x5C (paso 5 con esos sensores) y el
 alta con sensores I²C (paso 6), y la actualización OTA con el mismo binario (paso 9): el log serie muestra
-`Update complete`, reinicio por software y los tres sensores detectados de nuevo. El resto sigue **pendiente**. Es la prueba física mínima antes de repetir el nodo:
+`Update complete`, reinicio por software y los tres sensores detectados de nuevo. También las lecturas de los DHT por el BSS138. El resto sigue **pendiente**. Es la prueba física mínima antes de repetir el nodo:
 
 1. Sin alimentación, revisar el pinout de la placa WROOM-32 y armar según [PINOUT](PINOUT.md). Dejar fuera las cargas de otros nodos. Cargar por USB con la fuente externa desconectada.
 2. Con el firmware único, iniciar sin sensores: WiFi y la web deben responder; no debe haber entidades de temperatura/humedad/luz ficticias ni drivers opcionales fallidos.

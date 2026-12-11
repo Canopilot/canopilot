@@ -87,13 +87,6 @@ them crosses over the module.
 strands ([PUESTA §1.7](../docs/PUESTA-EN-MARCHA.en.md)). If the door cable runs next to the 220 V cables, add the 100 nF
 ([README › The door](../Nodos/Potencia/README.en.md#the-door-microwave-switch)).
 
-**220 V and low voltage on neighboring channels.** HARDWARE calls for an unwired channel between the two
-([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)). Today all Power loads are 220 V, except perhaps the
-CO₂ valve on CH7, which sits between CH6 and CH8: a 220 V valve is preferable. With a low-voltage one (for example, if the alarm contact is 30 V DC), CH7 does not
-meet that rule: pick a channel whose neighbor is unwired, for example CH12 with CH11 free. In **More → Devices**, Power
-node card, give that output «Válvula de CO₂» (CO₂ valve) ([README › Outputs](../Nodos/Potencia/README.en.md#configurable-outputs))
-and label that terminal.
-
 **Where the cables enter:** each cable through its own cable gland
 ([Mounting in a humid room](montaje-sala-humeda.en.md)). Low-voltage cables (5 V to the nodes, DIM and door) on
 one side, and 220 V cables on the other: a criterion of this guide, so they do not cross when the box is opened.

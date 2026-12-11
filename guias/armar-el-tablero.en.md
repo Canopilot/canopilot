@@ -65,7 +65,7 @@ From [HARDWARE](../docs/HARDWARE.en.md), the [PINOUT](../Nodos/Potencia/PINOUT.e
 | — | 220 V cable | | cross-section depends on each load's current (HARDWARE §6) |
 | 1 (if needed) | Contactor | a load that does not fit the relay: 2000 W at 220 V is ~9 A, at the limit of a 10 A relay | README › What each output does |
 | 1 (recommended) | Independent CO₂ alarm, with contact | in series with the valve, on CH7; without an alarm, CH7 goes straight to the valve | [The CO₂ alarm](alarma-co2.en.md) |
-| — | CO₂ valve: normally closed, spring-return solenoid, NPT thread (not BSP). One with a closing capacitor will not work | CH7 (CH6 on the Relay-6CH) | 220 V or 12 V DC ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)); the 12 V DC one takes its own supply, diode and fuse ([What to buy](que-comprar.en.md#co₂-solenoid-valve)); the current, from its datasheet |
+| — | CO₂ valve: normally closed, spring-return solenoid, NPT thread (not BSP). One with a closing capacitor will not work | CH7 by default (CH6 on the Relay-6CH), or the one you pick in Devices | 220 V or 12 V DC ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)); the 12 V DC one takes its own supply, diode and fuse ([What to buy](que-comprar.en.md#co₂-solenoid-valve)); the current, from its datasheet |
 
 ## 2. Layout inside the box
 

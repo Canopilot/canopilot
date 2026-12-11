@@ -63,7 +63,7 @@ En el [simulador del sitio](../web/index.html) ya hay un ambiente de humedad arm
 
 1. En Más → Equipos, los nodos aparecen como **Nuevo**:
    - En el Clima, con sus señales ya nombradas (por ejemplo `clima1/sht3x_44/rh`), tocá **Registrar las 2 marcadas**.
-   - En la Potencia, tocá **Dar de alta**. Después, en su tarjeta, **Configurar salidas**: en una salida libre
+   - En la tarjeta de la Potencia, tocá **Configurar salidas** (**Guardar salidas** la da de alta): en una salida libre
      ([un reparto de ejemplo](que-comprar.md#equipos-de-clima)) elegí en **Función** «Deshumidificador», tocá **Revisar y
      guardar** y después **Guardar salidas**.
 2. En Control → Ambiente, **Agregar ambiente**:

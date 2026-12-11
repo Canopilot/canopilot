@@ -57,7 +57,8 @@ Ninguno se probó con Canopilot, y no todos se consiguen en Argentina: son ejemp
 
 Sin alarma, CH7 va directo a la válvula. Con alarma, su contacto va **entre CH7 y la válvula**
 ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md), [HARDWARE §4](../docs/HARDWARE.md#4-buzzer-y-alarma-independiente)).
-En la Relay-6CH la válvula va en **CH6** (no tiene CH7): donde esta guía dice CH7, leé CH6:
+CH7 es la salida de fábrica de la válvula; en la Relay-6CH, **CH6** (no tiene CH7). Si la pusiste en otra salida, donde
+esta guía dice CH7, leé esa:
 
 ```
 alimentación de la válvula ──► CH7 COM ──► CH7 NA ──► contacto de la alarma ──► válvula ──► vuelta

@@ -58,8 +58,8 @@ En el [simulador del sitio](../web/index.html):
 
 ## 5. Configurarlo en el master
 
-1. En Más → Equipos, el nodo de riego aparece como **Riego 1** (el segundo, **Riego 2**), marcado **Nuevo**: tocá **Dar de alta**. Después, en su tarjeta,
-   **Configurar salidas**: la bomba con **Función** «Bomba» y cada zona cableada con la suya, de «Zona 1» en adelante.
+1. En Más → Equipos, el nodo de riego aparece como **Riego 1** (el segundo, **Riego 2**), marcado **Nuevo**: en su tarjeta, tocá
+   **Configurar salidas** (**Guardar salidas** lo da de alta): la bomba con **Función** «Bomba» y cada zona cableada con la suya, de «Zona 1» en adelante.
    Tocá **Revisar y guardar** y después **Guardar salidas**.
 2. Si pusiste los flotantes: en **Editar equipo** › **Avanzado** del nodo tildá «Flotantes instalados», y en **Editar equipo** las tres
    señales que salen de los dos flotantes («Tanque de riego bajo», «Riego trabado por tanque vacío» y «Flotantes

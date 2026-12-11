@@ -58,7 +58,7 @@ In the [site simulator](../web/index.html):
 1. In More → Crop → Phases, **Lights on at** and **Hours of light** of each phase.
 2. In More → Crop → Lights, under **Mode**, have the lights go «By schedule» (the master drives them) or with a light
    sensor.
-3. In More → Devices, the Power node shows up as **New**: tap **Add**. Then, on its card, **Configure outputs**: in the
+3. In More → Devices, the Power node shows up as **New**: on its card, tap **Configure outputs** (**Save outputs** adds it): in the
    **Light** block, the **Lamps** section brings CH1 and CH2; to add CH3 or CH4, pick them in that section's list. If it
    says «There is no light sensor in the room», first add the Climate sensor with its BH1750. Tap **Review and save**
    and then **Save outputs**.

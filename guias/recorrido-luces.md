@@ -57,8 +57,8 @@ En el [simulador del sitio](../web/index.html):
 1. En Más → Cultivo → Fases, **Prenden a las** y **Horas de luz** de cada fase.
 2. En Más → Cultivo → Luces, en **Modo**, que las luces vayan «Por horario» (las manda el master) o con un sensor de
    luz.
-3. En Más → Equipos, la Potencia aparece como **Nuevo**: tocá **Dar de alta**. Después, en su tarjeta, **Configurar
-   salidas**: en el bloque **Luz**, la sección **Lámparas** trae CH1 y CH2; para sumar CH3 o CH4, elegilos en la lista
+3. En Más → Equipos, la Potencia aparece como **Nuevo**: en su tarjeta, tocá **Configurar
+   salidas** (**Guardar salidas** la da de alta): en el bloque **Luz**, la sección **Lámparas** trae CH1 y CH2; para sumar CH3 o CH4, elegilos en la lista
    de esa sección. Si dice «Falta un sensor de luz en la sala», primero da de alta el Clima con su BH1750. Tocá
    **Revisar y guardar** y después **Guardar salidas**.
 4. Con DIM: en el mismo **Configurar salidas**, tildá **Regulable** en la luz. En la tarjeta de la Potencia, **Editar equipo** › **Avanzado**,

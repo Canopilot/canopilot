@@ -19,10 +19,10 @@ Que el master sume CO₂ por pulsos con las luces prendidas, hasta el objetivo, 
 | Cant. | Qué | Dónde se elige |
 |---|---|---|
 | 1 | El master: una PC con Windows o una Raspberry Pi siempre prendidas, o un ESP32-S3 | [Placas](que-comprar.md#placas) |
-| 1 | La Potencia Waveshare (ESP32-S3-ETH-8DI-8RO), la recomendada: trae el ESP32 y 8 relés; la válvula va en CH7 | [Placas](que-comprar.md#placas) |
+| 1 | La Potencia Waveshare (ESP32-S3-ETH-8DI-8RO), la recomendada: trae el ESP32 y 8 relés; la válvula va en CH7 de fábrica | [Placas](que-comprar.md#placas) |
 | 1 | Clima: un devkit ESP32-WROOM-32 y un sensor de clima SHT3x, SHT4x o DHT22 | [Sensores de clima](que-comprar.md#sensores-de-clima) |
 | 1 | Sensor de CO₂ en el Clima: SCD41, SCD40 o SCD30 por I²C, o MH-Z19 o Senseair S8 por UART, y un buzzer activo de 3 pines con transistor propio | [Sensor de CO₂](que-comprar.md#sensor-de-co₂) |
-| 1 | Electroválvula normal cerrada, de resorte, rosca NPT, sin capacitor de cierre, en la Salida CH7 | [Gas, riego y puerta](que-comprar.md#gas-riego-y-puerta) |
+| 1 | Electroválvula normal cerrada, de resorte, rosca NPT, sin capacitor de cierre, en la Salida CH7 de fábrica u otra libre | [Gas, riego y puerta](que-comprar.md#gas-riego-y-puerta) |
 | 1 | Garrafa de CO₂ con regulador con caudalímetro (L/min) | [Gas, riego y puerta](que-comprar.md#gas-riego-y-puerta) |
 
 El resto de los materiales del Clima está en su [PINOUT](../Nodos/Clima/PINOUT.md).
@@ -70,8 +70,10 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de CO₂ armado, 
 1. **Primero el sensor.** En Más → Equipos, el Clima aparece como **Nuevo**, con su CO₂ como una señal más, por
    ejemplo `clima1/scd4x_62/co2`. Tocá **Registrar las 3 marcadas** (temperatura, humedad y CO₂). Sin un sensor de
    CO₂ en la sala, el master no deja asignar la válvula.
-2. En la Potencia, tocá **Dar de alta**. Después, en su tarjeta, **Configurar salidas**: en la Salida 7 (CH7) elegí en
-   **Función** «Válvula de CO₂», tocá **Revisar y guardar** y después **Guardar salidas**.
+2. En la tarjeta de la Potencia, tocá **Configurar salidas**: en la salida de la válvula (CH7 de fábrica) elegí en
+   **Función** «Válvula de CO₂», tocá **Revisar y guardar** y después **Guardar salidas** (si la Potencia estaba en
+   **Nuevo**, con eso queda dada de alta). Si la cableaste en otra salida libre, elegila ahí: el nodo pasa la válvula a
+   ese CH y CH7 queda libre.
 3. En Control → Ambiente, **Agregar ambiente**: **Mira** CO₂, el **Objetivo** (el CO₂ usa sólo el de día), la **Banda
    total**, la **Fuente de medición** (el punto del sensor) y una salida con **Función** «Válvula de CO₂». En
    **Avanzado**: Pulso mínimo s, Pulso máximo s y Espera de mezcla s

@@ -39,7 +39,7 @@ Las palabras técnicas de las lecciones y las guías, en una línea cada una. El
 - **Dupont:** cable con fichas en las puntas, para unir pines sin soldar. Se compran hechos. →
   [Herramientas](../guias/herramientas.md)
 - **Electroválvula:** una válvula que una bobina abre o cierra. Las de Canopilot tienen que cerrar solas sin tensión.
-  La del CO₂ va en CH7 (en la Relay-6CH, CH6); en el riego, una por zona. → [15](15-garrafa-regulador-caudal.md)
+  La del CO₂ va en CH7 de fábrica (en la Relay-6CH, CH6); en el riego, una por zona. → [15](15-garrafa-regulador-caudal.md)
 - **ESP32:** el chip con WiFi que es el cerebro de cada nodo. → [03](03-5v-y-3v3.md)
 - **ESPHome:** el programa con el que se arma y se graba el firmware de los nodos. → [10](10-grabar-y-logs.md)
 - **Falla segura:** que, si algo se corta o se apaga, todo quede del lado que no hace daño. →

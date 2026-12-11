@@ -12,7 +12,8 @@ It does not open the unit or touch its board, and it has no 220 V and no relays.
 or diagrams yet, and IR does not confirm whether the unit is on. The LED test is done with the tester.
 
 **Before you start:** [02 · Voltage, current and GND](../aprender/02-tension-corriente-gnd.en.md),
-[03 · 5 V and 3.3 V](../aprender/03-5v-y-3v3.en.md) and [05 · Soldering](../aprender/05-soldar.en.md).
+[03 · 5 V and 3.3 V](../aprender/03-5v-y-3v3.en.md), [04 · Multimeter](../aprender/04-multimetro.en.md) and
+[05 · Soldering](../aprender/05-soldar.en.md).
 
 ## 1. Parts list
 
@@ -40,12 +41,22 @@ Each stage ends with a measured test. **If it does not pass, you do not go on to
 and the LED takes its 5 V from that same USB 5 V, never from a GPIO. Connect sensors with the node off: the DS18B20 is
 detected only at boot.
 
+**Bench and final build:** first build the LED, the transistor and the resistors with Dupont wires on the breadboard,
+and pass the tests. To make it permanent, solder it on perfboard or use a terminal shield. Move it over pin by pin,
+one at a time, with the diagram beside you, and repeat the stage's test
+([14 · Joining wires › From the bench to the box](../aprender/14-unir-cables.en.md#from-the-bench-to-the-box)).
+
+**If a test doesn't pass:** switch off and unplug, check the polarity and every wire against the PINOUT, try another
+USB cable and, if it still doesn't pass, open an issue with that stage's photo ([CONTRIBUTING](../CONTRIBUTING.en.md)).
+
 ### Stage 1 · The devkit alone, flashed
 
-- **What to do:** from `Nodos/Aire`, with ESPHome 2026.8.2, run `esphome run aire.yaml`, with **BOOT held down** while it
-  connects. Set the keys first, as in [README › Flash the node](../Nodos/Aire/README.en.md#flash-the-node). Nothing else
-  connected: no LED, no transistor, no sensor.
-- **Test:** the log ends with the node's IP, and the node answers a ping to that IP.
+- **What to do:** on [canopilot.com](https://canopilot.com), Aire card, **Flash**. Plug in the devkit alone, with no
+  LED, no transistor and no sensor, tap **Connect**, pick its port and **Install**; at the end you give it the Wi-Fi
+  ([Installing › 3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)). Without a browser, or to
+  change the recipe: [with ESPHome](instalar.en.md#no-browser-flashing-with-esphome).
+- **Test:** on the master, **More → Devices** shows `cp-aire-…` as **New**, with its IP. Open `http://<IP>/` on your
+  phone: the node's page shows up, with **Prender** (On), **Apagar** (Off) and **Buscar** (Search).
 
 ### Stage 2 · The LED and transistor
 
@@ -55,21 +66,28 @@ detected only at boot.
 - **Test:** with the node on and at rest, with no setpoint being sent, measure DC with the tester across the two ends of
   the 100 Ω resistor. It should read close to **0 V**, because the transistor is not conducting. If it reads several
   volts, the transistor is conducting: switch off and check the transistor and its orientation.
+- **Test that the LED emits:** at `http://<IP>/` tap **Buscar** while you look at the LED through your phone's camera:
+  on most phones you see a purple or white light flickering (some rear cameras filter IR: try the front one). Then
+  tap **Cancelar** (Cancel). If you see nothing, switch off and check, in this order: the LED reversed, the
+  transistor's pins and GPIO25.
 
 ### Stage 3 · The DS18B20 (optional)
 
-- **What to do:** with the node off, VDD to 3.3 V, DATA to GPIO26 and a 4.7 kΩ resistor between DATA and 3.3 V, or a
-  module that already has it. It goes in the grille ([README › Optional outlet sensor](../Nodos/Aire/README.en.md#optional-outlet-sensor)).
+- **What to do:** with the node off, VDD to 3.3 V, GND to GND, DATA to GPIO26 and a 4.7 kΩ resistor between DATA and
+  3.3 V, or a module that already has it. Which pin is which, per your probe's datasheet: the wire colors are no
+  guarantee. It goes in the grille ([README › Optional outlet sensor](../Nodos/Aire/README.en.md#optional-outlet-sensor)).
   Without it, the node works the same.
-- **Test:** with the node running, it publishes `sensor/Salida del aire` every 30 s. Unplug DATA and restart: the signal
-  has no data.
+- **Test:** with the node running, at `http://<IP>/` the **Salida del aire** (air outlet) sensor shows the temperature
+  and updates every 30 s. Unplug DATA and restart: it has no data.
 
 ### Stage 4 · Onboarding in Canopilot and protocol
 
 - **What to do:** follow [README › Add it to Canopilot](../Nodos/Aire/README.en.md#add-it-to-canopilot) to confirm the
   node, assign the Aire role and choose the unit type (cooling, or cooling and heating). Then
-  [README › Protocol](../Nodos/Aire/README.en.md#protocol): pick the protocol if you know it, or run the search while aiming
-  the LED, and stop it when the unit responds. Save the confirmed unit only once you have seen it respond.
+  [README › Protocol](../Nodos/Aire/README.en.md#protocol), in **More → Crop → Aire**: under **I know it**, pick the
+  protocol if you know it; if not, under **Search**, with the LED aimed, tap **Start the search** and **That one!**
+  when the unit responds. Tick **The air conditioner responded to the test** only once you have seen it respond, and
+  **Apply changes**.
 - **Test:** the unit switches on and off with the master's test actions, and you confirm it on its display and by the
   temperature, not by a beep. Respect the compressor pauses the manufacturer specifies.
 
@@ -80,7 +98,7 @@ the unit and the grille hide.
 
 | Stage | What to photograph |
 |---|---|
-| 1 | The screen with the flash log, where the IP is readable. |
+| 1 | The Aire node's **New** card in More → Devices, where the IP is readable. |
 | 2 | The LED with its legs identified, and the 100 Ω, 1 kΩ and 10 kΩ resistors, with their values readable. |
 | 3 | The DS18B20 with pin 1 marked, and the DATA and 3.3 V connections, if fitted. |
 | 4 | The master's Aire page, with the confirmed unit and the chosen type. |

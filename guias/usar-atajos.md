@@ -2,7 +2,8 @@
 
 # ¿Cómo freno todo cuando entro a la sala?
 
-El atajo **Estoy en la sala** apaga la salida de CO₂ durante 15 minutos. No reemplaza la alarma independiente.
+El atajo **Estoy en la sala** apaga la salida de CO₂ durante 15 minutos. De fábrica sólo apaga el CO₂: para frenar
+más cosas, sumalas al atajo. No reemplaza la alarma independiente.
 
 ## 1. Qué vas a lograr
 
@@ -21,8 +22,9 @@ El atajo de fábrica se llama **Estoy en la sala**, dura 15 minutos y apaga CO�
 
 ## 3. Probalo antes de comprar
 
-En el [simulador del sitio](../web/index.html), tocá **Estoy en la sala** en Estado. Vas a ver el atajo activo con cuenta
-regresiva. Tocá **Stop** para terminarlo antes.
+En el [simulador del sitio](../web/index.html), tocá **Estoy en la sala** en Estado: se abre un panel que dice qué hace
+(«Actúan: CO₂: …»). Tocá **Lanzar** y el atajo queda activo, con cuenta regresiva. Para cortarlo antes, tocá de nuevo
+el atajo.
 
 ## 4. Armarlo
 
@@ -30,17 +32,21 @@ regresiva. Tocá **Stop** para terminarlo antes.
 
 ## 5. Configurarlo en el master
 
-En Control → Atajos, editá **Estoy en la sala**: elegí cuánto dura y qué salidas apaga. Un atajo sólo puede apagar
-CO₂; no puede prenderlo. Se puede guardar aunque todavía no exista la salida elegida.
+En Control → Atajos, editá **Estoy en la sala**: elegí cuánto dura y qué salidas apaga, y tocá **Guardar cambios**.
+Puede haber hasta 4 atajos. Un atajo sólo puede apagar CO₂; no puede prenderlo. Se puede guardar aunque todavía no
+exista la salida elegida.
 
 ## 6. Comprobar que anda
 
-Iniciá el atajo desde Estado. Confirmá que aparece activo y que CO₂ queda bloqueado mientras dura; al terminar, el master
-retoma el control normal. **Stop** lo termina antes. El atajo requiere que el master tenga hora válida para iniciarse.
+Tocá el atajo en Estado y después **Lanzar**. Confirmá que aparece activo, con cuenta regresiva, y que CO₂ queda
+bloqueado mientras dura; al terminar, el master retoma el control normal. Tocar de nuevo el atajo lo termina antes. El
+atajo requiere que el master tenga hora válida para iniciarse.
 
 ## 7. Si no anda
 
-- **No arranca.** El atajo necesita hora real válida; revisá la hora del master.
+- **No arranca y dice «falta hora válida».** El atajo necesita hora real; revisá la hora del master.
+- **El panel dice «No hacen nada, esta sala no tiene la salida: CO₂».** Falta la salida de CO₂: configurala antes, en
+  Más → Equipos → **Configurar salidas**, con **Función** «Válvula de CO₂».
 - **No ves el botón.** Revisá la lista en Control → Atajos; una lista vacía no muestra botones.
 - **Querés que detenga otras salidas también.** Agregalas al atajo: sólo actúa sobre las salidas que elegiste.
 

@@ -2,7 +2,8 @@
 
 # How do I stop everything when I enter the room?
 
-The **Estoy en la sala** (“I'm in the room”) shortcut turns the CO₂ output off for 15 minutes. It does not replace the independent alarm.
+The **Estoy en la sala** (“I'm in the room”) shortcut turns the CO₂ output off for 15 minutes. From the factory it only
+turns the CO₂ off: to stop more things, add them to the shortcut. It does not replace the independent alarm.
 
 ## 1. What you will achieve
 
@@ -21,8 +22,9 @@ The factory shortcut is called **Estoy en la sala**, lasts 15 minutes and turns 
 
 ## 3. Try it before buying
 
-In the [site simulator](../web/index.html), tap **Estoy en la sala** in Status. The shortcut appears active with a
-countdown. Tap **Stop** to end it early.
+In the [site simulator](../web/index.html), tap **Estoy en la sala** in Status: a panel opens saying what it does
+(«Will act: CO₂: …»). Tap **Start** and the shortcut stays active, with a countdown. To end it early, tap the shortcut
+again.
 
 ## 4. Build it
 
@@ -30,17 +32,22 @@ countdown. Tap **Stop** to end it early.
 
 ## 5. Set it up on the master
 
-In Control → Shortcuts, edit **Estoy en la sala**: choose its duration and which outputs it turns off. A shortcut
-can only turn CO₂ off; it cannot turn it on. It can be saved even if the selected output does not exist yet.
+In Control → Shortcuts, edit **Estoy en la sala**: choose its duration and which outputs it turns off, and tap **Save
+changes**. There can be up to 4 shortcuts. A shortcut can only turn CO₂ off; it cannot turn it on. It can be saved
+even if the selected output does not exist yet.
 
 ## 6. Check that it works
 
-Start the shortcut from Status. Check that it appears active and CO₂ stays blocked while it runs; when it ends, the
-master resumes normal control. **Stop** ends it early. The shortcut needs a valid real time on the master to start.
+Tap the shortcut in Status and then **Start**. Check that it appears active, with a countdown, and that CO₂ stays
+blocked while it runs; when it ends, the master resumes normal control. Tapping the shortcut again ends it early. The
+shortcut needs a valid real time on the master to start.
 
 ## 7. If it does not work
 
-- **It does not start.** The shortcut needs a valid real time; check the master's clock.
+- **It does not start and says «falta hora válida» (no valid time).** The shortcut needs a real time; check the
+  master's clock.
+- **The panel says «Do nothing, this room has no such output: CO₂».** The CO₂ output is missing: set it up first, in
+  More → Devices → **Configure outputs**, with **Function** «CO₂ valve».
 - **You cannot see the button.** Check the list in Control → Shortcuts; an empty list shows no buttons.
 - **You want it to stop other outputs too.** Add them to the shortcut: it only affects the outputs you chose.
 

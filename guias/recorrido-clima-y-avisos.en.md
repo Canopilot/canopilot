@@ -58,11 +58,14 @@ Telegram is not tried in the simulator: it needs your bot.
 
 - The master: [Assembling the master](armar-el-master.en.md).
 - The Climate sensor: [Assembling the Climate sensor](armar-el-clima.en.md) and [Where each sensor goes](donde-va-cada-sensor.en.md).
+- Flash the Climate sensor from canopilot.com ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser));
+  without a browser, [with ESPHome](instalar.en.md#no-browser-flashing-with-esphome).
 
 ## 5. Set it up on the master
 
-1. In More → Devices, the Climate sensor shows up on its own. Name the point's temperature and humidity, for example
-   `clima/temp` and `clima/rh`, and tap **Save device**.
+1. In More → Devices, the Climate sensor shows up as **New**, as `cp-clima-…` and with its signals already named, for
+   example `cp-clima-…/sht3x_44/temp` and `cp-clima-…/sht3x_44/rh`. Tap **Register the 2 ticked ones** (with more sensors,
+   the number is different).
 2. In Telegram, open @BotFather, send `/newbot` and copy the token it gives you. In More → System → Settings →
    Alerts, paste it in **Bot token**, send your bot any message and tap **Find the chat**: pick yours and a test alert
    goes out. If it says nobody has written to it, send it `/start` and tap **Search again**
@@ -73,12 +76,13 @@ Telegram is not tried in the simulator: it needs your bot.
 ## 6. Check that it works
 
 - **Save and test** says «Test: it arrived.» and the message shows up on the phone.
-- Unplug the Climate sensor: after 10 min the sensor-without-reading alert arrives (factory default,
-  [13 · The master's web app](../aprender/13-web-del-master.en.md)). Plug it back in and the readings return to Status.
+- Unplug the Climate sensor: after 5 minutes «Clima 1 sin señal» arrives (in the web app, «Clima 1 has no signal») (factory default,
+  [13 · The master's web app](../aprender/13-web-del-master.en.md)). The sensor-without-reading alert (10 minutes) only
+  arrives if the device stays connected and the sensor does not read. Plug it back in and the readings return to Status.
 
 ## 7. If it does not work
 
-- **The Climate sensor does not show up in Devices.** It has to be on the same network as the master. Tap **Search again** or
+- **The Climate sensor does not show up in Devices.** It has to be on the same network as the master. Tap **Refresh list** or
   add it by IP in «Add device» ([Assembling the Climate sensor](armar-el-clima.en.md)).
 - **The Telegram message does not arrive.** Check the token and the chat, and that you wrote to the bot before looking
   up the chat ([13 · The master's web app](../aprender/13-web-del-master.en.md)).

@@ -17,7 +17,7 @@ Que el calefactor y el extractor mantengan la temperatura de la sala en el núme
 |---|---|---|
 | 1 | El master: una PC con Windows o una Raspberry Pi siempre prendidas, o un ESP32-S3 | [Placas](que-comprar.md#placas) |
 | 1 | Clima: un devkit ESP32-WROOM-32 y un sensor de clima (SHT3x o SHT4x), en su tubo de PVC con el cooler de 5 V | [Placas](que-comprar.md#placas), [Sensores de clima](que-comprar.md#sensores-de-clima) |
-| 1 | Potencia: una Waveshare ESP32-S3-ETH-8DI-8RO, que trae el ESP32 y 8 relés: dos lámparas (CH2-CH3) y seis salidas libres (por ejemplo, el extractor en la Salida 5 y el calefactor en la Salida 6) | [Placas](que-comprar.md#placas) |
+| 1 | La Potencia Waveshare (ESP32-S3-ETH-8DI-8RO), la recomendada: trae el ESP32 y 8 relés, dos para lámparas (CH1-CH2) y seis salidas libres (por ejemplo, el extractor en la Salida 5 y el calefactor en la Salida 6) | [Placas](que-comprar.md#placas) |
 | 1 | Calefactor cuya corriente entre en el relé; si no entra, un contactor | [Equipos de clima](que-comprar.md#equipos-de-clima) |
 | 1 | Extractor, en una salida libre | [Equipos de clima](que-comprar.md#equipos-de-clima) |
 
@@ -26,7 +26,8 @@ Que el calefactor y el extractor mantengan la temperatura de la sala en el núme
 | Cant. | Qué | Dónde se elige |
 |---|---|---|
 | 1 | Fuente central de 5 V y 5 A, ajustable a 5,1-5,2 V | [Fuentes](que-comprar.md#fuentes) |
-| 1 | Fuente de 12 o 24 V y 1 A o más, para la placa de la Potencia | [Fuentes](que-comprar.md#fuentes) |
+| 1 | Fuente de 12 o 24 V y 1 A o más para la Potencia (acepta de 7 a 36 V): va aparte, por bornera | [Fuentes](que-comprar.md#fuentes) |
+| 1 | Cable de red de la Potencia al router: la Waveshare va por cable, no por WiFi | [Placas](que-comprar.md#placas) |
 | 1 por nodo | Capacitor de 1000 µF y cable de cobre de dos polos, 0,5 mm² por polo, hasta 10 m | [Fuentes](que-comprar.md#fuentes) |
 | — | Conectores de palanca tipo Wago 221 para unir los cables de la fuente | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Caja IP65 con prensacables para la Potencia, con su diferencial, térmica y fusibles | [Cajas](que-comprar.md#cajas), [Qué pedirle al electricista](que-pedirle-al-electricista.md) |
@@ -39,39 +40,45 @@ Que el calefactor y el extractor mantengan la temperatura de la sala en el núme
 
 En el [simulador del sitio](../web/index.html) hay un ambiente de temperatura sin salidas: sólo vigila.
 
-1. En Control → Ambiente, abrí **Editar** en el de temperatura: el objetivo sale de la fase, y la banda es de 1,5 °C.
+1. En Control → Ambiente, abrí **Editar** en el de temperatura: el objetivo sale de la fase, y la **Banda total** es
+   de 2 °C, la mínima.
 2. En el panel **Simulador**, tocá **T +1 °C** hasta salir de la banda. El ambiente pasa a «fuera de banda»: sin
    salidas, avisa y no prende nada.
-3. Pensá qué haría con un calefactor y un extractor: con la temperatura abajo del objetivo menos la banda prende el
-   calefactor; arriba del objetivo más la banda, el extractor.
+3. Pensá qué haría con un calefactor y un extractor: la banda se reparte mitad arriba y mitad abajo del objetivo. Con
+   objetivo 25 °C y banda total 2 °C, el calefactor arranca en 24 °C y para en 26 °C; el extractor arranca en 26 °C y
+   para en 24 °C.
 
 ## 4. Armarlo
 
-- La Potencia: [Armar el tablero](armar-el-tablero.md). Como criterio, el calefactor va en NA para que sin 5 V se apague, y la corriente tiene que entrar en el
+- La Potencia: [Armar el tablero](armar-el-tablero.md). Como criterio, el calefactor va en NA (normal abierto; en la placa dice NO) para que sin 5 V se apague, y la corriente tiene que entrar en el
   relé ([Potencia › Qué hace cada salida](../Nodos/Potencia/README.md#salidas-configurables)).
 - Lo de 220 V: [Qué pedirle al electricista](que-pedirle-al-electricista.md).
+- Grabá la Potencia desde canopilot.com, como el Clima ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador));
+  sin navegador, [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome).
 
 ## 5. Configurarlo en el master
 
-1. En Más → Equipos, en la Potencia: asigná el rol **«Calefactor»** a una salida libre (por ejemplo, la Salida 6) y **«Extractor»** a otra salida libre (por ejemplo, la Salida 5).
-   **Guardar equipo**.
+1. En Más → Equipos, la Potencia aparece como **Nuevo**: tocá **Dar de alta**. Después, en su tarjeta, **Configurar
+   salidas**: en una salida libre (por ejemplo, la Salida 6) elegí en **Función** «Calefactor» y en otra (por ejemplo,
+   la Salida 5), «Extractor». Tocá **Revisar y guardar** y después **Guardar salidas**.
 2. En Más → Cultivo → Fases, la temperatura de día y de noche de cada fase: es el objetivo del termostato si el
    ambiente no pone uno propio.
-3. En Control → Ambiente, **Agregar ambiente**: **Mira** Temperatura, la **Banda**, la **Fuente de medición** (el punto del
-   Clima) y dos salidas: «Calefactor» y «Extractor». En el extractor, el **Sentido** se elige porque depende del aire de
-   afuera: si afuera está más fresco, baja.
-4. Abajo dice cuándo prende y cuándo para cada uno. **Activo** y guardá.
+3. En Control → Ambiente, **Agregar ambiente**: **Mira** Temperatura, la **Banda total**, la **Fuente de medición** (el
+   punto del Clima) y dos salidas con **Agregar salida**: **Función** «Calefactor» y **Función** «Extractor». En el
+   extractor, el **Sentido** se elige porque depende del aire de afuera: si afuera está más fresco, baja.
+4. Abajo dice cuándo arranca y cuándo para cada uno. Dejá prendido el interruptor de la tarjeta (**Habilitar
+   ambiente**) y tocá **Guardar cambios**.
 
 ## 6. Comprobar que anda
 
 Con el calefactor enchufado, en Control → Ambiente subí el objetivo del ambiente hasta que la temperatura actual quede
-abajo del objetivo menos la banda, y guardá. El calefactor prende y en Estado su salida dice ON. Volvé a dejar el
+abajo del número en que arranca el calefactor (lo dice la frase del editor), y tocá **Guardar cambios**. El calefactor prende y en Estado su salida dice ON. Volvé a dejar el
 objetivo vacío para que rija el de la fase.
 
 ## 7. Si no anda
 
-- **El calefactor no aparece entre los roles del ambiente.** El ambiente ofrece sólo los roles que mueven lo que mira:
-  revisá que la salida tenga el rol en Equipos ([13 · La web del master](../aprender/13-web-del-master.md)).
+- **El calefactor no aparece entre las funciones del ambiente.** El ambiente ofrece sólo las funciones que mueven lo
+  que mira: revisá que la salida tenga la **Función** en Equipos, en **Configurar salidas** ([13 · La web del master](../aprender/13-web-del-master.md)).
 - **El relé hace clic y el calefactor no prende.** Revisá el cableado del lado de 220 V con el electricista
   ([Qué pedirle al electricista](que-pedirle-al-electricista.md)).
 

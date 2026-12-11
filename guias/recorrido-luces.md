@@ -16,7 +16,7 @@ Que las luces prendan y apaguen solas a la hora de la fase, de a una, y que el b
 | Cant. | Qué | Dónde se elige |
 |---|---|---|
 | 1 | El master: una PC con Windows o una Raspberry Pi siempre prendidas, o un ESP32-S3 | [Placas](que-comprar.md#placas) |
-| 1 | Potencia: una Waveshare ESP32-S3-ETH-8DI-8RO, que trae el ESP32 y 8 relés: una lámpara por canal, CH2 y CH3, o hasta CH5 con cuatro | [Placas](que-comprar.md#placas) |
+| 1 | La Potencia Waveshare (ESP32-S3-ETH-8DI-8RO), la recomendada: trae el ESP32 y 8 relés; una lámpara por canal, CH1 y CH2, o hasta CH4 con cuatro | [Placas](que-comprar.md#placas) |
 | 1 a 4 | Lámparas, cada una con una corriente que entre en su relé; si no entra, un contactor | [Luces y DIM](que-comprar.md#luces-y-dim) |
 
 **Lo que se olvida**
@@ -24,13 +24,15 @@ Que las luces prendan y apaguen solas a la hora de la fase, de a una, y que el b
 | Cant. | Qué | Dónde se elige |
 |---|---|---|
 | 1 | Fuente central de 5 V y 5 A, ajustable a 5,1-5,2 V | [Fuentes](que-comprar.md#fuentes) |
-| 1 | Fuente de 12 o 24 V y 1 A o más, para la placa de la Potencia | [Fuentes](que-comprar.md#fuentes) |
+| 1 | Fuente de 12 o 24 V y 1 A o más para la Potencia (acepta de 7 a 36 V): va aparte, por bornera | [Fuentes](que-comprar.md#fuentes) |
+| 1 | Cable de red de la Potencia al router: la Waveshare va por cable, no por WiFi | [Placas](que-comprar.md#placas) |
 | — | Conectores de palanca tipo Wago 221 para unir los cables de la fuente | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Caja IP65 con prensacables, con su diferencial y su térmica: con el DIM abierto, las 4 lámparas tiran ~18 A | [Cajas](que-comprar.md#cajas), [Qué pedirle al electricista](que-pedirle-al-electricista.md) |
 
 **Opcional:** el DIM, para regular el brillo: un 2N2222 con una de 1 kΩ y una de 10 kΩ, o un módulo MOSFET doble, hasta
-los drivers que acepten PWM por su entrada DIM ([Luces y DIM](que-comprar.md#luces-y-dim)). Un sensor de luz BH1750 en el Clima,
-para que el master siga a las luces medidas en lugar del horario ([Sensores de clima](que-comprar.md#sensores-de-clima)).
+los drivers que acepten PWM por su entrada DIM ([Luces y DIM](que-comprar.md#luces-y-dim)). Un sensor de luz BH1750 en
+un Clima: sin él, el master no deja armar el grupo **Lámparas**, y cada lámpara va en una salida libre con **Función**
+«Luz», que sigue el horario de la fase igual ([Sensores de clima](que-comprar.md#sensores-de-clima)).
 
 **Quizás ya tenés:** las lámparas y el tester.
 
@@ -46,16 +48,23 @@ En el [simulador del sitio](../web/index.html):
 
 ## 4. Armarlo
 
-- La Potencia y el DIM: [Armar el tablero](armar-el-tablero.md). Lo de 220 V: [Qué pedirle al electricista](que-pedirle-al-electricista.md).
+- La Potencia y el DIM: [Armar el tablero](armar-el-tablero.md). Las lámparas van al contacto NA (normal abierto; en
+  la placa dice NO). Lo de 220 V: [Qué pedirle al electricista](que-pedirle-al-electricista.md).
+- Grabá la Potencia desde canopilot.com, como el Clima ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador));
+  sin navegador, [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome).
 
 ## 5. Configurarlo en el master
 
 1. En Más → Cultivo → Fases, **Prenden a las** y **Horas de luz** de cada fase.
 2. En Más → Cultivo → Luces, en **Modo**, que las luces vayan «Por horario» (las manda el master) o con un sensor de
    luz.
-3. Con DIM: en Más → Equipos, en la Potencia, la luz regulable con la tilde **Regulable**. En su
-   **Avanzado**, «Rampa luces» (de 5 a 3600 s, 60 s de fábrica) y «Espera entre lámparas» (de 0,5 a 120 s, 60 s de
-   fábrica).
+3. En Más → Equipos, la Potencia aparece como **Nuevo**: tocá **Dar de alta**. Después, en su tarjeta, **Configurar
+   salidas**: en el bloque **Luz**, la sección **Lámparas** trae CH1 y CH2; para sumar CH3 o CH4, elegilos en la lista
+   de esa sección. Si dice «Falta un sensor de luz en la sala», primero da de alta el Clima con su BH1750. Tocá
+   **Revisar y guardar** y después **Guardar salidas**.
+4. Con DIM: en el mismo **Configurar salidas**, tildá **Regulable** en la luz. En la tarjeta de la Potencia, **Editar equipo** › **Avanzado**,
+   «Rampa luces» (de 5 a 3600 s, 60 s de fábrica) y «Espera entre lámparas»: en la Waveshare, 2 s de fábrica (de 0,5
+   a 30 s); en la Potencia con devkit WROOM y en la Relay-6CH, 60 s (de 0,5 a 120 s).
 
 ## 6. Comprobar que anda
 

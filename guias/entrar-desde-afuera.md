@@ -38,6 +38,10 @@ nuevo el instalador con `--tailscale` no toca la config ni los datos.
 Bajá Tailscale de [tailscale.com/download](https://tailscale.com/download), instalalo y entrá con tu cuenta. El
 instalador del master ya deja entrar a la web desde Tailscale (una regla del firewall).
 
+**Que conecte sin que nadie inicie sesión:** clic derecho en el ícono de Tailscale, junto al reloj →
+**Preferences → Run unattended**. Sin eso, después de un corte de luz la PC prende y el master anda, pero Tailscale
+no conecta hasta que alguien entre a Windows, y desde afuera no abre.
+
 ## 3. Abrir la web
 
 Con la app de Tailscale prendida en el celu, abrí:
@@ -57,7 +61,7 @@ Para instalar la web como app en el celu ("Agregar a pantalla de inicio") hace f
 `tailscale serve`:
 
 1. en el master, corré `tailscale serve --bg 8080`:
-   - en la PC con Windows, en PowerShell;
+   - en la PC con Windows, en PowerShell (si lo tenías abierto antes de instalar Tailscale, cerralo y abrilo de nuevo);
    - en la Pi, con `sudo` adelante. Si instalaste con `--tailscale`, el instalador ya lo intentó;
 2. la primera vez, Tailscale muestra un link para activar Serve en tu red y se queda esperando. Abrilo, aceptá con tu
    cuenta y el comando sigue solo;
@@ -72,8 +76,9 @@ iPhone, desde Safari: **Compartir › Agregar a inicio**).
 
 - Sólo entran los equipos de tu cuenta de Tailscale. La web sigue pidiendo su contraseña: cambiá la de fábrica
   ([Armar el master › Etapa C](armar-el-master.md#etapa-c--ajustes-y-respaldo)).
-- Tailscale vence el acceso de cada equipo a los 180 días. Para el master, en la consola, en el menú del equipo:
-  **Disable key expiry**.
+- Tailscale vence el acceso de cada equipo a los 180 días. Para el master: en
+  [login.tailscale.com/admin/machines](https://login.tailscale.com/admin/machines), en el menú (⋯) del master,
+  **Disable key expiry**. En el celu, cuando vence, la app te pide entrar de nuevo con tu cuenta.
 - Si el master se apaga o se corta internet en casa, desde afuera no abre. Los nodos siguen igual
   ([Cortes de luz y WiFi](cortes-de-luz-y-wifi.md)).
 

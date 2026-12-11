@@ -19,7 +19,7 @@ Status.
 | [How do I add CO₂ to my room?](recorrido-co2.en.md) | the Climate sensor, its alarm, the solenoid valve and the cylinder |
 | [How do I run the lights?](recorrido-luces.en.md) | the phase schedule and the DIM |
 | [How do I see the room with a camera?](recorrido-camara.en.md) | photos on demand and on a schedule |
-| [How do I set up a rule?](usar-reglas.en.md) | When, If and Do, with a simulator test |
+| [How do I set up a rule?](usar-reglas.en.md) | When, If and Do, and how to test it on the master |
 | [How do I stop everything when I enter the room?](usar-atajos.en.md) | the I'm in the room shortcut |
 | [What happens if the power or WiFi goes out?](cortes-de-luz-y-wifi.en.md) | node backup and the master's return |
 
@@ -29,7 +29,7 @@ Status.
 - **Control:** after measuring, register an output with its role and create a climate in Control with a source, target and output. Check the request and the node's reported state, then observe the effect in the room. Being near the target alone does not prove that control is acting. [Humidity example](recorrido-humedad.en.md).
 - **Irrigate:** in Irrigation → Installation, link the zone valve and pump if used; review the node's maximum. Test a manual dose and measure flow before scheduling millilitres. Check the run and its result in Today. [Walkthrough](recorrido-riego.en.md).
 
-**Door input:** on the reference WROOM Power node it is GPIO35, input only, with an external 1 kΩ pull-up to 3V3 and a COM–NO contact to GND. A closed contact reads as a closed door; a disconnected wire reads as open. The signal alone does not trigger a shortcut or cut CO₂: configure that separately. For other boards, follow their [PINOUT](../Nodos/Potencia/PINOUT.en.md#other-boards).
+**Door input:** where it goes, in [Where each sensor goes](donde-va-cada-sensor.en.md#door); how to wire it, in [Power node › The door](../Nodos/Potencia/README.en.md#the-door-microwave-switch). The signal alone does not trigger a shortcut or cut CO₂: configure that separately.
 
 ## The guides by topic
 
@@ -45,6 +45,7 @@ Status.
 | [Building the Climate sensor node](armar-el-clima.en.md) | the climate node: materials, the tube, stages with their test and check photos |
 | [Building the irrigation node](armar-el-riego.en.md) | relays, floats, and loads, by stage |
 | [Building the Camera](armar-la-camara.en.md) | the board, the power supply, the height and adding it in the master |
+| [Assembling the Aire node](armar-el-aire.en.md) | the node that sends the setpoint to the air conditioner over IR, like a remote control |
 | [What to ask the electrician](que-pedirle-al-electricista.en.md) | what you ask for, what you show them and what they must measure on the Power and Irrigation nodes |
 | [Mounting in a humid room](montaje-sala-humeda.en.md) | boxes, cable glands, condensation, and varnish |
 | [The independent CO₂ alarm](alarma-co2.en.md) | why it is mandatory, what it must meet, and how to wire it |

@@ -14,8 +14,11 @@ uno. La prueba de banco ya está en [PRUEBAS › Primera prueba con una placa](.
 ordena el trabajo y se manda ahí.
 
 **Antes de empezar:** [02 · Tensión, corriente y GND](../aprender/02-tension-corriente-gnd.md),
-[03 · 5 V y 3,3 V](../aprender/03-5v-y-3v3.md), [05 · Soldar](../aprender/05-soldar.md) y
-[08 · Buses](../aprender/08-buses.md).
+[03 · 5 V y 3,3 V](../aprender/03-5v-y-3v3.md), [05 · Soldar](../aprender/05-soldar.md),
+[04 · Multímetro](../aprender/04-multimetro.md) y [08 · Buses](../aprender/08-buses.md).
+
+**Camino mínimo:** un Clima con un SHT3x en la mesa, por USB: Etapa 1, Etapa 3 (sólo VCC, GND, SDA y SCL) y Etapa 7.
+La 2, la 5 y la 6 son para cuando lo lleves a la sala con la fuente central; la 4 y la 8, sólo si tenés DHT o CO₂.
 
 ## 1. Lista de materiales
 
@@ -28,8 +31,11 @@ herramientas, en [Herramientas](herramientas.md).
 
 Es el armado de la instalación de referencia: cada uno es libre de inventar el suyo, siempre que el sensor quede
 primero en el camino del aire y el calor del ESP32 después. El orden, las medidas y el porqué:
-[PINOUT › Tubo aspirado](../Nodos/Clima/PINOUT.md#tubo-aspirado). **Medí el devkit antes de cortar:** con Dupont
-entra justo. Dónde va el tubo en la sala: [Dónde va cada sensor](donde-va-cada-sensor.md#clima-clima).
+[PINOUT › Tubo aspirado](../Nodos/Clima/PINOUT.md#tubo-aspirado). **Antes de cortar:** adentro quedan 34-36 mm.
+Poné todo en fila sobre la mesa, en el orden del dibujo y con el SHT colgado 3-5 cm debajo de la placa, y medí el
+largo total y el ancho del devkit con sus cables. Fijá el devkit para que la vibración del cooler no lo mueva, por
+ejemplo con una brida a un trozo de placa perforada que entre justo. Dónde va el tubo en la sala:
+[Dónde va cada sensor](donde-va-cada-sensor.md#clima-clima).
 
 ## 3. Etapas de armado
 
@@ -37,12 +43,22 @@ Cada etapa termina con una prueba que se mide. **Si no da, no pasás a la siguie
 por USB, sin la fuente central: USB y fuente nunca a la vez ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)). Los
 sensores se conectan siempre con el nodo apagado: el I²C se detecta sólo al arrancar.
 
+**Banco y definitivo:** en la mesa, todo con Dupont sobre la protoboard, por USB. Para la sala, soldado en placa
+perforada (la fuente entra por una bornera de tornillo soldada) o en un shield de borneras. Pasalo pin por pin, de a
+uno, con el esquema al lado, y repetí la prueba de la etapa
+([14 · Unir cables › Del banco a la caja](../aprender/14-unir-cables.md#del-banco-a-la-caja)).
+
+**Si una prueba no da:** apagá y desenchufá, revisá la polaridad y cada cable contra el PINOUT, probá otro cable USB
+y, si sigue sin dar, abrí un issue con la foto de esa etapa ([CONTRIBUTING](../CONTRIBUTING.md)).
+
 ### Etapa 1 · El devkit solo, grabado
 
-- **Qué se hace:** grabar `clima.yaml` por USB, con **BOOT apretado** mientras conecta
-  ([README › Grabar](../Nodos/Clima/README.md#grabar)). Sin nada conectado.
-- **Prueba:** la web del nodo responde y no muestra sensores de temperatura, humedad ni luz que no existen
-  ([PRUEBAS](../Nodos/Clima/PRUEBAS.md), paso 2).
+- **Qué se hace:** en [canopilot.com](https://canopilot.com), tarjeta del Clima, **Grabar**. Elegí tu placa, enchufá
+  la placa sola, sin sensores, tocá **Conectar**, elegí su puerto y **Install**. Al final le pasás la WiFi. Pasos y qué
+  hacer si no conecta: [Instalar › 3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador). Sin navegador, o para
+  cambiar la receta: [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome).
+- **Prueba:** termina en «Device connected to the network!» y, en el master, **Más → Equipos** muestra `cp-clima-…`
+  como **Nuevo**.
 
 ### Etapa 2 · El capacitor y el divisor del riel
 
@@ -72,8 +88,7 @@ sensores se conectan siempre con el nodo apagado: el I²C se detecta sólo al ar
   - VCC de cada DHT a 5 V. Un DHT de cuatro patas, con la rejilla de frente y las patas abajo: 1 VCC, 2 DATA, 3 NC,
     4 GND. Uno de tres pines, según su serigrafía.
 - **Prueba:** cada DHT aparece como un par propio de temperatura y humedad. En el DATA del lado del ESP32, el
-  multímetro mide un alto de 3,3 V, **nunca 5 V** ([PRUEBAS](../Nodos/Clima/PRUEBAS.md), paso 3). Esta parte todavía no
-  se probó en banco: si no da, abrí un issue en el repo ([CONTRIBUTING](../CONTRIBUTING.md)).
+  multímetro mide un alto de 3,3 V, **nunca 5 V** ([PRUEBAS](../Nodos/Clima/PRUEBAS.md), paso 3).
 
 ### Etapa 5 · El tubo y el cooler
 
@@ -86,24 +101,28 @@ sensores se conectan siempre con el nodo apagado: el I²C se detecta sólo al ar
 
 ### Etapa 6 · La fuente central
 
-- **Qué se hace:** desenchufar el USB. El cable de la fuente a VIN (+5 V) y GND, de 0,5 mm² por polo
-  ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
+- **Qué se hace:** desenchufar el USB. Un cable de 0,5 mm² por polo desde la fuente hasta la bornera del nodo, que
+  va a VIN (+5 V) y GND ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
 - **Prueba:** con el WiFi activo y el cooler andando, medí entre VIN y GND **en el nodo**. Con la fuente en
-  5,1-5,2 V tiene que dar 4,8 V o más (el criterio de [Armar el tablero](armar-el-tablero.md)). Después, el paso 9 de
-  [PRUEBAS](../Nodos/Clima/PRUEBAS.md): reconexión WiFi, AP de rescate y una OTA.
+  5,1-5,2 V tiene que dar 4,8 V o más (el criterio de [Armar el tablero](armar-el-tablero.md)).
 
 ### Etapa 7 · Alta en Canopilot
 
-- **Qué se hace:** en Equipos, confirmar `cp-clima-...` y darle sala y nombre corto, por ejemplo `clima1`. El master
+- **Qué se hace:** en **Más → Equipos**, tocar `cp-clima-...` y
+  **Registrar las 2 marcadas** (con más sensores, el número es otro). El master
   agrega solo las señales; la fuente principal se elige en Control › Ambiente
   ([README › Alta](../Nodos/Clima/README.md#alta-en-canopilot), [PUESTA §3](../docs/PUESTA-EN-MARCHA.md)).
 - **Prueba:**
-  - Sacá el cable de un sensor: la lectura pasa a «—» con «Sin lectura» y llega el aviso
-    ([PUESTA §4](../docs/PUESTA-EN-MARCHA.md)).
-  - Antes de confiar en la humedad, la prueba de la sal
-    ([README](../Nodos/Clima/README.md#calibrar-humedad-prueba-de-la-sal)).
+  - Sacá el cable de un sensor: la lectura pasa a «—» con «Sin lectura» y, a los 10 minutos, llega por Telegram el aviso
+    «<sensor> sin lectura» (se configura en [Instalar › 4](instalar.md#4-conectá-el-sensor-y-dalo-de-alta-en-el-master)).
+  - La prueba de la sal ([README](../Nodos/Clima/README.md#calibrar-humedad-prueba-de-la-sal)) lleva de 8 a 12 h y no
+    hace falta para empezar. El sensor va en el frasco: con el tubo cerrado, abrilo. Si marca 78,6 % y la referencia
+    es 75,3 %, en **Más → Equipos**, tarjeta del Clima › **Editar equipo**, poné −3,3 (75,3 − 78,6) en **Corrección** de la humedad y
+    **Guardar equipo**.
 
 ### Etapa 8 · CO2 y buzzer (si van)
+
+El CO₂ y el buzzer vienen en el firmware, pero todavía no se probaron en banco.
 
 - **Qué se hace** ([PINOUT](../Nodos/Clima/PINOUT.md)); pueden ir varios a la vez (por UART, uno solo), y el recomendado es el SCD41:
   - SCD30, SCD40 o SCD41 por I²C, en el mismo bus que las demás (SDA a GPIO21, SCL a GPIO22; 0x61 el SCD30, 0x62 el SCD4x). Va en el tubo, después del SHT: si el tubo ya está cerrado, abrilo;
@@ -113,8 +132,11 @@ sensores se conectan siempre con el nodo apagado: el I²C se detecta sólo al ar
 - **La válvula:** no es de este nodo. Es el relé CH7 de la [Potencia](../Nodos/Potencia/README.md), con un tope por hora de 120 s de fábrica (ajustable de 1 a 3600 s). Va en [Armar el tablero](armar-el-tablero.md) y en [recorrido CO₂](recorrido-co2.md).
 - **Prueba:**
   - En Canopilot aparece «CO2 clima_scd4x_62» (o `scd30_61`, `mhz19_uart` o `s8_uart`, según el sensor), con el valor en ppm.
-  - «Calibrar CO2» al aire libre, con el sensor quieto y el nodo andando ([README](../Nodos/Clima/README.md)).
-  - «Alarma CO2» suena desde 5000 ppm y se apaga por debajo de 4000 ppm ([alarma CO₂](alarma-co2.md)).
+  - Calibrar: sacá el Clima afuera (o ventilá la sala a fondo) y esperá que la lectura quede quieta 3 minutos (20 con
+    un MH-Z19). En **Más → Equipos**, tarjeta del Clima › **Editar equipo** › **Avanzado**, tocá **Calibrar CO2** y respondé **Sí**. En un
+    minuto baja a ~400 ppm; si no, el nodo la rechazó: la lectura tiene que estar entre 350 y 550 ppm.
+  - Alarma: soplá 3 o 4 veces sobre el sensor. Cuando la lectura llega a 5000 ppm, «Alarma CO2» se prende y el
+    buzzer suena; al alejarte, cuando baja de 4000 ppm, calla ([alarma CO₂](alarma-co2.md)).
 
 ## 4. Fotos de control
 
@@ -123,7 +145,7 @@ lo que el tubo cerrado ya no deja ver.
 
 | Etapa | Qué fotografiar |
 |---|---|
-| 1 | La pantalla con el log de grabado, donde se lea la IP. |
+| 1 | La tarjeta **Nuevo** del Clima en Más → Equipos. |
 | 2 | El capacitor, donde se vea la polaridad. Las dos resistencias del divisor y GPIO35. |
 | 3 | Cada sensor, del lado de la serigrafía: VCC, SDA, SCL y cómo quedó ADDR. |
 | 4 | El BSS138 con LV y HV a la vista. Cada DHT con su pata 1 marcada. |

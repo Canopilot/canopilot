@@ -16,8 +16,8 @@ It has no sensors or relays: the tutorials put those on separate nodes. Build it
 
 ## 1. PC, Raspberry Pi or ESP32-S3
 
-> The ESP32-S3 is not yet tested on a board. The Raspberry Pi runs the same program as the PC, tested on Linux
-> on a PC (Debian 13), but not on a Pi yet.
+> **The ESP32-S3 is not yet tested on a board, and the Raspberry Pi has not been tested on a Pi yet** (it runs the
+> same program as the PC, tested on Linux on a PC, Debian 13). **If you don't know which to pick, use the PC.**
 
 | | PC with Windows | Raspberry Pi (Linux) | ESP32-S3 |
 |---|---|---|---|
@@ -27,7 +27,9 @@ It has no sensors or relays: the tutorials put those on separate nodes. Build it
 | Zigbee | yes, with Zigbee2MQTT ([Zigbee](../docs/ZIGBEE.en.md)) | yes, with Zigbee2MQTT | no |
 | How to install it | with a double click: [the steps](../recipes/master/README.en.md#install-it-or-update-it) | the [master README](../recipes/master/README.en.md#no-esp32-the-master-on-linux-raspberry-pi) | with ESPHome: [how to flash](../recipes/master/README.en.md#how-to-flash) |
 
-With any of the three, the router must let you reserve an IP address: the nodes use the master as their clock ([PUESTA §0](../docs/PUESTA-EN-MARCHA.en.md#0-once-before-you-start)).
+With any of the three, the router must let you reserve an IP address: that way the web address doesn't change and,
+if you flash with ESPHome, the nodes' `master_ip` stays valid
+([PUESTA §0](../docs/PUESTA-EN-MARCHA.en.md#0-once-before-you-start)).
 
 ## 2. Build stages
 
@@ -42,7 +44,9 @@ Each stage ends with a test that you measure or see in the web. **If it does not
 
 #### Stage P2 · Make it come back on its own
 
-- **What to do:** restart the PC. Also, make the PC switch itself back on when the power returns. That is a PC setting, explained in the [master README](../recipes/master/README.en.md#no-esp32-the-master-on-a-windows-pc). And make sure it never sleeps: the master doesn't let it go to sleep on its own, but the lid, the button or Sleep do ([Installing Canopilot](instalar.en.md#2-install-the-master-on-the-pc)).
+- **What to do:** the settings in [Installing Canopilot §2](instalar.en.md#2-install-the-master-on-the-pc): that it
+  never sleeps (the master doesn't let it go to sleep on its own, but the lid, the button or Sleep do), that it turns
+  on by itself when the power returns, and that Windows doesn't get stuck in «Automatic Repair». Then, restart the PC.
 - **Test:** after the restart, the web is back without you touching anything ([PUESTA §4](../docs/PUESTA-EN-MARCHA.en.md#4-first-checks)).
 
 #### Stage P3 · From outside and as an app (optional)
@@ -83,7 +87,9 @@ Each stage ends with a test that you measure or see in the web. **If it does not
 
 #### Stage A · A fixed IP
 
-- **What to do:** reserve the master's IP on the router ([PUESTA §0](../docs/PUESTA-EN-MARCHA.en.md#0-once-before-you-start)).
+- **What to do:** reserve the master's IP on the router, as
+  [Installing Canopilot §2](instalar.en.md#2-install-the-master-on-the-pc) says. With the Pi or the ESP32-S3, its MAC
+  and its IP are in the router's list of connected devices.
 - **Test:** restart the master and the router: the web opens again at the same IP.
 
 #### Stage B · The clock
@@ -97,11 +103,14 @@ Each stage ends with a test that you measure or see in the web. **If it does not
 #### Stage C · Settings and backup
 
 - **What to do:**
-  - open `/cp/` and use user `admin` with factory password `canopilot` on a new installation. Entry requires authentication; there is no public welcome page;
-  - in the first walkthrough, **Room name (optional)** lets you name it or choose **Not now**. **User: admin** and **Change password**, shown while access is enabled, lead to Settings → Access; you can also rename the room in Settings → Room;
-  - after changing the password, the browser asks for it again on the next request. It also asks in another browser or if it forgot the saved access;
-  - configure Telegram in **Settings** ([13 · The master's web app](../aprender/13-web-del-master.en.md));
-  - in **More** → **System** → **Settings** → **Backup**, click **Download backup** ([PUESTA §4](../docs/PUESTA-EN-MARCHA.en.md#4-first-checks)).
+  1. Open `http://<master-ip>:8080/cp/`. User `admin`, password `canopilot`.
+  2. If it asks for the **Room name (optional)**, type it or tap **Not now**. You can change it later in Settings.
+  3. Tap **Change password** (or, on the «Factory password in use.» notice, **Change it**). Settings → Access opens:
+     enter a password of your own and save. The browser asks you for it again once.
+  4. In **More → System → Settings → Alerts**, paste the Telegram token and tap **Find the chat**
+     ([13 · The master's web app](../aprender/13-web-del-master.en.md)).
+  5. In **More → System → Settings → Backup**, tap **Download backup**
+     ([PUESTA §4](../docs/PUESTA-EN-MARCHA.en.md#4-first-checks)).
 - **Test:**
   - the Telegram test alert reaches your phone;
   - a JSON file is downloaded, with devices, phases, climates and rules. **It has credentials: keep it private.**
@@ -113,8 +122,12 @@ Each stage ends with a test that you measure or see in the web. **If it does not
 
 #### Stage E · It goes down and comes back
 
-- **What to do:** with the node running, turn the master off for a while, then back on.
-- **Test:** when it comes back, the readings show up in **Status** by themselves. While it is off, the nodes keep doing what they were doing ([SISTEMA §5.8](../docs/SISTEMA.en.md#58-when-the-master-is-missing)). The master cannot alert about its own outage. With a PC or a Pi, a check from outside alerts you, if you set it up ([master README](../recipes/master/README.en.md#no-esp32-the-master-on-a-windows-pc)).
+- **What to do:** with the node running, turn the master off for 5 minutes, then back on. The PC, with Start → Shut
+  down: closing only the program proves nothing, because it relaunches itself after ~6 s. The Pi or the ESP32-S3, by
+  unplugging them.
+- **Test:** when it comes back, the readings show up in **Status** by themselves. While it is off, the nodes keep doing what they were doing ([SISTEMA §5.8](../docs/SISTEMA.en.md#58-when-the-master-is-missing)). The master cannot alert about its own outage. With a PC or a Pi, a check from outside alerts you, if you set it up (the PC:
+[Installing Canopilot §2](instalar.en.md#2-install-the-master-on-the-pc); the Pi:
+[master README](../recipes/master/README.en.md#no-esp32-the-master-on-linux-raspberry-pi)).
 
 ## 3. Control photos
 

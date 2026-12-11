@@ -10,11 +10,11 @@ Un sensor bien elegido pero mal ubicado mide mal. Lo que no está en el repo va 
 - **Lejos de lo que calienta.** Una fuente de calor cerca del sensor sube la temperatura que lee y baja la humedad.
   Sensirion pide desacoplarlo de toda fuente de calor y protegerlo del aire caliente y de la radiación
   ([Sensirion, SHTxx and STSxx Design Guide, rev. 1.1 de 2019](https://asset.conrad.com/media10/add/160267/c1/-/en/003533330IN01/informacije-3533330-sensirion-senzor-temperature-1-st-sht40-ad1b-r2.pdf)).
-  Por eso, en el tubo, el ESP32 va aguas abajo del sensor.
+  Por eso, en el tubo, el aire pasa primero por el sensor y después por el ESP32.
 - **En el tubo aspirado** de la instalación de referencia, el SHT va abajo, primero en el camino del aire, y el
   BH1750 arriba, afuera del tubo ([PINOUT de Clima › Tubo aspirado](../Nodos/Clima/PINOUT.md#tubo-aspirado)).
 - **El tubo, blanco** o forrado con cinta de aluminio, para que no lo caliente la luz de las lámparas.
-- **Dos sensores para comparar, juntos** en el mismo escudo ([HARDWARE §2](../docs/HARDWARE.md#2-nodos)).
+- **Dos sensores para comparar, juntos** en el mismo tubo ([HARDWARE §2](../docs/HARDWARE.md#2-nodos)).
 - **Cuántos Clima:** con uno alcanza para controlar. La instalación de referencia lleva tres: el punto de la
   sala promedia los que están sobre las plantas, y uno queda suelto para medir rincones
   ([HARDWARE §2](../docs/HARDWARE.md#2-nodos)).
@@ -25,7 +25,9 @@ Un sensor bien elegido pero mal ubicado mide mal. Lo que no está en el repo va 
 
 - **Expuesto a la luz,** del lado de las lámparas. Mide lux, no PPFD
   ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#i²c--todos-los-sensores-a-3v3)).
-- Si lo usás para la regla de fuga de luz, el umbral se fija con lo que marca a oscuras y con el dim al 10 %
+- Si lo usás para la regla de fuga de luz, anotá lo que marca con las luces apagadas y con el dim al 10 %. El umbral
+  de la regla «Fuga de luz» (**Control → Reglas**; de fábrica, 1000 lx) tiene que quedar por encima del segundo valor
+  y bien por debajo de lo que marca con las lámparas al 100 %
   ([PUESTA-EN-MARCHA §1.7b y §1.7c](../docs/PUESTA-EN-MARCHA.md)).
 
 ## CO₂: el sensor que dosifica
@@ -36,7 +38,8 @@ Un sensor bien elegido pero mal ubicado mide mal. Lo que no está en el repo va 
   válvula quieta por eso ([SISTEMA §5.4](../docs/SISTEMA.md)).
 - **Calibración:** a aire libre, con el botón Calibrar CO2
   ([Clima](armar-el-clima.md)).
-- **El buzzer de evacuación** se prueba con los ventiladores andando: tiene que oírse
+- **El buzzer de evacuación** se prueba con los ventiladores andando: soplá sobre el sensor hasta que la lectura llegue
+  a 5000 ppm ([Armar el Clima, etapa 8](armar-el-clima.md)) y tiene que oírse
   ([HARDWARE §4](../docs/HARDWARE.md#4-buzzer-y-alarma-independiente)).
 
 ## CO₂: el sensor de la alarma independiente

@@ -29,10 +29,12 @@ The rest of the node's materials is in its [PINOUT › Materials](../Nodos/Riego
 | 1 | Central 5 V, 5 A power supply, adjustable to 5.1-5.2 V | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | Two-conductor copper cable of 1 mm² up to the central 5 V power supply | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | 1000 µF capacitor at the node's input | [Power supplies](que-comprar.en.md#power-supplies) |
+| 1 per load | A fuse before its relay's COM; with a DC load, also a diode in parallel | [PINOUT › Materials](../Nodos/Riego/PINOUT.en.md#materials) |
 | — | Wago 221 type lever connectors to join the power supply wires | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | IP65 box with cable glands for the node, with the 220 V parts the electrician asks for | [Boxes](que-comprar.en.md#boxes), [What to ask the electrician](que-pedirle-al-electricista.en.md) |
 
-**Optional:** reed float switches in the nutrient tank, so it does not irrigate with the tank empty.
+**Optional:** two reed float switches in the nutrient tank, so it does not irrigate with the tank empty; each one takes
+a 10 kΩ resistor, a 1 kΩ resistor and a 100 nF capacitor.
 
 **You may already have:** the pump, the hoses and the drippers, and the multimeter.
 
@@ -49,14 +51,26 @@ In the [site simulator](../web/index.html):
 ## 4. Build it
 
 - The node: [Assembling the irrigation node](armar-el-riego.en.md). The 220 V side: [What to ask the electrician](que-pedirle-al-electricista.en.md).
+- Flash the node from canopilot.com, like the Climate sensor ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser));
+  without a browser, [with ESPHome](instalar.en.md#no-browser-flashing-with-esphome). Try it on the bench with Dupont
+  cables; for the room, solder, or use a screw-terminal shield or Wago type connectors ([Installing Canopilot §6](instalar.en.md#6-take-it-to-the-room)).
 
 ## 5. Set it up on the master
 
-1. In More → Devices, on the irrigation node: the pump with **Role** «Pump» and each wired zone with its
-   role, from «Zone 1» onwards. The float switches, if you fitted them, with role «Fault». **Save device**.
-2. In the node's **Advanced**, set «Zona max abierta»: at 0, the factory value, no zone opens
+1. In More → Devices, the irrigation node shows up as **New**: tap **Add**. Then, on its card, **Configure outputs**:
+   the pump with **Function** «Pump» and each wired zone with its own, from «Zone 1» onwards. Tap **Review and save**
+   and then **Save outputs**.
+2. If you fitted the float switches: in the node's **Edit device** › **Advanced** tick «Flotantes instalados» (Floats installed), and in
+   **Edit device** their three signals go with **Function** «Fault»; tap **Save device**.
+3. In the node's **Edit device** › **Advanced**, set «Zona max abierta» a bit longer than the longest irrigation you program, priming
+   included (for example, 120 s if you irrigate 1 min). At 0, the factory value, no zone opens: the Irrigation screen
+   warns about it with «raising the maximum, it is 0 s» and the **Change maximum** link
    ([Irrigation › Protections](../Nodos/Riego/README.en.md#protections-factory-defaults)).
-3. Measure each zone's flow rate by hand: put a measuring cup under one dripper for a fixed time, repeat 2 or 3 times, and average before entering **Flow rate (ml/min per dripper)**. The longer the measurement, the smaller the error. **Priming (s)** is a separate setting.
+4. In More → Operate → Irrigation, **Installation** tab, under **Calibration and priming**, each zone:
+   - **Priming (s)**, 0 from the factory: the time from when the zone opens and the pump turns on until water comes out
+     of the drippers. It is added to each irrigation. Enter it first.
+   - **Flow rate (ml/min per dripper)**: put a measuring cup under a dripper, tap **Irrigate 1 min** and write down the
+     ml. Repeat 2 or 3 times and enter the average.
 
 ## 6. Check that it works
 

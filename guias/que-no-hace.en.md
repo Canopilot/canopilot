@@ -42,10 +42,11 @@ will not get.
   ([SISTEMA §4.3 and §5.8](../docs/SISTEMA.en.md)) One exception: the pump and the irrigation valve on a **Shelly** switch themselves off when the time the master sent with the ON runs out.
 - **The CO₂ valve is not repeated in backup:** it stays closed until the master comes back
   ([SISTEMA §5.8](../docs/SISTEMA.en.md)).
-- **If power returns without network,** the node goes on with the estimated time, behind by however long the outage lasted:
-  lights and irrigation follow their profile, the CO₂ stays closed and the rest repeats its average duty until it syncs. The
-  RTC is an upgrade ([SISTEMA §5.8](../docs/SISTEMA.en.md)).
-- **The Power node on WROOM has no hot restart:** an OTA update or a reboot drops the 12 relays for a few seconds
+- **If power returns without network,** the node goes on with the estimated time, behind by however long the outage
+  lasted: irrigation follows its profile, the CO₂ stays closed, the rest repeats its average duty until it syncs and
+  **the lights stay off until the master returns**. The RTC is an upgrade
+  ([SISTEMA §5.8](../docs/SISTEMA.en.md#58-when-the-master-is-missing)).
+- **The Power node with a WROOM devkit has no hot restart:** an OTA update or a reboot drops the 12 relays for a few seconds
   ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)).
 
 ## Network and data
@@ -53,12 +54,12 @@ will not get.
 - **It does not use the cloud.** The master reaches the internet only for Telegram ([SISTEMA §5.10](../docs/SISTEMA.en.md)).
   The nodes take the time from the master; if its IP changes, they look for it at `pool.ntp.org`
   ([PUESTA-EN-MARCHA §0](../docs/PUESTA-EN-MARCHA.en.md)).
-- **It has no access from outside:** the web interface runs on HTTP. A new installation starts with user `admin`
-  and password `canopilot` (change it). To view it from outside, use a VPN
-  ([README](../README.en.md#safety), [SECURITY](../SECURITY.en.md)).
+- **It is not exposed to the internet:** the web interface runs on HTTP. A new installation starts with user `admin`
+  and password `canopilot` (change it). From outside you get in through Tailscale, a VPN
+  ([Getting in from outside](entrar-desde-afuera.en.md), [README](../README.en.md#safety), [SECURITY](../SECURITY.en.md)).
 - **The ESP32 master has no MQTT,** so no Zigbee either: that is only with the PC master
   ([SISTEMA §4.3](../docs/SISTEMA.en.md)).
-- **The MQTT client does not use TLS** and does not implement QoS 1/2 or MQTT 5 ([ARQUITECTURA](../docs/ARQUITECTURA.en.md)).
+- **MQTT (the one Zigbee uses) is not encrypted:** the broker has to be on your local network ([ARQUITECTURA](../docs/ARQUITECTURA.en.md)).
 - **The alerts, causes and errors the firmware sends are still in Spanish**, even with the master's web interface in
   English ([home page](../sitio/inicio.html)).
 
@@ -77,8 +78,8 @@ will not get.
 
 ## The project
 
-- **It does not sell hardware,** and it does not compete with Home Assistant: it integrates with it
-  ([SISTEMA §7](../docs/SISTEMA.en.md)).
+- **It does not sell hardware,** and it does not compete with Home Assistant, but **it does not integrate with it
+  yet**: it is planned ([SISTEMA §4.3](../docs/SISTEMA.en.md#43-third-party-devices)).
 - **Only one ESPHome version:** 2026.8.2 ([README](../README.en.md)).
 
 ## Keep reading

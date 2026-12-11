@@ -37,6 +37,9 @@ Safety](../aprender/00-seguridad.en.md).
 When a box cools down, it draws in humid air from outside, and the humidity and condensate corrode the components
 ([AutomationDirect](https://www.automationdirect.com/adc/overview/catalog/enclosure_thermal_management_-a-_lights/breathers_-a-_drains)).
 
+**Optional.** Breathers, drains and coating are only needed if the box stays in the room and cools down and warms up
+with the lights. If in doubt, don't coat: badly applied coating ruins the sensor.
+
 - **Breathers:** equalize the pressure inside and outside without losing the box's IP rating (AutomationDirect).
 - **Drains:** let out the water that collects inside (AutomationDirect). Put them at the lowest point of the box,
   which is where the water gathers.
@@ -63,6 +66,12 @@ Coat **after** testing the node on the bench, and cover first whatever must stay
 - **Climate sensor:** inside the suction tube, with the electronics dry and the sensor away from the regulator. White tube, or
   grey tube wrapped in aluminum tape, so the light does not heat it
   ([Climate sensor PINOUT › Suction tube](../Nodos/Clima/PINOUT.en.md#aspirated-tube)).
+- **Camera:** in its box, with the lens clear, at the height given by the calculation in
+  [Where each sensor goes](donde-va-cada-sensor.en.md#camera).
+- **Aire:** the LED outside the split unit, 1-3 cm from the receiver window, without covering the vents. No wire goes
+  into the unit ([Building the Aire node](armar-el-aire.en.md)).
+- **Irrigation:** if it carries 220 V, a box with the two zones, like the control panel; the solution tank, a few
+  meters away, because the float switches are read by wire ([Building the irrigation node](armar-el-riego.en.md)).
 - **Antenna away from metal,** and access to the USB and to BOOT/EN without disassembly
   ([Climate sensor PINOUT › Materials](../Nodos/Clima/PINOUT.en.md#materials)).
 - **A label on each node** with its name in Canopilot, the date and the ports in use (same source).

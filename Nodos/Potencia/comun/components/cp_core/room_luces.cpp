@@ -202,7 +202,7 @@ void Room::send_manual_levels_(const WallTime &wall, uint32_t now_ms) {
         !this->arbiter_.has_claim(entry.first, Owner::MANUAL, kManualClaimant) ||
         !this->shortcut_light_on_(entry.first)) continue;
     const auto *action = this->shortcut_action_(entry.first);
-    if (action != nullptr && action->action == "level") continue;
+    if (action != nullptr && shortcut_sets_level(*action)) continue;
     Command command;
     command.output = entry.first; command.kind = CommandKind::DIM; command.ramp_ms = kHandRampMs;
     command.level_pct = entry.second.level;
@@ -232,7 +232,7 @@ void Room::apply_phase_level_(const WallTime &wall, uint32_t now_ms) {
   if (!this->restore_levels_.empty()) return;
   for (const auto &output : this->config_.dimmable_outputs) {
     const auto *action = this->shortcut_action_(output);
-    if (action != nullptr && action->action == "level") return;
+    if (action != nullptr && shortcut_sets_level(*action)) return;
     const auto hint = this->manual_hints_.find(output);
     if (hint != this->manual_hints_.end() && hint->second.on && std::isfinite(hint->second.level) &&
         this->arbiter_.has_claim(output, Owner::MANUAL, kManualClaimant))
@@ -285,7 +285,7 @@ void Room::publish_light_level_() {
   }
   for (const auto &output : this->config_.dimmable_outputs) {
     const auto *action = this->shortcut_action_(output);
-    if (action == nullptr || action->action != "level") continue;
+    if (action == nullptr || !shortcut_sets_level(*action)) continue;
     this->lighting_.show_level(LightLevel{action->percent, "atajo"});
     return;
   }

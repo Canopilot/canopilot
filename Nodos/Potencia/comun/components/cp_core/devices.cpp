@@ -229,6 +229,16 @@ void DeviceRegistry::promote_probe(const std::string &id, const std::string &new
   this->decommissioned_.erase(d->id);  // como el alta a mano: recién ahora, con el equipo que contestó
 }
 
+bool DeviceRegistry::name_new(const std::string &id, const std::string &new_id, const std::string &label) {
+  Device *d = this->find(id);
+  if (d == nullptr || d->probe || d->status != DeviceStatus::NEW || new_id == id || !valid_device_key(new_id) ||
+      this->find(new_id) != nullptr)
+    return false;
+  d->id = new_id;
+  d->label = label;
+  return true;
+}
+
 bool DeviceRegistry::confirm(const std::string &id, const std::string &new_id, const std::string &room,
                              const std::string &kind, const std::vector<EntityLink> &links) {
   Device *d = this->find(id);

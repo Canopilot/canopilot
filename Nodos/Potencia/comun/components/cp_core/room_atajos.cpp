@@ -77,11 +77,13 @@ bool Room::command_allowed(const Command &command, const char **reason) const {
   const auto *action = this->shortcut_action_(command.output);
   if (action == nullptr) return true;
   if (action->action == "off") return !on || blocked_by_shortcut();
-  if (action->action == "on") return on || blocked_by_shortcut();
+  if (action->action == "on" && !shortcut_sets_level(*action)) return on || blocked_by_shortcut();
+  // Nivel fijo: sólo entra el DIM del atajo, y un `on` con porcentaje no deja apagar la luz desde afuera.
   const bool allowed = command.kind != CommandKind::DIM ||
       (command.shortcut && command.shortcut == this->shortcut_ &&
        std::fabs(command.level_pct - action->percent) < 0.0001f);
-  return allowed || blocked_by_shortcut();
+  const bool keeps_on = action->action != "on" || on;
+  return (allowed && keeps_on) || blocked_by_shortcut();
 }
 
 // La API lo usa antes de activar. Una acción sobre un destino sin salidas no hace nada y el resto se aplica;
@@ -109,7 +111,7 @@ std::string Room::shortcut_problem(const std::vector<ShortcutAction> &actions) c
       linked = true;
       if (this->config_.dimmable_outputs.count(o) != 0) dimmable = true;
     }
-    if (linked && action.action == "level" && !dimmable) return "el nivel necesita una luz regulable";
+    if (linked && shortcut_sets_level(action) && !dimmable) return "el nivel necesita una luz regulable";
   }
   return "";
 }
@@ -132,7 +134,7 @@ void Room::set_shortcut(const std::string &id, const std::string &name,
   if (same) return;  // Master reafirma el registro vigente en cada tick/API.
   for (const auto &entry : this->config_.dimmable_outputs) {
     const auto *old = this->shortcut_action_(entry);
-    if (old != nullptr && old->action == "level") {
+    if (old != nullptr && shortcut_sets_level(*old)) {
       this->restore_levels_.insert(entry);
       this->manual_levels_pending_.erase(entry);
       Command imposed; imposed.output = entry; imposed.kind = CommandKind::DIM; imposed.level_pct = old->percent;
@@ -145,7 +147,7 @@ void Room::set_shortcut(const std::string &id, const std::string &name,
   if (!id.empty()) for (const auto &action : actions) {
     // La API valida; Room tampoco permite que un llamador directo prenda CO2 o riego.
     if ((action.target == "co2" || action.target == "riego") && action.action != "off") continue;
-    if (action.action == "level" && (action.target != "luz" || action.percent < 1 || action.percent > 100)) continue;
+    if (shortcut_sets_level(action) && (action.target != "luz" || action.percent < 1 || action.percent > 100)) continue;
     if (action.action != "off" && action.action != "on" && action.action != "level") continue;
     this->shortcut_actions_.push_back(action);
   }
@@ -167,7 +169,7 @@ void Room::set_shortcut(const std::string &id, const std::string &name,
   }
   for (auto it = this->restore_levels_.begin(); it != this->restore_levels_.end();) {
     const auto *action = this->shortcut_action_(*it);
-    if (action != nullptr && action->action == "level") it = this->restore_levels_.erase(it);
+    if (action != nullptr && shortcut_sets_level(*action)) it = this->restore_levels_.erase(it);
     else ++it;
   }
 }
@@ -182,7 +184,7 @@ void Room::apply_shortcut_levels_(const WallTime &wall, uint32_t now_ms) {
   for (const auto &output : this->config_.dimmable_outputs) {
     if (this->restricted_on_(output)) continue;
     const auto *action = this->shortcut_action_(output);
-    const bool override = action != nullptr && action->action == "level";
+    const bool override = action != nullptr && shortcut_sets_level(*action);
     if (!override && this->restore_levels_.count(output) == 0) continue;
     if (!this->shortcut_light_on_(output)) {
       this->shortcut_level_applied_.erase(output);

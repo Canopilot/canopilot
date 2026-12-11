@@ -119,7 +119,7 @@ void Master::write_shortcut_(JsonObject root, const WallTime &wall, uint32_t now
   auto actions = root["actions"].to<JsonArray>();
   if (active) for (const auto &action : this->shortcut_.actions) {
     auto item = actions.add<JsonObject>(); item["target"] = action.target; item["do"] = action.action;
-    if (action.action == "level") item["percent"] = action.percent;
+    if (shortcut_sets_level(action)) item["percent"] = action.percent;
   }
   if (active && this->shortcut_until_ != std::numeric_limits<int64_t>::max()) root["until_epoch"] = this->shortcut_until_;
   else root["until_epoch"] = nullptr;

@@ -177,6 +177,25 @@ void Master::review_probes_(uint32_t now_ms) {
   if (results.size() > 8) results.erase(results.begin(), results.end() - 8);
 }
 
+// Un Clima se anuncia con la MAC al final (cp-clima-a1b2c3) porque puede haber varios por sala: apenas se sabe que es un
+// Clima, toma el nombre de su tipo, «Clima 1» con id clima1, como el alta por IP. Potencia, Riego y Aire se anuncian
+// con un nombre fijo, el que nombran las reglas de fábrica (cp-potencia), y lo conservan.
+void Master::name_discovered_() {
+  bool renombrado = false;
+  for (size_t i = 0; i < this->registry_.devices().size(); i++) {
+    const Device &d = this->registry_.devices()[i];
+    if (d.probe || d.status != DeviceStatus::NEW || d.kind != "clima" || !d.label.empty() || d.id != d.name)
+      continue;
+    const auto nombre = nombre_por_tipo(d, this->registry_);
+    const std::string anunciado = d.id;
+    if (nombre.first.empty() || !this->registry_.name_new(anunciado, nombre.first, nombre.second))
+      continue;
+    this->gateway_.forget_polls(anunciado);
+    renombrado = true;
+  }
+  if (renombrado) this->save_("devices");
+}
+
 void Master::write_discovery_(JsonObject root, uint32_t now_ms) const {
   static const char *const kMdns[] = {"unknown", "off", "searching", "done"};
   JsonObject mdns = root["mdns"].to<JsonObject>();

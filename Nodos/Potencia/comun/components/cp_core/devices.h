@@ -204,6 +204,9 @@ class DeviceRegistry {
                   const std::string &label = {}, bool probe = false);
   // new_id/label: el nombre por tipo de un alta sin nombre escrito; vacío o tomado, queda el del alta.
   void promote_probe(const std::string &id, const std::string &new_id = {}, const std::string &label = {});
+  // Un equipo nuevo, sin confirmar, toma otro id y su rótulo: el nombre por tipo de un nodo descubierto.
+  // false si no es nuevo, es una sonda, o el id no vale o está tomado.
+  bool name_new(const std::string &id, const std::string &new_id, const std::string &label);
 
   // El usuario confirma: sala, qué es y qué es cada entidad. false si el id no existe o el
   // nuevo id ya lo usa otro dispositivo.

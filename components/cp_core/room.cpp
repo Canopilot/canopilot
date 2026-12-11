@@ -545,7 +545,7 @@ void Room::on_device_report(const std::string &output, const OutputReport &repor
       // El eco del DIM impuesto no reemplaza el nivel que habrá que restaurar.
       // También vale antes de la primera orden local: el nodo conserva X tras reiniciar el master.
       bool echo = false;
-      if (action != nullptr && action->action == "level") {
+      if (action != nullptr && shortcut_sets_level(*action)) {
         Command imposed; imposed.output = output; imposed.kind = CommandKind::DIM;
         imposed.level_pct = action->percent;
         const auto expected = this->io_ != nullptr ? this->io_->expected_report(imposed) : OutputReport{};

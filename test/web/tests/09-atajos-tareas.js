@@ -231,7 +231,7 @@
   await test("atajos acciones: todos los destinos, cada uno una vez; CO₂/riego nunca on y nivel sólo en luz", () => conAtajos(async () => {
     await abrir("atajos"); const form = editorAtajo("fumigar");
     const opciones = (target) => $$("option", $('[data-shortcut-target="' + target + '"]', form)).map((o) => o.value);
-    assert(!opciones("co2").includes("on") && !opciones("luz").includes("on"), "ofrece encender CO₂ o luz");
+    assert(!opciones("co2").includes("on") && opciones("luz").includes("on"), "CO₂ ofrece encender, o la luz regulable no ofrece prender al X %");
     assert(opciones("luz").includes("level") && opciones("ventilador").includes("on") && !opciones("ventilador").includes("level"), "acciones fuera de su destino");
     const destino = $('[data-shortcut-action="co2"] select', form), valores = $$("option", destino).map((o) => o.value);
     assert([...valores].sort().join() === Object.keys(DESTINOS_ATAJOS).sort().join() && !valores.includes("aire"), "destinos ofrecidos: " + valores);

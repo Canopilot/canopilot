@@ -47,12 +47,16 @@ TEST_CASE("atajo activable: relé no acepta nivel y dimmer sí") {
   CHECK(rele.room.shortcut_problem(acciones({accion("luz", "off")})).empty());
   const auto malo = rele.room.shortcut_problem(acciones({accion("luz", "level", 30)}));
   CHECK(malo.find("luz regulable") != std::string::npos);
+  // `on` con porcentaje pide la misma luz regulable que `level`; `on` sin porcentaje sobre relé sigue valiendo.
+  CHECK(rele.room.shortcut_problem(acciones({accion("luz", "on", 40)})).find("luz regulable") != std::string::npos);
+  CHECK(rele.room.shortcut_problem(acciones({accion("luz", "on", 0)})).empty());
 
   Fixture dim;
   dim.cfg.roles["luz"] = {"p/light"}; dim.cfg.output_sources["p/light"] = {"p", "light/Light"};
   dim.cfg.dimmable_outputs.insert("p/light");
   dim.configure();
   CHECK(dim.room.shortcut_problem(acciones({accion("luz", "level", 30)})).empty());
+  CHECK(dim.room.shortcut_problem(acciones({accion("luz", "on", 40)})).empty());
 }
 
 TEST_CASE("atajo activable: un destino sin salidas no traba, se aplica lo que hay") {
@@ -64,6 +68,40 @@ TEST_CASE("atajo activable: un destino sin salidas no traba, se aplica lo que ha
   CHECK(f.room.shortcut_problem(acciones({accion("extractor", "off"), accion("ventilador", "on")})).empty());
   f.room.set_shortcut("fumigar", "Fumigar", acciones({accion("extractor", "off"), accion("ventilador", "off")}), 1000);
   CHECK(f.room.output_paused("p/fan"));
+}
+
+TEST_CASE("atajo on con porcentaje: el dimmer toma el nivel") {
+  Fixture dim;
+  dim.cfg.roles["luz"] = {"p/light"}; dim.cfg.output_sources["p/light"] = {"p", "light/Light"};
+  dim.cfg.dimmable_outputs.insert("p/light");
+  dim.configure();
+  CHECK(dim.room.shortcut_problem(acciones({accion("luz", "on", 40)})).empty());
+  dim.room.set_shortcut("noche", "Noche", acciones({accion("luz", "on", 40)}), 1000);
+  dim.room.tick(cptest::at(22, 0, 1), 2000);
+  CHECK_EQ(dim.room.light_level_pct(), 40);
+}
+
+TEST_CASE("atajo on con porcentaje: luz acepta 1-100; otros destinos, 0 o 101 dan 400") {
+  SaveEffects effects; std::vector<SavedShortcut> shortcuts;
+  auto ok = parse(R"({"shortcuts":[{"id":"n","name":"Noche","minutes":5,"actions":[{"target":"luz","do":"on","percent":40}]}]})");
+  CHECK_EQ(update_shortcuts(ok.as<JsonObjectConst>(), shortcuts, effects).status, 200);
+  const bool guardado = shortcuts.size() == 1U && shortcuts[0].actions.size() == 1U;
+  CHECK(guardado);
+  if (guardado) {
+    CHECK_EQ(shortcuts[0].actions[0].target, "luz"); CHECK_EQ(shortcuts[0].actions[0].action, "on");
+    CHECK_EQ(shortcuts[0].actions[0].percent, 40);
+  }
+
+  const char *malos[] = {
+      R"({"shortcuts":[{"id":"n","name":"Noche","minutes":5,"actions":[{"target":"luz","do":"on","percent":0}]}]})",
+      R"({"shortcuts":[{"id":"n","name":"Noche","minutes":5,"actions":[{"target":"luz","do":"on","percent":101}]}]})",
+      R"({"shortcuts":[{"id":"n","name":"Noche","minutes":5,"actions":[{"target":"ventilador","do":"on","percent":40}]}]})",
+  };
+  for (const char *body : malos) {
+    std::vector<SavedShortcut> vacio;
+    auto req = parse(body);
+    CHECK_EQ(update_shortcuts(req.as<JsonObjectConst>(), vacio, effects).status, 400);
+  }
 }
 
 TEST_CASE("atajo incompleto: guardar lo acepta y conserva destino, accion y porcentaje") {

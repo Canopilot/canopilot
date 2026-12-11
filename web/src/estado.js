@@ -591,7 +591,7 @@ async function estado(gen = generation) {
     }
     const {destinos, nivelLuz} = alcanceAtajos;
     const atajosPendientes = !caidos.includes("shortcuts") && !caidos.includes("controllers") && (shortcutsData.shortcuts || []).filter((a) => a.actions?.some((x) =>
-      !destinos.includes(x.target) || (x.do === "level" && !nivelLuz))).map((a) => a.name || a.id);
+      !destinos.includes(x.target) || (conPorcentaje(x.target, x.do) && !nivelLuz))).map((a) => a.name || a.id);
     const pendientes = h("section", {class: "pendientes-config", hidden: true});
     pintarReglasArranque = () => {
       const reglas = reglasPendientes();

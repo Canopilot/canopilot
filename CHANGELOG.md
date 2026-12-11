@@ -6,6 +6,23 @@ Una sección por versión, de la más nueva a la más vieja. La versión es una 
 y web): vive en [`VERSION`](VERSION) y sigue [SemVer](https://semver.org/). Cómo se saca una versión:
 [docs/DESARROLLO.md](docs/DESARROLLO.md#versiones).
 
+## 0.10.0 — 2026-12-11
+
+- **Nombres de fábrica:** el master llama «Clima 1», «Clima 2»… al Clima que descubre, y «Riego 1»… al Riego, en vez
+  del nombre de red. La sala de fábrica se llama «Sala» (era «cuarto»); una instalación existente se migra sola.
+- **Atajos:** «Prender al X %» en la luz regulable la prende de noche a ese porcentaje y después vuelve al horario.
+- **Master de PC:** mientras corre, Windows no suspende la PC por inactividad. La tapa, el botón o Suspender sí la
+  duermen: [Instalar](guias/instalar.md) dice cómo dejarla siempre prendida.
+- **Aire:** ya no dispara el aviso de equipo prendido todo el día, y en Manual ya no ofrece Calor a un aire sólo
+  frío. Suma una receta para la ESP32-C3 SuperMini (`aire-c3.yaml`) *(sin verificar)*.
+- **Potencia 8DI-8RO:** **Lámparas** trae CH1 y CH2, y se le pueden sumar CH3 y CH4 desde Equipos.
+- **Guías:** [Instalar Canopilot](guias/instalar.md), de la compra a la sala; un recorrido por cada cosa que querés
+  lograr; [enchufes WiFi](guias/enchufes-wifi.md) (Shelly y Tasmota); la alarma de CO₂ pasa a recomendada; la
+  válvula de CO₂ puede ser de 12 V; el Clima se alimenta también con un cargador de celular; la parte hidráulica del
+  riego. Cada dato vive en un solo lugar.
+- **Portada:** tema oscuro, el ejemplo del aire y el precio aproximado de tu armado. Los nodos, más compactos y
+  alineados; en la lista de cada uno, lo de la sala, lo opcional y lo que quizás ya tenés van plegados.
+
 ## 0.9.1 — 2026-12-07
 
 Primera versión pública, en beta: el software está probado; el hardware y la prueba larga en una sala real
@@ -23,7 +40,7 @@ todavía no terminaron. La 1.0.0 sale cuando terminen.
   conserva su acceso. Si los ajustes guardados no se pueden leer, rige la de fábrica en vez de quedar sin contraseña.
 - **La API rechaza cambios desde otra página:** una web ajena abierta en el mismo navegador no puede manejar el
   master.
-- **Nodos sin compilar:** Clima, Potencia, Riego y Aire se graban desde el sitio con Chrome, Edge o Firefox en una
+- **Nodos sin compilar:** Clima, Potencia, Riego y Aire se graban desde el sitio con Chrome o Edge en una
   compu, y la WiFi se carga por el mismo cable USB *(sin verificar)*.
 - **Nodos:** Clima, Potencia, Riego y Cámara (sólo con master de PC), cada uno con su receta, su pinout, su esquema y su web de banco.
 - **Aire (beta):** nodo para el aire acondicionado por IR (LED 940 nm con transistor NPN 2N2222). Todavía sin web de banco ni diagramas; ver su README.

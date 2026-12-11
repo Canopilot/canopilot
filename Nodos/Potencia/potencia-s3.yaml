@@ -30,7 +30,7 @@ packages:
 esphome:
   project:
     name: canopilot.potencia
-    version: "0.9.1"
+    version: "0.10.0"
 
 esp32:
   variant: esp32s3

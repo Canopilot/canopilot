@@ -30,7 +30,7 @@ nodos se graban pero nadie los da de alta.
 | Dónde guarda los datos | en la PC | en el pendrive. En la microSD también anda, pero la web avisa: un corte de luz puede dañarla | en la microSD; sin tarjeta, sólo lo último, para el gráfico corto, y la web lo avisa ([ARQUITECTURA §4.7](../docs/ARQUITECTURA.md#47-datos-en-sd)) |
 | Desde afuera de casa | sí, con Tailscale | sí, con Tailscale | no |
 | Zigbee | sí, con Zigbee2MQTT ([Zigbee](../docs/ZIGBEE.md)) | sí, con Zigbee2MQTT | no |
-| Instalarlo | con doble clic: [los pasos](../recipes/master/README.md#instalarlo-o-actualizarlo) | el [README del master](../recipes/master/README.md#sin-esp32-el-master-en-linux-raspberry-pi) | la tarjeta **Master** de la portada, **Instalar** |
+| Instalarlo | con doble clic: [los pasos](../recipes/master/README.md#instalarlo-o-actualizarlo) | el [README del master](../recipes/master/README.md#sin-esp32-el-master-en-linux-raspberry-pi) | con ESPHome: [cómo flashear](../recipes/master/README.md#cómo-flashear) |
 
 Con cualquiera de los tres, el router tiene que dejarte reservar una IP: los nodos usan al master de reloj
 ([PUESTA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)).
@@ -166,7 +166,7 @@ Una carpeta para el master, con las fotos nombradas por etapa (por ejemplo `S2-m
 
 - El camino principal sigue con **una salida y un objetivo**: la Potencia con un equipo
   ([Armar el tablero](armar-el-tablero.md)) y un ambiente en Control que lo maneje
-  ([13 · La web del master](../aprender/13-web-del-master.md)). Es el mismo orden del [README](../README.md#armar-una-instalación).
+  ([13 · La web del master](../aprender/13-web-del-master.md)). Es el mismo orden de [Instalar Canopilot](instalar.md).
 - [13 · La web del master](../aprender/13-web-del-master.md).
 - [PUESTA-EN-MARCHA §0, §3 y §4](../docs/PUESTA-EN-MARCHA.md).
 - [SISTEMA §5.8](../docs/SISTEMA.md#58-cuando-falta-el-master): qué hacen los nodos sin master.

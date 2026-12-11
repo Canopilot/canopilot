@@ -75,36 +75,20 @@ bash sim/vivo.sh
 
 Abrí <http://127.0.0.1:8095/cp/>: es una sala simulada, con sensores, salidas y el clima moviéndose solo, a 60×.
 
-Sin instalar nada: la portada del proyecto (GitHub Pages, la arma `node tools/sitio.mjs`) trae la misma web del master
+Sin instalar nada: [canopilot.com](https://canopilot.com) trae la misma web del master
 manejando una sala simulada en el navegador, con gráficos que muestran cada causa y su efecto.
 
 ## Armar una instalación
 
-El camino principal, para arrancar:
+Sin programar y, para empezar, sin instalar nada en la compu: el master va en una PC con Windows con un instalador, y
+los nodos se graban desde el navegador en [canopilot.com](https://canopilot.com).
 
-1. **El master:** un ESP32-S3 (todavía sin probar en placa) o una PC con Windows o una Raspberry Pi (todavía sin probar) siempre prendidas ([Armar el master](guias/armar-el-master.md)).
-2. **Un Clima y sus lecturas en Estado:** grabalo, dalo de alta en Equipos y mirá que su temperatura y su humedad
-   aparezcan en Estado ([Armar el Clima](guias/armar-el-clima.md)).
-3. **Después, una salida y un objetivo:** la Potencia con un equipo, por ejemplo el deshumidificador
-   ([Armar el tablero](guias/armar-el-tablero.md)), y un ambiente en Control que lo maneje con su objetivo
-   ([13 · La web del master](aprender/13-web-del-master.md)).
+**[Instalar Canopilot](guias/instalar.md)**: los pasos grandes, de la compra a la sala, y abajo de cada uno el detalle
+para quien arranca de cero. Incluye cómo grabar con ESPHome lo que todavía no se graba desde el navegador.
 
-Cada paso tiene su recorrido, con qué comprar, cómo probarlo en el simulador y cómo comprobar que anda:
-[¿Qué querés lograr?](guias/README.md#qué-querés-lograr). Lo demás (la válvula de CO₂, riego, cámara) se suma después. Para grabar los nodos desde el repo y armar la instalación completa:
-
-1. Leé [HARDWARE.md](docs/HARDWARE.md), la instalación de referencia nodo por nodo.
-2. Copiá `recipes/secrets.example.yaml` como `recipes/secrets.yaml` y completá tu WiFi y tus claves.
-3. Instalá ESPHome en un `.venv` en la raíz del repo, con la versión de `requirements.txt`:
-   `py -m venv .venv` y después `.venv\Scripts\pip install -r requirements.txt`. En Windows, poné el repo en una ruta
-   corta, como `C:\canopilot`: si está muy adentro de otras carpetas, la instalación de ESPHome falla por el largo de
-   las rutas.
-4. Grabá cada nodo con `tools/flash.ps1`; el README de cada uno dice cómo.
-5. Elegí el master: un [ESP32-S3](recipes/master/README.md) (todavía sin probar en placa) o
-   [una PC con Windows](recipes/master/README.md#sin-esp32-el-master-en-una-pc-con-windows) o
-   [una Raspberry Pi](recipes/master/README.md#sin-esp32-el-master-en-linux-raspberry-pi). Con la PC o la Pi, la web
-   se abre también desde afuera de casa ([Entrar desde afuera](guias/entrar-desde-afuera.md)).
-6. Seguí [PUESTA-EN-MARCHA.md](docs/PUESTA-EN-MARCHA.md) en orden. Cada paso dice qué tenés que ver para darlo por
-   bueno.
+Después, cada cosa que quieras lograr tiene su recorrido, con qué comprar, cómo probarlo en el simulador y cómo
+comprobar que anda: [¿Qué querés lograr?](guias/README.md#qué-querés-lograr). La instalación de referencia, nodo por
+nodo, está en [HARDWARE](docs/HARDWARE.md), y el checklist completo, en [PUESTA-EN-MARCHA](docs/PUESTA-EN-MARCHA.md).
 
 ## Seguridad
 

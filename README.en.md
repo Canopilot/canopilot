@@ -69,32 +69,21 @@ bash sim/vivo.sh
 
 Open <http://127.0.0.1:8095/cp/>: it is a simulated room, with sensors, outputs and the climate moving on its own, at 60×.
 
-Without installing anything: the project's landing page (GitHub Pages, built with `node tools/sitio.mjs`) has the same master web app running a simulated room in the browser, with charts that show each cause and its effect.
+Without installing anything: [canopilot.com](https://canopilot.com) has the same master web app running a simulated room in the browser, with charts that show each cause and its effect.
 
 ## Setting up an installation
 
-The main path, to get started:
+No programming and, to get started, nothing to install on your computer: the master goes on a Windows PC with an
+installer, and the nodes are flashed from the browser at [canopilot.com](https://canopilot.com).
 
-1. **The master:** an ESP32-S3 (not yet tested on a board) or an always-on Windows PC or Raspberry Pi (not tested yet) ([Assembling the master](guias/armar-el-master.en.md)).
-2. **A Climate sensor and its readings in Status:** flash it, add it in Devices and check that its temperature and humidity
-   show up in Status ([Assembling the Climate sensor](guias/armar-el-clima.en.md)).
-3. **Then, an output and a target:** the Power node with one device, for example the dehumidifier
-   ([Building the control panel](guias/armar-el-tablero.en.md)), and a climate in Control that drives it with its target
-   ([13 · The master's web app](aprender/13-web-del-master.en.md)).
+**[Installing Canopilot](guias/instalar.en.md)**: the big steps, from buying the parts to the grow room, with the
+detail under each one for anyone starting from scratch. It includes how to flash with ESPHome what can't be flashed
+from the browser yet.
 
-Each step has its walkthrough, with what to buy, how to try it in the simulator and how to check that it works:
-[What do you want to achieve?](guias/README.en.md#what-do-you-want-to-achieve). The rest (the CO₂ valve, irrigation, camera) comes later. To flash the nodes from the repo and set up the full installation:
-
-1. Read [HARDWARE.md](docs/HARDWARE.en.md), the reference installation node by node.
-2. Copy `recipes/secrets.example.yaml` to `recipes/secrets.yaml` and fill in your WiFi and your keys.
-3. Install ESPHome in a `.venv` at the root of the repo, with the version from `requirements.txt`:
-   `py -m venv .venv`, then `.venv\Scripts\pip install -r requirements.txt`. On Windows, put the repo in a short path, such as `C:\canopilot`: if it is deep inside other folders, the ESPHome installation fails because of path length.
-4. Flash each node with `tools/flash.ps1`; each node's README says how.
-5. Choose the master: an [ESP32-S3](recipes/master/README.en.md) (not yet tested on a board) or
-   [a Windows PC](recipes/master/README.en.md#no-esp32-the-master-on-a-windows-pc) or
-   [a Raspberry Pi](recipes/master/README.en.md#no-esp32-the-master-on-linux-raspberry-pi). With the PC or the Pi,
-   the web also opens from outside home ([Getting in from outside](guias/entrar-desde-afuera.en.md)).
-6. Follow [PUESTA-EN-MARCHA.md](docs/PUESTA-EN-MARCHA.en.md) in order. Each step says what you should see to consider it done.
+After that, each thing you want to achieve has its path, with what to buy, how to try it in the simulator and how to
+check that it works: [What do you want to achieve?](guias/README.en.md#what-do-you-want-to-achieve). The reference
+installation, node by node, is in [HARDWARE](docs/HARDWARE.en.md), and the full checklist, in
+[PUESTA-EN-MARCHA](docs/PUESTA-EN-MARCHA.en.md).
 
 ## Safety
 

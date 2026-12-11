@@ -31,7 +31,7 @@ Compilation produces `firmware.factory.bin` and `firmware.ota.bin` under `Nodos/
 
 ## First test on a board
 
-Confirmed on the board: detection of SHT31 at 0x44, SHT30 at 0x45 and BH1750 at 0x5C (step 5 with those sensors), onboarding with I²C sensors (step 6), and the OTA update with the same binary (step 9): the serial log shows `Update complete`, a software restart, and the three sensors detected again. The rest is still **pending**. This is the minimum physical test before repeating the node:
+Confirmed on the board: detection of SHT31 at 0x44, SHT30 at 0x45 and BH1750 at 0x5C (step 5 with those sensors), onboarding with I²C sensors (step 6), and the OTA update with the same binary (step 9): the serial log shows `Update complete`, a software restart, and the three sensors detected again. Also the DHT readings through the BSS138. The rest is still **pending**. This is the minimum physical test before repeating the node:
 
 1. With no power applied, check the WROOM-32 board pinout and assemble according to [PINOUT](PINOUT.en.md). Do not include other nodes' loads. Flash over USB with the external power supply disconnected.
 2. With the single firmware image, start with no sensors: WiFi and the web page must respond; there must be no fictitious temperature/humidity/light entities or failed optional drivers.

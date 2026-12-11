@@ -78,3 +78,14 @@ if [ -n "$hits" ]; then
   exit 1
 fi
 echo "retirados: ninguna ruta de menú que la web no tenga"
+
+# Las lámparas de la Potencia van en CH1-CH4 en todas las placas (CH1 y CH2 de fábrica en las Waveshare): la 8DI-8RO
+# ya no las tiene en CH2-CH5 ni deja CH1 libre.
+LAMP='CH2 ?[-–‑] ?CH5|CH2 ?[-–‑] ?CH3\)|CH2 (y|and) CH3|CH4 (y|and) CH5|CH1 (es libre|is generic|is free)'
+hits=$(git grep -n -E "$LAMP" -- . ':!CHANGELOG*' ':!test/check-retirados.sh' ':!test/check-docs-alarma.sh')
+if [ -n "$hits" ]; then
+  echo "$hits" | cut -c1-200
+  echo "retirados: $(echo "$hits" | wc -l) menciones de las lámparas viejas de la 8DI-8RO (van en CH1-CH4)"
+  exit 1
+fi
+echo "retirados: lámparas de la Potencia en CH1-CH4 en todas las placas"

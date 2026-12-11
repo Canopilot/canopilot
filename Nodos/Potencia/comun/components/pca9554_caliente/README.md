@@ -18,7 +18,7 @@ falla en setup deja ese pin como entrada hasta reiniciar: el relé no prende
 
 La receta evita `gpio output`/`gpio switch` para las lámparas: sus setups escriben
 OFF aunque el expansor adopte el estado. El switch template usa DISABLED y
-adopta los bits y direcciones en on_boot; configura CH2-CH5 sólo al pedir ON
+adopta los bits y direcciones en on_boot; configura CH1-CH4 sólo al pedir ON
 (automático en frío). Precarga LOW en los pines que eran entradas antes de
 habilitarlos, para evitar encender todos por un OUTPUT latente alto. El resto de
 salidas sí arranca apagado, conservando los bits de las lámparas.

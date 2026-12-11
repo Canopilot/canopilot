@@ -2,7 +2,7 @@
 
 # POTENCIA — pinout and connections
 
-**Lámparas** retains CH1–CH4 on WROOM and CH2–CH5 on S3. Before using a channel individually, disable **Salida N en Lámparas**; CO₂ automatically removes its channel from the group. Other roles in the drawing are configurable examples. On S3, CH1–CH8 map to PCA9554 bits 0–7, default NO except CH8 NC. Startup restores contact settings before enabling pins and preloads logical OFF, then staggers **Lámparas** only if it was left on. Firmware cannot hold a pin during reset; NC loads connect when relay power is lost. See [README](README.en.md#configurable-outputs).
+**Lámparas** retains CH1–CH4 on every board. Before using a channel individually, disable **Salida N en Lámparas**; CO₂ automatically removes its channel from the group. Other roles in the drawing are configurable examples. On S3, CH1–CH8 map to PCA9554 bits 0–7, default NO except CH8 NC. Startup restores contact settings before enabling pins and preloads logical OFF, then staggers **Lámparas** only if it was left on. Firmware cannot hold a pin during reset; NC loads connect when relay power is lost. See [README](README.en.md#configurable-outputs).
 
 
 Board: ESP32 WROOM-32 devkit with 38 or 30 pins; the drawing is the 30-pin one (DOIT DevKit V1 type). **Pin order changes between clones:
@@ -117,6 +117,7 @@ The dim uses the same transistor as on the WROOM ([schematic](diagramas/esquema-
 | Recipe | `potencia-s3.yaml` | `potencia-s3-6ch.yaml` |
 | Network | wired network (W5500), no WiFi | WiFi |
 | Relays | CH1–CH8 | CH1–CH6 |
+| Lamps | CH1–CH4 (CH1 and CH2 from the factory) | CH1–CH4 (CH1 and CH2 from the factory) |
 | Door (NO switch) | between **DI1** and its GND, no resistor | between **GPIO4** on header H1 and GND; internal pull-up (1 kΩ to 3V3 if the cable is long) |
 | Dim (transistor base) | **GPIO1**, pin 23 of the 2x14 header | **GPIO5** on header H1 |
 | Dim GND | GND on the 2x14 header | GND on header H1 |

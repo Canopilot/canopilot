@@ -246,7 +246,7 @@ for relative in ('components/cp_relay/cp_relay.h', 'components/cp_relay/__init__
 assert (ROOT / 'recipes/packages/cp-salida.yaml').read_bytes() == (ROOT / 'Nodos/Potencia/comun/packages/cp-salida.yaml').read_bytes()
 assert '    id: lamparas\n    name: L\u00e1mparas\n    restore_mode: DISABLED' in lamp_text
 assert re.search(r'id: lamparas_guardada[^\n]*\n    type: bool\n    restore_value: true\n    initial_value: "true"', lamp_text)
-for variant, channels in [('potencia', [1, 2, 3, 4]), ('potencia-s3', [2, 3, 4, 5]), ('potencia-s3-6ch', [1, 2, 3, 4])]:
+for variant, channels in [('potencia', [1, 2, 3, 4]), ('potencia-s3', [1, 2, 3, 4]), ('potencia-s3-6ch', [1, 2, 3, 4])]:
     recipe = (ROOT / 'Nodos/Potencia' / (variant + '.yaml')).read_text(encoding='utf-8')
     args = re.search(r'cp-lamparas.yaml, vars: \{([^}]+)', recipe)[1]
     values = dict(re.findall(r'(\w+): (\d+)', args))

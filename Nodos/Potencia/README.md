@@ -54,7 +54,7 @@ Todos los relés tienen **Salida N**: CH1–CH12 en WROOM, CH1–CH8 en la 8DI-8
 | CH9–CH12 | 13, 33, 4, 27 | NA |
 | PWM | 32 | Luces dim (no es relé) |
 
-En S3, CH1–CH8 corresponden a los bits 0–7 del PCA9554. CH1 es libre: el DIM se conecta al canal que asignes explícitamente. CH2–CH5 integran **Lámparas** hasta cederlos mediante su ajuste. GPIO4 del WROOM sigue pendiente de medir durante el arranque.
+En S3, CH1–CH8 corresponden a los bits 0–7 del PCA9554. CH1–CH4 integran **Lámparas**, como en las otras placas: CH1 y CH2 de fábrica, CH3 y CH4 se suman marcando **Salida N en Lámparas**; cada uno sale del grupo con el mismo ajuste. GPIO4 del WROOM sigue pendiente de medir durante el arranque.
 
 ## Entradas
 

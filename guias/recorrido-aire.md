@@ -53,7 +53,7 @@ puedas poner el LED a 1–3 cm de él.
 - El Clima: [Armar el Clima](armar-el-clima.md) y [Dónde va cada sensor](donde-va-cada-sensor.md).
 - El Aire: [Armar el Aire](armar-el-aire.md). Cada etapa termina con una prueba que se mide; la del LED se hace con el
   tester y la cámara del celular.
-- Grabá el Clima y el Aire ([Instalar §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)).
+- Grabá el Clima y el Aire, cada uno desde su tarjeta en el sitio ([Instalar §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)).
 
 ## 5. Darlo de alta en el master
 
@@ -66,13 +66,15 @@ puedas poner el LED a 1–3 cm de él.
    - **Tipo de equipo:** **Frío**, o **Frío y calor** si tu aire también calienta. Sólo con «Frío y calor» aparece Calor.
    - Elegí el protocolo, el lenguaje en que el control le habla al aire. Tres caminos:
      - **Lo sé:** escribí la marca en «Buscá una marca o protocolo» y tocá el protocolo de la lista.
-     - **Buscar:** apuntá el LED al receptor, tocá **Empezar la búsqueda** y mirá el aire. Cuando reaccione, tocá
+     - **Buscar:** apuntá el LED al receptor, tocá **Empezar la búsqueda** y mirá el aire: prueba un protocolo cada
+       8 s (los 82 tardan unos 11 min). Cuando reaccione, tocá
        **¡Ese!** y elegí entre los candidatos que quedan (el último probado y el anterior). **Cancelar** corta la
        búsqueda sin elegir.
      - **Probar:** con un protocolo elegido, probalo con **Prender**, **Apagar**, **Mínima** y **Máxima** (y **Calor**
        con «Frío y calor»). Fijate en el display del aire y en la temperatura que prende, apaga y cambia: un pitido no
        alcanza. Respetá las pausas del compresor que indique el fabricante.
-   - Tildá **El aire respondió a la prueba** (no se puede hasta que probaste) y tocá **Guardar**. Dice «Equipo guardado».
+   - Esperá 3 min desde el último **Apagar** de prueba: al guardar, el master prende el aire en frío, y así cuidás el
+     compresor. Tildá **El aire respondió a la prueba** (no se puede hasta que probaste) y tocá **Guardar**. Dice «Equipo guardado».
    - Si ninguno responde, revisá alimentación, orientación y cableado del LED ([Armar el Aire](armar-el-aire.md)).
 4. Un aire que ya maneja un `climate/` de ESPHome o un Tasmota IR (`IRHVAC`) no usa el asistente y su estado es
    asumido; en el `IRHVAC`, elegí su marca en la página Aire.

@@ -13,11 +13,11 @@ IR no confirma si el equipo está prendido. La prueba del LED se hace con el tes
 
 **Antes de empezar:** [02 · Tensión, corriente y GND](../aprender/02-tension-corriente-gnd.md),
 [03 · 5 V y 3,3 V](../aprender/03-5v-y-3v3.md), [04 · Multímetro](../aprender/04-multimetro.md) y
-[05 · Soldar](../aprender/05-soldar.md).
+[05 · Soldar](../aprender/05-soldar.md). Y el master andando ([Instalar](instalar.md)): la prueba de la etapa 1 se mira ahí.
 
 ## 1. Lista de materiales
 
-- Devkit ESP32 con cable USB y fuente USB de 5 V (el LED toma su 5 V de ahí).
+- Devkit ESP32 con cable USB y fuente USB de 5 V (el LED toma esos 5 V del pin **VIN** del devkit; en algunas placas dice **5V**).
 - LED IR de 940 nm.
 - Transistor NPN, por ejemplo 2N2222.
 - Resistencias de ¼ W: 100 Ω, 1 kΩ y 10 kΩ.
@@ -41,13 +41,13 @@ Cada etapa termina con una prueba que se mide. **Si no da, no pasás a la siguie
 ([qué hacer](../aprender/14-unir-cables.md#si-una-prueba-no-da)). Primero armalo con Dupont sobre la protoboard; para
 dejarlo fijo, en placa perforada o en un shield de borneras
 ([14 · Unir cables › Del banco a la caja](../aprender/14-unir-cables.md#del-banco-a-la-caja)). El devkit va por USB, y
-el LED toma sus 5 V de ese mismo 5 V USB, nunca de un GPIO. Los sensores se conectan con el nodo apagado: el DS18B20
+el LED toma sus 5 V de ese mismo USB por el pin **VIN** (o **5V**), nunca de 3V3 ni de un GPIO. Los sensores se conectan con el nodo apagado: el DS18B20
 se detecta sólo al arrancar.
 
 ### Etapa 1 · El devkit solo, grabado
 
 - **Qué se hace:** grabá el Aire con el devkit solo, sin LED, sin transistor y sin sensor
-  ([Instalar › 3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador); sin navegador, o para cambiar la receta,
+  (como en [Instalar › 3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador), pero en la tarjeta **Aire**; sin navegador, o para cambiar la receta,
   [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome)).
 - **Prueba:** en el master, **Más → Equipos** muestra `cp-aire` como **Nuevo**, con su IP. Abrí `http://<IP>/` en
   el celular: se ve la página del nodo, con **Prender**, **Apagar** y **Buscar**.
@@ -55,14 +55,14 @@ se detecta sólo al arrancar.
 ### Etapa 2 · LED y transistor
 
 - **Qué se hace:** con el nodo apagado, armá el circuito de
-  [PINOUT › LED IR con transistor](../Nodos/Aire/PINOUT.md#led-ir-con-transistor-fábrica): 5 V USB → 100 Ω → ánodo del
+  [PINOUT › LED IR con transistor](../Nodos/Aire/PINOUT.md#led-ir-con-transistor-fábrica): VIN (5 V del USB) → 100 Ω → ánodo del
   LED; cátodo → colector; emisor → GND; GPIO25 → 1 kΩ → base; 10 kΩ entre base y emisor.
 - **Prueba:** con el nodo encendido y en reposo, sin consigna enviándose, medí en DC con el tester los dos extremos de la
   resistencia de 100 Ω. Debe leer cerca de **0 V**, porque el transistor no conduce. Si lee varios voltios, el transistor
   está conduciendo: apagá y revisá el transistor y su orientación.
-- **Prueba de que el LED emite:** en `http://<IP>/` tocá **Buscar** mientras mirás el LED con la cámara del celular:
-  en la mayoría se ve una luz violeta o blanca que parpadea (algunas cámaras traseras filtran el IR: probá con la
-  frontal). Después tocá **Cancelar**. Si no se ve nada, apagá y revisá, en este orden: el LED invertido, las patas
+- **Prueba de que el LED emite:** apuntá el LED a la cámara del celular, no al aire, y en `http://<IP>/` tocá
+  **Buscar**. Manda un protocolo cada 8 s: cada 8 s se ve un destello violeta o blanco (algunas cámaras traseras
+  filtran el IR: probá con la frontal). Con dos o tres destellos alcanza: tocá **Cancelar** (si no, sigue unos 11 min). Si no se ve nada, apagá y revisá, en este orden: el LED invertido, las patas
   del transistor y GPIO25.
 
 ### Etapa 3 · El DS18B20 (opcional)

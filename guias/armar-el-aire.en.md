@@ -13,11 +13,11 @@ or diagrams yet, and IR does not confirm whether the unit is on. The LED test is
 
 **Before you start:** [02 · Voltage, current and GND](../aprender/02-tension-corriente-gnd.en.md),
 [03 · 5 V and 3.3 V](../aprender/03-5v-y-3v3.en.md), [04 · Multimeter](../aprender/04-multimetro.en.md) and
-[05 · Soldering](../aprender/05-soldar.en.md).
+[05 · Soldering](../aprender/05-soldar.en.md). And the master running ([Installing](instalar.en.md)): stage 1's test is checked there.
 
 ## 1. Parts list
 
-- ESP32 devkit with a USB cable and a 5 V USB supply (the LED takes its 5 V from there).
+- ESP32 devkit with a USB cable and a 5 V USB supply (the LED takes that 5 V from the devkit's **VIN** pin; some boards label it **5V**).
 - 940 nm IR LED.
 - NPN transistor, for example 2N2222.
 - ¼ W resistors: 100 Ω, 1 kΩ and 10 kΩ.
@@ -41,13 +41,13 @@ Each stage ends with a measured test. **If it does not pass, you do not go on to
 ([what to do](../aprender/14-unir-cables.en.md#if-a-test-does-not-pass)). First build it with Dupont wires on the
 breadboard; to make it permanent, use perfboard or a terminal shield
 ([14 · Joining wires › From the bench to the box](../aprender/14-unir-cables.en.md#from-the-bench-to-the-box)). The
-devkit runs on USB, and the LED takes its 5 V from that same USB 5 V, never from a GPIO. Connect sensors with the node
+devkit runs on USB, and the LED takes its 5 V from that same USB through the **VIN** (or **5V**) pin, never from 3V3 or a GPIO. Connect sensors with the node
 off: the DS18B20 is detected only at boot.
 
 ### Stage 1 · The devkit alone, flashed
 
 - **What to do:** flash the Aire node with the devkit alone, with no LED, no transistor and no sensor
-  ([Installing › 3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser); without a browser, or to
+  (as in [Installing › 3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser), but on the **Aire** card; without a browser, or to
   change the recipe, [with ESPHome](instalar.en.md#no-browser-flashing-with-esphome)).
 - **Test:** on the master, **More → Devices** shows `cp-aire` as **New**, with its IP. Open `http://<IP>/` on your
   phone: the node's page shows up, with **Prender** (On), **Apagar** (Off) and **Buscar** (Search).
@@ -55,14 +55,15 @@ off: the DS18B20 is detected only at boot.
 ### Stage 2 · The LED and transistor
 
 - **What to do:** with the node off, build the circuit in
-  [PINOUT › IR LED with transistor](../Nodos/Aire/PINOUT.en.md#ir-led-with-transistor-factory): 5 V USB → 100 Ω → LED
+  [PINOUT › IR LED with transistor](../Nodos/Aire/PINOUT.en.md#ir-led-with-transistor-factory): VIN (USB 5 V) → 100 Ω → LED
   anode; LED cathode → collector; emitter → GND; GPIO25 → 1 kΩ → base; 10 kΩ between base and emitter.
 - **Test:** with the node on and at rest, with no setpoint being sent, measure DC with the tester across the two ends of
   the 100 Ω resistor. It should read close to **0 V**, because the transistor is not conducting. If it reads several
   volts, the transistor is conducting: switch off and check the transistor and its orientation.
-- **Test that the LED emits:** at `http://<IP>/` tap **Buscar** while you look at the LED through your phone's camera:
-  on most phones you see a purple or white light flickering (some rear cameras filter IR: try the front one). Then
-  tap **Cancelar** (Cancel). If you see nothing, switch off and check, in this order: the LED reversed, the
+- **Test that the LED emits:** aim the LED at your phone's camera, not at the air conditioner, and at `http://<IP>/`
+  tap **Buscar** (Search). It sends one protocol every 8 s: every 8 s you see a purple or white flash (some rear
+  cameras filter IR: try the front one). Two or three flashes are enough: tap **Cancelar** (Cancel); otherwise it runs
+  for about 11 min. If you see nothing, switch off and check, in this order: the LED reversed, the
   transistor's pins and GPIO25.
 
 ### Stage 3 · The DS18B20 (optional)

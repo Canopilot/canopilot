@@ -50,7 +50,7 @@ check "PUESTA en: recommended, straight without, in series with, «if you have a
 check "HARDWARE: ya no dice que la alarma no existe" bash -c "! grep -q 'R9): no existe todavía' '$H'"
 check "PUESTA: ya no dice que la alarma no existe" bash -c "! grep -q 'No existe todavía (HARDWARE §6, R9)' '$P'"
 
-# Ningún doc vivo la vuelve a llamar obligatoria (decisión del dueño, 2026-12-11). Muestra las líneas que fallan.
+# Ningún doc vivo la vuelve a llamar obligatoria: es recomendada. Muestra las líneas que fallan.
 # El «.md» de un enlace no corta la frase: la fila del índice «[alarma](alarma-co2.md) | por qué es obligatoria» cuenta.
 VIVOS=(README.md README.en.md FAQ.md FAQ.en.md SECURITY.md SECURITY.en.md guias/*.md aprender/*.md docs/*.md
   Nodos/*/README*.md Nodos/*/PINOUT*.md Nodos/*/comun/docs/*.md sitio/objetivos.json sitio/inicio.html artifacts/*/fuente.html artifacts/presentacion/index.html)

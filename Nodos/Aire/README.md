@@ -10,7 +10,7 @@ Anda en un split real. El nodo envía órdenes sin confirmar recepción. Un DS18
 
 Materiales: devkit ESP32, fuente USB de 5 V, LED IR de 940 nm, transistor NPN (por ejemplo 2N2222), resistencias de **100 Ω**, **1 kΩ** y **10 kΩ**, cables y aislación. Identificá las patas del transistor en la hoja de datos del componente exacto: cambian según fabricante y encapsulado.
 
-- 5 V USB → **100 Ω** → ánodo del LED IR.
+- VIN (5 V del USB) → **100 Ω** → ánodo del LED IR.
 - Cátodo del LED → colector del NPN; emisor → GND del ESP32.
 - GPIO25 → **1 kΩ** → base del NPN.
 - **10 kΩ** entre base y emisor, para mantener apagado el LED durante el arranque.
@@ -38,7 +38,7 @@ Desde `Nodos/Aire`, con ESPHome **2026.8.2**:
 esphome run aire.yaml
 ```
 
-Primera carga por USB: con la fuente de 5 V desconectada y **BOOT apretado** mientras conecta, porque muchas placas devkit no entran solas en modo descarga (`docs/HARDWARE.md` §1). Las siguientes cargas, por red (OTA).
+Primera carga por USB: con **BOOT apretado** mientras conecta, porque muchas placas devkit no entran solas en modo descarga (`docs/HARDWARE.md` §1). Las siguientes cargas, por red (OTA).
 
 `comun/` lo genera `tools/sincronizar_nodos.py`; no se edita a mano.
 

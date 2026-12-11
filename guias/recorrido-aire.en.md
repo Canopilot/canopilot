@@ -54,7 +54,7 @@ remote and that you can put the LED 1–3 cm from it.
 - The Climate sensor: [Assembling the Climate sensor](armar-el-clima.en.md) and [Where each sensor goes](donde-va-cada-sensor.en.md).
 - The Aire node: [Assembling the Aire](armar-el-aire.en.md). Each stage ends with a test you measure; the LED one is
   done with the tester and the phone camera.
-- Flash the Climate sensor and the Aire node ([Installing §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)).
+- Flash the Climate sensor and the Aire node, each from its card on the website ([Installing §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)).
 
 ## 5. Add it to the master
 
@@ -68,13 +68,16 @@ remote and that you can put the LED 1–3 cm from it.
    - **Equipment type:** **Cool only**, or **Cool and heat** if your air conditioner also heats. Only with «Cool and heat» does Heat appear.
    - Choose the protocol, the language the remote speaks to the air conditioner. Three ways:
      - **I know it:** type the brand in «Search brands or protocols» and tap the protocol in the list.
-     - **Search:** aim the LED at the receiver, tap **Start the search** and watch the air conditioner. When it reacts,
+     - **Search:** aim the LED at the receiver, tap **Start the search** and watch the air conditioner: it tries one
+       protocol every 8 s (all 82 take about 11 min). When it reacts,
        tap **That one!** and choose among the candidates left (the last one tried and the one before). **Cancel**
        stops the search without choosing.
      - **Test:** with a protocol chosen, test it with **Turn on**, **Turn off**, **Minimum** and **Maximum** (and **Heat**
        with «Cool and heat»). Look at the air conditioner's display and at the temperature to see that it turns on,
        turns off and changes: a beep is not enough. Respect the compressor pauses the manufacturer indicates.
-   - Tick **The air conditioner responded to the test** (it cannot be ticked until you have tested) and tap **Save**. It says «Equipment saved».
+   - Wait 3 min after the last test **Turn off**: on saving, the master turns the air conditioner on in cool mode, and
+     this protects the compressor. Tick **The air conditioner responded to the test** (it cannot be ticked until you have
+     tested) and tap **Save**. It says «Equipment saved».
    - If none responds, check the LED's power, orientation and wiring ([Assembling the Aire](armar-el-aire.en.md)).
 4. An air conditioner already driven by an ESPHome `climate/` or an IR Tasmota (`IRHVAC`) does not use the assistant and
    its state is assumed; on the `IRHVAC`, choose its brand on the Air conditioner page.

@@ -54,6 +54,18 @@
       }, "aire", {devices:{devices:[{id:"aire",links:[],settings}],dados_de_baja:[]}});
     });
 
+    await test("aire: Modo ofrece Calor sólo a un equipo frío y calor", async () => {
+      const settings = [{entity:"select/Modo",kind:"select",value:"Frío",options:["Frío","Seco","Ventilar","Calor"]}];
+      for (const [tipo, conCalor] of [["Frío", false], ["Frío y calor", true]]) {
+        await conEstado((fx) => { Object.assign(fx.aire, {output:"aire/aire",device:"aire",mode:"phase",idle:"",equipment:{device:"aire",assistant:true,configured:true,type:tipo}}); }, async () => {
+          await abrir("aire");
+          const equipo = $("[data-aire-manual$=Modo]");
+          assert(equipo, "falta Modo del equipo");
+          assert([...equipo.options].some((o) => o.value === "Calor") === conCalor, "Calor en Modo con tipo " + tipo);
+        }, "aire", {devices:{devices:[{id:"aire",links:[],settings}],dados_de_baja:[]}});
+      }
+    });
+
     await test("aire: consigna mínima dinámica validada y guardada", async () => {
       const {aire: {equipment: _equipment, forced_off: _forcedOff, ...antes}} = await get("settings");
       try {

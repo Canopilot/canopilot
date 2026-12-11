@@ -403,7 +403,8 @@ Numeración de la variante S3 (la WROOM usa lámparas en CH1-CH4 y extracción e
 
 | Canal | Uso | Contacto | Sin energía |
 |---|---|---|---|
-| CH1-CH4 | una lámpara por canal (CH1 y CH2 de fábrica) | NA, bobina energizada en operación | lámparas apagadas |
+| CH1-CH2 | una lámpara por canal | NA, bobina energizada en operación | lámparas apagadas |
+| CH3-CH4 | libres; más lámparas, si se marcan en **Lámparas** | NA | apagadas |
 | CH5 | corto del `DIM` de los drivers | NC | `DIM` en corto: oscuro |
 | CH6 | deshumidificador (`cp-salida`, piso 180 s) | NA | apagado |
 | CH7 | válvula de CO₂ | NA | cerrada (válvula NC) |

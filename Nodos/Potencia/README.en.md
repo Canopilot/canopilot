@@ -27,7 +27,7 @@ ESP32 WROOM-32 (38- or 30-pin devkit, `esp32dev`) with an 8-relay module and a 4
 
 ## Configurable outputs
 
-Every relay has **Salida N**: CH1–CH12 on WROOM, CH1–CH8 on the 8DI-8RO and CH1–CH6 on the Relay-6CH. The master assigns the role and its protection profile. **Lámparas** (`id: lamparas`, entity `cp-potencia/lamparas`) remains the master's power supply group, with `lampara1..4`, **Escalonar lámparas** and **Espera entre lámparas**. CH1–CH4 can join the group on all three boards; from the factory all four are in on WROOM, and CH1–CH2 on the 8DI-8RO and on the Relay-6CH (the others are added from the node's web page). The default gap is 60 s (0.5–120 s) on WROOM and Relay-6CH and 2 s (0.5–30 s) on the 8DI-8RO. The CO₂ valve starts on CH7, except on the Relay-6CH, where it starts on CH6. All three boards have the PWM **Luces dim**, brightness 10–100 % and configurable ramp, and the door.
+Every relay has **Salida N**: CH1–CH12 on WROOM, CH1–CH8 on the 8DI-8RO and CH1–CH6 on the Relay-6CH. The master assigns the role and its protection profile. **Lámparas** (`id: lamparas`, entity `cp-potencia/lamparas`) remains the master's power supply group, with `lampara1..4`, **Escalonar lámparas** and **Espera entre lámparas**. From the factory there are four on WROOM (CH1–CH4) and two on the 8DI-8RO and the Relay-6CH (CH1 and CH2); on those two, CH3 and CH4 can be added (the others are added from the node's web page). The default gap is 60 s (0.5–120 s) on WROOM and Relay-6CH and 2 s (0.5–30 s) on the 8DI-8RO. The CO₂ valve starts on CH7, except on the Relay-6CH, where it starts on CH6. All three boards have the PWM **Luces dim**, brightness 10–100 % and configurable ramp, and the door.
 
 **One owner per channel.** Group channels default to **Lámparas** ownership: their **Salida N** reports OFF and rejects individual and fallback commands. Before assigning another function, disable **Salida N en Lámparas** on the node's web page; this forces OFF and saves the release. Group ON and OFF then leave that channel alone. Rejoining also forces OFF: turn **Lámparas** on to start its sequence. CO₂ takes priority: selecting a group channel removes it from the group persistently; moving CO₂ elsewhere does not automatically rejoin it.
 
@@ -52,7 +52,7 @@ Every relay has **Salida N**: CH1–CH12 on WROOM, CH1–CH8 on the 8DI-8RO and 
 | CH9–CH12 | 13, 33, 4, 27 | NO |
 | PWM | 32 | Luces dim (not a relay) |
 
-On S3, CH1–CH8 are PCA9554 bits 0–7. CH1–CH4 belong to **Lámparas**, as on the other boards: CH1 and CH2 from the factory, CH3 and CH4 are added by ticking **Salida N en Lámparas**; each one leaves the group through the same setting. GPIO4 on WROOM still needs its startup level checked on the bench.
+On S3, CH1–CH8 are PCA9554 bits 0–7. **Lámparas** are two, CH1 and CH2. If you want more, CH3 and CH4 are added by ticking **Salida N en Lámparas**; each one leaves the group through the same setting. GPIO4 on WROOM still needs its startup level checked on the bench.
 
 ## Inputs
 

@@ -35,6 +35,7 @@ el master y comprobar que anda. El primero es el camino principal: el master, un
 
 | Guía | Para qué |
 |---|---|
+| [Instalar Canopilot](instalar.md) | de la compra a la sala: los pasos grandes y su detalle |
 | [Herramientas mínimas](herramientas.md) | lo que necesitás en la mesa para armar y probar |
 | [Qué comprar y qué evitar](que-comprar.md) | placas, sensores, relés, fuentes y lo que no conviene |
 | [Dónde va cada sensor](donde-va-cada-sensor.md) | ubicación de Clima, CO₂, puerta, riego y cámara |

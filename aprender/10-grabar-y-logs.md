@@ -6,7 +6,7 @@ Antes, [03 · 5 V y 3,3 V](03-5v-y-3v3.md): para grabar por USB, la fuente de 5 
 
 ## Para qué te sirve en Canopilot
 
-- **La primera vez, cada nodo se graba por USB** con `tools/flash.ps1`; las siguientes, por WiFi (OTA) a su IP
+- **La primera vez, cada nodo se graba por USB:** desde el navegador en [canopilot.com](https://canopilot.com) (Clima, Potencia, Riego y Aire, sin instalar nada) o con `tools/flash.ps1`; las siguientes, por WiFi (OTA) a su IP
   ([PUESTA-EN-MARCHA §2](../docs/PUESTA-EN-MARCHA.md)). Clima tiene su propio script, `clima.ps1`, con `validar`,
   `compilar`, `flashear` y `logs` ([Clima › Grabar](../Nodos/Clima/README.md#grabar)).
 - **Las placas de referencia traen un chip CP2102** y no entran solas en modo descarga: hay que **mantener BOOT

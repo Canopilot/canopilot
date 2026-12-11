@@ -25,7 +25,7 @@ It has no sensors or relays: the tutorials put those on separate nodes. Build it
 | Where the data is stored | on the PC | on the USB stick. The microSD works too, but the web warns you: a power cut can damage it | on the microSD card; without a card, only the latest readings, for the short chart, and the web warns you ([ARCHITECTURE §4.7](../docs/ARQUITECTURA.en.md#47-data-on-sd)) |
 | From outside home | yes, with Tailscale | yes, with Tailscale | no |
 | Zigbee | yes, with Zigbee2MQTT ([Zigbee](../docs/ZIGBEE.en.md)) | yes, with Zigbee2MQTT | no |
-| How to install it | with a double click: [the steps](../recipes/master/README.en.md#install-it-or-update-it) | the [master README](../recipes/master/README.en.md#no-esp32-the-master-on-linux-raspberry-pi) | the **Master** card on the home page, **Flash** |
+| How to install it | with a double click: [the steps](../recipes/master/README.en.md#install-it-or-update-it) | the [master README](../recipes/master/README.en.md#no-esp32-the-master-on-linux-raspberry-pi) | with ESPHome: [how to flash](../recipes/master/README.en.md#how-to-flash) |
 
 With any of the three, the router must let you reserve an IP address: the nodes use the master as their clock ([PUESTA §0](../docs/PUESTA-EN-MARCHA.en.md#0-once-before-you-start)).
 
@@ -133,7 +133,7 @@ A folder for the master, with the photos named by stage (for example `S2-microsd
 
 - The main path goes on with **an output and a target**: the Power node with one device
   ([Building the control panel](armar-el-tablero.en.md)) and a climate in Control that drives it
-  ([13 · The master's web app](../aprender/13-web-del-master.en.md)). It is the same order as in the [README](../README.en.md#setting-up-an-installation).
+  ([13 · The master's web app](../aprender/13-web-del-master.en.md)). It is the same order as in [Installing Canopilot](instalar.en.md).
 - [13 · The master's web app](../aprender/13-web-del-master.en.md).
 - [PUESTA-EN-MARCHA §0, §3 and §4](../docs/PUESTA-EN-MARCHA.en.md).
 - [SISTEMA §5.8](../docs/SISTEMA.en.md#58-when-the-master-is-missing): what the nodes do without a master.

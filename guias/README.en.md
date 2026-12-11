@@ -35,6 +35,7 @@ Status.
 
 | Guide | What it is for |
 |---|---|
+| [Installing Canopilot](instalar.en.md) | from buying the parts to the room: the big steps and their detail |
 | [Minimal tools](herramientas.en.md) | what you need on the bench to build and test |
 | [What to buy and what to avoid](que-comprar.en.md) | boards, sensors, relays, power supplies, and what is not worth buying |
 | [Where each sensor goes](donde-va-cada-sensor.en.md) | where to place Climate sensor, CO₂, door, irrigation, and camera |

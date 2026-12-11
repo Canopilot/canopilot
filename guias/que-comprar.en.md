@@ -361,7 +361,7 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 
 ### CO₂ solenoid valve
 
-- **What for:** it lets the gas through, on output CH7 of the Power node (CH6 on the Relay-6CH).
+- **What for:** it lets the gas through, on output CH7 of the Power node (CH6 on the Relay-6CH), the default, or on another free one you pick in Devices.
 - **What to look for:** **normally closed, spring-return solenoid, NPT thread, not BSP,** at 220 V or 12 V direct
   current (DC): the voltage is on its label ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)). Check on
   the bench that without power it stays **closed**.

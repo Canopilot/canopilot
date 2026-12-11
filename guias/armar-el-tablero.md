@@ -63,7 +63,7 @@ de la Potencia, y la lista de su web.
 | — | Cable de 220 V | | la sección, según la corriente de cada carga (HARDWARE §6) |
 | 1 (si hace falta) | Contactor | una carga que no entra en el relé: 2000 W a 220 V son ~9 A, al límite de un relé de 10 A | README › Qué hace cada salida |
 | 1 (recomendada) | Alarma de CO₂ independiente, con contacto | en serie con la válvula, en CH7; sin alarma, CH7 va directo a la válvula | [La alarma de CO₂](alarma-co2.md) |
-| — | Válvula de CO₂: solenoide normal cerrada, de resorte, rosca NPT (no BSP). Una con capacitor de cierre no sirve | CH7 (CH6 en la Relay-6CH) | de 220 V o de 12 V DC ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)); la de 12 V DC lleva su fuente, diodo y fusible ([Qué comprar](que-comprar.md#electroválvula-de-co₂)); la corriente, la de su hoja |
+| — | Válvula de CO₂: solenoide normal cerrada, de resorte, rosca NPT (no BSP). Una con capacitor de cierre no sirve | CH7 de fábrica (CH6 en la Relay-6CH), o la que elijas en Equipos | de 220 V o de 12 V DC ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)); la de 12 V DC lleva su fuente, diodo y fusible ([Qué comprar](que-comprar.md#electroválvula-de-co₂)); la corriente, la de su hoja |
 
 ## 2. Distribución en la caja
 

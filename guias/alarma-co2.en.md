@@ -51,7 +51,8 @@ None has been tested with Canopilot, and not all of them are sold in Argentina: 
 
 Without an alarm, CH7 goes straight to the valve. With one, its contact goes **between CH7 and the valve**
 ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md), [HARDWARE §4](../docs/HARDWARE.en.md#4-buzzer-and-independent-alarm)).
-On the Relay-6CH the valve goes on **CH6** (it has no CH7): where this guide says CH7, read CH6:
+CH7 is the valve's default output; on the Relay-6CH, **CH6** (it has no CH7). If you put it on another output, where
+this guide says CH7, read that one:
 
 ```
 alimentación de la válvula ──► CH7 COM ──► CH7 NA ──► contacto de la alarma ──► válvula ──► vuelta

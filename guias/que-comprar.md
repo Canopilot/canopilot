@@ -353,7 +353,7 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 
 ### Electroválvula de CO₂
 
-- **Para qué:** deja pasar el gas, en la Salida CH7 de la Potencia (CH6 en la Relay-6CH).
+- **Para qué:** deja pasar el gas, en la Salida CH7 de la Potencia (CH6 en la Relay-6CH), la de fábrica, o en otra libre que elijas en Equipos.
 - **Qué buscar:** **solenoide normal cerrada, de resorte, rosca NPT, no BSP,** de 220 V o de 12 V de continua (DC):
   la tensión está en su etiqueta ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)). Verificá en el
   banco que sin tensión queda **cerrada**.

@@ -57,8 +57,8 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de temperatura si
 
 ## 5. Configurarlo en el master
 
-1. En Más → Equipos, la Potencia aparece como **Nuevo**: tocá **Dar de alta**. Después, en su tarjeta, **Configurar
-   salidas**: en una salida libre ([un reparto de ejemplo](que-comprar.md#equipos-de-clima)) elegí en **Función**
+1. En Más → Equipos, la Potencia aparece como **Nuevo**: en su tarjeta, tocá **Configurar
+   salidas** (**Guardar salidas** la da de alta): en una salida libre ([un reparto de ejemplo](que-comprar.md#equipos-de-clima)) elegí en **Función**
    «Calefactor» y en otra, «Extractor». Tocá **Revisar y guardar** y después **Guardar salidas**.
 2. En Más → Cultivo → Fases, la temperatura de día y de noche de cada fase: es el objetivo del termostato si el
    ambiente no pone uno propio.

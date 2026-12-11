@@ -58,7 +58,7 @@ In the [site simulator](../web/index.html):
 
 ## 5. Set it up on the master
 
-1. In More → Devices, the irrigation node shows up as **Riego 1** (the second one, **Riego 2**), marked **New**: tap **Add**. Then, on its card, **Configure outputs**:
+1. In More → Devices, the irrigation node shows up as **Riego 1** (the second one, **Riego 2**), marked **New**: on its card, tap **Configure outputs** (**Save outputs** adds it):
    the pump with **Function** «Pump» and each wired zone with its own, from «Zone 1» onwards. Tap **Review and save**
    and then **Save outputs**.
 2. If you fitted the float switches: in the node's **Edit device** › **Advanced** tick «Flotantes instalados» (Floats installed), and in

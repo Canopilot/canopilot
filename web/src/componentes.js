@@ -129,3 +129,12 @@ function pintarClaveFabrica(activa) {
   el.replaceChildren(icono("alerta", "small"), h("span", {}, L("Usás contraseña de fábrica", "Factory password in use.")),
     h("a", {href: "#ajustes"}, L("Cambiarla", "Change it")));
 }
+
+// Sin sesión (api.js): arriba de todas las pantallas, con el botón que recarga para que el navegador pida usuario y clave.
+function pintarSinSesion() {
+  const el = $("#sin-sesion");
+  if (!el) return;
+  el.hidden = !sinSesion;
+  el.replaceChildren(...(sinSesion ? [icono("alerta", "small"), h("span", {}, L("El master pide usuario y clave.", "The master is asking for the user and password.")),
+    h("button", {type: "button", onclick: () => recargarParaEntrar()}, L("Entrar de nuevo", "Sign in again"))] : []));
+}

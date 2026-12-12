@@ -38,6 +38,17 @@
   };
   const post = async (path, body) => (await fetch("/cp/api/" + path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})).json();
   const get = async (path) => (await fetch("/cp/api/" + path)).json();
+  // Guardar una clave nueva recarga la página para entrar con ella (api.js): acá recargar cortaría la corrida. Se cuenta,
+  // se anota si había cambios sin guardar (el navegador preguntaría antes de salir) y se sigue como si se hubiera
+  // entrado de nuevo.
+  window.__recargasParaEntrar = 0;
+  const recargaDeArnes = () => {
+    window.__recargasParaEntrar++;
+    window.__sinGuardarAlRecargar = !!pendiente?.();
+    sinSesion = false;
+    pintarSinSesion();
+  };
+  recargarParaEntrar = recargaDeArnes;
   // Configuración de los ambientes sin «today»: ese conteo lo suma el master solo, minuto a minuto.
   const configAmbientes = (controllers) => JSON.stringify(controllers.map(({today, ...c}) => c));
   // Las vistas del gráfico viven en el master real: un test que las toca deja la lista como estaba.

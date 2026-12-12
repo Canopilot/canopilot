@@ -38,7 +38,7 @@ function iniciarCanopilot(crearReloj, crearPantallaCamara, crearGraficos) {
   const reloj = crearReloj({leerAncla: () => anclaHora, ahoraMs: () => performance.now(), parsear: relojMaster});
   // fetch y los timers se buscan al llamar, no al armar: los tests (y la página) los cambian después de cargar.
   const servicios = {L, h, hace, segs, api, field, quitarBoton, sumFlecha, reloj, document, performance, URL, AbortController,
-    fetch: (...a) => fetch(...a), setTimeout: (...a) => setTimeout(...a), clearTimeout: (...a) => clearTimeout(...a),
+    fetch: (...a) => fetchConSesion(...a), setTimeout: (...a) => setTimeout(...a), clearTimeout: (...a) => clearTimeout(...a),
     plazoMs: () => API_MS, render: (...hijos) => renderApp(generation, ...hijos),
     // Gráficos: dependencias por nombre, como las usa la factory (comun-base y comun-app).
     $, BANDA_DE_FABRICA, IDIOMA, T, VARS, ayuda, causa, conUnidad, enlacesDeSalidas, escribirPreferencias, fmt, go, inicial,

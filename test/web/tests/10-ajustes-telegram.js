@@ -962,7 +962,7 @@
 
   const esperarToastNuevo = (previos, texto) => until(() => $$(".toast").find((t) => !previos.has(t) && t.textContent === texto), "toast nuevo de " + texto);
 
-  const runAjusteFlight = async ({cardName, fields, buttonText = "Guardar cambios", endpoint, checkA, prepare, reject = false}) => {
+  const runAjusteFlight = async ({cardName, fields, buttonText = "Guardar cambios", endpoint, checkA, prepare, reject = false, toastOk = "Guardado"}) => {
     const hook = (body, c, json) => new Promise((resolve) => {
       c.releaseSettingsPost = (status = 200) => {
         if (status < 400) c.settings = {...c.settings, ...body};
@@ -990,7 +990,7 @@
       assert(inputs.every((input, i) => input.value === fields[i].b), cardName + ": no se pudo editar B durante el POST");
       assert(!$(".sin-guardar", card).hidden, cardName + ": B no quedó pendiente antes del ACK");
       liberar(reject ? 503 : 200); liberar = null;
-      await esperarToastNuevo(toastAntes, reject ? "Rechazo simulado" : "Guardado");
+      await esperarToastNuevo(toastAntes, reject ? "Rechazo simulado" : toastOk);
       const actual = tarjeta(cardName), actualInputs = fields.map((f) => campo(actual, f.label));
       assert(actualInputs.every((input, i) => input.value === fields[i].b), cardName + ": el ACK reemplazó el DOM B");
       assert(!$(".sin-guardar", actual).hidden, cardName + ": el ACK de A limpió B");
@@ -1034,12 +1034,15 @@
       checkA: (b) => b?.mqtt_host === "broker-A.example.invalid" && b?.mqtt_password === "***"});
   });
 
+  // Con la clave A guardada, la página se recarga para entrar con ella; B sigue sin guardar, así que salir pregunta antes.
   await test("ajustes-flight-acceso: Guardar A deja la contraseña B dirty después del ACK", async () => {
-    const passA = valorSintetico("auth-A"), passB = valorSintetico("auth-B");
-    await runAjusteFlight({cardName: "Acceso", endpoint: "settings",
+    const passA = valorSintetico("auth-A"), passB = valorSintetico("auth-B"), recargas = window.__recargasParaEntrar;
+    await runAjusteFlight({cardName: "Acceso", endpoint: "settings", toastOk: "Listo. El navegador te va a pedir la clave nueva",
       prepare: async (card) => { const enabled = $("input[type=checkbox]", card); assert(enabled, "no se encontró el toggle de Acceso"); if (!enabled.checked) enabled.click(); },
       fields: [{label: "Contraseña", a: passA, b: passB, original: "***"}, {label: "Repetir contraseña", a: passA, b: passB, original: ""}],
       checkA: (b) => b?.web_password_enabled === true && b?.web_password === passA});
+    assert(window.__recargasParaEntrar === recargas + 1, "no recargó una vez para entrar con A");
+    assert(window.__sinGuardarAlRecargar === true, "B no frena la recarga");
   });
 
   await test("ajustes-flight-rechazo: WiFi conserva B y la base previa si el POST A falla", async () => {

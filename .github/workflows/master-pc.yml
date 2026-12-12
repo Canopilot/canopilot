@@ -121,21 +121,24 @@ jobs:
           node tools/candidato.mjs verify-manifest .build/release "${zip##*/}.candidate.json"
           seccion() { awk -v t="## $ver " 'index($0, t) == 1 { en = 1; next } en && /^## / { exit } en' "$1"; }
           {
-            echo "**Master en una PC con Windows:** bajá \`${zip##*/}\`, descomprimilo y hacé doble clic en \`instalar.cmd\`."
+            echo "**Master en una PC con Windows:** bajá \`canopilot-master-pc.zip\`, descomprimilo y hacé doble clic en \`instalar.cmd\`."
             echo
-            echo "**Master en Linux (Raspberry Pi):** bajá \`canopilot-master-linux-$ver.tar.gz\`, descomprimilo y corré \`sudo ./instalar.sh\` (recipes/master/README.md)."
+            echo "**Master en Linux (Raspberry Pi):** bajá \`canopilot-master-linux.tar.gz\`, descomprimilo y corré \`sudo ./instalar.sh\` (recipes/master/README.md)."
             seccion CHANGELOG.md
             echo; echo '---'; echo
-            echo "**Master on a Windows PC:** download \`${zip##*/}\`, unzip it and double-click \`instalar.cmd\`."
+            echo "**Master on a Windows PC:** download \`canopilot-master-pc.zip\`, unzip it and double-click \`instalar.cmd\`."
             echo
-            echo "**Master on Linux (Raspberry Pi):** download \`canopilot-master-linux-$ver.tar.gz\`, unpack it and run \`sudo ./instalar.sh\` (recipes/master/README.en.md)."
+            echo "**Master on Linux (Raspberry Pi):** download \`canopilot-master-linux.tar.gz\`, unpack it and run \`sudo ./instalar.sh\` (recipes/master/README.en.md)."
             seccion CHANGELOG.en.md
           } > notas.md
           node tools/candidato.mjs verify-tag "$GITHUB_REF_NAME"
+          # Una copia con nombre fijo: las guías la enlazan directo, releases/latest/download/canopilot-master-pc.zip.
+          fijo=.build/release/canopilot-master-pc.zip
+          cp "$zip" "$fijo"
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "$zip" "$zip.candidate.json" --clobber
+            gh release upload "$GITHUB_REF_NAME" "$zip" "$zip.candidate.json" "$fijo" --clobber
           else
-            gh release create "$GITHUB_REF_NAME" "$zip" "$zip.candidate.json" --verify-tag --target "$CANDIDATE_COMMIT" --title "Canopilot $ver" --notes-file notas.md
+            gh release create "$GITHUB_REF_NAME" "$zip" "$zip.candidate.json" "$fijo" --verify-tag --target "$CANDIDATE_COMMIT" --title "Canopilot $ver" --notes-file notas.md
           fi
 
   linux:
@@ -200,4 +203,7 @@ jobs:
           tgz=.build/release/canopilot-master-linux-$ver.tar.gz
           node tools/candidato.mjs verify-manifest .build/release "${tgz##*/}.candidate.json"
           node tools/candidato.mjs verify-tag "$GITHUB_REF_NAME"
-          gh release upload "$GITHUB_REF_NAME" "$tgz" "$tgz.candidate.json" --clobber
+          # Con nombre fijo, como el zip: releases/latest/download/canopilot-master-linux.tar.gz.
+          fijo=.build/release/canopilot-master-linux.tar.gz
+          cp "$tgz" "$fijo"
+          gh release upload "$GITHUB_REF_NAME" "$tgz" "$tgz.candidate.json" "$fijo" --clobber

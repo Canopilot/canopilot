@@ -60,7 +60,8 @@ In the [site simulator](../web/index.html):
    sensor.
 3. In More → Devices, the Power node shows up as **New**: on its card, tap **Configure outputs** (**Save outputs** adds it): in the
    **Light** block, the **Lamps** section brings CH1 and CH2; to add CH3 or CH4, pick them in that section's list. If it
-   says «There is no light sensor in the room», first add the Climate sensor with its BH1750. Tap **Review and save**
+   says «There is no light sensor in the room», add the Climate sensor with its BH1750 or, until you have one, remove
+   each lamp from the list and choose the Function «Light» on its CH: the schedule turns it on and off with the relay. Tap **Review and save**
    and then **Save outputs**.
 4. With DIM: in the same **Configure outputs**, tick **Dimmable** on the light. In the Power node's card, **Edit device** › **Advanced**,
    «Rampa luces» (from 5 to 3600 s, 60 s from the factory) and «Espera entre lámparas»: on the Waveshare, 2 s from the

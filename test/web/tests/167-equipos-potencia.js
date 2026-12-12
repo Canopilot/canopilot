@@ -155,7 +155,7 @@
     } finally { c3.remove(); }
   });
 
-  await test("potencia: sin lámparas «Lámparas · 0 salidas» y el grupo «Nada conectado»; sin sensor de luz, Agregar está deshabilitado y el bloque lo dice", async () => {
+  await test("potencia: sin lámparas «Lámparas · 0 salidas» y el grupo «Nada conectado»; sin sensor de luz, Agregar está deshabilitado, el bloque lo dice y cada CH ofrece Luz", async () => {
     const d = p12Luz(), m = p12Mock(d), card = await p12Abrir(d);
     try {
       await clic($("[data-quitar-lampara]", p12Fila(card, "switch/Salida 1")));
@@ -171,8 +171,11 @@
     const nueva = p12Luz({links: [], role_reasons: {"switch/Lámparas": {"": "light_sensor"}}, settings: p12Luz().settings.map((s) => s.entity === "switch/Salida 1 en Lámparas" ? {...s, value: 0} : s)});
     const c2 = await p12Abrir(nueva);
     try {
-      assert(p12Texto($("[data-motivo-luz]", c2)) === "Falta un sensor de luz en la sala" && !$("[data-motivo-luz]", c2).hidden, "no avisa la falta del sensor de luz");
+      assert(/^Falta un sensor de luz en la sala\. Sin él, quitá cada lámpara de la lista y elegí la Función «Luz» en su CH\.$/.test(p12Texto($("[data-motivo-luz]", c2))) && !$("[data-motivo-luz]", c2).hidden, "no avisa la falta del sensor de luz: " + p12Texto($("[data-motivo-luz]", c2)));
       assert($("[data-agregar-lampara]", c2).disabled, "Agregar lámpara se puede usar sin sensor de luz");
+      // Sin sensor de luz no hay grupo: cada lámpara va en su CH con Función Luz, que el horario prende y apaga.
+      const opciones = [...p12Sel(c2, "switch/Salida 2").options].filter((o) => !o.hidden && !o.disabled).map((o) => o.value);
+      assert(opciones.includes("luz"), "sin sensor de luz, un CH no ofrece la Función Luz: " + opciones.join(","));
     } finally { c2.remove(); }
   });
 

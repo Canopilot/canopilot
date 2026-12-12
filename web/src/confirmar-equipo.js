@@ -159,7 +159,8 @@ function bloqueDeLuz(ficha) {
   const {d, ed, nombresValidos, motivoRol} = ficha;
   const explica = h("p", {class: "mute", "data-luz-explica": ""}, L("Canopilot da corriente automáticamente a las salidas de la lista «Lámparas». El horario regula el brillo; de noche lo baja a cero y esas salidas siguen con corriente. Las demás salidas se manejan según su función, a mano o por reglas.",
     "Canopilot automatically powers the outputs in the “Lamps” list. The schedule sets the brightness; at night it dims to zero while those outputs stay powered. Other outputs follow their assigned function, manual controls or rules."));
-  const motivo = h("p", {class: "mute", "data-motivo-luz": "", hidden: true}, L("Falta un sensor de luz en la sala", "There is no light sensor in the room"));
+  const motivo = h("p", {class: "mute", "data-motivo-luz": "", hidden: true}, L("Falta un sensor de luz en la sala. Sin él, quitá cada lámpara de la lista y elegí la Función «Luz» en su CH.",
+    "There is no light sensor in the room. Without one, remove each lamp from the list and choose the Function “Light” on its CH."));
   const filasLuz = h("div", {});
   const lamparasBox = h("div", {"data-lamparas-filas": ""});
   const resumen = h("span", {"data-lamparas": ""});
@@ -400,7 +401,10 @@ function opcionesDeFila(ficha, e, tipo) {
   const delMaster = !!d.admitted_roles && typeof d.admitted_roles === "object" && !Array.isArray(d.admitted_roles) && ed.familia !== "aire";
   const roles = delMaster ? rolesAdmitidos(d, e, ed.familia) : rolesSalida(ed.familia, tipo);
   const opciones = {"": L("Elegí…", "Choose…")};
-  const sinLuz = e.startsWith("climate/") || (ed.luz && canalDe(e) && enlaceBase(e)?.role !== "luz");
+  // Con el grupo Lámparas, un CH nuevo no ofrece Luz. Sin sensor de luz el grupo no se arma (de noche nadie vería que el
+  // dim las apague): cada lámpara va en su CH con Función Luz, que el horario prende y apaga con el relé.
+  const sinSensorLuz = d.role_reasons?.["switch/Lámparas"]?.[""] === "light_sensor";
+  const sinLuz = e.startsWith("climate/") || (ed.luz && canalDe(e) && enlaceBase(e)?.role !== "luz" && !sinSensorLuz);
   for (const r of roles) if (r !== "luz" || !sinLuz) opciones[r] = nombreRol(r);
   if (ed.luz && canalDe(e) && ajusteDeEquipo(d, `switch/Salida ${canalDe(e)} en Lámparas`)) opciones[OPCION_LAMPARA] = ESPECIALES_TXT[OPCION_LAMPARA];
   for (const x of especialesFila(tipo)) opciones[x] = ESPECIALES_TXT[x];

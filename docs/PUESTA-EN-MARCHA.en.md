@@ -228,7 +228,8 @@ The Functions in the table are a proposal, always reviewable.
 - "Escalonar lámparas" and "Espera entre lámparas" are in More → Devices, the Power node's card, **Configure outputs**, **Light** block, **Lamps** section.
 - [ ] **Each CH with a lamp, in the «Lamps» section,** before the first restart with the lamps connected:
   1. On the Power node's card, **Configure outputs**, **Light** block: in **Add lamp** pick each CH. It needs a light
-     sensor in the room; without one it says «There is no light sensor in the room».
+     sensor in the room; without one it says «There is no light sensor in the room», and each lamp goes on its own CH with
+     Function «Light»: remove it from the list and choose that Function on its CH.
   2. Tap **Review and save** and then **Save outputs**.
 
   Pass: the section reads «Lamps · N outputs» and lists them. Those CHs are the power feed: the master does not turn

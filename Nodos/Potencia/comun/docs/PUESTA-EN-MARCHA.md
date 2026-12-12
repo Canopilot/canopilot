@@ -238,7 +238,8 @@ Las Funciones de la tabla son una propuesta, siempre revisable.
 - "Escalonar lámparas" y "Espera entre lámparas" están en Más → Equipos, tarjeta de la potencia, **Configurar salidas**, bloque **Luz**, sección **Lámparas**.
 - [ ] **Cada CH con una lámpara, en la sección «Lámparas»,** antes del primer reinicio con las lámparas conectadas:
   1. En la tarjeta de la potencia, **Configurar salidas**, bloque **Luz**: en **Agregar lámpara** elegí cada CH. Pide un
-     sensor de luz en la sala; sin él, dice «Falta un sensor de luz en la sala».
+     sensor de luz en la sala; sin él, dice «Falta un sensor de luz en la sala», y cada lámpara va en su CH con Función
+     «Luz»: quitala de la lista y elegí esa Función en su CH.
   2. Tocá **Revisar y guardar** y después **Guardar salidas**.
 
   Bien: la sección dice «Lámparas · N salidas» y los lista. Esos CH son alimentación: el master no los apaga si quedan

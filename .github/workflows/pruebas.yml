@@ -243,5 +243,7 @@ jobs:
         run: node test/probar_test.mjs
       - name: Subida de firmware por la web cerrada fuera del rescate
         run: node test/ota_web_test.mjs
+      - name: Paquete de fábrica (actualizar desde el sitio y firma)
+        run: python3 test/fabrica_test.py
       - name: Informe de la prueba larga contra un día armado
         run: python3 test/informe_prueba_test.py

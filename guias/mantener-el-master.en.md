@@ -52,16 +52,23 @@ On the PC and the Pi it keeps the config and the data. The master gets updated; 
 4. **Check:** at the very bottom of Settings is the new version, and Status shows the readings. While the master
    restarts, the nodes keep doing what they were doing ([SISTEMA §5.8](../docs/SISTEMA.en.md#58-when-the-master-is-missing)).
 
-**The nodes** keep running with the firmware they have and stay onboarded. In **More → Devices**, a node with
-`(there is a newer one)` next to its firmware has older firmware than another node of the same type: it is a notice, not
-a fault. To update it, flash it again: from [canopilot.com](https://canopilot.com), like the first time
-([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)), or over Wi-Fi with ESPHome, with the
-node's IP in place of the COM port ([No browser](instalar.en.md#no-browser-flashing-with-esphome)). The Power node with a
-WROOM devkit releases the relays for a few seconds while it is flashed ([What Canopilot doesn't do](que-no-hace.en.md)).
-**A Power or Irrigation node
-with active-high relays** (you flashed it with ESPHome and `reles_invertidos: "false"`) is not updated from the browser:
-the factory firmware inverts every output, and lamps, CO₂ valve and pump stay on while the master sees them off. Update
-it over Wi-Fi with your recipe.
+**The nodes** keep running with the firmware they have and stay onboarded. A node flashed from
+[canopilot.com](https://canopilot.com) checks every 12 h whether the site has another version; if it does, **More →
+Devices** shows **Update to** and the version. Tap it: the node downloads that version, signed by the project, restarts
+and comes back in a minute or two. It never updates on its own. The Power node with a WROOM devkit releases the relays
+for a few seconds while it restarts ([What Canopilot doesn't do](que-no-hace.en.md)): update it with the lights off.
+
+- **A factory node without the button** has firmware from before the button: flash it once from the site, like the
+  first time ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)),
+  without ticking «Erase device»: that keeps its settings.
+- **A node with your own recipe** (you flashed it with ESPHome) has no button: update it over Wi-Fi with ESPHome, with
+  the node's IP in place of the COM port ([No browser](instalar.en.md#no-browser-flashing-with-esphome)). To move a
+  factory node to your recipe, the first time goes over USB: the factory firmware only accepts programs signed by the
+  project. Without the button, `(there is a newer one)` next to the firmware means another node of the same type has a
+  newer one.
+- **A Power or Irrigation node with active-high relays** (your recipe with `reles_invertidos: "false"`) is not flashed
+  from the browser: the factory firmware inverts every output, and lamps, CO₂ valve and pump stay on while the master
+  sees them off.
 
 ## Move the master to another PC
 

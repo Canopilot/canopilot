@@ -7,7 +7,14 @@ Compila en una copia de Nodos/<Nodo> con recipes/secrets.example.yaml como secre
 no lleva nada de una instalación (el secrets.yaml real ni se lee). Falla si el SSID de ejemplo quedó en el binario,
 señal de que la receta trajo WiFi.
 
-Uso: python tools/fabrica.py [Nodos/Clima/clima-fabrica.yaml ...]   (sin argumentos: todas)
+Cada binario se actualiza desde el sitio, a pedido: la copia suma un paquete (sitio.yaml) con la entidad update que lee
+<sitio>/firmware/<receta>.ota.json y el OTA por http_request, y lo firma con la clave del proyecto. Con la firma, el nodo
+rechaza todo programa que no venga firmado con esa clave, llegue por donde llegue. Las claves están en la carpeta de
+CP_FIRMA: rsa3072.pem para la C3 y la S3, ecdsa_v1.pem para el ESP32 (el ESP32 anterior a la revisión 3 no verifica
+RSA). Deja también .build/fabrica/<receta>.ota.bin, el programa solo, que es lo que baja el nodo.
+
+Uso: python tools/fabrica.py [--sin-firma] [Nodos/Clima/clima-fabrica.yaml ...]   (sin recetas: todas)
+--sin-firma, sólo para probar: un binario sin firma acepta cualquier programa. El CI lo rechaza.
 ESPHome: el del .venv o el del PATH (CI). En Windows fija ESPHOME_ESP_IDF_PREFIX y borra MSYSTEM, como compile_all.ps1;
 igual conviene correrlo desde PowerShell: ESP-IDF no compila bajo Git Bash. Una corrida por vez.
 """
@@ -23,6 +30,47 @@ RAIZ = Path(__file__).resolve().parents[1]
 SALIDA = RAIZ / '.build' / 'fabrica'
 EJEMPLO = RAIZ / 'recipes' / 'secrets.example.yaml'
 CREADO = re.compile(r'^INFO Created: (.+firmware\.factory\.bin)\s*$', re.M)
+# Cada cuánto mira el nodo si el sitio tiene otra versión. Mirar no instala: instala el master cuando el usuario lo pide.
+INTERVALO = '12h'
+
+
+def sitio():
+    return (os.environ.get('SITIO_URL') or (RAIZ / 'sitio' / 'URL').read_text(encoding='utf-8').strip()).rstrip('/') + '/'
+
+
+def esquema(nombre):
+    """El chip sale del nombre del binario, como en tools/sitio.mjs (PLACA): -c3 y -s3 son C3 y S3, que verifican
+    RSA-3072; sin sufijo, el ESP32, que antes de la revisión 3 sólo verifica ECDSA de Secure Boot V1. Si no coincide,
+    ESPHome no compila: no hay un binario con la firma equivocada."""
+    return 'rsa3072' if re.search(r'-(c3|s3)(-|$)', nombre) else 'ecdsa_v1'
+
+
+def paquete_sitio(nombre, base, firma):
+    """El paquete que suma la copia: actualizar desde el sitio y, con firma, la verificación."""
+    lineas = [
+        '# Lo arma tools/fabrica.py: actualizar desde el sitio, a pedido.',
+        'http_request:',
+        'ota:',
+        '  - platform: http_request',
+        '    id: ota_sitio',
+        'update:',
+        '  - platform: http_request',
+        '    id: actualizacion',
+        '    name: Firmware',
+        f'    source: {base}firmware/{nombre}.ota.json',
+        f'    update_interval: {INTERVALO}',
+    ]
+    if firma:
+        e = esquema(nombre)
+        lineas += [
+            'esp32:',
+            '  framework:',
+            '    advanced:',
+            '      signed_ota_verification:',
+            f'        signing_scheme: {e}',
+            f'        signing_key: "{(Path(firma) / (e + ".pem")).resolve().as_posix()}"',
+        ]
+    return '\n'.join(lineas) + '\n'
 
 
 def esphome():
@@ -40,7 +88,33 @@ def entorno():
     return env
 
 
+def firmado(exe, binario, nombre, firma):
+    """Que el programa salga firmado con la clave que corresponde (espsecure, el del mismo Python que ESPHome)."""
+    py = Path(exe).parent / ('python.exe' if os.name == 'nt' else 'python')
+    e = esquema(nombre)
+    r = subprocess.run([str(py) if py.is_file() else sys.executable, '-m', 'espsecure', 'verify-signature',
+                        '--version', '2' if e == 'rsa3072' else '1', '--keyfile', str(Path(firma) / (e + '.pem')),
+                        str(binario)], capture_output=True, text=True)
+    return r.returncode == 0, (r.stdout + r.stderr).strip().splitlines()[-1:] or ['']
+
+
 def main(args):
+    sin_firma = '--sin-firma' in args
+    args = [a for a in args if a != '--sin-firma']
+    firma = os.environ.get('CP_FIRMA')
+    if sin_firma and os.environ.get('GITHUB_ACTIONS'):
+        sys.exit('el CI no publica binarios sin firma: sacá --sin-firma y cargá las claves en CP_FIRMA')
+    if not sin_firma:
+        if not firma:
+            sys.exit('falta CP_FIRMA (carpeta con rsa3072.pem y ecdsa_v1.pem); para probar sin firma, --sin-firma')
+        faltan = [k for k in ('rsa3072.pem', 'ecdsa_v1.pem')
+                  if not (Path(firma) / k).is_file() or 'PRIVATE KEY' not in (Path(firma) / k).read_text(errors='replace')]
+        if faltan:
+            sys.exit(f'CP_FIRMA={firma}: falta o no es una clave privada en PEM: {" ".join(faltan)}')
+    else:
+        firma = None
+        print('AVISO  binarios sin firma: aceptan cualquier programa. Sólo para probar.')
+    base = sitio()
     candidato = os.environ.get('CANDIDATE_COMMIT')
     if candidato:
         subprocess.run(['node', 'tools/candidato.mjs', 'verify'], cwd=RAIZ, check=True)
@@ -63,6 +137,15 @@ def main(args):
         shutil.rmtree(copia, ignore_errors=True)
         shutil.copytree(receta.parent, copia, ignore=shutil.ignore_patterns('secrets*.yaml', '.esphome', '__pycache__'))
         shutil.copyfile(EJEMPLO, copia / 'secrets.yaml')
+        (copia / 'sitio.yaml').write_text(paquete_sitio(nombre, base, firma), encoding='utf-8')
+        principal = copia / receta.name
+        texto_receta = principal.read_text(encoding='utf-8')
+        if len(re.findall(r'^packages:\n', texto_receta, re.M)) != 1:
+            print(f'FALLA  {receta.relative_to(RAIZ).as_posix()}: no tiene un solo «packages:» donde sumar sitio.yaml')
+            fallas += 1
+            continue
+        principal.write_text(re.sub(r'^packages:\n', 'packages:\n  sitio: !include sitio.yaml\n', texto_receta, flags=re.M),
+                             encoding='utf-8')
         log = SALIDA / f'{nombre}.log'
         env['ESPHOME_DATA_DIR'] = str(RAIZ / '.build' / 'esphome' / receta.stem)
         inicio = time.time()
@@ -85,9 +168,21 @@ def main(args):
             print(f'FALLA  {receta.relative_to(RAIZ).as_posix()}: el binario lleva el SSID de ejemplo, la receta trae WiFi')
             fallas += 1
             continue
+        programa = binario.with_name('firmware.ota.bin')
+        if not programa.is_file() or programa.stat().st_mtime < inicio - 1:
+            print(f'FALLA  {receta.relative_to(RAIZ).as_posix()}: no hay un firmware.ota.bin de esta corrida')
+            fallas += 1
+            continue
+        if firma:
+            ok, detalle = firmado(exe, programa, nombre, firma)
+            if not ok:
+                print(f'FALLA  {receta.relative_to(RAIZ).as_posix()}: el programa no sale firmado ({detalle[0]})')
+                fallas += 1
+                continue
         (SALIDA / f'{nombre}.bin').write_bytes(datos)
-        publicados.append(f'{nombre}.bin')
-        print(f'ok     {nombre}.bin  {len(datos) // 1024} KB  ({segs} s)')
+        shutil.copyfile(programa, SALIDA / f'{nombre}.ota.bin')
+        publicados += [f'{nombre}.bin', f'{nombre}.ota.bin']
+        print(f'ok     {nombre}.bin  {len(datos) // 1024} KB  ({segs} s){"" if firma else "  SIN FIRMA"}')
     if candidato and not fallas:
         subprocess.run(['node', 'tools/candidato.mjs', 'manifest', str(SALIDA), 'firmware', 'candidate.json', *publicados],
                        cwd=RAIZ, check=True)

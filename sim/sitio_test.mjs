@@ -9,6 +9,7 @@
 //      mismo --sin-firmware si se armó así)
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -446,6 +447,29 @@ await prueba('portada: en PC entra entera en la primera pantalla, sin achicarse 
     await cerrar();
   }
   cierto(!malas.length, malas.join(', '));
+});
+
+// Actualizar a pedido: cada binario de fábrica trae el programa solo y el manifiesto que lee el nodo (tools/fabrica.py
+// le compila <sitio>/firmware/<binario>.ota.json). El md5 es el del programa y la versión, la de VERSION: si no, el nodo
+// avisaría «hay otra versión» para siempre o rechazaría la descarga.
+await prueba('firmware: cada binario de fábrica trae su manifiesto de actualización, con md5 y versión', async () => {
+  if (sinFirmware) return;
+  const version = readFileSync(join(repoRaiz, 'VERSION'), 'utf8').trim(), dir = join(raiz, 'firmware'), malas = [];
+  const fabrica = readdirSync(dir).filter((f) => f.endsWith('.bin') && !f.endsWith('.ota.bin'));
+  cierto(fabrica.length, 'firmware/ no trae binarios de fábrica');
+  for (const f of fabrica) {
+    const base = f.slice(0, -4), archivo = join(dir, `${base}.ota.json`);
+    if (!existsSync(archivo)) { malas.push(`${base}: sin ${base}.ota.json`); continue; }
+    const m = JSON.parse(readFileSync(archivo, 'utf8')), b = m.builds?.[0] ?? {}, o = b.ota ?? {};
+    const chip = /-c3$/.test(base) ? 'ESP32-C3' : /-s3(-|$)/.test(base) ? 'ESP32-S3' : 'ESP32';
+    const programa = o.path && join(dir, o.path), datos = programa && existsSync(programa) ? readFileSync(programa) : null;
+    const md5 = datos && createHash('md5').update(datos).digest('hex');
+    if (m.version !== version || !/^Canopilot /.test(m.name) || m.builds.length !== 1 || b.chipFamily !== chip ||
+        o.path !== `${base}.ota.bin` || !datos || datos[0] !== 0xe9 || o.md5 !== md5) {
+      malas.push(`${base}: ${JSON.stringify({ name: m.name, version: m.version, chip: b.chipFamily, ota: o, md5 })}`);
+    }
+  }
+  cierto(!malas.length, malas.join('; '));
 });
 
 // El grabador (ESP Web Tools) va con el sitio, en ewt/: esta prueba no necesita internet. Con --sin-firmware prueba

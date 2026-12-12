@@ -129,6 +129,7 @@ suite_artefactos() {
   done
   "$PY" tools/sincronizar_nodos.py --check || rc=$?
   "$PY" test/idioma_master_test.py || rc=$?
+  "$PY" test/fabrica_test.py || rc=$?
   "$PY" tools/docs_en.py check || rc=$?
   "$PY" test/informe_prueba_test.py || rc=$?
   return "$rc"

@@ -52,16 +52,22 @@ En la PC y la Pi conserva la config y los datos. Se actualiza el master; los nod
 4. **Comprobá:** abajo de todo en Ajustes está la versión nueva, y Estado muestra las lecturas. Mientras el master se
    reinicia, los nodos siguen con lo que venían haciendo ([SISTEMA §5.8](../docs/SISTEMA.md#58-cuando-falta-el-master)).
 
-**Los nodos** siguen andando con el firmware que tienen y siguen dados de alta. En **Más → Equipos**, un nodo con
-`(hay uno más nuevo)` junto a su firmware tiene un firmware más viejo que otro nodo del mismo tipo: es un aviso, no una
-falla. Para actualizarlo, grabalo otra vez: desde [canopilot.com](https://canopilot.com), como la primera vez
-([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)), o por WiFi con ESPHome, con la IP del
-nodo en lugar del puerto COM ([Sin navegador](instalar.md#sin-navegador-grabar-con-esphome)). La Potencia con devkit
-WROOM suelta los relés unos segundos al grabarse ([Qué no hace Canopilot](que-no-hace.md)).
-**Una Potencia o un Riego
-con relés que disparan en alto** (los grabaste con ESPHome y `reles_invertidos: "false"`) no se actualizan desde el
-navegador: el firmware de fábrica invierte todas las salidas, y lámparas, válvula de CO₂ y bomba quedan prendidas mientras
-el master las ve apagadas. Actualizalos por WiFi con tu receta.
+**Los nodos** siguen andando con el firmware que tienen y siguen dados de alta. Un nodo grabado desde
+[canopilot.com](https://canopilot.com) mira cada 12 h si el sitio tiene otra versión; si la hay, en **Más → Equipos**
+aparece **Actualizar a** y la versión. Tocalo: el nodo baja esa versión, firmada por el proyecto, se reinicia y vuelve en
+un minuto o dos. Nunca se actualiza solo. La Potencia con devkit WROOM suelta los relés unos segundos al reiniciarse
+([Qué no hace Canopilot](que-no-hace.md)): actualizala con las luces apagadas.
+
+- **Un nodo de fábrica sin el botón** tiene un firmware de antes del botón: grabalo una vez desde el sitio, como la
+  primera vez ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)), sin marcar «Erase
+  device»: así conserva sus ajustes.
+- **Un nodo con tu receta** (lo grabaste con ESPHome) no tiene el botón: se actualiza por WiFi con ESPHome, con la IP del
+  nodo en lugar del puerto COM ([Sin navegador](instalar.md#sin-navegador-grabar-con-esphome)). Para pasar un nodo de
+  fábrica a tu receta, la primera vez va por USB: el de fábrica sólo acepta programas firmados por el proyecto. Sin el
+  botón, `(hay uno más nuevo)` junto al firmware avisa que otro nodo del mismo tipo tiene uno más nuevo.
+- **Una Potencia o un Riego con relés que disparan en alto** (con tu receta y `reles_invertidos: "false"`) no se graban
+  desde el navegador: el firmware de fábrica invierte todas las salidas, y lámparas, válvula de CO₂ y bomba quedan
+  prendidas mientras el master las ve apagadas.
 
 ## Mover el master a otra PC
 

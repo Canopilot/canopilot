@@ -103,7 +103,18 @@ jobs:
           key: fabrica-${{ hashFiles('requirements.txt') }}-${{ hashFiles('Nodos/**/*.yaml', 'components/**', 'recipes/packages/**') }}
           restore-keys: fabrica-${{ hashFiles('requirements.txt') }}-
       - name: Binarios de fábrica
-        run: python tools/fabrica.py
+        # Firmados con las claves del proyecto (secretos CP_FIRMA_RSA3072 y CP_FIRMA_ECDSA_V1, en PEM): el nodo de
+        # fábrica sólo acepta programas firmados con ellas. Sin los secretos, tools/fabrica.py no compila.
+        env:
+          FIRMA_RSA3072: ${{ secrets.CP_FIRMA_RSA3072 }}
+          FIRMA_ECDSA_V1: ${{ secrets.CP_FIRMA_ECDSA_V1 }}
+        run: |
+          export CP_FIRMA="$RUNNER_TEMP/firma"
+          mkdir -p "$CP_FIRMA"
+          trap 'rm -rf "$CP_FIRMA"' EXIT
+          printf '%s\n' "$FIRMA_RSA3072" > "$CP_FIRMA/rsa3072.pem"
+          printf '%s\n' "$FIRMA_ECDSA_V1" > "$CP_FIRMA/ecdsa_v1.pem"
+          python tools/fabrica.py
       - name: Armar y probar la portada
         run: |
           node tools/build_web.mjs --check

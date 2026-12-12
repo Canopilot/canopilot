@@ -69,7 +69,7 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
 
 #### Etapa L1 · Instalarlo
 
-- **Qué se hace:** Raspberry Pi OS de 64 bits en la microSD (con Raspberry Pi Imager), el pendrive montado, e instalar
+- **Qué se hace:** Raspberry Pi OS de 64 bits en la microSD (con [Raspberry Pi Imager](https://downloads.raspberrypi.com/imager/imager_latest.exe), para Windows), el pendrive montado, e instalar
   el master con `--datos` y `--tailscale`, como dice el
   [README del master](../recipes/master/README.md#sin-esp32-el-master-en-linux-raspberry-pi).
 - **Prueba:** abrí `http://<ip-de-la-pi>:8080/cp/` desde el celular: abre Estado, sin el aviso de la microSD.

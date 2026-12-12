@@ -80,25 +80,25 @@ Recommended when installing the sensors and when two disagree. Airtight jar with
 with Chrome or Edge on a computer and the board alone over USB; at the end it asks for the WiFi. What
 follows is for changing the recipe or flashing without a browser.
 
-It requires the repo's `.venv` with **ESPHome 2026.8.2**: the component uses an internal ESPHome interface, and changing the version means repeating the tests.
+It requires the repo's `.venv` with **ESPHome 2026.8.2** ([how to install it](../../guias/instalar.en.md#no-browser-flashing-with-esphome)): the component uses an internal ESPHome interface, and changing the version means repeating the tests.
 
 From the repo folder:
 
 ```powershell
 # Validate without showing the keys:
-& '.\Nodos\Clima\clima.ps1' validar
+powershell -NoProfile -ExecutionPolicy Bypass -File Nodos\Clima\clima.ps1 validar
 
 # Compile once for all Climate sensors:
-& '.\Nodos\Clima\clima.ps1' compilar
+powershell -NoProfile -ExecutionPolicy Bypass -File Nodos\Clima\clima.ps1 compilar
 
 # First flash over USB (replace COMn with the board's port):
-& '.\Nodos\Clima\clima.ps1' flashear -Dispositivo COMn
+powershell -NoProfile -ExecutionPolicy Bypass -File Nodos\Clima\clima.ps1 flashear -Dispositivo COMn
 
 # OTA update (node IP or name):
-& '.\Nodos\Clima\clima.ps1' flashear -Dispositivo <IP del nodo>
+powershell -NoProfile -ExecutionPolicy Bypass -File Nodos\Clima\clima.ps1 flashear -Dispositivo <IP del nodo>
 
 # View the readings:
-& '.\Nodos\Clima\clima.ps1' logs -Dispositivo COMn
+powershell -NoProfile -ExecutionPolicy Bypass -File Nodos\Clima\clima.ps1 logs -Dispositivo COMn
 ```
 
 Over USB, with the 5 V supply disconnected and **BOOT held down** while connecting: many devkit boards do not enter download mode by themselves (`docs/HARDWARE.md` §1). The following ones, over OTA.

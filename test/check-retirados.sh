@@ -39,6 +39,17 @@ if [ -n "$hits" ]; then
 fi
 echo "retirados: ninguna afirmación que el código desmienta"
 
+# Un .ps1 corrido directo (& '.\x.ps1' o .\x.ps1) no corre con la política de fábrica de Windows (Restricted): en lo que
+# lee el usuario va con powershell -NoProfile -ExecutionPolicy Bypass -File.
+PS1_DIRECTO='^[[:space:]]*&[[:space:]]*['"'"'"]?[^'"'"'" ]*\.ps1|^[[:space:]]*\.\\[^ ]*\.ps1'
+hits=$(git grep --untracked -n -E "$PS1_DIRECTO" -- '*.md' 'sitio/*.html' ':!CHANGELOG*')
+if [ -n "$hits" ]; then
+  echo "$hits" | cut -c1-200
+  echo "retirados: $(echo "$hits" | wc -l) comandos .ps1 que Windows de fábrica no corre (usar -ExecutionPolicy Bypass -File)"
+  exit 1
+fi
+echo "retirados: ningún .ps1 corrido directo"
+
 # Los pines de los nodos son fijos y están probados en placa (2026-12-07): ningún doc los presenta como provisionales.
 PINES='pines provisionales|provisional pins|pins are provisional|pines son provisionales|sin medir en placa|not yet measured on the board|not measured on a board|nunca energizad|never energized'
 hits=$(git grep --untracked -n -i -E "$PINES" -- . ':!CHANGELOG*' ':!test/check-retirados.sh')

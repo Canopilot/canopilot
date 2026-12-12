@@ -3,12 +3,15 @@
 // (inventory_collecting && inventory_previous_known), roles() los saca y Room::configure suelta ventilación,
 // controladores y horario de luz de ese equipo: «fin de ...» en todas sus salidas a la vez, y vuelven cuando su ping
 // cierra el inventario.
+// Lo mismo al revés: una salida que el último inventario completo dio por ausente no vuelve a roles, catálogo ni fuentes
+// mientras el equipo reinventaría (o su inventario queda trunco): decide el último inventario completo.
 #include <map>
 #include <string>
 #include <vector>
 
 #include "fakes.h"
 #include "harness.h"
+#include "configuration_catalog.h"
 #include "master.h"
 
 using namespace cp;
@@ -54,7 +57,9 @@ struct Sala {
     for (const auto &r : m.take_outbox()) {
       if (r.device != "pot" || r.purpose != HttpRequest::Purpose::COMMAND) continue;
       ordenes.push_back({r.output, r.command.on, r.command.cause});
-      salida(entidad[r.output], r.command.on, conexion_pot);
+      // El nodo sólo confirma lo que tiene: una salida que no informa no contesta (un OFF a la ausente no la inventa).
+      const auto it = entidad.find(r.output);
+      if (it != entidad.end()) salida(it->second, r.command.on, conexion_pot);
     }
     return ordenes;
   }
@@ -63,6 +68,42 @@ struct Sala {
     if (it == m.room().config().roles.end()) return false;
     for (const auto &k : it->second) if (k == key) return true;
     return false;
+  }
+  bool en_fuentes(const char *key) { return m.room().config().output_sources.count(key) != 0; }
+  bool en_catalogo(const char *key) {
+    return cp::detail::configuration_catalog(m.registry(), m.gateway(), {}, m.room().config().id).outputs.count(key) != 0;
+  }
+  // Primer inventario de los dos: pot informa sólo la Salida 5, la 12 queda ausente. Cierra con los pings.
+  void inventario_sin_ventilador() {
+    humedad(1);
+    salida("switch/Salida 5", false, 2);
+    ms += 2500;
+    ping("clima", 1);
+    ping("pot", 2);
+    CHECK(!rol("ventilador", "pot/s12"));
+    CHECK(rol("deshumidificador", "pot/s5"));
+    CHECK(en_fuentes("pot/s5"));
+    CHECK(!en_fuentes("pot/s12"));
+    CHECK(!en_catalogo("pot/s12"));
+    // La 12 sale de la config: el árbitro la suelta con su «fin de ventilación» (apagar pasa siempre) y nada la prende.
+    entidad.erase("pot/s12");
+    ms += 500;
+    for (const auto &o : tick(2)) CHECK(!(o.output == "pot/s12" && o.on));
+  }
+  // El clima reconecta primero y cierra su inventario con pot todavía juntando el suyo (conexión 4): config aplicada.
+  void clima_cierra_con_pot_juntando() {
+    ms += 1000; humedad(3);
+    ms += 1000; salida("switch/Salida 5", true, 4);
+    ms += 1500; ping("clima", 3);
+  }
+  void ausente_sigue_ausente(const char *cuando) {
+    fprintf(stderr, "  %s\n", cuando);
+    CHECK(!rol("ventilador", "pot/s12"));
+    CHECK(!en_fuentes("pot/s12"));
+    CHECK(!en_catalogo("pot/s12"));
+    CHECK(rol("deshumidificador", "pot/s5"));
+    CHECK(en_fuentes("pot/s5"));
+    CHECK(en_catalogo("pot/s5"));
   }
 };
 
@@ -98,11 +139,63 @@ TEST_CASE("vigia: otro equipo que termina su inventario no suelta las salidas de
     fprintf(stderr, "  durante: %s %s «%s»\n", o.output.c_str(), o.on ? "on" : "off", o.cause.c_str());
     CHECK(o.on);  // ninguna orden de apagar: nadie pidió soltar nada
   }
+  CHECK(s.rol("ventilador", "pot/s12"));  // y los roles siguen tras el tick
+  CHECK(s.rol("deshumidificador", "pot/s5"));
   // 11:30:53: el ping de pot cierra su inventario; todo vuelve con sus dueños.
   s.ms += 1000; s.ping("pot", 4);
   s.ms += 500;
-  for (const auto &o : s.tick(4))
+  for (const auto &o : s.tick(4)) {
     fprintf(stderr, "  después: %s %s «%s»\n", o.output.c_str(), o.on ? "on" : "off", o.cause.c_str());
+    CHECK(o.on);
+  }
   CHECK(s.rol("ventilador", "pot/s12"));
+  CHECK(s.rol("deshumidificador", "pot/s5"));
   CHECK_EQ(s.m.room().arbiter().resolve("pot/s12").cause, std::string("ventilación"));
+  CHECK(s.m.room().arbiter().resolve("pot/s12").on);
+  CHECK(s.m.room().arbiter().resolve("pot/s5").on);
+}
+
+TEST_CASE("vigia: una salida ausente en el último inventario completo no vuelve durante el reinventario") {
+  Sala s;
+  s.inventario_sin_ventilador();
+  s.clima_cierra_con_pot_juntando();
+  s.ausente_sigue_ausente("durante (la config se aplicó con pot juntando)");
+  s.ms += 500;
+  for (const auto &o : s.tick(4)) CHECK(!(o.output == "pot/s12" && o.on));
+  s.ausente_sigue_ausente("durante (tick)");
+  // El inventario nuevo cierra y la 12 sigue ausente: nada cambia.
+  s.ms += 1000; s.ping("pot", 4);
+  s.ausente_sigue_ausente("después (sigue ausente)");
+}
+
+TEST_CASE("vigia: una salida ausente que el equipo vuelve a informar vuelve al cerrar su inventario, no antes") {
+  Sala s;
+  s.inventario_sin_ventilador();
+  s.clima_cierra_con_pot_juntando();
+  // Durante la recolección ya informó la 12, pero el inventario no cerró: todavía no.
+  s.salida("switch/Salida 12", true, 4);
+  s.ms += 500; s.ping("clima", 3);
+  s.ausente_sigue_ausente("durante (la 12 ya informada, inventario abierto)");
+  s.ms += 1000; s.ping("pot", 4);
+  CHECK(s.rol("ventilador", "pot/s12"));
+  CHECK(s.en_fuentes("pot/s12"));
+  CHECK(s.en_catalogo("pot/s12"));
+}
+
+TEST_CASE("vigia: inventario trunco con inventario previo completo decide el último completo") {
+  Sala s;
+  s.inventario_sin_ventilador();
+  // pot reconecta y su volcado desborda las 64 entidades que guarda: queda trunco, sin cerrar como conocido.
+  s.ms += 1000; s.salida("switch/Salida 5", true, 4);
+  for (int i = 0; i < 70; i++)
+    s.estado("pot", "{\"id\":\"sensor/S" + std::to_string(i) + "\",\"state\":\"1\",\"value\":1}", 4);
+  s.ms += 2500; s.ping("pot", 4);
+  const Device *pot = s.m.registry().find("pot");
+  CHECK(pot->inventory_truncated);
+  CHECK(!pot->inventory_known);
+  CHECK(pot->inventory_previous_known);
+  s.ausente_sigue_ausente("trunco");
+  s.ms += 500;
+  for (const auto &o : s.tick(4)) CHECK(!(o.output == "pot/s12" && o.on));
+  s.ausente_sigue_ausente("trunco (tick)");
 }

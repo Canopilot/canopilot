@@ -702,7 +702,20 @@ std::optional<ApiResponse> Master::api_equipos_(ApiCtx &c) {
     const auto *cached = this->gateway_.settings_of(device);
     const bool floor_already_set = req["value"].is<double>() && cached != nullptr && cached->count(entity) != 0 &&
         is_floor_entity(entity) && cached->at(entity).value == static_cast<float>(req["value"].as<double>());
-    if (!floor_already_set) this->outbox_.push_back(std::move(request));
+    if (!floor_already_set) {
+      this->outbox_.push_back(std::move(request));
+      // Quién cambió qué y de cuánto a cuánto: sin esto el ajuste sólo se ve en el nodo, no en el log.
+      JsonDocument change;
+      change["device"] = device;
+      change["entity"] = entity;
+      const auto *previous = cached != nullptr && cached->count(entity) != 0 ? &cached->at(entity) : nullptr;
+      if (previous != nullptr && previous->is_select && !previous->selected.empty()) change["from"] = previous->selected;
+      else if (previous != nullptr && !previous->is_select && std::isfinite(previous->value)) change["from"] = previous->value;
+      else change["from"] = nullptr;
+      if (req["value"].is<const char *>()) change["to"] = req["value"].as<const char *>();
+      else change["to"] = req["value"].as<double>();
+      this->event_("ajuste", to_json(change), req["actor"] | "web", wall, now_ms);
+    }
     if (entity == "number/Zona max abierta" && req["value"].is<double>())
       if (Device *target = this->registry_.find(device)) {
         target->zone_max_configured_s = static_cast<float>(req["value"].as<double>());

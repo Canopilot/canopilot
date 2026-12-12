@@ -794,6 +794,10 @@ Un `select` incluye su `value` de texto y las `options` del nodo.
 número JSON, un `select` una opción de texto publicada por el nodo, y un `switch` de configuración 0 o 1.
 Para un `button` de configuración mandá 1. Éxito: `{"ok":true}`. El valor nuevo aparece cuando el equipo lo publica.
 
+Cada orden que sale deja un evento `ajuste` en el registro: causa = el `actor` del pedido (`web` si no trae), valor =
+`{"device","entity","from","to"}` con el valor que el nodo tenía (`null` si no se conocía) y el nuevo. Un piso que el
+nodo ya tiene no se reescribe ni deja evento.
+
 | Código | Motivo |
 |---|---|
 | 400 | Tipo de `value` incorrecto, valor fuera de rango, opción desconocida, entidad sin ajuste o equipo no ESPHome |

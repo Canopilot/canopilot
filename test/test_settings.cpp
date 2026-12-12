@@ -168,6 +168,41 @@ TEST_CASE("ajustes: cambiar un ajuste manda POST number/<nombre>/set?value=") {
   }
 }
 
+TEST_CASE("ajustes: cada cambio deja un evento «ajuste» con actor, equipo, entidad, valor anterior y nuevo") {
+  Riego r; r.confirmar();
+  r.volcado("Zona max abierta", "600", "0", "3600");
+  r.m.on_esphome_event("riego1", SseEvent{"state", R"({"id":"select/Protocolo","state":"Coolix","option":["Coolix","Midea IR"],"entity_category":1})", ""}, r.wall, r.ms);
+  const auto ajustes = [&r]() {
+    std::vector<LogRecord> out;
+    for (const auto &rec : r.log.records) if (rec.kind == LogKind::EVENT && rec.id == "ajuste") out.push_back(rec);
+    return out;
+  };
+  CHECK_EQ(r.post("devices/setting", R"({"device":"riego1","entity":"number/Zona max abierta","value":300,"actor":"ana"})").status, 200);
+  auto eventos = ajustes();
+  CHECK_EQ(eventos.size(), 1U);
+  if (eventos.size() == 1) {
+    CHECK_EQ(eventos[0].cause, std::string("ana"));
+    const auto v = json(eventos[0].value);
+    CHECK_EQ(std::string(v["device"] | ""), std::string("riego1"));
+    CHECK_EQ(std::string(v["entity"] | ""), std::string("number/Zona max abierta"));
+    CHECK_EQ(v["from"].as<int>(), 600);
+    CHECK_EQ(v["to"].as<int>(), 300);
+  }
+  // Un select: el valor anterior y el nuevo son las opciones.
+  CHECK_EQ(r.post("devices/setting", R"({"device":"riego1","entity":"select/Protocolo","value":"Midea IR"})").status, 200);
+  eventos = ajustes();
+  CHECK_EQ(eventos.size(), 2U);
+  if (eventos.size() == 2) {
+    CHECK_EQ(eventos[1].cause, std::string("web"));  // sin actor en el pedido, el mismo «web» de las demás órdenes
+    const auto v = json(eventos[1].value);
+    CHECK_EQ(std::string(v["from"] | ""), std::string("Coolix"));
+    CHECK_EQ(std::string(v["to"] | ""), std::string("Midea IR"));
+  }
+  // Un pedido rechazado no deja evento.
+  CHECK_EQ(r.post("devices/setting", R"({"device":"riego1","entity":"number/Zona max abierta","value":3601})").status, 400);
+  CHECK_EQ(ajustes().size(), 2U);
+}
+
 TEST_CASE("ajustes: se rechaza lo que el equipo no mostro, lo fuera de limites y lo que no es numero") {
   Riego r; r.confirmar();
   r.volcado("Zona max abierta", "600", "0", "3600");

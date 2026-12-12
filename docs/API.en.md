@@ -800,6 +800,10 @@ A `select` carries its text `value` and the node's `options`.
 number, a `select` a text option published by the node, and a config `switch` 0 or 1. For a config `button` send 1.
 Success: `{"ok":true}`. The new value appears when the device publishes it.
 
+Each order that goes out leaves an `ajuste` event in the log: cause = the request's `actor` (`web` if absent), value =
+`{"device","entity","from","to"}` with the value the node had (`null` if unknown) and the new one. A floor the
+node already has is not rewritten and leaves no event.
+
 | Code | Reason |
 |---|---|
 | 400 | Invalid `value` type, out-of-range value, unknown option, entity without a setting, or device other than ESPHome |

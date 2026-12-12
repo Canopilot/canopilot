@@ -41,6 +41,24 @@ for receta in recetas:
     sin = fabrica.paquete_sitio(nombre, base, None)
     cierto('signed_ota_verification' not in sin and 'update:' in sin, f'{nombre}: sin firma, el paquete igual debe actualizar')
 
+# Grabar desde el sitio cierra lo mismo que el OTA nativo: los dos llaman cerrar_para_grabar, y ninguna receta cuelga
+# un cierre sólo del nativo (el OTA desde el sitio no dispara los on_begin de otro componente OTA).
+paquete = fabrica.paquete_sitio('clima', base, None)
+ota_sitio = paquete.split('    id: ota_sitio\n', 1)[-1].split('\nupdate:', 1)[0]
+cierto('    on_begin:\n      then:\n        - script.execute: cerrar_para_grabar\n' in ota_sitio + '\n',
+       'ota_sitio no llama cerrar_para_grabar al empezar')
+cierto('    on_error:\n      then:\n        - update.check: actualizacion\n' in ota_sitio + '\n',
+       'ota_sitio no vuelve a leer el manifiesto cuando falla')
+texto_base = (RAIZ / 'recipes/packages/cp-node-base.yaml').read_text(encoding='utf-8')
+cierto(re.search(r'id: ota_esphome\n(?:    .*\n)*?    on_begin:\n      then:\n        - script\.execute: cerrar_para_grabar\n', texto_base),
+       'el OTA nativo de cp-node-base no llama cerrar_para_grabar')
+for archivo in sorted(list(RAIZ.glob('recipes/**/*.yaml')) + list(RAIZ.glob('Nodos/**/*.yaml'))):
+    if '/comun/' in archivo.as_posix():
+        continue
+    cierto(not re.search(r'!extend ota_esphome\n(?:    .*\n)*?    on_(begin|end|error|abort|progress|state_change):',
+                         archivo.read_text(encoding='utf-8')),
+           f'{archivo.relative_to(RAIZ).as_posix()}: cuelga un cierre del OTA nativo; va en cerrar_para_grabar')
+
 if fallas:
     for f in fallas:
         print('FALLA  ' + f)

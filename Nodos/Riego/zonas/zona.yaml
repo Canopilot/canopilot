@@ -62,13 +62,12 @@ interval:
             if (tope) id(zona_bloqueada)[z] = true;
           }
 
-ota:
-  - id: !extend ota_esphome
-    on_begin:
-      then:
-        # Corte de emergencia: no espera el mínimo normal de las válvulas. La bomba antes que la válvula.
-        - switch.turn_off: bomba
-        - output.turn_off: zona${n}_rele
+script:
+  - id: !extend cerrar_para_grabar
+    then:
+      # Corte de emergencia: no espera el mínimo normal de las válvulas. La bomba antes que la válvula.
+      - switch.turn_off: bomba
+      - output.turn_off: zona${n}_rele
 
 cp_node:
   outputs: [{id: "zona${n}", tipo: riego}]

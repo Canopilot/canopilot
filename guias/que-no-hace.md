@@ -53,7 +53,9 @@ comprar, qué no vas a tener.
 
 ## Red y datos
 
-- **No usa la nube.** El master sale a internet sólo para Telegram ([SISTEMA §5.10](../docs/SISTEMA.md)). Los nodos
+- **No usa la nube.** El master sale a internet sólo para Telegram ([SISTEMA §5.10](../docs/SISTEMA.md)). Un nodo
+  grabado desde el sitio consulta canopilot.com cada 12 h para ver si hay otra versión: el sitio ve tu IP pública y
+  qué nodo es. Los nodos
   toman la hora del master; si su IP cambia, la buscan en `pool.ntp.org`
   ([PUESTA-EN-MARCHA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)).
 - **No se abre a internet:** la web va por HTTP. Una instalación nueva arranca con usuario `admin` y contraseña

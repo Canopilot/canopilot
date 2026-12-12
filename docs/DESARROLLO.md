@@ -123,9 +123,10 @@ El botón «Grabar» de cada nodo graba desde el navegador con [ESP Web Tools](h
 `Nodos/<Nodo>/<receta>-fabrica.yaml`: la receta del nodo sin WiFi compilada, con Improv por USB y sin clave de OTA
 (`recipes/packages/cp-fabrica.yaml` dice por qué). `python tools/fabrica.py` los compila en `.build/fabrica/` (desde
 PowerShell; la primera vez, minutos por receta) y `tools/sitio.mjs` los publica en `firmware/`, con un manifest por
-placa. Cada binario sale firmado con las claves del proyecto (`CP_FIRMA`, una carpeta con `rsa3072.pem` y `ecdsa_v1.pem`;
+placa. Sin ellos `tools/sitio.mjs` falla, salvo con `--sin-firmware`, como en `pruebas.yml`; `pages.yml` los
+compila antes de publicar. Cada binario sale firmado con las claves del proyecto (`CP_FIRMA`, una carpeta con `rsa3072.pem` y `ecdsa_v1.pem`;
 en `pages.yml`, los secretos `CP_FIRMA_RSA3072` y `CP_FIRMA_ECDSA_V1`) y con la entidad que lo actualiza desde el sitio a
-pedido, que lee `firmware/<binario>.ota.json`. Para probar sin las claves, `--sin-firma`. Sin ellos falla, salvo con `--sin-firmware`, como en `pruebas.yml`; `pages.yml` los compila antes de publicar.
+pedido, que lee `firmware/<binario>.ota.json`. Para probar sin las claves, `--sin-firma`. Las claves se generan una vez (`espsecure generate-signing-key --version 2 --scheme rsa3072 rsa3072.pem` y `espsecure generate-signing-key --version 1 ecdsa_v1.pem`) y se guardan también fuera de línea: un nodo firmado sólo acepta programas firmados con la misma clave, así que perderla obliga a regrabar por USB cada nodo de fábrica, y una clave filtrada no se puede revocar.
 
 Por eso el sitio publicado no se toca a mano: cada push a `main` vuelve a compilar los binarios con las recetas, los
 componentes y la `VERSION` de ese commit, y el manifest lleva esa versión, la misma que el `project:` de cada receta.

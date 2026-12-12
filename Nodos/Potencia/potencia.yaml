@@ -43,11 +43,10 @@ external_components:
 esp32:
   board: esp32dev
 
-ota:
-  - id: !extend ota_esphome
-    on_begin:
-      then:
-        - switch.turn_off: valvula_co2
+script:
+  - id: !extend cerrar_para_grabar
+    then:
+      - switch.turn_off: valvula_co2
 
 
 cp_node:

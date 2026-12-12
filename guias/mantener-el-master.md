@@ -53,12 +53,15 @@ En la PC y la Pi conserva la config y los datos. Se actualiza el master; los nod
    reinicia, los nodos siguen con lo que venían haciendo ([SISTEMA §5.8](../docs/SISTEMA.md#58-cuando-falta-el-master)).
 
 **Los nodos** siguen andando con el firmware que tienen y siguen dados de alta. Un nodo grabado desde
-[canopilot.com](https://canopilot.com) mira cada 12 h si el sitio tiene otra versión; si la hay, en **Más → Equipos**
+[canopilot.com](https://canopilot.com) mira cada 12 h si el sitio tiene otra versión (necesita salida a internet); si
+la hay, en **Más → Equipos**
 aparece **Actualizar a** y la versión. Tocalo: el nodo baja esa versión, firmada por el proyecto, se reinicia y vuelve en
-un minuto o dos. Nunca se actualiza solo. La Potencia con devkit WROOM suelta los relés unos segundos al reiniciarse
-([Qué no hace Canopilot](que-no-hace.md)): actualizala con las luces apagadas.
+un minuto o dos. Nunca se actualiza solo. Antes de grabar cierra el CO₂, la bomba y las zonas, y la Potencia apaga
+las lámparas hasta que el master las vuelve a pedir ([Qué no hace Canopilot](que-no-hace.md)): conviene
+actualizarla con las luces apagadas.
 
-- **Un nodo de fábrica sin el botón** tiene un firmware de antes del botón: grabalo una vez desde el sitio, como la
+- **Un nodo de fábrica sin el botón,** si tiene salida a internet, tiene un firmware de antes del botón: grabalo una
+  vez desde el sitio, como la
   primera vez ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)), sin marcar «Erase
   device»: así conserva sus ajustes.
 - **Un nodo con tu receta** (lo grabaste con ESPHome) no tiene el botón: se actualiza por WiFi con ESPHome, con la IP del

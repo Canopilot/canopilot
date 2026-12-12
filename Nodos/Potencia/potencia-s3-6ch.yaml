@@ -34,11 +34,10 @@ esp32:
   variant: esp32s3
   flash_size: 8MB
 
-ota:
-  - id: !extend ota_esphome
-    on_begin:
-      then:
-        - switch.turn_off: valvula_co2
+script:
+  - id: !extend cerrar_para_grabar
+    then:
+      - switch.turn_off: valvula_co2
 
 cp_node:
   id: cp_nodo

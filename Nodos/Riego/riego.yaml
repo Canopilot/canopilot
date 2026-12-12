@@ -73,15 +73,14 @@ esphome:
 esp32:
   board: esp32dev
 
-ota:
-  - id: !extend ota_esphome
-    on_begin:
-      then:
-        - switch.turn_off: bomba
-        # Corte de emergencia: no espera el mínimo normal de las válvulas. El relé de cada zona lo corta
-        # zonas/zona.yaml, a continuación.
-        - lambda: |-
-            for (int z = 0; z < 6; z++) id(zona_pedida)[z] = id(zona_abierta)[z] = false;
+script:
+  - id: !extend cerrar_para_grabar
+    then:
+      - switch.turn_off: bomba
+      # Corte de emergencia: no espera el mínimo normal de las válvulas. El relé de cada zona lo corta
+      # zonas/zona.yaml, a continuación.
+      - lambda: |-
+          for (int z = 0; z < 6; z++) id(zona_pedida)[z] = id(zona_abierta)[z] = false;
 
 globals:
   - id: bomba_prendida       # estado real del relé

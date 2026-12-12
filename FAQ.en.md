@@ -15,7 +15,9 @@ Yes. The front page runs the master's web app driving a simulated room, and the 
 To start, a Climate sensor is enough, with your PC as the master: from about US$ 15. One node of each kind, with power supply and master, ~US$ 105-255. It is only the electronics: no loads, alarm, enclosures or tools ([front page › How much it costs](sitio/inicio.html#costo)).
 
 **Does it work without internet?**
-Yes: everything is local, with no cloud. Internet is used only for Telegram alerts ([SISTEMA §5.10](docs/SISTEMA.en.md#510-alerts)).
+Yes: everything is local, with no cloud. Internet is used only for Telegram alerts ([SISTEMA §5.10](docs/SISTEMA.en.md#510-alerts))
+and for a node flashed from the site to see whether there is another version: without internet, **Update to** does
+not show up.
 
 **Do I need a PC on all the time?**
 The master, the one that decides for the room, is an always-on Windows PC or Raspberry Pi, or an ESP32-S3 (not yet tested on a board) ([README › How it is built](README.en.md#how-it-is-built)).

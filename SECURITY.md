@@ -39,7 +39,8 @@ Los nodos confían en la red WiFi donde están. Hasta que eso cambie, tratala co
   de 30 s como máximo y el tope que esté cargado siguen valiendo, pero cualquiera los puede cambiar desde esa web.
 - **El firmware que se graba desde el sitio no tiene clave de actualización por red (OTA)**, porque una clave
   escrita en un binario público no protegería nada. Lo protege la firma: sólo acepta programas firmados por el
-  proyecto, así que alguien en la red puede, como mucho, grabarle otra versión publicada. Un firmware del sitio de
+  proyecto, así que alguien en tu red puede, como mucho, grabarle otro programa publicado para el mismo chip: otra
+  versión, también una vieja, o el de otro tipo de nodo, que maneja otros pines. Un firmware del sitio de
   antes del botón «Actualizar a» no verifica firmas: hasta que lo actualices, cualquiera en la red le puede grabar
   otro.
 - **Si no conecta a tu WiFi, el nodo arma su propia red** para que le cargues otra. Con el firmware del sitio, la

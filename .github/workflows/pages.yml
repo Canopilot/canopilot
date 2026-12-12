@@ -71,6 +71,8 @@ jobs:
     env:
       CANDIDATE_COMMIT: ${{ needs.candidato.outputs.commit }}
     name: Armar y probar el sitio
+    # Los secretos de firma conviene guardarlos en el entorno «firma», limitado a main (Settings → Environments).
+    environment: firma
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -82,10 +84,6 @@ jobs:
           node-version: "22"
       - name: Verificar el código del candidato
         run: node tools/candidato.mjs verify
-      - name: Instalar Playwright y Chromium
-        run: |
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
       # Los binarios de fábrica del botón Grabar (tools/fabrica.py) se compilan acá, de las recetas del commit. La caché
       # guarda ESP-IDF (varios GB, en ~/.cache/esphome) y los builds: sin ella, cada receta tarda minutos.
       - uses: actions/setup-python@v5
@@ -108,13 +106,24 @@ jobs:
         env:
           FIRMA_RSA3072: ${{ secrets.CP_FIRMA_RSA3072 }}
           FIRMA_ECDSA_V1: ${{ secrets.CP_FIRMA_ECDSA_V1 }}
+        # Sólo se firma lo que ya está en main: un programa firmado lo acepta todo nodo de fábrica, para siempre. Va
+        # antes de instalar Playwright, para que no corra código de npm con las claves en disco.
         run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$CANDIDATE_COMMIT" origin/main; then
+            echo "::error::$CANDIDATE_COMMIT no está en main: no se firma"
+            exit 1
+          fi
           export CP_FIRMA="$RUNNER_TEMP/firma"
           mkdir -p "$CP_FIRMA"
           trap 'rm -rf "$CP_FIRMA"' EXIT
           printf '%s\n' "$FIRMA_RSA3072" > "$CP_FIRMA/rsa3072.pem"
           printf '%s\n' "$FIRMA_ECDSA_V1" > "$CP_FIRMA/ecdsa_v1.pem"
           python tools/fabrica.py
+      - name: Instalar Playwright y Chromium
+        run: |
+          npm install --no-save playwright@1.66.0
+          npx playwright install --with-deps chromium
       - name: Armar y probar la portada
         run: |
           node tools/build_web.mjs --check

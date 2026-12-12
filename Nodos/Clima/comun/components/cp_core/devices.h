@@ -141,6 +141,12 @@ struct Device {
   // Proyecto de firmware con que se conoció al equipo (primera respuesta del latido tras confirmarlo, o el de hoy al
   // volver a confirmarlo). Persiste. Si fw_project difiere, lo reflashearon con otro tipo en la misma IP.
   std::string fw_known_project;
+  // Entidad update «Firmware» del firmware de fábrica: estado («UPDATE AVAILABLE»...), versión del sitio y la instalada.
+  // update_target: la versión pedida desde Equipos (vacío si no hay una en curso) y desde cuándo. Volátil.
+  bool update_seen{false};
+  std::string update_state, update_latest, update_current;
+  std::string update_target;
+  uint32_t update_since_ms{0};
   bool contact_failed{false};
   // Sonda del alta (devices/probe): fuera de la lista y del guardado hasta el primer contacto válido; ahí pasa a nueva.
   bool probe{false};

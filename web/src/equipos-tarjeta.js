@@ -600,6 +600,37 @@ function accionesDeEquipo(ficha) {
   Object.assign(ficha, {pausa, pintarPausa, limpiarEquipo, mas, bloquePausa});
 }
 
+// «Actualizar a X»: la versión del sitio que ofrece la entidad update del nodo. El nodo la baja y se reinicia; hasta que
+// vuelve con ella, la tarjeta dice «Actualizando…» y el master calla sus avisos.
+function actualizacionDelEquipo(ficha) {
+  const {d} = ficha;
+  const fila = h("div", {class: "row", "data-actualizacion": ""});
+  const pintar = () => {
+    const up = d.update;
+    if (up?.installing) fila.replaceChildren(h("span", {class: "mute", role: "status"}, L("Actualizando…", "Updating…")));
+    else if (up?.available && d.status === "confirmed" && d.silent !== true) {
+      const boton = h("button", {type: "button", class: "ghost", "data-actualizar-firmware": "", onclick: async () => {
+        if (boton.disabled) return;
+        const aviso = L("El nodo se reinicia.", "The node restarts.") + (familiaDe(d) === "potencia"
+          ? L(" Una Potencia WROOM suelta los relés unos segundos.", " A WROOM Potencia releases its relays for a few seconds.") : "");
+        if (!await confirmarAqui(boton, aviso, L("Actualizar", "Update"), fila)) return;
+        boton.disabled = true;
+        try {
+          await api("devices/update", {id: d.id});
+          // El POST no devuelve estado: se estima acá y el próximo GET devices lo corrige.
+          d.update = {...up, installing: up.available, available: null};
+          ficha.resumen.replaceChildren(...resumenEquipo(d));
+          pintar();
+        } catch (err) { boton.disabled = false; toast(err.message); }
+      }}, L("Actualizar a ", "Update to ") + up.available);
+      fila.replaceChildren(boton);
+    } else fila.replaceChildren();
+    fila.hidden = !fila.childElementCount;
+  };
+  pintar();
+  Object.assign(ficha, {actualizacion: fila});
+}
+
 // Firmware e inventario de bornes, con los avisos de reflasheo y el botón Reasignar.
 function inventarioDelEquipo(ficha) {
   const {d, contexto, alGuardar, editorPanel, abrirEditor, filasEditor} = ficha;
@@ -745,8 +776,10 @@ function armarTarjeta(ficha) {
     if (ficha.botonSalidas) ficha.botonSalidas.hidden = mostrar;
   };
   ficha.pintarEnlaceConfigurar();
-  const {d, titulo, estado, resumen, quitarEquipo, panelQuitar, corregir, avisoFirmware, impactoInventario, salidas, restaurarSalidas, zonaSalidas, protecciones, marcaProteccion, bloquePausa, ofertaRepuesto, resumenCapacidades, editar, estadoTarjeta} = ficha;
-  const cabecera = sumFlecha(h("div", {class: "equipo-nombre"}, titulo, marcaProblema(d.silent === true ? L("El equipo no responde", "The device is not responding") : null), marcaProteccion, estado), resumen);
+  const {d, titulo, estado, resumen, quitarEquipo, panelQuitar, corregir, avisoFirmware, actualizacion, impactoInventario, salidas, restaurarSalidas, zonaSalidas, protecciones, marcaProteccion, bloquePausa, ofertaRepuesto, resumenCapacidades, editar, estadoTarjeta} = ficha;
+  // Actualizándose, el nodo se reinicia: no responder es lo esperado.
+  const mudo = d.silent === true && !d.update?.installing;
+  const cabecera = sumFlecha(h("div", {class: "equipo-nombre"}, titulo, marcaProblema(mudo ? L("El equipo no responde", "The device is not responding") : null), marcaProteccion, estado), resumen);
   if (ficha.enlaceConfigurar) cabecera.insertBefore(ficha.enlaceConfigurar, cabecera.lastChild);
   // Agregado sin contacto (opción avanzada del alta) y todavía mudo: ni registrar ni configurar hasta que conteste.
   const pendiente = d.status === "new" && d.contact === "pending" ? h("p", {class: "notice", "data-pendiente-contacto": ""},
@@ -756,7 +789,7 @@ function armarTarjeta(ficha) {
   const avisoAire = aireFuera.length ? h("p", {class: "nota warn", "data-aire-fuera": ""}, aireFuera.join(", ") +
     L(": Aire va sólo en un equipo Aire por IR y el control no la usa. Elegile otra función.", ": Air only goes on an IR Air device and the control does not use it. Pick another function.")) : null;
   return h("details", {class: "card equipo", "data-device-id": d.id},
-    cabecera, pendiente, progresoDelEquipo(ficha), compararDesdeEquipo(ficha), d.status === "new" || (d.silent === true && d.driver !== "zigbee2mqtt") ? h("div", {class: "row", "data-corregir": ""}, h("button", {type: "button", class: "ghost", onclick: corregir}, L("Corregir dirección", "Fix address"))) : null, avisoFirmware, avisoAire, impactoInventario, salidas,
+    cabecera, pendiente, progresoDelEquipo(ficha), compararDesdeEquipo(ficha), d.status === "new" || (mudo && d.driver !== "zigbee2mqtt") ? h("div", {class: "row", "data-corregir": ""}, h("button", {type: "button", class: "ghost", onclick: corregir}, L("Corregir dirección", "Fix address"))) : null, avisoFirmware, actualizacion, avisoAire, impactoInventario, salidas,
     restaurarSalidas,
     zonaSalidas,
     protecciones,
@@ -858,6 +891,7 @@ function deviceCard(d, room, alGuardar, contexto, alOrdenar = () => {}) {
   accionesDeEquipo(ficha);
   ficha.pintarZonaSalidas();
   inventarioDelEquipo(ficha);
+  actualizacionDelEquipo(ficha);
   conexionDelEquipo(ficha);
   detalleDelEquipo(ficha);
   quitarDelEquipo(ficha);

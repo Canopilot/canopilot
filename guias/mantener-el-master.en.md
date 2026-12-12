@@ -54,7 +54,8 @@ On the PC and the Pi it keeps the config and the data. The master gets updated; 
 
 **The nodes** keep running with the firmware they have and stay onboarded. In **More → Devices**, a node with
 `(there is a newer one)` next to its firmware has older firmware than another node of the same type: it is a notice, not
-a fault. To update it, flash it again: from [canopilot.com](https://canopilot.com), like the first time
+a fault. If its card says **Update to …** instead, tap it and confirm: the node downloads the new version, restarts and
+comes back on its own; meanwhile it says "Updating…" and does not warn that it is not responding. Otherwise, flash it again: from [canopilot.com](https://canopilot.com), like the first time
 ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)), or over Wi-Fi with ESPHome, with the
 node's IP in place of the COM port ([No browser](instalar.en.md#no-browser-flashing-with-esphome)). The Power node with a
 WROOM devkit releases the relays for a few seconds while it is flashed ([What Canopilot doesn't do](que-no-hace.en.md)).

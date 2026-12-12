@@ -36,10 +36,12 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
 - No hace falta instalar nada antes. Bajá
   [canopilot-master-pc.zip](https://github.com/canopilot/canopilot/releases/latest/download/canopilot-master-pc.zip):
   es la última versión.
-- Extraé el zip (clic derecho → **Extraer todo**). Adentro hay dos **instalar**: hacé doble clic en el que, al pasar
-  el mouse, dice «Script de comandos de Windows». Si Windows avisa «Editor desconocido», tocá **Ejecutar**. Pide
-  permiso de administrador dos veces: tocá **Sí** las dos; si el segundo no aparece, tocá el escudo que titila en la
-  barra de tareas. Al final muestra la dirección de la web, que termina en `:8080/cp/`: anotala. El detalle:
+- Extraé el zip (clic derecho → **Extraer todo**). Si Windows dice que hace un examen de seguridad, esperá: es normal
+  y tarda unos segundos. Se abre una carpeta con otra carpeta adentro: entrá. Ahí hay dos **instalar**: hacé doble clic
+  en el que en la columna **Tipo** dice «Script de comandos de Windows» (el otro es «Script de Windows PowerShell»). Si
+  Windows avisa «Editor desconocido», tocá **Ejecutar**. Pide permiso de administrador dos veces: tocá **Sí** las dos;
+  si el segundo no aparece, tocá el escudo que titila en la barra de tareas. Al final muestra la dirección de la web,
+  que termina en `:8080/cp/`: anotala. El detalle:
   [README del master](../recipes/master/README.md#instalarlo-o-actualizarlo).
 - Abrí esa dirección en el celular, conectado a la misma WiFi. Usuario `admin`, clave `canopilot`: cambiala apenas
   entrás ([Armar el master › Etapa C](armar-el-master.md#etapa-c--ajustes-y-respaldo)).
@@ -48,14 +50,15 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
   para actualizarlo, pasarlo a otra PC, sacarlo o si olvidaste la clave: [Mantener el master](mantener-el-master.md).
 - **Que la PC no se suspenda nunca: con la PC dormida no hay master.** El master le pide a Windows que no la
   suspenda sola, pero **eso no frena lo que hacés vos**: cerrar la tapa, el botón de encendido o Inicio → Suspender la
-  duermen igual. Por eso, igual: en Configuración de Windows → Sistema → Energía (o «Inicio/apagado y suspensión»),
-  **Suspender: Nunca**. En una notebook, además, que cerrar la tapa no haga nada (Panel de control → Opciones de
+  duermen igual. Por eso, igual: en Configuración de Windows, escribí **suspensión** en el buscador y abrí lo que
+  aparece: que suspenda **Nunca**. En una notebook, además, que cerrar la tapa no haga nada (Panel de control → Opciones de
   energía → Elegir el comportamiento del cierre de la tapa) y, enchufada, que la pantalla no se apague nunca: en las
   notebooks nuevas, apagar la pantalla también la duerme. En una PC de escritorio, la pantalla sí puede apagarse.
 - **Reservá la IP de la PC en el router**, así la dirección de la web no cambia:
   1. En la PC, abrí PowerShell (Inicio → escribí `powershell`) y escribí `ipconfig /all`. En el bloque de tu conexión
      (WiFi o Ethernet: el que tiene una «Puerta de enlace predeterminada»), anotá la **Dirección física** (la MAC,
-     tipo `A1-B2-C3-D4-E5-F6`), la **Dirección IPv4** y la **Puerta de enlace predeterminada**.
+     tipo `A1-B2-C3-D4-E5-F6`), la **Dirección IPv4** y la **Puerta de enlace predeterminada**. De la IPv4, sólo los
+     números: a veces termina en «(Preferido)».
   2. En el navegador, abrí la puerta de enlace que anotaste (casi siempre termina en 1) y entrá con el usuario y la
      clave de la etiqueta del router.
   3. Buscá la parte de DHCP: «Reserva de direcciones», «Address reservation», «Static lease» o «IP fija». Agregá una
@@ -71,18 +74,20 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
   ([cómo se entra y qué pasa si no está](cortes-de-luz-y-wifi.md#3-si-no-anda)).
 - **Que Windows no se quede esperando:** si la luz se corta dos veces seguidas mientras Windows arranca, aparece
   «Reparación automática» y espera a que alguien apriete Enter: el master no vuelve. Para evitarlo: Inicio → escribí
-  `powershell` → clic derecho → **Ejecutar como administrador**, pegá estas dos líneas y reiniciá una vez:
+  `powershell` → clic derecho → **Ejecutar como administrador**, pegá estas dos líneas (clic derecho o Ctrl+V) y
+  apretá Enter:
 
   ```powershell
   bcdedit /set "{current}" recoveryenabled No
   bcdedit /set "{current}" bootstatuspolicy IgnoreAllFailures
   ```
 
-  Para deshacerlo: `bcdedit /set "{current}" recoveryenabled Yes`.
+  Tiene que decir dos veces «La operación se completó correctamente». Después reiniciá una vez. Para deshacerlo:
+  `bcdedit /set "{current}" recoveryenabled Yes`.
 - **Aviso si se cae el master** (opcional): el master no puede avisar que se apagó él mismo. En
   [healthchecks.io](https://healthchecks.io) creá un check con período de 1 minuto y gracia de 5, y sumale Telegram
   (en **Integrations**). Copiá su URL (`https://hc-ping.com/…`). En PowerShell, escribí
-  `notepad $env:USERPROFILE\canopilot-master\latido.txt`, decí que sí a crearlo, pegá la URL y guardá. **Bien si:**
+  `notepad $env:USERPROFILE\canopilot-master\latido.txt`, decí que sí a crearlo, pegá la URL y guardá con **Archivo → Guardar**. **Bien si:**
   con la PC apagada 10 minutos, te llega el aviso.
 - **Comprobá:** reiniciá la PC y, sin tocar nada, la web vuelve a abrir en la misma dirección.
 

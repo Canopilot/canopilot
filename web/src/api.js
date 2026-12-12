@@ -1,13 +1,31 @@
 // Un pedido trabado no puede dejar la pantalla esperando para siempre: a los API_MS se corta y se dice qué pasó.
 let API_MS = 10000;
 
+// Tras un 401, o al cambiar la clave, no sale ningún pedido hasta entrar de nuevo: cada uno abriría el cuadro de usuario
+// y clave del navegador, y el corte de API_MS lo cerraría a los pocos segundos. Entrar es recargar la página: el cuadro
+// queda atado a la navegación y espera lo que haga falta.
+let sinSesion = false;
+function recargarParaEntrar() { location.reload(); }
+function cortarSesion() {
+  if (sinSesion) return;
+  sinSesion = true;
+  pintarSinSesion();
+}
+// Los pedidos que no pasan por api() (las fotos de la cámara) siguen la misma regla.
+async function fetchConSesion(url, opciones) {
+  if (sinSesion) throw Object.assign(new Error(L("Hay que entrar de nuevo", "You need to sign in again")), {status: 401});
+  const r = await fetch(url, opciones);
+  if (r.status === 401) cortarSesion();
+  return r;
+}
+
 async function api(path, body) {
   const stateRequest = path === "state" ? ++stateRequestSerial : 0;
   if (stateRequest) ultimoSondeoMaster = Date.now();
   const opt = body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)};
   const ctl = new AbortController(), corte = setTimeout(() => ctl.abort(), API_MS);
   try {
-    const r = await fetch("/cp/api/" + path, {...opt, signal: ctl.signal});
+    const r = await fetchConSesion("/cp/api/" + path, {...opt, signal: ctl.signal});
     const raw = await r.text();
     let j = {};
     if (raw.trim()) {

@@ -452,6 +452,10 @@ void DeviceGateway::begin_inventory(const std::string &device_id, uint32_t conne
   device->inventory_truncated = false;
   device->seen_entities.clear();
   device->entity_units.clear();
+  device->update_seen = device->update_failed = false;
+  device->update_state.clear();
+  device->update_latest.clear();
+  device->update_current.clear();
   this->settings_.erase(device_id);
   this->diagnostics_.erase(device_id);
   const std::string prefix = device_id + "|";
@@ -490,6 +494,12 @@ void DeviceGateway::on_esphome_event(const std::string &device_id, const SseEven
   if (!config_switch && !config_button && st.domain != "number" && st.domain != "select" && st.domain != "update")
     this->registry_->saw_entity(device_id, entity, st.unit);
   if (st.domain == "update" && st.device.empty() && st.name == kFirmwareUpdateName) {
+    // De INSTALLING a UPDATE AVAILABLE en el mismo stream: la instalación falló (un md5 viejo porque se republicó el sitio,
+    // por ejemplo) y el nodo sigue con la que tenía. Termina la actualización en curso.
+    if (device->update_state == "INSTALLING" && st.state == "UPDATE AVAILABLE") {
+      device->update_failed = true;
+      device->update_target.clear();
+    }
     device->update_seen = true;
     device->update_state = st.state;
     device->update_latest = st.value_text;
@@ -497,7 +507,7 @@ void DeviceGateway::on_esphome_event(const std::string &device_id, const SseEven
     // current_version llega sólo en el volcado y vacía hasta que el nodo consulta el sitio; después, «NO UPDATE» con la
     // versión del sitio dice que es la instalada.
     if (st.state == "NO UPDATE" && !st.value_text.empty()) device->update_current = st.value_text;
-    if (firmware_update_done(*device, device->update_current)) room.alerts().hold(device_id, now_ms, 0);
+    firmware_update_done(*device, device->update_current);
   }
   if (st.domain == "sensor" && st.has_value) this->registry_->saw_value(device_id, entity, st.value);
   if (entity == kCo2ValveHourEntity) {
@@ -962,10 +972,8 @@ bool firmware_update_pending(const Device &device, uint32_t now_ms) {
   return !device.update_target.empty() && ms_since(device.update_since_ms, now_ms) < kFirmwareUpdateHoldMs;
 }
 
-bool firmware_update_done(Device &device, const std::string &version) {
-  if (device.update_target.empty() || version != device.update_target) return false;
-  device.update_target.clear();
-  return true;
+void firmware_update_done(Device &device, const std::string &version) {
+  if (!version.empty() && version == device.update_target) device.update_target.clear();
 }
 
 int DeviceGateway::build_firmware_update(const std::string &device_id, HttpRequest &out, std::string &error) const {

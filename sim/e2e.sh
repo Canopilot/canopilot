@@ -303,18 +303,20 @@ check "restauración: el controlador vuelve a mandar el deshumidificador" wait_f
 check "restauración: «Listo» cierra la revisión" cerrar_revision
 
 # 4c. Actualizar el firmware de un nodo desde Equipos: el nodo ofrece la versión del sitio (entidad update), el master le
-# manda el install, el nodo se reinicia (90 s simulados sin stream, más que device_silent_min) y vuelve con la versión
-# nueva, sin aviso de señal en el medio.
+# manda el install y la primera vez falla sin reiniciarse (Equipos lo dice); al reintentar, el nodo se reinicia (90 s
+# simulados sin stream, más que device_silent_min) y vuelve con la versión nueva, sin aviso de señal en el medio.
 api settings '{"device_silent_min":1}' >/dev/null
-curl -s -m 5 -X POST "http://$H:$POTENCIA/sim/update?version=0.10.1" >/dev/null
-check "firmware: el master ve la actualización que ofrece potencia1" wait_for 10 has "$MASTER" /cp/api/devices '"update":{"installing":null,"available":"0.10.1","current":"0.10.0"}'
+curl -s -m 5 -X POST "http://$H:$POTENCIA/sim/update?version=0.10.1&fail=1" >/dev/null
+check "firmware: el master ve la actualización que ofrece potencia1" wait_for 10 has "$MASTER" /cp/api/devices '"update":{"installing":null,"available":"0.10.1","current":"0.10.0","failed":false}'
 actualizar() { LAST=$(api devices/update '{"id":"potencia1"}'); grep -q '"ok":true' <<<"$LAST"; }
 check "firmware: Actualizar manda el install" actualizar
-check "firmware: el install llega al nodo" wait_for 5 has $POTENCIA /sim/state '"installs":1'
+check "firmware: la instalación falla sin reiniciarse y Equipos lo dice enseguida" wait_for 5 has "$MASTER" /cp/api/devices '"update":{"installing":null,"available":"0.10.1","current":"0.10.0","failed":true}'
+check "firmware: el reintento manda el install" actualizar
+check "firmware: los dos install llegan al nodo" wait_for 5 has $POTENCIA /sim/state '"installs":2'
 check "firmware: Equipos dice que se está actualizando" has "$MASTER" /cp/api/devices '"installing":"0.10.1"'
 sin_aviso_potencia() { lacks "$MASTER" "/cp/api/alerts?history=0" '"key":"sin-senal:potencia1"'; }
 check "firmware: reiniciándose, potencia1 no avisa sin señal" stays 7 sin_aviso_potencia
-check "firmware: potencia1 vuelve con la versión nueva" wait_for 15 has "$MASTER" /cp/api/devices '"update":{"installing":null,"available":null,"current":"0.10.1"}'
+check "firmware: potencia1 vuelve con la versión nueva" wait_for 15 has "$MASTER" /cp/api/devices '"update":{"installing":null,"available":null,"current":"0.10.1","failed":false}'
 check "firmware: tampoco avisó al volver" sin_aviso_potencia
 api settings '{"device_silent_min":5}' >/dev/null
 

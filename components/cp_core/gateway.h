@@ -69,13 +69,13 @@ constexpr const char *kCo2ValveHourEntity = "sensor/CO2 valvula ultima hora";
 constexpr uint32_t kCo2PortFixEveryMs = 60000;
 constexpr size_t kMaxDiagnosticsPerDevice = 8;
 // Entidad update del firmware de fábrica (web_server: POST /update/Firmware/install). Desde que el master la manda, el nodo
-// tiene 5 min para volver con la versión nueva: hasta entonces Equipos dice «Actualizando…» y sus avisos callan.
+// tiene 5 min para volver con la versión nueva: hasta entonces Equipos dice «Actualizando…» y su «sin señal» calla.
 constexpr const char *kFirmwareUpdateName = "Firmware";
 constexpr uint32_t kFirmwareUpdateHoldMs = 5U * 60U * 1000U;
 // Una actualización pedida desde Equipos que todavía no volvió ni venció.
 bool firmware_update_pending(const Device &device, uint32_t now_ms);
-// El nodo dice tener version (entidad update o latido): si es la pedida, la actualización terminó. true si la cerró.
-bool firmware_update_done(Device &device, const std::string &version);
+// El nodo dice tener version (entidad update o latido): si es la pedida, la actualización terminó.
+void firmware_update_done(Device &device, const std::string &version);
 
 // Salidas genéricas: tiempos restaurables y "Salida N piso apagado" (180 aplica compresor, 0 quita el perfil).
 // Un compresor (deshumidificador, aire) no rearranca antes de 180 s: menos es error en el master y en la web.

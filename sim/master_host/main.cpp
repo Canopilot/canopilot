@@ -53,6 +53,7 @@
 #include "archivo_atomico.h"
 #include "camaras.h"
 #include "latido.h"
+#include "log_hora.h"
 
 namespace {
 
@@ -164,14 +165,14 @@ int main(int argc, char **argv) {
   // recién prendido, y la toma cuando el kernel la da por buena. Si mientras tanto la ponen desde la web, la del sistema la reemplaza al sincronizar.
   if (arg(argc, argv, "--esperar-ntp", "0") == "1" && !pc::system_clock_synced()) {
     clock.valid = false;
-    std::printf("[hora] el reloj del sistema no está sincronizado: espero a NTP antes de usarlo\n");
+    pc::log_stdout("[hora] el reloj del sistema no está sincronizado: espero a NTP antes de usarlo");
     std::fflush(stdout);
     std::thread([&clock]() {
       while (!pc::system_clock_synced())
         std::this_thread::sleep_for(std::chrono::seconds(5));
       clock.offset_s = 0;
       clock.valid = true;
-      std::printf("[hora] reloj del sistema sincronizado\n");
+      pc::log_stdout("[hora] reloj del sistema sincronizado");
       std::fflush(stdout);
     }).detach();
   }
@@ -190,7 +191,7 @@ int main(int argc, char **argv) {
         return true;
       });
       if (!ok)
-        std::printf("[sntp] no se pudo abrir UDP/123: los nodos usan su segundo servidor de hora\n");
+        pc::log_stdout("[sntp] no se pudo abrir UDP/123: los nodos usan su segundo servidor de hora");
     }).detach();
   }
 
@@ -441,7 +442,7 @@ int main(int argc, char **argv) {
             std::string body;
             const int status = pc::https_via_curl(r, body);
             if (status != 200) {  // un token o chat mal puesto no deja otro rastro; la ruta va sin el token
-              std::printf("[telegram] %s -> %d\n", cp::request_label(r).c_str(), status);
+              pc::log_stdout("[telegram] " + cp::request_label(r) + " -> " + std::to_string(status));
               std::fflush(stdout);
             }
             std::lock_guard<std::mutex> lock(mutex);

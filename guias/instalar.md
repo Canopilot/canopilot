@@ -94,7 +94,7 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
   «Installation complete!»**.
 - **Si la lista de puertos está vacía:** probá con otro cable. Si sigue vacía, falta el driver del chip USB de la
   placa (lo dice el chip al lado del USB): el de los
-  [CP210x](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers) o el de los
+  [CP210x](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers) (**CP210x Universal Windows Driver**) o el de los
   [CH340](https://www.wch-ic.com/downloads/CH341SER_EXE.html). Instalalo y tocá Conectar de nuevo.
 - **Si dice que no pudo conectar:** mantené apretado el botón **BOOT** de la placa mientras tocás Conectar, y
   soltalo cuando empieza a grabar. En el C3 SuperMini: desenchufala, volvé a enchufarla con BOOT apretado y soltalo.

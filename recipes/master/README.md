@@ -175,6 +175,8 @@ cd canopilot-master-linux-*/
 sudo ./instalar.sh --datos /mnt/usb/canopilot --tailscale
 ```
 
+Si dice que no encuentra `curl`: `sudo apt install curl`.
+
 - `--datos <carpeta>`: dónde van los datos. Sin esta opción, `/var/lib/canopilot/datos` (la microSD en una Pi). El
   pendrive tiene que montarse solo al arrancar (una línea en `/etc/fstab`; ver abajo).
 - `--tailscale`: instala Tailscale y muestra un link para entrar a tu cuenta. Después intenta `tailscale serve`, para

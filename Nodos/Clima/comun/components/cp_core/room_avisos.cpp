@@ -44,8 +44,9 @@ void Room::check_readings_(const WallTime &wall, uint32_t now_ms) {
       watch.overdue = true;
     }
     const std::string key = "sin-lectura:" + entry.first;
-    // Equipo callado o con avisos pausados: sus sensores no sacan «sin lectura».
-    const bool quiet = this->alerts_.device_silent(watch.source.device, now_ms) || this->alerts_.paused(watch.source.device);
+    // Equipo callado, con avisos pausados o actualizándose: sus sensores no sacan «sin lectura».
+    const bool quiet = this->alerts_.device_silent(watch.source.device, now_ms) || this->alerts_.paused(watch.source.device) ||
+                       this->alerts_.updating(watch.source.device);
     if (!watch.overdue || quiet) {
       this->alerts_.clear(key, now_ms);
       continue;

@@ -65,7 +65,7 @@ ConfigurationCatalog configuration_catalog(const DeviceRegistry &devices, const 
     for (const auto &l : d.links) {
       bool climate = false;
       if (gateway.output_link(d, l, climate)) {
-        if (!link_available(d, l)) continue;
+        if (!link_present(d, l)) continue;
         out.outputs.insert(l.key);
         if (!l.role.empty()) out.role_outputs[l.role].insert(l.key);
         if (l.role == "otro" && !l.label.empty()) out.output_groups[l.label].push_back(l.key);

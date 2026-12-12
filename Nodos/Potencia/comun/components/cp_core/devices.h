@@ -168,6 +168,11 @@ struct Device {
 };
 
 // Una ausencia sólo se confirma con un catálogo completo. No la uso es explícito y no migra enlaces viejos.
+// link_present: el link sigue en la sala. Un inventario que se vuelve a juntar tras reconectar, o que quedó trunco,
+// no saca nada por sí: con eso no se infiere ausencia, y decide el último inventario completo (lo que ese dio por ausente
+// sigue ausente). Arma roles, catálogo y fuentes de la sala.
+// link_available: además se puede prender ya; mientras ese inventario no cierra, no.
+bool link_present(const Device &device, const EntityLink &link);
 bool link_available(const Device &device, const EntityLink &link);
 bool link_reported(const Device &device, const EntityLink &link);
 

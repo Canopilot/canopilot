@@ -150,6 +150,16 @@ const Device *Master::aire_equipment_(std::string &output, bool allow_unseen, Ai
   return best;
 }
 
+// El aire del módulo no es de ningún ambiente: siempre prendido, el master sólo mueve la consigna, y la sala no lo
+// apaga por «sin dueño». Se fija antes del despacho de la sala (también en el primer tick) y se reconoce por su salida:
+// mientras el nodo Aire reinventaría todavía no volvió su number/Consigna, y sin él la sala le mandaba OFF y step_aire_
+// el ON en el mismo tick.
+void Master::refresh_aire_modulo_() {
+  std::string output;
+  this->aire_equipment_(output, true);
+  this->room_.set_aire_modulo(output);
+}
+
 // Hay una salida con rol aire en un equipo confirmado, aunque no haya contestado todavía.
 bool Master::aire_role_linked_() const { return !this->aire_role_keys_().empty(); }
 
@@ -331,8 +341,7 @@ void Master::step_aire_(const WallTime &wall, uint32_t now_ms) {
     const AireEquipment &eq = this->settings_.aire.equipment;
     this->gateway_.set_irhvac_vendor(device->id, eq.device == device->id ? eq.protocol : "");
   }
-  // El aire del módulo no es de ningún ambiente: siempre prendido, el master sólo mueve la consigna.
-  this->room_.set_aire_modulo(this->aire_output_);
+  // El aire del módulo (no es de ningún ambiente) lo fija tick() antes del despacho: refresh_aire_modulo_().
   if (device) {
     this->aire_device_ = device->id;
     this->aire_in_.outlet_c = this->aire_outlet_(*device, now_ms);

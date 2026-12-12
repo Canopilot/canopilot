@@ -240,6 +240,7 @@ class Master {
   const Device *aire_equipment_(std::string &output, bool allow_unseen = false, AireVia *via = nullptr) const;
   bool aire_role_linked_() const;
   std::vector<std::string> aire_role_keys_() const;  // salidas con rol aire en equipos confirmados que lo admiten
+  void refresh_aire_modulo_();  // la salida del aire que la sala no apaga por «sin dueño», antes de su despacho
   void apply_aire_forced_off_(uint32_t now_ms);
   bool set_aire_forced_off_(bool forced_off, uint32_t now_ms);
   std::optional<ApiResponse> validate_aire_fixed_(JsonObjectConst req, const AireSetpointConfig &next);

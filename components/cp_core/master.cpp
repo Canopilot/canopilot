@@ -1904,6 +1904,7 @@ void Master::tick(const WallTime &wall_in, uint32_t now_ms) {
   this->room_.set_light_advance(advance.has_seconds, advance.seconds);
   this->room_.set_light_ramp_s(rampa_luces_s(this->gateway_, this->room_.config()));
   this->apply_aire_forced_off_(now_ms);
+  this->refresh_aire_modulo_();
   this->step_band_counts_(wall, now_ms);
   // Actualizaciones de firmware: la vencida se olvida (así la vuelta de millis no la revive) y las vigentes callan el
   // «sin señal» de su nodo y el «sin lectura» de sus sensores.

@@ -199,3 +199,82 @@ TEST_CASE("vigia: inventario trunco con inventario previo completo decide el úl
   for (const auto &o : s.tick(4)) CHECK(!(o.output == "pot/s12" && o.on));
   s.ausente_sigue_ausente("trunco (tick)");
 }
+
+// V12: el aire del módulo con «Apagar si queda prendida sin dueño». La sala despachaba antes de que step_aire_ fijara
+// aire_modulo_, y step_aire_ lo vaciaba mientras el nodo Aire no tenía number/Consigna (begin_inventory borra sus
+// ajustes al reconectar; el volcado de ESPHome trae el switch antes que el number). Resultado: OFF «sin dueño» y ON
+// «consigna del aire» en el mismo tick, en el primer tick del master y en el primero tras cada reconexión del nodo.
+namespace {
+
+struct SalaAire {
+  Master m{nullptr, nullptr, nullptr};
+  uint32_t ms = 1000;
+  explicit SalaAire(bool apagar_sin_dueno) {
+    m.begin();
+    m.on_discovered(DriverKind::ESPHOME, "192.168.1.40", "aire", true, 0);
+    CHECK_EQ(m.api("POST", "/cp/api/devices/confirm", "",
+                   std::string(R"({"id":"aire","kind":"aire","links":[)"
+                               R"({"entity":"switch/Aire","key":"aire/aire","role":"aire","apagar_sin_dueno":)") +
+                       (apagar_sin_dueno ? "true" : "false") + "}]}",
+                   at(12, 0), 0).status, 200);
+  }
+  void estado(const std::string &json, uint32_t conexion) {
+    m.on_esphome_event("aire", SseEvent{"state", json, ""}, at(12, 0), ms, conexion);
+  }
+  void aire_on(uint32_t conexion) { estado(R"({"id":"switch/Aire","name":"Aire","state":"ON","value":true})", conexion); }
+  void consigna(uint32_t conexion) {
+    estado(R"({"id":"number/Consigna","name":"Consigna","state":"25 °C","value":25,"min_value":"17","max_value":"30",)"
+           R"("step":"1","mode":1,"uom":"°C"})", conexion);
+  }
+  void ping(uint32_t conexion) { m.on_esphome_event("aire", SseEvent{"ping", "{}", ""}, at(12, 0), ms, conexion); }
+  std::vector<Orden> tick() {
+    m.tick(at(12, 0), ms);
+    std::vector<Orden> ordenes;
+    for (const auto &r : m.take_outbox())
+      if (r.device == "aire" && r.purpose == HttpRequest::Purpose::COMMAND)
+        ordenes.push_back({r.output, r.command.on, r.command.cause});
+    return ordenes;
+  }
+};
+
+}  // namespace
+
+TEST_CASE("vigia V12: el aire del módulo no recibe un OFF «sin dueño» al arrancar el master ni al reconectar su nodo") {
+  for (const bool apagar_sin_dueno : {true, false}) {
+    fprintf(stderr, "  apagar_sin_dueno=%s\n", apagar_sin_dueno ? "true" : "false");
+    SalaAire s(apagar_sin_dueno);
+    s.aire_on(1);
+    s.consigna(1);
+    s.ms += 2500;
+    s.ping(1);
+    for (int i = 0; i < 5; i++) {
+      s.ms += 1000;
+      s.aire_on(1);
+      for (const auto &o : s.tick()) {
+        fprintf(stderr, "  arranque: %s %s «%s»\n", o.output.c_str(), o.on ? "on" : "off", o.cause.c_str());
+        CHECK(o.on);
+      }
+    }
+    CHECK_EQ(s.m.room().aire_modulo(), std::string("aire/aire"));
+    // Se reabre el stream (conexión 2): llega el switch, todavía no el number.
+    s.ms += 1000;
+    s.aire_on(2);
+    s.ms += 500;
+    for (const auto &o : s.tick()) {
+      fprintf(stderr, "  durante: %s %s «%s»\n", o.output.c_str(), o.on ? "on" : "off", o.cause.c_str());
+      CHECK(o.on);
+    }
+    CHECK_EQ(s.m.room().aire_modulo(), std::string("aire/aire"));
+    // Vuelve la consigna y el ping cierra el inventario: todo sigue.
+    s.ms += 500;
+    s.consigna(2);
+    s.ms += 1500;
+    s.ping(2);
+    s.ms += 500;
+    for (const auto &o : s.tick()) {
+      fprintf(stderr, "  después: %s %s «%s»\n", o.output.c_str(), o.on ? "on" : "off", o.cause.c_str());
+      CHECK(o.on);
+    }
+    CHECK_EQ(s.m.room().aire_modulo(), std::string("aire/aire"));
+  }
+}

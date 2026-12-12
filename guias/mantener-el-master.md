@@ -43,8 +43,10 @@ En la PC y la Pi conserva la config y los datos. Se actualiza el master; los nod
    ([Instalar Canopilot §2](instalar.md#2-instalá-el-master-en-la-pc)), el `.tar.gz` para la Pi
    ([README del master](../recipes/master/README.md#sin-esp32-el-master-en-linux-raspberry-pi)).
 3. **Instalalo encima:**
-   - PC: extraé el zip y doble clic en el **instalar** que dice «Script de comandos de Windows». Con la misma cuenta de
-     Windows de la primera vez y sin mover la carpeta. Por lo general no pide permisos.
+   - PC: extraé el zip, entrá a la carpeta que hay adentro y doble clic en el **instalar** que en la columna **Tipo**
+     dice «Script de comandos de Windows». Con la misma cuenta de Windows de la primera vez y sin mover la carpeta. Por
+     lo general no pide permisos. El puerto queda el de antes, y al final dice que tu configuración y tu clave quedaron
+     como estaban.
    - Pi: en la carpeta nueva, `sudo ./instalar.sh`. `--datos` y `--puerto` quedan como estaban si no los repetís.
    - ESP32-S3: bajá un respaldo y volvé a grabarlo con ESPHome ([Cómo flashear](../recipes/master/README.md#cómo-flashear));
      desde la segunda vez va por la red.
@@ -53,8 +55,8 @@ En la PC y la Pi conserva la config y los datos. Se actualiza el master; los nod
 
 **Los nodos** siguen andando con el firmware que tienen y siguen dados de alta. Un nodo grabado desde
 [canopilot.com](https://canopilot.com) mira cada 12 h si el sitio tiene otra versión (necesita salida a internet); si
-la hay, en **Más → Equipos**
-aparece **Actualizar a** y la versión. Tocalo: el nodo baja esa versión, firmada por el proyecto, se reinicia y vuelve en
+la hay, en **Más → Equipos** (en la compu, el menú está a la izquierda) la tarjeta del nodo muestra **Actualizar a**
+y la versión, en la tarjeta misma: no está en su **Más**. Tocalo: el nodo baja esa versión, firmada por el proyecto, se reinicia y vuelve en
 un minuto o dos. Nunca se actualiza solo. Antes de grabar cierra el CO₂, la bomba y las zonas, y la Potencia apaga
 las lámparas hasta que el master las vuelve a pedir ([Qué no hace Canopilot](que-no-hace.md)): conviene
 actualizarla con las luces apagadas.
@@ -104,8 +106,7 @@ que venían haciendo ([¿Qué pasa si se corta la luz o la WiFi?](cortes-de-luz-
   ```
 
   Quita la tarea, para el programa y saca sus reglas del firewall. Queda la carpeta `canopilot-master` en tu carpeta de
-  usuario, con la config y los datos: borrala sólo si ya bajaste el respaldo y no querés los gráficos. Estos pasos salen
-  del instalador y todavía no se probaron de punta a punta.
+  usuario, con la config y los datos: borrala sólo si ya bajaste el respaldo y no querés los gráficos.
 - **Raspberry Pi o Linux:** los comandos de
   [instalarlo](../recipes/master/README.md#sin-esp32-el-master-en-linux-raspberry-pi), con
   `sudo ./instalar.sh --desinstalar` en la última línea. Saca el servicio y el
@@ -174,8 +175,8 @@ eso no sigue. Dos salidas:
   instalar.cmd -Puerto 8081
   ```
 
-  La web queda en `http://<ip-de-la-pc>:8081/cp/`. Al actualizar, repetí el mismo `-Puerto`. En la Pi es
-  `--puerto 8081`, y al actualizar se conserva.
+  La web queda en `http://<ip-de-la-pc>:8081/cp/`, y al actualizar se conserva: no hace falta repetir `-Puerto`. En
+  la Pi es `--puerto 8081`, y también se conserva.
 
 ## Qué no sirve como master
 

@@ -79,9 +79,10 @@ No hace falta instalar nada antes. En la PC que va a quedar prendida:
 
 1. Bajá [canopilot-master-pc.zip](https://github.com/canopilot/canopilot/releases/latest/download/canopilot-master-pc.zip),
    la última versión. Queda en **Descargas**.
-2. Clic derecho sobre el zip → **Extraer todo** → **Extraer**. Se abre la carpeta.
-3. Doble clic en **instalar**. Hay dos con ese nombre: el que va dice «Script de comandos de Windows» si pasás el
-   mouse por arriba.
+2. Clic derecho sobre el zip → **Extraer todo** → **Extraer**. Si Windows dice que hace un examen de seguridad,
+   esperá unos segundos: es normal. Se abre una carpeta con otra carpeta adentro: entrá.
+3. Doble clic en **instalar**. Hay dos con ese nombre: el que va dice «Script de comandos de Windows» en la columna
+   **Tipo**.
 4. Si Windows avisa «Editor desconocido», tocá **Ejecutar**.
 5. Pide permiso de administrador dos veces: tocá **Sí** las dos. Si el segundo no aparece, está titilando un escudo en
    la barra de tareas: tocalo.

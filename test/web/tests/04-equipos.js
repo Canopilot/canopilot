@@ -1002,11 +1002,11 @@
       assert($("[data-actualizacion]", subiendo).textContent === "Actualizando…" && /^Actualizando…/.test($(".resumen-equipo", subiendo).textContent), "subiendo: " + $(".resumen-equipo", subiendo).textContent);
       assert($(".marca-problema", subiendo).hidden && !$("[data-corregir]", subiendo), "subiendo quedó marcado como que no responde");
       assert(!$(".marca-problema", tarjetaDe("muda")).hidden, "muda no quedó marcada");
-      // Cancelar no manda nada; Actualizar sí, con el aviso del reinicio y de los relés.
+      // Cancelar no manda nada; Actualizar sí, con el aviso del reinicio y de las salidas.
       tarjetaDe("vieja").open = true;
       await clic(boton("vieja"));
       let panel = $("[data-confirmar]", tarjetaDe("vieja"));
-      assert(panel && panel.textContent.includes("El nodo se reinicia. Una Potencia WROOM suelta los relés unos segundos."), "confirmación: " + panel?.textContent);
+      assert(panel && panel.textContent.includes("El nodo se reinicia. Apaga sus salidas mientras tanto."), "confirmación: " + panel?.textContent);
       await clic($$("button", panel).find((b) => b.textContent === "Cancelar"));
       assert(!$("[data-confirmar]", tarjetaDe("vieja")) && pedidos.length === 0, "Cancelar mandó la orden");
       await clic(boton("vieja"));
@@ -1016,6 +1016,49 @@
       await until(() => pedidos.length === 1, "el pedido de devices/update");
       assert(pedidos[0].id === "vieja", "el pedido no nombró el equipo: " + JSON.stringify(pedidos[0]));
       await until(() => $("[data-actualizacion]", tarjetaDe("vieja"))?.textContent === "Actualizando…" && !boton("vieja"), "Actualizando… en la tarjeta");
+    } finally {
+      window.fetch = f0;
+    }
+  });
+
+  await test("equipos: una actualización que falló lo dice y deja el botón; la confirmación dice qué corta cada tipo de nodo", async () => {
+    const f0 = window.fetch, estado = await get("state"), cuarto = await get("room");
+    const base = {driver: "esphome", host: "192.168.1.81", port: 80, status: "confirmed", user: "", auth: false,
+      seen: [], links: [], settings: [], last_seen_age_s: 2, cp_node: true, silent: false};
+    const fw = (tipo) => ({project: "canopilot." + tipo, version: "0.10.0", esphome: "2026.8.2", built: 1792000000});
+    const up = (failed = false) => ({available: "0.11.0", installing: null, current: "0.10.0", failed});
+    const respuesta = (data) => new Response(JSON.stringify(data), {status: 200, headers: {"Content-Type": "application/json"}});
+    const devices = [{...base, id: "fallo", kind: "potencia", firmware: fw("potencia"), update: up(true)},
+      {...base, id: "riego", kind: "riego", firmware: fw("riego"), update: up()},
+      {...base, id: "clima", kind: "clima", firmware: fw("clima"), update: up()}];
+    window.fetch = async (u, o = {}) => {
+      const path = new URL(String(u), location.origin).pathname;
+      if (path === "/cp/api/devices" && !o.method) return respuesta({devices});
+      if (path === "/cp/api/room" && !o.method) return respuesta(cuarto);
+      if (path === "/cp/api/state" && !o.method) return respuesta(estado);
+      return f0(u, o);
+    };
+    try {
+      await abrir("dispositivos");
+      const tarjetaDe = (id) => $(`details[data-device-id="${id}"]`);
+      const fila = (id) => $("[data-actualizacion]", tarjetaDe(id));
+      assert($("[data-actualizacion-fallo]", fila("fallo"))?.textContent === "No se pudo actualizar. Probá de nuevo." &&
+        $("[data-actualizar-firmware]", fila("fallo"))?.textContent === "Actualizar a 0.11.0", "fallo: " + fila("fallo").textContent);
+      assert(!$("[data-actualizacion-fallo]", fila("riego")), "riego dice que falló");
+      const confirmacion = async (id) => {
+        tarjetaDe(id).open = true;
+        await clic($("[data-actualizar-firmware]", fila(id)));
+        const panel = $("[data-confirmar]", tarjetaDe(id));
+        const texto = panel?.textContent || "";
+        await clic($$("button", panel).find((b) => b.textContent === "Cancelar"));
+        return texto;
+      };
+      for (const [id, aviso] of [["fallo", "El nodo se reinicia. Apaga sus salidas mientras tanto."],
+        ["riego", "El nodo se reinicia. Corta la bomba y las zonas mientras tanto."], ["clima", "El nodo se reinicia."]]) {
+        const texto = await confirmacion(id);
+        assert(texto.startsWith(aviso) && !texto.includes("WROOM") && (id !== "clima" || !texto.includes("mientras tanto")),
+          id + ": " + texto);
+      }
     } finally {
       window.fetch = f0;
     }

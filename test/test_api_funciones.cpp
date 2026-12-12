@@ -331,6 +331,49 @@ TEST_CASE("equipo nuevo muestra RSSI pero no publica sensores a la sala") {
   float v = 0; CHECK(!p.m.room().signals().get("nuevo/rssi", p.ms, v));
 }
 
+TEST_CASE("Salida del aire y Prendido se enganchan solos y llegan al CSV como el RSSI") {
+  Banco p; p.output();
+  const auto count = p.m.registry().find("p")->links.size();
+  p.m.on_esphome_event("p", SseEvent{"state", R"({"id":"sensor/Salida del aire","value":24.5})", ""}, p.wall, p.ms);
+  p.m.on_esphome_event("p", SseEvent{"state", R"({"id":"sensor/Prendido","value":120})", ""}, p.wall, p.ms);
+  float v = 0;
+  CHECK(p.m.room().signals().get("p/salida_aire", p.ms, v)); CHECK_NEAR(v, 24.5, .01);
+  CHECK(p.m.room().signals().get("p/uptime", p.ms, v)); CHECK_NEAR(v, 120, .01);
+  CHECK_EQ(p.m.registry().find("p")->links.size(), count + 2);
+  p.m.on_esphome_event("p", SseEvent{"state", R"({"id":"sensor/Salida del aire","value":25})", ""}, p.wall, p.ms);
+  p.m.on_esphome_event("p", SseEvent{"state", R"({"id":"sensor/Prendido","value":180})", ""}, p.wall, p.ms);
+  CHECK_EQ(p.m.registry().find("p")->links.size(), count + 2);  // no se repite el enlace
+  p.tick(61000);
+  bool salida = false, uptime = false;
+  for (const auto &r : p.log.records) {
+    if (r.kind == LogKind::SENSOR && r.id == "p/salida_aire") salida = true;
+    if (r.kind == LogKind::SENSOR && r.id == "p/uptime") uptime = true;
+  }
+  CHECK(salida);
+  CHECK(uptime);
+  CHECK(p.m.take_outbox().empty());  // registrar no manda nada a los nodos
+}
+
+TEST_CASE("Salida del aire: sin sonda o con el valor de arranque no se engancha; equipo nuevo no publica") {
+  Banco p; p.output();
+  const auto count = p.m.registry().find("p")->links.size();
+  float v = 0;
+  p.m.on_esphome_event("p", SseEvent{"state", R"({"id":"sensor/Salida del aire","state":"NA","value":null})", ""}, p.wall, p.ms);
+  p.m.on_esphome_event("p", SseEvent{"state", R"({"id":"sensor/Salida del aire","value":85})", ""}, p.wall, p.ms);
+  p.m.on_esphome_event("p", SseEvent{"state", R"({"id":"sensor/Salida del aire","value":-127})", ""}, p.wall, p.ms);
+  CHECK_EQ(p.m.registry().find("p")->links.size(), count);
+  CHECK(!p.m.room().signals().get("p/salida_aire", p.ms, v));
+  p.m.on_esphome_event("p", SseEvent{"state", R"({"id":"sensor/Salida del aire","value":24.5})", ""}, p.wall, p.ms);
+  CHECK(p.m.room().signals().get("p/salida_aire", p.ms, v)); CHECK_NEAR(v, 24.5, .01);
+  p.m.on_esphome_event("p", SseEvent{"state", R"({"id":"sensor/Salida del aire","value":85})", ""}, p.wall, p.ms);
+  CHECK(!p.m.room().signals().get("p/salida_aire", p.ms, v));  // el 85 de arranque queda como sin dato
+  p.m.on_discovered(DriverKind::ESPHOME, "127.0.0.2", "nuevo", false, p.ms);
+  p.m.on_esphome_event("nuevo", SseEvent{"state", R"({"id":"sensor/Salida del aire","value":20})", ""}, p.wall, p.ms);
+  p.m.on_esphome_event("nuevo", SseEvent{"state", R"({"id":"sensor/Prendido","value":60})", ""}, p.wall, p.ms);
+  CHECK(!p.m.room().signals().get("nuevo/salida_aire", p.ms, v));
+  CHECK(!p.m.room().signals().get("nuevo/uptime", p.ms, v));
+}
+
 TEST_CASE("respaldo completo ida y vuelta, reinicio y edicion posterior persistida") {
   Banco source; source.output(); source.wall.day = days_from_civil(2026, 9, 29);
   CHECK_EQ(source.post("phases/activate", R"({"name":"flora","started_on":"2026-09-01"})").status, 200);

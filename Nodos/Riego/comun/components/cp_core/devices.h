@@ -26,6 +26,14 @@ constexpr size_t kMaxRestartsKept = 20;
 constexpr float kRestartSlackS = 120.0f;
 // Si el motivo no llega en este tiempo, el reinicio entra al historial «sin motivo».
 constexpr uint32_t kRestartReasonWaitMs = 60000;
+// Salida del aire (DS18B20 de la rejilla): fuera de este rango, o con los 85 °C que da al encender sin haber medido,
+// la lectura no vale. Las usan el control del Aire y el CSV.
+constexpr float kOutletMinC = -55.0f;
+constexpr float kOutletMaxC = 125.0f;
+constexpr float kOutletPowerOnC = 85.0f;
+inline bool outlet_reading_valid(float c) {
+  return std::isfinite(c) && c >= kOutletMinC && c <= kOutletMaxC && c != kOutletPowerOnC;
+}
 
 enum class DriverKind : uint8_t { ESPHOME, SHELLY, TASMOTA, ZIGBEE2MQTT };
 enum class DeviceStatus : uint8_t { NEW, CONFIRMED };

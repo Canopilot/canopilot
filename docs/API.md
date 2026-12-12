@@ -596,6 +596,10 @@ publican señales de la sala. El link automático se persiste; valores y último
 `GET /state`, `/data?key=clima1%2Frssi` y CSV reciben la señal como los otros sensores.
 Sin parámetros ni errores nuevos.
 
+`Prendido` y `sensor/Salida del aire` (el Aire con sonda) se enlazan solos igual, a `<id>/uptime` y `<id>/salida_aire`, y
+llegan al CSV y al gráfico. La Salida del aire se enlaza con la primera lectura válida; los 85 °C de arranque y lo
+que cae fuera de -55..125 °C entran como sin dato.
+
 ### Reinicios de un nodo
 
 El paquete común de los nodos (`recipes/packages/cp-node-base.yaml`) publica `Prendido` (uptime en segundos, cada

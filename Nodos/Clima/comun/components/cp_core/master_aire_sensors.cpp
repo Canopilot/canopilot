@@ -15,9 +15,6 @@ constexpr float kCanopyOutlierC = 3.0f;
 // ronda el corte prende y apaga el aviso cada pocos segundos.
 constexpr float kCanopyOutlierClearC = 2.5f;
 constexpr const char *kCanopyOutlierAlert = "aire:canopy_atipico";
-constexpr float kOutletMinC = -55.0f;
-constexpr float kOutletMaxC = 125.0f;
-constexpr float kOutletPowerOnC = 85.0f;
 }  // namespace
 
 float Master::aire_canopy_(uint32_t now_ms) {
@@ -93,7 +90,7 @@ float Master::aire_canopy_(uint32_t now_ms) {
 
 float Master::aire_outlet_(const Device &device, uint32_t now_ms) const {
   const float value = device.aire_outlet_c;
-  if (!std::isfinite(value) || value < kOutletMinC || value > kOutletMaxC || value == kOutletPowerOnC ||
+  if (!outlet_reading_valid(value) ||
       ms_since(device.aire_outlet_ms, now_ms) > this->settings_.signal_max_age_s * 1000U)
     return NAN;
   return value;

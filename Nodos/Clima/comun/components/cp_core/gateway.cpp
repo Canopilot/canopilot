@@ -530,9 +530,22 @@ void DeviceGateway::on_esphome_event(const std::string &device_id, const SseEven
       }
     }
   }
+  // Lo que también va al CSV como sensor, igual que el RSSI: un equipo confirmado lo enlaza solo a <id>/<sufijo>.
+  const auto link_to_csv = [&](const char *suffix) {
+    if (device->status != DeviceStatus::CONFIRMED || this->registry_->link_for_entity(*device, entity) != nullptr) return;
+    const std::string key = device->id + "/" + suffix;
+    bool available = valid_device_key(key);
+    for (const auto &d : this->registry_->devices())
+      for (const auto &l : d.links) available = available && l.key != key;
+    if (available) {
+      device->links.push_back(EntityLink{entity, key, ""});
+      room.watch_sensor(key, SensorSource{device->id, entity, st.name}, now_ms);
+    }
+  };
   // Reinicios: el uptime (Prendido) vuelve para atrás respecto de lo esperado. El motivo llega aparte (text_sensor).
   if (st.domain == "sensor" && (st.name == "Prendido" || st.name == "Uptime") && st.has_value &&
       std::isfinite(st.value) && st.value >= 0.0f) {
+    link_to_csv("uptime");
     if (std::isfinite(device->uptime_s)) {
       const float expected = device->uptime_s + static_cast<float>(ms_since(device->uptime_ms, now_ms)) / 1000.0f;
       if (st.value < expected - kRestartSlackS) {
@@ -558,6 +571,8 @@ void DeviceGateway::on_esphome_event(const std::string &device_id, const SseEven
   if (entity == "sensor/Salida del aire") {
     device->aire_outlet_c = st.has_value ? st.value : NAN;
     device->aire_outlet_ms = now_ms;
+    // Sin sonda el sensor queda sin dato: sólo la primera lectura válida lo enlaza (no hay «sin lectura» de algo que nunca hubo).
+    if (st.has_value && outlet_reading_valid(st.value)) link_to_csv("salida_aire");
   }
   if (st.domain == "text_sensor" && st.name == "Motivo reinicio" && !st.state.empty()) {
     device->reset_reason = st.state;
@@ -682,7 +697,9 @@ void DeviceGateway::on_esphome_event(const std::string &device_id, const SseEven
       room.on_sensor_unknown(link->key, now_ms);
     }
   } else if (st.domain == "sensor") {
-    room.on_sensor(link->key, wifi ? device->rssi_dbm : (st.has_value ? st.value : NAN), now_ms, wall);
+    float value = wifi ? device->rssi_dbm : (st.has_value ? st.value : NAN);
+    if (entity == "sensor/Salida del aire" && !outlet_reading_valid(value)) value = NAN;  // los 85 °C de arranque no se miden
+    room.on_sensor(link->key, value, now_ms, wall);
   }
 }
 

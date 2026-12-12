@@ -604,6 +604,10 @@ not publish room signals. The automatic link is persisted; values and last conta
 `GET /state`, `/data?key=clima1%2Frssi` and the CSV receive the signal like the other sensors.
 No new parameters or errors.
 
+`Prendido` (uptime) and `sensor/Salida del aire` (the Air node with its probe) link themselves the same way, to
+`<id>/uptime` and `<id>/salida_aire`, and reach the CSV and the chart. The outlet links on its first valid reading;
+the 85 °C power-on value and anything outside -55..125 °C count as no data.
+
 ### Node restarts
 
 The nodes' common package (`recipes/packages/cp-node-base.yaml`) publishes `Prendido` (uptime in seconds, every

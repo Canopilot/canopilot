@@ -7,9 +7,9 @@
 Firmware sobre ESPHome **2026.8.2**, `esp32dev`, ESP-IDF. Las evidencias locales están en `.build/clima/` y no incluyen prueba física.
 
 ```powershell
-& '.\Nodos\Clima\clima.ps1' validar
-& '.\Nodos\Clima\clima.ps1' compilar
-& '.\Nodos\Clima\tests\probar.ps1'
+powershell -NoProfile -ExecutionPolicy Bypass -File Nodos\Clima\clima.ps1 validar
+powershell -NoProfile -ExecutionPolicy Bypass -File Nodos\Clima\clima.ps1 compilar
+powershell -NoProfile -ExecutionPolicy Bypass -File Nodos\Clima\tests\probar.ps1
 ```
 
 El último comando requiere g++ (MinGW) en el PATH o pasar `-Cxx` con otra ruta. Espera `CLIMA_PROBE passed=48 failed=0`, `CO2_PROBE passed=30 failed=0`, `CO2_CALIB passed=41 failed=0`, `CO2_ALARM passed=4 failed=0` y `CLIMA_CODEGEN passed=13 failed=0`.

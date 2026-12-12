@@ -41,10 +41,18 @@ antes (Espressif).
 
 ## `secrets.yaml` y puerto
 
-Para grabar con ESPHome hacen falta dos cosas:
+Con ESPHome instalado ([Instalar › Sin navegador](../guias/instalar.md#sin-navegador-grabar-con-esphome)), para
+grabar hacen falta dos cosas:
 
-1. **`recipes/secrets.yaml`, una sola vez:** copiá `recipes/secrets.example.yaml` con ese nombre y completá la WiFi de
-   2,4 GHz, las dos claves (8 caracteres o más) y la IP del master. Con un valor de ejemplo, `flash.ps1` no graba.
+1. **`recipes/secrets.yaml`, una sola vez:** en PowerShell, en la carpeta del repo:
+
+   ```powershell
+   copy recipes\secrets.example.yaml recipes\secrets.yaml
+   notepad recipes\secrets.yaml
+   ```
+
+   Completá la WiFi de 2,4 GHz, las dos claves (8 caracteres o más) y la IP del master, y guardá. Con un valor de
+   ejemplo, `flash.ps1` no graba.
 2. **El puerto de la placa:** en PowerShell, con la placa desenchufada, escribí
    `[System.IO.Ports.SerialPort]::GetPortNames()`; enchufala y escribilo de nuevo: el que aparece de más es el de la
    placa. También se ve en el Administrador de dispositivos, en **Puertos (COM y LPT)**.
@@ -52,7 +60,7 @@ Para grabar con ESPHome hacen falta dos cosas:
 ## Práctica: grabar un nodo y leer su IP
 
 **Necesitás:** un nodo sin cables de carga, un cable USB de datos ([Herramientas](../guias/herramientas.md)), la PC con
-el repo y `recipes/secrets.yaml` completo (arriba).
+ESPHome instalado y `recipes/secrets.yaml` completo (arriba).
 
 **Hacés:**
 

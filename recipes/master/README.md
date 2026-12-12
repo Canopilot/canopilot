@@ -40,17 +40,19 @@ Sin SD, borrá el bloque `sd:` de `cp_master` en la receta.
 
 ## Cómo flashear
 
-1. Instalá ESPHome 2026.8.2 (`pip install esphome==2026.8.2`).
+1. Instalá Python, el código y ESPHome 2026.8.2 como en
+   [Instalar › Sin navegador](../../guias/instalar.md#sin-navegador-grabar-con-esphome), pasos 1 a 3.
 2. Copiá `recipes/secrets.example.yaml` como `recipes/secrets.yaml`. Poné tu red WiFi y cambiá
    `fallback_password`: es la clave de la red de rescate del master (mínimo 8 caracteres).
-3. Conectá el S3 por USB y corré:
+3. Conectá el S3 por USB y corré en PowerShell, en la carpeta del repo:
 
-   ```bash
-   esphome run recipes/master.yaml
+   ```powershell
+   $env:ESPHOME_ESP_IDF_PREFIX = 'C:\ESPHome\idf'
+   .venv\Scripts\esphome run recipes\master.yaml
    ```
 
-   En Windows, si falla con "Missing ESP-IDF tools" o rutas largas, fijá antes
-   `ESPHOME_ESP_IDF_PREFIX=C:\ESPHome\idf` (trampa T18 de `docs/ARQUITECTURA.md`).
+   La primera línea es obligatoria en Windows: sin ella, las herramientas del ESP32 van a una ruta demasiado larga y
+   la compilación falla (trampa T18 de `docs/ARQUITECTURA.md`).
 4. La receta trae OTA: después de la primera carga por USB, las actualizaciones van por red.
 
 ## Cómo dejarlo andando
@@ -75,8 +77,8 @@ la misma lógica y la misma web.
 
 No hace falta instalar nada antes. En la PC que va a quedar prendida:
 
-1. Bajá `canopilot-master-pc-<versión>.zip` de la [última versión](https://github.com/canopilot/canopilot/releases/latest):
-   está abajo de todo, en **Assets**. Queda en **Descargas**.
+1. Bajá [canopilot-master-pc.zip](https://github.com/canopilot/canopilot/releases/latest/download/canopilot-master-pc.zip),
+   la última versión. Queda en **Descargas**.
 2. Clic derecho sobre el zip → **Extraer todo** → **Extraer**. Se abre la carpeta.
 3. Doble clic en **instalar**. Hay dos con ese nombre: el que va dice «Script de comandos de Windows» si pasás el
    mouse por arriba.
@@ -162,14 +164,18 @@ No sirve una Pi 1, 2 o Zero (la primera), ni un sistema de 32 bits: el instalado
 puede dañar con un corte de luz; si se daña, el master no vuelve a arrancar. Con los datos en la microSD funciona igual,
 pero la web lo avisa siempre. Mejor todavía: que la Pi arranque de un disco USB (Pi 4 y 5).
 
-Instalar o actualizar (conserva la config y los datos; al actualizar, repetí las mismas opciones de abajo): bajá
-`canopilot-master-linux-<versión>.tar.gz` de la última versión, en **Releases** del repo, y en la Pi:
+Instalar o actualizar, en la Pi, con la última versión (conserva la config y los datos; al actualizar, `--datos` y
+`--puerto` quedan como estaban si no los repetís):
 
 ```
-tar xzf canopilot-master-linux-<versión>.tar.gz
-cd canopilot-master-linux-<versión>
+cd "$(mktemp -d)"    # una carpeta vacía: así el cd de abajo encuentra una sola
+curl -LO https://github.com/canopilot/canopilot/releases/latest/download/canopilot-master-linux.tar.gz
+tar xzf canopilot-master-linux.tar.gz
+cd canopilot-master-linux-*/
 sudo ./instalar.sh --datos /mnt/usb/canopilot --tailscale
 ```
+
+Si dice que no encuentra `curl`: `sudo apt install curl`.
 
 - `--datos <carpeta>`: dónde van los datos. Sin esta opción, `/var/lib/canopilot/datos` (la microSD en una Pi). El
   pendrive tiene que montarse solo al arrancar (una línea en `/etc/fstab`; ver abajo).
@@ -192,7 +198,8 @@ Cómo queda:
   hasta que la sincroniza por internet. Hasta entonces el master queda **sin hora**, como un ESP32 recién prendido: no
   se la pasa a los nodos y la web dice "Sin hora del master". La toma del celu cuando abrís la web, y la del sistema
   apenas sincroniza;
-- la web queda en `http://<ip-de-la-pi>:8080/cp/`. En el router reservá la IP de la Pi: esa IP va en `master_ip` de
+- la web queda en `http://<ip-de-la-pi>:8080/cp/`, con usuario `admin` y clave `canopilot`: cambiala apenas entrás,
+  en **Más → Sistema → Ajustes → Acceso**. En el router reservá la IP de la Pi: esa IP va en `master_ip` de
   `recipes/secrets.yaml`, que leen todas las recetas de nodo;
 - `/var/lib/canopilot/estado/settings.json` guarda el token de Telegram y la contraseña de la web. No lo compartas;
 - como en Windows, no anda un Shelly con contraseña (usa digest). Sin contraseña, sí.

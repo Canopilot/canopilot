@@ -27,17 +27,25 @@ Read first: [03 · 5 V and 3.3 V](03-5v-y-3v3.en.md): to flash over USB, the 5 V
 
 ## `secrets.yaml` and port
 
-Flashing with ESPHome needs two things:
+With ESPHome installed ([Installing › No browser](../guias/instalar.en.md#no-browser-flashing-with-esphome)),
+flashing needs two things:
 
-1. **`recipes/secrets.yaml`, once:** copy `recipes/secrets.example.yaml` under that name and fill in the 2.4 GHz WiFi,
-   the two passwords (8 characters or more) and the master's IP. With an example value, `flash.ps1` won't flash.
+1. **`recipes/secrets.yaml`, once:** in PowerShell, in the repo folder:
+
+   ```powershell
+   copy recipes\secrets.example.yaml recipes\secrets.yaml
+   notepad recipes\secrets.yaml
+   ```
+
+   Fill in the 2.4 GHz WiFi, the two passwords (8 characters or more) and the master's IP, and save. With an example
+   value, `flash.ps1` won't flash.
 2. **The board's port:** in PowerShell, with the board unplugged, type
    `[System.IO.Ports.SerialPort]::GetPortNames()`; plug it in and type it again: the one that shows up extra is the
    board's. It is also in Device Manager, under **Ports (COM & LPT)**.
 
 ## Practice: flash a node and read its IP
 
-**You need:** a node with no load wires, a USB data cable ([Tools](../guias/herramientas.en.md)), the PC with the repo and a complete `recipes/secrets.yaml` (above).
+**You need:** a node with no load wires, a USB data cable ([Tools](../guias/herramientas.en.md)), the PC with ESPHome installed and a complete `recipes/secrets.yaml` (above).
 
 **Do this:**
 

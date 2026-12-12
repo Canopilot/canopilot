@@ -59,7 +59,7 @@ Each stage ends with a test that you measure or see in the web. **If it does not
 
 #### Stage L1 · Install it
 
-- **What to do:** 64-bit Raspberry Pi OS on the microSD (with Raspberry Pi Imager), the USB stick mounted, and install the master with `--datos` and `--tailscale`, as the [master README](../recipes/master/README.en.md#no-esp32-the-master-on-linux-raspberry-pi) says.
+- **What to do:** 64-bit Raspberry Pi OS on the microSD (with [Raspberry Pi Imager](https://downloads.raspberrypi.com/imager/imager_latest.exe), for Windows), the USB stick mounted, and install the master with `--datos` and `--tailscale`, as the [master README](../recipes/master/README.en.md#no-esp32-the-master-on-linux-raspberry-pi) says.
 - **Test:** open `http://<pi-ip>:8080/cp/` from your phone: **Status** opens, without the microSD warning. `systemctl status canopilot-master` says `active (running)`.
 
 #### Stage L2 · Make it come back on its own

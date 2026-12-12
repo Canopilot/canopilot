@@ -14,11 +14,11 @@ something you can see.
   Raspberry Pi (not tested yet) or on an ESP32-S3 (not yet tested on a board): [Building the master](armar-el-master.en.md).
   A Mac won't do: [what doesn't work as a master](mantener-el-master.en.md#what-doesnt-work-as-a-master).
 - **2.4 GHz Wi-Fi.** ESP32 boards don't see 5 GHz networks. If your router has two networks, use the 2.4 one.
-- **Chrome or Edge on a computer**, to flash the nodes. It can't be done from a phone.
+- **Chrome or Edge on a computer**, to flash the nodes: Edge comes with Windows. It can't be done from a phone.
 - **A USB data cable.** Many phone charging cables only charge, and the computer doesn't see the board.
 - **Access to your router's settings**, to reserve an IP ([§2](#2-install-the-master-on-the-pc)). The address and
   the password are usually on a label on the router.
-- **Telegram on your phone**, if you want the alerts.
+- **[Telegram](https://telegram.org/apps) on your phone**, if you want the alerts.
 - Recommended: try the demo at [canopilot.com](https://canopilot.com). It is the real master web app, with a made-up
   room.
 
@@ -34,8 +34,9 @@ something you can see.
 
 ## 2. Install the master on the PC
 
-- Download `canopilot-master-pc-<version>.zip` from the
-  [latest release](https://github.com/canopilot/canopilot/releases/latest): it is at the very bottom, under **Assets**.
+- Nothing needs to be installed first. Download
+  [canopilot-master-pc.zip](https://github.com/canopilot/canopilot/releases/latest/download/canopilot-master-pc.zip):
+  it is the latest version.
 - Extract the zip (right-click → **Extract All**). Inside there are two **instalar** files: double-click the one that,
   when you hover the mouse over it, says «Windows Command Script». If Windows warns «Unknown publisher», tap **Run**.
   It asks for administrator permission twice: tap **Yes** both times; if the second one doesn't show up, tap the
@@ -93,8 +94,9 @@ something you can see.
   CP210x, CH340 or USB JTAG. Then, **Install**. It takes a minute or two: **don't unplug it until it says
   «Installation complete!»**.
 - **If the port list is empty:** try another cable. If it is still empty, the driver for the board's USB chip is
-  missing: the one for [CP210x](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers) or the one for
-  [CH340](https://www.wch-ic.com/downloads/CH341SER_EXE.html).
+  missing (the chip next to the USB connector says which): the one for
+  [CP210x](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers) or the one for
+  [CH340](https://www.wch-ic.com/downloads/CH341SER_EXE.html). Install it and tap Connect again.
 - **If it says it couldn't connect:** hold down the board's **BOOT** button while you tap Connect, and let go when
   it starts flashing. On the C3 SuperMini: unplug it, plug it back in while holding BOOT, then let go.
 - When it finishes it asks for the Wi-Fi: pick the 2.4 GHz one, enter the password and wait for «Device connected to
@@ -164,15 +166,17 @@ With this your room is already measured, with charts and alerts.
 
 You need it for the Camera, for the ESP32-S3 master or to change a recipe. It is done on the computer, once:
 
-1. Install **Python 3.12 or 3.13**, from [python.org](https://www.python.org/downloads/windows/).
-2. Download the repo (**Code → Download ZIP**, or `git clone`) and put it in a short path, such as `C:\canopilot`:
-   if it is buried deep inside other folders, ESPHome fails because of the path length. `requirements.txt` has to sit
-   directly inside that folder.
+1. Install **Python 3.13** from python.org:
+   [python-3.13.17-amd64.exe](https://www.python.org/ftp/python/3.13.17/python-3.13.17-amd64.exe), with **Install Now**.
+2. Download the code of the same version as the master: in the
+   [latest release](https://github.com/canopilot/canopilot/releases/latest), under **Assets**, **Source code (zip)**.
+   Extract it to `C:\` and rename the folder to `canopilot`, so you get `C:\canopilot\requirements.txt`: if it is
+   buried deep inside other folders, ESPHome fails because of the path length.
 3. In PowerShell, go into that folder and install ESPHome at the pinned version:
 
    ```powershell
    cd C:\canopilot
-   py -3.12 -m venv .venv    # with Python 3.13: py -3.13
+   py -3.13 -m venv .venv
    .venv\Scripts\python -m pip install -r requirements.txt
    ```
 
@@ -184,6 +188,7 @@ You need it for the Camera, for the ESP32-S3 master or to change a recipe. It is
    powershell -NoProfile -ExecutionPolicy Bypass -File tools\flash.ps1 Nodos\Camara\camara.yaml COMn
    ```
 
+   The first time it downloads the ESP32 tools to `C:\ESPHome\idf` (about 4.5 GB): do it on a good connection.
    The following times, over Wi-Fi: the node's IP instead of the COM port. For another node, change the recipe to
    `Nodos\<Nodo>\<recipe>.yaml`, for example `Nodos\Potencia\potencia.yaml` or `Nodos\Riego\riego.yaml`. To change a
    value in it, open it with Notepad (`notepad Nodos\Potencia\potencia.yaml`), edit with spaces, not Tab, save and

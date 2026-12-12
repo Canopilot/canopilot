@@ -40,17 +40,19 @@ Without an SD card, delete the `sd:` block of `cp_master` in the recipe.
 
 ## How to flash
 
-1. Install ESPHome 2026.8.2 (`pip install esphome==2026.8.2`).
+1. Install Python, the code and ESPHome 2026.8.2 as in
+   [Installing › No browser](../../guias/instalar.en.md#no-browser-flashing-with-esphome), steps 1 to 3.
 2. Copy `recipes/secrets.example.yaml` to `recipes/secrets.yaml`. Set your WiFi network and change
    `fallback_password`: it is the password of the master's rescue network (at least 8 characters).
-3. Connect the S3 over USB and run:
+3. Connect the S3 over USB and run, in PowerShell, in the repo folder:
 
-   ```bash
-   esphome run recipes/master.yaml
+   ```powershell
+   $env:ESPHOME_ESP_IDF_PREFIX = 'C:\ESPHome\idf'
+   .venv\Scripts\esphome run recipes\master.yaml
    ```
 
-   On Windows, if it fails with "Missing ESP-IDF tools" or long paths, first set
-   `ESPHOME_ESP_IDF_PREFIX=C:\ESPHome\idf` (pitfall T18 in `docs/ARQUITECTURA.md`).
+   The first line is required on Windows: without it, the ESP32 tools go to a path that is too long and the build
+   fails (pitfall T18 in `docs/ARQUITECTURA.md`).
 4. The recipe has OTA: after the first USB flash, updates go over the network.
 
 ## How to get it running
@@ -69,7 +71,7 @@ If the network has a PC that is always on, it can be the master. It does the sam
 
 You don't need to install anything first. On the PC that will stay on:
 
-1. Download `canopilot-master-pc-<version>.zip` from the [latest version](https://github.com/canopilot/canopilot/releases/latest): it's at the very bottom, under **Assets**. It lands in **Downloads**.
+1. Download [canopilot-master-pc.zip](https://github.com/canopilot/canopilot/releases/latest/download/canopilot-master-pc.zip), the latest version. It lands in **Downloads**.
 2. Right-click the zip → **Extract All** → **Extract**. The folder opens.
 3. Double-click **instalar**. There are two with that name: the right one says «Windows Command Script» when you hover over it.
 4. If Windows warns about an unknown publisher, click **Run**.
@@ -125,11 +127,13 @@ It does not work on a Pi 1, 2 or the first Zero, or on a 32-bit system: the inst
 
 **The data, on a USB stick or drive.** A Pi boots from the microSD, and a microSD that writes all day can get damaged by a power cut; if it does, the master won't boot again. With the data on the microSD it works the same, but the web always warns about it. Even better: have the Pi boot from a USB drive (Pi 4 and 5).
 
-Install or update (keeps the config and the data; when updating, repeat the same options shown below): download `canopilot-master-linux-<version>.tar.gz` from the latest version, under the repo's **Releases**, and on the Pi:
+Install or update, on the Pi, with the latest version (keeps the config and the data; when updating, `--datos` and `--puerto` stay as they were if you don't repeat them):
 
 ```
-tar xzf canopilot-master-linux-<versión>.tar.gz
-cd canopilot-master-linux-<versión>
+cd "$(mktemp -d)"    # an empty folder: so the cd below finds just one
+curl -LO https://github.com/canopilot/canopilot/releases/latest/download/canopilot-master-linux.tar.gz
+tar xzf canopilot-master-linux.tar.gz
+cd canopilot-master-linux-*/
 sudo ./instalar.sh --datos /mnt/usb/canopilot --tailscale
 ```
 
@@ -145,7 +149,7 @@ How it ends up:
 - **24/7**: the `canopilot-master` service starts at boot, without a login, and systemd restarts it after 6 s if it crashes. The watchdog (`canopilot-vigia.timer`, every 30 s) restarts it if the tick has not advanced for more than 120 s or if it does not answer the ping for 1 min;
 - alert from outside, as on Windows: if `/var/lib/canopilot/latido.txt` has a URL (a healthchecks.io check with a Telegram alert), the watchdog calls it while the master answers;
 - **the clock:** a Pi has no clock battery (except a Pi 5 with its battery). At boot it has the time of the last shutdown until it syncs over the internet. Until then the master stays **without time**, like a freshly powered ESP32: it does not pass it to the nodes and the web says "Master clock not set". It takes the phone's time when you open the web, and the system's as soon as it syncs;
-- the web interface is at `http://<pi-ip>:8080/cp/`. On the router, reserve the Pi's IP: that IP goes in `master_ip` of `recipes/secrets.yaml`, which all node recipes read;
+- the web interface is at `http://<pi-ip>:8080/cp/`, with user `admin` and password `canopilot`: change it as soon as you log in, in **More → System → Settings → Access**. On the router, reserve the Pi's IP: that IP goes in `master_ip` of `recipes/secrets.yaml`, which all node recipes read;
 - `/var/lib/canopilot/estado/settings.json` stores the Telegram token and the web password. Do not share it;
 - as on Windows, a Shelly with a password does not work (it uses digest). Without a password, it does.
 

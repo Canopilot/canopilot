@@ -145,7 +145,7 @@ Lo que vale es el CSV.
   - **Al volver:**
     - el nodo arranca;
     - las lámparas que estaban prendidas vuelven de a una, 60 s entre cada una (~3 min), y en oscuro hasta la orden de
-      día ([PUESTA-EN-MARCHA §1.2 y §1.3](PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas));
+      día ([PUESTA-EN-MARCHA §1.2 y §1.5](PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas));
     - el master reafirma lo suyo.
 - **Por qué de noche:** a oscuras, el dim ya está en 0 y la falla no corta luz a las plantas.
 - **En el informe:** el aviso de sin señal. Si en ese rato el master mandó una orden a alguna salida, aparece como

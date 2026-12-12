@@ -62,7 +62,7 @@ de la Potencia, y la lista de su web.
 | — | Para un equipo que viene con ficha (deshumidificador, calefactor): un tomacorriente por salida, cableado a sus borneras, o se corta la ficha y sus tres cables van a las borneras | la fase pasa por el relé (COM–NA o COM–NC); el neutro y la tierra van directos. Las fichas no fijan cuál es la fase: se busca con un buscapolo | cuál de las dos, lo decide quien instala (HARDWARE §6) |
 | — | Cable de 220 V | | la sección, según la corriente de cada carga (HARDWARE §6) |
 | 1 (si hace falta) | Contactor | una carga que no entra en el relé: 2000 W a 220 V son ~9 A, al límite de un relé de 10 A | README › Qué hace cada salida |
-| 1 (recomendada) | Alarma de CO₂ independiente, con contacto | en serie con la válvula, en CH7; sin alarma, CH7 va directo a la válvula | [La alarma de CO₂](alarma-co2.md) |
+| 1 (recomendada) | Alarma de CO₂ independiente, con contacto | en serie con la válvula, en su salida (CH7 de fábrica); sin alarma, la salida va directo a la válvula | [La alarma de CO₂](alarma-co2.md) |
 | — | Válvula de CO₂: solenoide normal cerrada, de resorte, rosca NPT (no BSP). Una con capacitor de cierre no sirve | CH7 de fábrica (CH6 en la Relay-6CH), o la que elijas en Equipos | de 220 V o de 12 V DC ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)); la de 12 V DC lleva su fuente, diodo y fusible ([Qué comprar](que-comprar.md#electroválvula-de-co₂)); la corriente, la de su hoja |
 
 ## 2. Distribución en la caja
@@ -98,8 +98,8 @@ puerta) por un lado, y los de 220 V por otro: es un criterio de esta guía, para
 **Cómo se rotula:**
 
 - **Cada salida, en su bornera:** canal, equipo asignado en Equipos y contacto. Por ejemplo, «CH6 · Salida 6 · equipo asignado
-  · NA» o «CH8 · Salida 8 · equipo asignado · **NC**» (CH8 tiene contacto NC; elegí ahí un equipo que convenga que siga andando sin 5 V). Los nombres y los roles, como en
-  [PUESTA §1.6b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas).
+  · NA» o «CH8 · Salida 8 · equipo asignado · **NC**» (CH8 tiene contacto NC; elegí ahí un equipo que convenga que siga andando sin 5 V). Los nombres y las Funciones, como en
+  [PUESTA §1.4b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas).
 - **Cada cable, en los dos extremos,** con lo mismo.
 - **Las protecciones:** a qué carga va cada térmica o fusible.
 - **La bornera de baja tensión:** 5 V, GND, DIM+, DIM−, puerta.
@@ -150,7 +150,7 @@ Si nunca cableaste 220 V, la parte de 220 V la hace un electricista matriculado
 
 **Antes del electricista (vos):**
 
-1. [§1.6](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas): el deshumidificador, **antes** de cablearlo.
+1. [§1.4](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas): el deshumidificador, **antes** de cablearlo.
 2. Con el devkit, además, [§6.4](#64-antes-del-electricista-con-el-devkit): el alta, el reinicio, el escalonado y la
    carga máxima. Con la Waveshare ya están en su banco.
 
@@ -184,7 +184,7 @@ después lo que la caja cerrada ya no deja ver.
 | 1 | La caja con todo fijado, antes de cablear. Las dos zonas marcadas. |
 | 2 | La tarjeta de la Potencia en Más → Equipos, donde se lea la IP. La placa perforada de los dos lados, componentes y soldaduras: que se lea el 2N2222 y las resistencias. Con la Waveshare, la placa de frente, donde se lean los canales. Con el devkit, además: cada módulo de frente, con la serigrafía y la carcasa de un relé donde se lea la corriente; el jumper JD-VCC **sacado**; la tira de los IN de cada módulo, con los cables y su GPIO; VCC y JD-VCC; el capacitor, donde se vea la polaridad; los pines del devkit, del lado de la serigrafía. |
 | 3 | Las salidas de 5 V rotuladas, con su alivio de tracción. |
-| 4 | Con el devkit, el multímetro en VIN con los 12 relés prendidos, antes del electricista. Cada bornera de carga, con su rótulo. CH8 en NC. El contacto de la alarma en serie con CH7, si la tenés. Las protecciones, con el calibre a la vista. La tierra. Los prensacables. La caja cerrada. |
+| 4 | Con el devkit, el multímetro en VIN con los 12 relés prendidos, antes del electricista. Cada bornera de carga, con su rótulo. CH8 en NC. El contacto de la alarma en serie con la salida de la válvula, si la tenés. Las protecciones, con el calibre a la vista. La tierra. Los prensacables. La caja cerrada. |
 | Cada prueba | El multímetro en el punto medido, con el número legible: VIN, los 5,1-5,2 V de la fuente, el DIM. |
 
 ## 5. Con una placa Waveshare
@@ -192,7 +192,7 @@ después lo que la caja cerrada ya no deja ver.
 Traen el ESP32 y los relés (COM, NA y NC, de 10 A) en una placa: no llevan devkit, módulos de relés, capacitor ni la
 fuente de 5 V del tablero ([PINOUT › Placas Waveshare](../Nodos/Potencia/PINOUT.md#placas-waveshare)). La caja (§2),
 la salida de 5 V a los otros nodos (etapa 3) y el lado de 220 V (etapa 4) son iguales. El banco de cada placa es su
-etapa 2 y reemplaza a PUESTA §1.0 a §1.5b, §1.6b, §1.3 y §1.4, que son del devkit. Todo va sin 220 V y sin cargas, con
+etapa 2 y reemplaza a PUESTA §1.0 a §1.3b, §1.4b, §1.5 y §1.6, que son del devkit. Todo va sin 220 V y sin cargas, con
 el tester en continuidad entre COM y NA del canal que se indica.
 
 ### 5.1 ESP32-S3-ETH-8DI-8RO
@@ -219,11 +219,11 @@ La recomendada: va por cable de red y sus 8 entradas están aisladas.
 3. **Salidas.** En `http://<IP>/`, prendé y apagá **Salida 3**, **Salida 4**, **Salida 5** y **Salida 6**: el canal pita
    al prender y deja de pitar al apagar. **Salida 8** va al revés: entre COM y NA pita con la salida apagada.
 4. **Válvula (CH7).** Prendé **Valvula CO2**: CH7 cierra COM–NA y, sin tocar nada, **abre solo a los 30 s**.
-5. **Puerta.** Antes de cablearlo, el switch con el tester, como en [PUESTA §1.5b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas). Va
+5. **Puerta.** Antes de cablearlo, el switch con el tester, como en [PUESTA §1.3b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas). Va
    entre DI1 y su GND, sin resistencia. Bien: en la web del nodo, **Puerta** dice cerrada con la puerta cerrada,
    abierta al abrirla 1-2 cm y abierta con un faston suelto. Si lee al revés, tildá **Invertir puerta** (Avanzado);
    invertida, un faston suelto se lee cerrada.
-6. **Alta y Lámparas.** Dala de alta como en [PUESTA §1.6b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas), con los canales de la tabla de
+6. **Alta y Lámparas.** Dala de alta como en [PUESTA §1.4b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas), con los canales de la tabla de
    abajo. Antes del alta, **Lámparas** no prende desde la web del nodo: el master le da permiso sólo a un equipo
    dado de alta. Después, en `http://<IP>/`, apagá **Lámparas**: CH1 y CH2 abren juntos. Prendela: CH1 cierra y, 2 s
    después, CH2 (**Espera entre lámparas**: 2 s de fábrica en esta placa). **Escalonar lámparas** viene tildado:
@@ -246,7 +246,7 @@ puede; la Función se cambia en Equipos:
 | CH1 y CH2 | lámparas 1 y 2 | COM–NA |
 | CH3 y CH4 | lámparas 3 y 4 (marcando **Salida 3 en Lámparas** y **Salida 4 en Lámparas**), o la Función que les elijas | COM–NA |
 | CH5 y CH6 | la Función que les elijas | COM–NA |
-| CH7 | válvula de CO₂; con alarma, su contacto en serie | COM–NA |
+| CH7 | válvula de CO₂ (de fábrica); con alarma, su contacto en serie | COM–NA |
 | CH8 | la Función que le elijas, para algo que tenga que seguir andando con el relé suelto | **COM–NC** |
 
 ### 5.2 ESP32-S3-Relay-6CH
@@ -308,7 +308,7 @@ etapa 2 con el devkit, más lo que va antes del electricista; cada paso de banco
      38 o 30 pines». Enchufá el devkit por USB, tocá **Conectar**, elegí su puerto e **Install**; al final le
      pasás la WiFi ([Instalar › 3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)). Comprobá: en
      **Más → Equipos** aparece `cp-potencia` como **Nuevo**, y su tarjeta muestra la IP: anotala.
-  2. Después, [§1.2](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas) (arranque en frío). Lo que prende **Lámparas** (§1.3, §1.4 y la
+  2. Después, [§1.2](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas) (arranque en frío). Lo que prende **Lámparas** (§1.5, §1.6 y la
      medición con todo prendido) va en §6.4, después del alta: antes, el master no le da permiso a Lámparas.
 
 ### 6.3 La placa de baja tensión: dim y puerta
@@ -317,14 +317,14 @@ etapa 2 con el devkit, más lo que va antes del electricista; cada paso de banco
   - el 2N2222 con sus dos resistencias. Sus patas cambian según el fabricante: seguí la hoja de datos del que tenés;
   - el pull-up de 1 kΩ de la puerta, y los 100 nF si van.
 - **Prueba:**
-  - [§1.5](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas), la válvula, con «Valvula CO2» ON (pide segundos: 60 y **OK**; se corta sola a los 30 s).
-  - [§1.5b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas), la puerta.
+  - [§1.3](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas), la válvula, con «Valvula CO2» ON desde la web del nodo (se corta sola a los 30 s).
+  - [§1.3b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas), la puerta.
   - El dim no se puede probar sin un driver de las lámparas: queda para la etapa 4.
 
 ### 6.4 Antes del electricista, con el devkit
 
-1. [§1.6b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas): el alta de la Potencia en **Más → Equipos**.
-2. [§1.3](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas) (reinicio) y [§1.4](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas) (escalonado). En §1.3, en
+1. [§1.4b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas): el alta de la Potencia en **Más → Equipos**.
+2. [§1.5](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas) (reinicio) y [§1.6](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas) (escalonado). En §1.5, en
    lugar de la OTA, apretá el botón **EN** del devkit: también suelta los relés.
 3. La carga máxima, todavía sin 220 V: con el devkit por VIN, sin USB, y las bobinas de la misma fuente. En la web del
    nodo, `http://<IP>/`: destildá **Escalonar lámparas**, prendé **Lámparas** y las **Salida 5, 6, 9, 10, 11 y 12**,

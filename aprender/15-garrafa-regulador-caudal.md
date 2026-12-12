@@ -18,7 +18,7 @@ reemplaza a la alarma, que es recomendada: es lo único que corta la válvula si
 ## Teoría mínima
 
 **La cadena.** La garrafa, con su llave de mano. El regulador, que baja la presión de la garrafa a la de trabajo,
-con su caudalímetro. La electroválvula de CH7, solenoide normal cerrada de resorte ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)). La manguera a la
+con su caudalímetro. La electroválvula de la Potencia (CH7 de fábrica), solenoide normal cerrada de resorte ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)). La manguera a la
 sala.
 
 **Cómo se une.** El orden es garrafa › regulador › válvula › manguera hasta la sala, con un tramo corto de manguera

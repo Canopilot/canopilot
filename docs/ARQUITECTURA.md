@@ -432,7 +432,7 @@ y el rol lo asigna el master:
   arranque en caliente (CONFIG_REG ≠ 0xFF), adopta OUTPUT y CONFIG en vez de escribir 0. En frío el TCA9554
   arranca con la salida en 0xFF. Eso no conserva las lámparas: `cp_relay` precarga OFF en su setup y el arranque corre
   `lamparas.turn_off()`, en frío y en caliente; quedan apagadas y vuelven escalonadas cuando el master las pide.
-- **CO₂:** el sensor y el buzzer van en el Clima; la válvula es el relé CH7 de la Potencia. La potencia sólo prende o apaga la válvula, con un
+- **CO₂:** el sensor y el buzzer van en el Clima; la válvula va en un relé de la Potencia (CH7 de fábrica). La potencia sólo prende o apaga la válvula, con un
   tope de apertura en el nodo por si el master se cae con la válvula abierta.
 - **RS485 de la S3 (GPIO17/18):** libre. Ahí irían un medidor PZEM-016 (la versión Modbus del PZEM-004T) y un
   módulo de salida 0-10 V por Modbus. Las 8 DI son entradas aisladas por opto (sólo sí/no): no sirven para UART

@@ -225,10 +225,10 @@ placa y el módulo que usó. No es una prueba del usuario: lo que hace quien ins
   componente GPIO, prioridad 800 (`esphome/core/component.h:43`,
   `esphome/components/gpio/output/gpio_binary_output.h:13-17`, ESPHome 2026.8.2); antes manda el chip. Si un IN baja,
   pull-up de 10 kΩ de IN a 3,3 V, sólo en módulos de disparo en bajo revisados. *(sin medir)*
-- **Reinicio por OTA (PUESTA 1.3):** las lámparas se apagan a propósito (nunca restaura un ON) y, sin arranque en
+- **Reinicio por OTA (PUESTA 1.5):** las lámparas se apagan a propósito (nunca restaura un ON) y, sin arranque en
   caliente, los 12 relés se sueltan unos segundos; cuando el master las pide, CH1 vuelve primero y las otras tres de
   a una, 60 s entre cada una: la cuarta tarda 3 min. *(sin medir)*
-- **Escalonado (PUESTA 1.4):** la «Espera entre lámparas» va de 0,5 a 120 s; en 2 s, cierran cada 2 s. Con «Escalonar
+- **Escalonado (PUESTA 1.6):** la «Espera entre lámparas» va de 0,5 a 120 s; en 2 s, cierran cada 2 s. Con «Escalonar
   lámparas» destildado, las cuatro seguidas, en milisegundos. Se guardan en flash «Escalonar lámparas»
   (`RESTORE_DEFAULT_ON`) y la espera (`restore_value: true`); «Lámparas» no: tras reiniciar arranca apagada y el global
   `lamparas_guardada` nunca habilita un ON (paquete `cp-lamparas.yaml`). *(sin medir)*
@@ -283,7 +283,7 @@ placa y el módulo que usó. No es una prueba del usuario: lo que hace quien ins
 
 ### Citas al código de las docs de usuario
 
-- **Equipos (PUESTA 1.6b):** el id de un equipo que encontró mDNS sale de su nombre
+- **Equipos (PUESTA 1.4b):** el id de un equipo que encontró mDNS sale de su nombre
   (`components/cp_core/devices.cpp:120`), que es el `name:` de la receta (`components/mdns/mdns_esp32.cpp:28` de
   ESPHome), y la tarjeta lo muestra con la primera letra en mayúscula (`inicial()` en `web/src/comun-base.js`):
   `Cp-potencia`. Que con un Nombre vacío la web muestre el rol lo citaba PUESTA en `web/index.html:1197-1198`, que hoy

@@ -69,7 +69,7 @@ Una carpeta para la Cámara, con las fotos nombradas por etapa (por ejemplo `E2-
 
 | Etapa | Qué fotografiar |
 |---|---|
-| 1 | La placa, del lado donde se lea el modelo. La pantalla con la IP del nodo. |
+| 1 | La placa, del lado donde se lea el modelo. La pantalla de la compu con la IP del nodo en el log. |
 | 2 | El capacitor, donde se vea la polaridad. Los cables en 5V y GND. El multímetro en 5V con el número legible. |
 | 3 | La cámara montada, y la primera foto completa. |
 

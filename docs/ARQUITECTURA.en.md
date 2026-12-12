@@ -426,7 +426,7 @@ and the master assigns the role:
   hot start (CONFIG_REG ≠ 0xFF), adopts OUTPUT and CONFIG instead of writing 0. On cold start the TCA9554
   starts with output at 0xFF. That does not keep the lamps: `cp_relay` preloads OFF in its setup and boot runs
   `lamparas.turn_off()`, on cold and on hot start; they stay off and come back staggered when the master asks for them.
-- **CO₂:** the sensor and the buzzer go in the Climate node; the valve is the CH7 relay of the Power node. The Power node only turns the valve on or off, with an
+- **CO₂:** the sensor and the buzzer go in the Climate node; the valve goes on a Power node relay (CH7 from the factory). The Power node only turns the valve on or off, with an
   opening cap in the node in case the master drops with the valve open.
 - **S3 RS485 (GPIO17/18):** free. A PZEM-016 meter (the Modbus version of the PZEM-004T) and a 0-10 V output module over Modbus would go there. The 8 DIs are opto-isolated inputs (yes/no only): they are not useful for UART
   or for sourcing voltage.

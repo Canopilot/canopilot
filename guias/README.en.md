@@ -17,10 +17,10 @@ Status.
 | [How do I see the temperature and humidity, and get alerts?](recorrido-clima-y-avisos.en.md) | the master, a Climate sensor and Telegram |
 | [How do I control the humidity of my room?](recorrido-humedad.en.md) | the first output and the first target: the dehumidifier |
 | [How do I control the temperature?](recorrido-temperatura.en.md) | heater and exhaust fan, with the phase temperature |
-| [How do I control the air conditioner in my room?](recorrido-aire.en.md) | the Aire node, which sends it the setpoint over IR |
 | [How do I irrigate a zone?](recorrido-riego.en.md) | the pump and one valve per zone |
 | [How do I add CO₂ to my room?](recorrido-co2.en.md) | the Climate sensor, the solenoid valve and the cylinder, and the recommended alarm |
 | [How do I run the lights?](recorrido-luces.en.md) | the phase schedule and the DIM |
+| [How do I control the air conditioner in my room?](recorrido-aire.en.md) | the Aire node, which sends it the setpoint over IR |
 | [How do I see the room with a camera?](recorrido-camara.en.md) | photos on demand and on a schedule |
 | [How do I set up a rule?](usar-reglas.en.md) | When, If and Do, and how to test it on the master |
 | [How do I stop everything when I enter the room?](usar-atajos.en.md) | the I'm in the room and Fumigate shortcuts |

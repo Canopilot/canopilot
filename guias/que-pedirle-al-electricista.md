@@ -17,7 +17,7 @@ rotulada y el diferencial probado.
   [Armar el tablero](armar-el-tablero.md#3-etapas-de-armado): con una placa Waveshare, el banco de su §5; con el devkit
   WROOM, el de su §6, con el alta y la carga máxima de §6.4. El Riego,
   [Armar el Riego](armar-el-riego.md), etapas 1 a 3. El electricista conecta 220 V a algo que ya anda.
-- **Lo que no le pedís:** el alta en Equipos, el dim, las reglas de fuga de luz y la prueba antes de la garrafa
+- **Lo que no le pedís:** el dim, las reglas de fuga de luz y la prueba antes de la garrafa
   ([Armar el tablero, etapa 4](armar-el-tablero.md#etapa-4--220-v-al-final-con-las-térmicas-bajas)), ni el alta y el
   primer riego (etapa 5 del riego). Eso lo hacés vos.
 - **Una lista de las cargas.** Por cada una: el canal, el nombre que tiene en Equipos, el contacto (NA, normal abierto, en la placa dice NO; o NC), si es de
@@ -67,8 +67,8 @@ rotulada y el diferencial probado.
 
 - **CH8 en COM–NC.** La ventilación sigue andando con el relé suelto
   ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)).
-- **CH7 con el contacto de la alarma de CO₂ en serie, si hay alarma.** Con la alarma sin alimentar, la válvula no recibe
-  tensión; sin alarma, CH7 alimenta la válvula directo. La alarma es recomendada porque es lo único que corta la
+- **La salida de la válvula (CH7 de fábrica) con el contacto de la alarma de CO₂ en serie, si hay alarma.** Con la alarma
+  sin alimentar, la válvula no recibe tensión; sin alarma, esa salida alimenta la válvula directo. La alarma es recomendada porque es lo único que corta la
   válvula si falla el software o se pega el relé ([HARDWARE §4](../docs/HARDWARE.md#4-buzzer-y-alarma-independiente)).
 - **La baja tensión, lejos de 220 V.** El DIM y la puerta llegan a borneras al lado de 220 V: sin pelos
   sueltos ([Armar el tablero](armar-el-tablero.md)).
@@ -94,7 +94,7 @@ dice «Bien».
 
 Las de la etapa 4 de [Armar el tablero](armar-el-tablero.md#4-fotos-de-control) y las de la etapa 4 de
 [Armar el Riego](armar-el-riego.md#4-fotos-de-control): cada bornera rotulada, CH8 en NC, el contacto de la
-alarma, si la hay, en serie con CH7, las protecciones con el calibre a la vista, la tierra, los prensacables y la caja cerrada.
+alarma, si la hay, en serie con la salida de la válvula, las protecciones con el calibre a la vista, la tierra, los prensacables y la caja cerrada.
 Sumales una foto del informe firmado.
 
 ## Seguí en

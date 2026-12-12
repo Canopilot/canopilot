@@ -17,8 +17,8 @@ La lista completa, en [Armar el tablero › Lista de materiales](../../guias/arm
 qué buscar de cada pieza, en [Qué comprar](../../guias/que-comprar.md).
 
 ESP32 WROOM-32 (devkit de 38 o 30 pines, `esp32dev`) con un módulo de 8 relés y uno de 4 (12 salidas). Maneja las cargas
-de la sala: lámparas, dim de las luces, extracción, deshumidificador, ventilación, la válvula de CO₂, calefacción,
-humidificación y dos salidas libres. Además lee una entrada: la puerta de la sala.
+de la sala: las lámparas (CH1-CH4), el dim de las luces y ocho salidas más, cada una con la Función que le elijas en el
+master (extracción, deshumidificador, ventilación, la válvula de CO₂, calefacción, humidificación u «Otro»). Además lee una entrada: la puerta de la sala.
 
 - **Web del nodo:** [web.html](web.html), pinout interactivo, cableado, grabado y banco. Se abre sola, sin internet.
 - Receta: [`potencia.yaml`](potencia.yaml) (esta carpeta). Sus `!include` apuntan a `comun/packages/`.
@@ -109,7 +109,7 @@ de la receta ya se come los rebotes del contacto.
   no contra el tope: si lo aplasta, se rompe; si la puerta tiene juego, poné una leva o un taco en la hoja.
 - Cable: uno de 2 hilos (sirve un par de un cable UTP), con faston hembra del ancho de las patas (medilas). Los dos
   hilos van a GPIO35 y GND del nodo. Solamente baja tensión: el switch no se cablea a nada de 220 V.
-- Prueba (PUESTA-EN-MARCHA 1.5b): en la web del nodo, "Puerta" dice cerrada con la puerta cerrada, abierta al
+- Prueba (PUESTA-EN-MARCHA 1.3b): en la web del nodo, "Puerta" dice cerrada con la puerta cerrada, abierta al
   abrirla **1-2 cm**, y abierta si desenchufás un faston.
 
 **La puerta sola no hace nada.** Lo que hace lo elegís vos, y todo viene apagado de fábrica:

@@ -7,9 +7,10 @@ automation. By default there are **Estoy en la sala** (I'm in the room) and **Fu
 
 ## What the user sees
 
-- **Status (home page):** a row of buttons, one per shortcut, showing only the name. No description.
-- Tapping one starts it; its button changes to **Stop** with the countdown (`■ 12:34`). Tapping Stop ends it
-  right away. Tapping another shortcut replaces the active one. Tapping one again after stopping it starts from zero.
+- **Status (home page):** a row of buttons, one per shortcut, with its icon and name. No description.
+- Tapping one opens a panel with what it will do (how long it lasts, which outputs act and which ones the room lacks);
+  **Lanzar** (or **Lanzar igual**) starts it and the button shows the countdown (`■ 12:34`). Tapping it again
+  stops it (Stop). Tapping another shortcut replaces the active one. Tapping one again after stopping it starts from zero.
   There is no "Extend".
 - **Control › Shortcuts:** up to 4. Each one has a name, minutes (1-1440), and a list of actions (target and what it does;
   each target once). Below each shortcut, "Add action" is next to "Remove shortcut".
@@ -22,7 +23,7 @@ A target is a room role (all of its outputs) or one of two groups:
 |---|---|
 | `co2`: `co2_valvula`, `co2`, the `/co2` key, and the outputs that raise CO₂ in a controller | turn off |
 | `riego`: pump, zones and interlock valves; cuts the irrigation in progress and its queue | turn off |
-| `luz` | turn off · light to X % (1-100, only if some `luz` output is a `light` with the Dimmable box ticked) |
+| `luz` | turn off · light to X % · turn on at X % (1-100, only if some `luz` output is a `light` with the Dimmable box ticked) |
 | `extractor`, `ventilador`, `deshumidificador`, `humidificador`, `calefactor` | turn off · turn on |
 
 The web UI offers the targets the room has. A saved action whose target has no outputs left shows up in the
@@ -39,6 +40,7 @@ Defaults (if the config has no `shortcuts`):
 
 - **Turn off / turn on** (`Room::set_presence` and `output_paused` in `room.cpp`): when it starts, it releases the claims on those outputs, forces the state on every tick, overrides manual control, rules and controllers, and removes the opposing commands from the outbox. When it ends, it does not replay a previous
   `on`: automation sends its commands again.
+- **Turn on at X %:** turns the light on, at night too, at that percentage; when it ends, it goes back to the schedule.
 - **Light to X %:** does not turn on lights that are off. While it lasts, if the light is on, the master sends it
   X % (DIM) and does not let other DIM commands through to that output; it saves them as "normal level". When it ends, if it is
   on, it sends the normal level: the last DIM it received or requested before or during the shortcut; if there is

@@ -12,11 +12,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File Nodos\Clima\clima.ps1 compil
 powershell -NoProfile -ExecutionPolicy Bypass -File Nodos\Clima\tests\probar.ps1
 ```
 
-El último comando requiere g++ (MinGW) en el PATH o pasar `-Cxx` con otra ruta. Espera `CLIMA_PROBE passed=48 failed=0`, `CO2_PROBE passed=30 failed=0`, `CO2_CALIB passed=41 failed=0`, `CO2_ALARM passed=4 failed=0` y `CLIMA_CODEGEN passed=13 failed=0`.
+El último comando requiere g++ (MinGW) en el PATH o pasar `-Cxx` con otra ruta. Espera `failed=0` en cada línea: `CLIMA_PROBE`, `CO2_PROBE`, `CO2_CALIB`, `CO2_ALARM`, `RIEL_5V` y `CLIMA_CODEGEN`.
 
 Las 48 comprobaciones de protocolo y presencia cubren conectores vacíos, ACK sin identidad, SHT3x/SHT4x por protocolo y CRC (incluido un SHT3x que también contesta el comando de serie del SHT4x), combinación SHT45 + SHT30 + BH1750, BME280 frente a BMP280, BH1750 en oscuridad, HT21 y CRC, AHT calibrado/ocupado, direcciones ajenas, DHT11 y DHT22 con igual lectura en sus respectivos formatos, temperatura negativa, checksum erróneo, línea trabada y recuperación/vencimiento incluido el desborde de `millis()`.
 
-El chequeo del código C++ generado confirma que sólo WiFi está registrada de entrada, existe capacidad para 28 canales opcionales, cada uno tiene filtro de presencia y están incluidos ambos BH1750 y los pines elegidos. Es una comprobación de la generación, no una simulación de los sensores eléctricos.
+El chequeo del código C++ generado confirma que sólo WiFi y el riel de 5 V están registrados de entrada, existe capacidad para los 36 canales opcionales, cada uno tiene filtro de presencia y están incluidos ambos BH1750 y los pines elegidos. Es una comprobación de la generación, no una simulación de los sensores eléctricos.
 
 Regresión del master:
 
@@ -25,9 +25,9 @@ Set-Location '<carpeta del repo>'
 & '<ruta a bash.exe de Git for Windows>' tools/test.sh
 ```
 
-Las seis pruebas `adaptive clima` cubren sensores simultáneos, alta única de placa, nuevos sensores, fallo/recuperación, unidades inferidas cuando SSE no las trae, respeto por vínculos manuales y colisiones, catálogo acotado y persistencia después de reiniciar el master. La regresión completa dio **703/703**, incluyendo las seis de Clima (`.build/clima/host-green.log`). Las **14 recetas existentes** también validaron sin fallas (`.build/clima/recipes.log`), además de la receta Clima.
+Las pruebas `adaptive clima` (`test/test_adaptive_clima.cpp`) cubren sensores simultáneos, alta única de placa, nuevos sensores, fallo/recuperación, unidades inferidas cuando SSE no las trae, respeto por vínculos manuales y colisiones, catálogo acotado y persistencia después de reiniciar el master. La regresión completa y todas las recetas, la del Clima incluida, tienen que pasar sin fallas.
 
-La compilación genera `firmware.factory.bin` y `firmware.ota.bin` bajo `Nodos/Clima/.esphome/build/cp-clima/build/`. `clima.ps1` comprueba que sean nuevos y no estén vacíos, guarda tamaños/hashes y verifica cambios de fuentes antes de permitir cargar. Los binarios contienen las claves de la instalación: son privados. El repositorio contiene fuentes, no estos binarios.
+La compilación genera `firmware.factory.bin` y `firmware.ota.bin` bajo `.build/esphome/clima/build/cp-clima/build/`. `clima.ps1` comprueba que sean nuevos y no estén vacíos, guarda tamaños/hashes y verifica cambios de fuentes antes de permitir cargar. Los binarios contienen las claves de la instalación: son privados. El repositorio contiene fuentes, no estos binarios.
 
 ## Primera prueba con una placa
 
@@ -41,7 +41,7 @@ alta con sensores I²C (paso 6), y la actualización OTA con el mismo binario (p
 4. Cambiar por DHT11 y probar cada puerto, sin recompilar. Con un DHT11 el primer dato puede demorar dos ciclos mientras prueba el pulso de arranque adecuado. Probar los otros modelos del catálogo que efectivamente se compren; todavía no hay validación de cada módulo comercial.
 5. Agregar SHT45 en 0x44 y BH1750 en 0x23, reiniciar sin recompilar y comprobar que se sumen. Tapar el BH1750: cero o muy poca luz es una medida válida, no ausencia.
 6. Adoptar una sola vez en Canopilot. Mantener abierto el stream `/events` desde antes de la primera lectura DHT: verificar que la entidad nueva llegue y se incorpore sin reconectar ni asignar manualmente cada señal. Confirmar que la web del nodo también la muestre; recargarla si la página estaba abierta antes de la detección.
-7. Interrumpir un sensor que ya publicaba manteniendo encendido el nodo: tras 15 s I2C / 30 s DHT (más hasta 1 s del chequeo) queda sin dato, sin perder el resto. Reponer y comprobar recuperación. Si el controlador quedó en fallo durante su propio arranque, reiniciar el nodo.
+7. Interrumpir un sensor que ya publicaba manteniendo encendido el nodo: tras 15 s I2C (30 s el BMP280) / 30 s DHT (más hasta 1 s del chequeo) queda sin dato, sin perder el resto. Reponer y comprobar recuperación. Si el controlador quedó en fallo durante su propio arranque, reiniciar el nodo.
 8. Reiniciar sin uno de los sensores conocidos: el nodo omite esa entidad; el master mantiene el vínculo y su dato anterior vence a los 180 s. Reiniciar el master y verificar que conserve los vínculos automáticos.
 9. Probar encendido desde la fuente de 5 V y desde un cargador de celular, caída de tensión con WiFi activo, reconexión WiFi, AP de rescate y una actualización OTA con el mismo binario. Recién entonces repetir el montaje en los otros Clima.
 

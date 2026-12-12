@@ -8,7 +8,7 @@ The irrigation node drives, with a 4- or 8-channel relay module:
 - up to six zones, one valve per zone (on an ESP32-C3 SuperMini, up to two).
 
 It also reads the two float switches of the solution tank: with the tank empty, irrigation locks out on its own at the node, without going through
-WiFi. **Everything is optional:** wire only what you use. The minimum is the pump; with a demand or gravity pump, zones only ([README](../Nodos/Riego/README.en.md#what-each-output-does)).
+WiFi. **Everything is optional:** wire only what you use. The minimum is the pump, with `bomba_sin_valvulas: "true"` in the recipe; with a demand or gravity pump, zones only ([README](../Nodos/Riego/README.en.md#what-each-output-does)).
 
 Draining is up to you: a direct drain or your own pump, separate from the system.
 
@@ -85,9 +85,12 @@ with common GND. USB and the supply are never on at the same time ([HARDWARE §3
      ([Installing › No browser](instalar.en.md#no-browser-flashing-with-esphome)). Low, the usual case: go on to step 2.
   2. Flash the Irrigation node ([Installing › 3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)).
      Check: in **More → Devices**, **Riego 1** (the second one, **Riego 2**) shows up as **New**, and its card shows the IP.
-  3. From the node's web page, `http://<IP>/`, each channel you use clicks when switched on **and when switched off**
-     ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)). With the node off and during a
-     reboot, no relay stays on.
+  3. From the node's web page, `http://<IP>/`, set «Zona max abierta» (Zone max open) to 60 for now: at 0, the factory
+     value, no zone opens (the real value goes in the [walkthrough](recorrido-riego.en.md)). Each zone you use clicks
+     when switched on **and when switched off**; the pump, with a zone on and 10 s later («Bomba demora apertura»), or
+     on its own if you set `bomba_sin_valvulas: "true"`
+     ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)). With the node off and during
+     a reboot, no relay stays on.
 
 ### Stage 2 · The solution tank float switches
 
@@ -97,8 +100,8 @@ with common GND. USB and the supply are never on at the same time ([HARDWARE §3
     one at its height (CORTE, 3-5 cm above the irrigation pump's intake);
   - for each one, on the node's board: 10 kΩ from the GPIO to 3V3, 100 nF from the GPIO to GND and 1 kΩ in series toward the cable;
   - BAJO to GPIO27 and CORTE to GPIO32 (C3: GPIO10 and GPIO20); the other wire of each float switch, to GND;
-  - on the master's web page, **More → Devices** › the irrigation device › **Edit device** › **Advanced**, tick «Flotantes instalados» (Floats installed) and Save. It stays
-    stored on the node.
+  - on the master's web page, **More → Devices** › the irrigation card, still **New** › **Add** › **Advanced**, tick «Flotantes instalados» (Floats
+    installed) and Save. It stays stored on the node; after adding it, the same setting is under **Edit device** › **Advanced**.
 - **Test** ([PUESTA §2](../docs/PUESTA-EN-MARCHA.en.md#2-flash-the-other-nodes), row «Riego (tanque de solución)»):
   - wetting and drying each one, the sensor in Devices and the node's log follow the change;
   - with CORTE dry the pump does not start, and the log says «bomba: trabada por tanque de solución vacío» (pump: locked by empty solution tank) just once;

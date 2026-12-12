@@ -55,6 +55,11 @@ def armar(nodo: str) -> str:
         (BASE / "base.css").read_text(encoding="utf-8").rstrip("\n")
     html = (fuente.replace("/*BASE_CSS*/", css)
                   .replace("/*MOTOR*/", (BASE / "motor.js").read_text(encoding="utf-8").rstrip("\n")))
+    # Cada «Ver» de una prueba apunta a un problema o a una sección: si no existe, el motor dibuja un enlace muerto.
+    destinos = set(re.findall(r"\{id: '([\w-]+)', e: '", html)) | set(re.findall(r'<section id="([\w-]+)"', html))
+    muertos = sorted(set(re.findall(r"\bver: '([\w-]+)'", fuente)) - destinos)
+    if muertos:
+        sys.exit(f"{nodo}: «Ver» sin problema ni sección: {muertos}")
     malos = [p for p in PROHIBIDO if re.search(p, html)]
     if malos:
         sys.exit(f"{nodo}: dato de instalación en la web: {malos}")

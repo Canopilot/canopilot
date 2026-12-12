@@ -77,16 +77,16 @@ Las palabras técnicas de las lecciones y las guías, en una línea cada una. El
   400. → [11](11-sensores.md)
 - **Prensacables:** la pieza que sella el agujero por donde un cable entra a una caja. →
   [Montaje en una sala húmeda](../guias/montaje-sala-humeda.md)
+- **Puerto serie (COM):** la conexión por USB entre la PC y la placa. → [10](10-grabar-y-logs.md)
 - **Pull-up y pull-down:** una resistencia que deja una entrada en alto o en bajo cuando nadie la maneja. →
   [06](06-gpio-pull-ups.md)
-- **Puerto serie (COM):** la conexión por USB entre la PC y la placa. → [10](10-grabar-y-logs.md)
 - **PWM:** una señal que se prende y se apaga muy rápido: cuánto está prendida en cada ciclo fija la intensidad. El DIM de
   las lámparas la usa. → [HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)
 - **Receta:** el archivo de configuración de cada nodo, listo para grabar. → [README](../README.md#cómo-está-armado)
-- **Regulador (del devkit):** el componente del devkit que baja los 5 V a 3,3 V. Necesita ~4,3 V a la entrada. →
-  [03](03-5v-y-3v3.md)
 - **Regulador (de la garrafa):** baja la presión del gas de la garrafa a la de trabajo y trae el caudalímetro (L/min). →
   [15](15-garrafa-regulador-caudal.md)
+- **Regulador (del devkit):** el componente del devkit que baja los 5 V a 3,3 V. Necesita ~4,3 V a la entrada. →
+  [03](03-5v-y-3v3.md)
 - **Relé:** un interruptor movido por un electroimán, la bobina. El ESP32 lo prende con muy poca corriente. →
   [07](07-reles.md)
 - **Reserva de IP:** pedirle al router que le dé siempre la misma dirección a un equipo, para que la web del master no
@@ -97,10 +97,10 @@ Las palabras técnicas de las lecciones y las guías, en una línea cada una. El
 - **Shield de borneras:** una placa donde se enchufa el devkit, con una bornera de tornillo por pin: no se suelda. →
   [14](14-unir-cables.md)
 - **Soldadura fría:** una soldadura que no mojó bien. Anda a veces sí y a veces no. → [05](05-soldar.md)
-- **Tensión (V, voltios):** la diferencia entre dos puntos. «5 V» quiere decir 5 V contra GND. →
-  [02](02-tension-corriente-gnd.md)
 - **Tablero:** en las guías, la caja de la Potencia, con los relés y la fuente. El de la casa, con las térmicas y el
   diferencial, se nombra entero: tablero eléctrico de la casa. → [Armar el tablero](../guias/armar-el-tablero.md)
+- **Tensión (V, voltios):** la diferencia entre dos puntos. «5 V» quiere decir 5 V contra GND. →
+  [02](02-tension-corriente-gnd.md)
 - **Térmica (termomagnética):** la llave del tablero eléctrico que corta si un cable se sobrecarga. Protege los cables,
   no a vos. → [00](00-seguridad.md)
 - **Transistor:** un interruptor electrónico: una señal chica del ESP32 maneja una corriente más grande. Los módulos de

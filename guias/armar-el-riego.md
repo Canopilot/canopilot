@@ -8,7 +8,7 @@ El nodo de riego maneja, con un módulo de relés de 4 u 8 canales:
 - hasta seis zonas, una válvula por zona (en un ESP32-C3 SuperMini, hasta dos).
 
 Y lee los dos flotantes del tanque de solución: con el tanque vacío, el riego se traba solo en el nodo, sin pasar por
-WiFi. **Todo es opcional:** cableá sólo lo que uses. Lo mínimo es la bomba; con bomba de demanda o gravedad, sólo zonas
+WiFi. **Todo es opcional:** cableá sólo lo que uses. Lo mínimo es la bomba, con `bomba_sin_valvulas: "true"` en la receta; con bomba de demanda o gravedad, sólo zonas
 ([README](../Nodos/Riego/README.md#qué-hace-cada-salida)).
 
 El desagote lo resolvés vos: desagüe directo o tu bomba, aparte del sistema.
@@ -88,9 +88,11 @@ y fuente nunca a la vez ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
      ([Instalar › Sin navegador](instalar.md#sin-navegador-grabar-con-esphome)). En bajo, lo común, seguí con el paso 2.
   2. Grabá el Riego ([Instalar › 3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)). Comprobá: en
      **Más → Equipos** aparece **Riego 1** (el segundo, **Riego 2**) como **Nuevo**, y su tarjeta muestra la IP.
-  3. Desde la web del nodo, `http://<IP>/`, cada canal que uses hace clic al prender **y al apagar**
-     ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)). Con el nodo apagado y durante un
-     reinicio, ningún relé queda prendido.
+  3. Desde la web del nodo, `http://<IP>/`, poné «Zona max abierta» en 60 por ahora: en 0, lo de fábrica, no abre
+     ninguna zona (el valor de verdad va en el [recorrido](recorrido-riego.md)). Cada zona que uses hace clic al prender
+     **y al apagar**; la bomba, con una zona prendida y 10 s después («Bomba demora apertura»), o sola si pusiste
+     `bomba_sin_valvulas: "true"` ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)). Con
+     el nodo apagado y durante un reinicio, ningún relé queda prendido.
 
 ### Etapa 2 · Los flotantes del tanque de solución
 
@@ -100,8 +102,8 @@ y fuente nunca a la vez ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
     altura (CORTE, 3-5 cm arriba de la toma de la bomba de riego);
   - por cada uno, en la placa del nodo: 10 kΩ del GPIO a 3V3, 100 nF del GPIO a GND y 1 kΩ en serie hacia el cable;
   - BAJO a GPIO27 y CORTE a GPIO32 (C3: GPIO10 y GPIO20); el otro cable de cada flotante, a GND;
-  - en la web del master, **Más → Equipos** › el equipo de riego › **Editar equipo** › **Avanzado**, tildá «Flotantes instalados» y Guardar. Queda
-    guardado en el nodo.
+  - en la web del master, **Más → Equipos** › la tarjeta del riego, todavía **Nuevo** › **Dar de alta** › **Avanzado**, tildá «Flotantes instalados»
+    y Guardar. Queda guardado en el nodo; después del alta, el mismo ajuste está en **Editar equipo** › **Avanzado**.
 - **Prueba** ([PUESTA §2](../docs/PUESTA-EN-MARCHA.md#2-grabar-los-otros-nodos), fila «Riego (tanque de solución)»):
   - mojando y secando cada uno, el sensor en Equipos y el log del nodo siguen el cambio;
   - con CORTE seco la bomba no arranca, y el log dice «bomba: trabada por tanque de solución vacío» una sola vez;

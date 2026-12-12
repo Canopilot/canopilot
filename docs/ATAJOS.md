@@ -7,9 +7,10 @@ la automatización. De fábrica vienen **Estoy en la sala** y **Fumigar**; se pu
 
 ## Qué ve el usuario
 
-- **Estado (portada):** una fila de botones, uno por atajo, sólo con el nombre. Sin descripción.
-- Al tocar uno arranca; su botón pasa a **Stop** con la cuenta regresiva (`■ 12:34`). Tocar Stop lo
-  termina ya. Tocar otro atajo reemplaza al activo. Volver a tocar uno después de pararlo arranca de cero.
+- **Estado (portada):** una fila de botones, uno por atajo, con su ícono y su nombre. Sin descripción.
+- Al tocar uno se abre un panel con lo que va a hacer (cuánto dura, qué salidas actúan y cuáles no tiene la sala);
+  **Lanzar** (o **Lanzar igual**) lo arranca y el botón muestra la cuenta regresiva (`■ 12:34`). Tocarlo de nuevo
+  lo para (Stop). Tocar otro atajo reemplaza al activo. Volver a tocar uno después de pararlo arranca de cero.
   No hay "Extender".
 - **Control › Atajos:** hasta 4. Cada uno: nombre, minutos (1-1440) y una lista de acciones (destino y qué hace;
   cada destino una vez). Abajo de cada atajo, "Agregar acción" al lado de "Quitar atajo".
@@ -22,7 +23,7 @@ Un destino es un rol de la sala (todas sus salidas) o uno de dos grupos:
 |---|---|
 | `co2`: `co2_valvula`, `co2`, la clave `/co2` y las salidas que suben CO₂ en un controlador | apagar |
 | `riego`: bomba, zonas y válvulas de enclavamiento; corta el riego en curso y su cola | apagar |
-| `luz` | apagar · luz al X % (1-100, sólo si alguna salida `luz` es una `light` con la tilde Regulable) |
+| `luz` | apagar · luz al X % · prender al X % (1-100, sólo si alguna salida `luz` es una `light` con la tilde Regulable) |
 | `extractor`, `ventilador`, `deshumidificador`, `humidificador`, `calefactor` | apagar · prender |
 
 La web ofrece los destinos que la sala tiene. Una acción guardada cuyo destino se quedó sin salidas aparece en el
@@ -40,6 +41,7 @@ De fábrica (si la config no trae `shortcuts`):
 - **Apagar / prender** (`Room::set_presence` y `output_paused` en `room.cpp`): al arrancar suelta los reclamos de esas salidas, fuerza el estado en cada tick, le gana
   a manual, reglas y controladores, y saca del outbox las órdenes contrarias. Al terminar no reproduce un
   `on` previo: vuelve a mandar la automatización.
+- **Prender al X %:** prende la luz, también de noche, a ese porcentaje; al terminar vuelve al horario.
 - **Luz al X %:** no prende luces apagadas. Mientras dure, si la luz está prendida, el master le manda
   X % (DIM) y no deja pasar otros DIM a esa salida; los guarda como "nivel normal". Al terminar, si está
   prendida, le manda el nivel normal: el último DIM que recibió o pidió antes o durante el atajo; si no hay

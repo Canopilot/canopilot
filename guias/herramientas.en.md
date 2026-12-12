@@ -13,7 +13,7 @@ check when you buy.
 | **Dupont cables** | Joining the sensor to the board without soldering ([Installing Canopilot §4](instalar.en.md#4-connect-the-sensor-and-add-it-on-the-master)). | A kit of the three kinds: male-to-male, male-to-female and female-to-female (they usually come 40 of each). The sensor goes straight to the board with female-to-female. |
 | **Breadboard** | Adding the capacitor and the resistors of the [Climate sensor](armar-el-clima.en.md) without soldering. | A regular one: it does not stay in the room. |
 
-Nothing else: on the table you don't solder or measure.
+Nothing else: to start on the table you don't need to solder or measure (the lessons that measure use the tester below).
 
 ## To take it to the room (5 V nodes)
 

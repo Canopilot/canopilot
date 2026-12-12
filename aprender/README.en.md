@@ -40,8 +40,8 @@ If you are building just one node, these are the lessons you need. Lessons 12 an
 | Climate sensor | 00, 01, 02, 03, 04, 05, 06, 08, 10, 11, 14, 15 |
 | Power node | 00, 01, 02, 03, 04, 05, 06, 07, 10, 14, 15 |
 | Irrigation | 00, 01, 02, 03, 04, 05, 06, 07, 10, 14 |
-| Camera | 00, 01, 02, 03, 04, 05, 10, 14 |
 | Air conditioner | 00, 01, 02, 03, 04, 05, 10, 14 |
+| Camera | 00, 01, 02, 03, 04, 05, 10, 14 |
 | ESP32-S3 master | 01, 03, 10, 14 |
 
 ## Where to go next

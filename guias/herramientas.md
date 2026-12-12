@@ -13,7 +13,7 @@ qué mirar al comprar.
 | **Cables Dupont** | Unir el sensor a la placa sin soldar ([Instalar Canopilot §4](instalar.md#4-conectá-el-sensor-y-dalo-de-alta-en-el-master)). | Un kit de los tres tipos: macho-macho, macho-hembra y hembra-hembra (suelen venir 40 de cada uno). El sensor va directo a la placa con hembra-hembra. |
 | **Protoboard** | Sumar el capacitor y las resistencias del [Clima](armar-el-clima.md) sin soldar. | Una común: no queda en la sala. |
 
-Nada más: en la mesa no se suelda ni se mide.
+Nada más: para empezar en la mesa no hace falta soldar ni medir (las lecciones que miden usan el tester de abajo).
 
 ## Para llevarlo a la sala (nodos de 5 V)
 

@@ -12,7 +12,7 @@ Before that, [00 · Safety](00-seguridad.en.md) and [The independent CO₂ alarm
 
 ## Core theory
 
-**The chain.** The cylinder, with its hand valve. The regulator, which drops the cylinder pressure to working pressure, with its flow meter. The CH7 solenoid valve, normally closed and spring-return ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)). The hose to the room.
+**The chain.** The cylinder, with its hand valve. The regulator, which drops the cylinder pressure to working pressure, with its flow meter. The Power node's solenoid valve (CH7 from the factory), normally closed and spring-return ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)). The hose to the room.
 
 **How it joins.** The order is cylinder › regulator › valve › hose to the room, with a short piece of hose between the
 regulator and the valve: the valve only sees working pressure. The valve has an NPT thread and the hose does not:

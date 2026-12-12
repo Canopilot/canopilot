@@ -52,7 +52,7 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de CO₂ armado, 
 
 1. **Predecí.** Con esos números, abre un pulso cuando el CO₂ baja de 1150 ppm (el objetivo menos media banda) y
    después espera que se mezcle antes de medir otra vez.
-2. En Estado, mirá el CO₂: dice «Inyectando» o «Esperando que se mezcle» mientras dosifica.
+2. En Estado, mirá el CO₂: dice «Inyectando» o «Mezclando» mientras dosifica.
 3. Tocá el atajo «Estoy en la sala» en Estado y después **Lanzar**: el CO₂ se frena mientras dura.
 
 ## 4. Armarlo

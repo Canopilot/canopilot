@@ -9,7 +9,7 @@ With CO₂ injection and people going into the room, **it is recommended, not ma
 ## Why Canopilot alone is not enough
 
 - **The CO₂ valve can get stuck open.** It is normally closed, but the software cannot close it: it only warns you to close the cylinder tap ([SISTEMA §5.4](../docs/SISTEMA.en.md)).
-- **The CH7 relay can weld shut** and leave the valve energized ([07 · Relays](../aprender/07-reles.en.md)).
+- **The valve relay can weld shut** and leave the valve energized ([07 · Relays](../aprender/07-reles.en.md)).
 - **A sensor that reads low but still changes** cannot be told apart from a healthy one ([README](../README.en.md#safety)).
 - **The Climate sensor's CO₂ sensor does not count.** It is the same one that doses, and its buzzer is driven by that same sensor ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)).
 

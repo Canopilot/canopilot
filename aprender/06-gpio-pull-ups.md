@@ -51,7 +51,7 @@ Si les colgás algo, puede cambiar el arranque.
 ## Práctica: leé la puerta con el multímetro
 
 **Necesitás:** la Potencia en el banco, con la puerta cableada y el 1 kΩ puesto
-([PUESTA-EN-MARCHA §1.5b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)), y el multímetro en tensión continua.
+([PUESTA-EN-MARCHA §1.3b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)), y el multímetro en tensión continua.
 
 **Sin la Potencia** (si empezás por un Clima): el devkit por USB, una protoboard, una resistencia de 10 kΩ de 3V3 a
 una fila libre y un Dupont de esa fila que puedas apoyar en GND. Es la misma puerta: el Dupont suelto es «abierta» y
@@ -69,7 +69,7 @@ apoyado en GND, «cerrada». Medí en la fila en vez de GPIO35; el paso 4 no va.
 - **Paso 2:** lo mismo que en el paso 1. El pull-up lleva el pin a 3,3 V.
 - **Paso 3:** casi 0 V, siempre por debajo de 0,8 V, que es el máximo que el ESP32 lee como bajo ([03](03-5v-y-3v3.md)).
 - **Paso 4:** «abierta» y «cerrada», como en la puerta. Si se lee al revés, el switch es NC: seguí
-  [PUESTA-EN-MARCHA §1.5b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas).
+  [PUESTA-EN-MARCHA §1.3b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas).
 
 ## Errores típicos
 
@@ -79,7 +79,7 @@ apoyado en GND, «cerrada». Medí en la fila en vez de GPIO35; el paso 4 no va.
 - **Invertir la lógica sin pensar en la falla.** Con «Invertir puerta», un cable cortado se lee «cerrada»
   ([Potencia › La puerta](../Nodos/Potencia/README.md#la-puerta-switch-de-microondas)).
 - **Usar un pin que se mueve al arrancar para un relé.** GPIO14 oscila, y GPIO4 tiene un pull-down débil durante el
-  reset ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md), [Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
+  reset: la Potencia con devkit lo usa en CH11, y que no haga clic al arrancar sigue pendiente de medir ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md), [Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
 - **Un cable largo al lado de 220 V sin filtro.** Para la puerta, 100 nF opcional de GPIO35 a GND; los flotantes ya
   lo llevan.
 - **Usar GPIO16 y 17 en un WROVER** (otra versión del módulo, con memoria extra que ocupa esos pines). Ahí son de la PSRAM ([PINOUT de Clima](../Nodos/Clima/PINOUT.md)).

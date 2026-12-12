@@ -10,7 +10,7 @@ Summary of [PUESTA-EN-MARCHA.md](../docs/PUESTA-EN-MARCHA.en.md): the how-to is 
 
 - **Climate sensor only** (with or without Telegram): 0, 2, 3 and 4. Skip 1.
 - **Waveshare Power node:** 1W (ESP32-S3-ETH-8DI-8RO, the recommended one) or 1R (ESP32-S3-Relay-6CH); from sheet 1,
-  only 1.6, 1.7, 1.7b, 1.7c and 1.8, with the channels in
+  only 1.4, 1.7, 1.7b, 1.7c and 1.8, with the channels in
   [Building the panel §5](armar-el-tablero.en.md#5-with-a-waveshare-board). The others, all of them.
 - **Power node with a WROOM devkit and relay modules:** all of them except 1W and 1R.
 - The `secrets.yaml`, COM port and `bringup.ps1` rows are only for those who flash with ESPHome
@@ -36,11 +36,11 @@ The steps, in [Building the panel §5.1](armar-el-tablero.en.md#51-esp32-s3-eth-
 | ☐ | Salida 3, 4, 5 and 6 | each channel beeps when on and stops beeping when off; Salida 8, the other way round |
 | ☐ | Valve | «Valvula CO2» ON: CH7 closes and **opens by itself at 30 s** |
 | ☐ | Door, on DI1 | closed = «closed»; open 1-2 cm = «open»; loose spade connector = «open» |
-| ☐ | Adding in Devices (1.6b) and Lámparas | CH1 and, 2 s later, CH2; off, they open together; «Escalonar» stays **ticked** |
+| ☐ | Adding in Devices (1.4b) and Lámparas | CH1 and, 2 s later, CH2; off, they open together; «Escalonar» stays **ticked** |
 | ☐ | Reboot with Lámparas on | on return, CH1-CH7 open and Lámparas off |
 | ☐ | Reboot with the valve on | CH7 stays open and does not close again by itself |
 
-Then, from sheet 1, 1.6, 1.7, 1.7b, 1.7c and 1.8: the rest is already in this sheet.
+Then, from sheet 1, 1.4, 1.7, 1.7b, 1.7c and 1.8: the rest is already in this sheet.
 
 ## 1R. Waveshare Relay-6CH bench, no loads
 
@@ -53,11 +53,11 @@ The steps, in [Building the panel §5.2](armar-el-tablero.en.md#52-esp32-s3-rela
 | ☐ | Salida 3, 4 and 5 | each channel beeps when on and stops beeping when off |
 | ☐ | Valve | «Valvula CO2» ON: CH6 closes and **opens by itself at 30 s** |
 | ☐ | Door, on GPIO4 of H1 | closed = «closed»; open 1-2 cm = «open»; loose spade connector = «open» |
-| ☐ | Adding in Devices (1.6b) and Lámparas | CH1 and, 60 s later, CH2; off, they open together; «Escalonar» stays **ticked** |
+| ☐ | Adding in Devices (1.4b) and Lámparas | CH1 and, 60 s later, CH2; off, they open together; «Escalonar» stays **ticked** |
 | ☐ | Reboot with Lámparas on | on return, CH1-CH6 open and Lámparas off |
 | ☐ | Reboot with the valve on | CH6 stays open and does not close again by itself |
 
-Then, from sheet 1, 1.6, 1.7, 1.7b, 1.7c and 1.8: the rest is already in this sheet.
+Then, from sheet 1, 1.4, 1.7, 1.7b, 1.7c and 1.8: the rest is already in this sheet.
 
 ## 1. Power node bench, no loads
 
@@ -67,14 +67,14 @@ Then, from sheet 1, 1.6, 1.7, 1.7b, 1.7c and 1.8: the rest is already in this sh
 | ☐ | 1.0b Polarity (IN to GND) | the channel closes COM–NA (NA: normally open; the board says NO). Trigger: ☐ low ☐ high (`reles_invertidos: "false"`) |
 | ☐ | 1.1 Flash | the log shows the IP: ____________________ |
 | ☐ | 1.2 Cold start | CH1-CH7 and CH9-CH12 open (before adding it, Lámparas does not turn on); CH8 COM–NC opens at boot |
-| ☐ | 1.5 Valve | «Valvula CO2» ON: CH7 closes and **opens by itself at 30 s** |
-| ☐ | 1.5 Reboot with the valve on | CH7 stays open and does not close by itself again |
-| ☐ | 1.5 Valve without power, at the regulator | no gas flows |
-| ☐ | 1.5b Door | closed = «cerrada» (closed); open 1-2 cm = «abierta» (open); loose faston = «abierta» (open) |
-| ☐ | 1.6 Dehumidifier, without the board | unplug it while running, plug it back in: it starts by itself |
-| ☐ | 1.6b Adding the Power node in Devices | Status → Outputs lists the outputs with a role |
-| ☐ | 1.3 Reboot by OTA, once added | the CH1 beep stops and CH1-CH4 come back one at a time |
-| ☐ | 1.4 Staggered start, once added | Lamps open together and come back one at a time; «Escalonar» (stagger) stays **ticked** |
+| ☐ | 1.3 Valve | «Valvula CO2» ON: CH7 closes and **opens by itself at 30 s** |
+| ☐ | 1.3 Reboot with the valve on | CH7 stays open and does not close by itself again |
+| ☐ | 1.3 Valve without power, at the regulator | no gas flows |
+| ☐ | 1.3b Door | closed = «cerrada» (closed); open 1-2 cm = «abierta» (open); loose faston = «abierta» (open) |
+| ☐ | 1.4 Dehumidifier, without the board | unplug it while running, plug it back in: it starts by itself |
+| ☐ | 1.4b Adding the Power node in Devices | Status → Outputs lists the outputs with their Function |
+| ☐ | 1.5 Reboot by OTA, once added | the CH1 beep stops and CH1-CH4 come back one at a time |
+| ☐ | 1.6 Staggered start, once added | Lamps open together and come back one at a time; «Escalonar» (stagger) stays **ticked** |
 | ☐ | 1.7 Wire up, **breakers off** | the lamps connect without lighting; «Luces dim» (dimmer lights) turns on in 5 s and turns fully off |
 | ☐ | 1.7b Dimming | the lights dim with DIM; with «Luces dim» off, dark |
 | ☐ | 1.7c «Fuga de luz» (light leak) and «Lámparas antes del día» (lamps before daylight) rules | both active under Control › Rules |

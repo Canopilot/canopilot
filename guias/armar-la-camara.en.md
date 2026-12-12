@@ -56,7 +56,7 @@ A folder for the camera, with the photos named by stage (for example `E2-capacit
 
 | Stage | What to photograph |
 |---|---|
-| 1 | The board, from the side where the model can be read. The screen with the node's IP. |
+| 1 | The board, from the side where the model can be read. The computer screen with the node's IP in the log. |
 | 2 | The capacitor, where the polarity shows. The wires on 5V and GND. The multimeter on 5V, with the number readable. |
 | 3 | The camera mounted, and the first full photo. |
 

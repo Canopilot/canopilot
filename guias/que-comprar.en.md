@@ -11,14 +11,14 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
 
 ### ESP32-WROOM-32 devkit
 
-- **What for:** it is the ESP32 of the Climate sensor and Irrigation, and of the Power node if you do not use the Waveshare below.
+- **What for:** it is the ESP32 of the Climate sensor, Irrigation and Air conditioner, and of the Power node if you do not use the Waveshare below.
 - **What to look for:** the ESP32-WROOM-32 module (the module's metal can says so), on a 38-pin or 30-pin devkit, with
   USB, a regulator and 5V/VIN reachable ([Climate sensor PINOUT › Materials](../Nodos/Clima/PINOUT.en.md#materials)). Both
   take the same firmware. Pin order changes between clones: follow the silkscreen on your board. The USB chip (CP2102,
   CH340 or other) decides which driver you install ([10 · Flashing](../aprender/10-grabar-y-logs.en.md)).
-- **Avoid:** a **WROVER** for Climate sensor or Power. On the WROVER, GPIO16 and 17 belong to the PSRAM, and the recipes
+- **Avoid:** a **WROVER** for Climate sensor, Power or Irrigation. On the WROVER, GPIO16 and 17 belong to the PSRAM, and the recipes
   use them ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md)).
-- **Replaced by:** the ESP32-C3 SuperMini, only if you need it. Climate sensor and Irrigation have a recipe for it, but
+- **Replaced by:** the ESP32-C3 SuperMini, only if you need it. Climate sensor, Irrigation and Air conditioner have a recipe for it, but
   the antenna varies a lot from batch to batch ([HARDWARE §1](../docs/HARDWARE.en.md#1-hardware-decisions)). The Power node does not fit on a C3, and the
   Irrigation recipe for the C3 lacks zones 3 to 6 ([Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md#other-boards)).
 - **Also:** a spare board. The reference installation recommends it
@@ -44,7 +44,7 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
 - **Avoid:** using it for a Power node that must not go down: the 8DI-8RO goes over a cable and its inputs are
   isolated.
 - **Replaced by:** the 8DI-8RO, or a WROOM devkit with relay modules.
-- **Also:** it has no inputs: the door and the dim go to its H1 expansion header, and the CO₂ valve goes on CH6
+- **Also:** it has no inputs: the door and the dim go to its H1 expansion header, and the CO₂ valve goes on CH6 from the factory
   ([Building the panel §5.2](armar-el-tablero.en.md#52-esp32-s3-relay-6ch)).
 ### The master: a PC or an ESP32-S3
 
@@ -161,7 +161,7 @@ In Devices, assign each one its equipment and Function; several outputs with the
 | Exhaust fan | CH5 | CH5 | CH5 |
 | Dehumidifier | CH6 | — | CH6 |
 
-The Relay-6CH leaves three free outputs (CH6 is the CO₂ valve): of these four pieces of equipment, pick three.
+The Relay-6CH leaves three free outputs (CH6 is the CO₂ valve from the factory): of these four pieces of equipment, pick three.
 
 A humidifier or a small fan can also go on a WiFi plug, without using an output
 ([WiFi plugs: Shelly and Tasmota](enchufes-wifi.en.md)).
@@ -170,7 +170,7 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 
 - **What for:** it lowers the humidity.
 - **What to look for:** that it **starts again on its own** when power comes back. If it stays off, the output cannot
-  drive it ([PUESTA-EN-MARCHA §1.6](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)).
+  drive it ([PUESTA-EN-MARCHA §1.4](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)).
 - **Compressor minimums:** a compressor does not like starting often; check what your unit's manual asks for.
   Canopilot imposes its own: by default, the output keeps it on 5 min and off 5 min at least, and the master's web
   does not let you lower the off time below 3 min (180 s). If your unit asks for more, raise it in More → Devices, in
@@ -253,12 +253,12 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 
 ### Resistors
 
-- **What for:** two 10 kΩ per Climate sensor, so it measures its 5 V rail
+- **What for:** two per Climate sensor, so it measures its 5 V rail: 10 kΩ and 10 kΩ, or 15 kΩ and 10 kΩ on the C3
   ([Assembling the Climate sensor](armar-el-clima.en.md)). On the Power node with a WROOM devkit, one 1 kΩ for the
   door and, with the DIM through a transistor, one more 1 kΩ and one 10 kΩ
   ([Building the control panel](armar-el-tablero.en.md)). On the Irrigation node, for each float switch, one 10 kΩ,
   one 1 kΩ and a 100 nF capacitor ([Building the irrigation node](armar-el-riego.en.md)).
-- **What to look for:** regular ones, ¼ W; the capacitor, ceramic (marked 104).
+- **What to look for:** ¼ W; the Climate sensor divider ones, 1 %; the capacitor, ceramic (marked 104).
 - **Replaced by:** nothing.
 
 ### Network cable for the Waveshare Power node
@@ -394,7 +394,7 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
   ([The CO₂ alarm](alarma-co2.en.md)).
 - **What to look for:** a fail-safe contact and the rest of
   [The CO₂ alarm › What it must meet](alarma-co2.en.md#what-it-must-meet).
-- **Replaced by:** nothing. It is recommended: without it, CH7 feeds the valve directly and, if the relay welds shut,
+- **Replaced by:** nothing. It is recommended: without it, its output (CH7 from the factory) feeds the valve directly and, if the relay welds shut,
   the gas stays open until you close the cylinder's hand valve.
 
 ### Irrigation pump

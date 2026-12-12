@@ -13,7 +13,7 @@ charger of 1 A or more over USB. Also, the master. The full list, in
 [PINOUT › Materials](PINOUT.en.md#materials);
 what to look for in each part, in [What to buy](../../guias/que-comprar.en.md).
 
-ESP32 WROOM-32 (38- or 30-pin devkit, `esp32dev`) that measures the climate at plant height. One firmware for all three Climate sensor nodes: you connect sensors from the catalog, power on the node and it publishes each reading separately. SHT30 and DHT22 together give two temperatures and two humidities; with a BH1750, light as well. Empty ports create no entities. It has no relays and does not drive loads: it only measures (and, when available, alerts with a buzzer).
+ESP32 WROOM-32 (38- or 30-pin devkit, `esp32dev`) that measures the climate at plant height. One firmware for all three Climate sensor nodes: you connect sensors from the catalog, power on the node and it publishes each reading separately. SHT30 and DHT22 together give two temperatures and two humidities; with a BH1750, light as well. Empty ports create no entities. It has no relays and does not drive loads: it only measures (and, with a CO₂ sensor, alerts with a buzzer).
 
 I built it inside a PVC tube that a fan draws air through, and everyone is free to come up with their own: sensor at the bottom, ESP32, fan and BH1750 at the top (see [PINOUT.md](PINOUT.en.md#aspirated-tube)).
 
@@ -57,7 +57,7 @@ Examples of keys on the master: `clima1/sht3x_45/temp`, `clima1/sht3x_45/rh`, `c
 
 - **On startup** it probes the I²C catalog and enables whatever answers. An SHT is validated by its responses and CRC, not just because an address replies. The BH1750 has no identifier: a compatible transaction is checked. AHT and HTU21D are published as a family.
 - **Publishes** each channel only after its first finite reading. It does not average or replace values between sensors.
-- **Reads** the I²C every 2 s and the DHTs every 5 s; DHT11 or DHT22 is determined from the frame and its checksum.
+- **Reads** the I²C every 2 s (the BMP280, every 10 s), the CO₂ sensors and the DHTs every 5 s; DHT11 or DHT22 is determined from the frame and its checksum.
 - **I²C is detected only at startup:** to add or change a sensor, power off, connect and restart. There is no hot-plugging.
 - **CO₂ and buzzer:** compiled. Each CO₂ sensor gives its entity («CO2 clima_scd4x_62», «CO2 clima_scd30_61», «CO2 clima_mhz19_uart» or «CO2 clima_s8_uart»; SCD4x and SCD30 can coexist) and «Alarma CO2» (ON at ≥5000 ppm on any, OFF with all <4000), which sounds the buzzer. «Calibrar CO2» and «Calibracion CO2» come with the CO₂ sensor. The entities appear only if a CO₂ sensor is detected.
 
@@ -103,7 +103,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File Nodos\Clima\clima.ps1 logs -
 
 Over USB, with the 5 V supply disconnected and **BOOT held down** while connecting: many devkit boards do not enter download mode by themselves (`docs/HARDWARE.md` §1). The following ones, over OTA.
 
-`flashear` loads the existing build: it does not change pins, name or catalog. The network name is `cp-clima-<MAC suffix>`, computed on the ESP32, so one binary serves all boards. WiFi, OTA and the rescue AP come from `recipes/secrets.yaml` (the `secrets.yaml` in this folder is a generated link, with no copy of the keys). **The binaries carry the installation's credentials: do not publish them or upload them to Git.**
+`flashear` loads the existing build: it does not change pins, name or catalog. The network name is `cp-clima-<MAC suffix>`, computed on the ESP32, so one binary serves all WROOM boards (the C3 has its own build). WiFi, OTA and the rescue AP come from `recipes/secrets.yaml` (the `secrets.yaml` in this folder is a generated link, with no copy of the keys). **The binaries carry the installation's credentials: do not publish them or upload them to Git.**
 
 ## Onboarding in Canopilot
 

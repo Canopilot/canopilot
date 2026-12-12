@@ -146,7 +146,7 @@ counts is the CSV.
   - **When it returns:**
     - the node starts;
     - the lamps that were on come back one at a time, 60 s apart (~3 min), and stay dark until the day order
-      ([PUESTA-EN-MARCHA §1.2 and §1.3](PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads));
+      ([PUESTA-EN-MARCHA §1.2 and §1.5](PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads));
     - the master reasserts its own.
 - **Why at night:** in the dark, the dim is already at 0, and the failure does not cut light to the plants.
 - **In the report:** the no-signal alert. If in that time the master sent an order to some output, it shows up as an

@@ -152,7 +152,7 @@ With this your room is already measured, with charts and alerts.
 - **What you already have on a WiFi plug** (Shelly or Tasmota): what to plug into it and what not, in
   [WiFi plugs](enchufes-wifi.en.md).
 - **CO₂: the independent alarm is recommended:** it is the only thing that cuts the valve if the software fails or
-  the relay sticks. Without an alarm, CH7 goes straight to the valve; with one, it goes in series and is tested before
+  the relay sticks. Without an alarm, the valve goes straight to its output (CH7 from the factory); with one, it goes in series and is tested before
   connecting the cylinder ([The CO₂ alarm](alarma-co2.en.md), [How do I add CO₂?](recorrido-co2.en.md)).
 
 ## 6. Take it to the room

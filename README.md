@@ -49,7 +49,7 @@ PC y en los tests.
 | Nodo | Qué hace |
 |---|---|
 | [Clima](Nodos/Clima/README.md) | temperatura, humedad, presión, luz y CO₂; buzzer opcional; detecta solo los sensores que tenga conectados |
-| [Potencia](Nodos/Potencia/README.md) | 12 relés, dim de las luces por PWM y sensor de puerta |
+| [Potencia](Nodos/Potencia/README.md) | hasta 12 relés, dim de las luces por PWM y sensor de puerta |
 | [Riego](Nodos/Riego/README.md) | bomba, zonas y flotantes del tanque de solución |
 | [Aire](Nodos/Aire/README.md) | Manda la consigna por IR (LED 940 nm) al aire acondicionado; sin receptor IR |
 | [Cámara](Nodos/Camara/README.md) | ESP32-CAM: fotos a pedido o programadas, sin video; sólo con el master de PC |
@@ -59,7 +59,7 @@ Cada nodo trae la receta lista para grabar, el pinout pin por pin, el esquema el
 
 ## Estado del proyecto
 
-- **Beta (0.9).**
+- **Beta (0.11).**
 - **Software:** probado en la PC y en CI con más de 900 tests de C++, tests de la web en un navegador real,
   simulación de las barreras de seguridad de las recetas y validación de todas las recetas con ESPHome.
 - **Versión fijada:** ESPHome 2026.8.2.
@@ -95,8 +95,8 @@ nodo, está en [HARDWARE](docs/HARDWARE.md), y el checklist completo, en [PUESTA
 Canopilot **no es un dispositivo de seguridad**: un ESP32 se cuelga, un relé se pega, un sensor se traba.
 
 - **CO₂:** con inyección de CO₂ y gente entrando a la sala se recomienda una **alarma de CO₂ independiente**, con su
-  propio sensor: es lo único que corta la válvula si falla el software o se pega el relé. Sin alarma, CH7 va directo a
-  la válvula; con alarma, su contacto va en serie con la válvula y la corta sin pasar por el software. Cómo se cablea y
+  propio sensor: es lo único que corta la válvula si falla el software o se pega el relé. Sin alarma, la válvula va directo a
+  su salida (CH7 de fábrica); con alarma, su contacto va en serie con la válvula y la corta sin pasar por el software. Cómo se cablea y
   cómo se prueba antes de conectar la garrafa: [PUESTA-EN-MARCHA.md §1.8](docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas). Además: llave
   manual en la garrafa y el tope por hora elegido con el caudal del caudalímetro del regulador.
 - **Qué cubre el software:** el master corta el gas solo, y lo suelta solo cuando pasa, si el CO₂ supera el tope, si

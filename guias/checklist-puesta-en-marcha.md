@@ -12,7 +12,7 @@ que dice «Bien si», pará ahí** y seguí con [12 · Diagnosticar](../aprender
 
 - **Sólo Clima** (con o sin Telegram): la 0, la 2, la 3 y la 4. Salteá la 1.
 - **Potencia Waveshare:** la 1W (ESP32-S3-ETH-8DI-8RO, la recomendada) o la 1R (ESP32-S3-Relay-6CH); de la hoja 1,
-  sólo el 1.6, el 1.7, el 1.7b, el 1.7c y el 1.8, con los canales de
+  sólo el 1.4, el 1.7, el 1.7b, el 1.7c y el 1.8, con los canales de
   [Armar el tablero §5](armar-el-tablero.md#5-con-una-placa-waveshare). Las demás, todas.
 - **Potencia con devkit WROOM y módulos de relés:** todas menos la 1W y la 1R.
 - Los renglones de `secrets.yaml`, puerto COM y `bringup.ps1` son sólo para quien graba con ESPHome
@@ -38,11 +38,11 @@ Los pasos, en [Armar el tablero §5.1](armar-el-tablero.md#51-esp32-s3-eth-8di-8
 | ☐ | Salida 3, 4, 5 y 6 | cada canal pita al prender y deja de pitar al apagar; Salida 8, al revés |
 | ☐ | Válvula | «Valvula CO2» ON: CH7 cierra y **abre sola a los 30 s** |
 | ☐ | Puerta, en DI1 | cerrada = «cerrada»; abierta 1-2 cm = «abierta»; faston suelto = «abierta» |
-| ☐ | Alta en Equipos (1.6b) y Lámparas | CH1 y, 2 s después, CH2; apagada, abren juntas; «Escalonar» queda **tildado** |
+| ☐ | Alta en Equipos (1.4b) y Lámparas | CH1 y, 2 s después, CH2; apagada, abren juntas; «Escalonar» queda **tildado** |
 | ☐ | Reinicio con Lámparas prendida | al volver, CH1-CH7 abiertos y Lámparas apagada |
 | ☐ | Reinicio con la válvula prendida | CH7 queda abierta y no vuelve a cerrar sola |
 
-Después, de la hoja 1, el 1.6, el 1.7, el 1.7b, el 1.7c y el 1.8: lo demás ya está en esta hoja.
+Después, de la hoja 1, el 1.4, el 1.7, el 1.7b, el 1.7c y el 1.8: lo demás ya está en esta hoja.
 
 ## 1R. Banco de la Waveshare Relay-6CH, sin cargas
 
@@ -55,11 +55,11 @@ Los pasos, en [Armar el tablero §5.2](armar-el-tablero.md#52-esp32-s3-relay-6ch
 | ☐ | Salida 3, 4 y 5 | cada canal pita al prender y deja de pitar al apagar |
 | ☐ | Válvula | «Valvula CO2» ON: CH6 cierra y **abre sola a los 30 s** |
 | ☐ | Puerta, en GPIO4 de H1 | cerrada = «cerrada»; abierta 1-2 cm = «abierta»; faston suelto = «abierta» |
-| ☐ | Alta en Equipos (1.6b) y Lámparas | CH1 y, 60 s después, CH2; apagada, abren juntas; «Escalonar» queda **tildado** |
+| ☐ | Alta en Equipos (1.4b) y Lámparas | CH1 y, 60 s después, CH2; apagada, abren juntas; «Escalonar» queda **tildado** |
 | ☐ | Reinicio con Lámparas prendida | al volver, CH1-CH6 abiertos y Lámparas apagada |
 | ☐ | Reinicio con la válvula prendida | CH6 queda abierta y no vuelve a cerrar sola |
 
-Después, de la hoja 1, el 1.6, el 1.7, el 1.7b, el 1.7c y el 1.8: lo demás ya está en esta hoja.
+Después, de la hoja 1, el 1.4, el 1.7, el 1.7b, el 1.7c y el 1.8: lo demás ya está en esta hoja.
 
 ## 1. Banco de la Potencia, sin cargas
 
@@ -69,14 +69,14 @@ Después, de la hoja 1, el 1.6, el 1.7, el 1.7b, el 1.7c y el 1.8: lo demás ya 
 | ☐ | 1.0b Polaridad (IN a GND) | el canal cierra COM–NA (NA: normal abierto; en la placa dice NO). Disparo: ☐ bajo ☐ alto (`reles_invertidos: "false"`) |
 | ☐ | 1.1 Grabar | el log muestra la IP: ____________________ |
 | ☐ | 1.2 Arranque en frío | CH1-CH7 y CH9-CH12 abiertos (antes del alta, Lámparas no prende); CH8 COM–NC abre al arrancar |
-| ☐ | 1.5 Válvula | «Valvula CO2» ON: CH7 cierra y **abre sola a los 30 s** |
-| ☐ | 1.5 Reinicio con la válvula prendida | CH7 queda abierta y no vuelve a cerrar sola |
-| ☐ | 1.5 Válvula sin energía, en el regulador | no pasa gas |
-| ☐ | 1.5b Puerta | cerrada = «cerrada»; abierta 1-2 cm = «abierta»; faston suelto = «abierta» |
-| ☐ | 1.6 Deshumidificador, sin la placa | desenchufado andando y vuelto a enchufar, arranca solo |
-| ☐ | 1.6b Alta de la Potencia en Equipos | Estado → Salidas lista las salidas con rol |
-| ☐ | 1.3 Reinicio por OTA, ya con el alta | el pitido de CH1 se corta y CH1-CH4 vuelven de a una |
-| ☐ | 1.4 Escalonado, ya con el alta | Lámparas abren juntas y vuelven de a una; «Escalonar» queda **tildado** |
+| ☐ | 1.3 Válvula | «Valvula CO2» ON: CH7 cierra y **abre sola a los 30 s** |
+| ☐ | 1.3 Reinicio con la válvula prendida | CH7 queda abierta y no vuelve a cerrar sola |
+| ☐ | 1.3 Válvula sin energía, en el regulador | no pasa gas |
+| ☐ | 1.3b Puerta | cerrada = «cerrada»; abierta 1-2 cm = «abierta»; faston suelto = «abierta» |
+| ☐ | 1.4 Deshumidificador, sin la placa | desenchufado andando y vuelto a enchufar, arranca solo |
+| ☐ | 1.4b Alta de la Potencia en Equipos | Estado → Salidas lista las salidas con su Función |
+| ☐ | 1.5 Reinicio por OTA, ya con el alta | el pitido de CH1 se corta y CH1-CH4 vuelven de a una |
+| ☐ | 1.6 Escalonado, ya con el alta | Lámparas abren juntas y vuelven de a una; «Escalonar» queda **tildado** |
 | ☐ | 1.7 Cablear, **térmicas bajas** | las lámparas conectan sin prender; «Luces dim» prende en 5 s y apaga del todo |
 | ☐ | 1.7b Dim | las luces bajan con DIM; con «Luces dim» apagada, oscuras |
 | ☐ | 1.7c Reglas «Fuga de luz» y «Lámparas antes del día» | las dos, activas en Control › Reglas |

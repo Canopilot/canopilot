@@ -6,7 +6,7 @@ The hardware of the test room where Canopilot is tested: which board each node u
 
 ## 1. Hardware decisions
 
-- **All nodes on ESP32 WROOM-32 devkits** (`board: esp32dev`). The C3 SuperMini has its own recipe (`<nodo>-c3.yaml`), but it was discarded here: the antenna is a batch lottery (−62 dBm against −33 dBm for a PCB antenna in the same place). It is worth keeping a spare board.
+- **Nodes on ESP32 WROOM-32 devkits** (`board: esp32dev`), except the Camera (ESP32-CAM) and the Waveshare boards for the Power node (below). The C3 SuperMini has its own recipe (`<nodo>-c3.yaml`), but it was discarded here: the antenna is a batch lottery (−62 dBm against −33 dBm for a PCB antenna in the same place). It is worth keeping a spare board.
 - **The boards used (CP2102):** ESP32-D0WD-V3 rev v3.1, 4 MB flash
   (manufacturer 0xC4), ADC VRef factory-calibrated, blank eFuses (no encryption or secure boot, UART and JTAG download enabled) and factory AT firmware 2.4.0. **Auto-reset does not put them in download mode** (esptool:
   `Wrong boot mode detected (0x13)`, also with a slow reset): to flash over USB, **hold BOOT pressed** while
@@ -16,7 +16,7 @@ The hardware of the test room where Canopilot is tested: which board each node u
 - **Power node on WROOM + an 8-relay module and a 4-relay one (12 outputs)** (`Nodos/Potencia/potencia.yaml`). Same firmware on Waveshare boards
   with built-in relays: ESP32-S3-ETH-8DI-8RO (`potencia-s3.yaml`, with `pca9554_caliente`) and ESP32-S3-Relay-6CH (`potencia-s3-6ch.yaml`).
 - **A central 5 V supply for all nodes** (§3); with runs longer than 10 m, 12 V and a buck at each node.
-- **No node has a relay except the Power node and irrigation.** The CO₂ valve goes to relay CH7 on the Power node; the CO₂ sensor goes on the Climate node.
+- **No node has a relay except the Power node and irrigation.** The CO₂ valve goes to a relay on the Power node (CH7 from the factory); the CO₂ sensor goes on the Climate node.
 
 ## 2. Nodes
 
@@ -41,14 +41,14 @@ What each channel carries, with which contact and what it does without 5 V:
 Power node › What each output does. Which cable goes to which pin:
 Power node PINOUT. What the design decides:
 
-- **CH7, the CO₂ valve,** goes straight to the valve or, if you have the CO₂ alarm (recommended), in series with its contact (§4).
+- **The CO₂ valve output (CH7 from the factory)** goes straight to the valve or, if you have the CO₂ alarm (recommended), in series with its contact (§4).
 - **The dim** goes by PWM at 500 Hz, with a 2N2222: its emitter joins the ESP32's GND with the drivers' `DIM−`. The dual MOSFET module "15A 400W" also works.
 
 Active-low trigger module: **without the JD-VCC jumper**, the module's VCC at 3.3 V and JD-VCC to the central 5 V. If it triggers high, `reles_invertidos: "false"`. Irrigation uses a 4- or 8-channel module of the same type, with the same wiring and `reles_invertidos: "true"`. If 220 V and low-voltage loads share the module, one channel is left unwired between them. With the floats installed and the solution tank empty, the node does not allow irrigation.
 The Power recipe has **no** hot start: an OTA update or a reset releases the 12 relays for a few seconds, and the lamps stay off until the master asks for them.
 
-**CH8 on NC.** The coil is energized only to stop ventilation (a shortcut, `ATAJOS.md`).
-Without 5 V or during a restart, the fans keep running. With the ESP32 hung, the pin stays as it was until the watchdog restarts the board: if the ventilation was stopped, it stays stopped until that restart. With the node started and no order from the master, they stay stopped, just like a NO output: the `ventilador` role's base logic turns them on as soon as the master talks.
+**CH8 on NC** (from the factory; the contact is changed in Equipos › «Configurar CH8»). It is for what should keep running, like ventilation: the coil is energized only to stop it (for example, with a shortcut, `ATAJOS.md`).
+Without 5 V or during a restart, the load keeps running. With the ESP32 hung, the pin stays as it was until the watchdog restarts the board: if the load was stopped, it stays stopped until that restart. With the node started and no order from the master, it stays stopped, just like a NO output, until the master commands it (a Ventilador, for example, turns on as soon as the master talks).
 500 W at 220 V is ~2.3 A. A fan is a motor: the relay is chosen by what its datasheet says for motors (inductive load and inrush current), not by the 10 A on the housing ([Omron](https://www.ia.omron.com/support/faq/answer/36/faq02771/)).
 
 **PWM dimming.** The MOSO X6E-240M343 accept PWM on the same `DIM` (MOSO datasheet 1022400827: high 9.7-10.3 V, low 0-0.3 V, 300 Hz-2 kHz, 10-100 % of Iset; they switch on at 7-10 % duty and off at 4-7 %). The high level is set by their own 200-400 µA sources, so the module only sinks up to 6.4 mA with the 16 drivers: no DAC or 12 V is needed. The dual 15 A/400 W module drives the gates directly from TRIG and its GND is VIN−, so it does not need VIN; a small NPN does the same. Lights off means dimming at 0. If the module or its cable is left open at night (full light), the master cuts CH1-CH4 (GPIO16, 17, 18 and 19) with the factory-enabled light-leak rule (PUESTA 1.7c) until the next day.
@@ -85,14 +85,14 @@ resistance), using all 4 pairs: 4 wires to +5 V and 4 to GND. It is enough for e
 ## 4. Buzzer and independent alarm
 
 - **Evacuation buzzer.** Active 3-pin module with its own transistor; direct I/O to GPIO18 of the Climate node. It sounds at 5000 ppm and stays quiet below 4000. Test it with the fans running.
-- **Independent CO₂ alarm, recommended, armed by whoever installs it.** It is the only thing that cuts the valve if the software fails or the relay sticks, and it sounds on its own sensor if the valve sticks open. Without an alarm, CH7 goes straight to the valve. With an alarm, it goes in series with the valve relay: between CH7 and the valve, the alarm contact. It closes only with the alarm powered and not tripped: without power or tripped, it opens and the valve gets no voltage, even if the master sends ON. It does not go through the software. Unverified on the bench; the wiring and the test before the gas cylinder are in `PUESTA-EN-MARCHA.md` §1.8.
+- **Independent CO₂ alarm, recommended, armed by whoever installs it.** It is the only thing that cuts the valve if the software fails or the relay sticks, and it sounds on its own sensor if the valve sticks open. Without an alarm, the valve goes straight to its output (CH7 from the factory). With an alarm, it goes in series with the valve relay: between CH7 and the valve, the alarm contact. It closes only with the alarm powered and not tripped: without power or tripped, it opens and the valve gets no voltage, even if the master sends ON. It does not go through the software. Unverified on the bench; the wiring and the test before the gas cylinder are in `PUESTA-EN-MARCHA.md` §1.8.
 
 ## 5. Pitfalls that have already bitten or may bite
 
 - **Relays with 3.3 V:** test each channel that clicks **when turning on and when turning off** before wiring loads.
 - **220 V dehumidifier:** the relay cuts the phase; Argentine plugs do not fix phase and neutral (*buscapolo*, phase tester); ceramic
   fuse, closed IP65 box and cable glands; 30 mA RCD upstream. The dehumidifier has to restart on its own
-  when power returns: otherwise Output 6 cannot control it.
+  when power returns: otherwise no output can control it.
 - **Open DIM = lamps at 100 %:** ~18 A with all 4, plus dehumidifier. The breaker and the room's cable have to handle it. The physical breaker cuts it, never an ESP32.
 - **MH-Z19 (if used):** read the variant printed on it (0-2000, 0-5000 or 0-10000); with 0-5000 it saturates right at the evacuation threshold.
   The node turns off its self-calibration.

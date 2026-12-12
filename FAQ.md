@@ -3,7 +3,7 @@
 # Preguntas frecuentes
 
 **¿Hace falta saber programar?**
-No. Los nodos se graban con un script que ya viene hecho, y todo lo demás se configura desde la web del master, sin
+No. Los nodos se graban desde el navegador, con el firmware ya hecho, y todo lo demás se configura desde la web del master, sin
 recompilar ([README](README.md), [10 · Grabar](aprender/10-grabar-y-logs.md)).
 
 **¿Y saber electrónica?**

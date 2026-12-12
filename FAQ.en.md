@@ -3,7 +3,7 @@
 # Frequently asked questions
 
 **Do I need to know how to program?**
-No. The nodes are flashed with a script that already comes made, and everything else is configured from the master's web app, without recompiling ([README](README.en.md), [10 · Flashing](aprender/10-grabar-y-logs.en.md)).
+No. The nodes are flashed from the browser, with the firmware already made, and everything else is configured from the master's web app, without recompiling ([README](README.en.md), [10 · Flashing](aprender/10-grabar-y-logs.en.md)).
 
 **And electronics?**
 Not from the start either. [Learn](aprender/README.en.md) starts from zero, in short lessons, and tells you which ones you need for each node.

@@ -51,7 +51,8 @@ En **Control → Atajos** hay una tarjeta por atajo.
      Humidificador o Calefactor;
    - qué hace: **Apagar**, o **Prender** en extractor, ventilador, deshumidificador, humidificador y calefactor. CO₂ y
      riego sólo se apagan. La luz se apaga, y con una luz regulable también se puede llevar a un porcentaje
-     (**Luz al X %**, que no prende una luz apagada).
+     (**Luz al X %**, que no prende una luz apagada) o prender a un porcentaje (**Prender al X %**, también de noche;
+     al terminar vuelve al horario).
 4. **Sumar o sacar.** **Agregar acción** suma una fila; **Quitar acción** la saca. Para frenar todo al entrar, agregá
    a **Estoy en la sala** una fila por cada salida que quieras apagada mientras estás adentro.
 5. **Guardar.** Tocá **Guardar cambios**.

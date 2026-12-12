@@ -64,7 +64,7 @@ Sin SD, borrá el bloque `sd:` de `cp_master` en la receta.
 3. **Ajustes:** nombre de la sala, Telegram si lo querés y,
    si hace falta, otra red WiFi. Al guardar la red, el master se reinicia y se conecta a la nueva.
 4. **Equipos:** los nodos ESPHome y los Shelly aparecen solos como nuevos. Los Tasmota no se
-   anuncian: agregalos por IP. Tocá cada uno, decile qué es y a qué rol va cada entidad, y dalo de
+   anuncian: agregalos por IP. Tocá cada uno, decile qué es y qué Función tiene cada entidad, y dalo de
    alta. Un equipo sin alta no recibe órdenes.
 5. **Fases, Control y Reglas:** cargá tu ciclo. Los valores de fábrica son de ejemplo.
 
@@ -246,10 +246,10 @@ y después con la IP del nodo en lugar del COM. No flashea si `secrets.yaml` sig
   toma la hora del teléfono. Estado muestra cuánto falta para el corte. (La luz encendida completa
   su franja según el tiempo transcurrido y queda apagada hasta recuperar hora confiable; las reglas
   por hora y las transiciones programadas de fase quedan en pausa.)
-- **"Sin SD".** No hay tarjeta, no montó o el cableado está mal. El resto funciona igual.
+- **"No hay dónde guardar el historial".** No hay tarjeta, no montó o el cableado está mal. El resto funciona igual.
 - **Un nodo no aparece como nuevo.** Tiene que estar en la misma red y con `web_server:` (las
   recetas de nodo ya lo traen). Revisá que no esté en otra VLAN o red de invitados.
-- **"Sin señal de X".** El equipo no habló en 5 minutos: sin alimentación, fuera de la red, o
+- **"X sin señal".** El equipo no habló en 5 minutos: sin alimentación, fuera de la red, o
   cambió de IP y todavía no se volvió a anunciar.
 - **No me acuerdo la contraseña.** El usuario es `admin`. Una instalación nueva arranca con `canopilot`. En la PC y en
   la Pi la clave queda en `estado\settings.json` (en la Pi, `/var/lib/canopilot/estado/settings.json`) y en cada

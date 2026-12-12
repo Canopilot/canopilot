@@ -30,8 +30,8 @@ Checklist for commissioning an installation like the reference one ([HARDWARE.md
 **Which steps apply, by board:**
 
 - **Waveshare (8DI-8RO, the recommended one, or Relay-6CH):** the bench in
-  [Building the control panel §5](../guias/armar-el-tablero.en.md#5-with-a-waveshare-board) instead of 1.0 to 1.5b,
-  1.6b, 1.3 and 1.4. Then, here: 1.6, 1.7, 1.7b, 1.7c and 1.8, with the channels and the dimmer GPIO from its §5.1 or
+  [Building the control panel §5](../guias/armar-el-tablero.en.md#5-with-a-waveshare-board) instead of 1.0 to 1.3b,
+  1.4b, 1.5 and 1.6. Then, here: 1.4, 1.7, 1.7b, 1.7c and 1.8, with the channels and the dimmer GPIO from its §5.1 or
   §5.2 (this section's map, CH9 to CH12 included, is the devkit's).
 - **ESP32 WROOM devkit with 8-relay and 4-relay modules:** all of this step, in order. Recipe
   `Nodos/Potencia/potencia.yaml`; it connects over WiFi, no Ethernet.
@@ -57,22 +57,22 @@ Use a continuity tester (beep) between COM and NO of the channel indicated.
   If it doesn't connect, hold BOOT down while it connects.
 - [ ] **1.2 Cold start.** With no loads and no cables, cut the power, wait 10 s and turn it back on. Pass:
   - CH1, CH2, CH3 and CH4 stay with COM–NO open: before onboarding, **Lámparas** does not turn on, because the master
-    only gives permission to an onboarded device. The lamps are tested in 1.3 and 1.4, after onboarding (1.6b);
+    only gives permission to an onboarded device. The lamps are tested in 1.5 and 1.6, after onboarding (1.4b);
   - CH5, CH6, CH7 and CH9 to CH12 stay with COM–NO open;
   - CH8 has COM–NC closed with the ESP32 unpowered and **opens** as soon as the recipe starts (relay energized = load
     stopped), until the master commands it.
-- [ ] **1.5 CO₂ valve (CH7).** Without power the valve is NC and stays closed.
-  - Turn on "Valvula CO2" in the node's web UI: CH7 closes COM–NO and, without touching anything, **opens by itself after 30 s**.
-  - Turn it on again and restart over OTA, with the command in 1.3 (further down): CH7 is left released (open) and does not close again by itself.
+- [ ] **1.3 CO₂ valve (CH7 from the factory).** Without power the valve is NC and stays closed.
+  - Turn on "Valvula CO2" in the node's web UI: its CH closes COM–NO and, without touching anything, **opens by itself after 30 s**.
+  - Turn it on again and restart over OTA, with the command in 1.5 (further down): it is left released (open) and does not close again by itself.
   - With the valve on the regulator and unpowered, no gas flows (it is NC).
   - Without the cable: the 30 s pulse, the hourly cap and the master's guard protect it; the independent CO₂ alarm is recommended (§1.8).
-- [ ] **1.5b Door.** Before wiring, with the tester: the switch beeps between the terminals you will use with the plunger pressed
+- [ ] **1.3b Door.** Before wiring, with the tester: the switch beeps between the terminals you will use with the plunger pressed
   and does not beep when released (COM–NO). In the node's web UI, "Puerta" ("door") says closed with the door closed, and open when it is opened 1-2 cm.
   Unplug one spade connector: it has to read open (the fault shows up). This also checks the 1 kΩ: GPIO35 has no internal pull-up of its own, and without the resistor it can read closed with the faston unplugged. If it reads closed, the resistor is missing: do not continue until the 1 kΩ is fitted. If it reads the wrong way round (open with the door closed), the switch is NC: swap it for a NO one or tick "Invertir puerta" (Invert door) in Advanced (inverted, the loose faston reads closed). Whatever the door does ("Puerta corta CO2", the alert, a rule) comes off: turn on only what you want.
-- [ ] **1.6 Dehumidifier D-30, still without the board.** Turn it on from its panel, unplug it while it is running, wait 10 s
+- [ ] **1.4 Dehumidifier, still without the board.** Turn it on from its panel, unplug it while it is running, wait 10 s
   and plug it back in. Pass: it restarts by itself, perhaps after the compressor delay. **If it stays
   off, no output can control it:** don't wire it to the Power node.
-- [ ] **1.6b Onboarding the Power node in Devices, before wiring.** With the Power node on the network, in the master's web UI:
+- [ ] **1.4b Onboarding the Power node in Devices, before wiring.** With the Power node on the network, in the master's web UI:
   More → Devices. The card's title comes from its id: `Potencia` if you added it by IP with Name `Potencia`; `Cp-potencia` if mDNS found it, from the `name: cp-potencia` in the recipe.
   1. On the Power node's **New** card, tap **Configure outputs**.
      Pass: the **Light** block opens and, below it, **Outputs**: one row per CH, with its Function selector on «Choose…».
@@ -97,16 +97,16 @@ Use a continuity tester (beep) between COM and NO of the channel indicated.
   else, **Other**, with the Name you give it. An output with no Function is left for manual control and rules (Rules,
   in the master's web page).
 
-- [ ] **1.3 Restart, once onboarded (1.6b).** An OTA or a reset **turns the lamps off on purpose** (they never restore an ON), as on the Waveshare; this recipe
+- [ ] **1.5 Restart, once onboarded (1.4b).** An OTA or a reset **turns the lamps off on purpose** (they never restore an ON), as on the Waveshare; this recipe
   also has **no hot start**: all 12 relays release for a few seconds. With CH1-CH4 closed, continuity tester beeping on COM–NO of CH1, and OTA:
   `powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Potencia/potencia.yaml <IP>`.
   Pass: the beep **cuts out** and stays cut until the master asks for the lamps; then CH1 to CH4 come back one at a time. Luces dim (dimmed lights) starts off (DIM to ground through the 2N2222) until
   the daytime command arrives: the lamps, when the master asks for them, restart in the dark.
-- [ ] **1.4 Staggering from the node's web UI, once onboarded.** Open `http://<IP>/`. Turn "Lámparas" ("lamps") off: CH1-CH4 open together.
+- [ ] **1.6 Staggering from the node's web UI, once onboarded.** Open `http://<IP>/`. Turn "Lámparas" ("lamps") off: CH1-CH4 open together.
   Turn it on: they come back one at a time. "Escalonar lámparas" ("stagger lamps") comes ticked: leave it that way. If
   the node restarts, the lamps stay off (it never restores an ON) and come back one at a time when the master asks for them.
 - [ ] **1.7 Wiring.** With the board unpowered and the breakers down: lamps to CH1-CH4 (NO), DIM to the 2N2222
-  (1.7b), valve to CH7, straight or, if you have a CO₂ alarm, with its contact in series (§1.8), and each device on the output you gave its Function: COM–NO, except CH8, which goes on **COM–NC**. The DIM is low voltage next to 220 V terminals: no loose strands. Switch the breakers on and power the board.
+  (1.7b), valve to its CH (CH7 from the factory), straight or, if you have a CO₂ alarm, with its contact in series (§1.8), and each device on the output you gave its Function: COM–NO, except CH8, which goes on **COM–NC**. The DIM is low voltage next to 220 V terminals: no loose strands. Switch the breakers on and power the board.
   Pass: the lamps are connected one at a time **without turning them on**, because the DIM is shorted. In Status → Outputs
   of the master, turn on "Luces dim" (empty Minutes = 30 min): within 5 s all 4 come on. Turn them off: they switch off completely, with no dimmed state at all.
   ⚡ With the DIM open they go to 100 %: the breaker and the room's cable have to handle it
@@ -139,8 +139,8 @@ Use a continuity tester (beep) between COM and NO of the channel indicated.
     [the calculation, in lesson 15](../aprender/15-garrafa-regulador-caudal.en.md#practice-read-the-flow-rate-and-work-out-your-cap). Without the flow, the ppm per hour is unknown.
   - [ ] **Independent CO₂ alarm, recommended, armed by whoever installs it:** it is the only thing that cuts the valve
     if the software fails or the relay sticks, and it sounds on its own sensor even if the master and the Power node
-    are down. Without an alarm, CH7 goes straight to the valve. With an alarm, it goes in series with the valve relay:
-    its contact, between CH7 and the valve, closes only when the alarm is powered and not tripped. The Climate node's
+    are down. Without an alarm, the valve goes straight to its output (CH7 from the factory). With an alarm, it goes in series with the valve relay:
+    its contact, between that output and the valve, closes only when the alarm is powered and not tripped. The Climate node's
     SCD does not count: it is the same sensor that doses. If you have an alarm, test it with the valve wired and
     **no cylinder** ([how](../guias/alarma-co2.en.md#how-to-test-it)):
     - [ ] Alarm powered and not tripped: the valve opens *(if it doesn't open, the test is void)*.
@@ -196,7 +196,7 @@ load the WiFi. Fix `wifi_ssid` and `wifi_password` in `recipes/secrets.yaml` and
 
 ## 3. Onboarding in Devices
 
-Each node appears in More → Devices as a **New** card. The Power node was onboarded earlier, in 1.6b; here, the rest.
+Each node appears in More → Devices as a **New** card. The Power node was onboarded earlier, in 1.4b; here, the rest.
 The Functions in the table are a proposal, always reviewable.
 
 - [ ] **Climate sensor, each one: register its signals.**
@@ -218,9 +218,9 @@ The Functions in the table are a proposal, always reviewable.
 |---|---|---|---|
 | Climate sensor 1, 2 and 3 | Channels `clima_<familia>_<dirección>` and `clima_dht_1/2/3` | Automatic after confirming the node: for example `clima1/sht4x_44/temp`, `clima1/sht4x_44/rh`, `clima1/dht_1/temp`. Pick the primary source in Control › Climate. | No automatic Function |
 | Any Climate sensor with BH1750 | `Luz clima_bh1750_23` (or `_5c`) | Automatic: `clima1/bh1750_23/lux` | Assign **Light sensor** (`luz_sensor`) only if you want to use it for that climate |
+| Climate with CO₂ sensor | CO2 `clima_scd4x_62` (or `clima_scd30_61`, `clima_mhz19_uart`, `clima_s8_uart`), «Alarma CO2», «Calibrar CO2», «Calibracion CO2» | Automatic, with suffix `co2` | No automatic Function |
 | Irrigation | Pump, Zone 1 to Zone 6 | `bomba`, `zona1` … `zona6` (only the zones you wired) | **Pump** (`bomba`), **Zone 1** to **Zone 6** (`zona1` … `zona6`) |
 | Irrigation | flow, if installed | `flujo` | **Flow** (`flujo`) |
-| Climate with CO₂ sensor | CO2 `clima_scd4x_62` (or `clima_scd30_61`, `clima_mhz19_uart`, `clima_s8_uart`), «Alarma CO2», «Calibrar CO2», «Calibracion CO2» | Automatic, with suffix `co2` | No automatic Function |
 | Irrigation (solution tank) | Tanque de riego bajo, Riego trabado por tanque vacío (irrigation locked by empty tank), Flotantes incoherentes (inconsistent floats) | the three sensors of the irrigation node, with the id that Devices shows | **Falla** on all three. They alert after 60 s, once per power-on; the lock is handled by the node on its own |
 
 - The suffixes `temp`, `rh`, `co2` and `lux` are the ones the app understands. The temperature and humidity of
@@ -260,7 +260,7 @@ here: [see temperature and humidity](../guias/recorrido-clima-y-avisos.en.md#6-c
 | Each node appears | Go through More → Devices and Status (bottom bar) | no card is left at **New**; the readings and Functions are those from step 3 |
 | Each goal | The «Check that it works» of the walkthrough of each one you built | what each walkthrough says |
 | Manual command | Status → Outputs: on **Lámparas** (no Function), fill in Minutes and tap **Turn on**; then **Turn off**. Empty Minutes = 30 min (on an air conditioner, **Cool** or **Heat**) | it turns on and off; you can see who sent it and when it expires |
-| Power node restart | OTA as in 1.3, now with loads | the lamps turn off on purpose and come back staggered when the master asks for them (it never restores an ON; the WROOM also has no hot start); the dehumidifier and the valve do what they did on the bench |
+| Power node restart | OTA as in 1.5, now with loads | the lamps turn off on purpose and come back staggered when the master asks for them (it never restores an ON; the WROOM also has no hot start); the dehumidifier and the valve do what they did on the bench |
 | CO₂ paused | Status → "Estoy en la sala" ("I'm in the room"): fill in Minutes, tap **Pause**, and restart the master | the valve (`co2_valvula`) stays inhibited after the restart too |
 | PC down | Restart the PC | the automation comes back by itself (task `Canopilot master`). If you set up the heartbeat, the external alert arrives ([master README](../recipes/master/README.en.md#no-esp32-the-master-on-a-windows-pc)) |
 | Configuration downloaded | More → System → Settings → Backup: **Download backup** (`http://<master-ip>:8080/cp/api/backup`) | downloads a JSON with devices, phases, climates and rules. **It has credentials: keep it private** |

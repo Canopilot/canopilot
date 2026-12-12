@@ -17,10 +17,10 @@ el master y comprobar que anda. El primero es el camino principal: el master, un
 | [¿Cómo veo la temperatura y la humedad, y recibo avisos?](recorrido-clima-y-avisos.md) | el master, un Clima y Telegram |
 | [¿Cómo controlo la humedad de mi sala?](recorrido-humedad.md) | la primera salida y el primer objetivo: el deshumidificador |
 | [¿Cómo controlo la temperatura?](recorrido-temperatura.md) | calefactor y extractor, con la temperatura de la fase |
-| [¿Cómo controlo el aire acondicionado de mi sala?](recorrido-aire.md) | el nodo Aire, que le manda la consigna por IR |
 | [¿Cómo riego una zona?](recorrido-riego.md) | la bomba y una válvula por zona |
 | [¿Cómo sumo CO₂ a mi sala?](recorrido-co2.md) | el Clima, la electroválvula y la garrafa, y la alarma recomendada |
 | [¿Cómo manejo las luces?](recorrido-luces.md) | el horario de la fase y el DIM |
+| [¿Cómo controlo el aire acondicionado de mi sala?](recorrido-aire.md) | el nodo Aire, que le manda la consigna por IR |
 | [¿Cómo veo la sala con una cámara?](recorrido-camara.md) | fotos a pedido y programadas |
 | [¿Cómo armo una regla?](usar-reglas.md) | Cuando, Si y Hacer, y cómo probarla en el master |
 | [¿Cómo freno todo cuando entro a la sala?](usar-atajos.md) | los atajos Estoy en la sala y Fumigar |

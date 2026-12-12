@@ -140,8 +140,8 @@ El CO₂ y el buzzer vienen en el firmware, pero todavía no se probaron en banc
 - **Prueba:**
   - En Canopilot aparece «CO2 clima_scd4x_62» (o `scd30_61`, `mhz19_uart` o `s8_uart`, según el sensor), con el valor en ppm.
   - Calibrar: sacá el Clima afuera (o ventilá la sala a fondo) y esperá que la lectura quede quieta 3 minutos (20 con
-    un MH-Z19). En **Más → Equipos**, tarjeta del Clima › **Editar equipo** › **Avanzado**, tocá **Calibrar CO2** y respondé **Sí**. En un
-    minuto baja a ~400 ppm; si no, el nodo la rechazó: la lectura tiene que estar entre 350 y 550 ppm.
+    un MH-Z19). En **Más → Equipos**, tarjeta del Clima › **Editar equipo** › **Avanzado**, tocá **Calibrar CO2** y respondé **Sí**. A los
+    90 s la lectura queda en ~400 ppm y «Calibracion CO2» da el veredicto; si no, el nodo la rechazó: la lectura tiene que estar entre 350 y 550 ppm.
   - Alarma: soplá 3 o 4 veces sobre el sensor. Cuando la lectura llega a 5000 ppm, «Alarma CO2» se prende y el
     buzzer suena; al alejarte, cuando baja de 4000 ppm, calla ([alarma CO₂](alarma-co2.md)).
 

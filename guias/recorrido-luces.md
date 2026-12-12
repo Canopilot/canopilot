@@ -62,7 +62,7 @@ En el [simulador del sitio](../web/index.html):
    de esa sección. Si dice «Falta un sensor de luz en la sala», da de alta el Clima con su BH1750 o, mientras no lo
    tengas, quitá cada lámpara de la lista y elegí la Función «Luz» en su CH: el horario la prende y la apaga con el relé. Tocá
    **Revisar y guardar** y después **Guardar salidas**.
-4. Con DIM: en el mismo **Configurar salidas**, tildá **Regulable** en la luz. En la tarjeta de la Potencia, **Editar equipo** › **Avanzado**,
+4. Con DIM: en el mismo **Configurar salidas**, dejá tildado **Regulable** en la luz (viene tildado). En la tarjeta de la Potencia, **Editar equipo** › **Avanzado**,
    «Rampa luces» (de 5 a 3600 s, 60 s de fábrica) y «Espera entre lámparas»: en la Waveshare, 2 s de fábrica (de 0,5
    a 30 s); en la Potencia con devkit WROOM y en la Relay-6CH, 60 s (de 0,5 a 120 s).
 5. Con DIM, en Control → Reglas, activá «Fuga de luz» (si el dim falla de noche, las lámparas van al 100 %: la regla las

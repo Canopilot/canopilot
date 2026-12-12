@@ -12,7 +12,7 @@ si falla el software o se pega el relé, y suena con su propio sensor si la vál
 
 - **La válvula puede quedar trabada abierta.** Es normal cerrada, pero el software no la puede cerrar: sólo avisa que
   cierres la llave de la garrafa ([SISTEMA §5.4](../docs/SISTEMA.md)).
-- **El relé de CH7 se puede soldar** y dejar la válvula con tensión ([07 · Relés](../aprender/07-reles.md)).
+- **El relé de la válvula se puede soldar** y dejar la válvula con tensión ([07 · Relés](../aprender/07-reles.md)).
 - **Un sensor que lee de menos, pero se mueve,** no se distingue de uno sano ([README](../README.md#seguridad)).
 - **El sensor del Clima no cuenta.** Es el mismo que dosifica, y su buzzer suena con ese mismo sensor
   ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)).

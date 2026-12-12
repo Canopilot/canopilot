@@ -16,7 +16,7 @@ qué buscar de cada pieza, en [Qué comprar](../../guias/que-comprar.md).
 ESP32 WROOM-32 (devkit de 38 o 30 pines, `esp32dev`) que mide el clima a la altura de las plantas. Un mismo firmware para
 los tres Clima: conectás sensores del catálogo, encendés el nodo y publica cada lectura por separado. SHT30 y DHT22
 juntos dan dos temperaturas y dos humedades; con un BH1750, además luz. Los puertos vacíos no generan entidades. No
-lleva relés ni maneja cargas: sólo mide (y, cuando esté, avisa con buzzer).
+lleva relés ni maneja cargas: sólo mide (y, con sensor de CO₂, avisa con buzzer).
 
 Yo lo armé dentro de un tubo de PVC aspirado por un cooler, y cada uno es libre de inventar el suyo: sensor abajo, ESP32, cooler y BH1750 arriba (ver
 [PINOUT.md](PINOUT.md#tubo-aspirado)).
@@ -68,7 +68,7 @@ Ejemplos de claves en el master: `clima1/sht3x_45/temp`, `clima1/sht3x_45/rh`, `
   sólo porque una dirección conteste. El BH1750 no tiene identificador: se comprueba una transacción compatible.
   AHT y HTU21D se publican como familia.
 - **Publica** cada canal recién después de su primera lectura finita. No promedia ni reemplaza valores entre sensores.
-- **Lee** el I²C cada 2 s y los DHT cada 5 s; DHT11 o DHT22 se decide por la trama y su checksum.
+- **Lee** el I²C cada 2 s (el BMP280, cada 10 s), los sensores de CO₂ y los DHT cada 5 s; DHT11 o DHT22 se decide por la trama y su checksum.
 - **I²C se detecta sólo al iniciar:** para agregar o cambiar un sensor, apagar, conectar y reiniciar. No hay
   conexión en caliente.
 - **CO₂ y buzzer:** compilados. Cada sensor de CO₂ da su entidad («CO2 clima_scd4x_62», «CO2 clima_scd30_61», «CO2 clima_mhz19_uart» o «CO2 clima_s8_uart»; SCD4x y SCD30 pueden convivir) y «Alarma CO2» (ON con ≥5000 ppm en cualquiera, OFF con todas <4000), que hace sonar el buzzer. «Calibrar CO2» y «Calibracion CO2» acompañan al sensor de CO₂. Las entidades aparecen sólo si se detecta un CO₂.
@@ -126,7 +126,7 @@ Por USB, con la fuente de 5 V desconectada y **BOOT apretado** mientras conecta:
 solas en modo descarga (`docs/HARDWARE.md` §1). Las siguientes, por OTA.
 
 `flashear` carga la compilación existente: no cambia pines, nombre ni catálogo. El nombre de red es
-`cp-clima-<sufijo MAC>`, calculado en el ESP32, así que un binario sirve para todas las placas. WiFi, OTA y AP de
+`cp-clima-<sufijo MAC>`, calculado en el ESP32, así que un binario sirve para todas las placas WROOM (el C3 tiene su propia compilación). WiFi, OTA y AP de
 rescate salen de `recipes/secrets.yaml` (el `secrets.yaml` de esta carpeta es un enlace generado, sin copia de las
 claves). **Los binarios llevan las credenciales de la instalación: no publicarlos ni subirlos a Git.**
 

@@ -11,14 +11,14 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 
 ### Devkit ESP32-WROOM-32
 
-- **Para qué:** es el ESP32 de Clima y Riego, y de la Potencia si no usás la Waveshare de abajo.
+- **Para qué:** es el ESP32 de Clima, Riego y Aire, y de la Potencia si no usás la Waveshare de abajo.
 - **Qué buscar:** el módulo ESP32-WROOM-32 (lo dice la chapa del módulo), en un devkit de 38 o de 30 pines, con USB,
   regulador y 5V/VIN accesibles ([PINOUT de Clima › Materiales](../Nodos/Clima/PINOUT.md#materiales)). Los dos
   llevan el mismo firmware. El orden de los pines cambia entre clones: guiate por la serigrafía de tu placa. El chip
   USB (CP2102, CH340 u otro) define qué driver instalás ([10 · Grabar](../aprender/10-grabar-y-logs.md)).
-- **Evitá:** un **WROVER** para Clima o Potencia. En el WROVER, GPIO16 y 17 son de la PSRAM, y las recetas los
+- **Evitá:** un **WROVER** para Clima, Potencia o Riego. En el WROVER, GPIO16 y 17 son de la PSRAM, y las recetas los
   usan ([PINOUT de Clima](../Nodos/Clima/PINOUT.md)).
-- **Se reemplaza con:** el ESP32-C3 SuperMini, sólo si lo necesitás. Clima y Riego tienen receta para él, pero la
+- **Se reemplaza con:** el ESP32-C3 SuperMini, sólo si lo necesitás. Clima, Riego y Aire tienen receta para él, pero la
   antena varía mucho de un lote a otro ([HARDWARE §1](../docs/HARDWARE.md#1-decisiones-de-hardware)). La Potencia no entra en un C3, y la receta de Riego
   para el C3 no tiene las zonas 3 a 6 ([PINOUT de Riego](../Nodos/Riego/PINOUT.md#otras-placas)).
 - **Además:** una placa de repuesto. La instalación de referencia lo recomienda
@@ -43,7 +43,7 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 - **Qué buscar:** ESP32-S3-Relay-6CH, de Waveshare.
 - **Evitá:** usarla en una Potencia que no se puede caer: la 8DI-8RO va por cable y sus entradas están aisladas.
 - **Se reemplaza con:** la 8DI-8RO, o un devkit WROOM con módulos de relés.
-- **Además:** no trae entradas: la puerta y el dim van a su conector de expansión H1, y la válvula de CO₂ va en CH6
+- **Además:** no trae entradas: la puerta y el dim van a su conector de expansión H1, y la válvula de CO₂ va en CH6 de fábrica
   ([Armar el tablero §5.2](armar-el-tablero.md#52-esp32-s3-relay-6ch)).
 
 ### El master: una PC o un ESP32-S3
@@ -160,7 +160,7 @@ asignás el equipo y su Función; varias salidas con la misma Función se prende
 | Extractor | CH5 | CH5 | CH5 |
 | Deshumidificador | CH6 | — | CH6 |
 
-La Relay-6CH deja tres salidas libres (CH6 es la válvula de CO₂): de estos cuatro equipos, elegí tres.
+La Relay-6CH deja tres salidas libres (CH6 es la válvula de CO₂ de fábrica): de estos cuatro equipos, elegí tres.
 
 Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin gastar una salida
 ([Enchufes WiFi: Shelly y Tasmota](enchufes-wifi.md)).
@@ -169,7 +169,7 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 
 - **Para qué:** baja la humedad.
 - **Qué buscar:** que **vuelva a arrancar solo** cuando vuelve la tensión. Si queda apagado, la salida no lo puede
-  manejar ([PUESTA-EN-MARCHA §1.6](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)).
+  manejar ([PUESTA-EN-MARCHA §1.4](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)).
 - **Mínimos del compresor:** a un compresor no le sirve arrancar seguido; mirá qué pide el manual de tu equipo.
   Canopilot impone los suyos: de fábrica, la salida lo deja 5 min prendido y 5 min apagado como mínimo, y la web del
   master no deja bajar el apagado de 3 min (180 s). Si tu equipo pide más, subilo en Más → Equipos, en el
@@ -251,11 +251,11 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 
 ### Resistencias
 
-- **Para qué:** dos de 10 kΩ por Clima, para que mida su riel de 5 V ([Armar el Clima](armar-el-clima.md)). En la
+- **Para qué:** dos por Clima, para que mida su riel de 5 V: 10 kΩ y 10 kΩ, o 15 kΩ y 10 kΩ en el C3 ([Armar el Clima](armar-el-clima.md)). En la
   Potencia con devkit WROOM, una de 1 kΩ para la puerta y, con el DIM por transistor, una de 1 kΩ y una de 10 kΩ más
   ([Armar el tablero](armar-el-tablero.md)). En el Riego, por cada flotante, una de 10 kΩ, una de 1 kΩ y un capacitor
   de 100 nF ([Armar el riego](armar-el-riego.md)).
-- **Qué buscar:** comunes, de ¼ W; el capacitor, cerámico (dice 104).
+- **Qué buscar:** de ¼ W; las del divisor del Clima, al 1 %; el capacitor, cerámico (dice 104).
 - **Se reemplaza con:** nada.
 
 ### Cable de red de la Potencia Waveshare
@@ -384,7 +384,7 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 - **Para qué:** corta el gas aunque Canopilot falle: va en serie con la válvula ([La alarma de CO₂](alarma-co2.md)).
 - **Qué buscar:** contacto fail-safe y lo demás de
   [La alarma de CO₂ › Qué tiene que cumplir](alarma-co2.md#qué-tiene-que-cumplir).
-- **Se reemplaza con:** nada. Es recomendada: sin ella, CH7 alimenta la válvula directo y, si el relé se suelda, el
+- **Se reemplaza con:** nada. Es recomendada: sin ella, su salida (CH7 de fábrica) alimenta la válvula directo y, si el relé se suelda, el
   gas queda abierto hasta que cierres la llave de la garrafa.
 
 ### Bomba de riego

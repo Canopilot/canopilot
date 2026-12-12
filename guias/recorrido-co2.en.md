@@ -52,7 +52,7 @@ The [site simulator](../web/index.html) has a CO₂ climate set up, with target 
 
 1. **Predict.** With those numbers, it opens a pulse when the CO₂ drops below 1150 ppm (the target minus half the band)
    and then waits for it to mix before measuring again.
-2. In Status, look at the CO₂: it says «Injecting» or «Waiting for it to mix» while it doses.
+2. In Status, look at the CO₂: it says «Injecting» or «Mixing» while it doses.
 3. Tap the «Estoy en la sala» shortcut in Status and then **Start**: the CO₂ is held back while it lasts.
 
 ## 4. Build it

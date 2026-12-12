@@ -6,10 +6,10 @@ Antes, [00 · Seguridad](00-seguridad.md). Esta práctica va **sin 220 V**: nada
 
 ## Para qué te sirve en Canopilot
 
-- La **Potencia** lleva un módulo de 8 relés y uno de 4: 12 salidas, de CH1 a CH12. Son módulos de **disparo en
+- La **Potencia** lleva un módulo de 8 relés y uno de 4: 12 salidas, de CH1 a CH12 (con el devkit; la Waveshare 8DI-8RO trae 8 y la Relay-6CH, 6). Son módulos de **disparo en
   bajo**, con el jumper **JD-VCC sacado**, VCC a 3,3 V y JD-VCC a los 5 V de la fuente
   ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md)).
-- CH8 (ventilación) va en **NC** y el resto en **NA**. Elegir uno u otro es elegir qué pasa cuando el ESP32 se queda sin energía o se reinicia
+- CH8 va en **NC** de fábrica, pensado para algo como la ventilación, y el resto en **NA**. Elegir uno u otro es elegir qué pasa cuando el ESP32 se queda sin energía o se reinicia
   ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
 - Una salida que maneja un compresor (deshumidificador o aire) no rearranca enseguida: sus mínimos están en
   [Qué comprar › Deshumidificador](../guias/que-comprar.md#deshumidificador).
@@ -75,8 +75,9 @@ seguridad.
 
 - **Dejar el jumper JD-VCC puesto con VCC a 3,3 V.** Con el jumper, el alto de 3,3 V puede no soltar el relé
   ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md)).
-- **Elegir NA o NC por costumbre.** Preguntate qué tiene que pasar con el relé suelto: la columna «Sin 5 V o durante
-  un reinicio» de [Potencia](../Nodos/Potencia/README.md#salidas-configurables) lo dice canal por canal.
+- **Elegir NA o NC por costumbre.** Preguntate qué tiene que pasar con el relé suelto: en el [Riego](../Nodos/Riego/README.md#qué-hace-cada-salida), la
+  columna «Sin 5 V o durante un reinicio» lo dice salida por salida; en la [Potencia](../Nodos/Potencia/README.md#salidas-configurables),
+  lo decidís con el contacto de cada canal.
 - **Un calefactor más grande que el relé.** 2000 W a 220 V son ~9 A, al límite; más que eso, contactor (un relé grande, para cargas pesadas)
   ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
 - **Arrancar un compresor seguido.** Cada arranque lo desgasta: dejalo apagado su mínimo antes de volver a prenderlo
@@ -84,7 +85,7 @@ seguridad.
 - **Cortar el neutro en vez de la fase.** Ver [00 · Seguridad](00-seguridad.md#errores-típicos).
 - **Usar cualquier GPIO para un relé.** Los de strap (0, 2, 5, 12 y 15) y GPIO14, que oscila al arrancar, no van
   ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md)).
-- **Confiar en CH7 solo para cortar el CO₂.** Si el contacto se suelda, la válvula queda con tensión. Por eso se
+- **Confiar sólo en el relé de la válvula para cortar el CO₂.** Si el contacto se suelda, la válvula queda con tensión. Por eso se
   recomienda la alarma independiente en serie, que corta aunque falle el software
   ([guía de la alarma](../guias/alarma-co2.md)).
 - **Una carga de continua sin diodo.** Al soltar el relé, la bobina de la carga da un pico de tensión que desgasta el
@@ -92,7 +93,7 @@ seguridad.
 
 ## Seguí en
 
-- [PUESTA-EN-MARCHA §1.0 a §1.3](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas): armar, polaridad, arranque en frío y reinicio.
+- [PUESTA-EN-MARCHA §1.0 a §1.2 y §1.5](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas): armar, polaridad, arranque en frío y reinicio.
 - [Riego](../Nodos/Riego/README.md).
 - [03 · 5 V y 3,3 V](03-5v-y-3v3.md) y [06 · GPIO](06-gpio-pull-ups.md): VCC, JD-VCC y pines que se mueven al arrancar.
 - [Todas las lecciones](README.md).

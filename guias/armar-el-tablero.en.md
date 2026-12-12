@@ -64,7 +64,7 @@ From [HARDWARE](../docs/HARDWARE.en.md), the [PINOUT](../Nodos/Potencia/PINOUT.e
 | — | For a device that comes with a plug (dehumidifier, heater): one socket per output, wired to its terminal blocks, or the plug is cut off and its three wires go to the terminal blocks | the live goes through the relay (COM–NO or COM–NC); neutral and earth go straight. Plugs do not fix which pin is live: find it with a voltage tester screwdriver | which of the two is decided by whoever installs it (HARDWARE §6) |
 | — | 220 V cable | | cross-section depends on each load's current (HARDWARE §6) |
 | 1 (if needed) | Contactor | a load that does not fit the relay: 2000 W at 220 V is ~9 A, at the limit of a 10 A relay | README › What each output does |
-| 1 (recommended) | Independent CO₂ alarm, with contact | in series with the valve, on CH7; without an alarm, CH7 goes straight to the valve | [The CO₂ alarm](alarma-co2.en.md) |
+| 1 (recommended) | Independent CO₂ alarm, with contact | in series with the valve, on its output (CH7 from the factory); without an alarm, the output goes straight to the valve | [The CO₂ alarm](alarma-co2.en.md) |
 | — | CO₂ valve: normally closed, spring-return solenoid, NPT thread (not BSP). One with a closing capacitor will not work | CH7 by default (CH6 on the Relay-6CH), or the one you pick in Devices | 220 V or 12 V DC ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)); the 12 V DC one takes its own supply, diode and fuse ([What to buy](que-comprar.en.md#co₂-solenoid-valve)); the current, from its datasheet |
 
 ## 2. Layout inside the box
@@ -99,8 +99,8 @@ one side, and 220 V cables on the other: a criterion of this guide, so they do n
 **How to label it:**
 
 - **Each output, at its terminal block:** channel, assigned equipment in Devices, and contact. For example, «CH6 · Salida 6 ·
-  assigned equipment · NA» or «CH8 · Salida 8 · assigned equipment · **NC**» (CH8 has an NC contact; choose equipment that should keep running without 5 V). The names and roles, as in
-  [PUESTA §1.6b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads).
+  assigned equipment · NA» or «CH8 · Salida 8 · assigned equipment · **NC**» (CH8 has an NC contact; choose equipment that should keep running without 5 V). The names and Functions, as in
+  [PUESTA §1.4b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads).
 - **Each cable, at both ends,** with the same.
 - **The protections:** which load each circuit breaker or fuse feeds.
 - **The low-voltage terminal block:** 5 V, GND, DIM+, DIM−, door.
@@ -152,7 +152,7 @@ If you have never wired 220 V, a licensed electrician does the 220 V part
 
 **Before the electrician (you):**
 
-1. [§1.6](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads): the dehumidifier, **before** wiring it.
+1. [§1.4](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads): the dehumidifier, **before** wiring it.
 2. With the devkit, also [§6.4](#64-before-the-electrician-with-the-devkit): adding it, the reboot, the staggering and
    the maximum load. With the Waveshare they are already in its bench.
 
@@ -186,7 +186,7 @@ what the closed box no longer shows.
 | 1 | The box with everything fixed, before wiring. The two zones marked. |
 | 2 | The Power node's card in More → Devices, where the IP can be read. The perfboard from both sides, components and solder joints: the 2N2222 and the resistors legible. With the Waveshare, the board from the front, where the channels can be read. With the devkit, also: each module from the front, with the silkscreen and the relay housing where the current can be read; the JD-VCC jumper **removed**; the IN strip of each module, with the cables and their GPIO; VCC and JD-VCC; the capacitor, where the polarity shows; the devkit pins, on the silkscreen side. |
 | 3 | The 5 V outputs labeled, with their strain relief. |
-| 4 | With the devkit, the multimeter on VIN with the 12 relays on, before the electrician. Each load terminal block, with its label. CH8 on NC. The alarm contact in series with CH7, if you have one. The protections, with the rating visible. The earth. The cable glands. The closed box. |
+| 4 | With the devkit, the multimeter on VIN with the 12 relays on, before the electrician. Each load terminal block, with its label. CH8 on NC. The alarm contact in series with the valve output, if you have one. The protections, with the rating visible. The earth. The cable glands. The closed box. |
 | Each test | The multimeter on the measured point, with the number legible: VIN, the supply's 5.1-5.2 V, the DIM. |
 
 ## 5. With a Waveshare board
@@ -194,7 +194,7 @@ what the closed box no longer shows.
 They have the ESP32 and the relays (COM, NO and NC, 10 A) on one board: no devkit, relay modules, capacitor or the
 panel's 5 V supply ([PINOUT › Waveshare boards](../Nodos/Potencia/PINOUT.en.md#waveshare-boards)). The box (§2), the
 5 V output to the other nodes (stage 3) and the 220 V side (stage 4) are the same. Each board's bench is its stage 2
-and replaces PUESTA §1.0 to §1.5b, §1.6b, §1.3 and §1.4, which are for the devkit. Everything goes without 220 V and without
+and replaces PUESTA §1.0 to §1.3b, §1.4b, §1.5 and §1.6, which are for the devkit. Everything goes without 220 V and without
 loads, with the tester in continuity between COM and NO of the channel named.
 
 ### 5.1 ESP32-S3-ETH-8DI-8RO
@@ -223,11 +223,11 @@ The recommended one: it goes over a network cable and its 8 inputs are isolated.
    with the output off.
 4. **Valve (CH7).** Turn on **Valvula CO2**: CH7 closes COM–NO and, without touching anything, **opens by itself after
    30 s**.
-5. **Door.** Before wiring it, the switch with the tester, as in [PUESTA §1.5b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads). It
+5. **Door.** Before wiring it, the switch with the tester, as in [PUESTA §1.3b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads). It
    goes between DI1 and its GND, no resistor. Good: on the node's web page, **Puerta** (Door) reads closed with the
    door closed, open when you open it 1-2 cm and open with a spade connector loose. If it reads backwards, tick
    **Invertir puerta** (Invert door) under Advanced; inverted, a loose spade connector reads closed.
-6. **Adding and Lámparas.** Add it as in [PUESTA §1.6b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads), with the channels in the table
+6. **Adding and Lámparas.** Add it as in [PUESTA §1.4b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads), with the channels in the table
    below. Before it is added, **Lámparas** does not turn on from the node's web page: the master only gives
    permission to an added device. Then, at `http://<IP>/`, turn **Lámparas** off: CH1 and CH2 open together. Turn it
    on: CH1 closes and, 2 s later, CH2 (**Espera entre lámparas**: 2 s from the factory on this board). **Escalonar
@@ -250,7 +250,7 @@ where they can; the Function is changed in Devices:
 | CH1 and CH2 | lamps 1 and 2 | COM–NO |
 | CH3 and CH4 | lamps 3 and 4 (ticking **Salida 3 en Lámparas** and **Salida 4 en Lámparas**), or the Function you pick for them | COM–NO |
 | CH5 and CH6 | the Function you pick for them | COM–NO |
-| CH7 | CO₂ valve; with an alarm, its contact in series | COM–NO |
+| CH7 | CO₂ valve (factory default); with an alarm, its contact in series | COM–NO |
 | CH8 | the Function you pick for it, for something that must keep running with the relay released | **COM–NC** |
 
 ### 5.2 ESP32-S3-Relay-6CH
@@ -312,7 +312,7 @@ stage 2 with the devkit, plus what goes before the electrician; each bench step 
      pins». Plug in the devkit over USB, tap **Connect**, pick its port and **Install**; at the end you give it
      the Wi-Fi ([Installing › 3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)). Check: in
      **More → Devices**, `cp-potencia` shows up as **New**, and its card shows the IP: write it down.
-  2. Then, [§1.2](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads) (cold start). What turns **Lámparas** on (§1.3, §1.4 and the
+  2. Then, [§1.2](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads) (cold start). What turns **Lámparas** on (§1.5, §1.6 and the
      measurement with everything on) goes in §6.4, after adding it: before that, the master gives Lámparas no
      permission.
 
@@ -322,14 +322,14 @@ stage 2 with the devkit, plus what goes before the electrician; each bench step 
   - the 2N2222 with its two resistors. Its pinout varies by manufacturer: follow the datasheet of the one you have;
   - the 1 kΩ door pull-up, and the 100 nF if they go in.
 - **Test:**
-  - [§1.5](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads), the valve, with «Valvula CO2» ON (it asks for seconds: 60 and **OK**; it cuts off by itself after 30 s).
-  - [§1.5b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads), the door.
+  - [§1.3](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads), the valve, with «Valvula CO2» ON from the node web (it cuts off by itself after 30 s).
+  - [§1.3b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads), the door.
   - The DIM cannot be tested without a lamp driver: that waits for stage 4.
 
 ### 6.4 Before the electrician, with the devkit
 
-1. [§1.6b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads): adding the Power node in **More → Devices**.
-2. [§1.3](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads) (reboot) and [§1.4](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads) (staggered). In §1.3,
+1. [§1.4b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads): adding the Power node in **More → Devices**.
+2. [§1.5](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads) (reboot) and [§1.6](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads) (staggered). In §1.5,
    instead of the OTA, press the devkit's **EN** button: it releases the relays too.
 3. The maximum load, still without 220 V: with the devkit powered by VIN, without USB, and the coils from the same
    supply. On the node's web page, `http://<IP>/`: untick **Escalonar lámparas** (Stagger lamps), turn on **Lámparas**

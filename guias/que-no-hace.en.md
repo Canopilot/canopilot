@@ -53,7 +53,7 @@ will not get.
 
 ## Network and data
 
-- **It does not use the cloud.** The master reaches the internet only for Telegram ([SISTEMA §5.10](../docs/SISTEMA.en.md)).
+- **It does not use the cloud.** The master reaches the internet only for Telegram, the time and, if you set it up, the healthchecks.io alert ([SISTEMA §5.10](../docs/SISTEMA.en.md)).
   A node flashed from the site checks canopilot.com every 12 h for another version: the site sees your public IP and
   which node it is.
   The nodes take the time from the master; if its IP changes, they look for it at `pool.ntp.org`

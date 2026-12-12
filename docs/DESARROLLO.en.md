@@ -178,10 +178,10 @@ with the board and module used. It is not a user test: what the installer does i
   component, priority 800 (`esphome/core/component.h:43`,
   `esphome/components/gpio/output/gpio_binary_output.h:13-17`, ESPHome 2026.8.2); before that, the chip decides. If an
   IN goes low, a 10 kΩ pull-up from IN to 3.3 V, only on reviewed low-trigger modules. *(not measured)*
-- **Restart over OTA (PUESTA 1.3):** the lamps turn off on purpose (it never restores an ON) and, with no hot start,
+- **Restart over OTA (PUESTA 1.5):** the lamps turn off on purpose (it never restores an ON) and, with no hot start,
   the 12 relays release for a few seconds; when the master asks for them, CH1 comes back first and the other three
   one at a time, 60 s between each: the fourth takes 3 min. *(not measured)*
-- **Staggering (PUESTA 1.4):** the «Espera entre lámparas» goes from 0.5 to 120 s; at 2 s, they close every 2 s. With
+- **Staggering (PUESTA 1.6):** the «Espera entre lámparas» goes from 0.5 to 120 s; at 2 s, they close every 2 s. With
   «Escalonar lámparas» (stagger lamps) unticked, all four in a row, in milliseconds. Saved in flash: «Escalonar
   lámparas» (`RESTORE_DEFAULT_ON`) and the wait (`restore_value: true`); «Lámparas» is not: after a restart it starts
   off and the global `lamparas_guardada` never enables an ON (package `cp-lamparas.yaml`). *(not measured)*
@@ -238,7 +238,7 @@ with the board and module used. It is not a user test: what the installer does i
 
 ### Code citations from the user docs
 
-- **Devices (PUESTA 1.6b):** the id of a device found by mDNS comes from its name
+- **Devices (PUESTA 1.4b):** the id of a device found by mDNS comes from its name
   (`components/cp_core/devices.cpp:120`), which is the recipe's `name:` (ESPHome's `components/mdns/mdns_esp32.cpp:28`),
   and the card shows it with the first letter capitalized (`inicial()` in `web/src/comun-base.js`): `Cp-potencia`. That
   the web shows the role when a Name is empty was cited by PUESTA at `web/index.html:1197-1198`, which today is

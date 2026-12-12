@@ -10,7 +10,7 @@ garrafa.
 - Los bornes de los relés (los tornillos donde van los cables de cada aparato; un relé es un interruptor que maneja el ESP32, ver [07](07-reles.md)) de la **Potencia** (CH1 a CH12) llevan **220 V**: lámparas, deshumidificador, extracción,
   ventilación, calefacción y humidificación ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)). En
   **Riego**, la bomba y las válvulas pueden ser de 220 V ([Riego](../Nodos/Riego/README.md)).
-- La **válvula de CO₂** (CH7) deja pasar gas de una garrafa a una sala donde entra gente.
+- La **válvula de CO₂** (CH7 de fábrica) deja pasar gas de una garrafa a una sala donde entra gente.
 - Canopilot **no es un dispositivo de seguridad**: un ESP32 se cuelga, un relé se pega, un sensor se traba
   ([README](../README.md#seguridad)).
 

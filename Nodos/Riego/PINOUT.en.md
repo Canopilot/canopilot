@@ -14,7 +14,7 @@ follow the silkscreen on your board, not the drawing.**
             D34 ┤                  ├── RX0
             D35 ┤                  ├── D21 → zona 3
 SOL CORTE ← D32 ┤                  ├── D19 (libre)
-    D33 (libre) ┤                  ├── D18  → IN3  zona 2 (opcional)
+    D33 (libre) ┤                  ├── D18  → IN3  zona 2
     D25 (libre) ┤                  ├── D5
     D26 (libre) ┤                  ├── TX2 (17) → IN2  zona 1
  SOL BAJO ← D27 ┤                  ├── RX2 (16) → IN1  bomba de riego

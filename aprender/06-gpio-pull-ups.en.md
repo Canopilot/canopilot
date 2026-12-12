@@ -38,7 +38,7 @@ A **GPIO** is a pin that the program uses as an output or as an input.
 
 ## Practice: read the door with the multimeter
 
-**You need:** the Power node on the bench, with the door wired and the 1 kΩ in place ([PUESTA-EN-MARCHA §1.5b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)), and the multimeter on DC voltage.
+**You need:** the Power node on the bench, with the door wired and the 1 kΩ in place ([PUESTA-EN-MARCHA §1.3b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)), and the multimeter on DC voltage.
 
 **Without the Power node** (if you start with a Climate sensor): the devkit over USB, a breadboard, a 10 kΩ resistor from 3V3 to a free row and a Dupont from that row that you can touch to GND. It is the same door: the loose Dupont is «open», and on GND it is «closed». Measure on the row instead of GPIO35; step 4 does not apply.
 
@@ -53,7 +53,7 @@ A **GPIO** is a pin that the program uses as an output or as an input.
 
 - **Step 2:** the same as in step 1. The pull-up takes the pin to 3.3 V.
 - **Step 3:** almost 0 V, always below 0.8 V, which is the maximum the ESP32 reads as low ([03](03-5v-y-3v3.en.md)).
-- **Step 4:** «open» and «closed», as on the door. If it reads the other way round, the switch is NC: follow [PUESTA-EN-MARCHA §1.5b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads).
+- **Step 4:** «open» and «closed», as on the door. If it reads the other way round, the switch is NC: follow [PUESTA-EN-MARCHA §1.3b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads).
 
 ## Common mistakes
 
@@ -61,7 +61,7 @@ A **GPIO** is a pin that the program uses as an output or as an input.
 - **Taking the pull-up to 5 V.** It goes to 3.3 V ([03](03-5v-y-3v3.en.md)).
 - **Connecting something to a strapping pin.** It can change how the board boots. GPIO12 high does not let it boot.
 - **Inverting the logic without thinking about the fault.** With «Invertir puerta», a cut cable reads «closed» ([Power node › The door](../Nodos/Potencia/README.en.md#the-door-microwave-switch)).
-- **Using a pin that moves at boot for a relay.** GPIO14 oscillates, and GPIO4 has a weak pull-down during reset ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md), [Power node](../Nodos/Potencia/README.en.md#configurable-outputs)).
+- **Using a pin that moves at boot for a relay.** GPIO14 oscillates, and GPIO4 has a weak pull-down during reset: the Power node with a devkit uses it on CH11, and whether it clicks at boot is still to be measured ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md), [Power node](../Nodos/Potencia/README.en.md#configurable-outputs)).
 - **A long cable next to 220 V without a filter.** For the door, an optional 100 nF from GPIO35 to GND; the floats already have one.
 - **Using GPIO16 and 17 on a WROVER** (another version of the module, with extra memory that takes up those pins). There they belong to the PSRAM ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md)).
 

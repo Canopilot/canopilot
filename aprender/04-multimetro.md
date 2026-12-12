@@ -9,7 +9,7 @@ Antes, [00 · Seguridad](00-seguridad.md). Esta práctica va con 5 V, nunca con 
 El banco (las pruebas en la mesa, antes de instalar) de cada nodo se hace con el multímetro (el «tester» de las guías):
 
 - **Continuidad:** la polaridad del módulo de relés y el arranque en frío de la Potencia, el switch de la puerta y los
-  flotantes del Riego, antes de instalarlos ([PUESTA-EN-MARCHA §1.0b, §1.2 y §1.5b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas),
+  flotantes del Riego, antes de instalarlos ([PUESTA-EN-MARCHA §1.0b, §1.2 y §1.3b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas),
   [PINOUT de Riego](../Nodos/Riego/PINOUT.md#flotantes-del-tanque-de-solución)).
 - **Tensión:** el dim de las luces (9,7 V o más al 100 %, menos de 0,3 V apagado) y, si tenés alarma de
   CO₂, sus tres pruebas en los bornes de la válvula ([PUESTA-EN-MARCHA §1.7b y §1.8](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)).

@@ -11,7 +11,7 @@ follow the silkscreen on your board, not the drawing.**
 ```
                       antena
                 ┌──────────────────┐
-             EN ┤                  ├── D23  → IN7  válvula CO₂ (CH7)
+             EN ┤                  ├── D23  → IN7  CH7 (válvula CO₂ de fábrica)
         VP (36) ┤                  ├── D22  → IN6  CH6
         VN (39) ┤                  ├── TX0
             D34 ┤                  ├── RX0

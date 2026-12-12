@@ -135,7 +135,7 @@ CO₂ and the buzzer are in the firmware, but haven't been tested on the bench y
   - On Canopilot, «CO2 clima_scd4x_62» appears (or `scd30_61`, `mhz19_uart` or `s8_uart`, depending on the sensor), with the value in ppm.
   - Calibrate: take the Climate sensor outside (or air the room out thoroughly) and wait for the reading to stay steady
     for 3 minutes (20 with an MH-Z19). In **More → Devices**, Climate card › **Edit device** › **Advanced**, tap **Calibrar CO2** and answer
-    **Yes**. Within a minute it drops to ~400 ppm; if not, the node rejected it: the reading has to be between 350 and
+    **Yes**. After 90 s the reading sits at ~400 ppm and «Calibracion CO2» gives the verdict; if not, the node rejected it: the reading has to be between 350 and
     550 ppm.
   - Alarm: breathe out 3 or 4 times over the sensor. When the reading reaches 5000 ppm, «Alarma CO2» turns on and the
     buzzer sounds; once you step away and it drops below 4000 ppm, it goes quiet ([CO₂ alarm](alarma-co2.en.md)).

@@ -60,7 +60,7 @@ Without an SD card, delete the `sd:` block of `cp_master` in the recipe.
 1. On the router, **reserve a fixed IP** for the master. The nodes use it as their first time server: that IP goes in `master_ip` of `recipes/secrets.yaml`, which all node recipes read.
 2. Open `http://<master-ip>/cp/` on your phone. On a new installation, the user is `admin` and the password is `canopilot`. Change it in Settings.
 3. **Settings:** room name, Telegram if you want it and, if needed, another WiFi network. When you save the network, the master restarts and connects to the new one.
-4. **Devices:** ESPHome nodes and Shelly devices show up on their own as new. Tasmota devices do not announce themselves: add them by IP. Tap each one, tell it what it is and which role each entity goes to, and add it. A device that has not been added receives no commands.
+4. **Devices:** ESPHome nodes and Shelly devices show up on their own as new. Tasmota devices do not announce themselves: add them by IP. Tap each one, tell it what it is and which Function each entity has, and add it. A device that has not been added receives no commands.
 5. **Phases, Control and Rules:** load your cycle. The factory values are examples.
 
 ## No ESP32: the master on a Windows PC
@@ -191,7 +191,7 @@ A private copy `recipes/mi-*.yaml` is still ignored by git. To flash from Window
   the master takes the time from the phone. Status shows the time remaining until the cutoff. (An
   on light completes its slot according to elapsed time and stays off until reliable time returns;
   time rules and scheduled phase changes remain paused.)
-- **"No SD".** There is no card, it did not mount, or the wiring is wrong. The rest works the same.
+- **"There is nowhere to save the history".** There is no card, it did not mount, or the wiring is wrong. The rest works the same.
 - **A node does not show up as new.** It has to be on the same network and with `web_server:` (the node recipes already include it). Check that it is not on another VLAN or a guest network.
-- **"No signal from X".** The device has not talked in 5 minutes: no power, off the network, or it changed IP and has not announced itself again yet.
+- **"X sin señal" (X has no signal).** The device has not talked in 5 minutes: no power, off the network, or it changed IP and has not announced itself again yet.
 - **I forgot the password.** The user is `admin`. A new installation starts with `canopilot`. On the PC and on the Pi the password is kept in `estado\settings.json` (on the Pi, `/var/lib/canopilot/estado/settings.json`) and in every backup, as `web_password`: [how to read it](../../guias/mantener-el-master.en.md#i-forgot-the-password). On the ESP32-S3 there is no file: if you already changed it and cannot remember it and have no backup, erase the master's flash (for example `esptool erase-flash`), flash it again and configure it again.

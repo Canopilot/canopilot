@@ -43,7 +43,7 @@ los instales.
 Al arrancar, ESPHome pone todas las salidas en apagado; antes de eso el pin flota y el módulo no dispara. Sin el 5 V
 de JD-VCC ninguna bobina puede cerrar.
 
-- **Bomba de riego:** fusible en el + y diodo en paralelo, con la banda del lado del + (HARDWARE §3). Arranca con una zona abierta, o sin zona si
+- **Bomba de riego:** fusible en el vivo o el +; si es de continua, diodo en paralelo, con la banda del lado del + (HARDWARE §3). Arranca con una zona abierta, o sin zona si
   `bomba_sin_valvulas: "true"`. Con zona, la bomba espera "Bomba demora apertura" (10 s de fábrica) desde que la zona
   se energiza: es el tiempo para abrir la válvula esférica.
 - **Zonas:** "Zona min abierta" de fábrica 30 s (rango 30-3600). Por debajo de ese mínimo la válvula puede quedar
@@ -52,11 +52,11 @@ de JD-VCC ninguna bobina puede cerrar.
   unos 30 s prendidas para cargarlo; el nodo lo hace cumplir (HARDWARE §5). Verificar en banco que sin tensión queda
   cerrada, y la tensión en la etiqueta antes de conectarla (HARDWARE §3). Ojo con la rosca
   (NPT o BSP).
-- **Zonas 2 a 6:** opcionales. Una zona sin relé cableado no hace nada, y en el master queda sin función (Equipos).
+- **Zonas:** todas opcionales, también la 1. Una zona sin relé cableado no hace nada, y en el master queda sin función (Equipos).
 - **Qué se usa:** todo es opcional: cablear sólo lo que se use y asignar las funciones en el master (Equipos). Lo mínimo es
-  sólo la bomba; bomba de demanda, presostato o gravedad = sólo zonas. Lo que no
+  sólo la bomba, con `bomba_sin_valvulas: "true"`; bomba de demanda, presostato o gravedad = sólo zonas. Lo que no
   se usa (zonas, bomba) se borra con su bloque y se saca de `cp_node.outputs`.
-- **Libres:** GPIO19, 25, 26 y 33 no se usan ([PINOUT](PINOUT.md#pines-libres)).
+- **Libres:** GPIO4, 14, 19, 25, 26 y 33 no se usan ([PINOUT](PINOUT.md#pines-libres)).
 
 ## Entradas
 

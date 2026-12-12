@@ -52,7 +52,8 @@ In **Control → Shortcuts** there is one card per shortcut.
      Dehumidifier, Humidifier or Heater;
    - what it does: **Turn off**, or **Turn on** for exhaust fan, fan, dehumidifier, humidifier and heater. CO₂ and
      irrigation can only be turned off. The light turns off, and with a dimmable light it can also be set to a
-     percentage (**Light at X %**, which does not turn on a light that is off).
+     percentage (**Light at X %**, which does not turn on a light that is off) or turned on at a percentage (**Turn on at X %**,
+     at night too; when it ends, it goes back to the schedule).
 4. **Add or remove.** **Add action** adds a row; **Remove action** removes it. To stop everything when you go in,
    add to **I'm in the room** one row for each output you want off while you are inside.
 5. **Save.** Tap **Save changes**.

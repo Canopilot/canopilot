@@ -45,7 +45,7 @@ The logic (`components/cp_core`) is plain C++17, with no ESPHome dependencies: t
 | Node | What it does |
 |---|---|
 | [Climate sensor](Nodos/Clima/README.en.md) | temperature, humidity, pressure, light and CO₂; optional buzzer; detects only the sensors connected to it |
-| [Power node](Nodos/Potencia/README.en.md) | 12 relays, light dimming via PWM and door sensor |
+| [Power node](Nodos/Potencia/README.en.md) | up to 12 relays, light dimming via PWM and door sensor |
 | [Irrigation](Nodos/Riego/README.en.md) | pump, zones and float switches in the solution tank |
 | [Aire](Nodos/Aire/README.en.md) | Sends the setpoint to the air conditioner by IR (940 nm LED); no IR receiver |
 | [Camera](Nodos/Camara/README.en.md) | ESP32-CAM: photos on request or on a schedule, no video; PC master only |
@@ -54,7 +54,7 @@ Each node comes with the recipe ready to flash, the pin-by-pin pinout, the elect
 
 ## Project status
 
-- **Beta (0.9).**
+- **Beta (0.11).**
 - **Software:** tested on the PC and in CI with more than 900 C++ tests, web tests in a real browser, simulation of the recipes' safety barriers and validation of all recipes with ESPHome.
 - **Pinned version:** ESPHome 2026.8.2.
 
@@ -89,7 +89,7 @@ installation, node by node, is in [HARDWARE](docs/HARDWARE.en.md), and the full 
 
 Canopilot is **not a safety device**: an ESP32 can hang, a relay can stick, a sensor can freeze.
 
-- **CO₂:** with CO₂ injection and people entering the room, an **independent CO₂ alarm** is recommended, with its own sensor: it is the only thing that cuts the valve if the software fails or the relay sticks. Without an alarm, CH7 goes straight to the valve; with one, its contact goes in series with the valve and cuts it without going through the software. How to wire it and how to test it before connecting the gas cylinder: [PUESTA-EN-MARCHA.md §1.8](docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads). Also: a manual shut-off valve on the cylinder and the hourly cap chosen with the flow shown by the regulator's flow meter.
+- **CO₂:** with CO₂ injection and people entering the room, an **independent CO₂ alarm** is recommended, with its own sensor: it is the only thing that cuts the valve if the software fails or the relay sticks. Without an alarm, the valve goes straight to its output (CH7 from the factory); with one, its contact goes in series with the valve and cuts it without going through the software. How to wire it and how to test it before connecting the gas cylinder: [PUESTA-EN-MARCHA.md §1.8](docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads). Also: a manual shut-off valve on the cylinder and the hourly cap chosen with the flow shown by the regulator's flow meter.
 - **What the software covers:** the master cuts the gas by itself, and reopens it by itself once the problem clears, if CO₂ exceeds the cap, if it rises with the valve closed (stuck valve or leak), if the sensor always repeats the same number, or if it gives readings that jump around senselessly ([SISTEMA §5.4](docs/SISTEMA.en.md)).
 - **What it does not cover:** the software does not close a stuck valve; it only tells you to shut the manual valve. A sensor that reads low but still moves cannot be told apart from a healthy one. That is why the independent alarm is recommended.
 - **220 V:** the relay terminals carry mains voltage. Wire them with the breakers switched off, in a closed box and with an RCD. Overcurrent is cut by the **breaker**, never by an ESP32.

@@ -40,8 +40,8 @@ Si vas a armar un solo nodo, éstas son las lecciones que necesitás. La 12 y la
 | Clima | 00, 01, 02, 03, 04, 05, 06, 08, 10, 11, 14, 15 |
 | Potencia | 00, 01, 02, 03, 04, 05, 06, 07, 10, 14, 15 |
 | Riego | 00, 01, 02, 03, 04, 05, 06, 07, 10, 14 |
-| Cámara | 00, 01, 02, 03, 04, 05, 10, 14 |
 | Aire | 00, 01, 02, 03, 04, 05, 10, 14 |
+| Cámara | 00, 01, 02, 03, 04, 05, 10, 14 |
 | Master ESP32-S3 | 01, 03, 10, 14 |
 
 ## Seguí en

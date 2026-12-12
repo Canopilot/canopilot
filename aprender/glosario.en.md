@@ -58,14 +58,14 @@ The technical words in the lessons and the guides, one line each. The link goes 
 - **ppm:** parts per million. It is how much CO₂ there is in the air: outside, about 430 today; the sensors calibrate it as
   400. → [11](11-sensores.en.md)
 - **Cable gland:** the piece that seals the hole where a cable enters a box. → [Mounting in a humid room](../guias/montaje-sala-humeda.en.md)
-- **Pull-up and pull-down:** a resistor that holds an input high or low when nothing is driving it. → [06](06-gpio-pull-ups.en.md)
 - **Serial port (COM):** the USB connection between the PC and the board. → [10](10-grabar-y-logs.en.md)
+- **Pull-up and pull-down:** a resistor that holds an input high or low when nothing is driving it. → [06](06-gpio-pull-ups.en.md)
 - **PWM:** a signal that switches on and off very fast: how long it is on in each cycle sets the intensity. The lamps' DIM
   uses it. → [HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)
 - **Recipe:** the configuration file of each node, ready to flash. → [README](../README.en.md#how-it-is-built)
-- **Regulator (devkit):** the devkit component that steps 5 V down to 3.3 V. It needs about 4.3 V at the input. → [03](03-5v-y-3v3.en.md)
 - **Regulator (gas cylinder):** drops the cylinder's gas pressure to working pressure and has the flow meter (L/min). →
   [15](15-garrafa-regulador-caudal.en.md)
+- **Regulator (devkit):** the devkit component that steps 5 V down to 3.3 V. It needs about 4.3 V at the input. → [03](03-5v-y-3v3.en.md)
 - **Relay:** a switch moved by an electromagnet, the coil. The ESP32 switches it on with very little current. → [07](07-reles.en.md)
 - **IP reservation:** asking the router to always give the same address to a device, so the master's web address does not
   change. → [Installing](../guias/instalar.en.md#2-install-the-master-on-the-pc)
@@ -74,8 +74,8 @@ The technical words in the lessons and the guides, one line each. The link goes 
 - **Terminal-block shield:** a board where the devkit plugs in, with one screw terminal per pin: no soldering. →
   [14](14-unir-cables.en.md)
 - **Cold solder joint:** a joint that did not wet well. It sometimes works and sometimes does not. → [05](05-soldar.en.md)
-- **Voltage (V, volts):** the difference between two points. “5 V” means 5 V against GND. → [02](02-tension-corriente-gnd.en.md)
 - **Control panel:** in the guides, the Power node's box, with the relays and the power supply. The one in the house, with the circuit breakers and the residual-current device, is named in full: house electrical panel. → [Building the control panel](../guias/armar-el-tablero.en.md)
+- **Voltage (V, volts):** the difference between two points. “5 V” means 5 V against GND. → [02](02-tension-corriente-gnd.en.md)
 - **Circuit breaker (thermomagnetic):** the switch in the house electrical panel that trips if a wire overloads. It protects the wires, not you. → [00](00-seguridad.en.md)
 - **Transistor:** an electronic switch: a small signal from the ESP32 controls a larger current. The relay modules and the
   buzzer module have their own. → [03](03-5v-y-3v3.en.md)

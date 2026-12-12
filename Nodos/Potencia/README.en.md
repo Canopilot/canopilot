@@ -16,7 +16,7 @@ licensed electrician does that part ([What to ask the electrician](../../guias/q
 The full list, in [Building the control panel › Bill of materials](../../guias/armar-el-tablero.en.md#1-bill-of-materials);
 what to look for in each part, in [What to buy](../../guias/que-comprar.en.md).
 
-ESP32 WROOM-32 (38- or 30-pin devkit, `esp32dev`) with an 8-relay module and a 4-relay one (12 outputs). It drives the loads of the room: lamps, light dimming, exhaust, dehumidifier, ventilation, the CO₂ valve, heating, humidification, and two free outputs. It also reads one input: the room door.
+ESP32 WROOM-32 (38- or 30-pin devkit, `esp32dev`) with an 8-relay module and a 4-relay one (12 outputs). It drives the loads of the room: the lamps (CH1-CH4), light dimming and eight more outputs, each with the Function you pick in the master (exhaust, dehumidifier, ventilation, the CO₂ valve, heating, humidification or «Otro»). It also reads one input: the room door.
 
 - **Node web page:** [web.html](web.html), interactive pinout, wiring, flashing and bench. It opens on its own, without internet.
 - Recipe: [`potencia.yaml`](potencia.yaml) (this folder). Its `!include` lines point to `comun/packages/`.
@@ -106,7 +106,7 @@ in the recipe already absorbs the contact bounce.
   not against the stop: if it crushes it, it breaks; if the door has play, put a cam or a block on the leaf.
 - Cable: 2-wire (a pair from a UTP cable works), with female faston connectors the width of the terminals (measure them). Both
   wires go to GPIO35 and GND on the node. Low voltage only: the switch is not wired to anything at 220 V.
-- Test (PUESTA-EN-MARCHA 1.5b): on the node web page, "Puerta" reads closed with the door closed, open once you open it **1-2 cm**, and open if you unplug a faston.
+- Test (PUESTA-EN-MARCHA 1.3b): on the node web page, "Puerta" reads closed with the door closed, open once you open it **1-2 cm**, and open if you unplug a faston.
 
 **The door does nothing on its own.** What it does is your choice, and everything comes off from the factory:
 

@@ -8,7 +8,8 @@ manda la receta. Precios y links de compra no van acá: cambian.
 
 ## 1. Decisiones de hardware
 
-- **Todos los nodos en devkit ESP32 WROOM-32** (`board: esp32dev`). El C3 SuperMini tiene receta propia
+- **Los nodos, en devkit ESP32 WROOM-32** (`board: esp32dev`), salvo la Cámara (ESP32-CAM) y las placas Waveshare de la
+  Potencia (abajo). El C3 SuperMini tiene receta propia
   (`<nodo>-c3.yaml`), pero acá se descartó: la antena es lotería de lote (−62 dBm contra −33 dBm de una antena de PCB
   en el mismo lugar). Conviene tener una placa de repuesto.
 - **Las placas que se usaron (CP2102):** ESP32-D0WD-V3 rev v3.1, 4 MB de flash
@@ -21,7 +22,7 @@ manda la receta. Precios y links de compra no van acá: cambian.
 - **Potencia en WROOM + módulo de 8 relés y uno de 4 (12 salidas)** (`Nodos/Potencia/potencia.yaml`). Mismo firmware en placas Waveshare
   con relés incluidos: ESP32-S3-ETH-8DI-8RO (`potencia-s3.yaml`, con `pca9554_caliente`) y ESP32-S3-Relay-6CH (`potencia-s3-6ch.yaml`).
 - **Una fuente central de 5 V para todos los nodos** (§3); con tiradas de más de 10 m, 12 V y un buck por nodo.
-- **Ningún nodo lleva relé salvo potencia y riego.** La válvula de CO₂ va al relé CH7 de la potencia; el sensor de CO₂ va en el Clima.
+- **Ningún nodo lleva relé salvo potencia y riego.** La válvula de CO₂ va a un relé de la potencia (CH7 de fábrica); el sensor de CO₂ va en el Clima.
 
 ## 2. Nodos
 
@@ -46,7 +47,7 @@ Qué lleva cada canal, con qué contacto y qué hace sin 5 V:
 [Potencia › Qué hace cada salida](../Nodos/Potencia/README.md#salidas-configurables). Qué cable va a qué pin:
 [PINOUT de la Potencia](../Nodos/Potencia/PINOUT.md). Lo que decide el diseño:
 
-- **CH7, la válvula de CO₂,** va directo a la válvula o, si tenés la alarma de CO₂ (recomendada), en serie con su contacto (§4).
+- **La salida de la válvula de CO₂ (CH7 de fábrica)** va directo a la válvula o, si tenés la alarma de CO₂ (recomendada), en serie con su contacto (§4).
 - **El dim** va por PWM a 500 Hz, con un 2N2222: su emisor une el GND del ESP32 con el `DIM−` de los drivers. Sirve
   también el módulo MOSFET doble "15A 400W".
 
@@ -56,10 +57,11 @@ con el mismo cableado y `reles_invertidos: "true"`. Si en el módulo conviven ca
 queda un canal sin cablear entre unas y otras. Con los flotantes instalados y el tanque de solución vacío, el nodo no deja regar.
 La receta de la potencia **no** tiene arranque en caliente: un OTA o un reset sueltan los 12 relés unos segundos y las lámparas quedan apagadas hasta que el master las pide.
 
-**CH8 en NC.** La bobina sólo se energiza para parar la ventilación (un atajo, `ATAJOS.md`).
-Sin 5 V o en un reinicio, los ventiladores siguen. Con el ESP32 colgado, el pin queda como estaba hasta que el
-watchdog reinicia la placa: si la ventilación estaba parada, sigue parada hasta ese reinicio. Con el nodo arrancado y sin orden del master,
-quedan parados, igual que una salida NA: la base del rol `ventilador` los prende en cuanto el master habla.
+**CH8 en NC** (de fábrica; el contacto se cambia en Equipos › «Configurar CH8»). Es para lo que conviene que siga andando,
+como la ventilación: la bobina sólo se energiza para pararla (por ejemplo, con un atajo, `ATAJOS.md`). Sin 5 V o en un
+reinicio, la carga sigue. Con el ESP32 colgado, el pin queda como estaba hasta que el watchdog reinicia la placa: si la
+carga estaba parada, sigue parada hasta ese reinicio. Con el nodo arrancado y sin orden del master, queda parada, igual
+que una salida NA, hasta que el master la mande (un Ventilador, por ejemplo, prende en cuanto el master habla).
 500 W a 220 V son ~2,3 A. Un ventilador es un motor: el relé se elige por lo que su ficha dice para motores (carga
 inductiva y corriente de arranque), no por los 10 A de la carcasa ([Omron](https://www.ia.omron.com/support/faq/answer/36/faq02771/)).
 
@@ -107,14 +109,14 @@ resistencia), con los 4 pares: 4 hilos a +5 V y 4 a GND. Alcanza para todos los 
 ## 4. Buzzer y alarma independiente
 
 - **Buzzer de evacuación.** Módulo activo de 3 pines con transistor propio; I/O directo a GPIO18 del Clima. Suena con 5000 ppm y calla bajo 4000. Probarlo con los ventiladores andando.
-- **Alarma de CO₂ independiente, recomendada, armada por quien lo instala.** Es lo único que corta la válvula si falla el software o se pega el relé, y suena con su propio sensor si la válvula se traba abierta. Sin alarma, CH7 va directo a la válvula. Con alarma, va en serie con el relé de la válvula: entre CH7 y la válvula, el contacto de la alarma. Cierra sólo con la alarma alimentada y sin disparo: sin tensión o disparada, abre y la válvula no recibe tensión, aunque el master mande ON. No pasa por el software. Sin verificar en banco; el cableado y la prueba antes de la garrafa están en `PUESTA-EN-MARCHA.md` §1.8.
+- **Alarma de CO₂ independiente, recomendada, armada por quien lo instala.** Es lo único que corta la válvula si falla el software o se pega el relé, y suena con su propio sensor si la válvula se traba abierta. Sin alarma, la válvula va directo a su salida (CH7 de fábrica). Con alarma, va en serie con el relé de la válvula: entre CH7 y la válvula, el contacto de la alarma. Cierra sólo con la alarma alimentada y sin disparo: sin tensión o disparada, abre y la válvula no recibe tensión, aunque el master mande ON. No pasa por el software. Sin verificar en banco; el cableado y la prueba antes de la garrafa están en `PUESTA-EN-MARCHA.md` §1.8.
 
 ## 5. Trampas que ya mordieron o pueden morder
 
 - **Relés con 3,3 V:** probar cada canal que haga clic **al prender y al apagar** antes de cablear cargas.
 - **Deshumidificador de 220 V:** el relé corta la fase; las fichas argentinas no fijan fase y neutro (buscapolo); fusible
   cerámico, caja IP65 cerrada y prensacables; diferencial de 30 mA arriba. El deshumidificador tiene que volver a arrancar solo
-  cuando vuelve la tensión: si no, la Salida 6 no lo puede manejar.
+  cuando vuelve la tensión: si no, ninguna salida lo puede manejar.
 - **DIM abierto = lámparas al 100 %:** ~18 A las 4, más deshumidificador y aire. La térmica y el cable de la sala tienen que
   bancarlo. La corta la térmica física, nunca un ESP32.
 - **MH-Z19 (si se usara):** leer la variante impresa (0-2000, 0-5000 o 0-10000); con 0-5000 satura justo en el umbral de

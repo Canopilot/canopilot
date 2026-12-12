@@ -9055,7 +9055,8 @@ function accionesDeEquipo(ficha) {
 }
 
 // «Actualizar a X»: la versión del sitio que ofrece la entidad update del nodo. El nodo la baja y se reinicia; hasta que
-// vuelve con ella, la tarjeta dice «Actualizando…» y el master calla sus avisos.
+// vuelve con ella (5 min a lo sumo), la tarjeta dice «Actualizando…» y el master calla su «sin señal». Si la instalación
+// falla, lo dice y el botón queda.
 function actualizacionDelEquipo(ficha) {
   const {d} = ficha;
   const fila = h("div", {class: "row", "data-actualizacion": ""});
@@ -9065,19 +9066,22 @@ function actualizacionDelEquipo(ficha) {
     else if (up?.available && d.status === "confirmed" && d.silent !== true) {
       const boton = h("button", {type: "button", class: "ghost", "data-actualizar-firmware": "", onclick: async () => {
         if (boton.disabled) return;
-        const aviso = L("El nodo se reinicia.", "The node restarts.") + (familiaDe(d) === "potencia"
-          ? L(" Una Potencia WROOM suelta los relés unos segundos.", " A WROOM Potencia releases its relays for a few seconds.") : "");
+        const aviso = L("El nodo se reinicia.", "The node restarts.") + ({
+          potencia: L(" Apaga sus salidas mientras tanto.", " It switches its outputs off meanwhile."),
+          riego: L(" Corta la bomba y las zonas mientras tanto.", " It stops the pump and zones meanwhile."),
+        }[familiaDe(d)] || "");
         if (!await confirmarAqui(boton, aviso, L("Actualizar", "Update"), fila)) return;
         boton.disabled = true;
         try {
           await api("devices/update", {id: d.id});
           // El POST no devuelve estado: se estima acá y el próximo GET devices lo corrige.
-          d.update = {...up, installing: up.available, available: null};
+          d.update = {...up, installing: up.available, available: null, failed: false};
           ficha.resumen.replaceChildren(...resumenEquipo(d));
           pintar();
         } catch (err) { boton.disabled = false; toast(err.message); }
       }}, L("Actualizar a ", "Update to ") + up.available);
-      fila.replaceChildren(boton);
+      fila.replaceChildren(...(up.failed ? [h("span", {class: "nota warn", role: "status", "data-actualizacion-fallo": ""},
+        L("No se pudo actualizar. Probá de nuevo.", "The update failed. Try again."))] : []), boton);
     } else fila.replaceChildren();
     fila.hidden = !fila.childElementCount;
   };

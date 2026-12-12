@@ -7,6 +7,7 @@
 // Control del simulador en cada equipo: POST /sim/set?entity=sensor/Humedad%20clima_sht4x_44&value=80 y GET /sim/state.
 // Firmware (ESPHome): entidad update «Firmware» como la del firmware de fábrica, en 0.10.0 y al día. POST
 // /sim/update?version=X pone otra versión en el sitio; POST /update/Firmware/install la instala y el nodo se reinicia.
+// Con &fail=1, la próxima instalación falla como un md5 viejo: vuelve a UPDATE AVAILABLE sin reiniciarse.
 // --deriva SEMILLA: los equipos de clima se mueven solos (ver FakeEsphome::derivar); sin el flag quedan fijos,
 // que es lo que esperan los tests.
 //
@@ -301,6 +302,7 @@ class FakeEsphome {
       std::lock_guard<std::mutex> lock(this->mutex_);
       if (!req.has_param("version") || this->fw_phase_ != FwPhase::IDLE) { res.status = 400; return; }
       this->fw_latest_ = req.get_param_value("version");
+      this->fw_fail_ = req.get_param_value("fail") == "1";
       this->fw_state_ = this->fw_latest_ == this->fw_current_ ? "NO UPDATE" : "UPDATE AVAILABLE";
       this->publish_firmware();
     });
@@ -457,10 +459,16 @@ class FakeEsphome {
   }
 
   // Instalar: kFwFlashMs grabando (INSTALLING), se reinicia y queda kFwDownMs sin contestar; vuelve con la versión nueva
-  // y kFwCheckMs después consulta el sitio. Cada paso en tiempo simulado.
+  // y kFwCheckMs después consulta el sitio. Cada paso en tiempo simulado. Si tenía que fallar, tras grabar vuelve a
+  // UPDATE AVAILABLE en el mismo stream.
   void step_firmware(uint32_t now) {
     if (this->fw_phase_ == FwPhase::IDLE || static_cast<int32_t>(now - this->fw_phase_at_) < 0) return;
-    if (this->fw_phase_ == FwPhase::INSTALLING) {
+    if (this->fw_phase_ == FwPhase::INSTALLING && this->fw_fail_) {
+      this->fw_fail_ = false;
+      this->fw_state_ = "UPDATE AVAILABLE";
+      this->fw_phase_ = FwPhase::IDLE;
+      this->publish_firmware();
+    } else if (this->fw_phase_ == FwPhase::INSTALLING) {
       for (const auto &sub : this->subs_) sub->closed = true;
       this->subs_.clear();
       this->cv_.notify_all();
@@ -690,7 +698,7 @@ class FakeEsphome {
   enum class FwPhase { IDLE, INSTALLING, DOWN, BOOTED };
   static constexpr uint32_t kFwFlashMs = 3000, kFwDownMs = 90000, kFwCheckMs = 10000;
   std::string fw_current_{"0.10.0"}, fw_latest_{"0.10.0"}, fw_state_{"NO UPDATE"};
-  bool fw_checked_{true};
+  bool fw_checked_{true}, fw_fail_{false};
   FwPhase fw_phase_{FwPhase::IDLE};
   uint32_t fw_phase_at_{0};
   int fw_installs_{0};

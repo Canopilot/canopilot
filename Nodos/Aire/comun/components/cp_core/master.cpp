@@ -1902,6 +1902,14 @@ void Master::tick(const WallTime &wall_in, uint32_t now_ms) {
   this->room_.set_light_ramp_s(rampa_luces_s(this->gateway_, this->room_.config()));
   this->apply_aire_forced_off_(now_ms);
   this->step_band_counts_(wall, now_ms);
+  // Actualizaciones de firmware: la vencida se olvida (así la vuelta de millis no la revive) y las vigentes callan el
+  // «sin señal» de su nodo y el «sin lectura» de sus sensores.
+  std::set<std::string> updating;
+  for (auto &d : this->registry_.devices_mut()) {
+    if (!firmware_update_pending(d, now_ms)) d.update_target.clear();
+    if (!d.update_target.empty()) updating.insert(d.id);
+  }
+  this->room_.alerts().set_updating(std::move(updating));
   this->room_.tick(wall, now_ms);
   this->persist_irrigation_active_(now_ms);
   this->capture_analysis_context_(wall, now_ms);

@@ -97,7 +97,6 @@ void Alerts::forget_device(const std::string &device) {
   clear("sin-senal:" + device, devices_.count(device) ? devices_[device].at_ms : 0);
   this->devices_.erase(device);
   this->paused_.erase(device);
-  this->held_.erase(device);
 }
 
 bool Alerts::device_silent(const std::string &device, uint32_t now_ms) const {
@@ -112,7 +111,8 @@ void Alerts::check_devices(uint32_t now_ms) {
       kv.second.silent = true;  // queda marcado: la vuelta de millis no lo "revive"
     if (!kv.second.silent) continue;
     const std::string key = "sin-senal:" + kv.first;
-    if (this->paused(kv.first)) this->clear(key, now_ms);  // pausado: no hay aviso vivo ni sale
+    // Pausado o actualizándose: no hay aviso vivo ni sale.
+    if (this->paused(kv.first) || this->updating(kv.first)) this->clear(key, now_ms);
     else this->raise(key, this->display_device_name(kv.first) + " sin señal", now_ms, "", kv.first);
   }
 }
@@ -122,23 +122,14 @@ void Alerts::set_pause(const std::string &device, int64_t until_epoch) {
   else this->paused_[device] = until_epoch;
 }
 
-bool Alerts::paused_by_user(const std::string &device) const {
+bool Alerts::paused(const std::string &device) const {
   const auto it = this->paused_.find(device);
   if (it == this->paused_.end()) return false;
   if (it->second < 0) return true;
   return this->wall_.valid && this->wall_.epoch_s < it->second;
 }
 
-void Alerts::hold(const std::string &device, uint32_t now_ms, uint32_t for_ms) {
-  if (for_ms == 0) this->held_.erase(device);
-  else this->held_[device] = Hold{now_ms, for_ms};
-}
-
 void Alerts::sweep(uint32_t now_ms) {
-  for (auto it = this->held_.begin(); it != this->held_.end();) {
-    if (ms_since(it->second.at_ms, now_ms) >= it->second.for_ms) it = this->held_.erase(it);
-    else ++it;
-  }
   for (auto it = this->sent_.begin(); it != this->sent_.end();) {
     if (ms_since(it->second.at_ms, now_ms) >= this->resend_window_ms_()) {
       it = this->sent_.erase(it);

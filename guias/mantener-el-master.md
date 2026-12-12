@@ -58,6 +58,10 @@ falla. Para actualizarlo, grabalo otra vez: desde [canopilot.com](https://canopi
 ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)), o por WiFi con ESPHome, con la IP del
 nodo en lugar del puerto COM ([Sin navegador](instalar.md#sin-navegador-grabar-con-esphome)). La Potencia con devkit
 WROOM suelta los relés unos segundos al grabarse ([Qué no hace Canopilot](que-no-hace.md)).
+**Una Potencia o un Riego
+con relés que disparan en alto** (los grabaste con ESPHome y `reles_invertidos: "false"`) no se actualizan desde el
+navegador: el firmware de fábrica invierte todas las salidas, y lámparas, válvula de CO₂ y bomba quedan prendidas mientras
+el master las ve apagadas. Actualizalos por WiFi con tu receta.
 
 ## Mover el master a otra PC
 

@@ -53,6 +53,10 @@ The repo uses LF on all systems (`.gitattributes`): with CRLF the bash scripts d
 - `bash sim/e2e.sh`: API → master → fake devices (ESPHome, Shelly, Tasmota and MQTT), control, restore (pending review in the master) and fallback. Builds before starting.
 - `node sim/control_blocking.mjs`: control continuity regressions during delayed COMMAND and history reads. Also, `--scenario command --timeout` and `--scenario command --connection-error` check real transport errors. Requires `bash sim/build.sh`.
 - `node test/probar_test.mjs`: runner selection, order and exit codes with fake suites.
+- `powershell -NoProfile -ExecutionPolicy Bypass -File test/instalar_pc_test.ps1`: the PC installer
+  (`tools/pc-master/instalar.ps1`) on a temporary folder, with the task, the firewall, the processes and the network
+  simulated: new install, an update that keeps the port, and a different `-Puerto` when updating. Windows only;
+  `probar.sh` runs it in the artefactos suite if it finds `powershell.exe`.
 - `bash sim/test_cleanup.sh`: induces failures with real processes (E2E with a live heartbeat loop and web before the browser), requires rc 1 and 37 and checks terminated PIDs and free ports.
 - `bash sim/recipes/run.sh`: simulation of the recipe barriers.
 - `bash tools/validar_recetas.sh`: validates the recipes and the Nodos with ESPHome (needs ESPHome installed).

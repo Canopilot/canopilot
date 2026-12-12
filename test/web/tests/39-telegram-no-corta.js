@@ -1,6 +1,6 @@
 // Un GET de Telegram que falla después de guardar Avisos no puede tragarse Acceso.
 await test("ajustes: si Telegram no responde, el resto del guardado sigue", async () => {
-    const pedidos = [];
+    const pedidos = [], recargas = window.__recargasParaEntrar;
     const fetchPrevio = window.fetch;
     await abrir("ajustes");
     window.fetch = (u, o) => {
@@ -28,7 +28,9 @@ await test("ajustes: si Telegram no responde, el resto del guardado sigue", asyn
       assert(pedidos.some((cuerpo) => Object.prototype.hasOwnProperty.call(cuerpo, "co2_max_ppm")), "no guardo los avisos");
       const estado = $("[data-estado-telegram]");
       assert(estado && estado.textContent.includes("No pude leer Telegram"), "no dijo que Telegram fallo: " + (estado && estado.textContent));
-      await until(() => $$(".toast").some((cartel) => cartel.textContent === "Guardado"), "no confirmo el guardado");
+      // Pedir la clave cuando no se pedía termina recargando la página una vez, para que el navegador la pida.
+      await until(() => $$(".toast").some((cartel) => cartel.textContent === "Listo. El navegador te va a pedir la clave"), "no confirmo el guardado");
+      assert(window.__recargasParaEntrar === recargas + 1, "no recargó para entrar con la clave");
     } finally {
       window.fetch = fetchPrevio;
     }

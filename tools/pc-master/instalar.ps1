@@ -4,7 +4,7 @@
 # Del zip de Releases (tools/pc-master/empaquetar.sh): doble clic en instalar.cmd; el exe y la web vienen al lado.
 # Desde el repo, compilar antes:  bash sim/build.sh
 # Uso:             powershell -NoProfile -ExecutionPolicy Bypass -File tools/pc-master/instalar.ps1
-# La config (estado/) y los datos (datos/) se conservan al actualizar. Desinstalar (como administrador):
+# La config (estado/), los datos (datos/) y el puerto se conservan al actualizar. Desinstalar (como administrador):
 # Unregister-ScheduledTask 'Canopilot master', las reglas del grupo "canopilot" del firewall y la carpeta.
 param(
   [string]$Destino = (Join-Path $env:USERPROFILE 'canopilot-master'),
@@ -30,6 +30,16 @@ if ($xml -match '-File (?:"|&quot;)([^"&]+)\\correr\.ps1' -and $Matches[1].TrimE
   throw "esta PC ya tiene un master de Canopilot, que corre desde $($Matches[1]). Va uno por PC: para " +
     "actualizarlo, instalá en esa carpeta (o con la cuenta de Windows que lo instaló); para moverlo, desinstalá ese primero."
 }
+# Al actualizar, el puerto es el de la tarea: no se vuelve a registrar, así que otro -Puerto no llegaría al master.
+if ($xml -match '-Puerto (\d+)') {
+  $puertoTarea = [int]$Matches[1]
+  if (-not $PSBoundParameters.ContainsKey('Puerto')) { $Puerto = $puertoTarea }
+  elseif ($Puerto -ne $puertoTarea) {
+    throw "el master ya está instalado en el puerto $puertoTarea. Para cambiarlo, desinstalalo y volvé a instalar con -Puerto $Puerto"
+  }
+}
+# Instalación nueva: el master todavía no guardó sus ajustes (al arrancar guarda la contraseña de fábrica).
+$nueva = -not (Test-Path -LiteralPath (Join-Path $Destino 'estado\settings.json'))
 
 # El puerto: si lo tiene otro programa, el master arranca y muere en bucle (master.log: «¿puerto tomado?»). El
 # master de esta carpeta, al actualizar, también lo tiene: ese no cuenta.
@@ -157,7 +167,9 @@ for ($i = 0; $i -lt 40 -and -not $ok; $i++) {
   try { $ok = (Invoke-RestMethod "http://127.0.0.1:$Puerto/cp/api/ping" -TimeoutSec 2).ok } catch { }
 }
 if ($ok) {
-  Write-Host "listo: el master responde en http://localhost:$Puerto (log: $Destino\master.log)"
+  # Renglones cortos: la ventana de instalar.cmd corta los largos.
+  Write-Host "listo: el master responde en http://localhost:$Puerto"
+  Write-Host "log: $Destino\master.log"
   # Lo que hace falta para seguir desde el celular: la IP de esta PC en la red de la casa (la de la puerta de enlace).
   $ip = $Lan
   if (-not $ip) {
@@ -166,6 +178,7 @@ if ($ok) {
       ForEach-Object { $_.IPv4Address.IPAddress } | Select-Object -First 1
   }
   if ($ip) { Write-Host "Desde el celular o otra PC de la casa: http://${ip}:$Puerto/cp/" }
-  Write-Host 'Usuario admin. La primera vez la contraseña es canopilot: cambiala en Ajustes.'
+  if ($nueva) { Write-Host 'Usuario admin. La primera vez la contraseña es canopilot: cambiala en Ajustes.' }
+  else { Write-Host 'Tu configuración y tu clave quedaron como estaban.' }
 }
 else { throw "el master no responde en el puerto $Puerto; mirar $Destino\master.log" }

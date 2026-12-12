@@ -124,7 +124,7 @@ suite_artefactos() {
   node test/limpieza_test.mjs || rc=$?
   local t
   for t in test/nombres_js_test.mjs test/demo_shortcut_test.mjs test/ayuda_cultivo_test.js test/luces_descartar_test.js \
-      test/candidato_test.mjs test/probar_test.mjs; do
+      test/candidato_test.mjs test/probar_test.mjs test/ota_web_test.mjs; do
     node "$t" || rc=$?
   done
   "$PY" tools/sincronizar_nodos.py --check || rc=$?

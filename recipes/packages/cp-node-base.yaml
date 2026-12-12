@@ -70,6 +70,9 @@ ota:
 # El master lee y manda por REST + SSE.
 web_server:
   port: 80
+  # Sin subida de firmware por la web: captive_portal la suma sola en POST /update, sin clave, y pasa por encima de
+  # la ota_password. Con ota: false queda sólo mientras el portal del rescate está activo.
+  ota: false
 
 # Portal del rescate WiFi (sólo se ve con wifi: ap: arriba).
 captive_portal:

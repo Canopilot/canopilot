@@ -16,6 +16,10 @@ def cierto(c, m):
         fallas.append(m)
 
 
+# El master busca la entidad por su nombre (kFirmwareUpdateName, gateway.h): tiene que ser el que compila fabrica.py.
+nombre_master = re.search(r'kFirmwareUpdateName = "([^"]+)"', (RAIZ / 'components/cp_core/gateway.h').read_text(encoding='utf-8'))
+cierto(nombre_master and f'    name: {nombre_master.group(1)}\n' in fabrica.paquete_sitio('clima', 'https://x/', None),
+       'la entidad update de fabrica.py no se llama como la busca el master (kFirmwareUpdateName)')
 recetas = sorted(RAIZ.glob('Nodos/*/*-fabrica.yaml'))
 cierto(recetas, 'no hay recetas de fábrica')
 os.environ.pop('SITIO_URL', None)

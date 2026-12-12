@@ -58,6 +58,10 @@ a fault. To update it, flash it again: from [canopilot.com](https://canopilot.co
 ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)), or over Wi-Fi with ESPHome, with the
 node's IP in place of the COM port ([No browser](instalar.en.md#no-browser-flashing-with-esphome)). The Power node with a
 WROOM devkit releases the relays for a few seconds while it is flashed ([What Canopilot doesn't do](que-no-hace.en.md)).
+**A Power or Irrigation node
+with active-high relays** (you flashed it with ESPHome and `reles_invertidos: "false"`) is not updated from the browser:
+the factory firmware inverts every output, and lamps, CO₂ valve and pump stay on while the master sees them off. Update
+it over Wi-Fi with your recipe.
 
 ## Move the master to another PC
 

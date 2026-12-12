@@ -480,6 +480,11 @@ The daily CSV keeps the persistent history. These are orders sent, not physical 
 rejected orders do not increase the counts. A resend of `on` with no `off` in between does not count another start
 either. The counts cover the retained window after filtering, regardless of `limit`, not the device's full history.
 
+Each accepted `POST /manual`, `/manual/extend` and `/auto` also leaves a `manual` event in the log, whether or not an
+order goes out (the output may already be that way): cause = the request's `actor` (`web` if absent), value =
+`{"output","op","minutes"}` with `op` `on`, `off`, `extend` or `auto`, `minutes` `null` without a timeout, plus
+`level`, `mode` and `temp` when given.
+
 `GET /history?limit=100&key=p%2Fout&since=1790700000`:
 
 ```json

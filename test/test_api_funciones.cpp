@@ -222,6 +222,35 @@ TEST_CASE("fechas imposibles, futura al activar, fase desconocida y cancelar") {
   CHECK(json(p.get("phases").body)["scheduled"].isNull());
 }
 
+TEST_CASE("manual: cada pedido deja un evento «manual» aunque la salida ya estuviera así") {
+  Banco p; p.output();
+  const auto manuales = [&p]() {
+    std::vector<LogRecord> out;
+    for (const auto &rec : p.log.records) if (rec.kind == LogKind::EVENT && rec.id == "manual") out.push_back(rec);
+    return out;
+  };
+  CHECK_EQ(p.post("manual", R"({"output":"p/out","on":true,"minutes":30,"actor":"ana"})").status, 200); p.tick();
+  p.m.room().on_device_state("p/out", true, p.wall, p.ms);
+  // Ya prendida: no sale orden, pero el reclamo y su plazo tienen que quedar.
+  CHECK_EQ(p.post("manual", R"({"output":"p/out","on":true})").status, 200); p.tick(1000);
+  CHECK_EQ(p.post("manual/extend", R"({"key":"p/out","minutes":10})").status, 409);  // sin plazo: no hay temporizado
+  CHECK_EQ(p.post("auto", R"({"output":"p/out"})").status, 200); p.tick(1000);
+  CHECK_EQ(p.post("manual", R"({"output":"nada","on":true})").status, 404);  // rechazado: sin evento
+  const auto ev = manuales();
+  CHECK_EQ(ev.size(), 3U);
+  if (ev.size() == 3) {
+    CHECK_EQ(ev[0].cause, std::string("ana"));
+    auto v = json(ev[0].value);
+    CHECK_EQ(std::string(v["output"] | ""), std::string("p/out"));
+    CHECK_EQ(std::string(v["op"] | ""), std::string("on"));
+    CHECK_EQ(v["minutes"].as<int>(), 30);
+    CHECK_EQ(ev[1].cause, std::string("web"));
+    v = json(ev[1].value);
+    CHECK(v["minutes"].isNull());
+    CHECK_EQ(std::string(json(ev[2].value)["op"] | ""), std::string("auto"));
+  }
+}
+
 TEST_CASE("acciones con causa, hora, conteos de flancos y filtros") {
   Banco p; p.output();
   CHECK_EQ(p.post("manual", R"({"output":"p/out","on":true})").status, 200); p.tick();

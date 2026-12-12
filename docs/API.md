@@ -471,6 +471,11 @@ estados informados y órdenes rechazadas no incrementan los conteos. Un reenvío
 intermedio tampoco cuenta otro encendido. Los conteos cubren la ventana retenida filtrada,
 independientemente de `limit`, no el total histórico del equipo.
 
+Cada `POST /manual`, `/manual/extend` y `/auto` aceptado deja además un evento `manual` en el registro, salga o no una
+orden (la salida puede ya estar así): causa = el `actor` del pedido (`web` si no trae), valor =
+`{"output","op","minutes"}` con `op` `on`, `off`, `extend` o `auto`, `minutes` `null` sin plazo, y `level`, `mode`
+y `temp` si vinieron.
+
 `GET /history?limit=100&key=p%2Fout&since=1790700000`:
 
 ```json

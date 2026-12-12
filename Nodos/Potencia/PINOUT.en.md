@@ -12,18 +12,18 @@ follow the silkscreen on your board, not the drawing.**
                       antena
                 ┌──────────────────┐
              EN ┤                  ├── D23  → IN7  válvula CO₂ (CH7)
-        VP (36) ┤                  ├── D22  → IN6  deshumidificador (CH6)
+        VP (36) ┤                  ├── D22  → IN6  CH6
         VN (39) ┤                  ├── TX0
             D34 ┤                  ├── RX0
-   puerta → D35 ┤                  ├── D21  → IN5  extracción (CH5)
+   puerta → D35 ┤                  ├── D21  → IN5  CH5
   dim PWM ← D32 ┤                  ├── D19  → IN4  lámpara 4 (CH4)
-   humid. ← D33 ┤                  ├── D18  → IN3  lámpara 3 (CH3)
+     CH10 ← D33 ┤                  ├── D18  → IN3  lámpara 3 (CH3)
   IN8 CH8 ← D25 ┤     ESP32        ├── D5
                 ┤    WROOM-32      ├── TX2 (17) → IN2  lámpara 2 (CH2)
      CH12 ← D27 ┤                  ├── RX2 (16) → IN1  lámpara 1 (CH1)
             D14 ┤                  ├── D4   → CH11
             D12 ┤                  ├── D2
-   calef. ← D13 ┤                  ├── D15
+      CH9 ← D13 ┤                  ├── D15
             GND ┤                  ├── GND
       5 V → VIN ┤                  ├── 3V3  → VCC de los módulos de relés, pull-up de la puerta
                 └───────┬──┬───────┘

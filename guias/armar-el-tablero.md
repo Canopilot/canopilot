@@ -97,7 +97,7 @@ puerta) por un lado, y los de 220 V por otro: es un criterio de esta guía, para
 
 **Cómo se rotula:**
 
-- **Cada salida, en su bornera:** canal, equipo asignado en Equipos y contacto. Por ejemplo, «CH6 · Salida 6 · deshumidificador
+- **Cada salida, en su bornera:** canal, equipo asignado en Equipos y contacto. Por ejemplo, «CH6 · Salida 6 · equipo asignado
   · NA» o «CH8 · Salida 8 · equipo asignado · **NC**» (CH8 tiene contacto NC; elegí ahí un equipo que convenga que siga andando sin 5 V). Los nombres y los roles, como en
   [PUESTA §1.6b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas).
 - **Cada cable, en los dos extremos,** con lo mismo.
@@ -244,11 +244,10 @@ puede; la Función se cambia en Equipos:
 | Canal | Carga | Contacto |
 |---|---|---|
 | CH1 y CH2 | lámparas 1 y 2 | COM–NA |
-| CH3 y CH4 | lámparas 3 y 4 (marcando **Salida 3 en Lámparas** y **Salida 4 en Lámparas**), o calefactor y humidificador | COM–NA |
-| CH5 | extractor | COM–NA |
-| CH6 | deshumidificador | COM–NA |
+| CH3 y CH4 | lámparas 3 y 4 (marcando **Salida 3 en Lámparas** y **Salida 4 en Lámparas**), o la Función que les elijas | COM–NA |
+| CH5 y CH6 | la Función que les elijas | COM–NA |
 | CH7 | válvula de CO₂; con alarma, su contacto en serie | COM–NA |
-| CH8 | ventilación | **COM–NC** |
+| CH8 | la Función que le elijas, para algo que tenga que seguir andando con el relé suelto | **COM–NC** |
 
 ### 5.2 ESP32-S3-Relay-6CH
 

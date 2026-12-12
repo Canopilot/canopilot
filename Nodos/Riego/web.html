@@ -936,7 +936,7 @@ const NODO = {
 //   rasgos: ['usb', 'wifi', 'master', '5v', 'devkit', 'reles'] (eligen los problemas comunes),
 //   redes: {clave: {n: nombre, c: color}}, con color rojo, naranja, gris, azul, violeta, turquesa, verde, rosa, ocre o cafe,
 //   pines: {clave: {g: gpio | [gpios] | {d30, d38, d, c3, cam: gpio}, p: '5v' | '3v3' | 'gnd' | 'vcc', r: red,
-//                   corto, t, va, nota, falla}},
+//                   corto, t, va, nota, falla}}, en el orden en que los muestra la tabla de pines,
 //   conex: [{id, t, r, fig, figOpc, cols, intro, filas: [[id, desde, va a, nota, claves]], pie, mas}],
 //   materiales: [{g, items: [[id, cantidad, texto, nota, opcional]]}],
 //   banco: [{id, t, hacer, bien, si, ver}], grabar: [{t, p, cmd, bien, mas}], ajustes: [[clave, valor, para qué]],
@@ -1076,7 +1076,6 @@ function nombre(k) {
   return g == null ? '—' : 'GPIO' + [].concat(g).join(', ');
 }
 function numero(k) { const g = gpio(k); return g == null ? nombre(k) : [].concat(g).join(', '); }
-function primerGpio(k) { const g = gpio(k); return g == null ? -1 : [].concat(g)[0]; }
 const colorDe = k => (N.redes[(N.pines[k] || {}).r] || {}).c || 'gris';
 function claveFisica(v) {
   for (const [k, p] of Object.entries(N.pines)) if (p.p ? p.p === v : [].concat(gpio(k) ?? []).includes(v)) return k;
@@ -1371,12 +1370,10 @@ R.materiales = el => {
     el.append(box);
   }
 };
-R.pines = el => {   // los pines que usa el nodo, agrupados por red en el orden de NODO.redes
+R.pines = el => {   // los pines que usa el nodo, en el orden de NODO.pines (CH1, CH2…): se cablea siguiendo la tabla
   const enPlaca = new Set();
   for (const lado of ['L', 'R']) for (const [, v] of pl()[lado]) { const k = claveFisica(v); if (k) enPlaca.add(k); }
-  const redes = Object.keys(N.redes);
-  const orden = Object.keys(N.pines).filter(k => enPlaca.has(k) || N.pines[k].lista)
-    .sort((a, b) => (redes.indexOf(N.pines[a].r) - redes.indexOf(N.pines[b].r)) || (primerGpio(a) - primerGpio(b)));
+  const orden = Object.keys(N.pines).filter(k => enPlaca.has(k) || N.pines[k].lista);
   const filas = orden.map(k => {
     const p = N.pines[k], f = fisicos(k), cuenta = {};
     for (const [, , nm] of f) cuenta[nm] = (cuenta[nm] || 0) + 1;

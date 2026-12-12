@@ -63,10 +63,9 @@ Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
 - [ ] **1.2 Arranque en frío.** Sin cargas ni cables, cortá la alimentación, esperá 10 s y volvé. Bien:
   - CH1, CH2, CH3 y CH4 quedan con COM–NA abierto: antes del alta, **Lámparas** no prende, porque el master le da
     permiso sólo a un equipo dado de alta. Las lámparas se prueban en 1.3 y 1.4, después del alta (1.6b);
-  - CH5 (Salida 5, extracción) queda con COM–NA abierto;
-  - CH6, CH7 y CH9 a CH12 quedan con COM–NA abierto;
-  - CH8 tiene COM–NC cerrado con el ESP32 sin energía y **abierto** apenas arranca la receta (relé prendido = ventilación
-    parada), hasta que el master mande la ventilación.
+  - CH5, CH6, CH7 y CH9 a CH12 quedan con COM–NA abierto;
+  - CH8 tiene COM–NC cerrado con el ESP32 sin energía y **abierto** apenas arranca la receta (relé prendido = carga
+    parada), hasta que el master la mande.
 - [ ] **1.5 Válvula de CO₂ (CH7).** Sin tensión la válvula es NC y queda cerrada.
   - Prendé "Valvula CO2" en la web del nodo: CH7 cierra COM–NA y, sin tocar nada, **abre sola a los 30 s**.
   - Prendela y reiniciá por OTA, con el comando de 1.3 (más abajo): CH7 queda suelto (abierto) y no vuelve a cerrar solo.
@@ -81,29 +80,31 @@ Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
   («Puerta corta CO2», el aviso, una regla) viene apagado: prendé sólo lo que quieras.
 - [ ] **1.6 Deshumidificador D-30, todavía sin la placa.** Prendelo desde su panel, desenchufalo andando, esperá 10 s
   y enchufalo. Bien: vuelve a arrancar solo, quizás después de la espera del compresor. **Si queda
-  apagado, la Salida 6 no lo puede manejar:** no lo cablees ahí.
+  apagado, ninguna salida lo puede manejar:** no lo cablees a la potencia.
 - [ ] **1.6b Alta de la potencia en Equipos, antes de cablear.** Con el nodo de potencia en la red, en la web del master:
   Más → Equipos. El título de la tarjeta sale del id: `Potencia` si la agregaste por IP con Nombre `Potencia`; `Cp-potencia` si la encontró mDNS, por el `name: cp-potencia` de la receta.
   1. En la tarjeta **Nuevo** de la potencia, tocá **Configurar salidas**.
      Bien: se abre el bloque **Luz** y, debajo, **Salidas**: una fila por CH, con su selector de Función en «Elegí…».
   2. Elegí la **Función** de cada salida, como en la tabla de abajo (siempre revisable). El **Nombre (opcional)** de cada una está en el desplegable «Configurar CH…» de su fila.
      Bien: cada CH de la tabla muestra su Función.
-  3. Tocá **Revisar y guardar**. Con Calefactor, la revisión pide tildar «Confirmo que en … está conectado el calefactor»: tildala sólo con el calefactor cableado (1.7); hasta entonces dejá CH9 en «Elegí…» y asignalo después.
-     Bien: cada salida figura con su CH y su Función («… / CH5 → Extractor»); las que dejaste en «Elegí…» dicen «sin cambios».
+  3. Tocá **Revisar y guardar**. Con Calefactor, la revisión pide tildar «Confirmo que en … está conectado el calefactor»: tildala sólo con el calefactor cableado (1.7); hasta entonces dejá esa salida en «Elegí…» y asignalo después.
+     Bien: cada salida figura con su CH y su Función («… / CH*n* → *Función*»); las que dejaste en «Elegí…» dicen «sin cambios».
   4. Tocá **Guardar salidas**: con eso la potencia queda dada de alta.
      Bien: aparece «Guardado», la tarjeta deja de estar en **Nuevo** y Estado → Salidas lista las salidas con Función, con el Nombre que les diste o, si queda vacío, el de la Función: Luz, Extractor, Deshumidificador, Ventilador, Calefactor, Humidificador. Una salida sin Función ni Nombre aparece sólo prendida o en manual: la Salida 7 aparece en el paso 3, con la Válvula de CO₂.
 
   | Entidad | Función |
   |---|---|
-  | Luces dim como `luces_dim` | **Luz** (`luz`), en el bloque **Luz**, «Brillo (dimmer)»: el horario la prende y la apaga con la "Rampa luces"; a mano o con un atajo tarda 5 s. "Luces" no aparece: es interna, la usa el respaldo |
-  | Salida 5 (CH5) como `extraccion` | **Extractor** (`extractor`) |
   | Lámparas (CH1-CH4) | Cada CH con una lámpara, en la sección **Lámparas** del bloque **Luz** (§3): por ahora dejalos en «Elegí…». **Nunca Luz (`luz`):** es alimentación y sólo se corta por mantenimiento |
-  | Salida 6 como `deshumidificador` | **Deshumidificador** (`deshumidificador`) |
-  | Salida 7 (CH7) como `co2_valvula` | **Sin Función por ahora:** dejala en «Elegí…»; la **Válvula de CO₂** se elige en el paso 3, después del sensor de CO₂ |
-  | Salida 8 como `ventilacion` | **Ventilador** (`ventilador`): prendida salvo que un atajo, un manual o una regla con duración la paren |
-  | Salida 9 (CH9) como `salida9` | **Calefactor** (`calefactor`) |
-  | Salida 10 (CH10) como `salida10` | **Humidificador** (`humidificador`) |
-  | Salida 11 (CH11) como `salida11` y Salida 12 (CH12) como `salida12` | **Sólo manual y reglas** (sin Función): son libres; las maneja una regla (Reglas, en la web del master) o la mano |
+  | Salida 5 y Salida 6 (CH5, CH6) | **La Función de lo que vas a cablear en cada una** |
+  | Salida 7 (CH7) | **Sin Función por ahora:** dejala en «Elegí…»; la **Válvula de CO₂** se elige en el paso 3, después del sensor de CO₂ |
+  | Salida 8 (CH8) | **La Función de lo que vas a cablear ahí**: va en NC, así que sólo sirve para lo que tiene que seguir andando con el relé suelto |
+  | Salida 9 a Salida 12 (CH9-CH12) | **La Función de lo que vas a cablear en cada una** |
+  | Luces dim como `luces_dim` | **Luz** (`luz`), en el bloque **Luz**, «Brillo (dimmer)»: el horario la prende y la apaga con la "Rampa luces"; a mano o con un atajo tarda 5 s. "Luces" no aparece: es interna, la usa el respaldo |
+
+  Ninguna salida tiene un equipo fijo. Las Funciones que hay: **Luz**, **Extractor**, **Deshumidificador**,
+  **Humidificador**, **Calefactor**, **Ventilador** (prendida salvo que un atajo, un manual o una regla con duración la
+  paren) y **Válvula de CO₂**; para cualquier otra cosa, **Otro**, con el Nombre que le pongas. Una salida sin Función
+  queda para manual y reglas (Reglas, en la web del master).
 
 - [ ] **1.3 Reinicio, ya con el alta (1.6b).** Un OTA o un reset **apagan las lámparas a propósito** (nunca restauran un ON), igual que en la Waveshare; esta receta
   además **no tiene arranque en caliente**: los 12 relés se sueltan unos segundos. Con CH1-CH4 cerrados, tester con pitido en COM–NA de CH1, y OTA:
@@ -114,7 +115,7 @@ Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
   Prendela: vuelven de a una. "Escalonar lámparas" viene tildado: dejalo así. Si el nodo se reinicia, las lámparas
   quedan apagadas (nunca restaura un ON) y vuelven de a una cuando el master las pide.
 - [ ] **1.7 Cablear.** Con la placa sin energía y las térmicas bajas: lámparas a CH1-CH4 (NA), DIM al 2N2222
-  (1.7b), extractor a CH5 (COM–NA), deshumidificador a CH6, ventilación a CH8 (**COM–NC**), calefactor a CH9 (COM–NA), humidificador a CH10 (COM–NA), lo que vaya en las salidas libres a CH11 y CH12 (COM–NA), válvula a CH7, directo o, si tenés alarma de CO₂, con su contacto en serie (§1.8). El DIM es baja tensión al lado de bornes de 220 V: sin
+  (1.7b), válvula a CH7, directo o, si tenés alarma de CO₂, con su contacto en serie (§1.8), y cada equipo en la salida a la que le diste su Función: COM–NA, salvo CH8, que va en **COM–NC**. El DIM es baja tensión al lado de bornes de 220 V: sin
   pelos sueltos. Subí las térmicas y energizá la placa.
   Bien: las lámparas se conectan de a una **sin prender**, porque el DIM está en corto. En Estado → Salidas
   del master, prendé "Luces dim" (Minutos vacío = 30 min): en 5 s las 4 prenden. Apagalas: se apagan del todo, sin ninguna tenue.

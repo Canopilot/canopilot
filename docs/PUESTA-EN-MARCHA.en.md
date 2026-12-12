@@ -58,10 +58,9 @@ Use a continuity tester (beep) between COM and NO of the channel indicated.
 - [ ] **1.2 Cold start.** With no loads and no cables, cut the power, wait 10 s and turn it back on. Pass:
   - CH1, CH2, CH3 and CH4 stay with COM–NO open: before onboarding, **Lámparas** does not turn on, because the master
     only gives permission to an onboarded device. The lamps are tested in 1.3 and 1.4, after onboarding (1.6b);
-  - CH5 (Salida 5, exhaust) stays with COM–NO open;
-  - CH6, CH7 and CH9 to CH12 stay with COM–NO open;
-  - CH8 has COM–NC closed with the ESP32 unpowered and **opens** as soon as the recipe starts (relay energized = ventilation
-    stopped), until the master sends the ventilation command.
+  - CH5, CH6, CH7 and CH9 to CH12 stay with COM–NO open;
+  - CH8 has COM–NC closed with the ESP32 unpowered and **opens** as soon as the recipe starts (relay energized = load
+    stopped), until the master commands it.
 - [ ] **1.5 CO₂ valve (CH7).** Without power the valve is NC and stays closed.
   - Turn on "Valvula CO2" in the node's web UI: CH7 closes COM–NO and, without touching anything, **opens by itself after 30 s**.
   - Turn it on again and restart over OTA, with the command in 1.3 (further down): CH7 is left released (open) and does not close again by itself.
@@ -72,29 +71,31 @@ Use a continuity tester (beep) between COM and NO of the channel indicated.
   Unplug one spade connector: it has to read open (the fault shows up). This also checks the 1 kΩ: GPIO35 has no internal pull-up of its own, and without the resistor it can read closed with the faston unplugged. If it reads closed, the resistor is missing: do not continue until the 1 kΩ is fitted. If it reads the wrong way round (open with the door closed), the switch is NC: swap it for a NO one or tick "Invertir puerta" (Invert door) in Advanced (inverted, the loose faston reads closed). Whatever the door does ("Puerta corta CO2", the alert, a rule) comes off: turn on only what you want.
 - [ ] **1.6 Dehumidifier D-30, still without the board.** Turn it on from its panel, unplug it while it is running, wait 10 s
   and plug it back in. Pass: it restarts by itself, perhaps after the compressor delay. **If it stays
-  off, Salida 6 cannot control it:** don't wire it there.
+  off, no output can control it:** don't wire it to the Power node.
 - [ ] **1.6b Onboarding the Power node in Devices, before wiring.** With the Power node on the network, in the master's web UI:
   More → Devices. The card's title comes from its id: `Potencia` if you added it by IP with Name `Potencia`; `Cp-potencia` if mDNS found it, from the `name: cp-potencia` in the recipe.
   1. On the Power node's **New** card, tap **Configure outputs**.
      Pass: the **Light** block opens and, below it, **Outputs**: one row per CH, with its Function selector on «Choose…».
   2. Pick the **Function** of each output, as in the table below (always reviewable). Each one's **Name (optional)** is in the «Configure CH…» dropdown of its row.
      Pass: each CH in the table shows its Function.
-  3. Tap **Review and save**. With Heater, the review asks you to tick «I confirm the heater is connected to …»: tick it only with the heater wired (1.7); until then leave CH9 on «Choose…» and assign it afterwards.
-     Pass: each output shows its CH and its Function («… / CH5 → Exhaust fan»); the ones you left on «Choose…» say «no changes».
+  3. Tap **Review and save**. With Heater, the review asks you to tick «I confirm the heater is connected to …»: tick it only with the heater wired (1.7); until then leave that output on «Choose…» and assign it afterwards.
+     Pass: each output shows its CH and its Function («… / CH*n* → *Function*»); the ones you left on «Choose…» say «no changes».
   4. Tap **Save outputs**: with that, the Power node is onboarded.
      Pass: «Saved» appears, the card stops being **New**, and Status → Outputs lists the outputs with a Function, with the Name you gave them or, if it is empty, the Function's: Light, Exhaust fan, Dehumidifier, Fan, Heater, Humidifier. An output with no Function and no Name only shows while on or in manual: Salida 7 shows up in step 3, with the CO₂ valve.
 
   | Entity | Function |
   |---|---|
-  | Luces dim as `luces_dim` | **Light** (`luz`), in the **Light** block, «Brightness (dimmer)»: the schedule turns it on and off with the "Rampa luces" ("lights ramp"); by hand or with a shortcut it takes 5 s. "Luces" ("lights") does not appear: it is internal, and the backup uses it |
-  | Salida 5 (CH5) as `extraccion` | **Exhaust fan** (`extractor`) |
   | Lámparas (CH1-CH4) | Each CH with a lamp, in the **Lamps** section of the **Light** block (§3): leave them on «Choose…» for now. **Never Light (`luz`):** it is the power feed, and it is only cut for maintenance |
-  | Salida 6 as `deshumidificador` | **Dehumidifier** (`deshumidificador`) |
-  | Salida 7 (CH7) as `co2_valvula` | **No Function yet:** leave it on «Choose…»; the **CO₂ valve** is chosen in step 3, after the CO₂ sensor |
-  | Salida 8 as `ventilacion` | **Fan** (`ventilador`): on unless a shortcut, a manual command or a timed rule stops it |
-  | Salida 9 (CH9) as `salida9` | **Heater** (`calefactor`) |
-  | Salida 10 (CH10) as `salida10` | **Humidifier** (`humidificador`) |
-  | Salida 11 (CH11) as `salida11` and Salida 12 (CH12) as `salida12` | **Manual and rules only** (no Function): they are free; a rule (Rules, in the master's web page) or by hand drives them |
+  | Salida 5 and Salida 6 (CH5, CH6) | **The Function of whatever you will wire on each one** |
+  | Salida 7 (CH7) | **No Function yet:** leave it on «Choose…»; the **CO₂ valve** is chosen in step 3, after the CO₂ sensor |
+  | Salida 8 (CH8) | **The Function of whatever you will wire there**: it is wired NC, so it only suits what must keep running with the relay released |
+  | Salida 9 to Salida 12 (CH9-CH12) | **The Function of whatever you will wire on each one** |
+  | Luces dim as `luces_dim` | **Light** (`luz`), in the **Light** block, «Brightness (dimmer)»: the schedule turns it on and off with the "Rampa luces" ("lights ramp"); by hand or with a shortcut it takes 5 s. "Luces" ("lights") does not appear: it is internal, and the backup uses it |
+
+  No output has a fixed device. The available Functions: **Light**, **Exhaust fan**, **Dehumidifier**, **Humidifier**,
+  **Heater**, **Fan** (on unless a shortcut, a manual command or a timed rule stops it) and **CO₂ valve**; for anything
+  else, **Other**, with the Name you give it. An output with no Function is left for manual control and rules (Rules,
+  in the master's web page).
 
 - [ ] **1.3 Restart, once onboarded (1.6b).** An OTA or a reset **turns the lamps off on purpose** (they never restore an ON), as on the Waveshare; this recipe
   also has **no hot start**: all 12 relays release for a few seconds. With CH1-CH4 closed, continuity tester beeping on COM–NO of CH1, and OTA:
@@ -105,7 +106,7 @@ Use a continuity tester (beep) between COM and NO of the channel indicated.
   Turn it on: they come back one at a time. "Escalonar lámparas" ("stagger lamps") comes ticked: leave it that way. If
   the node restarts, the lamps stay off (it never restores an ON) and come back one at a time when the master asks for them.
 - [ ] **1.7 Wiring.** With the board unpowered and the breakers down: lamps to CH1-CH4 (NO), DIM to the 2N2222
-  (1.7b), exhaust fan to CH5 (COM–NO), dehumidifier to CH6, ventilation to CH8 (**COM–NC**), heater to CH9 (COM–NO), humidifier to CH10 (COM–NO), whatever goes on the free outputs to CH11 and CH12 (COM–NO), valve to CH7, straight or, if you have a CO₂ alarm, with its contact in series (§1.8). The DIM is low voltage next to 220 V terminals: no loose strands. Switch the breakers on and power the board.
+  (1.7b), valve to CH7, straight or, if you have a CO₂ alarm, with its contact in series (§1.8), and each device on the output you gave its Function: COM–NO, except CH8, which goes on **COM–NC**. The DIM is low voltage next to 220 V terminals: no loose strands. Switch the breakers on and power the board.
   Pass: the lamps are connected one at a time **without turning them on**, because the DIM is shorted. In Status → Outputs
   of the master, turn on "Luces dim" (empty Minutes = 30 min): within 5 s all 4 come on. Turn them off: they switch off completely, with no dimmed state at all.
   ⚡ With the DIM open they go to 100 %: the breaker and the room's cable have to handle it

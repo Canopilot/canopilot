@@ -99,7 +99,7 @@ one side, and 220 V cables on the other: a criterion of this guide, so they do n
 **How to label it:**
 
 - **Each output, at its terminal block:** channel, assigned equipment in Devices, and contact. For example, «CH6 · Salida 6 ·
-  deshumidificador · NA» or «CH8 · Salida 8 · assigned equipment · **NC**» (CH8 has an NC contact; choose equipment that should keep running without 5 V). The names and roles, as in
+  assigned equipment · NA» or «CH8 · Salida 8 · assigned equipment · **NC**» (CH8 has an NC contact; choose equipment that should keep running without 5 V). The names and roles, as in
   [PUESTA §1.6b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads).
 - **Each cable, at both ends,** with the same.
 - **The protections:** which load each circuit breaker or fuse feeds.
@@ -248,11 +248,10 @@ where they can; the Function is changed in Devices:
 | Channel | Load | Contact |
 |---|---|---|
 | CH1 and CH2 | lamps 1 and 2 | COM–NO |
-| CH3 and CH4 | lamps 3 and 4 (ticking **Salida 3 en Lámparas** and **Salida 4 en Lámparas**), or heater and humidifier | COM–NO |
-| CH5 | extractor fan | COM–NO |
-| CH6 | dehumidifier | COM–NO |
+| CH3 and CH4 | lamps 3 and 4 (ticking **Salida 3 en Lámparas** and **Salida 4 en Lámparas**), or the Function you pick for them | COM–NO |
+| CH5 and CH6 | the Function you pick for them | COM–NO |
 | CH7 | CO₂ valve; with an alarm, its contact in series | COM–NO |
-| CH8 | ventilation | **COM–NC** |
+| CH8 | the Function you pick for it, for something that must keep running with the relay released | **COM–NC** |
 
 ### 5.2 ESP32-S3-Relay-6CH
 

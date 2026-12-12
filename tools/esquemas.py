@@ -135,16 +135,15 @@ def potencia():
     gp4 = ['GPIO13', 'GPIO33', 'GPIO4', 'GPIO27']
     d = nuevo('POTENCIA — relés (disparo en bajo, jumper JD-VCC sacado)',
               'VCC de los módulos a 3V3 y JD-VCC a los +5 V centrales: así el alto de 3,3 V suelta el relé de verdad.\n'
-              'Contactos COM–NA salvo CH8 (ventilación), que va COM–NC: relé suelto = ventiladores andando.\n'
-              'Los 220 V de las cargas no se dibujan: ver PINOUT.md, "Bornes de carga".')
+              'Contactos COM–NA salvo CH8, que va COM–NC: relé suelto = carga andando.\n'
+              'Las salidas hacen lo que les elijas en el master. Los 220 V no se dibujan: ver PINOUT.md, "Bornes de carga".')
     d += (u := esp32(der=gp8 + gp4))
     alimentacion(d, u)
     reles(d, u, gp8, 'Módulo de 8 relés', ['lámpara 1 (NA)', 'lámpara 2 (NA)', 'lámpara 3 (NA)', 'lámpara 4 (NA)',
-                                           'extracción, S5 (NA)', 'deshumidificador, S6 (NA)', 'válvula CO₂ (NA)',
-                                           'ventilación, S8 (NC)'])
+                                           'Salida 5 (NA)', 'Salida 6 (NA)', 'válvula CO₂ (NA)', 'Salida 8 (NC)'])
     # El de 4 va más abajo, para dejar lugar a la alimentación del de 8; cables en Z sin cruzarse.
-    m4 = reles(d, u, gp4, 'Módulo de 4 relés', ['calefacción, S9 (NA)', 'humidificación, S10 (NA)',
-                                                'libre, S11 (NA)', 'libre, S12 (NA)'], dy=-5.0, cables=False)
+    m4 = reles(d, u, gp4, 'Módulo de 4 relés', ['Salida 9 (NA)', 'Salida 10 (NA)', 'Salida 11 (NA)', 'Salida 12 (NA)'],
+               dy=-5.0, cables=False)
     for i, (g, k) in enumerate(zip(gp4, (3.2, 2.4, 1.6, 0.8)), 1):
         destino = getattr(m4, f'IN{i}')
         d += elm.Line().at(getattr(u, g)).right(k)

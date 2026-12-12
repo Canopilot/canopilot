@@ -1,4 +1,4 @@
-// Rutas de equipos de la API: devices (GET), devices/setting, devices/restart, devices/add, devices/confirm,
+// Rutas de equipos de la API: devices (GET), devices/setting, devices/restart, devices/update, devices/add, devices/confirm,
 // devices/remove, devices/restore, virtuals (GET y POST), point-slots y point-name.
 // api_ las prueba despues de api_riego_; cada una compara metodo y path exactos.
 #include "master.h"
@@ -501,7 +501,7 @@ std::optional<ApiResponse> Master::api_equipos_(ApiCtx &c) {
         o["ip"] = d.host;
       else o["ip"] = nullptr;
       o["silent"] = contact == "silent";
-      o["watch_paused"] = this->room_.alerts().paused(d.id);
+      o["watch_paused"] = this->room_.alerts().paused_by_user(d.id);
       o["watch_pause_until"] = d.watch_pause_until;
       if (std::isfinite(d.zone_max_configured_s)) o["zone_max_configured_s"] = d.zone_max_configured_s;
       if (d.seen_once) o["last_seen_age_s"] = ms_since(d.last_seen_ms, now_ms) / 1000U;
@@ -543,6 +543,19 @@ std::optional<ApiResponse> Master::api_equipos_(ApiCtx &c) {
         if (d.fw_built > 0) fw["built"] = d.fw_built;
         else fw["built"] = nullptr;
       } else o["firmware"] = nullptr;
+      // Entidad update del firmware de fábrica: available, la versión del sitio que se puede instalar; installing, la que
+      // se está instalando (pedida desde Equipos o ya en curso en el nodo); current, la que dice tener. null sin la entidad.
+      if (d.update_seen) {
+        auto up = o["update"].to<JsonObject>();
+        const bool pending = firmware_update_pending(d, now_ms);
+        const std::string installing = pending ? d.update_target : d.update_state == "INSTALLING" ? d.update_latest : "";
+        if (installing.empty()) up["installing"] = nullptr;
+        else up["installing"] = installing;
+        if (installing.empty() && d.update_state == "UPDATE AVAILABLE" && !d.update_latest.empty()) up["available"] = d.update_latest;
+        else up["available"] = nullptr;
+        if (d.update_current.empty()) up["current"] = nullptr;
+        else up["current"] = d.update_current;
+      } else o["update"] = nullptr;
       auto settings = o["settings"].to<JsonArray>();
       if (const auto *known = this->gateway_.settings_of(d.id)) {
         for (const auto &entry : *known) {
@@ -694,6 +707,23 @@ std::optional<ApiResponse> Master::api_equipos_(ApiCtx &c) {
       return this->error_(status, reason);
     // Sin mirar si el equipo contesta: la orden sale igual y la web dice «orden enviada».
     this->outbox_.push_back(std::move(request));
+    return ok();
+  }
+  if (post && path == "/cp/api/devices/update") {
+    // «Actualizar a X»: el nodo baja del sitio la versión que ofrece su entidad update y se reinicia. Hasta que vuelve con
+    // esa versión (o 5 min), Equipos dice «Actualizando…» y sus avisos callan.
+    const std::string id = req["id"].is<const char *>() ? req["id"].as<const char *>() : "";
+    Device *device = this->registry_.find(id);
+    if (device != nullptr && firmware_update_pending(*device, now_ms)) return this->error_(409, "ya se está actualizando");
+    HttpRequest request;
+    std::string reason;
+    const int status = this->gateway_.build_firmware_update(id, request, reason);
+    if (status != 0) return this->error_(status, reason);
+    if (std::string(this->device_contact_(*device, now_ms)) != "responding") return this->error_(409, "el equipo no responde");
+    this->outbox_.push_back(std::move(request));
+    device->update_target = device->update_latest;
+    device->update_since_ms = now_ms;
+    this->room_.alerts().hold(id, now_ms, kFirmwareUpdateHoldMs);
     return ok();
   }
   if (post && path == "/cp/api/devices/watch") {

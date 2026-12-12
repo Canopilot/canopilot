@@ -72,6 +72,9 @@ struct EsphomeState {
   float max_value{NAN};
   std::string unit;
   int entity_category{-1};
+  // "value" cuando llega como texto. En un update es la versión del sitio; current_version, la instalada (volcado inicial).
+  std::string value_text;
+  std::string current_version;
 };
 
 // Lee id nuevo ("domain/Nombre" o "domain/device/Nombre", 2026.8+), name_id (2026.1.3-2026.8) o

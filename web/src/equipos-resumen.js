@@ -16,7 +16,7 @@ function resumenEquipo(d) {
     return tipo !== "sensor" || magnitudSensor(tipo, l.entity, d.units?.[l.entity])?.medicion !== false;
   }).length;
   const pausa = pausaTexto(d);
-  const estado = [edad === null ? L("Sin contacto", "No contact") : d.silent === true ? L("Sin respuesta", "No response") : d.silent === false ? L("Conectado", "Connected") : L("Sin dato", "No data"),
+  const estado = d.update?.installing ? L("Actualizando…", "Updating…") : [edad === null ? L("Sin contacto", "No contact") : d.silent === true ? L("Sin respuesta", "No response") : d.silent === false ? L("Conectado", "Connected") : L("Sin dato", "No data"),
     edad === null ? null : L("último contacto ", "last contact ") + hace(segs(edad))].filter(Boolean).join(" · ");
   const chips = [d.rssi_dbm < -75 ? senalTexto(d) : null,
     salidas ? h("span", {class: "chip etiqueta"}, salidas + (salidas === 1 ? L(" salida", " output") : L(" salidas", " outputs"))) : null,
@@ -27,7 +27,8 @@ function resumenEquipo(d) {
 }
 
 // Firmware que el nodo dice al contestar el latido. Entre nodos del mismo proyecto (los tres Clima), el que tiene
-// una compilación más vieja que otro va en warning: es el que quedó sin actualizar.
+// una compilación más vieja que otro va en warning: es el que quedó sin actualizar. Un nodo con la entidad update
+// (d.update) dice él mismo si hay uno más nuevo: ahí manda «Actualizar a X» (actualizacionDelEquipo).
 let firmwareMasNuevo = new Map();
 const dosCifras = (n) => String(n).padStart(2, "0");
 function fechaCompilado(epoch, conAnio = false) {
@@ -38,7 +39,7 @@ function firmwareChip(d) {
   const fw = d.firmware;
   if (!fw || !Number.isFinite(fw.built)) return null;
   const texto = "firmware " + fechaCompilado(fw.built);
-  return fw.project && fw.built < (firmwareMasNuevo.get(fw.project) || 0)
+  return !d.update && fw.project && fw.built < (firmwareMasNuevo.get(fw.project) || 0)
     ? h("span", {class: "chip warning firmware-viejo", title: L("Otro equipo del mismo tipo tiene un firmware más nuevo", "Another device of the same type has newer firmware")}, texto + L(" (hay uno más nuevo)", " (there is a newer one)"))
     : h("span", {class: "chip etiqueta"}, texto);
 }

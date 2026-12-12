@@ -14,7 +14,9 @@ if grep -q '^VERSION_CODENAME=bullseye' /etc/os-release; then
 fi
 apt-get -o Acquire::Check-Valid-Until=false update -qq
 apt-get install -y -qq --no-install-recommends g++ g++-aarch64-linux-gnu git ca-certificates > /dev/null
-git config --global --add safe.directory "$(pwd)"
+# Desde /: en un worktree, el .git apunta a una ruta del host que el contenedor no ve, y git se corta antes de
+# tocar la config global.
+git -C / config --global --add safe.directory "$(pwd)"
 CXX=g++ SIM_OUT=.build/linux-x86_64 bash sim/build.sh
 CXX=aarch64-linux-gnu-g++ SIM_OUT=.build/linux-arm64 bash sim/build.sh
 # El binario no tiene que pedir una glibc más nueva que la de bullseye.

@@ -39,7 +39,8 @@ The nodes trust the WiFi network they are on. Until that changes, treat that net
   The 30 s pulse limit and the hourly cap still apply, but anyone can change them from that page.
 - **The firmware flashed from the site has no over-the-air (OTA) update password**, because a password written
   into a public binary would protect nothing. The signature protects it: it only accepts programs signed by the
-  project, so someone on the network can at most flash another published version. Site firmware from before the
+  project, so someone on your network can at most flash another program published for the same chip: another
+  version, an older one included, or another node type's, which drives other pins. Site firmware from before the
   «Update to» button does not check signatures: until you update it, anyone on the network can flash another one.
 - **If it cannot join your WiFi, the node starts its own network** so you can give it another one. With the site's
   firmware that network's password is `canopilot`, which is public: someone nearby can reach its web page while it

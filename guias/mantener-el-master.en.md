@@ -53,12 +53,15 @@ On the PC and the Pi it keeps the config and the data. The master gets updated; 
    restarts, the nodes keep doing what they were doing ([SISTEMA §5.8](../docs/SISTEMA.en.md#58-when-the-master-is-missing)).
 
 **The nodes** keep running with the firmware they have and stay onboarded. A node flashed from
-[canopilot.com](https://canopilot.com) checks every 12 h whether the site has another version; if it does, **More →
+[canopilot.com](https://canopilot.com) checks every 12 h whether the site has another version (it needs internet
+access); if it does, **More →
 Devices** shows **Update to** and the version. Tap it: the node downloads that version, signed by the project, restarts
-and comes back in a minute or two. It never updates on its own. The Power node with a WROOM devkit releases the relays
-for a few seconds while it restarts ([What Canopilot doesn't do](que-no-hace.en.md)): update it with the lights off.
+and comes back in a minute or two. It never updates on its own. Before flashing it closes the CO₂, the pump and the
+zones, and the Power node turns the lamps off until the master asks for them again
+([What Canopilot doesn't do](que-no-hace.en.md)): better update it with the lights off.
 
-- **A factory node without the button** has firmware from before the button: flash it once from the site, like the
+- **A factory node without the button,** if it has internet access, has firmware from before the button: flash it
+  once from the site, like the
   first time ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)),
   without ticking «Erase device»: that keeps its settings.
 - **A node with your own recipe** (you flashed it with ESPHome) has no button: update it over Wi-Fi with ESPHome, with

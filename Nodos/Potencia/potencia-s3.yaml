@@ -78,16 +78,15 @@ captive_portal: !remove
 sensor:
   - id: !remove wifi_senal
 
-ota:
-  - id: !extend ota_esphome
-    on_begin:
-      then:
-        - repeat:
-            count: 3
-            then:
-              - switch.turn_off: valvula_co2
-        - lambda: |-
-            if (id(co2_cierre_pendiente)) ESP_LOGE("ota", "No se pudo confirmar OFF de CO2 por I2C");
+script:
+  - id: !extend cerrar_para_grabar
+    then:
+      - repeat:
+          count: 3
+          then:
+            - switch.turn_off: valvula_co2
+      - lambda: |-
+          if (id(co2_cierre_pendiente)) ESP_LOGE("ota", "No se pudo confirmar OFF de CO2 por I2C");
 
 cp_node:
   id: cp_nodo

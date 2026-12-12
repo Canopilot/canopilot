@@ -20,7 +20,8 @@ Para empezar alcanza un Clima, con tu PC de master: desde unos US$ 15. Un nodo d
 
 **¿Anda sin internet?**
 Sí: todo es local, sin nube. Internet se usa sólo para los avisos por Telegram
-([SISTEMA §5.10](docs/SISTEMA.md#510-alertas)).
+([SISTEMA §5.10](docs/SISTEMA.md#510-alertas)) y para que un nodo grabado desde el sitio vea si hay otra versión: sin
+internet no aparece **Actualizar a**.
 
 **¿Necesito una PC prendida todo el tiempo?**
 El master, el que decide por la sala, es una PC con Windows o una Raspberry Pi siempre prendidas, o un ESP32-S3 (todavía sin probar en placa)

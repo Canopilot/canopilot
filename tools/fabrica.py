@@ -53,6 +53,15 @@ def paquete_sitio(nombre, base, firma):
         'ota:',
         '  - platform: http_request',
         '    id: ota_sitio',
+        # Los mismos cierres que el OTA nativo (cp-node-base): mientras baja y graba no corre nada más del nodo.
+        '    on_begin:',
+        '      then:',
+        '        - script.execute: cerrar_para_grabar',
+        # Si falla (por ejemplo, se republicó el sitio y el md5 ya no es el que leyó), vuelve a leer el manifiesto:
+        # el próximo «Actualizar» baja lo que está publicado.
+        '    on_error:',
+        '      then:',
+        '        - update.check: actualizacion',
         'update:',
         '  - platform: http_request',
         '    id: actualizacion',

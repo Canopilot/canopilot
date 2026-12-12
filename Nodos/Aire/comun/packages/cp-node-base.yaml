@@ -66,6 +66,17 @@ ota:
   - platform: esphome
     id: ota_esphome
     password: !secret ota_password
+    on_begin:
+      then:
+        - script.execute: cerrar_para_grabar
+
+# Lo que el nodo deja cerrado antes de grabar un programa nuevo, llegue por OTA o desde el sitio (el paquete de
+# tools/fabrica.py lo llama también). Cada receta le suma sus salidas con !extend. Sin delay: corre entero antes de
+# empezar a grabar, y mientras graba no corre nada más.
+script:
+  - id: cerrar_para_grabar
+    then:
+      - logger.log: "Por grabar un programa nuevo: cierro las salidas"
 
 # El master lee y manda por REST + SSE.
 web_server:

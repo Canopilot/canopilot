@@ -71,10 +71,10 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: ms-playwright-${{ runner.os }}-chromium
+          key: ms-playwright-${{ runner.os }}-1.66.0-chromium
       - name: Instalar Playwright y Chromium
         run: |
-          npm install --no-save playwright
+          npm install --no-save playwright@1.66.0
           npx playwright install --with-deps chromium
       - name: Letra de la interfaz con medidas de Arial (Liberation Sans), no DejaVu
         # Los tests de diseño miden que todo entre en 375 px con la letra de un teléfono o de Windows; en Ubuntu

@@ -60,6 +60,16 @@ def armar(nodo: str) -> str:
     muertos = sorted(set(re.findall(r"\bver: '([\w-]+)'", fuente)) - destinos)
     if muertos:
         sys.exit(f"{nodo}: «Ver» sin problema ni sección: {muertos}")
+    # El banco se arma en el orden en que se hace: si sus números no crecen, el que lo sigue va saltando de prueba en
+    # prueba. Sólo cuando todos los ids son números (1, 1.0b, 1.7c); los de nombre (Clima) no tienen orden que cuidar.
+    banco = re.search(r"\n  banco: \[\n(.*?)\n  \],", fuente, re.S)
+    ids = re.findall(r"\{id: '([^']+)', t: \{", banco.group(1)) if banco else []
+    numeros = [re.fullmatch(r"(\d+(?:\.\d+)*)([a-z]?)", i) for i in ids]
+    if ids and all(numeros):
+        claves = [(tuple(int(x) for x in m.group(1).split(".")), m.group(2)) for m in numeros]
+        saltos = [f"{a} → {b}" for a, b, ka, kb in zip(ids, ids[1:], claves, claves[1:]) if kb <= ka]
+        if saltos:
+            sys.exit(f"{nodo}: el banco no va en orden creciente: {saltos}")
     malos = [p for p in PROHIBIDO if re.search(p, html)]
     if malos:
         sys.exit(f"{nodo}: dato de instalación en la web: {malos}")

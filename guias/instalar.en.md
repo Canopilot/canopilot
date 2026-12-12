@@ -37,10 +37,12 @@ something you can see.
 - Nothing needs to be installed first. Download
   [canopilot-master-pc.zip](https://github.com/canopilot/canopilot/releases/latest/download/canopilot-master-pc.zip):
   it is the latest version.
-- Extract the zip (right-click → **Extract All**). Inside there are two **instalar** files: double-click the one that,
-  when you hover the mouse over it, says «Windows Command Script». If Windows warns «Unknown publisher», tap **Run**.
-  It asks for administrator permission twice: tap **Yes** both times; if the second one doesn't show up, tap the
-  shield blinking on the taskbar. At the end it shows the web address, ending in `:8080/cp/`: write it down. The
+- Extract the zip (right-click → **Extract All**). If Windows says it is running a security scan, wait: it is normal
+  and takes a few seconds. A folder opens with another folder inside: go into it. There are two **instalar** files:
+  double-click the one whose **Type** column says «Windows Command Script» (the other one is «Windows PowerShell
+  Script»). If Windows warns «Unknown publisher», tap **Run**. It asks for administrator permission twice: tap **Yes**
+  both times; if the second one doesn't show up, tap the shield blinking on the taskbar. At the end it shows the web
+  address, ending in `:8080/cp/`: write it down. The
   details: [master README](../recipes/master/README.en.md#install-it-or-update-it).
 - Open that address on your phone, connected to the same Wi-Fi. User `admin`, password `canopilot`: change it as soon
   as you're in ([Building the master › Stage C](armar-el-master.en.md#stage-c--settings-and-backup)).
@@ -49,14 +51,15 @@ something you can see.
   to another PC, remove it or if you forgot the password: [Maintaining the master](mantener-el-master.en.md).
 - **Make sure the PC never sleeps: with the PC asleep there is no master.** The master asks Windows not to put it to
   sleep on its own, but **that doesn't stop what you do**: closing the lid, the power button or Start → Sleep put it
-  to sleep all the same. So do it anyway: in Windows Settings → System → Power (or «Power & sleep»), **Sleep: Never**.
-  On a laptop, also make closing the lid do nothing (Control Panel → Power Options → Choose what closing the lid
+  to sleep all the same. So do it anyway: in Windows Settings, type **sleep** in the search box and open what comes
+  up: set it to sleep **Never**. On a laptop, also make closing the lid do nothing (Control Panel → Power Options → Choose what closing the lid
   does) and, while plugged in, make the screen never turn off: on newer laptops, turning the screen off also puts it
   to sleep. On a desktop PC, the screen can turn off.
 - **Reserve the PC's IP on the router**, so the web address doesn't change:
   1. On the PC, open PowerShell (Start → type `powershell`) and type `ipconfig /all`. In the block for your connection
      (Wi-Fi or Ethernet: the one with a «Default Gateway»), write down the **Physical Address** (the MAC, like
-     `A1-B2-C3-D4-E5-F6`), the **IPv4 Address** and the **Default Gateway**.
+     `A1-B2-C3-D4-E5-F6`), the **IPv4 Address** and the **Default Gateway**. For the IPv4, only the numbers:
+     sometimes it ends in «(Preferred)».
   2. In the browser, open the gateway you wrote down (it almost always ends in 1) and sign in with the user and
      password on the router's label.
   3. Look for the DHCP section: «Address reservation», «Static lease» or «Static IP». Add one with the MAC and the
@@ -72,18 +75,20 @@ something you can see.
   **Power On** ([how to get in and what happens if it is missing](cortes-de-luz-y-wifi.en.md#3-if-it-does-not-work)).
 - **Keep Windows from waiting:** if the power goes out twice in a row while Windows is starting, «Automatic Repair»
   shows up and waits for someone to press Enter: the master doesn't come back. To avoid it: Start → type
-  `powershell` → right-click → **Run as administrator**, paste these two lines and restart once:
+  `powershell` → right-click → **Run as administrator**, paste these two lines (right-click or Ctrl+V) and press
+  Enter:
 
   ```powershell
   bcdedit /set "{current}" recoveryenabled No
   bcdedit /set "{current}" bootstatuspolicy IgnoreAllFailures
   ```
 
-  To undo it: `bcdedit /set "{current}" recoveryenabled Yes`.
+  It has to say «The operation completed successfully.» twice. Then restart once. To undo it:
+  `bcdedit /set "{current}" recoveryenabled Yes`.
 - **Alert if the master goes down** (optional): the master can't report that it went down itself. At
   [healthchecks.io](https://healthchecks.io) create a check with a 1-minute period and a 5-minute grace, and add
   Telegram to it (under **Integrations**). Copy its URL (`https://hc-ping.com/…`). In PowerShell, type
-  `notepad $env:USERPROFILE\canopilot-master\latido.txt`, say yes to creating it, paste the URL and save. **Good if:**
+  `notepad $env:USERPROFILE\canopilot-master\latido.txt`, say yes to creating it, paste the URL and save with **File → Save**. **Good if:**
   with the PC off for 10 minutes, the alert reaches you.
 - **Check:** restart the PC and, without touching anything, the web opens again at the same address.
 

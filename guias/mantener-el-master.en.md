@@ -43,8 +43,10 @@ On the PC and the Pi it keeps the config and the data. The master gets updated; 
    ([Installing Canopilot §2](instalar.en.md#2-install-the-master-on-the-pc)), the `.tar.gz` for the Pi
    ([master README](../recipes/master/README.en.md#no-esp32-the-master-on-linux-raspberry-pi)).
 3. **Install it on top:**
-   - PC: extract the zip and double-click the **instalar** that says «Windows Command Script». With the same Windows
-     account as the first time and without moving the folder. It usually doesn't ask for permissions.
+   - PC: extract the zip, go into the folder inside and double-click the **instalar** whose **Type** column says
+     «Windows Command Script». With the same Windows account as the first time and without moving the folder. It
+     usually doesn't ask for permissions. The port stays as it was, and at the end it says your configuration and
+     password stayed as they were.
    - Pi: in the new folder, `sudo ./instalar.sh`. `--datos` and `--puerto` stay as they were if you don't repeat them.
    - ESP32-S3: download a backup and flash it again with ESPHome ([How to flash](../recipes/master/README.en.md#how-to-flash));
      from the second time on it goes over the network.
@@ -53,8 +55,8 @@ On the PC and the Pi it keeps the config and the data. The master gets updated; 
 
 **The nodes** keep running with the firmware they have and stay onboarded. A node flashed from
 [canopilot.com](https://canopilot.com) checks every 12 h whether the site has another version (it needs internet
-access); if it does, **More →
-Devices** shows **Update to** and the version. Tap it: the node downloads that version, signed by the project, restarts
+access); if it does, in **More → Devices** (on a computer, the menu is on the left) the node's card shows **Update
+to** and the version, on the card itself: it is not in its **More**. Tap it: the node downloads that version, signed by the project, restarts
 and comes back in a minute or two. It never updates on its own. Before flashing it closes the CO₂, the pump and the
 zones, and the Power node turns the lamps off until the master asks for them again
 ([What Canopilot doesn't do](que-no-hace.en.md)): better update it with the lights off.
@@ -105,7 +107,6 @@ nodes keep doing what they were doing ([What happens if the power or WiFi goes o
 
   It removes the task, stops the program and removes its firewall rules. The `canopilot-master` folder stays in your user
   folder, with the config and the data: delete it only if you already downloaded the backup and don't want the charts.
-  These steps come from the installer and have not been tested end to end yet.
 - **Raspberry Pi or Linux:** the commands for
   [installing it](../recipes/master/README.en.md#no-esp32-the-master-on-linux-raspberry-pi), with
   `sudo ./instalar.sh --desinstalar` on the last line. It removes the service and the
@@ -174,8 +175,8 @@ so the installer stops. Two ways out:
   instalar.cmd -Puerto 8081
   ```
 
-  The web ends up at `http://<pc-ip>:8081/cp/`. When updating, repeat the same `-Puerto`. On the Pi it is
-  `--puerto 8081`, and updating keeps it.
+  The web ends up at `http://<pc-ip>:8081/cp/`, and updating keeps it: there is no need to repeat `-Puerto`. On
+  the Pi it is `--puerto 8081`, and it is kept too.
 
 ## What doesn't work as a master
 

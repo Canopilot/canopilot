@@ -72,8 +72,8 @@ If the network has a PC that is always on, it can be the master. It does the sam
 You don't need to install anything first. On the PC that will stay on:
 
 1. Download [canopilot-master-pc.zip](https://github.com/canopilot/canopilot/releases/latest/download/canopilot-master-pc.zip), the latest version. It lands in **Downloads**.
-2. Right-click the zip → **Extract All** → **Extract**. The folder opens.
-3. Double-click **instalar**. There are two with that name: the right one says «Windows Command Script» when you hover over it.
+2. Right-click the zip → **Extract All** → **Extract**. If Windows says it is running a security scan, wait a few seconds: it is normal. A folder opens with another folder inside: go into it.
+3. Double-click **instalar**. There are two with that name: the right one says «Windows Command Script» in the **Type** column.
 4. If Windows warns about an unknown publisher, click **Run**.
 5. It asks for administrator permission twice: click **Yes** both times. If the second one doesn't show up, a shield is flashing in the taskbar: click it.
 6. When it's done, the black window says `listo` and the address for your phone (it starts with `http://` and ends in `:8080/cp/`). Write it down and close the window with any key.

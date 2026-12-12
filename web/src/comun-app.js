@@ -25,9 +25,12 @@ const BLOQUEOS_SONDEO = [
   "[data-editor-app]:not([hidden])", ".tareas-editor:not([hidden])",
   "details[open]:is(.editor, .alta-editor, .editar-equipo, [data-shortcut-editor])",
 ].join(", ");
+// Se está escribiendo en `raiz` si el foco está en un control editable. Un botón o un summary enfocado no cuenta: el
+// repintado le devuelve el foco (conservarVistaApp).
+const editandoEn = (raiz) => raiz.contains(document.activeElement) && document.activeElement.matches("input, select, textarea, [contenteditable=true]");
 function sondeoPuedeRepintar(gen = generation) {
-  const app = $("#app"), foco = document.activeElement;
-  if (gen !== generation || app.contains(foco) && foco.matches("input, select, textarea, [contenteditable=true]")) return false;
+  const app = $("#app");
+  if (gen !== generation || editandoEn(app)) return false;
   return ![...app.querySelectorAll(BLOQUEOS_SONDEO)].some((el) => el.getClientRects().length);
 }
 
@@ -40,7 +43,8 @@ function claveVista(el, app) {
     const attr = CLAVES_VISTA.find((a) => nodo.hasAttribute(a) && (a !== "id" || !/^campo-\d+$/.test(nodo.id)));
     if (attr) partes.push([nodo.tagName, attr, nodo.getAttribute(attr)]);
     else if (nodo.matches("details")) partes.push(["DETAILS", nodo.classList[0] || nodo.querySelector("summary")?.textContent.trim()]);
-    else if (nodo === el) partes.push([nodo.tagName, nodo.getAttribute("aria-label") ?? nodo.getAttribute("name") ?? nodo.labels?.[0]?.firstChild?.textContent ?? nodo.textContent.trim()]);
+    // Un summary se reconoce por su details: su texto cambia con el estado («último contacto hace 5 s»).
+    else if (nodo === el) partes.push([nodo.tagName, nodo.tagName === "SUMMARY" ? "" : nodo.getAttribute("aria-label") ?? nodo.getAttribute("name") ?? nodo.labels?.[0]?.firstChild?.textContent ?? nodo.textContent.trim()]);
   }
   return JSON.stringify(partes);
 }

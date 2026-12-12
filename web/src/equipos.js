@@ -309,7 +309,7 @@ async function dispositivos(gen = generation) {
         t.open = abierto || idVista !== null;
         tarjetas.set(parte, t);
         vig.poner(parte, t._collect);
-        t._enEdicion = () => t.contains(document.activeElement) || vig.sucio(t._parte);
+        t._enEdicion = () => editandoEn(t) || vig.sucio(t._parte);
         t._aviso(vig.aviso(parte));
         rehechas.push(t);
         return t;

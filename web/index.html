@@ -507,6 +507,8 @@ body.menu-open .toast{z-index:4}
 .notice{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:var(--s2);font-size:14px;font-weight:550}
 #clave-fabrica{margin:var(--s2) var(--s4);padding:0;background:transparent;border:0;color:var(--muted);font-size:12px;font-weight:400;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
 #clave-fabrica a{white-space:nowrap}
+#sin-sesion{margin:var(--s2) var(--s4)}
+#sin-sesion>button{margin-left:auto;flex:none}
 .notice a{color:inherit}
 .notice>svg.icon{flex:none;width:28px;height:28px;padding:5px;border-radius:8px;background:var(--warn);color:var(--surface)}
 .notice.error>svg.icon{background:var(--danger)}
@@ -1300,6 +1302,7 @@ details[data-history-selector]>summary>.sum-texto{display:flex;align-items:cente
 <div class="top-tools"><span id="frescura" class="chip"></span></div>
 </header>
 <div class="contenido">
+<p id="sin-sesion" class="notice error" role="status" hidden></p>
 <p id="clave-fabrica" class="notice" role="status" hidden></p>
 <div class="page-head"><h1 id="seccion"></h1><small id="hora"></small></div>
 <main id="app"></main>
@@ -1426,13 +1429,31 @@ function pintarEdades() {
 // Un pedido trabado no puede dejar la pantalla esperando para siempre: a los API_MS se corta y se dice qué pasó.
 let API_MS = 10000;
 
+// Tras un 401, o al cambiar la clave, no sale ningún pedido hasta entrar de nuevo: cada uno abriría el cuadro de usuario
+// y clave del navegador, y el corte de API_MS lo cerraría a los pocos segundos. Entrar es recargar la página: el cuadro
+// queda atado a la navegación y espera lo que haga falta.
+let sinSesion = false;
+function recargarParaEntrar() { location.reload(); }
+function cortarSesion() {
+  if (sinSesion) return;
+  sinSesion = true;
+  pintarSinSesion();
+}
+// Los pedidos que no pasan por api() (las fotos de la cámara) siguen la misma regla.
+async function fetchConSesion(url, opciones) {
+  if (sinSesion) throw Object.assign(new Error(L("Hay que entrar de nuevo", "You need to sign in again")), {status: 401});
+  const r = await fetch(url, opciones);
+  if (r.status === 401) cortarSesion();
+  return r;
+}
+
 async function api(path, body) {
   const stateRequest = path === "state" ? ++stateRequestSerial : 0;
   if (stateRequest) ultimoSondeoMaster = Date.now();
   const opt = body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)};
   const ctl = new AbortController(), corte = setTimeout(() => ctl.abort(), API_MS);
   try {
-    const r = await fetch("/cp/api/" + path, {...opt, signal: ctl.signal});
+    const r = await fetchConSesion("/cp/api/" + path, {...opt, signal: ctl.signal});
     const raw = await r.text();
     let j = {};
     if (raw.trim()) {
@@ -1712,6 +1733,15 @@ function pintarClaveFabrica(activa) {
   el.hidden = false;
   el.replaceChildren(icono("alerta", "small"), h("span", {}, L("Usás contraseña de fábrica", "Factory password in use.")),
     h("a", {href: "#ajustes"}, L("Cambiarla", "Change it")));
+}
+
+// Sin sesión (api.js): arriba de todas las pantallas, con el botón que recarga para que el navegador pida usuario y clave.
+function pintarSinSesion() {
+  const el = $("#sin-sesion");
+  if (!el) return;
+  el.hidden = !sinSesion;
+  el.replaceChildren(...(sinSesion ? [icono("alerta", "small"), h("span", {}, L("El master pide usuario y clave.", "The master is asking for the user and password.")),
+    h("button", {type: "button", onclick: () => recargarParaEntrar()}, L("Entrar de nuevo", "Sign in again"))] : []));
 }
 function irAlCampo(input) {
   for (let d = input.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
@@ -2727,9 +2757,12 @@ const BLOQUEOS_SONDEO = [
   "[data-editor-app]:not([hidden])", ".tareas-editor:not([hidden])",
   "details[open]:is(.editor, .alta-editor, .editar-equipo, [data-shortcut-editor])",
 ].join(", ");
+// Se está escribiendo en `raiz` si el foco está en un control editable. Un botón o un summary enfocado no cuenta: el
+// repintado le devuelve el foco (conservarVistaApp).
+const editandoEn = (raiz) => raiz.contains(document.activeElement) && document.activeElement.matches("input, select, textarea, [contenteditable=true]");
 function sondeoPuedeRepintar(gen = generation) {
-  const app = $("#app"), foco = document.activeElement;
-  if (gen !== generation || app.contains(foco) && foco.matches("input, select, textarea, [contenteditable=true]")) return false;
+  const app = $("#app");
+  if (gen !== generation || editandoEn(app)) return false;
   return ![...app.querySelectorAll(BLOQUEOS_SONDEO)].some((el) => el.getClientRects().length);
 }
 
@@ -2742,7 +2775,8 @@ function claveVista(el, app) {
     const attr = CLAVES_VISTA.find((a) => nodo.hasAttribute(a) && (a !== "id" || !/^campo-\d+$/.test(nodo.id)));
     if (attr) partes.push([nodo.tagName, attr, nodo.getAttribute(attr)]);
     else if (nodo.matches("details")) partes.push(["DETAILS", nodo.classList[0] || nodo.querySelector("summary")?.textContent.trim()]);
-    else if (nodo === el) partes.push([nodo.tagName, nodo.getAttribute("aria-label") ?? nodo.getAttribute("name") ?? nodo.labels?.[0]?.firstChild?.textContent ?? nodo.textContent.trim()]);
+    // Un summary se reconoce por su details: su texto cambia con el estado («último contacto hace 5 s»).
+    else if (nodo === el) partes.push([nodo.tagName, nodo.tagName === "SUMMARY" ? "" : nodo.getAttribute("aria-label") ?? nodo.getAttribute("name") ?? nodo.labels?.[0]?.firstChild?.textContent ?? nodo.textContent.trim()]);
   }
   return JSON.stringify(partes);
 }
@@ -7767,7 +7801,7 @@ async function dispositivos(gen = generation) {
         t.open = abierto || idVista !== null;
         tarjetas.set(parte, t);
         vig.poner(parte, t._collect);
-        t._enEdicion = () => t.contains(document.activeElement) || vig.sucio(t._parte);
+        t._enEdicion = () => editandoEn(t) || vig.sucio(t._parte);
         t._aviso(vig.aviso(parte));
         rehechas.push(t);
         return t;
@@ -13941,6 +13975,7 @@ async function ajustes(gen = generation) {
   const avisosFoto = () => [val(token), val(chat), repetir.value, silencio.value, sinLectura.value, puerta.value, luzNoche.value, edadSenal.value, co2Subida.value, co2Tope.value, co2Puerta.value,
     parT.value, parHr.value, parMin.value, reinicios.value, aTope.value, ...relativos.map((r) => r.input.value), tAlta.value, tBaja.value];
   const passOn = h("input", {type: "checkbox", checked: s.web_password_enabled}); passOn.dataset.campo = "web_password_enabled";
+  let conClave = s.web_password_enabled === true;  // lo que el master pide ahora, no lo que dice el interruptor
   // El master devuelve la clave enmascarada ("***"): el campo empieza vacío. Vacío = no cambia; si se escribe, va con su repetición.
   const pass = h("input", {type: "password", autocomplete: "new-password", placeholder: L("Vacía = no cambia", "Empty = no change")}); pass.dataset.campo = "web_password";
   const passRepite = h("input", {type: "password", autocomplete: "new-password"}); passRepite.dataset.campo = "web_password_repite";
@@ -14158,8 +14193,9 @@ async function ajustes(gen = generation) {
       ["integraciones", "settings", () => mqOn.checked
         ? {mqtt_host: val(mqHost), mqtt_port: Number(mqPort.value), mqtt_user: val(mqUser), mqtt_password: val(mqPass), mqtt_base_topic: val(mqBase)} : {mqtt_host: ""},
         () => [val(mqHost), mqPort.value, val(mqUser), mqPass.value, val(mqBase), mqOn.checked]],
-      ["acceso", "settings", () => ({web_password_enabled: passOn.checked, web_password: passOn.checked && val(pass) !== "" ? val(pass) : "***"}), () => [passOn.checked, "", ""]],
-      ["wifi", "wifi", () => val(psk) === "" ? {ssid: val(ssid), password: "", open: true} : {ssid: val(ssid), password: val(psk)}, () => [val(ssid), val(psk)]]
+      ["wifi", "wifi", () => val(psk) === "" ? {ssid: val(ssid), password: "", open: true} : {ssid: val(ssid), password: val(psk)}, () => [val(ssid), val(psk)]],
+      // Acceso va último: después de una clave nueva, cualquier otro pedido saldría con la vieja.
+      ["acceso", "settings", () => ({web_password_enabled: passOn.checked, web_password: passOn.checked && val(pass) !== "" ? val(pass) : "***"}), () => [passOn.checked, "", ""]]
     ].filter(([parte]) => (parte === "cuarto" ? cuartoSucio : vig.sucio(parte)) && (parte !== "wifi" || wifi) && (parte !== "integraciones" || integraciones))
       .map(([parte, path, body, foto]) => ({parte, path, body: body(), foto: foto()}));
     for (const p of peticiones) {
@@ -14176,16 +14212,26 @@ async function ajustes(gen = generation) {
         errorJunto(passCampos, e);
         return;
       }
-      if (gen !== generation) { toast(r.message || T.guardado); return; }
       const claveNueva = p.parte === "acceso" && passOn.checked && p.body.web_password !== "***";
+      // Con una clave nueva, o al pedirla cuando no se pedía, el navegador todavía no la tiene: no sale ningún pedido
+      // más y la página se recarga una vez, aunque se haya cambiado de pantalla mientras se guardaba. Cuenta lo que se
+      // mandó, no lo que dicen los campos ahora.
+      const pide = p.parte === "acceso" && p.body.web_password_enabled === true;
+      const entrar = pide && (p.body.web_password !== "***" || !conClave);
+      if (p.parte === "acceso") conClave = pide;
+      if (entrar) cortarSesion();
+      if (gen !== generation) { toast(r.message || T.guardado); if (entrar) recargarParaEntrar(); return; }
       // Sólo se limpia lo que se mandó: si se escribió otra clave durante el POST, queda. Antes de guardado(), que
       // repinta «Cambios sin guardar»: vaciar un campo por código no dispara el repintado.
       if (claveNueva && val(pass) === p.body.web_password) { pass.value = ""; passRepite.value = ""; }
       vig.guardado(p.parte, JSON.stringify(p.foto));
       if (p.parte === "cuarto") anotarHito(p.body.id, {nombre: true});
-      if (claveNueva) {
+      if (entrar) {
         pintarClaveFabrica(false);
-        toast(L("Listo. El navegador te va a pedir la clave nueva", "Done. The browser will ask you for the new password."));
+        toast(p.body.web_password !== "***" ? L("Listo. El navegador te va a pedir la clave nueva", "Done. The browser will ask you for the new password.")
+          : L("Listo. El navegador te va a pedir la clave", "Done. The browser will ask you for the password."));
+        recargarParaEntrar();
+        return;
       }
       if (p.parte === "integraciones") guardarMqtt(p.foto, ++mqttRefreshSerial);
       if (p.parte === "avisos") {
@@ -14931,7 +14977,7 @@ function iniciarCanopilot(crearReloj, crearPantallaCamara, crearGraficos) {
   const reloj = crearReloj({leerAncla: () => anclaHora, ahoraMs: () => performance.now(), parsear: relojMaster});
   // fetch y los timers se buscan al llamar, no al armar: los tests (y la página) los cambian después de cargar.
   const servicios = {L, h, hace, segs, api, field, quitarBoton, sumFlecha, reloj, document, performance, URL, AbortController,
-    fetch: (...a) => fetch(...a), setTimeout: (...a) => setTimeout(...a), clearTimeout: (...a) => clearTimeout(...a),
+    fetch: (...a) => fetchConSesion(...a), setTimeout: (...a) => setTimeout(...a), clearTimeout: (...a) => clearTimeout(...a),
     plazoMs: () => API_MS, render: (...hijos) => renderApp(generation, ...hijos),
     // Gráficos: dependencias por nombre, como las usa la factory (comun-base y comun-app).
     $, BANDA_DE_FABRICA, IDIOMA, T, VARS, ayuda, causa, conUnidad, enlacesDeSalidas, escribirPreferencias, fmt, go, inicial,

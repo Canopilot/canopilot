@@ -1021,6 +1021,38 @@
     }
   });
 
+  // Visto en una VM: con el foco en un summary o un botón de la tarjeta, el sondeo la conservaba entera y seguía en
+  // «Actualizando…» con el nodo ya de vuelta. Sólo un control editable enfocado la conserva, y el foco vuelve al summary.
+  await test("equipos: con el foco en el summary de la tarjeta, la vuelta de la actualización se ve y el foco sigue ahí", async () => {
+    const f0 = window.fetch, estado = await get("state"), cuarto = await get("room");
+    const fw = (version) => ({project: "canopilot.potencia", version, esphome: "2026.8.2", built: 1792000000});
+    const devices = [{driver: "esphome", host: "192.168.1.82", port: 80, status: "confirmed", kind: "potencia", user: "", auth: false,
+      seen: [], links: [], settings: [], last_seen_age_s: 40, cp_node: true, silent: true, id: "subiendo",
+      firmware: fw("0.10.0"), update: {available: null, installing: "0.11.0", current: "0.10.0"}}];
+    const respuesta = (data) => new Response(JSON.stringify(data), {status: 200, headers: {"Content-Type": "application/json"}});
+    window.fetch = async (u, o = {}) => {
+      const path = new URL(String(u), location.origin).pathname;
+      if (path === "/cp/api/devices" && !o.method) return respuesta({devices});
+      if (path === "/cp/api/room" && !o.method) return respuesta(cuarto);
+      if (path === "/cp/api/state" && !o.method) return respuesta(estado);
+      return f0(u, o);
+    };
+    try {
+      await abrir("dispositivos", true);
+      const tarjeta = () => $('details[data-device-id="subiendo"]');
+      assert($("[data-actualizacion]", tarjeta()).textContent === "Actualizando…", "no arranca actualizándose: " + tarjeta().textContent);
+      $(":scope > summary", tarjeta()).focus();
+      assert(document.activeElement === $(":scope > summary", tarjeta()), "el summary no tomó el foco");
+      assert(sondeoPuedeRepintar(), "algo de la pantalla frena el sondeo");
+      devices[0] = {...devices[0], firmware: fw("0.11.0"), update: {available: null, installing: null, current: "0.11.0"}, silent: false, last_seen_age_s: 2};
+      await until(() => !tarjeta().textContent.includes("Actualizando…"), "que la tarjeta deje «Actualizando…»", 8000);
+      assert(/^Conectado/.test($(".resumen-equipo", tarjeta())?.textContent || ""), "resumen: " + $(".resumen-equipo", tarjeta())?.textContent);
+      assert(document.activeElement === $(":scope > summary", tarjeta()), "el repintado le sacó el foco al summary: " + document.activeElement?.outerHTML.slice(0, 80));
+    } finally {
+      window.fetch = f0;
+    }
+  });
+
   await test("equipos: una actualización que falló lo dice y deja el botón; la confirmación dice qué corta cada tipo de nodo", async () => {
     const f0 = window.fetch, estado = await get("state"), cuarto = await get("room");
     const base = {driver: "esphome", host: "192.168.1.81", port: 80, status: "confirmed", user: "", auth: false,

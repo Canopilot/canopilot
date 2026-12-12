@@ -454,6 +454,7 @@ async function ajustes(gen = generation) {
   const avisosFoto = () => [val(token), val(chat), repetir.value, silencio.value, sinLectura.value, puerta.value, luzNoche.value, edadSenal.value, co2Subida.value, co2Tope.value, co2Puerta.value,
     parT.value, parHr.value, parMin.value, reinicios.value, aTope.value, ...relativos.map((r) => r.input.value), tAlta.value, tBaja.value];
   const passOn = h("input", {type: "checkbox", checked: s.web_password_enabled}); passOn.dataset.campo = "web_password_enabled";
+  let conClave = s.web_password_enabled === true;  // lo que el master pide ahora, no lo que dice el interruptor
   // El master devuelve la clave enmascarada ("***"): el campo empieza vacío. Vacío = no cambia; si se escribe, va con su repetición.
   const pass = h("input", {type: "password", autocomplete: "new-password", placeholder: L("Vacía = no cambia", "Empty = no change")}); pass.dataset.campo = "web_password";
   const passRepite = h("input", {type: "password", autocomplete: "new-password"}); passRepite.dataset.campo = "web_password_repite";
@@ -671,8 +672,9 @@ async function ajustes(gen = generation) {
       ["integraciones", "settings", () => mqOn.checked
         ? {mqtt_host: val(mqHost), mqtt_port: Number(mqPort.value), mqtt_user: val(mqUser), mqtt_password: val(mqPass), mqtt_base_topic: val(mqBase)} : {mqtt_host: ""},
         () => [val(mqHost), mqPort.value, val(mqUser), mqPass.value, val(mqBase), mqOn.checked]],
-      ["acceso", "settings", () => ({web_password_enabled: passOn.checked, web_password: passOn.checked && val(pass) !== "" ? val(pass) : "***"}), () => [passOn.checked, "", ""]],
-      ["wifi", "wifi", () => val(psk) === "" ? {ssid: val(ssid), password: "", open: true} : {ssid: val(ssid), password: val(psk)}, () => [val(ssid), val(psk)]]
+      ["wifi", "wifi", () => val(psk) === "" ? {ssid: val(ssid), password: "", open: true} : {ssid: val(ssid), password: val(psk)}, () => [val(ssid), val(psk)]],
+      // Acceso va último: después de una clave nueva, cualquier otro pedido saldría con la vieja.
+      ["acceso", "settings", () => ({web_password_enabled: passOn.checked, web_password: passOn.checked && val(pass) !== "" ? val(pass) : "***"}), () => [passOn.checked, "", ""]]
     ].filter(([parte]) => (parte === "cuarto" ? cuartoSucio : vig.sucio(parte)) && (parte !== "wifi" || wifi) && (parte !== "integraciones" || integraciones))
       .map(([parte, path, body, foto]) => ({parte, path, body: body(), foto: foto()}));
     for (const p of peticiones) {
@@ -689,16 +691,26 @@ async function ajustes(gen = generation) {
         errorJunto(passCampos, e);
         return;
       }
-      if (gen !== generation) { toast(r.message || T.guardado); return; }
       const claveNueva = p.parte === "acceso" && passOn.checked && p.body.web_password !== "***";
+      // Con una clave nueva, o al pedirla cuando no se pedía, el navegador todavía no la tiene: no sale ningún pedido
+      // más y la página se recarga una vez, aunque se haya cambiado de pantalla mientras se guardaba. Cuenta lo que se
+      // mandó, no lo que dicen los campos ahora.
+      const pide = p.parte === "acceso" && p.body.web_password_enabled === true;
+      const entrar = pide && (p.body.web_password !== "***" || !conClave);
+      if (p.parte === "acceso") conClave = pide;
+      if (entrar) cortarSesion();
+      if (gen !== generation) { toast(r.message || T.guardado); if (entrar) recargarParaEntrar(); return; }
       // Sólo se limpia lo que se mandó: si se escribió otra clave durante el POST, queda. Antes de guardado(), que
       // repinta «Cambios sin guardar»: vaciar un campo por código no dispara el repintado.
       if (claveNueva && val(pass) === p.body.web_password) { pass.value = ""; passRepite.value = ""; }
       vig.guardado(p.parte, JSON.stringify(p.foto));
       if (p.parte === "cuarto") anotarHito(p.body.id, {nombre: true});
-      if (claveNueva) {
+      if (entrar) {
         pintarClaveFabrica(false);
-        toast(L("Listo. El navegador te va a pedir la clave nueva", "Done. The browser will ask you for the new password."));
+        toast(p.body.web_password !== "***" ? L("Listo. El navegador te va a pedir la clave nueva", "Done. The browser will ask you for the new password.")
+          : L("Listo. El navegador te va a pedir la clave", "Done. The browser will ask you for the password."));
+        recargarParaEntrar();
+        return;
       }
       if (p.parte === "integraciones") guardarMqtt(p.foto, ++mqttRefreshSerial);
       if (p.parte === "avisos") {

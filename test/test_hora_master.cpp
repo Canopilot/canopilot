@@ -206,3 +206,32 @@ TEST_CASE("hora estimada no abre un atajo nuevo: pide hora real") {
   reboot.begin();
   CHECK_EQ(reboot.api("POST", "/cp/api/shortcut", "", R"({"id":"presencia"})", cptest::no_time(), 1000).status, 409);
 }
+
+// Vigía V15: el nodo lee el latido en char body_[192] (components/cp_node/cp_node.h). Uno más largo no se lee: cuenta
+// como vida pero sin hora ni horario, y una Potencia con firmware viejo deja las lámparas en OFF sin error visible. El
+// cuerpo más largo que arma el master (hora real de 10 cifras, luz prendida con fin y horario de 5 cifras) tiene que
+// entrar.
+TEST_CASE("latido: el cuerpo más largo que arma el master entra en los 192 bytes que lee el nodo") {
+  constexpr size_t kBodyNodo = 192;  // cp_node.h: char body_[192]
+  CountStore store;
+  Master m{&store, nullptr, nullptr};
+  m.begin();
+  add_cp_node(m);
+  PhaseTable phases = m.room().phases();
+  Phase phase = phases.active();
+  phase.lights_on_minute = 6 * 60;
+  phase.light_minutes = 1439;  // el horario más largo que no es «siempre prendidas»: fin y horario con 5 cifras
+  CHECK(phases.upsert(phase));
+  m.room().set_phases(phases);
+  WallTime wall = cptest::at(6, 1);
+  wall.epoch_s = UINT32_MAX;  // la hora más larga que el nodo acepta
+  m.tick(wall, 1000);
+  const std::string body = heartbeat_body(m.take_outbox());
+  fprintf(stderr, "  latido de %zu B: %s\n", body.size(), body.c_str());
+  const JsonDocument d = parse(body);
+  CHECK(d["epoch_est"] == false);
+  CHECK(d["light_off_in_s"].as<int>() >= 10000);
+  CHECK(d["light_on_in_s"].as<int>() >= 10000);
+  CHECK(d["light_on_s"].as<int>() >= 10000);
+  CHECK(body.size() <= kBodyNodo);
+}

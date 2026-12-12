@@ -68,6 +68,14 @@ constexpr const char *kCo2ValveHourEntity = "sensor/CO2 valvula ultima hora";
 // Cada cuánto se repite el pedido de puerto mientras el nodo no lo confirma.
 constexpr uint32_t kCo2PortFixEveryMs = 60000;
 constexpr size_t kMaxDiagnosticsPerDevice = 8;
+// Entidad update del firmware de fábrica (web_server: POST /update/Firmware/install). Desde que el master la manda, el nodo
+// tiene 5 min para volver con la versión nueva: hasta entonces Equipos dice «Actualizando…» y sus avisos callan.
+constexpr const char *kFirmwareUpdateName = "Firmware";
+constexpr uint32_t kFirmwareUpdateHoldMs = 5U * 60U * 1000U;
+// Una actualización pedida desde Equipos que todavía no volvió ni venció.
+bool firmware_update_pending(const Device &device, uint32_t now_ms);
+// El nodo dice tener version (entidad update o latido): si es la pedida, la actualización terminó. true si la cerró.
+bool firmware_update_done(Device &device, const std::string &version);
 
 // Salidas genéricas: tiempos restaurables y "Salida N piso apagado" (180 aplica compresor, 0 quita el perfil).
 // Un compresor (deshumidificador, aire) no rearranca antes de 180 s: menos es error en el master y en la web.
@@ -181,6 +189,8 @@ class DeviceGateway {
   void set_setting_value(const std::string &device_id, const std::string &entity, float value);
   // Pedido de reinicio para la tarjeta del equipo. 0 = listo en `out`; si no, el status HTTP y el motivo en `error`.
   int build_restart(const std::string &device_id, HttpRequest &out, std::string &error) const;
+  // Pedido de instalar la versión del sitio que ofrece la entidad update «Firmware». Mismo contrato que build_restart.
+  int build_firmware_update(const std::string &device_id, HttpRequest &out, std::string &error) const;
 
   // Latidos a nodos con cp_node y sondeos a Shelly y Tasmota que tocan ahora.
   std::vector<HttpRequest> due(uint32_t now_ms);

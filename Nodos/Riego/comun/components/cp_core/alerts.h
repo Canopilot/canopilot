@@ -101,8 +101,13 @@ class Alerts {
   // Pausa de avisos (no cambia device_silent: el control sigue viendo el equipo como callado).
   // until_epoch: -1 hasta reactivar, >0 epoch UTC de fin, 0 quita la pausa.
   void set_pause(const std::string &device, int64_t until_epoch);
-  // Pausa vigente: -1 siempre; por hora, sólo con hora real y antes del fin (sin hora, avisa).
-  bool paused(const std::string &device) const;
+  // Pausa vigente: la de Equipos o una actualización de firmware en curso (hold).
+  bool paused(const std::string &device) const { return this->paused_by_user(device) || this->held_.count(device) != 0; }
+  // La de Equipos: -1 siempre; por hora, sólo con hora real y antes del fin (sin hora, avisa).
+  bool paused_by_user(const std::string &device) const;
+  // Mientras se actualiza el firmware de un equipo (el nodo se reinicia), sus avisos callan como en pausa, por millis y
+  // sin guardarse. for_ms 0 la levanta; sweep la levanta sola al vencer.
+  void hold(const std::string &device, uint32_t now_ms, uint32_t for_ms);
 
   // Olvida lo que ya pasó el intervalo, así la vuelta de millis no silencia un aviso.
   void sweep(uint32_t now_ms);
@@ -131,6 +136,11 @@ class Alerts {
   std::map<std::string, std::string> names_;
   // Pausa de avisos por equipo: epoch UTC de fin, o -1 hasta reactivar. Copia de Device::watch_pause_until.
   std::map<std::string, int64_t> paused_;
+  struct Hold {
+    uint32_t at_ms;
+    uint32_t for_ms;
+  };
+  std::map<std::string, Hold> held_;
   WallTime wall_;
   std::map<std::string, Event> active_;
   // Claves activas cuyo aviso salió por Telegram (para decidir si la vuelta manda «Volvió»).

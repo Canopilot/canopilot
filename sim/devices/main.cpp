@@ -5,6 +5,8 @@
 //   Tasmota: GET /cm?cmnd=Status%2010 | Status%2011 | PowerN%20On|Off.
 //   Cámara:  GET / devuelve un JPEG por pedido (FakeCamera).
 // Control del simulador en cada equipo: POST /sim/set?entity=sensor/Humedad%20clima_sht4x_44&value=80 y GET /sim/state.
+// Firmware (ESPHome): entidad update «Firmware» como la del firmware de fábrica, en 0.10.0 y al día. POST
+// /sim/update?version=X pone otra versión en el sitio; POST /update/Firmware/install la instala y el nodo se reinicia.
 // --deriva SEMILLA: los equipos de clima se mueven solos (ver FakeEsphome::derivar); sin el flag quedan fijos,
 // que es lo que esperan los tests.
 //
@@ -285,6 +287,31 @@ class FakeEsphome {
       this->climate_commands_++;
       this->publish(*e);
     });
+    // Como web_server + http_request update: install sólo hace algo con una versión disponible, y contesta 200 igual.
+    s.Post("/update/Firmware/install", [this](const httplib::Request &, httplib::Response &) {
+      std::lock_guard<std::mutex> lock(this->mutex_);
+      if (this->fw_state_ != "UPDATE AVAILABLE" || this->fw_phase_ != FwPhase::IDLE) return;
+      this->fw_installs_++;
+      this->fw_state_ = "INSTALLING";
+      this->fw_phase_ = FwPhase::INSTALLING;
+      this->fw_phase_at_ = sim_millis() + kFwFlashMs;
+      this->publish_firmware();
+    });
+    s.Post("/sim/update", [this](const httplib::Request &req, httplib::Response &res) {
+      std::lock_guard<std::mutex> lock(this->mutex_);
+      if (!req.has_param("version") || this->fw_phase_ != FwPhase::IDLE) { res.status = 400; return; }
+      this->fw_latest_ = req.get_param_value("version");
+      this->fw_state_ = this->fw_latest_ == this->fw_current_ ? "NO UPDATE" : "UPDATE AVAILABLE";
+      this->publish_firmware();
+    });
+    // Reiniciándose no contesta nada (salvo el control del simulador).
+    s.set_pre_routing_handler([this](const httplib::Request &req, httplib::Response &res) {
+      std::lock_guard<std::mutex> lock(this->mutex_);
+      if (this->fw_phase_ != FwPhase::DOWN || req.path.rfind("/sim/", 0) == 0)
+        return httplib::Server::HandlerResponse::Unhandled;
+      res.status = 503;
+      return httplib::Server::HandlerResponse::Handled;
+    });
     s.Post("/cp/hb", [this](const httplib::Request &, httplib::Response &res) {
       std::lock_guard<std::mutex> lock(this->mutex_);
       // Con el millis del último tick, como el loop de ESPHome: un latido "adelantado" haría dar la vuelta a
@@ -293,8 +320,9 @@ class FakeEsphome {
       // hace un latido tomado después de now en cp_node; el nodo tiene que quedarse en normal igual.
       const uint32_t stamp = g_latido_adelanto_ms > 0 ? this->tick_ms_ + 1000 + g_latido_adelanto_ms : this->tick_ms_;
       this->backup_->heartbeat(stamp);
-      // Como cp_node: el latido contesta con el firmware (Equipos lo muestra).
-      res.set_content(R"({"ok":true,"fw":{"project":"canopilot.sim","version":"dev","esphome":"sim","built":1790000000}})",
+      // Como cp_node: el latido contesta con el firmware (Equipos lo muestra); la versión es la de la entidad update.
+      res.set_content(R"({"ok":true,"fw":{"project":"canopilot.sim","version":")" + this->fw_current_ +
+                          R"(","esphome":"sim","built":1790000000}})",
                       "application/json");
     });
     s.Get("/cp/node", [this](const httplib::Request &, httplib::Response &res) {
@@ -324,6 +352,8 @@ class FakeEsphome {
       doc["commands"] = this->commands_;
       doc["climate_commands"] = this->climate_commands_;
       doc["setting_commands"] = this->setting_commands_;
+      doc["firmware"] = this->fw_current_;
+      doc["installs"] = this->fw_installs_;
       JsonObject ents = doc["entities"].to<JsonObject>();
       for (const auto &e : this->entities_) {
         if (e.domain == "climate")
@@ -342,11 +372,13 @@ class FakeEsphome {
         sub->queue.push_back("retry: 30000\r\nid: 1\r\nevent: ping\r\ndata: {\"title\":\"" + this->id_ + "\"}\r\n\r\n");
         for (const auto &e : this->entities_)
           sub->queue.push_back(this->event_for(e, true));
+        sub->queue.push_back(this->firmware_event(true));
         this->subs_.insert(sub);
       }
       res.set_chunked_content_provider("text/event-stream", [this, sub](size_t, httplib::DataSink &sink) {
         std::unique_lock<std::mutex> lock(this->mutex_);
-        this->cv_.wait_for(lock, std::chrono::milliseconds(500), [&]() { return !sub->queue.empty(); });
+        this->cv_.wait_for(lock, std::chrono::milliseconds(500), [&]() { return !sub->queue.empty() || sub->closed; });
+        if (sub->closed) return false;  // el nodo se reinició: el stream se corta
         while (!sub->queue.empty()) {
           const std::string chunk = sub->queue.front();
           sub->queue.pop_front();
@@ -396,7 +428,57 @@ class FakeEsphome {
 
   struct Subscriber {
     std::deque<std::string> queue;
+    bool closed{false};
   };
+
+  // Entidad update «Firmware» (update_json_ @2026.8.2): value es la versión del sitio; el volcado suma current_version.
+  // Recién arrancado, hasta consultar el sitio, update_info está vacía: value y current_version van vacíos.
+  std::string firmware_event(bool detail_all) const {
+    JsonDocument doc;
+    doc["id"] = "update/Firmware";
+    doc["state"] = this->fw_state_;
+    doc["value"] = this->fw_checked_ ? this->fw_latest_ : std::string();
+    if (detail_all) {
+      doc["current_version"] = this->fw_checked_ ? this->fw_current_ : std::string();
+      doc["title"] = this->fw_checked_ ? std::string("Canopilot") : std::string();
+      doc["summary"] = "";
+      doc["release_url"] = "";
+    }
+    std::string data;
+    serializeJson(doc, data);
+    return "event: state\r\ndata: " + data + "\r\n\r\n";
+  }
+
+  void publish_firmware() {
+    const std::string ev = this->firmware_event(false);
+    for (const auto &sub : this->subs_)
+      sub->queue.push_back(ev);
+    this->cv_.notify_all();
+  }
+
+  // Instalar: kFwFlashMs grabando (INSTALLING), se reinicia y queda kFwDownMs sin contestar; vuelve con la versión nueva
+  // y kFwCheckMs después consulta el sitio. Cada paso en tiempo simulado.
+  void step_firmware(uint32_t now) {
+    if (this->fw_phase_ == FwPhase::IDLE || static_cast<int32_t>(now - this->fw_phase_at_) < 0) return;
+    if (this->fw_phase_ == FwPhase::INSTALLING) {
+      for (const auto &sub : this->subs_) sub->closed = true;
+      this->subs_.clear();
+      this->cv_.notify_all();
+      this->fw_current_ = this->fw_latest_;
+      this->fw_checked_ = false;
+      this->fw_state_ = "UNKNOWN";
+      this->fw_phase_ = FwPhase::DOWN;
+      this->fw_phase_at_ = now + kFwDownMs;
+    } else if (this->fw_phase_ == FwPhase::DOWN) {
+      this->fw_phase_ = FwPhase::BOOTED;
+      this->fw_phase_at_ = now + kFwCheckMs;
+    } else {
+      this->fw_checked_ = true;
+      this->fw_state_ = this->fw_latest_ == this->fw_current_ ? "NO UPDATE" : "UPDATE AVAILABLE";
+      this->fw_phase_ = FwPhase::IDLE;
+      this->publish_firmware();
+    }
+  }
 
   void add(const std::string &domain, const std::string &name, float value = 0.0f, const std::string &unit = "") {
     Entity e;
@@ -556,6 +638,7 @@ class FakeEsphome {
           this->publish(*switches[cmd.output]);
         }
         this->cut_irrigation_at_limit(now);
+        this->step_firmware(now);
         this->mover_co2();
         if (g_deriva)
           this->derivar(wall.sec_of_day);
@@ -604,6 +687,13 @@ class FakeEsphome {
   std::unique_ptr<cp::Profile> profile_;
   std::unique_ptr<cp::NodeBackup> backup_;
   int commands_{0};
+  enum class FwPhase { IDLE, INSTALLING, DOWN, BOOTED };
+  static constexpr uint32_t kFwFlashMs = 3000, kFwDownMs = 90000, kFwCheckMs = 10000;
+  std::string fw_current_{"0.10.0"}, fw_latest_{"0.10.0"}, fw_state_{"NO UPDATE"};
+  bool fw_checked_{true};
+  FwPhase fw_phase_{FwPhase::IDLE};
+  uint32_t fw_phase_at_{0};
+  int fw_installs_{0};
 };
 
 // ---- Shelly y Tasmota falsos -------------------------------------------------------------------

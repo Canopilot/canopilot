@@ -148,6 +148,8 @@ void Master::on_response(const HttpRequest &request, int status, const std::stri
     d->fw_version = texto(fw["version"]);
     d->fw_esphome = texto(fw["esphome"]);
     d->fw_built = fw["built"].is<int64_t>() && fw["built"].as<int64_t>() > 0 ? fw["built"].as<int64_t>() : 0;
+    // El latido sale con cada stream nuevo: tras actualizarse, es lo primero que dice la versión nueva.
+    if (firmware_update_done(*d, d->fw_version)) this->room_.alerts().hold(d->id, now_ms, 0);
     // Un equipo confirmado aprende su tipo la primera vez que lo dice; después sólo Reasignar (confirm) lo cambia.
     if (d->status == DeviceStatus::CONFIRMED && d->fw_known_project.empty() && !d->fw_project.empty()) {
       d->fw_known_project = d->fw_project;

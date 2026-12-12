@@ -54,7 +54,8 @@ En la PC y la Pi conserva la config y los datos. Se actualiza el master; los nod
 
 **Los nodos** siguen andando con el firmware que tienen y siguen dados de alta. En **Más → Equipos**, un nodo con
 `(hay uno más nuevo)` junto a su firmware tiene un firmware más viejo que otro nodo del mismo tipo: es un aviso, no una
-falla. Para actualizarlo, grabalo otra vez: desde [canopilot.com](https://canopilot.com), como la primera vez
+falla. Si en cambio su tarjeta dice **Actualizar a …**, tocalo y confirmá: el nodo baja la versión nueva, se reinicia y
+vuelve solo; mientras, dice «Actualizando…» y no avisa que no responde. Si no, grabalo otra vez: desde [canopilot.com](https://canopilot.com), como la primera vez
 ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)), o por WiFi con ESPHome, con la IP del
 nodo en lugar del puerto COM ([Sin navegador](instalar.md#sin-navegador-grabar-con-esphome)). La Potencia con devkit
 WROOM suelta los relés unos segundos al grabarse ([Qué no hace Canopilot](que-no-hace.md)).

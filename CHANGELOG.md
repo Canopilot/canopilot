@@ -6,6 +6,23 @@ Una sección por versión, de la más nueva a la más vieja. La versión es una 
 y web): vive en [`VERSION`](VERSION) y sigue [SemVer](https://semver.org/). Cómo se saca una versión:
 [docs/DESARROLLO.md](docs/DESARROLLO.md#versiones).
 
+## 0.11.0 — 2026-12-12
+
+- **Actualizar los nodos desde el master:** un nodo grabado desde canopilot.com mira el sitio cada 12 h y, si hay una
+  versión nueva, su tarjeta en Equipos muestra **Actualizar a X**. Se instala sólo cuando lo tocás, y el nodo
+  acepta únicamente firmware firmado por el proyecto. Antes de grabar cierra el CO₂, la bomba y las zonas, y la
+  Potencia apaga sus salidas hasta que el master las vuelve a pedir. Un nodo grabado desde el sitio con una versión
+  anterior se graba una vez más desde el sitio, por USB, para tener el botón:
+  [Mantener el master](guias/mantener-el-master.md).
+- **Seguridad:** la web de los nodos y del master ESP32 ya no acepta subir un firmware sin clave; sólo el portal del
+  rescate lo permite.
+- **Figuras:** los nodos con el color real de cada material.
+- **Instalar:** cada programa que hace falta va con su enlace de descarga y su versión, y el master de PC y el de
+  Linux se bajan con un enlace fijo a la última versión. En Linux, actualizar conserva `--datos` y `--puerto`, y el
+  instalador dice el usuario y la contraseña de fábrica.
+- **Arreglos:** al cambiar la clave, la web recarga una vez en vez de volver a pedirla cada pocos segundos; la tarjeta
+  de un equipo ya no queda en «Actualizando…»; el instalador de la PC conserva el puerto al actualizar.
+
 ## 0.10.0 — 2026-12-11
 
 - **Nombres de fábrica:** el master llama «Clima 1», «Clima 2»… al Clima que descubre, y «Riego 1»… al Riego, en vez

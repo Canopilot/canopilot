@@ -25,7 +25,7 @@ esphome:
   name_add_mac_suffix: true
   project:
     name: canopilot.clima
-    version: "0.10.0"
+    version: "0.11.0"
 
 esp32:
   board: esp32dev

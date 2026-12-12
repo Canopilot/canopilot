@@ -6,6 +6,23 @@ One section per version, newest first. There is a single version for the whole p
 UI): it lives in [`VERSION`](VERSION) and follows [SemVer](https://semver.org/). How a version is released:
 [docs/DESARROLLO.en.md](docs/DESARROLLO.en.md#versions).
 
+## 0.11.0 — 2026-12-12
+
+- **Update nodes from the master:** a node flashed from canopilot.com checks the site every 12 h and, when there is a
+  new version, its card in Devices shows **Update to X**. It installs only when you tap it, and the node
+  accepts only firmware signed by the project. Before flashing it closes the CO₂, the pump and the zones, and the
+  Power node turns its outputs off until the master asks for them again. A node flashed from the site with an earlier
+  version needs one more flash from the site, over USB, to get the button:
+  [Maintain the master](guias/mantener-el-master.en.md).
+- **Security:** the web page of the nodes and of the ESP32 master no longer accepts a firmware upload without a
+  password; only the rescue portal allows it.
+- **Figures:** the nodes in the real color of each material.
+- **Install:** every program you need comes with its download link and version, and the PC and Linux masters
+  download from a fixed link to the latest version. On Linux, updating keeps `--datos` and `--puerto`, and the
+  installer shows the factory user and password.
+- **Fixes:** after changing the password, the web page reloads once instead of asking for it again every few
+  seconds; a device card no longer stays on «Updating…»; the PC installer keeps the port when updating.
+
 ## 0.10.0 — 2026-12-11
 
 - **Factory names:** the master names the Climate sensor it discovers «Clima 1», «Clima 2»…, and the irrigation node

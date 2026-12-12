@@ -356,9 +356,13 @@ bool link_reported(const Device &device, const EntityLink &link) {
   return std::find(device.seen_entities.begin(), device.seen_entities.end(), key) != device.seen_entities.end();
 }
 
+bool link_present(const Device &device, const EntityLink &link) {
+  return !link.no_use && (!device.inventory_known || link_reported(device, link));
+}
+
 bool link_available(const Device &device, const EntityLink &link) {
-  return !link.no_use && !((device.inventory_collecting || device.inventory_truncated) && device.inventory_previous_known) &&
-      (!device.inventory_known || link_reported(device, link));
+  return link_present(device, link) &&
+      !((device.inventory_collecting || device.inventory_truncated) && device.inventory_previous_known);
 }
 
 std::vector<std::pair<std::string, std::vector<std::string>>> DeviceRegistry::roles(const std::string &room) const {
@@ -368,7 +372,7 @@ std::vector<std::pair<std::string, std::vector<std::string>>> DeviceRegistry::ro
       continue;
     for (const auto &l : d.links) {
       // Un aire guardado fuera del nodo Aire (de antes de la regla) carga y se publica, pero no controla.
-      if (l.role.empty() || !link_available(d, l) || (l.role == "aire" && !aire_output(d, l.entity)))
+      if (l.role.empty() || !link_present(d, l) || (l.role == "aire" && !aire_output(d, l.entity)))
         continue;
       auto it = std::find_if(out.begin(), out.end(), [&l](const auto &p) { return p.first == l.role; });
       if (it == out.end()) {

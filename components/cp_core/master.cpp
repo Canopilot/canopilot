@@ -1532,7 +1532,7 @@ void Master::apply_room_config_() {
       if (this->gateway_.output_link(device, link, climate)) {
         if (!link_available(device, link)) {
           cfg.unavailable_outputs.insert(link.key);
-          if (!device.inventory_collecting || link.no_use) continue;
+          if (!link_present(device, link)) continue;
         }
         cfg.output_sources[link.key] = RoomConfig::OutputSource{device.id, link.entity};
         if (dimmable_light(device, link, cfg.id)) cfg.dimmable_outputs.insert(link.key);

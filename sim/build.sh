@@ -20,7 +20,8 @@ CP_FLAGS=(-std=c++17 -O1 -Wall -Wextra -Icomponents/cp_core -isystem third_party
 [ "$CP_MINGW" = 1 ] || CP_FLAGS+=(-Wno-format-truncation -Wno-maybe-uninitialized)
 # Versión visible (Ajustes y /cp/api/state). Sin git, «dev» como en el ESP32. Cambia con cada commit: va sólo a las
 # fuentes que la usan, compiladas en su propia carpeta (compilar.sh stamp), y el resto no se recompila.
-CP_VER=$(bash tools/version.sh 2>/dev/null || echo dev)
+# CP_VERSION_FIJA: la que calculó empaquetar.sh afuera del contenedor.
+CP_VER=${CP_VERSION_FIJA:-$(bash tools/version.sh 2>/dev/null || echo dev)}
 
 # Windows no deja reescribir un .exe que corre: un sim/vivo.sh parado con un corte forzado deja vivos sus .exe, y el
 # linker sólo diría «Permission denied».

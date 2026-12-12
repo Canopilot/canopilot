@@ -14,8 +14,11 @@ node tools/embed_web.mjs --check
 # Antes del contenedor: en Linux, Docker corre como root y la .build que creara él quedaría sin permiso para el
 # usuario que arma el paquete («mkdir: cannot create directory '.build/release'»).
 mkdir -p .build/release
-MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W 2>/dev/null || pwd):/w" -w /w debian:bullseye bash tools/linux-master/compilar.sh
-nombre=canopilot-master-linux-$(bash tools/version.sh)
+# La versión, afuera: adentro, el git de un worktree no se ve y daría la versión sin «-dev».
+version=$(bash tools/version.sh)
+MSYS_NO_PATHCONV=1 docker run --rm -e CP_VERSION_FIJA="$version" -v "$(pwd -W 2>/dev/null || pwd):/w" -w /w \
+  debian:bullseye bash tools/linux-master/compilar.sh
+nombre=canopilot-master-linux-$version
 dir=.build/release/$nombre
 rm -rf "$dir" "$dir.tar.gz"
 mkdir -p "$dir/web"

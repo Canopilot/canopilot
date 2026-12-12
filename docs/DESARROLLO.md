@@ -123,7 +123,9 @@ El botón «Grabar» de cada nodo graba desde el navegador con [ESP Web Tools](h
 `Nodos/<Nodo>/<receta>-fabrica.yaml`: la receta del nodo sin WiFi compilada, con Improv por USB y sin clave de OTA
 (`recipes/packages/cp-fabrica.yaml` dice por qué). `python tools/fabrica.py` los compila en `.build/fabrica/` (desde
 PowerShell; la primera vez, minutos por receta) y `tools/sitio.mjs` los publica en `firmware/`, con un manifest por
-placa. Sin ellos falla, salvo con `--sin-firmware`, como en `pruebas.yml`; `pages.yml` los compila antes de publicar.
+placa. Cada binario sale firmado con las claves del proyecto (`CP_FIRMA`, una carpeta con `rsa3072.pem` y `ecdsa_v1.pem`;
+en `pages.yml`, los secretos `CP_FIRMA_RSA3072` y `CP_FIRMA_ECDSA_V1`) y con la entidad que lo actualiza desde el sitio a
+pedido, que lee `firmware/<binario>.ota.json`. Para probar sin las claves, `--sin-firma`. Sin ellos falla, salvo con `--sin-firmware`, como en `pruebas.yml`; `pages.yml` los compila antes de publicar.
 
 Por eso el sitio publicado no se toca a mano: cada push a `main` vuelve a compilar los binarios con las recetas, los
 componentes y la `VERSION` de ese commit, y el manifest lleva esa versión, la misma que el `project:` de cada receta.

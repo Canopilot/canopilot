@@ -37,9 +37,11 @@ Los nodos confían en la red WiFi donde están. Hasta que eso cambie, tratala co
 - **La web de cada nodo no pide clave.** Es la misma que usa el master para leer y mandar, así que cualquiera en
   esa red puede prender salidas, abrir la válvula de CO₂ y subir su «CO2 tope por hora» (hasta 3600 s). El pulso
   de 30 s como máximo y el tope que esté cargado siguen valiendo, pero cualquiera los puede cambiar desde esa web.
-- **El firmware que se graba desde el sitio no tiene clave de actualización por red (OTA):** una clave escrita en
-  un binario público no protegería nada. Mientras tenga ese firmware, cualquiera en la red le puede grabar otro.
-  Se cierra al grabarle tu receta con tu `ota_password` ([PUESTA-EN-MARCHA](docs/PUESTA-EN-MARCHA.md)).
+- **El firmware que se graba desde el sitio no tiene clave de actualización por red (OTA)**, porque una clave
+  escrita en un binario público no protegería nada. Lo protege la firma: sólo acepta programas firmados por el
+  proyecto, así que alguien en la red puede, como mucho, grabarle otra versión publicada. Un firmware del sitio de
+  antes del botón «Actualizar a» no verifica firmas: hasta que lo actualices, cualquiera en la red le puede grabar
+  otro.
 - **Si no conecta a tu WiFi, el nodo arma su propia red** para que le cargues otra. Con el firmware del sitio, la
   clave de esa red es `canopilot`, que está publicada: alguien cerca puede entrar a su web mientras dure.
 

@@ -12,7 +12,8 @@
 //                   en GitHub (REPO)
 //   firmware/      lo que graba el botón «Grabar» de cada nodo de sitio/objetivos.json con grabar.firmware: un manifest de
 //                   ESP Web Tools por placa con binario (<nodo>-<placa>.json) y el binario de fábrica (python tools/fabrica.py,
-//                   de .build/fabrica/)
+//                   de .build/fabrica/); y, por binario, el programa solo (<binario>.ota.bin) con su manifiesto de
+//                   actualización (<binario>.ota.json), el que lee el nodo para actualizarse a pedido
 //   ewt/           ESP Web Tools 10.4.0 (third_party/esp-web-tools, con su LICENSE): el grabador va con el sitio, sin CDN
 //   icono.svg, icono-180.png
 //   canopilot.png  la imagen para compartir el enlace (og:image), la misma de docs/img
@@ -22,6 +23,7 @@
 // Uso: node tools/sitio.mjs [carpeta] [--sin-firmware]   (con web/index.html y las webs de nodo al día)
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { mdAHtml } from './md_html.mjs';
 import * as cuarto from '../sitio/cuarto.mjs';
@@ -37,7 +39,8 @@ const leer = (...p) => readFileSync(join(root, ...p), 'utf8').replace(/\r\n/g, '
 const falla = (m) => { console.error('sitio: ' + m); process.exit(2); };
 const PROHIBIDO = [/192\.168\./, /\bCOM\d\b/, /[A-Za-z]:\\\\?Users/, /\/c\/Users/, /127\.0\.0\.1/];
 const REPO = 'https://github.com/canopilot/canopilot';
-const SITIO = (process.env.SITIO_URL || 'https://canopilot.com/').replace(/\/*$/, '/');
+// La dirección vive en sitio/URL: tools/fabrica.py la compila en cada nodo de fábrica (de dónde se actualiza).
+const SITIO = (process.env.SITIO_URL || leer('sitio', 'URL').trim()).replace(/\/*$/, '/');
 const sitioURL = new URL(SITIO);
 if (!/^https?:$/.test(sitioURL.protocol) || sitioURL.search || sitioURL.hash) falla('SITIO_URL tiene que ser una URL http(s), sin consulta ni ancla');
 const absoluta = (ruta) => new URL(ruta, SITIO).href;
@@ -90,7 +93,7 @@ for (const [, id] of inicio.matchAll(/data-grabar="([^"$]+)"/g)) if (!O.nodos[id
 // Se graba entero en 0x0: firmware.factory.bin trae bootloader, particiones y programa.
 const PLACA = { '38': ['', 'ESP32'], c3: ['-c3', 'ESP32-C3'], s3w: ['-s3', 'ESP32-S3'], s3w6: ['-s3-6ch', 'ESP32-S3'] };
 const version = leer('VERSION').trim();
-const binarios = new Map(), manifests = new Map();
+const binarios = new Map(), manifests = new Map(), actualizaciones = new Map();
 for (const [id, n] of Object.entries(O.nodos)) {
   if (!n.grabar.firmware) continue;
   for (const placa of n.grabar.placas.filter((pl) => PLACA[pl])) {
@@ -98,6 +101,11 @@ for (const [id, n] of Object.entries(O.nodos)) {
     binarios.set(bin, join(root, '.build', 'fabrica', bin));
     manifests.set(`${n.grabar.firmware}-${placa}.json`, { name: `Canopilot ${n.es}`, version, new_install_prompt_erase: true,
       builds: [{ chipFamily, parts: [{ path: bin, offset: 0 }] }] });
+    // Lo que lee el nodo de fábrica para actualizarse (tools/fabrica.py le compila esta dirección): el programa solo,
+    // firmado, con su md5. version es la de VERSION, que tools/sincronizar_nodos.py copia en cada receta.
+    const ota = `${n.grabar.firmware}${sufijo}.ota.bin`;
+    binarios.set(ota, join(root, '.build', 'fabrica', ota));
+    actualizaciones.set(`${n.grabar.firmware}${sufijo}.ota.json`, { name: `Canopilot ${n.es}`, chipFamily, ota });
   }
 }
 if (candidato && !sinFirmware) {
@@ -330,13 +338,18 @@ if (!sinFirmware) {
   mkdirSync(join(salida, 'firmware'));
   for (const [bin, origen] of binarios) copyFileSync(origen, join(salida, 'firmware', bin));
   for (const [nombre, m] of manifests) writeFileSync(join(salida, 'firmware', nombre), JSON.stringify(m, null, 2) + '\n');
+  for (const [nombre, a] of actualizaciones) {
+    const md5 = createHash('md5').update(readFileSync(join(salida, 'firmware', a.ota))).digest('hex');
+    writeFileSync(join(salida, 'firmware', nombre), JSON.stringify({ name: a.name, version,
+      builds: [{ chipFamily: a.chipFamily, ota: { path: a.ota, md5 } }] }, null, 2) + '\n');
+  }
 }
 if (candidato && !sinFirmware) {
   copyFileSync(join(root, '.build/fabrica/candidate.json'), join(salida, 'firmware/candidate.json'));
   writeManifest(root, salida, filesIn(salida), 'pages', candidato);
 }
 const kb = (s) => Math.round(Buffer.byteLength(s) / 1024);
-const fw = sinFirmware ? 'sin firmware' : `${binarios.size} binarios y ${manifests.size} manifests de fábrica`;
+const fw = sinFirmware ? 'sin firmware' : `${binarios.size} binarios, ${manifests.size} manifests de fábrica y ${actualizaciones.size} de actualización`;
 console.log(`sitio: index.html ${kb(portada)} KB, master.html ${kb(master)} KB, ${nodos.length} guías de nodo, ` +
   `${paginas.size} páginas de aprender/, guias/ y FAQ, ${fw}; ` +
   [...textos, ['sitemap.xml', sitemap]].map(([n, t]) => `${n} ${Buffer.byteLength(t)} B`).join(', ') + ` -> ${salida}`);

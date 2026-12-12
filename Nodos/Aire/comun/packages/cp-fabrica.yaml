@@ -16,8 +16,9 @@ wifi:
 # La WiFi por el mismo cable USB, apenas termina de grabar (ESP Web Tools en el sitio).
 improv_serial:
 
-# Sin clave de OTA: una clave escrita en un binario público no protege nada. Así la primera actualización con la
-# receta propia (tools/flash.ps1, con la ota_password de cada uno) entra y deja la suya.
+# Sin clave de OTA: una clave escrita en un binario público no protege nada. Lo que lo protege es la firma que le pone
+# tools/fabrica.py (con la actualización desde el sitio): el nodo sólo acepta programas firmados por el proyecto, lleguen
+# por OTA, por el sitio o por el portal. Pasar de este binario a la receta propia es por USB, una vez.
 ota:
   - id: !extend ota_esphome
     password: !remove

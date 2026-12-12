@@ -137,6 +137,8 @@ cd canopilot-master-linux-*/
 sudo ./instalar.sh --datos /mnt/usb/canopilot --tailscale
 ```
 
+If it says `curl` is not found: `sudo apt install curl`.
+
 - `--datos <folder>`: where the data goes. Without this option, `/var/lib/canopilot/datos` (the microSD on a Pi). The USB stick has to mount by itself at boot (one line in `/etc/fstab`; see below).
 - `--tailscale`: installs Tailscale and shows a link to sign in to your account. Then it tries `tailscale serve`, for https; the first time Tailscale asks you to enable it with another link. Without this option, the web works only at home.
 - `--puerto <n>`: the web port, 8080 if not given.

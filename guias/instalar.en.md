@@ -95,7 +95,7 @@ something you can see.
   «Installation complete!»**.
 - **If the port list is empty:** try another cable. If it is still empty, the driver for the board's USB chip is
   missing (the chip next to the USB connector says which): the one for
-  [CP210x](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers) or the one for
+  [CP210x](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers) (**CP210x Universal Windows Driver**) or the one for
   [CH340](https://www.wch-ic.com/downloads/CH341SER_EXE.html). Install it and tap Connect again.
 - **If it says it couldn't connect:** hold down the board's **BOOT** button while you tap Connect, and let go when
   it starts flashing. On the C3 SuperMini: unplug it, plug it back in while holding BOOT, then let go.

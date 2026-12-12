@@ -32,7 +32,7 @@ if (-not (Test-Path -LiteralPath $secretLink)) {
 }
 New-Item -ItemType Directory -Force -Path $privateDir | Out-Null
 $env:PYTHONIOENCODING='utf-8'
-# T18: en Windows, siempre; sin prefijo ESP-IDF va a AppData y la ruta pasa el límite de 260 caracteres.
+# En Windows, siempre: sin prefijo ESP-IDF va a AppData y la ruta pasa el límite de 260 caracteres.
 if ($env:OS -eq 'Windows_NT') { $env:ESPHOME_ESP_IDF_PREFIX='C:\ESPHome\idf' }
 $env:ESPHOME_DATA_DIR=$dataDir
 Remove-Item Env:MSYSTEM -ErrorAction SilentlyContinue

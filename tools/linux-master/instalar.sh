@@ -7,11 +7,12 @@
 #   sudo ./instalar.sh --tailscale              además instala Tailscale, para entrar desde el celu afuera de casa
 #   sudo ./instalar.sh --puerto 8080            puerto de la web (8080 por defecto)
 #
-# Las opciones se pueden juntar. Para desinstalar: sudo ./instalar.sh --desinstalar (no borra datos ni config).
+# Las opciones se pueden juntar. Al actualizar, --datos y --puerto que no se repiten quedan como estaban.
+# Para desinstalar: sudo ./instalar.sh --desinstalar (no borra datos ni config).
 set -eu
 
-DATOS=/var/lib/canopilot/datos
-PUERTO=8080
+DATOS=
+PUERTO=
 TAILSCALE=0
 DESINSTALAR=0
 while [ $# -gt 0 ]; do
@@ -28,12 +29,21 @@ done
 command -v systemctl >/dev/null || { echo "Hace falta un Linux con systemd (Raspberry Pi OS, Debian, Ubuntu)." >&2; exit 1; }
 cd "$(dirname "$0")"
 
+# Una instalación anterior deja --datos y --puerto en su servicio: lo que no se repite queda como estaba.
+UNIDAD=/etc/systemd/system/canopilot-master.service
+if [ -f "$UNIDAD" ]; then
+  [ -n "$DATOS" ] || DATOS=$(sed -n 's/.* --data \([^ ]*\).*/\1/p' "$UNIDAD")
+  [ -n "$PUERTO" ] || PUERTO=$(sed -n 's/.* --port \([0-9]*\).*/\1/p' "$UNIDAD")
+fi
+DATOS=${DATOS:-/var/lib/canopilot/datos}
+PUERTO=${PUERTO:-8080}
+
 if [ "$DESINSTALAR" = 1 ]; then
   systemctl disable --now canopilot-vigia.timer canopilot-master 2>/dev/null || true
   rm -f /etc/systemd/system/canopilot-master.service /etc/systemd/system/canopilot-vigia.service /etc/systemd/system/canopilot-vigia.timer
   systemctl daemon-reload
   rm -rf /opt/canopilot-master
-  echo "Desinstalado. Config y datos quedan en /var/lib/canopilot y en $DATOS."
+  echo "Desinstalado. La config queda en /var/lib/canopilot/estado y los datos en $DATOS."
   exit 0
 fi
 
@@ -49,9 +59,21 @@ esac
 [ -f "$BIN" ] || { echo "Falta $BIN en esta carpeta: ¿se descomprimió entero el paquete?" >&2; exit 1; }
 command -v curl >/dev/null || { echo "Instalo curl (lo usan Telegram y el vigía)..."; apt-get install -y curl; }
 
-id canopilot >/dev/null 2>&1 || useradd --system --home-dir /var/lib/canopilot --shell /usr/sbin/nologin canopilot
+# El master corre con un usuario de sistema, sin sudo ni login. Si «canopilot» ya es una persona que entra al
+# equipo (en una Pi suele tener sudo sin clave), correrlo como ella le daría todo el equipo: no se instala.
+if id canopilot >/dev/null 2>&1; then
+  if [ "$(id -u canopilot)" -ge 1000 ]; then
+    echo "Ya hay un usuario «canopilot» con el que se entra a este equipo. El master corre con un usuario propio, sin" >&2
+    echo "permisos, que también se llama canopilot: entrá con otro usuario, borrá ese (sudo deluser canopilot) y" >&2
+    echo "volvé a correr el instalador." >&2
+    exit 1
+  fi
+else
+  useradd --system --home-dir /var/lib/canopilot --shell /usr/sbin/nologin canopilot
+fi
 mkdir -p /var/lib/canopilot/estado "$DATOS"
-chown canopilot:canopilot /var/lib/canopilot /var/lib/canopilot/estado "$DATOS"
+# Recursivo: si el usuario cambió de número (otro equipo, una instalación vieja), lo de adentro también es suyo.
+chown -R canopilot:canopilot /var/lib/canopilot "$DATOS"
 
 # Datos en la microSD del sistema: funciona, pero se avisa (y la web lo muestra siempre).
 dev=$(df --output=source "$DATOS" 2>/dev/null | tail -n 1)
@@ -64,6 +86,9 @@ case "$dev" in
     echo ;;
 esac
 
+# Sin config previa es una instalación nueva: arranca con la contraseña de fábrica.
+NUEVA=1
+[ -f /var/lib/canopilot/estado/settings.json ] && NUEVA=0
 systemctl stop canopilot-master 2>/dev/null || true
 mkdir -p /opt/canopilot-master/web
 install -m 755 "$BIN" /opt/canopilot-master/cp_master_host
@@ -85,6 +110,11 @@ fi
 ip=$(hostname -I 2>/dev/null | awk '{print $1}')
 echo
 echo "Listo. La web: http://${ip:-<ip-de-este-equipo>}:$PUERTO/cp/"
+if [ "$NUEVA" = 1 ]; then
+  echo "Usuario admin, contraseña canopilot: cambiala apenas entrás (Más → Sistema → Ajustes → Acceso)."
+else
+  echo "Conserva la config, el usuario y la contraseña que tenía."
+fi
 
 if [ "$TAILSCALE" = 1 ]; then
   if ! command -v tailscale >/dev/null; then

@@ -2,7 +2,7 @@
 
 # Commissioning
 
-Checklist for commissioning an installation like the reference one ([HARDWARE.md](HARDWARE.en.md)), in the order you do it. Each step says what to do and what you must see to accept it as done; if something doesn't match, stop right there. Commands go in PowerShell, in the repo folder.
+Checklist for commissioning an installation like the reference one ([HARDWARE.md](HARDWARE.en.md)), in the order you do it. Each step says what to do and what you must see to accept it as done; if something doesn't match, stop right there. Commands go in PowerShell, in the repo folder, with ESPHome installed ([Installing › No browser](../guias/instalar.en.md#no-browser-flashing-with-esphome)).
 
 ⚡ Step 1 runs **with no loads**: the board powered by USB (or its 5 V supply), and no 220 V on the relays until 1.7.
 
@@ -10,6 +10,7 @@ Checklist for commissioning an installation like the reference one ([HARDWARE.md
 
 - [ ] **The master's web UI works:** open `http://<master-ip>:8080/cp/` from the PC and from your phone.
   Pass: the Status page opens (bottom bar). If it doesn't open, check that Task Scheduler is running `Canopilot master`.
+  Installing it: [Installing §2](../guias/instalar.en.md#2-install-the-master-on-the-pc).
 - [ ] **First access.**
   - A new installation asks for user `admin` and password `canopilot`.
   - In the first walkthrough, fill in **Room name (optional)** or tap **Not now**.
@@ -52,7 +53,8 @@ Use a continuity tester (beep) between COM and NO of the channel indicated.
 - [ ] **1.1 Flash.**
   `powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Potencia/potencia.yaml COMn`
   Pass: it compiles, flashes, and the log shows the IP over WiFi. Write the IP down. Ctrl+C exits the log. If Windows doesn't show a
-  COM port, hold BOOT down while plugging in the USB.
+  COM port: another data cable or the driver ([Installing §3](../guias/instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)).
+  If it doesn't connect, hold BOOT down while it connects.
 - [ ] **1.2 Cold start.** With no loads and no cables, cut the power, wait 10 s and turn it back on. Pass:
   - CH1, CH2, CH3 and CH4 stay with COM–NO open: before onboarding, **Lámparas** does not turn on, because the master
     only gives permission to an onboarded device. The lamps are tested in 1.3 and 1.4, after onboarding (1.6b);

@@ -81,8 +81,9 @@ Pines internos de la AI-Thinker (en `modelos/ai-thinker.yaml`): reloj GPIO0, SCC
 
 ## Grabar
 
-Por USB. La AI-Thinker no tiene USB: se encaja en la base **ESP32-CAM-MB**, y en la sala va sin la base. Las otras
-placas traen USB.
+Por USB, con ESPHome: qué instalar antes, en
+[Instalar › Sin navegador](../../guias/instalar.md#sin-navegador-grabar-con-esphome). La AI-Thinker no tiene USB: se
+encaja en la base **ESP32-CAM-MB**, y en la sala va sin la base. Las otras placas traen USB.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Camara/camara.yaml COMn

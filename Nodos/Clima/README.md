@@ -99,26 +99,27 @@ si dos coinciden dentro de ±0,3 °C, confiar.
 con Chrome o Edge en una compu y la placa sola por USB; al final te pide la WiFi. Lo que sigue es para
 cambiar la receta o grabar sin navegador.
 
-Requiere el `.venv` del repo con **ESPHome 2026.8.2**: el componente usa una interfaz interna de ESPHome, y cambiar
-de versión obliga a repetir las pruebas.
+Requiere el `.venv` del repo con **ESPHome 2026.8.2**
+([cómo se instala](../../guias/instalar.md#sin-navegador-grabar-con-esphome)): el componente usa una interfaz
+interna de ESPHome, y cambiar de versión obliga a repetir las pruebas.
 
 Desde la carpeta del repo:
 
 ```powershell
 # Validar sin mostrar las claves:
-& '.\Nodos\Clima\clima.ps1' validar
+powershell -NoProfile -ExecutionPolicy Bypass -File Nodos\Clima\clima.ps1 validar
 
 # Compilar una vez para todos los Clima:
-& '.\Nodos\Clima\clima.ps1' compilar
+powershell -NoProfile -ExecutionPolicy Bypass -File Nodos\Clima\clima.ps1 compilar
 
 # Primera carga por USB (cambiar COMn por el puerto de la placa):
-& '.\Nodos\Clima\clima.ps1' flashear -Dispositivo COMn
+powershell -NoProfile -ExecutionPolicy Bypass -File Nodos\Clima\clima.ps1 flashear -Dispositivo COMn
 
 # Actualización OTA (IP o nombre del nodo):
-& '.\Nodos\Clima\clima.ps1' flashear -Dispositivo <IP del nodo>
+powershell -NoProfile -ExecutionPolicy Bypass -File Nodos\Clima\clima.ps1 flashear -Dispositivo <IP del nodo>
 
 # Ver las lecturas:
-& '.\Nodos\Clima\clima.ps1' logs -Dispositivo COMn
+powershell -NoProfile -ExecutionPolicy Bypass -File Nodos\Clima\clima.ps1 logs -Dispositivo COMn
 ```
 
 Por USB, con la fuente de 5 V desconectada y **BOOT apretado** mientras conecta: muchas placas devkit no entran

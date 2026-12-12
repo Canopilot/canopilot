@@ -39,14 +39,13 @@ On the PC and the Pi it keeps the config and the data. The master gets updated; 
 
 1. **See which version you have:** **More → System → Settings**, at the very bottom, says «Version …». If it is the one in
    the [latest release](https://github.com/canopilot/canopilot/releases/latest), there is nothing to do.
-2. **Download the new package** like the first time ([Installing Canopilot §2](instalar.en.md#2-install-the-master-on-the-pc)):
-   the `.zip` for the PC, the `.tar.gz` for the Pi.
+2. **Download the new package** like the first time: the `.zip` for the PC
+   ([Installing Canopilot §2](instalar.en.md#2-install-the-master-on-the-pc)), the `.tar.gz` for the Pi
+   ([master README](../recipes/master/README.en.md#no-esp32-the-master-on-linux-raspberry-pi)).
 3. **Install it on top:**
    - PC: extract the zip and double-click the **instalar** that says «Windows Command Script». With the same Windows
      account as the first time and without moving the folder. It usually doesn't ask for permissions.
-   - Pi: in the new folder, repeat the options from the first time, for example
-     `sudo ./instalar.sh --datos /mnt/usb/canopilot --tailscale`. If you leave out `--datos` or `--puerto`, they go back
-     to their default: the data goes to the microSD.
+   - Pi: in the new folder, `sudo ./instalar.sh`. `--datos` and `--puerto` stay as they were if you don't repeat them.
    - ESP32-S3: download a backup and flash it again with ESPHome ([How to flash](../recipes/master/README.en.md#how-to-flash));
      from the second time on it goes over the network.
 4. **Check:** at the very bottom of Settings is the new version, and Status shows the readings. While the master
@@ -107,7 +106,9 @@ nodes keep doing what they were doing ([What happens if the power or WiFi goes o
   It removes the task, stops the program and removes its firewall rules. The `canopilot-master` folder stays in your user
   folder, with the config and the data: delete it only if you already downloaded the backup and don't want the charts.
   These steps come from the installer and have not been tested end to end yet.
-- **Raspberry Pi or Linux:** in the package folder, `sudo ./instalar.sh --desinstalar`. It removes the service and the
+- **Raspberry Pi or Linux:** the commands for
+  [installing it](../recipes/master/README.en.md#no-esp32-the-master-on-linux-raspberry-pi), with
+  `sudo ./instalar.sh --desinstalar` on the last line. It removes the service and the
   program, and leaves the config and the data in `/var/lib/canopilot` and in the `--datos` folder. It does not remove
   Tailscale.
 
@@ -174,7 +175,7 @@ so the installer stops. Two ways out:
   ```
 
   The web ends up at `http://<pc-ip>:8081/cp/`. When updating, repeat the same `-Puerto`. On the Pi it is
-  `--puerto 8081`.
+  `--puerto 8081`, and updating keeps it.
 
 ## What doesn't work as a master
 

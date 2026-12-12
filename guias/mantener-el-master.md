@@ -39,14 +39,13 @@ En la PC y la Pi conserva la config y los datos. Se actualiza el master; los nod
 
 1. **Mirá qué versión tenés:** **Más → Sistema → Ajustes**, abajo de todo, dice «Versión …». Si es la de la
    [última versión](https://github.com/canopilot/canopilot/releases/latest), no hay nada que hacer.
-2. **Bajá el paquete nuevo** como la primera vez ([Instalar Canopilot §2](instalar.md#2-instalá-el-master-en-la-pc)):
-   el `.zip` para la PC, el `.tar.gz` para la Pi.
+2. **Bajá el paquete nuevo** como la primera vez: el `.zip` para la PC
+   ([Instalar Canopilot §2](instalar.md#2-instalá-el-master-en-la-pc)), el `.tar.gz` para la Pi
+   ([README del master](../recipes/master/README.md#sin-esp32-el-master-en-linux-raspberry-pi)).
 3. **Instalalo encima:**
    - PC: extraé el zip y doble clic en el **instalar** que dice «Script de comandos de Windows». Con la misma cuenta de
      Windows de la primera vez y sin mover la carpeta. Por lo general no pide permisos.
-   - Pi: en la carpeta nueva, repetí las opciones de la primera vez, por ejemplo
-     `sudo ./instalar.sh --datos /mnt/usb/canopilot --tailscale`. Si te falta `--datos` o `--puerto`, vuelven a su valor
-     de fábrica: los datos pasan a la microSD.
+   - Pi: en la carpeta nueva, `sudo ./instalar.sh`. `--datos` y `--puerto` quedan como estaban si no los repetís.
    - ESP32-S3: bajá un respaldo y volvé a grabarlo con ESPHome ([Cómo flashear](../recipes/master/README.md#cómo-flashear));
      desde la segunda vez va por la red.
 4. **Comprobá:** abajo de todo en Ajustes está la versión nueva, y Estado muestra las lecturas. Mientras el master se
@@ -107,7 +106,9 @@ que venían haciendo ([¿Qué pasa si se corta la luz o la WiFi?](cortes-de-luz-
   Quita la tarea, para el programa y saca sus reglas del firewall. Queda la carpeta `canopilot-master` en tu carpeta de
   usuario, con la config y los datos: borrala sólo si ya bajaste el respaldo y no querés los gráficos. Estos pasos salen
   del instalador y todavía no se probaron de punta a punta.
-- **Raspberry Pi o Linux:** en la carpeta del paquete, `sudo ./instalar.sh --desinstalar`. Saca el servicio y el
+- **Raspberry Pi o Linux:** los comandos de
+  [instalarlo](../recipes/master/README.md#sin-esp32-el-master-en-linux-raspberry-pi), con
+  `sudo ./instalar.sh --desinstalar` en la última línea. Saca el servicio y el
   programa, y deja la config y los datos en `/var/lib/canopilot` y en la carpeta de `--datos`. No saca Tailscale.
 
 ## Bajar un respaldo
@@ -174,7 +175,7 @@ eso no sigue. Dos salidas:
   ```
 
   La web queda en `http://<ip-de-la-pc>:8081/cp/`. Al actualizar, repetí el mismo `-Puerto`. En la Pi es
-  `--puerto 8081`.
+  `--puerto 8081`, y al actualizar se conserva.
 
 ## Qué no sirve como master
 

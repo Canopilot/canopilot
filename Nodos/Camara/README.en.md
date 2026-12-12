@@ -71,7 +71,7 @@ Internal pins of the AI-Thinker (in `modelos/ai-thinker.yaml`): clock GPIO0, SCC
 
 ## Flashing
 
-Over USB. The AI-Thinker has no USB: it is fitted into the **ESP32-CAM-MB** base, and in the room it goes without the base. The other boards have USB.
+Over USB, with ESPHome: what to install first, in [Installing › No browser](../../guias/instalar.en.md#no-browser-flashing-with-esphome). The AI-Thinker has no USB: it is fitted into the **ESP32-CAM-MB** base, and in the room it goes without the base. The other boards have USB.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Camara/camara.yaml COMn

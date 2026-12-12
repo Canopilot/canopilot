@@ -4,7 +4,8 @@
 
 Checklist para poner en marcha una instalación como la de referencia ([HARDWARE.md](HARDWARE.md)), en el orden en
 que lo hacés. Cada paso dice qué hacer y qué tenés que ver para darlo por
-bueno; si algo no da, pará ahí. Los comandos van en PowerShell, en la carpeta del repo.
+bueno; si algo no da, pará ahí. Los comandos van en PowerShell, en la carpeta del repo, con ESPHome instalado
+([Instalar › Sin navegador](../guias/instalar.md#sin-navegador-grabar-con-esphome)).
 
 ⚡ El paso 1 va **sin cargas**: la placa alimentada por el USB (o su fuente de 5 V), y nada
 de 220 V en los relés hasta el 1.7.
@@ -13,6 +14,7 @@ de 220 V en los relés hasta el 1.7.
 
 - [ ] **La web del master anda:** abrí `http://<ip-del-master>:8080/cp/` desde la PC y desde el celular.
   Bien: abre Estado (barra inferior). Si no abre, fijate en el Programador de tareas que corra `Canopilot master`.
+  Instalarlo: [Instalar §2](../guias/instalar.md#2-instalá-el-master-en-la-pc).
 - [ ] **Primer acceso.**
   - Una instalación nueva pide usuario `admin` y clave `canopilot`.
   - En el primer recorrido, completá **Nombre de la sala (opcional)** o tocá **Ahora no**.
@@ -56,7 +58,8 @@ Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
 - [ ] **1.1 Grabar.**
   `powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Potencia/potencia.yaml COMn`
   Bien: compila, graba y el log muestra la IP por WiFi. Anotá la IP. Ctrl+C sale del log. Si Windows no muestra un
-  COM, mantené BOOT apretado al enchufar el USB.
+  COM: otro cable de datos o el driver ([Instalar §3](../guias/instalar.md#3-grabá-el-primer-clima-desde-el-navegador)).
+  Si no conecta, BOOT apretado mientras conecta.
 - [ ] **1.2 Arranque en frío.** Sin cargas ni cables, cortá la alimentación, esperá 10 s y volvé. Bien:
   - CH1, CH2, CH3 y CH4 quedan con COM–NA abierto: antes del alta, **Lámparas** no prende, porque el master le da
     permiso sólo a un equipo dado de alta. Las lámparas se prueban en 1.3 y 1.4, después del alta (1.6b);

@@ -59,6 +59,10 @@ los mismos bytes en Windows que en Linux.
 - `bash sim/e2e.sh`: recorrido API → master → equipos falsos (ESPHome, Shelly, Tasmota y MQTT), control, restauración (revisión pendiente en el master) y respaldo. Compila antes de arrancar.
 - `node sim/control_blocking.mjs`: regresiones de continuidad del control durante COMMAND demorado y lectura de historial. Además, `--scenario command --timeout` y `--scenario command --connection-error` comprueban errores reales de transporte. Requiere `bash sim/build.sh`.
 - `node test/probar_test.mjs`: selección, orden y códigos de salida del ejecutor con suites falsas.
+- `powershell -NoProfile -ExecutionPolicy Bypass -File test/instalar_pc_test.ps1`: el instalador de la PC
+  (`tools/pc-master/instalar.ps1`) sobre una carpeta temporal, con la tarea, el firewall, los procesos y la red
+  simulados: instalación nueva, actualización que conserva el puerto y otro `-Puerto` al actualizar. Sólo en Windows;
+  `probar.sh` lo corre en la suite artefactos si encuentra `powershell.exe`.
 - `bash sim/test_cleanup.sh`: provoca fallas con procesos reales (E2E con latidor vivo y web antes del navegador), exige rc 1 y 37 y verifica PIDs terminados y puertos libres.
 - `bash sim/recipes/run.sh`: simulación de barreras de recetas.
 - `bash tools/validar_recetas.sh`: valida recetas y Nodos con ESPHome (necesita ESPHome instalado).

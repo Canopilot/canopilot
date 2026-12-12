@@ -122,7 +122,7 @@ jobs:
           python tools/fabrica.py
       - name: Instalar Playwright y Chromium
         run: |
-          npm install --no-save playwright@1.66.0
+          npm install --no-save playwright@1.64.1
           npx playwright install --with-deps chromium
       - name: Armar y probar la portada
         run: |

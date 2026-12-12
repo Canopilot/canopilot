@@ -98,6 +98,9 @@ async def to_code(config):
     await cg.register_component(var, config)
     clock = await cg.get_variable(config[CONF_TIME_ID])
     cg.add(var.set_time(clock))
+    # captive_portal suma la subida de firmware por la web (POST /update) sin clave, por encima de la contraseña del
+    # master. Sin web_server no hay «ota: false»: el mismo define la deja sólo con el portal del rescate activo.
+    cg.add_define("USE_WEBSERVER_OTA_DISABLED")
     cg.add_define("CP_MAX_STREAMS", MAX_STREAMS)
     cg.add_define("CP_NET_WORKERS", NET_WORKERS)
     version = _version()

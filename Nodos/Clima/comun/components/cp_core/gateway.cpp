@@ -486,8 +486,19 @@ void DeviceGateway::on_esphome_event(const std::string &device_id, const SseEven
   // Un button de configuración es un ajuste: un press sin estado (sólo sale en el volcado), nunca se ofrece para atar.
   const bool config_button = st.domain == "button" && !st.name.empty() && st.entity_category == 1;
   // Los ajustes tienen su propio inventario (96 entradas); no deben desplazar a las señales del catálogo de 64.
-  if (!config_switch && !config_button && st.domain != "number" && st.domain != "select")
+  // Un update (el firmware) tampoco es una señal ni una salida: va en el Device.
+  if (!config_switch && !config_button && st.domain != "number" && st.domain != "select" && st.domain != "update")
     this->registry_->saw_entity(device_id, entity, st.unit);
+  if (st.domain == "update" && st.device.empty() && st.name == kFirmwareUpdateName) {
+    device->update_seen = true;
+    device->update_state = st.state;
+    device->update_latest = st.value_text;
+    if (!st.current_version.empty()) device->update_current = st.current_version;
+    // current_version llega sólo en el volcado y vacía hasta que el nodo consulta el sitio; después, «NO UPDATE» con la
+    // versión del sitio dice que es la instalada.
+    if (st.state == "NO UPDATE" && !st.value_text.empty()) device->update_current = st.value_text;
+    if (firmware_update_done(*device, device->update_current)) room.alerts().hold(device_id, now_ms, 0);
+  }
   if (st.domain == "sensor" && st.has_value) this->registry_->saw_value(device_id, entity, st.value);
   if (entity == kCo2ValveHourEntity) {
     device->co2_valve_hour_s = st.has_value && std::isfinite(st.value) ? st.value : NAN;
@@ -944,6 +955,40 @@ int DeviceGateway::build_restart(const std::string &device_id, HttpRequest &out,
     case DriverKind::ZIGBEE2MQTT:
       return 400;  // ya rechazado arriba; el switch lo cubre para el aviso del compilador
   }
+  return 0;
+}
+
+bool firmware_update_pending(const Device &device, uint32_t now_ms) {
+  return !device.update_target.empty() && ms_since(device.update_since_ms, now_ms) < kFirmwareUpdateHoldMs;
+}
+
+bool firmware_update_done(Device &device, const std::string &version) {
+  if (device.update_target.empty() || version != device.update_target) return false;
+  device.update_target.clear();
+  return true;
+}
+
+int DeviceGateway::build_firmware_update(const std::string &device_id, HttpRequest &out, std::string &error) const {
+  const Device *device = this->registry_ != nullptr ? this->registry_->find(device_id) : nullptr;
+  if (device == nullptr) {
+    error = "equipo desconocido";
+    return 404;
+  }
+  if (device->status != DeviceStatus::CONFIRMED) {
+    error = "el equipo no está confirmado";
+    return 409;
+  }
+  // Sólo el firmware de fábrica trae la entidad, y la versión la dice el nodo: el master no elige qué instalar.
+  if (device->driver != DriverKind::ESPHOME || !device->update_seen || device->update_state != "UPDATE AVAILABLE" ||
+      device->update_latest.empty()) {
+    error = "el nodo no ofrece una actualización";
+    return 409;
+  }
+  out = this->base_request_(*device);
+  out.purpose = HttpRequest::Purpose::COMMAND;
+  out.energizes = false;
+  out.method = "POST";
+  out.path = esphome_action_url("update", kFirmwareUpdateName, "install");
   return 0;
 }
 

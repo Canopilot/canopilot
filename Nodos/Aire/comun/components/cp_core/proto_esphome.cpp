@@ -120,6 +120,8 @@ EsphomeState parse_esphome_state(const std::string &json) {
       if (option.is<const char *>()) st.options.emplace_back(option.as<const char *>());
   }
   const JsonVariantConst value = doc["value"];
+  if (value.is<const char *>()) st.value_text = value.as<const char *>();
+  if (doc["current_version"].is<const char *>()) st.current_version = doc["current_version"].as<const char *>();
   if (value.is<bool>()) {
     st.has_value = true;
     st.value = value.as<bool>() ? 1.0f : 0.0f;

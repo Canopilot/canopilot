@@ -967,6 +967,60 @@
     }
   });
 
+  await test("equipos: un nodo con la entidad update ofrece «Actualizar a X», confirma, manda devices/update y dice Actualizando…", async () => {
+    const f0 = window.fetch, estado = await get("state"), cuarto = await get("room"), pedidos = [];
+    const base = {driver: "esphome", host: "192.168.1.80", port: 80, status: "confirmed", kind: "potencia", user: "", auth: false,
+      seen: [], links: [], settings: [], last_seen_age_s: 2, cp_node: true, silent: false};
+    const fw = (built) => ({project: "canopilot.potencia", version: "0.10.0", esphome: "2026.8.2", built});
+    const up = (available, installing = null) => ({available, installing, current: "0.10.0"});
+    const respuesta = (data) => new Response(JSON.stringify(data), {status: 200, headers: {"Content-Type": "application/json"}});
+    const devices = [{...base, id: "aldia", firmware: fw(1793052012), update: up(null)},
+      {...base, id: "vieja", firmware: fw(1792000000), update: up("0.11.0")},
+      {...base, id: "muda", firmware: fw(1792000000), update: up("0.11.0"), silent: true},
+      {...base, id: "subiendo", firmware: fw(1792000000), update: up(null, "0.11.0"), silent: true}];
+    window.fetch = async (u, o = {}) => {
+      const path = new URL(String(u), location.origin).pathname;
+      if (path === "/cp/api/devices/update" && o.method === "POST") {
+        pedidos.push(JSON.parse(o.body));
+        return respuesta({ok: true});
+      }
+      if (path === "/cp/api/devices" && !o.method) return respuesta({devices});
+      if (path === "/cp/api/room" && !o.method) return respuesta(cuarto);
+      if (path === "/cp/api/state" && !o.method) return respuesta(estado);
+      return f0(u, o);
+    };
+    try {
+      await abrir("dispositivos");
+      const tarjetaDe = (id) => $(`details[data-device-id="${id}"]`);
+      const boton = (id) => $("[data-actualizar-firmware]", tarjetaDe(id));
+      assert(!boton("aldia") && !boton("muda") && !boton("subiendo"), "botón donde no va");
+      assert(boton("vieja")?.textContent === "Actualizar a 0.11.0", "vieja: " + boton("vieja")?.textContent);
+      // Con la entidad, el nodo dice él mismo si hay uno más nuevo: sin el aviso por comparación.
+      assert(!$(".firmware-viejo", tarjetaDe("vieja")), "vieja sigue con «hay uno más nuevo»");
+      // Actualizándose no responde, y no es un problema.
+      const subiendo = tarjetaDe("subiendo");
+      assert($("[data-actualizacion]", subiendo).textContent === "Actualizando…" && /^Actualizando…/.test($(".resumen-equipo", subiendo).textContent), "subiendo: " + $(".resumen-equipo", subiendo).textContent);
+      assert($(".marca-problema", subiendo).hidden && !$("[data-corregir]", subiendo), "subiendo quedó marcado como que no responde");
+      assert(!$(".marca-problema", tarjetaDe("muda")).hidden, "muda no quedó marcada");
+      // Cancelar no manda nada; Actualizar sí, con el aviso del reinicio y de los relés.
+      tarjetaDe("vieja").open = true;
+      await clic(boton("vieja"));
+      let panel = $("[data-confirmar]", tarjetaDe("vieja"));
+      assert(panel && panel.textContent.includes("El nodo se reinicia. Una Potencia WROOM suelta los relés unos segundos."), "confirmación: " + panel?.textContent);
+      await clic($$("button", panel).find((b) => b.textContent === "Cancelar"));
+      assert(!$("[data-confirmar]", tarjetaDe("vieja")) && pedidos.length === 0, "Cancelar mandó la orden");
+      await clic(boton("vieja"));
+      panel = $("[data-confirmar]", tarjetaDe("vieja"));
+      devices[1] = {...devices[1], update: up(null, "0.11.0")};
+      await clic($$("button", panel).find((b) => b.textContent === "Actualizar"));
+      await until(() => pedidos.length === 1, "el pedido de devices/update");
+      assert(pedidos[0].id === "vieja", "el pedido no nombró el equipo: " + JSON.stringify(pedidos[0]));
+      await until(() => $("[data-actualizacion]", tarjetaDe("vieja"))?.textContent === "Actualizando…" && !boton("vieja"), "Actualizando… en la tarjeta");
+    } finally {
+      window.fetch = f0;
+    }
+  });
+
   await test("roles admitidos: un binary_sensor de la sala ofrece Puerta, Falla y Flujo, y el que elegís viaja en el Guardar", async () => {
     const f0 = window.fetch, pedidos = [];
     window.fetch = async (u, o) => {

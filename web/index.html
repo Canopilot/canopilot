@@ -13116,7 +13116,7 @@ function selectorSalidaSwitch(value, group) {
 }
 function esSenalTecnica(k) {
   const v = variableDe(k);
-  return k.endsWith("_duty") || v === "rssi" || v === "wifi" || /wifi|rssi/i.test(k);
+  return k.endsWith("_duty") || v === "rssi" || v === "wifi" || v === "uptime" || /wifi|rssi/i.test(k);
 }
 function selectorSensor(value) {
   const elegido = String(value ?? "");

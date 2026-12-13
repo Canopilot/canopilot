@@ -315,12 +315,13 @@
 
   const confirmacionDe = (tarjeta) => tarjeta.querySelector("[data-ciclo-confirmar]");
 
-  await test("ciclo: el eyebrow de Estado suma el día del ciclo sólo con dos fases o más", async () => {
+  await test("ciclo: arriba en Estado va el ciclo sólo con dos fases o más, y debajo del nombre lo que va de la fase", async () => {
     const dos = [{phase: "vege", started_on: "2026-09-01", days: 28}, {phase: "flora", started_on: "2026-09-29", days: 18}];
-    for (const [ciclo, esperado] of [[cicloDe(dos), true], [cicloDe(dos.slice(0, 1)), false], [cicloDe(dos, {day: null, week: null}), false]]) {
-      await conEstado((s) => { s.cycle = ciclo; }, async () => {
-        const eyebrow = $(".phase-card .eyebrow").textContent;
-        assert(eyebrow.includes(" · ciclo día 18") === esperado, "eyebrow (se esperaba " + esperado + "): " + eyebrow);
+    for (const [ciclo, esperado] of [[cicloDe(dos), "Ciclo · día 18 · semana 3"], [cicloDe(dos.slice(0, 1)), "Fase"], [cicloDe(dos, {day: null, week: null}), "Fase"]]) {
+      await conEstado((s) => { s.cycle = ciclo; s.phase_progress = {started_on: "2026-10-12", day: 5, week: 1}; }, async () => {
+        const eyebrow = $(".phase-card .eyebrow").textContent, avance = $(".phase-card [data-fase-avance]")?.textContent;
+        assert(eyebrow === esperado, "eyebrow (se esperaba «" + esperado + "»): " + eyebrow);
+        assert(avance === "Día 5 · semana 1", "lo que va de la fase, debajo del nombre: " + avance);
       });
     }
   });

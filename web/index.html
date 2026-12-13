@@ -6272,8 +6272,12 @@ async function estado(gen = generation) {
         h("a", {class: "enlace", href: "#fases"}, L("Ver o cambiar el plan", "See or change the plan"))))) : null;
     const faseCard = sinDatos ? planInicial : marcarTarjetaPortada("fase", h("div", {class: "card phase-card"},
       h("div", {class: "phase-heading"}, h("div", {},
-        h("div", {class: "eyebrow"}, L("Fase", "Phase") + (s.phase_progress && s.phase_progress.day ? L(" · día ", " · day ") + s.phase_progress.day + L(" · semana ", " · week ") + s.phase_progress.week : "") + (s.cycle && Number.isFinite(s.cycle.day) && s.cycle.entries && s.cycle.entries.length >= 2 ? L(" · ciclo día ", " · cycle day ") + s.cycle.day : "")),
+        h("div", {class: "eyebrow"}, s.cycle && Number.isFinite(s.cycle.day) && s.cycle.entries && s.cycle.entries.length >= 2
+          ? L("Ciclo · día ", "Cycle · day ") + s.cycle.day + (Number.isFinite(s.cycle.week) ? L(" · semana ", " · week ") + s.cycle.week : "")
+          : L("Fase", "Phase")),
         h("div", {class: "phase-line"}, h("b", {}, nombreFase(s.phase)), fotoperiodoDe(s, fp) ? h("span", {class: "fotoperiodo"}, fotoperiodoDe(s, fp)) : null),
+        s.phase_progress && s.phase_progress.day ? h("div", {class: "mute", "data-fase-avance": ""},
+          L("Día ", "Day ") + s.phase_progress.day + L(" · semana ", " · week ") + s.phase_progress.week) : null,
         s.phase_progress && s.phase_progress.started_on == null ? h("div", {class: "mute", "data-sin-inicio": ""}, L("sin fecha de inicio", "no start date")) : null),
         h("a", {class: "phase-link", href: "#fases", "aria-label": L("Configurar fases", "Configure phases")}, icono("control")),),
       s.phase_progress && s.phase_progress.started_on == null ? inicioDeCiclo(s, fasesData, fp, draw) : null,

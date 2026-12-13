@@ -64,8 +64,8 @@ From [HARDWARE](../docs/HARDWARE.en.md), the [PINOUT](../Nodos/Potencia/PINOUT.e
 | — | For a device that comes with a plug (dehumidifier, heater): one socket per output, wired to its terminal blocks, or the plug is cut off and its three wires go to the terminal blocks | the live goes through the relay (COM–NO or COM–NC); neutral and earth go straight. Plugs do not fix which pin is live: find it with a voltage tester screwdriver. Over 10 A, no 10 A plug or socket: a 20 A one, or the load wired straight to terminal blocks rated for that current | which of the two is decided by whoever installs it (HARDWARE §6) |
 | — | 220 V cable | | cross-section depends on each load's current (HARDWARE §6) |
 | 1 (if needed) | Contactor | a load that does not fit the relay. A heater, up to 80 % of the relay: on a 10 A one, up to ~1500 W | README › What each output does |
-| 1 (recommended) | Independent CO₂ alarm, with contact | in series with the valve, on its output (CH7 from the factory); without an alarm, the output goes straight to the valve | [The CO₂ alarm](alarma-co2.en.md) |
-| — | CO₂ valve: normally closed, spring-return solenoid, NPT thread (not BSP). One with a closing capacitor will not work | CH7 by default (CH6 on the Relay-6CH), or the one you pick in Devices | 220 V or 12 V DC ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)); the 12 V DC one takes its own supply, diode and fuse ([What to buy](que-comprar.en.md#co₂-solenoid-valve)); the current, from its datasheet |
+| 1 (recommended) | Independent CO₂ alarm, with contact | in series with the valve, on its output; without an alarm, the output goes straight to the valve | [The CO₂ alarm](alarma-co2.en.md) |
+| — | CO₂ valve: normally closed, spring-return solenoid, NPT thread (not BSP). One with a closing capacitor will not work | the output you pick in Devices | 220 V or 12 V DC ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)); the 12 V DC one takes its own supply, diode and fuse ([What to buy](que-comprar.en.md#co₂-solenoid-valve)); the current, from its datasheet |
 
 ## 2. Layout inside the box
 
@@ -98,8 +98,7 @@ one side, and 220 V cables on the other: a criterion of this guide, so they do n
 
 **How to label it:**
 
-- **Each output, at its terminal block:** channel, assigned equipment in Devices, and contact. For example, «CH6 · Salida 6 ·
-  assigned equipment · NA» or «CH8 · Salida 8 · assigned equipment · **NC**» (CH8 has an NC contact; choose equipment that should keep running without 5 V). The names and Functions, as in
+- **Each output, at its terminal block:** channel, assigned equipment in Devices, and contact (NA or NC; on NC, equipment that should keep running without 5 V). The names and Functions, as in
   [PUESTA §1.4b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads).
 - **Each cable, at both ends,** with the same.
 - **The protections:** which load each circuit breaker or fuse feeds.
@@ -163,7 +162,7 @@ If you have never wired 220 V, a licensed electrician does the 220 V part
 1. The protections, the supply input and earth, with what they measure before powering up
    ([What to ask the electrician for](que-pedirle-al-electricista.en.md#4-what-it-has-to-measure)).
 2. [§1.7](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads): the loads (with the Waveshare, on the channels in [§5.1](#51-esp32-s3-eth-8di-8ro)).
-   CH8 on **COM–NC**, and the valve, with the alarm contact in series if you have one.
+   The valve, with the alarm contact in series if you have one.
 
 **Afterwards (you):**
 
@@ -188,7 +187,7 @@ what the closed box no longer shows.
 | 1 | The box with everything fixed, before wiring. The two zones marked. |
 | 2 | The Power node's card in More → Devices, where the IP can be read. The perfboard from both sides, components and solder joints: the 2N2222 and the resistors legible. With the Waveshare, the board from the front, where the channels can be read. With the devkit, also: each module from the front, with the silkscreen and the relay housing where the current can be read; the JD-VCC jumper **removed**; the IN strip of each module, with the cables and their GPIO; VCC and JD-VCC; the capacitor, where the polarity shows; the devkit pins, on the silkscreen side. |
 | 3 | The 5 V outputs labeled, with their strain relief. |
-| 4 | With the devkit, the multimeter on VIN with the 12 relays on, before the electrician. Each load terminal block, with its label. CH8 on NC. The alarm contact in series with the valve output, if you have one. The protections, with the rating visible. The earth. The cable glands. The closed box. |
+| 4 | With the devkit, the multimeter on VIN with the 12 relays on, before the electrician. Each load terminal block, with its label. The alarm contact in series with the valve output, if you have one. The protections, with the rating visible. The earth. The cable glands. The closed box. |
 | Each test | The multimeter on the measured point, with the number legible: VIN, the supply's 5.1-5.2 V, the DIM. |
 
 ## 5. With a Waveshare board
@@ -208,7 +207,7 @@ The recommended one: it goes over a network cable and its 8 inputs are isolated.
   a network cable to the router; the 2N2222 with its two resistors and the door switch, as in §1. The door takes no
   resistor.
 - **Factory channels:** CH1 and CH2, **Lámparas** (CH3 and CH4 are added by ticking **Salida N en Lámparas** on the
-  node's web page); CH7, the CO₂ valve; CH8, NC contact; the rest, free.
+  node's web page); the rest, free.
 
 **Bench:**
 
@@ -217,13 +216,10 @@ The recommended one: it goes over a network cable and its 8 inputs are isolated.
    does not ask for Wi-Fi. Then the network cable to the router and the supply into the terminal block. Check: in
    **More → Devices**, `cp-potencia` shows up as **New**, with its IP: write it down.
 2. **Cold start.** Cut the board's supply, wait 10 s and restore it. Good:
-   - CH1 to CH7, with COM–NO open: the recipe starts with every relay off and **Lámparas** does not turn on by itself;
-   - CH8, with COM–NC closed while the board has no power and **open** as soon as the recipe starts: with
-     **Salida 8** off, its coil stays energised.
+   - all with COM–NO open: the recipe starts with every relay off and **Lámparas** does not turn on by itself.
 3. **Outputs.** At `http://<IP>/`, turn **Salida 3**, **Salida 4**, **Salida 5** and **Salida 6** on and off: the
-   channel beeps when on and stops beeping when off. **Salida 8** works the other way: between COM and NO it beeps
-   with the output off.
-4. **Valve (CH7).** Turn on **Valvula CO2**: CH7 closes COM–NO and, without touching anything, **opens by itself after
+   channel beeps when on and stops beeping when off.
+4. **Valve.** Turn on **Valvula CO2**: its channel closes COM–NO and, without touching anything, **opens by itself after
    30 s**.
 5. **Door.** Before wiring it, the switch with the tester, as in [PUESTA §1.3b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads). It
    goes between DI1 and its GND, no resistor. Good: on the node's web page, **Puerta** (Door) reads closed with the
@@ -235,8 +231,8 @@ The recommended one: it goes over a network cable and its 8 inputs are isolated.
    on: CH1 closes and, 2 s later, CH2 (**Espera entre lámparas**: 2 s from the factory on this board). **Escalonar
    lámparas** comes ticked: leave it that way.
 7. **Reboot.** With **Lámparas** on and the tester on COM–NO of CH1, tap **Reiniciar** (Restart) on the node's web
-   page. Good: when the recipe comes back, CH1 to CH7 stay open and **Lámparas** stays off until you or the master turn
-   it on. Then turn on **Valvula CO2** and reboot the same way: CH7 stays open and does not close again by itself;
+   page. Good: when the recipe comes back, the channels stay open and **Lámparas** stays off until you or the master turn
+   it on. Then turn on **Valvula CO2** and reboot the same way: its channel stays open and does not close again by itself;
    since the pulse was cut short, **Valvula CO2** does not open again until 15 min later. *(What the recipe does;
    not measured on the bench.)*
 
@@ -251,9 +247,9 @@ where they can; the Function is changed in Devices:
 |---|---|---|
 | CH1 and CH2 | lamps 1 and 2 | COM–NO |
 | CH3 and CH4 | lamps 3 and 4 (ticking **Salida 3 en Lámparas** and **Salida 4 en Lámparas**), or the Function you pick for them | COM–NO |
-| CH5 and CH6 | the Function you pick for them | COM–NO |
-| CH7 | CO₂ valve (factory default); with an alarm, its contact in series | COM–NO |
-| CH8 | the Function you pick for it, for something that must keep running with the relay released | **COM–NC** |
+| CH5 to CH8 | the Function you pick for them | COM–NO or COM–NC, as you choose in the master |
+
+The CO₂ valve, if you have an alarm, takes its contact in series.
 
 ### 5.2 ESP32-S3-Relay-6CH
 
@@ -263,8 +259,7 @@ Power node that must not go down, the 8DI-8RO is the better choice: it goes over
 - **Materials:** the board; the same 12 or 24 V supply as the 8DI-8RO, into its terminal block (it accepts 7 to
   36 V); the 2N2222 with its two resistors and the door switch, as in §1; a 1 kΩ resistor, only if the door cable is
   long.
-- **Factory channels:** CH1 and CH2, **Lámparas** (CH3 and CH4 are added by ticking **Salida N en Lámparas**); CH6,
-  the CO₂ valve (there is no CH7); all with NO contact. For a device on NC, like the ventilation, wire it on COM–NC
+- **Factory channels:** CH1 and CH2, **Lámparas** (CH3 and CH4 are added by ticking **Salida N en Lámparas**); the rest, free. For a device on NC, like the ventilation, wire it on COM–NC
   and tick **Salida N NC** on the node's web page (for example, **Salida 5 NC**).
 - **Do not use** GPIO21 (it is the buzzer) or GPIO38 (the LED).
 
@@ -273,18 +268,18 @@ Power node that must not go down, the 8DI-8RO is the better choice: it goes over
 1. **Flash:** board «Waveshare ESP32-S3-Relay-6CH». At the end you give it the Wi-Fi
    ([Installing › 3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)). Check: in **More →
    Devices**, `cp-potencia` shows up as **New**, with its IP: write it down.
-2. **Cold start:** CH1 to CH6, with COM–NO open. It has no NC channel from the factory.
+2. **Cold start:** all with COM–NO open.
 3. **Outputs:** **Salida 3**, **Salida 4** and **Salida 5**.
-4. **Valve:** on CH6.
+4. **Valve:** as on the 8DI-8RO.
 5. **Door:** the switch between GPIO4 of the H1 header and GND of H1. It uses the ESP32-S3's internal resistor; with a
    long cable, add the 1 kΩ between GPIO4 and 3V3. What you check is the same.
 6. **Adding and Lámparas:** CH2 closes 60 s after CH1 (the factory wait on this board).
-7. **Reboot:** the same; for the valve, CH6 instead of CH7.
+7. **Reboot:** the same.
 
 **Dim:** the 2N2222 base (through its 1 kΩ) to GPIO5 of the H1 header, and the emitter to GND of H1.
 
-**Channels:** CH1 and CH2, lamps; CH3 and CH4, lamps 3 and 4 or two devices; CH5, another device; CH6,
-the CO₂ valve, with the alarm contact in series if you have one.
+**Channels:** CH1 and CH2, lamps; CH3 and CH4, lamps 3 and 4 or two devices; CH5 and CH6, the Function you pick for them
+(the CO₂ valve, with the alarm contact in series if you have one).
 
 ## 6. With a WROOM devkit and relay modules
 
@@ -300,8 +295,7 @@ stage 2 with the devkit, plus what goes before the electrician; each bench step 
   - remove the JD-VCC jumpers;
   - the INs to the GPIO of each channel. **With a single module:** the 8 on CH1-CH8 (IN1 to IN8 to GPIO16, 17, 18, 19,
     21, 22, 23 and 25) and the 4 alone on CH1-CH4 (IN1 to IN4 to GPIO16, 17, 18 and 19). **With 8 + 4:** the 4 to CH1-CH4
-    (the lamps, GPIO16 to 19) and the 8 to CH5-CH12 (IN1 to IN8 to GPIO21, 22, 23, 25, 13, 33, 4 and 27), so the CO₂ valve
-    (CH7) ends up on IN3 of the 8 and CH8 (COM-NC) on its IN4. If you start with a single 8-relay module and add the 4
+    (the lamps, GPIO16 to 19) and the 8 to CH5-CH12 (IN1 to IN8 to GPIO21, 22, 23, 25, 13, 33, 4 and 27). If you start with a single 8-relay module and add the 4
     later, the 8's wires shift to CH5-CH12;
   - VCC to 3V3 and JD-VCC to 5 V;
   - the 1000 µF capacitor between VIN and GND, respecting the polarity.
@@ -341,8 +335,7 @@ stage 2 with the devkit, plus what goes before the electrician; each bench step 
    supply. On the node's web page, `http://<IP>/`: untick **Escalonar lámparas** (Stagger lamps) and turn on **Lámparas**.
    **Salida 5, 6, 9, 10, 11 and 12**, from the master's Status → Outputs with **ON** (from the node's web page, the
    master turns off within seconds the ones with a Function: they are left on with no owner; a compressor can take up
-   to 5 min, its minimum off time); the ones that do not show up there, from the node's web page. **Salida 8** off (CH8
-   is NC: with the output off, its coil is energized; if the master turns it on, **OFF** in Status). Finally turn on
+   to 5 min, its minimum off time); the ones that do not show up there, from the node's web page. Outputs on NC, off (with the output off, its coil is energized; if the master turns it on, **OFF** in Status). Finally turn on
    **Valvula CO2** on the node's web page, which switches itself off after 30 s. Within those 30 s, measure between
    VIN and GND on the devkit. With the supply at 5.1-5.2 V it must read 4.8 V or more (a criterion of this guide):
    less means a cable or a terminal is not delivering. The regulator needs ~4.3 V

@@ -7,7 +7,7 @@ Read first: [00 · Safety](00-seguridad.en.md). This practice is done **without 
 ## What it's for in Canopilot
 
 - The **Power node** has an 8-relay module and a 4-relay one: 12 outputs, from CH1 to CH12 (with the devkit: the 4 on CH1 to CH4, the lamps, and the 8 on CH5 to CH12; the Waveshare 8DI-8RO has 8 and the Relay-6CH, 6). They are **low-trigger** modules, with the **JD-VCC jumper removed**, VCC at 3.3 V and JD-VCC at the 5 V of the power supply ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md)).
-- CH8 is on **NC** from the factory, meant for something like ventilation, and the rest on **NO**. Choosing one or the other means choosing what happens when the ESP32 loses power or restarts ([Power node › What each output does](../Nodos/Potencia/README.en.md#configurable-outputs)).
+- Each output goes on **NO** or on **NC**; what each CH does and whether it is NO or NC is chosen in the master when you add the equipment. Choosing one or the other means choosing what happens when the ESP32 loses power or restarts ([Power node › What each output does](../Nodos/Potencia/README.en.md#configurable-outputs)).
 - An output that drives a compressor (dehumidifier or air conditioner) does not start again right away: its minimums
   are in [What to buy › Dehumidifier](../guias/que-comprar.en.md#dehumidifier).
 - **Irrigation** uses a 4- or 8-relay module of the same type (or a Waveshare board, with the relays on board): pump and up to 6 zones ([HARDWARE §2](../docs/HARDWARE.en.md#2-nodes)).

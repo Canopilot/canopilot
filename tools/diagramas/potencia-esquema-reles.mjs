@@ -9,18 +9,16 @@ guardar('potencia-esquema-reles', 'Nodos/Potencia/diagramas/esquema-reles', () =
   const W = 840, TOP = 84, P = 32, MX = 420, MW = 240;
   const fila = (y0, i) => y0 + 80 + i * P;          // fila i de un bloque que empieza en y0
   const Y8 = 392;                                    // arriba del módulo de 8 (el de 4 va primero)
-  const NA = t('NA', 'NO');
   const g4 = ['GPIO16', 'GPIO17', 'GPIO18', 'GPIO19'];
   const g8 = ['GPIO21', 'GPIO22', 'GPIO23', 'GPIO25', 'GPIO13', 'GPIO33', 'GPIO4', 'GPIO27'];
   const salida = (n) => t(`Salida ${n}`, `Output ${n}`);
-  const c4 = [1, 2, 3, 4].map((n) => [t(`Lámpara ${n}`, `Lamp ${n}`), NA]);
-  const c8 = [[salida(5), NA], [salida(6), NA], [t('Válvula CO₂', 'CO₂ valve'), NA], [salida(8), 'NC'],
-    ...[9, 10, 11, 12].map((n) => [salida(n), NA])];
+  const c4 = [1, 2, 3, 4].map((n) => t(`Lámpara ${n}`, `Lamp ${n}`));
+  const c8 = [5, 6, 7, 8, 9, 10, 11, 12].map(salida);
   const notas = [
     [t('Disparo en bajo, con el jumper JD-VCC sacado: VCC a 3V3 y JD-VCC a +5 V. Así el alto de 3,3 V suelta el relé.',
       'Active low, with the JD-VCC jumper removed: VCC to 3V3 and JD-VCC to +5 V. That way the 3.3 V high releases the relay.')],
-    [t('Cada canal hace lo que le elijas en el master; acá, lo de fábrica. Contactos COM–NA, salvo CH8 en COM–NC.',
-      'Each channel does whatever you pick in the master; shown here, the factory setup. COM–NO contacts, except CH8 on COM–NC.')],
+    [t('Qué hace cada CH y si va en NA o NC se elige en el master.',
+      'What each CH does and whether it goes on NO or NC is chosen in the master.')],
   ];
 
   const modulo = (y, n, titulo, ch0) => bloque({            // ch0: canal de Canopilot del IN1, menos 1
@@ -51,7 +49,7 @@ guardar('potencia-esquema-reles', 'Nodos/Potencia/diagramas/esquema-reles', () =
   for (const [M, cargas] of [[M4, c4], [M8, c8]]) {
     s += cable(M.der.map((p) => `M${p.x} ${p.y}H${XT - 4}`).join(''), RED.carga, 1.8) + '\n';
     M.der.forEach((p, i) => {
-      s += terminal(XT, p.y) + texto(XT + 12, p.y + 4.5, `${negrita(cargas[i][0])} (${cargas[i][1]})`, { clase: 'car' }) + '\n';
+      s += terminal(XT, p.y) + texto(XT + 12, p.y + 4.5, negrita(cargas[i]), { clase: 'car' }) + '\n';
     });
   }
   s += E.frente + M8.frente + M4.frente + al.frente + a8.frente + a4.frente;

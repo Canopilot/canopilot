@@ -29,31 +29,31 @@ ESP32 WROOM-32 (38- or 30-pin devkit, `esp32dev`) with an 8-relay module and a 4
 
 ## Configurable outputs
 
-Every relay has **Salida N**: CH1–CH12 on WROOM, CH1–CH8 on the 8DI-8RO and CH1–CH6 on the Relay-6CH. The master assigns the Function and its protection profile. **Lámparas** (`id: lamparas`, entity `cp-potencia/lamparas`) remains the master's power supply group, with `lampara1..4`, **Escalonar lámparas** and **Espera entre lámparas**. From the factory there are four on WROOM (CH1–CH4) and two on the 8DI-8RO and the Relay-6CH (CH1 and CH2); on those two, CH3 and CH4 can be added (the others are added from the node's web page). The default gap is 60 s (0.5–120 s) on WROOM and Relay-6CH and 2 s (0.5–30 s) on the 8DI-8RO. The CO₂ valve starts on CH7, except on the Relay-6CH, where it starts on CH6. All three boards have the PWM **Luces dim**, brightness 10–100 % and configurable ramp, and the door.
+Every relay has **Salida N**: CH1–CH12 on WROOM, CH1–CH8 on the 8DI-8RO and CH1–CH6 on the Relay-6CH. The master assigns the Function and its protection profile. **Lámparas** (`id: lamparas`, entity `cp-potencia/lamparas`) remains the master's power supply group, with `lampara1..4`, **Escalonar lámparas** and **Espera entre lámparas**. From the factory there are four on WROOM (CH1–CH4) and two on the 8DI-8RO and the Relay-6CH (CH1 and CH2); on those two, CH3 and CH4 can be added (the others are added from the node's web page). The default gap is 60 s (0.5–120 s) on WROOM and Relay-6CH and 2 s (0.5–30 s) on the 8DI-8RO. All three boards have the PWM **Luces dim**, brightness 10–100 % and configurable ramp, and the door.
 
 **One owner per channel.** Group channels default to **Lámparas** ownership: their **Salida N** reports OFF and rejects individual and fallback commands. Before assigning another function, disable **Salida N en Lámparas** on the node's web page; this forces OFF and saves the release. Group ON and OFF then leave that channel alone. Rejoining also forces OFF: turn **Lámparas** on to start its sequence. CO₂ takes priority: selecting a group channel removes it from the group persistently; moving CO₂ elsewhere does not automatically rejoin it.
 
 **Lámparas** never restores an ON: every boot (a restart or an OTA) turns them off on purpose (`lamparas.turn_off()`) and they turn on, staggered, when asked: by the master (PUESTA §3) or from the node's web page, once the node is onboarded. `lamparas_guardada` keeps the last intent, but it never enables an ON after a restart. OFF cancels the sequence and turns off its channels; repeated ON does not restart an active sequence. On S3, failed I²C writes retry and hold the next stage until ON is confirmed; OFF also retries.
 
-- **Salida N NC** is a persistent configuration switch for each channel. CH8 defaults to NC; all others default to NO. Match it to the wired COM–NC or COM–NO contact. On the master it is set in Devices › Configure CHN › Contact. This contact choice is independent of the relay module's active-low setting `reles_invertidos`.
+- **Salida N NC** is a persistent configuration switch for each channel. Match it to the wired COM–NC or COM–NO contact. On the master it is set in Devices › Configure CHN › Contact. This contact choice is independent of the relay module's active-low setting `reles_invertidos`.
 - At firmware startup, the saved contact is loaded and OFF is preloaded before enabling the pin. Neither individual ON commands nor **Lámparas** are restored: the lamps start off and come back, staggered, when asked. Changing NC first forces that output OFF, bypassing minimum running time, then changes polarity and saves it.
 - NC OFF energizes the coil; NO OFF releases it. Loss of relay power connects an NC load. Firmware cannot control contacts while the ESP32 is held in reset: measure that interval on the bench.
 - Compressor minimum on/off, running limit and rest are persistent profile settings, with no channel-specific protection. Factory profiles are free outputs; choose their Function before use.
 - A heater is a continuous load and the relay sits in a closed box: it is used up to 80 %, with margin for when the mains runs high. On a 10 A one, up to ~1500 W; above that, a [contactor](../../aprender/16-cargas-grandes-contactor.en.md).
 
-**Puerto de la válvula CO2** is a persistent select on the node web UI, default **CH7**. Any channel can be selected. First the valve closes, then the new channel is forced OFF and reserved. If an I²C write fails, the port remains unchanged. The reserved **Salida N** stays visible for compatibility, reports OFF and rejects ordinary commands, including backup commands; only **Valvula CO2** drives that relay. Moving the valve clears pending ordinary requests on both ports.
+**Puerto de la válvula CO2** is a persistent select on the node web UI. Any channel can be selected. First the valve closes, then the new channel is forced OFF and reserved. If an I²C write fails, the port remains unchanged. The reserved **Salida N** stays visible for compatibility, reports OFF and rejects ordinary commands, including backup commands; only **Valvula CO2** drives that relay. Moving the valve clears pending ordinary requests on both ports.
 
 **Protections follow the Function.** In the master web UI, once the room's CO₂ sensor is added (without it the master refuses), give the **Salida N** where the valve is wired the "CO₂ valve" role; the master asks the node for port CHN and, once the node confirms it, drives and reads the valve through **Valvula CO2**. Until then it does not open: the master rejects any ON, manual or from control, and closing goes through **Valvula CO2**. A separate role-less **Valvula CO2** link is the same valve and is not saved.
 
 **Valvula CO2** keeps its pulse cap («CO2 pulso máximo», 30 s by default, adjustable 1–600 s), hourly dose cap (120 s by default, adjustable 1–3600 s), flash reservation before opening and 15 min restart wait after an unfinished pulse. Changing ports does not reset the dose. All three boards have the door and **Puerta corta CO2**: on the 8DI-8RO the door goes on DI1, and on the Relay-6CH, on GPIO4 of the H1 header ([PINOUT › Waveshare boards](PINOUT.en.md#waveshare-boards)). Failed S3 writes never confirm an opening or closure; a failed closure retries every second, and OTA makes three immediate attempts.
 
-| WROOM channel | GPIO | Default contact | Module with 8 + 4 |
+| WROOM channel | GPIO | Module with 8 + 4 |
 |---|---|---|---|
-| CH1–CH4 | 16, 17, 18, 19 | NO | the 4, IN1–IN4 |
-| CH5–CH7 | 21, 22, 23 | NO | the 8, IN1–IN3 |
-| CH8 | 25 | NC | the 8, IN4 |
-| CH9–CH12 | 13, 33, 4, 27 | NO | the 8, IN5–IN8 |
-| PWM | 32 | Luces dim (not a relay) | — |
+| CH1–CH4 | 16, 17, 18, 19 | the 4, IN1–IN4 |
+| CH5–CH7 | 21, 22, 23 | the 8, IN1–IN3 |
+| CH8 | 25 | the 8, IN4 |
+| CH9–CH12 | 13, 33, 4, 27 | the 8, IN5–IN8 |
+| PWM (Luces dim, not a relay) | 32 | — |
 
 With a single module, the 8 goes on CH1–CH8 and the 4 on CH1–CH4. If you start with an 8-relay module and add the 4 later, the 8's wires shift to CH5–CH12 ([PINOUT](PINOUT.en.md#8-relay-module-active-low)).
 
@@ -128,7 +128,7 @@ in the recipe already absorbs the contact bounce.
 - **Dim transistor or its wire open at night:** lamps at 100 %. The master's light-leak rule catches it
   (PUESTA-EN-MARCHA §3).
 
-![Without 5 V the relay releases: on COM-NO the load turns off, and on COM-NC, CH8, it keeps running](diagramas/na-nc-sin-5v.en.svg)
+![Without 5 V the relay releases: on COM-NO the load turns off, and on COM-NC it keeps running](diagramas/na-nc-sin-5v.en.svg)
 
 ## Flashing
 

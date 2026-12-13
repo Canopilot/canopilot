@@ -55,19 +55,17 @@ Ninguno se probó con Canopilot, y no todos se consiguen en Argentina: son ejemp
 
 ## Cómo se cablea
 
-Sin alarma, CH7 va directo a la válvula. Con alarma, su contacto va **entre CH7 y la válvula**
+Sin alarma, la salida va directo a la válvula. Con alarma, su contacto va **entre la salida y la válvula**
 ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md), [HARDWARE §4](../docs/HARDWARE.md#4-buzzer-y-alarma-independiente)).
-CH7 es la salida de fábrica de la válvula; en la Relay-6CH, **CH6** (no tiene CH7). Si la pusiste en otra salida, donde
-esta guía dice CH7, leé esa:
 
 ```
-alimentación de la válvula ──► CH7 COM ──► CH7 NA ──► contacto de la alarma ──► válvula ──► vuelta
+alimentación de la válvula ──► COM ──► NA ──► contacto de la alarma ──► válvula ──► vuelta
 ```
 
 Así la válvula recibe tensión sólo si se cumplen las dos cosas: Canopilot manda ON **y** la alarma está alimentada y
 sin disparo.
 
-![La válvula en serie con CH7 y con el contacto de la alarma](img/alarma-serie.svg)
+![La válvula en serie con una salida de la Potencia y con el contacto de la alarma](img/alarma-serie.svg)
 
 **Qué par de bornes usar.** En un relé fail-safe, el contacto que está cerrado con la alarma tranquila es el que el
 relé cierra **al energizarse**. Medilo; no lo deduzcas del dibujo:

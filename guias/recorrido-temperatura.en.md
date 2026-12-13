@@ -60,7 +60,7 @@ The [site simulator](../web/index.html) has a temperature climate without output
 ## 5. Set it up on the master
 
 1. In More → Devices, the Power node shows up as **New**: on its card, tap **Configure outputs** (**Save outputs** adds it): on a
-   free output ([a sample layout](que-comprar.en.md#climate-equipment)) choose «Heater» in **Function**, and on
+   free output choose «Heater» in **Function**, and on
    another one, «Exhaust fan». Tap **Review and save**; below it appears «I confirm the heater is connected to …»: tick it, because without that tick **Save outputs** stays disabled. Then tap **Save outputs**.
 2. In More → Crop → Phases, each phase's day and night temperature: it is the thermostat's target if the climate
    does not set its own.

@@ -140,7 +140,7 @@ Lo que vale es el CSV.
   - **Mientras dura:**
     - los relés se sueltan: lámparas, extracción, deshumidificador, calefacción y humidificación, apagados;
     - la válvula de CO₂, cerrada;
-    - la ventilación (CH8, en NC), andando;
+    - la ventilación (si va en NC), andando;
     - a los 5 min, el aviso de sin señal.
   - **Al volver:**
     - el nodo arranca;

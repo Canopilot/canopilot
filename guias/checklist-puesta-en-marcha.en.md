@@ -32,13 +32,13 @@ The steps, in [Building the panel §5.1](armar-el-tablero.en.md#51-esp32-s3-eth-
 | ☐ | Step | Pass if |
 |---|---|---|
 | ☐ | Flash from the browser | `cp-potencia` shows up in **New**. IP: ____________________ |
-| ☐ | Cold start | CH1-CH7 open; CH8 COM–NC opens at startup |
-| ☐ | Salida 3, 4, 5 and 6 | each channel beeps when on and stops beeping when off; Salida 8, the other way round |
-| ☐ | Valve | «Valvula CO2» ON: CH7 closes and **opens by itself at 30 s** |
+| ☐ | Cold start | all channels open (COM–NO) |
+| ☐ | Salida 3, 4, 5 and 6 | each channel beeps when on and stops beeping when off |
+| ☐ | Valve | «Valvula CO2» ON: its channel closes and **opens by itself at 30 s** |
 | ☐ | Door, on DI1 | closed = «closed»; open 1-2 cm = «open»; loose spade connector = «open» |
 | ☐ | Adding in Devices (1.4b) and Lámparas | CH1 and, 2 s later, CH2; off, they open together; «Escalonar» stays **ticked** |
-| ☐ | Reboot with Lámparas on | on return, CH1-CH7 open and Lámparas off |
-| ☐ | Reboot with the valve on | CH7 stays open and does not close again by itself |
+| ☐ | Reboot with Lámparas on | on return, Lámparas off |
+| ☐ | Reboot with the valve on | its channel stays open and does not close again by itself |
 
 Then, from sheet 1, 1.4, 1.7, 1.7b and 1.8: the rest is already in this sheet.
 
@@ -51,11 +51,11 @@ The steps, in [Building the panel §5.2](armar-el-tablero.en.md#52-esp32-s3-rela
 | ☐ | Flash from the browser, with the Wi-Fi | `cp-potencia` shows up in **New**. IP: ____________________ |
 | ☐ | Cold start | CH1-CH6 open |
 | ☐ | Salida 3, 4 and 5 | each channel beeps when on and stops beeping when off |
-| ☐ | Valve | «Valvula CO2» ON: CH6 closes and **opens by itself at 30 s** |
+| ☐ | Valve | «Valvula CO2» ON: its channel closes and **opens by itself at 30 s** |
 | ☐ | Door, on GPIO4 of H1 | closed = «closed»; open 1-2 cm = «open»; loose spade connector = «open» |
 | ☐ | Adding in Devices (1.4b) and Lámparas | CH1 and, 60 s later, CH2; off, they open together; «Escalonar» stays **ticked** |
 | ☐ | Reboot with Lámparas on | on return, CH1-CH6 open and Lámparas off |
-| ☐ | Reboot with the valve on | CH6 stays open and does not close again by itself |
+| ☐ | Reboot with the valve on | its channel stays open and does not close again by itself |
 
 Then, from sheet 1, 1.4, 1.7, 1.7b and 1.8: the rest is already in this sheet.
 
@@ -66,9 +66,9 @@ Then, from sheet 1, 1.4, 1.7, 1.7b and 1.8: the rest is already in this sheet.
 | ☐ | 1.0 Modules assembled, ESP32 without power | JD-VCC jumper **removed**, VCC at 3.3 V, JD-VCC at 5 V |
 | ☐ | 1.0b Polarity (IN to GND) | the channel closes COM–NA (NA: normally open; the board says NO). Trigger: ☐ low ☐ high (`reles_invertidos: "false"`) |
 | ☐ | 1.1 Flash | the log shows the IP: ____________________ |
-| ☐ | 1.2 Cold start | CH1-CH7 and CH9-CH12 open (before adding it, Lámparas does not turn on); CH8 COM–NC opens at boot |
-| ☐ | 1.3 Valve | «Valvula CO2» ON: CH7 closes and **opens by itself at 30 s** |
-| ☐ | 1.3 Reboot with the valve on | CH7 stays open and does not close by itself again |
+| ☐ | 1.2 Cold start | the channels open (before adding it, Lámparas does not turn on) |
+| ☐ | 1.3 Valve | «Valvula CO2» ON: its channel closes and **opens by itself at 30 s** |
+| ☐ | 1.3 Reboot with the valve on | its channel stays open and does not close by itself again |
 | ☐ | 1.3 Valve without power, at the regulator | no gas flows |
 | ☐ | 1.3b Door | closed = «cerrada» (closed); open 1-2 cm = «abierta» (open); loose faston = «abierta» (open) |
 | ☐ | 1.4 Dehumidifier, without the board | unplug it while running, plug it back in: it starts by itself |

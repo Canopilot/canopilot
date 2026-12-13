@@ -928,7 +928,7 @@ The rest of `GET /cp/api/state` adds fields without removing the existing ones:
   air conditioner run by its setpoint): there is no command, so it carries what the device reports (`false` without a
   report). The output that powers the lamps is the exception: `true` unless the maintenance cut is on.
 - `outputs[].valve_port`: only on the output with the CO₂ valve that goes through the Power node's «Puerto de la válvula
-  CO2» selector. `channel` is the channel the master asks the node for (`"CH7"`) and `confirmed` whether the node
+  CO2» selector. `channel` is the channel the master asks the node for (for example `"CH5"`) and `confirmed` whether the node
   already reports it. Until it is confirmed, the valve does not open and a manual ON is rejected.
 - `irrigation.stage`: the actual stage of the sequence: `idle`, `valve_open`, `pumping`, `pump_stopped` or
   `valve_closed`. `pumping` is also used for gravity irrigation.

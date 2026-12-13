@@ -31,31 +31,31 @@ master (extracción, deshumidificador, ventilación, la válvula de CO₂, calef
 
 ## Salidas configurables
 
-Todos los relés tienen **Salida N**: CH1–CH12 en WROOM, CH1–CH8 en la 8DI-8RO y CH1–CH6 en la Relay-6CH. El master asigna la Función y su perfil de protección. Se conserva **Lámparas** (`id: lamparas`, entidad `cp-potencia/lamparas`) como alimentación del master, con `lampara1..4`, **Escalonar lámparas** y **Espera entre lámparas**. De fábrica son cuatro en WROOM (CH1–CH4) y dos en la 8DI-8RO y la Relay-6CH (CH1 y CH2); en esas dos se pueden sumar CH3 y CH4 (los otros se suman desde la web del nodo). La espera es 60 s de fábrica (0,5–120 s) en WROOM y Relay-6CH y 2 s (0,5–30 s) en la 8DI-8RO. La válvula de CO₂ arranca en CH7, salvo en la Relay-6CH, que arranca en CH6. Las tres placas tienen el PWM **Luces dim**, brillo 10–100 % y rampa ajustable, y la puerta.
+Todos los relés tienen **Salida N**: CH1–CH12 en WROOM, CH1–CH8 en la 8DI-8RO y CH1–CH6 en la Relay-6CH. El master asigna la Función y su perfil de protección. Se conserva **Lámparas** (`id: lamparas`, entidad `cp-potencia/lamparas`) como alimentación del master, con `lampara1..4`, **Escalonar lámparas** y **Espera entre lámparas**. De fábrica son cuatro en WROOM (CH1–CH4) y dos en la 8DI-8RO y la Relay-6CH (CH1 y CH2); en esas dos se pueden sumar CH3 y CH4 (los otros se suman desde la web del nodo). La espera es 60 s de fábrica (0,5–120 s) en WROOM y Relay-6CH y 2 s (0,5–30 s) en la 8DI-8RO. Las tres placas tienen el PWM **Luces dim**, brillo 10–100 % y rampa ajustable, y la puerta.
 
 **Un solo mando por canal.** Los canales del grupo vienen reservados a **Lámparas**: su **Salida N** informa OFF y rechaza órdenes individuales y del respaldo. Para otra función, primero desmarcá **Salida N en Lámparas** en la web del nodo; fuerza OFF y guarda la cesión. El grupo deja de tocar ese canal tanto al prender como al apagar. Volver a marcarlo también fuerza OFF: prendé **Lámparas** para incorporarlo a la secuencia. CO₂ tiene prioridad: elegir un canal del grupo lo retira y guarda fuera de éste; mover luego CO₂ no lo reincorpora automáticamente.
 
 **Lámparas** nunca restaura un ON: cada arranque (un reinicio o un OTA) las apaga a propósito (`lamparas.turn_off()`) y prenden, escalonadas, cuando se las pide: el master (PUESTA §3) o la web del nodo, con el nodo dado de alta. `lamparas_guardada` guarda la última intención, pero nunca habilita un ON tras reiniciar. OFF cancela la escalera y apaga todos sus canales; ON repetido no reinicia una secuencia en curso. En S3, una escritura I²C fallida se reintenta y frena la siguiente etapa hasta confirmar el encendido; OFF también se reintenta.
 
-- **Salida N NC** es un switch de configuración persistente por canal. CH8 viene NC; las demás NA. Debe coincidir con el borne COM–NC o COM–NA cableado. En el master se elige en Equipos › Configurar CHN › Contacto. No reemplaza `reles_invertidos`, que describe el disparo eléctrico del módulo.
+- **Salida N NC** es un switch de configuración persistente por canal. Debe coincidir con el borne COM–NC o COM–NA cableado. En el master se elige en Equipos › Configurar CHN › Contacto. No reemplaza `reles_invertidos`, que describe el disparo eléctrico del módulo.
 - Al iniciar el firmware restaura el contacto y precarga OFF antes de habilitar el pin. No restaura pedidos individuales ON ni el de **Lámparas**: éstas arrancan apagadas y vuelven, escalonadas, cuando se las pide. Cambiar NC fuerza primero OFF, sin esperar el mínimo prendido; después cambia la polaridad y la guarda.
 - En NC, OFF energiza la bobina; en NA, OFF la suelta. Sin alimentación del relé, una carga NC queda conectada. Durante el reset del ESP32 el firmware no controla el contacto: ese intervalo se mide en banco.
 - Los mínimos prendido/apagado, tope de marcha y descanso son ajustes persistentes del perfil, sin protección fija por canal. Los perfiles de fábrica son salidas libres; elegí la Función antes de usarlas.
 - Un calefactor es carga continua y el relé está en una caja cerrada: se usa hasta el 80 %, con margen para cuando la red sube. En uno de 10 A, hasta ~1500 W; más, [contactor](../../aprender/16-cargas-grandes-contactor.md).
 
-**Puerto de la válvula CO2** es un select persistente en la web del nodo, **CH7** de fábrica. Admite cualquier canal. Primero cierra la válvula y luego fuerza OFF y reserva el nuevo canal. Si falla la escritura I²C, conserva el puerto anterior. La **Salida N** reservada sigue visible por compatibilidad, informa OFF y rechaza órdenes comunes y del respaldo: sólo **Valvula CO2** maneja ese relé. El cambio borra los pedidos comunes pendientes de ambos puertos.
+**Puerto de la válvula CO2** es un select persistente en la web del nodo. Admite cualquier canal. Primero cierra la válvula y luego fuerza OFF y reserva el nuevo canal. Si falla la escritura I²C, conserva el puerto anterior. La **Salida N** reservada sigue visible por compatibilidad, informa OFF y rechaza órdenes comunes y del respaldo: sólo **Valvula CO2** maneja ese relé. El cambio borra los pedidos comunes pendientes de ambos puertos.
 
 **Las protecciones siguen a la Función.** En la web del master, con el sensor de CO₂ de la sala ya dado de alta (sin él, el master no la asigna), le ponés «Válvula de CO₂» a la **Salida N** donde está cableada la válvula; el master le pide al nodo el puerto CHN y, cuando el nodo lo confirma, manda y lee la válvula por **Valvula CO2**. Hasta entonces no abre: el master rechaza cualquier ON, manual o del control, y cerrar sale por **Valvula CO2**. Un **Valvula CO2** atado aparte sin rol es la misma válvula: no se guarda.
 
 **Valvula CO2** conserva el pulso máximo («CO2 pulso máximo», 30 s de fábrica, ajustable 1–600 s), el tope por hora (120 s de fábrica, ajustable 1–3600 s), la reserva en flash antes de abrir y la espera de 15 min tras reiniciar con un pulso inconcluso. Cambiar de puerto no borra la dosis. Las tres placas tienen la puerta y **Puerta corta CO2**: en la 8DI-8RO la puerta va en DI1, y en la Relay-6CH, en GPIO4 del conector H1 ([PINOUT › Placas Waveshare](PINOUT.md#placas-waveshare)). Una escritura S3 fallida no confirma apertura/cierre; un cierre fallido se reintenta cada segundo y el OTA hace tres intentos inmediatos.
 
-| Canal WROOM | GPIO | Contacto de fábrica | Módulo con 8 + 4 |
+| Canal WROOM | GPIO | Módulo con 8 + 4 |
 |---|---|---|---|
-| CH1–CH4 | 16, 17, 18, 19 | NA | el de 4, IN1–IN4 |
-| CH5–CH7 | 21, 22, 23 | NA | el de 8, IN1–IN3 |
-| CH8 | 25 | NC | el de 8, IN4 |
-| CH9–CH12 | 13, 33, 4, 27 | NA | el de 8, IN5–IN8 |
-| PWM | 32 | Luces dim (no es relé) | — |
+| CH1–CH4 | 16, 17, 18, 19 | el de 4, IN1–IN4 |
+| CH5–CH7 | 21, 22, 23 | el de 8, IN1–IN3 |
+| CH8 | 25 | el de 8, IN4 |
+| CH9–CH12 | 13, 33, 4, 27 | el de 8, IN5–IN8 |
+| PWM (Luces dim, no es relé) | 32 | — |
 
 Con un solo módulo, el de 8 va en CH1–CH8 y el de 4, en CH1–CH4. Si empezás con uno de 8 y después sumás el de 4, los cables del de 8 se corren a CH5–CH12 ([PINOUT](PINOUT.md#módulo-de-8-relés-disparo-en-bajo)).
 
@@ -132,7 +132,7 @@ de la receta ya se come los rebotes del contacto.
 - **Transistor del dim o su cable abiertos de noche:** lámparas al 100 %. Lo corta la regla de fuga de luz del master
   (PUESTA-EN-MARCHA §3).
 
-![Sin 5 V el relé suelta: en COM-NA la carga se apaga y en COM-NC, la de CH8, sigue andando](diagramas/na-nc-sin-5v.svg)
+![Sin 5 V el relé suelta: en COM-NA la carga se apaga y en COM-NC sigue andando](diagramas/na-nc-sin-5v.svg)
 
 ## Grabar
 

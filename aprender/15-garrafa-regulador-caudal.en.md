@@ -12,7 +12,7 @@ Before that, [00 · Safety](00-seguridad.en.md) and [The independent CO₂ alarm
 
 ## Core theory
 
-**The chain.** The cylinder, with its hand valve. The regulator, which drops the cylinder pressure to working pressure, with its flow meter. The Power node's solenoid valve (CH7 from the factory), normally closed and spring-return ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)). The hose to the room.
+**The chain.** The cylinder, with its hand valve. The regulator, which drops the cylinder pressure to working pressure, with its flow meter. The Power node's solenoid valve, normally closed and spring-return ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)). The hose to the room.
 
 **How it joins.** The order is cylinder › regulator › valve › hose to the room, with a short piece of hose between the
 regulator and the valve: the valve only sees working pressure. The valve has an NPT thread and the hose does not:
@@ -20,7 +20,7 @@ between the two goes a hose barb, a fitting with an NPT thread on the valve side
 The NPT thread is tapered and seals with PTFE (Teflon) tape on the thread; check whether your valve's thread is
 female or male so you buy the barb that screws in. The hose slides onto the barb and is secured with a clamp. When connecting, soapy water on every joint.
 
-![CO₂ cylinder strapped to the wall with its hand valve, regulator with gauge and flowmeter, short hose run, normally closed solenoid valve wired to output CH7 of the Power node through the alarm contact, barb fitting with NPT thread and barb, and clamped hose to the room](img/15-garrafa.en.svg)
+![CO₂ cylinder strapped to the wall with its hand valve, regulator with gauge and flowmeter, short hose run, normally closed solenoid valve wired to an output of the Power node through the alarm contact, barb fitting with NPT thread and barb, and clamped hose to the room](img/15-garrafa.en.svg)
 
 **Flow rate** is how many liters of gas pass per minute with the valve open. The way you set the regulator fixes it. If you touch it, it changes, and you have to read it again.
 

@@ -116,14 +116,14 @@ guardar('15-garrafa', 'aprender/img/15-garrafa', () => {
   s += texto(346, 316, t('Tramo corto', 'Short run'), { peso: 600, ancla: 'middle' });
   s += texto(842, yV - 18, t('Manguera a la sala', 'Hose to the room'), { peso: 600, ancla: 'end' });
 
-  // ---------- eléctrico: bobina › contacto de la alarma › CH7 de la Potencia
+  // ---------- eléctrico: bobina › contacto de la alarma › salida de la Potencia
   s += sombraCable(cablePlano(`M467 166 V112 H600`, 'gris', 4) + cablePlano(`M742 112 H770`, 'gris', 4));
   s += sombra(`<rect x="600" y="86" width="142" height="52" rx="9" fill="${C.surf}" stroke="${C.borde}" stroke-width="1.2"/>`);
   s += texto(671, 108, t('Contacto de la', 'CO₂ alarm'), { peso: 600, ancla: 'middle' });
   s += texto(671, 126, t('alarma, en serie', 'contact, in series'), { peso: 600, ancla: 'middle' });
   s += sombra(`<rect x="770" y="86" width="106" height="52" rx="9" fill="url(#chapa)" stroke="${C.borde}" stroke-width="1.2"/>`);
   s += texto(823, 108, t('Potencia', 'Power node'), { peso: 700, ancla: 'middle' });
-  s += texto(823, 126, t('Salida CH7', 'Output CH7'), { color: C.muted, ancla: 'middle' });
+  s += texto(823, 126, t('Una salida', 'One output'), { color: C.muted, ancla: 'middle' });
 
   // ---------- agua con jabón en cada unión
   for (const [x, y] of [[156, 194], [296, 200], [398, 249], [520, 247], [546, 247]]) s += burbujas(x, y);
@@ -169,6 +169,6 @@ guardar('15-garrafa', 'aprender/img/15-garrafa', () => {
   s += pie({ ancho: W, alto: H, fuentes: t('Lección 15 · Garrafa, regulador y caudal; PUESTA-EN-MARCHA §1.8. No a escala.',
     'Lesson 15 · Cylinder, regulator and flow rate; PUESTA-EN-MARCHA §1.8. Not to scale.') });
   return lienzo({ ancho: W, alto: H, titulo: t('La cadena del CO₂, de la garrafa a la sala', 'The CO₂ chain, from the cylinder to the room'),
-    alt: t('Garrafa sujeta a la pared con su llave manual, regulador con reloj y caudalímetro, tramo corto de manguera, electroválvula normal cerrada conectada a la salida CH7 de la Potencia a través del contacto de la alarma, espiga con rosca NPT y púa, y manguera con abrazadera hacia la sala',
-      'CO₂ cylinder strapped to the wall with its hand valve, regulator with gauge and flowmeter, short hose run, normally closed solenoid valve wired to output CH7 of the Power node through the alarm contact, barb fitting with NPT thread and barb, and clamped hose to the room') }, s);
+    alt: t('Garrafa sujeta a la pared con su llave manual, regulador con reloj y caudalímetro, tramo corto de manguera, electroválvula normal cerrada conectada a una salida de la Potencia a través del contacto de la alarma, espiga con rosca NPT y púa, y manguera con abrazadera hacia la sala',
+      'CO₂ cylinder strapped to the wall with its hand valve, regulator with gauge and flowmeter, short hose run, normally closed solenoid valve wired to an output of the Power node through the alarm contact, barb fitting with NPT thread and barb, and clamped hose to the room') }, s);
 });

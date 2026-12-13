@@ -9,7 +9,7 @@ Antes, [00 · Seguridad](00-seguridad.md). Esta práctica va **sin 220 V**: nada
 - La **Potencia** lleva un módulo de 8 relés y uno de 4: 12 salidas, de CH1 a CH12 (con el devkit: el de 4 en CH1 a CH4, las lámparas, y el de 8 en CH5 a CH12; la Waveshare 8DI-8RO trae 8 y la Relay-6CH, 6). Son módulos de **disparo en
   bajo**, con el jumper **JD-VCC sacado**, VCC a 3,3 V y JD-VCC a los 5 V de la fuente
   ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md)).
-- CH8 va en **NC** de fábrica, pensado para algo como la ventilación, y el resto en **NA**. Elegir uno u otro es elegir qué pasa cuando el ESP32 se queda sin energía o se reinicia
+- Cada salida va en **NA** o en **NC**; qué hace cada CH y si va en NA o NC se elige en el master al agregar el equipo. Elegir uno u otro es elegir qué pasa cuando el ESP32 se queda sin energía o se reinicia
   ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
 - Una salida que maneja un compresor (deshumidificador o aire) no rearranca enseguida: sus mínimos están en
   [Qué comprar › Deshumidificador](../guias/que-comprar.md#deshumidificador).

@@ -44,7 +44,7 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 - **Qué buscar:** ESP32-S3-Relay-6CH, de Waveshare.
 - **Evitá:** usarla en una Potencia que no se puede caer: la 8DI-8RO va por cable y sus entradas están aisladas.
 - **Se reemplaza con:** la 8DI-8RO, o un devkit WROOM con módulos de relés.
-- **Además:** no trae entradas: la puerta y el dim van a su conector de expansión H1, y la válvula de CO₂ va en CH6 de fábrica
+- **Además:** no trae entradas: la puerta y el dim van a su conector de expansión H1
   ([Armar el tablero §5.2](armar-el-tablero.md#52-esp32-s3-relay-6ch)). Sirve también para el Riego: bomba y cinco
   zonas ([PINOUT de Riego](../Nodos/Riego/PINOUT.md#placas-waveshare)).
 
@@ -147,23 +147,10 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 
 ## Equipos de clima
 
-Van en las salidas libres de la Potencia: en la 8DI-8RO, CH3 a CH6 y CH8 (CH8 es NC); en la Relay-6CH, CH3 a CH5; con
-el devkit WROOM, CH5, CH6, CH8 y CH9 a CH12. CH3 y CH4 quedan libres si no los sumás a Lámparas. En Equipos les
-asignás el equipo y su Función; varias salidas con la misma Función se prenden juntas
+Van en las salidas libres de la Potencia (CH1 a CH4 son de lámparas). Qué hace cada CH y si va en NA o NC se elige en el master al agregar el equipo. En Equipos les asignás el equipo y su Función; varias salidas con la misma Función se prenden juntas
 ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
 
-![Las salidas de la Potencia en la 8DI-8RO, la Relay-6CH y el devkit WROOM: lámparas, CO₂ y libres](img/salidas-por-placa.svg)
-
-**Un reparto de ejemplo.** Las guías dicen «una salida libre» y vuelven a esta tabla. La Salida N de la web es el CHN.
-
-| Equipo | 8DI-8RO | Relay-6CH | Devkit WROOM |
-|---|---|---|---|
-| Calefactor | CH3 | CH3 | CH9 |
-| Humidificador | CH4 | CH4 | CH10 |
-| Extractor | CH5 | CH5 | CH5 |
-| Deshumidificador | CH6 | — | CH6 |
-
-La Relay-6CH deja tres salidas libres (CH6 es la válvula de CO₂ de fábrica): de estos cuatro equipos, elegí tres.
+![Los relés de la Potencia en la 8DI-8RO, la Relay-6CH y el devkit WROOM con un módulo de 4 relés y uno de 8: en las tres, las lámparas van en CH1 a CH4](img/salidas-por-placa.svg)
 
 Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin gastar una salida
 ([Enchufes WiFi: Shelly y Tasmota](enchufes-wifi.md)).
@@ -358,7 +345,7 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 
 ### Electroválvula de CO₂
 
-- **Para qué:** deja pasar el gas, en la Salida CH7 de la Potencia (CH6 en la Relay-6CH), la de fábrica, o en otra libre que elijas en Equipos.
+- **Para qué:** deja pasar el gas, en una salida libre de la Potencia que elegís en Equipos.
 - **Qué buscar:** **solenoide normal cerrada, de resorte, rosca NPT, no BSP,** de 220 V o de 12 V de continua (DC):
   la tensión está en su etiqueta ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)). Verificá en el
   banco que sin tensión queda **cerrada**.
@@ -389,7 +376,7 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 - **Para qué:** corta el gas aunque Canopilot falle: va en serie con la válvula ([La alarma de CO₂](alarma-co2.md)).
 - **Qué buscar:** contacto fail-safe y lo demás de
   [La alarma de CO₂ › Qué tiene que cumplir](alarma-co2.md#qué-tiene-que-cumplir).
-- **Se reemplaza con:** nada. Es recomendada: sin ella, su salida (CH7 de fábrica) alimenta la válvula directo y, si el relé se suelda, el
+- **Se reemplaza con:** nada. Es recomendada: sin ella, su salida alimenta la válvula directo y, si el relé se suelda, el
   gas queda abierto hasta que cierres la llave de la garrafa.
 
 ### Bomba de riego

@@ -19,10 +19,10 @@ The master adds CO₂ in pulses with the lights on, up to the target, and never 
 | Qty | What | Where to choose it |
 |---|---|---|
 | 1 | The master: an always-on Windows PC or Raspberry Pi, or an ESP32-S3 | [Boards](que-comprar.en.md#boards) |
-| 1 | The Waveshare Power node (ESP32-S3-ETH-8DI-8RO), the recommended one: it carries the ESP32 and 8 relays; the valve goes on CH7 by default | [Boards](que-comprar.en.md#boards) |
+| 1 | The Waveshare Power node (ESP32-S3-ETH-8DI-8RO), the recommended one: it carries the ESP32 and 8 relays; the valve goes on one of its outputs | [Boards](que-comprar.en.md#boards) |
 | 1 | Climate sensor: an ESP32-WROOM-32 devkit and an SHT3x, SHT4x or DHT22 climate sensor | [Climate sensors](que-comprar.en.md#climate-sensors) |
 | 1 | CO₂ sensor in the Climate sensor: SCD41, SCD40 or SCD30 over I²C, or MH-Z19 or Senseair S8 over UART, and a 3-pin active buzzer with its own transistor | [CO₂ sensor](que-comprar.en.md#co₂-sensor) |
-| 1 | Normally closed spring-return solenoid valve, NPT thread, without a closing capacitor, on output CH7 by default, or another free one | [Gas, irrigation and door](que-comprar.en.md#gas-irrigation-and-door) |
+| 1 | Normally closed spring-return solenoid valve, NPT thread, without a closing capacitor, on a free output of the Power node | [Gas, irrigation and door](que-comprar.en.md#gas-irrigation-and-door) |
 | 1 | CO₂ cylinder with a regulator with a flow meter (L/min) | [Gas, irrigation and door](que-comprar.en.md#gas-irrigation-and-door) |
 
 The rest of the Climate sensor's materials is in its [PINOUT](../Nodos/Clima/PINOUT.en.md).
@@ -70,9 +70,9 @@ The [site simulator](../web/index.html) has a CO₂ climate set up, with target 
 1. **The sensor first.** In More → Devices, the Climate sensor shows up as **New**, with its CO₂ as one more signal,
    for example `clima1/scd4x_62/co2`. Tap **Register the 3 ticked ones** (temperature, humidity and CO₂). Without a
    CO₂ sensor in the room, the master will not let you assign the valve.
-2. On the Power node's card, tap **Configure outputs**: on the valve's output (CH7 by default; CH6 on the Relay-6CH) choose «CO₂ valve» in
+2. On the Power node's card, tap **Configure outputs**: on the valve's output choose «CO₂ valve» in
    **Function**, tap **Review and save**; below it appears «I confirm the CO₂ valve is connected to …»: tick it, because without that tick **Save outputs** stays disabled. Then tap **Save outputs** (if the Power node was **New**, that adds it). If
-   you wired it on another free output, choose it there: the node moves the valve to that CH and the factory output becomes free.
+   you wired it on another free output, choose it there: the node moves the valve to that CH.
 3. In Control → Climate, **Add climate**: **Watches** CO₂, the **Target** (CO₂ uses only the day one), the **Total
    band**, the **Measurement source** (the sensor's point) and one output with **Function** «CO₂ valve». In
    **Advanced**: Minimum pulse s, Maximum pulse s and Mixing wait s

@@ -112,13 +112,13 @@ if [ -n "$hits" ]; then
 fi
 echo "retirados: el Riego descubierto se llama riego1 en las claves"
 
-# La válvula de CO₂ va en CH7 (con alarma, en serie con su contacto), sea de 220 V o de baja tensión: no se muda a
-# otro canal para dejar uno libre al lado.
+# La válvula de CO₂ (con alarma, en serie con su contacto), sea de 220 V o de baja tensión, no se muda a otro
+# canal para dejar uno libre al lado.
 VALV='CH12 con CH11 libre|CH12 with CH11 free|canal libre que pide una de baja|free channel that a low-voltage'
 hits=$(git grep --untracked -n -E "$VALV" -- . ':!CHANGELOG*' ':!test/check-retirados.sh')
 if [ -n "$hits" ]; then
   echo "$hits" | cut -c1-200
-  echo "retirados: $(echo "$hits" | wc -l) menciones de mudar la válvula de CO₂ fuera de CH7"
+  echo "retirados: $(echo "$hits" | wc -l) menciones de mudar la válvula de CO₂ para dejar un canal libre"
   exit 1
 fi
 # Las lámparas no sobreviven a un reinicio en ninguna Potencia: cp-lamparas.yaml las apaga al arrancar.
@@ -129,4 +129,14 @@ if [ -n "$hits" ]; then
   echo "retirados: $(echo "$hits" | wc -l) menciones de lámparas que vuelven solas tras un reinicio"
   exit 1
 fi
-echo "retirados: la válvula de CO₂ queda en CH7"
+# Qué hace cada CH y si va en NA o NC se elige en el master al agregar el equipo: los docs y las figuras no fijan
+# el canal de la válvula de CO₂ ni ponen un CH en NC (lo de fábrica vive en el firmware).
+CANAL='CH7 de fábrica|CH7 by default|CH7 from the factory|CO₂ en CH7|CO₂ on CH7|CO2 en CH7|CO2 on CH7|\(CH6 en la Relay-6CH|\(CH6 on the Relay-6CH|salvo CH8|except CH8|CH8 (va|viene|queda) en (COM.)?NC|CH8 (goes|comes|is wired|stays) (on|to|in) (COM.)?NC|CH1-CH7 abiertos|CH1-CH7 open'
+hits=$(git grep --untracked -n -E "$CANAL" -- '*.md' '*.html' '*.json' 'tools/diagramas/' ':!CHANGELOG*' ':!**/web.html' ':!web/' ':!test/')
+if [ -n "$hits" ]; then
+  echo "$hits" | cut -c1-200
+  echo "retirados: $(echo "$hits" | wc -l) docs que fijan el canal del CO₂ o un CH en NC (se elige en el master)"
+  exit 1
+fi
+echo "retirados: la válvula de CO₂ no se muda para dejar un canal libre"
+echo "retirados: ni el canal del CO₂ ni NA/NC por canal quedan fijos en los docs"

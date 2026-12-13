@@ -24,7 +24,7 @@ manda la receta. Precios y links de compra no van acá: cambian.
 - **Riego, igual:** el mismo firmware en la ESP32-S3-ETH-8DI-8RO (`riego-s3.yaml`) y en la ESP32-S3-Relay-6CH
   (`riego-s3-6ch.yaml`, hasta cinco zonas).
 - **Una fuente central de 5 V para todos los nodos** (§3); con tiradas de más de 10 m, 12 V y un buck por nodo.
-- **Ningún nodo lleva relé salvo potencia y riego.** La válvula de CO₂ va a un relé de la potencia (CH7 de fábrica); el sensor de CO₂ va en el Clima.
+- **Ningún nodo lleva relé salvo potencia y riego.** La válvula de CO₂ va a un relé de la potencia; el sensor de CO₂ va en el Clima.
 
 ## 2. Nodos
 
@@ -49,7 +49,7 @@ Qué lleva cada canal, con qué contacto y qué hace sin 5 V:
 [Potencia › Qué hace cada salida](../Nodos/Potencia/README.md#salidas-configurables). Qué cable va a qué pin:
 [PINOUT de la Potencia](../Nodos/Potencia/PINOUT.md). Lo que decide el diseño:
 
-- **La salida de la válvula de CO₂ (CH7 de fábrica)** va directo a la válvula o, si tenés la alarma de CO₂ (recomendada), en serie con su contacto (§4).
+- **La salida de la válvula de CO₂** va directo a la válvula o, si tenés la alarma de CO₂ (recomendada), en serie con su contacto (§4).
 - **El dim** va por PWM a 500 Hz, con un 2N2222: su emisor une el GND del ESP32 con el `DIM−` de los drivers. Sirve
   también el módulo MOSFET doble "15A 400W".
 
@@ -61,7 +61,7 @@ con el mismo cableado y `reles_invertidos: "true"`. Si en el módulo conviven ca
 queda un canal sin cablear entre unas y otras. Con los flotantes instalados y el tanque de solución vacío, el nodo no deja regar.
 La receta de la potencia **no** tiene arranque en caliente: un OTA o un reset sueltan los 12 relés unos segundos y las lámparas quedan apagadas hasta que el master las pide.
 
-**CH8 en NC** (de fábrica; el contacto se cambia en Equipos › «Configurar CH8»). Es para lo que conviene que siga andando,
+Qué hace cada CH y si va en NA o NC se elige en el master al agregar el equipo. Una salida en NC es para lo que conviene que siga andando,
 como la ventilación: la bobina sólo se energiza para pararla (por ejemplo, con un atajo, `ATAJOS.md`). Sin 5 V o en un
 reinicio, la carga sigue. Con el ESP32 colgado, el pin queda como estaba hasta que el watchdog reinicia la placa: si la
 carga estaba parada, sigue parada hasta ese reinicio. Con el nodo arrancado y sin orden del master, queda parada, igual
@@ -113,7 +113,7 @@ resistencia), con los 4 pares: 4 hilos a +5 V y 4 a GND. Alcanza para todos los 
 ## 4. Buzzer y alarma independiente
 
 - **Buzzer de evacuación.** Módulo activo de 3 pines con transistor propio; I/O directo a GPIO18 del Clima. Suena con 5000 ppm y calla bajo 4000. Probarlo con los ventiladores andando.
-- **Alarma de CO₂ independiente, recomendada, armada por quien lo instala.** Es lo único que corta la válvula si falla el software o se pega el relé, y suena con su propio sensor si la válvula se traba abierta. Sin alarma, la válvula va directo a su salida (CH7 de fábrica). Con alarma, va en serie con el relé de la válvula: entre CH7 y la válvula, el contacto de la alarma. Cierra sólo con la alarma alimentada y sin disparo: sin tensión o disparada, abre y la válvula no recibe tensión, aunque el master mande ON. No pasa por el software. Sin verificar en banco; el cableado y la prueba antes de la garrafa están en `PUESTA-EN-MARCHA.md` §1.8.
+- **Alarma de CO₂ independiente, recomendada, armada por quien lo instala.** Es lo único que corta la válvula si falla el software o se pega el relé, y suena con su propio sensor si la válvula se traba abierta. Sin alarma, la válvula va directo a su salida. Con alarma, va en serie con el relé de la válvula: entre la salida y la válvula, el contacto de la alarma. Cierra sólo con la alarma alimentada y sin disparo: sin tensión o disparada, abre y la válvula no recibe tensión, aunque el master mande ON. No pasa por el software. Sin verificar en banco; el cableado y la prueba antes de la garrafa están en `PUESTA-EN-MARCHA.md` §1.8.
 
 ## 5. Trampas que ya mordieron o pueden morder
 

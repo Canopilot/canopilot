@@ -394,19 +394,10 @@ ESP32-S3-ETH-8DI-8RO: 10 A relays with NO/NC via a TCA9554 at 0x20 (I2C SDA 42, 
   for them;
 - the polarity of the relay module is a substitution, and it must be tested on the bench before wiring.
 
-`potencia-s3-6ch.yaml` is for the Waveshare ESP32-S3-Relay-6CH: 6 relays on direct GPIO, WiFi, the valve on CH6
-(there is no CH7), all NO from the factory, and the door (GPIO4) and the dim (GPIO5) on its H1 header.
+`potencia-s3-6ch.yaml` is for the Waveshare ESP32-S3-Relay-6CH: 6 relays on direct GPIO, WiFi, and the door (GPIO4) and the dim (GPIO5) on its H1 header.
 
 Channel numbering of the S3 variant, the 8DI-8RO in `potencia-s3.yaml` (the WROOM uses lamps on CH1-CH4 and exhaust on CH5). Every channel is a `cp-salida`
-and the master assigns the role:
-
-| Channel | Factory use | Contact | No power |
-|---|---|---|---|
-| CH1-CH2 | **Lámparas**, one lamp per channel | NO, coil energized in operation | lamps off |
-| CH3-CH4 | free; more lamps, if ticked in **Lámparas** | NO | off |
-| CH5-CH6 | free | NO | off |
-| CH7 | CO₂ valve (**Puerto de la válvula CO2** accepts any channel) | NO | closed (NC valve) |
-| CH8 | free | NC | the load stays connected |
+and the master assigns the role. The factory lamps are CH1-CH4 on the devkit and CH1-CH2 on the Waveshare boards (CH3-CH4 are added in **Lámparas**), with the relay on NO: with no power, off. What each CH does and whether it is NO or NC is chosen in the master when you add the equipment; the **Puerto de la válvula CO2** selector accepts any channel.
 
 - **Lights:** day and night go through the drivers' `DIM`; the ones in the reference installation (MOSO) switch off at
   0.4-0.7 V. On the WROOM the level is set by a PWM on the same `DIM` through an open-collector NPN ("Luces dim" (lights dim);
@@ -426,7 +417,7 @@ and the master assigns the role:
   hot start (CONFIG_REG ≠ 0xFF), adopts OUTPUT and CONFIG instead of writing 0. On cold start the TCA9554
   starts with output at 0xFF. That does not keep the lamps: `cp_relay` preloads OFF in its setup and boot runs
   `lamparas.turn_off()`, on cold and on hot start; they stay off and come back staggered when the master asks for them.
-- **CO₂:** the sensor and the buzzer go in the Climate node; the valve goes on a Power node relay (CH7 from the factory). The Power node only turns the valve on or off, with an
+- **CO₂:** the sensor and the buzzer go in the Climate node; the valve goes on a Power node relay. The Power node only turns the valve on or off, with an
   opening cap in the node in case the master drops with the valve open.
 - **S3 RS485 (GPIO17/18):** free. A PZEM-016 meter (the Modbus version of the PZEM-004T) and a 0-10 V output module over Modbus would go there. The 8 DIs are opto-isolated inputs (yes/no only): they are not useful for UART
   or for sourcing voltage.

@@ -10,7 +10,7 @@ If you have never wired 220 V, a licensed electrician does that part of the Powe
 
 - **Low voltage, assembled and tested.** The Power node passes its bench test with no loads, stages 1 to 3 of [Building the control panel](armar-el-tablero.en.md#3-build-stages): with a Waveshare board, the bench in its §5; with the WROOM devkit, the one in its §6, with adding it and the maximum load from §6.4. The irrigation node, [Assembling the Irrigation node](armar-el-riego.en.md), stages 1 to 3. The electrician connects 220 V to something that already works.
 - **What you don't ask for:** the DIM, the light leak rules and the check before the gas cylinder ([Building the control panel, stage 4](armar-el-tablero.en.md#stage-4--220-v-last-with-the-breakers-down)), nor adding the irrigation node and its first watering (irrigation stage 5). You do those.
-- **A list of the loads.** For each one: the channel, the name it has in **Devices**, the contact (NO, normally open, marked NO on the board; or NC), whether it is 220 V or DC, and the power on its label. For example, «CH6 · Salida 6 · dehumidifier · NO · 220 V · 500 W».
+- **A list of the loads.** For each one: the channel, the name it has in **Devices**, the contact (NO, normally open, marked NO on the board; or NC), whether it is 220 V or DC, and the power on its label. For example, «Output 6 · dehumidifier · NO · 220 V · 500 W».
 
 ## 2. What you ask for
 
@@ -49,8 +49,7 @@ If you have never wired 220 V, a licensed electrician does that part of the Powe
 
 **What is not changed,** even if it seems odd to them. These are design decisions:
 
-- **CH8 on COM–NC** (there is no CH8 on the Relay-6CH). Ventilation keeps running with the relay de-energized ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)).
-- **The valve output (CH7 from the factory; CH6 on the Relay-6CH) with the CO₂ alarm contact in series, if there is an alarm.** With the alarm unpowered, the valve gets no voltage; without an alarm, that output feeds the valve directly. The alarm is recommended because it is the only thing that cuts the valve if the software fails or the relay sticks ([HARDWARE §4](../docs/HARDWARE.en.md#4-buzzer-and-independent-alarm)).
+- **The valve output with the CO₂ alarm contact in series, if there is an alarm.** With the alarm unpowered, the valve gets no voltage; without an alarm, that output feeds the valve directly. The alarm is recommended because it is the only thing that cuts the valve if the software fails or the relay sticks ([HARDWARE §4](../docs/HARDWARE.en.md#4-buzzer-and-independent-alarm)).
 - **Low voltage, far from 220 V.** The DIM and the door reach terminal blocks next to the 220 V side: no loose strands ([Building the control panel](armar-el-tablero.en.md)).
 - **Overcurrent is cut by the circuit breaker, never by an ESP32** ([README › Safety](../README.en.md#safety)).
 
@@ -72,7 +71,7 @@ Then, each step of [PUESTA §1.7](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-be
 
 ## 5. Control photos
 
-The photos from stage 4 of [Building the control panel](armar-el-tablero.en.md#4-check-photos) and from stage 4 of [Assembling the Irrigation node](armar-el-riego.en.md#4-control-photos): each terminal block labeled, CH8 on NC, the alarm contact, if there is one, in series with the valve output, the breakers with their rating visible, the earth, the cable glands, and the closed box. Add a photo of the signed report.
+The photos from stage 4 of [Building the control panel](armar-el-tablero.en.md#4-check-photos) and from stage 4 of [Assembling the Irrigation node](armar-el-riego.en.md#4-control-photos): each terminal block labeled, the alarm contact, if there is one, in series with the valve output, the breakers with their rating visible, the earth, the cable glands, and the closed box. Add a photo of the signed report.
 
 ## Keep reading
 

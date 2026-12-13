@@ -926,7 +926,7 @@ El resto de `GET /cp/api/state` agrega campos sin retirar los existentes:
   aire que se maneja por su consigna): no hay orden, así que vale lo que reporta el equipo (`false` sin reporte).
   La salida que prende las lámparas es la excepción: `true` salvo con el corte de mantenimiento.
 - `outputs[].valve_port`: sólo en la salida con la válvula de CO₂ que va por el selector «Puerto de la válvula CO2»
-  del Potencia. `channel` es el borne que el master le pide al nodo (`"CH7"`) y `confirmed`, si el nodo ya lo informa.
+  del Potencia. `channel` es el borne que el master le pide al nodo (por ejemplo `"CH5"`) y `confirmed`, si el nodo ya lo informa.
   Sin confirmar, la válvula no abre y un ON manual se rechaza.
 - `irrigation.stage`: etapa real de la secuencia: `idle`, `valve_open`, `pumping`,
   `pump_stopped` o `valve_closed`. También se usa `pumping` para riego por gravedad.

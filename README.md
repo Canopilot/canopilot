@@ -96,7 +96,7 @@ Canopilot **no es un dispositivo de seguridad**: un ESP32 se cuelga, un relé se
 
 - **CO₂:** con inyección de CO₂ y gente entrando a la sala se recomienda una **alarma de CO₂ independiente**, con su
   propio sensor: es lo único que corta la válvula si falla el software o se pega el relé. Sin alarma, la válvula va directo a
-  su salida (CH7 de fábrica); con alarma, su contacto va en serie con la válvula y la corta sin pasar por el software. Cómo se cablea y
+  su salida; con alarma, su contacto va en serie con la válvula y la corta sin pasar por el software. Cómo se cablea y
   cómo se prueba antes de conectar la garrafa: [PUESTA-EN-MARCHA.md §1.8](docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas). Además: llave
   manual en la garrafa y el tope por hora elegido con el caudal del caudalímetro del regulador.
 - **Qué cubre el software:** el master corta el gas solo, y lo suelta solo cuando pasa, si el CO₂ supera el tope, si

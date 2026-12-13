@@ -75,7 +75,7 @@ the load moves to the contactor's contacts.
 ## What to ask the electrician for
 
 Add it to your list of loads ([What to ask the electrician for §1](../guias/que-pedirle-al-electricista.en.md#1-before-you-call-them)),
-with the contactor at the end: «CH9 · Salida 9 · heater · NO · 220 V · 3000 W · with contactor». And ask for:
+with the contactor at the end: «Output 9 · heater · NO · 220 V · 3000 W · with contactor». And ask for:
 
 - the contactor in the box, with a 220 or 230 V, 50 Hz (or 50/60) coil, and rated for your load's current in its
   type: AC-1 for a heater, AC-3 for a motor (on a modular one, AC-7a and AC-7b);

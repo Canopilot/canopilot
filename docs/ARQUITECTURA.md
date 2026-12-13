@@ -400,19 +400,10 @@ ESP32-S3-ETH-8DI-8RO: relés de 10 A con NA/NC por un TCA9554 en 0x20 (I2C SDA 4
   las pide;
 - la polaridad del módulo de relés es una substitution, y hay que probarla en banco antes de cablear.
 
-`potencia-s3-6ch.yaml` es para la Waveshare ESP32-S3-Relay-6CH: 6 relés por GPIO directo, WiFi, la válvula en CH6
-(no hay CH7), todos NA de fábrica, y la puerta (GPIO4) y el dim (GPIO5) en su conector H1.
+`potencia-s3-6ch.yaml` es para la Waveshare ESP32-S3-Relay-6CH: 6 relés por GPIO directo, WiFi, y la puerta (GPIO4) y el dim (GPIO5) en su conector H1.
 
 Numeración de la variante S3, la 8DI-8RO de `potencia-s3.yaml` (la WROOM usa lámparas en CH1-CH4 y extracción en CH5). Todos los canales son `cp-salida`
-y el rol lo asigna el master:
-
-| Canal | Uso de fábrica | Contacto | Sin energía |
-|---|---|---|---|
-| CH1-CH2 | **Lámparas**, una lámpara por canal | NA, bobina energizada en operación | lámparas apagadas |
-| CH3-CH4 | libres; más lámparas, si se marcan en **Lámparas** | NA | apagadas |
-| CH5-CH6 | libres | NA | apagadas |
-| CH7 | válvula de CO₂ (**Puerto de la válvula CO2** admite cualquier canal) | NA | cerrada (válvula NC) |
-| CH8 | libre | NC | la carga queda conectada |
+y el rol lo asigna el master. Las lámparas de fábrica son CH1-CH4 en el devkit y CH1-CH2 en las Waveshare (CH3-CH4 se suman en **Lámparas**), con el relé en NA: sin energía, apagadas. Qué hace cada CH y si va en NA o NC se elige en el master al agregar el equipo; el **Puerto de la válvula CO2** admite cualquier canal.
 
 - **Luces:** día y noche van por el `DIM` de los drivers; los de la instalación de referencia (MOSO) apagan con
   0,4-0,7 V. En la WROOM el nivel lo da un PWM sobre el mismo `DIM` con un NPN a colector abierto ("Luces dim";
@@ -432,7 +423,7 @@ y el rol lo asigna el master:
   arranque en caliente (CONFIG_REG ≠ 0xFF), adopta OUTPUT y CONFIG en vez de escribir 0. En frío el TCA9554
   arranca con la salida en 0xFF. Eso no conserva las lámparas: `cp_relay` precarga OFF en su setup y el arranque corre
   `lamparas.turn_off()`, en frío y en caliente; quedan apagadas y vuelven escalonadas cuando el master las pide.
-- **CO₂:** el sensor y el buzzer van en el Clima; la válvula va en un relé de la Potencia (CH7 de fábrica). La potencia sólo prende o apaga la válvula, con un
+- **CO₂:** el sensor y el buzzer van en el Clima; la válvula va en un relé de la Potencia. La potencia sólo prende o apaga la válvula, con un
   tope de apertura en el nodo por si el master se cae con la válvula abierta.
 - **RS485 de la S3 (GPIO17/18):** libre. Ahí irían un medidor PZEM-016 (la versión Modbus del PZEM-004T) y un
   módulo de salida 0-10 V por Modbus. Las 8 DI son entradas aisladas por opto (sólo sí/no): no sirven para UART

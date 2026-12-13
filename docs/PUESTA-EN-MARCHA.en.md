@@ -58,10 +58,10 @@ Use a continuity tester (beep) between COM and NO of the channel indicated.
 - [ ] **1.2 Cold start.** With no loads and no cables, cut the power, wait 10 s and turn it back on. Pass:
   - CH1, CH2, CH3 and CH4 stay with COM–NO open: before onboarding, **Lámparas** does not turn on, because the master
     only gives permission to an onboarded device. The lamps are tested in 1.5 and 1.6, after onboarding (1.4b);
-  - CH5, CH6, CH7 and CH9 to CH12 stay with COM–NO open;
-  - CH8 has COM–NC closed with the ESP32 unpowered and **opens** as soon as the recipe starts (relay energized = load
+  - the other NO outputs stay with COM–NO open;
+  - an NC output has COM–NC closed with the ESP32 unpowered and **opens** as soon as the recipe starts (relay energized = load
     stopped), until the master commands it.
-- [ ] **1.3 CO₂ valve (CH7 from the factory).** Without power the valve is NC and stays closed.
+- [ ] **1.3 CO₂ valve.** Without power the valve is NC and stays closed.
   - Turn on "Valvula CO2" in the node's web UI: its CH closes COM–NO and, without touching anything, **opens by itself after 30 s**.
   - Turn it on again and tap **Reiniciar** (restart) in the node's web UI: it is left released (open) and does not close again by itself; "Valvula CO2" does not open again until 15 min later.
   - With the valve on the regulator and unpowered, no gas flows (it is NC).
@@ -86,10 +86,7 @@ Use a continuity tester (beep) between COM and NO of the channel indicated.
   | Entity | Function |
   |---|---|
   | Lámparas (CH1-CH4) | They come in the **Lamps** section of the **Light** block: leave them there (the group is completed in §3). While they are in that section, **never Light (`luz`)**: it is the power feed, and the master drives it (§3) |
-  | Salida 5 and Salida 6 (CH5, CH6) | **The Function of whatever you will wire on each one** |
-  | Salida 7 (CH7) | **No Function yet:** leave it on «Choose…»; the **CO₂ valve** is chosen in §3, after the CO₂ sensor |
-  | Salida 8 (CH8) | **The Function of whatever you will wire there**: it is wired NC, so it only suits what must keep running with the relay released |
-  | Salida 9 to Salida 12 (CH9-CH12) | **The Function of whatever you will wire on each one** |
+  | Salida 5 to Salida 12 (CH5-CH12) | **The Function of whatever you will wire on each one**; the ones you do not use, on «Choose…». The **CO₂ valve** is chosen in §3, after the CO₂ sensor |
   | Luces dim as `luces_dim` | **Light** (`luz`), in the **Light** block, «Brightness (dimmer)»: the schedule turns it on and off with the "Rampa luces" ("lights ramp"); by hand or with a shortcut it takes 5 s. "Luces" ("lights") does not appear: it is internal, and the backup uses it |
 
   No output has a fixed device. The available Functions: **Light**, **Exhaust fan**, **Dehumidifier**, **Humidifier**,
@@ -105,7 +102,7 @@ Use a continuity tester (beep) between COM and NO of the channel indicated.
 - [ ] **1.6 Staggering from the node's web UI, once onboarded.** Open `http://<IP>/`. Turn "Lámparas" ("lamps") on: CH1 to CH4 close one at a time
   ("Espera entre lámparas", wait between lamps: 60 s from the factory). Turn it off: they open together. "Escalonar lámparas" ("stagger lamps") comes ticked: leave it that way.
 - [ ] **1.7 Wiring.** With the board unpowered and the breakers down: lamps to CH1-CH4 (NO), the DIM to the 2N2222 (collector to `DIM+`,
-  RJ45 pin 3; emitter to `DIM−`, pin 5), valve to its CH (CH7 from the factory), straight or, if you have a CO₂ alarm, with its contact in series (§1.8), and each device on the output you gave its Function: COM–NO, except CH8, which goes on **COM–NC**. The DIM is low voltage next to 220 V terminals: no loose strands. Switch the breakers on and power the board.
+  RJ45 pin 3; emitter to `DIM−`, pin 5), valve to its CH, straight or, if you have a CO₂ alarm, with its contact in series (§1.8), and each device on the output you gave its Function: on COM–NO or COM–NC, as you chose in the master. The DIM is low voltage next to 220 V terminals: no loose strands. Switch the breakers on and power the board.
   Pass: the lamps do not light: "Lámparas" starts off (1.5).
   ⚡ With the DIM open they go to 100 %: the breaker and the room's cable have to handle it
   ([how much it adds up to](../guias/que-pedirle-al-electricista.en.md#2-what-you-ask-for)).
@@ -125,7 +122,7 @@ Use a continuity tester (beep) between COM and NO of the channel indicated.
     [the calculation, in lesson 15](../aprender/15-garrafa-regulador-caudal.en.md#practice-read-the-flow-rate-and-work-out-your-cap). Without the flow, the ppm per hour is unknown.
   - [ ] **Independent CO₂ alarm, recommended, armed by whoever installs it:** it is the only thing that cuts the valve
     if the software fails or the relay sticks, and it sounds on its own sensor even if the master and the Power node
-    are down. Without an alarm, the valve goes straight to its output (CH7 from the factory). With an alarm, it goes in series with the valve relay:
+    are down. Without an alarm, the valve goes straight to its output. With an alarm, it goes in series with the valve relay:
     its contact, between that output and the valve, closes only when the alarm is powered and not tripped. The Climate node's
     SCD does not count: it is the same sensor that doses. If you have an alarm, test it with the valve wired and
     **no cylinder** ([how](../guias/alarma-co2.en.md#how-to-test-it)):
@@ -238,7 +235,7 @@ The Functions in the table are a proposal, always reviewable.
   the schedule (step 2). Outputs with a Function are turned off if left on with no owner; the ones on
   «Manual and rules only» are not (in the API it is `"apagar_sin_dueno"` in the link).
 - [ ] **CO₂ valve, after the sensor.** With the CO₂ Clima added and its reading in Status:
-  1. On the Power node's card, **Configure outputs**: on the CH where it is wired (CH7 by default) pick the Function «CO₂ valve». Without a sensor the option is disabled and leads to the Clima.
+  1. On the Power node's card, **Configure outputs**: on the CH where it is wired pick the Function «CO₂ valve». Without a sensor the option is disabled and leads to the Clima.
   2. Tap **Review and save**, tick «I confirm the CO₂ valve is connected to …» and tap **Save outputs**.
 
   Pass: the output shows the reading, the requested or confirmed channel and, if it will not open, why. An older node without «Puerto de la válvula CO2» shows a **Valvula CO2** row: the Function goes there.

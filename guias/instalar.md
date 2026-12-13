@@ -152,7 +152,7 @@ Con esto ya tenés la sala medida, con gráficos y avisos.
 - **Lo que ya tenés en un enchufe WiFi** (Shelly o Tasmota): qué conectarle y qué no, en
   [Enchufes WiFi](enchufes-wifi.md).
 - **CO₂: la alarma independiente es recomendada:** es lo único que corta la válvula si falla el software o se pega el
-  relé. Sin alarma, la válvula va directo a su salida (CH7 de fábrica); con alarma, va en serie y se prueba antes de conectar la garrafa
+  relé. Sin alarma, la válvula va directo a su salida; con alarma, va en serie y se prueba antes de conectar la garrafa
   ([La alarma de CO₂](alarma-co2.md), [¿Cómo sumo CO₂?](recorrido-co2.md)).
 
 ## 6. Llevalo a la sala

@@ -63,10 +63,10 @@ Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
 - [ ] **1.2 Arranque en frío.** Sin cargas ni cables, cortá la alimentación, esperá 10 s y volvé. Bien:
   - CH1, CH2, CH3 y CH4 quedan con COM–NA abierto: antes del alta, **Lámparas** no prende, porque el master le da
     permiso sólo a un equipo dado de alta. Las lámparas se prueban en 1.5 y 1.6, después del alta (1.4b);
-  - CH5, CH6, CH7 y CH9 a CH12 quedan con COM–NA abierto;
-  - CH8 tiene COM–NC cerrado con el ESP32 sin energía y **abierto** apenas arranca la receta (relé prendido = carga
+  - las demás salidas en NA quedan con COM–NA abierto;
+  - una salida en NC tiene COM–NC cerrado con el ESP32 sin energía y **abierto** apenas arranca la receta (relé prendido = carga
     parada), hasta que el master la mande.
-- [ ] **1.3 Válvula de CO₂ (CH7 de fábrica).** Sin tensión la válvula es NC y queda cerrada.
+- [ ] **1.3 Válvula de CO₂.** Sin tensión la válvula es NC y queda cerrada.
   - Prendé "Valvula CO2" en la web del nodo: su CH cierra COM–NA y, sin tocar nada, **abre sola a los 30 s**.
   - Prendela y tocá **Reiniciar** en la web del nodo: queda suelto (abierto) y no vuelve a cerrar solo; "Valvula CO2" no vuelve a abrir hasta 15 min después.
   - Con la válvula en el regulador y sin energía, no pasa gas (es NC).
@@ -95,10 +95,7 @@ Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
   | Entidad | Función |
   |---|---|
   | Lámparas (CH1-CH4) | Vienen en la sección **Lámparas** del bloque **Luz**: dejalas ahí (el grupo se completa en §3). Mientras estén en esa sección, **nunca Luz (`luz`)**: es alimentación y la maneja el master (§3) |
-  | Salida 5 y Salida 6 (CH5, CH6) | **La Función de lo que vas a cablear en cada una** |
-  | Salida 7 (CH7) | **Sin Función por ahora:** dejala en «Elegí…»; la **Válvula de CO₂** se elige en §3, después del sensor de CO₂ |
-  | Salida 8 (CH8) | **La Función de lo que vas a cablear ahí**: va en NC, así que sólo sirve para lo que tiene que seguir andando con el relé suelto |
-  | Salida 9 a Salida 12 (CH9-CH12) | **La Función de lo que vas a cablear en cada una** |
+  | Salida 5 a Salida 12 (CH5-CH12) | **La Función de lo que vas a cablear en cada una**; las que no uses, en «Elegí…». La **Válvula de CO₂** se elige en §3, después del sensor de CO₂ |
   | Luces dim como `luces_dim` | **Luz** (`luz`), en el bloque **Luz**, «Brillo (dimmer)»: el horario la prende y la apaga con la "Rampa luces"; a mano o con un atajo tarda 5 s. "Luces" no aparece: es interna, la usa el respaldo |
 
   Ninguna salida tiene un equipo fijo. Las Funciones que hay: **Luz**, **Extractor**, **Deshumidificador**,
@@ -114,7 +111,7 @@ Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
 - [ ] **1.6 Escalonado desde la web del nodo, ya con el alta.** Abrí `http://<IP>/`. Prendé "Lámparas": CH1 a CH4 cierran de a una
   ("Espera entre lámparas": 60 s de fábrica). Apagala: abren juntos. "Escalonar lámparas" viene tildado: dejalo así.
 - [ ] **1.7 Cablear.** Con la placa sin energía y las térmicas bajas: lámparas a CH1-CH4 (NA), el DIM al 2N2222 (colector al `DIM+`,
-  RJ45 pin 3; emisor al `DIM−`, pin 5), válvula a su CH (CH7 de fábrica), directo o, si tenés alarma de CO₂, con su contacto en serie (§1.8), y cada equipo en la salida a la que le diste su Función: COM–NA, salvo CH8, que va en **COM–NC**. El DIM es baja tensión al lado de bornes de 220 V: sin
+  RJ45 pin 3; emisor al `DIM−`, pin 5), válvula a su CH, directo o, si tenés alarma de CO₂, con su contacto en serie (§1.8), y cada equipo en la salida a la que le diste su Función: en COM–NA o COM–NC, como lo elegiste en el master. El DIM es baja tensión al lado de bornes de 220 V: sin
   pelos sueltos. Subí las térmicas y energizá la placa.
   Bien: las lámparas no prenden: "Lámparas" arranca apagada (1.5).
   ⚡ Con el DIM abierto van al 100 %: la térmica y el cable de la sala tienen que bancarlo
@@ -135,7 +132,7 @@ Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
     la cuenta, en la lección 15. Sin el caudal, los ppm por hora no se conocen.
   - [ ] **Alarma de CO₂ independiente, recomendada, armada por quien lo instala:** es lo único que corta la válvula si
     falla el software o se pega el relé, y suena con su propio sensor aunque el master y la potencia estén caídos.
-    Sin alarma, la válvula va directo a su salida (CH7 de fábrica). Con alarma, va en serie con el relé de la válvula: su contacto, entre esa salida
+    Sin alarma, la válvula va directo a su salida. Con alarma, va en serie con el relé de la válvula: su contacto, entre esa salida
     y la válvula, cierra sólo con la alarma alimentada y sin disparo. El SCD del Clima no cuenta: es el mismo sensor
     que dosifica. Si tenés alarma, probala con la válvula cableada y **sin garrafa**
     (cómo):
@@ -248,7 +245,7 @@ Las Funciones de la tabla son una propuesta, siempre revisable.
   (paso 2). Las salidas con Función sí se apagan si quedan prendidas sin dueño; las de «Sólo manual y reglas», no (en la
   API es `"apagar_sin_dueno"` en el link).
 - [ ] **Válvula de CO₂, después del sensor.** Con el Clima de CO₂ dado de alta y su lectura en Estado:
-  1. En la tarjeta de la potencia, **Configurar salidas**: en el CH donde está cableada (CH7 de fábrica) elegí la Función «Válvula de CO₂». Sin sensor, la opción sale deshabilitada y lleva al Clima.
+  1. En la tarjeta de la potencia, **Configurar salidas**: en el CH donde está cableada elegí la Función «Válvula de CO₂». Sin sensor, la opción sale deshabilitada y lleva al Clima.
   2. Tocá **Revisar y guardar**, tildá «Confirmo que en … está conectada la válvula de CO₂» y tocá **Guardar salidas**.
 
   Bien: la salida muestra la lectura, el borne pedido o confirmado y, si no abre, por qué. Un nodo anterior, sin «Puerto de la válvula CO2», muestra la fila **Valvula CO2**: la Función va ahí.

@@ -2,7 +2,7 @@
 
 # POTENCIA — pinout and connections
 
-**Lámparas** is four on WROOM (CH1–CH4) and two on the Waveshare boards (CH1 and CH2; CH3 and CH4 are added in the settings). Before using a channel individually, disable **Salida N en Lámparas**; CO₂ automatically removes its channel from the group. Other roles in the drawing are configurable examples. On S3, CH1–CH8 map to PCA9554 bits 0–7, default NO except CH8 NC. Startup restores contact settings before enabling pins and preloads logical OFF; **Lámparas** stays off until the master asks for it, then comes back staggered. Firmware cannot hold a pin during reset; NC loads connect when relay power is lost. See [README](README.en.md#configurable-outputs).
+**Lámparas** is four on WROOM (CH1–CH4) and two on the Waveshare boards (CH1 and CH2; CH3 and CH4 are added in the settings). Before using a channel individually, disable **Salida N en Lámparas**; CO₂ automatically removes its channel from the group. Other roles in the drawing are configurable examples. On S3, CH1–CH8 map to PCA9554 bits 0–7. Startup restores contact settings before enabling pins and preloads logical OFF; **Lámparas** stays off until the master asks for it, then comes back staggered. Firmware cannot hold a pin during reset; NC loads connect when relay power is lost. See [README](README.en.md#configurable-outputs).
 
 
 Board: ESP32 WROOM-32 devkit with 38 or 30 pins; the drawing is the 30-pin one (DOIT DevKit V1 type). **Pin order changes between clones:
@@ -11,7 +11,7 @@ follow the silkscreen on your board, not the drawing.**
 ```
                       antena
                 ┌──────────────────┐
-             EN ┤                  ├── D23  → CH7 (válvula CO₂ de fábrica)
+             EN ┤                  ├── D23  → CH7
         VP (36) ┤                  ├── D22  → CH6
         VN (39) ┤                  ├── TX0
             D34 ┤                  ├── RX0
@@ -53,18 +53,18 @@ by itself: no need to strip them. Use only the wires you need: two are enough to
 
 ## 8-relay module (active low)
 
-The channel (CH) fixes the GPIO; what changes is which module and which IN you connect it to. **With both modules (8 + 4):** the 4-relay module carries the lamps (CH1–CH4) and the 8-relay one carries CH5–CH12; so the CO₂ valve (CH7) sits on IN3 of the 8 and CH8 (COM–NC) on its IN4. **With a single module:** the 8-relay one goes on CH1–CH8 and the 4-relay one alone on CH1–CH4. If you start with an 8-relay module and add the 4 later, the 8's wires shift to CH5–CH12.
+The channel (CH) fixes the GPIO; what changes is which module and which IN you connect it to. **With both modules (8 + 4):** the 4-relay module carries the lamps (CH1–CH4) and the 8-relay one carries CH5–CH12. **With a single module:** the 8-relay one goes on CH1–CH8 and the 4-relay one alone on CH1–CH4. If you start with an 8-relay module and add the 4 later, the 8's wires shift to CH5–CH12.
 
 | 8-relay module | With the 4 (CH5–CH12) | Alone (CH1–CH8) |
 |---|---|---|
 | IN1 | GPIO21 (CH5) | GPIO16 (CH1) |
 | IN2 | GPIO22 (CH6) | GPIO17 (CH2) |
-| IN3 | GPIO23 (CH7, CO₂ valve) | GPIO18 (CH3) |
-| IN4 | GPIO25 (CH8, NC) | GPIO19 (CH4) |
+| IN3 | GPIO23 (CH7) | GPIO18 (CH3) |
+| IN4 | GPIO25 (CH8) | GPIO19 (CH4) |
 | IN5 | GPIO13 (CH9) | GPIO21 (CH5) |
 | IN6 | GPIO33 (CH10) | GPIO22 (CH6) |
-| IN7 | GPIO4 (CH11) | GPIO23 (CH7, CO₂ valve) |
-| IN8 | GPIO27 (CH12) | GPIO25 (CH8, NC) |
+| IN7 | GPIO4 (CH11) | GPIO23 (CH7) |
+| IN8 | GPIO27 (CH12) | GPIO25 (CH8) |
 
 | Module | ESP32 / supply |
 |---|---|
@@ -76,12 +76,12 @@ The channel (CH) fixes the GPIO; what changes is which module and which IN you c
 Without the jumper, the 3.3 V high really releases the relay. If the module triggers on high (PUESTA-EN-MARCHA 1.0b),
 set `reles_invertidos: "false"` in the recipe.
 
-Load terminals (220 V, breakers off): the channel-to-GPIO map is fixed; the load's Function is configurable. Match **Salida N NC** to COM–NO (OFF) or COM–NC (ON). CH8 defaults to NC and every other channel to NO. **Puerto de la válvula CO2** defaults to CH7 and accepts any channel. If you have the independent CO₂ alarm (recommended), keep its contact in series with the valve on whichever port you choose; without one, the port goes straight to the valve.
+Load terminals (220 V, breakers off): the channel-to-GPIO map is fixed; the load's Function is configurable. Match **Salida N NC** to COM–NO (OFF) or COM–NC (ON). What each CH does and whether it goes on NO or NC is chosen in the master when you add the device. If you have the independent CO₂ alarm (recommended), keep its contact in series with the valve on its port; without one, the port goes straight to the valve.
 
 ## 4-relay module (active low)
 
 Same type and same wiring as the 8-relay one, and always on CH1–CH4 (the lamps): IN1 to GPIO16, IN2 to GPIO17, IN3 to GPIO18, IN4 to GPIO19, VCC to 3V3, JD-VCC to
-the +5 V of the supply with the jumper removed. It goes alone or next to the 8 (which then shifts to CH5–CH12). Default terminals: CH1–CH4 COM–NO; each contact can be changed together with its Salida N NC setting. With all 12 relays on, the coils add up to ~1 A: the supply has to deliver them with margin.
+the +5 V of the supply with the jumper removed. It goes alone or next to the 8 (which then shifts to CH5–CH12). Terminals: CH1–CH4 COM–NO. With all 12 relays on, the coils add up to ~1 A: the supply has to deliver them with margin.
 
 ## Dimming by PWM (2N2222)
 

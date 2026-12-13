@@ -1,4 +1,4 @@
-// Sin 5 V el relé suelta: en COM-NA la carga se apaga, en COM-NC (CH8) sigue andando. Estilo C.
+// Sin 5 V el relé suelta: en COM-NA la carga se apaga, en COM-NC sigue andando. Estilo C.
 // node tools/diagramas/na-nc-sin-5v.mjs
 import { C, t, negrita, guardar, lienzo, pie, pieAlto, texto, panel, nota, bornera, bobina, cablePlano, sombra, sombraCable, ranuras } from './estilo.mjs';
 
@@ -65,10 +65,10 @@ guardar('na-nc-sin-5v', 'Nodos/Potencia/diagramas/na-nc-sin-5v', () => {
   const W = 820, H = 410 + pieAlto();
   let s = '';
   s += lado(16, {
-    clave: 'CH1-CH7:', titulo: t('En COM-NA', 'On COM-NO'), sub: t('(con el devkit, también CH9-CH12)', '(with the devkit, also CH9-CH12)'),
+    titulo: t('En COM-NA', 'On COM-NO'),
     usa: 'NA', carga: t('Un calefactor', 'A heater'),
   });
-  s += lado(416, { clave: 'CH8:', titulo: t('En COM-NC', 'On COM-NC'), usa: 'NC', carga: t('La ventilación', 'Ventilation') });
+  s += lado(416, { titulo: t('En COM-NC', 'On COM-NC'), usa: 'NC', carga: t('La ventilación', 'Ventilation') });
   s += nota({ x: 32, y: 330, w: 356, h: 56, lineas: [
     t('Un calefactor prendido sin control', 'A heater left on without control'),
     t('es peor que uno apagado.', 'is worse than one that is off.')] });
@@ -81,7 +81,7 @@ guardar('na-nc-sin-5v', 'Nodos/Potencia/diagramas/na-nc-sin-5v', () => {
   });
   return lienzo({
     ancho: W, alto: H, titulo: t('Sin 5 V, el relé suelta: qué pasa con la carga', 'Without 5 V the relay releases: what happens to the load'),
-    alt: t('Sin 5 V el relé suelta: en COM-NA la carga se apaga y en COM-NC, la de CH8, sigue andando',
-      'Without 5 V the relay releases: on COM-NO the load turns off, and on COM-NC, CH8, it keeps running'),
+    alt: t('Sin 5 V el relé suelta: en COM-NA la carga se apaga y en COM-NC sigue andando',
+      'Without 5 V the relay releases: on COM-NO the load turns off, and on COM-NC it keeps running'),
   }, s);
 });

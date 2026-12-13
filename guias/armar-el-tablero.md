@@ -62,8 +62,8 @@ de la Potencia, y la lista de su web.
 | — | Para un equipo que viene con ficha (deshumidificador, calefactor): un tomacorriente por salida, cableado a sus borneras, o se corta la ficha y sus tres cables van a las borneras | la fase pasa por el relé (COM–NA o COM–NC); el neutro y la tierra van directos. Las fichas no fijan cuál es la fase: se busca con un buscapolo. Con más de 10 A, ni ficha ni tomacorriente de 10 A: uno de 20 A, o la carga cableada directo a borneras de esa corriente | cuál de las dos, lo decide quien instala (HARDWARE §6) |
 | — | Cable de 220 V | | la sección, según la corriente de cada carga (HARDWARE §6) |
 | 1 (si hace falta) | Contactor | una carga que no entra en el relé. Un calefactor, hasta el 80 % del relé: en uno de 10 A, hasta ~1500 W | README › Qué hace cada salida |
-| 1 (recomendada) | Alarma de CO₂ independiente, con contacto | en serie con la válvula, en su salida (CH7 de fábrica); sin alarma, la salida va directo a la válvula | [La alarma de CO₂](alarma-co2.md) |
-| — | Válvula de CO₂: solenoide normal cerrada, de resorte, rosca NPT (no BSP). Una con capacitor de cierre no sirve | CH7 de fábrica (CH6 en la Relay-6CH), o la que elijas en Equipos | de 220 V o de 12 V DC ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)); la de 12 V DC lleva su fuente, diodo y fusible ([Qué comprar](que-comprar.md#electroválvula-de-co₂)); la corriente, la de su hoja |
+| 1 (recomendada) | Alarma de CO₂ independiente, con contacto | en serie con la válvula, en su salida; sin alarma, la salida va directo a la válvula | [La alarma de CO₂](alarma-co2.md) |
+| — | Válvula de CO₂: solenoide normal cerrada, de resorte, rosca NPT (no BSP). Una con capacitor de cierre no sirve | la salida que elijas en Equipos | de 220 V o de 12 V DC ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)); la de 12 V DC lleva su fuente, diodo y fusible ([Qué comprar](que-comprar.md#electroválvula-de-co₂)); la corriente, la de su hoja |
 
 ## 2. Distribución en la caja
 
@@ -97,8 +97,7 @@ puerta) por un lado, y los de 220 V por otro: es un criterio de esta guía, para
 
 **Cómo se rotula:**
 
-- **Cada salida, en su bornera:** canal, equipo asignado en Equipos y contacto. Por ejemplo, «CH6 · Salida 6 · equipo asignado
-  · NA» o «CH8 · Salida 8 · equipo asignado · **NC**» (CH8 tiene contacto NC; elegí ahí un equipo que convenga que siga andando sin 5 V). Los nombres y las Funciones, como en
+- **Cada salida, en su bornera:** canal, equipo asignado en Equipos y contacto (NA o NC; en NC, un equipo que convenga que siga andando sin 5 V). Los nombres y las Funciones, como en
   [PUESTA §1.4b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas).
 - **Cada cable, en los dos extremos,** con lo mismo.
 - **Las protecciones:** a qué carga va cada térmica o fusible.
@@ -161,7 +160,7 @@ Si nunca cableaste 220 V, la parte de 220 V la hace un electricista matriculado
 1. Las protecciones, la entrada de la fuente y la tierra, con lo que mide antes de energizar
    ([Qué pedirle al electricista](que-pedirle-al-electricista.md#4-qué-tiene-que-medir)).
 2. [§1.7](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas): las cargas (con la Waveshare, en los canales de [§5.1](#51-esp32-s3-eth-8di-8ro)).
-   CH8 en **COM–NC**, y la válvula, con el contacto de la alarma en serie si la tenés.
+   La válvula, con el contacto de la alarma en serie si la tenés.
 
 **Después (vos):**
 
@@ -186,7 +185,7 @@ después lo que la caja cerrada ya no deja ver.
 | 1 | La caja con todo fijado, antes de cablear. Las dos zonas marcadas. |
 | 2 | La tarjeta de la Potencia en Más → Equipos, donde se lea la IP. La placa perforada de los dos lados, componentes y soldaduras: que se lea el 2N2222 y las resistencias. Con la Waveshare, la placa de frente, donde se lean los canales. Con el devkit, además: cada módulo de frente, con la serigrafía y la carcasa de un relé donde se lea la corriente; el jumper JD-VCC **sacado**; la tira de los IN de cada módulo, con los cables y su GPIO; VCC y JD-VCC; el capacitor, donde se vea la polaridad; los pines del devkit, del lado de la serigrafía. |
 | 3 | Las salidas de 5 V rotuladas, con su alivio de tracción. |
-| 4 | Con el devkit, el multímetro en VIN con los 12 relés prendidos, antes del electricista. Cada bornera de carga, con su rótulo. CH8 en NC. El contacto de la alarma en serie con la salida de la válvula, si la tenés. Las protecciones, con el calibre a la vista. La tierra. Los prensacables. La caja cerrada. |
+| 4 | Con el devkit, el multímetro en VIN con los 12 relés prendidos, antes del electricista. Cada bornera de carga, con su rótulo. El contacto de la alarma en serie con la salida de la válvula, si la tenés. Las protecciones, con el calibre a la vista. La tierra. Los prensacables. La caja cerrada. |
 | Cada prueba | El multímetro en el punto medido, con el número legible: VIN, los 5,1-5,2 V de la fuente, el DIM. |
 
 ## 5. Con una placa Waveshare
@@ -206,7 +205,7 @@ La recomendada: va por cable de red y sus 8 entradas están aisladas.
   un cable de red hasta el router; el 2N2222 con sus dos resistencias y el switch de la puerta, como en §1. La puerta
   no lleva resistencia.
 - **Canales de fábrica:** CH1 y CH2, **Lámparas** (CH3 y CH4 se suman marcando **Salida N en Lámparas** en la web
-  del nodo); CH7, la válvula de CO₂; CH8, contacto NC; los demás, libres.
+  del nodo); los demás, libres.
 
 **Banco:**
 
@@ -215,12 +214,10 @@ La recomendada: va por cable de red y sus 8 entradas están aisladas.
    pide WiFi. Después, el cable de red al router y la fuente en la bornera. Comprobá: en **Más → Equipos** aparece
    `cp-potencia` como **Nuevo**, con su IP: anotala.
 2. **Arranque en frío.** Cortá la fuente de la placa, esperá 10 s y volvé. Bien:
-   - CH1 a CH7, con COM–NA abierto: la receta arranca con todos los relés apagados y **Lámparas** no se prende sola;
-   - CH8, con COM–NC cerrado mientras la placa está sin energía y **abierto** apenas arranca la receta: con la
-     **Salida 8** apagada, su bobina queda energizada.
+   - todos con COM–NA abierto: la receta arranca con todos los relés apagados y **Lámparas** no se prende sola.
 3. **Salidas.** En `http://<IP>/`, prendé y apagá **Salida 3**, **Salida 4**, **Salida 5** y **Salida 6**: el canal pita
-   al prender y deja de pitar al apagar. **Salida 8** va al revés: entre COM y NA pita con la salida apagada.
-4. **Válvula (CH7).** Prendé **Valvula CO2**: CH7 cierra COM–NA y, sin tocar nada, **abre solo a los 30 s**.
+   al prender y deja de pitar al apagar.
+4. **Válvula.** Prendé **Valvula CO2**: su canal cierra COM–NA y, sin tocar nada, **abre solo a los 30 s**.
 5. **Puerta.** Antes de cablearlo, el switch con el tester, como en [PUESTA §1.3b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas). Va
    entre DI1 y su GND, sin resistencia. Bien: en la web del nodo, **Puerta** dice cerrada con la puerta cerrada,
    abierta al abrirla 1-2 cm y abierta con un faston suelto. Si lee al revés, tildá **Invertir puerta** en la web del nodo;
@@ -231,8 +228,8 @@ La recomendada: va por cable de red y sus 8 entradas están aisladas.
    después, CH2 (**Espera entre lámparas**: 2 s de fábrica en esta placa). **Escalonar lámparas** viene tildado:
    dejalo así.
 7. **Reinicio.** Con **Lámparas** prendida y el tester en COM–NA de CH1, tocá **Reiniciar** en la web del nodo. Bien:
-   cuando vuelve la receta, CH1 a CH7 quedan abiertos y **Lámparas** queda apagada hasta que la prendas vos o el
-   master. Después, prendé **Valvula CO2** y reiniciá igual: CH7 queda abierto y no vuelve a cerrar solo; como el
+   cuando vuelve la receta, los canales quedan abiertos y **Lámparas** queda apagada hasta que la prendas vos o el
+   master. Después, prendé **Valvula CO2** y reiniciá igual: su canal queda abierto y no vuelve a cerrar solo; como el
    pulso quedó cortado, **Valvula CO2** no vuelve a abrir hasta 15 min después. *(Lo que hace la receta; sin medir
    en banco.)*
 
@@ -247,9 +244,9 @@ puede; la Función se cambia en Equipos:
 |---|---|---|
 | CH1 y CH2 | lámparas 1 y 2 | COM–NA |
 | CH3 y CH4 | lámparas 3 y 4 (marcando **Salida 3 en Lámparas** y **Salida 4 en Lámparas**), o la Función que les elijas | COM–NA |
-| CH5 y CH6 | la Función que les elijas | COM–NA |
-| CH7 | válvula de CO₂ (de fábrica); con alarma, su contacto en serie | COM–NA |
-| CH8 | la Función que le elijas, para algo que tenga que seguir andando con el relé suelto | **COM–NC** |
+| CH5 a CH8 | la Función que les elijas | COM–NA o COM–NC, como lo elijas en el master |
+
+La válvula de CO₂, si tenés alarma, lleva su contacto en serie.
 
 ### 5.2 ESP32-S3-Relay-6CH
 
@@ -259,8 +256,7 @@ Potencia que no se puede caer conviene la 8DI-8RO: va por cable y sus entradas e
 - **Materiales:** la placa; la misma fuente de 12 o 24 V que la 8DI-8RO, por su bornera (acepta de 7 a 36 V); el
   2N2222 con sus dos resistencias y el switch de la puerta, como en §1; una resistencia de 1 kΩ, sólo si el cable de
   la puerta es largo.
-- **Canales de fábrica:** CH1 y CH2, **Lámparas** (CH3 y CH4 se suman marcando **Salida N en Lámparas**); CH6, la
-  válvula de CO₂ (no hay CH7); todos con contacto NA. Para un equipo en NC, como la ventilación, cablealo en COM–NC y
+- **Canales de fábrica:** CH1 y CH2, **Lámparas** (CH3 y CH4 se suman marcando **Salida N en Lámparas**); los demás, libres. Para un equipo en NC, como la ventilación, cablealo en COM–NC y
   tildá **Salida N NC** en la web del nodo (por ejemplo, **Salida 5 NC**).
 - **No uses** GPIO21 (es el buzzer) ni GPIO38 (el LED).
 
@@ -269,18 +265,18 @@ Potencia que no se puede caer conviene la 8DI-8RO: va por cable y sus entradas e
 1. **Grabar:** placa «Waveshare ESP32-S3-Relay-6CH». Al final le pasás la WiFi
    ([Instalar › 3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)). Comprobá: en **Más → Equipos** aparece
    `cp-potencia` como **Nuevo**, con su IP: anotala.
-2. **Arranque en frío:** CH1 a CH6, con COM–NA abierto. No tiene canal NC de fábrica.
+2. **Arranque en frío:** todos con COM–NA abierto.
 3. **Salidas:** **Salida 3**, **Salida 4** y **Salida 5**.
-4. **Válvula:** en CH6.
+4. **Válvula:** como en la 8DI-8RO.
 5. **Puerta:** el switch entre GPIO4 del conector H1 y GND de H1. Usa la resistencia interna del ESP32-S3; con un
    cable largo, sumá la de 1 kΩ entre GPIO4 y 3V3. Lo que se comprueba es igual.
 6. **Alta y Lámparas:** CH2 cierra 60 s después de CH1 (la espera de fábrica en esta placa).
-7. **Reinicio:** igual; en la válvula, CH6 en lugar de CH7.
+7. **Reinicio:** igual.
 
 **Dim:** la base del 2N2222 (por su 1 kΩ) a GPIO5 del conector H1, y el emisor al GND de H1.
 
-**Canales:** CH1 y CH2, lámparas; CH3 y CH4, lámparas 3 y 4 o dos equipos; CH5, otro equipo; CH6, la
-válvula de CO₂, con el contacto de la alarma en serie si la tenés.
+**Canales:** CH1 y CH2, lámparas; CH3 y CH4, lámparas 3 y 4 o dos equipos; CH5 y CH6, la Función que les elijas
+(la válvula de CO₂, con el contacto de la alarma en serie si la tenés).
 
 ## 6. Con un devkit WROOM y módulos de relés
 
@@ -296,8 +292,7 @@ etapa 2 con el devkit, más lo que va antes del electricista; cada paso de banco
   - sacar los jumpers JD-VCC;
   - los IN al GPIO de cada canal. **Con un solo módulo:** el de 8 en CH1-CH8 (IN1 a IN8 a GPIO16, 17, 18, 19, 21, 22, 23
     y 25) y el de 4 solo, en CH1-CH4 (IN1 a IN4 a GPIO16, 17, 18 y 19). **Con 8 + 4:** el de 4 a CH1-CH4 (las lámparas,
-    GPIO16 a 19) y el de 8 a CH5-CH12 (IN1 a IN8 a GPIO21, 22, 23, 25, 13, 33, 4 y 27), así que la válvula de CO₂ (CH7)
-    queda en el IN3 del de 8 y CH8 (COM-NC) en su IN4. Si empezás con un solo módulo de 8 y después sumás el de 4, los
+    GPIO16 a 19) y el de 8 a CH5-CH12 (IN1 a IN8 a GPIO21, 22, 23, 25, 13, 33, 4 y 27). Si empezás con un solo módulo de 8 y después sumás el de 4, los
     cables del de 8 se corren a CH5-CH12;
   - VCC a 3V3 y JD-VCC a 5 V;
   - el capacitor de 1000 µF entre VIN y GND, respetando la polaridad.
@@ -336,7 +331,7 @@ etapa 2 con el devkit, más lo que va antes del electricista; cada paso de banco
    nodo, `http://<IP>/`: destildá **Escalonar lámparas** y prendé **Lámparas**. Las **Salida 5, 6, 9, 10, 11 y 12**, desde
    Estado → Salidas del master con **ON** (desde la web del nodo, el master apaga en segundos las que tienen Función:
    quedan prendidas sin dueño; un compresor puede tardar hasta 5 min, su mínimo apagado); las que no aparecen ahí,
-   desde la web del nodo. **Salida 8** apagada (CH8 es NC: con la salida apagada, su bobina está energizada; si el
+   desde la web del nodo. Las salidas en NC, apagadas (con la salida apagada, su bobina está energizada; si el
    master la prende, **OFF** en Estado). Por último prendé **Valvula CO2** en la web del nodo, que se apaga sola a los
    30 s. Dentro de esos 30 s, medí entre VIN y GND del devkit. Con la fuente en 5,1-5,2 V tiene que dar 4,8 V o más
    (criterio de esta guía): menos dice que un cable o un borne no da. El regulador pide ~4,3 V

@@ -49,18 +49,16 @@ None has been tested with Canopilot, and not all of them are sold in Argentina: 
 
 ## How to wire it
 
-Without an alarm, CH7 goes straight to the valve. With one, its contact goes **between CH7 and the valve**
+Without an alarm, the output goes straight to the valve. With one, its contact goes **between the output and the valve**
 ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md), [HARDWARE §4](../docs/HARDWARE.en.md#4-buzzer-and-independent-alarm)).
-CH7 is the valve's default output; on the Relay-6CH, **CH6** (it has no CH7). If you put it on another output, where
-this guide says CH7, read that one:
 
 ```
-alimentación de la válvula ──► CH7 COM ──► CH7 NA ──► contacto de la alarma ──► válvula ──► vuelta
+alimentación de la válvula ──► COM ──► NA ──► contacto de la alarma ──► válvula ──► vuelta
 ```
 
 This way the valve gets power only if both things are true: Canopilot sends ON **and** the alarm is powered and not tripped.
 
-![The valve in series with CH7 and with the alarm contact](img/alarma-serie.en.svg)
+![The valve in series with a Power node output and with the alarm contact](img/alarma-serie.en.svg)
 
 **Which pair of terminals to use.** On a fail-safe relay, the contact that is closed with the alarm quiet is the one the relay closes **when energized**. Measure it; do not work it out from the drawing:
 

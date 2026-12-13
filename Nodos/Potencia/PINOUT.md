@@ -2,7 +2,7 @@
 
 # POTENCIA — pinout y conexiones
 
-El grupo **Lámparas** son cuatro en WROOM (CH1–CH4) y dos en las Waveshare (CH1 y CH2; CH3 y CH4 se suman en la configuración). Para otra función, desmarcá **Salida N en Lámparas** antes de usar el canal individual; CO₂ lo retira automáticamente del grupo. Los demás roles del dibujo son ejemplos configurables. En S3, CH1–CH8 son bits 0–7 del PCA9554: NA de fábrica salvo CH8 NC. Al arrancar se restaura el contacto antes de habilitar los pines y se precarga OFF lógico; **Lámparas** queda apagada hasta que el master la pide, y entonces vuelve escalonada. El firmware no sostiene el pin durante reset; sin alimentación del relé, las cargas NC quedan conectadas. Ver [README](README.md#salidas-configurables).
+El grupo **Lámparas** son cuatro en WROOM (CH1–CH4) y dos en las Waveshare (CH1 y CH2; CH3 y CH4 se suman en la configuración). Para otra función, desmarcá **Salida N en Lámparas** antes de usar el canal individual; CO₂ lo retira automáticamente del grupo. Los demás roles del dibujo son ejemplos configurables. En S3, CH1–CH8 son bits 0–7 del PCA9554. Al arrancar se restaura el contacto antes de habilitar los pines y se precarga OFF lógico; **Lámparas** queda apagada hasta que el master la pide, y entonces vuelve escalonada. El firmware no sostiene el pin durante reset; sin alimentación del relé, las cargas NC quedan conectadas. Ver [README](README.md#salidas-configurables).
 
 
 Placa: devkit ESP32 WROOM-32 de 38 o 30 pines; el dibujo es el de 30 (tipo DOIT DevKit V1). **El orden de los pines cambia entre clones:
@@ -11,7 +11,7 @@ guiate por la serigrafía de tu placa, no por el dibujo.**
 ```
                       antena
                 ┌──────────────────┐
-             EN ┤                  ├── D23  → CH7 (válvula CO₂ de fábrica)
+             EN ┤                  ├── D23  → CH7
         VP (36) ┤                  ├── D22  → CH6
         VN (39) ┤                  ├── TX0
             D34 ┤                  ├── RX0
@@ -54,18 +54,18 @@ sola: no hace falta pelarlos. Usar sólo los hilos que hacen falta: para llevar 
 
 ## Módulo de 8 relés (disparo en bajo)
 
-El canal (CH) fija el GPIO; lo que cambia es en qué módulo y en qué IN lo conectás. **Con los dos módulos (8 + 4):** el de 4 lleva las lámparas (CH1–CH4) y el de 8, CH5–CH12; así la válvula de CO₂ (CH7) queda en el IN3 del de 8 y CH8 (COM–NC) en su IN4. **Con un solo módulo:** el de 8 va en CH1–CH8 y el de 4 solo, en CH1–CH4. Si empezás con uno de 8 y después sumás el de 4, los cables del de 8 se corren a CH5–CH12.
+El canal (CH) fija el GPIO; lo que cambia es en qué módulo y en qué IN lo conectás. **Con los dos módulos (8 + 4):** el de 4 lleva las lámparas (CH1–CH4) y el de 8, CH5–CH12. **Con un solo módulo:** el de 8 va en CH1–CH8 y el de 4 solo, en CH1–CH4. Si empezás con uno de 8 y después sumás el de 4, los cables del de 8 se corren a CH5–CH12.
 
 | Módulo de 8 | Con el de 4 (CH5–CH12) | Solo (CH1–CH8) |
 |---|---|---|
 | IN1 | GPIO21 (CH5) | GPIO16 (CH1) |
 | IN2 | GPIO22 (CH6) | GPIO17 (CH2) |
-| IN3 | GPIO23 (CH7, válvula de CO₂) | GPIO18 (CH3) |
-| IN4 | GPIO25 (CH8, NC) | GPIO19 (CH4) |
+| IN3 | GPIO23 (CH7) | GPIO18 (CH3) |
+| IN4 | GPIO25 (CH8) | GPIO19 (CH4) |
 | IN5 | GPIO13 (CH9) | GPIO21 (CH5) |
 | IN6 | GPIO33 (CH10) | GPIO22 (CH6) |
-| IN7 | GPIO4 (CH11) | GPIO23 (CH7, válvula de CO₂) |
-| IN8 | GPIO27 (CH12) | GPIO25 (CH8, NC) |
+| IN7 | GPIO4 (CH11) | GPIO23 (CH7) |
+| IN8 | GPIO27 (CH12) | GPIO25 (CH8) |
 
 | Módulo | ESP32 / fuente |
 |---|---|
@@ -77,12 +77,12 @@ El canal (CH) fija el GPIO; lo que cambia es en qué módulo y en qué IN lo con
 Sin el jumper, el alto de 3,3 V suelta el relé de verdad. Si el módulo dispara en alto (PUESTA-EN-MARCHA 1.0b),
 `reles_invertidos: "false"` en la receta.
 
-Bornes de carga (220 V, con las térmicas bajas): el mapa canal–GPIO es fijo; la Función de la carga es configurable. **Salida N NC** debe coincidir con COM–NA (destildado) o COM–NC (tildado). De fábrica sólo CH8 es NC. **Puerto de la válvula CO2** viene CH7 y permite cualquier canal; si tenés la alarma independiente de CO₂ (recomendada), su contacto va en serie con la válvula, cualquiera sea su puerto; sin alarma, el puerto va directo a la válvula.
+Bornes de carga (220 V, con las térmicas bajas): el mapa canal–GPIO es fijo; la Función de la carga es configurable. **Salida N NC** debe coincidir con COM–NA (destildado) o COM–NC (tildado). Qué hace cada CH y si va en NA o NC se elige en el master al agregar el equipo. Si tenés la alarma independiente de CO₂ (recomendada), su contacto va en serie con la válvula, en su puerto; sin alarma, el puerto va directo a la válvula.
 
 ## Módulo de 4 relés (disparo en bajo)
 
 Mismo tipo y mismo cableado que el de 8, y siempre en CH1–CH4 (las lámparas): IN1 a GPIO16, IN2 a GPIO17, IN3 a GPIO18, IN4 a GPIO19, VCC a 3V3, JD-VCC a
-los +5 V de la fuente con el jumper sacado. Va solo o junto al de 8 (que entonces se corre a CH5–CH12). Bornes de fábrica: CH1–CH4 COM–NA; cada contacto se puede cambiar junto con su ajuste Salida N NC. Con los 12 relés prendidos las bobinas suman ~1 A: la fuente tiene que darlos con
+los +5 V de la fuente con el jumper sacado. Va solo o junto al de 8 (que entonces se corre a CH5–CH12). Bornes: CH1–CH4 COM–NA. Con los 12 relés prendidos las bobinas suman ~1 A: la fuente tiene que darlos con
 margen.
 
 ## Dim por PWM (2N2222)

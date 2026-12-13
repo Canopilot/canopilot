@@ -18,7 +18,7 @@ The hardware of the test room where Canopilot is tested: which board each node u
 - **Irrigation, the same:** the same firmware on the ESP32-S3-ETH-8DI-8RO (`riego-s3.yaml`) and on the ESP32-S3-Relay-6CH
   (`riego-s3-6ch.yaml`, up to five zones).
 - **A central 5 V supply for all nodes** (§3); with runs longer than 10 m, 12 V and a buck at each node.
-- **No node has a relay except the Power node and irrigation.** The CO₂ valve goes to a relay on the Power node (CH7 from the factory); the CO₂ sensor goes on the Climate node.
+- **No node has a relay except the Power node and irrigation.** The CO₂ valve goes to a relay on the Power node; the CO₂ sensor goes on the Climate node.
 
 ## 2. Nodes
 
@@ -43,7 +43,7 @@ What each channel carries, with which contact and what it does without 5 V:
 Power node › What each output does. Which cable goes to which pin:
 Power node PINOUT. What the design decides:
 
-- **The CO₂ valve output (CH7 from the factory)** goes straight to the valve or, if you have the CO₂ alarm (recommended), in series with its contact (§4).
+- **The CO₂ valve output** goes straight to the valve or, if you have the CO₂ alarm (recommended), in series with its contact (§4).
 - **The dim** goes by PWM at 500 Hz, with a 2N2222: its emitter joins the ESP32's GND with the drivers' `DIM−`. The dual MOSFET module "15A 400W" also works.
 
 With the devkit and two modules (8 + 4), the 4 carries the lamps (CH1-CH4) and the 8 carries CH5-CH12; with a single module, the 8 goes on CH1-CH8 and the 4 on CH1-CH4.
@@ -51,7 +51,7 @@ With the devkit and two modules (8 + 4), the 4 carries the lamps (CH1-CH4) and t
 Active-low trigger module: **without the JD-VCC jumper**, the module's VCC at 3.3 V and JD-VCC to the central 5 V. If it triggers high, `reles_invertidos: "false"`. Irrigation uses a 4- or 8-channel module of the same type, with the same wiring and `reles_invertidos: "true"`. If 220 V and low-voltage loads share the module, one channel is left unwired between them. With the floats installed and the solution tank empty, the node does not allow irrigation.
 The Power recipe has **no** hot start: an OTA update or a reset releases the 12 relays for a few seconds, and the lamps stay off until the master asks for them.
 
-**CH8 on NC** (from the factory; the contact is changed in Equipos › «Configurar CH8»). It is for what should keep running, like ventilation: the coil is energized only to stop it (for example, with a shortcut, `ATAJOS.md`).
+What each CH does and whether it goes on NO or NC is chosen in the master when you add the device. An NC output is for what should keep running, like ventilation: the coil is energized only to stop it (for example, with a shortcut, `ATAJOS.md`).
 Without 5 V or during a restart, the load keeps running. With the ESP32 hung, the pin stays as it was until the watchdog restarts the board: if the load was stopped, it stays stopped until that restart. With the node started and no order from the master, it stays stopped, just like a NO output, until the master commands it (a Ventilador, for example, turns on as soon as the master talks).
 500 W at 220 V is ~2.3 A. A fan is a motor: the relay is chosen by what its datasheet says for motors (inductive load and inrush current), not by the 10 A on the housing ([Omron](https://www.ia.omron.com/support/faq/answer/36/faq02771/)).
 
@@ -89,7 +89,7 @@ resistance), using all 4 pairs: 4 wires to +5 V and 4 to GND. It is enough for e
 ## 4. Buzzer and independent alarm
 
 - **Evacuation buzzer.** Active 3-pin module with its own transistor; direct I/O to GPIO18 of the Climate node. It sounds at 5000 ppm and stays quiet below 4000. Test it with the fans running.
-- **Independent CO₂ alarm, recommended, armed by whoever installs it.** It is the only thing that cuts the valve if the software fails or the relay sticks, and it sounds on its own sensor if the valve sticks open. Without an alarm, the valve goes straight to its output (CH7 from the factory). With an alarm, it goes in series with the valve relay: between CH7 and the valve, the alarm contact. It closes only with the alarm powered and not tripped: without power or tripped, it opens and the valve gets no voltage, even if the master sends ON. It does not go through the software. Unverified on the bench; the wiring and the test before the gas cylinder are in `PUESTA-EN-MARCHA.md` §1.8.
+- **Independent CO₂ alarm, recommended, armed by whoever installs it.** It is the only thing that cuts the valve if the software fails or the relay sticks, and it sounds on its own sensor if the valve sticks open. Without an alarm, the valve goes straight to its output. With an alarm, it goes in series with the valve relay: between the output and the valve, the alarm contact. It closes only with the alarm powered and not tripped: without power or tripped, it opens and the valve gets no voltage, even if the master sends ON. It does not go through the software. Unverified on the bench; the wiring and the test before the gas cylinder are in `PUESTA-EN-MARCHA.md` §1.8.
 
 ## 5. Pitfalls that have already bitten or may bite
 

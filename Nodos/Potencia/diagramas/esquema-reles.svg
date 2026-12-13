@@ -52,19 +52,19 @@
 <path d="M298 664H432" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M298 696H432" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M648 164H688M648 196H688M648 228H688M648 260H688" fill="none" stroke="#83898F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="692" cy="164" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="168.5"><tspan class="k">Lámpara 1</tspan> (NA)</text>
-<circle cx="692" cy="196" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="200.5"><tspan class="k">Lámpara 2</tspan> (NA)</text>
-<circle cx="692" cy="228" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="232.5"><tspan class="k">Lámpara 3</tspan> (NA)</text>
-<circle cx="692" cy="260" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="264.5"><tspan class="k">Lámpara 4</tspan> (NA)</text>
+<circle cx="692" cy="164" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="168.5"><tspan class="k">Lámpara 1</tspan></text>
+<circle cx="692" cy="196" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="200.5"><tspan class="k">Lámpara 2</tspan></text>
+<circle cx="692" cy="228" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="232.5"><tspan class="k">Lámpara 3</tspan></text>
+<circle cx="692" cy="260" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="264.5"><tspan class="k">Lámpara 4</tspan></text>
 <path d="M648 472H688M648 504H688M648 536H688M648 568H688M648 600H688M648 632H688M648 664H688M648 696H688" fill="none" stroke="#83898F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="692" cy="472" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="476.5"><tspan class="k">Salida 5</tspan> (NA)</text>
-<circle cx="692" cy="504" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="508.5"><tspan class="k">Salida 6</tspan> (NA)</text>
-<circle cx="692" cy="536" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="540.5"><tspan class="k">Válvula CO₂</tspan> (NA)</text>
-<circle cx="692" cy="568" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="572.5"><tspan class="k">Salida 8</tspan> (NC)</text>
-<circle cx="692" cy="600" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="604.5"><tspan class="k">Salida 9</tspan> (NA)</text>
-<circle cx="692" cy="632" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="636.5"><tspan class="k">Salida 10</tspan> (NA)</text>
-<circle cx="692" cy="664" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="668.5"><tspan class="k">Salida 11</tspan> (NA)</text>
-<circle cx="692" cy="696" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="700.5"><tspan class="k">Salida 12</tspan> (NA)</text>
+<circle cx="692" cy="472" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="476.5"><tspan class="k">Salida 5</tspan></text>
+<circle cx="692" cy="504" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="508.5"><tspan class="k">Salida 6</tspan></text>
+<circle cx="692" cy="536" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="540.5"><tspan class="k">Salida 7</tspan></text>
+<circle cx="692" cy="568" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="572.5"><tspan class="k">Salida 8</tspan></text>
+<circle cx="692" cy="600" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="604.5"><tspan class="k">Salida 9</tspan></text>
+<circle cx="692" cy="632" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="636.5"><tspan class="k">Salida 10</tspan></text>
+<circle cx="692" cy="664" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="668.5"><tspan class="k">Salida 11</tspan></text>
+<circle cx="692" cy="696" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><text class="car" x="704" y="700.5"><tspan class="k">Salida 12</tspan></text>
 <circle cx="160" cy="164" r="3" fill="#c96500"/>
 <circle cx="160" cy="196" r="3" fill="#c8322b"/>
 <circle cx="160" cy="228" r="3" fill="#2a3340"/>
@@ -225,7 +225,7 @@
 <text class="ley" x="764" y="40.5">Carga</text>
 <path d="M24 832H816" stroke="#DDE2E6"/>
 <text class="nota" x="24" y="858">Disparo en bajo, con el jumper JD-VCC sacado: VCC a 3V3 y JD-VCC a +5 V. Así el alto de 3,3 V suelta el relé.</text>
-<text class="nota" x="24" y="883">Cada canal hace lo que le elijas en el master; acá, lo de fábrica. Contactos COM–NA, salvo CH8 en COM–NC.</text>
+<text class="nota" x="24" y="883">Qué hace cada CH y si va en NA o NC se elige en el master.</text>
 <text class="fte" x="24" y="909"><tspan font-weight="600">Fuentes:</tspan> PINOUT de Potencia y potencia.yaml. Los 220 V de las cargas no se dibujan.</text>
 
 </svg>

@@ -75,7 +75,7 @@ pasa a los contactos del contactor.
 ## Qué pedirle al electricista
 
 Sumalo a tu lista de cargas ([Qué pedirle al electricista §1](../guias/que-pedirle-al-electricista.md#1-antes-de-llamarlo)),
-con el contactor al final: «CH9 · Salida 9 · calefactor · NA · 220 V · 3000 W · con contactor». Y pedile:
+con el contactor al final: «Salida 9 · calefactor · NA · 220 V · 3000 W · con contactor». Y pedile:
 
 - el contactor en la caja, con bobina de 220 o 230 V y 50 Hz (o 50/60), y para la corriente de tu carga en su tipo:
   AC-1 un calefactor, AC-3 un motor (en uno modular, AC-7a y AC-7b);

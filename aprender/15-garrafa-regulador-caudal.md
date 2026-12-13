@@ -18,7 +18,7 @@ reemplaza a la alarma, que es recomendada: es lo único que corta la válvula si
 ## Teoría mínima
 
 **La cadena.** La garrafa, con su llave de mano. El regulador, que baja la presión de la garrafa a la de trabajo,
-con su caudalímetro. La electroválvula de la Potencia (CH7 de fábrica), solenoide normal cerrada de resorte ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)). La manguera a la
+con su caudalímetro. La electroválvula de la Potencia, solenoide normal cerrada de resorte ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)). La manguera a la
 sala.
 
 **Cómo se une.** El orden es garrafa › regulador › válvula › manguera hasta la sala, con un tramo corto de manguera
@@ -27,7 +27,7 @@ no: entre las dos va una espiga, un conector con rosca NPT del lado de la válvu
 La rosca NPT es cónica y sella con cinta de teflón en la rosca; mirá si la rosca de tu válvula es hembra o macho
 para comprar la espiga que enrosque. La manguera se calza en la púa y se asegura con una abrazadera. Al conectar, agua con jabón en cada unión.
 
-![Garrafa sujeta a la pared con su llave manual, regulador con reloj y caudalímetro, tramo corto de manguera, electroválvula normal cerrada conectada a la salida CH7 de la Potencia a través del contacto de la alarma, espiga con rosca NPT y púa, y manguera con abrazadera hacia la sala](img/15-garrafa.svg)
+![Garrafa sujeta a la pared con su llave manual, regulador con reloj y caudalímetro, tramo corto de manguera, electroválvula normal cerrada conectada a una salida de la Potencia a través del contacto de la alarma, espiga con rosca NPT y púa, y manguera con abrazadera hacia la sala](img/15-garrafa.svg)
 
 **Caudal** es cuántos litros de gas pasan por minuto con la válvula abierta. Lo fija cómo ajustaste el regulador: si
 lo tocás, cambia y hay que leerlo de nuevo.

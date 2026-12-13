@@ -141,7 +141,7 @@ counts is the CSV.
   - **While it lasts:**
     - the relays drop out: lamps, exhaust, dehumidifier, heating and humidifying, all off;
     - the CO₂ valve, closed;
-    - ventilation (CH8, in NC), running;
+    - ventilation (if on NC), running;
     - at 5 min, the no-signal alert.
   - **When it returns:**
     - the node starts;

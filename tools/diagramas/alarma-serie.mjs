@@ -1,4 +1,4 @@
-// La válvula de CO₂ en serie con CH7 de la Potencia y con el contacto de la alarma. Estilo B (esquema).
+// La válvula de CO₂ en serie con una salida de la Potencia y con el contacto de la alarma. Estilo B (esquema).
 // node tools/diagramas/alarma-serie.mjs
 import {
   C, RED, t, negrita, guardar, lienzo, pie, pieAlto, texto, nota, bloque, cable, punto, terminal, bobina, PIN,
@@ -19,7 +19,7 @@ guardar('alarma-serie', 'guias/img/alarma-serie', () => {
   const LW = 2.4;
 
   const P = bloque({
-    x: 170, y: 104, w: 220, h: 128, titulo: t('Potencia · CH7', 'Power node · CH7'), sub: t('(CH6 en la Relay-6CH)', '(CH6 on the Relay-6CH)'),
+    x: 170, y: 104, w: 220, h: 128, titulo: t('Potencia', 'Power node'), sub: t('(una salida)', '(one output)'),
     izq: [['COM', RED.carga, R]], der: [[t('NA', 'NO'), RED.carga, R]],
   });
   const A = { x: 450, y: 104, w: 220, h: 128 };
@@ -71,6 +71,6 @@ guardar('alarma-serie', 'guias/img/alarma-serie', () => {
   });
   return lienzo({
     ancho: W, alto: H, titulo: t('La alarma de CO₂, en serie con la válvula', 'The CO₂ alarm, in series with the valve'),
-    alt: t('La válvula en serie con CH7 y con el contacto de la alarma', 'The valve in series with CH7 and with the alarm contact'),
+    alt: t('La válvula en serie con una salida de la Potencia y con el contacto de la alarma', 'The valve in series with a Power node output and with the alarm contact'),
   }, s);
 });

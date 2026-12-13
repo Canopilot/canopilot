@@ -45,9 +45,10 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
 - **Avoid:** using it for a Power node that must not go down: the 8DI-8RO goes over a cable and its inputs are
   isolated.
 - **Replaced by:** the 8DI-8RO, or a WROOM devkit with relay modules.
-- **Also:** it has no inputs: the door and the dim go to its H1 expansion header, and the CO₂ valve goes on CH6 from the factory
+- **Also:** it has no inputs: the door and the dim go to its H1 expansion header
   ([Building the panel §5.2](armar-el-tablero.en.md#52-esp32-s3-relay-6ch)). It works for Irrigation too: pump and five
   zones ([Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md#waveshare-boards)).
+
 ### The master: a PC or an ESP32-S3
 
 - **What for:** it decides for the room: it gathers the readings, runs phases, controllers and rules, stores the data
@@ -149,22 +150,9 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
 
 ## Climate equipment
 
-They go on the Power node's free outputs: on the 8DI-8RO, CH3 to CH6 and CH8 (CH8 is NC); on the Relay-6CH, CH3 to
-CH5; with the WROOM devkit, CH5, CH6, CH8 and CH9 to CH12. CH3 and CH4 stay free if you do not add them to Lámparas.
-In Devices, assign each one its equipment and Function; several outputs with the same Function switch on together ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
+They go on the Power node's free outputs (CH1 to CH4 are for lamps). What each CH does and whether it is NO or NC is chosen in the master when you add the equipment. In Devices, assign each one its equipment and Function; several outputs with the same Function switch on together ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
 
-![The Power node outputs on the 8DI-8RO, the Relay-6CH and the WROOM devkit: lamps, CO₂ and free](img/salidas-por-placa.en.svg)
-
-**A sample layout.** The guides say «a free output» and come back to this table. Output N on the web is CHN.
-
-| Equipment | 8DI-8RO | Relay-6CH | WROOM devkit |
-|---|---|---|---|
-| Heater | CH3 | CH3 | CH9 |
-| Humidifier | CH4 | CH4 | CH10 |
-| Exhaust fan | CH5 | CH5 | CH5 |
-| Dehumidifier | CH6 | — | CH6 |
-
-The Relay-6CH leaves three free outputs (CH6 is the CO₂ valve from the factory): of these four pieces of equipment, pick three.
+![The Power node relays on the 8DI-8RO, the Relay-6CH and the WROOM devkit with a 4-relay and an 8-relay module: on all three, the lamps go on CH1 to CH4](img/salidas-por-placa.en.svg)
 
 A humidifier or a small fan can also go on a WiFi plug, without using an output
 ([WiFi plugs: Shelly and Tasmota](enchufes-wifi.en.md)).
@@ -366,7 +354,7 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 
 ### CO₂ solenoid valve
 
-- **What for:** it lets the gas through, on output CH7 of the Power node (CH6 on the Relay-6CH), the default, or on another free one you pick in Devices.
+- **What for:** it lets the gas through, on a free output of the Power node that you pick in Devices.
 - **What to look for:** **normally closed, spring-return solenoid, NPT thread, not BSP,** at 220 V or 12 V direct
   current (DC): the voltage is on its label ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)). Check on
   the bench that without power it stays **closed**.
@@ -399,7 +387,7 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
   ([The CO₂ alarm](alarma-co2.en.md)).
 - **What to look for:** a fail-safe contact and the rest of
   [The CO₂ alarm › What it must meet](alarma-co2.en.md#what-it-must-meet).
-- **Replaced by:** nothing. It is recommended: without it, its output (CH7 from the factory) feeds the valve directly and, if the relay welds shut,
+- **Replaced by:** nothing. It is recommended: without it, its output feeds the valve directly and, if the relay welds shut,
   the gas stays open until you close the cylinder's hand valve.
 
 ### Irrigation pump

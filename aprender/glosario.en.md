@@ -28,8 +28,8 @@ The technical words in the lessons and the guides, one line each. The link goes 
 - **DIM:** the wire that lowers the lamps' intensity. → [HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)
 - **Voltage divider:** two resistors in series that leave part of the voltage in the middle. → [02](02-tension-corriente-gnd.en.md)
 - **Dupont:** a wire with connectors on the ends, for joining pins without soldering. They are sold ready-made. → [Tools](../guias/herramientas.en.md)
-- **Solenoid valve:** a valve that a coil opens or closes. Canopilot's must close by themselves with no voltage. The CO₂ one
-  goes on CH7 by default (on the Relay-6CH, CH6); in irrigation, one per zone. → [15](15-garrafa-regulador-caudal.en.md)
+- **Solenoid valve:** a valve that a coil opens or closes. Canopilot's must close by themselves with no voltage. In irrigation,
+  one per zone. → [15](15-garrafa-regulador-caudal.en.md)
 - **ESP32:** the WiFi chip that is the brain of each node. → [03](03-5v-y-3v3.en.md)
 - **ESPHome:** the program used to build and flash the nodes' firmware. → [10](10-grabar-y-logs.en.md)
 - **Fail-safe:** if something gets cut or switched off, everything stays on the side that does no harm. → [06](06-gpio-pull-ups.en.md)

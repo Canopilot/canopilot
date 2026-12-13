@@ -604,7 +604,7 @@ la elección es la misma del sitio y las guías. Cambiarlo recarga la página.
 No es upgrade, y se dice una sola vez:
 - Con inyección de CO₂ y gente entrando a la sala, se recomienda una **alarma de CO₂ independiente**, con su
   propio sensor, que corte la válvula y avise: es lo único que corta si falla el software o se pega el relé. Sin
-  alarma, la válvula va directo a su salida (CH7 de fábrica); con alarma, va en serie con la válvula. Canopilot no la reemplaza: cómo se cablea, en
+  alarma, la válvula va directo a su salida; con alarma, va en serie con la válvula. Canopilot no la reemplaza: cómo se cablea, en
   [HARDWARE.md](HARDWARE.md) y [PUESTA-EN-MARCHA.md](PUESTA-EN-MARCHA.md) §1.8.
 - El tutorial base **no hace cablear 220 V** a quien nunca tocó un ESP32 (§5.7).
 - El corte por sobrecorriente lo hace la **térmica física**, nunca un ESP32.

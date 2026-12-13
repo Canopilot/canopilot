@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="820" height="474" viewBox="0 0 820 474" role="img" aria-labelledby="t" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#1C2126">
-<title id="t">La válvula en serie con CH7 y con el contacto de la alarma</title>
+<title id="t">La válvula en serie con una salida de la Potencia y con el contacto de la alarma</title>
 <style>
 .tit{font-size:20px;font-weight:700}
 .blq{font-size:15px;font-weight:600;text-anchor:middle}
@@ -25,8 +25,8 @@
 <g clip-path="url(#blq1)"><rect x="170" y="104" width="220" height="128" fill="#ECEFF2" fill-opacity=".5"/><rect x="170" y="104" width="220" height="54" fill="#ECEFF2"/></g>
 <path d="M170 158h220" stroke="#83898F" stroke-opacity=".25"/>
 <rect x="170" y="104" width="220" height="128" rx="14" fill="none" stroke="#83898F" stroke-opacity=".45" stroke-width="1.5"/>
-<text class="blq" x="280" y="129">Potencia · CH7</text>
-<text class="sub" x="280" y="147">(CH6 en la Relay-6CH)</text>
+<text class="blq" x="280" y="129">Potencia</text>
+<text class="sub" x="280" y="147">(una salida)</text>
 <clipPath id="blq2"><rect x="450" y="104" width="220" height="128" rx="14"/></clipPath>
 <g clip-path="url(#blq2)"><rect x="450" y="104" width="220" height="128" fill="#E3F2EC" fill-opacity=".5"/><rect x="450" y="104" width="220" height="54" fill="#E3F2EC"/></g>
 <path d="M450 158h220" stroke="#0B7A56" stroke-opacity=".25"/>

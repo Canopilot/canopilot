@@ -29,7 +29,7 @@ guardar('riego-esquema', 'Nodos/Riego/diagramas/esquema', () => {
   });
   const M = bloque({
     x: MX, y: TOP, w: MW, h: fila(6) + 62 - TOP, tono: 'modulo',
-    titulo: t('Módulo de 8 relés', '8-relay module'), sub: t('(CH8 libre, jumper JD-VCC sacado)', '(CH8 free, JD-VCC jumper removed)'),
+    titulo: t('Módulo de 8 relés', '8-relay module'), sub: t('(jumper JD-VCC sacado)', '(JD-VCC jumper removed)'),
     izq: gp.map((_, i) => [`IN${i + 1}`, RED.sig, fila(i)]),
     der: gp.map((_, i) => [`CH${i + 1}`, RED.carga, fila(i)]),
     abajo: [['VCC', RED.v3, 457, 46], ['GND', RED.gnd, 509, 46], ['JD-VCC', RED.v5, 571, 60], ['GND', RED.gnd, 631, 46]],

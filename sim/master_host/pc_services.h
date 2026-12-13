@@ -27,6 +27,8 @@
 #include <windows.h>
 #else
 #include <arpa/inet.h>
+#include <ifaddrs.h>
+#include <net/if.h>
 #include <netdb.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
@@ -172,7 +174,10 @@ inline std::string temp_dir() {
   const DWORD n = GetTempPathA(MAX_PATH, buf);
   std::string dir = n > 0 ? std::string(buf, n) : std::string(".\\");
 #else
-  std::string dir = "/tmp/";
+  const char *t = std::getenv("TMPDIR");  // si no está, /tmp
+  std::string dir = t != nullptr && *t != '\0' ? std::string(t) : std::string("/tmp");
+  if (dir.back() != '/')
+    dir += '/';
 #endif
   for (auto &c : dir)
     c = c == '\\' ? '/' : c;  // el config de curl toma "\" como escape
@@ -289,9 +294,24 @@ inline bool serve_sntp(const std::string &bind_ip, const std::function<bool(int6
 
 // ---- descubrimiento por mDNS -------------------------------------------------------------------------
 
-// IPv4 locales, para mandar la pregunta por cada interfaz (la PC puede tener varias).
+// IPv4 locales, para mandar la pregunta por cada interfaz (la PC puede tener varias). Fuera de Windows salen
+// de getifaddrs: el nombre del equipo resuelve a 127.0.1.1 en Debian y Raspberry Pi OS, y la pregunta saldría
+// sólo por loopback.
 inline std::vector<in_addr> local_ipv4() {
   std::vector<in_addr> out;
+#ifndef _WIN32
+  ifaddrs *list = nullptr;
+  if (getifaddrs(&list) != 0)
+    return out;
+  for (ifaddrs *i = list; i != nullptr; i = i->ifa_next) {
+    if (i->ifa_addr == nullptr || i->ifa_addr->sa_family != AF_INET)
+      continue;
+    if ((i->ifa_flags & IFF_UP) == 0 || (i->ifa_flags & IFF_LOOPBACK) != 0)
+      continue;
+    out.push_back(reinterpret_cast<sockaddr_in *>(i->ifa_addr)->sin_addr);
+  }
+  freeifaddrs(list);
+#else
   char name[256];
   if (gethostname(name, sizeof(name)) != 0)
     return out;
@@ -303,6 +323,7 @@ inline std::vector<in_addr> local_ipv4() {
   for (addrinfo *a = res; a != nullptr; a = a->ai_next)
     out.push_back(reinterpret_cast<sockaddr_in *>(a->ai_addr)->sin_addr);
   freeaddrinfo(res);
+#endif
   return out;
 }
 

@@ -6,6 +6,14 @@ Una sección por versión, de la más nueva a la más vieja. La versión es una 
 y web): vive en [`VERSION`](VERSION) y sigue [SemVer](https://semver.org/). Cómo se saca una versión:
 [docs/DESARROLLO.md](docs/DESARROLLO.md#versiones).
 
+## 0.11.1 — 2026-12-12
+
+- **Lámparas sin sensor de luz:** el grupo **Lámparas** de la Potencia se arma sin sensor de luz y sin DIM: ningún
+  equipo es requisito de otro. Con **Lámparas** en «Alimentación» (Más → Cultivo → Luces), el master las prende con el
+  horario y de noche las corta con el relé al terminar la rampa. Con DIM y un sensor de luz en la sala sigue como
+  antes: de noche quedan prendidas con el brillo en cero, y «Fuga de luz» las corta si el dim falla:
+  [Recorrido de luces](guias/recorrido-luces.md).
+
 ## 0.11.0 — 2026-12-12
 
 - **Actualizar los nodos desde el master:** un nodo grabado desde canopilot.com mira el sitio cada 12 h y, si hay una

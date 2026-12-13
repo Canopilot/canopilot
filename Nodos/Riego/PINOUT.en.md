@@ -104,6 +104,8 @@ The recipe does not use them: they are left for whatever you add.
 
 ## Materials
 
+With a Waveshare board the board, the relays and the supply change: [Waveshare boards](#waveshare-boards).
+
 - ESP32-WROOM-32 devkit, 38 or 30 pins.
 - 4- or 8-channel relay module, low trigger, with JD-VCC jumper: the same type as the one on the Power node.
 - Electrolytic capacitor, 1000 µF, 10 V or more, between VIN and GND.
@@ -119,6 +121,7 @@ The recipe does not use them: they are left for whatever you add.
 - **38-pin DevKitC:** the same firmware and the same recipe (`riego.yaml`); only the location of each pin on the board changes.
 - **ESP32-C3 SuperMini:** `riego-c3.yaml`, the same firmware with other pins. Pin order changes between
   manufacturers: follow the silkscreen. Left unused: 2, 8 and 9 (strapping) and 18 and 19 (USB).
+- **Waveshare ESP32-S3-ETH-8DI-8RO and ESP32-S3-Relay-6CH:** relays on board; [Waveshare boards](#waveshare-boards).
 
 | Function | DevKit (38 or 30) | C3 SuperMini |
 |---|---|---|
@@ -129,3 +132,25 @@ The recipe does not use them: they are left for whatever you add.
 
 On the C3, check on the bench that no relay clicks when plugged in or when rebooting: its pins are left floating
 until ESPHome starts.
+
+## Waveshare boards
+
+They come with relays (COM/NO/NC, 10 A) and a 7 to 36 V supply input on screw terminals: no relay module, no 1000 µF
+capacitor and no 5 V cable. Same firmware; the recipe changes.
+
+| | ESP32-S3-ETH-8DI-8RO (or POE-ETH) | ESP32-S3-Relay-6CH |
+|---|---|---|
+| Recipe | `riego-s3.yaml` | `riego-s3-6ch.yaml` |
+| Network | wired network (W5500), no WiFi | WiFi |
+| Irrigation pump | CH1 | CH1 |
+| Zones | 1 to 6 on CH2–CH7 | 1 to 5 on CH2–CH6 |
+| BAJO float switch | between **DI1** and its GND, no resistors | between **GPIO4** on header H1 and GND |
+| CORTE float switch | between **DI2** and its GND, no resistors | between **GPIO5** on header H1 and GND |
+
+- Pump and valves on COM and NO of their relay: without power they stay off.
+- 8DI-8RO: inputs are optocoupler-isolated. In water the float switch closes and the board reads wet; open or with
+  a cut cable it reads dry and locks the pump. Left free: CH8, DI3–DI8 and GPIO1, 2 and 21 on the 2x14 header.
+- Relay-6CH: for each float switch, the same parts as on the devkit (10 kΩ to 3V3, 100 nF to GND and 1 kΩ in series,
+  [Float switches](#nutrient-solution-tank-float-switches)). Do not use GPIO21 (buzzer) or GPIO38 (LED).
+- Before leaving it: with "Flotantes instalados" (Floats installed) ticked and the tank full, "Riego trabado por
+  tanque vacío" (Irrigation locked by empty tank) is off; unplugging the CORTE cable turns it on within a few seconds.

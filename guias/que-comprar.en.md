@@ -34,6 +34,7 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
   CAN) also works.
 - **Replaced by:** the [ESP32-S3-Relay-6CH](#power-node-board-over-wifi-waveshare-esp32-s3-relay-6ch) (6 relays, over
   WiFi), or a WROOM devkit with relay modules, up to 12 outputs ([Power README](../Nodos/Potencia/README.en.md)).
+- **Also:** it works for Irrigation too: pump and six zones ([Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md#waveshare-boards)).
 
 ### Power node board over WiFi: Waveshare ESP32-S3-Relay-6CH
 
@@ -45,7 +46,8 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
   isolated.
 - **Replaced by:** the 8DI-8RO, or a WROOM devkit with relay modules.
 - **Also:** it has no inputs: the door and the dim go to its H1 expansion header, and the CO₂ valve goes on CH6 from the factory
-  ([Building the panel §5.2](armar-el-tablero.en.md#52-esp32-s3-relay-6ch)).
+  ([Building the panel §5.2](armar-el-tablero.en.md#52-esp32-s3-relay-6ch)). It works for Irrigation too: pump and five
+  zones ([Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md#waveshare-boards)).
 ### The master: a PC or an ESP32-S3
 
 - **What for:** it decides for the room: it gathers the readings, runs phases, controllers and rules, stores the data

@@ -1,0 +1,51 @@
+# Riego en la Waveshare ESP32-S3-ETH-8DI-8RO (y sus variantes POE-ETH y -C, mismo pinout): el mismo firmware que
+# riego.yaml con los relés y entradas de la placa (PINOUT.md, «Placas Waveshare»). 8 relés por I2C (PCA9554 en 0x20),
+# red por cable (W5500), alimentación de 7 a 36 V por bornera.
+# Relés, todos en NA: bomba en CH1, zonas 1 a 6 en CH2 a CH7 (zonas/s3.yaml); CH8 libre. Cada relé se escribe con
+# resultado: sin confirmación por I2C no cambia el estado (un apagado se reintenta cada segundo).
+# Flotantes: BAJO en DI1 (GPIO4) y CORTE en DI2 (GPIO5), entre la entrada y su GND. Las entradas están aisladas por
+# optoacoplador y la placa lee 0 con el contacto cerrado: con agua = cerrado = 0, seco o cable cortado = 1 (traba).
+substitutions:
+  rele_bomba: {pca9554: reles, number: 0, inverted: false}
+  escritura_bomba: 'const uint16_t mask = 0x01; if (!id(reles).write_output_mask(mask, energized ? mask : 0)) return false; id(reles).pin_mode(0, esphome::gpio::FLAG_OUTPUT); return !id(reles).is_failed() && (id(reles).get_config_mask() & mask) == mask;'
+  zonas: zonas/s3.yaml
+  pin_sol_bajo: "4"   # DI1
+  pin_sol_corte: "5"  # DI2
+
+packages:
+  riego: !include riego.yaml
+
+esp32:
+  board: !remove
+  variant: esp32s3
+  flash_size: 16MB
+
+ethernet:
+  type: W5500
+  clk_pin: GPIO15
+  mosi_pin: GPIO13
+  miso_pin: GPIO14
+  cs_pin: GPIO16
+  interrupt_pin: GPIO12
+  # La placa no tiene reset del W5500 conectado al ESP32.
+
+i2c:
+  sda: GPIO42
+  scl: GPIO41
+
+external_components:
+  - source:
+      type: local
+      path: comun/components/pca9554_caliente
+    components: [pca9554]
+
+pca9554:
+  - id: reles
+    address: 0x20
+    pin_count: 8
+
+# Por cable de red: sin WiFi, sin su rescate y sin su señal.
+wifi: !remove
+captive_portal: !remove
+sensor:
+  - id: !remove wifi_senal

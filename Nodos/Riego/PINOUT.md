@@ -106,6 +106,8 @@ La receta no los usa: quedan para lo que agregues vos.
 
 ## Materiales
 
+Con una placa Waveshare cambian la placa, los relés y la fuente: [Placas Waveshare](#placas-waveshare).
+
 - Devkit ESP32-WROOM-32, de 38 o 30 pines.
 - Módulo de relés de 4 u 8 canales, disparo en bajo, con jumper JD-VCC: el mismo tipo que el de la Potencia.
 - Capacitor electrolítico de 1000 µF, de 10 V o más, entre VIN y GND.
@@ -124,6 +126,7 @@ La receta no los usa: quedan para lo que agregues vos.
 - **DevKitC de 38 pines:** el mismo firmware y la misma receta (`riego.yaml`); sólo cambia dónde está cada pin en la placa.
 - **ESP32-C3 SuperMini:** `riego-c3.yaml`, el mismo firmware con otros pines. El orden de los pines cambia entre
   fabricantes: guiate por la serigrafía. Quedan sin usar 2, 8 y 9 (strap) y 18 y 19 (USB).
+- **Waveshare ESP32-S3-ETH-8DI-8RO y ESP32-S3-Relay-6CH:** traen los relés; [Placas Waveshare](#placas-waveshare).
 
 | Función | DevKit (38 o 30) | C3 SuperMini |
 |---|---|---|
@@ -134,3 +137,25 @@ La receta no los usa: quedan para lo que agregues vos.
 
 En el C3, comprobar en banco que ningún relé haga clic al enchufar ni al reiniciar: sus pines quedan sueltos
 hasta que arranca ESPHome.
+
+## Placas Waveshare
+
+Traen relés (COM/NO/NC, 10 A) y fuente de 7 a 36 V por bornera: no llevan módulo de relés, capacitor de 1000 µF
+ni el cable de 5 V. El firmware es el mismo; cambia la receta.
+
+| | ESP32-S3-ETH-8DI-8RO (o POE-ETH) | ESP32-S3-Relay-6CH |
+|---|---|---|
+| Receta | `riego-s3.yaml` | `riego-s3-6ch.yaml` |
+| Red | cable de red (W5500), sin WiFi | WiFi |
+| Bomba | CH1 | CH1 |
+| Zonas | 1 a 6 en CH2–CH7 | 1 a 5 en CH2–CH6 |
+| Flotante BAJO | entre **DI1** y su GND, sin resistencias | entre **GPIO4** del conector H1 y GND |
+| Flotante CORTE | entre **DI2** y su GND, sin resistencias | entre **GPIO5** del conector H1 y GND |
+
+- Bomba y válvulas, en COM y NO de su relé: sin tensión quedan apagadas.
+- 8DI-8RO: las entradas están aisladas por optoacoplador. Con agua el flotante cierra y la placa lee mojado; abierto
+  o con el cable cortado lee seco y traba la bomba. Quedan libres CH8, DI3–DI8 y GPIO1, 2 y 21 del conector 2x14.
+- Relay-6CH: por cada flotante, las mismas piezas que en el devkit (10 kΩ a 3V3, 100 nF a GND y 1 kΩ en serie,
+  [Flotantes](#flotantes-del-tanque-de-solución)). No usar GPIO21 (buzzer) ni GPIO38 (LED).
+- Antes de dejarla: con "Flotantes instalados" tildado y el tanque lleno, "Riego trabado por tanque vacío" está
+  apagado; al desenchufar el cable de CORTE se prende a los pocos segundos.

@@ -3,6 +3,7 @@ set -euo pipefail
 out="$1"
 
 # Las protecciones son number del nodo (id(x).state): la lambda se extrae sin substituciones y el test fija cada valor.
+# La escritura del relé es de la placa: el test la reemplaza por rele_escribir, que puede no confirmar.
 extract_valve() {
   local recipe="$1" mark="$2" file="$3" pump="${4:-false}" zone="${5:-}"
   awk -v mark="$mark" '
@@ -11,7 +12,9 @@ extract_valve() {
     active {
       if ($0 !~ /^[ ]*$/) { match($0,/[^ ]/); if (RSTART-1<indent) exit; print substr($0,indent+1); }
     }
-  ' "$recipe" | sed -e "s/\${bomba_sin_valvulas}/$pump/g" -e "s/\${n}/$zone/g" > "$out/$file"
+  ' "$recipe" | sed -e "s|\${escritura_bomba}|return rele_escribir(id(bomba_rele), energized);|g" \
+    -e "s|\${escritura}|return rele_escribir(id(zona\${n}_rele), energized);|g" \
+    -e "s/\${bomba_sin_valvulas}/$pump/g" -e "s/\${n}/$zone/g" > "$out/$file"
   test -s "$out/$file"
 }
 
@@ -19,9 +22,9 @@ for name in riego; do
   recipe="Nodos/Riego/riego.yaml"
   default_pump=$(awk '/^  bomba_sin_valvulas:/ { gsub(/"/,"",$2); print $2; exit; }' "$recipe")
   [[ "$default_pump" == false ]]
-  # Cada zona es zonas/zona.yaml incluido con vars n y pin; las que incluye la receta del WROOM, en orden.
+  # Cada zona es zonas/zona.yaml incluido con vars n y pin; las de la lista del WROOM, en orden.
   zona="Nodos/Riego/zonas/zona.yaml"
-  zones=$(grep -ho 'vars: {n: "[0-9]*"' "$recipe" Nodos/Riego/zonas/3-a-6.yaml | grep -o '[0-9]*' | tr '\n' ' ')
+  zones=$(grep -ho 'vars: {n: "[0-9]*"' Nodos/Riego/zonas/wroom.yaml | grep -o '[0-9]*' | tr '\n' ' ')
   [[ "$zones" == "1 2 3 4 5 6 " ]]
   for zone in $zones; do
     extract_valve "$zona" "// Tope local: apertura de zona." "$name-on$zone.inc" false "$zone"
@@ -31,6 +34,7 @@ for name in riego; do
   extract_valve "$recipe" '// Tope local: ráfaga y descanso de la bomba.' "$name-tick.inc"
   extract_valve "$recipe" '// Tope local: permiso de bomba.' "$name-pump.inc" "$default_pump"
   extract_valve "$recipe" '// Tope local: permiso de bomba.' "$name-pump-alone.inc" true
+  extract_valve "$recipe" '// Tope local: apagado de bomba.' "$name-pump-off.inc"
 done
 
 # OFF por no_data del controlador contra el mínimo prendido real de la salida.

@@ -1,0 +1,20 @@
+# Riego en la Waveshare ESP32-S3-Relay-6CH: el mismo firmware que riego.yaml con los relés de la placa (PINOUT.md,
+# «Placas Waveshare»). 6 relés por GPIO directo (COM/NA/NC) que disparan en alto, red por WiFi, alimentación de 7 a
+# 36 V por bornera.
+# Relés, todos en NA: bomba en CH1, zonas 1 a 5 en CH2 a CH6 (zonas/s3-6ch.yaml); no hay zona 6.
+# Flotantes: BAJO en GPIO4 y CORTE en GPIO5 del conector H1, contra GND, con pull-up interno y las mismas resistencias
+# y capacitor que en el WROOM. Con agua = cerrado = 0, seco o cable cortado = 1 (traba).
+# Para un riego que no dependa de la WiFi conviene la 8DI-8RO (riego-s3.yaml): cable de red y entradas aisladas.
+substitutions:
+  rele_bomba: {number: GPIO1, inverted: false}
+  zonas: zonas/s3-6ch.yaml
+  pin_sol_bajo: "4"   # H1; GPIO21 es el buzzer y GPIO38 el LED
+  pin_sol_corte: "5"  # H1
+
+packages:
+  riego: !include riego.yaml
+
+esp32:
+  board: !remove
+  variant: esp32s3
+  flash_size: 8MB

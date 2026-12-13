@@ -6,7 +6,7 @@ substitutions:
   pin_bomba: "4"
   pin_zona1: "5"
   pin_zona2: "6"
-  zonas_extra: zonas/ninguna.yaml
+  zonas: zonas/c3.yaml
   pin_sol_bajo: "10"
   pin_sol_corte: "20"
 

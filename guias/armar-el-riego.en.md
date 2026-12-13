@@ -2,10 +2,11 @@
 
 # Assembling the Irrigation node
 
-The irrigation node drives, with a 4- or 8-channel relay module:
+The irrigation node drives, with a 4- or 8-channel relay module (or a Waveshare board that already has them:
+[PINOUT › Waveshare boards](../Nodos/Riego/PINOUT.en.md#waveshare-boards)):
 
 - the irrigation pump;
-- up to six zones, one valve per zone (on an ESP32-C3 SuperMini, up to two).
+- up to six zones, one valve per zone (on an ESP32-C3 SuperMini, up to two; on the Waveshare Relay-6CH, up to five).
 
 It also reads the two float switches of the solution tank: with the tank empty, irrigation locks out on its own at the node, without going through
 WiFi. **Everything is optional:** wire only what you use. The minimum is the pump, with `bomba_sin_valvulas: "true"` in the recipe (that is flashed with ESPHome: the browser binary has `"false"` and it does not change without recompiling); with a demand or gravity pump, zones only ([README](../Nodos/Riego/README.en.md#what-each-output-does)).

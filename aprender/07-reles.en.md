@@ -10,7 +10,7 @@ Read first: [00 · Safety](00-seguridad.en.md). This practice is done **without 
 - CH8 is on **NC** from the factory, meant for something like ventilation, and the rest on **NO**. Choosing one or the other means choosing what happens when the ESP32 loses power or restarts ([Power node › What each output does](../Nodos/Potencia/README.en.md#configurable-outputs)).
 - An output that drives a compressor (dehumidifier or air conditioner) does not start again right away: its minimums
   are in [What to buy › Dehumidifier](../guias/que-comprar.en.md#dehumidifier).
-- **Irrigation** uses a 4- or 8-relay module of the same type: pump and up to 6 zones ([HARDWARE §2](../docs/HARDWARE.en.md#2-nodes)).
+- **Irrigation** uses a 4- or 8-relay module of the same type (or a Waveshare board, with the relays on board): pump and up to 6 zones ([HARDWARE §2](../docs/HARDWARE.en.md#2-nodes)).
 
 ## Core theory
 

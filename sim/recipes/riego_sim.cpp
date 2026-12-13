@@ -11,7 +11,8 @@
 //  Z2  zona ON, OFF a los 10 s y ON a los 20 s: sigue abierta a los 40 s; OFF a los 60 s cierra entre 60 y 61 s.
 //  Z3  zona ON y OFF a los 45 s: cierra entre 45 y 46 s.
 //  W   P2 y Z1 cruzando la vuelta de millis(): mismos resultados.
-//  F   flotantes del tanque de solución (lambda de riego.yaml, extraída por run.sh): ver flotantes() abajo.
+//  F   flotantes del tanque de solución (lambda de riego.yaml, extraída por run.sh con los pines de cada placa):
+//      ver flotantes() abajo. Corre en cada receta de placa (riego_placas.inc).
 #include <cstdint>
 #include <cstdio>
 #include <functional>
@@ -31,20 +32,33 @@ struct Out {
   void turn_off() { on = false; }
 };
 Out bomba_rele, zona1_rele, zona2_rele;
-bool bomba_prendida = false, bomba_en_tope = false, bomba_arranque_pendiente = false;
+// Escritura del relé (${escritura} de la receta, la reemplaza run.sh): GPIO, siempre confirma.
+static bool rele_escribir(Out &r, bool energized) {
+  if (energized) r.turn_on(); else r.turn_off();
+  return true;
+}
+bool bomba_prendida = false, bomba_en_tope = false, bomba_arranque_pendiente = false, bomba_apagado_pendiente = false;
 uint32_t bomba_desde_ms = 0, bomba_tope_ms = 0;
 // Estado por zona, como los globals de riego.yaml (posición n - 1). El simulador maneja las zonas 1 y 2.
 bool zona_pedida[6] = {}, zona_abierta[6] = {};
 uint32_t zona_desde_ms[6] = {};
 bool zona_bloqueada[6] = {};
+bool zona_cierre_pendiente[6] = {};
 // Los ajustes son number de ESPHome: la lambda lee id(x).state. Tope de zona alto para no cortar en estos escenarios.
 struct Num { float state; };
 Num zona_max_s{604800.0f}, zona_min_abierta{30.0f}, bomba_max{600.0f}, bomba_descanso{1440.0f};
 Num bomba_demora{10.0f};
-// Flotantes del tanque de solución: seco = sin contacto = nivel 1 (pull-up); mojado = cerrado a GND = nivel 0.
-enum gpio_num_t { GPIO_NUM_27 = 27, GPIO_NUM_32 = 32 };
+// Flotantes del tanque de solución: seco = contacto abierto o cable cortado = nivel 1 (pull-up); mojado = cerrado a
+// GND = nivel 0. Los pines son los de la placa que se simula; leer otro pin es una falla.
+typedef int gpio_num_t;
 bool seco_bajo = false, seco_corte_sol = false;
-static int gpio_get_level(gpio_num_t p) { return (p == GPIO_NUM_27 ? seco_bajo : seco_corte_sol) ? 1 : 0; }
+static int pin_bajo = -1, pin_corte = -1, pin_ajeno = 0;
+static int gpio_get_level(gpio_num_t p) {
+  if (p == pin_bajo) return seco_bajo ? 1 : 0;
+  if (p == pin_corte) return seco_corte_sol ? 1 : 0;
+  pin_ajeno++;
+  return 0;
+}
 // Los escriben la lambda de los flotantes (lectura filtrada) y la de riego (traba).
 // «Flotantes instalados»: switch de configuración del nodo (lo tilda la web del master).
 struct { bool state = false; } flotantes_solucion;
@@ -95,9 +109,9 @@ static void zona2_off() {
 
 static void reset() {
   bomba_prendida = bomba_en_tope = bomba_rele.on = false;
-  bomba_arranque_pendiente = false;
+  bomba_arranque_pendiente = bomba_apagado_pendiente = false;
   bomba_desde_ms = bomba_tope_ms = 0;
-  for (int z = 0; z < 6; z++) zona_pedida[z] = zona_abierta[z] = zona_bloqueada[z] = false;
+  for (int z = 0; z < 6; z++) zona_pedida[z] = zona_abierta[z] = zona_bloqueada[z] = zona_cierre_pendiente[z] = false;
   zona1_rele.on = zona2_rele.on = false;
   zona_max_s.state = 604800; zona_min_abierta.state = 30;
   bomba_max.state = 600; bomba_descanso.state = 1440;
@@ -235,10 +249,11 @@ static void findings() {
   }
 }
 
-// Lambda de los flotantes, un tick (riego_flotantes.inc = cuerpo de la lambda de riego.yaml).
-static void flotantes_tick() {
-#include "riego_flotantes.inc"
-}
+// Lambda de los flotantes, un tick por placa (riego_flotantes_<receta>.inc = cuerpo de la lambda de riego.yaml con
+// los pines de esa receta). riego_placas.inc declara los GPIO_NUM_* y la tabla de placas.
+struct Placa { const char *receta; int bajo, corte; void (*tick)(); };
+#include "riego_placas.inc"
+static const Placa *placa = nullptr;
 
 // Flotantes del tanque de solución. Un segundo: tick de la lambda de riego y después la de los flotantes (orden de los intervalos).
 // Valores iniciales de los globals de riego.yaml (fail-safe: seco y trabado hasta la primera lectura). Pines: mojados.
@@ -251,10 +266,21 @@ static void flot_reset(bool activos = true) {
   sol_lecturas = sol_bajo_cand = sol_corte_cand = 0;
 }
 static void flot_ticks(int n) {
-  for (int i = 0; i < n; i++) { g_now += 1000; tick(); flotantes_tick(); }
+  for (int i = 0; i < n; i++) { g_now += 1000; tick(); placa->tick(); }
 }
-static void flotantes() {
+static void flotantes(const Placa &pl) {
+  placa = &pl; pin_bajo = pl.bajo; pin_corte = pl.corte; pin_ajeno = 0;
+  std::printf("-- flotantes en %s (BAJO GPIO%d, CORTE GPIO%d)\n", pl.receta, pl.bajo, pl.corte);
   int w0 = 0;
+  // F0 abierto o cable cortado en los dos (nivel 1 = seco): la bomba no arranca; si andaba, corta.
+  reset(); flot_reset(); seco_bajo = seco_corte_sol = true;
+  bool prendio0 = false;
+  for (int i = 0; i < 8; i++) { bomba_on(); flot_ticks(1); prendio0 |= bomba_rele.on; }
+  check(!prendio0 && sol_traba && !sol_incoherentes, "F0 los dos abiertos o cortados: la bomba no arranca", prendio0);
+  reset(); flot_reset(); flot_ticks(6); bomba_on(); flot_ticks(1);
+  check(bomba_rele.on, "F0 los dos cerrados (mojado = 0): la bomba anda", bomba_rele.on);
+  seco_bajo = seco_corte_sol = true; flot_ticks(8);
+  check(!bomba_rele.on && sol_traba, "F0 se cortan los dos cables andando: corta", bomba_rele.on);
   // F1 CORTE seco con flotantes: la bomba no arranca, no queda pendiente y avisa una sola vez.
   reset(); flot_reset(); seco_corte_sol = true; w0 = avisos_warn;
   bool prendio = false;
@@ -296,6 +322,7 @@ static void flotantes() {
   // F7 CORTE vuelve mojado: se destraba solo.
   seco_corte_sol = false; flot_ticks(6); bomba_on(); flot_ticks(1);
   check(!sol_traba && !sol_incoherentes && bomba_rele.on, "F7 CORTE vuelve mojado: se destraba sola", sol_traba);
+  check(pin_ajeno == 0, "la lambda lee sólo los pines de la placa", pin_ajeno);
 }
 
 int main() {
@@ -360,6 +387,6 @@ int main() {
   p2(0xFFFFFFFFu - 100000u, "W");
   z1(0xFFFFFFFFu - 15000u, "W");
   findings();
-  flotantes();
+  for (const Placa &pl : placas) flotantes(pl);
   return fails ? 1 : 0;
 }

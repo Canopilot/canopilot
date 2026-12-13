@@ -1,10 +1,20 @@
 # Una zona de riego: su relé, el switch que ve el master, su tope y su corte en una OTA.
-# La incluye riego.yaml una vez por zona con vars n (1-6) y pin (GPIO del relé). El estado vive en los arreglos
-# zona_pedida, zona_abierta, zona_desde_ms y zona_bloqueada de riego.yaml, en la posición n - 1.
+# La incluye la lista de zonas de la placa (zonas/<placa>.yaml) una vez por zona, con vars n (1-6), pin (el pin completo
+# del relé: GPIO o expansor) y, si el relé no es un GPIO, escritura. El estado vive en los arreglos zona_pedida,
+# zona_abierta, zona_desde_ms y zona_bloqueada de riego.yaml, en la posición n - 1.
+# escritura recibe energized (bobina) y devuelve si la escritura se confirmó: un GPIO no tiene confirmación; en un
+# PCA9554 es la escritura con resultado de las salidas de la potencia (cp-salida.yaml). Sin confirmación el estado no cambia: una
+# apertura queda cerrada y un cierre se reintenta cada segundo. La confirmación del bus no prueba el contacto.
+# Con la zona cerrada también se reintenta un cierre pendiente (zona_cierre_pendiente): al arrancar, porque un expansor
+# que arranca en caliente conserva los relés como estaban, y tras una apertura sin confirmar.
+defaults:
+  escritura: "id(zona${n}_rele).set_state(energized); return true;"
+
 output:
+  # Arranca apagado (lo escribe ESPHome antes de habilitar el pin).
   - platform: gpio
     id: zona${n}_rele
-    pin: {number: "GPIO${pin}", inverted: "${reles_invertidos}"}
+    pin: ${pin}
 
 switch:
   # Guarda el pedido y muestra el estado real del relé: un OFF antes de zona_min_abierta se cumple
@@ -21,9 +31,15 @@ switch:
           const int z = ${n} - 1;
           id(zona_pedida)[z] = true;
           if (!id(zona_abierta)[z] && !id(zona_bloqueada)[z] && std::isfinite(id(zona_max_s).state) && id(zona_max_s).state >= 1.0f) {
-            id(zona${n}_rele).turn_on();
-            id(zona_abierta)[z] = true;
-            id(zona_desde_ms)[z] = millis();
+            auto escribir = [](bool energized) -> bool { ${escritura} };
+            if (escribir(true)) {
+              id(zona_abierta)[z] = true;
+              id(zona_cierre_pendiente)[z] = false;
+              id(zona_desde_ms)[z] = millis();
+            } else {
+              id(zona_cierre_pendiente)[z] = true;
+              ESP_LOGW("riego", "zona ${n}: no se confirmó la apertura, sigue cerrada");
+            }
           }
     turn_off_action:
       - lambda: |-
@@ -34,8 +50,9 @@ switch:
           id(zona_bloqueada)[z] = false;
           const uint32_t min_ms = std::isfinite(id(zona_min_abierta).state) ? std::max<uint32_t>(30000u, (uint32_t) id(zona_min_abierta).state * 1000u) : 30000u;
           if (id(zona_abierta)[z] && millis() - id(zona_desde_ms)[z] >= min_ms) {
-            id(zona${n}_rele).turn_off();
-            id(zona_abierta)[z] = false;
+            // Sin confirmación sigue abierta: el corte de zona lo reintenta en el próximo tick.
+            auto escribir = [](bool energized) -> bool { ${escritura} };
+            if (escribir(false)) id(zona_abierta)[z] = false;
           }
 
 interval:
@@ -47,7 +64,13 @@ interval:
           // Un tope menor que el mínimo abierta se sube a ese mínimo:
           // por debajo de él la válvula puede quedar abierta. Restas sin signo: soportan la vuelta de millis().
           const int z = ${n} - 1;
-          if (!id(zona_abierta)[z]) return;
+          if (!id(zona_abierta)[z]) {
+            if (id(zona_cierre_pendiente)[z]) {
+              auto escribir = [](bool energized) -> bool { ${escritura} };
+              id(zona_cierre_pendiente)[z] = !escribir(false);
+            }
+            return;
+          }
           const uint32_t abierta_ms = millis() - id(zona_desde_ms)[z];
           const uint32_t min_abierta_ms = std::isfinite(id(zona_min_abierta).state) ? std::max<uint32_t>(30000u, (uint32_t) id(zona_min_abierta).state * 1000u) : 30000u;
           uint32_t zona_max_ms = std::isfinite(id(zona_max_s).state) && id(zona_max_s).state >= 1.0f ? (uint32_t) id(zona_max_s).state * 1000u : 0u;
@@ -55,10 +78,11 @@ interval:
             zona_max_ms = min_abierta_ms;
           const bool tope = abierta_ms >= zona_max_ms;
           // Tope: se corta y queda bloqueada hasta el próximo OFF. Sin pedido: se cierra al cumplir el mínimo.
+          // Un cierre sin confirmar deja la zona abierta y se reintenta en el próximo tick.
           if (tope || (!id(zona_pedida)[z] && abierta_ms >= min_abierta_ms)) {
             id(bomba).turn_off();
-            id(zona${n}_rele).turn_off();
-            id(zona_abierta)[z] = false;
+            auto escribir = [](bool energized) -> bool { ${escritura} };
+            if (escribir(false)) id(zona_abierta)[z] = false;
             if (tope) id(zona_bloqueada)[z] = true;
           }
 
@@ -67,7 +91,13 @@ script:
     then:
       # Corte de emergencia: no espera el mínimo normal de las válvulas. La bomba antes que la válvula.
       - switch.turn_off: bomba
-      - output.turn_off: zona${n}_rele
+      - lambda: |-
+          auto escribir = [](bool energized) -> bool { ${escritura} };
+          bool cerrada = false;
+          for (int i = 0; i < 3 && !cerrada; i++) cerrada = escribir(false);
+          id(zona_cierre_pendiente)[${n} - 1] = !cerrada;
+          if (cerrada) id(zona_abierta)[${n} - 1] = false;
+          else ESP_LOGE("ota", "zona ${n}: no se pudo confirmar el cierre");
 
 cp_node:
   outputs: [{id: "zona${n}", tipo: riego}]

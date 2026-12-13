@@ -1,8 +1,12 @@
 # Canopilot — nodo RIEGO: una bomba de riego y hasta 6 zonas con su válvula. Tensiones y modelos los elegís vos: el
 # nodo sólo cierra contactos de relé. El desagote no es parte del sistema: desagüe directo o tu propia bomba, aparte.
-# Chip: ESP32 WROOM.
+# Chip: ESP32 WROOM. Las otras placas incluyen esta receta y cambian sus relés y flotantes: riego-c3.yaml (ESP32-C3
+# SuperMini), riego-s3.yaml (Waveshare ESP32-S3-ETH-8DI-8RO) y riego-s3-6ch.yaml (Waveshare ESP32-S3-Relay-6CH).
 # Un relé por función, cada uno a su GPIO (el canal del módulo da igual): bomba 16, zonas 1 a 6 en 17, 18, 21, 22,
 # 23 y 13. Con un módulo de 4 relés entran bomba y tres zonas; con uno de 8, todo.
+# Relés de la placa: el de la bomba es rele_bomba (pin completo) y escritura_bomba; los de las zonas, la lista
+# zonas/<placa>.yaml. Una escritura que no se confirma (expansor por I2C) no cambia el estado: un apagado se reintenta
+# cada segundo y un prendido queda apagado.
 # Todo es opcional: cableá sólo lo que uses y asigná los roles en el master (Equipos). Una zona sin relé no hace
 # nada. Bomba de demanda, presostato o gravedad: sólo zonas. Bomba sin válvulas: bomba_sin_valvulas "true".
 # Tanque sin flotantes: «Flotantes instalados» destildado (de fábrica).
@@ -48,14 +52,17 @@ substitutions:
   pin_zona6: "13"
   pin_sol_bajo: "27"  # flotantes del tanque de solución
   pin_sol_corte: "32"
-  # Zonas 3 a 6. riego-c3.yaml no tiene pines para ellas y carga zonas/ninguna.yaml.
-  zonas_extra: zonas/3-a-6.yaml
+  # Relé de la bomba: el pin completo y su escritura, que recibe energized (bobina) y devuelve si se confirmó (un GPIO
+  # no tiene confirmación). riego-s3.yaml los cambia por el canal del expansor. ESPHome mezcla el mapping clave por
+  # clave: una clave que se agregue acá llega también al pin de las otras placas.
+  rele_bomba: {number: "GPIO${pin_bomba}", inverted: "${reles_invertidos}"}
+  escritura_bomba: "id(bomba_rele).set_state(energized); return true;"
+  # Relés de las zonas: la lista de la placa (zonas/zona.yaml, una vez por zona).
+  zonas: zonas/wroom.yaml
 
 packages:
   base: !include comun/packages/cp-node-base.yaml
-  zona1: !include {file: zonas/zona.yaml, vars: {n: "1", pin: "${pin_zona1}"}}
-  zona2: !include {file: zonas/zona.yaml, vars: {n: "2", pin: "${pin_zona2}"}}
-  zonas_extra: !include ${zonas_extra}
+  zonas: !include ${zonas}
 
 esphome:
   project:
@@ -76,11 +83,15 @@ esp32:
 script:
   - id: !extend cerrar_para_grabar
     then:
-      - switch.turn_off: bomba
+      - repeat:
+          count: 3
+          then:
+            - switch.turn_off: bomba
       # Corte de emergencia: no espera el mínimo normal de las válvulas. El relé de cada zona lo corta
       # zonas/zona.yaml, a continuación.
       - lambda: |-
-          for (int z = 0; z < 6; z++) id(zona_pedida)[z] = id(zona_abierta)[z] = false;
+          if (id(bomba_prendida) || id(bomba_apagado_pendiente)) ESP_LOGE("ota", "bomba: no se pudo confirmar el apagado");
+          for (int z = 0; z < 6; z++) id(zona_pedida)[z] = false;
 
 globals:
   - id: bomba_prendida       # estado real del relé
@@ -89,7 +100,10 @@ globals:
   - id: bomba_arranque_pendiente
     type: bool
     initial_value: "false"
-  - id: bomba_desde_ms        # encendida: ancla de ráfaga; apagada: marcha acumulada (ms)
+  - id: bomba_apagado_pendiente   # un apagado sin confirmar: el tick de la bomba lo reintenta
+    type: bool
+    initial_value: "false"
+  - id: bomba_desde_ms       # encendida: ancla de ráfaga; apagada: marcha acumulada (ms)
     type: uint32_t
     initial_value: "0"
   - id: bomba_en_tope        # llegó a bomba_max y está descansando
@@ -105,6 +119,9 @@ globals:
   - id: zona_abierta         # estado real del relé
     type: bool[6]
     initial_value: "{false, false, false, false, false, false}"
+  - id: zona_cierre_pendiente  # cierre sin confirmar con la zona cerrada; al arrancar, todas (zonas/zona.yaml)
+    type: bool[6]
+    initial_value: "{true, true, true, true, true, true}"
   - id: zona_desde_ms
     type: uint32_t[6]
     initial_value: "{0, 0, 0, 0, 0, 0}"
@@ -219,7 +236,7 @@ number:
 output:
   - platform: gpio
     id: bomba_rele
-    pin: {number: "GPIO${pin_bomba}", inverted: "${reles_invertidos}"}
+    pin: ${rele_bomba}
 
 switch:
   # Flotantes del tanque de solución instalados (ver FLOTANTES arriba): se tilda desde la web del master recién con los
@@ -271,15 +288,26 @@ switch:
               id(bomba_arranque_pendiente) = true;
               return;
             }
-            id(bomba_rele).turn_on();
-            id(bomba_prendida) = true;
             id(bomba_arranque_pendiente) = false;
+            // Sin confirmación de la escritura sigue apagada y el pedido no queda pendiente: falla hacia apagado.
+            auto escribir = [](bool energized) -> bool { ${escritura_bomba} };
+            if (!escribir(true)) {
+              ESP_LOGW("riego", "bomba: no se confirmó el encendido, sigue apagada");
+              return;
+            }
+            // Un prendido confirmado deja atrás un apagado pendiente.
+            id(bomba_apagado_pendiente) = false;
+            id(bomba_prendida) = true;
             id(bomba_desde_ms) = ahora - id(bomba_desde_ms);
           }
     turn_off_action:
       - lambda: |-
-          id(bomba_rele).turn_off();
+          // Tope local: apagado de bomba.
           id(bomba_arranque_pendiente) = false;
+          // Sin confirmación sigue prendida: el tick de la bomba reintenta el apagado cada segundo.
+          auto escribir = [](bool energized) -> bool { ${escritura_bomba} };
+          id(bomba_apagado_pendiente) = !escribir(false);
+          if (id(bomba_apagado_pendiente)) return;
           if (id(bomba_prendida)) {
             const uint32_t ahora = millis();
             id(bomba_desde_ms) = ahora - id(bomba_desde_ms);
@@ -299,7 +327,7 @@ interval:
           const uint32_t bomba_max_ms = std::isfinite(id(bomba_max).state) && id(bomba_max).state >= 1.0f ? (uint32_t) id(bomba_max).state * 1000u : 0u;
           // Descanso corrupto: conserva los 24 min de fábrica, sin convertir NaN/inf.
           const uint32_t descanso_ms = std::isfinite(id(bomba_descanso).state) ? (uint32_t) id(bomba_descanso).state * 1000u : 1440000u;
-          if (id(bomba_prendida) && ahora - id(bomba_desde_ms) >= bomba_max_ms) {
+          if (id(bomba_prendida) && !id(bomba_apagado_pendiente) && ahora - id(bomba_desde_ms) >= bomba_max_ms) {
             id(bomba).turn_off();
             id(bomba_en_tope) = true;
             id(bomba_tope_ms) = ahora;
@@ -309,8 +337,9 @@ interval:
             id(bomba_en_tope) = false;
             id(bomba_desde_ms) = 0;
           }
-          // Traba del tanque de solución: el WARN sale en la lambda de los flotantes, sólo al entrar.
-          if (id(bomba_prendida) && id(sol_traba)) {
+          // Traba del tanque de solución: el WARN sale en la lambda de los flotantes, sólo al entrar. Un apagado sin
+          // confirmar se reintenta acá.
+          if (id(bomba_apagado_pendiente) || (id(bomba_prendida) && id(sol_traba))) {
             id(bomba).turn_off();
           }
           if (id(bomba_arranque_pendiente)) id(bomba).turn_on();

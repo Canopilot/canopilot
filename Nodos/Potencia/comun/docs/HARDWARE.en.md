@@ -6,7 +6,7 @@ The hardware of the test room where Canopilot is tested: which board each node u
 
 ## 1. Hardware decisions
 
-- **Nodes on ESP32 WROOM-32 devkits** (`board: esp32dev`), except the Camera (ESP32-CAM) and the Waveshare boards for the Power node (below). The C3 SuperMini has its own recipe (`<nodo>-c3.yaml`), but it was discarded here: the antenna is a batch lottery (−62 dBm against −33 dBm for a PCB antenna in the same place). It is worth keeping a spare board.
+- **Nodes on ESP32 WROOM-32 devkits** (`board: esp32dev`), except the Camera (ESP32-CAM) and the Waveshare boards for the Power node and Irrigation (below). The C3 SuperMini has its own recipe (`<nodo>-c3.yaml`), but it was discarded here: the antenna is a batch lottery (−62 dBm against −33 dBm for a PCB antenna in the same place). It is worth keeping a spare board.
 - **The boards used (CP2102):** ESP32-D0WD-V3 rev v3.1, 4 MB flash
   (manufacturer 0xC4), ADC VRef factory-calibrated, blank eFuses (no encryption or secure boot, UART and JTAG download enabled) and factory AT firmware 2.4.0. **Auto-reset does not put them in download mode** (esptool:
   `Wrong boot mode detected (0x13)`, also with a slow reset): to flash over USB, **hold BOOT pressed** while
@@ -15,6 +15,8 @@ The hardware of the test room where Canopilot is tested: which board each node u
   No recipe uses GPIO12.
 - **Power node on WROOM + an 8-relay module and a 4-relay one (12 outputs)** (`Nodos/Potencia/potencia.yaml`). Same firmware on Waveshare boards
   with built-in relays: ESP32-S3-ETH-8DI-8RO (`potencia-s3.yaml`, with `pca9554_caliente`) and ESP32-S3-Relay-6CH (`potencia-s3-6ch.yaml`).
+- **Irrigation, the same:** the same firmware on the ESP32-S3-ETH-8DI-8RO (`riego-s3.yaml`) and on the ESP32-S3-Relay-6CH
+  (`riego-s3-6ch.yaml`, up to five zones).
 - **A central 5 V supply for all nodes** (§3); with runs longer than 10 m, 12 V and a buck at each node.
 - **No node has a relay except the Power node and irrigation.** The CO₂ valve goes to a relay on the Power node (CH7 from the factory); the CO₂ sensor goes on the Climate node.
 

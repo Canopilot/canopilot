@@ -6,7 +6,8 @@
 con el tanque vacío. Le alcanza con el master: no necesita la Potencia. Recorrido: [Regar](../../guias/recorrido-riego.md).
 
 **Qué necesitás:** un devkit ESP32-WROOM-32, un módulo de relés de 4 u 8 canales, un capacitor de 1000 µF, cable de
-5 V hasta la fuente central, una caja IP65, la bomba y una válvula por zona que cierre sola sin tensión. Lo de
+5 V hasta la fuente central (o, en lugar de esas cuatro, una placa Waveshare con los relés incluidos:
+[PINOUT › Placas Waveshare](PINOUT.md#placas-waveshare)), una caja IP65, la bomba y una válvula por zona que cierre sola sin tensión. Lo de
 220 V, si nunca lo cableaste, lo hace un electricista matriculado
 ([Qué pedirle al electricista](../../guias/que-pedirle-al-electricista.md)). La lista completa, en
 [PINOUT › Materiales](PINOUT.md#materiales);
@@ -23,6 +24,7 @@ los instales.
 
 - **Web del nodo:** [web.html](web.html), pinout interactivo, cableado, grabado y banco. Se abre sola, sin internet.
 - Receta: [`riego.yaml`](riego.yaml) (esta carpeta).
+- Placas Waveshare con los relés incluidos, el mismo firmware: ESP32-S3-ETH-8DI-8RO o POE-ETH-8DI-8RO en `riego-s3.yaml` (bomba y seis zonas, por cable de red) y ESP32-S3-Relay-6CH en `riego-s3-6ch.yaml` (bomba y cinco zonas, WiFi). Cableado: [PINOUT.md](PINOUT.md#placas-waveshare).
 - Compilar: las claves van en `recipes/secrets.yaml`: copiar `recipes/secrets.example.yaml` y completar WiFi, clave OTA y la IP del master. `Nodos/Riego/secrets.yaml` es un enlace que genera `tools/sincronizar_nodos.py`; no copiarlo a mano. Después, correr `esphome run riego.yaml` (ESPHome 2026.8.2). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
 - Cableado pin por pin: [PINOUT.md](PINOUT.md). Esquema: [diagramas/esquema.png](diagramas/esquema.png).
 - Banco y puesta en marcha: [`comun/docs/PUESTA-EN-MARCHA.md`](comun/docs/PUESTA-EN-MARCHA.md) §2 (riego) y §3 (avisos).
@@ -39,6 +41,8 @@ los instales.
 | Zona 4 | 22 | válvula esférica motorizada | COM–NO (recomendado) | suelta: la válvula cierra |
 | Zona 5 | 23 | válvula esférica motorizada | COM–NO (recomendado) | suelta: la válvula cierra |
 | Zona 6 | 13 | válvula esférica motorizada | COM–NO (recomendado) | suelta: la válvula cierra |
+
+Los GPIO son los del devkit; los de las otras placas, en [PINOUT › Otras placas](PINOUT.md#otras-placas).
 
 Al arrancar, ESPHome pone todas las salidas en apagado; antes de eso el pin flota y el módulo no dispara. Sin el 5 V
 de JD-VCC ninguna bobina puede cerrar.
@@ -110,11 +114,14 @@ Viven en el nodo, no en el master: siguen andando si el master o la WiFi se caen
   mínimo de las válvulas ("Corte de emergencia"). Las zonas no recuperan su estado tras un reinicio
   (`restore_mode: DISABLED`). `zona_bloqueada` y `bomba_en_tope` sí persisten (`restore_value: true`).
 - **Nodo sin 5 V o colgado al arrancar:** los relés sueltan; con las cargas en NA, todo apagado y las válvulas cerradas.
+- **Escritura de relé sin confirmar (8DI-8RO):** un apagado o un cierre sin confirmar se reintenta cada segundo; un
+  prendido o una apertura sin confirmar queda apagado. Al arrancar, cada zona se cierra hasta que se confirma: el
+  expansor puede conservar los relés del arranque anterior. El OTA hace tres intentos.
 
 ## Grabar
 
 **Desde el navegador, sin compilar:** en [canopilot.com](https://canopilot.com), tarjeta del Riego, **Grabar**,
-con Chrome o Edge en una compu y la placa sola por USB; al final te pide la WiFi. El nodo se anuncia `cp-riego-` y seis letras y números de su placa, y en Equipos aparece como **Riego 1** (el segundo, **Riego 2**); la receta propia se llama `cp-riego`, con nombre fijo, y lo conserva. Ese binario espera un módulo de relés de disparo en bajo, el común: si el tuyo dispara en alto (PUESTA-EN-MARCHA 1.0b), grabalo con ESPHome y `reles_invertidos: "false"`. Tampoco trae `bomba_sin_valvulas: "true"`: con la bomba sola también hay que grabar con ESPHome. Lo que sigue es para
+con Chrome o Edge en una compu y la placa sola por USB; al final te pide la WiFi (la 8DI-8RO no: va por cable de red). El nodo se anuncia `cp-riego-` y seis letras y números de su placa, y en Equipos aparece como **Riego 1** (el segundo, **Riego 2**); la receta propia se llama `cp-riego`, con nombre fijo, y lo conserva. En el devkit WROOM, ese binario espera un módulo de relés de disparo en bajo, el común: si el tuyo dispara en alto (PUESTA-EN-MARCHA 1.0b), grabalo con ESPHome y `reles_invertidos: "false"`. Tampoco trae `bomba_sin_valvulas: "true"`: con la bomba sola también hay que grabar con ESPHome. Lo que sigue es para
 cambiar la receta o grabar sin navegador.
 
 ```powershell

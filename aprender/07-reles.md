@@ -13,7 +13,7 @@ Antes, [00 · Seguridad](00-seguridad.md). Esta práctica va **sin 220 V**: nada
   ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
 - Una salida que maneja un compresor (deshumidificador o aire) no rearranca enseguida: sus mínimos están en
   [Qué comprar › Deshumidificador](../guias/que-comprar.md#deshumidificador).
-- **Riego** usa un módulo de 4 u 8 relés del mismo tipo: bomba y hasta 6 zonas
+- **Riego** usa un módulo de 4 u 8 relés del mismo tipo (o una Waveshare, con los relés en la placa): bomba y hasta 6 zonas
   ([HARDWARE §2](../docs/HARDWARE.md#2-nodos)).
 
 ## Teoría mínima

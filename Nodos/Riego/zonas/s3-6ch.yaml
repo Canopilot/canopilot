@@ -1,0 +1,9 @@
+# Zonas 1 a 5 de la Waveshare ESP32-S3-Relay-6CH (riego-s3-6ch.yaml): CH2 a CH6, relés por GPIO directo que disparan
+# en alto. CH1 es la bomba; no hay zona 6.
+packages:
+  zona1: !include {file: zona.yaml, vars: {n: "1", pin: {number: GPIO2, inverted: false}}}
+  zona2: !include {file: zona.yaml, vars: {n: "2", pin: {number: GPIO41, inverted: false}}}
+  zona3: !include {file: zona.yaml, vars: {n: "3", pin: {number: GPIO42, inverted: false}}}
+  # GPIO45 y GPIO46 son pines de arranque del ESP32-S3; así los cablea Waveshare.
+  zona4: !include {file: zona.yaml, vars: {n: "4", pin: {number: GPIO45, inverted: false, ignore_strapping_warning: true}}}
+  zona5: !include {file: zona.yaml, vars: {n: "5", pin: {number: GPIO46, inverted: false, ignore_strapping_warning: true}}}

@@ -1,0 +1,5 @@
+# Zonas 1 y 2 del ESP32-C3 SuperMini (riego-c3.yaml): no le quedan pines para más relés. Cada una en su GPIO
+# (pin_zona1 y pin_zona2 de la receta), con el módulo de relés aparte (reles_invertidos).
+packages:
+  zona1: !include {file: zona.yaml, vars: {n: "1", pin: {number: "GPIO${pin_zona1}", inverted: "${reles_invertidos}"}}}
+  zona2: !include {file: zona.yaml, vars: {n: "2", pin: {number: "GPIO${pin_zona2}", inverted: "${reles_invertidos}"}}}

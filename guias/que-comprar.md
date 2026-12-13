@@ -34,6 +34,7 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
   sirve.
 - **Se reemplaza con:** la [ESP32-S3-Relay-6CH](#placa-de-la-potencia-por-wifi-waveshare-esp32-s3-relay-6ch) (6 relés,
   por WiFi), o un devkit WROOM con módulos de relés, hasta 12 salidas ([README de Potencia](../Nodos/Potencia/README.md)).
+- **Además:** sirve también para el Riego: bomba y seis zonas ([PINOUT de Riego](../Nodos/Riego/PINOUT.md#placas-waveshare)).
 
 ### Placa de la Potencia por WiFi: Waveshare ESP32-S3-Relay-6CH
 
@@ -44,7 +45,8 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 - **Evitá:** usarla en una Potencia que no se puede caer: la 8DI-8RO va por cable y sus entradas están aisladas.
 - **Se reemplaza con:** la 8DI-8RO, o un devkit WROOM con módulos de relés.
 - **Además:** no trae entradas: la puerta y el dim van a su conector de expansión H1, y la válvula de CO₂ va en CH6 de fábrica
-  ([Armar el tablero §5.2](armar-el-tablero.md#52-esp32-s3-relay-6ch)).
+  ([Armar el tablero §5.2](armar-el-tablero.md#52-esp32-s3-relay-6ch)). Sirve también para el Riego: bomba y cinco
+  zonas ([PINOUT de Riego](../Nodos/Riego/PINOUT.md#placas-waveshare)).
 
 ### El master: una PC o un ESP32-S3
 

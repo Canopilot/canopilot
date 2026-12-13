@@ -1,0 +1,10 @@
+# Zonas 1 a 6 del ESP32 WROOM (riego.yaml): cada una en su GPIO (pin_zona1 a pin_zona6 de la receta), con el módulo
+# de relés aparte (reles_invertidos). Una zona sin relé cableado no hace nada: el master la riega sólo si le das el rol
+# de zona en Equipos.
+packages:
+  zona1: !include {file: zona.yaml, vars: {n: "1", pin: {number: "GPIO${pin_zona1}", inverted: "${reles_invertidos}"}}}
+  zona2: !include {file: zona.yaml, vars: {n: "2", pin: {number: "GPIO${pin_zona2}", inverted: "${reles_invertidos}"}}}
+  zona3: !include {file: zona.yaml, vars: {n: "3", pin: {number: "GPIO${pin_zona3}", inverted: "${reles_invertidos}"}}}
+  zona4: !include {file: zona.yaml, vars: {n: "4", pin: {number: "GPIO${pin_zona4}", inverted: "${reles_invertidos}"}}}
+  zona5: !include {file: zona.yaml, vars: {n: "5", pin: {number: "GPIO${pin_zona5}", inverted: "${reles_invertidos}"}}}
+  zona6: !include {file: zona.yaml, vars: {n: "6", pin: {number: "GPIO${pin_zona6}", inverted: "${reles_invertidos}"}}}

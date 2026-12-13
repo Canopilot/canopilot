@@ -32,6 +32,8 @@ x() {
         key=substr(line,RSTART+2,RLENGTH-3);
         if (key == "apagar" && !(key in subval)) subval[key] = "id(salida${n}_rele).turn_off(); return true;";
         if (key == "prender" && !(key in subval)) subval[key] = "id(salida${n}_rele).turn_on(); return true;";
+        if (key == "escritura" && !(key in subval)) subval[key] = "return rele_escribir(id(zona${n}_rele), energized);";
+        if (key == "escritura_bomba" && !(key in subval)) subval[key] = "return rele_escribir(id(bomba_rele), energized);";
         if (!(key in subval)) { print "substitution faltante: " key > "/dev/stderr"; bad=1; exit; }
         line=substr(line,1,RSTART-1) subval[key] substr(line,RSTART+RLENGTH);
       }
@@ -95,8 +97,30 @@ if [ -f Nodos/Riego/riego.yaml ]; then
     x Nodos/Riego/zonas/zona.yaml "// Tope local: cierre de zona." "$OUT/riego_zona${z}_off.inc" n=$z
     x Nodos/Riego/zonas/zona.yaml "// Tope local: corte de zona." "$OUT/riego_zona${z}_tick.inc" n=$z
   done
-  x Nodos/Riego/riego.yaml "id(bomba_rele).turn_off();" "$OUT/riego_bomba_off.inc"
-  x Nodos/Riego/riego.yaml "// Flotantes del tanque de solución (GPIO" "$OUT/riego_flotantes.inc" pin_sol_bajo=27 pin_sol_corte=32
+  x Nodos/Riego/riego.yaml "// Tope local: apagado de bomba." "$OUT/riego_bomba_off.inc"
+  # Flotantes por placa: la lambda de riego.yaml con los pines de cada receta (riego_sim.cpp corre el escenario F en cada una).
+  pines=() placas=()
+  for r in riego riego-c3 riego-s3 riego-s3-6ch; do
+    [ -f "Nodos/Riego/$r.yaml" ] || continue
+    bajo=$(awk '/^  pin_sol_bajo:/ { gsub(/"/, "", $2); print $2; exit }' "Nodos/Riego/$r.yaml")
+    corte=$(awk '/^  pin_sol_corte:/ { gsub(/"/, "", $2); print $2; exit }' "Nodos/Riego/$r.yaml")
+    if [ -z "$bajo" ] || [ -z "$corte" ]; then echo "riego: $r sin pin_sol_bajo/pin_sol_corte" >&2; exit 1; fi
+    x Nodos/Riego/riego.yaml "// Flotantes del tanque de solución (GPIO" "$OUT/riego_flotantes_$r.inc" pin_sol_bajo="$bajo" pin_sol_corte="$corte"
+    pines+=("$bajo" "$corte") placas+=("$r:$bajo:$corte")
+  done
+  {
+    printf '%s\n' "${pines[@]}" | sort -un | awk '{ print "constexpr gpio_num_t GPIO_NUM_" $1 " = " $1 ";" }'
+    for p in "${placas[@]}"; do
+      IFS=: read -r r bajo corte <<< "$p"
+      printf 'static void flotantes_%s() {\n#include "riego_flotantes_%s.inc"\n}\n' "${r//-/_}" "$r"
+    done
+    echo "static const Placa placas[] = {"
+    for p in "${placas[@]}"; do
+      IFS=: read -r r bajo corte <<< "$p"
+      printf '  {"%s", %s, %s, flotantes_%s},\n' "$r" "$bajo" "$corte" "${r//-/_}"
+    done
+    echo "};"
+  } > "$OUT/riego_placas.inc"
   restore Nodos/Riego/riego.yaml "$OUT/riego_restore.inc" bomba_en_tope zona_bloqueada
   # ESPHome: un template switch sin restore_mode DISABLED (ALWAYS_OFF por defecto) corre su turn_off_action al arrancar.
   awk '/^[^ #]/ { d = $1 }

@@ -12,14 +12,23 @@ Num zona_max_s{60.0f}, zona_min_abierta{30.0f}, bomba_max{600.0f}, bomba_descans
 bool zona_pedida[6] = {};
 bool zona_abierta[6] = {};
 bool zona_bloqueada[6] = {};
+bool zona_cierre_pendiente[6] = {};
 uint32_t zona_desde_ms[6] = {};
 std::vector<int> off_order;
 struct Relay {
   int index;
   bool on = false;
+  bool falla = false;  // la escritura no se confirma (bus I2C caído) y el relé queda como estaba
   void turn_on() { on = true; }
   void turn_off() { off_order.push_back(index); on = false; }
 };
+// La escritura de la placa (escritura y escritura_bomba): extract-recipes.sh la reemplaza por ésta.
+bool rele_escribir(Relay &r, bool energized) {
+  if (r.falla) return false;
+  if (energized) r.turn_on();
+  else r.turn_off();
+  return true;
+}
 Relay zona1_rele{1}, zona2_rele{2}, zona3_rele{3}, zona4_rele{4}, zona5_rele{5}, zona6_rele{6}, bomba_rele{0};
 Relay *zones[] = {&zona1_rele, &zona2_rele, &zona3_rele, &zona4_rele, &zona5_rele, &zona6_rele};
 bool bomba_prendida = false;
@@ -37,6 +46,7 @@ void default_cap(Action on) {
 uint32_t bomba_desde_ms = 0, bomba_tope_ms = 0;
 bool bomba_en_tope = false;
 bool bomba_arranque_pendiente = false;
+bool bomba_apagado_pendiente = false;
 // Traba del tanque de solución (flotante CORTE seco): la escribe la lambda de los flotantes.
 bool sol_traba = false;
 Num bomba_demora{0.0f}; // Casos existentes sin demora; los casos nuevos usan los 10 s de fábrica.
@@ -120,15 +130,13 @@ void mi_long_tick() {
   mi_tick();
   zona_max_s.state = 60.0f;
 }
-#undef ESP_LOGW
 [[maybe_unused]] void Pump::turn_on() {
   mi_pump_on();
 }
 void Pump::turn_off() {
-  bomba_rele.turn_off();
-  bomba_prendida = false;
-  bomba_arranque_pendiente = false;
+#include "riego-pump-off.inc"
 }
+#undef ESP_LOGW
 #undef id
 
 struct Recipe {
@@ -146,14 +154,15 @@ void reset() {
   zona_min_abierta.state = 30.0f;
   bomba_max.state = 600.0f;
   bomba_descanso.state = 1440.0f;
-  bomba_rele.on = bomba_prendida = false;
+  bomba_rele.on = bomba_rele.falla = bomba_prendida = false;
   for (unsigned i = 0; i < 6; ++i) {
-    zones[i]->on = zona_pedida[i] = zona_abierta[i] = zona_bloqueada[i] = false;
+    zones[i]->on = zones[i]->falla = zona_pedida[i] = zona_abierta[i] = zona_bloqueada[i] = false;
+    zona_cierre_pendiente[i] = false;
     zona_desde_ms[i] = 0;
   }
   bomba_en_tope = false;
   bomba_desde_ms = bomba_tope_ms = 0;
-  bomba_arranque_pendiente = false;
+  bomba_arranque_pendiente = bomba_apagado_pendiente = false;
   sol_traba = false;
   bomba_demora.state = 0.0f;
   off_order.clear();
@@ -316,6 +325,138 @@ TEST_CASE("control seguridad riego corta la bomba al entrar la traba del tanque 
   sol_traba = true;
   mi_tick();
   CHECK(!bomba_rele.on);
+}
+
+// Escritura sin confirmar (expansor por I2C): el estado real no cambia; un apagado se reintenta cada segundo y un
+// prendido queda apagado.
+TEST_CASE("control seguridad riego un cierre de zona sin confirmar se reintenta cada segundo") {
+  for (unsigned i = 0; i < mi_recipe.zone_count; ++i) {
+    reset();
+    mi_recipe.on[i]();
+    CHECK(zones[i]->on);
+    zones[i]->falla = true;
+    node_now = 30000u;  // cumplido el mínimo abierta
+    mi_recipe.off[i]();
+    CHECK(zona_abierta[i]);
+    CHECK(zones[i]->on);
+    node_now = 31000u;
+    mi_tick();
+    CHECK(zona_abierta[i]);
+    zones[i]->falla = false;
+    node_now = 32000u;
+    mi_tick();
+    CHECK(!zona_abierta[i]);
+    CHECK(!zones[i]->on);
+  }
+}
+
+// Un expansor que arranca en caliente conserva los relés: una zona energizada que el firmware da por cerrada se
+// cierra en cuanto el bus confirma, sin que nadie la pida.
+TEST_CASE("control seguridad riego al arrancar un relé de zona energizado se cierra al confirmar") {
+  for (unsigned i = 0; i < mi_recipe.zone_count; ++i) {
+    reset();
+    zones[i]->on = true;
+    zona_cierre_pendiente[i] = true;
+    zones[i]->falla = true;
+    node_now = 1000u;
+    mi_tick();
+    CHECK(zones[i]->on);
+    CHECK(zona_cierre_pendiente[i]);
+    zones[i]->falla = false;
+    node_now = 2000u;
+    mi_tick();
+    CHECK(!zones[i]->on);
+    CHECK(!zona_cierre_pendiente[i]);
+    CHECK(!zona_abierta[i]);
+  }
+}
+
+TEST_CASE("control seguridad riego una apertura de zona sin confirmar deja un cierre pendiente") {
+  for (unsigned i = 0; i < mi_recipe.zone_count; ++i) {
+    reset();
+    zones[i]->falla = true;
+    mi_recipe.on[i]();
+    CHECK(!zona_abierta[i]);
+    CHECK(zona_cierre_pendiente[i]);
+    zones[i]->falla = false;
+    node_now = 1000u;
+    mi_tick();
+    CHECK(!zona_cierre_pendiente[i]);
+    CHECK(!zones[i]->on);
+  }
+}
+
+TEST_CASE("control seguridad riego un tope de zona sin confirmar queda bloqueado y se reintenta") {
+  reset();
+  mi_on1();
+  zona1_rele.falla = true;
+  node_now = 60000u;  // tope de zona del fixture
+  mi_tick();
+  CHECK(zona_bloqueada[0]);
+  CHECK(zona_abierta[0]);
+  CHECK(zona1_rele.on);
+  zona1_rele.falla = false;
+  node_now = 61000u;
+  mi_tick();
+  CHECK(!zona_abierta[0]);
+  CHECK(!zona1_rele.on);
+  CHECK(zona_bloqueada[0]);
+  mi_on1();  // bloqueada hasta el próximo OFF
+  CHECK(!zona1_rele.on);
+}
+
+TEST_CASE("control seguridad riego un apagado de bomba sin confirmar se reintenta cada segundo") {
+  reset();
+  mi_pump_alone();
+  CHECK(bomba_prendida);
+  bomba_rele.falla = true;
+  node_now = 1000u;
+  bomba.turn_off();
+  CHECK(bomba_prendida);
+  CHECK(bomba_rele.on);
+  CHECK(bomba_apagado_pendiente);
+  node_now = 2000u;
+  mi_tick();
+  CHECK(bomba_prendida);
+  CHECK(bomba_apagado_pendiente);
+  bomba_rele.falla = false;
+  node_now = 3000u;
+  mi_tick();
+  CHECK(!bomba_prendida);
+  CHECK(!bomba_rele.on);
+  CHECK(!bomba_apagado_pendiente);
+}
+
+TEST_CASE("control seguridad riego un prendido sin confirmar queda apagado y no queda pendiente") {
+  reset();
+  zona1_rele.falla = true;
+  mi_on1();
+  CHECK(!zona_abierta[0]);
+  CHECK(!zona1_rele.on);
+  bomba_rele.falla = true;
+  mi_pump_alone();
+  CHECK(!bomba_prendida);
+  CHECK(!bomba_rele.on);
+  CHECK(!bomba_arranque_pendiente);
+  node_now = 1000u;
+  mi_tick();
+  CHECK(!zona_abierta[0]);
+  CHECK(!bomba_prendida);
+}
+
+TEST_CASE("control seguridad riego un prendido confirmado deja atrás un apagado pendiente") {
+  reset();
+  bomba_rele.falla = true;
+  bomba.turn_off();  // con la bomba apagada: el apagado sin confirmar queda pendiente igual
+  CHECK(bomba_apagado_pendiente);
+  bomba_rele.falla = false;
+  mi_pump_alone();
+  CHECK(bomba_prendida);
+  CHECK(!bomba_apagado_pendiente);
+  node_now = 1000u;
+  mi_tick();
+  CHECK(bomba_prendida);
+  CHECK(bomba_rele.on);
 }
 
 TEST_CASE("control seguridad riego tope local de valvula riego (6 zonas)") {

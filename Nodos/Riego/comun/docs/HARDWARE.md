@@ -9,7 +9,7 @@ manda la receta. Precios y links de compra no van acá: cambian.
 ## 1. Decisiones de hardware
 
 - **Los nodos, en devkit ESP32 WROOM-32** (`board: esp32dev`), salvo la Cámara (ESP32-CAM) y las placas Waveshare de la
-  Potencia (abajo). El C3 SuperMini tiene receta propia
+  Potencia y del Riego (abajo). El C3 SuperMini tiene receta propia
   (`<nodo>-c3.yaml`), pero acá se descartó: la antena es lotería de lote (−62 dBm contra −33 dBm de una antena de PCB
   en el mismo lugar). Conviene tener una placa de repuesto.
 - **Las placas que se usaron (CP2102):** ESP32-D0WD-V3 rev v3.1, 4 MB de flash
@@ -21,6 +21,8 @@ manda la receta. Precios y links de compra no van acá: cambian.
   Ninguna receta usa GPIO12.
 - **Potencia en WROOM + módulo de 8 relés y uno de 4 (12 salidas)** (`Nodos/Potencia/potencia.yaml`). Mismo firmware en placas Waveshare
   con relés incluidos: ESP32-S3-ETH-8DI-8RO (`potencia-s3.yaml`, con `pca9554_caliente`) y ESP32-S3-Relay-6CH (`potencia-s3-6ch.yaml`).
+- **Riego, igual:** el mismo firmware en la ESP32-S3-ETH-8DI-8RO (`riego-s3.yaml`) y en la ESP32-S3-Relay-6CH
+  (`riego-s3-6ch.yaml`, hasta cinco zonas).
 - **Una fuente central de 5 V para todos los nodos** (§3); con tiradas de más de 10 m, 12 V y un buck por nodo.
 - **Ningún nodo lleva relé salvo potencia y riego.** La válvula de CO₂ va a un relé de la potencia (CH7 de fábrica); el sensor de CO₂ va en el Clima.
 

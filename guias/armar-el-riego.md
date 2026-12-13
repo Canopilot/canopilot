@@ -2,10 +2,11 @@
 
 # Armar el Riego
 
-El nodo de riego maneja, con un módulo de relés de 4 u 8 canales:
+El nodo de riego maneja, con un módulo de relés de 4 u 8 canales (o una placa Waveshare que ya los trae:
+[PINOUT › Placas Waveshare](../Nodos/Riego/PINOUT.md#placas-waveshare)):
 
 - la bomba de riego;
-- hasta seis zonas, una válvula por zona (en un ESP32-C3 SuperMini, hasta dos).
+- hasta seis zonas, una válvula por zona (en un ESP32-C3 SuperMini, hasta dos; en la Waveshare Relay-6CH, hasta cinco).
 
 Y lee los dos flotantes del tanque de solución: con el tanque vacío, el riego se traba solo en el nodo, sin pasar por
 WiFi. **Todo es opcional:** cableá sólo lo que uses. Lo mínimo es la bomba, con `bomba_sin_valvulas: "true"` en la receta (eso se graba con ESPHome: el binario del navegador trae `"false"` y no se cambia sin recompilar); con bomba de demanda o gravedad, sólo zonas

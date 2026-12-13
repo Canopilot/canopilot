@@ -42,7 +42,7 @@ guardar('08-uart', 'aprender/img/08-uart', () => {
 
   s += leyenda([[RED.v5, '+5 V'], [RED.gnd, 'GND'], [DE_SENSOR, 'Sensor → ESP32'], [DE_ESP, 'ESP32 → sensor']],
     { ancho: W, colW: 152, ultima: 122 });
-  s += pie({ ancho: W, alto: H, fuentes: t('Lección 08 · Buses; Armar el Clima, etapa 8; hoja del MH-Z19B (Winsen).',
+  s += pie({ ancho: W, alto: H, fuentes: t('Lección 08 · Buses; Armar el Clima › Etapa 8; hoja del MH-Z19B (Winsen).',
     'Lesson 08 · Buses; Build the Climate sensor, stage 8; MH-Z19B datasheet (Winsen).') });
   return lienzo({
     ancho: W, alto: H, titulo: t('UART: TX y RX se cruzan', 'UART: TX and RX cross'),

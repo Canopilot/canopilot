@@ -77,6 +77,6 @@
 <text class="ley" x="476" y="59.5">Sensor → ESP32</text>
 <path d="M598 55h22" fill="none" stroke="#7b3fc4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <text class="ley" x="628" y="59.5">ESP32 → sensor</text>
-<text class="fte" x="24" y="526"><tspan font-weight="600">Fuentes:</tspan> Lección 08 · Buses; Armar el Clima, etapa 8; hoja del MH-Z19B (Winsen).</text>
+<text class="fte" x="24" y="526"><tspan font-weight="600">Fuentes:</tspan> Lección 08 · Buses; Armar el Clima › Etapa 8; hoja del MH-Z19B (Winsen).</text>
 
 </svg>

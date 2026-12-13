@@ -130,7 +130,7 @@ guardar('alimentacion-5v', 'guias/img/alimentacion-5v', () => {
         'With 12 V on the input and nothing on the output, measure the output and turn the preset to 5.1-5.2 V.')] });
   }
 
-  s += pie({ ancho: W, alto: H, fuentes: t('HARDWARE §3; Qué comprar › Fuentes; Armar el tablero, etapa 3.',
+  s += pie({ ancho: W, alto: H, fuentes: t('HARDWARE §3; Qué comprar › Fuentes; Armar el tablero › Etapa 3.',
     'HARDWARE §3; What to buy › Power supplies; Build the panel, stage 3.') });
   return lienzo({
     ancho: W, alto: H, titulo: t('Alimentación de los nodos: 5 V hasta 10 m, 12 V y buck más lejos', 'Powering the nodes: 5 V up to 10 m, 12 V and a buck beyond'),

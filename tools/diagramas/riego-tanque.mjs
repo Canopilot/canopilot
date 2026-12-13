@@ -118,7 +118,7 @@ guardar('riego-tanque', 'guias/img/riego-tanque', () => {
       'BAJO goes at Δh = daily use × days of margin ÷ tank area, above CORTE.'),
     t('Ejemplo: 20 L/día × 2 días ÷ 20 dm² = 2 dm.', 'Example: 20 L/day × 2 days ÷ 20 dm² = 2 dm.')] });
 
-  s += pie({ ancho: W, alto: H, fuentes: t('Armar el riego › Hidráulica y etapa 2; Dónde va cada sensor › Riego. No a escala.',
+  s += pie({ ancho: W, alto: H, fuentes: t('Armar el riego › Hidráulica y Etapa 2; Dónde va cada sensor › Riego. No a escala.',
     'Assembling the Irrigation node › Hydraulics and stage 2; Where each sensor goes › Irrigation. Not to scale.') });
   return lienzo({ ancho: W, alto: H, titulo: t('El tanque de riego y sus flotantes', 'The irrigation tank and its float switches'),
     alt: t('Tanque de solución en corte con la toma de la bomba, el flotante CORTE 3-5 cm arriba de la toma y el BAJO 2 dm más arriba en el ejemplo; la bomba, el caño común, el filtro de malla y una válvula por zona hasta los goteros',

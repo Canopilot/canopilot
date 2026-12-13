@@ -100,7 +100,7 @@ guardar('carga-en-rele', 'guias/img/carga-en-rele', () => {
 
   s += leyenda([[RED.fase, t('Fase', 'Live')], [RED.neutro, t('Neutro', 'Neutral')], [RED.tierra, t('Tierra', 'Earth')], [MAS, '+'], [MENOS, '−']],
     { ancho: W, cols: 3, colW: 84, ultima: 56 });
-  s += pie({ ancho: W, alto: H, fuentes: t('Armar el riego, etapa 4; HARDWARE §3; lección 07.', 'Build the irrigation node, stage 4; HARDWARE §3; lesson 07.') });
+  s += pie({ ancho: W, alto: H, fuentes: t('Armar el riego › Etapa 4; HARDWARE §3; lección 07.', 'Build the irrigation node, stage 4; HARDWARE §3; lesson 07.') });
   return lienzo({
     ancho: W, alto: H, titulo: t('Una carga en el relé: el fusible antes del COM', 'A load on the relay: the fuse before COM'),
     alt: t('La fase (o el +) pasa por el fusible al COM y del NA a la carga; neutro, tierra y − van directo; en continua, un diodo en los bornes de la carga con la banda del lado del +; en alterna, sin diodo',

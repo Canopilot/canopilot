@@ -7,8 +7,8 @@ The control panel is the box of the **Power** node. The board goes in one of the
 - **A Waveshare board, with the ESP32 and the relays together.** The recommended one is the ESP32-S3-ETH-8DI-8RO: it
   runs over a network cable and its inputs are isolated. The ESP32-S3-Relay-6CH runs over Wi-Fi, with 6 relays. Its
   bench: [§5](#5-with-a-waveshare-board).
-- **An ESP32 WROOM devkit with relay modules:** one 8-relay (CH1-CH8) and, if you need more outputs, one 4-relay
-  (CH9-CH12). Its bench: [§6](#6-with-a-wroom-devkit-and-relay-modules).
+- **An ESP32 WROOM devkit with relay modules:** one 8-relay (CH1-CH8) and, if you need more outputs, one 4-relay for
+  the lamps (CH1-CH4), and then the 8 moves to CH5-CH12. Its bench: [§6](#6-with-a-wroom-devkit-and-relay-modules).
 
 With either one, the box also holds the central 5 V supply for the nodes, the PWM dimmer, the door, the terminal blocks
 and the protections. The box (§2) and the stages (§3) are the same: only stage 2, the board's bench, changes.
@@ -31,7 +31,7 @@ From [HARDWARE](../docs/HARDWARE.en.md), the [PINOUT](../Nodos/Potencia/PINOUT.e
 | Qty | What | What for | Where from |
 |---|---|---|---|
 | 1 (+1 spare) | The board: Waveshare ESP32-S3-ETH-8DI-8RO (the recommended one) or ESP32-S3-Relay-6CH; or an ESP32-WROOM-32 devkit, 38-pin or 30-pin | the node | §5; HARDWARE §1 |
-| With the devkit, as needed for outputs in use | 4- or 8-relay modules, active-low trigger, with JD-VCC jumper; contacts rated 10 A at 250 V (check the housing) | one relay per channel GPIO; CH1-CH4 are lamps | PINOUT, web |
+| With the devkit, as needed for outputs in use | 4- or 8-relay modules, active-low trigger, with JD-VCC jumper; contacts rated 10 A at 250 V (check the housing) | one relay per channel GPIO; CH1-CH4 are lamps (with 8 + 4, they go on the 4-relay module) | PINOUT, web |
 | 1, with the devkit | Electrolytic capacitor, 1000 µF, 10 V or more: the rail is 5 V, as in Climate sensor | between VIN and GND on the node | HARDWARE §3 |
 | 1 | 2N2222 transistor (TO-92), with a 1 kΩ (base) and a 10 kΩ (base-emitter) resistor | the PWM dimmer (GPIO32 on the devkit; on the Waveshare, §5) | PINOUT › PWM dimmer |
 | 1 | Microwave door switch, NO (normally open; marked NO on the switch), 16 A | the room door | README › The door |
@@ -61,9 +61,9 @@ From [HARDWARE](../docs/HARDWARE.en.md), the [PINOUT](../Nodos/Potencia/PINOUT.e
 | — | Circuit breaker | cables and loads: with the DIM open, the lamps run at 100 % ([how much it adds up to](que-pedirle-al-electricista.en.md#2-what-you-ask-for)) | PUESTA §1.7; rating and gauge set by whoever installs it ([HARDWARE §6](../docs/HARDWARE.en.md#6-what-the-installer-decides-before-powering-up)) |
 | — | Ceramic fuses, before each load | | HARDWARE §5, web; rating depends on each load (HARDWARE §6) |
 | — | 220 V terminal blocks, for live, neutral and earth of each load | | one per cable; the type is chosen by whoever installs it (HARDWARE §6) |
-| — | For a device that comes with a plug (dehumidifier, heater): one socket per output, wired to its terminal blocks, or the plug is cut off and its three wires go to the terminal blocks | the live goes through the relay (COM–NO or COM–NC); neutral and earth go straight. Plugs do not fix which pin is live: find it with a voltage tester screwdriver | which of the two is decided by whoever installs it (HARDWARE §6) |
+| — | For a device that comes with a plug (dehumidifier, heater): one socket per output, wired to its terminal blocks, or the plug is cut off and its three wires go to the terminal blocks | the live goes through the relay (COM–NO or COM–NC); neutral and earth go straight. Plugs do not fix which pin is live: find it with a voltage tester screwdriver. Over 10 A, no 10 A plug or socket: a 20 A one, or the load wired straight to terminal blocks rated for that current | which of the two is decided by whoever installs it (HARDWARE §6) |
 | — | 220 V cable | | cross-section depends on each load's current (HARDWARE §6) |
-| 1 (if needed) | Contactor | a load that does not fit the relay: 2000 W at 220 V is ~9 A, at the limit of a 10 A relay | README › What each output does |
+| 1 (if needed) | Contactor | a load that does not fit the relay. A heater, up to 80 % of the relay: on a 10 A one, up to ~1500 W | README › What each output does |
 | 1 (recommended) | Independent CO₂ alarm, with contact | in series with the valve, on its output (CH7 from the factory); without an alarm, the output goes straight to the valve | [The CO₂ alarm](alarma-co2.en.md) |
 | — | CO₂ valve: normally closed, spring-return solenoid, NPT thread (not BSP). One with a closing capacitor will not work | CH7 by default (CH6 on the Relay-6CH), or the one you pick in Devices | 220 V or 12 V DC ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)); the 12 V DC one takes its own supply, diode and fuse ([What to buy](que-comprar.en.md#co₂-solenoid-valve)); the current, from its datasheet |
 
@@ -75,7 +75,7 @@ From [HARDWARE](../docs/HARDWARE.en.md), the [PINOUT](../Nodos/Potencia/PINOUT.e
   strip of the modules and the low-voltage terminal block.
 - **220 V:** the supply input, the protections, the relay contact terminals (COM, NO and NC) and the load terminal blocks.
 
-![The two zones of the panel: low voltage and 220 V, with the modules straddling them and the inputs kept apart](img/tablero-zonas.svg)
+![The two zones of the panel: low voltage and 220 V, with the modules straddling them and the inputs kept apart](img/tablero-zonas.en.svg)
 
 Between the two zones, a physical separation: a partition, a cable channel or, at minimum, a gap that no cable
 crosses. This is a criterion of this guide; the distance is set by whoever installs it
@@ -144,6 +144,8 @@ pin by pin, one at a time, with the diagram beside you, and repeat the stage's t
   the GND, with strain relief and labels.
 - **Test:** with no power and no nodes connected, the multimeter in continuity **does not beep** between +5 V and GND
   on any output, and beeps between the +5 V of each output and the supply's +.
+
+![Central 5 V, 5 A supply in the Power node box, a +5 V Wago and a GND Wago, and one cable to each node with 1000 µF; beyond 10 m, a 12 V supply and an LM2596 buck per node](img/alimentacion-5v.en.svg)
 
 ### Stage 4 · 220 V (last, with the breakers down)
 
@@ -286,7 +288,8 @@ the CO₂ valve, with the alarm contact in series if you have one.
 
 ## 6. With a WROOM devkit and relay modules
 
-The ESP32 on a devkit, with an 8-relay module (CH1-CH8) and, if you need more outputs, a 4-relay one (CH9-CH12). It is
+The ESP32 on a devkit, with an 8-relay module (CH1-CH8) and, if you need more outputs, a 4-relay one for the lamps
+(CH1-CH4); with both, the 8 moves to CH5-CH12. It is
 stage 2 with the devkit, plus what goes before the electrician; each bench step is in
 [PUESTA §1](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads).
 
@@ -295,7 +298,11 @@ stage 2 with the devkit, plus what goes before the electrician; each bench step 
 - **What to do** ([PUESTA §1.0](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads),
   [PINOUT › Modules](../Nodos/Potencia/PINOUT.en.md#8-relay-module-active-low)):
   - remove the JD-VCC jumpers;
-  - the INs to the GPIO of each channel;
+  - the INs to the GPIO of each channel. **With a single module:** the 8 on CH1-CH8 (IN1 to IN8 to GPIO16, 17, 18, 19,
+    21, 22, 23 and 25) and the 4 alone on CH1-CH4 (IN1 to IN4 to GPIO16, 17, 18 and 19). **With 8 + 4:** the 4 to CH1-CH4
+    (the lamps, GPIO16 to 19) and the 8 to CH5-CH12 (IN1 to IN8 to GPIO21, 22, 23, 25, 13, 33, 4 and 27), so the CO₂ valve
+    (CH7) ends up on IN3 of the 8 and CH8 (COM-NC) on its IN4. If you start with a single 8-relay module and add the 4
+    later, the 8's wires shift to CH5-CH12;
   - VCC to 3V3 and JD-VCC to 5 V;
   - the 1000 µF capacitor between VIN and GND, respecting the polarity.
 - **Test:** [PUESTA §1.0b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads) on each module, before flashing. Note "active-low" or

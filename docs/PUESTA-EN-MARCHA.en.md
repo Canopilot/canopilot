@@ -39,7 +39,7 @@ Checklist for commissioning an installation like the reference one ([HARDWARE.md
 Use a continuity tester (beep) between COM and NO of the channel indicated.
 
 - [ ] **1.0 Assemble the module.** Everything with the ESP32 unpowered and with the
-  [Power node PINOUT](../Nodos/Potencia/PINOUT.en.md) at hand: which cable goes to which pin. The dimming 2N2222 (PINOUT, «Dim por PWM» = PWM dimming) and the door's 1 kΩ, from GPIO35 to 3.3 V (mandatory), go on the low-voltage board before 1.3; the DIM wires to the lamps, in 1.7.
+  [Power node PINOUT](../Nodos/Potencia/PINOUT.en.md) at hand: which cable goes to which pin. With both modules (8 + 4), the 4 carries CH1-CH4 (the lamps) and the 8 carries CH5-CH12; with a single module, the 8 goes on CH1-CH8 and the 4 on CH1-CH4. The dimming 2N2222 (PINOUT, «Dim por PWM» = PWM dimming) and the door's 1 kΩ, from GPIO35 to 3.3 V (mandatory), go on the low-voltage board before 1.3; the DIM wires to the lamps, in 1.7.
 
   Low-trigger relay modules (the common type in the 8-channel and 4-channel ones): **remove the JD-VCC jumper** on both, VCC of the module to 3.3 V and JD-VCC to 5 V.
   That way the 3.3 V high really releases the relay. If the module triggers on high, `reles_invertidos: "false"` in the recipe.

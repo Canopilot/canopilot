@@ -16,6 +16,7 @@ el master y comprobar que anda. El primero es el camino principal: el master, un
 |---|---|
 | [¿Cómo veo la temperatura y la humedad, y recibo avisos?](recorrido-clima-y-avisos.md) | el master, un Clima y Telegram |
 | [¿Cómo controlo la humedad de mi sala?](recorrido-humedad.md) | la primera salida y el primer objetivo: el deshumidificador |
+| [¿Cómo armo el plan de cultivo por fases?](recorrido-fases.md) | el horario de luz y los objetivos de cada fase |
 | [¿Cómo controlo la temperatura?](recorrido-temperatura.md) | calefactor y extractor, con la temperatura de la fase |
 | [¿Cómo riego una zona?](recorrido-riego.md) | la bomba y una válvula por zona |
 | [¿Cómo manejo las luces?](recorrido-luces.md) | el horario de la fase y el DIM |
@@ -24,6 +25,28 @@ el master y comprobar que anda. El primero es el camino principal: el master, un
 | [¿Cómo veo la sala con una cámara?](recorrido-camara.md) | fotos a pedido y programadas |
 | [¿Cómo armo una regla?](usar-reglas.md) | Cuando, Si y Hacer, y cómo probarla en el master |
 | [¿Cómo freno todo cuando entro a la sala?](usar-atajos.md) | los atajos Estoy en la sala y Fumigar |
+| [Leer los gráficos y afinar el control](leer-graficos-y-afinar.md) | qué muestran las curvas y qué ajustar con eso |
+
+### Para la primera sala, en este orden
+
+Cada recorrido usa lo que armaste en los anteriores.
+
+1. [Temperatura, humedad y avisos](recorrido-clima-y-avisos.md): el master, el primer Clima y Telegram. Todo lo que
+   sigue los usa.
+2. [Humedad](recorrido-humedad.md): suma la Potencia y su primera salida, que regula con las lecturas del Clima.
+3. [Plan por fases](recorrido-fases.md): el horario de luz y los objetivos que toman los recorridos siguientes.
+4. [Temperatura](recorrido-temperatura.md): otras salidas en la misma Potencia, con el objetivo de la fase. Si la sala
+   tiene aire acondicionado, [Aire](recorrido-aire.md): su nodo, con el mismo Clima.
+5. [Luces](recorrido-luces.md): las lámparas en la Potencia, con el horario de la fase.
+6. [Riego](recorrido-riego.md): un nodo aparte; de lo anterior sólo usa el master.
+7. [CO₂](recorrido-co2.md): un sensor de CO₂ en el Clima y la válvula en la Potencia; inyecta con las luces prendidas.
+   Antes de la garrafa: [15 · Garrafa, regulador y caudal](../aprender/15-garrafa-regulador-caudal.md) y
+   [la alarma de CO₂ independiente](alarma-co2.md), que se recomienda armar primero: es lo único que corta la válvula si
+   falla el software o se pega el relé.
+8. [Reglas](usar-reglas.md) y [atajos](usar-atajos.md): sobre las salidas que ya tenés.
+9. [Leer los gráficos y afinar](leer-graficos-y-afinar.md): con unos días de datos.
+
+La [Cámara](recorrido-camara.md) va cuando quieras, con el master en una PC o una Raspberry Pi.
 
 ## Las guías por tema
 
@@ -78,6 +101,6 @@ corta CO₂: se configura aparte.
 
 | Guía | Para qué |
 |---|---|
-| [Mantener el master](mantener-el-master.md) | clave olvidada, actualizar, mover a otra PC, desinstalar y restaurar un respaldo |
+| [Mantener el master](mantener-el-master.md) | clave olvidada, actualizar, mover a otra PC, desinstalar, restaurar un respaldo, cambiar la WiFi y reemplazar un nodo |
 | [Entrar desde afuera](entrar-desde-afuera.md) | la web del master desde el celu, fuera de casa, con Tailscale |
 | [¿Qué pasa si se corta la luz o la WiFi?](cortes-de-luz-y-wifi.md) | el respaldo de los nodos y la vuelta del master |

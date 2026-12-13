@@ -28,7 +28,7 @@ que la sostenga cuando nadie la maneja:
 - un **pull-up** va a 3,3 V: la entrada lee alto, y el contacto, al cerrar, la lleva a GND;
 - un **pull-down** va a GND: lee bajo, y el contacto la lleva a 3,3 V.
 
-![Pull-up de la puerta (1 kΩ a 3V3, GPIO35) y un pull-down genérico](img/06-pull-up-pull-down.svg)
+![Pull-up de la puerta (1 kΩ a 3V3, GPIO35) y un pull-down genérico, con lo que lee la entrada abierta y cerrada](img/06-pull-up-pull-down.svg)
 
 **Los internos.** El ESP32 trae pull-ups y pull-downs de unos **45 kΩ** que se prenden por programa. Pero los
 **GPIO34 a 39 son sólo entrada y no tienen**

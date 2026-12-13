@@ -6,7 +6,7 @@ Antes, [00 · Seguridad](00-seguridad.md). Esta práctica va **sin 220 V**: nada
 
 ## Para qué te sirve en Canopilot
 
-- La **Potencia** lleva un módulo de 8 relés y uno de 4: 12 salidas, de CH1 a CH12 (con el devkit; la Waveshare 8DI-8RO trae 8 y la Relay-6CH, 6). Son módulos de **disparo en
+- La **Potencia** lleva un módulo de 8 relés y uno de 4: 12 salidas, de CH1 a CH12 (con el devkit: el de 4 en CH1 a CH4, las lámparas, y el de 8 en CH5 a CH12; la Waveshare 8DI-8RO trae 8 y la Relay-6CH, 6). Son módulos de **disparo en
   bajo**, con el jumper **JD-VCC sacado**, VCC a 3,3 V y JD-VCC a los 5 V de la fuente
   ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md)).
 - CH8 va en **NC** de fábrica, pensado para algo como la ventilación, y el resto en **NA**. Elegir uno u otro es elegir qué pasa cuando el ESP32 se queda sin energía o se reinicia
@@ -78,7 +78,7 @@ seguridad.
 - **Elegir NA o NC por costumbre.** Preguntate qué tiene que pasar con el relé suelto: en el [Riego](../Nodos/Riego/README.md#qué-hace-cada-salida), la
   columna «Sin 5 V o durante un reinicio» lo dice salida por salida; en la [Potencia](../Nodos/Potencia/README.md#salidas-configurables),
   lo decidís con el contacto de cada canal.
-- **Un calefactor más grande que el relé.** 2000 W a 220 V son ~9 A, al límite; más que eso, contactor (un relé grande, para cargas pesadas)
+- **Un calefactor más grande que el relé.** Es carga continua y el relé está en una caja cerrada: se usa hasta el 80 %, con margen para cuando la red sube. En uno de 10 A, hasta ~1500 W; más, [contactor](16-cargas-grandes-contactor.md) (un relé grande, para cargas pesadas)
   ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
 - **Arrancar un compresor seguido.** Cada arranque lo desgasta: dejalo apagado su mínimo antes de volver a prenderlo
   ([Qué comprar › Deshumidificador](../guias/que-comprar.md#deshumidificador)).
@@ -96,4 +96,5 @@ seguridad.
 - [PUESTA-EN-MARCHA §1.0 a §1.2 y §1.5](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas): armar, polaridad, arranque en frío y reinicio.
 - [Riego](../Nodos/Riego/README.md).
 - [03 · 5 V y 3,3 V](03-5v-y-3v3.md) y [06 · GPIO](06-gpio-pull-ups.md): VCC, JD-VCC y pines que se mueven al arrancar.
+- [16 · Cargas grandes: el contactor](16-cargas-grandes-contactor.md): lo que no entra en el relé.
 - [Todas las lecciones](README.md).

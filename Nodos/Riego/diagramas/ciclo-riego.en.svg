@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="350" viewBox="0 0 720 350" role="img" aria-labelledby="t" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#1C2126">
+<title id="t">The zone opens, the pump waits 10 s, pumps for at most 600 s and then rests for 1440 s</title>
+<style>
+.tit{font-size:20px;font-weight:700}
+.blq{font-size:15px;font-weight:600;text-anchor:middle}
+.sub{font-size:12.5px;fill:#5B646D;text-anchor:middle}
+.pin{font-size:13px;font-weight:600;text-anchor:middle}
+.red{font-size:12.5px;font-weight:600;text-anchor:middle}
+.ley{font-size:12.5px;fill:#5B646D}
+.car{font-size:13px;fill:#5B646D}
+.nota{font-size:12.5px;fill:#5B646D}
+.fte{font-size:12px;fill:#83898F}
+.k{font-weight:600;fill:#1C2126}
+</style>
+<defs>
+<filter id="sombra" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#1C2126" flood-opacity="0.18"/></filter>
+<filter id="sombra-cable" filterUnits="userSpaceOnUse" x="0" y="0" width="720" height="350" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#1C2126" flood-opacity="0.2"/></filter>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#a9afba"/></linearGradient>
+<linearGradient id="chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#DDE2E6"/></linearGradient>
+</defs>
+<!-- fondo propio: se lee igual en el modo oscuro de GitHub -->
+<rect x=".5" y=".5" width="719" height="349" rx="14" fill="#fff" stroke="#DDE2E6"/>
+<text class="tit" x="24" y="40">One watering: the zone opens and the pump starts after</text>
+<text x="96" y="136.5" text-anchor="end" font-size="13" font-weight="600" fill="#1C2126">Zone</text><linearGradient id="se-va"><stop offset="0" stop-color="#0B7A56"/><stop offset="1" stop-color="#0B7A56" stop-opacity="0"/></linearGradient><rect x="452.7" y="118" width="70" height="28" fill="url(#se-va)"/><clipPath id="fr3"><rect x="110" y="118" width="350.7" height="28" rx="7"/></clipPath><g clip-path="url(#fr3)"><rect x="110" y="118" width="350.7" height="28" fill="#0B7A56"/></g><text x="285.35" y="136.5" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">Open</text><text x="96" y="218.5" text-anchor="end" font-size="13" font-weight="600" fill="#1C2126">Pump</text><clipPath id="fr4"><rect x="110" y="200" width="580" height="28" rx="7"/></clipPath><g clip-path="url(#fr4)"><rect x="110" y="200" width="60" height="28" fill="#ECEFF2"/><rect x="170" y="200" width="290.7" height="28" fill="#0B7A56"/><rect x="460.7" y="200" width="229.3" height="28" fill="#ECEFF2"/><path d="M170 200v28" stroke="#fff" stroke-width="2"/><path d="M460.7 200v28" stroke="#fff" stroke-width="2"/></g><text x="140" y="218.5" text-anchor="middle" font-size="13" font-weight="600" fill="#5B646D">Waits</text><text x="315.35" y="218.5" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">Pumping</text><text x="575.35" y="218.5" text-anchor="middle" font-size="13" font-weight="600" fill="#5B646D">Rest</text><path d="M110 282V282H694" fill="none" stroke="#83898F" stroke-width="1.3"/><path d="M687 278L694 282L687 286" fill="none" stroke="#83898F" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><text x="694" y="302" text-anchor="end" font-size="13" fill="#5B646D">Time</text><path d="M360 116L366 116L370 289L364 289Z" fill="#fff"/><path d="M359 288L363 276M367 288L371 276" stroke="#83898F" stroke-width="1.3" stroke-linecap="round"/><path d="M110 99v10M290 99v10M110 104H290" stroke="#5B646D" stroke-width="1.3"/><text x="200" y="95" text-anchor="middle" font-size="13" fill="#1C2126"><tspan class="k">30 s</tspan> zone min open</text><path d="M170 181v10M460.7 181v10M170 186H460.7" stroke="#5B646D" stroke-width="1.3"/><text x="315.35" y="177" text-anchor="middle" font-size="13" fill="#1C2126"><tspan class="k">600 s</tspan> pump run limit</text><path d="M460.7 181v10M690 181v10M460.7 186H690" stroke="#5B646D" stroke-width="1.3"/><text x="575.35" y="177" text-anchor="middle" font-size="13" fill="#1C2126"><tspan class="k">1440 s</tspan> pump rest</text><path d="M110 237v10M170 237v10M110 242H170" stroke="#5B646D" stroke-width="1.3"/><text x="110" y="262" text-anchor="start" font-size="13" fill="#1C2126"><tspan class="k">10 s</tspan> pump opening delay</text><text class="fte" x="24" y="328"><tspan font-weight="600">Sources:</tspan> Irrigation · README (factory settings). Broken time scale.</text>
+
+</svg>

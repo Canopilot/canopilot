@@ -62,3 +62,18 @@ está en [Entrar desde afuera de casa](guias/entrar-desde-afuera.md) ([README �
 
 **¿Sirve para otros cultivos?**
 Sí. Está pensado para cannabis primero, y sirve igual para otros cultivos, hongos y secado ([README](README.md)).
+
+## ¿Dónde pido ayuda?
+
+En los [Issues del repo en GitHub](https://github.com/canopilot/canopilot/issues): abrí uno con la plantilla
+**Falla · Bug**. Una duda que no es una falla también va como issue: no hay foro. Pegá:
+
+- lo de **Copiar diagnóstico**, en **Más → Sistema → Ajustes** ([Diagnóstico](guias/usar-el-master.md#diagnóstico)):
+  la versión, los equipos, los sensores y los avisos, sin claves;
+- el log del nodo (`esphome logs`, [10 · Grabar y leer logs](aprender/10-grabar-y-logs.md)) o el `master.log` del
+  master (en `%USERPROFILE%\canopilot-master\` en la PC, en `/var/lib/canopilot/` en la Pi), si los tenés;
+- la versión, si no pudiste copiar el diagnóstico: abajo de todo en **Más → Sistema → Ajustes**;
+- qué esperabas ver y qué pasó.
+
+Si la falla puede abrir la válvula de CO₂ o dejar prendida una carga, no abras un issue público: seguí
+[SECURITY.md](SECURITY.md).

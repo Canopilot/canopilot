@@ -34,7 +34,7 @@ nodos se graban pero nadie los da de alta.
 
 Con cualquiera de los tres, el router tiene que dejarte reservar una IP: así la dirección de la web no cambia y, si
 grabás con ESPHome, la `master_ip` de los nodos sigue valiendo
-([PUESTA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)).
+([09 · Redes en casa](../aprender/09-redes-en-casa.md)).
 
 ## 2. Etapas de armado
 
@@ -109,7 +109,7 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
 
 #### Etapa A · La IP fija
 
-- **Qué se hace:** reservar en el router la IP del master, como dice
+- **Qué se hace:** reservar en el router la IP del master ([qué es](../aprender/09-redes-en-casa.md)), como dice
   [Instalar Canopilot §2](instalar.md#2-instalá-el-master-en-la-pc). Con la Pi o el ESP32-S3, su MAC y su IP están en
   la lista de equipos conectados del router.
 - **Prueba:** reiniciá el master y el router: la web vuelve a abrir en la misma IP.

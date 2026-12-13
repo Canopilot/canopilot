@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="511" viewBox="0 0 880 511" role="img" aria-labelledby="t" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#1C2126">
+<title id="t">I²C bus with its pull-ups (Climate sensor)</title>
+<style>
+.tit{font-size:20px;font-weight:700}
+.blq{font-size:15px;font-weight:600;text-anchor:middle}
+.sub{font-size:12.5px;fill:#5B646D;text-anchor:middle}
+.pin{font-size:13px;font-weight:600;text-anchor:middle}
+.red{font-size:12.5px;font-weight:600;text-anchor:middle}
+.ley{font-size:12.5px;fill:#5B646D}
+.car{font-size:13px;fill:#5B646D}
+.nota{font-size:12.5px;fill:#5B646D}
+.fte{font-size:12px;fill:#83898F}
+.k{font-weight:600;fill:#1C2126}
+</style>
+<defs>
+<filter id="sombra" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#1C2126" flood-opacity="0.18"/></filter>
+<filter id="sombra-cable" filterUnits="userSpaceOnUse" x="0" y="0" width="880" height="511" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#1C2126" flood-opacity="0.2"/></filter>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#a9afba"/></linearGradient>
+<linearGradient id="chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#DDE2E6"/></linearGradient>
+</defs>
+<!-- fondo propio: se lee igual en el modo oscuro de GitHub -->
+<rect x=".5" y=".5" width="879" height="510" rx="14" fill="#fff" stroke="#DDE2E6"/>
+<text class="tit" x="24" y="40">I²C bus with its pull-ups (Climate sensor)</text>
+<clipPath id="blq1"><rect x="24" y="194" width="112" height="150" rx="14"/></clipPath>
+<g clip-path="url(#blq1)"><rect x="24" y="194" width="112" height="150" fill="#dbe8f8" fill-opacity=".5"/><rect x="24" y="194" width="112" height="54" fill="#dbe8f8"/></g>
+<path d="M24 248h112" stroke="#1f5fbf" stroke-opacity=".25"/>
+<rect x="24" y="194" width="112" height="150" rx="14" fill="none" stroke="#1f5fbf" stroke-opacity=".45" stroke-width="1.5"/>
+<text class="blq" x="80" y="219">ESP32</text>
+<text class="sub" x="80" y="237">(devkit)</text>
+<clipPath id="blq2"><rect x="248" y="90" width="194" height="112" rx="14"/></clipPath>
+<g clip-path="url(#blq2)"><rect x="248" y="90" width="194" height="112" fill="#E3F2EC" fill-opacity=".5"/><rect x="248" y="90" width="194" height="54" fill="#E3F2EC"/></g>
+<path d="M248 144h194" stroke="#0B7A56" stroke-opacity=".25"/>
+<rect x="248" y="90" width="194" height="112" rx="14" fill="none" stroke="#0B7A56" stroke-opacity=".45" stroke-width="1.5"/>
+<text class="blq" x="345" y="115">SHT3x · 0x44</text>
+<text class="sub" x="345" y="133">ADDR to GND</text>
+<clipPath id="blq3"><rect x="454" y="90" width="194" height="112" rx="14"/></clipPath>
+<g clip-path="url(#blq3)"><rect x="454" y="90" width="194" height="112" fill="#E3F2EC" fill-opacity=".5"/><rect x="454" y="90" width="194" height="54" fill="#E3F2EC"/></g>
+<path d="M454 144h194" stroke="#0B7A56" stroke-opacity=".25"/>
+<rect x="454" y="90" width="194" height="112" rx="14" fill="none" stroke="#0B7A56" stroke-opacity=".45" stroke-width="1.5"/>
+<text class="blq" x="551" y="115">SHT3x · 0x45</text>
+<text class="sub" x="551" y="133">ADDR to 3V3</text>
+<clipPath id="blq4"><rect x="660" y="90" width="194" height="112" rx="14"/></clipPath>
+<g clip-path="url(#blq4)"><rect x="660" y="90" width="194" height="112" fill="#E3F2EC" fill-opacity=".5"/><rect x="660" y="90" width="194" height="54" fill="#E3F2EC"/></g>
+<path d="M660 144h194" stroke="#0B7A56" stroke-opacity=".25"/>
+<rect x="660" y="90" width="194" height="112" rx="14" fill="none" stroke="#0B7A56" stroke-opacity=".45" stroke-width="1.5"/>
+<text class="blq" x="757" y="115">BH1750 · 0x23</text>
+<text class="sub" x="757" y="133">ADDR to GND</text>
+<path d="M124 270H779" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M124 310H823" fill="none" stroke="#11865a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M279 186V214" fill="none" stroke="#c96500" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M323 186V216" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M313 216h20M317 221.5h12M321 227h4" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M367 186V270" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M411 186V310" fill="none" stroke="#11865a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="367" cy="270" r="4" fill="#1f5fbf"/>
+<circle cx="411" cy="310" r="4" fill="#11865a"/>
+<path d="M485 186V214" fill="none" stroke="#c96500" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M529 186V216" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M519 216h20M523 221.5h12M527 227h4" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M573 186V270" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M617 186V310" fill="none" stroke="#11865a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="573" cy="270" r="4" fill="#1f5fbf"/>
+<circle cx="617" cy="310" r="4" fill="#11865a"/>
+<path d="M691 186V214" fill="none" stroke="#c96500" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M735 186V216" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M725 216h20M729 221.5h12M733 227h4" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M779 186V270" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M823 186V310" fill="none" stroke="#11865a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M172 270V252" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M172 206V190" fill="none" stroke="#c96500" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M172 310V328" fill="none" stroke="#11865a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M172 374V390" fill="none" stroke="#c96500" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M172 206L179 209.83333333333334L165 217.5L179 225.16666666666666L165 232.83333333333334L179 240.5L165 248.16666666666666L172 252" fill="none" stroke="#5B646D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M172 328L179 331.8333333333333L165 339.5L179 347.1666666666667L165 354.8333333333333L179 362.5L165 370.1666666666667L172 374" fill="none" stroke="#5B646D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="172" cy="270" r="4" fill="#1f5fbf"/>
+<circle cx="172" cy="310" r="4" fill="#11865a"/>
+<circle cx="136" cy="270" r="3" fill="#1f5fbf"/>
+<circle cx="136" cy="310" r="3" fill="#11865a"/>
+<rect x="60" y="258" width="64" height="24" rx="6" fill="#fff" stroke="#1f5fbf" stroke-width="1.5"/>
+<text class="pin" x="92" y="274.5">GPIO21</text>
+<rect x="60" y="298" width="64" height="24" rx="6" fill="#fff" stroke="#11865a" stroke-width="1.5"/>
+<text class="pin" x="92" y="314.5">GPIO22</text>
+<circle cx="279" cy="202" r="3" fill="#c96500"/>
+<circle cx="323" cy="202" r="3" fill="#2a3340"/>
+<circle cx="367" cy="202" r="3" fill="#1f5fbf"/>
+<circle cx="411" cy="202" r="3" fill="#11865a"/>
+<rect x="260" y="162" width="38" height="24" rx="6" fill="#fff" stroke="#c96500" stroke-width="1.5"/>
+<text class="pin" x="279" y="178.5">VCC</text>
+<rect x="304" y="162" width="38" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<text class="pin" x="323" y="178.5">GND</text>
+<rect x="348" y="162" width="38" height="24" rx="6" fill="#fff" stroke="#1f5fbf" stroke-width="1.5"/>
+<text class="pin" x="367" y="178.5">SDA</text>
+<rect x="392" y="162" width="38" height="24" rx="6" fill="#fff" stroke="#11865a" stroke-width="1.5"/>
+<text class="pin" x="411" y="178.5">SCL</text>
+<circle cx="485" cy="202" r="3" fill="#c96500"/>
+<circle cx="529" cy="202" r="3" fill="#2a3340"/>
+<circle cx="573" cy="202" r="3" fill="#1f5fbf"/>
+<circle cx="617" cy="202" r="3" fill="#11865a"/>
+<rect x="466" y="162" width="38" height="24" rx="6" fill="#fff" stroke="#c96500" stroke-width="1.5"/>
+<text class="pin" x="485" y="178.5">VCC</text>
+<rect x="510" y="162" width="38" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<text class="pin" x="529" y="178.5">GND</text>
+<rect x="554" y="162" width="38" height="24" rx="6" fill="#fff" stroke="#1f5fbf" stroke-width="1.5"/>
+<text class="pin" x="573" y="178.5">SDA</text>
+<rect x="598" y="162" width="38" height="24" rx="6" fill="#fff" stroke="#11865a" stroke-width="1.5"/>
+<text class="pin" x="617" y="178.5">SCL</text>
+<circle cx="691" cy="202" r="3" fill="#c96500"/>
+<circle cx="735" cy="202" r="3" fill="#2a3340"/>
+<circle cx="779" cy="202" r="3" fill="#1f5fbf"/>
+<circle cx="823" cy="202" r="3" fill="#11865a"/>
+<rect x="672" y="162" width="38" height="24" rx="6" fill="#fff" stroke="#c96500" stroke-width="1.5"/>
+<text class="pin" x="691" y="178.5">VCC</text>
+<rect x="716" y="162" width="38" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<text class="pin" x="735" y="178.5">GND</text>
+<rect x="760" y="162" width="38" height="24" rx="6" fill="#fff" stroke="#1f5fbf" stroke-width="1.5"/>
+<text class="pin" x="779" y="178.5">SDA</text>
+<rect x="804" y="162" width="38" height="24" rx="6" fill="#fff" stroke="#11865a" stroke-width="1.5"/>
+<text class="pin" x="823" y="178.5">SCL</text>
+<rect x="259" y="214" width="40" height="22" rx="11" fill="#c96500" fill-opacity=".09" stroke="#c96500" stroke-opacity=".5"/>
+<text class="red" x="279" y="229.5" style="fill:#c96500">3V3</text>
+<rect x="465" y="214" width="40" height="22" rx="11" fill="#c96500" fill-opacity=".09" stroke="#c96500" stroke-opacity=".5"/>
+<text class="red" x="485" y="229.5" style="fill:#c96500">3V3</text>
+<rect x="671" y="214" width="40" height="22" rx="11" fill="#c96500" fill-opacity=".09" stroke="#c96500" stroke-opacity=".5"/>
+<text class="red" x="691" y="229.5" style="fill:#c96500">3V3</text>
+<rect x="152" y="168" width="40" height="22" rx="11" fill="#c96500" fill-opacity=".09" stroke="#c96500" stroke-opacity=".5"/>
+<text class="red" x="172" y="183.5" style="fill:#c96500">3V3</text>
+<rect x="152" y="390" width="40" height="22" rx="11" fill="#c96500" fill-opacity=".09" stroke="#c96500" stroke-opacity=".5"/>
+<text class="red" x="172" y="405.5" style="fill:#c96500">3V3</text>
+<text x="188" y="234" font-size="14" font-weight="600" fill="#1C2126">4.7 kΩ</text>
+<text x="188" y="356" font-size="14" font-weight="600" fill="#1C2126">4.7 kΩ</text>
+<rect x="696" y="18" width="160" height="54" rx="9" fill="#F3F5F7"/>
+<path d="M712 36h22" fill="none" stroke="#1f5fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="742" y="40.5">SDA</text>
+<path d="M796 36h22" fill="none" stroke="#11865a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="826" y="40.5">SCL</text>
+<path d="M712 55h22" fill="none" stroke="#c96500" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="742" y="59.5">3V3</text>
+<path d="M796 55h22" fill="none" stroke="#2a3340" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="826" y="59.5">GND</text>
+<path d="M24 418H856" stroke="#DDE2E6"/>
+<text class="nota" x="24" y="444">The chips only pull SDA and SCL down to GND; the pull-ups bring them up to 3.3 V. Add them only if no module has them.</text>
+<text class="nota" x="24" y="463">Each chip, one address: the two SHT3x work because their ADDR differs. A crossing without a dot is not a junction.</text>
+<text class="fte" x="24" y="489"><tspan font-weight="600">Sources:</tspan> Climate sensor PINOUT, “I²C · all sensors at 3V3”.</text>
+
+</svg>

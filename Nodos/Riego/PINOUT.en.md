@@ -29,7 +29,7 @@ SOL CORTE ← D32 ┤                  ├── D19 (libre)
 
 None of the irrigation GPIOs is a strapping pin (0, 2, 5, 12, 15) or a flash pin (6-11). The free ones are in [Free pins](#free-pins).
 
-![Diagram](diagramas/esquema.png)
+![Riego schematic: pump and six zones on an 8-relay module; BAJO float switch on GPIO27 and CORTE on GPIO32](diagramas/esquema.en.png)
 
 ## Power supply
 

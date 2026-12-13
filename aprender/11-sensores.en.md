@@ -22,6 +22,8 @@ that brings in air from the room ([where each sensor goes](../guias/donde-va-cad
 **Relative humidity depends on temperature.** The same air, one degree warmer, reads less humidity: near
 25 °C and 60 % RH, about 3 to 4 points less. A heated sensor is wrong in two ways, and the VPD (worked out from temperature and humidity; see [SISTEMA](../docs/SISTEMA.en.md)) comes out shifted. With the lights on, the master decides with the leaf VPD if you enter the room's «Offset de hoja» (leaf offset) in Control › Ambiente (climate) › «Medición» (measurement), which comes at 0; the leaf is measured with an infrared thermometer, which is optional.
 
+![Near 25 °C and 60 % RH, the same air 1 °C warmer reads 3 to 4 points less RH](img/11-hr-y-temperatura.en.svg)
+
 **Decimals are not precision.** A screen that says 24.37 °C does not mean it is exact. Between two SHTs in the
 same air, a difference of ±0.3 °C is normal ([Climate sensor › Calibrating humidity](../Nodos/Clima/README.en.md#calibrating-humidity-the-salt-test)).
 That is why the reference installation has two: if they drift apart a lot, one of them is wrong.

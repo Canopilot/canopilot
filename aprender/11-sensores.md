@@ -22,6 +22,8 @@ sol), mide de más. Por eso el Clima va adentro de un tubo blanco o forrado de a
 **La humedad relativa depende de la temperatura.** El mismo aire, un grado más caliente, marca menos humedad: cerca de
 25 °C y 60 % HR, unos 3 a 4 puntos menos. Un sensor calentado se equivoca dos veces, y el VPD (sacado de temperatura y humedad; ver [SISTEMA](../docs/SISTEMA.md)) sale corrido. Con luz, el master decide con el VPD de hoja si cargás el «Offset de hoja» de la sala (Control › Ambiente › «Medición»), que viene en 0; la hoja se mide con un termómetro infrarrojo, que es opcional.
 
+![Cerca de 25 °C y 60 % de HR, el mismo aire 1 °C más caliente marca 3 a 4 puntos menos de HR](img/11-hr-y-temperatura.svg)
+
 **Los decimales no son precisión.** Que la pantalla diga 24,37 °C no quiere decir que sea exacto. Entre dos SHT en el
 mismo aire, una diferencia de ±0,3 °C es normal ([Clima › Calibrar humedad](../Nodos/Clima/README.md#calibrar-humedad-prueba-de-la-sal)).
 Por eso la instalación de referencia lleva dos: si se separan mucho, uno está mal.

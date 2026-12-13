@@ -46,6 +46,8 @@ The [site simulator](../web/index.html) already has a humidity climate set up, w
 1. **Enter your numbers.** In Control → Climate, open **Edit** on the humidity climate, type **Target** 60 and
    **Total band** 5, and tap **Save changes**. The sentence at the bottom says «the dehumidifier starts at 62.5 % and
    stops at 57.5 %»: the band is split half above and half below the target.
+
+   ![The dehumidifier turns on at 62.5 % and off at 57.5 %; inside the band it stays as it was](img/banda-humedad.en.svg)
 2. **Change the simulated humidity.** In the **Simulator** panel, tap **RH +5 %** until it goes past 62.5 %. In Status,
    check that the dehumidifier turns on; wait for the humidity to drop to 57.5 % and check that it stops.
 3. **See who is in charge.** In More → Devices, on the Power node, turn the dehumidifier on by hand. In
@@ -93,5 +95,5 @@ Put your target back.
 
 ## Keep reading
 
-- [Control the temperature](recorrido-temperatura.en.md): heater and exhaust fan.
+- [How do I build the crop plan by phases?](recorrido-fases.en.md): the light schedule and the targets the next walkthroughs take.
 - [All the walkthroughs](README.en.md#what-do-you-want-to-achieve).

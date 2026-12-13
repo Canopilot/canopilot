@@ -45,3 +45,18 @@ Not directly: the master's web app is for your network. To connect from outside,
 
 **Is it useful for other crops?**
 Yes. It is designed for cannabis first, and works just as well for other crops, mushrooms and drying ([README](README.en.md)).
+
+## Where do I get help?
+
+In the [Issues of the GitHub repo](https://github.com/canopilot/canopilot/issues): open one with the
+**Falla · Bug** template. A question that is not a bug also goes as an issue: there is no forum. Paste:
+
+- the output of **Copy diagnostics**, in **More → System → Settings** ([Diagnostics](guias/usar-el-master.en.md#diagnostics)):
+  the version, the devices, the sensors and the alerts, with no passwords;
+- the node's log (`esphome logs`, [10 · Flashing and reading logs](aprender/10-grabar-y-logs.en.md)) or the master's
+  `master.log` (in `%USERPROFILE%\canopilot-master\` on the PC, in `/var/lib/canopilot/` on the Pi), if you have them;
+- the version, if you could not copy the diagnostics: at the very bottom of **More → System → Settings**;
+- what you expected to see and what happened.
+
+If the bug can open the CO₂ valve or leave a load on, do not open a public issue: follow
+[SECURITY.md](SECURITY.en.md).

@@ -134,7 +134,7 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
 
 ### 8-relay and 4-relay modules
 
-- **What for:** they switch the 220 V loads. On the Power node, choose modules for the outputs you use: for a small room, one 4-relay module can carry two lamps (CH1-CH2) and two free outputs; add another module only if you need more outputs. The Irrigation node uses a 4 or 8-relay one
+- **What for:** they switch the 220 V loads. On the Power node, choose modules for the outputs you use: for a small room, one 4-relay module can carry two lamps (CH1-CH2) and two free outputs; add another module only if you need more outputs (with an 8 and a 4, the 4 carries the lamps and the 8 carries CH5-CH12). The Irrigation node uses a 4 or 8-relay one
   ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
 - **What to look for:** **active-low trigger, with one optocoupler per channel and the JD-VCC jumper.** Contacts rated
   10 A at 250 V: check the housing ([07 · Relays](../aprender/07-reles.en.md)).
@@ -143,8 +143,8 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
     high may not release the relay ([Power PINOUT](../Nodos/Potencia/PINOUT.en.md));
   - **modules without an optocoupler.** You can spot them by a small 4-leg chip next to each input, almost always a
     PC817 or an EL817. Without it there is no JD-VCC jumper, and the input is tied to the 5 V of the coils.
-- **Replaced by:** a contactor, for a load that does not fit the relay: 2000 W at 220 V is ~9 A, at the limit of a
-  10 A relay ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)). With fewer relays, you only wire the
+- **Replaced by:** a [contactor](../aprender/16-cargas-grandes-contactor.en.md), for a load that does not fit the relay. A heater, up to 80 % of the relay: on a
+  10 A one, up to ~1500 W ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)). With fewer relays, you only wire the
   outputs you use.
 
 ## Climate equipment
@@ -152,6 +152,8 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
 They go on the Power node's free outputs: on the 8DI-8RO, CH3 to CH6 and CH8 (CH8 is NC); on the Relay-6CH, CH3 to
 CH5; with the WROOM devkit, CH5, CH6, CH8 and CH9 to CH12. CH3 and CH4 stay free if you do not add them to Lámparas.
 In Devices, assign each one its equipment and Function; several outputs with the same Function switch on together ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
+
+![The Power node outputs on the 8DI-8RO, the Relay-6CH and the WROOM devkit: lamps, CO₂ and free](img/salidas-por-placa.en.svg)
 
 **A sample layout.** The guides say «a free output» and come back to this table. Output N on the web is CHN.
 
@@ -189,7 +191,7 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 - **What for:** it raises the temperature. As a criterion, use NO (normally open) so it switches off without 5 V.
 - **What to look for:** that its current fits the relay and that it has **its own thermostat or thermal cut-off**
   ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
-- **Replaced by:** a bigger one, with a contactor.
+- **Replaced by:** a bigger one, with a [contactor](../aprender/16-cargas-grandes-contactor.en.md).
 
 ### Exhaust fan
 
@@ -272,6 +274,8 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 ## Power supplies
 
 ### Central 5 V power supply
+
+![Central 5 V, 5 A supply in the Power node box, a +5 V Wago and a GND Wago, and one cable to each node with 1000 µF; beyond 10 m, a 12 V supply and an LM2596 buck per node](img/alimentacion-5v.en.svg)
 
 - **What for:** it powers all the nodes: the +5 V goes to each one's 5V/VIN pin and the GND to its GND pin. A Climate
   sensor draws ~0.6 A at WiFi peaks, and the Power node's coils ~1 A

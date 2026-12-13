@@ -15,11 +15,13 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
 - **WiFi de 2,4 GHz.** Los ESP32 no ven la de 5 GHz. Si tu router tiene dos redes, usá la de 2,4.
 - **Chrome o Edge en una compu**, para grabar los nodos: Edge ya viene con Windows. Desde el celular no se puede.
 - **Un cable USB de datos.** Muchos cables de cargar el celular sólo cargan, y la compu no ve la placa.
-- **Entrar a la configuración del router**, para reservar una IP ([§2](#2-instalá-el-master-en-la-pc)). La
+- **Entrar a la configuración del router**, para reservar una IP ([qué es](../aprender/09-redes-en-casa.md); los pasos, en [§2](#2-instalá-el-master-en-la-pc)). La
   dirección y la clave suelen estar en una etiqueta del router.
 - **[Telegram](https://telegram.org/apps) en el celu**, si querés los avisos.
 - Recomendado: mirá la demo de [canopilot.com](https://canopilot.com). Es la web real del master, con una sala
   inventada.
+
+![El master, el celu y los nodos se hablan por el router WiFi de 2,4 GHz; el master manda los avisos por Telegram al celu; la fuente central, en la caja de la Potencia, da 5 V a Clima, Riego y Cámara, y el Aire va con su fuente USB](img/mapa-del-sistema.svg)
 
 ## 1. Elegí qué armar y comprá las piezas
 
@@ -61,7 +63,7 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
      números: a veces termina en «(Preferido)».
   2. En el navegador, abrí la puerta de enlace que anotaste (casi siempre termina en 1) y entrá con el usuario y la
      clave de la etiqueta del router.
-  3. Buscá la parte de DHCP: «Reserva de direcciones», «Address reservation», «Static lease» o «IP fija». Agregá una
+  3. Buscá la parte de DHCP ([qué es](../aprender/09-redes-en-casa.md#teoría-mínima)): «Reserva de direcciones», «Address reservation», «Static lease» o «IP fija». Agregá una
      con la MAC y la IPv4 que anotaste, y guardá.
   4. **Si tu router no tiene esa opción**, fijala en Windows: Configuración → Red e Internet → tu conexión →
      Asignación de IP → **Editar** → **Manual**, con IPv4 activado. Poné la IPv4 que anotaste con el último número cambiado

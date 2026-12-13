@@ -89,7 +89,35 @@ with the wait between lamps, and in Status the cycle bar marks the lights on. Pu
 - **They turn on but the brightness does not change.** The **Dimmable** tick is missing, or the DIM does not reach the
   drivers: check the wiring in [Building the control panel](armar-el-tablero.en.md).
 
+## 8. Adding lamps, NO or NC, and what happens on a restart
+
+**Adding lamps.** The **Lámparas** group goes up to four, from CH1 to CH4. The devkit comes with all four; the
+Waveshare with CH1 and CH2, and CH3 and CH4 are added with **Add lamp** (§5, step 3), which ticks **Salida 3 en
+Lámparas** or **Salida 4 en Lámparas** on the node. They can also be ticked from the node's web page.
+
+- A channel in the group belongs to **Lámparas** only: it takes no individual commands and no other Function. To use it
+  for something else, **Remove from Lamps** and choose its Function; when it leaves the group it stays off.
+- To keep a lamp off for a while without unwiring it: in More → Crop → Lights, **Lamps one by one**, untick it and
+  save. It comes back when you tick it.
+
+**NO or NC.** The contact says what the load does when the relay has no power: on NO it is disconnected; on NC it
+stays connected. If the Power node's supply is cut and the 220 V stays, a lamp on NC stays on, day or night, and
+Canopilot cannot turn it off; on NO it turns off. That is why lamps go on NO, and the web does not let you add a
+channel on NC: it says «Set CH3 to NO before adding it». It is changed in **Configure outputs**, on the channel's row,
+**Configure CH3**: untick **Normally closed (NC)**. The tick must match the terminal where the wire is, COM–NO or
+COM–NC.
+
+**On a restart:**
+
+- **The Power node** starts with the lamps off, never on. If it is light time, the master turns them back on one at a
+  time, with the wait between lamps.
+- **The master** keeps them on the schedule all the time: if it restarts in the middle of the day, it turns them back
+  on.
+- **The Power node without the master** finishes the current period and keeps the schedule on its own. If it also
+  restarts, they stay off until the master is back with a valid time. More in
+  [What happens if the power or WiFi goes out?](cortes-de-luz-y-wifi.en.md).
+
 ## Keep reading
 
-- [See the room with a camera](recorrido-camara.en.md).
+- [How do I irrigate a zone?](recorrido-riego.en.md).
 - [All the walkthroughs](README.en.md#what-do-you-want-to-achieve).

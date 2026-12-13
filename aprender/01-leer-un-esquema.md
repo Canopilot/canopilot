@@ -29,7 +29,7 @@ Con cinco reglas se leen todos nuestros esquemas:
 4. **Un rectángulo es una placa o un módulo,** con el nombre de cada pin adentro: el devkit (la placa del ESP32 con su USB y sus pines), cada sensor.
 5. **El color no es eléctrico.** Sólo ayuda a seguir un cable con la vista.
 
-![Los símbolos: unión con punto, cruce sin punto, GND, rótulo, resistencia y capacitor con +](img/01-simbolos.svg)
+![Los símbolos: unión con punto, cruce sin punto, GND, rótulo, resistencia, capacitor con + y placa o módulo con sus pines](img/01-simbolos.svg)
 
 **Los símbolos que aparecen ya:**
 
@@ -62,10 +62,11 @@ también.
 
 **Tenés que ver:**
 
-- **1:** `GPIO21`. El SDA de los tres sensores llega a la misma línea azul, con un punto en cada unión.
+- **1:** `GPIO21`. El SDA de los tres sensores llega a la misma línea azul: los dos primeros se unen con un punto; el del
+  BH1750 llega en una esquina, donde la línea doblada termina, y no lleva punto.
 - **2:** No: se cruzan sin punto.
 - **3:** `3V3`, el rótulo naranja al lado de cada VCC.
-- **4:** `5 V`, el rótulo rojo.
+- **4:** `+5 V`, el rótulo rojo.
 - **5:** Dos resistencias de 10 kΩ: una a +5 V y otra a GND. Es el divisor que mide el riel de 5 V (la línea que lleva los 5 V a la placa); lo vas a medir en la
   [02](02-tension-corriente-gnd.md).
 - **6:** Un pin que dice `21`, `D21`, `G21` o `IO21`. Comparalo con el dibujo del

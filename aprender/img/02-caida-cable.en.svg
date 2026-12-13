@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="473" viewBox="0 0 860 473" role="img" aria-labelledby="t" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#1C2126">
+<title id="t">Voltage drop in the cable: less reaches the node</title>
+<style>
+.tit{font-size:20px;font-weight:700}
+.blq{font-size:15px;font-weight:600;text-anchor:middle}
+.sub{font-size:12.5px;fill:#5B646D;text-anchor:middle}
+.pin{font-size:13px;font-weight:600;text-anchor:middle}
+.red{font-size:12.5px;font-weight:600;text-anchor:middle}
+.ley{font-size:12.5px;fill:#5B646D}
+.car{font-size:13px;fill:#5B646D}
+.nota{font-size:12.5px;fill:#5B646D}
+.fte{font-size:12px;fill:#83898F}
+.k{font-weight:600;fill:#1C2126}
+</style>
+<defs>
+<filter id="sombra" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#1C2126" flood-opacity="0.18"/></filter>
+<filter id="sombra-cable" filterUnits="userSpaceOnUse" x="0" y="0" width="860" height="473" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#1C2126" flood-opacity="0.2"/></filter>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#a9afba"/></linearGradient>
+<linearGradient id="chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#DDE2E6"/></linearGradient>
+</defs>
+<!-- fondo propio: se lee igual en el modo oscuro de GitHub -->
+<rect x=".5" y=".5" width="859" height="472" rx="14" fill="#fff" stroke="#DDE2E6"/>
+<text class="tit" x="24" y="40">Voltage drop in the cable: less reaches the node</text>
+<clipPath id="blq1"><rect x="24" y="104" width="190" height="244" rx="14"/></clipPath>
+<g clip-path="url(#blq1)"><rect x="24" y="104" width="190" height="244" fill="#ECEFF2" fill-opacity=".5"/><rect x="24" y="104" width="190" height="54" fill="#ECEFF2"/></g>
+<path d="M24 158h190" stroke="#83898F" stroke-opacity=".25"/>
+<rect x="24" y="104" width="190" height="244" rx="14" fill="none" stroke="#83898F" stroke-opacity=".45" stroke-width="1.5"/>
+<text class="blq" x="119" y="129">Central supply</text>
+<clipPath id="blq2"><rect x="670" y="104" width="166" height="244" rx="14"/></clipPath>
+<g clip-path="url(#blq2)"><rect x="670" y="104" width="166" height="244" fill="#dbe8f8" fill-opacity=".5"/><rect x="670" y="104" width="166" height="54" fill="#dbe8f8"/></g>
+<path d="M670 158h166" stroke="#1f5fbf" stroke-opacity=".25"/>
+<rect x="670" y="104" width="166" height="244" rx="14" fill="none" stroke="#1f5fbf" stroke-opacity=".45" stroke-width="1.5"/>
+<text class="blq" x="753" y="129">Node</text>
+<text class="sub" x="753" y="147">(devkit)</text>
+<path d="M202 182H300M360 182H682" fill="none" stroke="#c8322b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M300 182L305 175L315 189L325 175L335 189L345 175L355 189L360 182" fill="none" stroke="#5B646D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M202 316H300M360 316H682" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M300 316L305 309L315 323L325 309L335 323L345 309L355 323L360 316" fill="none" stroke="#5B646D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="330" y="164" text-anchor="middle" font-size="14" font-weight="600" fill="#c8322b">+5 V wire</text>
+<text x="330" y="346" text-anchor="middle" font-size="14" font-weight="600" fill="#2a3340">GND wire</text>
+<path d="M434 176L445 182L434 188Z" fill="#c8322b"/>
+<path d="M446 310L435 316L446 322Z" fill="#2a3340"/>
+<text text-anchor="middle" class="car" x="440" y="168">Out</text>
+<text text-anchor="middle" class="car" x="440" y="342">Back</text>
+<path d="M540 182V244" fill="none" stroke="#c8322b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M540 316V254" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M525 244h30M525 254h30" fill="none" stroke="#5B646D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M514 236h9M518.5 231.5v9" fill="none" stroke="#5B646D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="540" cy="182" r="4" fill="#c8322b"/>
+<circle cx="540" cy="316" r="4" fill="#2a3340"/>
+<text x="564" y="247" font-size="14" font-weight="600" fill="#1C2126">1000 µF</text>
+<text class="car" x="564" y="265">Covers the peaks</text>
+<circle cx="214" cy="182" r="3" fill="#c8322b"/>
+<circle cx="214" cy="316" r="3" fill="#2a3340"/>
+<rect x="150" y="170" width="52" height="24" rx="6" fill="#fff" stroke="#c8322b" stroke-width="1.5"/>
+<text class="pin" x="176" y="186.5">+5 V</text>
+<rect x="150" y="304" width="52" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<text class="pin" x="176" y="320.5">GND</text>
+<circle cx="670" cy="182" r="3" fill="#c8322b"/>
+<circle cx="670" cy="316" r="3" fill="#2a3340"/>
+<rect x="682" y="170" width="52" height="24" rx="6" fill="#fff" stroke="#c8322b" stroke-width="1.5"/>
+<text class="pin" x="708" y="186.5">VIN</text>
+<rect x="682" y="304" width="52" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<text class="pin" x="708" y="320.5">GND</text>
+<path d="M176 206V292" fill="none" stroke="#1C2126" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M171 209L176 200L181 209ZM171 289L176 298L181 289Z" fill="#1C2126"/>
+<text x="164" y="254" text-anchor="end" font-size="15" font-weight="700" fill="#1C2126">5.1-5.2 V</text>
+<path d="M708 206V292" fill="none" stroke="#1C2126" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M703 209L708 200L713 209ZM703 289L708 298L713 289Z" fill="#1C2126"/>
+<text x="720" y="245" font-size="15" font-weight="700" fill="#1C2126">4.8 V</text>
+<text class="car" x="720" y="264">or more</text>
+<rect x="676" y="18" width="160" height="35" rx="9" fill="#F3F5F7"/>
+<path d="M692 36h22" fill="none" stroke="#c8322b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="722" y="40.5">+5 V</text>
+<path d="M776 36h22" fill="none" stroke="#2a3340" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="806" y="40.5">GND</text>
+<path d="M24 380H836" stroke="#DDE2E6"/>
+<text class="nota" x="24" y="406">The current goes out on the +5 V wire and comes back on the GND wire: voltage drops in both. Longer, thinner</text>
+<text class="nota" x="24" y="425">or more current (the WiFi peaks): more drop. The devkit regulator needs ~4.3 V at VIN.</text>
+<text class="fte" x="24" y="451"><tspan font-weight="600">Sources:</tspan> HARDWARE §3, Climate sensor PINOUT (“Power draw”) and Building the control panel (4.8 V with the supply at 5.1-5.2 V).</text>
+
+</svg>

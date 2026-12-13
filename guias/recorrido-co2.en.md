@@ -101,5 +101,5 @@ valve and watch a cycle: pulse, mixing wait and the reading going up.
 
 ## Keep reading
 
-- [How do I run the lights?](recorrido-luces.en.md): the next walkthrough.
+- [See the room with a camera](recorrido-camara.en.md).
 - [All the walkthroughs](README.en.md#what-do-you-want-to-achieve).

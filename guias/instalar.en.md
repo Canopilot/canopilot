@@ -16,11 +16,13 @@ something you can see.
 - **2.4 GHz Wi-Fi.** ESP32 boards don't see 5 GHz networks. If your router has two networks, use the 2.4 one.
 - **Chrome or Edge on a computer**, to flash the nodes: Edge comes with Windows. It can't be done from a phone.
 - **A USB data cable.** Many phone charging cables only charge, and the computer doesn't see the board.
-- **Access to your router's settings**, to reserve an IP ([§2](#2-install-the-master-on-the-pc)). The address and
+- **Access to your router's settings**, to reserve an IP ([what it is](../aprender/09-redes-en-casa.en.md); the steps, in [§2](#2-install-the-master-on-the-pc)). The address and
   the password are usually on a label on the router.
 - **[Telegram](https://telegram.org/apps) on your phone**, if you want the alerts.
 - Recommended: try the demo at [canopilot.com](https://canopilot.com). It is the real master web app, with a made-up
   room.
+
+![The master, the phone and the nodes talk through the 2.4 GHz WiFi router; the master sends warnings to the phone over Telegram; the central supply, in the Power node's box, gives 5 V to the Climate sensor, Irrigation and Camera, and the Aire node has its own USB supply](img/mapa-del-sistema.en.svg)
 
 ## 1. Choose what to build and buy the parts
 
@@ -62,7 +64,7 @@ something you can see.
      sometimes it ends in «(Preferred)».
   2. In the browser, open the gateway you wrote down (it almost always ends in 1) and sign in with the user and
      password on the router's label.
-  3. Look for the DHCP section: «Address reservation», «Static lease» or «Static IP». Add one with the MAC and the
+  3. Look for the DHCP section ([what it is](../aprender/09-redes-en-casa.en.md#core-theory)): «Address reservation», «Static lease» or «Static IP». Add one with the MAC and the
      IPv4 you wrote down, and save.
   4. **If your router doesn't have that option**, set it in Windows: Settings → Network & internet → your connection
      → IP assignment → **Edit** → **Manual**, with IPv4 on. Enter the IPv4 you wrote down with its last number changed to

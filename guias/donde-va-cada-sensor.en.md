@@ -4,6 +4,8 @@
 
 A well-chosen sensor placed badly measures badly. What is not in the repo is marked.
 
+![Side cutaway of the room: the Climate sensor with its CO₂ sensor at plant height and away from the gas outlet and the extractor, the BH1750 on top in view of the lamps, the CO₂ alarm 30-45 cm off the floor and the door switch fixed to the frame](img/sensores-en-la-sala.en.svg)
+
 ## Climate sensor
 
 - **At plant height** ([Climate sensor](../Nodos/Clima/README.en.md)).
@@ -17,7 +19,7 @@ A well-chosen sensor placed badly measures badly. What is not in the repo is mar
 - **How many Climate sensor:** one is enough to control. The reference installation has three: the room reading averages the ones above the plants, and one is left loose to measure corners
   ([HARDWARE §2](../docs/HARDWARE.en.md#2-nodes)).
 
-![The suction tube: SHT at the bottom, ESP32, cooler inside the top opening, and BH1750 outside](img/clima-tubo.svg)
+![The suction tube: SHT at the bottom, SCD, ESP32, cooler inside the top opening and BH1750 outside](img/clima-tubo.en.svg)
 
 ## Light: BH1750
 
@@ -63,6 +65,8 @@ If you have the alarm (it is recommended, not mandatory):
 - **The height follows from the lens angle.** With a common 66° lens, at distance *h* the frame covers
   ≈ 1.04 × *h* wide by 0.78 × *h* high. The node's web interface computes it for another angle
   ([Camera › What it does](../Nodos/Camara/README.en.md#what-it-does)).
+
+![Side view of the camera with a 66° lens at a distance h from the plants and its cone, which covers ≈ 1.04 · h wide; from above, the frame of ≈ 1.04 · h by ≈ 0.78 · h](img/camara-altura.en.svg)
 
 ## Continue in
 

@@ -51,6 +51,8 @@ The smallest test is to check whether the cooler turns. Then, compare it with th
 - **At 10 min:** the warning «Sin lectura de … hace 10 min» (No reading from … 10 min ago) arrives ([SISTEMA §5.10](../docs/SISTEMA.en.md)).
 - **On reconnecting,** the reading comes back on the same place in the web page and the warning closes by itself ([Climate sensor](../Nodos/Clima/README.en.md#what-happens-on-failures), [SISTEMA §5.10](../docs/SISTEMA.en.md)).
 
+![At 15 s the node publishes NA, at 180 s the master shows «—», at 10 min the warning arrives, and on plugging back everything returns and the warning closes](img/12-falla-sensor.en.svg)
+
 If something did not match what you wrote, there is something to learn there: either about the system, or about your prediction.
 
 ## Common mistakes

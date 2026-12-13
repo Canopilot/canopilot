@@ -6,6 +6,8 @@ The master's web works on your home network. To open it from your phone on mobil
 need a way in from outside. Canopilot uses **Tailscale**: a private network between your devices, free for personal
 use. It opens no ports on the router and works even if your internet provider gives you no public IP (CGNAT).
 
+![The phone and the master, with Tailscale and the same account, see each other over a private network without opening router ports; the ESP32-S3 master only works from home](img/tailscale.en.svg)
+
 | Master | From outside |
 |---|---|
 | Windows PC | yes, with Tailscale on the PC |

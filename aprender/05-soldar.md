@@ -43,6 +43,8 @@ Antes de empezar, limpiá la punta caliente con la esponja húmeda o la virulana
 Una buena soldadura queda lisa, cubre el pad y sube por la pata. Si queda como una bolita encima o se ve granulada,
 es una **soldadura fría**: anda a veces sí y a veces no.
 
+![La punta del soldador toca a la vez el pad y la pata y el estaño se arrima a la unión desde el otro lado; abajo, una soldadura buena, lisa y cóncava, una fría en bolita granulada y un puente de estaño entre dos pads](img/05-soldadura.svg)
+
 **Cuidado con:**
 
 - **El humo del flux,** que puede dar asma. Trabajá ventilado y con la cara fuera del humo

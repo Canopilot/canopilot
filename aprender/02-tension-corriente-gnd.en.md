@@ -23,13 +23,13 @@ Before that, [01 · Reading a schematic](01-leer-un-esquema.en.md). Everything i
 - The rail divider on a Climate sensor is two 10 kΩ resistors in series, from 5 V to GND. 5 V ÷ 20 kΩ = 0.25 mA flows, and in the middle (GPIO35) you get half: 2.5 V ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#measuring-the-5-v-rail)).
 - The Power node's door has a 1 kΩ pull-up: with the door closed, 3.3 V ÷ 1 kΩ = 3.3 mA flows ([Power node](../Nodos/Potencia/README.en.md#the-door-microwave-switch)).
 
-![Rail divider: 10 kΩ and 10 kΩ from 5 V to GND, 2.5 V at GPIO35](img/02-divisor.svg)
+![Rail divider: 10 kΩ and 10 kΩ from VIN to GND, 2.5 V at GPIO35 and 0.25 mA](img/02-divisor.en.svg)
 
 **Power** (watts, W): P = V × I. A Climate sensor drawing 0.25 A at 5 V uses ~1.3 W.
 
 **Voltage drop in the cable.** The cable also has resistance, so less voltage reaches the far end than leaves the supply, and the drop grows with the current. During WiFi peaks, a long or thin cable can pull the regulator below ~4.3 V. The 1000 µF capacitor covers those millisecond peaks ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#power-draw)).
 
-![Cable voltage drop: the supply gives 5.1-5.2 V and VIN gets a little less, through the +5 V wire and the GND wire](img/02-caida-cable.svg)
+![Cable voltage drop: the supply gives 5.1-5.2 V and VIN gets 4.8 V or more, through the +5 V wire and the GND wire, with the 1000 µF capacitor](img/02-caida-cable.en.svg)
 
 **If the cable is long, send a higher voltage.** For runs longer than 10 m, the central supply is 12 V and a **buck converter**, a small regulator at each node, steps it down to 5 V. Set it with its trimmer before connecting ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)). As long as it gets a few volts more than it needs, the buck puts out a steady 5 V: the cable drop stops mattering ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
 

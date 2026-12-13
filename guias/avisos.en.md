@@ -44,6 +44,8 @@ Where it says **Settings → Alerts** it means **More → System → Settings �
 - A node that restarts more than 3 times per hour.
 - Device on almost all day: that yesterday it was on 90 % of the day or more.
 - CO₂ guard: cap of 2000 ppm and a rise of 30 ppm/min with the valve closed.
+
+   ![The Climate sensor buzzer sounds at 5000 ppm or more and stops below 4000; the master cuts the gas above 2000 ppm and releases it below 1900](img/histeresis-alarma-co2.en.svg)
 - No setting, whenever what they watch exists: manual for over 12 h, irrigation, fault, air conditioner, duplicate name, lost output
   or sensor, finished phase, discarded reading, command not sent and CO₂ that does not rise.
 

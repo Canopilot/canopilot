@@ -84,4 +84,5 @@ objetivo vacío para que rija el de la fase.
 ## Seguí en
 
 - [Controlar el aire acondicionado](recorrido-aire.md), si la sala tiene uno.
+- [¿Cómo manejo las luces?](recorrido-luces.md).
 - [Todos los recorridos](README.md#qué-querés-lograr).

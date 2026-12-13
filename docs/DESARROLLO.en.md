@@ -22,11 +22,11 @@ To set everything up on Windows, with the repo in a short path such as `C:\canop
    npx playwright install chromium
    ```
 
-4. The `.venv`, with ESPHome, clang-format (the CI's style alert) and what `tools/esquemas.py` uses:
+4. The `.venv`, with ESPHome and clang-format (the CI's style alert):
 
    ```
    py -m venv .venv
-   .venv\Scripts\python -m pip install -r requirements.txt clang-format schemdraw matplotlib
+   .venv\Scripts\python -m pip install -r requirements.txt clang-format
    ```
 
 5. To build firmware, ESP-IDF needs a short path (ARQUITECTURA, pitfall T18): `tools/compile_all.ps1` sets `ESPHOME_ESP_IDF_PREFIX=C:\ESPHome\idf` automatically. The first build downloads ESP-IDF and the toolchains (several GB).
@@ -109,11 +109,19 @@ That is why the published site is never touched by hand: every push to `main` re
 
 ## The node webs
 
-Each `Nodos/<Node>/web.html` is generated: you edit `artifacts/<node>/fuente.html` (the node's data in `NODO` and its prose) and the shared part in `artifacts/_base/` (`motor.js` and `base.css`). `python tools/webs.py` builds them; with `--check` it exits with 1 if any of them does not match its source, and the CI runs it. The web works on its own, without internet: the schemas from `tools/esquemas.py` are included inside. The format of `NODO` is explained at the top of `motor.js`.
-The circuits in the lessons and guides (`aprender/img/`, `guias/img/`) come from `python tools/diagramas.py`, with the
-same palette; the physical drawings (panel, tube, multimeter, cable gland) are hand-written SVG.
+Each `Nodos/<Node>/web.html` is generated: you edit `artifacts/<node>/fuente.html` (the node's data in `NODO` and its prose) and the shared part in `artifacts/_base/` (`motor.js` and `base.css`). `python tools/webs.py` builds them; with `--check` it exits with 1 if any of them does not match its source, and the CI runs it. The web works on its own, without internet: the schemas from `Nodos/<Node>/diagramas/` are included inside («The diagrams», below). The format of `NODO` is explained at the top of `motor.js`.
 
 The webs are in Spanish and in English, with a button to switch. Each text carries both languages side by side: in `NODO`, `{es: '…', en: '…'}`; in the prose, the content of each block in `<span lang="es">` and `<span lang="en">`; in code, `L('…', '…')`. If you add or change a Spanish text, `--check` fails until it has its English. `python tools/idioma.py faltan pendientes.tsv` lists what is missing, and `python tools/idioma.py aplicar pendientes.tsv traducido.tsv` adds it from a table «id, inglés». The schemas stay in Spanish.
+
+## The diagrams
+
+All the diagrams in `aprender/img/`, `guias/img/` and `Nodos/<Node>/diagramas/` are generated: you edit the figure in `tools/diagramas/<name>.mjs` (Node, no dependencies) and regenerate it, and the `.svg` and `.png` files are never touched by hand.
+
+- Regenerate: `node tools/diagramas/todos.mjs [filter]` runs all the figures, or the ones with the filter in their name (`node tools/diagramas/todos.mjs riego-esquema`), and exits with 1 if any fails.
+- Style: `tools/diagramas/estilo.mjs` (palette from `web/sistema.css`, parts and the `t('es', 'en')` of each text); its conventions are in the comment at the top.
+- Languages: each figure comes out as `<name>.svg` (Spanish) and `<name>.en.svg` (English).
+- PNG: the node schematics (`Nodos/<Node>/diagramas/esquema*.svg`) also come out as PNG at 2×, the one the READMEs, the PINOUTs and lesson 01 link: `node tools/diagramas/render.mjs <svg…> --out Nodos/<Node>/diagramas --escala 2`. `render.mjs` uses Playwright's Chromium (step 3 of «What you need») and warns about texts that overlap or fall outside; without `--out`, it leaves the PNGs in `%TEMP%\canopilot-diagramas`, outside the repo.
+- After changing a node schematic, `python tools/webs.py`: the node's web carries the SVG inside.
 
 ## Versions
 

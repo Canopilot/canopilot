@@ -7,10 +7,10 @@ Before that, [00 · Safety](00-seguridad.en.md). This lesson is on paper: nothin
 ## What it's for in Canopilot
 
 - **Each node comes with its schematic,** the drawing of what is connected to what:
-  [Climate sensor](../Nodos/Clima/diagramas/esquema.png),
-  [Irrigation](../Nodos/Riego/diagramas/esquema.png) and the Power node, in two parts
-  ([relays](../Nodos/Potencia/diagramas/esquema-reles.png) and
-  [dim and door](../Nodos/Potencia/diagramas/esquema-dim-puerta.png)).
+  [Climate sensor](../Nodos/Clima/diagramas/esquema.en.png),
+  [Irrigation](../Nodos/Riego/diagramas/esquema.en.png) and the Power node, in two parts
+  ([relays](../Nodos/Potencia/diagramas/esquema-reles.en.png) and
+  [dim and door](../Nodos/Potencia/diagramas/esquema-dim-puerta.en.png)).
 - **The PINOUT says the same thing as a list:** every ESP32 pin and what it connects to. For example, the
   [Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md).
 - **The lessons that follow** draw with these same symbols.
@@ -29,7 +29,7 @@ Five rules are enough to read all of our schematics:
 4. **A rectangle is a board or a module,** with the name of each pin inside it: the devkit (the ESP32 board with its USB and its pins), each sensor.
 5. **Color is not electrical.** It only helps you follow a wire with your eye.
 
-![Symbols: junction with a dot, crossing without a dot, GND, label, resistor and capacitor with +](img/01-simbolos.svg)
+![Symbols: junction with a dot, crossing without a dot, GND, label, resistor, capacitor with + and a board or module with its pins](img/01-simbolos.en.svg)
 
 **The symbols that already appear:**
 
@@ -48,7 +48,7 @@ look for the printed name (the silkscreen), don't count pins.**
 
 ## Practice: trace the Climate sensor wires
 
-**You need:** the [Climate sensor schematic](../Nodos/Clima/diagramas/esquema.png) open, and paper.
+**You need:** the [Climate sensor schematic](../Nodos/Clima/diagramas/esquema.en.png) open, and paper.
 If you already have the devkit, too.
 
 **You do:** answer each question looking only at the schematic, and write down the answer.
@@ -62,10 +62,11 @@ If you already have the devkit, too.
 
 **You should see:**
 
-- **1:** `GPIO21`. The SDA of the three sensors reaches the same blue line, with a dot at each junction.
+- **1:** `GPIO21`. The SDA of the three sensors reaches the same blue line: the first two join it with a dot; the
+  BH1750's arrives at a corner, where the bent line ends, and has no dot.
 - **2:** No: they cross without a dot.
 - **3:** `3V3`, the orange label next to each VCC.
-- **4:** `5 V`, the red label.
+- **4:** `+5 V`, the red label.
 - **5:** Two 10 kΩ resistors: one to +5 V and the other to GND. It is the voltage divider that measures the 5 V rail (the line that carries the 5 V to the board);
   you will measure it in [02](02-tension-corriente-gnd.en.md).
 - **6:** A pin labeled `21`, `D21`, `G21` or `IO21`. Compare it with the drawing in the

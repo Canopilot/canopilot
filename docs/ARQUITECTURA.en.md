@@ -53,7 +53,7 @@ canopilot/
   web/                     fuente de la SPA del master; el build la embebe gzip en cp_master
   sim/                     dispositivos falsos y el master compilado para la PC
   artifacts/               fuentes de las webs de banco de los nodos (tools/webs.py)
-  tools/                   test.sh, compile_all, flash.ps1, esquemas.py, sincronizar_nodos.py, build_web.mjs…
+  tools/                   test.sh, compile_all, flash.ps1, diagramas/, sincronizar_nodos.py, build_web.mjs…
   third_party/             ArduinoJson y cpp-httplib, sólo para host
 ```
 

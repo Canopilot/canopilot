@@ -18,8 +18,8 @@ garrafa.
 
 En una sala con Canopilot hay dos cosas que te pueden matar: la red de 220 V y el CO₂.
 
-**220 V.** Lo que lastima es la corriente que pasa por tu cuerpo, y la red la puede hacer pasar. Hay dos
-protecciones y ninguna reemplaza a la otra:
+**220 V.** Lo que lastima es la corriente que pasa por tu cuerpo, y la red la puede hacer pasar. La fase es el cable
+con tensión; el neutro, el de vuelta. Hay dos protecciones y ninguna reemplaza a la otra:
 
 - La **térmica** (termomagnética) protege los cables de sobrecargas y cortocircuitos
   ([UNMdP, Electroconciencia N.º 7](https://electrica.fi.mdp.edu.ar/electroconciencia/electroconciencia-hojita-n7-protecciones-electricas-domiciliarias.pdf)).
@@ -27,9 +27,13 @@ protecciones y ninguna reemplaza a la otra:
 - El **diferencial** protege a las personas: corta cuando parte de la corriente se va a tierra, por ejemplo por tu
   cuerpo. Para eso su corriente de operación no puede pasar de **30 mA**
   ([apunte de la UNR sobre la AEA 90364-7-771, ed. 2006](https://www.fceia.unr.edu.ar/de-sire/Apunte_ProyectoInstalacionesElectricas.pdf)).
+  No corta si tocás la fase y el neutro a la vez: esa corriente vuelve por el neutro y no se va a tierra. Tampoco
+  protege lo que está conectado antes de él.
 - El ESP32 no corta una sobrecorriente. La corta la térmica ([README](../README.md#seguridad)).
 
-La fase es el cable con tensión; el neutro, el de vuelta. Las fichas argentinas no fijan cuál es la fase y cuál el neutro: para saberlo, buscapolo
+![La térmica corta fase y neutro y protege los cables; si parte de la corriente se va a tierra, por una carcasa con falla o por el cuerpo, el diferencial de 30 mA corta](img/00-termica-diferencial.svg)
+
+Las fichas argentinas no fijan cuál es la fase y cuál el neutro: para saberlo, buscapolo
 ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)). El buscapolo es un destornillador con una lucecita: prende cuando la punta toca la fase. Se cablea siempre con las térmicas
 bajas, y bajar una no alcanza: tenés que comprobar que bajaste la que corresponde: con el tester en alterna, sin tensión en lo que vas a
 tocar, probado antes y después en un enchufe con tensión. Un buscapolo apagado no prueba que no haya tensión.

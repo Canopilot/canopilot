@@ -25,11 +25,11 @@ caracteres, y con el repo muy adentro de otras carpetas la instalación de ESPHo
    npx playwright install chromium
    ```
 
-4. El `.venv`, con ESPHome, clang-format (el aviso de estilo de la CI) y lo que usa `tools/esquemas.py`:
+4. El `.venv`, con ESPHome y clang-format (el aviso de estilo de la CI):
 
    ```
    py -m venv .venv
-   .venv\Scripts\python -m pip install -r requirements.txt clang-format schemdraw matplotlib
+   .venv\Scripts\python -m pip install -r requirements.txt clang-format
    ```
 
 5. Para compilar firmware, ESP-IDF necesita una ruta corta (ARQUITECTURA, trampa T18): `tools/compile_all.ps1` pone
@@ -144,15 +144,30 @@ en Chrome, Edge y Firefox de escritorio, no en el celular: ahí el diálogo mand
 Cada `Nodos/<Nodo>/web.html` es generado: se edita `artifacts/<nodo>/fuente.html` (los datos del nodo en `NODO` y su
 prosa) y lo común en `artifacts/_base/` (`motor.js` y `base.css`). `python tools/webs.py` las arma; con `--check` sale 1
 si alguna no coincide con su fuente, y la CI lo corre. La web sale sola, sin internet: los esquemas de
-`tools/esquemas.py` van adentro. El formato de `NODO` está explicado al principio de `motor.js`.
-Los circuitos de las lecciones y las guías (`aprender/img/`, `guias/img/`) salen de `python tools/diagramas.py`, con la
-misma paleta; los dibujos físicos (tablero, tubo, multímetro, prensacables) son SVG escritos a mano.
+`Nodos/<Nodo>/diagramas/` van adentro («Los diagramas», abajo). El formato de `NODO` está explicado al principio de
+`motor.js`.
 
 Las webs están en castellano y en inglés, con un botón para cambiar. Cada texto lleva los dos idiomas al lado: en
 `NODO`, `{es: '…', en: '…'}`; en la prosa, el contenido de cada bloque en `<span lang="es">` y `<span lang="en">`; en el
 código, `L('…', '…')`. Si agregás o cambiás un texto en castellano, `--check` falla hasta que tenga su inglés.
 `python tools/idioma.py faltan pendientes.tsv` lista lo que falta, y `python tools/idioma.py aplicar pendientes.tsv
 traducido.tsv` lo agrega desde una tabla «id, inglés». Los esquemas quedan en castellano.
+
+## Los diagramas
+
+Todos los diagramas de `aprender/img/`, `guias/img/` y `Nodos/<Nodo>/diagramas/` son generados: se edita su figura en
+`tools/diagramas/<nombre>.mjs` (Node, sin dependencias) y se regenera, sin tocar a mano los `.svg` ni los `.png`.
+
+- Regenerar: `node tools/diagramas/todos.mjs [filtro]` corre todas las figuras, o las que tengan el filtro en el
+  nombre (`node tools/diagramas/todos.mjs riego-esquema`), y sale 1 si alguna falla.
+- Estilo: `tools/diagramas/estilo.mjs` (paleta de `web/sistema.css`, piezas y el `t('es', 'en')` de cada texto); sus
+  convenciones están en el comentario del principio.
+- Idiomas: cada figura sale en `<nombre>.svg` (castellano) y en `<nombre>.en.svg` (inglés).
+- PNG: los esquemas de nodo (`Nodos/<Nodo>/diagramas/esquema*.svg`) además salen en PNG a 2×, que es el que enlazan los
+  README, los PINOUT y la lección 01: `node tools/diagramas/render.mjs <svg…> --out Nodos/<Nodo>/diagramas --escala 2`.
+  `render.mjs` usa el Chromium de Playwright (paso 3 de «Qué hace falta») y avisa de los textos que se pisan o se salen;
+  sin `--out`, deja los PNG en `%TEMP%\canopilot-diagramas`, afuera del repo.
+- Después de cambiar un esquema de nodo, `python tools/webs.py`: la web del nodo lleva el SVG adentro.
 
 ## Versiones
 

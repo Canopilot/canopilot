@@ -6,7 +6,7 @@ Read first: [00 · Safety](00-seguridad.en.md). This practice is done **without 
 
 ## What it's for in Canopilot
 
-- The **Power node** has an 8-relay module and a 4-relay one: 12 outputs, from CH1 to CH12 (with the devkit; the Waveshare 8DI-8RO has 8 and the Relay-6CH, 6). They are **low-trigger** modules, with the **JD-VCC jumper removed**, VCC at 3.3 V and JD-VCC at the 5 V of the power supply ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md)).
+- The **Power node** has an 8-relay module and a 4-relay one: 12 outputs, from CH1 to CH12 (with the devkit: the 4 on CH1 to CH4, the lamps, and the 8 on CH5 to CH12; the Waveshare 8DI-8RO has 8 and the Relay-6CH, 6). They are **low-trigger** modules, with the **JD-VCC jumper removed**, VCC at 3.3 V and JD-VCC at the 5 V of the power supply ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md)).
 - CH8 is on **NC** from the factory, meant for something like ventilation, and the rest on **NO**. Choosing one or the other means choosing what happens when the ESP32 loses power or restarts ([Power node › What each output does](../Nodos/Potencia/README.en.md#configurable-outputs)).
 - An output that drives a compressor (dehumidifier or air conditioner) does not start again right away: its minimums
   are in [What to buy › Dehumidifier](../guias/que-comprar.en.md#dehumidifier).
@@ -26,7 +26,7 @@ The contact has three terminals:
 
 **The module.** The ones Canopilot asks for, with opto and JD-VCC jumper ([What to buy](../guias/que-comprar.en.md)), have an optocoupler, a transistor and an LED on each channel. On the low-trigger ones, IN to GND turns the relay on. Without the JD-VCC jumper (the little plastic bridge that joins two pins), the INs get 3.3 V (VCC) and the coils get 5 V (JD-VCC). So the ESP32's 3.3 V high really releases the relay. All 12 relays on draw ~1 A from the power supply ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md)).
 
-![One relay channel: IN and VCC to the ESP32's 3V3, JD-VCC to the 5 V supply, COM, NO and NC contacts](img/07-modulo-reles.svg)
+![One relay channel: IN and VCC to the ESP32's 3V3, JD-VCC to the 5 V supply, COM, NO and NC contacts](img/07-modulo-reles.en.svg)
 
 **The contact has a limit.** It is printed on the case; typically 10 A at 250 V. A motor starts at 5 to 10 times its normal current, and an incandescent lamp at 10 to 15 ([Omron](https://www.ia.omron.com/support/faq/answer/36/faq02165/index.html)). If you go over the limit, or switch more often than the relay allows, the contact can **weld**: it stays closed even when the coil is off ([Omron](https://www.ia.omron.com/support/faq/answer/29/faq02182/index.html)). That is why a relay is not a safety barrier.
 
@@ -53,7 +53,7 @@ The contact has three terminals:
 
 - **Leaving the JD-VCC jumper on with VCC at 3.3 V.** With the jumper, the 3.3 V high may not release the relay ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md)).
 - **Choosing NO or NC out of habit.** Ask yourself what must happen with the relay unpowered: on the [Irrigation node](../Nodos/Riego/README.en.md#what-each-output-does), the column «Without 5 V or during a reboot» says it output by output; on the [Power node](../Nodos/Potencia/README.en.md#configurable-outputs), you decide it with each channel's contact.
-- **A heater bigger than the relay.** 2000 W at 220 V is ~9 A, right at the limit; above that, use a contactor (a large relay, for heavy loads) ([Power node › What each output does](../Nodos/Potencia/README.en.md#configurable-outputs)).
+- **A heater bigger than the relay.** It is a continuous load and the relay sits in a closed box: it is used up to 80 %, with margin for when the mains runs high. On a 10 A one, up to ~1500 W; above that, use a [contactor](16-cargas-grandes-contactor.en.md) (a large relay, for heavy loads) ([Power node › What each output does](../Nodos/Potencia/README.en.md#configurable-outputs)).
 - **Starting a compressor in quick succession.** Every start wears it: leave it off for its minimum before turning it
   on again ([What to buy › Dehumidifier](../guias/que-comprar.en.md#dehumidifier)).
 - **Cutting the neutral instead of the live.** See [00 · Safety](00-seguridad.en.md#common-mistakes).
@@ -67,4 +67,5 @@ The contact has three terminals:
 - [PUESTA-EN-MARCHA §1.0 to §1.2 and §1.5](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads): assembly, polarity, cold start and reboot.
 - [Irrigation](../Nodos/Riego/README.en.md).
 - [03 · 5 V and 3.3 V](03-5v-y-3v3.en.md) and [06 · GPIO](06-gpio-pull-ups.en.md): VCC, JD-VCC and pins that move at boot.
+- [16 · Big loads: the contactor](16-cargas-grandes-contactor.en.md): what does not fit the relay.
 - [All lessons](README.en.md).

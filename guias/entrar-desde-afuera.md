@@ -6,6 +6,8 @@ La web del master anda en la red de tu casa. Para abrirla desde el celu con dato
 falta un camino de afuera hacia adentro. Canopilot usa **Tailscale**: una red privada entre tus equipos, gratis para
 uso personal. No abre puertos en el router y anda aunque tu proveedor de internet no te dé IP pública (CGNAT).
 
+![El celu y el master, con Tailscale y la misma cuenta, se ven por una red privada sin abrir puertos del router; el master ESP32-S3 sólo anda desde casa](img/tailscale.svg)
+
 | Master | Desde afuera |
 |---|---|
 | PC con Windows | sí, con Tailscale en la PC |

@@ -19,8 +19,9 @@ Waveshare ESP32-S3-ETH-8DI-8RO y `<nodo>-s3-6ch.yaml` para la ESP32-S3-Relay-6CH
 - **[Aire](Aire/README.md)** *(beta)*: manda la consigna por IR (LED 940 nm) al aire acondicionado. Todavía sin `web.html` ni `diagramas/`.
 - **[Cámara](Camara/README.md):** ESP32-CAM, una foto JPEG por pedido. No lleva `cp_node`: el master le pide las fotos. Sólo con el master de PC.
 
-Los esquemas salen de [`tools/esquemas.py`](../tools/esquemas.py) (schemdraw): si cambia un pin, se corrige ahí y
-se regeneran con `python tools/esquemas.py [nodo ...]`, no se editan las imágenes.
+Los esquemas salen de [`tools/diagramas/`](../tools/diagramas/) (`<nodo>-esquema*.mjs`): si cambia un pin, se corrige
+ahí y se regeneran con `node tools/diagramas/todos.mjs <nodo>-esquema`, no se editan las imágenes
+([cómo](../docs/DESARROLLO.md#los-diagramas)).
 
 Cada nodo tiene su web en `web.html` (pinout interactivo con selector de placa, cableado, grabado y banco): un solo
 archivo con todo adentro, que se abre con doble clic y sin internet. La fuente está en `artifacts/<nodo>/fuente.html`

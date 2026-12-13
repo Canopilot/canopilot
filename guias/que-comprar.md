@@ -133,7 +133,7 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 
 ### Módulos de 8 y de 4 relés
 
-- **Para qué:** prenden las cargas de 220 V. En la Potencia, elegí módulos según las salidas que uses: para una sala chica, uno de 4 puede llevar dos lámparas (CH1-CH2) y dos salidas libres; agregá otro módulo sólo si te faltan salidas. El Riego usa uno de 4 o de 8 ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
+- **Para qué:** prenden las cargas de 220 V. En la Potencia, elegí módulos según las salidas que uses: para una sala chica, uno de 4 puede llevar dos lámparas (CH1-CH2) y dos salidas libres; agregá otro módulo sólo si te faltan salidas (con uno de 8 y uno de 4, el de 4 lleva las lámparas y el de 8, CH5-CH12). El Riego usa uno de 4 o de 8 ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
 - **Qué buscar:** **disparo en bajo, con un optoacoplador por canal y el jumper JD-VCC.** Contactos de 10 A a 250 V:
   mirá la carcasa ([07 · Relés](../aprender/07-reles.md)).
 - **Evitá:**
@@ -141,8 +141,8 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
     puede no soltar el relé ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md));
   - **los módulos sin optoacoplador.** Se reconocen por un chip chico de 4 patas al lado de cada entrada, casi siempre
     un PC817 o un EL817. Sin él no hay jumper JD-VCC, y la entrada queda atada a los 5 V de las bobinas.
-- **Se reemplaza con:** un contactor, para una carga que no entra en el relé: 2000 W a 220 V son ~9 A, al límite de
-  un relé de 10 A ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)). Con menos relés, se cablean sólo las
+- **Se reemplaza con:** un [contactor](../aprender/16-cargas-grandes-contactor.md), para una carga que no entra en el relé. Un calefactor, hasta el 80 % del relé:
+  en uno de 10 A, hasta ~1500 W ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)). Con menos relés, se cablean sólo las
   salidas que se usan.
 
 ## Equipos de clima
@@ -151,6 +151,8 @@ Van en las salidas libres de la Potencia: en la 8DI-8RO, CH3 a CH6 y CH8 (CH8 es
 el devkit WROOM, CH5, CH6, CH8 y CH9 a CH12. CH3 y CH4 quedan libres si no los sumás a Lámparas. En Equipos les
 asignás el equipo y su Función; varias salidas con la misma Función se prenden juntas
 ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
+
+![Las salidas de la Potencia en la 8DI-8RO, la Relay-6CH y el devkit WROOM: lámparas, CO₂ y libres](img/salidas-por-placa.svg)
 
 **Un reparto de ejemplo.** Las guías dicen «una salida libre» y vuelven a esta tabla. La Salida N de la web es el CHN.
 
@@ -188,7 +190,7 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 - **Para qué:** sube la temperatura. Como criterio, elegí NA (normal abierto; en la placa dice NO) para que sin 5 V se apague.
 - **Qué buscar:** que su corriente entre en el relé y que tenga **su propio termostato o corte térmico**
   ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
-- **Se reemplaza con:** uno más grande, con un contactor.
+- **Se reemplaza con:** uno más grande, con un [contactor](../aprender/16-cargas-grandes-contactor.md).
 
 ### Extractor
 
@@ -269,6 +271,8 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 ## Fuentes
 
 ### Fuente central de 5 V
+
+![Fuente central de 5 V y 5 A en la caja de la Potencia, Wago +5 V y Wago GND, y un cable a cada nodo con 1000 µF; a más de 10 m, fuente de 12 V y un buck LM2596 por nodo](img/alimentacion-5v.svg)
 
 - **Para qué:** alimenta todos los nodos: el +5 V va al pin 5V/VIN de cada uno y el GND, a su pin GND. Un Clima tira
   ~0,6 A en los picos de WiFi y las bobinas de la Potencia ~1 A

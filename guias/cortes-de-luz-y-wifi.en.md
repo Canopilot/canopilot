@@ -10,6 +10,8 @@ it comes that way.
 
 ## 1. What each thing does
 
+![Without the master, Power and Irrigation repeat yesterday and the day before, the lights keep their schedule, the CO₂ valve closes, the Climate sensor measures without delivering, the Camera brings up its recovery network and the WiFi plug stays as it was](img/sin-master.en.svg)
+
 - **Power and Irrigation:** after 3 minutes without the master, they repeat each output's on/off from the last 48
   hours, in 15-minute time slots: in each slot, what it did yesterday and the day before at that time. A slot with no
   history on those two days (a freshly flashed node, or one with less than a day on the master) leaves the output
@@ -49,8 +51,8 @@ With a Climate sensor running and the master on for at least 10 minutes:
   the time from your phone when you open the web. The node's estimated time does not replace the master's clock.
   Without a clock, an on light completes its slot according to elapsed time and stays off until the clock returns;
   time rules and scheduled phase changes stay paused.
-- **The Camera does not appear.** Check its WiFi; if it is disconnected, its recovery access point lets you configure
-  it again.
+- **The Camera does not appear.** Check its WiFi. Its recovery access point has no page to enter another network: if
+  the WiFi changed, reflash it over USB ([Camera](../Nodos/Camara/README.en.md#what-happens-on-failure)).
 
 ## Keep reading
 

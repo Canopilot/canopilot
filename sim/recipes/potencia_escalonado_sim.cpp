@@ -1,4 +1,4 @@
-// Escalonado de lámparas de la potencia (ESP32 WROOM + módulo de 8 relés). Del yaml se extraen TAL CUAL el script
+// Escalonado de lámparas de la potencia (ESP32 WROOM + módulos de relés). Del yaml se extraen TAL CUAL el script
 // `prender_lamparas`, el `turn_off_action` del switch "Lámparas" y el `on_boot` (pasos en lambda_steps_*.inc, con
 // `mode:` derivado); corren en un intérprete mínimo de scripts de ESPHome: modo single/restart, delay, script.stop.
 // Usa cp_relay real con GPIO y preferencias simulados; no simula ESPHome entero ni contactos mecánicos.

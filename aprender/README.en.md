@@ -2,7 +2,7 @@
 
 # Learn
 
-All the electronics you need to build the nodes, from zero, in fifteen short lessons. Each one has five parts:
+All the electronics you need to build the nodes, from zero, in seventeen short lessons. Each one has five parts:
 
 1. what it's for in Canopilot;
 2. the theory you need;
@@ -24,22 +24,24 @@ What you need for the practices is in [Tools](../guias/herramientas.en.md).
 | 06 | [GPIO, pull-up and pull-down](06-gpio-pull-ups.en.md) | inputs and outputs, making a failure visible, strapping pins | the door, floating lines |
 | 07 | [Relays](07-reles.en.md) | coil and contact, NO and NC, the module, JD-VCC, limits | the Power node and Irrigation |
 | 08 | [Buses: I²C, DHT and UART](08-buses.en.md) | addresses, bus pull-ups, crossed TX and RX | Climate sensor |
+| 09 | [Home networks](09-redes-en-casa.en.md) | the home network, 2.4 GHz, IP, DHCP, MAC, reserving an IP | making the master and the nodes find each other |
 | 10 | [Flashing and reading logs](10-grabar-y-logs.en.md) | serial port, download mode, OTA, log levels | flashing each node |
 | 11 | [Sensors](11-sensores.en.md) | what each one really measures, heat, decimals, lux, CO₂ without self-calibration | trusting the readings |
 | 12 | [Troubleshooting](12-diagnosticar.en.md) | the method: several causes, the smallest test, predicting before looking | when something does not work |
 | 13 | [The master's web page, first steps](13-web-del-master.en.md) | where it is, Devices, adding a node, each output's Function, the simulated room | adding each node |
 | 14 | [Joining wires](14-unir-cables.en.md) | Dupont and breadboard, perfboard, terminal shield, Wago | going from the bench to the enclosure |
 | 15 | [Cylinder, regulator and flow](15-garrafa-regulador-caudal.en.md) | the gas chain, the flow, the hourly cap, cylinder safety | before connecting the cylinder |
+| 16 | [Big loads: the contactor](16-cargas-grandes-contactor.en.md) | from watts to amperes, when the relay is not enough, the contactor and its coil | a heater, a motor or a lamp that does not fit the relay |
 
 ## By node
 
-If you are building just one node, these are the lessons you need. Lessons 12 and 13 are useful for every node.
+If you are building just one node, these are the lessons you need. Lessons 09, 12 and 13 are useful for every node.
 
 | Node | Lessons |
 |---|---|
 | Climate sensor | 00, 01, 02, 03, 04, 05, 06, 08, 10, 11, 14, 15 |
-| Power node | 00, 01, 02, 03, 04, 05, 06, 07, 10, 14, 15 |
-| Irrigation | 00, 01, 02, 03, 04, 05, 06, 07, 10, 14 |
+| Power node | 00, 01, 02, 03, 04, 05, 06, 07, 10, 14, 15, 16 |
+| Irrigation | 00, 01, 02, 03, 04, 05, 06, 07, 10, 14, 16 |
 | Air conditioner | 00, 01, 02, 03, 04, 05, 10, 14 |
 | Camera | 00, 01, 02, 03, 04, 05, 10, 14 |
 | ESP32-S3 master | 01, 03, 10, 14 |

@@ -32,6 +32,8 @@ Before you start, clean the hot tip with the damp sponge or the brass wool, and 
 
 A good joint is smooth, covers the pad and climbs up the leg. If it looks like a blob on top, or looks grainy, it is a **cold joint**: it works sometimes and sometimes not.
 
+![The iron tip touches the pad and the leg at once and the solder is fed to the joint from the other side; below, a good joint, smooth and concave, a cold one as a grainy blob, and a solder bridge between two pads](img/05-soldadura.en.svg)
+
 **Watch out for:**
 
 - **The flux smoke,** which can cause asthma. Work ventilated and keep your face out of the smoke ([HSE, INDG249](https://www.hse.gov.uk/PUBNS/indg249.pdf)).

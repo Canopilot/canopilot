@@ -23,12 +23,15 @@ If you have never wired 220 V, a licensed electrician does that part of the Powe
 
 - the breakers, the input from the central supply (with a Waveshare board, also its 12 or 24 V supply's input), and the earth;
 - each load on its relay: **the relay cuts the live wire**, with a fuse before it ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite));
-- a device that comes with a plug, with one socket per output or with the plug cut off, as they prefer ([Building the control panel › 220 V side](armar-el-tablero.en.md#220-v-side));
+- a device that comes with a plug, with one socket per output or with the plug cut off, as they prefer ([Building the control panel › 220 V side](armar-el-tablero.en.md#220-v-side)). Over 10 A, no 10 A plug or socket: a 20 A one, or the load wired straight to terminal blocks rated for that current;
+- a load with a contactor, with two fuses: the one on the contactor's branch, with its cable, for the load's current; and a separate small one for the coil, the one the contactor's datasheet gives ([16 · The contactor](../aprender/16-cargas-grandes-contactor.en.md#what-to-ask-the-electrician-for));
+- a motor with no thermal protection of its own, with a motor protection breaker or a thermal overload relay set to the current on its label;
 - the box closed, with cable glands ([Mounting in a humid room](montaje-sala-humeda.en.md)).
 
 **In the irrigation box** ([Assembling the Irrigation node, stage 4](armar-el-riego.en.md#stage-4--the-loads-last-with-the-breakers-off)):
 
 - for each load, the live wire (or the +, if DC) to the COM of its relay, with the fuse before it, and the NO to the load;
+- with 24 VAC valves, one of the wires of their transformer's secondary to the COM, instead of the live, and the other straight to the load, without a diode; the transformer stays powered all the time;
 - the neutral (or −) and the earth, straight to the load. If DC, the diode in parallel, with the band on the + side ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
 
 **A written report** with what was measured, the values and the date.
@@ -56,12 +59,13 @@ If you have never wired 220 V, a licensed electrician does that part of the Powe
 | What | When | What it must give | Where it comes from |
 |---|---|---|---|
 | That the right circuit breaker is off | before touching anything | no voltage, measured with the multimeter on AC, checked before and after on a live socket | [00 · Safety](../aprender/00-seguridad.en.md) |
-| Where the live wire is | before wiring each load | the live wire goes to the relay's COM | [HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite) |
+| Where the live wire is | before wiring each load | the live wire goes to the relay's COM; with a contactor, the load's live goes to 1/L1 | [HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite) |
 | Earth continuity | with everything off | continuity to each load and to each metal part | [Building the control panel, stage 4](armar-el-tablero.en.md#stage-4--220-v-last-with-the-breakers-down); also required by [Res. SRT 900/2015](https://argentina.gob.ar/sites/default/files/res_srt_900_15-guia-practica_0.pdf), which is for workplaces |
 | The house's earthing value | once | the value the regulation asks for (AEA 90364); write it in the report | [Res. SRT 900/2015](https://argentina.gob.ar/sites/default/files/res_srt_900_15-guia-practica_0.pdf) |
 | Insulation of the new circuit | before energizing | the value the regulation asks for (AEA 90364, part 6); write it in the report | [AEA 90364, part 6](https://editores-srl.com.ar/sites/default/files/aea_20240923_todo_sobre_instalaciones_electricas_todo_sobre_aea_90364.pdf) |
 | The residual-current device | when energizing | it trips with its test button; if it has a meter, write down the trip | [00 · Safety](../aprender/00-seguridad.en.md) |
 | A common lamp in place of the dehumidifier | before connecting the dehumidifier | it switches on and off with its channel | [HARDWARE §6](../docs/HARDWARE.en.md#6-what-the-installer-decides-before-powering-up) |
+| A channel with a contactor | when energizing, before connecting the load | with the channel OFF, tester on AC between 2/T1 and neutral: 0 V; ON, ~220 V. With the node without 5 V, the contactor releases if the channel is NO and stays closed if it is NC | [16 · The contactor](../aprender/16-cargas-grandes-contactor.en.md) |
 | The central supply | when energizing | 5.1-5.2 V at its terminals; if not, adjust it | [HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply) |
 
 Then, each step of [PUESTA §1.7](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads) with the loads connected, one by one, checking that each gives what it marks as «Bien» (good).

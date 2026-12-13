@@ -29,7 +29,7 @@ SOL CORTE ← D32 ┤                  ├── D19 (libre)
 
 Ningún GPIO de riego es strap (0, 2, 5, 12, 15) ni de flash (6-11). Los libres, en [Pines libres](#pines-libres).
 
-![Esquema](diagramas/esquema.png)
+![Esquema del Riego: bomba y seis zonas en un módulo de 8 relés; flotante BAJO en GPIO27 y CORTE en GPIO32](diagramas/esquema.png)
 
 ## Alimentación
 

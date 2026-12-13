@@ -39,6 +39,8 @@ They are in the [PINOUT › Materials](../Nodos/Riego/PINOUT.en.md#materials), w
 The node switches the pump on and opens the valves; the rest of the water is your installation. It is built before the
 loads and tested with water at the first irrigation ([Irrigate › 6](recorrido-riego.en.md#6-check-that-it-works)).
 
+![Cutaway solution tank with the pump intake, the CORTE float switch 3-5 cm above the intake and BAJO 2 dm higher in the example; the pump, the shared pipe, the mesh filter and one valve per zone down to the drippers](img/riego-tanque.en.svg)
+
 - **Tank and pump:** the pump intake always under water: a pump that sucks air runs dry, and that is what CORTE is for,
   3-5 cm above the intake (stage 2). The pump does not start against all the valves closed: it waits for
   «Bomba demora apertura» (pump opening delay, 10 s from the factory) after a zone opens. It cuts out after «Bomba max»
@@ -127,11 +129,15 @@ If you've never wired 220 V, a licensed electrician does this stage
    run water through it, and nothing gets through. If it is 220 V, the electrician does this test too.
 2. For each load, one wire from its supply (the live if it is 220 V, the + if DC) to the COM of its relay, with
    the fuse before it; the NO goes to the load. A DC load has its own supply, at the voltage on its label, separate
-   from the node's 5 V one.
+   from the node's 5 V one. With a 24 VAC valve, one of the two wires of its transformer's secondary (the 24 V side)
+   goes to COM, and the transformer stays powered all the time.
 3. The other wire (neutral or −), direct to the load. With 220 V, the earth wire also goes direct; if DC, the diode
-   in parallel with the load, with the band (the cathode) on the + side.
+   in parallel with the load, with the band (the cathode) on the + side. A 24 VAC valve is AC: it goes without a
+   diode, with its transformer.
 4. Before energizing: box closed, cable glands and earth continuity
    ([HARDWARE §6](../docs/HARDWARE.en.md#6-what-the-installer-decides-before-powering-up)).
+
+![The live (or the +) goes through the fuse to COM and from NO to the load; neutral, earth and − go direct; on DC, a diode on the load terminals with its band on the + side; on AC, no diode](img/carga-en-rele.en.svg)
 
 **Test:** each output switches on the load named after it, and when it is switched off the load stops and the valve closes.
 

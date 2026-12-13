@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="548" viewBox="0 0 760 548" role="img" aria-labelledby="t" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#1C2126">
+<title id="t">El TX del sensor de CO₂ va a GPIO33 y su RX a GPIO32, cruzados; el sensor se alimenta con 5 V desde VIN</title>
+<style>
+.tit{font-size:20px;font-weight:700}
+.blq{font-size:15px;font-weight:600;text-anchor:middle}
+.sub{font-size:12.5px;fill:#5B646D;text-anchor:middle}
+.pin{font-size:13px;font-weight:600;text-anchor:middle}
+.red{font-size:12.5px;font-weight:600;text-anchor:middle}
+.ley{font-size:12.5px;fill:#5B646D}
+.car{font-size:13px;fill:#5B646D}
+.nota{font-size:12.5px;fill:#5B646D}
+.fte{font-size:12px;fill:#83898F}
+.k{font-weight:600;fill:#1C2126}
+</style>
+<defs>
+<filter id="sombra" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#1C2126" flood-opacity="0.18"/></filter>
+<filter id="sombra-cable" filterUnits="userSpaceOnUse" x="0" y="0" width="760" height="548" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#1C2126" flood-opacity="0.2"/></filter>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#a9afba"/></linearGradient>
+<linearGradient id="chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#DDE2E6"/></linearGradient>
+</defs>
+<!-- fondo propio: se lee igual en el modo oscuro de GitHub -->
+<rect x=".5" y=".5" width="759" height="547" rx="14" fill="#fff" stroke="#DDE2E6"/>
+<text class="tit" x="24" y="40">UART: TX y RX se cruzan</text>
+<clipPath id="blq1"><rect x="40" y="100" width="220" height="270" rx="14"/></clipPath>
+<g clip-path="url(#blq1)"><rect x="40" y="100" width="220" height="270" fill="#dbe8f8" fill-opacity=".5"/><rect x="40" y="100" width="220" height="54" fill="#dbe8f8"/></g>
+<path d="M40 154h220" stroke="#1f5fbf" stroke-opacity=".25"/>
+<rect x="40" y="100" width="220" height="270" rx="14" fill="none" stroke="#1f5fbf" stroke-opacity=".45" stroke-width="1.5"/>
+<text class="blq" x="150" y="125">ESP32 WROOM-32</text>
+<text class="sub" x="150" y="143">(devkit)</text>
+<clipPath id="blq2"><rect x="500" y="100" width="220" height="270" rx="14"/></clipPath>
+<g clip-path="url(#blq2)"><rect x="500" y="100" width="220" height="270" fill="#E3F2EC" fill-opacity=".5"/><rect x="500" y="100" width="220" height="54" fill="#E3F2EC"/></g>
+<path d="M500 154h220" stroke="#0B7A56" stroke-opacity=".25"/>
+<rect x="500" y="100" width="220" height="270" rx="14" fill="none" stroke="#0B7A56" stroke-opacity=".45" stroke-width="1.5"/>
+<text class="blq" x="610" y="125">MH-Z19B/C o S8</text>
+<text class="sub" x="610" y="143">Sensor de CO₂</text>
+<text x="174" y="285" text-anchor="end" font-size="13" font-weight="700" fill="#7b3fc4">TX</text>
+<text x="174" y="335" text-anchor="end" font-size="13" font-weight="700" fill="#1f5fbf">RX</text>
+<path d="M248 180H512" fill="none" stroke="#c8322b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M248 230H512" fill="none" stroke="#2a3340" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M248 280H330L430 330H512" fill="none" stroke="#7b3fc4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M512 280H430L330 330H248" fill="none" stroke="#1f5fbf" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M6 0L-5 -4.5L-5 4.5Z" fill="#7b3fc4" transform="translate(300 280) rotate(0)"/><path d="M6 0L-5 -4.5L-5 4.5Z" fill="#7b3fc4" transform="translate(470 330) rotate(0)"/><path d="M6 0L-5 -4.5L-5 4.5Z" fill="#1f5fbf" transform="translate(462 280) rotate(180)"/><path d="M6 0L-5 -4.5L-5 4.5Z" fill="#1f5fbf" transform="translate(292 330) rotate(180)"/>
+<text x="380" y="262" text-anchor="middle" font-size="13" font-weight="600" fill="#1C2126">9600 baudios</text>
+<text x="380" y="360" text-anchor="middle" font-size="13" fill="#1C2126">El TX de uno va al RX del otro</text>
+<circle cx="260" cy="180" r="3" fill="#c8322b"/>
+<circle cx="260" cy="230" r="3" fill="#2a3340"/>
+<circle cx="260" cy="280" r="3" fill="#7b3fc4"/>
+<circle cx="260" cy="330" r="3" fill="#1f5fbf"/>
+<rect x="196" y="168" width="52" height="24" rx="6" fill="#fff" stroke="#c8322b" stroke-width="1.5"/>
+<text class="pin" x="222" y="184.5">VIN</text>
+<rect x="196" y="218" width="52" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<text class="pin" x="222" y="234.5">GND</text>
+<rect x="184" y="268" width="64" height="24" rx="6" fill="#fff" stroke="#7b3fc4" stroke-width="1.5"/>
+<text class="pin" x="216" y="284.5">GPIO32</text>
+<rect x="184" y="318" width="64" height="24" rx="6" fill="#fff" stroke="#1f5fbf" stroke-width="1.5"/>
+<text class="pin" x="216" y="334.5">GPIO33</text>
+<circle cx="500" cy="180" r="3" fill="#c8322b"/>
+<circle cx="500" cy="230" r="3" fill="#2a3340"/>
+<circle cx="500" cy="280" r="3" fill="#1f5fbf"/>
+<circle cx="500" cy="330" r="3" fill="#7b3fc4"/>
+<rect x="512" y="168" width="52" height="24" rx="6" fill="#fff" stroke="#c8322b" stroke-width="1.5"/>
+<text class="pin" x="538" y="184.5">5 V</text>
+<rect x="512" y="218" width="52" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<text class="pin" x="538" y="234.5">GND</text>
+<rect x="512" y="268" width="52" height="24" rx="6" fill="#fff" stroke="#1f5fbf" stroke-width="1.5"/>
+<text class="pin" x="538" y="284.5">TX</text>
+<rect x="512" y="318" width="52" height="24" rx="6" fill="#fff" stroke="#7b3fc4" stroke-width="1.5"/>
+<text class="pin" x="538" y="334.5">RX</text>
+<rect x="40" y="398" width="680" height="56" rx="10" fill="#FBE9E7"/><rect x="40" y="398" width="5" height="56" rx="2.5" fill="#B3261E"/><path d="M66 409 L77 429 L55 429 Z" fill="#B3261E" stroke="#B3261E" stroke-width="3" stroke-linejoin="round"/><rect x="65" y="415" width="2.4" height="7" rx="1.2" fill="#fff"/><circle cx="66.2" cy="425.2" r="1.4" fill="#fff"/><text x="88" y="421" font-size="13" font-weight="700" fill="#B3261E">Medí el TX del sensor antes de conectarlo: nunca 5 V en un GPIO.</text><text x="88" y="440" font-size="13" fill="#B3261E">El sensor se alimenta con 5 V, pero sus líneas son de 3,3 V.</text>
+<text x="40" y="484" font-size="13" fill="#1C2126"><tspan class="k">Con un ESP32-C3:</tspan> el TX del sensor va a GPIO1 y su RX a GPIO0.</text>
+<rect x="430" y="18" width="306" height="54" rx="9" fill="#F3F5F7"/>
+<path d="M446 36h22" fill="none" stroke="#c8322b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="476" y="40.5">+5 V</text>
+<path d="M598 36h22" fill="none" stroke="#2a3340" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="628" y="40.5">GND</text>
+<path d="M446 55h22" fill="none" stroke="#1f5fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="476" y="59.5">Sensor → ESP32</text>
+<path d="M598 55h22" fill="none" stroke="#7b3fc4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="628" y="59.5">ESP32 → sensor</text>
+<text class="fte" x="24" y="526"><tspan font-weight="600">Fuentes:</tspan> Lección 08 · Buses; Armar el Clima, etapa 8; hoja del MH-Z19B (Winsen).</text>
+
+</svg>

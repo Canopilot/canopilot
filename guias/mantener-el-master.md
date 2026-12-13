@@ -2,8 +2,9 @@
 
 # Mantener el master
 
-Lo que se hace con un master que ya anda: leer la clave si te la olvidaste, actualizarlo, pasarlo a otra PC, sacarlo y
-volver a cargar un respaldo. Vale para la PC con Windows y para la Raspberry Pi; el ESP32-S3 se aclara donde cambia.
+Lo que se hace con un master que ya anda: leer la clave si te la olvidaste, actualizarlo, pasarlo a otra PC, sacarlo,
+volver a cargar un respaldo, cambiar la WiFi y reemplazar un nodo. Vale para la PC con Windows y para la Raspberry Pi;
+el ESP32-S3 se aclara donde cambia.
 Cómo se arma: [Armar el master](armar-el-master.md).
 
 ## Me olvidé la contraseña
@@ -151,6 +152,91 @@ que tocás **Listo**:
   una antes de habilitarla.
 
 La tarjeta se vuelve a mirar sola mientras falta algo. Cuando todo está en orden, **Listo**.
+
+## Cambié el router o la clave de la WiFi
+
+Cada nodo guarda la WiFi en su placa y no se entera del cambio. Casi todos se pasan a la red nueva desde el celular,
+sin regrabarlos.
+
+Mientras tanto, los nodos sin WiFi no ven al master: la Potencia y el Riego repiten lo de los dos días anteriores, las
+luces siguen su horario y el CO₂ queda cerrado
+([¿Qué pasa si se corta la luz o la WiFi?](cortes-de-luz-y-wifi.md#1-qué-hace-cada-cosa)). Si la Potencia va por cable
+y el master sigue en la red, el master la sigue manejando: sin las lecturas de los Clima, los ambientes apagan sus
+salidas hasta que vuelvan ([Avisos › Clima](avisos.md#3-clima)).
+
+1. **La red nueva, de 2,4 GHz:** los ESP32 no ven la de 5 GHz. Qué conviene en el router:
+   [Problemas comunes del master](../recipes/master/README.md#problemas-comunes).
+2. **El master primero:**
+   - PC o Pi: conectala a la red nueva y reservá su IP en el router, como en
+     [Instalar Canopilot §2](instalar.md#2-instalá-el-master-en-la-pc); mejor la misma de antes. Con otra IP cambia la
+     dirección de la web, y los nodos buscan la hora en `pool.ntp.org` ([Qué no hace Canopilot](que-no-hace.md)).
+   - ESP32-S3: si la red vieja todavía anda, cargale la nueva desde **Más → Sistema → Ajustes → WiFi del master**,
+     **Red** y **Clave**. Si no, a los 90 s sin red levanta «cp-master rescate»: conectate desde el celular con la
+     clave `fallback_password` de `recipes/secrets.yaml` y, en la página que se abre, elegí la red nueva y escribí su
+     clave.
+3. **Después los nodos, de a uno, los Clima primero:** así, cuando vuelven la Potencia y el Riego, el master ya tiene
+   lecturas. A los 10 min sin WiFi, cada nodo levanta su propia red, con su nombre: `cp-clima-` y seis letras y
+   números, `cp-potencia`, `cp-riego` (`cp-riego-` y seis más si lo grabaste desde el sitio) o `cp-aire`.
+   1. En el celular, conectate a esa red. La clave es `canopilot` si lo grabaste desde el sitio, o `fallback_password`
+      de `recipes/secrets.yaml` si lo grabaste con tu receta.
+   2. En la página que se abre, elegí la red nueva, escribí su clave y guardá.
+   3. Si a los 10 min no aparece su red, desenchufá el nodo, volvé a enchufarlo y esperá otros 10 min. En la Potencia,
+      eso deja las luces apagadas hasta que vuelva el master.
+4. **Con tu receta, corregí `recipes/secrets.yaml`:** `wifi_ssid`, `wifi_password` y, si cambió, `master_ip`. La WiFi
+   que cargaste en la página puede perderse en la próxima grabación, y ahí vale la de ese archivo.
+5. **Los que no tienen esa página:**
+   - La Cámara: corregí `recipes/secrets.yaml` y volvé a grabarla por USB
+     ([Instalar › Sin navegador](instalar.md#sin-navegador-grabar-con-esphome)).
+   - La Potencia 8DI-8RO va por cable: pasale el cable al router nuevo.
+   - Los enchufes Shelly o Tasmota: como dice su manual ([Enchufes WiFi §4](enchufes-wifi.md#4-ponelo-en-tu-wifi)).
+6. **En Más → Equipos:** si el router les dio otra IP, el master encuentra a los nodos solo, por su nombre. Al que siga
+   sin señal: en su tarjeta, **Corregir dirección**, con la IP de la lista de equipos conectados del router.
+7. **Comprobá:** Estado muestra las lecturas de todos los nodos y ningún equipo queda sin señal.
+
+## Reemplazar un nodo que se rompió
+
+La placa nueva toma el lugar de la vieja y se queda con sus reglas y ambientes; lo que guardaba la placa vieja no
+vuelve.
+
+1. **Anotá la IP del viejo:** **Más → Equipos**, en su tarjeta, **Conexión**.
+2. **Quitá el viejo:** en su tarjeta, **Quitar equipo** y **Confirmar: quitar …**
+   ([Usar el master › Reemplazar un equipo](usar-el-master.md#reemplazar-un-equipo)).
+3. **Grabá la placa nueva** con la misma receta y las mismas claves: desde el sitio, como la primera vez
+   ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)), con la misma WiFi; o con tu
+   receta y el mismo `recipes/secrets.yaml`, la primera vez por USB
+   ([Instalar › Sin navegador](instalar.md#sin-navegador-grabar-con-esphome)).
+4. **Dale la IP del viejo:** en el router, reservá esa IP con la MAC de la placa nueva, como la de la PC en
+   [Instalar Canopilot §2](instalar.md#2-instalá-el-master-en-la-pc); si estaba reservada para la vieja, cambiá la MAC.
+   La MAC está en la lista de equipos conectados del router. Desenchufá el nodo y volvé a enchufarlo para que tome la
+   IP. Sin la misma IP, el master no ofrece el traslado.
+5. **Si no aparece como Nuevo:** una Potencia, un Aire o un Riego grabados con tu receta se llaman igual que el viejo,
+   y un nombre quitado no vuelve a entrar solo. En **Dados de baja**, **Volver a agregar**.
+6. **Dalo de alta con lo del viejo:** su tarjeta **Nuevo** dice «Hay un equipo quitado en esta dirección…»: dejá
+   elegido **Trasladar …** con el nombre del viejo. En un nodo con salidas, si dice «Este equipo estuvo antes:
+   ¿restaurar sus salidas?», tocá **Restaurar salidas**. Terminá el alta como la primera vez
+   ([PUESTA-EN-MARCHA §3](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos)).
+7. **Comprobá:** en PowerShell, en la carpeta del repo:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File tools/bringup.ps1 -Nodo <ip-del-nodo>
+   ```
+
+   Bien si termina en `bringup: 0 fallas`. Busca el master en el `master_ip` de `recipes/secrets.yaml`; si no lo
+   tenés, sumá `-Master <ip-del-master>:8080`. Si pide clave, es la de la web. Sin el repo: la tarjeta ya no dice
+   **Nuevo** y Estado muestra sus lecturas.
+
+**Qué se conserva y qué no:**
+
+- **Pasan al nuevo:** con **Trasladar**, las señales de las reglas, los ambientes y los sensores virtuales; con
+  **Restaurar salidas**, la función de cada salida. Sólo las que se llaman igual en el nuevo: con otra placa o receta,
+  revisá las que falten.
+- **No entran en el traslado** las tareas ni los atajos: revisalos en **Tareas** y **Atajos**.
+- **Los gráficos y el historial** del viejo conservan sus claves anteriores.
+- **Vuelve a lo de fábrica lo que vive en la placa:** las protecciones de cada salida y, en la Potencia, «CO2 tope por
+  hora» y «CO2 pulso máximo». Cargá de nuevo el tope con tu caudal
+  ([15 › Práctica](../aprender/15-garrafa-regulador-caudal.md#práctica-leer-el-caudal-y-calcular-tu-tope)).
+- **No trae la historia del respaldo:** si falta el master en su primer día, sus salidas quedan apagadas
+  ([¿Qué pasa si se corta la luz o la WiFi?](cortes-de-luz-y-wifi.md#1-qué-hace-cada-cosa)).
 
 ## El instalador dice que esta PC ya tiene un master
 

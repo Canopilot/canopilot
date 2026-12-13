@@ -10,13 +10,13 @@ el CO₂. Recorridos: [Controlar la humedad](../../guias/recorrido-humedad.md),
 
 **Qué necesitás:** una placa Waveshare con el ESP32 y los relés juntos (la recomendada, ESP32-S3-ETH-8DI-8RO, va
 por cable de red; la ESP32-S3-Relay-6CH, por WiFi) y su fuente de 12 o 24 V; o un devkit ESP32-WROOM-32 con un módulo
-de 8 relés de disparo en bajo con jumper JD-VCC (y uno de 4 para las salidas 9 a 12) y un capacitor de 1000 µF. Con
+de 8 relés de disparo en bajo con jumper JD-VCC (y uno de 4, que lleva las lámparas) y un capacitor de 1000 µF. Con
 cualquiera, una caja IP65 con prensacables. Lo de 220 V, si nunca lo
 cableaste, lo hace un electricista matriculado ([Qué pedirle al electricista](../../guias/que-pedirle-al-electricista.md)).
 La lista completa, en [Armar el tablero › Lista de materiales](../../guias/armar-el-tablero.md#1-lista-de-materiales);
 qué buscar de cada pieza, en [Qué comprar](../../guias/que-comprar.md).
 
-ESP32 WROOM-32 (devkit de 38 o 30 pines, `esp32dev`) con un módulo de 8 relés y uno de 4 (12 salidas). Maneja las cargas
+ESP32 WROOM-32 (devkit de 38 o 30 pines, `esp32dev`) con un módulo de 8 relés y uno de 4 (12 salidas; el de 4 lleva las lámparas y el de 8, el resto). Maneja las cargas
 de la sala: las lámparas (CH1-CH4), el dim de las luces y ocho salidas más, cada una con la Función que le elijas en el
 master (extracción, deshumidificador, ventilación, la válvula de CO₂, calefacción, humidificación u «Otro»). Además lee una entrada: la puerta de la sala.
 
@@ -41,6 +41,7 @@ Todos los relés tienen **Salida N**: CH1–CH12 en WROOM, CH1–CH8 en la 8DI-8
 - Al iniciar el firmware restaura el contacto y precarga OFF antes de habilitar el pin. No restaura pedidos individuales ON ni el de **Lámparas**: éstas arrancan apagadas y vuelven, escalonadas, cuando se las pide. Cambiar NC fuerza primero OFF, sin esperar el mínimo prendido; después cambia la polaridad y la guarda.
 - En NC, OFF energiza la bobina; en NA, OFF la suelta. Sin alimentación del relé, una carga NC queda conectada. Durante el reset del ESP32 el firmware no controla el contacto: ese intervalo se mide en banco.
 - Los mínimos prendido/apagado, tope de marcha y descanso son ajustes persistentes del perfil, sin protección fija por canal. Los perfiles de fábrica son salidas libres; elegí la Función antes de usarlas.
+- Un calefactor es carga continua y el relé está en una caja cerrada: se usa hasta el 80 %, con margen para cuando la red sube. En uno de 10 A, hasta ~1500 W; más, [contactor](../../aprender/16-cargas-grandes-contactor.md).
 
 **Puerto de la válvula CO2** es un select persistente en la web del nodo, **CH7** de fábrica. Admite cualquier canal. Primero cierra la válvula y luego fuerza OFF y reserva el nuevo canal. Si falla la escritura I²C, conserva el puerto anterior. La **Salida N** reservada sigue visible por compatibilidad, informa OFF y rechaza órdenes comunes y del respaldo: sólo **Valvula CO2** maneja ese relé. El cambio borra los pedidos comunes pendientes de ambos puertos.
 
@@ -48,13 +49,15 @@ Todos los relés tienen **Salida N**: CH1–CH12 en WROOM, CH1–CH8 en la 8DI-8
 
 **Valvula CO2** conserva el pulso máximo («CO2 pulso máximo», 30 s de fábrica, ajustable 1–600 s), el tope por hora (120 s de fábrica, ajustable 1–3600 s), la reserva en flash antes de abrir y la espera de 15 min tras reiniciar con un pulso inconcluso. Cambiar de puerto no borra la dosis. Las tres placas tienen la puerta y **Puerta corta CO2**: en la 8DI-8RO la puerta va en DI1, y en la Relay-6CH, en GPIO4 del conector H1 ([PINOUT › Placas Waveshare](PINOUT.md#placas-waveshare)). Una escritura S3 fallida no confirma apertura/cierre; un cierre fallido se reintenta cada segundo y el OTA hace tres intentos inmediatos.
 
-| Canal WROOM | GPIO | Contacto de fábrica |
-|---|---|---|
-| CH1–CH4 | 16, 17, 18, 19 | NA |
-| CH5–CH7 | 21, 22, 23 | NA |
-| CH8 | 25 | NC |
-| CH9–CH12 | 13, 33, 4, 27 | NA |
-| PWM | 32 | Luces dim (no es relé) |
+| Canal WROOM | GPIO | Contacto de fábrica | Módulo con 8 + 4 |
+|---|---|---|---|
+| CH1–CH4 | 16, 17, 18, 19 | NA | el de 4, IN1–IN4 |
+| CH5–CH7 | 21, 22, 23 | NA | el de 8, IN1–IN3 |
+| CH8 | 25 | NC | el de 8, IN4 |
+| CH9–CH12 | 13, 33, 4, 27 | NA | el de 8, IN5–IN8 |
+| PWM | 32 | Luces dim (no es relé) | — |
+
+Con un solo módulo, el de 8 va en CH1–CH8 y el de 4, en CH1–CH4. Si empezás con uno de 8 y después sumás el de 4, los cables del de 8 se corren a CH5–CH12 ([PINOUT](PINOUT.md#módulo-de-8-relés-disparo-en-bajo)).
 
 En S3, CH1–CH8 corresponden a los bits 0–7 del PCA9554. **Lámparas** son dos, CH1 y CH2. Si querés más, CH3 y CH4 se suman marcando **Salida N en Lámparas**; cada uno sale del grupo con el mismo ajuste. GPIO4 del WROOM sigue pendiente de medir durante el arranque.
 
@@ -68,6 +71,8 @@ En S3, CH1–CH8 corresponden a los bits 0–7 del PCA9554. **Lámparas** son do
 
 El switch de microondas es el sensor de puerta: hace lo mismo que el reed NA (contacto
 cerrado con la puerta cerrada).
+
+![El switch de la puerta: qué patas usar, cómo se prueba con el tester y cómo lo lee el nodo](diagramas/switch-puerta.svg)
 
 **Qué contacto usar.** Los switches de puerta de microondas son microswitches de 16 A / 250 V; algunos tienen COM, NO
 y NC, otros sólo dos patas. Con el tester en continuidad:
@@ -127,6 +132,8 @@ de la receta ya se come los rebotes del contacto.
 - **Transistor del dim o su cable abiertos de noche:** lámparas al 100 %. Lo corta la regla de fuga de luz del master
   (PUESTA-EN-MARCHA §3).
 
+![Sin 5 V el relé suelta: en COM-NA la carga se apaga y en COM-NC, la de CH8, sigue andando](diagramas/na-nc-sin-5v.svg)
+
 ## Grabar
 
 **Desde el navegador, sin compilar:** en [canopilot.com](https://canopilot.com), tarjeta de la Potencia, **Grabar**,
@@ -149,5 +156,4 @@ Muchas placas devkit no entran solas en modo descarga: **mantener BOOT apretado*
 
 - Lo que mide el autor, no el usuario: el nivel de los pines de relé antes del setup y el dim con un driver real
   ([DESARROLLO › Banco del autor](../../docs/DESARROLLO.md#banco-del-autor)).
-- Potencia del calefactor contra la corriente del relé: *(sin dato)*.
 - Switch de puerta: confirmar que es NO y la lectura con 1 kΩ, en el banco.

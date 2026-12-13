@@ -20,7 +20,7 @@ With CO₂ injection and people going into the room, **it is recommended, not ma
 | 1 | **Its own sensor**, not the Climate sensor's. | [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads) |
 | 2 | **It sounds on its own**, even if the master, the Power node, and the Climate sensor are down. It runs on its own power supply, not on Canopilot's 5 V. | [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads) |
 | 3 | **A contact that closes only with the alarm powered and not tripped.** Without power or when tripped, it opens. It is called a **fail-safe** relay, or normally energized. | [HARDWARE §4](../docs/HARDWARE.en.md#4-buzzer-and-independent-alarm) |
-| 4 | **That contact withstands your valve's voltage and current.** Check the alarm's datasheet and the valve's. | Your valve's: a 220 V one is advisable ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)) |
+| 4 | **That contact withstands your valve's voltage and current.** Check the alarm's datasheet and the valve's. | Your valve's: a 220 V one is advisable if the contact handles it; with a 30 V DC contact, a 12 V DC one, with its supply, diode and fuse, within the contact's current ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)) |
 | 5 | **The sensor goes low,** because CO₂ is heavier than air (relative density 1.53). Manufacturers ask for about 30 to 45 cm above the floor. | [NIOSH](https://www.cdc.gov/niosh/npg/npgd0103.html), [Analox, Ax60+ manual §1](https://www.keison.co.uk/products/analox/AX60+Manual.pdf), [CO2Meter, RAD-0102-6 manual](https://cdn.shopify.com/s/files/1/0019/5952/files/MAN-RAD-0102-6-Remote-CO2-Storage-Safety-3-Alarm-CO2Meter-Rev03.08.pdf) |
 | 6 | **It can be seen and heard from outside the room,** before you enter. | Manufacturer practice: CO2Meter puts the display outside the monitored space, at eye level ([RAD-0102-6 manual](https://cdn.shopify.com/s/files/1/0019/5952/files/MAN-RAD-0102-6-Remote-CO2-Storage-Safety-3-Alarm-CO2Meter-Rev03.08.pdf)). This is a recommendation of this guide. |
 
@@ -60,7 +60,7 @@ alimentación de la válvula ──► CH7 COM ──► CH7 NA ──► contac
 
 This way the valve gets power only if both things are true: Canopilot sends ON **and** the alarm is powered and not tripped.
 
-![The valve in series with CH7 and with the alarm contact](img/alarma-serie.svg)
+![The valve in series with CH7 and with the alarm contact](img/alarma-serie.en.svg)
 
 **Which pair of terminals to use.** On a fail-safe relay, the contact that is closed with the alarm quiet is the one the relay closes **when energized**. Measure it; do not work it out from the drawing:
 

@@ -20,6 +20,8 @@ between the two goes a hose barb, a fitting with an NPT thread on the valve side
 The NPT thread is tapered and seals with PTFE (Teflon) tape on the thread; check whether your valve's thread is
 female or male so you buy the barb that screws in. The hose slides onto the barb and is secured with a clamp. When connecting, soapy water on every joint.
 
+![CO₂ cylinder strapped to the wall with its hand valve, regulator with gauge and flowmeter, short hose run, normally closed solenoid valve wired to output CH7 of the Power node through the alarm contact, barb fitting with NPT thread and barb, and clamped hose to the room](img/15-garrafa.en.svg)
+
 **Flow rate** is how many liters of gas pass per minute with the valve open. The way you set the regulator fixes it. If you touch it, it changes, and you have to read it again.
 
 **How much the room's CO₂ rises.** The volume, in liters, is length × width × height in meters, times 1000. For each second the valve is open, CO₂ rises by:

@@ -6,8 +6,8 @@ El tablero es la caja de la **Potencia**. La placa va de una de estas dos formas
 
 - **Una placa Waveshare, con el ESP32 y los relés juntos.** La recomendada es la ESP32-S3-ETH-8DI-8RO: va por cable
   de red y sus entradas están aisladas. La ESP32-S3-Relay-6CH va por WiFi, con 6 relés. Su banco: [§5](#5-con-una-placa-waveshare).
-- **Un devkit ESP32 WROOM con módulos de relés:** uno de 8 (CH1-CH8) y, si hacen falta más salidas, uno de 4
-  (CH9-CH12). Su banco: [§6](#6-con-un-devkit-wroom-y-módulos-de-relés).
+- **Un devkit ESP32 WROOM con módulos de relés:** uno de 8 (CH1-CH8) y, si hacen falta más salidas, uno de 4 para
+  las lámparas (CH1-CH4), y entonces el de 8 pasa a CH5-CH12. Su banco: [§6](#6-con-un-devkit-wroom-y-módulos-de-relés).
 
 Con cualquiera de las dos van, además, la fuente central de 5 V de los nodos, el dim por PWM, la puerta, las borneras y
 las protecciones. La caja (§2) y las etapas (§3) son las mismas: sólo cambia la etapa 2, el banco de la placa.
@@ -29,7 +29,7 @@ de la Potencia, y la lista de su web.
 | Cant. | Qué | Para qué | De dónde |
 |---|---|---|---|
 | 1 (+1 de repuesto) | La placa: Waveshare ESP32-S3-ETH-8DI-8RO (la recomendada) o ESP32-S3-Relay-6CH; o un devkit ESP32-WROOM-32, de 38 o 30 pines | el nodo | §5; HARDWARE §1 |
-| Con el devkit, según las salidas usadas | Módulos de 4 u 8 relés, disparo en bajo, con jumper JD-VCC; contactos de 10 A a 250 V (mirá la carcasa) | cada relé al GPIO de su canal; CH1-CH4 son lámparas | PINOUT, web |
+| Con el devkit, según las salidas usadas | Módulos de 4 u 8 relés, disparo en bajo, con jumper JD-VCC; contactos de 10 A a 250 V (mirá la carcasa) | cada relé al GPIO de su canal; CH1-CH4 son lámparas (con 8 + 4, van en el módulo de 4) | PINOUT, web |
 | 1, con el devkit | Capacitor electrolítico de 1000 µF, de 10 V o más: el riel es de 5 V, como en Clima | entre VIN y GND del nodo | HARDWARE §3 |
 | 1 | Transistor 2N2222 (TO-92), con una de 1 kΩ (base) y una de 10 kΩ (base-emisor) | el dim por PWM (GPIO32 en el devkit; en la Waveshare, §5) | PINOUT › Dim por PWM |
 | 1 | Switch de puerta de microondas, NA (normal abierto; en el switch dice NO), 16 A | la puerta de la sala | README › La puerta |
@@ -59,9 +59,9 @@ de la Potencia, y la lista de su web.
 | — | Térmica | cables y cargas: con el DIM abierto, las lámparas van al 100 % ([cuánto suma](que-pedirle-al-electricista.md#2-qué-le-pedís)) | PUESTA §1.7; cantidad y calibre, los decide quien instala ([HARDWARE §6](../docs/HARDWARE.md#6-lo-que-decide-quien-lo-instala-antes-de-energizar)) |
 | — | Fusibles cerámicos, antes de cada carga | | HARDWARE §5, web; el calibre, según cada carga (HARDWARE §6) |
 | — | Borneras de 220 V, para fase, neutro y tierra de cada carga | | una por cable; el tipo lo elige quien instala (HARDWARE §6) |
-| — | Para un equipo que viene con ficha (deshumidificador, calefactor): un tomacorriente por salida, cableado a sus borneras, o se corta la ficha y sus tres cables van a las borneras | la fase pasa por el relé (COM–NA o COM–NC); el neutro y la tierra van directos. Las fichas no fijan cuál es la fase: se busca con un buscapolo | cuál de las dos, lo decide quien instala (HARDWARE §6) |
+| — | Para un equipo que viene con ficha (deshumidificador, calefactor): un tomacorriente por salida, cableado a sus borneras, o se corta la ficha y sus tres cables van a las borneras | la fase pasa por el relé (COM–NA o COM–NC); el neutro y la tierra van directos. Las fichas no fijan cuál es la fase: se busca con un buscapolo. Con más de 10 A, ni ficha ni tomacorriente de 10 A: uno de 20 A, o la carga cableada directo a borneras de esa corriente | cuál de las dos, lo decide quien instala (HARDWARE §6) |
 | — | Cable de 220 V | | la sección, según la corriente de cada carga (HARDWARE §6) |
-| 1 (si hace falta) | Contactor | una carga que no entra en el relé: 2000 W a 220 V son ~9 A, al límite de un relé de 10 A | README › Qué hace cada salida |
+| 1 (si hace falta) | Contactor | una carga que no entra en el relé. Un calefactor, hasta el 80 % del relé: en uno de 10 A, hasta ~1500 W | README › Qué hace cada salida |
 | 1 (recomendada) | Alarma de CO₂ independiente, con contacto | en serie con la válvula, en su salida (CH7 de fábrica); sin alarma, la salida va directo a la válvula | [La alarma de CO₂](alarma-co2.md) |
 | — | Válvula de CO₂: solenoide normal cerrada, de resorte, rosca NPT (no BSP). Una con capacitor de cierre no sirve | CH7 de fábrica (CH6 en la Relay-6CH), o la que elijas en Equipos | de 220 V o de 12 V DC ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)); la de 12 V DC lleva su fuente, diodo y fusible ([Qué comprar](que-comprar.md#electroválvula-de-co₂)); la corriente, la de su hoja |
 
@@ -142,6 +142,8 @@ pin, de a uno, con el esquema al lado, y repetí la prueba de la etapa
   el GND, con alivio de tracción y rotuladas.
 - **Prueba:** sin energía y sin nodos conectados, el multímetro en continuidad **no pita** entre +5 V y GND en ninguna
   salida, y pita entre el +5 V de cada salida y el + de la fuente.
+
+![Fuente central de 5 V y 5 A en la caja de la Potencia, Wago +5 V y Wago GND, y un cable a cada nodo con 1000 µF; a más de 10 m, fuente de 12 V y un buck LM2596 por nodo](img/alimentacion-5v.svg)
 
 ### Etapa 4 · 220 V (al final, con las térmicas bajas)
 
@@ -282,7 +284,8 @@ válvula de CO₂, con el contacto de la alarma en serie si la tenés.
 
 ## 6. Con un devkit WROOM y módulos de relés
 
-El ESP32 en un devkit, con un módulo de 8 relés (CH1-CH8) y, si hacen falta más salidas, uno de 4 (CH9-CH12). Es la
+El ESP32 en un devkit, con un módulo de 8 relés (CH1-CH8) y, si hacen falta más salidas, uno de 4 para las lámparas
+(CH1-CH4); con los dos, el de 8 pasa a CH5-CH12. Es la
 etapa 2 con el devkit, más lo que va antes del electricista; cada paso de banco está en
 [PUESTA §1](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas).
 
@@ -291,7 +294,11 @@ etapa 2 con el devkit, más lo que va antes del electricista; cada paso de banco
 - **Qué se hace** ([PUESTA §1.0](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas),
   [PINOUT › Módulos](../Nodos/Potencia/PINOUT.md#módulo-de-8-relés-disparo-en-bajo)):
   - sacar los jumpers JD-VCC;
-  - los IN al GPIO de cada canal;
+  - los IN al GPIO de cada canal. **Con un solo módulo:** el de 8 en CH1-CH8 (IN1 a IN8 a GPIO16, 17, 18, 19, 21, 22, 23
+    y 25) y el de 4 solo, en CH1-CH4 (IN1 a IN4 a GPIO16, 17, 18 y 19). **Con 8 + 4:** el de 4 a CH1-CH4 (las lámparas,
+    GPIO16 a 19) y el de 8 a CH5-CH12 (IN1 a IN8 a GPIO21, 22, 23, 25, 13, 33, 4 y 27), así que la válvula de CO₂ (CH7)
+    queda en el IN3 del de 8 y CH8 (COM-NC) en su IN4. Si empezás con un solo módulo de 8 y después sumás el de 4, los
+    cables del de 8 se corren a CH5-CH12;
   - VCC a 3V3 y JD-VCC a 5 V;
   - el capacitor de 1000 µF entre VIN y GND, respetando la polaridad.
 - **Prueba:** [PUESTA §1.0b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas) en cada módulo, antes de grabar. Anotá «disparo en bajo» o

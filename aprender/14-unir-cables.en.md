@@ -22,6 +22,8 @@ Before that, [05 · Soldering](05-soldar.en.md). It is short: just what you need
 
 **Lever connector** (Wago). You lift the lever, push the stripped wire all the way in, and lower the lever. WAGO 221 connectors need 11 mm of stripped wire ([WAGO 221-415](https://www.wago.com/global/installation-terminal-blocks-and-connectors/splicing-connector-with-levers/p/221-415)). They take the 0.5 and 1 mm² power wires. A Dupont wire is thinner than their minimum.
 
+![The breadboard on the inside, with each group of 5 holes joined and the long rails; the perfboard with separate pads, the devkit that plugs into two soldered female strips and the power screw terminal; and the Wago 221: strip 11 mm, lever up, wire all the way in, lever down, one for +5 V and one for GND](img/14-protoboard-wago.en.svg)
+
 ## What goes in each one
 
 AWG converted to mm², with the [AWG table](https://en.wikipedia.org/wiki/American_wire_gauge).

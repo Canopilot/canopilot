@@ -35,6 +35,8 @@ pelan 11 mm
 ([WAGO 221-415](https://www.wago.com/global/installation-terminal-blocks-and-connectors/splicing-connector-with-levers/p/221-415)).
 Entran los de 0,5 y 1 mm² de la fuente; un Dupont es más fino que su mínimo.
 
+![La protoboard por dentro, con cada grupo de 5 agujeros unido y los rieles largos; la placa perforada con pads sueltos, el devkit que se enchufa en dos tiras hembra soldadas y la bornera de la fuente; y el Wago 221: se pela 11 mm, palanca arriba, cable hasta el fondo, palanca abajo, uno para +5 V y otro para GND](img/14-protoboard-wago.svg)
+
 ## Qué entra en cada uno
 
 AWG pasado a mm², con la [tabla AWG](https://en.wikipedia.org/wiki/American_wire_gauge).

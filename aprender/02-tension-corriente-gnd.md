@@ -30,7 +30,7 @@ multímetro siempre mide entre dos puntas.
 - La puerta de la Potencia tiene un pull-up de 1 kΩ: con la puerta cerrada pasan 3,3 V ÷ 1 kΩ = 3,3 mA
   ([Potencia](../Nodos/Potencia/README.md#la-puerta-switch-de-microondas)).
 
-![El divisor del riel: 10 kΩ y 10 kΩ de 5 V a GND, 2,5 V en GPIO35](img/02-divisor.svg)
+![El divisor del riel: 10 kΩ y 10 kΩ de VIN a GND, 2,5 V en GPIO35 y 0,25 mA](img/02-divisor.svg)
 
 **Potencia** (watts, W): P = V × I. Un Clima con 0,25 A a 5 V usa ~1,3 W.
 
@@ -39,7 +39,7 @@ de la fuente, y cae más cuanto más corriente pasa. En los picos de WiFi, un ca
 regulador por debajo de ~4,3 V. El capacitor de 1000 µF cubre esos picos de milisegundos
 ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#consumo)).
 
-![La caída en el cable: la fuente da 5,1-5,2 V y a VIN llega un poco menos, por el hilo de +5 V y el de GND](img/02-caida-cable.svg)
+![La caída en el cable: la fuente da 5,1-5,2 V y a VIN llegan 4,8 V o más, por el hilo de +5 V y el de GND, con el capacitor de 1000 µF](img/02-caida-cable.svg)
 
 **Si el cable es largo, se manda más tensión.** Con tiradas de más de 10 m, la fuente central es de 12 V y en cada
 nodo un **buck**, un regulador chico, los baja a 5 V. Se ajusta con su preset antes de conectar ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)). Mientras le lleguen unos volts de más, el buck entrega 5 V

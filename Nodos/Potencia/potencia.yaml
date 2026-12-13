@@ -1,6 +1,8 @@
 # Canopilot potencia: todos los relés configurables, sin roles fijos.
 # Salida N NC se restaura antes de habilitar el pin; CH8 NC y las demás NA.
 # La válvula usa el puerto elegido (CH7 de fábrica), con sus protecciones locales.
+# Módulos de relés: con 8 + 4, el de 4 va a CH1-CH4 (las lámparas) y el de 8 a CH5-CH12; con uno solo, el de 8 va en
+# CH1-CH8 y el de 4, en CH1-CH4. El mapa canal-GPIO de abajo no cambia, sólo en qué módulo y IN se conecta cada uno.
 substitutions:
   name: cp-potencia
   friendly_name: Canopilot potencia

@@ -86,4 +86,5 @@ the phase's applies.
 ## Keep reading
 
 - [Control the air conditioner](recorrido-aire.en.md), if the room has one.
+- [How do I run the lights?](recorrido-luces.en.md).
 - [All the walkthroughs](README.en.md#what-do-you-want-to-achieve).

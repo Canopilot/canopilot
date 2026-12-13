@@ -24,7 +24,7 @@ Continuity and resistance always go **with no voltage in the circuit**: the mult
 
 **Current, almost never.** To measure current, the multimeter goes **in series**, with the red probe in another terminal (A or mA). If you put it in parallel in that mode, you short the circuit and blow the multimeter's fuse ([Randolph College](https://physics.randolphcollege.edu/psheldon/classes/p3331/multimeter.html)). After measuring current, move the red probe back to V.
 
-![The multimeter in parallel to measure voltage and in series to measure current](img/04-multimetro.svg)
+![The multimeter in parallel to measure voltage and in series to measure current](img/04-multimetro.en.svg)
 
 **Category (CAT).** To measure 220 V, the multimeter has to be rated for it. Fluke places plugged-in loads at CAT II and what comes out of the panel at CAT III, and recommends a multimeter of the highest category where you will use it, with a voltage equal to or higher. The category is printed near the terminals ([Fluke](https://www.fluke.com/en-us/learn/blog/safety/multimeter-guide)). Before using it, check that the probes are not damaged (Fluke).
 

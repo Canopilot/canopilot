@@ -281,6 +281,8 @@ En un nodo con salidas propias, como la Potencia, cada salida tiene sus protecci
 1. **Mínimo prendido** y **Mínimo apagado:** el tiempo más corto que queda en cada estado.
 2. **Tope de marcha:** **Tiempo máximo** fija la **Marcha acumulada** y el **Descanso**; **Duty máximo (%)** los saca
    de un porcentaje y una **Ventana (min)**. Por ejemplo, 90 % y 60 min dan 54 min de marcha y 6 min de descanso.
+
+   ![Con duty máximo 90 % y ventana de 60 min, la salida marcha 54 min y descansa 6](img/tope-de-marcha.svg)
 3. Tocá **Guardar**.
 
 Si el equipo no trae estos ajustes, dice «El equipo no informa ajustes de protección.».
@@ -314,7 +316,7 @@ CO₂ y riego no entran. Tocá **Guardar cambios**.
 ### Diagnóstico
 
 **Copiar diagnóstico** copia la versión, los equipos y su conexión, los sensores y los avisos activos, para pegarlo
-donde pidas ayuda. No lleva claves, tokens, chats ni datos de tu red, y no es el respaldo. Si no se pudo copiar, abrí
+[donde pidas ayuda](../FAQ.md#dónde-pido-ayuda). No lleva claves, tokens, chats ni datos de tu red, y no es el respaldo. Si no se pudo copiar, abrí
 **Lo que se copió** y copialo a mano.
 
 ### Historial

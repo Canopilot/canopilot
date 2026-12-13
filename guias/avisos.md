@@ -43,6 +43,8 @@ Donde dice **Ajustes → Avisos** es **Más → Sistema → Ajustes → Avisos**
 - Nodo que se reinicia más de 3 veces por hora.
 - Equipo prendido casi todo el día: que ayer estuvo 90 % del día o más.
 - Guardia del CO₂: tope de 2000 ppm y subida de 30 ppm/min con la válvula cerrada.
+
+   ![El buzzer del Clima suena con 5000 ppm o más y calla bajo 4000; el master corta el gas al pasar 2000 ppm y lo suelta bajo 1900](img/histeresis-alarma-co2.svg)
 - Sin ajuste, siempre que exista lo que vigilan: manual hace más de 12 h, riego, falla, aire, nombre repetido, salida o
   sensor perdido, fase terminada, lectura descartada, orden no enviada y CO₂ que no sube.
 

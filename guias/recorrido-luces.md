@@ -86,7 +86,33 @@ la espera entre lámparas, y en Estado la barra del ciclo marca las luces prendi
 - **Prenden pero el brillo no cambia.** Falta la tilde **Regulable**, o el DIM no llega a los drivers: mirá el cableado en
   [Armar el tablero](armar-el-tablero.md).
 
+## 8. Sumar lámparas, NA o NC, y qué pasa al reiniciar
+
+**Sumar lámparas.** El grupo **Lámparas** llega a cuatro, de CH1 a CH4. Con el devkit vienen las cuatro; en la
+Waveshare, CH1 y CH2, y CH3 y CH4 se suman con **Agregar lámpara** (§5, paso 3), que marca **Salida 3 en Lámparas** o
+**Salida 4 en Lámparas** en el nodo. También se marcan desde la web del nodo.
+
+- Un canal del grupo es sólo de **Lámparas**: no acepta órdenes sueltas ni otra Función. Para usarlo en otra cosa,
+  **Quitar de Lámparas** y elegile la Función; al salir del grupo queda apagado.
+- Para dejar una lámpara apagada un tiempo sin descablearla: en Más → Cultivo → Luces, **Lámparas una por una**,
+  destildala y guardá. Vuelve cuando la tildás.
+
+**NA o NC.** El contacto dice qué hace la carga cuando el relé se queda sin corriente: en NA (en la placa, NO) se
+desconecta; en NC queda conectada. Si se corta la fuente de la Potencia y los 220 V siguen, una lámpara en NC queda
+prendida, de día o de noche, y Canopilot no la puede apagar; en NA se apaga. Por eso las lámparas van en NA, y la web
+no deja sumar un canal en NC: dice «Pasá CH3 a NA antes de agregarlo». Se cambia en **Configurar salidas**, en la fila
+del canal, **Configurar CH3**: destildá **Normalmente cerrado (NC)**. La tilde tiene que coincidir con el borne donde
+está el cable, COM–NA o COM–NC.
+
+**Al reiniciar:**
+
+- **La Potencia** arranca con las lámparas apagadas, nunca prendidas. Si es hora de luz, el master las vuelve a
+  prender de a una, con la espera entre lámparas.
+- **El master** las mantiene según el horario todo el tiempo: si se reinicia a mitad del día, las vuelve a prender.
+- **La Potencia sin el master** termina la franja en curso y sigue el horario sola. Si además se reinicia, quedan
+  apagadas hasta que vuelva el master con hora. Más en [¿Qué pasa si se corta la luz o la WiFi?](cortes-de-luz-y-wifi.md).
+
 ## Seguí en
 
-- [Ver la sala con una cámara](recorrido-camara.md).
+- [¿Cómo riego una zona?](recorrido-riego.md).
 - [Todos los recorridos](README.md#qué-querés-lograr).

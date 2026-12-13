@@ -3,8 +3,8 @@
 # Maintaining the master
 
 What to do with a master that is already running: read the password if you forgot it, update it, move it to another PC,
-remove it and load a backup again. It applies to the Windows PC and to the Raspberry Pi; the ESP32-S3 is noted where it
-differs. How it is built: [Building the master](armar-el-master.en.md).
+remove it, load a backup again, change the WiFi and replace a node. It applies to the Windows PC and to the Raspberry Pi;
+the ESP32-S3 is noted where it differs. How it is built: [Building the master](armar-el-master.en.md).
 
 ## I forgot the password
 
@@ -152,6 +152,93 @@ you tap **Done**:
   before enabling it.
 
 The card looks again by itself while something is missing. When everything is in order, **Done**.
+
+## I changed the router or the WiFi password
+
+Each node keeps the WiFi on its board and does not find out about the change. Almost all of them move to the new
+network from your phone, without flashing them again.
+
+Meanwhile, the nodes without WiFi do not see the master: the Power and Irrigation nodes repeat what they did over the
+previous two days, the lights keep their schedule and the CO₂ stays closed
+([What happens if the power or WiFi goes out?](cortes-de-luz-y-wifi.en.md#1-what-each-thing-does)). If the Power node
+is on a cable and the master is still on the network, the master keeps running it: without the Climate sensors'
+readings, the climates turn their outputs off until the readings come back ([Alerts › Climate](avisos.en.md#3-climate)).
+
+1. **The new network, 2.4 GHz:** the ESP32 boards do not see the 5 GHz one. What suits the router:
+   [master's Common problems](../recipes/master/README.en.md#common-problems).
+2. **The master first:**
+   - PC or Pi: connect it to the new network and reserve its IP on the router, as in
+     [Installing Canopilot §2](instalar.en.md#2-install-the-master-on-the-pc); ideally the same one as before. With
+     another IP the web address changes, and the nodes look for the time at `pool.ntp.org`
+     ([What Canopilot doesn't do](que-no-hace.en.md)).
+   - ESP32-S3: if the old network still works, load the new one from **More → System → Settings → Master WiFi**,
+     **Network** and **Password**. If not, after 90 s without a network it brings up «cp-master rescate»: join it from
+     your phone with the `fallback_password` from `recipes/secrets.yaml` and, on the page that opens, choose the new
+     network and type its password.
+3. **Then the nodes, one at a time, the Climate sensors first:** that way, when the Power and Irrigation nodes come
+   back, the master already has readings. After 10 min without WiFi, each node brings up its own network, with its
+   name: `cp-clima-` and six letters and numbers, `cp-potencia`, `cp-riego` (`cp-riego-` and six more if you flashed it
+   from the site) or `cp-aire`.
+   1. On your phone, join that network. The password is `canopilot` if you flashed it from the site, or the
+      `fallback_password` from `recipes/secrets.yaml` if you flashed it with your recipe.
+   2. On the page that opens, choose the new network, type its password and save.
+   3. If its network does not show up after 10 min, unplug the node, plug it back in and wait another 10 min. On the
+      Power node, that leaves the lights off until the master comes back.
+4. **With your recipe, fix `recipes/secrets.yaml`:** `wifi_ssid`, `wifi_password` and, if it changed, `master_ip`. The
+   WiFi you loaded on the page can be lost at the next flash, and then the one in that file applies.
+5. **The ones without that page:**
+   - The Camera: fix `recipes/secrets.yaml` and flash it again over USB
+     ([Installing › No browser](instalar.en.md#no-browser-flashing-with-esphome)).
+   - The Power node 8DI-8RO goes over a cable: move its cable to the new router.
+   - Shelly or Tasmota plugs: as their manual says ([WiFi plugs §4](enchufes-wifi.en.md#4-put-it-on-your-wifi)).
+6. **In More → Devices:** if the router gave them another IP, the master finds the nodes by itself, by their name. For
+   any still without signal: on its card, **Fix address**, with the IP from the router's list of connected devices.
+7. **Check:** Status shows the readings from all the nodes and no device is left without signal.
+
+## Replace a node that broke
+
+The new board takes the old one's place and keeps its rules and climates; what the old board stored does not come
+back.
+
+1. **Write down the old one's IP:** **More → Devices**, on its card, **Connection**.
+2. **Remove the old one:** on its card, **Remove device** and **Confirm: remove …**
+   ([Using the master › Replace a device](usar-el-master.en.md#replace-a-device)).
+3. **Flash the new board** with the same recipe and the same keys: from the site, like the first time
+   ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)), with the same
+   WiFi; or with your recipe and the same `recipes/secrets.yaml`, the first time over USB
+   ([Installing › No browser](instalar.en.md#no-browser-flashing-with-esphome)).
+4. **Give it the old one's IP:** on the router, reserve that IP with the new board's MAC, like the PC's in
+   [Installing Canopilot §2](instalar.en.md#2-install-the-master-on-the-pc); if it was reserved for the old one, change
+   the MAC. The MAC is in the router's list of connected devices. Unplug the node and plug it back in so it takes the
+   IP. Without the same IP, the master does not offer the transfer.
+5. **If it does not show up as New:** a Power, Aire or Irrigation node flashed with your recipe has the same name as
+   the old one, and a removed name does not come back in on its own. In **Removed**, **Add again**.
+6. **Add it with the old one's settings:** its **New** card says «A removed device used this address…»: leave
+   **Transfer …** with the old one's name selected. On a node with outputs, if it says «This device was here before.
+   Restore its outputs?», tap **Restore outputs**. Finish adding it like the first time
+   ([PUESTA-EN-MARCHA §3](../docs/PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices)).
+7. **Check:** in PowerShell, in the repo folder:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File tools/bringup.ps1 -Nodo <ip-del-nodo>
+   ```
+
+   Good if it ends in `bringup: 0 fallas`. It looks for the master at the `master_ip` in `recipes/secrets.yaml`; if you
+   don't have it, add `-Master <ip-del-master>:8080`. If it asks for a password, it is the web one. Without the repo:
+   the card no longer says **New** and Status shows its readings.
+
+**What is kept and what is not:**
+
+- **Move to the new one:** with **Transfer**, the signals of the rules, the climates and the virtual sensors; with
+  **Restore outputs**, the function of each output. Only the ones with the same name on the new one: with another board
+  or recipe, check the missing ones.
+- **Not part of the transfer:** the tasks and the shortcuts. Check them in **Tasks** and **Shortcuts**.
+- **The charts and the history** of the old one keep their old keys.
+- **What lives on the board goes back to factory:** each output's protections and, on the Power node, «CO2 tope por
+  hora» and «CO2 pulso máximo». Load the cap again with your flow rate
+  ([15 › Practice](../aprender/15-garrafa-regulador-caudal.en.md#practice-read-the-flow-rate-and-work-out-your-cap)).
+- **It does not bring the backup history:** if the master is missing on its first day, its outputs stay off
+  ([What happens if the power or WiFi goes out?](cortes-de-luz-y-wifi.en.md#1-what-each-thing-does)).
 
 ## The installer says this PC already has a master
 

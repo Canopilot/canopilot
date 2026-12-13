@@ -1,27 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="380" viewBox="0 0 640 380" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13">
-  <title>La curva del cable antes del prensacables</title>
-  <rect width="640" height="380" fill="#ffffff"/>
-  <text x="20" y="32" font-size="18">La curva del cable antes del prensacables (drip loop)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="514" viewBox="0 0 760 514" role="img" aria-labelledby="t" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#1C2126">
+<title id="t">La curva del cable antes del prensacables: el agua gotea en lo más bajo</title>
+<style>
+.tit{font-size:20px;font-weight:700}
+.blq{font-size:15px;font-weight:600;text-anchor:middle}
+.sub{font-size:12.5px;fill:#5B646D;text-anchor:middle}
+.pin{font-size:13px;font-weight:600;text-anchor:middle}
+.red{font-size:12.5px;font-weight:600;text-anchor:middle}
+.ley{font-size:12.5px;fill:#5B646D}
+.car{font-size:13px;fill:#5B646D}
+.nota{font-size:12.5px;fill:#5B646D}
+.fte{font-size:12px;fill:#83898F}
+.k{font-weight:600;fill:#1C2126}
+</style>
+<defs>
+<filter id="sombra" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#1C2126" flood-opacity="0.18"/></filter>
+<filter id="sombra-cable" filterUnits="userSpaceOnUse" x="0" y="0" width="760" height="514" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#1C2126" flood-opacity="0.2"/></filter>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#a9afba"/></linearGradient>
+<linearGradient id="chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#DDE2E6"/></linearGradient>
+</defs>
+<!-- fondo propio: se lee igual en el modo oscuro de GitHub -->
+<rect x=".5" y=".5" width="759" height="513" rx="14" fill="#fff" stroke="#DDE2E6"/>
+<text class="tit" x="24" y="40">La curva del cable antes del prensacables</text>
+<g filter="url(#sombra)"><rect x="250" y="78" width="230" height="200" rx="10" fill="url(#chapa)" stroke="#a9afba" stroke-width="1.2"/></g><rect x="262" y="90" width="206" height="176" rx="6" fill="none" stroke="#a9afba"/><circle cx="274" cy="102" r="8" fill="url(#metal)" stroke="#7a848d" stroke-width="1"/><line x1="269.4" y1="102" x2="278.6" y2="102" stroke="#5B646D" stroke-width="2" stroke-linecap="round" transform="rotate(45 274 102)"/><circle cx="456" cy="102" r="8" fill="url(#metal)" stroke="#7a848d" stroke-width="1"/><line x1="451.4" y1="102" x2="460.6" y2="102" stroke="#5B646D" stroke-width="2" stroke-linecap="round" transform="rotate(45 456 102)"/><circle cx="274" cy="254" r="8" fill="url(#metal)" stroke="#7a848d" stroke-width="1"/><line x1="269.4" y1="254" x2="278.6" y2="254" stroke="#5B646D" stroke-width="2" stroke-linecap="round" transform="rotate(45 274 254)"/><circle cx="456" cy="254" r="8" fill="url(#metal)" stroke="#7a848d" stroke-width="1"/><line x1="451.4" y1="254" x2="460.6" y2="254" stroke="#5B646D" stroke-width="2" stroke-linecap="round" transform="rotate(45 456 254)"/><text x="365" y="174" text-anchor="middle" font-size="16" font-weight="700" fill="#1C2126">Caja IP65</text><text x="365" y="196" text-anchor="middle" font-size="13" fill="#5B646D">Un prensacables</text><text x="365" y="214" text-anchor="middle" font-size="13" fill="#5B646D">por cable</text><g filter="url(#sombra-cable)"><path d="M110 70 V292 C110 372 168 398 214 398 C270 398 330 366 330 300" fill="none" stroke="#1C2126" stroke-width="7.6" stroke-linecap="round"/><path d="M110 70 V292 C110 372 168 398 214 398 C270 398 330 366 330 300" fill="none" stroke="#2a3340" stroke-width="6" stroke-linecap="round"/><path d="M110 70 V292 C110 372 168 398 214 398 C270 398 330 366 330 300" fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="1.3" stroke-linecap="round"/><path d="M680 70 V262 C680 336 650 364 614 364 C572 364 546 336 546 296 C546 244 530 214 502 214" fill="none" stroke="#1C2126" stroke-width="7.6" stroke-linecap="round"/><path d="M680 70 V262 C680 336 650 364 614 364 C572 364 546 336 546 296 C546 244 530 214 502 214" fill="none" stroke="#2a3340" stroke-width="6" stroke-linecap="round"/><path d="M680 70 V262 C680 336 650 364 614 364 C572 364 546 336 546 296 C546 244 530 214 502 214" fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="1.3" stroke-linecap="round"/></g><g filter="url(#sombra)"><rect x="313" y="278" width="34" height="10" rx="2" fill="#7a848d"/><rect x="317" y="288" width="26" height="12" rx="5" fill="#5B646D"/><path d="M317 293h26" stroke="#fff" stroke-opacity=".3"/></g><g filter="url(#sombra)"><rect x="480" y="197" width="10" height="34" rx="2" fill="#7a848d"/><rect x="490" y="201" width="12" height="26" rx="5" fill="#5B646D"/><path d="M495 201v26" stroke="#fff" stroke-opacity=".3"/></g><path d="M110 124 C115.5 130.5 115.5 137 110 137 C104.5 137 104.5 130.5 110 124 Z" fill="#1f5fbf" stroke="#fff" stroke-width="1.2"/><path d="M680 124 C685.5 130.5 685.5 137 680 137 C674.5 137 674.5 130.5 680 124 Z" fill="#1f5fbf" stroke="#fff" stroke-width="1.2"/><path d="M110 188 C115.5 194.5 115.5 201 110 201 C104.5 201 104.5 194.5 110 188 Z" fill="#1f5fbf" stroke="#fff" stroke-width="1.2"/><path d="M680 188 C685.5 194.5 685.5 201 680 201 C674.5 201 674.5 194.5 680 188 Z" fill="#1f5fbf" stroke="#fff" stroke-width="1.2"/><path d="M110 244 C115.5 250.5 115.5 257 110 257 C104.5 257 104.5 250.5 110 244 Z" fill="#1f5fbf" stroke="#fff" stroke-width="1.2"/><path d="M680 244 C685.5 250.5 685.5 257 680 257 C674.5 257 674.5 250.5 680 244 Z" fill="#1f5fbf" stroke="#fff" stroke-width="1.2"/><path d="M214 410 C219.5 416.5 219.5 423 214 423 C208.5 423 208.5 416.5 214 410 Z" fill="#1f5fbf" stroke="#fff" stroke-width="1.2"/><path d="M214 433.6 C218.4 438.8 218.4 444 214 444 C209.6 444 209.6 438.8 214 433.6 Z" fill="#1f5fbf" stroke="#fff" stroke-width="1.2"/><path d="M614 376 C619.5 382.5 619.5 389 614 389 C608.5 389 608.5 382.5 614 376 Z" fill="#1f5fbf" stroke="#fff" stroke-width="1.2"/><path d="M614 399.6 C618.4 404.8 618.4 410 614 410 C609.6 410 609.6 404.8 614 399.6 Z" fill="#1f5fbf" stroke="#fff" stroke-width="1.2"/><text x="126" y="160" font-size="13" fill="#1f5fbf">El agua corre</text><text x="126" y="179" font-size="13" fill="#1f5fbf">por el cable</text><text x="240" y="432" font-size="13" fill="#1f5fbf">y gotea en lo más bajo de la curva,</text><text x="240" y="451" font-size="13" fill="#1f5fbf">antes de llegar al prensacables</text><path d="M344 290L372 324" stroke="#83898F" stroke-width="1"/><circle cx="344" cy="290" r="2.2" fill="#83898F"/><text x="378" y="329" font-size="13" fill="#1C2126"><tspan font-weight="600">Prensacables, por abajo</tspan></text><path d="M494 200L528 178" stroke="#83898F" stroke-width="1"/><circle cx="494" cy="200" r="2.2" fill="#83898F"/><text x="534" y="174" font-size="13" fill="#1C2126"><tspan font-weight="600">O de costado</tspan></text><text class="fte" x="24" y="492"><tspan font-weight="600">Fuentes:</tspan> guía Montaje en una sala húmeda, «Cables». No a escala.</text>
 
-  <!-- caja, vista de costado: la entrada va por abajo -->
-  <rect x="60" y="60" width="200" height="170" rx="6" fill="#f2f4f6" stroke="#000000" stroke-width="2"/>
-  <text x="160" y="140" text-anchor="middle">caja</text>
-  <!-- prensacables en la cara de abajo -->
-  <rect x="184" y="230" width="32" height="22" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
-  <text x="140" y="270" font-size="11" fill="#506477" text-anchor="end">prensacables</text>
-  <line x1="144" y1="266" x2="182" y2="246" stroke="#506477"/>
-  <!-- cable: baja desde la derecha, hace la U por debajo del prensacables y sube -->
-  <path d="M 560 70 C 560 200, 470 320, 330 320 C 230 320, 200 300, 200 252" fill="none" stroke="#000000" stroke-width="5"/>
-  <!-- gotas en el punto más bajo -->
-  <path d="M 300 330 q -6 12 0 16 q 6 -4 0 -16 z" fill="#1769b4"/>
-  <path d="M 300 356 q -5 10 0 13 q 5 -3 0 -13 z" fill="#1769b4"/>
-  <path d="M 540 110 q -5 10 0 13 q 5 -3 0 -13 z" fill="#1769b4" opacity="0.7"/>
-  <text x="530" y="128" font-size="12" fill="#1769b4" text-anchor="end">el agua corre</text>
-  <text x="530" y="144" font-size="12" fill="#1769b4" text-anchor="end">por el cable</text>
-  <text x="320" y="350" font-size="12" fill="#1769b4">y gotea en lo más bajo de la curva,</text>
-  <text x="320" y="366" font-size="12" fill="#1769b4">antes de llegar al prensacables</text>
-  <text x="20" y="300" font-size="11" fill="#506477">Entrada por abajo</text>
-  <text x="20" y="315" font-size="11" fill="#506477">o de costado.</text>
-  <text x="20" y="345" font-size="11" fill="#506477">Fuente: «Montaje en</text>
-  <text x="20" y="360" font-size="11" fill="#506477">una sala húmeda».</text>
 </svg>

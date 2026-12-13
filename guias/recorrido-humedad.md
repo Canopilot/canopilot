@@ -46,6 +46,8 @@ En el [simulador del sitio](../web/index.html) ya hay un ambiente de humedad arm
 1. **Poné tus números.** En Control → Ambiente, abrí **Editar** en el ambiente de humedad, escribí **Objetivo** 60 y
    **Banda total** 5, y tocá **Guardar cambios**. La frase de abajo dice «el deshumidificador arranca en 62,5 % y para
    en 57,5 %»: la banda se reparte mitad arriba y mitad abajo del objetivo.
+
+   ![El deshumidificador prende con 62,5 % y apaga con 57,5 %; adentro de la banda sigue como estaba](img/banda-humedad.svg)
 2. **Cambiá la humedad simulada.** En el panel **Simulador**, tocá **HR +5 %** hasta pasar 62,5 %. En Estado, mirá que el
    deshumidificador prende; esperá a que la humedad baje a 57,5 % y mirá que para.
 3. **Mirá quién manda.** En Más → Equipos, en la Potencia, prendé a mano el deshumidificador. En Control,
@@ -92,5 +94,5 @@ Volvé a poner tu objetivo.
 
 ## Seguí en
 
-- [Controlar la temperatura](recorrido-temperatura.md): calefactor y extractor.
+- [¿Cómo armo el plan de cultivo por fases?](recorrido-fases.md): el horario de luz y los objetivos que toman los recorridos siguientes.
 - [Todos los recorridos](README.md#qué-querés-lograr).

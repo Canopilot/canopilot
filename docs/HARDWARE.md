@@ -53,6 +53,8 @@ Qué lleva cada canal, con qué contacto y qué hace sin 5 V:
 - **El dim** va por PWM a 500 Hz, con un 2N2222: su emisor une el GND del ESP32 con el `DIM−` de los drivers. Sirve
   también el módulo MOSFET doble "15A 400W".
 
+Con el devkit y dos módulos (8 + 4), el de 4 lleva las lámparas (CH1-CH4) y el de 8, CH5-CH12; con un solo módulo, el de 8 va en CH1-CH8 y el de 4, en CH1-CH4.
+
 Módulo de disparo en bajo: **sin el jumper JD-VCC**, VCC del módulo a 3,3 V y JD-VCC a los 5 V centrales. Si
 dispara en alto, `reles_invertidos: "false"`. El riego usa un módulo de 4 u 8 canales del mismo tipo,
 con el mismo cableado y `reles_invertidos: "true"`. Si en el módulo conviven cargas de 220 V y de baja tensión,

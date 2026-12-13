@@ -44,6 +44,8 @@ su checksum, un número de control para saber si llegó bien ([Clima](../Nodos/C
 velocidad (9600 baudios: bits por segundo; para el MH-Z19 y el S8). El MH-Z19 se alimenta con 4,5 a 5,5 V, pero sus líneas son de
 3,3 V ([Winsen, hoja del MH-Z19B](https://www.winsen-sensor.com/d/files/manual/mh-z19b.pdf)).
 
+![El TX del sensor de CO₂ va a GPIO33 y su RX a GPIO32, cruzados; el sensor se alimenta con 5 V desde VIN](img/08-uart.svg)
+
 ## Práctica: dos SHT3x en el mismo bus
 
 **Necesitás:** un Clima andando y dos módulos SHT30, SHT31 o SHT35.

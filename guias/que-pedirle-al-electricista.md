@@ -41,12 +41,19 @@ rotulada y el diferencial probado.
 - cada carga en su relé: **el relé corta la fase**, con fusible antes
   ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder));
 - un equipo que viene con ficha, con un tomacorriente por salida o con la ficha cortada, como prefiera
-  ([Armar el tablero › Lado de 220 V](armar-el-tablero.md#lado-de-220-v));
+  ([Armar el tablero › Lado de 220 V](armar-el-tablero.md#lado-de-220-v)). Con más de 10 A, ni ficha ni tomacorriente
+  de 10 A: uno de 20 A, o la carga cableada directo a borneras de esa corriente;
+- una carga con contactor, con dos fusibles: el de la rama del contactor, con su cable, para la corriente de la carga;
+  y uno chico aparte para la bobina, el que diga la hoja del contactor
+  ([16 · El contactor](../aprender/16-cargas-grandes-contactor.md#qué-pedirle-al-electricista));
+- un motor sin protección térmica propia, con guardamotor o relé térmico regulado a la corriente de su etiqueta;
 - la caja cerrada, con prensacables ([Montaje](montaje-sala-humeda.md)).
 
 **En la caja del Riego** ([Armar el Riego, etapa 4](armar-el-riego.md#etapa-4--las-cargas-al-final-con-las-térmicas-bajas)):
 
 - por cada carga, la fase (o el +, si es de continua) al COM de su relé, con el fusible antes, y el NA a la carga;
+- con válvulas de 24 VAC, uno de los cables del secundario de su transformador al COM, en lugar de la fase, y el otro
+  directo a la carga, sin diodo; el transformador queda siempre alimentado;
 - el neutro (o el −) y la tierra, directos a la carga; si es de continua, el diodo en paralelo, con la banda del lado del +
   ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
 
@@ -79,12 +86,13 @@ rotulada y el diferencial probado.
 | Qué | Cuándo | Qué tiene que dar | De dónde sale |
 |---|---|---|---|
 | Que bajó la térmica que corresponde | antes de tocar nada | sin tensión, medido con el tester en alterna, probado antes y después en un enchufe con tensión | [00 · Seguridad](../aprender/00-seguridad.md) |
-| Dónde está la fase | antes de cablear cada carga | la fase va al COM del relé | [HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder) |
+| Dónde está la fase | antes de cablear cada carga | la fase va al COM del relé; con contactor, la fase de la carga va a 1/L1 | [HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder) |
 | Continuidad de la tierra | con todo apagado | continuidad hasta cada carga y cada parte metálica | [Armar el tablero, etapa 4](armar-el-tablero.md#etapa-4--220-v-al-final-con-las-térmicas-bajas); también la pide la [Res. SRT 900/2015](https://argentina.gob.ar/sites/default/files/res_srt_900_15-guia-practica_0.pdf), que es para lugares de trabajo |
 | Valor de la puesta a tierra de la casa | una vez | el que pide la reglamentación (AEA 90364); que lo anote en el informe | [Res. SRT 900/2015](https://argentina.gob.ar/sites/default/files/res_srt_900_15-guia-practica_0.pdf) |
 | Aislación del circuito nuevo | antes de energizar | la que pide la reglamentación (AEA 90364, parte 6); que la anote en el informe | [AEA 90364, parte 6](https://editores-srl.com.ar/sites/default/files/aea_20240923_todo_sobre_instalaciones_electricas_todo_sobre_aea_90364.pdf) |
 | El diferencial | al energizar | salta con su botón de prueba; si tiene instrumento, que anote el disparo | [00 · Seguridad](../aprender/00-seguridad.md) |
 | Una lámpara común en lugar del deshumidificador | antes de conectar el deshumidificador | prende y apaga con su canal | [HARDWARE §6](../docs/HARDWARE.md#6-lo-que-decide-quien-lo-instala-antes-de-energizar) |
+| Un canal con contactor | al energizar, antes de conectar la carga | con el canal en OFF, tester en alterna entre 2/T1 y neutro: 0 V; en ON, ~220 V. Con el nodo sin 5 V, el contactor suelta si el canal es NA y queda cerrado si es NC | [16 · El contactor](../aprender/16-cargas-grandes-contactor.md) |
 | La fuente central | al energizar | 5,1-5,2 V en sus bornes; si no, se ajusta | [HARDWARE §3](../docs/HARDWARE.md#3-alimentación) |
 
 Después, cada paso de [PUESTA §1.7](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas) con las cargas, uno por uno, mirando que dé lo que

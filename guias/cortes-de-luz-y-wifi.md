@@ -9,6 +9,8 @@ un Tasmota, que se apagan solas al vencer el tope que el master les mandó con e
 
 ## 1. Qué hace cada cosa
 
+![Sin master, Potencia y Riego repiten ayer y anteayer, las luces siguen su horario, la válvula de CO₂ cierra, el Clima mide sin entregar, la Cámara levanta su red de rescate y el enchufe WiFi queda como estaba](img/sin-master.svg)
+
 - **Potencia y Riego:** con 3 minutos sin el master, repiten el prendido/apagado de cada salida en las últimas 48
   horas, por franjas de 15 minutos: en cada franja, lo que hizo ayer y anteayer a esa hora. Una franja sin historia
   en esos dos días (un nodo recién grabado, o con menos de un día con el master) deja la salida apagada. Un toque
@@ -47,8 +49,8 @@ Con un Clima andando y el master prendido hace al menos 10 minutos:
   del celu cuando abrís la web. La hora estimada del nodo no reemplaza la del master. Sin hora, la luz encendida
   completa su franja según el tiempo transcurrido y queda apagada hasta recuperar la hora; las reglas por hora y los
   cambios de fase programados quedan en pausa.
-- **La Cámara no aparece.** Revisá su WiFi; si no tiene conexión, su punto de acceso de rescate permite volver a
-  configurarla.
+- **La Cámara no aparece.** Revisá su WiFi. Su punto de acceso de rescate no tiene página para cargar otra red: si
+  cambió la WiFi, regrabala por USB ([Cámara](../Nodos/Camara/README.md#qué-pasa-ante-fallas)).
 
 ## Seguí en
 

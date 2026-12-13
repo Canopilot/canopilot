@@ -26,9 +26,9 @@ Board: ESP32 WROOM-32 devkit with 38 or 30 pins (the drawing is the 30-pin one, 
                                  USB
 ```
 
-![Schematic](diagramas/esquema.png)
+![Climate sensor schematic: SHT31, SHT30 and BH1750 over I²C on GPIO21/22, three DHTs through the BSS138, rail divider on GPIO35 and a 5 V fan](diagramas/esquema.en.png)
 
-![CO₂ and buzzer schematic](diagramas/esquema-co2.png)
+![CO₂ schematic: SCD over I²C at 3V3, MH-Z19 or S8 over UART on GPIO32/33 with +5 V, and buzzer on GPIO18](diagramas/esquema-co2.en.png)
 
 Pins free of strapping (0, 2, 5, 12, 15) and flash (6-11) functions. GPIO16/17 are usable on the WROOM-32; on a WROVER they belong to the PSRAM. The DHTs use 16 and 17, so the board must be a WROOM-32.
 

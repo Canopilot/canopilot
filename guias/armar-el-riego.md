@@ -42,6 +42,8 @@ herramientas, en [Herramientas](herramientas.md).
 El nodo prende la bomba y abre las válvulas; el resto del agua es de tu instalación. Se arma antes de las cargas y se
 prueba con agua en el primer riego ([Regar › 6](recorrido-riego.md#6-comprobar-que-anda)).
 
+![Tanque de solución en corte con la toma de la bomba, el flotante CORTE 3-5 cm arriba de la toma y el BAJO 2 dm más arriba en el ejemplo; la bomba, el caño común, el filtro de malla y una válvula por zona hasta los goteros](img/riego-tanque.svg)
+
 - **Tanque y bomba:** la toma de la bomba, siempre bajo el agua: una bomba que aspira aire trabaja en seco, y para eso
   está CORTE, 3-5 cm arriba de la toma (etapa 2). La bomba no arranca contra todas las válvulas cerradas: espera
   «Bomba demora apertura» (10 s de fábrica) desde que se abre una zona. Corta tras «Bomba max» de marcha (600 s de
@@ -129,11 +131,15 @@ Si nunca cableaste 220 V, esta etapa la hace un electricista matriculado
    pasale agua, y no pasa nada. Si es de 220 V, esta prueba también la hace el electricista.
 2. Por cada carga, un cable de su alimentación (la fase si es de 220 V, el + si es de continua) al COM de su relé, con
    el fusible antes; el NA, a la carga. Una carga de continua tiene su propia fuente, de la tensión de su etiqueta,
-   aparte de la de 5 V del nodo.
+   aparte de la de 5 V del nodo. Con una válvula de 24 VAC, al COM va uno de los dos cables del secundario (el lado
+   de 24 V) de su transformador, y el transformador queda siempre alimentado.
 3. El otro cable (neutro o −), directo a la carga. Con 220 V, la tierra también directa; si es de continua, el diodo
-   en paralelo con la carga, con la banda (el cátodo) del lado del +.
+   en paralelo con la carga, con la banda (el cátodo) del lado del +. Una válvula de 24 VAC es de alterna: va sin
+   diodo, con su transformador.
 4. Antes de energizar: caja cerrada, prensacables y continuidad de tierra
    ([HARDWARE §6](../docs/HARDWARE.md#6-lo-que-decide-quien-lo-instala-antes-de-energizar)).
+
+![La fase (o el +) pasa por el fusible al COM y del NA a la carga; neutro, tierra y − van directo; en continua, un diodo en los bornes de la carga con la banda del lado del +; en alterna, sin diodo](img/carga-en-rele.svg)
 
 **Prueba:** cada salida prende la carga que dice su nombre, y al apagarla la carga se detiene y la válvula cierra.
 

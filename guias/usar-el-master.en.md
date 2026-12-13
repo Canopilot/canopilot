@@ -286,6 +286,8 @@ On a node with its own outputs, such as the Power node, each output has its prot
 2. **Running cap:** **Maximum time** sets the **Accumulated running** and the **Rest**; **Maximum duty (%)** derives
    them from a percentage and a **Window (min)**. For example, 90 % and 60 min give 54 min of running and 6 min of
    rest.
+
+   ![With 90 % maximum duty and a 60 min window, the output runs 54 min and rests 6](img/tope-de-marcha.en.svg)
 3. Tap **Save**.
 
 If the device does not have these settings, it says «The device does not report protection settings.».
@@ -319,7 +321,7 @@ not wait. Light, CO₂ and irrigation are not included. Tap **Save changes**.
 ### Diagnostics
 
 **Copy diagnostics** copies the version, the devices and their connection, the sensors and the active alerts, to paste
-it where you ask for help. It carries no passwords, tokens, chats or data about your network, and it is not the
+it [where you ask for help](../FAQ.en.md#where-do-i-get-help). It carries no passwords, tokens, chats or data about your network, and it is not the
 backup. If it could not be copied, open **What was copied** and copy it by hand.
 
 ### History

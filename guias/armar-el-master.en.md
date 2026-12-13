@@ -29,7 +29,7 @@ It has no sensors or relays: the tutorials put those on separate nodes. Build it
 
 With any of the three, the router must let you reserve an IP address: that way the web address doesn't change and,
 if you flash with ESPHome, the nodes' `master_ip` stays valid
-([PUESTA §0](../docs/PUESTA-EN-MARCHA.en.md#0-once-before-you-start)).
+([09 · Home networks](../aprender/09-redes-en-casa.en.md)).
 
 ## 2. Build stages
 
@@ -88,7 +88,7 @@ Each stage ends with a test that you measure or see in the web. **If it does not
 
 #### Stage A · A fixed IP
 
-- **What to do:** reserve the master's IP on the router, as
+- **What to do:** reserve the master's IP on the router ([what it is](../aprender/09-redes-en-casa.en.md)), as
   [Installing Canopilot §2](instalar.en.md#2-install-the-master-on-the-pc) says. With the Pi or the ESP32-S3, its MAC
   and its IP are in the router's list of connected devices.
 - **Test:** restart the master and the router: the web opens again at the same IP.

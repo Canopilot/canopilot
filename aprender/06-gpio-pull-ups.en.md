@@ -23,7 +23,7 @@ A **GPIO** is a pin that the program uses as an output or as an input.
 - a **pull-up** goes to 3.3 V: the input reads high, and the contact, when it closes, takes it to GND;
 - a **pull-down** goes to GND: it reads low, and the contact takes it to 3.3 V.
 
-![Pull-up on the door (1 kΩ to 3V3, GPIO35) and a generic pull-down](img/06-pull-up-pull-down.svg)
+![Pull-up on the door (1 kΩ to 3V3, GPIO35) and a generic pull-down, with what the input reads open and closed](img/06-pull-up-pull-down.en.svg)
 
 **The internal ones.** The ESP32 has pull-ups and pull-downs of about **45 kΩ** that you switch on in software. But **GPIO34 to 39 are input-only and have none** ([ESP32 datasheet, table 5-3 and table 6-1 notes](https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf)). That is why the door on GPIO35 needs the 1 kΩ from outside.
 

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="380" viewBox="0 0 720 380" role="img" aria-labelledby="t" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#1C2126">
+<title id="t">El celu y el master, con Tailscale y la misma cuenta, se ven por una red privada sin abrir puertos del router; el master ESP32-S3 sólo anda desde casa</title>
+<style>
+.tit{font-size:20px;font-weight:700}
+.blq{font-size:15px;font-weight:600;text-anchor:middle}
+.sub{font-size:12.5px;fill:#5B646D;text-anchor:middle}
+.pin{font-size:13px;font-weight:600;text-anchor:middle}
+.red{font-size:12.5px;font-weight:600;text-anchor:middle}
+.ley{font-size:12.5px;fill:#5B646D}
+.car{font-size:13px;fill:#5B646D}
+.nota{font-size:12.5px;fill:#5B646D}
+.fte{font-size:12px;fill:#83898F}
+.k{font-weight:600;fill:#1C2126}
+</style>
+<defs>
+<filter id="sombra" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#1C2126" flood-opacity="0.18"/></filter>
+<filter id="sombra-cable" filterUnits="userSpaceOnUse" x="0" y="0" width="720" height="380" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#1C2126" flood-opacity="0.2"/></filter>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#a9afba"/></linearGradient>
+<linearGradient id="chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#DDE2E6"/></linearGradient>
+</defs>
+<!-- fondo propio: se lee igual en el modo oscuro de GitHub -->
+<rect x=".5" y=".5" width="719" height="379" rx="14" fill="#fff" stroke="#DDE2E6"/>
+<text class="tit" x="24" y="40">Entrar desde afuera con Tailscale</text>
+<path d="M392 132L544 72L696 132V320H392Z" fill="#fff" stroke="#a9afba" stroke-width="1.5" stroke-linejoin="round"/><text x="544" y="116" text-anchor="middle" font-size="13" font-weight="600" fill="#5B646D">Casa</text><path d="M200 176H492" stroke="#E3F2EC" stroke-width="18" stroke-linecap="round"/><path d="M200 176H492" stroke="#0B7A56" stroke-width="2.6"/><text x="286" y="158" text-anchor="middle" font-size="13" font-weight="600" fill="#0B7A56">Red privada Tailscale</text><text x="286" y="202" text-anchor="middle" font-size="13" fill="#5B646D">Misma cuenta en los dos</text><rect x="24" y="142" width="176" height="68" rx="12" fill="#F3F5F7" stroke="#DDE2E6"/><circle cx="52" cy="176" r="18" fill="#fff" stroke="#DDE2E6"/><g transform="translate(40 164) scale(1)" color="#0B7A56" fill="none" stroke="#0B7A56" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M11 18.5h2"/></g><text x="80" y="171.5" font-size="14" font-weight="700" fill="#1C2126">Celu</text><text x="80" y="190.5" font-size="13" fill="#5B646D">App Tailscale</text><rect x="492" y="142" width="188" height="68" rx="12" fill="#F3F5F7" stroke="#DDE2E6"/><circle cx="520" cy="176" r="18" fill="#fff" stroke="#DDE2E6"/><g transform="translate(508 164) scale(1)" color="#0B7A56" fill="none" stroke="#0B7A56" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.6"/><path d="M9 20h6M12 16v4"/></g><text x="548" y="162" font-size="14" font-weight="700" fill="#1C2126">Master</text><text x="548" y="181" font-size="13" fill="#5B646D">PC o Pi</text><text x="548" y="200" font-size="13" fill="#5B646D">con Tailscale</text><circle cx="392" cy="176" r="21" fill="#fff" stroke="#a9afba" stroke-width="1.2"/><g transform="translate(380 164) scale(1)" color="#2a3340" fill="none" stroke="#2a3340" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12.5" width="18" height="7.5" rx="2"/><path d="M7 12.5V8M17 12.5V8"/><circle cx="7.5" cy="16.2" r="1" fill="currentColor" stroke="none"/><circle cx="11" cy="16.2" r="1" fill="currentColor" stroke="none"/></g><rect x="330" y="206" width="124" height="42" fill="#fff"/><text x="392" y="222" text-anchor="middle" font-size="13" font-weight="600" fill="#1C2126">Router</text><text x="392" y="240" text-anchor="middle" font-size="13" fill="#5B646D">Sin abrir puertos</text><rect x="492" y="250" width="188" height="56" rx="12" fill="#FFFFFF" stroke="#a9afba" stroke-dasharray="5 4"/><circle cx="520" cy="278" r="18" fill="#fff" stroke="#DDE2E6"/><g transform="translate(508 266) scale(1)" color="#7a848d" fill="none" stroke="#7a848d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/></g><text x="548" y="273.5" font-size="14" font-weight="700" fill="#5B646D">Master ESP32-S3</text><text x="548" y="292.5" font-size="13" fill="#5B646D">Sólo en casa</text><text x="24" y="268" font-size="13" fill="#5B646D">Anda aunque tu proveedor</text><text x="24" y="287" font-size="13" fill="#5B646D">no te dé IP pública (CGNAT).</text><text class="fte" x="24" y="358"><tspan font-weight="600">Fuentes:</tspan> guía · Entrar desde afuera de casa.</text>
+
+</svg>

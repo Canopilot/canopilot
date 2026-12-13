@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="500" viewBox="0 0 780 500" role="img" aria-labelledby="t" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#1C2126">
+<title id="t">The symbols in our schematics</title>
+<style>
+.tit{font-size:20px;font-weight:700}
+.blq{font-size:15px;font-weight:600;text-anchor:middle}
+.sub{font-size:12.5px;fill:#5B646D;text-anchor:middle}
+.pin{font-size:13px;font-weight:600;text-anchor:middle}
+.red{font-size:12.5px;font-weight:600;text-anchor:middle}
+.ley{font-size:12.5px;fill:#5B646D}
+.car{font-size:13px;fill:#5B646D}
+.nota{font-size:12.5px;fill:#5B646D}
+.fte{font-size:12px;fill:#83898F}
+.k{font-weight:600;fill:#1C2126}
+</style>
+<defs>
+<filter id="sombra" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#1C2126" flood-opacity="0.18"/></filter>
+<filter id="sombra-cable" filterUnits="userSpaceOnUse" x="0" y="0" width="780" height="500" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#1C2126" flood-opacity="0.2"/></filter>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#a9afba"/></linearGradient>
+<linearGradient id="chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#DDE2E6"/></linearGradient>
+</defs>
+<!-- fondo propio: se lee igual en el modo oscuro de GitHub -->
+<rect x=".5" y=".5" width="779" height="499" rx="14" fill="#fff" stroke="#DDE2E6"/>
+<text class="tit" x="24" y="40">The symbols in our schematics</text>
+<rect x="25" y="66" width="172" height="164" rx="12" fill="#F3F5F7"/>
+<path d="M55 128h112M111 88v80" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="111" cy="128" r="5" fill="#1f5fbf"/>
+<text x="111" y="196" text-anchor="middle" font-size="15" font-weight="700" fill="#1C2126">With a dot</text>
+<text x="111" y="216" text-anchor="middle" font-size="13" fill="#5B646D">They join</text>
+<rect x="211" y="66" width="172" height="164" rx="12" fill="#F3F5F7"/>
+<path d="M241 128h112" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M297 88v80" fill="none" stroke="#11865a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="297" y="196" text-anchor="middle" font-size="15" font-weight="700" fill="#1C2126">No dot</text>
+<text x="297" y="216" text-anchor="middle" font-size="13" fill="#5B646D">They do not touch</text>
+<rect x="397" y="66" width="172" height="164" rx="12" fill="#F3F5F7"/>
+<path d="M483 88v52" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M473 140h20M477 145.5h12M481 151h4" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="483" y="196" text-anchor="middle" font-size="15" font-weight="700" fill="#1C2126">GND</text>
+<text x="483" y="216" text-anchor="middle" font-size="13" fill="#5B646D">The common negative</text>
+<rect x="583" y="66" width="172" height="164" rx="12" fill="#F3F5F7"/>
+<path d="M623 106h46M623 150h46" fill="none" stroke="#c96500" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="669" y="95" width="46" height="22" rx="11" fill="#c96500" fill-opacity=".09" stroke="#c96500" stroke-opacity=".5"/>
+<text class="red" x="692" y="110.5" style="fill:#c96500">3V3</text><rect x="669" y="139" width="46" height="22" rx="11" fill="#c96500" fill-opacity=".09" stroke="#c96500" stroke-opacity=".5"/>
+<text class="red" x="692" y="154.5" style="fill:#c96500">3V3</text>
+<text x="669" y="196" text-anchor="middle" font-size="15" font-weight="700" fill="#1C2126">Label</text>
+<text x="669" y="216" text-anchor="middle" font-size="13" fill="#5B646D">Same name: joined</text>
+<rect x="25" y="244" width="172" height="164" rx="12" fill="#F3F5F7"/>
+<path d="M45 312h38M139 312h38" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M83 312L87.66666666666667 305L97 319L106.33333333333333 305L115.66666666666666 319L125 305L134.33333333333334 319L139 312" fill="none" stroke="#5B646D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><text x="111" y="290" text-anchor="middle" font-size="15" font-weight="600" fill="#1C2126">10 kΩ</text>
+<text x="111" y="374" text-anchor="middle" font-size="15" font-weight="700" fill="#1C2126">Resistor</text>
+<text x="111" y="394" text-anchor="middle" font-size="13" fill="#5B646D">With its value</text>
+<rect x="211" y="244" width="172" height="164" rx="12" fill="#F3F5F7"/>
+<path d="M231 312h61M302 312h61" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M292 297v30M302 297v30" fill="none" stroke="#5B646D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M275 299h10M280 294v10" fill="none" stroke="#5B646D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><text x="311" y="288" font-size="15" font-weight="600" fill="#1C2126">1000 µF</text>
+<text x="297" y="374" text-anchor="middle" font-size="15" font-weight="700" fill="#1C2126">Capacitor with +</text>
+<text x="297" y="394" text-anchor="middle" font-size="13" fill="#5B646D">It has polarity</text>
+<rect x="397" y="244" width="358" height="164" rx="12" fill="#F3F5F7"/>
+<clipPath id="blq1"><rect x="415" y="258" width="150" height="136" rx="14"/></clipPath>
+<g clip-path="url(#blq1)"><rect x="415" y="258" width="150" height="136" fill="#E3F2EC" fill-opacity=".5"/><rect x="415" y="258" width="150" height="54" fill="#E3F2EC"/></g>
+<path d="M415 312h150" stroke="#0B7A56" stroke-opacity=".25"/>
+<rect x="415" y="258" width="150" height="136" rx="14" fill="none" stroke="#0B7A56" stroke-opacity=".45" stroke-width="1.5"/>
+<text class="blq" x="490" y="283">Sensor</text>
+<text class="sub" x="490" y="301">I²C</text>
+<path d="M553 330h34" fill="none" stroke="#c96500" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M553 364h34" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="565" cy="330" r="3" fill="#c96500"/>
+<circle cx="565" cy="364" r="3" fill="#1f5fbf"/>
+<rect x="501" y="318" width="52" height="24" rx="6" fill="#fff" stroke="#c96500" stroke-width="1.5"/>
+<text class="pin" x="527" y="334.5">3V3</text>
+<rect x="501" y="352" width="52" height="24" rx="6" fill="#fff" stroke="#1f5fbf" stroke-width="1.5"/>
+<text class="pin" x="527" y="368.5">SDA</text>
+<text x="615" y="306" font-size="15" font-weight="700" fill="#1C2126">Board or module</text>
+<text x="615" y="330" font-size="13" fill="#5B646D">The name of each</text>
+<text x="615" y="348" font-size="13" fill="#5B646D">pin goes inside</text>
+<path d="M24 426H756" stroke="#DDE2E6"/>
+<text class="nota" x="24" y="452">Color is not electrical: it only helps you follow a wire with your eye.</text>
+<text class="fte" x="24" y="478"><tspan font-weight="600">Sources:</tspan> The node schematics (Nodos/…/diagramas).</text>
+
+</svg>

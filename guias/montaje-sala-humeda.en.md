@@ -29,7 +29,7 @@ Safety](../aprender/00-seguridad.en.md).
   next to the 220 V cables, add 100 nF from GPIO35 to GND
   ([Power › The door](../Nodos/Potencia/README.en.md#the-door-microwave-switch)).
 
-![The cable curve before the cable gland: water drips at the lowest point](img/curva-cable.svg)
+![The cable curve before the cable gland: water drips at the lowest point](img/curva-cable.en.svg)
 
 ## Condensation
 

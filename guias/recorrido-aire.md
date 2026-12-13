@@ -134,7 +134,7 @@ corriente.
 
 ## Seguí en
 
-- [¿Cómo riego una zona?](recorrido-riego.md).
+- [¿Cómo manejo las luces?](recorrido-luces.md).
 - [Nodo Aire](../Nodos/Aire/README.md).
 - [Usar el master, pantalla por pantalla](usar-el-master.md).
 - [Todos los recorridos](README.md#qué-querés-lograr).

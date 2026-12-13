@@ -44,7 +44,7 @@ de 220 V en los relés hasta el 1.7.
 Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
 
 - [ ] **1.0 Armar el módulo.** Todo con el ESP32 sin energía y con el
-  PINOUT de la Potencia a mano: qué cable va a qué pin. El 2N2222 del dim (PINOUT, «Dim por PWM») y el 1 kΩ de la puerta, de GPIO35 a 3,3 V (obligatorio), van en la placa de baja tensión antes del 1.3; los cables del DIM a las lámparas, en 1.7.
+  PINOUT de la Potencia a mano: qué cable va a qué pin. Con los dos módulos (8 + 4), el de 4 lleva CH1-CH4 (las lámparas) y el de 8, CH5-CH12; con uno solo, el de 8 va en CH1-CH8 y el de 4, en CH1-CH4. El 2N2222 del dim (PINOUT, «Dim por PWM») y el 1 kΩ de la puerta, de GPIO35 a 3,3 V (obligatorio), van en la placa de baja tensión antes del 1.3; los cables del DIM a las lámparas, en 1.7.
 
   Módulos de disparo en bajo (lo común en los de 8 y de 4): **sacar el jumper JD-VCC** de los dos, VCC del módulo a 3,3 V y JD-VCC a 5 V.
   Así el alto de 3,3 V suelta el relé de verdad. Si el módulo dispara en alto, `reles_invertidos: "false"` en la receta.

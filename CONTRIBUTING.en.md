@@ -42,7 +42,8 @@ the list of tested boards and sensors, and they help just as much when something
 - **Shared code is edited at the root** (`components/`, `recipes/packages/`, `docs/`), never in `Nodos/*/comun/`. Then:
   `python tools/sincronizar_nodos.py`. CI fails if the copies are out of date.
 - **Pins come from the recipe.** If a pin changes, update the recipe, the node's `PINOUT.md`, and
-  `tools/esquemas.py`, and regenerate the schematics with `python tools/esquemas.py`.
+  `tools/diagramas/<node>-esquema*.mjs`, and regenerate the schematics with `node tools/diagramas/todos.mjs esquema`
+  (the PNG and the rest, in [The diagrams](docs/DESARROLLO.en.md#the-diagrams)).
 - **Each fact is written in one place** and the others link to it. A node's facts (what it does, wiring, materials,
   heights) go in its `README.md` or `PINOUT.md`, because the folder is published on its own; the `armar-el-*` guides
   give the order and the test for each stage; `docs/HARDWARE.md`, the reasons behind the design. Only short, key

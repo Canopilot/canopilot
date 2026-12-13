@@ -64,6 +64,8 @@ La prueba más chica es mirar si el cooler gira. Después, compararlo contra los
 - **Al reconectar,** vuelve la lectura en el mismo lugar de la web y el aviso se cierra solo
   ([Clima](../Nodos/Clima/README.md#qué-pasa-ante-fallas), [SISTEMA §5.10](../docs/SISTEMA.md)).
 
+![A los 15 s el nodo publica NA, a los 180 s el master muestra «—», a los 10 min llega el aviso y al reconectar todo vuelve y el aviso se cierra](img/12-falla-sensor.svg)
+
 Si algo no coincidió con lo que escribiste, ahí hay algo para aprender: o del sistema, o de tu predicción.
 
 ## Errores típicos

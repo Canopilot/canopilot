@@ -2,7 +2,7 @@
 
 # Aprender
 
-Toda la electrónica que hace falta para armar los nodos, desde cero, en quince lecciones cortas. Cada una tiene cinco partes:
+Toda la electrónica que hace falta para armar los nodos, desde cero, en diecisiete lecciones cortas. Cada una tiene cinco partes:
 
 1. para qué te sirve en Canopilot;
 2. la teoría que hace falta;
@@ -24,22 +24,24 @@ Lo que hace falta para las prácticas está en [Herramientas](../guias/herramien
 | 06 | [GPIO, pull-up y pull-down](06-gpio-pull-ups.md) | entradas y salidas, que la falla quede a la vista, pines de strap | la puerta, los flotantes |
 | 07 | [Relés](07-reles.md) | bobina y contacto, NA y NC, el módulo, JD-VCC, límites | la Potencia y el Riego |
 | 08 | [Buses: I²C, DHT y UART](08-buses.md) | direcciones, pull-ups del bus, TX y RX cruzados | Clima |
+| 09 | [Redes en casa](09-redes-en-casa.md) | la red de casa, 2,4 GHz, IP, DHCP, MAC, reservar una IP | que el master y los nodos se encuentren |
 | 10 | [Grabar y leer logs](10-grabar-y-logs.md) | puerto serie, modo descarga, OTA, niveles de log | grabar cada nodo |
 | 11 | [Sensores](11-sensores.md) | qué mide de verdad cada uno, calor, decimales, lux, CO₂ sin autocalibración | confiar en las lecturas |
 | 12 | [Diagnosticar](12-diagnosticar.md) | el método: varias causas, la prueba más chica, predecir antes de mirar | cuando algo no anda |
 | 13 | [La web del master, primeros pasos](13-web-del-master.md) | dónde está, Equipos, dar de alta, la Función de cada salida, la sala simulada | dar de alta cada nodo |
 | 14 | [Unir cables](14-unir-cables.md) | Dupont y protoboard, placa perforada, shield de borneras, Wago | pasar del banco a la caja |
 | 15 | [Garrafa, regulador y caudal](15-garrafa-regulador-caudal.md) | la cadena del gas, el caudal, el tope por hora, seguridad con la garrafa | antes de conectar la garrafa |
+| 16 | [Cargas grandes: el contactor](16-cargas-grandes-contactor.md) | de watts a amperes, cuándo no alcanza el relé, el contactor y su bobina | un calefactor, un motor o una lámpara que no entran en el relé |
 
 ## Por nodo
 
-Si vas a armar un solo nodo, éstas son las lecciones que necesitás. La 12 y la 13 sirven para todos.
+Si vas a armar un solo nodo, éstas son las lecciones que necesitás. La 09, la 12 y la 13 sirven para todos.
 
 | Nodo | Lecciones |
 |---|---|
 | Clima | 00, 01, 02, 03, 04, 05, 06, 08, 10, 11, 14, 15 |
-| Potencia | 00, 01, 02, 03, 04, 05, 06, 07, 10, 14, 15 |
-| Riego | 00, 01, 02, 03, 04, 05, 06, 07, 10, 14 |
+| Potencia | 00, 01, 02, 03, 04, 05, 06, 07, 10, 14, 15, 16 |
+| Riego | 00, 01, 02, 03, 04, 05, 06, 07, 10, 14, 16 |
 | Aire | 00, 01, 02, 03, 04, 05, 10, 14 |
 | Cámara | 00, 01, 02, 03, 04, 05, 10, 14 |
 | Master ESP32-S3 | 01, 03, 10, 14 |

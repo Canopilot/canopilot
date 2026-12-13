@@ -139,7 +139,7 @@ in an emergency. **Resume control** releases it.
 
 ## Keep reading
 
-- [How do I irrigate a zone?](recorrido-riego.en.md).
+- [How do I run the lights?](recorrido-luces.en.md).
 - [Aire node](../Nodos/Aire/README.en.md).
 - [Using the master, screen by screen](usar-el-master.en.md).
 - [All the walkthroughs](README.en.md#what-do-you-want-to-achieve).

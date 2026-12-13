@@ -101,5 +101,5 @@ ciclo: pulso, espera de mezcla y la lectura que sube.
 
 ## Seguí en
 
-- [¿Cómo manejo las luces?](recorrido-luces.md): el recorrido siguiente.
+- [Ver la sala con una cámara](recorrido-camara.md).
 - [Todos los recorridos](README.md#qué-querés-lograr).

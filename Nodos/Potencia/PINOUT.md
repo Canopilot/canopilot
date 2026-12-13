@@ -11,14 +11,14 @@ guiate por la serigrafía de tu placa, no por el dibujo.**
 ```
                       antena
                 ┌──────────────────┐
-             EN ┤                  ├── D23  → IN7  CH7 (válvula CO₂ de fábrica)
-        VP (36) ┤                  ├── D22  → IN6  CH6
+             EN ┤                  ├── D23  → CH7 (válvula CO₂ de fábrica)
+        VP (36) ┤                  ├── D22  → CH6
         VN (39) ┤                  ├── TX0
             D34 ┤                  ├── RX0
-   puerta → D35 ┤                  ├── D21  → IN5  CH5
+   puerta → D35 ┤                  ├── D21  → CH5
   dim PWM ← D32 ┤                  ├── D19  → IN4  lámpara 4 (CH4)
      CH10 ← D33 ┤                  ├── D18  → IN3  lámpara 3 (CH3)
-  IN8 CH8 ← D25 ┤     ESP32        ├── D5
+      CH8 ← D25 ┤     ESP32        ├── D5
                 ┤    WROOM-32      ├── TX2 (17) → IN2  lámpara 2 (CH2)
      CH12 ← D27 ┤                  ├── RX2 (16) → IN1  lámpara 1 (CH1)
             D14 ┤                  ├── D4   → CH11
@@ -30,11 +30,11 @@ guiate por la serigrafía de tu placa, no por el dibujo.**
                          USB
 ```
 
-![Esquema: relés](diagramas/esquema-reles.png)
+![Esquema de la Potencia: 12 GPIO a los módulos de 8 y 4 relés; VCC a 3V3 y JD-VCC a +5 V](diagramas/esquema-reles.png)
 
-![Esquema: dim y puerta](diagramas/esquema-dim-puerta.png)
+![Esquema del dim y la puerta: GPIO32 a un 2N2222 que lleva DIM a masa; GPIO35 con 1 kΩ a 3V3 y el switch de microondas a GND](diagramas/esquema-dim-puerta.png)
 
-CH9 a CH12 son el IN1 a IN4 del módulo de 4 relés; todos los canales tienen Función configurable. Libres de strap (0, 2, 5, 12,
+Con el módulo de 4 y el de 8, el de 4 lleva CH1–CH4 y el de 8, CH5–CH12 (tablas de abajo; el dibujo marca el IN sólo de las lámparas, que es IN1 a IN4 en cualquier caso); todos los canales tienen Función configurable. Libres de strap (0, 2, 5, 12,
 15) y de flash (6-11). GPIO16/17 sirven en WROOM-32; en un WROVER son de la PSRAM. Quedan libres GPIO14 (oscila al
 arrancar: no para un relé) y las entradas puras 34, 36 y 39. La puerta va en GPIO35, que es sólo entrada y no tiene
 pull-up interno: el 1 kΩ a 3V3 es obligatorio.
@@ -54,13 +54,21 @@ sola: no hace falta pelarlos. Usar sólo los hilos que hacen falta: para llevar 
 
 ## Módulo de 8 relés (disparo en bajo)
 
+El canal (CH) fija el GPIO; lo que cambia es en qué módulo y en qué IN lo conectás. **Con los dos módulos (8 + 4):** el de 4 lleva las lámparas (CH1–CH4) y el de 8, CH5–CH12; así la válvula de CO₂ (CH7) queda en el IN3 del de 8 y CH8 (COM–NC) en su IN4. **Con un solo módulo:** el de 8 va en CH1–CH8 y el de 4 solo, en CH1–CH4. Si empezás con uno de 8 y después sumás el de 4, los cables del de 8 se corren a CH5–CH12.
+
+| Módulo de 8 | Con el de 4 (CH5–CH12) | Solo (CH1–CH8) |
+|---|---|---|
+| IN1 | GPIO21 (CH5) | GPIO16 (CH1) |
+| IN2 | GPIO22 (CH6) | GPIO17 (CH2) |
+| IN3 | GPIO23 (CH7, válvula de CO₂) | GPIO18 (CH3) |
+| IN4 | GPIO25 (CH8, NC) | GPIO19 (CH4) |
+| IN5 | GPIO13 (CH9) | GPIO21 (CH5) |
+| IN6 | GPIO33 (CH10) | GPIO22 (CH6) |
+| IN7 | GPIO4 (CH11) | GPIO23 (CH7, válvula de CO₂) |
+| IN8 | GPIO27 (CH12) | GPIO25 (CH8, NC) |
+
 | Módulo | ESP32 / fuente |
 |---|---|
-| IN1 | GPIO16 |
-| IN2, IN3, IN4, IN5 | GPIO17, GPIO18, GPIO19, GPIO21 |
-| IN6 | GPIO22 |
-| IN7 | GPIO23 |
-| IN8 | GPIO25 |
 | VCC (tira de IN) | 3V3 |
 | GND (tira de IN) | GND |
 | JD-VCC | +5 V de la fuente (**jumper JD-VCC sacado**) |
@@ -71,10 +79,10 @@ Sin el jumper, el alto de 3,3 V suelta el relé de verdad. Si el módulo dispara
 
 Bornes de carga (220 V, con las térmicas bajas): el mapa canal–GPIO es fijo; la Función de la carga es configurable. **Salida N NC** debe coincidir con COM–NA (destildado) o COM–NC (tildado). De fábrica sólo CH8 es NC. **Puerto de la válvula CO2** viene CH7 y permite cualquier canal; si tenés la alarma independiente de CO₂ (recomendada), su contacto va en serie con la válvula, cualquiera sea su puerto; sin alarma, el puerto va directo a la válvula.
 
-## Módulo de 4 relés (CH9 a CH12, disparo en bajo)
+## Módulo de 4 relés (disparo en bajo)
 
-Mismo tipo y mismo cableado que el de 8: IN1 a GPIO13, IN2 a GPIO33, IN3 a GPIO4, IN4 a GPIO27, VCC a 3V3, JD-VCC a
-los +5 V de la fuente con el jumper sacado. Bornes de fábrica: CH9–CH12 COM–NA; cada contacto se puede cambiar junto con su ajuste Salida N NC. Con los 12 relés prendidos las bobinas suman ~1 A: la fuente tiene que darlos con
+Mismo tipo y mismo cableado que el de 8, y siempre en CH1–CH4 (las lámparas): IN1 a GPIO16, IN2 a GPIO17, IN3 a GPIO18, IN4 a GPIO19, VCC a 3V3, JD-VCC a
+los +5 V de la fuente con el jumper sacado. Va solo o junto al de 8 (que entonces se corre a CH5–CH12). Bornes de fábrica: CH1–CH4 COM–NA; cada contacto se puede cambiar junto con su ajuste Salida N NC. Con los 12 relés prendidos las bobinas suman ~1 A: la fuente tiene que darlos con
 margen.
 
 ## Dim por PWM (2N2222)

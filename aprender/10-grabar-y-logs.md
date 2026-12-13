@@ -28,6 +28,8 @@ El de los CH340 lo da su fabricante, WCH ([CH341SER](https://www.wch-ic.com/down
 tuya no, se mantiene **BOOT** apretado y se aprieta **RESET** una vez (Espressif). En las placas de referencia alcanza
 con BOOT apretado mientras conecta.
 
+![La PC se conecta por un cable USB de datos al chip puente del devkit y de ahí al ESP32; BOOT y EN al lado del USB, VIN y 3V3 en las puntas de las tiras](img/10-devkit.svg)
+
 **OTA.** Con el primer firmware puesto, el nodo ya está en la WiFi y las siguientes grabaciones van a su IP, sin cable.
 
 **El log** es lo que el firmware va contando. En ESPHome tiene niveles: ERROR (algo impide que ande), WARN (problemas
@@ -51,7 +53,8 @@ grabar hacen falta dos cosas:
    notepad recipes\secrets.yaml
    ```
 
-   Completá la WiFi de 2,4 GHz, las dos claves (8 caracteres o más) y la IP del master, y guardá. Con un valor de
+   Completá la WiFi de 2,4 GHz, las dos claves (8 caracteres o más) y la IP del master
+   ([09 · Redes en casa](09-redes-en-casa.md)), y guardá. Con un valor de
    ejemplo, `flash.ps1` no graba.
 2. **El puerto de la placa:** en PowerShell, con la placa desenchufada, escribí
    `[System.IO.Ports.SerialPort]::GetPortNames()`; enchufala y escribilo de nuevo: el que aparece de más es el de la
@@ -86,7 +89,7 @@ ESPHome instalado y `recipes/secrets.yaml` completo (arriba).
   GND ([HARDWARE §1](../docs/HARDWARE.md#1-decisiones-de-hardware)).
 - **El monitor serie abierto.** El puerto queda ocupado.
 - **Grabar al COM equivocado.** Se mira cuál aparece al enchufar; no se adivina.
-- **Una red de 5 GHz.** El ESP32 no la ve: hace falta la de 2,4 GHz ([PUESTA-EN-MARCHA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)).
+- **Una red de 5 GHz.** El ESP32 no la ve: hace falta la de 2,4 GHz ([09 · Redes en casa](09-redes-en-casa.md#teoría-mínima)).
 - **Dejar la WiFi o las claves de ejemplo.** `flash.ps1` no graba mientras quede algún valor de ejemplo: WiFi, claves
   o la IP del master.
 - **Otra versión de ESPHome.** Cambia lo que se probó.

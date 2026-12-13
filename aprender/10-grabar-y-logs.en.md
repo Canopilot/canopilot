@@ -17,6 +17,8 @@ Read first: [03 · 5 V and 3.3 V](03-5v-y-3v3.en.md): to flash over USB, the 5 V
 
 **Download mode.** To flash it, the ESP32 has to start in download mode. Many boards do this on their own; if yours does not, hold **BOOT** and press **RESET** once (Espressif). On the reference boards, holding BOOT while it connects is enough.
 
+![The PC connects over a USB data cable to the devkit's bridge chip and on to the ESP32; BOOT and EN next to the USB, VIN and 3V3 at the ends of the pin rows](img/10-devkit.en.svg)
+
 **OTA.** Once the first firmware is in, the node is already on the WiFi, and later flashes go to its IP, without a cable.
 
 **The log** is what the firmware reports as it runs. ESPHome has levels: ERROR (something stops it from working), WARN (recoverable problems, like an invalid reading), INFO and DEBUG, which is the factory default ([ESPHome, logger](https://esphome.io/components/logger/)). You read it over USB or WiFi.
@@ -37,7 +39,8 @@ flashing needs two things:
    notepad recipes\secrets.yaml
    ```
 
-   Fill in the 2.4 GHz WiFi, the two passwords (8 characters or more) and the master's IP, and save. With an example
+   Fill in the 2.4 GHz WiFi, the two passwords (8 characters or more) and the master's IP
+   ([09 · Home networks](09-redes-en-casa.en.md)), and save. With an example
    value, `flash.ps1` won't flash.
 2. **The board's port:** in PowerShell, with the board unplugged, type
    `[System.IO.Ports.SerialPort]::GetPortNames()`; plug it in and type it again: the one that shows up extra is the
@@ -68,7 +71,7 @@ flashing needs two things:
 - **Not holding BOOT.** esptool does not connect. If it keeps happening, the usual fix is a 10 µF capacitor between EN and GND ([HARDWARE §1](../docs/HARDWARE.en.md#1-hardware-decisions)).
 - **A serial monitor left open.** The port stays busy.
 - **Flashing the wrong COM.** Check which one appears when you plug it in; do not guess.
-- **A 5 GHz network.** The ESP32 cannot see it: you need the 2.4 GHz one ([PUESTA-EN-MARCHA §0](../docs/PUESTA-EN-MARCHA.en.md#0-once-before-you-start)).
+- **A 5 GHz network.** The ESP32 cannot see it: you need the 2.4 GHz one ([09 · Home networks](09-redes-en-casa.en.md#core-theory)).
 - **Leaving the example WiFi or keys in place.** `flash.ps1` will not flash while any example value is left: WiFi, keys or the master's IP.
 - **A different ESPHome version.** It changes what was tested.
 - **Sharing the binary.** It carries your WiFi.

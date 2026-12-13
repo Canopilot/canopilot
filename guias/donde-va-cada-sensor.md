@@ -4,6 +4,8 @@
 
 Un sensor bien elegido pero mal ubicado mide mal. Lo que no está en el repo va marcado.
 
+![Corte lateral de la sala: el Clima con su sensor de CO₂ a la altura de las plantas y lejos de la salida del gas y del extractor, el BH1750 arriba a la vista de las lámparas, la alarma de CO₂ a 30-45 cm del piso y el switch de la puerta fijo en el marco](img/sensores-en-la-sala.svg)
+
 ## Clima
 
 - **A la altura de las plantas** ([Clima](../Nodos/Clima/README.md)).
@@ -19,7 +21,7 @@ Un sensor bien elegido pero mal ubicado mide mal. Lo que no está en el repo va 
   sala promedia los que están sobre las plantas, y uno queda suelto para medir rincones
   ([HARDWARE §2](../docs/HARDWARE.md#2-nodos)).
 
-![El tubo aspirado: SHT abajo, ESP32, cooler adentro, en la boca de arriba y BH1750 afuera](img/clima-tubo.svg)
+![El tubo aspirado: SHT abajo, SCD, ESP32, cooler adentro, en la boca de arriba y BH1750 afuera](img/clima-tubo.svg)
 
 ## Luz: BH1750
 
@@ -67,6 +69,8 @@ Si tenés la alarma (es recomendada, no obligatoria):
 - **La altura sale del ángulo de la lente.** Con la lente común de 66°, a una distancia *h* el cuadro cubre
   ≈ 1,04 × *h* de ancho por 0,78 × *h* de alto. La web del nodo lo calcula para otro ángulo
   ([Cámara › Qué hace](../Nodos/Camara/README.md#qué-hace)).
+
+![De costado, la cámara con lente de 66° a una distancia h de las plantas y su cono, que cubre ≈ 1,04 · h de ancho; visto de arriba, el cuadro de ≈ 1,04 · h por ≈ 0,78 · h](img/camara-altura.svg)
 
 ## Seguí en
 

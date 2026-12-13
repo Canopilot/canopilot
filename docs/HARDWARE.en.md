@@ -46,6 +46,8 @@ What each channel carries, with which contact and what it does without 5 V:
 - **The CO₂ valve output (CH7 from the factory)** goes straight to the valve or, if you have the CO₂ alarm (recommended), in series with its contact (§4).
 - **The dim** goes by PWM at 500 Hz, with a 2N2222: its emitter joins the ESP32's GND with the drivers' `DIM−`. The dual MOSFET module "15A 400W" also works.
 
+With the devkit and two modules (8 + 4), the 4 carries the lamps (CH1-CH4) and the 8 carries CH5-CH12; with a single module, the 8 goes on CH1-CH8 and the 4 on CH1-CH4.
+
 Active-low trigger module: **without the JD-VCC jumper**, the module's VCC at 3.3 V and JD-VCC to the central 5 V. If it triggers high, `reles_invertidos: "false"`. Irrigation uses a 4- or 8-channel module of the same type, with the same wiring and `reles_invertidos: "true"`. If 220 V and low-voltage loads share the module, one channel is left unwired between them. With the floats installed and the solution tank empty, the node does not allow irrigation.
 The Power recipe has **no** hot start: an OTA update or a reset releases the 12 relays for a few seconds, and the lamps stay off until the master asks for them.
 

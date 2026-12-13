@@ -96,6 +96,8 @@ de JD-VCC ninguna bobina puede cerrar.
 
 Viven en el nodo, no en el master: siguen andando si el master o la WiFi se caen.
 
+![La zona abre, la bomba espera 10 s, bombea como máximo 600 s y después descansa 1440 s](diagramas/ciclo-riego.svg)
+
 | Ajuste | Fábrica | Rango | Qué hace |
 |---|---|---|---|
 | Bomba demora apertura | 10 s | 0-120 | espera desde que se energiza una zona, antes de arrancar la bomba |

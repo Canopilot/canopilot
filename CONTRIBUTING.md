@@ -42,7 +42,8 @@ la lista de placas y sensores probados, y sirven igual si algo no anduvo.
 - **Lo común se edita en la raíz** (`components/`, `recipes/packages/`, `docs/`), nunca en `Nodos/*/comun/`. Después:
   `python tools/sincronizar_nodos.py`. La CI falla si las copias quedaron viejas.
 - **Los pines salen de la receta.** Si cambia un pin, se corrige la receta, el `PINOUT.md` del nodo y
-  `tools/esquemas.py`, y se regeneran los esquemas con `python tools/esquemas.py`.
+  `tools/diagramas/<nodo>-esquema*.mjs`, y se regeneran los esquemas con `node tools/diagramas/todos.mjs esquema`
+  (el PNG y el resto, en [Los diagramas](docs/DESARROLLO.md#los-diagramas)).
 - **Cada dato se escribe en un solo lugar** y los demás enlazan. Lo de un nodo (qué hace, cableado, materiales,
   alturas) va en su `README.md` o `PINOUT.md`, porque la carpeta se publica sola; las guías `armar-el-*` dicen el
   orden y la prueba de cada etapa; `docs/HARDWARE.md`, el porqué del diseño. Se repite sólo lo corto y clave.

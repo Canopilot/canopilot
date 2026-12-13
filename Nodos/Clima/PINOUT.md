@@ -29,9 +29,9 @@ probaron el I²C (SHT31, SHT30 y BH1750), los DHT por el BSS138 y la OTA ([PRUEB
                                  USB
 ```
 
-![Esquema](diagramas/esquema.png)
+![Esquema del Clima: SHT31, SHT30 y BH1750 por I²C en GPIO21/22, tres DHT por el BSS138, divisor del riel en GPIO35 y cooler a 5 V](diagramas/esquema.png)
 
-![Esquema del CO₂ y el buzzer](diagramas/esquema-co2.png)
+![Esquema del CO₂: SCD por I²C a 3V3, MH-Z19 o S8 por UART en GPIO32/33 con +5 V, y buzzer en GPIO18](diagramas/esquema-co2.png)
 
 Libres de strap (0, 2, 5, 12, 15) y de flash (6-11). GPIO16/17 sirven en WROOM-32; en un WROVER son de la PSRAM.
 Los DHT usan 16 y 17, así que la placa tiene que ser WROOM-32.

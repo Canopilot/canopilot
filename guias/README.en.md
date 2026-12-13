@@ -16,6 +16,7 @@ Status.
 |---|---|
 | [How do I see the temperature and humidity, and get alerts?](recorrido-clima-y-avisos.en.md) | the master, a Climate sensor and Telegram |
 | [How do I control the humidity of my room?](recorrido-humedad.en.md) | the first output and the first target: the dehumidifier |
+| [How do I build the crop plan by phases?](recorrido-fases.en.md) | the light schedule and the targets of each phase |
 | [How do I control the temperature?](recorrido-temperatura.en.md) | heater and exhaust fan, with the phase temperature |
 | [How do I irrigate a zone?](recorrido-riego.en.md) | the pump and one valve per zone |
 | [How do I run the lights?](recorrido-luces.en.md) | the phase schedule and the DIM |
@@ -24,6 +25,29 @@ Status.
 | [How do I see the room with a camera?](recorrido-camara.en.md) | photos on demand and on a schedule |
 | [How do I set up a rule?](usar-reglas.en.md) | When, If and Do, and how to test it on the master |
 | [How do I stop everything when I enter the room?](usar-atajos.en.md) | the I'm in the room and Fumigate shortcuts |
+| [Reading the charts and tuning the control](leer-graficos-y-afinar.en.md) | what the curves show and what to adjust with it |
+
+### For the first room, in this order
+
+Each walkthrough uses what you built in the previous ones.
+
+1. [Temperature, humidity and alerts](recorrido-clima-y-avisos.en.md): the master, the first Climate sensor and
+   Telegram. Everything that follows uses them.
+2. [Humidity](recorrido-humedad.en.md): adds the Power node and its first output, which it regulates with the Climate
+   sensor's readings.
+3. [Phase plan](recorrido-fases.en.md): the light schedule and the targets the next walkthroughs take.
+4. [Temperature](recorrido-temperatura.en.md): more outputs on the same Power node, with the phase target. If the room
+   has an air conditioner, [Aire](recorrido-aire.en.md): its node, with the same Climate sensor.
+5. [Lights](recorrido-luces.en.md): the lamps on the Power node, with the phase schedule.
+6. [Irrigation](recorrido-riego.en.md): a separate node; of the above it only uses the master.
+7. [CO₂](recorrido-co2.en.md): a CO₂ sensor on the Climate sensor and the valve on the Power node; it injects with the
+   lights on. Before the cylinder: [15 · Gas cylinder, regulator and flow rate](../aprender/15-garrafa-regulador-caudal.en.md)
+   and [the independent CO₂ alarm](alarma-co2.en.md), recommended to build first: it is the only thing that cuts the
+   valve if the software fails or the relay sticks.
+8. [Rules](usar-reglas.en.md) and [shortcuts](usar-atajos.en.md): on top of the outputs you already have.
+9. [Reading the charts and tuning the control](leer-graficos-y-afinar.en.md): with a few days of data.
+
+The [Camera](recorrido-camara.en.md) goes whenever you want, with the master on a PC or a Raspberry Pi.
 
 ## The guides by topic
 
@@ -78,6 +102,6 @@ shortcut or cut CO₂: configure that separately.
 
 | Guide | What it is for |
 |---|---|
-| [Maintaining the master](mantener-el-master.en.md) | forgotten password, update, move to another PC, uninstall and restore a backup |
+| [Maintaining the master](mantener-el-master.en.md) | forgotten password, update, move to another PC, uninstall, restore a backup, change the WiFi and replace a node |
 | [Getting in from outside](entrar-desde-afuera.en.md) | the master's web from your phone, away from home, with Tailscale |
 | [What happens if the power or WiFi goes out?](cortes-de-luz-y-wifi.en.md) | node backup and the master's return |

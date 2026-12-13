@@ -14,13 +14,15 @@ It comes before any other lesson. If you cannot meet something on this page, do 
 
 In a room with Canopilot there are two things that can kill you: the 220 V mains and CO₂.
 
-**220 V.** What hurts is the current that goes through your body, and the mains can push it through. There are two protections, and neither replaces the other:
+**220 V.** What hurts is the current that goes through your body, and the mains can push it through. The phase is the wire that carries voltage; the neutral is the return. There are two protections, and neither replaces the other:
 
 - The **circuit breaker** (thermal-magnetic) protects the wires from overloads and short circuits ([UNMdP, Electroconciencia No. 7](https://electrica.fi.mdp.edu.ar/electroconciencia/electroconciencia-hojita-n7-protecciones-electricas-domiciliarias.pdf)). It does not protect you.
-- The **RCD** (residual-current device) protects people: it cuts the power when part of the current leaks to earth, for example through your body. For that, its operating current cannot exceed **30 mA** ([UNR notes on AEA 90364-7-771, 2006 edition](https://www.fceia.unr.edu.ar/de-sire/Apunte_ProyectoInstalacionesElectricas.pdf)).
+- The **RCD** (residual-current device) protects people: it cuts the power when part of the current leaks to earth, for example through your body. For that, its operating current cannot exceed **30 mA** ([UNR notes on AEA 90364-7-771, 2006 edition](https://www.fceia.unr.edu.ar/de-sire/Apunte_ProyectoInstalacionesElectricas.pdf)). It does not trip if you touch the phase and the neutral at the same time: that current returns through the neutral and does not leak to earth. Nor does it protect what is connected before it.
 - The ESP32 does not cut an overcurrent. The circuit breaker does ([README](../README.en.md#safety)).
 
-The phase is the wire that carries voltage; the neutral is the return. Argentine plugs do not say which pin is phase and which is neutral. To find out, use a buscapolo (neon test screwdriver) ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)). The buscapolo is a screwdriver with a little light: it lights up when the tip touches the phase. Always wire with the breakers off, and turning one off is not enough: you have to check that you turned off the right one: with the multimeter on AC, no voltage on what you are going to touch, checked before and after on a live socket. An unlit buscapolo does not prove there is no voltage.
+![The breaker cuts phase and neutral and protects the wires; if part of the current leaks to earth, through a faulty casing or through the body, the 30 mA RCD trips](img/00-termica-diferencial.en.svg)
+
+Argentine plugs do not say which pin is phase and which is neutral. To find out, use a buscapolo (neon test screwdriver) ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)). The buscapolo is a screwdriver with a little light: it lights up when the tip touches the phase. Always wire with the breakers off, and turning one off is not enough: you have to check that you turned off the right one: with the multimeter on AC, no voltage on what you are going to touch, checked before and after on a live socket. An unlit buscapolo does not prove there is no voltage.
 
 **CO₂.** It is heavier than air (relative density 1.53) and collects low down. NIOSH sets 5000 ppm (ppm: parts per million, how much CO₂ there is in the air) as the 8-hour average, 30,000 ppm as a 15-minute ceiling, and 40,000 ppm as immediate danger to life ([NIOSH](https://www.cdc.gov/niosh/npg/npgd0103.html)). The buzzer on the Climate sensor, with its CO₂ sensor, sounds at 5000 ppm ([Climate sensor](../Nodos/Clima/README.en.md)).
 

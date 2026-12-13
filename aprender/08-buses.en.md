@@ -18,7 +18,7 @@ A **bus** is a few wires that several devices share, or that carry data back and
 
 **I²C:** two lines, **SDA** (data) and **SCL** (clock), plus 3.3 V and GND. No chip drives the lines high: they only pull them down to GND, and the **pull-up resistors** raise them ([TI, SLVA689](https://www.ti.com/lit/an/slva689/slva689.pdf)). That is why pull-ups are required and go to 3.3 V. If the modules already include them, do not add more; many modules in parallel can add up to too many ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#i²c--all-sensors-at-3v3)).
 
-![Climate sensor I²C bus: SDA on GPIO21, SCL on GPIO22, 4.7 kΩ pull-ups to 3V3 and three sensors with their addresses](img/08-bus-i2c.svg)
+![Climate sensor I²C bus: SDA on GPIO21, SCL on GPIO22, 4.7 kΩ pull-ups to 3V3 and three sensors with their addresses](img/08-bus-i2c.en.svg)
 
 Each chip responds to an **address**. Two chips with the same address collide: two AHT20 cannot share a bus. Two SHT30 can, one with ADDR to GND (0x44: written in hexadecimal, with 0x in front; for you it is just a name) and another with ADDR to 3V3 (0x45).
 
@@ -27,6 +27,8 @@ Each chip responds to an **address**. Two chips with the same address collide: t
 **DHT:** a single data wire that goes back and forth. The ESP32 asks for a reading and the sensor replies with a frame that includes its checksum, a control number to know whether it arrived intact ([Climate sensor › How it behaves](../Nodos/Clima/README.en.md#how-it-behaves)).
 
 **UART:** two lines that **cross**: one device's TX goes to the other's RX. Both sides must talk at the same speed (9600 baud: bits per second; for the MH-Z19 and the S8). The MH-Z19 is powered from 4.5 to 5.5 V, but its lines are 3.3 V ([Winsen, MH-Z19B datasheet](https://www.winsen-sensor.com/d/files/manual/mh-z19b.pdf)).
+
+![The CO₂ sensor's TX goes to GPIO33 and its RX to GPIO32, crossed; the sensor is powered from 5 V via VIN](img/08-uart.en.svg)
 
 ## Practice: two SHT3x on the same bus
 

@@ -24,12 +24,13 @@ Las palabras técnicas de las lecciones y las guías, en una línea cada una. El
 - **COM, NA y NC:** los tres bornes del contacto de un relé: el común, el normal abierto y el normal cerrado. →
   [07](07-reles.md)
 - **Contactor:** un relé grande, para cargas pesadas: el relé del módulo le prende la bobina y sus contactos pasan la
-  corriente de la carga. → [07](07-reles.md)
+  corriente de la carga. → [16](16-cargas-grandes-contactor.md)
 - **Continuidad:** el modo del multímetro que pita si dos puntos están unidos. → [04](04-multimetro.md)
 - **Corriente (A, amperes):** lo que circula por un cable. La pide la carga. → [02](02-tension-corriente-gnd.md)
 - **Dar de alta:** registrar un nodo en la web del master (Equipos), con su nombre y la Función de cada salida. →
   [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos)
 - **Devkit:** la placa del ESP32 con USB, regulador y pines. → [01](01-leer-un-esquema.md)
+- **DHCP:** lo que hace el router para darle una IP libre a cada equipo que se conecta. → [09](09-redes-en-casa.md)
 - **DHT:** sensor de temperatura y humedad que va a 5 V, con un solo cable de datos. → [08](08-buses.md)
 - **Diferencial:** la protección que corta cuando la corriente se va a tierra, por ejemplo por tu cuerpo. Protege a las
   personas. → [00](00-seguridad.md)
@@ -59,10 +60,12 @@ Las palabras técnicas de las lecciones y las guías, en una línea cada una. El
   [11](11-sensores.md)
 - **I²C:** bus de dos cables, SDA (datos) y SCL (reloj), con varios sensores colgados. Cada uno responde a su
   dirección, como `0x44`. → [08](08-buses.md)
+- **IP:** la dirección de un equipo en la red: cuatro números del 0 al 255 separados por puntos. → [09](09-redes-en-casa.md)
 - **JD-VCC:** el pin del módulo de relés que alimenta las bobinas, separado de VCC. → [07](07-reles.md)
 - **Log:** lo que el firmware va contando mientras anda. → [10](10-grabar-y-logs.md)
 - **Lux:** cuánta luz ve el ojo humano. Lo mide el BH1750, y no es la luz que usa la planta. →
   [11](11-sensores.md)
+- **MAC:** el número propio de la placa de red de cada equipo. Con ella se reserva una IP. → [09](09-redes-en-casa.md)
 - **Master:** la PC, la Raspberry Pi o el ESP32-S3 que decide por la sala: junta los datos y les manda a los nodos. →
   [README](../README.md#cómo-está-armado)
 - **Módulo de relés:** una placa con varios relés, cada uno con su entrada IN. → [07](07-reles.md)
@@ -90,7 +93,7 @@ Las palabras técnicas de las lecciones y las guías, en una línea cada una. El
 - **Relé:** un interruptor movido por un electroimán, la bobina. El ESP32 lo prende con muy poca corriente. →
   [07](07-reles.md)
 - **Reserva de IP:** pedirle al router que le dé siempre la misma dirección a un equipo, para que la web del master no
-  cambie de dirección. → [Instalar](../guias/instalar.md#2-instalá-el-master-en-la-pc)
+  cambie de dirección. → [09](09-redes-en-casa.md)
 - **Resistencia (Ω, ohmios):** cuánto se opone algo al paso de la corriente. Ley de Ohm: V = I × R. →
   [02](02-tension-corriente-gnd.md)
 - **Serigrafía:** las letras impresas en la placa. Manda sobre cualquier dibujo. → [01](01-leer-un-esquema.md)

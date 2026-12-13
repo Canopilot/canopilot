@@ -1387,6 +1387,7 @@ bool detail::validate_room_update(JsonObjectConst request, const RoomSettings &c
   if (request["grace_s"].isUnbound() || request["grace_s"].isNull()) next.grace_s = current.grace_s;
   if (request["leaf_offset"].isUnbound() || request["leaf_offset"].isNull()) next.leaf_offset_c = current.leaf_offset_c;
   if (request["light_power_key"].isUnbound()) next.light_power_key = current.light_power_key;
+  if (request["light_power_auto"].isUnbound()) next.light_power_auto = current.light_power_auto;
   if (request["light_maintenance"].isUnbound()) next.light_maintenance = current.light_maintenance;
   next.light_maintenance_until = next.light_maintenance ? current.light_maintenance_until : 0;
   return true;
@@ -1470,10 +1471,11 @@ void Master::apply_room_config_() {
   cfg.programs_by_phase = this->room_settings_.programs_by_phase;
   cfg.phase_programs = this->room_settings_.phase_programs;
   cfg.leaf_offset_c = this->room_settings_.leaf_offset_c;
-  cfg.light_power_key = this->room_settings_.light_power_key;
   cfg.light_maintenance = this->room_settings_.light_maintenance;
   for (const auto &rule : this->rules_)
     if (rule.id == "lamparas-antes-del-dia" && rule.enabled) cfg.light_power_blocked = true;
+  if (!this->room_settings_.light_power_key.empty()) cfg.light_power_key = this->room_settings_.light_power_key;
+  else if (this->room_settings_.light_power_auto) cfg.light_power_key = this->light_power_auto_key_(cfg.id);
   cfg.light_power_watched = this->light_sensor_linked_(cfg.id);
   for (const auto &kv : this->registry_.roles(cfg.id))
     cfg.roles[kv.first] = kv.second;

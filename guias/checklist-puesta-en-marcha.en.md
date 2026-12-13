@@ -104,7 +104,7 @@ Then, from sheet 1, 1.4, 1.7, 1.7b and 1.8: the rest is already in this sheet.
 | ☐ | Step | Pass if |
 |---|---|---|
 | ☐ | Each node added, with Name and Function | no card in **Nuevo** |
-| ☐ | Lamps: the Power node's **Save outputs**; with the light sensor and the DIM, the «Lámparas antes del día» (lamps before daytime) and «Fuga de luz» (light leak) rules active; without one of them, **Lámparas** under **Power** (More → Crop → Lights) | the section says «Lamps · N outputs»; both rules, active under Control › Rules, or **Power** saved |
+| ☐ | Lamps: the Power node's **Save outputs**; with the light sensor and the DIM, the «Lámparas antes del día» (lamps before daytime) and «Fuga de luz» (light leak) rules active; without one of them, nothing else: **Power** on **Automatic** uses the group (More → Crop → Lights) | the section says «Lamps · N outputs»; both rules, active under Control › Rules, or **Power** reads «Automatic:» with the group |
 | ☐ | CO₂ valve on its CH, after the sensor | the output shows the reading and the confirmed channel |
 | ☐ | Heater on its CH, once wired | Status → Outputs lists it |
 | ☐ | «Luces dim» with the «Dimmable» tick | it comes ticked: confirm it |

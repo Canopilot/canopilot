@@ -35,6 +35,21 @@ const char *Master::link_impediment_(const Device &device, const EntityLink &lin
   return nullptr;
 }
 
+std::string Master::light_power_auto_key_(const std::string &room) const {
+  for (const auto &rule : this->rules_)
+    if (rule.id == "lamparas-antes-del-dia" && rule.enabled) return "";
+  std::string found;
+  for (const auto &device : this->registry_.devices()) {
+    if (device.status != DeviceStatus::CONFIRMED || device.room != room) continue;
+    for (const auto &link : device.links) {
+      if (link.entity != "switch/Lámparas" || !link.role.empty() || link.no_use) continue;
+      if (!found.empty()) return "";
+      found = link.key;
+    }
+  }
+  return found;
+}
+
 // Un sensor de luz en la sala: un enlace con clave <punto>/lux de un equipo confirmado de la sala que sea una medición
 // (no una salida ni un binario; en ESPHome, un sensor/).
 bool Master::light_sensor_linked_(const std::string &room) const {
@@ -174,7 +189,7 @@ void Master::review_inventory_alerts_() {
       if (l.no_use || link_reported(d, l)) continue;
       bool climate = false;
       if (this->gateway_.output_link(d, l, climate)) {
-        if (!l.role.empty() || !l.label.empty() || l.key == this->room_settings_.light_power_key) raise(d, l, true);
+        if (!l.role.empty() || !l.label.empty() || l.key == this->room_.config().light_power_key) raise(d, l, true);
         continue;
       }
       std::string point;
@@ -445,7 +460,7 @@ std::optional<ApiResponse> Master::api_equipos_(ApiCtx &c) {
         // Sólo cuando hay algo que decir: sin impedimento ni aviso la clave no va (10 equipos x 8 enlaces en el ESP32).
         if (const char *impediment = this->link_impediment_(d, link)) item["impediment"] = impediment;
         // Aviso que no impide: un DIM de luz sin relé de alimentación (Ajustes › Luces, «Ninguna» es válido).
-        if (d.status == DeviceStatus::CONFIRMED && link.role == "luz" && this->room_settings_.light_power_key.empty() &&
+        if (d.status == DeviceStatus::CONFIRMED && link.role == "luz" && this->room_.config().light_power_key.empty() &&
             this->room_.config().dimmable_outputs.count(link.key) != 0)
           item["warning"] = "no_power_relay";
       }

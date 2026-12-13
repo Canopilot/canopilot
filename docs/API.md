@@ -53,6 +53,14 @@ decide el horario de siempre; a los 60 s sin hora se apagan («luz:horario sin h
 tenerla no usa la gracia. El CO₂ queda inhibido durante la gracia.
 `POST /manual` rechaza con 409 un nuevo ON para una salida de luz mientras falte hora confiable.
 
+## Alimentación de las luces
+
+`GET`/`POST /room` traen `light_power_key` (la salida elegida, o null) y `light_power_auto` (de fábrica true). Con la
+clave en null y `light_power_auto` en true, el master usa el único grupo «Lámparas» (`switch/Lámparas` sin función) de
+un equipo confirmado de la sala, salvo con la regla `lamparas-antes-del-dia` activa o con dos grupos. false es
+«Ninguna»: no maneja ninguna. `GET /state` trae en `light.power` la que usa (`key`) y la que usaría Automática
+(`auto_key`), o null. La alimentación no pide sensor de luz.
+
 ## VPD
 
 Las lecturas son VPD del aire en kPa. Cada punto con `/temp` y `/rh` frescos publica
@@ -307,7 +315,7 @@ con listas de roles en el orden del catálogo. La web ofrece «Sólo manual y re
 - **Válvula con puerto.** Si el Potencia publica el `select` «Puerto de la válvula CO2» y entre sus opciones está `CHN`, `co2_valvula` también se admite en `switch/Salida N` sin «Salida N max prendido»: las protecciones son las de `switch/Valvula CO2`. El master pide ese puerto al nodo cada 60 s hasta verlo. Mientras el nodo no lo confirma (o falta el dato del puerto), la salida no abre: `POST /manual` con `on: true` responde 409 «falta que el nodo confirme el borne de la válvula», y cerrar sale por `switch/Valvula CO2`, que cierra la válvula en el borne donde está. Con el puerto confirmado, ON, OFF y estado van por `switch/Valvula CO2`.
 - `GET /devices` trae `co2_valve_hour_s` en el Potencia que publica «CO2 valvula ultima hora»: segundos que la válvula estuvo abierta en la última hora. Vale `null` si la lectura no es válida o tiene más de 3 min.
 - `GET /devices` trae `impediment` en cada elemento de `links`: por qué el master no prendería esa función; sin impedimento no viaja. Sólo en un equipo confirmado y en un enlace con rol. Valores: `absent` (con el inventario completo, el nodo no publica esa salida), `valve_port` (el nodo no confirmó el borne de la válvula), `protection` (falta que el nodo confirme la protección del compresor) `co2_sensor` (no hay un sensor `<punto>/co2` en la sala) y `aire_place` (una función Aire guardada fuera de un equipo Aire por IR, de antes de la regla: el control no la usa, no lleva bloqueo de compresor y tiene prioridad sobre los demás; la tarjeta lo dice una sola vez, en su aviso, no en la lista de impedimentos). La web lo muestra como impedimento sin recalcularlo; lo demás es aviso. No se guarda.
-- `warning` (aditivo, en `links`): un aviso del master sobre ese enlace. Hoy `no_power_relay`: una luz regulable (DIM) de una sala sin relé de alimentación de luces (`light_power_key` vacío). Sin aviso no viaja. La web lo muestra tal cual, sin deducirlo.
+- `warning` (aditivo, en `links`): un aviso del master sobre ese enlace. Hoy `no_power_relay`: una luz regulable (DIM) de una sala sin relé de alimentación de luces (sin alimentación: `light.power.key` en null). Sin aviso no viaja. La web lo muestra tal cual, sin deducirlo.
 - El control no usa este campo. Sigue usando `efectos` de `GET /limits`.
 
 ## Guardián del CO2

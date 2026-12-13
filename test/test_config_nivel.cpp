@@ -381,82 +381,22 @@ TEST_CASE("alimentacion: reiniciar el master con lamparas ON no corta las luces"
   CHECK(!restarted.room().light_preparing());
 }
 
-TEST_CASE("alimentacion: exige sensor lux confirmado sin mutar sala ni reglas") {
+TEST_CASE("alimentacion: se guarda y se cambia sin sensor de luz") {
   ConfigStore s;
   Master m(&s, nullptr, nullptr);
   m.begin();
   equip(m, true, true, false, false);
-  const auto before = api(m, "GET", "room").body;
-  const auto rules = api(m, "GET", "rules").body;
-  const auto saved = s.data;
-  const auto writes = s.writes;
-  const auto reject = [&]() {
-    auto room = parse(before);
-    room["light_power_key"] = "pot/lamparas";
-    const auto response = api(m, "POST", "room", dump(room));
-    CHECK_EQ(response.status, 400);
-    CHECK(response.body.find("sensor de luz") != std::string::npos);
-    CHECK_EQ(api(m, "GET", "room").body, before);
-    CHECK_EQ(api(m, "GET", "rules").body, rules);
-    CHECK(s.data == saved);
-    CHECK_EQ(s.writes, writes);
-  };
-  reject();
-  auto *pot = m.registry().find("pot");
-  CHECK(pot != nullptr);
-  if (!pot) return;
-  // Una salida, un binario y un nombre BH1750 sin clave lux no son un sensor de luz.
-  for (const auto &entity : {"switch/Lux", "binary_sensor/Lux", "sensor/BH1750"}) {
-    EntityLink link;
-    link.entity = entity;
-    link.key = entity == std::string("sensor/BH1750") ? "pot/temp" : "pot/falso/lux";
-    pot->links.push_back(link);
-    reject();
-    pot->links.pop_back();
-  }
-  m.on_discovered(DriverKind::ESPHOME, "192.0.2.41", "lux", false, 1000);
-  auto *sensor = m.registry().find("lux");
-  CHECK(sensor != nullptr);
-  if (!sensor) return;
-  EntityLink light;
-  light.entity = "sensor/Luz BH1750";
-  light.key = "lux/bh1750_23/lux";
-  sensor->links.push_back(light);
-  reject();  // descubierto pero sin confirmar
-  sensor->status = DeviceStatus::CONFIRMED;
-  sensor->room = "otro";
-  reject();
-  sensor->room = m.room().config().id;
-  auto room = parse(before);
+  auto room = parse(api(m, "GET", "room").body);
   room["light_power_key"] = "pot/lamparas";
   CHECK_EQ(api(m, "POST", "room", dump(room)).status, 200);
-  // No exige rol luz_sensor ni una lectura reciente.
   CHECK_EQ(parse(api(m, "GET", "room").body)["light_power_key"].as<std::string>(), "pot/lamparas");
-}
-
-TEST_CASE("alimentacion: conserva configuracion guardada sin sensor lux") {
-  ConfigStore s;
-  {
-    Master m(&s, nullptr, nullptr);
-    m.begin();
-    equip(m, true, true, false, false);
-    auto room = parse(api(m, "GET", "room").body);
-    room["light_power_key"] = "pot/lamparas";
-    s.data["room"] = dump(room);  // configuracion anterior a esta validacion
-  }
-  Master m(&s, nullptr, nullptr);
-  m.begin();
-  CHECK_EQ(parse(api(m, "GET", "room").body)["light_power_key"].as<std::string>(), "pot/lamparas");
-  auto room = parse(api(m, "GET", "room").body);
-  CHECK_EQ(api(m, "POST", "room", dump(room)).status, 200);
-  room["leaf_offset"] = -2;
-  room.remove("light_power_key");
-  CHECK_EQ(api(m, "POST", "room", dump(room)).status, 200);
+  CHECK_EQ(m.room().config().light_power_key, std::string("pot/lamparas"));
   room["light_power_key"] = "pot/luces";
-  CHECK_EQ(api(m, "POST", "room", dump(room)).status, 400);
+  CHECK_EQ(api(m, "POST", "room", dump(room)).status, 200);
   room["light_power_key"] = nullptr;
   CHECK_EQ(api(m, "POST", "room", dump(room)).status, 200);
-  room["light_power_key"] = "pot/lamparas";
+  CHECK(m.room().config().light_power_key.empty());
+  room["light_power_key"] = "fantasma/no";
   CHECK_EQ(api(m, "POST", "room", dump(room)).status, 400);
 }
 

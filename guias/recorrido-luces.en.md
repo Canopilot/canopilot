@@ -63,15 +63,16 @@ In the [site simulator](../web/index.html):
    to add CH3 or CH4, **Add lamp**. Tap **Review and save** and then **Save outputs**.
 4. «Espera entre lámparas» (wait between lamps), in More → Crop → Lights, «Power and dimmer»: on the Waveshare, 2 s from
    the factory (from 0.5 to 30 s); on the Power node with a WROOM devkit and on the Relay-6CH, 60 s (from 0.5 to 120 s).
-   Without a BH1750 or without DIM, under **Power** pick **Lámparas**: the master turns them on with the schedule and at
-   night cuts them with the relay when the ramp ends. With both, **Power** stays empty (step 6).
+   Without a BH1750 or without DIM, **Power** stays on **Automatic** (it comes that way): the master uses the Lámparas
+   group, turns them on with the schedule and at night cuts them with the relay when the ramp ends. With both, the rule
+   of step 6 drives them.
 5. With DIM: in **Configure outputs**, leave **Dimmable** ticked on the light (it comes ticked), and in More → Crop →
    Lights, «Rampa luces» (lights ramp, from 5 to 3600 s, 60 s from the factory).
 6. With DIM and a BH1750, in Control → Rules, turn on both factory rules, which come **paused** (tick their checkbox: it goes from
    «Paused» to «Active»; [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices)): «Lámparas antes del día»
    (lamps before daytime), which turns the lamps on 5 min before the light and turns them back on the next day after a
    light-leak cut, and «Fuga de luz» (light leak: if the dim fails at night, the lamps go to 100 %, and the rule turns
-   them off). With «Lámparas antes del día» enabled, **Power** is not saved. «Fuga de luz» appears once the Power node
+   them off). With «Lámparas antes del día» enabled, **Power** on Automatic does not drive them: the rule does. «Fuga de luz» appears once the Power node
    and the Climate sensor with its BH1750 `bh1750_23` exist; if your BH1750 is another one, it does not appear and you
    build it with **Add rule**.
 

@@ -217,13 +217,14 @@ The Functions in the table are a proposal, always reviewable.
   1. On the Power node's card, **Configure outputs**, **Light** block: the **Lamps** section brings its CHs (to add
      one, **Add lamp**). Tap **Review and save** and then **Save outputs**.
      Pass: the section reads «Lamps · N outputs» and lists them.
-  2. **Without a BH1750 or without DIM:** in More → Crop → Lights, under **Power**, pick **Lámparas** and save. The
-     rules of steps 3 and 4 stay paused.
-     Pass: at light time they turn on one at a time, and at night the master cuts them with the relay when the ramp ends.
+  2. **Without a BH1750 or without DIM:** nothing else. In More → Crop → Lights, **Power** comes set to **Automatic**:
+     the master uses the **Lámparas** group. The rules of steps 3 and 4 stay paused.
+     Pass: **Power** reads «Automatic:» with the group; at light time they turn on one at a time, and at night the
+     master cuts them with the relay when the ramp ends.
   3. **With the BH1750's Clima registered (its `…/lux` signal) and the DIM:** under Control › Rules, enable **Lámparas
      antes del día** (lamps before daytime), which comes paused: it turns the lamps on 5 min before the light, and it
-     is what turns them back on the next day after a light-leak cut (step 4). **Power** stays empty: it does not turn
-     them back on after a cut, and it is not saved while this rule is enabled.
+     is what turns them back on the next day after a light-leak cut (step 4). With this rule enabled, **Power** on
+     Automatic does not drive them: the rule does.
      Pass: it stays active; 5 min before the light the lamps turn on, and at night they stay on (the dimming makes it dark).
   4. **Fuga de luz** (light leak: if the dimming fails at night, the lamps go to 100 %): under Control › Rules it
      comes **paused**, set for `clima1/bh1750_23/lux` (the light of the first Climate sensor), `cp-potencia/luces_dim`

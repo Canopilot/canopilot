@@ -56,6 +56,8 @@ struct RoomSettings {
   float leaf_offset_c{0.0f};
   // Alimentación de las lámparas: clave de una salida confirmada, o vacía si no hay.
   std::string light_power_key;
+  // Con la clave vacía, el master usa solo el grupo «Lámparas» de la sala (Master::light_power_auto_key_). false = «Ninguna».
+  bool light_power_auto{true};
   // Cortada a mano o porque la alimentación pasó de ON a OFF sola. Se persiste.
   bool light_maintenance{false};
   int64_t light_maintenance_until{0};  // Epoch UTC. Cero: mantenimiento hasta reanudar.

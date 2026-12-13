@@ -62,15 +62,15 @@ En el [simulador del sitio](../web/index.html):
    devkit y CH1 y CH2 con la Waveshare; para sumar CH3 o CH4, **Agregar lámpara**. Tocá **Revisar y guardar** y después
    **Guardar salidas**.
 4. «Espera entre lámparas», en Más → Cultivo → Luces, «Alimentación y dimmer»: en la Waveshare, 2 s de fábrica (de 0,5
-   a 30 s); en la Potencia con devkit WROOM y en la Relay-6CH, 60 s (de 0,5 a 120 s). Sin BH1750 o sin DIM, en «Alimentación» elegí **Lámparas**: el master las prende con el horario y de noche las corta
-   con el relé al terminar la rampa. Con los dos, «Alimentación» queda vacía (paso 6).
+   a 30 s); en la Potencia con devkit WROOM y en la Relay-6CH, 60 s (de 0,5 a 120 s). Sin BH1750 o sin DIM, «Alimentación» queda en **Automática** (viene así): el master usa el grupo Lámparas, las prende
+   con el horario y de noche las corta con el relé al terminar la rampa. Con los dos, manda la regla del paso 6.
 5. Con DIM: en **Configurar salidas**, dejá tildado **Regulable** en la luz (viene tildado), y en Más → Cultivo → Luces,
    «Rampa luces» (de 5 a 3600 s, 60 s de fábrica).
 6. Con DIM y BH1750, en Control → Reglas, activá las dos reglas de fábrica, que vienen **pausadas** (tildá su casilla: pasa de
    «Pausada» a «Activa»; [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos)): «Lámparas antes del día», que
    prende las lámparas 5 min antes de la luz y las vuelve a prender al otro día después de un corte de la fuga, y «Fuga
    de luz» (si el dim falla de noche, las lámparas van al 100 %: la regla las apaga). Con «Lámparas antes del día»
-   activa, «Alimentación» no se guarda. «Fuga de luz» aparece cuando existen la Potencia y el Clima con su BH1750
+   activa, «Alimentación» en Automática no las maneja: manda la regla. «Fuga de luz» aparece cuando existen la Potencia y el Clima con su BH1750
    `bh1750_23`; si tu BH1750 es otro, no aparece y se arma con **Agregar regla**.
 
 ## 6. Comprobar que anda

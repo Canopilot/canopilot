@@ -227,13 +227,14 @@ Las Funciones de la tabla son una propuesta, siempre revisable.
   1. En la tarjeta de la potencia, **Configurar salidas**, bloque **Luz**: la sección **Lámparas** trae sus CH (para
      sumar uno, **Agregar lámpara**). Tocá **Revisar y guardar** y después **Guardar salidas**.
      Bien: la sección dice «Lámparas · N salidas» y los lista.
-  2. **Sin BH1750 o sin DIM:** en Más → Cultivo → Luces, en «Alimentación», elegí **Lámparas** y guardá. Las reglas de
-     los pasos 3 y 4 quedan pausadas.
-     Bien: a la hora de la luz prenden de a una, y de noche el master las corta con el relé al terminar la rampa.
+  2. **Sin BH1750 o sin DIM:** nada más. En Más → Cultivo → Luces, «Alimentación» viene en **Automática**: el master
+     usa el grupo **Lámparas**. Las reglas de los pasos 3 y 4 quedan pausadas.
+     Bien: «Alimentación» dice «Automática:» con el grupo; a la hora de la luz prenden de a una, y de noche el master
+     las corta con el relé al terminar la rampa.
   3. **Con el Clima del BH1750 registrado (su señal `…/lux`) y el DIM:** en Control › Reglas, activá **Lámparas antes
      del día**, que viene pausada: prende las lámparas 5 min antes de la luz y es la que las vuelve a prender al otro
-     día después de un corte de la fuga (paso 4). «Alimentación» queda vacía: no las vuelve a prender después de un
-     corte y no se guarda con esta regla activa.
+     día después de un corte de la fuga (paso 4). Con esta regla activa, «Alimentación» en Automática no las maneja:
+     manda la regla.
      Bien: queda activa; 5 min antes de la luz las lámparas prenden y de noche siguen prendidas (la oscuridad la hace el dim).
   4. **Fuga de luz** (si el dim falla de noche, las lámparas van al 100 %): en Control › Reglas viene
      **pausada**, armada para `clima1/bh1750_23/lux` (la luz del primer Clima), `cp-potencia/luces_dim` y

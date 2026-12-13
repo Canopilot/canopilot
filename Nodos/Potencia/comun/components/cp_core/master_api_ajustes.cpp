@@ -184,14 +184,6 @@ std::optional<ApiResponse> Master::api_ajustes_(ApiCtx &c) {
       return this->error_(400, error);
     if (!next.light_power_key.empty() && !this->confirmed_output_(next.light_power_key))
       return this->error_(400, "light_power_key no es una salida confirmada");
-    // La alimentacion ya guardada se conserva aunque el sensor haya sido retirado.
-    if (!next.light_power_key.empty() && next.light_power_key != this->room_settings_.light_power_key) {
-      const auto catalog = configuration_catalog(this->registry_, this->gateway_, {}, this->room_settings_.id);
-      const bool lux = std::any_of(catalog.points.begin(), catalog.points.end(),
-          [](const auto &point) { return point.second.count(Variable::LUX) != 0; });
-      if (!lux)
-        return this->error_(400, "light_power_key exige un sensor de luz enlazado en la sala para el corte por fuga de luz");
-    }
     if (!next.light_power_key.empty() && !this->disable_duplicate_light_rule_())
       return this->error_(503, "no se pudo deshabilitar la regla Lámparas antes del día");
     ConfigurationAdapter configuration(*this, c);
@@ -224,7 +216,7 @@ std::optional<ApiResponse> Master::api_ajustes_(ApiCtx &c) {
     if (!req["minutes"].isUnbound()) {
       if (!on || !req["minutes"].is<uint32_t>() || req["minutes"].as<uint32_t>() != 30)
         return this->error_(400, "el corte temporario es de 30 minutos");
-      if (this->room_settings_.light_power_key.empty())
+      if (this->room_.config().light_power_key.empty())
         return this->error_(409, "no hay salida de alimentación de luz");
       if (this->room_settings_.light_maintenance && !this->room_settings_.light_maintenance_until)
         return this->error_(409, "la alimentación está cortada hasta Reanudar");

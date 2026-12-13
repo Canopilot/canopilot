@@ -456,6 +456,90 @@ TEST_CASE("admitted roles: un aire guardado en un rele carga y no controla") {
 
 // La válvula de CO2 sin sensor de CO2 la traba el master, con un motivo por rol junto a admitted_roles. La
 // Alimentación no lleva motivo: sin sensor de luz en la sala se arma igual y de noche se corta (Lighting::plan_power).
+namespace {
+std::string dump_json(const JsonDocument &doc) {
+  std::string out;
+  serializeJson(doc, out);
+  return out;
+}
+void alta_lamparas(Master &m, const char *id, const char *ip) {
+  m.on_discovered(DriverKind::ESPHOME, ip, id, false, 1000);
+  m.registry().find(id)->fw_project = "canopilot.potencia";
+  m.registry().saw_entity(id, "switch/Lámparas");
+}
+std::string confirmar_lamparas(const char *id) {
+  return std::string(R"({"id":")") + id + R"(","links":[{"entity":"switch/Lámparas","key":")" + id +
+         R"(/lamparas","role":""}]})";
+}
+}  // namespace
+
+TEST_CASE("alimentacion automatica: el grupo Lámparas alimenta sin elegirlo, salvo Ninguna o dos grupos") {
+  ConfigStore s;
+  Master m(&s, nullptr, nullptr);
+  m.begin();
+  alta_lamparas(m, "pot", "192.0.2.60");
+  CHECK(m.room().config().light_power_key.empty());  // sin confirmar no alimenta
+  CHECK_EQ(api(m, "POST", "devices/confirm", confirmar_lamparas("pot")).status, 200);
+  CHECK_EQ(m.room().config().light_power_key, std::string("pot/lamparas"));
+  auto st = parse(api(m, "GET", "state").body);
+  CHECK_EQ(std::string(st["light"]["power"]["key"] | ""), "pot/lamparas");
+  CHECK_EQ(std::string(st["light"]["power"]["auto_key"] | ""), "pot/lamparas");
+  auto room = parse(api(m, "GET", "room").body);
+  CHECK(room["light_power_key"].isNull());
+  CHECK(room["light_power_auto"] == true);
+
+  // «Ninguna»: el master no la maneja; la web sigue sabiendo cuál usaría.
+  room["light_power_auto"] = false;
+  CHECK_EQ(api(m, "POST", "room", dump_json(room)).status, 200);
+  CHECK(m.room().config().light_power_key.empty());
+  st = parse(api(m, "GET", "state").body);
+  CHECK(st["light"]["power"]["key"].isNull());
+  CHECK_EQ(std::string(st["light"]["power"]["auto_key"] | ""), "pot/lamparas");
+  CHECK(parse(api(m, "GET", "room").body)["light_power_auto"] == false);
+  room["light_power_auto"] = "si";
+  CHECK_EQ(api(m, "POST", "room", dump_json(room)).status, 400);
+  room["light_power_auto"] = true;
+  CHECK_EQ(api(m, "POST", "room", dump_json(room)).status, 200);
+  CHECK_EQ(m.room().config().light_power_key, std::string("pot/lamparas"));
+
+  // Dos grupos: no adivina, elige el usuario (sin sensor de luz en la sala).
+  alta_lamparas(m, "pot2", "192.0.2.61");
+  CHECK_EQ(api(m, "POST", "devices/confirm", confirmar_lamparas("pot2")).status, 200);
+  CHECK(m.room().config().light_power_key.empty());
+  room = parse(api(m, "GET", "room").body);
+  room["light_power_key"] = "pot2/lamparas";
+  CHECK_EQ(api(m, "POST", "room", dump_json(room)).status, 200);
+  CHECK_EQ(m.room().config().light_power_key, std::string("pot2/lamparas"));
+}
+
+TEST_CASE("alimentacion automatica: con la regla Lámparas antes del día activa manda la regla") {
+  ConfigStore s;
+  {
+    Master first(&s, nullptr, nullptr);
+    first.begin();
+    alta_lamparas(first, "pot", "192.0.2.60");
+    CHECK_EQ(api(first, "POST", "devices/confirm", confirmar_lamparas("pot")).status, 200);
+    CHECK_EQ(first.room().config().light_power_key, std::string("pot/lamparas"));
+    const auto bk = parse(api(first, "GET", "backup").body);
+    JsonDocument rules;
+    rules.set(bk["config"]["rules"]);
+    rules.remove("factory_defaults");
+    bool found = false;
+    for (JsonObject r : rules["rules"].as<JsonArray>())
+      if (std::string(r["id"] | "") == "lamparas-antes-del-dia") {
+        r["enabled"] = true;
+        found = true;
+      }
+    CHECK(found);
+    s.data["rules"] = dump_json(rules);
+  }
+  Master m(&s, nullptr, nullptr);
+  m.begin();
+  CHECK(m.room().config().light_power_blocked);
+  CHECK(m.room().config().light_power_key.empty());
+  CHECK(parse(api(m, "GET", "state").body)["light"]["power"]["auto_key"].isNull());
+}
+
 TEST_CASE("admitted roles: el master publica el motivo de la valvula; la alimentacion no exige sensor de luz") {
   ConfigStore s;
   Master m(&s, nullptr, nullptr);

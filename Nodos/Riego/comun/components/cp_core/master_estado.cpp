@@ -139,8 +139,13 @@ ApiResponse Master::state_(const WallTime &wall, uint32_t now_ms) {
   if (this->room_.light_level_source() != nullptr) lo["level_source"] = this->room_.light_level_source();
   else lo["level_source"] = nullptr;
   JsonObject power = lo["power"].to<JsonObject>();
-  if (this->room_settings_.light_power_key.empty()) power["key"] = nullptr;
-  else power["key"] = this->room_settings_.light_power_key;
+  const std::string &power_key = this->room_.config().light_power_key;
+  if (power_key.empty()) power["key"] = nullptr;
+  else power["key"] = power_key;
+  // La que usaría «Automática», elegida o no: la web la nombra en el selector.
+  const std::string auto_key = this->light_power_auto_key_(this->room_settings_.id);
+  if (auto_key.empty()) power["auto_key"] = nullptr;
+  else power["auto_key"] = auto_key;
   power["maintenance"] = this->room_settings_.light_maintenance;
   if (this->room_settings_.light_maintenance_until > 0) {
     power["resume_at_s"] = this->room_settings_.light_maintenance_until;
@@ -324,7 +329,8 @@ ApiResponse Master::state_(const WallTime &wall, uint32_t now_ms) {
       // Reportarla "false" sin orden hacía saltar «estado distinto de la orden» cada noche con las luces bien apagadas por dimmer.
       // Cualquier otra salida sin dueño no tiene orden del master: se publica como lo que reporta el equipo. Con "false"
       // fijo, un aire prendido a mano o por su consigna se leía «el master manda apagarlo» sin que nadie lo mandara.
-      const bool power = !this->room_settings_.light_power_key.empty() && l.key == this->room_settings_.light_power_key;
+      const std::string &power_key = this->room_.config().light_power_key;
+      const bool power = !power_key.empty() && l.key == power_key;
       bool observed_on = false;
       const bool observed_known = this->room_.observed(l.key, observed_on);
       jo["on"] = power ? !this->room_settings_.light_maintenance : observed_known && observed_on;

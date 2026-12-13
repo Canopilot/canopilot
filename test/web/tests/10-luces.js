@@ -471,3 +471,23 @@ await test("luces: confirmar Potencia no preselecciona Lámparas ni Luces dim y 
   } finally { tarjetas.forEach((t) => t.remove()); }
 });
 
+await test("luces: «Automática» nombra el grupo que usa el master y «Ninguna» se guarda aparte", async () => {
+  await abrirLuces(getsLuces({devices: [dimmer()], light: {state: "off", power: {auto_key: "pot/lamparas"}}}), async (posts) => {
+    const sel = $("[data-alimentacion]");
+    assert(sel.value === "", "no arrancó en Automática: " + sel.value);
+    const auto = sel.querySelector("option[value='']");
+    assert(/^Automática: \S/.test(auto.textContent) && !/undefined|si hay uno/.test(auto.textContent), "la opción automática: " + auto.textContent);
+    await elegir(sel, "-");
+    await clic(guardarPantalla());
+    const room = await until(() => posts.find((p) => p.path === "room"), "no guardó la sala: " + JSON.stringify(posts.map((p) => p.path)));
+    assert(room.body.light_power_key === null && room.body.light_power_auto === false, "guardó " + JSON.stringify(room.body));
+  });
+  await abrirLuces(getsLuces({devices: [dimmer()], room: salaBase({light_power_auto: false})}), async (posts) => {
+    const sel = $("[data-alimentacion]");
+    assert(sel.value === "-", "«Ninguna» guardada no se ve: " + sel.value);
+    await elegir(sel, "");
+    await clic(guardarPantalla());
+    const room = await until(() => posts.find((p) => p.path === "room"), "no guardó la sala");
+    assert(room.body.light_power_key === null && room.body.light_power_auto === true, "guardó " + JSON.stringify(room.body));
+  });
+});

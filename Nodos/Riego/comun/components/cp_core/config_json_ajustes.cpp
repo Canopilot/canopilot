@@ -35,6 +35,7 @@ void write_room_settings(JsonObject root, const RoomSettings &s) {
   root["leaf_offset"] = s.leaf_offset_c;
   if (s.light_power_key.empty()) root["light_power_key"] = nullptr;
   else root["light_power_key"] = s.light_power_key;
+  root["light_power_auto"] = s.light_power_auto;
   root["light_maintenance"] = s.light_maintenance;
   if (s.light_maintenance && s.light_maintenance_until > 0)
     root["light_maintenance_until"] = s.light_maintenance_until;
@@ -159,6 +160,13 @@ bool read_room_settings(JsonObjectConst root, RoomSettings &out, std::string &er
       return false;
     }
     s.light_power_key = str(root["light_power_key"]);
+  }
+  if (!root["light_power_auto"].isUnbound()) {
+    if (!root["light_power_auto"].is<bool>()) {
+      error = "light_power_auto tiene que ser true o false";
+      return false;
+    }
+    s.light_power_auto = root["light_power_auto"].as<bool>();
   }
   if (!root["programs"].isNull() || !root["programs_by_phase"].isUnbound() || !root["phase_programs"].isUnbound()) {
     JsonDocument wrap;

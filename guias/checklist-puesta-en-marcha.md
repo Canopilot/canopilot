@@ -106,7 +106,7 @@ Después, de la hoja 1, el 1.4, el 1.7, el 1.7b y el 1.8: lo demás ya está en 
 | ☐ | Paso | Bien si |
 |---|---|---|
 | ☐ | Cada nodo dado de alta, con Nombre y Función | ninguna tarjeta en **Nuevo** |
-| ☐ | Lámparas: **Guardar salidas** de la potencia; con el sensor de luz y el DIM, las reglas «Lámparas antes del día» y «Fuga de luz» activas; sin alguno de los dos, **Lámparas** en «Alimentación» (Más → Cultivo → Luces) | la sección dice «Lámparas · N salidas»; las dos reglas, activas en Control › Reglas, o «Alimentación» guardada |
+| ☐ | Lámparas: **Guardar salidas** de la potencia; con el sensor de luz y el DIM, las reglas «Lámparas antes del día» y «Fuga de luz» activas; sin alguno de los dos, nada más: «Alimentación» en **Automática** usa el grupo (Más → Cultivo → Luces) | la sección dice «Lámparas · N salidas»; las dos reglas, activas en Control › Reglas, o «Alimentación» dice «Automática:» con el grupo |
 | ☐ | Válvula de CO₂ en su CH, después del sensor | la salida muestra la lectura y el borne confirmado |
 | ☐ | Calefactor en su CH, ya cableado | Estado → Salidas lo lista |
 | ☐ | «Luces dim» con la tilde «Regulable» | viene puesta: confirmala |

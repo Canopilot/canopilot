@@ -11879,11 +11879,18 @@ async function luces(gen = generation) {
   // Una salida de estado sin link conocido (devices todavía no llegó) entra sólo si su variable es luz.
   for (const o of st.outputs || []) if (!linkDe.has(o.key) && variableDe(o.key) === "luz") sumarClave(o.key);
   if (typeof sala.light_power_key === "string") sumarClave(sala.light_power_key);
-  // Sin clave el master no sabe qué salida alimenta las lámparas: no la prende antes que las lámparas ni la deja cortar para mantenimiento.
-  const opciones = {"": L("Ninguna: no hay relé de alimentación", "None: there is no power relay")};
+  // «Automática» (vacía): el master usa el grupo «Lámparas» que él mismo nombra (light.power.auto_key). «Ninguna»: ninguna.
+  const NINGUNA = "-";
+  const autoKey = typeof st.light?.power?.auto_key === "string" ? st.light.power.auto_key : "";
+  sumarClave(autoKey);
   const nombresSalidasLuz = nombresSalidas(claves.map((key) => ({key})), devices);
+  const opciones = {"": autoKey ? L("Automática: ", "Automatic: ") + nombresSalidasLuz.get(autoKey)
+    : L("Automática: el grupo «Lámparas», si hay uno", "Automatic: the «Lamps» group, if there is one"),
+  [NINGUNA]: L("Ninguna: el master no la maneja", "None: the master does not drive it")};
   for (const key of claves) opciones[key] = nombresSalidasLuz.get(key);
-  const alimentacion = select(opciones, typeof sala.light_power_key === "string" ? sala.light_power_key : "");
+  const eleccionGuardada = () => typeof sala.light_power_key === "string" && sala.light_power_key ? sala.light_power_key
+    : sala.light_power_auto === false ? NINGUNA : "";
+  const alimentacion = select(opciones, eleccionGuardada());
   alimentacion.setAttribute("data-alimentacion", "");
 
   const ajustes = [];
@@ -11932,7 +11939,7 @@ async function luces(gen = generation) {
     : L("La alimentación prende junto con las lámparas.", "The power turns on together with the lamps.");
   const pintarAdelanto = () => {
     const sensor = modo.value === "sensor";
-    const key = alimentacion.value;
+    const key = alimentacion.value === "" ? autoKey : alimentacion.value === NINGUNA ? "" : alimentacion.value;
     const power = st.light && st.light.power;
     if (sensor) { adelanto.textContent = L("En modo sensor no hay preparación automática.", "In sensor mode there is no automatic preparation."); desconocido.hidden = true; return; }
     if (!key) { adelanto.textContent = L("Sin alimentación no hay adelanto.", "Without power there is no advance."); desconocido.hidden = true; return; }
@@ -11965,8 +11972,8 @@ async function luces(gen = generation) {
   const fotoAjuste = (a) => a.input.type === "checkbox" ? a.input.checked : a.input.value;
   for (const a of ajustes) a.guardado = fotoAjuste(a);
   const fotoCuarto = () => [modo.value, modo.value === "sensor" ? luxDe(onLux, sala.on_lux) : sala.on_lux,
-    modo.value === "sensor" ? luxDe(offLux, sala.off_lux) : sala.off_lux, alimentacion.value || null];
-  let claveGuardada = sala.light_power_key || null;
+    modo.value === "sensor" ? luxDe(offLux, sala.off_lux) : sala.off_lux, alimentacion.value];
+  let eleccionAnterior = eleccionGuardada();
   const vig = vigilar(null, {
     cuarto: fotoCuarto,
     ...Object.fromEntries(ajustes.map((a, i) => [i, () => a.input.disabled ? a.guardado : fotoAjuste(a)])),
@@ -11995,12 +12002,13 @@ async function luces(gen = generation) {
   }}, L("Reanudar alimentación", "Resume power"));
 
   const guardar = async () => {
-    const foto = fotoCuarto(), [modoActual, prendeLux, apagaLux, clave] = foto;
+    const foto = fotoCuarto(), [modoActual, prendeLux, apagaLux, eleccion] = foto;
+    const clave = eleccion && eleccion !== NINGUNA ? eleccion : null;
     const guardarCuarto = vig.sucio("cuarto");
     const cambiosNodo = ajustes.flatMap((a, i) => !a.input.disabled && vig.sucio(i)
       ? [{parte: i, foto: fotoAjuste(a), etiqueta: (a.d.name || a.d.id) + " · " + a.etiqueta,
         body: {device: a.d.id, entity: a.s.entity, value: valorAjuste(a)}}] : []);
-    const cambiaClave = clave !== claveGuardada;
+    const cambiaClave = eleccion !== eleccionAnterior;
     const cuartoActual = guardarCuarto ? await api("room") : null;
     if (gen !== generation) return;
     let reglas = [], duplicadas = [];
@@ -12056,7 +12064,7 @@ async function luces(gen = generation) {
         delete body.phase_programs;
         delete body.prime_s;
         if (modoActual === "sensor") Object.assign(body, {on_lux: prendeLux, off_lux: apagaLux});
-        if (cambiaClave) body.light_power_key = clave;
+        if (cambiaClave) Object.assign(body, {light_power_key: clave, light_power_auto: eleccion !== NINGUNA});
         try { await api("room", body); }
         catch (e) {
           // Un fallo de persistencia de la sala deja la nueva clave en uso en el master.
@@ -12072,7 +12080,7 @@ async function luces(gen = generation) {
           }
           throw e;
         }
-        claveGuardada = clave;
+        eleccionAnterior = eleccion;
         Object.assign(sala, body);
         if (gen === generation) vig.guardado("cuarto", JSON.stringify(foto));
       }
@@ -12130,7 +12138,7 @@ async function luces(gen = generation) {
     data.phases?.length ? h("div", {class: "card"}, h("h2", {}, L("Horario por fase", "Schedule by phase")),
       ...data.phases.map((fase) => resumenFaseLuces(fase, regulable))) : null,
     h("div", {class: "card"}, h("h2", {}, L("Alimentación y dimmer", "Power and dimmer")),
-      field(L("Alimentación", "Power"), alimentacion, L("La salida que le da corriente a las lámparas: la fuente, el driver o el grupo «Lámparas» de la potencia. Con una elegida, el master la prende con el horario (con dimmer, antes que las lámparas) y te deja cortarla para mantenimiento. De noche la corta, salvo que haya dimmer y un sensor de luz en la sala. En modo sensor no la maneja.", "The output that powers the lamps: the power supply, the driver or the power node's «Lamps» group. With one chosen, the master turns it on with the schedule (with a dimmer, before the lamps) and lets you cut it for maintenance. At night it cuts it, unless there is a dimmer and a light sensor in the room. In sensor mode it does not drive it.")),
+      field(L("Alimentación", "Power"), alimentacion, L("La salida que le da corriente a las lámparas: la fuente, el driver o el grupo «Lámparas» de la Potencia. «Automática» usa el grupo «Lámparas», salvo con la regla «Lámparas antes del día» activa o con dos grupos. El master la prende con el horario (con dimmer, antes que las lámparas) y te deja cortarla para mantenimiento. De noche la corta, salvo que haya dimmer y un sensor de luz en la sala. En modo sensor o con «Ninguna» no la maneja.", "The output that powers the lamps: the power supply, the driver or the Power node's «Lamps» group. «Automatic» uses the «Lamps» group, except with the «Lamps before day» rule enabled or with two groups. The master turns it on with the schedule (with a dimmer, before the lamps) and lets you cut it for maintenance. At night it cuts it, unless there is a dimmer and a light sensor in the room. In sensor mode or with «None» it does not drive it.")),
       adelanto, desconocido,
       ...ajustes.filter((a) => a.cual !== "miembro").map((a) => a.campo),
       h("div", {class: "row"}, cortar, reanudar)),

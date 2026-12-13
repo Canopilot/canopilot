@@ -9,8 +9,9 @@ UI): it lives in [`VERSION`](VERSION) and follows [SemVer](https://semver.org/).
 ## 0.11.1 — 2026-12-12
 
 - **Lamps without a light sensor:** the Power node's **Lámparas** group can be set up without a light sensor and
-  without DIM: no device is a requirement for another. With **Lámparas** under **Power** (More → Crop → Lights), the
-  master turns them on with the schedule and cuts them with the relay at night when the ramp ends. With DIM and a light
+  without DIM: no device is a requirement for another. Without picking anything, the master uses the group: in More →
+  Crop → Lights, **Power** comes set to **Automatic** («None» leaves it undriven). It turns them on with the schedule
+  and cuts them with the relay at night when the ramp ends. With DIM and a light
   sensor in the room it works as before: at night they stay on with the brightness at zero, and «Fuga de luz» cuts
   them if the dimming fails: [Lights walkthrough](guias/recorrido-luces.en.md).
 

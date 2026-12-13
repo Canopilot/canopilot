@@ -64,7 +64,8 @@ bool Master::set_light_maintenance_(bool on, int64_t until) {
 
 bool Master::light_cut_output_(const std::string &output) const {
   if (output.empty()) return false;
-  if (!this->room_settings_.light_power_key.empty() && output == this->room_settings_.light_power_key) return true;
+  const std::string &power = this->room_.config().light_power_key;
+  if (!power.empty() && output == power) return true;
   const auto &roles = this->room_.config().roles;
   const auto role = roles.find("luz");
   return role != roles.end() && std::find(role->second.begin(), role->second.end(), output) != role->second.end();
@@ -72,7 +73,7 @@ bool Master::light_cut_output_(const std::string &output) const {
 
 Master::LightAdvance Master::light_advance_() const {
   LightAdvance advance;
-  const std::string &key = this->room_settings_.light_power_key;
+  const std::string &key = this->room_.config().light_power_key;
   if (key.empty()) return advance;
   const bool dimmer = !this->room_.config().dimmable_outputs.empty();
   if (!dimmer) {
@@ -109,7 +110,7 @@ Master::LightAdvance Master::light_advance_() const {
 }
 
 void Master::note_light_power_(const std::string &device_id, const SseEvent &event, uint32_t sse_connection) {
-  const std::string &key = this->room_settings_.light_power_key;
+  const std::string &key = this->room_.config().light_power_key;
   if (key.empty() || event.event != "state") return;
   const auto source = this->room_.config().output_sources.find(key);
   if (source == this->room_.config().output_sources.end() || source->second.device != device_id) return;

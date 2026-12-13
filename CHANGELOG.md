@@ -9,8 +9,9 @@ y web): vive en [`VERSION`](VERSION) y sigue [SemVer](https://semver.org/). Cóm
 ## 0.11.1 — 2026-12-12
 
 - **Lámparas sin sensor de luz:** el grupo **Lámparas** de la Potencia se arma sin sensor de luz y sin DIM: ningún
-  equipo es requisito de otro. Con **Lámparas** en «Alimentación» (Más → Cultivo → Luces), el master las prende con el
-  horario y de noche las corta con el relé al terminar la rampa. Con DIM y un sensor de luz en la sala sigue como
+  equipo es requisito de otro. Sin elegir nada, el master usa el grupo: en Más → Cultivo → Luces, «Alimentación» viene
+  en **Automática** («Ninguna» lo deja sin manejar). Las prende con el horario y de noche las corta con el relé al
+  terminar la rampa. Con DIM y un sensor de luz en la sala sigue como
   antes: de noche quedan prendidas con el brillo en cero, y «Fuga de luz» las corta si el dim falla:
   [Recorrido de luces](guias/recorrido-luces.md).
 

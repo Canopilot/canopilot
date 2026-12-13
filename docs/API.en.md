@@ -53,6 +53,14 @@ the normal schedule decides; after 60 s without it the lights are turned off ("l
 clock after having had it does not use the grace. CO₂ stays inhibited during the grace.
 `POST /manual` rejects a new light output ON with 409 while the clock is unreliable.
 
+## Light power
+
+`GET`/`POST /room` carry `light_power_key` (the chosen output, or null) and `light_power_auto` (factory default true).
+With the key null and `light_power_auto` true, the master uses the only «Lámparas» group (`switch/Lámparas` with no
+function) of a confirmed device in the room, except with the `lamparas-antes-del-dia` rule enabled or with two
+groups. false is «None»: it drives none. `GET /state` carries in `light.power` the one in use (`key`) and the one
+Automatic would use (`auto_key`), or null. Power does not require a light sensor.
+
 ## VPD
 
 The readings are air VPD in kPa. Each point with fresh `/temp` and `/rh` publishes `<point>/vpd`, including virtual
@@ -317,7 +325,7 @@ The value is an object of role lists in catalog order. The web offers "Manual an
 - `GET /devices` includes `co2_valve_hour_s` for a power node that publishes "CO2 valvula ultima hora": seconds the valve was open in the last hour. It is `null` if the reading is invalid or older than 3 min.
 - Control does not use this field. It still uses `efectos` from `GET /limits`.
 - `GET /devices` includes `impediment` on each element of `links`: why the master would not turn that function on; without an impediment it is omitted. Only on a confirmed device and on a link with a role. Values: `absent` (with a complete inventory, the node does not publish that output), `valve_port` (the node has not confirmed the valve channel), `protection` (the node has not confirmed the compressor protection yet) `co2_sensor` (there is no `<point>/co2` sensor in the room) and `aire_place` (an Air function saved outside an IR Air device, from before the rule: the control does not use it, it gets no compressor lock and it takes precedence over the others; the card says it once, in its notice, not in the impediment list). The web shows it as an impediment without recomputing it; anything else is a warning. It is not saved.
-- `warning` (additive, in `links`): a master warning about that link. Today `no_power_relay`: a dimmable (DIM) light in a room without a light power relay (empty `light_power_key`). Without a warning it is omitted. The web shows it as is, without deducing it.
+- `warning` (additive, in `links`): a master warning about that link. Today `no_power_relay`: a dimmable (DIM) light in a room without a light power relay (no power: `light.power.key` is null). Without a warning it is omitted. The web shows it as is, without deducing it.
 
 ## CO2 guard
 

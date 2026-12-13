@@ -237,6 +237,8 @@ jobs:
           python3 tools/webs.py --check
       - name: Docs en castellano e inglés a la par
         run: python3 tools/docs_en.py check
+      - name: Docs que fijan frases (test/check-docs-*.sh)
+        run: for f in test/check-docs-*.sh; do bash "$f" || exit 1; done
       - name: Referencia y trazabilidad de candidatos
         run: node test/candidato_test.mjs
       - name: Selector, orden y propagación de fallas de probar.sh

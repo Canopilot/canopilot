@@ -132,6 +132,7 @@ suite_artefactos() {
   "$PY" test/idioma_master_test.py || rc=$?
   "$PY" test/fabrica_test.py || rc=$?
   "$PY" tools/docs_en.py check || rc=$?
+  for t in test/check-docs-*.sh; do [ -e "$t" ] || continue; bash "$t" || rc=$?; done
   "$PY" test/informe_prueba_test.py || rc=$?
   # El instalador de la PC necesita PowerShell de Windows; en Linux no corre.
   if command -v powershell.exe >/dev/null 2>&1; then

@@ -155,7 +155,8 @@ Así lo armé yo: todo el nodo dentro de un tubo vertical de PVC de 40 mm (cada 
    **nunca adentro del tubo**. El aire caliente no le cambia la medición.
 
 Medidas: los 40 mm son exteriores; adentro quedan 34-36 mm según la pared. Un devkit con Dupont entra justo:
-medir antes de cortar. El cooler de 30×30 tiene 42 mm de diagonal y no entra: va apoyado arriba como tapa.
+medir antes de cortar. El cooler de 30×30 tiene 42 mm de diagonal: cortale las cuatro esquinas del marco, donde
+van los tornillos, y entra justo en la boca de arriba. Las aspas no se tocan.
 
 Tubo blanco, o gris forrado con cinta de aluminio, para que el sol de las lámparas no lo caliente. Mantener la
 electrónica seca y el sensor lejos del regulador del devkit.

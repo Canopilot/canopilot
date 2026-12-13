@@ -7,10 +7,10 @@
   <rect x="130" y="150" width="90" height="360" fill="#f2f4f6" stroke="#000000" stroke-width="2"/>
   <!-- BH1750, arriba del cooler, separado unos mm -->
   <rect x="140" y="88" width="70" height="16" rx="2" fill="#ffffff" stroke="#7943a6" stroke-width="1.5"/>
-  <line x1="150" y1="104" x2="150" y2="120" stroke="#7943a6"/><line x1="200" y1="104" x2="200" y2="120" stroke="#7943a6"/>
-  <!-- cooler, apoyado arriba como tapa -->
-  <rect x="118" y="120" width="114" height="30" rx="3" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
-  <circle cx="175" cy="135" r="11" fill="none" stroke="#000000"/>
+  <line x1="150" y1="104" x2="150" y2="150" stroke="#7943a6"/><line x1="200" y1="104" x2="200" y2="150" stroke="#7943a6"/>
+  <!-- cooler con las esquinas cortadas, adentro de la boca de arriba -->
+  <rect x="134" y="153" width="82" height="26" rx="3" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+  <circle cx="175" cy="166" r="10" fill="none" stroke="#000000"/>
   <!-- escape de costado -->
   <path d="M 118 112 l -40 -14" stroke="#1769b4" stroke-width="2" fill="none" marker-end="url(#f)"/>
   <path d="M 232 112 l 40 -14" stroke="#1769b4" stroke-width="2" fill="none" marker-end="url(#f)"/>
@@ -31,9 +31,9 @@
     <line x1="212" y1="96" x2="290" y2="72" stroke="#7943a6"/>
     <text x="294" y="68" fill="#7943a6">BH1750: arriba del cooler, separado unos mm.</text>
     <text x="294" y="84" fill="#7943a6">Tiene que ver la luz: nunca adentro del tubo.</text>
-    <line x1="232" y1="135" x2="290" y2="135" stroke="#000000"/>
-    <text x="294" y="132">Cooler de 5 V, 30×30: no entra en el tubo,</text>
-    <text x="294" y="148">va apoyado arriba como tapa, chupando hacia arriba.</text>
+    <line x1="216" y1="166" x2="290" y2="140" stroke="#000000"/>
+    <text x="294" y="132">Cooler de 5 V, 30×30, con las esquinas cortadas:</text>
+    <text x="294" y="148">entra justo en la boca de arriba, chupando hacia arriba.</text>
     <line x1="202" y1="260" x2="290" y2="260" stroke="#000000"/>
     <text x="294" y="256">ESP32, aguas abajo del sensor:</text>
     <text x="294" y="272">su calor sale por el escape.</text>

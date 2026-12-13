@@ -130,7 +130,7 @@ This is how I built it: the whole node inside a vertical 40 mm PVC tube (everyon
 4. **Fan** at 5 V on top, pulling upward: air enters from below. The flow we want is minimal; at 0.5 m/s most of the radiation error is already removed. Red to 5 V, black to GND.
 5. **BH1750** above the fan, separated by a few millimeters so that the exhaust leaves sideways. It has to see the light: **never inside the tube**. The warm air does not change its measurement.
 
-Dimensions: the 40 mm are outer dimensions; inside it is 34-36 mm depending on the wall. A devkit with Dupont connectors fits just barely: measure before cutting. The 30×30 fan has a 42 mm diagonal and does not fit inside: it rests on top as a lid.
+Dimensions: the 40 mm are outer dimensions; inside it is 34-36 mm depending on the wall. A devkit with Dupont connectors fits just barely: measure before cutting. The 30×30 fan has a 42 mm diagonal: cut the four corners of its frame, where the screws go, and it fits snugly in the top opening. The blades are not touched.
 
 White tube, or grey wrapped in aluminum tape, so the lamps do not heat it. Keep the electronics dry and the sensor away from the devkit's regulator.
 

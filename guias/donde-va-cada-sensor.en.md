@@ -17,7 +17,7 @@ A well-chosen sensor placed badly measures badly. What is not in the repo is mar
 - **How many Climate sensor:** one is enough to control. The reference installation has three: the room reading averages the ones above the plants, and one is left loose to measure corners
   ([HARDWARE §2](../docs/HARDWARE.en.md#2-nodes)).
 
-![The suction tube: SHT at the bottom, ESP32, cooler on top as a cap, and BH1750 outside](img/clima-tubo.svg)
+![The suction tube: SHT at the bottom, ESP32, cooler inside the top opening, and BH1750 outside](img/clima-tubo.svg)
 
 ## Light: BH1750
 

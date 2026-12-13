@@ -25,7 +25,7 @@ They are in the [PINOUT › Materials](../Nodos/Clima/PINOUT.en.md#materials), w
 
 ## 2. The tube
 
-![The suction tube: SHT at the bottom, ESP32, cooler on top as a cap and BH1750 outside](img/clima-tubo.svg)
+![The suction tube: SHT at the bottom, ESP32, cooler inside the top opening and BH1750 outside](img/clima-tubo.svg)
 
 This is the build of the reference installation: each one is free to design their own, as long as the sensor stays
 first in the air path and the ESP32's heat comes after. The order, the measurements and the reasoning: [PINOUT › Suction tube](../Nodos/Clima/PINOUT.en.md#aspirated-tube). **Before cutting:** 34-36 mm are left inside.

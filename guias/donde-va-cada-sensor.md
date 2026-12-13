@@ -19,7 +19,7 @@ Un sensor bien elegido pero mal ubicado mide mal. Lo que no está en el repo va 
   sala promedia los que están sobre las plantas, y uno queda suelto para medir rincones
   ([HARDWARE §2](../docs/HARDWARE.md#2-nodos)).
 
-![El tubo aspirado: SHT abajo, ESP32, cooler arriba como tapa y BH1750 afuera](img/clima-tubo.svg)
+![El tubo aspirado: SHT abajo, ESP32, cooler adentro, en la boca de arriba y BH1750 afuera](img/clima-tubo.svg)
 
 ## Luz: BH1750
 

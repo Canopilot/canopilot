@@ -28,7 +28,7 @@ herramientas, en [Herramientas](herramientas.md).
 
 ## 2. El tubo
 
-![El tubo aspirado: SHT abajo, ESP32, cooler arriba como tapa y BH1750 afuera](img/clima-tubo.svg)
+![El tubo aspirado: SHT abajo, ESP32, cooler adentro, en la boca de arriba y BH1750 afuera](img/clima-tubo.svg)
 
 Es el armado de la instalación de referencia: cada uno es libre de inventar el suyo, siempre que el sensor quede
 primero en el camino del aire y el calor del ESP32 después. El orden, las medidas y el porqué:

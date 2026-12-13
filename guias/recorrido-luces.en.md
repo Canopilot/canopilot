@@ -32,8 +32,8 @@ ramp.
 
 **Optional:** the DIM, to set the brightness: a 2N2222 with a 1 kΩ and a 10 kΩ resistor, or a dual MOSFET module, up to
 the drivers that accept PWM on their DIM input ([Lights and DIM](que-comprar.en.md#lights-and-dim)). A BH1750 light sensor
-in a Climate sensor: without it, the master does not let you set up the **Lámparas** group, and each lamp goes on a free
-output with **Function** «Light», which follows the phase's schedule all the same ([Climate sensors](que-comprar.en.md#climate-sensors)).
+in a Climate sensor: with the DIM, the lamps stay on at night with the brightness at zero and a rule cuts them if the
+dimming fails; without it, the master cuts them at night with the relay ([Climate sensors](que-comprar.en.md#climate-sensors)).
 
 **You may already have:** the lamps and the multimeter.
 
@@ -60,16 +60,14 @@ In the [site simulator](../web/index.html):
    sensor.
 3. In More → Devices, the Power node shows up as **New**: on its card, tap **Configure outputs** (**Save outputs** adds
    it): in the **Light** block, the **Lamps** section brings CH1 to CH4 on the devkit and CH1 and CH2 on the Waveshare;
-   to add CH3 or CH4, **Add lamp**. If it says «There is no light sensor in the room», add the Climate sensor with its
-   BH1750 or, until you have one, remove each lamp from the list and choose the Function «Light» on its CH: the
-   schedule turns it on and off with the relay. Without DIM, the same: Function «Light» on each CH (at night nobody would
-   turn the group off). Tap **Review and save** and then **Save outputs**.
+   to add CH3 or CH4, **Add lamp**. Tap **Review and save** and then **Save outputs**.
 4. «Espera entre lámparas» (wait between lamps), in More → Crop → Lights, «Power and dimmer»: on the Waveshare, 2 s from
    the factory (from 0.5 to 30 s); on the Power node with a WROOM devkit and on the Relay-6CH, 60 s (from 0.5 to 120 s).
-   **Power** stays empty (step 6).
+   Without a BH1750 or without DIM, under **Power** pick **Lámparas**: the master turns them on with the schedule and at
+   night cuts them with the relay when the ramp ends. With both, **Power** stays empty (step 6).
 5. With DIM: in **Configure outputs**, leave **Dimmable** ticked on the light (it comes ticked), and in More → Crop →
    Lights, «Rampa luces» (lights ramp, from 5 to 3600 s, 60 s from the factory).
-6. With DIM, in Control → Rules, turn on both factory rules, which come **paused** (tick their checkbox: it goes from
+6. With DIM and a BH1750, in Control → Rules, turn on both factory rules, which come **paused** (tick their checkbox: it goes from
    «Paused» to «Active»; [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices)): «Lámparas antes del día»
    (lamps before daytime), which turns the lamps on 5 min before the light and turns them back on the next day after a
    light-leak cut, and «Fuga de luz» (light leak: if the dim fails at night, the lamps go to 100 %, and the rule turns

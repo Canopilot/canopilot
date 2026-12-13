@@ -129,20 +129,75 @@ TEST_CASE("iluminación: el anticipo prende la alimentación sólo dentro de su 
   const Phase phase = vege(55);
   Lighting l = por_horario(phase);
   l.set_advance(true, 120);
+  // Con sensor de luz, para que el corte nocturno no despache: acá sólo cuenta el anticipo.
+  LightPowerView power = alimentacion(true, false);
+  power.watched = true;
   l.sense(at(5, 57), 1000, NAN, phase);
-  CHECK(!l.plan_power(alimentacion(true, false), at(5, 57), 1000).dispatch_power);
-  CHECK(l.plan_power(alimentacion(true, false), at(5, 58), 61000).dispatch_power);
+  CHECK(!l.plan_power(power, at(5, 57), 1000).dispatch_power);
+  CHECK(l.plan_power(power, at(5, 58), 61000).dispatch_power);
   l.set_advance(false, 0);
-  CHECK(!l.plan_power(alimentacion(true, false), at(5, 59), 121000).dispatch_power);
+  CHECK(!l.plan_power(power, at(5, 59), 121000).dispatch_power);
 }
 
-TEST_CASE("iluminación: de noche la alimentación sin dueño queda como está") {
+TEST_CASE("iluminación: con dimmer y sensor de luz, de noche la alimentación sin dueño queda como está") {
   const Phase phase = vege(55);
   Lighting l = por_horario(phase);
+  LightPowerView power = alimentacion(true, true);
+  power.watched = true;
   l.sense(at(2, 0), 1000, NAN, phase);
-  l.plan_power(alimentacion(true, true), at(2, 0), 1000);
+  CHECK(!l.plan_power(power, at(2, 0), 1000).dispatch_power);
+  CHECK(!l.plan_power(power, at(3, 0), 3601000).dispatch_power);
   Resolution nobody;
   CHECK(!l.shape(kPower, false, nobody));
+}
+
+TEST_CASE("iluminación: sin sensor de luz, de noche la alimentación se corta al terminar la rampa") {
+  const Phase phase = vege(55);
+  Lighting l = por_horario(phase);
+  l.sense(at(0, 0), 1000, NAN, phase);
+  // Sin la rampa del nodo, la de fábrica (60 s) y el margen.
+  CHECK(!l.plan_power(alimentacion(true, true), at(0, 0), 1000).dispatch_power);
+  CHECK(!l.plan_power(alimentacion(true, true), at(0, 1), 1000 + 69000).dispatch_power);
+  CHECK(l.plan_power(alimentacion(true, true), at(0, 1), 1000 + 70000).dispatch_power);
+  Resolution nobody;
+  CHECK(l.shape(kPower, false, nobody));
+  CHECK(nobody.known && !nobody.on);
+  CHECK_EQ(nobody.cause, std::string("luz:horario"));
+  // Un manual (o una regla) prendida de noche manda más que el corte.
+  Resolution manual = prendida_por(Owner::MANUAL, "manual");
+  CHECK(l.shape(kPower, false, manual));
+  CHECK(manual.on);
+}
+
+TEST_CASE("iluminación: el corte nocturno espera la rampa que mostró el nodo") {
+  const Phase phase = vege(55);
+  Lighting l = por_horario(phase);
+  l.set_ramp_s(300);
+  l.sense(at(0, 0), 1000, NAN, phase);
+  CHECK(!l.plan_power(alimentacion(true, true), at(0, 0), 1000).dispatch_power);
+  CHECK(!l.plan_power(alimentacion(true, true), at(0, 5), 1000 + 309000).dispatch_power);
+  CHECK(l.plan_power(alimentacion(true, true), at(0, 5), 1000 + 310000).dispatch_power);
+}
+
+TEST_CASE("iluminación: sin dimmer, la alimentación sigue el horario: de día prende y de noche corta") {
+  const Phase phase = vege(55);
+  Lighting l = por_horario(phase);
+  LightPowerView power = alimentacion(true, false);
+  power.has_dimmer = false;
+  power.watched = true;  // con sensor igual: sin dimmer, nada la apagaría de noche
+  l.sense(at(10, 0), 1000, NAN, phase);
+  CHECK(l.plan_power(power, at(10, 0), 1000).dispatch_power);
+  CHECK(!l.preparing());
+  Resolution nobody;
+  CHECK(l.shape(kPower, false, nobody));
+  CHECK(nobody.on);
+  CHECK_EQ(nobody.cause, std::string("luz:horario"));
+  power.on = true;
+  l.sense(at(0, 0), 2000, NAN, phase);
+  CHECK(l.plan_power(power, at(0, 0), 2000).dispatch_power);
+  Resolution noche;
+  CHECK(l.shape(kPower, false, noche));
+  CHECK(noche.known && !noche.on);
 }
 
 TEST_CASE("iluminación: mantenimiento corta alimentación y luces, y al salir pide el nivel") {

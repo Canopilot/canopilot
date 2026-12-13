@@ -139,6 +139,8 @@ struct RoomConfig {
   std::string light_power_key;
   bool light_maintenance{false};
   bool light_power_blocked{false};
+  // Un sensor de luz en la sala (un <punto>/lux confirmado): con él y un dimmer, de noche la alimentación no se corta.
+  bool light_power_watched{false};
 };
 
 class Room {

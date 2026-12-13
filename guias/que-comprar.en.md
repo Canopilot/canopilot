@@ -104,9 +104,8 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
 - **What for:** so the master knows whether the lights are on, and the CO₂ and the lights follow what is measured.
 - **What to look for:** a BH1750 module over I²C. ADDR to GND is 0x23; to 3V3, 0x5C. It publishes lux, not PPFD
   ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#i²c--all-sensors-at-3v3)). It goes above the fan, seeing the light.
-- **Replaced by:** nothing: without it, the master follows the phase schedule. But without it the Power node's
-  **Lámparas** group cannot be set up (adding it says «There is no light sensor in the room»): each lamp goes on its
-  own output, with **Function** «Light».
+- **Replaced by:** nothing: without it, the master follows the phase schedule and cuts the Power node's **Lámparas**
+  with the relay at night.
 
 ## CO₂ sensor
 

@@ -103,7 +103,7 @@ puerta) por un lado, y los de 220 V por otro: es un criterio de esta guía, para
 - **Cada cable, en los dos extremos,** con lo mismo.
 - **Las protecciones:** a qué carga va cada térmica o fusible.
 - **La bornera de baja tensión:** 5 V, GND, DIM+, DIM−, puerta.
-- **CH1 y CH2 son Lámparas de fábrica** (con el devkit, CH1 a CH4): con el sensor de luz y sus reglas ([PUESTA §3](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos)), el master las prende todas, una tras otra, con el horario. Antes de cablear
+- **CH1 y CH2 son Lámparas de fábrica** (con el devkit, CH1 a CH4): con [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos), el master las prende todas, una tras otra, con el horario. Antes de cablear
   en una de ellas algo que no sea una lámpara, en la web del nodo desmarcá **Salida N en Lámparas** (por ejemplo,
   **Salida 3 en Lámparas**).
 - **En la tapa:** el nombre del nodo en Canopilot, la fecha y qué salidas están ocupadas.
@@ -165,7 +165,7 @@ Si nunca cableaste 220 V, la parte de 220 V la hace un electricista matriculado
 
 1. [§1.7b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas): el dim, con un solo driver primero.
 2. [§1.8](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas): antes de conectar la garrafa.
-3. Con el sensor de luz, [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos): las Lámparas en el master y sus dos reglas.
+3. [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos): las Lámparas en el master y, con el sensor de luz y el DIM, sus dos reglas.
 
 **Pruebas que se miden:**
 

@@ -104,7 +104,7 @@ one side, and 220 V cables on the other: a criterion of this guide, so they do n
 - **Each cable, at both ends,** with the same.
 - **The protections:** which load each circuit breaker or fuse feeds.
 - **The low-voltage terminal block:** 5 V, GND, DIM+, DIM−, door.
-- **CH1 and CH2 are Lámparas (Lamps) out of the box** (on the devkit, CH1 to CH4): with the light sensor and its rules ([PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices)), the master turns them all on, one after another, on the
+- **CH1 and CH2 are Lámparas (Lamps) out of the box** (on the devkit, CH1 to CH4): once set up as in [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices), the master turns them all on, one after another, on the
   schedule. Before wiring anything that isn't a lamp to one of them, untick **Salida N en Lámparas** on the node's web
   page (for example, **Salida 3 en Lámparas**).
 - **On the lid:** the node's name in Canopilot, the date, and which outputs are in use.
@@ -167,7 +167,7 @@ If you have never wired 220 V, a licensed electrician does the 220 V part
 
 1. [§1.7b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads): the DIM, with a single driver first.
 2. [§1.8](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads): before connecting the gas cylinder.
-3. With the light sensor, [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices): the Lamps on the master and their two rules.
+3. [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices): the Lamps on the master and, with the light sensor and the DIM, their two rules.
 
 **Measured checks:**
 

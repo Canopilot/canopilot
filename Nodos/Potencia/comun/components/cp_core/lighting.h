@@ -16,6 +16,9 @@ namespace cp {
 
 // Espera inicial por el estado real de la alimentación antes de preparar los dimmers.
 constexpr uint32_t kLightPowerObservationWaitMs = 60000;
+// Corte nocturno de la alimentación: la rampa del dimmer (la de fábrica si el nodo no la mostró) y un margen.
+constexpr uint32_t kLightRampDefaultS = 60;
+constexpr uint32_t kLightPowerCutMarginMs = 10000;
 
 struct LightingSetup {
   LightMode mode{LightMode::SCHEDULE};
@@ -28,6 +31,7 @@ struct LightPowerView {
   bool listed{false};      // es una salida confirmada
   bool has_dimmer{false};  // hay al menos una luz regulable
   bool blocked{false};     // la regla de fábrica sigue habilitada: no se prepara
+  bool watched{false};     // un sensor de luz en la sala vería una lámpara prendida de noche
   bool known{false};       // informó su estado
   bool on{false};
 };
@@ -137,6 +141,10 @@ class Lighting {
   // Alimentación
   bool maintenance_{false};
   bool power_force_on_{false};
+  bool power_dimmer_{false};     // hay un dimmer que preparar: si no, la alimentación es la luz
+  bool power_night_off_{false};  // de noche se corta: sin sensor de luz que la vea o sin dimmer que la apague
+  bool off_seen_{false};
+  uint32_t off_since_ms_{0};     // desde cuándo la luz está apagada
   bool preparing_{false};
   bool power_waiting_{false};
   bool power_last_on_{false};  // último reporte de la alimentación; sobrevive al silencio

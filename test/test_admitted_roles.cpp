@@ -454,9 +454,9 @@ TEST_CASE("admitted roles: un aire guardado en un rele carga y no controla") {
   CHECK(m.room().output_waiting_protection("cp-aire/aire"));
 }
 
-// Las reglas que antes calculaba la web en «Configurar salidas» (válvula de CO2 sin sensor de CO2,
-// Alimentación sin sensor de luz) las publica el master, con un motivo por rol junto a admitted_roles.
-TEST_CASE("admitted roles: el master publica el motivo por rol de la valvula y la alimentacion") {
+// La válvula de CO2 sin sensor de CO2 la traba el master, con un motivo por rol junto a admitted_roles. La
+// Alimentación no lleva motivo: sin sensor de luz en la sala se arma igual y de noche se corta (Lighting::plan_power).
+TEST_CASE("admitted roles: el master publica el motivo de la valvula; la alimentacion no exige sensor de luz") {
   ConfigStore s;
   Master m(&s, nullptr, nullptr);
   m.begin();
@@ -470,17 +470,14 @@ TEST_CASE("admitted roles: el master publica el motivo por rol de la valvula y l
     return std::string(device_por_id(doc, "pot")["role_reasons"][entity][role] | "");
   };
   CHECK_EQ(motivo("switch/Valvula CO2", "co2_valvula"), "co2_sensor");
-  CHECK_EQ(motivo("switch/Lámparas", ""), "light_sensor");
+  CHECK_EQ(motivo("switch/Lámparas", ""), "");
+  CHECK(!m.room().config().light_power_watched);
 
   // Con un sensor de CO2 y uno de luz confirmados en la sala, no hay motivo.
   CHECK_EQ(api(m, "POST", "devices/confirm", R"({"id":"sen","links":[
     {"entity":"sensor/CO2","key":"sen/co2","role":""},{"entity":"sensor/Luz","key":"sen/bh1750_23/lux","role":""}]})").status, 200);
   CHECK_EQ(motivo("switch/Valvula CO2", "co2_valvula"), "");
-  CHECK_EQ(motivo("switch/Lámparas", ""), "");
   auto doc = parse(api(m, "GET", "devices").body);
   CHECK(device_por_id(doc, "pot")["role_reasons"].isNull());
-  // La luz cuenta sólo en la sala (lo que antes probaba la tabla de 04-equipos.js en la web); el CO2, en cualquiera.
-  m.registry().find("sen")->room = "otro";
-  CHECK_EQ(motivo("switch/Lámparas", ""), "light_sensor");
-  CHECK_EQ(motivo("switch/Valvula CO2", "co2_valvula"), "");
+  CHECK(m.room().config().light_power_watched);
 }

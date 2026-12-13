@@ -1046,6 +1046,7 @@ TEST_CASE("reglas: fuga de luz al apagar + 2 min corta la alimentación y a la m
   Sim sim;
   RoomConfig c;
   c.light_power_key = "cp-potencia/lamparas";
+  c.light_power_watched = true;  // el luxímetro de la regla: de noche la alimentación no se corta por horario
   c.output_sources[c.light_power_key] = {"cp-potencia", "switch/Lamparas"};
   c.output_sources["cp-potencia/luces_dim"] = {"cp-potencia", "light/Luces dim"};
   c.roles["luz"] = {"cp-potencia/luces_dim"};
@@ -1086,6 +1087,7 @@ struct FugaCaso {
   RoomConfig c;
   explicit FugaCaso(bool nueva) {
     c.light_power_key = "cp-potencia/lamparas";
+    c.light_power_watched = true;  // los luxímetros de la regla
     c.output_sources[c.light_power_key] = {"cp-potencia", "switch/Lamparas"};
     c.output_sources["cp-potencia/luces_dim"] = {"cp-potencia", "light/Luces dim"};
     c.roles["luz"] = {"cp-potencia/luces_dim"};

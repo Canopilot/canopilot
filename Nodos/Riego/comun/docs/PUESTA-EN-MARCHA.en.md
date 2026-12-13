@@ -85,7 +85,7 @@ Use a continuity tester (beep) between COM and NO of the channel indicated.
 
   | Entity | Function |
   |---|---|
-  | Lámparas (CH1-CH4) | They come in the **Lamps** section of the **Light** block: leave them there, even if it says «There is no light sensor in the room» (the group is completed in §3, with the sensor). While they are in that section, **never Light (`luz`)**: it is the power feed, and it is only cut for maintenance. Without a BH1750 or without DIM, each one goes with Function «Light» on its CH (§3) |
+  | Lámparas (CH1-CH4) | They come in the **Lamps** section of the **Light** block: leave them there (the group is completed in §3). While they are in that section, **never Light (`luz`)**: it is the power feed, and the master drives it (§3) |
   | Salida 5 and Salida 6 (CH5, CH6) | **The Function of whatever you will wire on each one** |
   | Salida 7 (CH7) | **No Function yet:** leave it on «Choose…»; the **CO₂ valve** is chosen in §3, after the CO₂ sensor |
   | Salida 8 (CH8) | **The Function of whatever you will wire there**: it is wired NC, so it only suits what must keep running with the relay released |
@@ -101,7 +101,7 @@ Use a continuity tester (beep) between COM and NO of the channel indicated.
   also has **no hot start**: all 12 relays release for a few seconds. In the node's web UI (`http://<IP>/`), turn on
   "Lámparas" ("lamps"; before onboarding it does not turn on: the master only gives permission to an onboarded device). With CH1-CH4 closed, continuity tester beeping on COM–NO of CH1, tap **Reiniciar** (restart) on the same page.
   Pass: the beep **cuts out** and does not come back: "Lámparas" stays off. Until §3 the lamps are turned on from the
-  node's web UI; with the light sensor and its rules (§3), the master asks for them.
+  node's web UI; after that, the master asks for them.
 - [ ] **1.6 Staggering from the node's web UI, once onboarded.** Open `http://<IP>/`. Turn "Lámparas" ("lamps") on: CH1 to CH4 close one at a time
   ("Espera entre lámparas", wait between lamps: 60 s from the factory). Turn it off: they open together. "Escalonar lámparas" ("stagger lamps") comes ticked: leave it that way.
 - [ ] **1.7 Wiring.** With the board unpowered and the breakers down: lamps to CH1-CH4 (NO), the DIM to the 2N2222 (collector to `DIM+`,
@@ -113,7 +113,7 @@ Use a continuity tester (beep) between COM and NO of the channel indicated.
 - [ ] **1.7b Dimming.** In the node's web UI, turn on "Lámparas": they connect one at a time **without lighting** if "Luces dim" is off
   (the 2N2222 keeps the DIM shorted). In the master's Status → Outputs, on the light with a **Level** (the "Luces dim" one), tap **ON**
   (30 min by default): within 5 s they light. Lower the **Level**: they dim. **OFF**: they switch off completely, with no dimmed state at all. Tap
-  **AUTO** and turn "Lámparas" off in the node's web UI. Without DIM, skip this step: in §3 each lamp goes with Function «Light».
+  **AUTO** and turn "Lámparas" off in the node's web UI. Without DIM, skip this step.
   What the author measures (voltages, the 16 drivers, the ramp and the lux) is in
   DESARROLLO › Author's bench.
 
@@ -213,16 +213,19 @@ The Functions in the table are a proposal, always reviewable.
   the same place must share the same prefix.
 - **Virtual Climate sensor:** in More → Devices, under "Virtual sensors", "Add virtual sensor", with **Average** of the points you want.
 - "Escalonar lámparas" and "Espera entre lámparas" are in More → Devices, the Power node's card, **Configure outputs**, **Light** block, **Lamps** section.
-- [ ] **Lamps, with the light sensor and the DIM.** With the BH1750's Clima registered (its `…/lux` signal) and the DIM wired (1.7b):
-  1. On the Power node's card, **Configure outputs**, **Light** block: the **Lamps** section no longer says «There is no
-     light sensor in the room» (to add a CH, **Add lamp**). Tap **Review and save** and then **Save outputs**.
+- [ ] **Lamps.** With the DIM wired (1.7b), if you have it:
+  1. On the Power node's card, **Configure outputs**, **Light** block: the **Lamps** section brings its CHs (to add
+     one, **Add lamp**). Tap **Review and save** and then **Save outputs**.
      Pass: the section reads «Lamps · N outputs» and lists them.
-  2. Under Control › Rules, enable **Lámparas antes del día** (lamps before daytime), which comes paused: it turns the
-     lamps on 5 min before the light, and it is what turns them back on the next day after a light-leak cut (step 3).
-     **Power**, in More → Crop → Lights, stays empty: it does not turn them back on after a cut, and it is not saved
-     while this rule is enabled.
+  2. **Without a BH1750 or without DIM:** in More → Crop → Lights, under **Power**, pick **Lámparas** and save. The
+     rules of steps 3 and 4 stay paused.
+     Pass: at light time they turn on one at a time, and at night the master cuts them with the relay when the ramp ends.
+  3. **With the BH1750's Clima registered (its `…/lux` signal) and the DIM:** under Control › Rules, enable **Lámparas
+     antes del día** (lamps before daytime), which comes paused: it turns the lamps on 5 min before the light, and it
+     is what turns them back on the next day after a light-leak cut (step 4). **Power** stays empty: it does not turn
+     them back on after a cut, and it is not saved while this rule is enabled.
      Pass: it stays active; 5 min before the light the lamps turn on, and at night they stay on (the dimming makes it dark).
-  3. **Fuga de luz** (light leak: if the dimming fails at night, the lamps go to 100 %): under Control › Rules it
+  4. **Fuga de luz** (light leak: if the dimming fails at night, the lamps go to 100 %): under Control › Rules it
      comes **paused**, set for `clima1/bh1750_23/lux` (the light of the first Climate sensor), `cp-potencia/luces_dim`
      and `cp-potencia/lamparas`: enable it. If your BH1750 is `_5c` or sits on another Climate sensor, it does not show
      up: tap **Add rule** and build it with your sensor: when the light sensor is above 1000 lx, with the "sustained =
@@ -230,9 +233,8 @@ The Functions in the table are a proposal, always reviewable.
      and alert "Fuga de luz: corté las lámparas" ("light leak: I cut the lamps").
      Pass: it stays active under Control › Rules. If you are coming from an earlier version and it is missing, add it with these values. Without the master it does not run.
 
-  Without a BH1750 the group is not formed, and without DIM nobody would turn the lamps off at night: in both cases,
-  remove each lamp from the list and choose the Function «Light» on its CH; the schedule turns it on and off with the relay. The group's CHs are the power feed: the master does not turn them
-  off if they are left on with no owner. Outputs with a Function are turned off if left on with no owner; the ones on
+  The group's CHs are the power feed: the master does not turn them off for being left on with no owner, only with
+  the schedule (step 2). Outputs with a Function are turned off if left on with no owner; the ones on
   «Manual and rules only» are not (in the API it is `"apagar_sin_dueno"` in the link).
 - [ ] **CO₂ valve, after the sensor.** With the CO₂ Clima added and its reading in Status:
   1. On the Power node's card, **Configure outputs**: on the CH where it is wired (CH7 by default) pick the Function «CO₂ valve». Without a sensor the option is disabled and leads to the Clima.

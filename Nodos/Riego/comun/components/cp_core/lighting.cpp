@@ -60,7 +60,8 @@ int32_t Lighting::ramp_day(const Phase &phase, const WallTime &wall) {
 }
 
 LightPowerStep Lighting::plan_power(const LightPowerView &power, const WallTime &wall, uint32_t now_ms) {
-  const bool managed = power.listed && power.has_dimmer && !power.blocked && !this->maintenance_ &&
+  // Sin dimmer, la alimentación es la luz: el horario la prende.
+  const bool managed = power.listed && !power.blocked && !this->maintenance_ &&
                        this->setup_.mode == LightMode::SCHEDULE && !this->light_.waiting_for_time();
   bool force = false;
   if (managed) {
@@ -77,6 +78,22 @@ LightPowerStep Lighting::plan_power(const LightPowerView &power, const WallTime 
   this->power_waiting_ = managed && !power.known && this->boot_wait_;
   force = force && !this->power_waiting_;
   this->power_force_on_ = force;
+  this->power_dimmer_ = power.has_dimmer;
+  // De noche, la alimentación queda prendida sólo con dimmer que baje las lámparas a cero y sensor de luz que vea si
+  // fallan (un DIM cortado las lleva al 100 %). Si no, se corta al terminar la rampa del atardecer: el horario la
+  // prende y la apaga como un timer, y ningún sensor es requisito.
+  if (this->light_.state() != LightState::OFF) {
+    this->off_seen_ = false;
+  } else if (!this->off_seen_) {
+    this->off_seen_ = true;
+    this->off_since_ms_ = now_ms;
+  }
+  const uint32_t ramp_s = this->ramp_s_ != 0 ? this->ramp_s_ : kLightRampDefaultS;
+  const uint32_t cut_after_ms = power.has_dimmer ? ramp_s * 1000U + kLightPowerCutMarginMs : 0;
+  this->power_night_off_ = power.listed && !(power.has_dimmer && power.watched) && !this->maintenance_ &&
+                           this->setup_.mode == LightMode::SCHEDULE && !this->light_.waiting_for_time() &&
+                           !this->power_waiting_ && !force && this->off_seen_ &&
+                           ms_since(this->off_since_ms_, now_ms) >= cut_after_ms;
   // Un silencio no es un corte: la alimentación que se vio prendida se da por prendida hasta que un reporte diga
   // lo contrario. Si no, un nodo mudo (o un master ahogado) dejaba el dimmer en «Preparando luces» y la sala a
   // oscuras (2026-12-04). Nunca vista, cuenta como apagada.
@@ -87,7 +104,7 @@ LightPowerStep Lighting::plan_power(const LightPowerView &power, const WallTime 
   LightPowerStep step;
   step.prepared = was_preparing && !this->preparing_ && !this->light_.waiting_for_time();
   if (step.prepared) this->level_reapply_ = true;
-  step.dispatch_power = this->maintenance_ || force;
+  step.dispatch_power = this->maintenance_ || force || this->power_night_off_;
   step.dispatch_lights = this->maintenance_;
   return step;
 }
@@ -121,8 +138,9 @@ bool Lighting::shape(const LightOutput &output, bool pending_off, Resolution &r)
   } else if (output.power && !this->maintenance_) {
     // Un OFF de regla queda como base con causa "regla:…", o como reclamo con plazo (Owner::RULE).
     // Preparar no lo pisa: la fuga y un corte pedido mandan más que el adelanto.
-    if (this->power_force_on_ && !rule_off) impose(true, "preparar luces");
-    else if (!r.known) return false;  // de noche la alimentación queda como está: no se apaga por "sin dueño"
+    if (this->power_force_on_ && !rule_off) impose(true, this->power_dimmer_ ? "preparar luces" : "luz:horario");
+    else if (this->power_night_off_ && !r.known) impose(false, "luz:horario");  // un manual o una regla mandan más
+    else if (!r.known) return false;  // con dimmer y sensor, de noche la alimentación queda como está
   }
   return true;
 }

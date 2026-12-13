@@ -614,10 +614,6 @@ std::optional<ApiResponse> Master::api_equipos_(ApiCtx &c) {
         // La válvula de CO2 sin sensor de CO2: la sala no la abriría (Room::gas_safe_).
         if (valvula && (!actual || actual->role != "co2_valvula") && !this->co2_sensor_linked_("", {}))
           reason(entity, "co2_valvula", "co2_sensor");
-        // Alimentación (switch/Lámparas sin rol) sin sensor de luz en la sala, salvo que ya alimentara.
-        if (entity == "switch/Lámparas" && !(actual && actual->role.empty() && !actual->no_use) &&
-            !this->light_sensor_linked_(this->room_.config().id))
-          reason(entity, "", "light_sensor");
       }
       auto diagnostics = o["diagnostics"].to<JsonArray>();
       if (const auto *known = this->gateway_.diagnostics_of(d.id)) {

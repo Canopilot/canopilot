@@ -31,8 +31,8 @@ Que las luces prendan y apaguen solas a la hora de la fase, de a una, y que el b
 
 **Opcional:** el DIM, para regular el brillo: un 2N2222 con una de 1 kΩ y una de 10 kΩ, o un módulo MOSFET doble, hasta
 los drivers que acepten PWM por su entrada DIM ([Luces y DIM](que-comprar.md#luces-y-dim)). Un sensor de luz BH1750 en
-un Clima: sin él, el master no deja armar el grupo **Lámparas**, y cada lámpara va en una salida libre con **Función**
-«Luz», que sigue el horario de la fase igual ([Sensores de clima](que-comprar.md#sensores-de-clima)).
+un Clima: con el DIM, las lámparas quedan prendidas de noche con el brillo en cero y una regla las corta si el dim
+falla; sin él, el master las corta de noche con el relé ([Sensores de clima](que-comprar.md#sensores-de-clima)).
 
 **Quizás ya tenés:** las lámparas y el tester.
 
@@ -59,16 +59,14 @@ En el [simulador del sitio](../web/index.html):
    luz.
 3. En Más → Equipos, la Potencia aparece como **Nuevo**: en su tarjeta, tocá **Configurar
    salidas** (**Guardar salidas** la da de alta): en el bloque **Luz**, la sección **Lámparas** trae CH1 a CH4 con el
-   devkit y CH1 y CH2 con la Waveshare; para sumar CH3 o CH4, **Agregar lámpara**. Si dice «Falta un sensor de luz en
-   la sala», da de alta el Clima con su BH1750 o, mientras no lo tengas, quitá cada lámpara de la lista y elegí la
-   Función «Luz» en su CH: el horario la prende y la apaga con el relé. Sin DIM, lo mismo: Función «Luz» en cada CH
-   (de noche nadie apagaría el grupo). Tocá **Revisar y guardar** y después
+   devkit y CH1 y CH2 con la Waveshare; para sumar CH3 o CH4, **Agregar lámpara**. Tocá **Revisar y guardar** y después
    **Guardar salidas**.
 4. «Espera entre lámparas», en Más → Cultivo → Luces, «Alimentación y dimmer»: en la Waveshare, 2 s de fábrica (de 0,5
-   a 30 s); en la Potencia con devkit WROOM y en la Relay-6CH, 60 s (de 0,5 a 120 s). «Alimentación» queda vacía (paso 6).
+   a 30 s); en la Potencia con devkit WROOM y en la Relay-6CH, 60 s (de 0,5 a 120 s). Sin BH1750 o sin DIM, en «Alimentación» elegí **Lámparas**: el master las prende con el horario y de noche las corta
+   con el relé al terminar la rampa. Con los dos, «Alimentación» queda vacía (paso 6).
 5. Con DIM: en **Configurar salidas**, dejá tildado **Regulable** en la luz (viene tildado), y en Más → Cultivo → Luces,
    «Rampa luces» (de 5 a 3600 s, 60 s de fábrica).
-6. Con DIM, en Control → Reglas, activá las dos reglas de fábrica, que vienen **pausadas** (tildá su casilla: pasa de
+6. Con DIM y BH1750, en Control → Reglas, activá las dos reglas de fábrica, que vienen **pausadas** (tildá su casilla: pasa de
    «Pausada» a «Activa»; [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos)): «Lámparas antes del día», que
    prende las lámparas 5 min antes de la luz y las vuelve a prender al otro día después de un corte de la fuga, y «Fuga
    de luz» (si el dim falla de noche, las lámparas van al 100 %: la regla las apaga). Con «Lámparas antes del día»

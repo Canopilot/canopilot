@@ -158,6 +158,7 @@ TEST_CASE("luz caracterización: amanecer con anticipo, rampa de la placa y fin 
       "05:50:00 luces_dim off «luz:horario»\n"
       "05:50:00 luz_rele off «luz:horario»\n"
       "05:50:00 = luz=off nivel=-1\n"
+      "05:57:59 lamparas off «luz:horario»\n"
       "05:58:00 lamparas on «preparar luces»\n"
       "05:58:00 = luz=off nivel=-1 preparando\n"
       "05:58:01 = luz=off nivel=-1\n"

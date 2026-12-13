@@ -1474,6 +1474,7 @@ void Master::apply_room_config_() {
   cfg.light_maintenance = this->room_settings_.light_maintenance;
   for (const auto &rule : this->rules_)
     if (rule.id == "lamparas-antes-del-dia" && rule.enabled) cfg.light_power_blocked = true;
+  cfg.light_power_watched = this->light_sensor_linked_(cfg.id);
   for (const auto &kv : this->registry_.roles(cfg.id))
     cfg.roles[kv.first] = kv.second;
   std::map<std::string, std::string> device_names, link_names, point_labels;

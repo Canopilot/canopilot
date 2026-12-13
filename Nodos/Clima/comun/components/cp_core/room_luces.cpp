@@ -157,6 +157,7 @@ void Room::plan_light_power_(const WallTime &wall, uint32_t now_ms, std::vector<
   power.listed = !key.empty() && this->config_.output_sources.count(key) != 0;
   power.has_dimmer = !this->config_.dimmable_outputs.empty();
   power.blocked = this->config_.light_power_blocked;
+  power.watched = this->config_.light_power_watched;
   power.known = this->observed(key, power.on);
   const LightPowerStep step = this->lighting_.plan_power(power, wall, now_ms);
   // El OFF de «Preparando luces» armó pending_off. Lámparas ya está ON: el dimmer

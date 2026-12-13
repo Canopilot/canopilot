@@ -119,7 +119,7 @@
     const d = p12Luz(), m = p12Mock(d), card = await p12Abrir(d);
     try {
       const bloque = $("[data-bloque-luz]", card), seccion = $("[data-lamparas-seccion]", card);
-      assert(bloque && !bloque.hidden && /^Canopilot da corriente automáticamente a las salidas de la lista «Lámparas»\./.test(p12Texto($("[data-luz-explica]", bloque))), "falta la aclaración de Luz: " + p12Texto(bloque));
+      assert(bloque && !bloque.hidden && /^Canopilot prende con el horario las salidas de la lista «Lámparas»/.test(p12Texto($("[data-luz-explica]", bloque))), "falta la aclaración de Luz: " + p12Texto(bloque));
       assert(seccion && !seccion.open && p12Texto($("[data-lamparas]", seccion)) === "Lámparas · 1 salida", "la sección no arranca cerrada con «Lámparas · 1 salida»: " + p12Texto($("[data-lamparas]", seccion)));
       assert(!p12Fila(card, "switch/Lámparas") && p12Fila(card, "light/Luces dim")?.closest("[data-bloque-luz]") && /^Brillo \(dimmer\)/.test(p12Texto($("label", p12Fila(card, "light/Luces dim")))), "Brillo o la fila Lámparas");
       assert($('[data-campo="switch/Escalonar lámparas"]', seccion)?.checked && $('[data-campo="number/Espera entre lámparas"]', seccion), "escalonar y espera no viven en la sección");
@@ -155,7 +155,7 @@
     } finally { c3.remove(); }
   });
 
-  await test("potencia: sin lámparas «Lámparas · 0 salidas» y el grupo «Nada conectado»; sin sensor de luz, Agregar está deshabilitado, el bloque lo dice y cada CH ofrece Luz", async () => {
+  await test("potencia: sin lámparas «Lámparas · 0 salidas» y el grupo «Nada conectado»; sin sensor de luz, Agregar sigue habilitado y un CH no ofrece Luz", async () => {
     const d = p12Luz(), m = p12Mock(d), card = await p12Abrir(d);
     try {
       await clic($("[data-quitar-lampara]", p12Fila(card, "switch/Salida 1")));
@@ -167,15 +167,15 @@
       const grupo = m.posts.at(-1).body.links.find((l) => l.entity === "switch/Lámparas");
       assert(grupo?.apagar_sin_dueno === true && grupo.no_use === true, "«Lámparas» sin CH no quedó «Nada conectado»: " + JSON.stringify(grupo));
     } finally { m.fin(); card.remove(); }
-    // «Falta el sensor de luz» lo publica el master (role_reasons en el rol vacío de switch/Lámparas).
-    const nueva = p12Luz({links: [], role_reasons: {"switch/Lámparas": {"": "light_sensor"}}, settings: p12Luz().settings.map((s) => s.entity === "switch/Salida 1 en Lámparas" ? {...s, value: 0} : s)});
+    // Sin sensor de luz el grupo se arma igual: de noche el master corta el relé. Ningún sensor es requisito.
+    const nueva = p12Luz({links: [], settings: p12Luz().settings.map((s) => s.entity === "switch/Salida 1 en Lámparas" ? {...s, value: 0} : s)});
     const c2 = await p12Abrir(nueva);
     try {
-      assert(/^Falta un sensor de luz en la sala\. Sin él, quitá cada lámpara de la lista y elegí la Función «Luz» en su CH\.$/.test(p12Texto($("[data-motivo-luz]", c2))) && !$("[data-motivo-luz]", c2).hidden, "no avisa la falta del sensor de luz: " + p12Texto($("[data-motivo-luz]", c2)));
-      assert($("[data-agregar-lampara]", c2).disabled, "Agregar lámpara se puede usar sin sensor de luz");
-      // Sin sensor de luz no hay grupo: cada lámpara va en su CH con Función Luz, que el horario prende y apaga.
+      assert(!$("[data-motivo-luz]", c2) && !/Falta un sensor de luz/.test(c2.textContent), "pide un sensor de luz: " + p12Texto($("[data-bloque-luz]", c2)));
+      assert(!$("[data-agregar-lampara]", c2).disabled, "Agregar lámpara deshabilitado sin sensor de luz");
+      assert(/De noche las corta, salvo que haya dim y un sensor de luz en la sala/.test(p12Texto($("[data-luz-explica]", c2))), "la aclaración no dice el corte de noche: " + p12Texto($("[data-luz-explica]", c2)));
       const opciones = [...p12Sel(c2, "switch/Salida 2").options].filter((o) => !o.hidden && !o.disabled).map((o) => o.value);
-      assert(opciones.includes("luz"), "sin sensor de luz, un CH no ofrece la Función Luz: " + opciones.join(","));
+      assert(!opciones.includes("luz"), "con el bloque Luz, un CH ofrece la Función Luz: " + opciones.join(","));
     } finally { c2.remove(); }
   });
 

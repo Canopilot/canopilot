@@ -94,7 +94,7 @@ Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
 
   | Entidad | Función |
   |---|---|
-  | Lámparas (CH1-CH4) | Vienen en la sección **Lámparas** del bloque **Luz**: dejalas ahí, aunque diga «Falta un sensor de luz en la sala» (el grupo se completa en §3, con el sensor). Mientras estén en esa sección, **nunca Luz (`luz`)**: es alimentación y sólo se corta por mantenimiento. Sin BH1750 o sin DIM, cada una va con Función «Luz» en su CH (§3) |
+  | Lámparas (CH1-CH4) | Vienen en la sección **Lámparas** del bloque **Luz**: dejalas ahí (el grupo se completa en §3). Mientras estén en esa sección, **nunca Luz (`luz`)**: es alimentación y la maneja el master (§3) |
   | Salida 5 y Salida 6 (CH5, CH6) | **La Función de lo que vas a cablear en cada una** |
   | Salida 7 (CH7) | **Sin Función por ahora:** dejala en «Elegí…»; la **Válvula de CO₂** se elige en §3, después del sensor de CO₂ |
   | Salida 8 (CH8) | **La Función de lo que vas a cablear ahí**: va en NC, así que sólo sirve para lo que tiene que seguir andando con el relé suelto |
@@ -110,7 +110,7 @@ Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
   además **no tiene arranque en caliente**: los 12 relés se sueltan unos segundos. En la web del nodo (`http://<IP>/`), prendé
   "Lámparas" (antes del alta no prende: el master le da permiso sólo a un equipo dado de alta). Con CH1-CH4 cerrados, tester con pitido en COM–NA de CH1, tocá **Reiniciar** en la misma web.
   Bien: el pitido **se corta** y no vuelve: "Lámparas" queda apagada. Hasta §3 las lámparas se prenden desde la web del
-  nodo; con el sensor de luz y sus reglas (§3), las pide el master.
+  nodo; después, las pide el master.
 - [ ] **1.6 Escalonado desde la web del nodo, ya con el alta.** Abrí `http://<IP>/`. Prendé "Lámparas": CH1 a CH4 cierran de a una
   ("Espera entre lámparas": 60 s de fábrica). Apagala: abren juntos. "Escalonar lámparas" viene tildado: dejalo así.
 - [ ] **1.7 Cablear.** Con la placa sin energía y las térmicas bajas: lámparas a CH1-CH4 (NA), el DIM al 2N2222 (colector al `DIM+`,
@@ -123,7 +123,7 @@ Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
 - [ ] **1.7b Dim.** En la web del nodo, prendé "Lámparas": se conectan de a una **sin prender** si "Luces dim" está apagada
   (el 2N2222 deja el DIM en corto). En Estado → Salidas del master, en la luz con **Nivel** (la de "Luces dim"), tocá **ON**
   (30 min de fábrica): en 5 s prenden. Bajá el **Nivel**: bajan. **OFF**: se apagan del todo, sin ninguna tenue. Tocá
-  **AUTO** y apagá "Lámparas" en la web del nodo. Sin DIM, salteá este paso: en §3 cada lámpara va con Función «Luz».
+  **AUTO** y apagá "Lámparas" en la web del nodo. Sin DIM, salteá este paso.
   Lo que mide el autor (tensiones, los 16 drivers, la rampa y los lux) está en
   DESARROLLO › Banco del autor.
 
@@ -223,15 +223,19 @@ Las Funciones de la tabla son una propuesta, siempre revisable.
   un mismo lugar tienen que tener el mismo prefijo.
 - **Clima virtual:** en Más → Equipos, en "Sensores virtuales", "Agregar sensor virtual", con **Promedio** de los puntos que quieras.
 - "Escalonar lámparas" y "Espera entre lámparas" están en Más → Equipos, tarjeta de la potencia, **Configurar salidas**, bloque **Luz**, sección **Lámparas**.
-- [ ] **Lámparas, con el sensor de luz y el DIM.** Con el Clima del BH1750 registrado (su señal `…/lux`) y el DIM cableado (1.7b):
-  1. En la tarjeta de la potencia, **Configurar salidas**, bloque **Luz**: la sección **Lámparas** ya no dice «Falta un
-     sensor de luz en la sala» (para sumar un CH, **Agregar lámpara**). Tocá **Revisar y guardar** y después **Guardar salidas**.
+- [ ] **Lámparas.** Con el DIM cableado (1.7b), si lo tenés:
+  1. En la tarjeta de la potencia, **Configurar salidas**, bloque **Luz**: la sección **Lámparas** trae sus CH (para
+     sumar uno, **Agregar lámpara**). Tocá **Revisar y guardar** y después **Guardar salidas**.
      Bien: la sección dice «Lámparas · N salidas» y los lista.
-  2. En Control › Reglas, activá **Lámparas antes del día**, que viene pausada: prende las lámparas 5 min antes de la
-     luz y es la que las vuelve a prender al otro día después de un corte de la fuga (paso 3). «Alimentación», en Más →
-     Cultivo → Luces, queda vacía: no las vuelve a prender después de un corte y no se guarda con esta regla activa.
+  2. **Sin BH1750 o sin DIM:** en Más → Cultivo → Luces, en «Alimentación», elegí **Lámparas** y guardá. Las reglas de
+     los pasos 3 y 4 quedan pausadas.
+     Bien: a la hora de la luz prenden de a una, y de noche el master las corta con el relé al terminar la rampa.
+  3. **Con el Clima del BH1750 registrado (su señal `…/lux`) y el DIM:** en Control › Reglas, activá **Lámparas antes
+     del día**, que viene pausada: prende las lámparas 5 min antes de la luz y es la que las vuelve a prender al otro
+     día después de un corte de la fuga (paso 4). «Alimentación» queda vacía: no las vuelve a prender después de un
+     corte y no se guarda con esta regla activa.
      Bien: queda activa; 5 min antes de la luz las lámparas prenden y de noche siguen prendidas (la oscuridad la hace el dim).
-  3. **Fuga de luz** (si el dim falla de noche, las lámparas van al 100 %): en Control › Reglas viene
+  4. **Fuga de luz** (si el dim falla de noche, las lámparas van al 100 %): en Control › Reglas viene
      **pausada**, armada para `clima1/bh1750_23/lux` (la luz del primer Clima), `cp-potencia/luces_dim` y
      `cp-potencia/lamparas`: activala. Si tu BH1750 es `_5c` o está en otro Clima, no aparece: tocá **Agregar regla**
      y armala con tu sensor: cuando el sensor de luz está por encima de 1000 lx, con la casilla "sostenido = rampa de
@@ -239,9 +243,8 @@ Las Funciones de la tabla son una propuesta, siempre revisable.
      "Fuga de luz: corté las lámparas".
      Bien: queda activa en Control › Reglas. Si venís de una versión anterior y no está, agregala con estos valores. Sin master no corre.
 
-  Sin BH1750 el grupo no se arma, y sin DIM nadie apagaría las lámparas de noche: en los dos casos, quitá cada lámpara
-  de la lista y elegí la Función «Luz» en su CH; el horario la prende y la apaga con el relé. Los CH del grupo son alimentación: el master no los apaga si quedan prendidos sin
-  dueño. Las salidas con Función sí se apagan si quedan prendidas sin dueño; las de «Sólo manual y reglas», no (en la
+  Los CH del grupo son alimentación: el master no los apaga por quedar prendidos sin dueño, sólo con el horario
+  (paso 2). Las salidas con Función sí se apagan si quedan prendidas sin dueño; las de «Sólo manual y reglas», no (en la
   API es `"apagar_sin_dueno"` en el link).
 - [ ] **Válvula de CO₂, después del sensor.** Con el Clima de CO₂ dado de alta y su lectura en Estado:
   1. En la tarjeta de la potencia, **Configurar salidas**: en el CH donde está cableada (CH7 de fábrica) elegí la Función «Válvula de CO₂». Sin sensor, la opción sale deshabilitada y lleva al Clima.

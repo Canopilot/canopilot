@@ -1,5 +1,5 @@
-  // La web no calcula si falta el sensor de CO₂ (válvula) o el de luz (Alimentación): muestra el motivo que
-  // publica el master por entidad y rol (role_reasons, junto a admitted_roles).
+  // La web no calcula si falta el sensor de CO₂ (válvula): muestra el motivo que publica el master por entidad y rol
+  // (role_reasons, junto a admitted_roles). La Alimentación no tiene motivo: ningún sensor es requisito.
   const r281Pot = (role_reasons) => ({id: "pot281", name: "pot281", label: "", host: "192.0.2.81", port: 80, driver: "esphome", status: "confirmed",
     kind: "potencia", user: "", auth: false, cp_node: false, silent: false, last_seen_age_s: 1, units: {}, links: [],
     seen: ["switch/Salida 11", "switch/Lámparas", "light/Luces dim"],
@@ -19,10 +19,10 @@
   };
 
   await test("motivo por rol: la web sigue al master aunque vea sensores", async () => {
-    const {card, co2, alim} = await r281Abrir(r281Pot({"switch/Salida 11": {co2_valvula: "co2_sensor"}, "switch/Lámparas": {"": "light_sensor"}}), r281Sensores);
+    const {card, co2, alim} = await r281Abrir(r281Pot({"switch/Salida 11": {co2_valvula: "co2_sensor"}}), r281Sensores);
     try {
       assert(co2 && co2.disabled, "la válvula se puede elegir aunque el master dice que falta el sensor de CO₂");
-      assert(alim && alim.disabled, "Alimentación se puede elegir aunque el master dice que falta el sensor de luz");
+      assert(alim && !alim.disabled, "Alimentación quedó deshabilitada");
       assert(/Falta un sensor de CO₂ en la sala/.test(card.textContent), "falta el motivo del CO₂");
     } finally { card.remove(); }
   });

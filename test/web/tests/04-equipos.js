@@ -3359,41 +3359,22 @@
     return {card, editor};
   };
 
-  await test("alta salidas: alimentacion exige sensor lux confirmado y conserva la previa", async () => {
+  await test("alta salidas: la alimentación no exige sensor de luz y conserva la previa", async () => {
     const tarjetas = [];
-    const falta = "Falta un sensor de luz en la sala";
-    const casos = [
-      [[], false, false],
-      [[v10Lux({status: "new"})], false, false],
-      [[v10Lux({room: "otro"})], false, false],
-      [[v10Lux({room: ""})], false, false],
-      [[v10Lux({links: [{entity: "switch/Luz", key: "sala10/lux"}]})], false, false],
-      [[v10Lux({links: [{entity: "binary_sensor/Luz", key: "sala10/lux"}]})], false, false],
-      [[v10Lux({links: [{entity: "sensor/BH1750", key: "sala10/temp"}]})], false, false],
-      [[v10Lux()], true, false],
-      [[v10Lux({links: [{entity: "sensor/Luz", key: "sala10/lux", role: ""}]})], true, false],
-      [[v10Lux({driver: "zigbee2mqtt", links: [{entity: "illuminance", key: "sala10/lux"}],
-        exposes: [{property: "illuminance", type: "numeric", output: false}]})], true, false],
-      [[v10Lux({driver: "zigbee2mqtt", links: [{entity: "state", key: "sala10/lux"}],
-        exposes: [{property: "state", type: "binary", output: false}]})], false, false],
-      [[v10Lux({driver: "zigbee2mqtt", links: [{entity: "brightness", key: "sala10/lux"}],
-        exposes: [{property: "brightness", type: "numeric", output: true}]})], false, false],
-      [[], true, true]
-    ];
+    // Qué sensor de luz cuenta (para no cortar de noche) lo decide el master: test_admitted_roles.cpp.
+    const casos = [false, true];
     try {
-      for (const [devices, habilitada, previa] of casos) {
-        // Qué sensor cuenta lo decide el master (test_admitted_roles.cpp); la web sigue a role_reasons.
+      for (const previa of casos) {
         const d = v10Potencia({seen: ["switch/Lámparas", "light/Luces dim"],
-          links: previa ? [{entity: "switch/Lámparas", key: "potencia1/lamparas", role: "", apagar_sin_dueno: false}] : [],
-          ...(habilitada ? {} : {role_reasons: {"switch/Lámparas": {"": "light_sensor"}}})});
-        const card = deviceCard(d, {id: "Sala", prime_s: []}, () => {}, v10Contexto(...devices));
+          links: previa ? [{entity: "switch/Lámparas", key: "potencia1/lamparas", role: "", apagar_sin_dueno: false}] : []});
+        const card = deviceCard(d, {id: "Sala", prime_s: []}, () => {}, v10Contexto());
         document.body.append(card); tarjetas.push(card);
         await clic($('[data-configurar-salidas]', card));
         const sel = v10Sel(card, "switch/Lámparas");
         const op = [...sel.options].find((o) => o.value === "@alimentacion");
         const nota = $('[data-editor-fila="switch/Lámparas"]', card).textContent;
-        assert(op && op.disabled === !habilitada, "opcion incorrecta: " + JSON.stringify([devices, previa]));
-        assert(nota.includes(falta) === !habilitada, "motivo incorrecto: " + nota);
+        assert(op && !op.disabled, "Alimentación deshabilitada: " + JSON.stringify({previa}));
+        assert(!nota.includes("Falta un sensor de luz"), "pide un sensor de luz: " + nota);
         if (previa) assert(sel.value === "@alimentacion", "no conserva la alimentacion previa");
         // El bloque Luz de la Potencia se prueba en 167-equipos-potencia.js.
       }

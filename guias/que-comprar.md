@@ -102,9 +102,8 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 - **Para qué:** que el master sepa si las luces están prendidas, y que el CO₂ y las luces sigan lo medido.
 - **Qué buscar:** un módulo BH1750 por I²C. ADDR a GND es 0x23; a 3V3, 0x5C. Publica lux, no PPFD
   ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#i²c--todos-los-sensores-a-3v3)). Va arriba del cooler, viendo la luz.
-- **Se reemplaza con:** nada: sin él, el master sigue el horario de la fase. Pero sin él no se arma el grupo
-  **Lámparas** de la Potencia (el alta dice «Falta un sensor de luz en la sala»): cada lámpara va en su salida, con
-  Función «Luz».
+- **Se reemplaza con:** nada: sin él, el master sigue el horario de la fase y de noche corta las **Lámparas** de la
+  Potencia con el relé.
 
 ## Sensor de CO₂
 

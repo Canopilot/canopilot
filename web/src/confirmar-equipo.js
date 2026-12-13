@@ -156,11 +156,9 @@ function sensoresDelCuarto(ficha) {
 // sus CH, agregar, escalonado y espera. La fila «Lámparas» no se ve: su enlace sale de los CH (con alguna lámpara, enciende el
 // grupo; sin ninguna, «Nada conectado»). Un CH aparece una vez: en Lámparas o en Salidas.
 function bloqueDeLuz(ficha) {
-  const {d, ed, nombresValidos, motivoRol} = ficha;
-  const explica = h("p", {class: "mute", "data-luz-explica": ""}, L("Canopilot da corriente automáticamente a las salidas de la lista «Lámparas». El horario regula el brillo; de noche lo baja a cero y esas salidas siguen con corriente. Las demás salidas se manejan según su función, a mano o por reglas.",
-    "Canopilot automatically powers the outputs in the “Lamps” list. The schedule sets the brightness; at night it dims to zero while those outputs stay powered. Other outputs follow their assigned function, manual controls or rules."));
-  const motivo = h("p", {class: "mute", "data-motivo-luz": "", hidden: true}, L("Falta un sensor de luz en la sala. Sin él, quitá cada lámpara de la lista y elegí la Función «Luz» en su CH.",
-    "There is no light sensor in the room. Without one, remove each lamp from the list and choose the Function “Light” on its CH."));
+  const {d, ed, nombresValidos} = ficha;
+  const explica = h("p", {class: "mute", "data-luz-explica": ""}, L("Canopilot prende con el horario las salidas de la lista «Lámparas», y el dim regula el brillo. De noche las corta, salvo que haya dim y un sensor de luz en la sala: ahí sólo baja el brillo a cero. Las demás salidas se manejan según su función, a mano o por reglas.",
+    "Canopilot turns on the outputs in the “Lamps” list on schedule, and the dimmer sets the brightness. At night it cuts them, unless there is a dimmer and a light sensor in the room: then it only dims to zero. Other outputs follow their assigned function, manual controls or rules."));
   const filasLuz = h("div", {});
   const lamparasBox = h("div", {"data-lamparas-filas": ""});
   const resumen = h("span", {"data-lamparas": ""});
@@ -195,9 +193,7 @@ function bloqueDeLuz(ficha) {
   for (const x of [escalonar, espera].filter(Boolean)) x.addEventListener(x === escalonar ? "change" : "input", () => { verEspera(); ficha.actualizarRevisar(); });
   // Las piezas se montan sólo con el bloque Luz: una ayuda escondida no queda en la tarjeta.
   const cajaLuz = h("div", {class: "sub", "data-bloque-luz": "", hidden: true});
-  const piezasLuz = [h("h3", {}, L("Luz", "Light")), explica, filasLuz, motivo, seccion];
-  // Sin sensor de luz en la sala (y sin que ya alimentara antes, lo decide el master) el grupo no se enciende: ningún CH nuevo pasa a lámpara.
-  const puedeLampara = () => motivoRol("switch/Lámparas", "") !== "light_sensor";
+  const piezasLuz = [h("h3", {}, L("Luz", "Light")), explica, filasLuz, seccion];
   // Agregar: un CH de Salidas pasa a Lámparas si su contacto leído (o el del borrador) es NA.
   agregar.addEventListener("change", () => {
     const f = ed.filas.find((x) => x.e === agregar.value);
@@ -229,12 +225,6 @@ function bloqueDeLuz(ficha) {
     if (!ed.luz) return;
     const lamparas = ed.filas.filter((f) => f.sel.value === OPCION_LAMPARA);
     resumen.textContent = L("Lámparas · ", "Lamps · ") + lamparas.length + (lamparas.length === 1 ? L(" salida", " output") : L(" salidas", " outputs"));
-    const puede = puedeLampara();
-    motivo.hidden = puede;
-    for (const f of ed.filas) {
-      const op = f.sel.querySelector(`option[value="${OPCION_LAMPARA}"]`);
-      if (op) op.disabled = !puede && f.sel.value !== OPCION_LAMPARA;
-    }
     // Un CH que cambió de caja reordena las dos por número de borne.
     let movida = false;
     for (const f of ed.filas) movida = ubicarFila(f) || movida;
@@ -242,9 +232,9 @@ function bloqueDeLuz(ficha) {
     const libres = ed.filas.filter((f) => f.entLampara && !f.destino && f.sel.value !== OPCION_LAMPARA);
     agregar.replaceChildren(h("option", {value: ""}, L("Agregar lámpara", "Add lamp")),
       ...libres.map((f) => h("option", {value: f.e}, "CH" + canalDe(f.e) + (f.label.value.trim() ? " · " + f.label.value.trim() : ""))));
-    agregar.disabled = !puede || !libres.length;
+    agregar.disabled = !libres.length;
     const grupo = ed.filas.find((f) => f.e === "switch/Lámparas");
-    if (grupo && (!lamparas.length || puede)) grupo.sel.value = lamparas.length ? OPCION_ALIMENTACION : OPCION_NO_USO;
+    if (grupo) grupo.sel.value = lamparas.length ? OPCION_ALIMENTACION : OPCION_NO_USO;
   };
   // Escalonado y espera que cambió el borrador, con el texto de la revisión.
   const ajustesDeLuz = () => {
@@ -281,15 +271,11 @@ function notasDeSalidas(ficha) {
     const sinLectura = f.sel.value === "co2_valvula" && !proteccion && !sensor && lecturaCo2() === null
       ? L("Sin lectura de CO₂: se guarda, pero no abre hasta que llegue", "No CO₂ reading: it is saved, but won't open until one arrives") : null;
     if (co2) co2.disabled = !!(proteccion || sensor);
-    const alimentacion = f.sel.querySelector(`option[value="${OPCION_ALIMENTACION}"]`);
-    const motivoLuz = alimentacion && motivoRol(f.e, "") === "light_sensor"
-      ? L("Falta un sensor de luz en la sala", "There is no light sensor in the room") : null;
-    if (alimentacion) alimentacion.disabled = !!motivoLuz;
     const extra = f.tipo === "lamparas" && f.sel.value === OPCION_NO_USO
       ? L("Si esta salida alimenta las lámparas, apagarla corta su alimentación aunque Luces dim siga configurada", "If this output feeds the lamps, turning it off cuts their power even if Luces dim is still set") : null;
     const valvulaSinDatos = f.e === "switch/Valvula CO2" && !puertoValvula(d) && d.inventory && !(d.inventory.known && !d.inventory.collecting)
       ? L("Esperando datos de la válvula", "Waiting for valve information") : null;
-    const lineas = [...f.fijas, proteccion, sensor, sinLectura, motivoLuz, extra, valvulaSinDatos].filter(Boolean).map((t) => t instanceof Node ? t : h("p", {class: "mute"}, t));
+    const lineas = [...f.fijas, proteccion, sensor, sinLectura, extra, valvulaSinDatos].filter(Boolean).map((t) => t instanceof Node ? t : h("p", {class: "mute"}, t));
     // En Salidas no se elige Lámpara: se suma desde la sección Lámparas.
     const opLampara = f.sel.querySelector(`option[value="${OPCION_LAMPARA}"]`);
     if (opLampara) opLampara.hidden = true;
@@ -401,10 +387,8 @@ function opcionesDeFila(ficha, e, tipo) {
   const delMaster = !!d.admitted_roles && typeof d.admitted_roles === "object" && !Array.isArray(d.admitted_roles) && ed.familia !== "aire";
   const roles = delMaster ? rolesAdmitidos(d, e, ed.familia) : rolesSalida(ed.familia, tipo);
   const opciones = {"": L("Elegí…", "Choose…")};
-  // Con el grupo Lámparas, un CH nuevo no ofrece Luz. Sin sensor de luz el grupo no se arma (de noche nadie vería que el
-  // dim las apague): cada lámpara va en su CH con Función Luz, que el horario prende y apaga con el relé.
-  const sinSensorLuz = d.role_reasons?.["switch/Lámparas"]?.[""] === "light_sensor";
-  const sinLuz = e.startsWith("climate/") || (ed.luz && canalDe(e) && enlaceBase(e)?.role !== "luz" && !sinSensorLuz);
+  // Con el grupo Lámparas, un CH nuevo no ofrece Luz: la lámpara se suma a la lista.
+  const sinLuz = e.startsWith("climate/") || (ed.luz && canalDe(e) && enlaceBase(e)?.role !== "luz");
   for (const r of roles) if (r !== "luz" || !sinLuz) opciones[r] = nombreRol(r);
   if (ed.luz && canalDe(e) && ajusteDeEquipo(d, `switch/Salida ${canalDe(e)} en Lámparas`)) opciones[OPCION_LAMPARA] = ESPECIALES_TXT[OPCION_LAMPARA];
   for (const x of especialesFila(tipo)) opciones[x] = ESPECIALES_TXT[x];

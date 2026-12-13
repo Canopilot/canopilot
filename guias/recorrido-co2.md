@@ -63,17 +63,17 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de CO₂ armado, 
 - La garrafa, el regulador y el tope por hora: [15 · Garrafa, regulador y caudal](../aprender/15-garrafa-regulador-caudal.md).
 - El gas, en este orden: garrafa › regulador › válvula › manguera hasta la sala. Cómo se une la válvula de rosca NPT a la
   manguera: [15 › Teoría mínima](../aprender/15-garrafa-regulador-caudal.md#teoría-mínima).
-- Grabá el Clima y la Potencia ([Instalar §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)).
+- Grabá el Clima ([Instalar §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)) y la Potencia desde su tarjeta en el sitio.
 
 ## 5. Configurarlo en el master
 
 1. **Primero el sensor.** En Más → Equipos, el Clima aparece como **Nuevo**, con su CO₂ como una señal más, por
    ejemplo `clima1/scd4x_62/co2`. Tocá **Registrar las 3 marcadas** (temperatura, humedad y CO₂). Sin un sensor de
    CO₂ en la sala, el master no deja asignar la válvula.
-2. En la tarjeta de la Potencia, tocá **Configurar salidas**: en la salida de la válvula (CH7 de fábrica) elegí en
-   **Función** «Válvula de CO₂», tocá **Revisar y guardar** y después **Guardar salidas** (si la Potencia estaba en
+2. En la tarjeta de la Potencia, tocá **Configurar salidas**: en la salida de la válvula (CH7 de fábrica; CH6 en la Relay-6CH) elegí en
+   **Función** «Válvula de CO₂», tocá **Revisar y guardar**; abajo aparece «Confirmo que en … está conectada la válvula de CO₂»: tildala, porque sin esa tilde **Guardar salidas** queda deshabilitado. Después tocá **Guardar salidas** (si la Potencia estaba en
    **Nuevo**, con eso queda dada de alta). Si la cableaste en otra salida libre, elegila ahí: el nodo pasa la válvula a
-   ese CH y CH7 queda libre.
+   ese CH y la salida de fábrica queda libre.
 3. En Control → Ambiente, **Agregar ambiente**: **Mira** CO₂, el **Objetivo** (el CO₂ usa sólo el de día), la **Banda
    total**, la **Fuente de medición** (el punto del sensor) y una salida con **Función** «Válvula de CO₂». En
    **Avanzado**: Pulso mínimo s, Pulso máximo s y Espera de mezcla s

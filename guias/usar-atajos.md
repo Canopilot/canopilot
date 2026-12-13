@@ -28,7 +28,7 @@ Los dos atajos de fábrica:
 | **Fumigar** | 30 min | CO₂, extractor, ventilador y luz |
 
 Puede haber hasta 4 atajos, de 1 a 1440 minutos cada uno. Un atajo no suma equipos: actúa sobre las salidas que ya
-tenés.
+tenés. Los de fábrica aparecen en Estado cuando la sala tiene todas las salidas que usan; si los editás, se ven siempre.
 
 ## 3. Probalo antes de comprar
 

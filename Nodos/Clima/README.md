@@ -26,7 +26,7 @@ publica y se da de alta solo en el master.
 
 - **Web del nodo:** [web.html](web.html), pinout interactivo, cableado, grabado y banco. Se abre sola, sin internet.
 - Receta: [`clima.yaml`](clima.yaml) (esta carpeta), la misma para los tres. No copiarla por nodo.
-- Compilar: copiar [`secrets.example.yaml`](secrets.example.yaml) como `secrets.yaml`, completarlo y correr `esphome run clima.yaml` (ESPHome 2026.8.2). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
+- Compilar: las claves van en `recipes/secrets.yaml`: copiar `recipes/secrets.example.yaml` y completar WiFi, clave OTA y la IP del master. `Nodos/Clima/secrets.yaml` es un enlace que genera `tools/sincronizar_nodos.py`; no copiarlo a mano. Después, correr `esphome run clima.yaml` (ESPHome 2026.8.2). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
 - Cableado pin por pin, tubo, consumo y cable: [PINOUT.md](PINOUT.md). Esquema:
   [diagramas/esquema.png](diagramas/esquema.png).
 - Pruebas en PC y primer chequeo en banco: [PRUEBAS.md](PRUEBAS.md).

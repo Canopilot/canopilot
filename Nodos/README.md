@@ -4,16 +4,16 @@
 
 Firmware y conexiones reproducibles por tipo de nodo. Todos los nodos de un mismo tipo usan el mismo firmware; los
 sensores instalados no crean variantes. Cada carpeta tiene `README.md` (qué hace, fallas, cómo grabar, pendientes),
-`PINOUT.md` (pin por pin) y, salvo la cámara, `diagramas/esquema.png` (esquema eléctrico).
+`PINOUT.md` (pin por pin; la cámara no tiene) y `diagramas/` con el esquema eléctrico (`esquema.png`; la Potencia tiene `esquema-reles.png` y `esquema-dim-puerta.png`; el Aire y la cámara no tienen `diagramas/`).
 
 La placa sí cambia la receta: la DevKit de 38 o de 30 pines usa `<nodo>.yaml`, y el ESP32-C3 SuperMini,
-`<nodo>-c3.yaml` (Clima y Riego; Potencia no entra). Pin por pin, en «Otras placas» de cada PINOUT.
+`<nodo>-c3.yaml` (Aire, Clima y Riego; Potencia no entra). Pin por pin, en «Otras placas» de cada PINOUT.
 
 - **[Clima](Clima/README.md)**: temperatura, humedad, presión y luz según los sensores presentes (SHT3x/4x,
   AHT10/20, BME280, BH1750, DHT11/22…; CO₂ y buzzer). I²C en GPIO21/22, tres puertos DHT en GPIO4/16/17, yo lo armé
   dentro de un tubo de PVC aspirado.
-- **[Potencia](Potencia/README.md):** 12 relés (8 + 4) para lámparas, extracción, deshumidificador, válvula de CO₂,
-  ventilación, calefacción, humidificación y dos libres; dim de luces por PWM y puerta.
+- **[Potencia](Potencia/README.md):** 12 relés en el devkit (8 en la Waveshare 8DI-8RO, 6 en la Relay-6CH); cada salida, con la Función que elijas en el master;
+  dim de luces por PWM y puerta.
 - **[Riego](Riego/README.md):** bomba y zonas (4 u 8 relés) y flotantes del tanque de solución.
 - **[Aire](Aire/README.md)** *(beta)*: manda la consigna por IR (LED 940 nm) al aire acondicionado. Todavía sin `web.html` ni `diagramas/`.
 - **[Cámara](Camara/README.md):** ESP32-CAM, una foto JPEG por pedido. No lleva `cp_node`: el master le pide las fotos. Sólo con el master de PC.

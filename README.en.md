@@ -50,7 +50,7 @@ The logic (`components/cp_core`) is plain C++17, with no ESPHome dependencies: t
 | [Aire](Nodos/Aire/README.en.md) | Sends the setpoint to the air conditioner by IR (940 nm LED); no IR receiver |
 | [Camera](Nodos/Camara/README.en.md) | ESP32-CAM: photos on request or on a schedule, no video; PC master only |
 
-Each node comes with the recipe ready to flash, the pin-by-pin pinout, the electrical schematic and a bench web page (`web.html`) that opens without internet.
+Each node comes with the recipe ready to flash, the pin-by-pin pinout, the electrical schematic and a bench web page (`web.html`) that opens without internet. Exceptions: the Aire has no schematic or `web.html` yet; the camera has no pinout or schematic.
 
 ## Project status
 

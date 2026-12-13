@@ -19,7 +19,7 @@ ninguna placa ni se probó con una cámara real.
 
 - **Web del nodo:** [web.html](web.html), pinout interactivo, cableado, grabado y banco. Se abre sola, sin internet.
 - Receta: [`camara.yaml`](camara.yaml) (esta carpeta).
-- Compilar: copiar [`secrets.example.yaml`](secrets.example.yaml) como `secrets.yaml`, completarlo y correr `esphome run camara.yaml` (ESPHome 2026.8.2).
+- Compilar: las claves van en `recipes/secrets.yaml`: copiar `recipes/secrets.example.yaml` y completar WiFi, clave OTA y la IP del master. `Nodos/Camara/secrets.yaml` es un enlace que genera `tools/sincronizar_nodos.py`; no copiarlo a mano. Después, correr `esphome run camara.yaml` (ESPHome 2026.8.2).
 
 ## Placa
 
@@ -76,7 +76,7 @@ Pines internos de la AI-Thinker (en `modelos/ai-thinker.yaml`): reloj GPIO0, SCC
 
 ## Qué pasa ante fallas
 
-- **Sin WiFi:** levanta su propio AP de rescate con la clave de `fallback_password`.
+- **Sin WiFi:** levanta su propio AP de rescate con la clave de `fallback_password`, pero no tiene página para cargar la WiFi: para cambiarla, regrabarla por USB con la clave buena.
 - **Nodo caído:** no hay foto; nada más del sistema depende de él.
 
 ## Grabar

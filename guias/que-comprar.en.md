@@ -125,7 +125,7 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
 
 - **What for:** it sounds on reaching 5000 ppm and goes quiet below 4000 ppm
   ([Climate sensor](armar-el-clima.en.md)).
-- **What to look for:** an **active** 3-pin module (VCC, GND, I/O) with its own transistor: the GPIO goes straight to
+- **What to look for:** an **active** 3-pin module (VCC, GND, I/O), high-trigger (sounds with the I/O high), with its own transistor: the GPIO goes straight to
   its I/O ([Climate sensor](armar-el-clima.en.md)). It must be heard with the fans running.
 - **Replaced by:** one without its own transistor, with a separate transistor: the GPIO does not drive it directly.
 

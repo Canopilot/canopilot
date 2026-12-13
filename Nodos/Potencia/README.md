@@ -22,7 +22,7 @@ master (extracción, deshumidificador, ventilación, la válvula de CO₂, calef
 
 - **Web del nodo:** [web.html](web.html), pinout interactivo, cableado, grabado y banco. Se abre sola, sin internet.
 - Receta: [`potencia.yaml`](potencia.yaml) (esta carpeta). Sus `!include` apuntan a `comun/packages/`.
-- Compilar: copiar [`secrets.example.yaml`](secrets.example.yaml) como `secrets.yaml`, completarlo y correr `esphome run potencia.yaml` (ESPHome 2026.8.2). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
+- Compilar: las claves van en `recipes/secrets.yaml` (copiá `recipes/secrets.example.yaml` y completalo; el `secrets.yaml` de esta carpeta es un enlace que genera `tools/sincronizar_nodos.py`) y se corre `esphome run potencia.yaml` (ESPHome 2026.8.2). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
 - Cableado pin por pin: [PINOUT.md](PINOUT.md). Esquemas: [relés](diagramas/esquema-reles.png) y
   [dim y puerta](diagramas/esquema-dim-puerta.png).
 - Banco y puesta en marcha paso a paso: [`comun/docs/PUESTA-EN-MARCHA.md`](comun/docs/PUESTA-EN-MARCHA.md) §1; con una placa Waveshare, el banco es el de [Armar el tablero §5](../../guias/armar-el-tablero.md#5-con-una-placa-waveshare).
@@ -35,10 +35,10 @@ Todos los relés tienen **Salida N**: CH1–CH12 en WROOM, CH1–CH8 en la 8DI-8
 
 **Un solo mando por canal.** Los canales del grupo vienen reservados a **Lámparas**: su **Salida N** informa OFF y rechaza órdenes individuales y del respaldo. Para otra función, primero desmarcá **Salida N en Lámparas** en la web del nodo; fuerza OFF y guarda la cesión. El grupo deja de tocar ese canal tanto al prender como al apagar. Volver a marcarlo también fuerza OFF: prendé **Lámparas** para incorporarlo a la secuencia. CO₂ tiene prioridad: elegir un canal del grupo lo retira y guarda fuera de éste; mover luego CO₂ no lo reincorpora automáticamente.
 
-**Lámparas** nunca restaura un ON: cada arranque (un reinicio o un OTA) las apaga a propósito (`lamparas.turn_off()`) y prenden, escalonadas, cuando el master las pide. `lamparas_guardada` guarda la última intención, pero nunca habilita un ON tras reiniciar. OFF cancela la escalera y apaga todos sus canales; ON repetido no reinicia una secuencia en curso. En S3, una escritura I²C fallida se reintenta y frena la siguiente etapa hasta confirmar el encendido; OFF también se reintenta.
+**Lámparas** nunca restaura un ON: cada arranque (un reinicio o un OTA) las apaga a propósito (`lamparas.turn_off()`) y prenden, escalonadas, cuando se las pide: el master, con el sensor de luz y sus reglas (PUESTA §3), o la web del nodo, con el nodo dado de alta. `lamparas_guardada` guarda la última intención, pero nunca habilita un ON tras reiniciar. OFF cancela la escalera y apaga todos sus canales; ON repetido no reinicia una secuencia en curso. En S3, una escritura I²C fallida se reintenta y frena la siguiente etapa hasta confirmar el encendido; OFF también se reintenta.
 
 - **Salida N NC** es un switch de configuración persistente por canal. CH8 viene NC; las demás NA. Debe coincidir con el borne COM–NC o COM–NA cableado. En el master se elige en Equipos › Configurar CHN › Contacto. No reemplaza `reles_invertidos`, que describe el disparo eléctrico del módulo.
-- Al iniciar el firmware restaura el contacto y precarga OFF antes de habilitar el pin. No restaura pedidos individuales ON ni el de **Lámparas**: éstas arrancan apagadas y vuelven, escalonadas, cuando el master las pide. Cambiar NC fuerza primero OFF, sin esperar el mínimo prendido; después cambia la polaridad y la guarda.
+- Al iniciar el firmware restaura el contacto y precarga OFF antes de habilitar el pin. No restaura pedidos individuales ON ni el de **Lámparas**: éstas arrancan apagadas y vuelven, escalonadas, cuando se las pide. Cambiar NC fuerza primero OFF, sin esperar el mínimo prendido; después cambia la polaridad y la guarda.
 - En NC, OFF energiza la bobina; en NA, OFF la suelta. Sin alimentación del relé, una carga NC queda conectada. Durante el reset del ESP32 el firmware no controla el contacto: ese intervalo se mide en banco.
 - Los mínimos prendido/apagado, tope de marcha y descanso son ajustes persistentes del perfil, sin protección fija por canal. Los perfiles de fábrica son salidas libres; elegí la Función antes de usarlas.
 
@@ -77,7 +77,7 @@ y NC, otros sólo dos patas. Con el tester en continuidad:
 
 Eso es COM–NO. Si tu switch sólo tiene dos patas y pita con el émbolo suelto, es NC (en el microondas lo usan como
 "monitor"). Mejor uno NO: los microondas traen los dos tipos. Si te quedó uno NC, o un reed al revés, tildá
-**Invertir puerta** (Avanzado del nodo, sin recompilar). Invertida, un cable cortado o un faston suelto se lee
+**Invertir puerta** (en la web del nodo o, en el master, Editar equipo › Señales › Puerta, «Invertir lectura»; sin recompilar). Invertida, un cable cortado o un faston suelto se lee
 «cerrada»: la falla deja de verse.
 
 **Cómo se lee.**
@@ -114,7 +114,7 @@ de la receta ya se come los rebotes del contacto.
 
 **La puerta sola no hace nada.** Lo que hace lo elegís vos, y todo viene apagado de fábrica:
 
-- **Puerta corta CO2** (Avanzado del nodo): abrirla cierra la válvula de CO₂ y no la deja abrir hasta que se cierre.
+- **Puerta corta CO2** (en la web del nodo o, en el master, Editar equipo › Señales › Puerta, «Cortar el CO₂ con la puerta abierta»): abrirla cierra la válvula de CO₂ y no la deja abrir hasta que se cierre.
   Lo hace el nodo, aunque el master esté caído. Sin la tilde, a quien entra lo cuida la alarma de CO₂ independiente, si la tenés.
 - **Aviso de puerta abierta** (Ajustes → Avisos, en el master): avisa si queda abierta N minutos; en 0 no avisa.
 - **Una regla** (Reglas, en la web del master): *«Cuando la puerta se abre → …»*. Por ejemplo, apagar el CO₂ por
@@ -122,10 +122,10 @@ de la receta ya se come los rebotes del contacto.
 
 ## Qué pasa ante fallas
 
-- **Reinicio u OTA:** al iniciar precarga OFF según los contactos guardados y deja **Lámparas** apagada hasta que el master la pide, y entonces vuelve escalonada; el OTA cierra primero la válvula. Sin alimentación del relé, las cargas NC quedan conectadas.
+- **Reinicio u OTA:** al iniciar precarga OFF según los contactos guardados y deja **Lámparas** apagada hasta que se la pide, y entonces vuelve escalonada; el OTA cierra primero la válvula. Sin alimentación del relé, las cargas NC quedan conectadas.
 - **Master caído:** CO₂ cierra al vencer su pulso; el respaldo maneja las salidas comunes, nunca el puerto reservado a la válvula.
 - **Transistor del dim o su cable abiertos de noche:** lámparas al 100 %. Lo corta la regla de fuga de luz del master
-  (PUESTA-EN-MARCHA 1.7c).
+  (PUESTA-EN-MARCHA §3).
 
 ## Grabar
 

@@ -65,9 +65,9 @@ rotulada y el diferencial probado.
 
 **Lo que no se cambia,** aunque le parezca raro. Son decisiones de diseño:
 
-- **CH8 en COM–NC.** La ventilación sigue andando con el relé suelto
+- **CH8 en COM–NC** (no existe en la Relay-6CH). La ventilación sigue andando con el relé suelto
   ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)).
-- **La salida de la válvula (CH7 de fábrica) con el contacto de la alarma de CO₂ en serie, si hay alarma.** Con la alarma
+- **La salida de la válvula (CH7 de fábrica; CH6 en la Relay-6CH) con el contacto de la alarma de CO₂ en serie, si hay alarma.** Con la alarma
   sin alimentar, la válvula no recibe tensión; sin alarma, esa salida alimenta la válvula directo. La alarma es recomendada porque es lo único que corta la
   válvula si falla el software o se pega el relé ([HARDWARE §4](../docs/HARDWARE.md#4-buzzer-y-alarma-independiente)).
 - **La baja tensión, lejos de 220 V.** El DIM y la puerta llegan a borneras al lado de 220 V: sin pelos

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Chequeo de los docs de la alarma de CO2 independiente. Es recomendada, no obligatoria: sin alarma, CH7 va directo a
-# la válvula; con alarma, su contacto va en serie con el relé de la válvula y es fail-safe, y su prueba va antes de
+# Chequeo de los docs de la alarma de CO2 independiente. Es recomendada, no obligatoria: sin alarma, la válvula va
+# directo a su salida (CH7 de fábrica); con alarma, su contacto va en serie con el relé de la válvula y es fail-safe, y su prueba va antes de
 # conectar la garrafa. Falla si un doc vivo la vuelve a llamar obligatoria. Uso: bash test/check-docs-alarma.sh
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -30,8 +30,8 @@ cerca() {
 
 check "HARDWARE: la alarma figura como recomendada" grep -q "Alarma de CO₂ independiente, recomendada" "$H"
 check "PUESTA: la alarma figura como recomendada" grep -q "Alarma de CO₂ independiente, recomendada" "$P"
-check "HARDWARE: sin alarma, CH7 va directo a la válvula" grep -q "Sin alarma, CH7 va directo a la válvula" "$H"
-check "PUESTA: sin alarma, CH7 va directo a la válvula" grep -q "Sin alarma, CH7 va directo a la válvula" "$P"
+check "HARDWARE: sin alarma, la válvula va directo a su salida" grep -q "Sin alarma, la válvula va directo a su salida" "$H"
+check "PUESTA: sin alarma, la válvula va directo a su salida" grep -q "Sin alarma, la válvula va directo a su salida" "$P"
 check "HARDWARE: con alarma, en serie con el relé de la válvula" cerca "$H" "Con alarma," "en serie con el relé de la válvula" 80
 check "PUESTA: con alarma, en serie con el relé de la válvula" cerca "$P" "Con alarma," "en serie con el relé de la válvula" 80
 check "HARDWARE: con alarma, fail-safe (contacto cierra sólo alimentada y sin disparo)" cerca "$H" "Con alarma," "alimentada y sin disparo" 250
@@ -43,9 +43,9 @@ check "PUESTA: prueba con alarma disparada, válvula no abre" grep -qi "alarma d
 check "PUESTA: prueba con alarma desenchufada, válvula no abre" grep -qi "alarma desenchufada" "$P"
 check "PUESTA: el control positivo (alarma ok, ON, la válvula abre)" grep -qi "alarma alimentada y sin disparo" "$P"
 check "HARDWARE en: recommended, straight without, in series with" bash -c "grep -q 'Independent CO₂ alarm, recommended' '$HE' &&
-  grep -q 'Without an alarm, CH7 goes straight to the valve' '$HE' && tr '\n' ' ' < '$HE' | grep -qE 'With an alarm,.{0,80}in series with the valve relay'"
+  grep -q 'Without an alarm, the valve goes straight to its output' '$HE' && tr '\n' ' ' < '$HE' | grep -qE 'With an alarm,.{0,80}in series with the valve relay'"
 check "PUESTA en: recommended, straight without, in series with, «if you have an alarm»" bash -c "grep -q 'Independent CO₂ alarm, recommended' '$PE' &&
-  grep -q 'Without an alarm, CH7 goes straight to the valve' '$PE' && tr '\n' ' ' < '$PE' | tr -s ' ' | grep -qE 'With an alarm,.{0,80}in series with the valve relay' &&
+  grep -q 'Without an alarm, the valve goes straight to its output' '$PE' && tr '\n' ' ' < '$PE' | tr -s ' ' | grep -qE 'With an alarm,.{0,80}in series with the valve relay' &&
   tr '\n' ' ' < '$PE' | tr -s ' ' | grep -qE 'If you have an alarm.{0,400}Alarm powered and not tripped'"
 check "HARDWARE: ya no dice que la alarma no existe" bash -c "! grep -q 'R9): no existe todavía' '$H'"
 check "PUESTA: ya no dice que la alarma no existe" bash -c "! grep -q 'No existe todavía (HARDWARE §6, R9)' '$P'"

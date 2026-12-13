@@ -83,7 +83,7 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
   ```
 
   Tiene que decir dos veces «La operación se completó correctamente». Después reiniciá una vez. Para deshacerlo:
-  `bcdedit /set "{current}" recoveryenabled Yes`.
+  `bcdedit /set "{current}" recoveryenabled Yes` y `bcdedit /set "{current}" bootstatuspolicy DisplayAllFailures`.
 - **Aviso si se cae el master** (opcional): el master no puede avisar que se apagó él mismo. En
   [healthchecks.io](https://healthchecks.io) creá un check con período de 1 minuto y gracia de 5, y sumale Telegram
   (en **Integrations**). Copiá su URL (`https://hc-ping.com/…`). En PowerShell, escribí
@@ -104,7 +104,7 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
 - **Si dice que no pudo conectar:** mantené apretado el botón **BOOT** de la placa mientras tocás Conectar, y
   soltalo cuando empieza a grabar. En el C3 SuperMini: desenchufala, volvé a enchufarla con BOOT apretado y soltalo.
 - Al terminar pide la WiFi: elegí la de 2,4 GHz, poné la clave y esperá «Device connected to the network!».
-- **Si te salteaste la WiFi o la clave estaba mal:** la placa arma su propia red, `cp-…`, con la clave `canopilot`.
+- **Si te salteaste la WiFi o la clave estaba mal:** la placa arma su propia red, `cp-…`, con la clave `canopilot`. Si la clave de la WiFi estaba mal, tarda 10 min en aparecer.
   Conectate desde el celu y elegí tu WiFi.
 - La Cámara y el master ESP32-S3 todavía no se graban desde el navegador: van [con ESPHome](#sin-navegador-grabar-con-esphome).
 

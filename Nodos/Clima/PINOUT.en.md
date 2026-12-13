@@ -49,7 +49,7 @@ Pins free of strapping (0, 2, 5, 12, 15) and flash (6-11) functions. GPIO16/17 a
 
 ### Measuring the 5 V rail
 
-The node publishes `Riel 5V` (5 V rail) (V, 2 decimal places, every 60 s, median of 5 readings) using a divider of two **10 kΩ, 1 %** resistors:
+The node publishes `Riel 5V` (5 V rail) (V, 2 decimal places, every 60 s, median of 5 readings) using a divider of two **10 kΩ, 1 %** resistors on the devkit (on the C3, 15 kΩ on top: [Other boards](#other-boards)):
 
 | Resistor | From | To |
 |---|---|---|
@@ -118,7 +118,7 @@ MH-Z19B/C and SenseAir S8 speak UART at 9600 baud, with the sensor powered at 5 
 Sensor logic level: 3.3 V according to the MH-Z19B and S8 datasheets, wired directly to the ESP32.
 
 ## Buzzer · CO₂ alarm
-Active 3-pin module (VCC, GND, I/O), with its own transistor: the I/O goes directly to **GPIO18** on the devkit or **GPIO20** on the C3. VCC and GND, as printed on the module's silkscreen.
+Active 3-pin module (VCC, GND, I/O), high-trigger (sounds with the I/O high), with its own transistor: the I/O goes directly to **GPIO18** on the devkit or **GPIO20** on the C3. VCC and GND, as printed on the module's silkscreen. A low-trigger one sounds all the time and goes silent during the alarm.
 
 ## Aspirated tube
 
@@ -147,7 +147,7 @@ The devkit's AMS1117 needs ~4.3 V at its input; the peaks last milliseconds and 
 - Catalog sensors that are available ([README › What it measures](README.en.md#what-it-measures)): there is no mandatory minimum combination. The reference installation has an SHT30 and an SHT31 in parallel (0x44 and 0x45) and a BH1750.
 - Up to 3 DHT11, DHT22 or AM2302 and, if any, a 4-channel BSS138 with pull-ups.
 - Two 4.7 kΩ resistors for SDA and SCL, only if no module includes them.
-- Two 10 kΩ 1 % resistors for the rail divider.
+- 10 kΩ + 10 kΩ (devkit) or 15 kΩ + 10 kΩ (C3), 1 % for the rail divider.
 - For CO₂: an SCD30, SCD40/41, MH-Z19B/C or S8, and an active 3-pin buzzer. Wiring: the «UART» and «Buzzer» sections of this file.
 - 40 mm PVC tube, white or gray lined with aluminum tape, and a 5 V 30×30×10 mm fan, preferably with a ball bearing.
 - Different connectors for **PWR (5V/GND)**, **I²C (3V3/GND/SDA/SCL)** and **DHT1/2/3 (5V/DATA/GND)**, with that order written on the box and on both ends: do not swap I²C and DHT just because they use the same connector.

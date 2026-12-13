@@ -28,7 +28,7 @@ Un sensor bien elegido pero mal ubicado mide mal. Lo que no está en el repo va 
 - Si lo usás para la regla de fuga de luz, anotá lo que marca con las luces apagadas y con el dim al 10 %. El umbral
   de la regla «Fuga de luz» (**Control → Reglas**; de fábrica, 1000 lx) tiene que quedar por encima del segundo valor
   y bien por debajo de lo que marca con las lámparas al 100 %
-  ([PUESTA-EN-MARCHA §1.7b y §1.7c](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)).
+  (PUESTA-EN-MARCHA [§1.7b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas) y [§3](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos)).
 
 ## CO₂: el sensor que dosifica
 

@@ -7,7 +7,7 @@ la automatización. De fábrica vienen **Estoy en la sala** y **Fumigar**; se pu
 
 ## Qué ve el usuario
 
-- **Estado (portada):** una fila de botones, uno por atajo, con su ícono y su nombre. Sin descripción.
+- **Estado (portada):** una fila de botones, uno por atajo, con su ícono y su nombre. Sin descripción. Los de fábrica aparecen sólo si la sala tiene todas las salidas que usan; editados, siempre.
 - Al tocar uno se abre un panel con lo que va a hacer (cuánto dura, qué salidas actúan y cuáles no tiene la sala);
   **Lanzar** (o **Lanzar igual**) lo arranca y el botón muestra la cuenta regresiva (`■ 12:34`). Tocarlo de nuevo
   lo para (Stop). Tocar otro atajo reemplaza al activo. Volver a tocar uno después de pararlo arranca de cero.

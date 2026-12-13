@@ -68,8 +68,7 @@ Telegram is not tried in the simulator: it needs your bot.
    the number is different).
 2. In Telegram, open @BotFather, send `/newbot` and copy the token it gives you. In More → System → Settings →
    Alerts, paste it in **Bot token**, send your bot any message and tap **Find the chat**: pick yours and a test alert
-   goes out. If it says nobody has written to it, send it `/start` and tap **Search again**
-   ([13 · The master's web app](../aprender/13-web-del-master.en.md)).
+   goes out. If it says nobody has written to it, send it `/start` and tap **Search again**.
 3. In the same place, if you want temperature alerts: «High temperature, alert from (°C)» and «Low temperature, alert
    below (°C)» come at 0, which means no alert.
 
@@ -77,7 +76,7 @@ Telegram is not tried in the simulator: it needs your bot.
 
 - **Save and test** says «Test: it arrived.» and the message shows up on the phone.
 - Unplug the Climate sensor: after 5 minutes «Clima 1 sin señal» arrives (in the web app, «Clima 1 has no signal») (factory default,
-  [13 · The master's web app](../aprender/13-web-del-master.en.md)). The sensor-without-reading alert (10 minutes) only
+  [Alerts](avisos.en.md#2-what-is-on-by-default)). The sensor-without-reading alert (10 minutes) only
   arrives if the device stays connected and the sensor does not read. Plug it back in and the readings return to Status.
 
 ## 7. If it does not work
@@ -85,7 +84,7 @@ Telegram is not tried in the simulator: it needs your bot.
 - **The Climate sensor does not show up in Devices.** It has to be on the same network as the master. Tap **Refresh list** or
   add it by IP in «Add device» ([Assembling the Climate sensor](armar-el-clima.en.md)).
 - **The Telegram message does not arrive.** Check the token and the chat, and that you wrote to the bot before looking
-  up the chat ([13 · The master's web app](../aprender/13-web-del-master.en.md)).
+  up the chat ([Alerts](avisos.en.md#10-if-it-does-not-arrive-or-arrives-too-much)).
 
 ## Keep reading
 

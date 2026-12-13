@@ -55,13 +55,13 @@ The [site simulator](../web/index.html) has a temperature climate without output
 - The Power node: [Building the control panel](armar-el-tablero.en.md). As a criterion, use NO (normally open; the board says NO) for the heater so it switches off without 5 V, and its current has to fit
   the relay ([Power node › What each output does](../Nodos/Potencia/README.en.md#configurable-outputs)).
 - The 220 V side: [What to ask the electrician](que-pedirle-al-electricista.en.md).
-- Flash the Power node ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)).
+- Flash the Power node from its card on the website.
 
 ## 5. Set it up on the master
 
 1. In More → Devices, the Power node shows up as **New**: on its card, tap **Configure outputs** (**Save outputs** adds it): on a
    free output ([a sample layout](que-comprar.en.md#climate-equipment)) choose «Heater» in **Function**, and on
-   another one, «Exhaust fan». Tap **Review and save** and then **Save outputs**.
+   another one, «Exhaust fan». Tap **Review and save**; below it appears «I confirm the heater is connected to …»: tick it, because without that tick **Save outputs** stays disabled. Then tap **Save outputs**.
 2. In More → Crop → Phases, each phase's day and night temperature: it is the thermostat's target if the climate
    does not set its own.
 3. In Control → Climate, **Add climate**: **Watches** Temperature, the **Total band**, the **Measurement source** (the

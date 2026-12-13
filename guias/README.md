@@ -18,8 +18,8 @@ el master y comprobar que anda. El primero es el camino principal: el master, un
 | [¿Cómo controlo la humedad de mi sala?](recorrido-humedad.md) | la primera salida y el primer objetivo: el deshumidificador |
 | [¿Cómo controlo la temperatura?](recorrido-temperatura.md) | calefactor y extractor, con la temperatura de la fase |
 | [¿Cómo riego una zona?](recorrido-riego.md) | la bomba y una válvula por zona |
-| [¿Cómo sumo CO₂ a mi sala?](recorrido-co2.md) | el Clima, la electroválvula y la garrafa, y la alarma recomendada |
 | [¿Cómo manejo las luces?](recorrido-luces.md) | el horario de la fase y el DIM |
+| [¿Cómo sumo CO₂ a mi sala?](recorrido-co2.md) | el Clima, la electroválvula y la garrafa, y la alarma recomendada |
 | [¿Cómo controlo el aire acondicionado de mi sala?](recorrido-aire.md) | el nodo Aire, que le manda la consigna por IR |
 | [¿Cómo veo la sala con una cámara?](recorrido-camara.md) | fotos a pedido y programadas |
 | [¿Cómo armo una regla?](usar-reglas.md) | Cuando, Si y Hacer, y cómo probarla en el master |
@@ -48,8 +48,8 @@ el master y comprobar que anda. El primero es el camino principal: el master, un
 | Guía | Para qué |
 |---|---|
 | [Armar el master](armar-el-master.md) | la PC, la Raspberry Pi o el ESP32-S3 que decide por la sala, por etapas con su prueba |
-| [Armar el tablero](armar-el-tablero.md) | la caja de la Potencia: materiales, distribución, etapas con su prueba y fotos de control |
 | [Armar el Clima](armar-el-clima.md) | el nodo de clima: materiales, el tubo, etapas con su prueba y fotos de control |
+| [Armar el tablero](armar-el-tablero.md) | la caja de la Potencia: materiales, distribución, etapas con su prueba y fotos de control |
 | [Armar el Riego](armar-el-riego.md) | relés, flotantes, cargas y la parte hidráulica, por etapas |
 | [Armar el Aire](armar-el-aire.md) | el nodo que manda la consigna al aire acondicionado por IR, como un control remoto |
 | [Armar la Cámara](armar-la-camara.md) | la placa, la fuente y la altura |

@@ -23,7 +23,7 @@ los instales.
 
 - **Web del nodo:** [web.html](web.html), pinout interactivo, cableado, grabado y banco. Se abre sola, sin internet.
 - Receta: [`riego.yaml`](riego.yaml) (esta carpeta).
-- Compilar: copiar [`secrets.example.yaml`](secrets.example.yaml) como `secrets.yaml`, completarlo y correr `esphome run riego.yaml` (ESPHome 2026.8.2). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
+- Compilar: las claves van en `recipes/secrets.yaml`: copiar `recipes/secrets.example.yaml` y completar WiFi, clave OTA y la IP del master. `Nodos/Riego/secrets.yaml` es un enlace que genera `tools/sincronizar_nodos.py`; no copiarlo a mano. Después, correr `esphome run riego.yaml` (ESPHome 2026.8.2). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
 - Cableado pin por pin: [PINOUT.md](PINOUT.md). Esquema: [diagramas/esquema.png](diagramas/esquema.png).
 - Banco y puesta en marcha: [`comun/docs/PUESTA-EN-MARCHA.md`](comun/docs/PUESTA-EN-MARCHA.md) §2 (riego) y §3 (avisos).
 - Por qué está así cada salida: [`comun/docs/HARDWARE.md`](comun/docs/HARDWARE.md) §2 (fila "Riego") y §3 (alimentación).
@@ -55,7 +55,7 @@ de JD-VCC ninguna bobina puede cerrar.
 - **Zonas:** todas opcionales, también la 1. Una zona sin relé cableado no hace nada, y en el master queda sin función (Equipos).
 - **Qué se usa:** todo es opcional: cablear sólo lo que se use y asignar las funciones en el master (Equipos). Lo mínimo es
   sólo la bomba, con `bomba_sin_valvulas: "true"`; bomba de demanda, presostato o gravedad = sólo zonas. Lo que no
-  se usa (zonas, bomba) se borra con su bloque y se saca de `cp_node.outputs`.
+  se cablea no hace nada: no hace falta tocar la receta.
 - **Libres:** GPIO4, 14, 19, 25, 26 y 33 no se usan ([PINOUT](PINOUT.md#pines-libres)).
 
 ## Entradas
@@ -114,7 +114,7 @@ Viven en el nodo, no en el master: siguen andando si el master o la WiFi se caen
 ## Grabar
 
 **Desde el navegador, sin compilar:** en [canopilot.com](https://canopilot.com), tarjeta del Riego, **Grabar**,
-con Chrome o Edge en una compu y la placa sola por USB; al final te pide la WiFi. El nodo se anuncia `cp-riego-` y seis letras y números de su placa, y en Equipos aparece como **Riego 1** (el segundo, **Riego 2**); la receta propia se llama `cp-riego`, con nombre fijo, y lo conserva. Ese binario espera un módulo de relés de disparo en bajo, el común: si el tuyo dispara en alto (PUESTA-EN-MARCHA 1.0b), grabalo con ESPHome y `reles_invertidos: "false"`. Lo que sigue es para
+con Chrome o Edge en una compu y la placa sola por USB; al final te pide la WiFi. El nodo se anuncia `cp-riego-` y seis letras y números de su placa, y en Equipos aparece como **Riego 1** (el segundo, **Riego 2**); la receta propia se llama `cp-riego`, con nombre fijo, y lo conserva. Ese binario espera un módulo de relés de disparo en bajo, el común: si el tuyo dispara en alto (PUESTA-EN-MARCHA 1.0b), grabalo con ESPHome y `reles_invertidos: "false"`. Tampoco trae `bomba_sin_valvulas: "true"`: con la bomba sola también hay que grabar con ESPHome. Lo que sigue es para
 cambiar la receta o grabar sin navegador.
 
 ```powershell

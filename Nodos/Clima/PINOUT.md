@@ -57,7 +57,7 @@ sola: no hace falta pelarlos. Usar sólo los hilos que hacen falta: para llevar 
 ### Medición del riel de 5 V
 
 El nodo publica `Riel 5V` (V, 2 decimales, cada 60 s, mediana de 5 lecturas) con un divisor de dos resistencias de
-**10 kΩ, 1 %**:
+**10 kΩ, 1 %** en el devkit (en el C3, 15 kΩ arriba: [Otras placas](#otras-placas)):
 
 | Resistencia | De | A |
 |---|---|---|
@@ -138,7 +138,7 @@ MH-Z19B/C y SenseAir S8 hablan UART a 9600 baudios, con el sensor alimentado a 5
 Nivel lógico del sensor: 3,3 V según la hoja de datos de MH-Z19B y S8, directo al ESP32.
 
 ## Buzzer · alarma de CO₂
-Módulo activo de 3 pines (VCC, GND, I/O), con transistor propio: el I/O va directo a **GPIO18** del devkit o **GPIO20** del C3. VCC y GND, según la serigrafía del módulo.
+Módulo activo de 3 pines (VCC, GND, I/O), de disparo en alto (suena con el I/O en alto), con transistor propio: el I/O va directo a **GPIO18** del devkit o **GPIO20** del C3. VCC y GND, según la serigrafía del módulo. Uno de disparo en bajo suena siempre y calla en la alarma.
 
 ## Tubo aspirado
 
@@ -177,7 +177,7 @@ margen.
   obligatoria. La instalación de referencia lleva un SHT30 y un SHT31 en paralelo (0x44 y 0x45) y un BH1750.
 - Hasta 3 DHT11, DHT22 o AM2302 y, si va alguno, un BSS138 de 4 canales con pull-ups.
 - Dos resistencias de 4,7 kΩ para SDA y SCL, sólo si ningún módulo las trae.
-- Dos resistencias de 10 kΩ 1 % para el divisor del riel.
+- 10 kΩ + 10 kΩ (devkit) o 15 kΩ + 10 kΩ (C3), 1 % para el divisor del riel.
 - Para CO₂: un SCD30, SCD40/41, MH-Z19B/C o S8, y un buzzer activo de 3 pines. Cableado: secciones «UART» y «Buzzer» de este archivo.
 - Tubo de PVC de 40 mm, blanco o gris forrado con cinta de aluminio, y un cooler de 5 V de 30×30×10 mm, mejor de
   rulemán (*ball bearing*).

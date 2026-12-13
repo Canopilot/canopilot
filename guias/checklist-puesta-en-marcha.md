@@ -12,7 +12,7 @@ que dice «Bien si», pará ahí** y seguí con [12 · Diagnosticar](../aprender
 
 - **Sólo Clima** (con o sin Telegram): la 0, la 2, la 3 y la 4. Salteá la 1.
 - **Potencia Waveshare:** la 1W (ESP32-S3-ETH-8DI-8RO, la recomendada) o la 1R (ESP32-S3-Relay-6CH); de la hoja 1,
-  sólo el 1.4, el 1.7, el 1.7b, el 1.7c y el 1.8, con los canales de
+  sólo el 1.4, el 1.7, el 1.7b y el 1.8, con los canales de
   [Armar el tablero §5](armar-el-tablero.md#5-con-una-placa-waveshare). Las demás, todas.
 - **Potencia con devkit WROOM y módulos de relés:** todas menos la 1W y la 1R.
 - Los renglones de `secrets.yaml`, puerto COM y `bringup.ps1` son sólo para quien graba con ESPHome
@@ -42,7 +42,7 @@ Los pasos, en [Armar el tablero §5.1](armar-el-tablero.md#51-esp32-s3-eth-8di-8
 | ☐ | Reinicio con Lámparas prendida | al volver, CH1-CH7 abiertos y Lámparas apagada |
 | ☐ | Reinicio con la válvula prendida | CH7 queda abierta y no vuelve a cerrar sola |
 
-Después, de la hoja 1, el 1.4, el 1.7, el 1.7b, el 1.7c y el 1.8: lo demás ya está en esta hoja.
+Después, de la hoja 1, el 1.4, el 1.7, el 1.7b y el 1.8: lo demás ya está en esta hoja.
 
 ## 1R. Banco de la Waveshare Relay-6CH, sin cargas
 
@@ -59,7 +59,7 @@ Los pasos, en [Armar el tablero §5.2](armar-el-tablero.md#52-esp32-s3-relay-6ch
 | ☐ | Reinicio con Lámparas prendida | al volver, CH1-CH6 abiertos y Lámparas apagada |
 | ☐ | Reinicio con la válvula prendida | CH6 queda abierta y no vuelve a cerrar sola |
 
-Después, de la hoja 1, el 1.4, el 1.7, el 1.7b, el 1.7c y el 1.8: lo demás ya está en esta hoja.
+Después, de la hoja 1, el 1.4, el 1.7, el 1.7b y el 1.8: lo demás ya está en esta hoja.
 
 ## 1. Banco de la Potencia, sin cargas
 
@@ -75,11 +75,10 @@ Después, de la hoja 1, el 1.4, el 1.7, el 1.7b, el 1.7c y el 1.8: lo demás ya 
 | ☐ | 1.3b Puerta | cerrada = «cerrada»; abierta 1-2 cm = «abierta»; faston suelto = «abierta» |
 | ☐ | 1.4 Deshumidificador, sin la placa | desenchufado andando y vuelto a enchufar, arranca solo |
 | ☐ | 1.4b Alta de la Potencia en Equipos | Estado → Salidas lista las salidas con su Función |
-| ☐ | 1.5 Reinicio por OTA, ya con el alta | el pitido de CH1 se corta y CH1-CH4 vuelven de a una |
-| ☐ | 1.6 Escalonado, ya con el alta | Lámparas abren juntas y vuelven de a una; «Escalonar» queda **tildado** |
-| ☐ | 1.7 Cablear, **térmicas bajas** | las lámparas conectan sin prender; «Luces dim» prende en 5 s y apaga del todo |
-| ☐ | 1.7b Dim | las luces bajan con DIM; con «Luces dim» apagada, oscuras |
-| ☐ | 1.7c Reglas «Fuga de luz» y «Lámparas antes del día» | las dos, activas en Control › Reglas |
+| ☐ | 1.5 Reinicio («Reiniciar»), ya con el alta y Lámparas prendida | el pitido de CH1 se corta y no vuelve: Lámparas queda apagada |
+| ☐ | 1.6 Escalonado, ya con el alta | Lámparas prende de a una y apaga junta; «Escalonar» queda **tildado** |
+| ☐ | 1.7 Cablear, **térmicas bajas** | al energizar, las lámparas no prenden |
+| ☐ | 1.7b Dim (Lámparas prendida, «Luces dim» desde Estado) | conectan sin prender; ON prende en 5 s, el Nivel las baja, OFF apaga del todo |
 
 ### 1.8 Antes de conectar la garrafa: la llave y el caudal, o la garrafa queda desconectada
 
@@ -107,7 +106,9 @@ Después, de la hoja 1, el 1.4, el 1.7, el 1.7b, el 1.7c y el 1.8: lo demás ya 
 | ☐ | Paso | Bien si |
 |---|---|---|
 | ☐ | Cada nodo dado de alta, con Nombre y Función | ninguna tarjeta en **Nuevo** |
-| ☐ | Cada CH con una lámpara en la sección **Lámparas** (Equipos → potencia → **Configurar salidas**, bloque Luz, **Agregar lámpara**), **antes del primer reinicio** con lámparas | después de **Guardar salidas**, la sección dice «Lámparas · N salidas» y los lista |
+| ☐ | Lámparas con el sensor de luz y el DIM: **Guardar salidas** de la potencia y las reglas «Lámparas antes del día» y «Fuga de luz» activas | la sección dice «Lámparas · N salidas»; las dos reglas, activas en Control › Reglas |
+| ☐ | Válvula de CO₂ en su CH, después del sensor | la salida muestra la lectura y el borne confirmado |
+| ☐ | Calefactor en su CH, ya cableado | Estado → Salidas lo lista |
 | ☐ | «Luces dim» con la tilde «Regulable» | viene puesta: confirmala |
 
 ## 4. Primeras comprobaciones, desde el celular
@@ -117,9 +118,9 @@ Después, de la hoja 1, el 1.4, el 1.7, el 1.7b, el 1.7c y el 1.8: lo demás ya 
 | ☐ | Clave de fábrica cambiada (Más → Sistema → Ajustes → Acceso) | la web pide la clave nueva |
 | ☐ | Telegram (si lo usás) | llegó el aviso de prueba al celu |
 | ☐ | Fases: el horario de luces es el tuyo (Más → Cultivo → Fases) | no queda el de ejemplo: los valores de fábrica son de ejemplo |
-| ☐ | «Zona max abierta» configurada, antes del primer riego | ya no es 0 |
+| ☐ | «Zona max abierta» configurada (Riego › Instalación), antes del primer riego | ya no es 0 |
 | ☐ | Cada objetivo que armaste: el «Comprobar que anda» de su recorrido ([ver temperatura y humedad](recorrido-clima-y-avisos.md#6-comprobar-que-anda), [humedad](recorrido-humedad.md#6-comprobar-que-anda), [temperatura](recorrido-temperatura.md#6-comprobar-que-anda), [riego](recorrido-riego.md#6-comprobar-que-anda), [CO₂](recorrido-co2.md#6-comprobar-que-anda) y [luces](recorrido-luces.md#6-comprobar-que-anda)) | lo que dice cada recorrido |
-| ☐ | Orden manual a Lámparas | prende y apaga; se ve quién la manda y cuándo vence |
+| ☐ | Orden manual a una salida con Función (ON, OFF y AUTO) | prende, apaga y vuelve al automático; se ve quién la manda |
 | ☐ | Reinicio de la Potencia, con cargas | las lámparas vuelven escalonadas y en oscuro |
 | ☐ | Estoy en la sala + reinicio del master | la válvula sigue inhibida |
 | ☐ | Reiniciar la PC | la automatización vuelve sola |

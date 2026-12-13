@@ -18,8 +18,8 @@ Status.
 | [How do I control the humidity of my room?](recorrido-humedad.en.md) | the first output and the first target: the dehumidifier |
 | [How do I control the temperature?](recorrido-temperatura.en.md) | heater and exhaust fan, with the phase temperature |
 | [How do I irrigate a zone?](recorrido-riego.en.md) | the pump and one valve per zone |
-| [How do I add CO₂ to my room?](recorrido-co2.en.md) | the Climate sensor, the solenoid valve and the cylinder, and the recommended alarm |
 | [How do I run the lights?](recorrido-luces.en.md) | the phase schedule and the DIM |
+| [How do I add CO₂ to my room?](recorrido-co2.en.md) | the Climate sensor, the solenoid valve and the cylinder, and the recommended alarm |
 | [How do I control the air conditioner in my room?](recorrido-aire.en.md) | the Aire node, which sends it the setpoint over IR |
 | [How do I see the room with a camera?](recorrido-camara.en.md) | photos on demand and on a schedule |
 | [How do I set up a rule?](usar-reglas.en.md) | When, If and Do, and how to test it on the master |
@@ -48,8 +48,8 @@ Status.
 | Guide | What it is for |
 |---|---|
 | [Assembling the master](armar-el-master.en.md) | the PC, the Raspberry Pi or the ESP32-S3 that decides for the room, by stage with its test |
-| [Building the control panel](armar-el-tablero.en.md) | the Power node's box: materials, layout, stages with their test, and check photos |
 | [Assembling the Climate sensor](armar-el-clima.en.md) | the climate node: materials, the tube, stages with their test and check photos |
+| [Building the control panel](armar-el-tablero.en.md) | the Power node's box: materials, layout, stages with their test, and check photos |
 | [Assembling the Irrigation node](armar-el-riego.en.md) | relays, floats, loads and the plumbing, by stage |
 | [Assembling the Aire node](armar-el-aire.en.md) | the node that sends the setpoint to the air conditioner over IR, like a remote control |
 | [Assembling the Camera](armar-la-camara.en.md) | the board, the power supply and the height |

@@ -63,16 +63,16 @@ The [site simulator](../web/index.html) has a CO₂ climate set up, with target 
 - The cylinder, the regulator and the hourly cap: [15 · Cylinder, regulator and flow](../aprender/15-garrafa-regulador-caudal.en.md).
 - The gas, in this order: cylinder › regulator › valve › hose to the room. How the NPT-thread valve joins the hose:
   [15 › Core theory](../aprender/15-garrafa-regulador-caudal.en.md#core-theory).
-- Flash the Climate sensor and the Power node ([Installing §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)).
+- Flash the Climate sensor ([Installing §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)) and the Power node from its card on the website.
 
 ## 5. Set it up on the master
 
 1. **The sensor first.** In More → Devices, the Climate sensor shows up as **New**, with its CO₂ as one more signal,
    for example `clima1/scd4x_62/co2`. Tap **Register the 3 ticked ones** (temperature, humidity and CO₂). Without a
    CO₂ sensor in the room, the master will not let you assign the valve.
-2. On the Power node's card, tap **Configure outputs**: on the valve's output (CH7 by default) choose «CO₂ valve» in
-   **Function**, tap **Review and save** and then **Save outputs** (if the Power node was **New**, that adds it). If
-   you wired it on another free output, choose it there: the node moves the valve to that CH and CH7 becomes free.
+2. On the Power node's card, tap **Configure outputs**: on the valve's output (CH7 by default; CH6 on the Relay-6CH) choose «CO₂ valve» in
+   **Function**, tap **Review and save**; below it appears «I confirm the CO₂ valve is connected to …»: tick it, because without that tick **Save outputs** stays disabled. Then tap **Save outputs** (if the Power node was **New**, that adds it). If
+   you wired it on another free output, choose it there: the node moves the valve to that CH and the factory output becomes free.
 3. In Control → Climate, **Add climate**: **Watches** CO₂, the **Target** (CO₂ uses only the day one), the **Total
    band**, the **Measurement source** (the sensor's point) and one output with **Function** «CO₂ valve». In
    **Advanced**: Minimum pulse s, Maximum pulse s and Mixing wait s

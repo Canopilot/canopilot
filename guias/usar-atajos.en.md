@@ -28,7 +28,7 @@ The two factory shortcuts:
 | **Fumigate** | 30 min | CO₂, exhaust fan, fan and light |
 
 There can be up to 4 shortcuts, from 1 to 1440 minutes each. A shortcut does not add devices: it acts on the outputs
-you already have.
+you already have. The factory ones show up on Status when the room has all the outputs they use; if you edit them, they always show.
 
 ## 3. Try it before buying
 

@@ -107,7 +107,7 @@ The recipe does not use them: they are left for whatever you add.
 - ESP32-WROOM-32 devkit, 38 or 30 pins.
 - 4- or 8-channel relay module, low trigger, with JD-VCC jumper: the same type as the one on the Power node.
 - Electrolytic capacitor, 1000 µF, 10 V or more, between VIN and GND.
-- Per zone, a motorized ball valve with a return capacitor, that closes on its own without power. Check the voltage on the label and the thread: NPT or BSP.
+- Per zone, a normally closed solenoid valve or a motorized ball valve with a return capacitor, that closes on its own without power. Check the voltage on the label and the thread: NPT or BSP.
 - The irrigation pump.
 - Per load, a fuse before the COM of its relay. Per DC load, also a diode in parallel with the load, with the band (the cathode) on the + side, and its supply ([`comun/docs/HARDWARE.md`](comun/docs/HARDWARE.en.md) §3).
 - 2 reed float switches with M16 thread, 0.5 A max., and for each one a 10 kΩ resistor, a 1 kΩ resistor and a 100 nF capacitor.

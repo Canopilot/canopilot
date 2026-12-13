@@ -185,11 +185,11 @@ with the board and module used. It is not a user test: what the installer does i
   «Escalonar lámparas» (stagger lamps) unticked, all four in a row, in milliseconds. Saved in flash: «Escalonar
   lámparas» (`RESTORE_DEFAULT_ON`) and the wait (`restore_value: true`); «Lámparas» is not: after a restart it starts
   off and the global `lamparas_guardada` never enables an ON (package `cp-lamparas.yaml`). *(not measured)*
-- **Polarity (PUESTA 1.0b):** the factory `reles_invertidos: "true"` is at `Nodos/Potencia/potencia.yaml:38`.
+- **Polarity (PUESTA 1.0b):** the factory `reles_invertidos: "true"` is at `Nodos/Potencia/potencia.yaml`.
 - **Hang and watchdog:** with the ESP32 hung, each relay pin stays as it was until
   the watchdog restarts the board. How long that restart takes on the Power node and the irrigation node. *(not measured)*
 
-### Power node: dimming (PUESTA 1.7b and 1.7c)
+### Power node: dimming (PUESTA 1.7b and §3)
 
 - **A single driver,** with its lamp and the tester on `DIM+`–`DIM−`, from the node's page:
   - 100 %: 9.7 V or more (prediction: ~10 V, the driver sets the high) and the lamp at full output;
@@ -207,7 +207,7 @@ with the board and module used. It is not a user test: what the installer does i
   and switches off; turning it on, it starts dim and rises in ~60 s. From the master, by hand, it takes 5 s. *(not
   measured)*
 - **The lux of the BH1750 on Climate sensor 1** in the dark, at 10 % and at 100 %: the «Fuga de luz» (light leak) threshold
-  goes between dark and 10 %, closer to dark. The factory rule in PUESTA 1.7c uses 1000 lx. *(not measured)*
+  goes between dark and 10 %, closer to dark. The «Fuga de luz» (light leak) rule in PUESTA §3 uses 1000 lx. *(not measured)*
 - **The «Fuga de luz» sustain:** the master computes it from the node's «Rampa luces» plus 1 min: 60 s gives 2 min and
   300 s gives 6 min, with a minimum of 2, and it also covers an open door. If the ramp changes, the sustain follows
   it. The condition checks Luces dim and not the schedule: turned on by hand at night, it does not cut.

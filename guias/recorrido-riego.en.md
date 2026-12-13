@@ -52,7 +52,7 @@ In the [site simulator](../web/index.html):
 ## 4. Build it
 
 - The node: [Assembling the Irrigation node](armar-el-riego.en.md). The 220 V side: [What to ask the electrician](que-pedirle-al-electricista.en.md).
-- Flash the Irrigation node ([Installing §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)). Try
+- Flash the Irrigation node from its card on the website. Try
   it on the bench with Dupont cables; for the room, solder, or use a screw-terminal shield or Wago type connectors
   ([Installing §6](instalar.en.md#6-take-it-to-the-room)).
 
@@ -63,8 +63,8 @@ In the [site simulator](../web/index.html):
    and then **Save outputs**.
 2. If you fitted the float switches: in the node's **Edit device** › **Advanced** tick «Flotantes instalados» (Floats installed), and in
    **Edit device** the three signals that come from the two float switches («Tanque de riego bajo», «Riego trabado por tanque vacío» and «Flotantes incoherentes») go with **Function** «Fault»; tap **Save device**.
-3. In the node's **Edit device** › **Advanced**, set «Zona max abierta» a bit longer than the longest irrigation you program, priming
-   included (for example, 120 s if you irrigate 1 min). At 0, the factory value, no zone opens: the Irrigation screen
+3. In More → Operate → Irrigation, **Installation** tab, set the node's «Zona max abierta» a bit longer than the longest irrigation you program, priming
+   included (for example, 120 s if you irrigate 1 min). In the node's **Edit device** › **Advanced** that line is read-only, with a **Change maximum** link to the field. At 0, the factory value, no zone opens: the Irrigation screen
    warns about it with «raising the maximum, it is 0 s» and the **Change maximum** link
    ([Irrigation › Protections](../Nodos/Riego/README.en.md#protections-factory-defaults)).
 4. In More → Operate → Irrigation, **Installation** tab, under **Calibration and priming**, each zone:

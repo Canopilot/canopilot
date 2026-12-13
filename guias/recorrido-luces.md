@@ -50,7 +50,7 @@ En el [simulador del sitio](../web/index.html):
 
 - La Potencia y el DIM: [Armar el tablero](armar-el-tablero.md). Las lámparas van al contacto NA (normal abierto; en
   la placa dice NO). Lo de 220 V: [Qué pedirle al electricista](que-pedirle-al-electricista.md).
-- Grabá la Potencia ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)).
+- Grabá la Potencia como en [Armar el tablero](armar-el-tablero.md): §5 con la Waveshare, §6.2 con el devkit.
 
 ## 5. Configurarlo en el master
 
@@ -58,17 +58,22 @@ En el [simulador del sitio](../web/index.html):
 2. En Más → Cultivo → Luces, en **Modo**, que las luces vayan «Por horario» (las manda el master) o con un sensor de
    luz.
 3. En Más → Equipos, la Potencia aparece como **Nuevo**: en su tarjeta, tocá **Configurar
-   salidas** (**Guardar salidas** la da de alta): en el bloque **Luz**, la sección **Lámparas** trae CH1 y CH2; para sumar CH3 o CH4, elegilos en la lista
-   de esa sección. Si dice «Falta un sensor de luz en la sala», da de alta el Clima con su BH1750 o, mientras no lo
-   tengas, quitá cada lámpara de la lista y elegí la Función «Luz» en su CH: el horario la prende y la apaga con el relé. Tocá
-   **Revisar y guardar** y después **Guardar salidas**.
-4. Con DIM: en el mismo **Configurar salidas**, dejá tildado **Regulable** en la luz (viene tildado). En la tarjeta de la Potencia, **Editar equipo** › **Avanzado**,
-   «Rampa luces» (de 5 a 3600 s, 60 s de fábrica) y «Espera entre lámparas»: en la Waveshare, 2 s de fábrica (de 0,5
-   a 30 s); en la Potencia con devkit WROOM y en la Relay-6CH, 60 s (de 0,5 a 120 s).
-5. Con DIM, en Control → Reglas, activá «Fuga de luz» (si el dim falla de noche, las lámparas van al 100 %: la regla las
-   apaga) y «Lámparas antes del día». Vienen de fábrica **pausadas**: tildá la casilla de cada una (pasa de «Pausada» a «Activa»)
-   ([PUESTA §1.7c](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)). Aparecen cuando existen la Potencia y el Clima con su BH1750; si tu
-   BH1750 es otro, «Fuga de luz» no aparece y se arma con **Agregar regla**.
+   salidas** (**Guardar salidas** la da de alta): en el bloque **Luz**, la sección **Lámparas** trae CH1 a CH4 con el
+   devkit y CH1 y CH2 con la Waveshare; para sumar CH3 o CH4, **Agregar lámpara**. Si dice «Falta un sensor de luz en
+   la sala», da de alta el Clima con su BH1750 o, mientras no lo tengas, quitá cada lámpara de la lista y elegí la
+   Función «Luz» en su CH: el horario la prende y la apaga con el relé. Sin DIM, lo mismo: Función «Luz» en cada CH
+   (de noche nadie apagaría el grupo). Tocá **Revisar y guardar** y después
+   **Guardar salidas**.
+4. «Espera entre lámparas», en Más → Cultivo → Luces, «Alimentación y dimmer»: en la Waveshare, 2 s de fábrica (de 0,5
+   a 30 s); en la Potencia con devkit WROOM y en la Relay-6CH, 60 s (de 0,5 a 120 s). «Alimentación» queda vacía (paso 6).
+5. Con DIM: en **Configurar salidas**, dejá tildado **Regulable** en la luz (viene tildado), y en Más → Cultivo → Luces,
+   «Rampa luces» (de 5 a 3600 s, 60 s de fábrica).
+6. Con DIM, en Control → Reglas, activá las dos reglas de fábrica, que vienen **pausadas** (tildá su casilla: pasa de
+   «Pausada» a «Activa»; [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos)): «Lámparas antes del día», que
+   prende las lámparas 5 min antes de la luz y las vuelve a prender al otro día después de un corte de la fuga, y «Fuga
+   de luz» (si el dim falla de noche, las lámparas van al 100 %: la regla las apaga). Con «Lámparas antes del día»
+   activa, «Alimentación» no se guarda. «Fuga de luz» aparece cuando existen la Potencia y el Clima con su BH1750
+   `bh1750_23`; si tu BH1750 es otro, no aparece y se arma con **Agregar regla**.
 
 ## 6. Comprobar que anda
 

@@ -41,7 +41,7 @@ From [HARDWARE](../docs/HARDWARE.en.md), the [PINOUT](../Nodos/Potencia/PINOUT.e
 | — | Perfboard for the 2N2222 and the resistors | | PINOUT; size up to you |
 | — | Loose UTP cable wires | jumpers and short connections | PINOUT |
 | — | PCB screw terminal block, soldered to the perfboard: 5 V, door, DIM | | one position per cable ([14 · Joining wires](../aprender/14-unir-cables.en.md)) |
-| — | PCB-mount female RJ45 jack for the DIM: pins 3 (`DIM+`) and 5 (`DIM−`) | | PUESTA §1.7b |
+| — | PCB-mount female RJ45 jack for the DIM: pins 3 (`DIM+`) and 5 (`DIM−`) | | PUESTA §1.7 |
 
 ### Power supply
 
@@ -104,7 +104,7 @@ one side, and 220 V cables on the other: a criterion of this guide, so they do n
 - **Each cable, at both ends,** with the same.
 - **The protections:** which load each circuit breaker or fuse feeds.
 - **The low-voltage terminal block:** 5 V, GND, DIM+, DIM−, door.
-- **CH1 and CH2 are Lámparas (Lamps) out of the box** (on the devkit, CH1 to CH4): the master turns them all on, one after another, on the
+- **CH1 and CH2 are Lámparas (Lamps) out of the box** (on the devkit, CH1 to CH4): with the light sensor and its rules ([PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices)), the master turns them all on, one after another, on the
   schedule. Before wiring anything that isn't a lamp to one of them, untick **Salida N en Lámparas** on the node's web
   page (for example, **Salida 3 en Lámparas**).
 - **On the lid:** the node's name in Canopilot, the date, and which outputs are in use.
@@ -166,8 +166,8 @@ If you have never wired 220 V, a licensed electrician does the 220 V part
 **Afterwards (you):**
 
 1. [§1.7b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads): the DIM, with a single driver first.
-2. [§1.7c](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads): the light leak rules.
-3. [§1.8](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads): before connecting the gas cylinder.
+2. [§1.8](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads): before connecting the gas cylinder.
+3. With the light sensor, [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices): the Lamps on the master and their two rules.
 
 **Measured checks:**
 
@@ -226,7 +226,7 @@ The recommended one: it goes over a network cable and its 8 inputs are isolated.
 5. **Door.** Before wiring it, the switch with the tester, as in [PUESTA §1.3b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads). It
    goes between DI1 and its GND, no resistor. Good: on the node's web page, **Puerta** (Door) reads closed with the
    door closed, open when you open it 1-2 cm and open with a spade connector loose. If it reads backwards, tick
-   **Invertir puerta** (Invert door) under Advanced; inverted, a loose spade connector reads closed.
+   **Invertir puerta** (Invert door) on the node's web page; inverted, a loose spade connector reads closed.
 6. **Adding and Lámparas.** Add it as in [PUESTA §1.4b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads), with the channels in the table
    below. Before it is added, **Lámparas** does not turn on from the node's web page: the master only gives
    permission to an added device. Then, at `http://<IP>/`, turn **Lámparas** off: CH1 and CH2 open together. Turn it
@@ -329,16 +329,18 @@ stage 2 with the devkit, plus what goes before the electrician; each bench step 
 ### 6.4 Before the electrician, with the devkit
 
 1. [§1.4b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads): adding the Power node in **More → Devices**.
-2. [§1.5](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads) (reboot) and [§1.6](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads) (staggered). In §1.5,
-   instead of the OTA, press the devkit's **EN** button: it releases the relays too.
+2. [§1.5](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads) (reboot) and [§1.6](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads) (staggered).
 3. The maximum load, still without 220 V: with the devkit powered by VIN, without USB, and the coils from the same
-   supply. On the node's web page, `http://<IP>/`: untick **Escalonar lámparas** (Stagger lamps), turn on **Lámparas**
-   and **Salida 5, 6, 9, 10, 11 and 12**, leave **Salida 8** off (CH8 is NC: with the output off, its coil is
-   energized) and finally turn on **Valvula CO2**, which switches itself off after 30 s. Within those 30 s, measure
-   between VIN and GND on the devkit. With the supply at 5.1-5.2 V it must read 4.8 V or more (a criterion of this
-   guide): less means a cable or a terminal is not delivering. The regulator needs ~4.3 V
-   ([02](../aprender/02-tension-corriente-gnd.en.md)); the rest is margin. Afterwards, tick **Escalonar lámparas**
-   again.
+   supply. On the node's web page, `http://<IP>/`: untick **Escalonar lámparas** (Stagger lamps) and turn on **Lámparas**.
+   **Salida 5, 6, 9, 10, 11 and 12**, from the master's Status → Outputs with **ON** (from the node's web page, the
+   master turns off within seconds the ones with a Function: they are left on with no owner; a compressor can take up
+   to 5 min, its minimum off time); the ones that do not show up there, from the node's web page. **Salida 8** off (CH8
+   is NC: with the output off, its coil is energized; if the master turns it on, **OFF** in Status). Finally turn on
+   **Valvula CO2** on the node's web page, which switches itself off after 30 s. Within those 30 s, measure between
+   VIN and GND on the devkit. With the supply at 5.1-5.2 V it must read 4.8 V or more (a criterion of this guide):
+   less means a cable or a terminal is not delivering. The regulator needs ~4.3 V
+   ([02](../aprender/02-tension-corriente-gnd.en.md)); the rest is margin. Afterwards, **AUTO** on the ones you drove
+   from Status and tick **Escalonar lámparas** again.
 
 ## Keep reading
 

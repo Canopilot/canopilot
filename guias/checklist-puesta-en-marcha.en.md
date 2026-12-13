@@ -10,7 +10,7 @@ Summary of [PUESTA-EN-MARCHA.md](../docs/PUESTA-EN-MARCHA.en.md): the how-to is 
 
 - **Climate sensor only** (with or without Telegram): 0, 2, 3 and 4. Skip 1.
 - **Waveshare Power node:** 1W (ESP32-S3-ETH-8DI-8RO, the recommended one) or 1R (ESP32-S3-Relay-6CH); from sheet 1,
-  only 1.4, 1.7, 1.7b, 1.7c and 1.8, with the channels in
+  only 1.4, 1.7, 1.7b and 1.8, with the channels in
   [Building the panel §5](armar-el-tablero.en.md#5-with-a-waveshare-board). The others, all of them.
 - **Power node with a WROOM devkit and relay modules:** all of them except 1W and 1R.
 - The `secrets.yaml`, COM port and `bringup.ps1` rows are only for those who flash with ESPHome
@@ -40,7 +40,7 @@ The steps, in [Building the panel §5.1](armar-el-tablero.en.md#51-esp32-s3-eth-
 | ☐ | Reboot with Lámparas on | on return, CH1-CH7 open and Lámparas off |
 | ☐ | Reboot with the valve on | CH7 stays open and does not close again by itself |
 
-Then, from sheet 1, 1.4, 1.7, 1.7b, 1.7c and 1.8: the rest is already in this sheet.
+Then, from sheet 1, 1.4, 1.7, 1.7b and 1.8: the rest is already in this sheet.
 
 ## 1R. Waveshare Relay-6CH bench, no loads
 
@@ -57,7 +57,7 @@ The steps, in [Building the panel §5.2](armar-el-tablero.en.md#52-esp32-s3-rela
 | ☐ | Reboot with Lámparas on | on return, CH1-CH6 open and Lámparas off |
 | ☐ | Reboot with the valve on | CH6 stays open and does not close again by itself |
 
-Then, from sheet 1, 1.4, 1.7, 1.7b, 1.7c and 1.8: the rest is already in this sheet.
+Then, from sheet 1, 1.4, 1.7, 1.7b and 1.8: the rest is already in this sheet.
 
 ## 1. Power node bench, no loads
 
@@ -73,11 +73,10 @@ Then, from sheet 1, 1.4, 1.7, 1.7b, 1.7c and 1.8: the rest is already in this sh
 | ☐ | 1.3b Door | closed = «cerrada» (closed); open 1-2 cm = «abierta» (open); loose faston = «abierta» (open) |
 | ☐ | 1.4 Dehumidifier, without the board | unplug it while running, plug it back in: it starts by itself |
 | ☐ | 1.4b Adding the Power node in Devices | Status → Outputs lists the outputs with their Function |
-| ☐ | 1.5 Reboot by OTA, once added | the CH1 beep stops and CH1-CH4 come back one at a time |
-| ☐ | 1.6 Staggered start, once added | Lamps open together and come back one at a time; «Escalonar» (stagger) stays **ticked** |
-| ☐ | 1.7 Wire up, **breakers off** | the lamps connect without lighting; «Luces dim» (dimmer lights) turns on in 5 s and turns fully off |
-| ☐ | 1.7b Dimming | the lights dim with DIM; with «Luces dim» off, dark |
-| ☐ | 1.7c «Fuga de luz» (light leak) and «Lámparas antes del día» (lamps before daylight) rules | both active under Control › Rules |
+| ☐ | 1.5 Reboot («Reiniciar»), once added and with Lámparas on | the CH1 beep stops and does not come back: Lámparas stays off |
+| ☐ | 1.6 Staggered start, once added | Lámparas turns on one at a time and off together; «Escalonar» (stagger) stays **ticked** |
+| ☐ | 1.7 Wire up, **breakers off** | on power-up, the lamps do not light |
+| ☐ | 1.7b Dimming (Lámparas on, «Luces dim» from Status) | they connect without lighting; ON lights them in 5 s, the Level dims them, OFF switches them fully off |
 
 ### 1.8 Before connecting the gas cylinder: the tap and the flow, or the cylinder stays disconnected
 
@@ -105,7 +104,9 @@ Then, from sheet 1, 1.4, 1.7, 1.7b, 1.7c and 1.8: the rest is already in this sh
 | ☐ | Step | Pass if |
 |---|---|---|
 | ☐ | Each node added, with Name and Function | no card in **Nuevo** |
-| ☐ | Each CH with a lamp in the **Lamps** section (Devices → Power node → **Configure outputs**, Light block, **Add lamp**), **before the first reboot** with lamps | after **Save outputs**, the section says «Lamps · N outputs» and lists them |
+| ☐ | Lamps with the light sensor and the DIM: the Power node's **Save outputs** and the «Lámparas antes del día» (lamps before daytime) and «Fuga de luz» (light leak) rules active | the section says «Lamps · N outputs»; both rules, active under Control › Rules |
+| ☐ | CO₂ valve on its CH, after the sensor | the output shows the reading and the confirmed channel |
+| ☐ | Heater on its CH, once wired | Status → Outputs lists it |
 | ☐ | «Luces dim» with the «Dimmable» tick | it comes ticked: confirm it |
 
 ## 4. First checks, from the phone
@@ -115,9 +116,9 @@ Then, from sheet 1, 1.4, 1.7, 1.7b, 1.7c and 1.8: the rest is already in this sh
 | ☐ | Factory password changed (More → System → Settings → Access) | the web asks for the new password |
 | ☐ | Telegram (if you use it) | the test alert reached the phone |
 | ☐ | Phases: the light schedule is yours (More → Crop → Phases) | not the example one: the factory values are examples |
-| ☐ | «Zona max abierta» (max zone open) set before the first irrigation run | it is no longer 0 |
+| ☐ | «Zona max abierta» (zone maximum open time) set in Irrigation › Installation before the first irrigation run | it is no longer 0 |
 | ☐ | Each goal you built: the «Check that it works» of its walkthrough ([see temperature and humidity](recorrido-clima-y-avisos.en.md#6-check-that-it-works), [humidity](recorrido-humedad.en.md#6-check-that-it-works), [temperature](recorrido-temperatura.en.md#6-check-that-it-works), [irrigation](recorrido-riego.en.md#6-check-that-it-works), [CO₂](recorrido-co2.en.md#6-check-that-it-works) and [lights](recorrido-luces.en.md#6-check-that-it-works)) | what each walkthrough says |
-| ☐ | Manual command to Lamps | turns on and off; you can see who sent it and when it expires |
+| ☐ | Manual command to an output with a Function (ON, OFF and AUTO) | it turns on, off and back to automatic; you can see who sent it |
 | ☐ | Power node reboot, with loads | the lamps come back staggered and in the dark |
 | ☐ | I am in the room + master reboot | the valve stays inhibited |
 | ☐ | Reboot the PC | automation comes back by itself |

@@ -8,7 +8,7 @@ El nodo de riego maneja, con un módulo de relés de 4 u 8 canales:
 - hasta seis zonas, una válvula por zona (en un ESP32-C3 SuperMini, hasta dos).
 
 Y lee los dos flotantes del tanque de solución: con el tanque vacío, el riego se traba solo en el nodo, sin pasar por
-WiFi. **Todo es opcional:** cableá sólo lo que uses. Lo mínimo es la bomba, con `bomba_sin_valvulas: "true"` en la receta; con bomba de demanda o gravedad, sólo zonas
+WiFi. **Todo es opcional:** cableá sólo lo que uses. Lo mínimo es la bomba, con `bomba_sin_valvulas: "true"` en la receta (eso se graba con ESPHome: el binario del navegador trae `"false"` y no se cambia sin recompilar); con bomba de demanda o gravedad, sólo zonas
 ([README](../Nodos/Riego/README.md#qué-hace-cada-salida)).
 
 El desagote lo resolvés vos: desagüe directo o tu bomba, aparte del sistema.
@@ -70,22 +70,21 @@ Cada etapa termina con una prueba que se mide. **Si no da, no pasás a la siguie
 ([qué hacer](../aprender/14-unir-cables.md#si-una-prueba-no-da)). Primero en la mesa, con Dupont sobre la protoboard;
 para la caja, en placa perforada o en un shield de borneras
 ([14 · Unir cables › Del banco a la caja](../aprender/14-unir-cables.md#del-banco-a-la-caja)). Hasta la etapa 3, sin
-cargas conectadas y sin 220 V: el devkit por USB, o con una fuente de 5 V aparte que dé las bobinas, con GND común. USB
-y fuente nunca a la vez ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
+cargas conectadas y sin 220 V: el devkit por USB, con JD-VCC desde el 5V/VIN del devkit; si las bobinas piden más, una fuente de 5 V aparte sólo a JD-VCC, con GND común; al 5V/VIN nunca USB y fuente a la vez ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
 
 ### Etapa 1 · El módulo de relés y el grabado
 
 - **Qué se hace** ([PINOUT › Módulo de relés](../Nodos/Riego/PINOUT.md#módulo-de-relés-4-u-8-canales)):
   - sacar el jumper JD-VCC;
-  - IN1 a GPIO16 (bomba), IN2 a GPIO17 (zona 1), IN3 a GPIO18 (zona 2) y el resto según la tabla del PINOUT. En el
-    C3 SuperMini: bomba a GPIO4, zona 1 a GPIO5 y zona 2 a GPIO6, y no hay más zonas;
   - VCC a 3V3, JD-VCC a +5 V y GND a GND;
-  - el capacitor de 1000 µF entre VIN y GND, respetando la polaridad.
+  - el capacitor de 1000 µF entre VIN y GND, respetando la polaridad;
+  - después de la prueba 1, IN1 a GPIO16 (bomba), IN2 a GPIO17 (zona 1), IN3 a GPIO18 (zona 2) y el resto según la tabla del PINOUT. En el
+    C3 SuperMini: bomba a GPIO4, zona 1 a GPIO5 y zona 2 a GPIO6, y no hay más zonas.
 - **Prueba:**
   1. Antes de grabar, [PUESTA §1.0b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas) en el módulo: anotá si dispara en bajo o en alto.
-     **Si dispara en alto,** el grabado del navegador no sirve: cambiá `reles_invertidos` a `"false"` (línea 38 de
-     `Nodos/Riego/riego.yaml`) y grabá con ESPHome
-     ([Instalar › Sin navegador](instalar.md#sin-navegador-grabar-con-esphome)). En bajo, lo común, seguí con el paso 2.
+     **Si dispara en alto, o si vas con la bomba sola,** el grabado del navegador no sirve: cambiá `reles_invertidos` a `"false"` (línea 38) o `bomba_sin_valvulas` a `"true"` (línea 40) de
+     `Nodos/Riego/riego.yaml` y grabá con ESPHome
+     ([Instalar › Sin navegador](instalar.md#sin-navegador-grabar-con-esphome)). Si no, seguí con el paso 2.
   2. Grabá el Riego ([Instalar › 3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)). Comprobá: en
      **Más → Equipos** aparece **Riego 1** (el segundo, **Riego 2**) como **Nuevo**, y su tarjeta muestra la IP.
   3. Desde la web del nodo, `http://<IP>/`, poné «Zona max abierta» en 60 por ahora: en 0, lo de fábrica, no abre

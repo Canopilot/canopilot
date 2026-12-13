@@ -109,7 +109,7 @@ La receta no los usa: quedan para lo que agregues vos.
 - Devkit ESP32-WROOM-32, de 38 o 30 pines.
 - Módulo de relés de 4 u 8 canales, disparo en bajo, con jumper JD-VCC: el mismo tipo que el de la Potencia.
 - Capacitor electrolítico de 1000 µF, de 10 V o más, entre VIN y GND.
-- Por zona, una válvula esférica motorizada con capacitor de retorno, que cierre sola sin tensión. Mirá la tensión
+- Por zona, una válvula solenoide normal cerrada o esférica motorizada con capacitor de retorno, que cierre sola sin tensión. Mirá la tensión
   en la etiqueta y la rosca: NPT o BSP.
 - La bomba de riego.
 - Por carga, un fusible antes del COM de su relé. Por carga de continua, además, un diodo en paralelo con la carga, con la banda (el cátodo) del lado del +, y

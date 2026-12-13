@@ -53,13 +53,13 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de temperatura si
 - La Potencia: [Armar el tablero](armar-el-tablero.md). Como criterio, el calefactor va en NA (normal abierto; en la placa dice NO) para que sin 5 V se apague, y la corriente tiene que entrar en el
   relé ([Potencia › Qué hace cada salida](../Nodos/Potencia/README.md#salidas-configurables)).
 - Lo de 220 V: [Qué pedirle al electricista](que-pedirle-al-electricista.md).
-- Grabá la Potencia ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)).
+- Grabá la Potencia desde su tarjeta en el sitio.
 
 ## 5. Configurarlo en el master
 
 1. En Más → Equipos, la Potencia aparece como **Nuevo**: en su tarjeta, tocá **Configurar
    salidas** (**Guardar salidas** la da de alta): en una salida libre ([un reparto de ejemplo](que-comprar.md#equipos-de-clima)) elegí en **Función**
-   «Calefactor» y en otra, «Extractor». Tocá **Revisar y guardar** y después **Guardar salidas**.
+   «Calefactor» y en otra, «Extractor». Tocá **Revisar y guardar**; abajo aparece «Confirmo que en … está conectado el calefactor»: tildala, porque sin esa tilde **Guardar salidas** queda deshabilitado. Después tocá **Guardar salidas**.
 2. En Más → Cultivo → Fases, la temperatura de día y de noche de cada fase: es el objetivo del termostato si el
    ambiente no pone uno propio.
 3. En Control → Ambiente, **Agregar ambiente**: **Mira** Temperatura, la **Banda total**, la **Fuente de medición** (el

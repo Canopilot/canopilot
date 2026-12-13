@@ -232,11 +232,11 @@ placa y el módulo que usó. No es una prueba del usuario: lo que hace quien ins
   lámparas» destildado, las cuatro seguidas, en milisegundos. Se guardan en flash «Escalonar lámparas»
   (`RESTORE_DEFAULT_ON`) y la espera (`restore_value: true`); «Lámparas» no: tras reiniciar arranca apagada y el global
   `lamparas_guardada` nunca habilita un ON (paquete `cp-lamparas.yaml`). *(sin medir)*
-- **Polaridad (PUESTA 1.0b):** el `reles_invertidos: "true"` de fábrica está en `Nodos/Potencia/potencia.yaml:38`.
+- **Polaridad (PUESTA 1.0b):** el `reles_invertidos: "true"` de fábrica está en `Nodos/Potencia/potencia.yaml`.
 - **Cuelgue y watchdog:** con el ESP32 colgado, el pin de cada relé queda como
   estaba hasta que el watchdog reinicia la placa. Cuánto tarda ese reinicio en la Potencia y el Riego. *(sin medir)*
 
-### Potencia: el dim (PUESTA 1.7b y 1.7c)
+### Potencia: el dim (PUESTA 1.7b y §3)
 
 - **Un solo driver,** con su lámpara y el tester en `DIM+`–`DIM−`, desde la página del nodo:
   - 100 %: 9,7 V o más (predicción: ~10 V, el alto lo pone el driver) y la lámpara da todo;
@@ -252,7 +252,7 @@ placa y el módulo que usó. No es una prueba del usuario: lo que hace quien ins
 - **La rampa,** con «Rampa luces» en 60 s, desde la página del nodo: al apagarla, la lámpara baja durante ~60 s hasta
   tenue y se apaga; al prenderla, arranca tenue y sube en ~60 s. Desde el master, a mano, tarda 5 s. *(sin medir)*
 - **Los lux del BH1750 de Clima 1** a oscuras, al 10 % y al 100 %: el umbral de «Fuga de luz» va entre oscuro y el
-  10 %, más cerca de oscuro. La regla de fábrica de PUESTA 1.7c usa 1000 lx. *(sin medir)*
+  10 %, más cerca de oscuro. La regla «Fuga de luz» de PUESTA §3 usa 1000 lx. *(sin medir)*
 - **El sostenido de «Fuga de luz»:** el master lo calcula con la «Rampa luces» del nodo más 1 min: 60 s dan 2 min y
   300 s dan 6 min, con 2 de mínimo, y también cubre una puerta abierta. Si cambia la rampa, el sostenido la sigue. La
   condición mira Luces dim y no el horario: prendida a mano de noche, no corta.

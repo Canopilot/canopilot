@@ -39,7 +39,7 @@ de la Potencia, y la lista de su web.
 | — | Placa perforada para el 2N2222 y las resistencias | | PINOUT; el tamaño, a elección |
 | — | Hilos sueltos de cable UTP | puentes y conexiones cortas | PINOUT |
 | — | Bornera de tornillo para placa, soldada a la placa perforada: 5 V, puerta, DIM | | una posición por cable ([14 · Unir cables](../aprender/14-unir-cables.md)) |
-| — | Ficha RJ45 hembra para placa, para el DIM: pines 3 (`DIM+`) y 5 (`DIM−`) | | PUESTA §1.7b |
+| — | Ficha RJ45 hembra para placa, para el DIM: pines 3 (`DIM+`) y 5 (`DIM−`) | | PUESTA §1.7 |
 
 ### Alimentación
 
@@ -103,7 +103,7 @@ puerta) por un lado, y los de 220 V por otro: es un criterio de esta guía, para
 - **Cada cable, en los dos extremos,** con lo mismo.
 - **Las protecciones:** a qué carga va cada térmica o fusible.
 - **La bornera de baja tensión:** 5 V, GND, DIM+, DIM−, puerta.
-- **CH1 y CH2 son Lámparas de fábrica** (con el devkit, CH1 a CH4): el master las prende todas, una tras otra, con el horario. Antes de cablear
+- **CH1 y CH2 son Lámparas de fábrica** (con el devkit, CH1 a CH4): con el sensor de luz y sus reglas ([PUESTA §3](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos)), el master las prende todas, una tras otra, con el horario. Antes de cablear
   en una de ellas algo que no sea una lámpara, en la web del nodo desmarcá **Salida N en Lámparas** (por ejemplo,
   **Salida 3 en Lámparas**).
 - **En la tapa:** el nombre del nodo en Canopilot, la fecha y qué salidas están ocupadas.
@@ -164,8 +164,8 @@ Si nunca cableaste 220 V, la parte de 220 V la hace un electricista matriculado
 **Después (vos):**
 
 1. [§1.7b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas): el dim, con un solo driver primero.
-2. [§1.7c](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas): las reglas de fuga de luz.
-3. [§1.8](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas): antes de conectar la garrafa.
+2. [§1.8](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas): antes de conectar la garrafa.
+3. Con el sensor de luz, [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos): las Lámparas en el master y sus dos reglas.
 
 **Pruebas que se miden:**
 
@@ -221,7 +221,7 @@ La recomendada: va por cable de red y sus 8 entradas están aisladas.
 4. **Válvula (CH7).** Prendé **Valvula CO2**: CH7 cierra COM–NA y, sin tocar nada, **abre solo a los 30 s**.
 5. **Puerta.** Antes de cablearlo, el switch con el tester, como en [PUESTA §1.3b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas). Va
    entre DI1 y su GND, sin resistencia. Bien: en la web del nodo, **Puerta** dice cerrada con la puerta cerrada,
-   abierta al abrirla 1-2 cm y abierta con un faston suelto. Si lee al revés, tildá **Invertir puerta** (Avanzado);
+   abierta al abrirla 1-2 cm y abierta con un faston suelto. Si lee al revés, tildá **Invertir puerta** en la web del nodo;
    invertida, un faston suelto se lee cerrada.
 6. **Alta y Lámparas.** Dala de alta como en [PUESTA §1.4b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas), con los canales de la tabla de
    abajo. Antes del alta, **Lámparas** no prende desde la web del nodo: el master le da permiso sólo a un equipo
@@ -324,15 +324,17 @@ etapa 2 con el devkit, más lo que va antes del electricista; cada paso de banco
 ### 6.4 Antes del electricista, con el devkit
 
 1. [§1.4b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas): el alta de la Potencia en **Más → Equipos**.
-2. [§1.5](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas) (reinicio) y [§1.6](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas) (escalonado). En §1.5, en
-   lugar de la OTA, apretá el botón **EN** del devkit: también suelta los relés.
+2. [§1.5](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas) (reinicio) y [§1.6](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas) (escalonado).
 3. La carga máxima, todavía sin 220 V: con el devkit por VIN, sin USB, y las bobinas de la misma fuente. En la web del
-   nodo, `http://<IP>/`: destildá **Escalonar lámparas**, prendé **Lámparas** y las **Salida 5, 6, 9, 10, 11 y 12**,
-   dejá **Salida 8** apagada (CH8 es NC: con la salida apagada, su bobina está energizada) y por último prendé
-   **Valvula CO2**, que se apaga sola a los 30 s. Dentro de esos 30 s, medí entre VIN y GND del devkit. Con la fuente
-   en 5,1-5,2 V tiene que dar 4,8 V o más (criterio de esta guía): menos dice que un cable o un borne no da. El
-   regulador pide ~4,3 V ([02](../aprender/02-tension-corriente-gnd.md)); lo demás es margen. Después, volvé a tildar
-   **Escalonar lámparas**.
+   nodo, `http://<IP>/`: destildá **Escalonar lámparas** y prendé **Lámparas**. Las **Salida 5, 6, 9, 10, 11 y 12**, desde
+   Estado → Salidas del master con **ON** (desde la web del nodo, el master apaga en segundos las que tienen Función:
+   quedan prendidas sin dueño; un compresor puede tardar hasta 5 min, su mínimo apagado); las que no aparecen ahí,
+   desde la web del nodo. **Salida 8** apagada (CH8 es NC: con la salida apagada, su bobina está energizada; si el
+   master la prende, **OFF** en Estado). Por último prendé **Valvula CO2** en la web del nodo, que se apaga sola a los
+   30 s. Dentro de esos 30 s, medí entre VIN y GND del devkit. Con la fuente en 5,1-5,2 V tiene que dar 4,8 V o más
+   (criterio de esta guía): menos dice que un cable o un borne no da. El regulador pide ~4,3 V
+   ([02](../aprender/02-tension-corriente-gnd.md)); lo demás es margen. Después, **AUTO** en las que manejaste desde
+   Estado y volvé a tildar **Escalonar lámparas**.
 
 ## Seguí en
 

@@ -7,7 +7,7 @@ automation. By default there are **Estoy en la sala** (I'm in the room) and **Fu
 
 ## What the user sees
 
-- **Status (home page):** a row of buttons, one per shortcut, with its icon and name. No description.
+- **Status (home page):** a row of buttons, one per shortcut, with its icon and name. No description. The factory ones show up only when the room has all the outputs they use; edited, always.
 - Tapping one opens a panel with what it will do (how long it lasts, which outputs act and which ones the room lacks);
   **Lanzar** (or **Lanzar igual**) starts it and the button shows the countdown (`■ 12:34`). Tapping it again
   stops it (Stop). Tapping another shortcut replaces the active one. Tapping one again after stopping it starts from zero.

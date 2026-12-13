@@ -8,7 +8,7 @@ The irrigation node drives, with a 4- or 8-channel relay module:
 - up to six zones, one valve per zone (on an ESP32-C3 SuperMini, up to two).
 
 It also reads the two float switches of the solution tank: with the tank empty, irrigation locks out on its own at the node, without going through
-WiFi. **Everything is optional:** wire only what you use. The minimum is the pump, with `bomba_sin_valvulas: "true"` in the recipe; with a demand or gravity pump, zones only ([README](../Nodos/Riego/README.en.md#what-each-output-does)).
+WiFi. **Everything is optional:** wire only what you use. The minimum is the pump, with `bomba_sin_valvulas: "true"` in the recipe (that is flashed with ESPHome: the browser binary has `"false"` and it does not change without recompiling); with a demand or gravity pump, zones only ([README](../Nodos/Riego/README.en.md#what-each-output-does)).
 
 Draining is up to you: a direct drain or your own pump, separate from the system.
 
@@ -67,22 +67,21 @@ Each stage ends with a measured test. **If it doesn't pass, you don't move on to
 ([what to do](../aprender/14-unir-cables.en.md#if-a-test-does-not-pass)). First on the bench, with Dupont wires on the
 breadboard; for the box, on perfboard or on a terminal shield
 ([14 · Joining wires › From the bench to the box](../aprender/14-unir-cables.en.md#from-the-bench-to-the-box)). Up to
-stage 3, with no loads connected and no 220 V: the devkit over USB, or with a separate 5 V supply that powers the coils,
-with common GND. USB and the supply are never on at the same time ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
+stage 3, with no loads connected and no 220 V: the devkit over USB, with JD-VCC from the devkit's 5V/VIN pin; if the coils need more, a separate 5 V supply only to JD-VCC, with common GND; on the 5V/VIN, never USB and the supply at the same time ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
 
 ### Stage 1 · The relay module and flashing
 
 - **What to do** ([PINOUT › Relay module](../Nodos/Riego/PINOUT.en.md#relay-module-4-or-8-channels)):
   - remove the JD-VCC jumper;
-  - IN1 to GPIO16 (pump), IN2 to GPIO17 (zone 1), IN3 to GPIO18 (zone 2) and the rest per the PINOUT table. On the
-    C3 SuperMini: pump to GPIO4, zone 1 to GPIO5 and zone 2 to GPIO6, and there are no more zones;
   - VCC to 3V3, JD-VCC to +5 V and GND to GND;
-  - the 1000 µF capacitor between VIN and GND, respecting polarity.
+  - the 1000 µF capacitor between VIN and GND, respecting polarity;
+  - after test 1, IN1 to GPIO16 (pump), IN2 to GPIO17 (zone 1), IN3 to GPIO18 (zone 2) and the rest per the PINOUT table. On the
+    C3 SuperMini: pump to GPIO4, zone 1 to GPIO5 and zone 2 to GPIO6, and there are no more zones.
 - **Test:**
   1. Before flashing, [PUESTA §1.0b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads) on the module: note whether it triggers low or high.
-     **If it triggers high,** flashing from the browser won't do: change `reles_invertidos` to `"false"` (line 38 of
-     `Nodos/Riego/riego.yaml`) and flash with ESPHome
-     ([Installing › No browser](instalar.en.md#no-browser-flashing-with-esphome)). Low, the usual case: go on to step 2.
+     **If it triggers high, or if you go with the pump alone,** flashing from the browser won't do: change `reles_invertidos` to `"false"` (line 38) or `bomba_sin_valvulas` to `"true"` (line 40) of
+     `Nodos/Riego/riego.yaml` and flash with ESPHome
+     ([Installing › No browser](instalar.en.md#no-browser-flashing-with-esphome)). If not, go on to step 2.
   2. Flash the Irrigation node ([Installing › 3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)).
      Check: in **More → Devices**, **Riego 1** (the second one, **Riego 2**) shows up as **New**, and its card shows the IP.
   3. From the node's web page, `http://<IP>/`, set «Zona max abierta» (Zone max open) to 60 for now: at 0, the factory

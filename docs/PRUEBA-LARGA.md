@@ -273,7 +273,7 @@ una regla.
 | Un relé soldado | La orden cambia, pero el contacto no | Por el efecto | Sólo para el CO₂: el guardián ve que sube con la válvula cerrada ([SISTEMA §5.4](SISTEMA.md)) |
 | El cooler de un Clima parado | No tiene tacómetro | Ese Clima marca 1-2 °C más que los otros ([Clima](../Nodos/Clima/README.md#qué-pasa-ante-fallas)) | La ronda: mirar que giren |
 | Un sensor de CO₂ que lee de menos, pero se mueve | No se distingue de uno sano ([SISTEMA §5.4](SISTEMA.md)) | — | La alarma independiente |
-| El DIM abierto de noche | Las lámparas quedan al 100 % | Luz de noche | La regla de fuga de luz ([PUESTA-EN-MARCHA §1.7c](PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)) |
+| El DIM abierto de noche | Las lámparas quedan al 100 % | Luz de noche | La regla de fuga de luz ([PUESTA-EN-MARCHA §3](PUESTA-EN-MARCHA.md#3-alta-en-equipos)) |
 | Una lámpara quemada | El relé no mide | Menos lux en el BH1750 | La ronda |
 | Una válvula de riego trabada o un gotero tapado | Sin sensor de flujo, no se mide ([PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.md#4-primeras-comprobaciones)) | Sustrato seco, plantas | La ronda |
 | Una pérdida de agua | No hay sensor | Agua en el piso | La ronda |

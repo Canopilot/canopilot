@@ -124,7 +124,7 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 
 - **Para qué:** suena al llegar a 5000 ppm y se apaga por debajo de 4000 ppm
   ([Clima](armar-el-clima.md)).
-- **Qué buscar:** un módulo **activo** de 3 pines (VCC, GND, I/O) con transistor propio: el GPIO va directo a su I/O
+- **Qué buscar:** un módulo **activo** de 3 pines (VCC, GND, I/O), de disparo en alto (suena con el I/O en alto), con transistor propio: el GPIO va directo a su I/O
   ([armar el Clima](armar-el-clima.md)). Que se oiga con los ventiladores andando.
 - **Se reemplaza con:** uno sin transistor propio, con un transistor aparte: el GPIO no lo mueve directo.
 

@@ -68,8 +68,7 @@ Telegram no se prueba en el simulador: necesita tu bot.
    es otro).
 2. En Telegram, abrí @BotFather, mandá `/newbot` y copiá el token que te da. En Más → Sistema → Ajustes → Avisos,
    pegalo en **Token del bot**, escribile cualquier cosa a tu bot y tocá **Buscar el chat**: elegí el tuyo y sale un
-   aviso de prueba. Si dice que nadie le escribió, mandale `/start` y tocá **Buscar de nuevo**
-   ([13 · La web del master](../aprender/13-web-del-master.md)).
+   aviso de prueba. Si dice que nadie le escribió, mandale `/start` y tocá **Buscar de nuevo**.
 3. En el mismo lugar, si querés aviso por temperatura: «Temperatura alta, avisar desde (°C)» y «Temperatura baja,
    avisar por debajo de (°C)» vienen en 0, que es no avisar.
 
@@ -77,7 +76,7 @@ Telegram no se prueba en el simulador: necesita tu bot.
 
 - **Guardar y probar** dice «Prueba: llegó.» y el mensaje aparece en el celular.
 - Desenchufá el Clima: a los 5 minutos llega «Clima 1 sin señal» (de fábrica,
-  [13 · La web del master](../aprender/13-web-del-master.md)). El aviso de sensor sin lectura (10 minutos) sólo llega
+  [Avisos](avisos.md#2-qué-viene-prendido-de-fábrica)). El aviso de sensor sin lectura (10 minutos) sólo llega
   si el equipo sigue conectado y el sensor no lee. Enchufalo de nuevo y las lecturas vuelven a Estado.
 
 ## 7. Si no anda
@@ -85,7 +84,7 @@ Telegram no se prueba en el simulador: necesita tu bot.
 - **El Clima no aparece en Equipos.** Tiene que estar en la misma red que el master. Tocá **Actualizar lista** o
   agregalo por IP en «Agregar equipo» ([Armar el Clima](armar-el-clima.md)).
 - **No llega el mensaje de Telegram.** Revisá el token y el chat, y que le hayas escrito al bot antes de buscar el chat
-  ([13 · La web del master](../aprender/13-web-del-master.md)).
+  ([Avisos](avisos.md#10-si-no-llega-o-llega-de-más)).
 
 ## Seguí en
 

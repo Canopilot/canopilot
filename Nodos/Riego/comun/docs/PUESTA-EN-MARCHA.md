@@ -36,7 +36,7 @@ de 220 V en los relés hasta el 1.7.
 
 - **Waveshare (8DI-8RO, la recomendada, o Relay-6CH):** el banco de
   Armar el tablero §5 en lugar del 1.0 al 1.3b, el 1.4b, el
-  1.5 y el 1.6. Después, acá: 1.4, 1.7, 1.7b, 1.7c y 1.8, con los canales y el GPIO del dim de su §5.1 o §5.2 (el mapa
+  1.5 y el 1.6. Después, acá: 1.4, 1.7, 1.7b y 1.8, con los canales y el GPIO del dim de su §5.1 o §5.2 (el mapa
   de esta sección, CH9 a CH12 incluidos, es del devkit).
 - **Devkit ESP32 WROOM con módulos de 8 y 4 relés:** todo este paso, en orden. Receta `Nodos/Potencia/potencia.yaml`;
   va por WiFi, sin Ethernet.
@@ -44,7 +44,7 @@ de 220 V en los relés hasta el 1.7.
 Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
 
 - [ ] **1.0 Armar el módulo.** Todo con el ESP32 sin energía y con el
-  PINOUT de la Potencia a mano: qué cable va a qué pin. El dim se cablea en 1.7b, y la puerta lleva su 1 kΩ de GPIO35 a 3,3 V: es obligatorio.
+  PINOUT de la Potencia a mano: qué cable va a qué pin. El 2N2222 del dim (PINOUT, «Dim por PWM») y el 1 kΩ de la puerta, de GPIO35 a 3,3 V (obligatorio), van en la placa de baja tensión antes del 1.3; los cables del DIM a las lámparas, en 1.7.
 
   Módulos de disparo en bajo (lo común en los de 8 y de 4): **sacar el jumper JD-VCC** de los dos, VCC del módulo a 3,3 V y JD-VCC a 5 V.
   Así el alto de 3,3 V suelta el relé de verdad. Si el módulo dispara en alto, `reles_invertidos: "false"` en la receta.
@@ -68,7 +68,7 @@ Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
     parada), hasta que el master la mande.
 - [ ] **1.3 Válvula de CO₂ (CH7 de fábrica).** Sin tensión la válvula es NC y queda cerrada.
   - Prendé "Valvula CO2" en la web del nodo: su CH cierra COM–NA y, sin tocar nada, **abre sola a los 30 s**.
-  - Prendela y reiniciá por OTA, con el comando de 1.5 (más abajo): queda suelto (abierto) y no vuelve a cerrar solo.
+  - Prendela y tocá **Reiniciar** en la web del nodo: queda suelto (abierto) y no vuelve a cerrar solo; "Valvula CO2" no vuelve a abrir hasta 15 min después.
   - Con la válvula en el regulador y sin energía, no pasa gas (es NC).
   - Sin otra condición: la cuidan el pulso de 30 s, el tope por hora y el guardián del master; la alarma de CO₂ independiente es recomendada (§1.8).
 - [ ] **1.3b Puerta.** Antes de cablear, con el tester: el switch pita entre las patas que vas a usar con el émbolo apretado
@@ -76,7 +76,7 @@ Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
   Desenchufá un faston: tiene que leer abierta (la falla queda a la vista). Esto prueba también el 1 kΩ: GPIO35 no
   tiene pull-up propio y, sin la resistencia, puede leer cerrada con el faston suelto. Si lee cerrada, falta la
   resistencia: no sigas hasta poner el 1 kΩ. Si lee al revés (abierta con la puerta cerrada), el switch es NC: cambialo
-  por uno NO o tildá «Invertir puerta» en Avanzado (invertida, el faston suelto se lee cerrada). Lo que haga la puerta
+  por uno NO o tildá «Invertir puerta» en la web del nodo (invertida, el faston suelto se lee cerrada). Lo que haga la puerta
   («Puerta corta CO2», el aviso, una regla) viene apagado: prendé sólo lo que quieras.
 - [ ] **1.4 Deshumidificador, todavía sin la placa.** Prendelo desde su panel, desenchufalo andando, esperá 10 s
   y enchufalo. Bien: vuelve a arrancar solo, quizás después de la espera del compresor. **Si queda
@@ -87,16 +87,16 @@ Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
      Bien: se abre el bloque **Luz** y, debajo, **Salidas**: una fila por CH, con su selector de Función en «Elegí…».
   2. Elegí la **Función** de cada salida, como en la tabla de abajo (siempre revisable). El **Nombre (opcional)** de cada una está en el desplegable «Configurar CH…» de su fila.
      Bien: cada CH de la tabla muestra su Función.
-  3. Tocá **Revisar y guardar**. Con Calefactor, la revisión pide tildar «Confirmo que en … está conectado el calefactor»: tildala sólo con el calefactor cableado (1.7); hasta entonces dejá esa salida en «Elegí…» y asignalo después.
+  3. Tocá **Revisar y guardar**. Con Calefactor, la revisión pide tildar «Confirmo que en … está conectado el calefactor»: tildala sólo con el calefactor cableado (1.7); hasta entonces dejá esa salida en «Elegí…»: se asigna en §3.
      Bien: cada salida figura con su CH y su Función («… / CH*n* → *Función*»); las que dejaste en «Elegí…» dicen «sin cambios».
   4. Tocá **Guardar salidas**: con eso la potencia queda dada de alta.
-     Bien: aparece «Guardado», la tarjeta deja de estar en **Nuevo** y Estado → Salidas lista las salidas con Función, con el Nombre que les diste o, si queda vacío, el de la Función: Luz, Extractor, Deshumidificador, Ventilador, Calefactor, Humidificador. Una salida sin Función ni Nombre aparece sólo prendida o en manual: la Salida 7 aparece en el paso 3, con la Válvula de CO₂.
+     Bien: aparece «Guardado», la tarjeta deja de estar en **Nuevo** y Estado → Salidas lista las salidas con Función, con el Nombre que les diste o, si queda vacío, el de la Función: Luz, Extractor, Deshumidificador, Ventilador, Calefactor, Humidificador. Una salida sin Función ni Nombre aparece sólo prendida o en manual: la Salida 7 aparece en §3, con la Válvula de CO₂.
 
   | Entidad | Función |
   |---|---|
-  | Lámparas (CH1-CH4) | Cada CH con una lámpara, en la sección **Lámparas** del bloque **Luz** (§3): por ahora dejalos en «Elegí…». **Nunca Luz (`luz`):** es alimentación y sólo se corta por mantenimiento |
+  | Lámparas (CH1-CH4) | Vienen en la sección **Lámparas** del bloque **Luz**: dejalas ahí, aunque diga «Falta un sensor de luz en la sala» (el grupo se completa en §3, con el sensor). Mientras estén en esa sección, **nunca Luz (`luz`)**: es alimentación y sólo se corta por mantenimiento. Sin BH1750 o sin DIM, cada una va con Función «Luz» en su CH (§3) |
   | Salida 5 y Salida 6 (CH5, CH6) | **La Función de lo que vas a cablear en cada una** |
-  | Salida 7 (CH7) | **Sin Función por ahora:** dejala en «Elegí…»; la **Válvula de CO₂** se elige en el paso 3, después del sensor de CO₂ |
+  | Salida 7 (CH7) | **Sin Función por ahora:** dejala en «Elegí…»; la **Válvula de CO₂** se elige en §3, después del sensor de CO₂ |
   | Salida 8 (CH8) | **La Función de lo que vas a cablear ahí**: va en NC, así que sólo sirve para lo que tiene que seguir andando con el relé suelto |
   | Salida 9 a Salida 12 (CH9-CH12) | **La Función de lo que vas a cablear en cada una** |
   | Luces dim como `luces_dim` | **Luz** (`luz`), en el bloque **Luz**, «Brillo (dimmer)»: el horario la prende y la apaga con la "Rampa luces"; a mano o con un atajo tarda 5 s. "Luces" no aparece: es interna, la usa el respaldo |
@@ -106,40 +106,26 @@ Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
   paren) y **Válvula de CO₂**; para cualquier otra cosa, **Otro**, con el Nombre que le pongas. Una salida sin Función
   queda para manual y reglas (Reglas, en la web del master).
 
-- [ ] **1.5 Reinicio, ya con el alta (1.4b).** Un OTA o un reset **apagan las lámparas a propósito** (nunca restauran un ON), igual que en la Waveshare; esta receta
-  además **no tiene arranque en caliente**: los 12 relés se sueltan unos segundos. Con CH1-CH4 cerrados, tester con pitido en COM–NA de CH1, y OTA:
-  `powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Potencia/potencia.yaml <IP>`.
-  Bien: el pitido **se corta** y sigue cortado hasta que el master pide las lámparas; entonces CH1 a CH4 vuelven de a una. Luces dim arranca apagada (DIM a masa por el 2N2222) hasta que
-  vuelva la orden de día: las lámparas, cuando el master las pide, rearrancan en oscuro.
-- [ ] **1.6 Escalonado desde la web del nodo, ya con el alta.** Abrí `http://<IP>/`. Apagá "Lámparas": CH1-CH4 abren juntos.
-  Prendela: vuelven de a una. "Escalonar lámparas" viene tildado: dejalo así. Si el nodo se reinicia, las lámparas
-  quedan apagadas (nunca restaura un ON) y vuelven de a una cuando el master las pide.
-- [ ] **1.7 Cablear.** Con la placa sin energía y las térmicas bajas: lámparas a CH1-CH4 (NA), DIM al 2N2222
-  (1.7b), válvula a su CH (CH7 de fábrica), directo o, si tenés alarma de CO₂, con su contacto en serie (§1.8), y cada equipo en la salida a la que le diste su Función: COM–NA, salvo CH8, que va en **COM–NC**. El DIM es baja tensión al lado de bornes de 220 V: sin
+- [ ] **1.5 Reinicio, ya con el alta (1.4b).** Un reinicio o un OTA **apagan las lámparas a propósito** (nunca restauran un ON), igual que en la Waveshare; esta receta
+  además **no tiene arranque en caliente**: los 12 relés se sueltan unos segundos. En la web del nodo (`http://<IP>/`), prendé
+  "Lámparas" (antes del alta no prende: el master le da permiso sólo a un equipo dado de alta). Con CH1-CH4 cerrados, tester con pitido en COM–NA de CH1, tocá **Reiniciar** en la misma web.
+  Bien: el pitido **se corta** y no vuelve: "Lámparas" queda apagada. Hasta §3 las lámparas se prenden desde la web del
+  nodo; con el sensor de luz y sus reglas (§3), las pide el master.
+- [ ] **1.6 Escalonado desde la web del nodo, ya con el alta.** Abrí `http://<IP>/`. Prendé "Lámparas": CH1 a CH4 cierran de a una
+  ("Espera entre lámparas": 60 s de fábrica). Apagala: abren juntos. "Escalonar lámparas" viene tildado: dejalo así.
+- [ ] **1.7 Cablear.** Con la placa sin energía y las térmicas bajas: lámparas a CH1-CH4 (NA), el DIM al 2N2222 (colector al `DIM+`,
+  RJ45 pin 3; emisor al `DIM−`, pin 5), válvula a su CH (CH7 de fábrica), directo o, si tenés alarma de CO₂, con su contacto en serie (§1.8), y cada equipo en la salida a la que le diste su Función: COM–NA, salvo CH8, que va en **COM–NC**. El DIM es baja tensión al lado de bornes de 220 V: sin
   pelos sueltos. Subí las térmicas y energizá la placa.
-  Bien: las lámparas se conectan de a una **sin prender**, porque el DIM está en corto. En Estado → Salidas
-  del master, prendé "Luces dim" (Minutos vacío = 30 min): en 5 s las 4 prenden. Apagalas: se apagan del todo, sin ninguna tenue.
+  Bien: las lámparas no prenden: "Lámparas" arranca apagada (1.5).
   ⚡ Con el DIM abierto van al 100 %: la térmica y el cable de la sala tienen que bancarlo
   (cuánto suma).
 
-- [ ] **1.7b Dim.** Sin energía: 2N2222 en la caja de la potencia
-  (`Nodos/Potencia/PINOUT.md`, "Dim por PWM"): base por 1 kΩ a GPIO32 y 10 kΩ de base a emisor; colector al `DIM+`
-  (RJ45 pin 3); emisor al `DIM−` (pin 5) y al GND de la placa. Con las lámparas conectadas y "Luces dim" prendida
-  (día), bajala desde la página del nodo (`http://<IP de la potencia>/`). Bien: las luces bajan con DIM, y con "Luces
-  dim" apagada quedan oscuras. Lo que mide el autor (tensiones, los 16 drivers, la rampa y los lux) está en
+- [ ] **1.7b Dim.** En la web del nodo, prendé "Lámparas": se conectan de a una **sin prender** si "Luces dim" está apagada
+  (el 2N2222 deja el DIM en corto). En Estado → Salidas del master, en la luz con **Nivel** (la de "Luces dim"), tocá **ON**
+  (30 min de fábrica): en 5 s prenden. Bajá el **Nivel**: bajan. **OFF**: se apagan del todo, sin ninguna tenue. Tocá
+  **AUTO** y apagá "Lámparas" en la web del nodo. Sin DIM, salteá este paso: en §3 cada lámpara va con Función «Luz».
+  Lo que mide el autor (tensiones, los 16 drivers, la rampa y los lux) está en
   DESARROLLO › Banco del autor.
-
-- [ ] **1.7c Fuga de luz.** Si el dim falla de noche, las lámparas van al 100 %. Las dos reglas vienen de
-  fábrica **pausadas**, armadas para `clima1/bh1750_23/lux` (la luz del primer Clima), `cp-potencia/luces_dim` y
-  `cp-potencia/lamparas`. Cada una aparece en Control › Reglas cuando existen sus equipos: activala. Si tu BH1750
-  es `_5c` o está en otro Clima, «Fuga de luz» no aparece: tocá **Agregar regla** y armala con estos valores y tu
-  sensor de luz.
-  - **Fuga de luz:** Cuando el sensor de luz de Clima 1 está por encima de 1000 lx, con la casilla "sostenido =
-    rampa de luces + 1 min", y si Luces dim está apagado (condición "un equipo"): Apagar Lámparas (sin duración) y
-    avisar "Fuga de luz: corté las lámparas".
-  - **Lámparas antes del día:** Cuando las luces se prenden, 5 min antes: Prender Lámparas (sin duración).
-  Bien: las dos reglas quedan activas en Control › Reglas. Una configuración guardada conserva sus reglas, aunque
-  la lista esté vacía: si venís de una versión anterior y faltan, agregalas con estos valores. Sin master no corren.
 
 - [ ] **1.8 Antes de conectar la garrafa de CO₂.** Sin los dos primeros, la garrafa queda desconectada; el tercero
   es recomendado. La válvula eléctrica no es barrera de personas: es NC y puede quedar trabada abierta.
@@ -185,13 +171,13 @@ Apagar, conectar y reiniciar para detectar I2C. Temperatura/humedad juntas en el
 | Riego (tanque de solución) | `Nodos/Riego/riego.yaml` | ESP32 WROOM | Antes de probar: instalar los dos flotantes y tildar «Flotantes instalados» en Más → Equipos, «Avanzado» de la tarjeta del riego (destildado, lo de fábrica, no hay traba ni aviso). Probar cada uno mojando y secando: el sensor en Equipos y el log del nodo tienen que seguir el cambio. Con CORTE seco la bomba no arranca ni queda pendiente, y el log dice «bomba: trabada por tanque de solución vacío» una sola vez; con BAJO seco prende «Tanque de riego bajo» y el riego anda. Al volver CORTE mojado se destraba sola. Cable cortado = seco (falla segura) |
 
 **En la web del master:** Más → Equipos. Bien: cada nodo aparece como tarjeta con la etiqueta **Nuevo**;
-el master los encuentra solo por mDNS. Con Equipos vacío, la pantalla dice «Conectá tu nodo; va a
-aparecer acá». Mientras Equipos está abierto la lista se vuelve a mirar sola, también con nodos ya dados de alta; **Actualizar lista** mira en el momento. Si alguno no aparece: «Agregar equipo», con
+el master los encuentra solo por mDNS. Con Equipos vacío, la pantalla dice «Conectá tu equipo; va a
+aparecer acá.». Mientras Equipos está abierto la lista se vuelve a mirar sola, también con nodos ya dados de alta; **Actualizar lista** mira en el momento. Si alguno no aparece: «Agregar equipo», con
 Tipo **ESPHome**, IP y Nombre, y **Agregar**: el master prueba esa dirección y la tarjeta aparece sólo si el equipo
 contesta; si no, dice qué revisar y deja lo escrito. La línea «Búsqueda automática (mDNS)» dice si el master está
 buscando. Para preparar un equipo todavía apagado: **Avanzado** → **Agregar sin contacto** (queda «pendiente de contacto»).
 
-- [ ] **Chequeo tras grabar:** `powershell -NoProfile -ExecutionPolicy Bypass -File tools/bringup.ps1 -Nodo <IP>`; si marca Nuevo, completá el paso 3 y repetí.
+- [ ] **Chequeo tras grabar:** `powershell -NoProfile -ExecutionPolicy Bypass -File tools/bringup.ps1 -Nodo <IP>`; si marca Nuevo, completá §3 y repetí.
 
 **Si un nodo no conecta a la WiFi** (por ejemplo, con la clave mal escrita), a los 10 min abre su propia red.
 Conectate desde el celular y cargá la WiFi. La red se llama como el nodo en su receta (`name:`):
@@ -237,20 +223,34 @@ Las Funciones de la tabla son una propuesta, siempre revisable.
   un mismo lugar tienen que tener el mismo prefijo.
 - **Clima virtual:** en Más → Equipos, en "Sensores virtuales", "Agregar sensor virtual", con **Promedio** de los puntos que quieras.
 - "Escalonar lámparas" y "Espera entre lámparas" están en Más → Equipos, tarjeta de la potencia, **Configurar salidas**, bloque **Luz**, sección **Lámparas**.
-- [ ] **Cada CH con una lámpara, en la sección «Lámparas»,** antes del primer reinicio con las lámparas conectadas:
-  1. En la tarjeta de la potencia, **Configurar salidas**, bloque **Luz**: en **Agregar lámpara** elegí cada CH. Pide un
-     sensor de luz en la sala; sin él, dice «Falta un sensor de luz en la sala», y cada lámpara va en su CH con Función
-     «Luz»: quitala de la lista y elegí esa Función en su CH.
-  2. Tocá **Revisar y guardar** y después **Guardar salidas**.
+- [ ] **Lámparas, con el sensor de luz y el DIM.** Con el Clima del BH1750 registrado (su señal `…/lux`) y el DIM cableado (1.7b):
+  1. En la tarjeta de la potencia, **Configurar salidas**, bloque **Luz**: la sección **Lámparas** ya no dice «Falta un
+     sensor de luz en la sala» (para sumar un CH, **Agregar lámpara**). Tocá **Revisar y guardar** y después **Guardar salidas**.
+     Bien: la sección dice «Lámparas · N salidas» y los lista.
+  2. En Control › Reglas, activá **Lámparas antes del día**, que viene pausada: prende las lámparas 5 min antes de la
+     luz y es la que las vuelve a prender al otro día después de un corte de la fuga (paso 3). «Alimentación», en Más →
+     Cultivo → Luces, queda vacía: no las vuelve a prender después de un corte y no se guarda con esta regla activa.
+     Bien: queda activa; 5 min antes de la luz las lámparas prenden y de noche siguen prendidas (la oscuridad la hace el dim).
+  3. **Fuga de luz** (si el dim falla de noche, las lámparas van al 100 %): en Control › Reglas viene
+     **pausada**, armada para `clima1/bh1750_23/lux` (la luz del primer Clima), `cp-potencia/luces_dim` y
+     `cp-potencia/lamparas`: activala. Si tu BH1750 es `_5c` o está en otro Clima, no aparece: tocá **Agregar regla**
+     y armala con tu sensor: cuando el sensor de luz está por encima de 1000 lx, con la casilla "sostenido = rampa de
+     luces + 1 min", y si Luces dim está apagado (condición "un equipo"): Apagar Lámparas (sin duración) y avisar
+     "Fuga de luz: corté las lámparas".
+     Bien: queda activa en Control › Reglas. Si venís de una versión anterior y no está, agregala con estos valores. Sin master no corre.
 
-  Bien: la sección dice «Lámparas · N salidas» y los lista. Esos CH son alimentación: el master no los apaga si quedan
-  prendidos sin dueño. Las salidas con Función sí se apagan si quedan prendidas sin dueño; las de «Sólo manual y reglas»,
-  no (en la API es `"apagar_sin_dueno"` en el link).
+  Sin BH1750 el grupo no se arma, y sin DIM nadie apagaría las lámparas de noche: en los dos casos, quitá cada lámpara
+  de la lista y elegí la Función «Luz» en su CH; el horario la prende y la apaga con el relé. Los CH del grupo son alimentación: el master no los apaga si quedan prendidos sin
+  dueño. Las salidas con Función sí se apagan si quedan prendidas sin dueño; las de «Sólo manual y reglas», no (en la
+  API es `"apagar_sin_dueno"` en el link).
 - [ ] **Válvula de CO₂, después del sensor.** Con el Clima de CO₂ dado de alta y su lectura en Estado:
   1. En la tarjeta de la potencia, **Configurar salidas**: en el CH donde está cableada (CH7 de fábrica) elegí la Función «Válvula de CO₂». Sin sensor, la opción sale deshabilitada y lleva al Clima.
   2. Tocá **Revisar y guardar**, tildá «Confirmo que en … está conectada la válvula de CO₂» y tocá **Guardar salidas**.
 
   Bien: la salida muestra la lectura, el borne pedido o confirmado y, si no abre, por qué. Un nodo anterior, sin «Puerto de la válvula CO2», muestra la fila **Valvula CO2**: la Función va ahí.
+- [ ] **Calefactor, ya cableado (1.7).** En la tarjeta de la potencia, **Configurar salidas**: en su CH elegí la Función
+  «Calefactor», tocá **Revisar y guardar**, tildá «Confirmo que en … está conectado el calefactor» y tocá **Guardar salidas**.
+  Bien: aparece «Guardado» y Estado → Salidas lo lista.
 - **Luces dim lleva la tilde "Regulable"** (Equipos → **Configurar salidas** de la potencia, bloque **Luz**, en la fila «Brillo (dimmer)», sólo con la Función Luz; viene puesta). Con la tilde el master le manda brillo: luz al % de un atajo, nivel manual y reglas de dim. Sin la tilde sólo la prende y la apaga, y un dim de regla va como prender (más de 0 %) o apagar. En la API es `"dimmable"` en el link; un Guardar sin el campo conserva el valor. La rampa del horario se ajusta en Avanzado → Luces → "Rampa luces" de la misma tarjeta (5-3600 s, 60 de fábrica); a mano o con un atajo, una luz regulable tarda 5 s de cualquier nivel a cualquier otro.
 
 - [ ] **Chequeo tras el alta (Registrar, Guardar salidas o Guardar equipo), por nodo:** `powershell -NoProfile -ExecutionPolicy Bypass -File tools/bringup.ps1 -Nodo <IP>` (toma el master de `master_ip` en `recipes/secrets.yaml`; si no, `-Master <ip>:8080`) (con contraseña, la pide sin mostrarla; también acepta `$env:CP_CLAVE`; simulador o nodo sin OTA: `-SinOta`); para resolución mDNS usá `-Nodo nombre.local`.
@@ -259,7 +259,7 @@ Las Funciones de la tabla son una propuesta, siempre revisable.
 
 Con los equipos y la configuración finales. Hacelo desde el celular.
 
-- [ ] Antes del primer ensayo de riego, configurá "Zona max abierta": el valor de fábrica `max=0` bloquea la apertura.
+- [ ] Antes del primer ensayo de riego, configurá "Zona max abierta" en Riego › Instalación: el valor de fábrica `max=0` bloquea la apertura.
 
 Lo que prueba cada objetivo (el aviso que llega cuando se cae un sensor, el deshumidificador, el calefactor, el riego
 de una zona, el ciclo de CO₂ y el horario de las luces) está en el «Comprobar que anda» de su recorrido, y no se
@@ -267,11 +267,11 @@ repite acá: ver temperatura y humedad, humedad, temperatura, riego, CO₂ y luc
 
 | Caso | Cómo | Bien si |
 |---|---|---|
-| Cada nodo aparece | Recorré Más → Equipos y Estado (barra inferior) | ninguna tarjeta queda en **Nuevo**; las lecturas y las Funciones son las del paso 3 |
+| Cada nodo aparece | Recorré Más → Equipos y Estado (barra inferior) | ninguna tarjeta queda en **Nuevo**; las lecturas y las Funciones son las de §3 |
 | Cada objetivo | El «Comprobar que anda» del recorrido de cada uno que armaste | lo que dice cada recorrido |
-| Orden manual | Estado → Salidas: en **Lámparas** (sin Función), completá Minutos y tocá **Prender**; después **Apagar**. Minutos vacío = 30 min (en un aire, **Frío** o **Calor**) | prende y apaga; se ve quién lo manda y cuándo vence |
-| Reinicio de potencia | OTA como en 1.5, ahora con cargas | las lámparas se apagan a propósito y vuelven escalonadas cuando el master las pide (nunca restaura un ON; la WROOM, además, sin arranque en caliente); el deshumidificador y la válvula hacen lo del banco |
-| CO₂ pausado | Estado → Estoy en la sala: completá Minutos, tocá **Pausar** y reiniciá el master | la válvula (`co2_valvula`) queda inhibida también después del reinicio |
+| Orden manual | Estado → Salidas: en una salida con Función, tocá **ON**, después **OFF** y por último **AUTO**. El plazo está en «Cambiar duración»: «Sin vencimiento» viene tildado salvo en una luz regulable; destildalo y completá Minutos (vacío = 30 min; en un aire, también Modo y Temperatura) | prende, apaga y vuelve al automático; se ve quién lo manda y, con plazo, cuándo vence |
+| Reinicio de potencia | **Reiniciar** en la web del nodo, como en 1.5, ahora con cargas | las lámparas se apagan a propósito y vuelven escalonadas cuando el master las pide (nunca restaura un ON; la WROOM, además, sin arranque en caliente); el deshumidificador y la válvula hacen lo del banco |
+| CO₂ pausado | En Estado, tocá el atajo «Estoy en la sala» y **Lanzar**; después reiniciá el master | la válvula (`co2_valvula`) queda inhibida también después del reinicio |
 | PC caída | Reiniciá la PC | la automatización vuelve sola (tarea `Canopilot master`). Si configuraste el latido, llega el aviso externo (README del master) |
 | Configuración descargada | Más → Sistema → Ajustes → Respaldo: **Descargar respaldo** (`http://<ip-del-master>:8080/cp/api/backup`) | baja un JSON con equipos, fases, ambientes y reglas. **Tiene credenciales: guardalo privado** |
 

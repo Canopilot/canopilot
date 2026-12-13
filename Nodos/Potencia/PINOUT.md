@@ -106,7 +106,7 @@ Por qué NO, por qué 1 kΩ y cómo montarlo: [README.md](README.md#la-puerta-sw
 ## Otras placas
 
 - **DevKitC de 38 pines:** el mismo firmware y la misma receta (`potencia.yaml`); sólo cambia dónde está cada pin en la placa.
-- **ESP32-C3 SuperMini:** no entra. Usa 13 GPIO y al C3 le quedan 10 sin strap ni USB. Para una placa
+- **ESP32-C3 SuperMini:** no entra. Usa 14 GPIO y al C3 le quedan 10 sin strap ni USB. Para una placa
   más nueva, las Waveshare de abajo.
 
 ## Placas Waveshare

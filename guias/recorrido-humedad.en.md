@@ -57,7 +57,7 @@ The [site simulator](../web/index.html) already has a humidity climate set up, w
 - The master: [Assembling the master](armar-el-master.en.md).
 - The Climate sensor: [Assembling the Climate sensor](armar-el-clima.en.md) and [Where each sensor goes](donde-va-cada-sensor.en.md).
 - The Power node: [Building the control panel](armar-el-tablero.en.md). The 220 V side: [What to ask the electrician](que-pedirle-al-electricista.en.md).
-- Flash the Climate sensor and the Power node ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)).
+- Flash the Climate sensor ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)) and the Power node from its card on the website.
 
 ## 5. Set it up on the master
 

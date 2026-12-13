@@ -277,7 +277,7 @@ No Canopilot sensor detects these failures. The daily physical round (§4) cover
 | A welded relay | The order changes, but the contact does not | By the effect | Only for CO₂: the guard sees it rise with the valve closed ([SISTEMA §5.4](SISTEMA.en.md)) |
 | A Climate sensor's cooler stopped | It has no tachometer | That Climate sensor reads 1-2 °C higher than the others ([Climate sensor](../Nodos/Clima/README.en.md#what-happens-on-failures)) | The round: check that they spin |
 | A CO₂ sensor that reads low but still moves | It cannot be told apart from a healthy one ([SISTEMA §5.4](SISTEMA.en.md)) | — | The independent alarm |
-| The dim open at night | The lamps stay at 100 % | Light at night | The light-leak rule ([PUESTA-EN-MARCHA §1.7c](PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)) |
+| The dim open at night | The lamps stay at 100 % | Light at night | The light-leak rule ([PUESTA-EN-MARCHA §3](PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices)) |
 | A burnt-out lamp | The relay does not measure | Fewer lux on the BH1750 | The round |
 | An irrigation valve stuck, or a dripper clogged | Without a flow sensor, it is not measured ([PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.en.md#4-first-checks)) | Dry substrate, plants | The round |
 | A water leak | There is no sensor | Water on the floor | The round |

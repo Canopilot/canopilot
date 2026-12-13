@@ -52,7 +52,7 @@ En el [simulador del sitio](../web/index.html):
 ## 4. Armarlo
 
 - El nodo: [Armar el Riego](armar-el-riego.md). Lo de 220 V: [Qué pedirle al electricista](que-pedirle-al-electricista.md).
-- Grabá el Riego ([Instalar §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)). Probalo en la mesa con cables
+- Grabá el Riego desde su tarjeta en el sitio. Probalo en la mesa con cables
   Dupont; para la sala, soldá o usá un shield de borneras o conectores tipo Wago
   ([Instalar §6](instalar.md#6-llevalo-a-la-sala)).
 
@@ -64,8 +64,8 @@ En el [simulador del sitio](../web/index.html):
 2. Si pusiste los flotantes: en **Editar equipo** › **Avanzado** del nodo tildá «Flotantes instalados», y en **Editar equipo** las tres
    señales que salen de los dos flotantes («Tanque de riego bajo», «Riego trabado por tanque vacío» y «Flotantes
    incoherentes») van con **Función** «Falla»; tocá **Guardar equipo**.
-3. En **Editar equipo** › **Avanzado** del nodo, poné «Zona max abierta» un poco más largo que el riego más largo que programes, cebado
-   incluido (por ejemplo, 120 s si regás 1 min). En 0, que es el valor de fábrica, ninguna zona abre: la pantalla
+3. En Más → Operar → Riego, pestaña **Instalación**, poné en «Zona max abierta» del nodo un valor un poco más largo que el riego más largo que programes, cebado
+   incluido (por ejemplo, 120 s si regás 1 min). En **Editar equipo** › **Avanzado** esa línea sólo se lee, con **Cambiar máximo** para ir al campo. En 0, que es el valor de fábrica, ninguna zona abre: la pantalla
    Riego lo avisa con «subir el máximo, está en 0 s» y el enlace **Cambiar máximo**
    ([Riego › Protecciones](../Nodos/Riego/README.md#protecciones-valores-de-fábrica)).
 4. En Más → Operar → Riego, pestaña **Instalación**, en **Calibración y cebado**, cada zona:

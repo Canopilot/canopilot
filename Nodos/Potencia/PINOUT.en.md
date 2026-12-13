@@ -104,7 +104,7 @@ Why NO, why 1 kΩ, and how to mount it: [README.md](README.en.md#the-door-microw
 ## Other boards
 
 - **38-pin DevKitC:** the same firmware and the same recipe (`potencia.yaml`); only the location of each pin on the board changes.
-- **ESP32-C3 SuperMini:** does not fit. It uses 13 GPIOs, and the C3 is left with only 10 that are neither strapping nor USB. For a newer board,
+- **ESP32-C3 SuperMini:** does not fit. It uses 14 GPIOs, and the C3 is left with only 10 that are neither strapping nor USB. For a newer board,
   use the Waveshare boards below.
 
 ## Waveshare boards

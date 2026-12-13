@@ -92,7 +92,7 @@ detecta sólo al arrancar.
 
 - **Qué se hace:** montar todo en el tubo, como en el
   [PINOUT › Tubo aspirado](../Nodos/Clima/PINOUT.md#tubo-aspirado). El cooler, rojo a 5 V y negro a GND. Los
-  conectores rotulados y con alivio de tracción ([PINOUT › Materiales](../Nodos/Clima/PINOUT.md#materiales)).
+  conectores rotulados y con alivio de tracción ([PINOUT › Materiales](../Nodos/Clima/PINOUT.md#materiales)). Si va un SCD, el tubo queda abierto hasta la Etapa 8: va después del SHT.
 - **Prueba:** con el nodo alimentado, el cooler gira y el aire entra por abajo: una tira de papel en la boca de abajo
   se va hacia adentro (criterio de esta guía). El SHT cuelga sin tocar la placa. El cooler no tiene aviso si se para:
   hoy lo delata un Clima que mide 1-2 °C más que los otros ([README](../Nodos/Clima/README.md#qué-pasa-ante-fallas)).
@@ -135,7 +135,7 @@ El CO₂ y el buzzer vienen en el firmware, pero todavía no se probaron en banc
 - **Qué se hace** ([PINOUT](../Nodos/Clima/PINOUT.md)); pueden ir varios a la vez (por UART, uno solo), y el recomendado es el SCD41:
   - SCD30, SCD40 o SCD41 por I²C, en el mismo bus que las demás (SDA a GPIO21, SCL a GPIO22, en el C3 GPIO6 y GPIO7; 0x61 el SCD30, 0x62 el SCD4x). Va en el tubo, después del SHT: si el tubo ya está cerrado, abrilo;
   - MH-Z19B/C o SenseAir S8 por UART a 9600: alimentado a 5 V desde VIN, el TX del sensor a GPIO33 y el RX del sensor a GPIO32. Medí el TX con el multímetro antes de conectarlo: nunca 5 V en un GPIO;
-  - el buzzer activo de 3 pines: VCC según la hoja del módulo, GND a GND, I/O a GPIO18 (C3: GPIO20). El módulo trae su propio transistor;
+  - el buzzer activo de 3 pines, de disparo en alto (suena con el I/O en alto): VCC según la hoja del módulo, GND a GND, I/O a GPIO18 (C3: GPIO20). El módulo trae su propio transistor;
   - si la placa es un ESP32-C3, el TX del sensor de CO₂ va a GPIO1 y su RX a GPIO0.
 - **Prueba:**
   - En Canopilot aparece «CO2 clima_scd4x_62» (o `scd30_61`, `mhz19_uart` o `s8_uart`, según el sensor), con el valor en ppm.

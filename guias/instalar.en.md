@@ -84,7 +84,7 @@ something you can see.
   ```
 
   It has to say «The operation completed successfully.» twice. Then restart once. To undo it:
-  `bcdedit /set "{current}" recoveryenabled Yes`.
+  `bcdedit /set "{current}" recoveryenabled Yes` and `bcdedit /set "{current}" bootstatuspolicy DisplayAllFailures`.
 - **Alert if the master goes down** (optional): the master can't report that it went down itself. At
   [healthchecks.io](https://healthchecks.io) create a check with a 1-minute period and a 5-minute grace, and add
   Telegram to it (under **Integrations**). Copy its URL (`https://hc-ping.com/…`). In PowerShell, type
@@ -107,7 +107,7 @@ something you can see.
 - When it finishes it asks for the Wi-Fi: pick the 2.4 GHz one, enter the password and wait for «Device connected to
   the network!».
 - **If you skipped the Wi-Fi or the password was wrong:** the board starts its own network, `cp-…`, with the password
-  `canopilot`. Join it from your phone and pick your Wi-Fi.
+  `canopilot`. If the Wi-Fi password was wrong, it takes 10 min to appear. Join it from your phone and pick your Wi-Fi.
 - The Camera and the ESP32-S3 master can't be flashed from the browser yet: they go [with ESPHome](#no-browser-flashing-with-esphome).
 
 ## 4. Connect the sensor and add it on the master

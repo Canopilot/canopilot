@@ -51,26 +51,31 @@ In the [site simulator](../web/index.html):
 
 - The Power node and the DIM: [Building the control panel](armar-el-tablero.en.md). The lamps go on the NO contact
   (normally open; the board says NO). The 220 V side: [What to ask the electrician](que-pedirle-al-electricista.en.md).
-- Flash the Power node ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)).
+- Flash the Power node as in [Building the control panel](armar-el-tablero.en.md): §5 with the Waveshare, §6.2 with the devkit.
 
 ## 5. Set it up on the master
 
 1. In More → Crop → Phases, **Lights on at** and **Hours of light** of each phase.
 2. In More → Crop → Lights, under **Mode**, have the lights go «By schedule» (the master drives them) or with a light
    sensor.
-3. In More → Devices, the Power node shows up as **New**: on its card, tap **Configure outputs** (**Save outputs** adds it): in the
-   **Light** block, the **Lamps** section brings CH1 and CH2; to add CH3 or CH4, pick them in that section's list. If it
-   says «There is no light sensor in the room», add the Climate sensor with its BH1750 or, until you have one, remove
-   each lamp from the list and choose the Function «Light» on its CH: the schedule turns it on and off with the relay. Tap **Review and save**
-   and then **Save outputs**.
-4. With DIM: in the same **Configure outputs**, leave **Dimmable** ticked on the light (it comes ticked). In the Power node's card, **Edit device** › **Advanced**,
-   «Rampa luces» (from 5 to 3600 s, 60 s from the factory) and «Espera entre lámparas»: on the Waveshare, 2 s from the
-   factory (from 0.5 to 30 s); on the Power node with a WROOM devkit and on the Relay-6CH, 60 s (from 0.5 to 120 s).
-5. With DIM, in Control → Rules, turn on «Fuga de luz» (Light leak: if the dim fails at night, the lamps go to 100 %, and the
-   rule turns them off) and «Lámparas antes del día» (Lamps before day). They come **paused** from the factory: tick each
-   one's checkbox (it goes from «Paused» to «Active») ([PUESTA §1.7c](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)). They appear
-   once the Power node and the Climate sensor with its BH1750 exist; if your BH1750 is another one, «Fuga de luz» does not
-   appear and you build it with **Add rule**.
+3. In More → Devices, the Power node shows up as **New**: on its card, tap **Configure outputs** (**Save outputs** adds
+   it): in the **Light** block, the **Lamps** section brings CH1 to CH4 on the devkit and CH1 and CH2 on the Waveshare;
+   to add CH3 or CH4, **Add lamp**. If it says «There is no light sensor in the room», add the Climate sensor with its
+   BH1750 or, until you have one, remove each lamp from the list and choose the Function «Light» on its CH: the
+   schedule turns it on and off with the relay. Without DIM, the same: Function «Light» on each CH (at night nobody would
+   turn the group off). Tap **Review and save** and then **Save outputs**.
+4. «Espera entre lámparas» (wait between lamps), in More → Crop → Lights, «Power and dimmer»: on the Waveshare, 2 s from
+   the factory (from 0.5 to 30 s); on the Power node with a WROOM devkit and on the Relay-6CH, 60 s (from 0.5 to 120 s).
+   **Power** stays empty (step 6).
+5. With DIM: in **Configure outputs**, leave **Dimmable** ticked on the light (it comes ticked), and in More → Crop →
+   Lights, «Rampa luces» (lights ramp, from 5 to 3600 s, 60 s from the factory).
+6. With DIM, in Control → Rules, turn on both factory rules, which come **paused** (tick their checkbox: it goes from
+   «Paused» to «Active»; [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices)): «Lámparas antes del día»
+   (lamps before daytime), which turns the lamps on 5 min before the light and turns them back on the next day after a
+   light-leak cut, and «Fuga de luz» (light leak: if the dim fails at night, the lamps go to 100 %, and the rule turns
+   them off). With «Lámparas antes del día» enabled, **Power** is not saved. «Fuga de luz» appears once the Power node
+   and the Climate sensor with its BH1750 `bh1750_23` exist; if your BH1750 is another one, it does not appear and you
+   build it with **Add rule**.
 
 ## 6. Check that it works
 

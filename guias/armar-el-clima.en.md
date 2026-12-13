@@ -86,7 +86,7 @@ detected at startup.
 
 ### Stage 5 · The tube and the cooler
 
-- **What to do:** mount everything in the tube, as in the [PINOUT › Suction tube](../Nodos/Clima/PINOUT.en.md#aspirated-tube). The cooler, red to 5 V and black to GND. Labeled connectors and strain relief ([PINOUT › Materials](../Nodos/Clima/PINOUT.en.md#materials)).
+- **What to do:** mount everything in the tube, as in the [PINOUT › Suction tube](../Nodos/Clima/PINOUT.en.md#aspirated-tube). The cooler, red to 5 V and black to GND. Labeled connectors and strain relief ([PINOUT › Materials](../Nodos/Clima/PINOUT.en.md#materials)). If an SCD goes in, the tube stays open until Stage 8: it goes after the SHT.
 - **Test:** with the node powered, the cooler spins and air enters from below: a paper strip held at the bottom opening
   gets pulled inward (this guide's criterion). The SHT hangs without touching the board. The cooler has no alert if it stops:
   today it shows up as a Climate sensor that reads 1-2 °C higher than the others ([README](../Nodos/Clima/README.en.md#what-happens-on-failures)).
@@ -129,7 +129,7 @@ CO₂ and the buzzer are in the firmware, but haven't been tested on the bench y
 - **What to do** ([PINOUT](../Nodos/Clima/PINOUT.en.md)); several can go at once (only one over UART), and the recommended one is the SCD41:
   - SCD30, SCD40 or SCD41 over I²C, on the same bus as the others (SDA to GPIO21, SCL to GPIO22, on the C3 GPIO6 and GPIO7; 0x61 for the SCD30, 0x62 for the SCD4x). It goes in the tube, after the SHT: if the tube is already closed, open it;
   - MH-Z19B/C or SenseAir S8 over UART at 9600: powered at 5 V from VIN, the sensor's TX to GPIO33 and the sensor's RX to GPIO32. Measure the TX with the multimeter before connecting it: never 5 V on a GPIO;
-  - the 3-pin active buzzer: VCC per the module's datasheet, GND to GND, I/O to GPIO18 (C3: GPIO20). The module has its own transistor;
+  - the 3-pin active buzzer, high-trigger (sounds with the I/O high): VCC per the module's datasheet, GND to GND, I/O to GPIO18 (C3: GPIO20). The module has its own transistor;
   - if the board is an ESP32-C3, the CO₂ sensor's TX goes to GPIO1 and its RX to GPIO0.
 - **Test:**
   - On Canopilot, «CO2 clima_scd4x_62» appears (or `scd30_61`, `mhz19_uart` or `s8_uart`, depending on the sensor), with the value in ppm.

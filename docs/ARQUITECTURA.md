@@ -417,8 +417,8 @@ y el rol lo asigna el master:
 - **Luces:** día y noche van por el `DIM` de los drivers; los de la instalación de referencia (MOSO) apagan con
   0,4-0,7 V. En la WROOM el nivel lo da un PWM sobre el mismo `DIM` con un NPN a colector abierto ("Luces dim";
   HARDWARE §2.1), que también hace el oscuro, con rampa ajustable en horario (60 s de fábrica) y de 5 s a mano.
-  Una fuga de luz de noche la corta el master con dos reglas activas de fábrica sobre los canales de las lámparas
-  (PUESTA-EN-MARCHA 1.7c). Sin sus equipos confirmados esperan sin avisos; cada una entra al motor al existir
+  Una fuga de luz de noche la corta el master con la regla «Fuga de luz» sobre los canales de las lámparas; las dos reglas de fábrica
+  («Fuga de luz» y «Lámparas antes del día») vienen pausadas (PUESTA-EN-MARCHA §3). Sin sus equipos confirmados esperan sin avisos; cada una entra al motor al existir
   sus salidas y, si usa uno, su sensor. Las reglas guardadas por el usuario mantienen la validación de referencias.
   En las Waveshare, «Luces dim» es el mismo PWM: por GPIO1 en la 8DI-8RO y por GPIO5 en la Relay-6CH.
 - **Arranque:** `DIM` en oscuro, lámparas escalonadas con "Espera entre lámparas" (de fábrica 60 s; 2 s en la 8DI-8RO) y, si es de

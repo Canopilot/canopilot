@@ -46,8 +46,8 @@ If you have never wired 220 V, a licensed electrician does that part of the Powe
 
 **What is not changed,** even if it seems odd to them. These are design decisions:
 
-- **CH8 on COM–NC.** Ventilation keeps running with the relay de-energized ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)).
-- **The valve output (CH7 from the factory) with the CO₂ alarm contact in series, if there is an alarm.** With the alarm unpowered, the valve gets no voltage; without an alarm, that output feeds the valve directly. The alarm is recommended because it is the only thing that cuts the valve if the software fails or the relay sticks ([HARDWARE §4](../docs/HARDWARE.en.md#4-buzzer-and-independent-alarm)).
+- **CH8 on COM–NC** (there is no CH8 on the Relay-6CH). Ventilation keeps running with the relay de-energized ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)).
+- **The valve output (CH7 from the factory; CH6 on the Relay-6CH) with the CO₂ alarm contact in series, if there is an alarm.** With the alarm unpowered, the valve gets no voltage; without an alarm, that output feeds the valve directly. The alarm is recommended because it is the only thing that cuts the valve if the software fails or the relay sticks ([HARDWARE §4](../docs/HARDWARE.en.md#4-buzzer-and-independent-alarm)).
 - **Low voltage, far from 220 V.** The DIM and the door reach terminal blocks next to the 220 V side: no loose strands ([Building the control panel](armar-el-tablero.en.md)).
 - **Overcurrent is cut by the circuit breaker, never by an ESP32** ([README › Safety](../README.en.md#safety)).
 

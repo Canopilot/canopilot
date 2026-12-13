@@ -55,7 +55,7 @@ PC y en los tests.
 | [Cámara](Nodos/Camara/README.md) | ESP32-CAM: fotos a pedido o programadas, sin video; sólo con el master de PC |
 
 Cada nodo trae la receta lista para grabar, el pinout pin por pin, el esquema eléctrico y una web de banco
-(`web.html`) que se abre sin internet.
+(`web.html`) que se abre sin internet. Excepciones: el Aire todavía no tiene esquema ni `web.html`; la cámara no tiene pinout ni esquema.
 
 ## Estado del proyecto
 

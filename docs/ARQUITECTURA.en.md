@@ -411,8 +411,8 @@ and the master assigns the role:
 - **Lights:** day and night go through the drivers' `DIM`; the ones in the reference installation (MOSO) switch off at
   0.4-0.7 V. On the WROOM the level is set by a PWM on the same `DIM` through an open-collector NPN ("Luces dim" (lights dim);
   HARDWARE §2.1), which also makes the dark, with a ramp adjustable on the schedule (60 s factory default) and 5 s manually.
-  A light leak at night is cut by the master with two factory-enabled rules on the lamp channels
-  (PUESTA-EN-MARCHA 1.7c). Without their confirmed devices they wait silently; each enters the engine once its
+  A light leak at night is cut by the master with the «Fuga de luz» (light leak) rule on the lamp channels; both factory rules
+  («Fuga de luz» and «Lámparas antes del día») come paused (PUESTA-EN-MARCHA §3). Without their confirmed devices they wait silently; each enters the engine once its
   outputs and, if used, its sensor exist. User-saved rules keep reference validation.
   On the Waveshare boards, «Luces dim» is the same PWM: on GPIO1 on the 8DI-8RO and on GPIO5 on the Relay-6CH.
 - **Startup:** `DIM` dark, lamps staggered with "Espera entre lámparas" (Wait between lamps) (factory default 60 s; 2 s on the 8DI-8RO) and, if it is

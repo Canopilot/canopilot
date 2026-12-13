@@ -2,13 +2,13 @@
 
 # Nodes
 
-Reproducible firmware and wiring for each node type. All nodes of the same type use the same firmware; installed sensors do not create variants. Each folder has a `README.md` (what it does, failures, how to flash, pending items), a `PINOUT.md` (pin by pin) and, except for the camera, `diagramas/esquema.png` (electrical schematic).
+Reproducible firmware and wiring for each node type. All nodes of the same type use the same firmware; installed sensors do not create variants. Each folder has a `README.md` (what it does, failures, how to flash, pending items), a `PINOUT.md` (pin by pin; the camera has none) and `diagramas/` with the electrical schematic (`esquema.png`; the Power node has `esquema-reles.png` and `esquema-dim-puerta.png`; the Aire and the camera have no `diagramas/`).
 
-The board does change the recipe: the 38-pin or 30-pin DevKit uses `<node>.yaml`, and the ESP32-C3 SuperMini uses `<node>-c3.yaml` (Climate sensor and Irrigation; the Power node is not included). Pin by pin, in the "Other boards" section of each PINOUT.
+The board does change the recipe: the 38-pin or 30-pin DevKit uses `<node>.yaml`, and the ESP32-C3 SuperMini uses `<node>-c3.yaml` (Aire, Climate sensor and Irrigation; the Power node is not included). Pin by pin, in the "Other boards" section of each PINOUT.
 
 - **[Climate sensor](Clima/README.en.md)**: temperature, humidity, pressure and light, depending on the sensors present (SHT3x/4x, AHT10/20, BME280, BH1750, DHT11/22…; CO₂ and buzzer). I²C on GPIO21/22, three DHT ports on GPIO4/16/17, I built it inside an aspirated PVC tube.
-- **[Power node](Potencia/README.en.md):** 12 relays (8 + 4) for lamps, exhaust, dehumidifier, CO₂ valve, ventilation, heating, humidification and two free
-  ones; light dimming via PWM and door.
+- **[Power node](Potencia/README.en.md):** 12 relays on the devkit (8 on the Waveshare 8DI-8RO, 6 on the Relay-6CH); each output, with the Function you choose on the master;
+  light dimming via PWM and door.
 - **[Irrigation](Riego/README.en.md):** pump and zones (4 or 8 relays) and float switches in the solution tank.
 - **[Aire](Aire/README.en.md)** *(beta)*: sends the setpoint to the air conditioner by IR (940 nm LED). No `web.html` or `diagrams/` yet.
 - **[Camera](Camara/README.en.md):** ESP32-CAM, one JPEG photo per request. It has no `cp_node`: the master requests the photos from it. Only with the PC master.

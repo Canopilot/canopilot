@@ -9,8 +9,10 @@
     "nodos: necesario = lo que lleva siempre; basico = lo mínimo que se ve de entrada (sin basico, todo lo necesario), el resto va en «Ver más». grabar.placas: la primera es la recomendada; con pregunta, se elige entre",
     "ellas y si no, las otras quedan en «Otra placa»; guia: dónde se graba a mano (por placa, [es, en] del repo). v220: suma el enlace al electricista, sin que se pueda sacar.",
     "objetivos, en el orden de los recorridos: piezas por nodo (si el nodo no está elegido, van a «Para todo»); ya =",
-    "piezas que quizás ya tenés; seguridad = piezas que no se pueden destildar."
+    "piezas que quizás ya tenés; seguridad = piezas que no se pueden destildar.",
+    "sin_objetivo: recorridos de guias/ que no piden comprar nada y por eso no son un objetivo del selector."
   ],
+  "sin_objetivo": ["guias/recorrido-fases.md"],
   "anclas_en": {
     "placas": "boards", "sensores-de-clima": "climate-sensors", "sensor-de-co₂": "co₂-sensor", "relés": "relays",
     "fuentes": "power-supplies", "optoacoplador": "optocoupler", "gas-riego-y-puerta": "gas-irrigation-and-door",

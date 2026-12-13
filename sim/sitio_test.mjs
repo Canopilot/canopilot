@@ -553,8 +553,13 @@ function piezasDe(o) {
   return { nec, opc, ya: new Set(o.ya ?? []) };
 }
 await prueba('objetivos: el «Qué necesitás» de cada recorrido coincide con sitio/objetivos.json', async () => {
-  const malas = [];
+  const malas = [], sinObjetivo = OBJ.sin_objetivo ?? [];
+  for (const r of sinObjetivo) {
+    if (!existsSync(join(repoRaiz, r))) malas.push(`sin_objetivo: ${r} no existe`);
+    if (OBJ.objetivos.some((o) => o.recorrido === r)) malas.push(`sin_objetivo: ${r} ya lo sigue un objetivo`);
+  }
   for (const f of readdirSync(join(repoRaiz, 'guias')).filter((f) => /^recorrido-.*\.md$/.test(f) && !f.endsWith('.en.md'))) {
+    if (sinObjetivo.includes(`guias/${f}`)) continue;
     if (!OBJ.objetivos.some((o) => o.recorrido === `guias/${f}`)) malas.push(`${f}: ningún objetivo lo sigue`);
   }
   for (const o of OBJ.objetivos.filter((x) => /\/recorrido-/.test(x.recorrido))) {

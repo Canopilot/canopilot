@@ -347,6 +347,8 @@ await prueba('sitio: desde la portada, cada enlace lleva a una página y un ancl
     const ruta = cola.shift();
     if (ids.has(ruta)) continue;
     await page.goto(base + ruta);
+    // una fuente ancha, como la que cae en Linux (el CI): el scroll horizontal que en Windows no se ve, acá sí
+    await page.addStyleTag({ content: '*{font-family:Verdana,"DejaVu Sans",sans-serif !important}' });
     const vista = await leerPagina();
     if (await page.$('#cp-idioma')) {
       // en 390 px las guías de nodo lo tienen en el menú; y cambian de idioma recargando

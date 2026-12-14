@@ -104,8 +104,10 @@ footer.pie a{margin-left:auto}
 @media (max-width:560px){
   .barra{padding:0 12px;gap:8px}
   .barra .marca .cp{display:none}
-  .barra .secciones{margin-left:0}
-  .barra .secciones a{padding:6px 7px}
+  /* con una fuente más ancha (Linux) los cuatro enlaces no entran: la barra se achica y desliza adentro, nunca la página */
+  .barra .secciones{margin-left:0;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+  .barra .secciones::-webkit-scrollbar{display:none}
+  .barra .secciones a{padding:6px 5px;font-size:13.5px}
   main.doc{padding:16px 16px 40px}
   footer.pie .dentro{padding:18px 16px 30px}
 }

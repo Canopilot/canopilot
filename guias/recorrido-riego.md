@@ -16,7 +16,8 @@ Que el master riegue una zona cuando se lo pidas o con un programa, y que pare s
 | Cant. | Qué | Dónde se elige |
 |---|---|---|
 | 1 | El master: una PC con Windows o una Raspberry Pi siempre prendidas, o un ESP32-S3 | [Placas](que-comprar.md#placas) |
-| 1 | Nodo de riego: un devkit ESP32-WROOM-32 y un módulo de relés de 4 u 8 canales, del mismo tipo que el de la Potencia; o una placa Waveshare que ya trae los relés ([Armar el Riego §5](armar-el-riego.md#5-con-una-placa-waveshare)) | [Relés](que-comprar.md#relés) |
+| 1 | Nodo de riego: una placa Waveshare ESP32-S3-Relay-6CH, que trae el ESP32 y 6 relés ([Armar el Riego §5](armar-el-riego.md#5-con-una-placa-waveshare)); o un devkit ESP32-WROOM-32 con un módulo de relés de 4 u 8 canales, del mismo tipo que el de la Potencia | [Placas](que-comprar.md#placas) |
+| 1 | Con la placa Waveshare: fuente de 12 o 24 V y 1 A o más, por su bornera | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Bomba | [Gas, riego y puerta](que-comprar.md#gas-riego-y-puerta) |
 | 1 por zona | Válvula que cierre sola sin tensión: solenoide normal cerrada o motorizada con retorno | [Gas, riego y puerta](que-comprar.md#gas-riego-y-puerta) |
 
@@ -29,8 +30,7 @@ El resto de los materiales del nodo está en su [PINOUT › Materiales](../Nodos
 | 1 | Con el devkit: fuente central de 5 V y 5 A, ajustable a 5,1-5,2 V | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Con el devkit: cable de cobre de dos polos de 1 mm² hasta la fuente central de 5 V | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Con el devkit: capacitor de 1000 µF en la entrada del nodo | [Fuentes](que-comprar.md#fuentes) |
-| 1 | Con una placa Waveshare: fuente de 12 o 24 V, por su bornera | [Fuentes](que-comprar.md#fuentes) |
-| 1 por carga | Un fusible antes del COM de su relé; con una carga de continua, además un diodo en paralelo con la carga, con la banda (el cátodo) del lado del + | [PINOUT › Materiales](../Nodos/Riego/PINOUT.md#materiales) |
+| 1 por carga | Recomendado: un fusible antes del COM de su relé. Con una carga de continua, un diodo en paralelo con la carga, con la banda (el cátodo) del lado del + | [PINOUT › Materiales](../Nodos/Riego/PINOUT.md#materiales) |
 | 1 | Si las válvulas o la bomba son de continua: una fuente de la tensión de su etiqueta, aparte de la de 5 V del nodo y con corriente de sobra para lo que prenda a la vez | La etiqueta de la válvula o la bomba |
 | — | Conectores de palanca tipo Wago 221 para unir los cables de la fuente | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Caja IP65 con prensacables para el nodo, con lo de 220 V que pide el electricista | [Cajas](que-comprar.md#cajas), [Qué pedirle al electricista](que-pedirle-al-electricista.md) |

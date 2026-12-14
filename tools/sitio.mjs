@@ -192,6 +192,10 @@ const ANCLA_NODO = {
   'calibrar-humedad-prueba-de-la-sal': 'calibrar-humedad', 'calibrating-humidity-the-salt-test': 'calibrar-humedad',
   'alta-en-canopilot': 'grabar', 'onboarding-in-canopilot': 'grabar',
   'primera-prueba-con-una-placa': 'banco', 'first-test-on-a-board': 'banco',
+  'led-ir-con-transistor-fábrica': 'cx-ir', 'ir-led-with-transistor-factory': 'cx-ir',
+  'sensor-opcional-de-salida-ds18b20': 'cx-ds', 'optional-outlet-sensor-ds18b20': 'cx-ds',
+  'sensor-opcional-de-salida': 'cx-ds', 'optional-outlet-sensor': 'cx-ds',
+  'esp32-c3-supermini': 'otras-placas', armado: 'cableado', assembly: 'cableado', protocol: 'protocolo',
   materials: 'materiales', board: 'placa', sensors: 'sensores', flashing: 'grabar', pending: 'pendiente',
 };
 const nodos = readdirSync(join(root, 'Nodos'), { withFileTypes: true })

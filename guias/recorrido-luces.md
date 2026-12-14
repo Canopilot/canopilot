@@ -25,7 +25,7 @@ Que las luces prendan y apaguen solas a la hora de la fase, de a una, y que el b
 |---|---|---|
 | 1 | Fuente central de 5 V y 5 A, ajustable a 5,1-5,2 V | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Fuente de 12 o 24 V y 1 A o más para la Potencia (acepta de 7 a 36 V): va aparte, por bornera | [Fuentes](que-comprar.md#fuentes) |
-| 1 | Cable de red de la Potencia al router: sin él, la Waveshare va por WiFi | [Placas](que-comprar.md#placas) |
+| 1 | Opcional, con la 8DI-8RO: cable de red de la Potencia al router; sin él, va por WiFi, con su antena | [Placas](que-comprar.md#placas) |
 | — | Conectores de palanca tipo Wago 221 para unir los cables de la fuente | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Caja IP65 con prensacables, con su diferencial y su térmica: con el DIM abierto, las 4 lámparas tiran ~18 A | [Cajas](que-comprar.md#cajas), [Qué pedirle al electricista](que-pedirle-al-electricista.md) |
 

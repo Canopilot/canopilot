@@ -30,7 +30,7 @@ You can place one **DS18B20 at the outlet grille**: VDD to 3.3 V, DATA to **GPIO
 
 ## ESP32-C3 SuperMini
 
-Instead of the devkit, with `Nodos/Aire/aire-c3.yaml`: the same firmware, with the IR LED (the transistor's base) on **GPIO4** and the optional DS18B20 on **GPIO5**; the rest of the assembly is the one above ([PINOUT](PINOUT.en.md#esp32-c3-supermini)). It cannot be flashed from the browser: only with ESPHome, as in [Flash the node](#flash-the-node), with `Nodos/Aire/aire-c3.yaml` in the command. The recipe has not been verified yet.
+Instead of the devkit, with `Nodos/Aire/aire-c3.yaml`: the same firmware, with the IR LED (the transistor's base) on **GPIO4** and the optional DS18B20 on **GPIO5**; the rest of the assembly is the one above ([PINOUT](PINOUT.en.md#esp32-c3-supermini)). It is flashed from the browser, picking the ESP32-C3 SuperMini board, or with ESPHome, as in [Flash the node](#flash-the-node), with `Nodos/Aire/aire-c3.yaml` in the command. Not tested on a board yet.
 
 ## Flash the node
 
@@ -97,5 +97,4 @@ The protocol is saved **by name**, not by catalog position, so reordering the ca
 ## Pending
 
 - Each protocol in the list, one by one: only the one of our own split was tried.
-- Bench page (`web.html`): not done.
 - Several air conditioners: today the master handles only one; a second would have no control.

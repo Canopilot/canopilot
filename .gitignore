@@ -23,6 +23,7 @@ package-lock.json
 # informes de trabajo quedan locales.
 artifacts/*
 !artifacts/_base/
+!artifacts/aire/
 !artifacts/camara/
 !artifacts/clima/
 !artifacts/potencia/

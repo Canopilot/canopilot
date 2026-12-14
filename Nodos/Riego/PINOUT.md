@@ -37,7 +37,7 @@ Ningún GPIO de riego es strap (0, 2, 5, 12, 15) ni de flash (6-11). Los libres,
 |---|---|---|
 | +5 V y GND de la fuente | VIN y GND | |
 | — | VIN–GND | 1000 µF en el nodo |
-| Un cable de la alimentación de cada carga: la fase si es de 220 V, el + si es de continua, un cable del secundario del transformador si es una válvula de 24 VAC | COM de su relé; el NA, a la carga | fusible antes |
+| Un cable de la alimentación de cada carga: la fase si es de 220 V, el + si es de continua, un cable del secundario del transformador si es una válvula de 24 VAC | COM de su relé; el NA, a la carga | fusible antes, recomendado |
 | El otro cable: neutro, − o el otro del secundario | la carga, directo | con 220 V, la tierra también directa; si es de continua, diodo en paralelo con la carga, con la banda (el cátodo) del lado del +; la de 24 VAC va sin diodo |
 
 Para grabar por USB, desconectar la fuente de 5 V del nodo.
@@ -114,7 +114,7 @@ Con una placa Waveshare cambian la placa, los relés y la fuente: [Placas Wavesh
 - Por zona, una válvula solenoide normal cerrada o esférica motorizada con capacitor de retorno, que cierre sola sin tensión. Mirá la tensión
   en la etiqueta y la rosca: NPT o BSP.
 - La bomba de riego.
-- Por carga, un fusible antes del COM de su relé. Por carga de continua, además, un diodo en paralelo con la carga, con la banda (el cátodo) del lado del +, y
+- Por carga, un fusible antes del COM de su relé, recomendado. Por carga de continua, además, un diodo en paralelo con la carga, con la banda (el cátodo) del lado del +, y
   su fuente ([`comun/docs/HARDWARE.md`](comun/docs/HARDWARE.md) §3).
 - 2 flotantes reed con rosca M16, 0,5 A máx., y por cada uno una resistencia de 10 kΩ, una de 1 kΩ y un capacitor
   de 100 nF.
@@ -146,13 +146,13 @@ ni el cable de 5 V. El firmware es el mismo; cambia la receta.
 | | ESP32-S3-ETH-8DI-8RO (o ESP32-S3-POE-ETH-8DI-8RO) | ESP32-S3-Relay-6CH |
 |---|---|---|
 | Receta | `riego-s3.yaml` | `riego-s3-6ch.yaml` |
-| Red | cable de red (W5500) o WiFi | WiFi |
+| Red | WiFi, con su antena, o cable de red (W5500) | WiFi, con su antena |
 | Bomba | CH1 | CH1 |
 | Zonas | 1 a 6 en CH2-CH7 | 1 a 5 en CH2-CH6 |
 | Flotante BAJO | entre **DI1** y **DGND**, sin resistencias | entre **GPIO4** del conector H1 y GND |
 | Flotante CORTE | entre **DI2** y **DGND**, sin resistencias | entre **GPIO5** del conector H1 y GND |
 
-- 8DI-8RO, red: va por el cable de red y, sin cable, por WiFi. Enroscá la antena en el conector SMA antes de encenderla: el módulo ESP32-S3-WROOM-1U no trae antena propia. Con el cable puesto la WiFi se apaga, así que se carga con el cable de red desenchufado. Por WiFi no se ve la señal en Equipos.
+- 8DI-8RO, red: va por WiFi o, si querés, por cable de red. Por WiFi, la antena es obligatoria: enroscala en el conector SMA antes de encenderla; el módulo ESP32-S3-WROOM-1U no trae antena propia. Con el cable puesto la WiFi se apaga, así que se carga con el cable de red desenchufado. Por WiFi no se ve la señal en Equipos.
 - Relay-6CH, red: enroscá la antena en el conector SMA antes de encenderla: el módulo ESP32-S3-WROOM-1U no trae antena propia.
 - Bomba y válvulas, en COM y NO de su relé: sin tensión quedan apagadas.
 - 8DI-8RO: las entradas están aisladas por optoacoplador. Con agua el flotante cierra y la placa lee mojado; abierto

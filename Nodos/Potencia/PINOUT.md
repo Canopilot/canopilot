@@ -125,14 +125,14 @@ El dim usa el mismo transistor que en el WROOM ([esquema](diagramas/esquema-dim-
 | | ESP32-S3-ETH-8DI-8RO (o ESP32-S3-POE-ETH-8DI-8RO) | ESP32-S3-Relay-6CH |
 |---|---|---|
 | Receta | `potencia-s3.yaml` | `potencia-s3-6ch.yaml` |
-| Red | cable de red (W5500) o WiFi | WiFi |
+| Red | WiFi, con su antena, o cable de red (W5500) | WiFi, con su antena |
 | Relés | CH1-CH8 | CH1-CH6 |
 | Lámparas | CH1 y CH2 (CH3 y CH4 se suman en la configuración) | CH1 y CH2 (CH3 y CH4 se suman en la configuración) |
 | Puerta (switch NO) | entre **DI1** y **DGND**, sin resistencia | entre **GPIO4** del conector H1 y GND; pull-up interno (1 kΩ a 3V3 si el cable es largo) |
 | Dim (base del transistor) | **GPIO1**, pin 23 del conector 2×14 | **GPIO5** del conector H1 |
 | GND del dim | GND del conector 2×14 | GND del conector H1 |
 
-- 8DI-8RO, red: va por el cable de red y, sin cable, por WiFi. Enroscá la antena en el conector SMA antes de encenderla: el módulo ESP32-S3-WROOM-1U no trae antena propia. Con el cable puesto la WiFi se apaga, así que se carga con el cable de red desenchufado. Por WiFi no se ve la señal en Equipos.
+- 8DI-8RO, red: va por WiFi o, si querés, por cable de red. Por WiFi, la antena es obligatoria: enroscala en el conector SMA antes de encenderla; el módulo ESP32-S3-WROOM-1U no trae antena propia. Con el cable puesto la WiFi se apaga, así que se carga con el cable de red desenchufado. Por WiFi no se ve la señal en Equipos.
 - Relay-6CH, red: enroscá la antena en el conector SMA antes de encenderla: el módulo ESP32-S3-WROOM-1U no trae antena propia.
 - 8DI-8RO: las entradas DI1-DI8 están aisladas por optoacoplador y aceptan contacto seco o 5-36 V; la placa
   lee **cerrado** con el contacto cerrado. Antes de dejarla, probarlo: con la puerta cerrada,

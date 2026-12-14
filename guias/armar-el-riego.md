@@ -129,7 +129,7 @@ Si nunca cableaste 220 V, esta etapa la hace un electricista matriculado
    tensión, tiene que quedar **cerrada** ([README](../Nodos/Riego/README.md#qué-hace-cada-salida)): soplá por ella o
    pasale agua, y no pasa nada. Si es de 220 V, esta prueba también la hace el electricista.
 2. Por cada carga, un cable de su alimentación (la fase si es de 220 V, el + si es de continua) al COM de su relé, con
-   el fusible antes; el NA, a la carga. Una carga de continua tiene su propia fuente, de la tensión de su etiqueta,
+   un fusible antes (recomendado); el NA, a la carga. Una carga de continua tiene su propia fuente, de la tensión de su etiqueta,
    aparte de la de 5 V del nodo. Con una válvula de 24 VAC, al COM va uno de los dos cables del secundario (el lado
    de 24 V) de su transformador, y el transformador queda siempre alimentado. Una carga que no entra en el relé va con contactor: [16 · Cargas grandes: el contactor](../aprender/16-cargas-grandes-contactor.md).
 3. El otro cable (neutro o −), directo a la carga. Con 220 V, la tierra también directa; si es de continua, el diodo
@@ -158,22 +158,23 @@ Una carpeta por nodo, con las fotos nombradas por etapa (por ejemplo `E2-flotant
 Traen el ESP32 y los relés (COM, NO y NC, de 10 A) en una placa y se alimentan por su bornera, con una fuente de 7 a 36 V
 ([Qué comprar › Fuente de la Potencia y el Riego Waveshare](que-comprar.md#fuente-de-12-o-24-v-de-la-potencia-y-el-riego-waveshare)): no llevan módulo de
 relés, jumper JD-VCC, capacitor de 1000 µF ni cable de 5 V a la fuente central. Por eso no hay etapa 3, y en la etapa 1
-no hay módulo que cablear ni polaridad que anotar. La distribución (§2) y las cargas (etapa 4) son iguales: bomba y
+no hay módulo que cablear ni polaridad que anotar: la prueba, antes de grabar y con la placa sin alimentar, es el tester en
+continuidad en cada relé que uses. COM–NC pita y COM–NO no; si COM–NO pita, ese relé está pegado. La distribución (§2) y las cargas (etapa 4) son iguales: bomba y
 válvulas, en COM y NO de su relé ([PINOUT › Placas Waveshare](../Nodos/Riego/PINOUT.md#placas-waveshare)). En la
-etapa 4, una válvula de continua del voltaje de esa fuente no lleva otra: su + y su − salen de la misma fuente, con el
-fusible antes del COM.
+etapa 4, una bomba o una válvula de continua del voltaje de esa fuente no lleva otra: su + y su − salen de la misma
+fuente, con el fusible antes del COM (recomendado), si esa fuente da también su corriente.
 
 Si vas con la bomba sola, grabá con ESPHome y cambiá `bomba_sin_valvulas` a `"true"` en la línea `bomba_sin_valvulas:` de
 `Nodos/Riego/riego.yaml`, que las dos recetas Waveshare incluyen.
 
 ### 5.1 ESP32-S3-ETH-8DI-8RO
 
-La recomendada: va por cable de red o por WiFi, y sus entradas están aisladas. Receta `riego-s3.yaml`: la bomba en CH1 y
+Va por WiFi o, si querés, por cable de red, y sus entradas están aisladas. Por WiFi, la antena es obligatoria: va enroscada en su conector SMA. Receta `riego-s3.yaml`: la bomba en CH1 y
 las zonas 1 a 6 en CH2-CH7; CH8 queda libre.
 
 ![Esquema del Riego en la 8DI-8RO: la bomba y las zonas en sus relés, y los flotantes entre DI1, DI2 y DGND](../Nodos/Riego/diagramas/esquema-s3w.png)
 
-- **Etapa 1:** sólo los pasos 2 y 3. Enroscá la antena y dejá el cable de red desenchufado ([por qué](../Nodos/Riego/PINOUT.md#placas-waveshare)).
+- **Etapa 1:** la prueba de §5 en lugar del paso 1, y los pasos 2 y 3. Enroscá la antena y dejá el cable de red desenchufado ([por qué](../Nodos/Riego/PINOUT.md#placas-waveshare)).
   Al grabar, placa «Waveshare ESP32-S3-ETH-8DI-8RO (o ESP32-S3-POE-ETH-8DI-8RO)»: cargale la WiFi o, si vas por cable, salteala.
   Después, el cable de red al router (si vas por cable) y la fuente en la bornera.
 - **Etapa 2:** BAJO entre **DI1** y **DGND**, y CORTE entre **DI2** y **DGND**, sin resistencias ni capacitor: las
@@ -183,12 +184,12 @@ las zonas 1 a 6 en CH2-CH7; CH8 queda libre.
 
 ### 5.2 ESP32-S3-Relay-6CH
 
-Va por WiFi, con 6 relés. Receta `riego-s3-6ch.yaml`: la bomba en CH1 y las zonas 1 a 5 en CH2-CH6; no hay zona 6. Para
+La recomendada: va por WiFi, con 6 relés. Receta `riego-s3-6ch.yaml`: la bomba en CH1 y las zonas 1 a 5 en CH2-CH6; no hay zona 6. Para
 un riego que no dependa de la WiFi conviene la 8DI-8RO.
 
 ![Esquema del Riego en la Relay-6CH: la bomba y las zonas en sus relés, y los flotantes en IO4 e IO5 con sus resistencias](../Nodos/Riego/diagramas/esquema-s3w6.png)
 
-- **Etapa 1:** sólo los pasos 2 y 3. Al grabar, placa «Waveshare ESP32-S3-Relay-6CH»; al final le pasás la WiFi
+- **Etapa 1:** la prueba de §5 en lugar del paso 1, y los pasos 2 y 3. Al grabar, placa «Waveshare ESP32-S3-Relay-6CH»; al final le pasás la WiFi
   ([Instalar › 3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)).
 - **Etapa 2:** BAJO a **IO4** (GPIO4) y CORTE a **IO5** (GPIO5) del conector H1, y el otro cable de cada flotante, a GND
   de H1. Por cada uno, las mismas piezas que en el devkit: 10 kΩ del GPIO a 3V3, 100 nF del GPIO a GND y 1 kΩ en serie

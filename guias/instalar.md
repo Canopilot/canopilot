@@ -114,8 +114,8 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
 
 ## 4. Conectá el sensor y dalo de alta en el master
 
-- **Con la placa desenchufada**, uní el sensor a la placa con cuatro cables Dupont hembra-hembra. Nunca cables con
-  la placa prendida. Vale igual para SHT3x y SHT4x. Guiate por lo que dice impreso al lado de cada pin: GPIO21 puede
+- **Con la placa desenchufada**, uní el sensor a la placa con cuatro cables Dupont hembra-hembra. Para agregar o
+  cambiar un sensor, el nodo va apagado: nunca cables con la placa prendida, y el I²C se detecta sólo al arrancar. Vale igual para SHT3x y SHT4x. Guiate por lo que dice impreso al lado de cada pin: GPIO21 puede
   decir 21, D21 o G21 ([cómo se nombra cada pin](../aprender/01-leer-un-esquema.md)).
 
   | Sensor | Placa ESP32 devkit | C3 SuperMini |
@@ -147,7 +147,7 @@ Con esto ya tenés la sala medida, con gráficos y avisos.
   220 V, que lo haga un electricista ([Qué pedirle al electricista](que-pedirle-al-electricista.md)).
 - **La primera salida:** la Potencia con un equipo, por ejemplo el deshumidificador, y un ambiente en **Control** que
   lo maneje con su objetivo ([¿Cómo controlo la humedad de mi sala?](recorrido-humedad.md)). La Potencia Waveshare
-  (ESP32-S3-ETH-8DI-8RO), la recomendada, va por cable de red al router o por WiFi y se alimenta aparte, con una fuente de 12 o
+  (ESP32-S3-ETH-8DI-8RO), la recomendada, va por WiFi, con su antena, o por cable de red al router, y se alimenta aparte, con una fuente de 12 o
   24 V: se graba igual desde el navegador.
 - **Lo demás, de a una cosa:** temperatura, riego, luces, aire y cámara, cada una con su recorrido en
   [¿Qué querés lograr?](README.md#qué-querés-lograr). En el simulador se ve la web antes de comprar; las reglas y la

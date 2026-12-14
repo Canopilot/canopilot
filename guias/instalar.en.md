@@ -116,8 +116,8 @@ something you can see.
 
 ## 4. Connect the sensor and add it on the master
 
-- **With the board unplugged**, join the sensor to the board with four female-to-female Dupont wires. Never wire
-  with the board powered. It's the same for SHT3x and SHT4x. Go by what is printed next to each pin: GPIO21 may say
+- **With the board unplugged**, join the sensor to the board with four female-to-female Dupont wires. To add or
+  change a sensor, power the node off: never wire with the board powered, and I²C is only detected at startup. It's the same for SHT3x and SHT4x. Go by what is printed next to each pin: GPIO21 may say
   21, D21 or G21 ([how each pin is named](../aprender/01-leer-un-esquema.en.md)).
 
   | Sensor | ESP32 devkit board | C3 SuperMini |
@@ -149,7 +149,7 @@ With this your room is already measured, with charts and alerts.
   you have never wired 220 V, have an electrician do it ([What to ask the electrician for](que-pedirle-al-electricista.en.md)).
 - **The first output:** the Power node with one appliance, for example the dehumidifier, and a climate in **Control**
   that runs it with its target ([How do I control the humidity of my room?](recorrido-humedad.en.md)). The Waveshare Power node
-  (ESP32-S3-ETH-8DI-8RO), the recommended one, goes over a network cable to the router or over WiFi and is powered separately,
+  (ESP32-S3-ETH-8DI-8RO), the recommended one, goes over WiFi, with its antenna, or over a network cable to the router, and is powered separately,
   with a 12 or 24 V supply: it is flashed from the browser all the same.
 - **The rest, one thing at a time:** temperature, irrigation, lights, air and camera, each with its path in
   [What do you want to achieve?](README.en.md#what-do-you-want-to-achieve). In the simulator you see the web app

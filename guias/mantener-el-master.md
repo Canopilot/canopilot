@@ -189,7 +189,7 @@ salidas hasta que vuelvan ([Avisos › Clima](avisos.md#3-clima)).
 5. **Los que no tienen esa página:**
    - La Cámara: corregí `recipes/secrets.yaml` y volvé a grabarla por USB
      ([Instalar › Sin navegador](instalar.md#sin-navegador-grabar-con-esphome)).
-   - La 8DI-8RO (Potencia o Riego) va por cable: pasale el cable al router nuevo. Su WiFi, si la cargaste, se cambia como en
+   - La 8DI-8RO (Potencia o Riego) que va por cable: pasale el cable al router nuevo. Su WiFi, si la cargaste, se cambia como en
      el paso 3, con el cable desenchufado ([Placas Waveshare](../Nodos/Potencia/PINOUT.md#placas-waveshare)).
    - Los enchufes Shelly o Tasmota: como dice su manual ([Enchufes WiFi §4](enchufes-wifi.md#4-ponelo-en-tu-wifi)).
 6. **En Más → Equipos:** si el router les dio otra IP, el master encuentra a los nodos solo, por su nombre. Al que siga

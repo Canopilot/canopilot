@@ -70,7 +70,7 @@ will not get.
 ## Nodes
 
 - **Climate sensor:**
-  - it does not detect sensors while running: you have to reboot;
+  - it does not detect sensors while running: to add or change one, power the node off;
   - it does not read RS485, I²C multiplexers or analog sensors, and its UART is only for the CO₂ sensor (MH-Z19 or S8);
   - it does not warn if the cooler stops ([Climate sensor node](../Nodos/Clima/README.en.md)).
 - **BH1750:** gives lux, not PPFD ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#i²c--all-sensors-at-3v3)).

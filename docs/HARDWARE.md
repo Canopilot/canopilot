@@ -35,7 +35,7 @@ manda la receta. Precios y links de compra no van acá: cambian.
 | Riego | `Nodos/Riego/riego.yaml` | módulo de 4 u 8 relés del mismo tipo que el de la Potencia (bomba de riego y hasta 6 zonas, todo opcional) + 2 flotantes de contacto a GND en el tanque de solución, opcionales. El desagote no es parte del sistema | bomba 16 · zonas 1 a 6: 17, 18, 21, 22, 23, 13 · BAJO de solución 27 · CORTE de solución 32 |
 | Aire | `Nodos/Aire/aire.yaml` | LED IR de 940 nm con transistor NPN 2N2222; DS18B20 opcional | GPIO25 (IR), GPIO26 (DS18B20, opcional) |
 | Cámara | [`Nodos/Camara/camara.yaml`](../Nodos/Camara/camara.yaml) | ESP32 con cámara (AI-Thinker ESP32-CAM de fábrica, u otra de las placas de su README); entrega una foto JPEG por pedido. Sólo con el master en PC o Raspberry Pi | los de cada placa, en [`Nodos/Camara/modelos/`](../Nodos/Camara/modelos/) |
-| Potencia y Riego en placa Waveshare | `potencia-s3.yaml`, `potencia-s3-6ch.yaml`, `riego-s3.yaml` y `riego-s3-6ch.yaml`, cada una en la carpeta de su nodo | ESP32-S3 con los relés incluidos: ESP32-S3-ETH-8DI-8RO (8 relés, por cable de red o WiFi) o ESP32-S3-Relay-6CH (6 relés, por WiFi); alimentación de 7 a 36 V por bornera | [Potencia › Placas Waveshare](../Nodos/Potencia/PINOUT.md#placas-waveshare) y [Riego › Placas Waveshare](../Nodos/Riego/PINOUT.md#placas-waveshare) |
+| Potencia y Riego en placa Waveshare | `potencia-s3.yaml`, `potencia-s3-6ch.yaml`, `riego-s3.yaml` y `riego-s3-6ch.yaml`, cada una en la carpeta de su nodo | ESP32-S3 con los relés incluidos: ESP32-S3-ETH-8DI-8RO (8 relés, por WiFi o cable de red) o ESP32-S3-Relay-6CH (6 relés, por WiFi); alimentación de 7 a 36 V por bornera | [Potencia › Placas Waveshare](../Nodos/Potencia/PINOUT.md#placas-waveshare) y [Riego › Placas Waveshare](../Nodos/Riego/PINOUT.md#placas-waveshare) |
 
 Clima usa un único firmware adaptativo: no se editan bloques según qué sensor haya.
 Conexiones, catálogo, 5 V, imágenes y carga: [`Nodos/Clima/README.md`](../Nodos/Clima/README.md).
@@ -106,7 +106,7 @@ respaldo la maneja con el switch «Luces», interno: el master no lo ve.
   5,1-5,2 V; suele ser de muchas vueltas.
 - Para grabar por USB, desenchufar del nodo el cable de la fuente.
 - **Válvula de cada zona**, que cierre sola sin tensión (solenoide normal cerrada o motorizada con retorno).
-- **Bomba y válvulas**, de 220 V o de una fuente aparte: el relé corta la fase o el +, con fusible antes; con
+- **Bomba y válvulas**, de 220 V o de una fuente aparte: el relé corta la fase o el +, con fusible antes (recomendado); con
   220 V, la tierra directa a la carga, y si es de continua, diodo en paralelo, con la banda (cátodo) del lado del +.
 
 \* También sirve un cable de red (UTP) de cobre, no «CCA» (aluminio cobreado, con cerca de 1,5 veces más
@@ -121,7 +121,7 @@ resistencia), con los 4 pares: 4 hilos a +5 V y 4 a GND. Alcanza para todos los 
 
 - **Relés con 3,3 V:** probar cada canal que haga clic **al prender y al apagar** antes de cablear cargas.
 - **Deshumidificador de 220 V:** el relé corta la fase; las fichas argentinas no fijan fase y neutro (buscapolo); fusible
-  cerámico, caja IP65 cerrada y prensacables; diferencial de 30 mA a la entrada del tablero. El deshumidificador tiene que volver a arrancar solo
+  cerámico (recomendado), caja IP65 cerrada y prensacables; diferencial de 30 mA a la entrada del tablero. El deshumidificador tiene que volver a arrancar solo
   cuando vuelve la tensión: si no, ninguna salida lo puede manejar.
 - **DIM abierto = lámparas al 100 %:** ~18 A las 4, más deshumidificador y aire. La térmica y el cable de la sala tienen que
   bancarlo. La corta la térmica física, nunca un ESP32.
@@ -135,7 +135,7 @@ resistencia), con los 4 pares: 4 hilos a +5 V y 4 a GND. Alcanza para todos los 
 
 ## 6. Lo que decide quien lo instala antes de energizar
 
-- **Energizar la caja de 220 V:** caja cerrada, prensacables, continuidad de tierra, fusible y una prueba con
+- **Energizar la caja de 220 V:** caja cerrada, prensacables, continuidad de tierra, fusible (recomendado) y una prueba con
   lámpara común en lugar del deshumidificador.
 - **Abrir la garrafa:** buzzer probado, SCD instalado (o variante del MH-Z19 leída), el caudal que marca el caudalímetro del
   regulador y el tope por hora elegido con ese caudal ([la cuenta, en la lección 15](../aprender/15-garrafa-regulador-caudal.md#práctica-leer-el-caudal-y-calcular-tu-tope)).

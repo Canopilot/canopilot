@@ -72,7 +72,7 @@ You flash it or plug it in → it shows up in the master as **new** → you conf
 **Capabilities: the interface shows only what is there.** Each device says what it has: an ESPHome/HA/Shelly/Tasmota device lists its entities, and one of our nodes also declares its recipe. From the set of confirmed devices in a room, the master **derives the capabilities**:
 - available variables = the signals that exist: without any temperature and humidity sensor there is no Temperature, Humidity or VPD to choose from; **VPD** requires temperature and humidity **from the same point**; CO₂ requires a CO₂ sensor; and likewise with light, substrate moisture, EC, pH, etc.;
 - available Functions and actions = those that have an output: without valves there is no "irrigate", without an IR device there is no "send IR", without dimming there is no "set dim";
-- controllers, conditions, triggers and web charts are offered only if their variable or their output exists. When a new sensor is plugged in, they appear; when one is removed, a controller that used it does not disappear: it is left **with no source** and shows that (§5.4: with no valid data it turns off its outputs and raises an alert).
+- controllers, conditions, triggers and web charts are offered only if their variable or their output exists. When a new sensor is plugged in (with the node off), they appear when the node starts; when one is removed, a controller that used it does not disappear: it is left **with no source** and shows that (§5.4: with no valid data it turns off its outputs and raises an alert).
 
 ### 5.2 Phases
 

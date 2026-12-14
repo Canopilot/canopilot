@@ -70,7 +70,7 @@ comprar, qué no vas a tener.
 ## Nodos
 
 - **Clima:**
-  - no detecta sensores en caliente: hay que reiniciar;
+  - no detecta sensores en caliente: para agregar o cambiar uno, el nodo va apagado;
   - no lee RS485, multiplexores I²C ni sensores analógicos, y su UART es sólo para el sensor de CO₂ (MH-Z19 o S8);
   - no avisa si el cooler se para ([Nodo Clima](../Nodos/Clima/README.md)).
 - **BH1750:** da lux, no PPFD ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#i²c--todos-los-sensores-a-3v3)).

@@ -10,8 +10,11 @@ Read first: [00 · Safety](00-seguridad.en.md) and [07 · Relays](07-reles.en.md
 - **Each output is a relay with a limit.** On the Waveshare boards, 10 A
   ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md#waveshare-boards)); on the modules, whatever the case says,
   typically 10 A at 250 V ([07](07-reles.en.md#core-theory)).
-- **What does not fit goes with a contactor:** a heater over ~1500 W, or an exhaust fan, a lamp or a pump bigger than
-  its relay ([What to buy](../guias/que-comprar.en.md#heater)).
+- **For heavy loads or loads with a power supply, better not to use the relay.** A big heater heats the relay for hours, and a
+  motor or a device with a power supply (like the lamp drivers) starts with a peak that wears or welds the contact.
+  Better a contactor or an SSR (solid-state relay), and the channel's relay only switches them on.
+- **What does not fit, always with a contactor or SSR:** a heater over ~1500 W, or an exhaust fan, a lamp or a pump
+  bigger than its relay ([What to buy](../guias/que-comprar.en.md#heater)).
 - **It is 220 V.** It is wired with the breakers down and checked with the multimeter ([00](00-seguridad.en.md#minimum-theory)).
   If you have never done it, a licensed electrician does it ([What to ask the electrician for](../guias/que-pedirle-al-electricista.en.md)).
 
@@ -27,7 +30,8 @@ do not use it to decide.
 
 - **A heater** draws what the calculation gives, non-stop: it is a continuous load and the relay sits in a closed
   box. That is why the relay is used up to 80 %: 8 A on a 10 A one, which at 220 V is 1760 W. With ~1500 W there is a margin
-  of ~15 % for when the mains runs high. Above that, a contactor ([07](07-reles.en.md#common-mistakes)).
+  of ~15 % for when the mains runs high. Check it against your relay's datasheet: its 10 A hold for the voltage and the
+  load type given there. Above that, a contactor or SSR ([07](07-reles.en.md#common-mistakes)).
 - **A motor or a compressor** (exhaust fan, fan, dehumidifier, pump) starts at 5 to 10 times its normal current
   ([07](07-reles.en.md#core-theory)). The relay is chosen by what its datasheet says for motors, not by the 10 A on
   the case ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)). If the datasheet says nothing about motors,
@@ -37,7 +41,7 @@ do not use it to decide.
   ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)): ~4.5 A each. When it
   switches on, the driver draws a peak: look up the inrush current in the driver's datasheet, multiply it by the
   drivers on that relay and compare it with what the relay accepts. If it does not fit, or if the relay's datasheet
-  does not give the inrush current, a contactor.
+  does not give the inrush current, a contactor or SSR.
 - **Two devices on the same relay** add up their currents. Better two outputs with the same Function, which switch on
   together ([What to buy › Climate equipment](../guias/que-comprar.en.md#climate-equipment)).
 
@@ -47,6 +51,10 @@ If you go over, the contact can **weld** and stay closed even when the relay swi
 has two terminals, **A1** and **A2**, and its voltage is printed on the coil, sometimes as a code
 ([Schneider](https://www.se.com/us/en/faqs/FA110040/), [Schneider](https://www.se.com/us/en/faqs/FA103983/)). It
 does not go to a GPIO: the channel's relay switches it on.
+
+**The SSR** (solid-state relay) switches without a contact that wears out. The channel's relay switches its input on,
+with the voltage its datasheet asks for; for 220 V AC it is one with an AC output, with the heatsink its datasheet asks
+for, because it heats up with the current.
 
 **Its limit depends on the load.** The manufacturer gives one per type: **AC-1** for resistive loads, like a heater,
 and **AC-3** for motors. A Schneider LC1D18, for example, handles 18 A with a motor and 32 A with a heater
@@ -58,7 +66,7 @@ the load moves to the contactor's contacts.
 
 ![The live goes through a small fuse to the relay COM and from NO to A1 of the contactor; A2 goes to neutral. The load takes the live through its fuse, in at 1/L1 and out at 2/T1; neutral and earth go direct](img/16-contactor.en.svg)
 
-- **The coil, 220 V AC:** the live, with a small fuse before it, to the relay's COM; the NO (or the NC: the one the
+- **The coil, 220 V AC:** the live, with a small fuse before it (recommended), to the relay's COM; the NO (or the NC: the one the
   load would have used) to **A1**; **A2** to the neutral of the same circuit as the live on the COM. That fuse is
   separate from the load's: the one the contactor's datasheet gives.
 - **An AC coil goes without a diode:** there, a diode makes a short. To protect the relay's contact, the RC suppressor
@@ -82,8 +90,8 @@ with the contactor at the end: «Output N · heater · NO · 220 V · 3000 W · 
 - the contactor in the box, with a 220 or 230 V, 50 Hz (or 50/60) coil, and rated for your load's current in its
   type: AC-1 for a heater, AC-3 for a motor (on a modular one, AC-7a and AC-7b);
 - the coil on the channel and the load on the contactor, as above;
-- two fuses: the one on the contactor's branch, with its cable, for the load's current; and a separate small one for
-  the coil, the one the contactor's datasheet gives;
+- the fuse on the contactor's branch, with its cable, for the load's current; and, recommended, a separate small one
+  for the coil, the one the contactor's datasheet gives;
 - with a motor that has no thermal protection of its own, a motor protection breaker or a thermal overload relay set
   to the current on its label;
 - the room's cable and breaker sized for the sum of all the loads
@@ -108,7 +116,7 @@ calculator. If you already have the contactor: loose, with no wires, and the mul
 **You should see:**
 
 - **Step 2:** 2000 W gives ~9 A; 500 W, ~2.3 A.
-- **Step 3:** a heater, up to ~1500 W on a 10 A relay; above that, a contactor: the 2000 W one already goes
+- **Step 3:** a heater, up to ~1500 W on a 10 A relay; above that, a contactor or SSR: the 2000 W one already goes
   with a contactor. With a motor, what the device's datasheet and the relay's say for motors decides; if the relay's
   says nothing about motors, an AC-3 contactor.
 - **Step 4:** 220 or 230 V and 50 Hz (or 50/60), or a range that includes 220. Ui, Ue, 400 or 690 V belong to the
@@ -128,7 +136,7 @@ calculator. If you already have the contactor: loose, with no wires, and the mul
 - **Believing the contactor protects.** Overcurrent is cut by the breaker ([README › Safety](../README.en.md#safety)),
   and the room's breaker and cable have to handle everything together
   ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)).
-- **Trusting the heater to the contactor alone.** The contactor can also stick: the heater has to have its own
+- **Trusting the heater to the contactor or the SSR alone.** Both can stick: the heater has to have its own
   thermostat or thermal cut-off ([What to buy › Heater](../guias/que-comprar.en.md#heater)).
 - **A motor with no thermal protection of its own, guarded only by the breaker.** The room's breaker protects the
   cable, not the motor: it takes a motor protection breaker or a thermal overload relay set to the current on its label.

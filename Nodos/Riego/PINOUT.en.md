@@ -37,7 +37,7 @@ None of the irrigation GPIOs is a strapping pin (0, 2, 5, 12, 15) or a flash pin
 |---|---|---|
 | +5 V and GND from the supply | VIN and GND | |
 | — | VIN–GND | 1000 µF on the node |
-| One wire of each load's power: the live if it is 220 V, the + if it is DC, one wire of the transformer's secondary if it is a 24 VAC valve | COM of its relay; the NO, to the load | fuse upstream |
+| One wire of each load's power: the live if it is 220 V, the + if it is DC, one wire of the transformer's secondary if it is a 24 VAC valve | COM of its relay; the NO, to the load | fuse upstream, recommended |
 | The other wire: neutral, − or the other of the secondary | the load, direct | with 220 V, the earth also direct; if it is DC, a diode in parallel with the load, with the band (the cathode) on the + side; a 24 VAC one goes without a diode |
 
 To flash over USB, disconnect the 5 V supply from the node.
@@ -111,7 +111,7 @@ With a Waveshare board the board, the relays and the supply change: [Waveshare b
 - Electrolytic capacitor, 1000 µF, 10 V or more, between VIN and GND.
 - Per zone, a normally closed solenoid valve or a motorized ball valve with a return capacitor, that closes on its own without power. Check the voltage on the label and the thread: NPT or BSP.
 - The irrigation pump.
-- Per load, a fuse before the COM of its relay. Per DC load, also a diode in parallel with the load, with the band (the cathode) on the + side, and its supply ([`comun/docs/HARDWARE.md`](comun/docs/HARDWARE.en.md) §3).
+- Per load, a fuse before the COM of its relay, recommended. Per DC load, also a diode in parallel with the load, with the band (the cathode) on the + side, and its supply ([`comun/docs/HARDWARE.md`](comun/docs/HARDWARE.en.md) §3).
 - 2 reed float switches with M16 thread, 0.5 A max., and for each one a 10 kΩ resistor, a 1 kΩ resistor and a 100 nF capacitor.
 - 5 V and GND cable to the central supply, thicker than on the other nodes because of the coils
   ([What to buy › Power supplies](https://canopilot.com/guias/que-comprar.en.html#power-supplies)).
@@ -141,13 +141,13 @@ capacitor and no 5 V cable. Same firmware; the recipe changes.
 | | ESP32-S3-ETH-8DI-8RO (or ESP32-S3-POE-ETH-8DI-8RO) | ESP32-S3-Relay-6CH |
 |---|---|---|
 | Recipe | `riego-s3.yaml` | `riego-s3-6ch.yaml` |
-| Network | wired network (W5500) or WiFi | WiFi |
+| Network | WiFi, with its antenna, or wired network (W5500) | WiFi, with its antenna |
 | Irrigation pump | CH1 | CH1 |
 | Zones | 1 to 6 on CH2-CH7 | 1 to 5 on CH2-CH6 |
 | BAJO float switch | between **DI1** and **DGND**, no resistors | between **GPIO4** on header H1 and GND |
 | CORTE float switch | between **DI2** and **DGND**, no resistors | between **GPIO5** on header H1 and GND |
 
-- 8DI-8RO, network: it goes over the network cable and, without a cable, over WiFi. Screw the antenna onto the SMA connector before powering it on: the ESP32-S3-WROOM-1U module has no antenna of its own. With the cable plugged in the WiFi turns off, so you load it with the network cable unplugged. Over WiFi the signal does not show in Devices.
+- 8DI-8RO, network: it goes over WiFi or, if you prefer, over a network cable. Over WiFi, the antenna is mandatory: screw it onto the SMA connector before powering it on; the ESP32-S3-WROOM-1U module has no antenna of its own. With the cable plugged in the WiFi turns off, so you load it with the network cable unplugged. Over WiFi the signal does not show in Devices.
 - Relay-6CH, network: screw the antenna onto the SMA connector before powering it on: the ESP32-S3-WROOM-1U module has no antenna of its own.
 - Pump and valves on COM and NO of their relay: without power they stay off.
 - 8DI-8RO: inputs are optocoupler-isolated. In water the float switch closes and the board reads wet; open or with

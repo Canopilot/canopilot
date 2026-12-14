@@ -10,7 +10,7 @@ the practice looks for it too.
 - **Everything is local, no cloud.** The internet is used for the Telegram alerts and to check whether a node has a
   newer version ([Frequently asked questions](../FAQ.en.md)).
 - **The nodes use the 2.4 GHz WiFi:** they cannot see the 5 GHz one ([Installing › Before you start](../guias/instalar.en.md#before-you-start)).
-  The Power and Irrigation nodes with the Waveshare 8DI-8RO use a network cable or WiFi
+  The Power and Irrigation nodes with the Waveshare 8DI-8RO use WiFi or, if you prefer, a network cable
   ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md#waveshare-boards)): the 2.4 GHz part applies to them only without
   a cable; the rest always does.
 - **The master's web app lives at an IP:** `http://<master-ip>:8080/cp/`. If the IP changes, the address changes, and
@@ -49,7 +49,7 @@ always give them the same one.
   follows it: it does not treat it as new ([13 · The master's web app](13-web-del-master.en.md#core-theory)).
   Reserving it lets you flash it over OTA or open its web page always at the same address.
 
-![The router hands out IPs and is the gateway; the master with a reserved IP, the nodes on 2.4 GHz WiFi, the 8DI-8RO Power node by cable and the phone, also on 5 GHz, on the same network; the guest network stays out](img/09-red-de-casa.en.svg)
+![The router hands out IPs and is the gateway; the master with a reserved IP, the nodes on 2.4 GHz WiFi, the 8DI-8RO Power node over WiFi or by cable and the phone, also on 5 GHz, on the same network; the guest network stays out](img/09-red-de-casa.en.svg)
 
 ## Where to see a node's IP
 

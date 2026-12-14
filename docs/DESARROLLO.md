@@ -162,6 +162,8 @@ Todos los diagramas de `aprender/img/`, `guias/img/` y `Nodos/<Nodo>/diagramas/`
   nombre (`node tools/diagramas/todos.mjs riego-esquema`), y sale 1 si alguna falla.
 - Estilo: `tools/diagramas/estilo.mjs` (paleta de `web/sistema.css`, piezas y el `t('es', 'en')` de cada texto); sus
   convenciones están en el comentario del principio.
+- Fuera de esta familia: las figuras isométricas de la portada (`sitio/figuras/`), que son ilustración de portada, y
+  `docs/img/` (banner y captura). No usan `estilo.mjs` ni las corre `todos.mjs`.
 - Idiomas: cada figura sale en `<nombre>.svg` (castellano) y en `<nombre>.en.svg` (inglés).
 - PNG: los esquemas de nodo (`Nodos/<Nodo>/diagramas/esquema*.svg`) y el del master
   (`recipes/master/diagramas/esquema.svg`) además salen en PNG a 2×, que es el que enlazan los README, los PINOUT, las

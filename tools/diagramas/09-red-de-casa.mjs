@@ -1,4 +1,4 @@
-// Lección 09: la red de casa es la del router; los nodos en 2,4 GHz, la 8DI-8RO por cable, el celu en cualquier banda,
+// Lección 09: la red de casa es la del router; los nodos en 2,4 GHz, la 8DI-8RO por WiFi o por cable, el celu en cualquier banda,
 // la red de invitados afuera. Estilo C. Datos: aprender/09-redes-en-casa.md. node tools/diagramas/09-red-de-casa.mjs
 import { C, t, guardar, lienzo, pie, pieAlto, texto } from './estilo.mjs';
 import { tarjeta, enlace } from './pictogramas.mjs';
@@ -26,7 +26,7 @@ guardar('09-red-de-casa', 'aprender/img/09-red-de-casa', () => {
   s += enlace(`M${cxR} ${yF + hF}V${yBus}M${cxN(0)} ${yBus}H${XC + WC / 2}` +
     [...nodos.map((_, i) => cxN(i)), XP + WP / 2, XC + WC / 2].map((x) => `M${x} ${yBus}V${yN}`).join(''));
   s += texto((cxN(0) + cxN(3)) / 2, yBus - 10, t('WiFi 2,4 GHz', 'WiFi 2.4 GHz'), { peso: 600, ancla: 'middle' });
-  s += texto(XP + WP / 2, yBus - 10, t('Cable de red', 'Network cable'), { peso: 600, ancla: 'middle' });
+  s += texto(XP + WP / 2, yBus - 10, t('WiFi o cable de red', 'WiFi or network cable'), { peso: 600, ancla: 'middle' });
   s += texto(XC + WC / 2, yBus - 10, 'WiFi 5 GHz', { peso: 600, ancla: 'middle' });
 
   s += tarjeta(XR, yI, WR, 64, 'globo', 'Internet', [t('Avisos por Telegram', 'Telegram alerts'), t('y versiones nuevas', 'and new versions')]);
@@ -43,7 +43,7 @@ guardar('09-red-de-casa', 'aprender/img/09-red-de-casa', () => {
       'Lesson 09 · Home networks › Core theory; Installing Canopilot › Before you start; Power node PINOUT › Waveshare boards.') });
   return lienzo({
     ancho: W, alto: H, titulo: t('La red de casa: todo pasa por el router', 'The home network: everything goes through the router'),
-    alt: t('El router reparte las IP y es la puerta de enlace; el master, con IP reservada, los nodos por WiFi de 2,4 GHz, la Potencia 8DI-8RO por cable y el celular, también por 5 GHz, están en la misma red; la red de invitados queda afuera; internet sólo lleva los avisos y las versiones nuevas',
-      'The router hands out IPs and is the gateway; the master, with a reserved IP, the nodes on 2.4 GHz WiFi, the 8DI-8RO Power node by cable and the phone, also on 5 GHz, are on the same network; the guest network stays out; internet only carries the alerts and new versions'),
+    alt: t('El router reparte las IP y es la puerta de enlace; el master, con IP reservada, los nodos por WiFi de 2,4 GHz, la Potencia 8DI-8RO por WiFi o por cable y el celular, también por 5 GHz, están en la misma red; la red de invitados queda afuera; internet sólo lleva los avisos y las versiones nuevas',
+      'The router hands out IPs and is the gateway; the master, with a reserved IP, the nodes on 2.4 GHz WiFi, the 8DI-8RO Power node over WiFi or by cable and the phone, also on 5 GHz, are on the same network; the guest network stays out; internet only carries the alerts and new versions'),
   }, s);
 });

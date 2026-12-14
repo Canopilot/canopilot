@@ -37,4 +37,4 @@ GPIO26 is separate from IR on GPIO25 and leaves GPIO27 free. The sensor is disco
 
 ## ESP32-C3 SuperMini
 
-`aire-c3.yaml` is the same firmware with the IR emitter on **GPIO4** and the optional DS18B20 on **GPIO5**; the wiring is as above. Strap pins (2, 8, 9) and USB pins (18, 19) are not used. The C3 cannot be flashed from the browser: it goes [with ESPHome](https://canopilot.com/guias/instalar.en.html#no-browser-flashing-with-esphome).
+`aire-c3.yaml` is the same firmware with the IR emitter on **GPIO4** and the optional DS18B20 on **GPIO5**; the wiring is as above. Strap pins (2, 8, 9) and USB pins (18, 19) are not used. It is flashed from the browser, picking the ESP32-C3 SuperMini board, or [with ESPHome](https://canopilot.com/guias/instalar.en.html#no-browser-flashing-with-esphome). Not tested on a board yet.

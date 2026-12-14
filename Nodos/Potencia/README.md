@@ -9,7 +9,7 @@ el CO₂. Recorridos: [Controlar la humedad](https://canopilot.com/guias/recorri
 [Sumar CO₂](https://canopilot.com/guias/recorrido-co2.html).
 
 **Qué necesitás:** una placa Waveshare con el ESP32 y los relés juntos (la recomendada, ESP32-S3-ETH-8DI-8RO, va
-por cable de red o por WiFi; la ESP32-S3-Relay-6CH, sólo por WiFi) y su fuente de 12 o 24 V; o un devkit ESP32-WROOM-32 con un módulo
+por WiFi o por cable de red; la ESP32-S3-Relay-6CH, sólo por WiFi) y su fuente de 12 o 24 V; o un devkit ESP32-WROOM-32 con un módulo
 de 8 relés de disparo en bajo con jumper JD-VCC (y uno de 4, que lleva las lámparas) y un capacitor de 1000 µF. Con
 cualquiera, una caja IP65 con prensacables. Lo de 220 V, si nunca lo
 cableaste, lo hace un electricista matriculado ([Qué pedirle al electricista](https://canopilot.com/guias/que-pedirle-al-electricista.html)).
@@ -27,7 +27,7 @@ master (extracción, deshumidificador, ventilación, la válvula de CO₂, calef
   [dim y puerta](diagramas/esquema-dim-puerta.png).
 - Banco y puesta en marcha paso a paso: [`comun/docs/PUESTA-EN-MARCHA.md`](comun/docs/PUESTA-EN-MARCHA.md) §1; con una placa Waveshare, el banco es el de [Armar el tablero §5](https://canopilot.com/guias/armar-el-tablero.html#5-con-una-placa-waveshare).
 - Por qué está así cada canal: [`comun/docs/HARDWARE.md`](comun/docs/HARDWARE.md) §2.1.
-- Placas Waveshare con los relés incluidos, el mismo firmware: ESP32-S3-ETH-8DI-8RO o ESP32-S3-POE-ETH-8DI-8RO en `potencia-s3.yaml` (8 relés, por cable de red o WiFi) y ESP32-S3-Relay-6CH en `potencia-s3-6ch.yaml` (6 relés, WiFi). Cableado: [PINOUT.md](PINOUT.md#placas-waveshare).
+- Placas Waveshare con los relés incluidos, el mismo firmware: ESP32-S3-ETH-8DI-8RO o ESP32-S3-POE-ETH-8DI-8RO en `potencia-s3.yaml` (8 relés, por WiFi o cable de red) y ESP32-S3-Relay-6CH en `potencia-s3-6ch.yaml` (6 relés, WiFi). Cableado: [PINOUT.md](PINOUT.md#placas-waveshare).
 
 ## Salidas configurables
 

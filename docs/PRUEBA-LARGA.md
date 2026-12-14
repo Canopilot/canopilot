@@ -198,7 +198,7 @@ Lo que vale es el CSV.
   sensor).
 - **F5b, 15 min:**
   - Pasa todos los umbrales.
-  - A los 10 min sin WiFi, cada nodo levanta su red de rescate (AP) ([PUESTA-EN-MARCHA §2](PUESTA-EN-MARCHA.md#2-grabar-los-otros-nodos)). La 8DI-8RO depende de su cable: si sigue con red, su WiFi queda apagada y no hay red de rescate. Anotá, para cada 8DI-8RO, si el cable cayó durante el corte.
+  - A los 10 min sin WiFi, cada nodo levanta su red de rescate (AP) ([PUESTA-EN-MARCHA §2](PUESTA-EN-MARCHA.md#2-grabar-los-otros-nodos)). La 8DI-8RO por WiFi, igual; la que va por cable, si el cable sigue con red, deja la WiFi apagada y no levanta la red de rescate. Anotá, para cada 8DI-8RO con cable, si el cable cayó durante el corte.
   - Al volver el router, el AP tendría que apagarse y el nodo reconectarse. Según el código, eso no está verificado en
     hardware: esta prueba lo verifica.
   - Si el AP ya subió una vez en ese arranque, un corte posterior no lo vuelve a levantar.

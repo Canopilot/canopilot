@@ -24,7 +24,7 @@ los instales.
 
 - **Web del nodo:** [web.html](web.html), pinout interactivo, cableado, grabado y banco. Se abre sola, sin internet.
 - Receta: [`riego.yaml`](riego.yaml) (esta carpeta).
-- Placas Waveshare con los relés incluidos, el mismo firmware: ESP32-S3-ETH-8DI-8RO o ESP32-S3-POE-ETH-8DI-8RO en `riego-s3.yaml` (bomba y seis zonas, por cable de red o WiFi) y ESP32-S3-Relay-6CH en `riego-s3-6ch.yaml` (bomba y cinco zonas, WiFi). Cableado: [PINOUT.md](PINOUT.md#placas-waveshare).
+- Placas Waveshare con los relés incluidos, el mismo firmware: ESP32-S3-ETH-8DI-8RO o ESP32-S3-POE-ETH-8DI-8RO en `riego-s3.yaml` (bomba y seis zonas, por WiFi o cable de red) y ESP32-S3-Relay-6CH en `riego-s3-6ch.yaml` (bomba y cinco zonas, WiFi). Cableado: [PINOUT.md](PINOUT.md#placas-waveshare).
 - Compilar: las claves van en el `secrets.yaml` de esta carpeta: copiar `secrets.example.yaml` con ese nombre y completar WiFi, clave OTA y la IP del master. En el repo completo ya existe como enlace a `recipes/secrets.yaml` (lo genera `tools/sincronizar_nodos.py`): se completa ése, sin copiarlo a mano. Después, correr `esphome run riego.yaml` (ESPHome 2026.8.2). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
 - Cableado pin por pin: [PINOUT.md](PINOUT.md). Esquema: [diagramas/esquema.png](diagramas/esquema.png).
 - Banco y puesta en marcha: [`comun/docs/PUESTA-EN-MARCHA.md`](comun/docs/PUESTA-EN-MARCHA.md) §2 (grabar), §3 (alta en Equipos y avisos) y §4 (primeras comprobaciones).
@@ -47,7 +47,7 @@ Los GPIO son los del devkit; los de la ESP32-C3 SuperMini (`riego-c3.yaml`: la b
 Al arrancar, ESPHome pone todas las salidas en apagado; antes de eso el pin flota y el módulo no dispara. Sin el 5 V
 de JD-VCC ninguna bobina puede cerrar.
 
-- **Bomba de riego:** fusible en el vivo o el +; si es de continua, diodo en paralelo, con la banda del lado del + (HARDWARE §3). Arranca con una zona abierta, o sin zona si
+- **Bomba de riego:** fusible recomendado en el vivo o el +; si es de continua, diodo en paralelo, con la banda del lado del + (HARDWARE §3). Arranca con una zona abierta, o sin zona si
   `bomba_sin_valvulas: "true"`. Con zona, la bomba espera «Bomba demora apertura» (10 s de fábrica) desde que la zona
   se energiza: es el tiempo para abrir la válvula esférica.
 - **Zonas:** «Zona min abierta» de fábrica 30 s (rango 30-3600). Por debajo de ese mínimo la válvula puede quedar
@@ -137,7 +137,7 @@ mismo tipo que el de la Potencia (HARDWARE §2).
 Muchas placas devkit no entran solas en modo descarga: **mantener BOOT apretado** mientras esptool conecta
 (HARDWARE §1).
 
-⚡ Bomba o válvulas pueden ser de 220 V: esas van con la fase por COM–NA, fusible antes y la tierra directa a la
+⚡ Bomba o válvulas pueden ser de 220 V: esas van con la fase por COM–NA, fusible antes (recomendado) y la tierra directa a la
 carga, sin pasar por el módulo.
 
 ## Antes de conectarlo

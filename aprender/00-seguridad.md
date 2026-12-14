@@ -86,7 +86,7 @@ independiente**: es lo único que corta la válvula si falla el software o se pe
 - **Dejar pelos de cable sueltos.** El DIM (el cable que les baja la intensidad a las lámparas) y la puerta son baja tensión, pero en la bornera quedan al lado
   de los bornes de 220 V ([PUESTA-EN-MARCHA §1.7](../docs/PUESTA-EN-MARCHA.md#paso-1-7)).
 - **Dejar la caja abierta o sin prensacables en una sala húmeda.** Caja cerrada, prensacables, continuidad de tierra
-  y fusible antes de energizar ([HARDWARE §6](../docs/HARDWARE.md#6-lo-que-decide-quien-lo-instala-antes-de-energizar)). Más sobre el prensacables, en el [glosario](glosario.md); cómo se monta, en [Montaje en una sala húmeda](../guias/montaje-sala-humeda.md).
+  y fusible (recomendado) antes de energizar ([HARDWARE §6](../docs/HARDWARE.md#6-lo-que-decide-quien-lo-instala-antes-de-energizar)). Más sobre el prensacables, en el [glosario](glosario.md); cómo se monta, en [Montaje en una sala húmeda](../guias/montaje-sala-humeda.md).
 
 ## Seguí en
 

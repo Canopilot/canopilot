@@ -29,7 +29,7 @@ The hardware of the test room where Canopilot is tested: which board each node u
 | Irrigation | `Nodos/Riego/riego.yaml` | 4- or 8-relay module of the same type as the Power node's (irrigation pump and up to 6 zones, all optional) + 2 contact floats (to GND) in the nutrient solution tank, optional. Draining is not part of the system | pump 16 · zones 1 to 6: 17, 18, 21, 22, 23, 13 · BAJO de solución 27 (solution low) · CORTE de solución 32 (solution cut-off) |
 | Air | `Nodos/Aire/aire.yaml` | 940 nm IR LED with an NPN 2N2222 transistor; optional DS18B20 | GPIO25 (IR), GPIO26 (optional DS18B20) |
 | Camera | `Nodos/Camara/camara.yaml` | ESP32 with a camera (AI-Thinker ESP32-CAM by default, or another of the boards in its README); delivers one JPEG photo on request. Only with the master on a PC or a Raspberry Pi | those of each board, in `Nodos/Camara/modelos/` |
-| Power and Irrigation on a Waveshare board | `potencia-s3.yaml`, `potencia-s3-6ch.yaml`, `riego-s3.yaml` and `riego-s3-6ch.yaml`, each in its node's folder | ESP32-S3 with the relays included: ESP32-S3-ETH-8DI-8RO (8 relays, over a network cable or WiFi) or ESP32-S3-Relay-6CH (6 relays, over WiFi); 7 to 36 V supply on the terminal block | Power node › Waveshare boards and Irrigation › Waveshare boards |
+| Power and Irrigation on a Waveshare board | `potencia-s3.yaml`, `potencia-s3-6ch.yaml`, `riego-s3.yaml` and `riego-s3-6ch.yaml`, each in its node's folder | ESP32-S3 with the relays included: ESP32-S3-ETH-8DI-8RO (8 relays, over WiFi or a network cable) or ESP32-S3-Relay-6CH (6 relays, over WiFi); 7 to 36 V supply on the terminal block | Power node › Waveshare boards and Irrigation › Waveshare boards |
 
 Climate sensor uses a single adaptive firmware: no blocks are edited based on which sensor is present.
 Wiring, catalog, 5 V, images and load: `Nodos/Clima/README.md`.
@@ -83,7 +83,7 @@ Connect the node's GND to the room's `DIM−`; the MOSO isolate the `DIM` from t
 - To flash over USB, unplug the supply cable from the node.
 - **Valve for each zone**, one that closes by itself without power (normally closed solenoid or motorized with return).
 - **Pump and valves**, on 220 V or on a separate supply: the relay breaks the line or the +, with a fuse
-  ahead; with 220 V, the earth goes direct to the load, and if it is DC, a diode in parallel, with the band (cathode) on the + side.
+  ahead (recommended); with 220 V, the earth goes direct to the load, and if it is DC, a diode in parallel, with the band (cathode) on the + side.
 
 \* A copper network cable (UTP) also works, not "CCA" (copper-clad aluminium, with about 1.5 times the
 resistance), using all 4 pairs: 4 wires to +5 V and 4 to GND. It is enough for every node except the irrigation one.
@@ -97,7 +97,7 @@ resistance), using all 4 pairs: 4 wires to +5 V and 4 to GND. It is enough for e
 
 - **Relays with 3.3 V:** test each channel that clicks **when turning on and when turning off** before wiring loads.
 - **220 V dehumidifier:** the relay cuts the phase; Argentine plugs do not fix phase and neutral (*buscapolo*, phase tester); ceramic
-  fuse, closed IP65 box and cable glands; 30 mA RCD at the panel's input. The dehumidifier has to restart on its own
+  fuse (recommended), closed IP65 box and cable glands; 30 mA RCD at the panel's input. The dehumidifier has to restart on its own
   when power returns: otherwise no output can control it.
 - **Open DIM = lamps at 100 %:** ~18 A with all 4, plus dehumidifier. The breaker and the room's cable have to handle it. The physical breaker cuts it, never an ESP32.
 - **MH-Z19 (if used):** read the variant printed on it (0-2000, 0-5000 or 0-10000); with 0-5000 it saturates right at the evacuation threshold.
@@ -110,7 +110,7 @@ resistance), using all 4 pairs: 4 wires to +5 V and 4 to GND. It is enough for e
 
 ## 6. What the installer decides before powering up
 
-- **Powering the 220 V box:** closed box, cable glands, ground continuity, fuse, and a test with a common lamp in place of the dehumidifier.
+- **Powering the 220 V box:** closed box, cable glands, ground continuity, fuse (recommended), and a test with a common lamp in place of the dehumidifier.
 - **Opening the gas cylinder:** buzzer tested, SCD installed (or the MH-Z19 variant read), the flow shown by the regulator's flow meter, and the hourly cap chosen with that flow (the calculation, in lesson 15).
 - **Independent CO₂ alarm for people, recommended: armed by whoever installs it, in series with the valve relay (§4).**
   Unverified: if you have one, the test in `PUESTA-EN-MARCHA.md` §1.8 is the one that accepts it.

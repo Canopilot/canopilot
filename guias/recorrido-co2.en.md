@@ -36,7 +36,7 @@ The rest of the Climate sensor's materials is in its [PINOUT](../Nodos/Clima/PIN
 | — | Hose and clamps from the regulator to the valve, and from the valve to the room | [Gas, irrigation and door](que-comprar.en.md#gas-irrigation-and-door) |
 | 1 | Central 5 V, 5 A power supply, adjustable to 5.1-5.2 V | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | 12 or 24 V, 1 A or more power supply for the Power node (it accepts 7 to 36 V): separate, on its terminal block | [Power supplies](que-comprar.en.md#power-supplies) |
-| 1 | Network cable from the Power node to the router: without it, the Waveshare goes by WiFi | [Boards](que-comprar.en.md#boards) |
+| 1 | Optional, with the 8DI-8RO: network cable from the Power node to the router; without it, it goes by WiFi, with its antenna | [Boards](que-comprar.en.md#boards) |
 | — | Wago 221 type lever connectors to join the power supply wires | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | IP65 box with cable glands for the Power node, with its RCD, breaker and fuses | [Boxes](que-comprar.en.md#boxes), [What to ask the electrician for](que-pedirle-al-electricista.en.md) |
 

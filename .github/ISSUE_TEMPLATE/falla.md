@@ -7,7 +7,7 @@ labels: falla
 <!-- Si la falla puede abrir la válvula de CO₂ o dejar prendida una carga, no la reportes acá: seguí SECURITY.md.
      If the bug can open the CO₂ valve or leave a load on, don't report it here: follow SECURITY.en.md. -->
 
-**Qué parte · Which part:** <!-- master ESP32 / master de PC (PC master) / nodo (node) Clima, CO₂, Potencia, Riego, Cámara / web -->
+**Qué parte · Which part:** <!-- master ESP32 / master de PC (PC master) / nodo (node) Clima (Climate), Aire (Air), CO₂, Potencia (Power), Riego (Irrigation), Cámara (Camera) / web -->
 
 **Versión · Version:** <!-- la de Ajustes en la web, o el commit · the one in Settings on the web, or the commit -->
 

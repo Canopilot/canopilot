@@ -9,7 +9,7 @@ temperature, the lights and the CO₂. Walkthroughs: [Control the humidity](http
 [Add CO₂](https://canopilot.com/guias/recorrido-co2.en.html).
 
 **What you need:** a Waveshare board with the ESP32 and the relays together (the recommended one,
-ESP32-S3-ETH-8DI-8RO, runs over a network cable or over WiFi; the ESP32-S3-Relay-6CH, over WiFi only) and its 12 or 24 V supply; or an
+ESP32-S3-ETH-8DI-8RO, runs over WiFi or over a network cable; the ESP32-S3-Relay-6CH, over WiFi only) and its 12 or 24 V supply; or an
 ESP32-WROOM-32 devkit with an 8-relay low-trigger module with the JD-VCC jumper (and a 4-relay one, which carries the lamps)
 and a 1000 µF capacitor. With either one, an IP65 box with cable glands. If you have never wired 220 V, a
 licensed electrician does that part ([What to ask the electrician for](https://canopilot.com/guias/que-pedirle-al-electricista.en.html)).
@@ -25,7 +25,7 @@ ESP32-WROOM-32 (38- or 30-pin devkit, `esp32dev`) with an 8-relay module and a 4
   [dimming and door](diagramas/esquema-dim-puerta.en.png).
 - Bench and commissioning, step by step: [`comun/docs/PUESTA-EN-MARCHA.md`](comun/docs/PUESTA-EN-MARCHA.en.md) §1; with a Waveshare board, the bench is the one in [Assembling the control panel §5](https://canopilot.com/guias/armar-el-tablero.en.html#5-with-a-waveshare-board).
 - Why each channel is built this way: [`comun/docs/HARDWARE.md`](comun/docs/HARDWARE.en.md) §2.1.
-- Waveshare boards with the relays built in, same firmware: ESP32-S3-ETH-8DI-8RO or ESP32-S3-POE-ETH-8DI-8RO in `potencia-s3.yaml` (8 relays, wired network or WiFi) and ESP32-S3-Relay-6CH in `potencia-s3-6ch.yaml` (6 relays, WiFi). Wiring: [PINOUT.md](PINOUT.en.md#waveshare-boards).
+- Waveshare boards with the relays built in, same firmware: ESP32-S3-ETH-8DI-8RO or ESP32-S3-POE-ETH-8DI-8RO in `potencia-s3.yaml` (8 relays, WiFi or wired network) and ESP32-S3-Relay-6CH in `potencia-s3-6ch.yaml` (6 relays, WiFi). Wiring: [PINOUT.md](PINOUT.en.md#waveshare-boards).
 
 ## Configurable outputs
 

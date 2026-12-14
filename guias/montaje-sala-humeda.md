@@ -8,7 +8,7 @@ Seguridad](../aprender/00-seguridad.md).
 
 ## La caja de 220 V
 
-- **Caja IP65 cerrada, con prensacables,** fusible cerámico y diferencial de 30 mA a la entrada del tablero
+- **Caja IP65 cerrada, con prensacables,** fusible cerámico (recomendado) y diferencial de 30 mA a la entrada del tablero
   ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)).
 - **Qué quiere decir IP65:** el 6, hermética al polvo; el 5, aguanta chorros de agua a baja presión desde cualquier
   dirección. No es para sumergir ([RS](https://uk.rs-online.com/web/content/discovery/ideas-and-advice/ip-ratings)).

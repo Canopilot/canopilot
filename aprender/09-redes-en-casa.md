@@ -10,7 +10,7 @@ práctica también lo busca.
 - **Todo es local, sin nube.** Internet se usa para los avisos por Telegram y para ver si hay otra versión de un nodo
   ([Preguntas frecuentes](../FAQ.md)).
 - **Los nodos van por la WiFi de 2,4 GHz:** no ven la de 5 GHz ([Instalar › Antes de empezar](../guias/instalar.md#antes-de-empezar)).
-  La Potencia y el Riego con la Waveshare 8DI-8RO van por cable de red o por WiFi
+  La Potencia y el Riego con la Waveshare 8DI-8RO van por WiFi o, si querés, por cable de red
   ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md#placas-waveshare)): lo de 2,4 GHz les toca sólo sin cable; lo demás, siempre.
 - **La web del master está en una IP:** `http://<ip-del-master>:8080/cp/`. Si la IP cambia, cambia la dirección, y
   los nodos, que le piden la hora al master, la buscan en `pool.ntp.org`
@@ -47,7 +47,7 @@ su sección DHCP. Los nodos y el master la piden así, y nada asegura que el rou
   lo toma como nuevo ([13 · La web del master](13-web-del-master.md#teoría-mínima)). Reservarla sirve para grabarlo
   por OTA o abrir su web siempre en la misma dirección.
 
-![El router reparte las IP y es la puerta de enlace; el master con IP reservada, los nodos por WiFi de 2,4 GHz, la Potencia 8DI-8RO por cable y el celular, también por 5 GHz, en la misma red; la red de invitados queda afuera](img/09-red-de-casa.svg)
+![El router reparte las IP y es la puerta de enlace; el master con IP reservada, los nodos por WiFi de 2,4 GHz, la Potencia 8DI-8RO por WiFi o por cable y el celular, también por 5 GHz, en la misma red; la red de invitados queda afuera](img/09-red-de-casa.svg)
 
 ## Dónde ver la IP de un nodo
 

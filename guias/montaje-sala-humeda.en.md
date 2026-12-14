@@ -8,7 +8,7 @@ Safety](../aprender/00-seguridad.en.md).
 
 ## The 220 V box
 
-- **Closed IP65 box, with cable glands,** a ceramic fuse and a 30 mA RCD at the panel's input
+- **Closed IP65 box, with cable glands,** a ceramic fuse (recommended) and a 30 mA RCD at the panel's input
   ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)).
 - **What IP65 means:** the 6 means dust-tight; the 5 means it resists jets of water at low pressure from any
   direction. It is not for submersion ([RS](https://uk.rs-online.com/web/content/discovery/ideas-and-advice/ip-ratings)).

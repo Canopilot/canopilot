@@ -22,15 +22,15 @@ If you have never wired 220 V, a licensed electrician does that part of the Powe
 **In the Power node's box** ([Assembling the control panel, stage 4](armar-el-tablero.en.md#stage-4--220-v-last-with-the-breakers-down)):
 
 - the breakers (double-pole), the input from the central supply (with a Waveshare board, also its 12 or 24 V supply's input), and the earth;
-- each load on its relay: **the relay cuts the live wire**, with a fuse before it ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite));
+- each load on its relay: **the relay cuts the live wire**, with a fuse before it (recommended; no circuit breaker per output) ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite));
 - a device that comes with a plug, with one socket per output or with the plug cut off, as they prefer ([Assembling the control panel › 220 V side](armar-el-tablero.en.md#220-v-side)). Over 10 A, no 10 A plug or socket: a 20 A one, or the load wired straight to terminal blocks rated for that current;
-- a load with a contactor, with two fuses: the one on the contactor's branch, with its cable, for the load's current; and a separate small one for the coil, the one the contactor's datasheet gives ([16 · The contactor](../aprender/16-cargas-grandes-contactor.en.md#what-to-ask-the-electrician-for));
+- a load with a contactor, with the fuse on the contactor's branch, with its cable, for the load's current; and, recommended, a separate small one for the coil, the one the contactor's datasheet gives ([16 · The contactor](../aprender/16-cargas-grandes-contactor.en.md#what-to-ask-the-electrician-for));
 - a motor with no thermal protection of its own, with a motor protection breaker or a thermal overload relay set to the current on its label;
 - the box closed, with cable glands ([Mounting in a humid room](montaje-sala-humeda.en.md)).
 
 **In the irrigation box** ([Assembling the Irrigation node, stage 4](armar-el-riego.en.md#stage-4--the-loads-last-with-the-breakers-off)):
 
-- for each load, the live wire (or the +, if DC) to the COM of its relay, with the fuse before it, and the NO to the load;
+- for each load, the live wire (or the +, if DC) to the COM of its relay, with a fuse before it (recommended), and the NO to the load;
 - with 24 VAC valves, one of the wires of their transformer's secondary to the COM, instead of the live, and the other straight to the load, without a diode; the transformer stays powered all the time;
 - the neutral (or −) and the earth, straight to the load. If DC, the diode in parallel, with the band on the + side ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
 

@@ -107,7 +107,7 @@ receta. Del conjunto de dispositivos confirmados de una sala el master **deriva 
 - Funciones y acciones disponibles = las que tienen salida: sin válvulas no hay «regar», sin equipo IR no
   hay «mandar IR», sin dim no hay «poner el dim»;
 - controladores, condiciones, disparadores y gráficos de la web se ofrecen sólo si su variable o su salida
-  existe. Cuando se enchufa un sensor nuevo, aparecen; cuando se saca, un controlador que lo usaba no
+  existe. Cuando se enchufa un sensor nuevo (con el nodo apagado), aparecen al encenderlo; cuando se saca, un controlador que lo usaba no
   desaparece: queda **sin fuente** y se ve así (§5.4: sin dato válido apaga sus salidas y avisa).
 
 ### 5.2 Fases

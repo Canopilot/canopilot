@@ -23,8 +23,8 @@ yet, and IR does not confirm whether the unit is on. The LED test is done with t
 - ¼ W resistors: 100 Ω, 1 kΩ and 10 kΩ.
 - Wire and insulation.
 - If you fit the outlet sensor: a DS18B20 and a 4.7 kΩ resistor (or a module that already has it).
-- An ESP32-C3 SuperMini can replace the devkit, with the `aire-c3.yaml` recipe: it is flashed only
-  [with ESPHome](instalar.en.md#no-browser-flashing-with-esphome) and the IR and the DS18B20 change pins
+- An ESP32-C3 SuperMini can replace the devkit, with the `aire-c3.yaml` recipe, not tested on a board
+  yet: it is flashed like the devkit, picking that board, and the IR and the DS18B20 change pins
   ([PINOUT › ESP32-C3 SuperMini](../Nodos/Aire/PINOUT.en.md#esp32-c3-supermini)).
 
 Details in the [Air README › Assembly](../Nodos/Aire/README.en.md#assembly). Tools, in [Minimal tools](herramientas.en.md).

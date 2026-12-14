@@ -200,7 +200,7 @@ counts is the CSV.
   sensor).
 - **F5b, 15 min:**
   - It passes all the thresholds.
-  - After 10 min without WiFi, each node raises its own rescue network (AP) ([PUESTA-EN-MARCHA §2](PUESTA-EN-MARCHA.en.md#2-flash-the-other-nodes)). The 8DI-8RO depends on its cable: if it keeps network, its WiFi stays off and there is no rescue network. Note, for each 8DI-8RO, whether the cable dropped during the outage.
+  - After 10 min without WiFi, each node raises its own rescue network (AP) ([PUESTA-EN-MARCHA §2](PUESTA-EN-MARCHA.en.md#2-flash-the-other-nodes)). The 8DI-8RO over WiFi, the same; the one over a cable, if the cable keeps network, keeps its WiFi off and raises no rescue network. Note, for each 8DI-8RO with a cable, whether the cable dropped during the outage.
   - When the router comes back, the AP should turn off and the node should reconnect. According to the code, that is
     not verified on hardware: this test verifies it.
   - If the AP already came up once in that boot, a later cut does not raise it again.

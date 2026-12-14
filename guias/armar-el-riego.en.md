@@ -127,7 +127,7 @@ If you've never wired 220 V, a licensed electrician does this stage
    power, it must end up **closed** ([README](../Nodos/Riego/README.en.md#what-each-output-does)): blow through it or
    run water through it, and nothing gets through. If it is 220 V, the electrician does this test too.
 2. For each load, one wire from its supply (the live if it is 220 V, the + if DC) to the COM of its relay, with
-   the fuse before it; the NO goes to the load. A DC load has its own supply, at the voltage on its label, separate
+   a fuse before it (recommended); the NO goes to the load. A DC load has its own supply, at the voltage on its label, separate
    from the node's 5 V one. With a 24 VAC valve, one of the two wires of its transformer's secondary (the 24 V side)
    goes to COM, and the transformer stays powered all the time. A load that does not fit the relay goes with a contactor: [16 · Big loads: the contactor](../aprender/16-cargas-grandes-contactor.en.md).
 3. The other wire (neutral or −), direct to the load. With 220 V, the earth wire also goes direct; if DC, the diode
@@ -157,22 +157,23 @@ They have the ESP32 and the relays (COM, NO and NC, 10 A) on one board and are p
 7 to 36 V supply
 ([What to buy › Waveshare Power and Irrigation nodes supply](que-comprar.en.md#12-or-24-v-supply-for-the-waveshare-power-and-irrigation-nodes)): no relay
 module, JD-VCC jumper, 1000 µF capacitor or 5 V cable to the central supply. So there is no stage 3, and in stage 1 there
-is no module to wire and no polarity to note. The layout (§2) and the loads (stage 4) are the same: pump and valves, on
+is no module to wire and no polarity to note: the test, before flashing and with the board unpowered, is the multimeter
+in continuity on each relay you use. COM–NC beeps and COM–NO does not; if COM–NO beeps, that relay is stuck. The layout (§2) and the loads (stage 4) are the same: pump and valves, on
 COM and NO of their relay ([PINOUT › Waveshare boards](../Nodos/Riego/PINOUT.en.md#waveshare-boards)). In stage 4, a
-DC valve of that supply's voltage does not take another one: its + and − come from the same supply, with the fuse
-before the COM.
+DC pump or valve of that supply's voltage does not take another one: its + and − come from the same supply, with the
+fuse before the COM (recommended), if that supply also delivers its current.
 
 If you go with the pump alone, flash with ESPHome and change `bomba_sin_valvulas` to `"true"` on the `bomba_sin_valvulas:`
 line of `Nodos/Riego/riego.yaml`, which both Waveshare recipes include.
 
 ### 5.1 ESP32-S3-ETH-8DI-8RO
 
-The recommended one: it runs over a network cable or WiFi, and its inputs are isolated. Recipe `riego-s3.yaml`: the pump
+It goes over WiFi or, if you prefer, over a network cable, and its inputs are isolated. Over WiFi, the antenna is mandatory: it screws onto its SMA connector. Recipe `riego-s3.yaml`: the pump
 on CH1 and zones 1 to 6 on CH2-CH7; CH8 stays free.
 
 ![Irrigation diagram on the 8DI-8RO: the pump and zones on their relays, and the float switches between DI1, DI2 and DGND](../Nodos/Riego/diagramas/esquema-s3w.en.png)
 
-- **Stage 1:** steps 2 and 3 only. Screw the antenna on and leave the network cable unplugged ([why](../Nodos/Riego/PINOUT.en.md#waveshare-boards)).
+- **Stage 1:** the §5 test instead of step 1, and steps 2 and 3. Screw the antenna on and leave the network cable unplugged ([why](../Nodos/Riego/PINOUT.en.md#waveshare-boards)).
   When flashing, board «Waveshare ESP32-S3-ETH-8DI-8RO (or ESP32-S3-POE-ETH-8DI-8RO)»: load the WiFi or, if you
   go by cable, skip it. Then the network cable to the router (if you go by cable) and the supply on the terminal block.
 - **Stage 2:** BAJO between **DI1** and **DGND**, and CORTE between **DI2** and **DGND**, with no resistors or capacitor:
@@ -182,12 +183,12 @@ on CH1 and zones 1 to 6 on CH2-CH7; CH8 stays free.
 
 ### 5.2 ESP32-S3-Relay-6CH
 
-It runs over WiFi, with 6 relays. Recipe `riego-s3-6ch.yaml`: the pump on CH1 and zones 1 to 5 on CH2-CH6; there is no
+The recommended one: it runs over WiFi, with 6 relays. Recipe `riego-s3-6ch.yaml`: the pump on CH1 and zones 1 to 5 on CH2-CH6; there is no
 zone 6. For an irrigation that does not depend on WiFi, the 8DI-8RO is the better choice.
 
 ![Irrigation diagram on the Relay-6CH: the pump and zones on their relays, and the float switches on IO4 and IO5 with their resistors](../Nodos/Riego/diagramas/esquema-s3w6.en.png)
 
-- **Stage 1:** steps 2 and 3 only. When flashing, board «Waveshare ESP32-S3-Relay-6CH»; at the end you give it the WiFi
+- **Stage 1:** the §5 test instead of step 1, and steps 2 and 3. When flashing, board «Waveshare ESP32-S3-Relay-6CH»; at the end you give it the WiFi
   ([Installing › 3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)).
 - **Stage 2:** BAJO to **IO4** (GPIO4) and CORTE to **IO5** (GPIO5) of the H1 header, and the other wire of each float
   switch to GND of H1. For each one, the same parts as on the devkit: 10 kΩ from the GPIO to 3V3, 100 nF from the GPIO to

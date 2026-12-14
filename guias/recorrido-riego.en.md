@@ -16,7 +16,8 @@ The master irrigates a zone when you ask it to or on a program, and stops on its
 | Qty | What | Where to choose it |
 |---|---|---|
 | 1 | The master: an always-on Windows PC or Raspberry Pi, or an ESP32-S3 | [Boards](que-comprar.en.md#boards) |
-| 1 | Irrigation node: an ESP32-WROOM-32 devkit and a 4 or 8-channel relay module, the same type as the Power node's; or a Waveshare board that already has the relays ([Assembling the Irrigation node §5](armar-el-riego.en.md#5-with-a-waveshare-board)) | [Relays](que-comprar.en.md#relays) |
+| 1 | Irrigation node: a Waveshare ESP32-S3-Relay-6CH board, which carries the ESP32 and 6 relays ([Assembling the Irrigation node §5](armar-el-riego.en.md#5-with-a-waveshare-board)); or an ESP32-WROOM-32 devkit with a 4 or 8-channel relay module, the same type as the Power node's | [Boards](que-comprar.en.md#boards) |
+| 1 | With the Waveshare board: 12 or 24 V, 1 A or more power supply, into its terminal block | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | Pump | [Gas, irrigation and door](que-comprar.en.md#gas-irrigation-and-door) |
 | 1 per zone | Valve that closes on its own without power: normally closed solenoid or motorized with return | [Gas, irrigation and door](que-comprar.en.md#gas-irrigation-and-door) |
 
@@ -29,8 +30,7 @@ The rest of the node's materials is in its [PINOUT › Materials](../Nodos/Riego
 | 1 | With the devkit: central 5 V, 5 A power supply, adjustable to 5.1-5.2 V | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | With the devkit: two-conductor copper cable of 1 mm² up to the central 5 V power supply | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | With the devkit: 1000 µF capacitor at the node's input | [Power supplies](que-comprar.en.md#power-supplies) |
-| 1 | With a Waveshare board: 12 or 24 V power supply, into its terminal block | [Power supplies](que-comprar.en.md#power-supplies) |
-| 1 per load | A fuse before its relay's COM; with a DC load, also a diode in parallel with the load, with the band (the cathode) on the + side | [PINOUT › Materials](../Nodos/Riego/PINOUT.en.md#materials) |
+| 1 per load | Recommended: a fuse before its relay's COM. With a DC load, a diode in parallel with the load, with the band (the cathode) on the + side | [PINOUT › Materials](../Nodos/Riego/PINOUT.en.md#materials) |
 | 1 | If the valves or the pump are DC: a power supply at the voltage on their label, separate from the node's 5 V one and with current to spare for what runs at the same time | The valve's or pump's label |
 | — | Wago 221 type lever connectors to join the power supply wires | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | IP65 box with cable glands for the node, with the 220 V parts the electrician asks for | [Boxes](que-comprar.en.md#boxes), [What to ask the electrician for](que-pedirle-al-electricista.en.md) |

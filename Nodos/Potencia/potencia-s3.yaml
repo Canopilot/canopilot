@@ -77,9 +77,9 @@ pca9554:
     address: 0x20
     pin_count: 8
 
-# Cable primero y WiFi de respaldo (ethernet: arriba): si el cable se corta, la WiFi y su rescate, como en las demás
-# placas; la antena va enroscada en el SMA (viene en la caja). Sin la señal de WiFi: con el cable no publica y el
-# master avisaría «sin lectura».
+# WiFi o, si se enchufa, cable (que tiene prioridad; ethernet: arriba): con el cable puesto la WiFi se apaga y, al
+# sacarlo, vuelve con su rescate, como en las demás placas; la antena va enroscada en el SMA (viene en la caja). Sin
+# la señal de WiFi: con el cable no publica y el master avisaría «sin lectura».
 network:
   priority: [ethernet, wifi]
 sensor:

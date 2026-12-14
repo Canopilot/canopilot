@@ -38,20 +38,20 @@ rotulada y el diferencial probado.
 
 - las protecciones (térmicas bipolares), la entrada de la fuente central (con una placa Waveshare, también la de su fuente de 12 o 24 V) y
   la tierra;
-- cada carga en su relé: **el relé corta la fase**, con fusible antes
+- cada carga en su relé: **el relé corta la fase**, con un fusible antes (recomendado; sin térmica por salida)
   ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder));
 - un equipo que viene con ficha, con un tomacorriente por salida o con la ficha cortada, como prefiera
   ([Armar el tablero › Lado de 220 V](armar-el-tablero.md#lado-de-220-v)). Con más de 10 A, ni ficha ni tomacorriente
   de 10 A: uno de 20 A, o la carga cableada directo a borneras de esa corriente;
-- una carga con contactor, con dos fusibles: el de la rama del contactor, con su cable, para la corriente de la carga;
-  y uno chico aparte para la bobina, el que diga la hoja del contactor
+- una carga con contactor, con el fusible de la rama del contactor, con su cable, para la corriente de la carga;
+  y, recomendado, uno chico aparte para la bobina, el que diga la hoja del contactor
   ([16 · El contactor](../aprender/16-cargas-grandes-contactor.md#qué-pedirle-al-electricista));
 - un motor sin protección térmica propia, con guardamotor o relé térmico regulado a la corriente de su etiqueta;
 - la caja cerrada, con prensacables ([Montaje en una sala húmeda](montaje-sala-humeda.md)).
 
 **En la caja del Riego** ([Armar el Riego, etapa 4](armar-el-riego.md#etapa-4--las-cargas-al-final-con-las-térmicas-bajas)):
 
-- por cada carga, la fase (o el +, si es de continua) al COM de su relé, con el fusible antes, y el NA a la carga;
+- por cada carga, la fase (o el +, si es de continua) al COM de su relé, con un fusible antes (recomendado), y el NA a la carga;
 - con válvulas de 24 VAC, uno de los cables del secundario de su transformador al COM, en lugar de la fase, y el otro
   directo a la carga, sin diodo; el transformador queda siempre alimentado;
 - el neutro (o el −) y la tierra, directos a la carga; si es de continua, el diodo en paralelo, con la banda del lado del +

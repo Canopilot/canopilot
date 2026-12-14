@@ -119,6 +119,7 @@ All the diagrams in `aprender/img/`, `guias/img/` and `Nodos/<Node>/diagramas/` 
 
 - Regenerate: `node tools/diagramas/todos.mjs [filter]` runs all the figures, or the ones with the filter in their name (`node tools/diagramas/todos.mjs riego-esquema`), and exits with 1 if any fails.
 - Style: `tools/diagramas/estilo.mjs` (palette from `web/sistema.css`, parts and the `t('es', 'en')` of each text); its conventions are in the comment at the top.
+- Outside this family: the isometric figures on the home page (`sitio/figuras/`), which are home-page illustration, and `docs/img/` (banner and screenshot). They do not use `estilo.mjs` and `todos.mjs` does not run them.
 - Languages: each figure comes out as `<name>.svg` (Spanish) and `<name>.en.svg` (English).
 - PNG: the node schematics (`Nodos/<Node>/diagramas/esquema*.svg`) and the master's (`recipes/master/diagramas/esquema.svg`) also come out as PNG at 2×, the one the READMEs, the PINOUTs, the assembly guides and lesson 01 link: `node tools/diagramas/render.mjs <svg…> --out <its diagramas folder> --escala 2`. `render.mjs` uses Playwright's Chromium (step 3 of «What you need») and warns about text that overlaps, leaves the canvas or touches the legend box; without `--out`, it leaves the PNGs in `%TEMP%\canopilot-diagramas`, outside the repo.
 - After changing a node schematic, `python tools/webs.py`: the node's web carries the SVG inside.

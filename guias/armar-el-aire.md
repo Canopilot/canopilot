@@ -23,8 +23,8 @@ IR no confirma si el equipo está prendido. La prueba del LED se hace con el tes
 - Resistencias de ¼ W: 100 Ω, 1 kΩ y 10 kΩ.
 - Cables y aislación.
 - Si va el sensor de salida: un DS18B20 y una resistencia de 4,7 kΩ (o un módulo que ya la traiga).
-- En lugar del devkit puede ir una ESP32-C3 SuperMini, con la receta `aire-c3.yaml`: se graba sólo
-  [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome) y el IR y el DS18B20 cambian de pin
+- En lugar del devkit puede ir una ESP32-C3 SuperMini, con la receta `aire-c3.yaml`, sin probar todavía en una
+  placa: se graba igual que el devkit, eligiendo esa placa, y el IR y el DS18B20 cambian de pin
   ([PINOUT › ESP32-C3 SuperMini](../Nodos/Aire/PINOUT.md#esp32-c3-supermini)).
 
 Detalle en el [README del Aire › Armado](../Nodos/Aire/README.md#armado). Las herramientas, en [Herramientas mínimas](herramientas.md).

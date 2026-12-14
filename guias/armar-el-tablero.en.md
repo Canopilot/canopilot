@@ -5,7 +5,7 @@
 The control panel is the box of the **Power** node. The board goes in one of these two ways:
 
 - **A Waveshare board, with the ESP32 and the relays together.** The recommended one is the ESP32-S3-ETH-8DI-8RO: it
-  runs over a network cable or WiFi, and its inputs are isolated. The ESP32-S3-Relay-6CH runs over WiFi only, with 6 relays. Its
+  runs over WiFi, with its antenna (mandatory), or over a network cable if you prefer, and its inputs are isolated. The ESP32-S3-Relay-6CH runs over WiFi only, with 6 relays. Its
   bench: [§5](#5-with-a-waveshare-board).
 - **An ESP32-WROOM-32 devkit with relay modules:** one 8-relay (CH1-CH8) and, if you need more outputs, one 4-relay for
   the lamps (CH1-CH4), and then the 8 moves to CH5-CH12. Its bench: [§6](#6-with-a-wroom-devkit-and-relay-modules).
@@ -59,7 +59,7 @@ From [HARDWARE](../docs/HARDWARE.en.md) and the [PINOUT](../Nodos/Potencia/PINOU
 | 1 or 2 | DIN rail, the breaker kind: one length for the protections and, with the Waveshare, another for the board, which comes in a rail-mount case | the protections and, with the Waveshare, the board | a criterion of this guide; the board, Waveshare wiki |
 | 1 | 30 mA RCD, at the panel's input | people | HARDWARE §5, web |
 | — | Double-pole circuit breaker (two rail modules) | cables and loads: with the DIM open, the lamps run at 100 % ([how much it adds up to](que-pedirle-al-electricista.en.md#2-what-you-ask-for)) | PUESTA §1.7; rating and gauge set by whoever installs it ([HARDWARE §6](../docs/HARDWARE.en.md#6-what-the-installer-decides-before-powering-up)) |
-| — | Ceramic fuses, in DIN-rail fuse holders, before each load | | HARDWARE §5, web; rating depends on each load (HARDWARE §6) |
+| — | Ceramic fuses, in DIN-rail fuse holders, before each load: recommended | | HARDWARE §5, web; rating depends on each load (HARDWARE §6) |
 | — | 220 V terminal blocks, for live, neutral and earth of each load | | one per cable; the type is chosen by whoever installs it (HARDWARE §6) |
 | — | For a device that comes with a plug (dehumidifier, heater): one socket per output, wired to its terminal blocks, or the plug is cut off and its three wires go to the terminal blocks | the live goes through the relay (COM–NO or COM–NC); neutral and earth go straight. Plugs do not fix which pin is live: find it with a voltage tester screwdriver. In the outlet, seen from the front with earth down, the live goes to the right-hand slot. Over 10 A, no 10 A plug or socket: a 20 A one, or the load wired straight to terminal blocks rated for that current | which of the two is decided by whoever installs it (HARDWARE §6) |
 | — | 220 V cable | | cross-section depends on each load's current (HARDWARE §6) |
@@ -103,7 +103,7 @@ one side, and 220 V cables on the other: a criterion of this guide, so they do n
 - **Each output, at its terminal block:** channel, assigned equipment in Devices, and contact (NA or NC; on NC, equipment that should keep running without 5 V). The names and Functions, as in
   [PUESTA §1.4b](../docs/PUESTA-EN-MARCHA.en.md#paso-1-4b).
 - **Each cable, at both ends,** with the same.
-- **The protections:** which load each circuit breaker or fuse feeds. The breakers are double-pole: they cut live and neutral (AEA 90364-7-770 §770.16.5).
+- **The protections:** which circuit each breaker protects and which load each fuse feeds. The breakers are double-pole: they cut live and neutral (AEA 90364-7-770 §770.16.5).
 - **The low-voltage terminal block:** with the devkit, door, GND, DIM−, DIM+; with a Waveshare, DIM−, DIM+.
 - **CH1 and CH2 are Lámparas (Lamps) out of the box** (on the devkit, CH1-CH4): once set up as in [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices), the master turns them all on, one after another, on the
   schedule. Before wiring anything that isn't a lamp to one of them, untick **Salida N en Lámparas** on the node's web
@@ -132,7 +132,8 @@ With the other boards: [The Relay-6CH panel, stage by stage](img/tablero-etapas-
 ### Stage 1 · The box, no electronics
 
 - **What to do:** mount in place, following §2, the DIN rail, the board (the Waveshare on its rail; or the devkit and the modules), the perfboard and the supplies. Holes and cable glands. The protections and the 220 V terminals go in stage 4.
-- **Test:** with nothing connected, the devkit goes in with the USB cable plugged in, and the lid closes without
+- **Test:** with nothing connected, the devkit goes in with the USB cable plugged in, or the Waveshare with the USB
+  plugged in and, if it goes over WiFi, the antenna screwed on; and the lid closes without
   pinching any cables.
 
 ### Stage 2 · The board and its bench, no loads
@@ -205,11 +206,11 @@ loads, with the multimeter in continuity between COM and NO of the channel named
 
 ### 5.1 ESP32-S3-ETH-8DI-8RO
 
-The recommended one: it goes over a network cable or WiFi, and its 8 inputs are isolated.
+The recommended one: it goes over WiFi or, if you prefer, over a network cable, and its 8 inputs are isolated. Over WiFi, the antenna is mandatory: it screws onto its SMA connector.
 
 - **Materials:** the board; a 12 or 24 V supply, 1 A or more, into the board's terminal block (it accepts 7 to
   36 V; [What to buy › Waveshare Power and Irrigation nodes supply](que-comprar.en.md#12-or-24-v-supply-for-the-waveshare-power-and-irrigation-nodes));
-  a network cable to the router (without it, it goes over WiFi); the 2N2222 with its two resistors and the door switch, as in §1. The door takes no
+  the antenna (over WiFi) or a network cable to the router (over cable); the 2N2222 with its two resistors and the door switch, as in §1. The door takes no
   resistor. A DC CO₂ valve of that supply's voltage is powered from it, with no other supply.
 - **Factory channels:** CH1 and CH2, «Lámparas» (CH3 and CH4 are added by ticking **Salida N en Lámparas** on the
   node's web page); the rest, free.
@@ -263,7 +264,7 @@ The CO₂ valve, if you have an alarm, takes its contact in series.
 ### 5.2 ESP32-S3-Relay-6CH
 
 It goes over WiFi, with 6 relays and no inputs of its own: the door and the dim go to its H1 expansion header. For a
-Power node that must not go down, the 8DI-8RO is the better choice: it goes over a cable and its inputs are isolated.
+Power node that must not go down, the 8DI-8RO is the better choice: it can go over a cable and its inputs are isolated.
 
 - **Materials:** the board; the same 12 or 24 V supply as the 8DI-8RO, into its terminal block (it accepts 7 to
   36 V); the 2N2222 with its two resistors and the door switch, as in §1; a 1 kΩ resistor, only if the door cable is

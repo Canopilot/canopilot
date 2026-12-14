@@ -191,7 +191,7 @@ readings, the climates turn their outputs off until the readings come back ([Ale
 5. **The ones without that page:**
    - The Camera: fix `recipes/secrets.yaml` and flash it again over USB
      ([Installing › No browser](instalar.en.md#no-browser-flashing-with-esphome)).
-   - The 8DI-8RO (Power or Irrigation node) goes over a cable: move its cable to the new router. Its WiFi, if you loaded it,
+   - The 8DI-8RO (Power or Irrigation node) that goes over a cable: move its cable to the new router. Its WiFi, if you loaded it,
      changes as in step 3, with the cable unplugged ([Waveshare boards](../Nodos/Potencia/PINOUT.en.md#waveshare-boards)).
    - Shelly or Tasmota plugs: as their manual says ([WiFi plugs §4](enchufes-wifi.en.md#4-put-it-on-your-wifi)).
 6. **In More → Devices:** if the router gave them another IP, the master finds the nodes by itself, by their name. For

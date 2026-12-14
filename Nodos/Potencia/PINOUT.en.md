@@ -123,14 +123,14 @@ The dim uses the same transistor as on the WROOM ([schematic](diagramas/esquema-
 | | ESP32-S3-ETH-8DI-8RO (or ESP32-S3-POE-ETH-8DI-8RO) | ESP32-S3-Relay-6CH |
 |---|---|---|
 | Recipe | `potencia-s3.yaml` | `potencia-s3-6ch.yaml` |
-| Network | wired network (W5500) or WiFi | WiFi |
+| Network | WiFi, with its antenna, or wired network (W5500) | WiFi, with its antenna |
 | Relays | CH1-CH8 | CH1-CH6 |
 | Lamps | CH1 and CH2 (CH3 and CH4 are added in the settings) | CH1 and CH2 (CH3 and CH4 are added in the settings) |
 | Door (NO switch) | between **DI1** and **DGND**, no resistor | between **GPIO4** on header H1 and GND; internal pull-up (1 kΩ to 3V3 if the cable is long) |
 | Dim (transistor base) | **GPIO1**, pin 23 of the 2×14 header | **GPIO5** on header H1 |
 | Dim GND | GND on the 2×14 header | GND on header H1 |
 
-- 8DI-8RO, network: it goes over the network cable and, without a cable, over WiFi. Screw the antenna onto the SMA connector before powering it on: the ESP32-S3-WROOM-1U module has no antenna of its own. With the cable plugged in the WiFi turns off, so you load it with the network cable unplugged. Over WiFi the signal does not show in Devices.
+- 8DI-8RO, network: it goes over WiFi or, if you prefer, over a network cable. Over WiFi, the antenna is mandatory: screw it onto the SMA connector before powering it on; the ESP32-S3-WROOM-1U module has no antenna of its own. With the cable plugged in the WiFi turns off, so you load it with the network cable unplugged. Over WiFi the signal does not show in Devices.
 - Relay-6CH, network: screw the antenna onto the SMA connector before powering it on: the ESP32-S3-WROOM-1U module has no antenna of its own.
 - 8DI-8RO: inputs DI1-DI8 are optocoupler-isolated and accept a dry contact or 5-36 V; the board reads
   **closed** with the contact closed. Before leaving it, test it: with the door closed,

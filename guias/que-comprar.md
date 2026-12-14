@@ -5,7 +5,7 @@
 Canopilot no vende hardware: cada pieza se compra suelta. Este es el catálogo: de cada pieza, para qué sirve, qué
 buscar para que sirva otra marca y con qué se reemplaza. Qué piezas lleva lo que querés hacer lo dice la
 [portada](../sitio/inicio.html#lograr), en «¿Qué querés lograr?», y el «Qué necesitás» de cada recorrido. Sin
-precios ni tiendas: cambian; sólo la lista del primer Clima trae precios aproximados, con su fecha ([Ver temperatura y humedad](recorrido-clima-y-avisos.md#2-qué-necesitás)). Lo que compres, **probalo en el banco antes de montarlo**.
+precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de montarlo**.
 
 **Índice:** [Placas](#placas) · [Sensores de clima](#sensores-de-clima) · [Sensor de CO₂](#sensor-de-co₂) · [Relés](#relés) · [Equipos de clima](#equipos-de-clima) · [Aire por IR](#aire-por-ir) · [Luces y DIM](#luces-y-dim) · [Armado](#armado-protoboard-cables-y-resistencias) · [Fuentes](#fuentes) · [Cajas](#cajas) · [Gas, riego y puerta](#gas-riego-y-puerta) · [Cámara](#cámara).
 
@@ -29,24 +29,24 @@ precios ni tiendas: cambian; sólo la lista del primer Clima trae precios aproxi
 ### Placa de la Potencia: Waveshare ESP32-S3-ETH-8DI-8RO
 
 - **Para qué:** la Potencia en una sola placa, la recomendada: el ESP32, 8 relés de 10 A y 8 entradas aisladas. Va
-  por cable de red al router o, sin cable, por WiFi.
+  por WiFi o, si querés, por cable de red al router. Por WiFi, la antena es obligatoria: va enroscada en su conector SMA.
   Se alimenta de 7 a 36 V por bornera: una fuente de 12 o 24 V y 1 A o más, aparte de la de 5 V de los otros nodos
   ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md#placas-waveshare)).
 - **Qué buscar:** ESP32-S3-ETH-8DI-8RO, o la ESP32-S3-POE-ETH-8DI-8RO, que es la misma placa con PoE. La -C (con CAN) también
   sirve.
-- **Se reemplaza con:** la [ESP32-S3-Relay-6CH](#placa-de-la-potencia-por-wifi-waveshare-esp32-s3-relay-6ch) (6 relés,
+- **Se reemplaza con:** la [ESP32-S3-Relay-6CH](#placa-del-riego-o-la-potencia-por-wifi-waveshare-esp32-s3-relay-6ch) (6 relés,
   por WiFi), o un devkit WROOM con módulos de relés, hasta 12 salidas ([Nodo Potencia](../Nodos/Potencia/README.md)).
 - **Además:** sirve también para el Riego, con la receta `riego-s3.yaml`: la bomba en CH1 y seis zonas en CH2-CH7, y los
   flotantes sin resistencias ([PINOUT de Riego](../Nodos/Riego/PINOUT.md#placas-waveshare)). Es una placa por nodo: para la
   Potencia y el Riego, dos.
 
-### Placa de la Potencia por WiFi: Waveshare ESP32-S3-Relay-6CH
+### Placa del Riego o la Potencia por WiFi: Waveshare ESP32-S3-Relay-6CH
 
-- **Para qué:** la Potencia en una sola placa cuando no podés llevar un cable de red hasta el tablero: el ESP32 y 6
+- **Para qué:** el Riego (la recomendada) o la Potencia en una sola placa: el ESP32 y 6
   relés de 10 A, por la WiFi de 2,4 GHz. Se alimenta de 7 a 36 V por bornera, con la misma fuente de 12 o 24 V que la
   8DI-8RO ([Fuente de la Potencia y el Riego Waveshare](#fuente-de-12-o-24-v-de-la-potencia-y-el-riego-waveshare)).
 - **Qué buscar:** ESP32-S3-Relay-6CH, de Waveshare.
-- **Evitá:** usarla en una Potencia que no se puede caer: la 8DI-8RO va por cable y sus entradas están aisladas.
+- **Evitá:** usarla en una Potencia que no se puede caer: la 8DI-8RO puede ir por cable y sus entradas están aisladas.
 - **Se reemplaza con:** la 8DI-8RO, o un devkit WROOM con módulos de relés.
 - **Además:** no trae entradas: la puerta y el dim van a su conector de expansión H1
   ([Armar el tablero §5.2](armar-el-tablero.md#52-esp32-s3-relay-6ch)). Sirve también para el Riego, con
@@ -255,9 +255,9 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 
 ### Cable de red de la Potencia y el Riego Waveshare
 
-- **Para qué:** une la Potencia Waveshare, o el Riego en una 8DI-8RO, al router.
+- **Para qué:** opcional: une la 8DI-8RO (Potencia o Riego) al router. Con el cable enchufado, su WiFi se apaga.
 - **Qué buscar:** un cable de red armado, del largo que necesites.
-- **Se reemplaza con:** la WiFi de la propia placa, sin cable ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md#placas-waveshare)).
+- **Se reemplaza con:** la WiFi de la propia placa, con su antena ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md#placas-waveshare)).
 
 ## Fuentes
 
@@ -270,10 +270,9 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
   ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#consumo), [PINOUT de Potencia](../Nodos/Potencia/PINOUT.md)). La Potencia
   con devkit WROOM lleva su fuente adentro de la caja, con cable corto: a 10 m no le alcanza ni 1 mm² para ese amper.
 - **Qué buscar:**
-  - **que dé la corriente con margen.** La instalación de referencia usa una central de 5 V y 5 A
-    ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación));
-  - **que se pueda ajustar** a 5,1-5,2 V, como en la instalación de referencia;
-  - **que tenga marca.** Una sin marca no tiene a nadie que responda por su seguridad.
+  - **5 V y la corriente de lo que alimenta, sobredimensionada un poquito** para ir seguro. La instalación de
+    referencia usa una central de 5 V y 5 A ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación));
+  - **que se pueda ajustar** a 5,1-5,2 V, como en la instalación de referencia.
 - **Evitá:** la fuente y el USB conectados a la vez al mismo nodo. Para grabar por USB, desenchufá del nodo el cable de
   la fuente ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
 - **Se reemplaza con:** para tiradas de más de 10 m, una fuente central de 12 V y 3 A y un buck LM2596 (3 A) en cada
@@ -288,7 +287,7 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 
 - **Para qué:** alimenta un Clima por su USB cuando va solo, en lugar de la fuente central y del cable de 5 V
   ([Armar el Clima, etapa 6](armar-el-clima.md#etapa-6--la-alimentación-en-la-sala)).
-- **Qué buscar:** de 5 V y 1 A o más, con marca, y un cable USB que entre en tu placa: un Clima tira ~0,6 A en los
+- **Qué buscar:** de 5 V y 1 A o más, y un cable USB que entre en tu placa: un Clima tira ~0,6 A en los
   picos de WiFi ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#consumo)). Su entrada es de 220 V: enchufalo fuera de la
   sala húmeda y llevá hasta el nodo sólo el cable USB ([Montaje en una sala húmeda](montaje-sala-humeda.md)).
 - **Evitá:** el cargador y la fuente central en el mismo nodo ([Fuente central de 5 V](#fuente-central-de-5-v)).
@@ -299,11 +298,12 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 - **Para qué:** alimenta la placa Waveshare de la Potencia o del Riego (la 8DI-8RO o la Relay-6CH) por su bornera, que
   acepta de 7 a 36 V. Va aparte de la fuente central de 5 V, que sigue alimentando a los otros nodos
   ([PINOUT de Potencia › Placas Waveshare](../Nodos/Potencia/PINOUT.md#placas-waveshare), [PINOUT de Riego](../Nodos/Riego/PINOUT.md#placas-waveshare)).
-- **Qué buscar:** de 12 o 24 V y 1 A o más, con marca. Su entrada es de 220 V: va en la zona de 220 V del tablero
+- **Qué buscar:** de 12 o 24 V y 1 A o más, sobredimensionada un poquito. Su entrada es de 220 V: va en la zona de 220 V del tablero
   y la conecta quien hace esa parte ([Qué pedirle al electricista](que-pedirle-al-electricista.md)).
-- **Además:** si las válvulas de CO₂ y del riego son de **continua** (DC) y del **mismo voltaje** que ella, la misma
-  fuente las alimenta y no sumás otra. Muchas de riego son de 24 V de alterna (VAC) y no se alimentan de esta fuente.
-  Sumale a ese 1 A la corriente de la etiqueta de cada una que pueda estar abierta a la vez.
+- **Además:** si la bomba y las válvulas de CO₂ y del riego son de **continua** (DC) y del **mismo voltaje** que ella,
+  la misma fuente las alimenta y no sumás otra. Muchas válvulas de riego son de 24 V de alterna (VAC) y no se alimentan
+  de esta fuente. Sumale a ese 1 A la corriente de la etiqueta de la bomba y de cada válvula que pueda estar abierta a
+  la vez, y sobredimensioná un poquito.
 - **Se reemplaza con:** la central de 12 V, si usás esa (tiradas de más de 10 m) y le sobra 1 A. Con el devkit WROOM
   no hace falta: va con la central de 5 V.
 
@@ -357,10 +357,10 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
   la tensión está en su etiqueta ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)). Verificá en el
   banco que sin tensión queda **cerrada**.
 - **Si es de continua** (la opción de baja tensión: sin 220 V en la válvula):
-  - su fuente, del voltaje de la válvula y con marca, que dé la corriente de su etiqueta; con una Waveshare, la de
+  - su fuente, del voltaje de la válvula, que dé la corriente de su etiqueta y un poco más; con una Waveshare, la de
     la placa, si la válvula es de su voltaje ([Fuente de 12 o 24 V](#fuente-de-12-o-24-v-de-la-potencia-y-el-riego-waveshare));
   - un diodo en paralelo con la bobina, con la banda (el cátodo) del lado del +;
-  - el relé corta el + de esa fuente, con un fusible antes de su COM, y su hoja tiene que admitir en continua la
+  - el relé corta el + de esa fuente, con un fusible antes de su COM (recomendado), y su hoja tiene que admitir en continua la
     corriente de la válvula ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
 - **Evitá:** una con capacitor de cierre: necesita unos 30 s prendida para cargarlo y los pulsos de CO₂ son de 5 s
   de fábrica, así que uno corto la deja abierta ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)).
@@ -391,8 +391,8 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 ### Bomba de riego
 
 - **Para qué:** riega; el nodo de riego la prende en la salida de la bomba.
-- **Qué buscar:** que su corriente entre en el relé. Por carga, un fusible antes del COM de su relé; si es de
-  continua, además, un diodo en paralelo con la bobina, con la banda (el cátodo) del lado del +
+- **Qué buscar:** que su corriente entre en el relé. Se recomienda un fusible antes del COM de su relé. Si es de
+  continua, un diodo en paralelo con la bobina, con la banda (el cátodo) del lado del +
   ([PINOUT de Riego › Materiales](../Nodos/Riego/PINOUT.md#materiales)).
 - **Se reemplaza con:** una más grande, con un contactor.
 
@@ -402,7 +402,7 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 - **Qué buscar:** **que cierren solas sin tensión:** solenoide normal cerrada o motorizada con retorno
   ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)). Mirá la tensión en la etiqueta y la rosca: NPT o BSP. Con una
   Waveshare, las de continua (DC) del voltaje de su fuente ([Fuente de 12 o 24 V](#fuente-de-12-o-24-v-de-la-potencia-y-el-riego-waveshare))
-  van con un fusible antes del COM y un diodo en la bobina, como la [bomba](#bomba-de-riego); las de 24 V de alterna (VAC),
+  van con un diodo en la bobina y, recomendado, un fusible antes del COM, como la [bomba](#bomba-de-riego); las de 24 V de alterna (VAC),
   con su transformador y sin diodo. Las de
   capacitor de retorno van acá, porque el nodo espera la carga
   ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)).

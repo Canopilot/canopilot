@@ -30,7 +30,7 @@ Podés poner un solo **DS18B20 en la rejilla**: VDD a 3,3 V, DATA a **GPIO26** y
 
 ## ESP32-C3 SuperMini
 
-En lugar del devkit, con `Nodos/Aire/aire-c3.yaml`: el mismo firmware, con el LED IR (la base del transistor) en **GPIO4** y el DS18B20 opcional en **GPIO5**; el resto del armado es el de arriba ([PINOUT](PINOUT.md#esp32-c3-supermini)). No se graba desde el navegador: sólo con ESPHome, como en [Cargar el nodo](#cargar-el-nodo), con `Nodos/Aire/aire-c3.yaml` en el comando. La receta todavía no se verificó.
+En lugar del devkit, con `Nodos/Aire/aire-c3.yaml`: el mismo firmware, con el LED IR (la base del transistor) en **GPIO4** y el DS18B20 opcional en **GPIO5**; el resto del armado es el de arriba ([PINOUT](PINOUT.md#esp32-c3-supermini)). Se graba desde el navegador, eligiendo la placa ESP32-C3 SuperMini, o con ESPHome, como en [Cargar el nodo](#cargar-el-nodo), con `Nodos/Aire/aire-c3.yaml` en el comando. Sin probar todavía en una placa.
 
 ## Cargar el nodo
 
@@ -97,5 +97,4 @@ El protocolo se guarda **por nombre**, no por posición en el catálogo, así un
 ## Pendiente
 
 - Cada protocolo de la lista, uno por uno: sólo se probó el del split propio.
-- Página de banco (`web.html`): sin hacer.
 - Varios aires: hoy el master maneja uno solo; un segundo quedaría sin control.

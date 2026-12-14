@@ -4,8 +4,8 @@
 
 El tablero es la caja de la **Potencia**. La placa va de una de estas dos formas:
 
-- **Una placa Waveshare, con el ESP32 y los relés juntos.** La recomendada es la ESP32-S3-ETH-8DI-8RO: va por cable
-  de red o por WiFi, y sus entradas están aisladas. La ESP32-S3-Relay-6CH, sólo por WiFi, con 6 relés. Su banco: [§5](#5-con-una-placa-waveshare).
+- **Una placa Waveshare, con el ESP32 y los relés juntos.** La recomendada es la ESP32-S3-ETH-8DI-8RO: va por WiFi,
+  con su antena (obligatoria), o por cable de red si querés, y sus entradas están aisladas. La ESP32-S3-Relay-6CH, sólo por WiFi, con 6 relés. Su banco: [§5](#5-con-una-placa-waveshare).
 - **Un devkit ESP32-WROOM-32 con módulos de relés:** uno de 8 (CH1-CH8) y, si hacen falta más salidas, uno de 4 para
   las lámparas (CH1-CH4), y entonces el de 8 pasa a CH5-CH12. Su banco: [§6](#6-con-un-devkit-wroom-y-módulos-de-relés).
 
@@ -57,7 +57,7 @@ De [HARDWARE](../docs/HARDWARE.md) y el [PINOUT](../Nodos/Potencia/PINOUT.md) de
 | 1 o 2 | Riel DIN, el de las térmicas: un tramo para las protecciones y, con la Waveshare, otro para la placa, que viene en caja para riel | las protecciones y, con la Waveshare, la placa | criterio de esta guía; la placa, wiki de Waveshare |
 | 1 | Diferencial de 30 mA, a la entrada del tablero | personas | HARDWARE §5, web |
 | — | Térmica bipolar (dos módulos del riel) | cables y cargas: con el DIM abierto, las lámparas van al 100 % ([cuánto suma](que-pedirle-al-electricista.md#2-qué-le-pedís)) | PUESTA §1.7; cantidad y calibre, los decide quien instala ([HARDWARE §6](../docs/HARDWARE.md#6-lo-que-decide-quien-lo-instala-antes-de-energizar)) |
-| — | Fusibles cerámicos, en portafusibles para riel DIN, antes de cada carga | | HARDWARE §5, web; el calibre, según cada carga (HARDWARE §6) |
+| — | Fusibles cerámicos, en portafusibles para riel DIN, antes de cada carga: recomendados | | HARDWARE §5, web; el calibre, según cada carga (HARDWARE §6) |
 | — | Borneras de 220 V, para fase, neutro y tierra de cada carga | | una por cable; el tipo lo elige quien instala (HARDWARE §6) |
 | — | Para un equipo que viene con ficha (deshumidificador, calefactor): un tomacorriente por salida, cableado a sus borneras, o se corta la ficha y sus tres cables van a las borneras | la fase pasa por el relé (COM–NA o COM–NC); el neutro y la tierra van directos. Las fichas no fijan cuál es la fase: se busca con un buscapolo. En el toma, de frente y con la tierra abajo, la fase va a la ranura de la derecha. Con más de 10 A, ni ficha ni tomacorriente de 10 A: uno de 20 A, o la carga cableada directo a borneras de esa corriente | cuál de las dos, lo decide quien instala (HARDWARE §6) |
 | — | Cable de 220 V | | la sección, según la corriente de cada carga (HARDWARE §6) |
@@ -102,7 +102,7 @@ puerta) por un lado, y los de 220 V por otro: es un criterio de esta guía, para
 - **Cada salida, en su bornera:** canal, equipo asignado en Equipos y contacto (NA o NC; en NC, un equipo que convenga que siga andando sin 5 V). Los nombres y las Funciones, como en
   [PUESTA §1.4b](../docs/PUESTA-EN-MARCHA.md#paso-1-4b).
 - **Cada cable, en los dos extremos,** con lo mismo.
-- **Las protecciones:** a qué carga va cada térmica o fusible. Las térmicas son bipolares: cortan fase y neutro (AEA 90364-7-770 §770.16.5).
+- **Las protecciones:** qué circuito protege cada térmica y a qué carga va cada fusible. Las térmicas son bipolares: cortan fase y neutro (AEA 90364-7-770 §770.16.5).
 - **La bornera de baja tensión:** con el devkit, puerta, GND, DIM−, DIM+; con una Waveshare, DIM−, DIM+.
 - **CH1 y CH2 son Lámparas de fábrica** (con el devkit, CH1-CH4): con [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos), el master las prende todas, una tras otra, con el horario. Antes de cablear
   en una de ellas algo que no sea una lámpara, en la web del nodo desmarcá **Salida N en Lámparas** (por ejemplo,
@@ -131,7 +131,8 @@ Con las otras placas: [El tablero con la Relay-6CH, por etapas](img/tablero-etap
 ### Etapa 1 · La caja, sin electrónica
 
 - **Qué se hace:** fijar en su lugar, según §2, el riel DIN, la placa (la Waveshare, en su riel; o el devkit y los módulos), la placa perforada y las fuentes. Agujeros y prensacables. Las protecciones y las borneras de 220 V van en la etapa 4.
-- **Prueba:** sin nada conectado, el devkit entra con el cable USB puesto y la tapa cierra sin apretar cables.
+- **Prueba:** sin nada conectado, el devkit entra con el cable USB puesto, o la Waveshare con el USB puesto y, si va por
+  WiFi, la antena enroscada; y la tapa cierra sin apretar cables.
 
 ### Etapa 2 · La placa y su banco, sin cargas
 
@@ -203,11 +204,11 @@ el tester en continuidad entre COM y NA del canal que se indica.
 
 ### 5.1 ESP32-S3-ETH-8DI-8RO
 
-La recomendada: va por cable de red o por WiFi, y sus 8 entradas están aisladas.
+La recomendada: va por WiFi o, si querés, por cable de red, y sus 8 entradas están aisladas. Por WiFi, la antena es obligatoria: va enroscada en su conector SMA.
 
 - **Materiales:** la placa; una fuente de 12 o 24 V y 1 A o más, que entra por la bornera de la placa (acepta de 7 a
   36 V; [Qué comprar › Fuente de la Potencia y el Riego Waveshare](que-comprar.md#fuente-de-12-o-24-v-de-la-potencia-y-el-riego-waveshare));
-  un cable de red hasta el router (sin él, va por WiFi); el 2N2222 con sus dos resistencias y el switch de la puerta, como en §1. La puerta
+  la antena (por WiFi) o un cable de red hasta el router (por cable); el 2N2222 con sus dos resistencias y el switch de la puerta, como en §1. La puerta
   no lleva resistencia. Una válvula de CO₂ de continua del voltaje de esa fuente se alimenta de ella, sin otra.
 - **Canales de fábrica:** CH1 y CH2, «Lámparas» (CH3 y CH4 se suman marcando **Salida N en Lámparas** en la web
   del nodo); los demás, libres.
@@ -260,7 +261,7 @@ La válvula de CO₂, si tenés alarma, lleva su contacto en serie.
 ### 5.2 ESP32-S3-Relay-6CH
 
 Va por WiFi, con 6 relés y sin entradas propias: la puerta y el dim van a su conector de expansión H1. Para una
-Potencia que no se puede caer conviene la 8DI-8RO: va por cable y sus entradas están aisladas.
+Potencia que no se puede caer conviene la 8DI-8RO: puede ir por cable y sus entradas están aisladas.
 
 - **Materiales:** la placa; la misma fuente de 12 o 24 V que la 8DI-8RO, por su bornera (acepta de 7 a 36 V); el
   2N2222 con sus dos resistencias y el switch de la puerta, como en §1; una resistencia de 1 kΩ, sólo si el cable de

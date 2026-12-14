@@ -33,11 +33,11 @@ find "$tmp/recipes" "$tmp/Nodos" -type d | while IFS= read -r d; do cp "$ejemplo
 cd "$tmp" || exit 2
 
 fallas=0
-for r in "${recetas[@]}"; do
-  case "$(basename "$r")" in secrets*) continue ;; esac
-  n=$(basename "$r" .yaml)
+# validar <nombre> <receta> [-s clave valor ...]
+validar() {
+  local n=$1 r=$2; shift 2
   # Las que no traen master_ip: va una IP de documentación, como en compile_all.ps1.
-  sub=()
+  local sub=("$@")
   grep -q '^  master_ip:' "$r" || sub+=(-s master_ip 192.0.2.1)
   # cp_components_path no se inyecta: la receta lo trae (o lo hereda) o no compila fuera de acá.
   if timeout 300 "$esphome" "${sub[@]}" config "$r" > "$raiz/.build/config/$n.log" 2>&1; then
@@ -48,6 +48,20 @@ for r in "${recetas[@]}"; do
     grep -i -A1 "expected\|invalid\|required\|not a valid\|unknown\|error" "$raiz/.build/config/$n.log" | grep -iv "password\|ssid\|key:" | head -12
     fallas=$((fallas + 1))
   fi
+}
+for r in "${recetas[@]}"; do
+  case "$(basename "$r")" in secrets*) continue ;; esac
+  n=$(basename "$r" .yaml)
+  validar "$n" "$r"
+  # Una receta que elige la placa con la substitution modelo (la Cámara) se valida también con cada uno de los otros
+  # archivos de su carpeta modelos/: el de fábrica ya pasó arriba.
+  defecto=$(sed -n 's/^  modelo: *\(modelos\/[^[:space:]]*\).*/\1/p' "$r")
+  [ -n "$defecto" ] || continue
+  for m in "$(dirname "$r")"/modelos/*.yaml; do
+    case "$(basename "$m")" in secrets*) continue ;; esac
+    [ "modelos/$(basename "$m")" = "$defecto" ] && continue
+    validar "$n-$(basename "$m" .yaml)" "$r" -s modelo "modelos/$(basename "$m")"
+  done
 done
 echo "recetas: $fallas con fallas"
 [ "$fallas" -eq 0 ]

@@ -37,4 +37,4 @@ GPIO26 no comparte señal con el IR de GPIO25 ni ocupa GPIO27. Se descubre autom
 
 ## ESP32-C3 SuperMini
 
-`aire-c3.yaml` es el mismo firmware con el emisor IR en **GPIO4** y el DS18B20 opcional en **GPIO5**; el cableado es el de arriba. No se usan los pines de strap (2, 8, 9) ni los de USB (18, 19). El C3 no se graba desde el navegador: va [con ESPHome](https://canopilot.com/guias/instalar.html#sin-navegador-grabar-con-esphome).
+`aire-c3.yaml` es el mismo firmware con el emisor IR en **GPIO4** y el DS18B20 opcional en **GPIO5**; el cableado es el de arriba. No se usan los pines de strap (2, 8, 9) ni los de USB (18, 19). Se graba desde el navegador, eligiendo la placa ESP32-C3 SuperMini, o [con ESPHome](https://canopilot.com/guias/instalar.html#sin-navegador-grabar-con-esphome). Sin probar todavía en una placa.

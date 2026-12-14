@@ -250,7 +250,7 @@ TEST_CASE("formato de datos: nota invalida o sin almacenamiento no afirma guarda
   CHECK_EQ(m.api("POST", "/cp/api/note", "", R"({"text":"x"})", data_wall(0), 0).status, 503);
 }
 
-TEST_CASE("formato de datos: config una auditoria por guardado con antes despues actor motivo") {
+TEST_CASE("formato de datos: config una auditoria por guardado con cambios, con antes despues actor motivo") {
   DataFixture f;
   CHECK_EQ(f.post("settings", R"({"mqtt_port":1884,"actor":"usuario","reason":"prueba"})", 1).status, 200);
   auto rows = f.rows(LogKind::EVENT, "config"); CHECK_EQ(rows.size(), 1U);
@@ -261,11 +261,11 @@ TEST_CASE("formato de datos: config una auditoria por guardado con antes despues
   CHECK_EQ(d["changes"][0]["key"].as<std::string>(), std::string("settings/mqtt_port"));
   CHECK_EQ(d["changes"][0]["before"].as<int>(), 1883); CHECK_EQ(d["changes"][0]["after"].as<int>(), 1884);
   CHECK_EQ(f.post("settings", R"({"mqtt_port":1884})", 2).status, 200);
-  rows = f.rows(LogKind::EVENT, "config"); CHECK_EQ(rows.size(), 2U);
-  if (rows.size() == 2) CHECK_EQ(data_json(rows.back().value)["changes"].size(), 0U);
+  // Un guardado sin cambios no deja evento: el log sólo registra lo que cambió.
+  CHECK_EQ(f.rows(LogKind::EVENT, "config").size(), 1U);
   f.store.fail = true;
   CHECK_EQ(f.post("settings", R"({"mqtt_port":1885})", 3).status, 500);
-  CHECK_EQ(f.rows(LogKind::EVENT, "config").size(), 2U);
+  CHECK_EQ(f.rows(LogKind::EVENT, "config").size(), 1U);
 }
 
 TEST_CASE("formato de datos: claves secretas cambian sin copiar credenciales al log") {

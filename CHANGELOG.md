@@ -60,7 +60,7 @@ todavía no terminaron. La 1.0.0 sale cuando terminen.
 - **Master de PC sin compilar:** un zip en Releases que se instala con doble clic.
 - **Master en Linux:** un paquete en Releases que se instala con `sudo ./instalar.sh`; probado en una PC con Debian 13.
   En una Raspberry Pi todavía no se probó. Con Tailscale, la
-  web se abre desde el celu afuera de casa, igual que con la PC. La web avisa si los datos van a la microSD del sistema.
+  web se abre desde el celular afuera de casa, igual que con la PC. La web avisa si los datos van a la microSD del sistema.
 - **Contraseña de fábrica:** una instalación nueva arranca con el usuario `admin` y la contraseña `canopilot` ya
   activos. Hay que cambiarla en Ajustes. La web avisa mientras siga esa contraseña. Cada instalación existente
   conserva su acceso. Si los ajustes guardados no se pueden leer, rige la de fábrica en vez de quedar sin contraseña.
@@ -70,7 +70,7 @@ todavía no terminaron. La 1.0.0 sale cuando terminen.
   compu, y la WiFi se carga por el mismo cable USB *(sin verificar)*.
 - **Nodos:** Clima, Potencia, Riego y Cámara (sólo con master de PC), cada uno con su receta, su pinout, su esquema y su web de banco.
 - **Aire (beta):** nodo para el aire acondicionado por IR (LED 940 nm con transistor NPN 2N2222). Todavía sin web de banco ni diagramas; ver su README.
-- **CO₂ en el Clima** (I2C y UART), sin nodo CO₂ ni permiso; buzzer opcional en el Clima.
+- **CO₂ en el Clima** (I²C y UART), sin nodo CO₂ ni permiso; buzzer opcional en el Clima.
 - **Lo que ya tenés:** ESPHome, Shelly y Tasmota de la red; Zigbee por Zigbee2MQTT con el master de PC.
 - **Si el master se cae:** cada nodo propio repite lo que venía haciendo en las últimas 48 h y la válvula de CO₂ queda
   cerrada.

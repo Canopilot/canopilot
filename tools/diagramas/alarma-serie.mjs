@@ -8,7 +8,7 @@ import {
 function contacto(x1, x2, y, col = C.muted) {
   const a = x1 + 4, b = x2 - 4;
   return `<path d="M${a} ${y}L${b - 4} ${y - 17}" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>\n` +
-    punto(a, y, col, 3.8) + `<circle cx="${b}" cy="${y}" r="3.8" fill="#fff" stroke="${col}" stroke-width="1.8"/>\n`;
+    punto(a, y, col, 3.8) + `<circle cx="${b}" cy="${y}" r="3.8" fill="${C.surf}" stroke="${col}" stroke-width="1.8"/>\n`;
 }
 
 guardar('alarma-serie', 'guias/img/alarma-serie', () => {
@@ -40,7 +40,7 @@ guardar('alarma-serie', 'guias/img/alarma-serie', () => {
   s += terminal(ai, R) + terminal(ad, R);
 
   // Fuente: la de la válvula
-  s += `<circle cx="${XF}" cy="${YF}" r="21" fill="#fff" stroke="${C.ink}" stroke-width="2"/>`;
+  s += `<circle cx="${XF}" cy="${YF}" r="21" fill="${C.surf}" stroke="${C.ink}" stroke-width="2"/>`;
   s += cable(`M${XF - 6} ${YF - 8}h12M${XF} ${YF - 14}v12M${XF - 6} ${YF + 9}h12`, C.ink, 2);
   s += texto(XF + 34, YF - 4, negrita(t('Alimentación', 'Valve')));
   s += texto(XF + 34, YF + 14, negrita(t('de la válvula', 'supply')));
@@ -66,8 +66,8 @@ guardar('alarma-serie', 'guias/img/alarma-serie', () => {
 
   s += pie({
     ancho: W, alto: H,
-    fuentes: t('guía La alarma de CO₂, «Cómo se cablea»; PINOUT de Potencia; HARDWARE §4.',
-      'CO₂ alarm guide, "How to wire it"; Power node PINOUT; HARDWARE §4.'),
+    fuentes: t('La alarma de CO₂ independiente › Cómo se cablea; PINOUT de Potencia; HARDWARE §4.',
+      'The independent CO₂ alarm › How to wire it; Power node PINOUT; HARDWARE §4.'),
   });
   return lienzo({
     ancho: W, alto: H, titulo: t('La alarma de CO₂, en serie con la válvula', 'The CO₂ alarm, in series with the valve'),

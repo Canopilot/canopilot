@@ -4,16 +4,16 @@
 
 The Climate sensor measures the climate at plant height. Inside go:
 
-- an ESP32 WROOM-32 devkit, or an ESP32-C3 SuperMini (its pins are marked «C3» in each stage);
+- an ESP32-WROOM-32 devkit, or an ESP32-C3 SuperMini (its pins are marked «C3» in each stage; in the reference installation it was ruled out because of its antenna: −62 dBm against −33 dBm for a PCB antenna in the same spot);
 - the sensors you get, from the catalog: there is no minimum combination;
 - the 5 V rail divider;
 - in the reference build, a tube pulled by a cooler.
 
 It has no relays and no 220 V: it only measures. The three Climate sensors run the same firmware, so this guide repeats identically for each one. The bench test is already in [PRUEBAS › First test with a board](../Nodos/Clima/PRUEBAS.en.md): here the work is put in order and the test is sent there.
 
-**Before you start:** [02 · Voltage, current and GND](../aprender/02-tension-corriente-gnd.en.md),
+**Before you start:** [02 · Voltage, current and common GND](../aprender/02-tension-corriente-gnd.en.md),
 [03 · 5 V and 3.3 V](../aprender/03-5v-y-3v3.en.md), [05 · Soldering](../aprender/05-soldar.en.md),
-[04 · Multimeter](../aprender/04-multimetro.en.md) and [08 · Buses](../aprender/08-buses.en.md).
+[04 · Multimeter](../aprender/04-multimetro.en.md) and [08 · Buses: I²C, DHT and UART](../aprender/08-buses.en.md).
 
 **Minimum path:** one Climate sensor with an SHT3x on the bench, on USB: Stage 1, Stage 3 (only VCC, GND, SDA and
 SCL) and Stage 7. Stages 2, 5 and 6 are for when you take it to the room, with a phone charger or with the central supply; 4 and 8,
@@ -21,14 +21,14 @@ only if you have DHTs or CO₂.
 
 ## 1. Parts list
 
-They are in the [PINOUT › Materials](../Nodos/Clima/PINOUT.en.md#materials), which travels with the node's folder. The tools are in [Tools](herramientas.en.md).
+They are in the [PINOUT › Materials](../Nodos/Clima/PINOUT.en.md#materials), which travels with the node's folder. The tools are in [Minimal tools](herramientas.en.md).
 
 ## 2. The tube
 
-![The suction tube: SHT at the bottom, SCD, ESP32, cooler inside the top opening and BH1750 outside](img/clima-tubo.en.svg)
+![The aspirated tube: SHT at the bottom, SCD, ESP32, cooler inside the top opening and BH1750 outside](img/clima-tubo.en.svg)
 
 This is the build of the reference installation: each one is free to design their own, as long as the sensor stays
-first in the air path and the ESP32's heat comes after. The order, the measurements and the reasoning: [PINOUT › Suction tube](../Nodos/Clima/PINOUT.en.md#aspirated-tube). **Before cutting:** 34-36 mm are left inside.
+first in the air path and the ESP32's heat comes after. The order, the measurements and the reasoning: [PINOUT › Aspirated tube](../Nodos/Clima/PINOUT.en.md#aspirated-tube). **Before cutting:** 34-36 mm are left inside.
 Lay everything out in a row on the bench, in the order of the drawing and with the SHT hanging 3-5 cm below the board,
 and measure the total length and the width of the devkit with its wires. Secure the devkit so the cooler's vibration
 doesn't move it, for example with a cable tie to a piece of perfboard that fits snugly. Where the tube goes in the room: [Where each sensor goes](donde-va-cada-sensor.en.md#climate-sensor).
@@ -40,14 +40,15 @@ Each stage ends with a measured test. **If it doesn't pass, you don't move on to
 breadboard; for the room, on perfboard or on a terminal shield
 ([14 · Joining wires › From the bench to the box](../aprender/14-unir-cables.en.md#from-the-bench-to-the-box)). Up to
 stage 6, the devkit runs from USB, without the central supply: USB and the supply are never on at the same time
-([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)). The sensors are always connected with the node off: I²C is only
+([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)). To add or change a sensor, power the node off: I²C is only
 detected at startup.
 
 ### Stage 1 · The devkit alone, flashed
 
 - **What to do:** flash the Climate sensor with the board alone, with no sensors. Steps and what to do if it doesn't
   connect: [Installing › 3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser). Without a browser,
-  or to change the recipe: [with ESPHome](instalar.en.md#no-browser-flashing-with-esphome).
+  or to change the recipe: [with ESPHome](instalar.en.md#no-browser-flashing-with-esphome). What the port, BOOT and
+  the log are: [10 · Flashing and reading logs](../aprender/10-grabar-y-logs.en.md).
 - **Test:** it ends with «Device connected to the network!» and, on the master, **More → Devices** shows
   `cp-clima-…` as **New**.
 
@@ -65,7 +66,7 @@ detected at startup.
 ### Stage 3 · The I²C sensors
 
 - **What to do** ([PINOUT › I²C](../Nodos/Clima/PINOUT.en.md#i²c--all-sensors-at-3v3),
-  [08 · Buses](../aprender/08-buses.en.md)):
+  [08 · Buses: I²C, DHT and UART](../aprender/08-buses.en.md)):
   - VCC to 3V3, even if the module says it accepts 5 V; GND to GND;
   - SDA to GPIO21 and SCL to GPIO22 (C3: SDA to GPIO6 and SCL to GPIO7), all in parallel;
   - a different address per sensor: two SHT3x, one with ADDR to GND (0x44) and the other with ADDR to 3V3 (0x45);
@@ -86,7 +87,7 @@ detected at startup.
 
 ### Stage 5 · The tube and the cooler
 
-- **What to do:** mount everything in the tube, as in the [PINOUT › Suction tube](../Nodos/Clima/PINOUT.en.md#aspirated-tube). The cooler, red to 5 V and black to GND. Labeled connectors and strain relief ([PINOUT › Materials](../Nodos/Clima/PINOUT.en.md#materials)). If an SCD goes in, the tube stays open until Stage 8: it goes after the SHT.
+- **What to do:** mount everything in the tube, as in the [PINOUT › Aspirated tube](../Nodos/Clima/PINOUT.en.md#aspirated-tube). The cooler, red to 5 V and black to GND. Labeled connectors and strain relief ([PINOUT › Materials](../Nodos/Clima/PINOUT.en.md#materials)). If an SCD goes in, the tube stays open until Stage 8: it goes after the SHT.
 - **Test:** with the node powered, the cooler spins and air enters from below: a paper strip held at the bottom opening
   gets pulled inward (this guide's criterion). The SHT hangs without touching the board. The cooler has no alert if it stops:
   today it shows up as a Climate sensor that reads 1-2 °C higher than the others ([README](../Nodos/Clima/README.en.md#what-happens-on-failures)).
@@ -103,7 +104,7 @@ Two ways, one per node: **USB and the central supply are never on at the same ti
     ([which cable](que-comprar.en.md#power-supplies)), which goes to VIN (+5 V) and GND.
 - **Test:** with WiFi active and the cooler running, measure between VIN and GND **at the node**.
   - With the central supply at 5.1-5.2 V it must read 4.8 V or more (the criterion in
-    [Assembling the panel](armar-el-tablero.en.md)).
+    [Assembling the control panel](armar-el-tablero.en.md)).
   - With the charger, it must stay comfortably above 4.3 V, where the devkit's regulator stops regulating.
   - `Riel 5V` on the node's web page measures what is on VIN. On USB it can read a little under 5 V; how much is
     normal has not been measured. No built-in alert watches it: if you change the charger or the cable, look at it again.
@@ -116,13 +117,13 @@ Two ways, one per node: **USB and the central supply are never on at the same ti
   ([README › Onboarding](../Nodos/Clima/README.en.md#onboarding-in-canopilot), [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices)).
 - **Test:**
   - Power the node off, unplug one sensor's cable and power it on again: the reading changes to «—» with «Sin lectura» (No reading) and, after 10 minutes, the
-    alert «<sensor> sin lectura» arrives on Telegram (set it up in [Installing › 4](instalar.en.md#4-connect-the-sensor-and-add-it-on-the-master)). Reconnect it with the node off.
+    alert «Clima 1 · Temperatura sin lectura hace 10 min» arrives on Telegram (set it up in [Installing › 4](instalar.en.md#4-connect-the-sensor-and-add-it-on-the-master)). Reconnect it with the node off.
   - The salt test ([README](../Nodos/Clima/README.en.md#calibrating-humidity-the-salt-test)) takes 8 to 12 h and isn't
     needed to get started. The sensor goes in the jar: if the tube is closed, open it. If it reads 78.6 % and the
     reference is 75.3 %, in **More → Devices**, Climate card › **Edit device**, enter −3.3 (75.3 − 78.6) in **Correction** for the
     humidity and **Save device**.
 
-### Stage 8 · CO2 and buzzer (if you fit them)
+### Stage 8 · CO₂ and buzzer (if you fit them)
 
 CO₂ and the buzzer are in the firmware, but haven't been tested on the bench yet.
 

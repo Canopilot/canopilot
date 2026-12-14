@@ -44,7 +44,7 @@ guardar('10-devkit', 'aprender/img/10-devkit', () => {
   // Llamadas: arriba EN y VIN, abajo BOOT, 3V3 y el chip
   const en = D.en, boot = D.boot, vin = D.pin('VIN'), v33 = D.pin('3V3');
   s += llamada(`M${en.x} ${en.y - 14}V100H${en.x - 5}`) + texto(en.x - 9, 104, 'EN (RESET)', { tam: 13, peso: 700, ancla: 'end' });
-  s += llamada(`M${vin.x} ${vin.y - 8}V100H${vin.x + 6}`) + texto(vin.x + 10, 104, 'VIN (5V)', { tam: 13, peso: 700, color: C.rojo });
+  s += llamada(`M${vin.x} ${vin.y - 8}V100H${vin.x + 6}`) + texto(vin.x + 10, 104, 'VIN (5 V)', { tam: 13, peso: 700, color: C.rojo });
   s += llamada(`M${boot.x} ${boot.y + 14}V314H${boot.x - 5}`) + texto(boot.x - 9, 318, 'BOOT', { tam: 13, peso: 700, ancla: 'end' });
   s += llamada(`M${v33.x} ${v33.y + 8}V314H${v33.x + 6}`) + texto(v33.x + 10, 318, '3V3', { tam: 13, peso: 700, color: C.naranja });
   const xc = ch.x + 9;                           // pasa entre dos pines de la tira de abajo
@@ -73,7 +73,7 @@ guardar('10-devkit', 'aprender/img/10-devkit', () => {
   s += nota({ x: 452, y: 388, w: 404, h: 56, lineas: [negrita(t('Las siguientes: por WiFi (OTA)', 'After that: over WiFi (OTA)')),
     t('a la IP del nodo, sin cable', "to the node's IP, no cable")] });
 
-  s += pie({ ancho: W, alto: H, fuentes: t('Lección 10 · Grabar y logs; Espressif, conexión serie.', 'Lesson 10 · Flashing and logs; Espressif, serial connection.') });
+  s += pie({ ancho: W, alto: H, fuentes: t('Lección 10 · Grabar y leer logs; Espressif, conexión serie.', 'Lesson 10 · Flashing and reading logs; Espressif, serial connection.') });
   return lienzo({
     ancho: W, alto: H, titulo: t('El devkit al grabar', 'The devkit when flashing'),
     alt: t('La PC se conecta por un cable USB de datos al chip puente del devkit y de ahí al ESP32; BOOT y EN al lado del USB, VIN y 3V3 en las puntas de las tiras',

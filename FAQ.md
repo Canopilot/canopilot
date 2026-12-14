@@ -4,7 +4,7 @@
 
 **¿Hace falta saber programar?**
 No. Los nodos se graban desde el navegador, con el firmware ya hecho, y todo lo demás se configura desde la web del master, sin
-recompilar ([README](README.md), [10 · Grabar](aprender/10-grabar-y-logs.md)).
+recompilar ([README](README.md), [10 · Grabar y leer logs](aprender/10-grabar-y-logs.md)).
 
 **¿Y saber electrónica?**
 Tampoco de entrada. [Aprender](aprender/README.md) arranca de cero, en lecciones cortas, y te dice cuáles necesitás
@@ -38,6 +38,9 @@ Sí, por Telegram: un equipo sin señal, un sensor sin lectura y lo que armes co
 el master en una PC, te avisa un check de afuera, si lo configurás
 ([README del master](recipes/master/README.md#sin-esp32-el-master-en-una-pc-con-windows)).
 
+**¿Y si algo no anda?**
+Cada aviso del master dice qué significa y qué revisar en [Avisos](guias/avisos.md). Si no hay aviso, [12 · Diagnosticar](aprender/12-diagnosticar.md) separa la falla con un tester y un log.
+
 **¿Puedo usar los sensores que ya tengo?**
 Clima reconoce los sensores de su catálogo. Uno que no esté ahí requiere agregarlo una vez al firmware común; el nombre
 comercial no prueba que un clon sea compatible ([Clima › Qué mide](Nodos/Clima/README.md#qué-mide)). Los equipos
@@ -54,7 +57,7 @@ Sólo si armás la Potencia o el Riego con cargas de 220 V. Si nunca cableaste 2
 **¿Es seguro con CO₂?**
 Canopilot no es un dispositivo de seguridad. Con inyección de CO₂ y gente entrando a la sala se recomienda una alarma
 de CO₂ independiente: es lo único que corta la válvula si falla el software o se pega el relé
-([README › Seguridad](README.md#seguridad), [La alarma de CO₂](guias/alarma-co2.md)).
+([README › Seguridad](README.md#seguridad), [La alarma de CO₂ independiente](guias/alarma-co2.md)).
 
 **¿Lo puedo ver desde afuera de casa?**
 No directamente: la web del master es para tu red. Para entrar de afuera, usá una VPN: el paso a paso, con Tailscale,

@@ -9,7 +9,7 @@
 .ley{font-size:12.5px;fill:#5B646D}
 .car{font-size:13px;fill:#5B646D}
 .nota{font-size:12.5px;fill:#5B646D}
-.fte{font-size:12px;fill:#83898F}
+.fte{font-size:12px;fill:#5B646D}
 .k{font-weight:600;fill:#1C2126}
 </style>
 <defs>
@@ -19,7 +19,7 @@
 <linearGradient id="chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#DDE2E6"/></linearGradient>
 </defs>
 <!-- fondo propio: se lee igual en el modo oscuro de GitHub -->
-<rect x=".5" y=".5" width="819" height="473" rx="14" fill="#fff" stroke="#DDE2E6"/>
+<rect x=".5" y=".5" width="819" height="473" rx="14" fill="#FFFFFF" stroke="#DDE2E6"/>
 <text class="tit" x="24" y="40">The CO₂ alarm, in series with the valve</text>
 <clipPath id="blq1"><rect x="170" y="104" width="220" height="128" rx="14"/></clipPath>
 <g clip-path="url(#blq1)"><rect x="170" y="104" width="220" height="128" fill="#ECEFF2" fill-opacity=".5"/><rect x="170" y="104" width="220" height="54" fill="#ECEFF2"/></g>
@@ -34,19 +34,19 @@
 <text class="blq" x="560" y="129">CO₂ alarm</text>
 <text class="sub" x="560" y="147">(fail-safe contact)</text>
 <path d="M234 176H256M304 176H326" fill="none" stroke="#83898F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M260 176L296 159" stroke="#5B646D" stroke-width="2.6" stroke-linecap="round"/>
-<circle cx="260" cy="176" r="3.8" fill="#5B646D"/><circle cx="300" cy="176" r="3.8" fill="#fff" stroke="#5B646D" stroke-width="1.8"/>
+<circle cx="260" cy="176" r="3.8" fill="#5B646D"/><circle cx="300" cy="176" r="3.8" fill="#FFFFFF" stroke="#5B646D" stroke-width="1.8"/>
 <path d="M450 176H520M600 176H670" fill="none" stroke="#83898F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M524 176L592 159" stroke="#5B646D" stroke-width="2.6" stroke-linecap="round"/>
-<circle cx="524" cy="176" r="3.8" fill="#5B646D"/><circle cx="596" cy="176" r="3.8" fill="#fff" stroke="#5B646D" stroke-width="1.8"/>
-<path d="M80 279V176H182" fill="none" stroke="#83898F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M378 176H450" fill="none" stroke="#83898F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M670 176H742V273" fill="none" stroke="#83898F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M742 361V402H80V321" fill="none" stroke="#83898F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="450" cy="176" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><circle cx="670" cy="176" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/><circle cx="80" cy="300" r="21" fill="#fff" stroke="#1C2126" stroke-width="2"/><path d="M74 292h12M80 286v12M74 309h12" fill="none" stroke="#1C2126" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="114" y="296" font-size="13" fill="#1C2126"><tspan class="k">Valve</tspan></text><text x="114" y="314" font-size="13" fill="#1C2126"><tspan class="k">supply</tspan></text><path d="M742 282a7 7 0 0 1 0 14a7 7 0 0 1 0 14a7 7 0 0 1 0 14a7 7 0 0 1 0 14a7 7 0 0 1 0 14" fill="none" stroke="#5B646D" stroke-width="2.2" stroke-linecap="round"/>
+<circle cx="524" cy="176" r="3.8" fill="#5B646D"/><circle cx="596" cy="176" r="3.8" fill="#FFFFFF" stroke="#5B646D" stroke-width="1.8"/>
+<path d="M80 279V176H182" fill="none" stroke="#83898F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M378 176H450" fill="none" stroke="#83898F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M670 176H742V273" fill="none" stroke="#83898F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M742 361V402H80V321" fill="none" stroke="#83898F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="450" cy="176" r="4" fill="#FFFFFF" stroke="#83898F" stroke-width="1.6"/><circle cx="670" cy="176" r="4" fill="#FFFFFF" stroke="#83898F" stroke-width="1.6"/><circle cx="80" cy="300" r="21" fill="#FFFFFF" stroke="#1C2126" stroke-width="2"/><path d="M74 292h12M80 286v12M74 309h12" fill="none" stroke="#1C2126" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="114" y="296" font-size="13" fill="#1C2126"><tspan class="k">Valve</tspan></text><text x="114" y="314" font-size="13" fill="#1C2126"><tspan class="k">supply</tspan></text><path d="M742 282a7 7 0 0 1 0 14a7 7 0 0 1 0 14a7 7 0 0 1 0 14a7 7 0 0 1 0 14a7 7 0 0 1 0 14" fill="none" stroke="#5B646D" stroke-width="2.2" stroke-linecap="round"/>
 <path d="M742 273v9M742 352v9" fill="none" stroke="#5B646D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M756 280v74M761 280v74" fill="none" stroke="#83898F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><text x="724" y="312" text-anchor="end" font-size="15" font-weight="700" fill="#1C2126">CO₂ valve</text><text x="724" y="332" text-anchor="end" font-size="13" fill="#5B646D">Normally closed,</text><text x="724" y="350" text-anchor="end" font-size="13" fill="#5B646D">spring return</text><text x="420" y="392" text-anchor="middle" font-size="13" fill="#5B646D">Return</text><circle cx="170" cy="176" r="3" fill="#83898F"/>
 <circle cx="390" cy="176" r="3" fill="#83898F"/>
-<rect x="182" y="164" width="52" height="24" rx="6" fill="#fff" stroke="#83898F" stroke-width="1.5"/>
+<rect x="182" y="164" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
 <text class="pin" x="208" y="180.5">COM</text>
-<rect x="326" y="164" width="52" height="24" rx="6" fill="#fff" stroke="#83898F" stroke-width="1.5"/>
+<rect x="326" y="164" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
 <text class="pin" x="352" y="180.5">NO</text>
 
 
-<text x="280" y="258" text-anchor="middle" font-size="13" fill="#1C2126">Closed when Canopilot</text><text x="280" y="277" text-anchor="middle" font-size="13" fill="#1C2126">sends ON</text><text x="560" y="258" text-anchor="middle" font-size="13" fill="#1C2126">Closed with the alarm</text><text x="560" y="277" text-anchor="middle" font-size="13" fill="#1C2126">powered and not tripped</text><rect x="200" y="310" width="372" height="58" rx="10" fill="#FFFFFF" stroke="#DDE2E6"/><rect x="200" y="310" width="5" height="58" rx="2.5" fill="#0B7A56"/><text x="218" y="333" font-size="13" fill="#1C2126">The alarm contact must handle your valve's</text><text x="218" y="352" font-size="13" fill="#1C2126">voltage and current.</text><text class="fte" x="24" y="452"><tspan font-weight="600">Sources:</tspan> CO₂ alarm guide, "How to wire it"; Power node PINOUT; HARDWARE §4.</text>
+<text x="280" y="258" text-anchor="middle" font-size="13" fill="#1C2126">Closed when Canopilot</text><text x="280" y="277" text-anchor="middle" font-size="13" fill="#1C2126">sends ON</text><text x="560" y="258" text-anchor="middle" font-size="13" fill="#1C2126">Closed with the alarm</text><text x="560" y="277" text-anchor="middle" font-size="13" fill="#1C2126">powered and not tripped</text><rect x="200" y="310" width="372" height="58" rx="10" fill="#FFFFFF" stroke="#DDE2E6"/><rect x="200" y="310" width="5" height="58" rx="2.5" fill="#0B7A56"/><text x="218" y="333" font-size="13" fill="#1C2126">The alarm contact must handle your valve's</text><text x="218" y="352" font-size="13" fill="#1C2126">voltage and current.</text><text class="fte" x="24" y="452"><tspan font-weight="600">Sources:</tspan> The independent CO₂ alarm › How to wire it; Power node PINOUT; HARDWARE §4.</text>
 
 </svg>

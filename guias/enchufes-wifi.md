@@ -38,7 +38,7 @@ Mirá los amperes o los watts impresos en el enchufe: lo que conectes no puede p
 - **El enchufe queda como estaba:** si estaba prendido sigue prendido y si estaba apagado sigue apagado, hasta que el
   master vuelva. La web lo dice al revisar las salidas: «Si el master se apaga, la salida queda como está, sin tope de Canopilot.»
 - **No tiene respaldo.** Un nodo Canopilot sigue solo con lo que hizo ayer y anteayer; un enchufe no repite nada
-  ([Qué pasa si se corta la luz o la WiFi](cortes-de-luz-y-wifi.md)).
+  ([¿Qué pasa si se corta la luz o la WiFi?](cortes-de-luz-y-wifi.md)).
 - **Excepción: la bomba y la válvula de riego, con plazo.** En un Shelly se apagan solas al vencer el tope que el master
   les mandó con el ON. En un Tasmota el master deja ese tope en su `PulseTime` (según el código; sin probar con un equipo).
   Un riego a mano o una regla sin plazo no lleva tope.
@@ -54,7 +54,7 @@ Elegí para un enchufe sólo lo que no hace daño prendido ni apagado durante ho
 ## 4. Ponelo en tu WiFi
 
 1. **Enchufalo a la pared, sin nada conectado,** y dejalo en la misma WiFi que el master (no en la de invitados).
-   - Un enchufe nuevo levanta su propia red WiFi. Conectate desde el celu y, en su página, cargá la WiFi de casa: el
+   - Un enchufe nuevo levanta su propia red WiFi. Conectate desde el celular y, en su página, cargá la WiFi de casa: el
      manual del enchufe dice el nombre de la red y la dirección de su página.
    - Mientras no tenga una WiFi cargada, un Shelly deja abierta esa red sólo 15 min después de prenderlo. Si se pasa,
      desenchufalo y enchufalo de nuevo.
@@ -63,7 +63,7 @@ Elegí para un enchufe sólo lo que no hace daño prendido ni apagado durante ho
    (reserva de IP): si cambia, el master lo pierde.
 3. **Sólo Tasmota 15.5 o más nuevo:** en la página del enchufe, en **Console**, escribí `SetOption128 1`. Sin eso no
    acepta órdenes.
-4. **Comprobá que contesta.** En el navegador del celu, en la misma WiFi:
+4. **Comprobá que contesta.** En el navegador del celular, en la misma WiFi:
    - Shelly: abrí `http://<IP>/rpc/Shelly.GetStatus`.
    - Tasmota: abrí `http://<IP>/cm?cmnd=Status%2011`.
    - **Bien si:** muestra un texto con `"switch:0"` (Shelly) o con `"POWER"` (Tasmota).
@@ -107,7 +107,7 @@ Con el equipo enchufado al enchufe:
 
 ## 8. Si no anda
 
-- **«No responde en …»:** el enchufe tiene que estar prendido y en la misma WiFi que el master. Abrí en el celu la dirección de
+- **«No responde en …»:** el enchufe tiene que estar prendido y en la misma WiFi que el master. Abrí en el celular la dirección de
   «Ponelo en tu WiFi»: si ahí tampoco abre, el problema es del enchufe.
 - **«contesta algo que no es un Shelly» (o un Tasmota):** el **Tipo** está mal, o el Shelly es de primera generación.
 - **Un Tasmota no responde:** revisá que ejecutaste `SetOption128 1` (en «Ponelo en tu WiFi»). La web del master también lo recuerda.
@@ -118,7 +118,7 @@ Con el equipo enchufado al enchufe:
 
 ## Seguí en
 
-- [Qué pasa si se corta la luz o la WiFi](cortes-de-luz-y-wifi.md).
+- [¿Qué pasa si se corta la luz o la WiFi?](cortes-de-luz-y-wifi.md).
 - [Qué no hace Canopilot](que-no-hace.md#cuando-falta-el-master).
 - [Qué comprar y qué evitar](que-comprar.md#equipos-de-clima).
 - [Todos los recorridos](README.md#qué-querés-lograr).

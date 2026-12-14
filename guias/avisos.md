@@ -7,6 +7,8 @@ hacer y dónde se ajusta o se apaga. Los números de los textos son ejemplos; lo
 
 Donde dice **Ajustes → Avisos** es **Más → Sistema → Ajustes → Avisos**.
 
+**Ir a:** [1 Dónde los ves](#1-dónde-los-ves-y-cómo-llegan) · [2 De fábrica](#2-qué-viene-prendido-de-fábrica) · [3 Clima](#3-clima) · [4 CO₂](#4-co₂) · [5 Luces](#5-luces) · [6 Riego](#6-riego) · [7 Equipos y red](#7-equipos-y-red) · [8 Aire](#8-aire) · [9 Configuración](#9-configuración) · [10 Si no llega o llega de más](#10-si-no-llega-o-llega-de-más)
+
 ## 1. Dónde los ves y cómo llegan
 
 - **En el master:** Estado, tarjeta **Avisos**. Cada aviso activo dice hace cuánto y trae un botón que lleva a la causa
@@ -166,7 +168,7 @@ Los textos de la página Aire, bajo «Ahora», están en
 
 ## Seguí en
 
-- [Ver la temperatura y la humedad, y recibir avisos](recorrido-clima-y-avisos.md).
+- [¿Cómo veo la temperatura y la humedad, y recibo avisos?](recorrido-clima-y-avisos.md).
 - [Usar reglas](usar-reglas.md), para un aviso propio.
-- [13 · La web del master](../aprender/13-web-del-master.md).
+- [13 · La web del master, primeros pasos](../aprender/13-web-del-master.md).
 - [Todas las guías](README.md).

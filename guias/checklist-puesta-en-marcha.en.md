@@ -11,8 +11,10 @@ Summary of [PUESTA-EN-MARCHA.md](../docs/PUESTA-EN-MARCHA.en.md): the how-to is 
 - **Climate sensor only** (with or without Telegram): 0, 2, 3 and 4. Skip 1.
 - **Waveshare Power node:** 1W (ESP32-S3-ETH-8DI-8RO, the recommended one) or 1R (ESP32-S3-Relay-6CH); from sheet 1,
   only 1.4, 1.7, 1.7b and 1.8, with the channels in
-  [Building the panel §5](armar-el-tablero.en.md#5-with-a-waveshare-board). The others, all of them.
-- **Power node with a WROOM devkit and relay modules:** all of them except 1W and 1R.
+  [Assembling the control panel §5](armar-el-tablero.en.md#5-with-a-waveshare-board). The others, all of them.
+- **Power node with an ESP32-WROOM-32 devkit and relay modules:** all of them except 1W and 1R.
+- **Irrigation node on a Waveshare board:** it has no bench sheet of its own: its steps are in
+  [Assembling the Irrigation node §5](armar-el-riego.en.md#5-with-a-waveshare-board), and then the Irrigation row of sheet 2.
 - The `secrets.yaml`, COM port and `bringup.ps1` rows are only for those who flash with ESPHome
   ([No browser](instalar.en.md#no-browser-flashing-with-esphome)).
 
@@ -27,14 +29,14 @@ Summary of [PUESTA-EN-MARCHA.md](../docs/PUESTA-EN-MARCHA.en.md): the how-to is 
 
 ## 1W. Waveshare 8DI-8RO bench, no loads
 
-The steps, in [Building the panel §5.1](armar-el-tablero.en.md#51-esp32-s3-eth-8di-8ro).
+The steps, in [Assembling the control panel §5.1](armar-el-tablero.en.md#51-esp32-s3-eth-8di-8ro).
 
 | ☐ | Step | Pass if |
 |---|---|---|
 | ☐ | Flash from the browser | `cp-potencia` shows up in **New**. IP: ____________________ |
-| ☐ | Cold start | all channels open (COM–NO) |
-| ☐ | Salida 3, 4, 5 and 6 | each channel beeps when on and stops beeping when off |
-| ☐ | Valve | «Valvula CO2» ON: its channel closes and **opens by itself at 30 s** |
+| ☐ | Cold start | all channels open (COM–NO), except those on NC |
+| ☐ | Salida 3, 4, 5, 6 and 8 | each channel beeps when on and stops beeping when off |
+| ☐ | Valve | «Valvula CO2» ON: its channel (the one in «Puerto de la válvula CO2») closes and **opens by itself at 30 s** |
 | ☐ | Door, on DI1 | closed = «closed»; open 1-2 cm = «open»; loose spade connector = «open» |
 | ☐ | Adding in Devices (1.4b) and Lámparas | CH1 and, 2 s later, CH2; off, they open together; «Escalonar» stays **ticked** |
 | ☐ | Reboot with Lámparas on | on return, Lámparas off |
@@ -44,14 +46,14 @@ Then, from sheet 1, 1.4, 1.7, 1.7b and 1.8: the rest is already in this sheet.
 
 ## 1R. Waveshare Relay-6CH bench, no loads
 
-The steps, in [Building the panel §5.2](armar-el-tablero.en.md#52-esp32-s3-relay-6ch).
+The steps, in [Assembling the control panel §5.2](armar-el-tablero.en.md#52-esp32-s3-relay-6ch).
 
 | ☐ | Step | Pass if |
 |---|---|---|
-| ☐ | Flash from the browser, with the Wi-Fi | `cp-potencia` shows up in **New**. IP: ____________________ |
+| ☐ | Flash from the browser, with the WiFi | `cp-potencia` shows up in **New**. IP: ____________________ |
 | ☐ | Cold start | CH1-CH6 open |
 | ☐ | Salida 3, 4 and 5 | each channel beeps when on and stops beeping when off |
-| ☐ | Valve | «Valvula CO2» ON: its channel closes and **opens by itself at 30 s** |
+| ☐ | Valve | «Valvula CO2» ON: its channel (the one in «Puerto de la válvula CO2») closes and **opens by itself at 30 s** |
 | ☐ | Door, on GPIO4 of H1 | closed = «closed»; open 1-2 cm = «open»; loose spade connector = «open» |
 | ☐ | Adding in Devices (1.4b) and Lámparas | CH1 and, 60 s later, CH2; off, they open together; «Escalonar» stays **ticked** |
 | ☐ | Reboot with Lámparas on | on return, CH1-CH6 open and Lámparas off |
@@ -66,8 +68,8 @@ Then, from sheet 1, 1.4, 1.7, 1.7b and 1.8: the rest is already in this sheet.
 | ☐ | 1.0 Modules assembled, ESP32 without power | JD-VCC jumper **removed**, VCC at 3.3 V, JD-VCC at 5 V |
 | ☐ | 1.0b Polarity (IN to GND) | the channel closes COM–NA (NA: normally open; the board says NO). Trigger: ☐ low ☐ high (`reles_invertidos: "false"`) |
 | ☐ | 1.1 Flash | the log shows the IP: ____________________ |
-| ☐ | 1.2 Cold start | the channels open (before adding it, Lámparas does not turn on) |
-| ☐ | 1.3 Valve | «Valvula CO2» ON: its channel closes and **opens by itself at 30 s** |
+| ☐ | 1.2 Cold start | the channels open (COM–NO), except those on NC; before adding it, Lámparas does not turn on |
+| ☐ | 1.3 Valve | «Valvula CO2» ON: its channel (the one in «Puerto de la válvula CO2») closes and **opens by itself at 30 s** |
 | ☐ | 1.3 Reboot with the valve on | its channel stays open and does not close by itself again |
 | ☐ | 1.3 Valve without power, at the regulator | no gas flows |
 | ☐ | 1.3b Door | closed = «cerrada» (closed); open 1-2 cm = «abierta» (open); loose faston = «abierta» (open) |
@@ -96,7 +98,9 @@ Then, from sheet 1, 1.4, 1.7, 1.7b and 1.8: the rest is already in this sheet.
 | ☐ | Climate sensor 1 | ____________ | each connected sensor shows its own reading, the CO₂ one in ppm; none simulated |
 | ☐ | Climate sensor 2 | ____________ | same |
 | ☐ | Climate sensor 3 | ____________ | same |
-| ☐ | Irrigation | ____________ | Pump and the zones you wired; with floats, «Flotantes instalados» (Floats installed) ticked in Devices |
+| ☐ | Irrigation | ____________ | Pump and the zones you wired (on the Waveshare, the pump on CH1 and the zones from CH2: up to 6 on the 8DI-8RO and up to 5 on the Relay-6CH); «Zona max abierta» (zone maximum open time) above 0 (it is 0 by default and does not open); with floats, «Flotantes instalados» (Floats installed) ticked in Devices |
+| ☐ | Air | ____________ | `cp-aire` in **New**; onboarded with the «Aire» Function and the protocol ([air walkthrough](recorrido-aire.en.md#5-add-it-to-the-master)) |
+| ☐ | Camera | ____________ | in **New**; **Sacar foto** (take photo) shows the room ([camera walkthrough](recorrido-camara.en.md)) |
 | ☐ | ESPHome only: `bringup.ps1 -Nodo <IP>` on each one | | none left in «New» |
 
 ## 3. Adding in Devices
@@ -117,7 +121,7 @@ Then, from sheet 1, 1.4, 1.7, 1.7b and 1.8: the rest is already in this sheet.
 | ☐ | Telegram (if you use it) | the test alert reached the phone |
 | ☐ | Phases: the light schedule is yours (More → Crop → Phases) | not the example one: the factory values are examples |
 | ☐ | «Zona max abierta» (zone maximum open time) set in Irrigation › Installation before the first irrigation run | it is no longer 0 |
-| ☐ | Each goal you built: the «Check that it works» of its walkthrough ([see temperature and humidity](recorrido-clima-y-avisos.en.md#6-check-that-it-works), [humidity](recorrido-humedad.en.md#6-check-that-it-works), [temperature](recorrido-temperatura.en.md#6-check-that-it-works), [irrigation](recorrido-riego.en.md#6-check-that-it-works), [CO₂](recorrido-co2.en.md#6-check-that-it-works) and [lights](recorrido-luces.en.md#6-check-that-it-works)) | what each walkthrough says |
+| ☐ | Each goal you built: the «Check that it works» of its walkthrough ([see temperature and humidity](recorrido-clima-y-avisos.en.md#6-check-that-it-works), [humidity](recorrido-humedad.en.md#6-check-that-it-works), [temperature](recorrido-temperatura.en.md#6-check-that-it-works), [irrigation](recorrido-riego.en.md#6-check-that-it-works), [CO₂](recorrido-co2.en.md#6-check-that-it-works) and [lights](recorrido-luces.en.md#7-check-that-it-works)) | what each walkthrough says |
 | ☐ | Manual command to an output with a Function (ON, OFF and AUTO) | it turns on, off and back to automatic; you can see who sent it |
 | ☐ | Power node reboot, with loads | the lamps come back staggered and in the dark |
 | ☐ | I am in the room + master reboot | the valve stays inhibited |

@@ -1,25 +1,25 @@
 **Español** · [English](README.en.md)
 
-# Nodo CÁMARA
+# Nodo Cámara
 
 **Qué te deja hacer:** ver la planta con una foto a pedido o programada, desde la web del master. Guía:
-[Armar la Cámara](../../guias/armar-la-camara.md).
+[Armar la Cámara](https://canopilot.com/guias/armar-la-camara.html). Recorrido: [Ver la sala con la cámara](https://canopilot.com/guias/recorrido-camara.html).
 
 **Qué necesitás:** una de las placas de [Placa](#placa) (con la AI-Thinker, también la base ESP32-CAM-MB para
-grabarla), un capacitor de 1000 µF, el cable de 5 V y una caja con la lente libre. Además, un master que la admita
-([cuál](#qué-master-la-admite)); qué buscar de cada pieza, en [Qué comprar](../../guias/que-comprar.md).
+grabarla), un cable USB de datos y una caja con la lente libre. Con la fuente central, además, un capacitor de 1000 µF y el cable de 5 V. Además, un master que la admita
+([cuál](#qué-master-la-admite)); qué buscar de cada pieza, en [Qué comprar y qué evitar](https://canopilot.com/guias/que-comprar.html).
 
 Placa ESP32 con cámara para ver la planta. Sólo entrega una foto JPEG por pedido: no hay video, timelapse ni tarjeta,
 y **no le habla al master** (sin `cp_node`): es el master el que le pide las fotos, a pedido o programadas (hasta 48
 por día, `components/cp_core/camera.h`). Los pines de la cámara son fijos de cada placa: no hay cableado más allá
 de la alimentación.
 
-Estado: **sin flashear.** `camara.yaml` valida con `esphome config` con cada uno de los modelos; no se compiló para
+Estado: **sin grabar.** `camara.yaml` valida con `esphome config` con cada uno de los modelos; no se compiló para
 ninguna placa ni se probó con una cámara real.
 
 - **Web del nodo:** [web.html](web.html), pinout interactivo, cableado, grabado y banco. Se abre sola, sin internet.
 - Receta: [`camara.yaml`](camara.yaml) (esta carpeta).
-- Compilar: las claves van en `recipes/secrets.yaml`: copiar `recipes/secrets.example.yaml` y completar WiFi, clave OTA y la IP del master. `Nodos/Camara/secrets.yaml` es un enlace que genera `tools/sincronizar_nodos.py`; no copiarlo a mano. Después, correr `esphome run camara.yaml` (ESPHome 2026.8.2).
+- Compilar: las claves van en `recipes/secrets.yaml`: copiar `recipes/secrets.example.yaml` y completar WiFi, clave de rescate y clave OTA (la `master_ip` no la usa la cámara). `Nodos/Camara/secrets.yaml` es un enlace que genera `tools/sincronizar_nodos.py`; no copiarlo a mano. Después, grabar como en [Grabar](#grabar) (ESPHome 2026.8.2).
 
 ## Placa
 
@@ -43,7 +43,7 @@ sensor: el componente lo detecta solo.
 ## Qué master la admite
 
 El master en **PC con Windows** o en **Raspberry Pi** (Linux): es el mismo programa
-([Armar el master](../../guias/armar-el-master.md)); la Pi todavía no se probó. El master en **ESP32-S3** no admite
+([Armar el master](https://canopilot.com/guias/armar-el-master.html)); la Pi todavía no se probó. El master en **ESP32-S3** no admite
 cámaras y no muestra la entrada Cámara.
 
 ## Qué hace
@@ -66,8 +66,8 @@ nodo lo calcula para otro ángulo.
 
 Una placa con USB también se alimenta por ahí, con un cargador de 5 V.
 
-Alimentación como en los otros nodos, con 1000 µF entre 5V y GND en la placa: cable y fuente en
-[Qué comprar › Fuentes](../../guias/que-comprar.md#fuentes).
+Con la fuente central, como en los otros nodos, con 1000 µF entre 5V y GND en la placa: cable y fuente en
+[Qué comprar › Fuentes](https://canopilot.com/guias/que-comprar.html#fuentes).
 
 Flash y LEDs: la receta no los usa.
 
@@ -82,8 +82,10 @@ Pines internos de la AI-Thinker (en `modelos/ai-thinker.yaml`): reloj GPIO0, SCC
 ## Grabar
 
 Por USB, con ESPHome: qué instalar antes, en
-[Instalar › Sin navegador](../../guias/instalar.md#sin-navegador-grabar-con-esphome). La AI-Thinker no tiene USB: se
+[Instalar › Sin navegador](https://canopilot.com/guias/instalar.html#sin-navegador-grabar-con-esphome). La AI-Thinker no tiene USB: se
 encaja en la base **ESP32-CAM-MB**, y en la sala va sin la base. Las otras placas traen USB.
+
+![La ESP32-CAM AI-Thinker, encajada en la base ESP32-CAM-MB, se conecta a la PC por un cable USB de datos de la base; las siguientes veces se graba por WiFi](https://canopilot.com/guias/img/camara-grabar.svg)
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Camara/camara.yaml COMn

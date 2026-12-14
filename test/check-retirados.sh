@@ -131,7 +131,7 @@ if [ -n "$hits" ]; then
 fi
 # Qué hace cada CH y si va en NA o NC se elige en el master al agregar el equipo: los docs y las figuras no fijan
 # el canal de la válvula de CO₂ ni ponen un CH en NC (lo de fábrica vive en el firmware).
-CANAL='CH7 de fábrica|CH7 by default|CH7 from the factory|CO₂ en CH7|CO₂ on CH7|CO2 en CH7|CO2 on CH7|\(CH6 en la Relay-6CH|\(CH6 on the Relay-6CH|salvo CH8|except CH8|CH8 (va|viene|queda) en (COM.)?NC|CH8 (goes|comes|is wired|stays) (on|to|in) (COM.)?NC|CH1-CH7 abiertos|CH1-CH7 open'
+CANAL='CH7 de fábrica|CH7 by default|CH7 from the factory|CO₂ en CH7|CO₂ on CH7|CO2 en CH7|CO2 on CH7|\(CH6 en la Relay-6CH|\(CH6 on the Relay-6CH|salvo CH8|except CH8|CH8 (va|viene|queda) en (COM.)?NC|CH8 (goes|comes|is wired|stays) (on|to|in) (COM.)?NC|CH1-CH7 abiertos|CH1-CH7 open|de fábrica en NC|NC de fábrica|NC from the factory|NC by default|ships (as|in|on) NC'
 hits=$(git grep --untracked -n -E "$CANAL" -- '*.md' '*.html' '*.json' 'tools/diagramas/' ':!CHANGELOG*' ':!**/web.html' ':!web/' ':!test/')
 if [ -n "$hits" ]; then
   echo "$hits" | cut -c1-200
@@ -139,4 +139,12 @@ if [ -n "$hits" ]; then
   exit 1
 fi
 echo "retirados: la válvula de CO₂ no se muda para dejar un canal libre"
-echo "retirados: ni el canal del CO₂ ni NA/NC por canal quedan fijos en los docs"
+# Y el firmware tampoco: de fábrica todas las salidas son NA (cada una se pasa a NC desde el master).
+# La tabla «Ajustes de la receta» de la web de la Potencia tampoco manda a poner nc en la receta.
+hits=$(git grep --untracked -n -E "nc: *true|\['nc'," -- 'Nodos/*.yaml' 'recipes/*.yaml' 'recipes/**/*.yaml' 'artifacts/potencia/fuente.html')
+if [ -n "$hits" ]; then
+  echo "$hits" | cut -c1-200
+  echo "retirados: $(echo "$hits" | wc -l) recetas o webs con una salida en NC de fábrica (todas salen NA)"
+  exit 1
+fi
+echo "retirados: ni el canal del CO₂ ni NA/NC por canal quedan fijos en los docs ni en las recetas"

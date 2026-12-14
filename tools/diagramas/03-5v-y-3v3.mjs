@@ -14,7 +14,7 @@ guardar('03-5v-y-3v3', 'aprender/img/03-5v-y-3v3', () => {
   const H = 512 + pieAlto(notas);
 
   const E = bloque({
-    x: 160, y: 96, w: 180, h: 306, tono: 'esp', titulo: 'ESP32 WROOM-32', sub: '(devkit)',
+    x: 160, y: 96, w: 180, h: 306, tono: 'esp', titulo: 'ESP32-WROOM-32', sub: '(devkit)',
     izq: [['VIN', RED.v5, R1], ['3V3', RED.v3, R2], ['GND', RED.gnd, R3]],
     der: [['GPIO21', RED.sda, R1], ['GPIO22', RED.scl, R2], ['GPIO4', RED.aux, R3]],
   });
@@ -73,8 +73,8 @@ guardar('03-5v-y-3v3', 'aprender/img/03-5v-y-3v3', () => {
     { ancho: W, cols: 3, colW: 80, ultima: 54 });
   s += pie({
     ancho: W, alto: H, notas,
-    fuentes: t('PINOUT de Clima («I²C · todos los sensores a 3V3» y «DHT · 5 V con BSS138»).',
-      'Climate sensor PINOUT (“I²C · all sensors at 3V3” and “DHT · 5 V with BSS138”).'),
+    fuentes: t('PINOUT de Clima › I²C · todos los sensores a 3V3 y DHT · 5 V con BSS138.',
+      'Climate sensor PINOUT › I²C · all sensors at 3V3 and DHT · 5 V with BSS138.'),
   });
   return lienzo({ ancho: W, alto: H, titulo: t('5 V y 3,3 V en un Clima', '5 V and 3.3 V on a Climate sensor') }, s);
 });

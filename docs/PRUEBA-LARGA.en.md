@@ -44,8 +44,8 @@ Without this, the test does not start.
   that alerts through Telegram ([master on PC](../recipes/master/README.en.md#no-esp32-the-master-on-a-windows-pc)).
   The supervisor calls it once a minute while the master answers. Without it, nobody is told that the master, the PC,
   the power or the network went down (F7, F8): when it comes back, the master sends nothing.
-- [ ] **Telegram works:** the «Sensor desconectado» check in [PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.en.md#4-first-checks) got the alert
-  through.
+- [ ] **Telegram works:** the test alert or the one from the unplugged Climate sensor ([Check that it works](../guias/recorrido-clima-y-avisos.en.md#6-check-that-it-works))
+  arrived.
 - [ ] **The default alerts,** noted in the logbook: no signal at 5 min ([ARQUITECTURA](ARQUITECTURA.en.md)), no reading at
   10 min ([SISTEMA §5.10](SISTEMA.en.md)), and the temperature limits you set.
 - [ ] **The configuration backup downloaded** and kept in private ([PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.en.md#4-first-checks)).
@@ -113,7 +113,7 @@ counts is the CSV.
 | F1 | A Climate sensor without power | unplug its 5 V | 15 min |
 | F2 | The Power node without power | unplug its 5 V, **at night** | 10 min |
 | F3 | An I²C sensor unplugged | unplug the I²C plug of a sensor that is not the only source of a controller | 15 min |
-| F4 | The CO₂ sensor of the Climate node off | unplug its power, with the lights on | 10 min |
+| F4 | The CO₂ sensor of the Climate sensor off | unplug its power, with the lights on | 10 min |
 | F5a | Router off, short | turn off the router | 2 min |
 | F5b | Router off, long | turn off the router | 15 min |
 | F6 | The master process dead | Task Manager → End task (or `Stop-Process`) | as long as it takes to come back |
@@ -146,7 +146,7 @@ counts is the CSV.
   - **When it returns:**
     - the node starts;
     - the lamps that were on come back one at a time, 60 s apart (~3 min), and stay dark until the day order
-      ([PUESTA-EN-MARCHA §1.2 and §1.5](PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads));
+      ([PUESTA-EN-MARCHA §1.2](PUESTA-EN-MARCHA.en.md#paso-1-2) and [§1.5](PUESTA-EN-MARCHA.en.md#paso-1-5));
     - the master reasserts its own.
 - **Why at night:** in the dark, the dim is already at 0, and the failure does not cut light to the plants.
 - **In the report:** the no-signal alert. If in that time the master sent an order to some output, it shows up as an
@@ -168,13 +168,13 @@ counts is the CSV.
   `recovered`. Nothing else.
 - **Recovery:** from reconnection to the `recovered`. [note the measured time]
 
-#### F4 · The CO₂ sensor of the Climate node off (with the lights on)
+#### F4 · The CO₂ sensor of the Climate sensor off (with the lights on)
 
-- **What it must do** ([SISTEMA §5.4](SISTEMA.en.md) · [Clima](../Nodos/Clima/README.en.md)):
+- **What it must do** ([SISTEMA §5.4](SISTEMA.en.md) · [Climate sensor node](../Nodos/Clima/README.en.md)):
   - **While it lasts:**
     - without a CO₂ reading there is no gas: the valve does not open, neither in automatic nor in manual;
-    - at 5 min, the no-signal alert of the Climate node; if CO₂ has no other source, also the `sin-dato` of its controller;
-    - the rest of the Climate node's sensors keeps publishing;
+    - at 5 min, the no-signal alert of the Climate sensor; if CO₂ has no other source, also the `sin-dato` of its controller;
+    - the Climate sensor's other sensors keep publishing;
     - the room's CO₂ drops, with no injection.
   - **When it returns:** CO₂ stays without a reading until the first valid one, and the valve only opens again with a current reading.
 - **In the report:**
@@ -200,7 +200,7 @@ counts is the CSV.
   sensor).
 - **F5b, 15 min:**
   - It passes all the thresholds.
-  - After 10 min without WiFi, each node raises its own rescue network (AP) ([PUESTA-EN-MARCHA §2](PUESTA-EN-MARCHA.en.md#2-flash-the-other-nodes)).
+  - After 10 min without WiFi, each node raises its own rescue network (AP) ([PUESTA-EN-MARCHA §2](PUESTA-EN-MARCHA.en.md#2-flash-the-other-nodes)). The 8DI-8RO depends on its cable: if it keeps network, its WiFi stays off and there is no rescue network. Note, for each 8DI-8RO, whether the cable dropped during the outage.
   - When the router comes back, the AP should turn off and the node should reconnect. According to the code, that is
     not verified on hardware: this test verifies it.
   - If the AP already came up once in that boot, a later cut does not raise it again.

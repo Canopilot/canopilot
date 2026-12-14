@@ -10,9 +10,9 @@ the practice looks for it too.
 - **Everything is local, no cloud.** The internet is used for the Telegram alerts and to check whether a node has a
   newer version ([Frequently asked questions](../FAQ.en.md)).
 - **The nodes use the 2.4 GHz WiFi:** they cannot see the 5 GHz one ([Installing › Before you start](../guias/instalar.en.md#before-you-start)).
-  The Power node with the Waveshare 8DI-8RO uses a network cable, no WiFi
-  ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md#waveshare-boards)): the 2.4 GHz part does not apply to it; the
-  rest does.
+  The Power and Irrigation nodes with the Waveshare 8DI-8RO use a network cable or WiFi
+  ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md#waveshare-boards)): the 2.4 GHz part applies to them only without
+  a cable; the rest always does.
 - **The master's web app lives at an IP:** `http://<master-ip>:8080/cp/`. If the IP changes, the address changes, and
   the nodes, which ask the master for the time, look for it at `pool.ntp.org`
   ([PUESTA §0](../docs/PUESTA-EN-MARCHA.en.md#0-once-before-you-start)).
@@ -48,6 +48,8 @@ always give them the same one.
 - **A node, if you want.** The master finds it on its own by its name (mDNS) and, if the router gives it another IP,
   follows it: it does not treat it as new ([13 · The master's web app](13-web-del-master.en.md#core-theory)).
   Reserving it lets you flash it over OTA or open its web page always at the same address.
+
+![The router hands out IPs and is the gateway; the master with a reserved IP, the nodes on 2.4 GHz WiFi, the 8DI-8RO Power node by cable and the phone, also on 5 GHz, on the same network; the guest network stays out](img/09-red-de-casa.en.svg)
 
 ## Where to see a node's IP
 
@@ -95,7 +97,7 @@ To keep the master's from changing, reserve it: [Installing §2](../guias/instal
   PC's ([Move the master to another PC](../guias/mantener-el-master.en.md#move-the-master-to-another-pc)).
 - **A mistyped WiFi password.** After 10 min, the node starts its own network, `cp-…`: connect from your phone and
   pick your WiFi ([Installing §3](../guias/instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)).
-- **A node far from the router.** Its card in Devices says «signal … dBm (weak)» below −75 dBm.
+- **A node far from the router.** Its card in Devices says «signal … dBm (weak)» below −75 dBm; the 8DI-8RO over WiFi does not show it ([PINOUT](../Nodos/Potencia/PINOUT.en.md#waveshare-boards)).
 
 ## Where to go next
 

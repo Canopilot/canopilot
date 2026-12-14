@@ -6,10 +6,14 @@ Antes, [03 · 5 V y 3,3 V](03-5v-y-3v3.md).
 
 ## Para qué te sirve en Canopilot
 
-- **Puerta de la Potencia, en GPIO35:** lleva un pull-up de **1 kΩ a 3,3 V, obligatorio**, porque ese pin no tiene
-  pull-up propio ([Potencia › La puerta](../Nodos/Potencia/README.md#la-puerta-switch-de-microondas)).
-- **Flotantes del tanque de riego:** 10 kΩ a 3V3 además del interno, 100 nF a GND y 1 kΩ en serie
-  ([PINOUT de Riego](../Nodos/Riego/PINOUT.md)).
+- **Puerta de la Potencia con devkit, en GPIO35:** lleva un pull-up de **1 kΩ a 3,3 V, obligatorio**, porque ese pin no tiene
+  pull-up propio ([Potencia › La puerta](../Nodos/Potencia/README.md#la-puerta-switch-de-microondas)). En la 8DI-8RO va
+  entre DI1 y DGND, sin resistencia: la entrada está aislada por optoacoplador. En la Relay-6CH, en GPIO4 del conector H1,
+  con el pull-up interno, y 1 kΩ de GPIO4 a 3V3 si el cable es largo
+  ([PINOUT de Potencia › Waveshare](../Nodos/Potencia/PINOUT.md#placas-waveshare)).
+- **Flotantes del tanque de riego con devkit:** 10 kΩ a 3V3 además del interno, 100 nF a GND y 1 kΩ en serie
+  ([PINOUT de Riego](../Nodos/Riego/PINOUT.md)). En la 8DI-8RO van entre DI1 o DI2 y DGND, sin resistencias; en la
+  Relay-6CH, con las mismas piezas ([PINOUT de Riego › Waveshare](../Nodos/Riego/PINOUT.md#placas-waveshare)).
 - **I²C de Clima:** pull-ups de 4,7 kΩ a 3V3 si los módulos no traen
   ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#i²c--todos-los-sensores-a-3v3)).
 - **Pines que no se usan:** los de strap (0, 2, 5, 12 y 15) y los de la flash (6 a 11). GPIO12 en alto al arrancar
@@ -21,6 +25,8 @@ Un **GPIO** es un pin que el programa usa como salida o como entrada.
 
 - **Como salida** lo pone en alto (3,3 V) o en bajo (0 V).
 - **Como entrada** lee si hay alto o bajo ([03](03-5v-y-3v3.md)).
+
+**Una salida con un LED.** Un LED no limita su corriente: sin una resistencia en serie pasa todo lo que la fuente deje y se quema. La resistencia pone el tope: corriente = (tensión − caída del LED) ÷ resistencia ([02](02-tension-corriente-gnd.md)). En el LED infrarrojo del Aire, (5 V − 1,2 V del LED − 0,2 V del transistor) ÷ 100 Ω ≈ 36 mA. Es casi todo lo que da un GPIO (unos 40 mA, [03](03-5v-y-3v3.md)): por eso el LED va por un transistor ([07](07-reles.md)) y nunca directo al GPIO ([PINOUT del Aire](../Nodos/Aire/PINOUT.md#led-ir-con-transistor-fábrica)).
 
 **Una entrada al aire flota:** lee cualquier cosa, según el ruido o lo que toques. Por eso se le pone una resistencia
 que la sostenga cuando nadie la maneja:
@@ -48,10 +54,12 @@ limpio el contacto de plata del switch y aguantan un cable largo. Con un reed (u
 fábrica ([hoja del ESP32, tabla 3-1](https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf)).
 Si les colgás algo, puede cambiar el arranque.
 
-## Práctica: leé la puerta con el multímetro
+## Práctica: leé la puerta con el tester
+
+Esta práctica es con devkit (GPIO35). Una Waveshare no tiene GPIO35: la lectura es la del paso 4, con la puerta cerrada y abierta.
 
 **Necesitás:** la Potencia en el banco, con la puerta cableada y el 1 kΩ puesto
-([PUESTA-EN-MARCHA §1.3b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)), y el multímetro en tensión continua.
+([PUESTA-EN-MARCHA §1.3b](../docs/PUESTA-EN-MARCHA.md#paso-1-3b)), y el tester en tensión continua.
 
 **Sin la Potencia** (si empezás por un Clima): el devkit por USB, una protoboard, una resistencia de 10 kΩ de 3V3 a
 una fila libre y un Dupont de esa fila que puedas apoyar en GND. Es la misma puerta: el Dupont suelto es «abierta» y
@@ -69,7 +77,7 @@ apoyado en GND, «cerrada». Medí en la fila en vez de GPIO35; el paso 4 no va.
 - **Paso 2:** lo mismo que en el paso 1. El pull-up lleva el pin a 3,3 V.
 - **Paso 3:** casi 0 V, siempre por debajo de 0,8 V, que es el máximo que el ESP32 lee como bajo ([03](03-5v-y-3v3.md)).
 - **Paso 4:** «abierta» y «cerrada», como en la puerta. Si se lee al revés, el switch es NC: seguí
-  [PUESTA-EN-MARCHA §1.3b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas).
+  [PUESTA-EN-MARCHA §1.3b](../docs/PUESTA-EN-MARCHA.md#paso-1-3b).
 
 ## Errores típicos
 
@@ -87,5 +95,5 @@ apoyado en GND, «cerrada». Medí en la fila en vez de GPIO35; el paso 4 no va.
 ## Seguí en
 
 - [07 · Relés](07-reles.md).
-- [08 · Buses](08-buses.md).
+- [08 · Buses: I²C, DHT y UART](08-buses.md).
 - [Todas las lecciones](README.md).

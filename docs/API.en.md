@@ -25,7 +25,7 @@ A new installation is a store where the `config` bundle, the `formato` marker an
 loaded at boot are absent. Clock data, views and history do not count. A read error counts as existing state,
 not as a new installation.
 
-In that case the master enables the factory password —user `admin`, password `canopilot`— and saves it in
+In that case the master enables the factory password — user `admin`, password `canopilot` — and saves it in
 `settings` immediately, so a reboot does not treat it as new again. Change it under Settings → Access
 (`POST /settings`). An installation that already had configuration keeps its access, including a disabled password.
 
@@ -166,7 +166,7 @@ Dates and the schedule are stored in the persisted `phases` section.
 - `gradient: true` requires `automatic: true`, a known start, duration and following phase.
   It reuses the existing linear climate ramp to move day/night temperature and RH/VPD towards
   the following phase's initial targets. Any manual final target in the phase takes priority;
-  automatic endpoints are not written to the table. `today`, controllers and Aire share the
+  automatic endpoints are not written to the table. `today`, controllers and Air share the
   effective targets. It also interpolates `light_pct` to the nearest integer between both phases'
   initial levels, using the same ramp day and final step `duration_days - 1`.
   If either phase has no level (`null` / internal -1), the active phase's level is retained.
@@ -228,7 +228,7 @@ and **one** of two values: VPD (kPa) or RH (%). The other one is derived and can
 - The `GET` adds, for display only, the other humidity: `derived_rh` (%, to 0.1) if the band sets VPD, or
   `derived_vpd` (kPa, to 0.01) if it sets RH, computed at that band's target temperature. The day band uses the
   room's leaf offset; the night band uses 0. State and Phases therefore show the same derived humidity. If the
-  computed RH falls outside 0–100 %, `derived_rh` is omitted. The `POST` ignores them,
+  computed RH falls outside 0-100 %, `derived_rh` is omitted. The `POST` ignores them,
   so the `GET` JSON can be returned as is. The band's mode is whichever of `vpd`/`rh` it carries.
 - Controllers with no target of their own for the active phase: the temperature controller takes the band's `temp`;
   the RH controller takes `rh` **only if the band is set by RH**; the VPD controller takes `vpd` **only if the band is
@@ -251,7 +251,7 @@ that protocol. The probe is not listed in `GET /devices`, is not saved and does 
 expires after 12 s. If it answers, it becomes a new device. Repeating it on the same address while it runs does not open
 another one. With `auto_name: true` (no name was typed), `id` and `label` are provisional: an ESPHome that states its type
 in `GET /cp/node` (`project`, for example `canopilot.potencia`) comes in as `potencia1` / «Potencia 1», with the first free
-number. Without `project` (older firmware), a Climate node is recognised by its signals and the rest keep the name from the
+number. Without `project` (older firmware), a Climate sensor is recognised by its signals and the rest keep the name from the
 add. The final `id` is the one in `probes`. `GET /devices` carries `probes`: `[{id, driver, host, port, state, age_s}]` with `state` `probing`, `ok`,
 `no_response` or `other` (it answered, but not with that protocol); results stay 2 min. `POST /devices/add` remains the
 add without contact. `GET /devices` also carries `mdns.state`: `unknown` (the host did not report), `off`, `searching`
@@ -327,7 +327,7 @@ The value is an object of role lists in catalog order. The web offers "Manual an
 - `GET /devices` includes `impediment` on each element of `links`: why the master would not turn that function on; without an impediment it is omitted. Only on a confirmed device and on a link with a role. Values: `absent` (with a complete inventory, the node does not publish that output), `valve_port` (the node has not confirmed the valve channel), `protection` (the node has not confirmed the compressor protection yet) `co2_sensor` (there is no `<point>/co2` sensor in the room) and `aire_place` (an Air function saved outside an IR Air device, from before the rule: the control does not use it, it gets no compressor lock and it takes precedence over the others; the card says it once, in its notice, not in the impediment list). The web shows it as an impediment without recomputing it; anything else is a warning. It is not saved.
 - `warning` (additive, in `links`): a master warning about that link. Today `no_power_relay`: a dimmable (DIM) light in a room without a light power relay (no power: `light.power.key` is null). Without a warning it is omitted. The web shows it as is, without deducing it.
 
-## CO2 guard
+## CO₂ guard
 
 `GET /state` adds `co2_guard`:
 
@@ -338,10 +338,10 @@ The value is an object of role lists in catalog order. The web offers "Manual an
 
 - `blocks`: the active blocks (`alto`, `sube_cerrada`, `congelado`, `erratico`, `puerta`, `puerta_sin_lectura`), with the text the web shows.
   Empty when the gas is clear. They release on their own; there is no route to release them by hand.
-- `weak`: the CO2 has not risen with the pulses for 1 h. It only warns: it does not block.
+- `weak`: the CO₂ has not risen with the pulses for 1 h. It only warns: it does not block.
 - `max_ppm` and `rise_ppm_min`: the current settings.
 - `ppm`: the CO2 reading the gas is decided with (`null` without a reading). It comes from the source of the first CO2
-  climate, enabled or not, or, without a CO2 climate, from the `<equipo>/<slot>/co2` sensor that reads highest.
+  climate, enabled or not, or, without a CO₂ climate, from the `<equipo>/<slot>/co2` sensor that reads highest.
 - `reading_block`: why that reading does not let the gas open, neither in automatic nor in manual: `sin sensor de CO2`,
   `sin lectura de CO2` or `CO2 en el tope de 2000 ppm`. Empty if it does. The web disables the manual ON with this text.
 
@@ -357,11 +357,11 @@ dehumidifier, humidifier, extractor or heater output that was on that share of y
 `a-tope:<output>`; cleared at the next midnight). The whole day counts: what the master did not see (restart, no clock)
 counts as off, so a restart may cost that day's alert, never add an extra one. A device with its alerts paused does not alert. Out of range: 400 without touching anything.
 
-Without a CO2 sensor in the room (a sensor entity with key `<equipo>/<slot>/co2`), `POST /devices/confirm` does not assign the
-`co2_valvula` role (nor `co2`) and `POST /controllers` does not arm a CO2 climate with an output that raises it: 400
+Without a CO₂ sensor in the room (a sensor entity with key `<equipo>/<slot>/co2`), `POST /devices/confirm` does not assign the
+`co2_valvula` role (nor `co2`) and `POST /controllers` does not arm a CO₂ climate with an output that raises it: 400
 with the reason. What was already armed can be saved again.
 
-CO₂ sensors of the Climate node: `<equipo>/<slot>/co2` comes from SCD4x (`scd4x_62`, I2C 0x62), SCD30 (`scd30_61`, I2C 0x61), MH-Z19 (`mhz19_uart`) or S8 (`s8_uart`, UART). Temperature and pressure from the BMP280 (`bmp280_76` and `bmp280_77`, I2C 0x76/0x77) are slots of the same device `<equipo>/`.
+CO₂ sensors of the Climate sensor: `<equipo>/<slot>/co2` comes from SCD4x (`scd4x_62`, I²C 0x62), SCD30 (`scd30_61`, I²C 0x61), MH-Z19 (`mhz19_uart`) or S8 (`s8_uart`, UART). Temperature and pressure from the BMP280 (`bmp280_76` and `bmp280_77`, I²C 0x76/0x77) are slots of the same device `<equipo>/`.
 
 Each block and each unblock leaves an event in the log (`co2-bloqueo` / `co2-desbloqueo`, value = the type) and a
 Telegram alert; while it lasts, the alert repeats at the Alerts interval (factory default 0: sent only once).
@@ -436,16 +436,16 @@ one keeps it:
 | `min_c` | 17 to `max_c` − 1 | 20 | Dynamic routine floor, rounded up to an equipment step. |
 | `max_c` | 18-30 | 27 | Dynamic routine cap. An older backup with a cap below 21 and no `min_c` loads a floor 1 °C below its cap. |
 | `no_response_min` | 1-240, integer | 90 | Window Dynamic uses to check whether the canopy cools. |
-| `fixed_day_c`, `fixed_night_c` | `number/Consigna` range and step in Fixed mode | `null` | Fixed mode requires both. With no node data, it uses 18–28 °C in steps of 1. The previous configuration accepts 17–30 and uses `null` to hand that period to the controller. |
+| `fixed_day_c`, `fixed_night_c` | `number/Consigna` range and step in Fixed mode | `null` | Fixed mode requires both. With no node data, it uses 18-28 °C in steps of 1. The previous configuration accepts 17-30 and uses `null` to hand that period to the controller. |
 | `emergency_c` | 25-40 | 30 | Emergency: the sustained average at this or above… |
 | `emergency_min` | 1-60, integer | 10 | …for these minutes, with data in 80 % of them. |
 | `alarm_c` | more than `emergency_c`, up to 45 | 32 | Alarm. |
-| `points` | up to 16 points | `[]` | Canopy points; empty = the temperature ones of the Climate nodes (`cp-clima*`). |
+| `points` | up to 16 points | `[]` | Canopy points; empty = the temperature ones of the Climate sensors (`cp-clima*`). |
 
 Out of range, with the window longer than the step or with the alarm not higher than the emergency: 400, nothing
 changed.
 
-**Canopy.** All three modes discard readings outside 5–45 °C and jumps above 3 °C from the point's last accepted
+**Canopy.** All three modes discard readings outside 5-45 °C and jumps above 3 °C from the point's last accepted
 reading within one minute. With three or more valid points, the largest deviation is removed if it exceeds 3 °C
 from the median of the others, then the remaining points are checked again. `aire:canopy_atipico` identifies the
 excluded points. After 30 min without data, Dynamic uses the period's best known setting or holds the current one
@@ -464,7 +464,7 @@ cooling it reasserts the mode and setpoint if they change. If the node reports O
 setting in Manual, or the previous setting minus 1 °C within the Dynamic routine range. At `alarm_c` or above, `aire:alarma`
 goes out and closes half a degree below that threshold.
 
-**Force off.** `POST /manual` with the Air node’s output, `on:false`, and no timeout saves `aire.forced_off:true`
+**Force off.** `POST /manual` with the Air node's output, `on:false`, and no timeout saves `aire.forced_off:true`
 and reapplies OFF on restart. If the node is searching, the master queues `button/Cancelar` before OFF. While active,
 it pauses control and emergency cooling. `POST /auto` with the same output clears the flag and releases OFF.
 `GET /settings` reports `aire.forced_off` (`false` by default). Use `/manual` and `/auto` to change it.
@@ -928,7 +928,7 @@ The rest of `GET /cp/api/state` adds fields without removing the existing ones:
   air conditioner run by its setpoint): there is no command, so it carries what the device reports (`false` without a
   report). The output that powers the lamps is the exception: `true` unless the maintenance cut is on.
 - `outputs[].valve_port`: only on the output with the CO₂ valve that goes through the Power node's «Puerto de la válvula
-  CO2» selector. `channel` is the channel the master asks the node for (for example `"CH5"`) and `confirmed` whether the node
+  CO2» selector. `channel` is the channel the master asks the node for (in the form `"CH<n>"`) and `confirmed` whether the node
   already reports it. Until it is confirmed, the valve does not open and a manual ON is rejected.
 - `irrigation.stage`: the actual stage of the sequence: `idle`, `valve_open`, `pumping`, `pump_stopped` or
   `valve_closed`. `pumping` is also used for gravity irrigation.

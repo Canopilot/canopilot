@@ -5,7 +5,7 @@
 A walkthrough from start to finish: what you need, building it, adding it to the master, choosing how it drives the air
 conditioner and checking that it works. The example numbers are for learning how to use it, not a growing recommendation.
 
-The Aire node sends the setpoint to the air conditioner by infrared, like a remote control. It does not open the unit,
+The Air node sends the setpoint to the air conditioner by infrared, like a remote control. It does not open the unit,
 it carries no 220 V or relays, and it does not know whether the air conditioner is on: what it shows is the last thing
 it sent.
 
@@ -22,7 +22,7 @@ conditioner is not enough.
 |---|---|---|
 | 1 | The master: a Windows PC or a Raspberry Pi that is always on, or an ESP32-S3 | [Boards](que-comprar.en.md#boards) |
 | 1 | Climate sensor: an ESP32-WROOM-32 devkit and a climate sensor (SHT3x or SHT4x), in its PVC tube with the 5 V fan: it is the canopy temperature the master reads | [Boards](que-comprar.en.md#boards), [Climate sensors](que-comprar.en.md#climate-sensors) |
-| 1 | Aire node: an ESP32-WROOM-32 devkit | [Boards](que-comprar.en.md#boards) |
+| 1 | Air node: an ESP32-WROOM-32 devkit | [Boards](que-comprar.en.md#boards) |
 | 1 | A 940 nm IR LED and an NPN transistor, for example 2N2222 | [IR LED and transistor](que-comprar.en.md#ir-led-940-nm-and-npn-transistor) |
 | 3 | ¼ W resistors: 100 Ω, 1 kΩ and 10 kΩ | [IR LED and transistor](que-comprar.en.md#ir-led-940-nm-and-npn-transistor) |
 | 1 | An air conditioner with an infrared remote control (the one you already have) | — |
@@ -31,40 +31,39 @@ conditioner is not enough.
 
 | Qty | What | Where to choose it |
 |---|---|---|
-| 1 | USB cable and 5 V USB power supply for the Aire node: the LED takes its 5 V from there | [Assembling the Aire](armar-el-aire.en.md#1-parts-list) |
-| 1 | For the Climate sensor: a 5 V, 2–3 A supply, adjustable to 5.1-5.2 V, a 1000 µF capacitor rated 10 V or more and two-pole copper cable of 0.5 mm² | [Power supplies](que-comprar.en.md#power-supplies) |
+| 1 | USB cable and 5 V USB power supply for the Air node: the LED takes its 5 V from there | [Assembling the Air node](armar-el-aire.en.md#1-parts-list) |
+| 1 | For the Climate sensor: a 5 V, 2-3 A supply, adjustable to 5.1-5.2 V, a 1000 µF capacitor rated 10 V or more and two-pole copper cable of 0.5 mm² | [Power supplies](que-comprar.en.md#power-supplies) |
 | — | Wago 221 type lever connectors, only if the supply feeds several nodes | [Power supplies](que-comprar.en.md#power-supplies) |
-| — | Dupont cables and a breadboard to test; to make it permanent, perfboard or a screw terminal shield | [Building the Aire node](armar-el-aire.en.md#1-parts-list) |
-| — | Tape or a bracket to hold the LED in front of the air conditioner's receiver, without covering its vents | [Assembling the Aire](armar-el-aire.en.md#2-where-to-aim-the-led-no-tube) |
+| — | Dupont cables and a breadboard to test; to make it permanent, perfboard or a screw terminal shield | [Assembling the Air node](armar-el-aire.en.md#1-parts-list) |
+| — | Tape or a bracket to hold the LED in front of the air conditioner's receiver, without covering its vents | [Assembling the Air node](armar-el-aire.en.md#2-where-to-aim-the-led-no-tube) |
 
 **Optional:** a DS18B20 with its 4.7 kΩ resistor on the outlet grille, so the master can tell an air conditioner that
 cools but is not enough from one that is not receiving the signal ([Outlet sensor](que-comprar.en.md#outlet-sensor-ds18b20-optional)).
 
-**You may already have:** the PC, the WiFi router, the phone and the tester.
+**You may already have:** the PC, the WiFi router, the phone and the multimeter.
 
 ## 3. Try it before buying
 
 The [site simulator](../web/index.html) has no air conditioner set up: the Air conditioner page only shows the first
 step, «Connect an air conditioner». Before buying, check that your air conditioner has an infrared receiver for its
-remote and that you can put the LED 1–3 cm from it.
+remote and that you can put the LED 1-3 cm from it.
 
 ## 4. Build it
 
 - The master: [Assembling the master](armar-el-master.en.md).
 - The Climate sensor: [Assembling the Climate sensor](armar-el-clima.en.md) and [Where each sensor goes](donde-va-cada-sensor.en.md).
-- The Aire node: [Assembling the Aire](armar-el-aire.en.md). Each stage ends with a test you measure; the LED one is
-  done with the tester and the phone camera.
-- Flash the Climate sensor and the Aire node, each from its card on the website ([Installing §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)).
+- The Air node: [Assembling the Air node](armar-el-aire.en.md). Each stage ends with a test you measure; the LED one is
+  done with the multimeter and the phone camera.
+- Flash the Climate sensor and the Air node, each from its card on the website ([Installing §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)).
 
 ## 5. Add it to the master
 
-1. In More → Devices, the Aire node shows up as **New** (`cp-aire`). Open its card and tap **Add**.
-2. On its card, **Configure outputs**: on its output choose «Air» in **Function**, tap **Review and save**
-   and then **Save outputs**. Without that function, the Air conditioner page drives nothing. If another device (an
+1. In More → Devices, the Air node shows up as **New** (`cp-aire`). Open its card.
+2. On its card, onboard it with [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#alta-potencia-riego): on its output choose «Air» in **Function**. Without that function, the Air conditioner page drives nothing. If another device (an
    ESPHome `climate/` or the `IRHVAC` of an IR Tasmota) also has the Air function, the node wins and an alert
    names the one left without control.
 3. In More → Crop → Air conditioner, **Equipment** card, tap **Set up equipment** (or **Change protocol** if there is
-   already one). The assistant opens (the detail of the search is in [Aire › Protocol](../Nodos/Aire/README.en.md#protocol)):
+   already one). The assistant opens (the detail of the search is in [Air node › Protocol](../Nodos/Aire/README.en.md#protocol)):
    - **Equipment type:** **Cool only**, or **Cool and heat** if your air conditioner also heats. Only with «Cool and heat» does Heat appear.
    - Choose the protocol, the language the remote speaks to the air conditioner. Three ways:
      - **I know it:** type the brand in «Search brands or protocols» and tap the protocol in the list.
@@ -78,7 +77,7 @@ remote and that you can put the LED 1–3 cm from it.
    - Wait 3 min after the last test **Turn off**: on saving, the master turns the air conditioner on in cool mode, and
      this protects the compressor. Tick **The air conditioner responded to the test** (it cannot be ticked until you have
      tested) and tap **Save**. It says «Equipment saved».
-   - If none responds, check the LED's power, orientation and wiring ([Assembling the Aire](armar-el-aire.en.md)).
+   - If none responds, check the LED's power, orientation and wiring ([Assembling the Air node](armar-el-aire.en.md)).
 4. An air conditioner already driven by an ESPHome `climate/` or an IR Tasmota (`IRHVAC`) does not use the assistant and
    its state is assumed; on the `IRHVAC`, choose its brand on the Air conditioner page.
 
@@ -108,7 +107,7 @@ the power comes back.
   (°C)** (32). In an emergency, the master requests Cool at the equipment's minimum setpoint and resends ON; when it falls
   half a degree below the limit it resumes: the fixed one, the manual one from before or, in Dynamic, the previous one
   minus 1 °C. The emergency and the alarm alert you by Telegram ([Alerts › Air](avisos.en.md#8-air)).
-- **Canopy sensors:** with none ticked, it uses the Climate nodes.
+- **Canopy sensors:** with none ticked, it uses the Climate sensors.
 
 **Force off**, at the bottom of the page, turns the air conditioner off and the master stops sending it commands, even
 in an emergency. **Resume control** releases it.
@@ -130,16 +129,16 @@ in an emergency. **Resume control** releases it.
 - **«There is no air conditioner to drive…»** The node's output lacks the Air function: §5, step 2.
 - **«The air conditioner is not answering…»** The master cannot reach the node (weak signal or hung): check its power and the WiFi. It sends nothing until it comes back; if it does not come back on its own, restart the node.
 - **The air conditioner reacts to nothing.** Repeat the LED test with the phone camera
-  ([Assembling the Aire › Stage 2](armar-el-aire.en.md#stage-2--the-led-and-transistor)); then the LED position.
+  ([Assembling the Air node › Stage 2](armar-el-aire.en.md#stage-2--the-led-and-transistor)); then the LED position.
 - **You turned it off and it does not turn on at once.** The master protects the compressor and holds the ON up to 3 min
   from the last turn-off; the **Compressor protection** tick is on the output, in More → Devices.
-- **The original remote changed something.** The Aire node does not know: it sends the last thing the master asked
+- **The original remote changed something.** The Air node does not know: it sends the last thing the master asked
   for. Apply again.
-- **An alert.** The Aire ones, with their text and what to do, are in [Alerts › Air](avisos.en.md#8-air).
+- **An alert.** The Air ones, with their text and what to do, are in [Alerts › Air](avisos.en.md#8-air).
 
 ## Keep reading
 
 - [How do I run the lights?](recorrido-luces.en.md).
-- [Aire node](../Nodos/Aire/README.en.md).
+- [Air node](../Nodos/Aire/README.en.md).
 - [Using the master, screen by screen](usar-el-master.en.md).
 - [All the walkthroughs](README.en.md#what-do-you-want-to-achieve).

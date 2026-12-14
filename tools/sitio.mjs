@@ -18,14 +18,15 @@
 //   icono.svg, icono-180.png
 //   canopilot.png  la imagen para compartir el enlace (og:image), la misma de docs/img
 // Falla si algo lleva un dato de una instalación (como tools/webs.py), si la web del master cambió y el injerto no entra,
-// si un .md enlaza a algo que no está en el repo, si objetivos.json nombra una pieza, un nodo o una página que no existe o
+// si un .md enlaza a algo que no está en el repo, si un .md de Nodos/<Nodo>/ enlaza fuera de su carpeta o con una URL
+// absoluta (del sitio o del repo) a una página o un ancla que no existe, si objetivos.json nombra una pieza, un nodo o una página que no existe o
 // si falta un binario de fábrica; con --sin-firmware arma igual, sin firmware/ (para probar la portada sin compilar).
 // Uso: node tools/sitio.mjs [carpeta] [--sin-firmware]   (con web/index.html y las webs de nodo al día)
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { mdAHtml } from './md_html.mjs';
+import { mdAHtml, anclas } from './md_html.mjs';
 import * as cuarto from '../sitio/cuarto.mjs';
 import { verifyCandidate, verifyManifest, writeManifest, filesIn } from './candidato.mjs';
 
@@ -157,12 +158,12 @@ for (const [nombre, html] of [['la portada', portada], ['el master falso', injer
 // guía de nodo (con su ancla) o a un diagrama de nodo queda en el sitio; el resto va al repo.
 const PAGINAS = [...['aprender', 'guias'].flatMap((d) => readdirSync(join(root, d)).filter((f) => f.endsWith('.md'))
   .map((f) => `${d}/${f}`)), 'FAQ.md', 'FAQ.en.md'];
-const IMAGENES = ['aprender/img', 'guias/img'];
+const IMAGENES = ['aprender/img', 'guias/img', 'recipes/master/diagramas'];
 // Archivos del repo que en el sitio son otra página: la portada y la web del master, que en el sitio es el simulador.
 const EN_EL_SITIO = { 'sitio/inicio.html': 'index.html', 'web/index.html': 'master.html' };
 // Las guías de nodo: el README, el PINOUT y las PRUEBAS (en español o en inglés) van a nodos/<n>.html, y sus diagramas, a
-// nodos/<n>/diagramas. El ancla va si el id existe en esa guía; si no, su alias (los títulos de la guía web, en español), y si
-// no, ninguna. Las PRUEBAS sin ancla van a la sección de banco.
+// nodos/<n>/diagramas. El ancla va si el id existe en esa guía; si no, el primero de sus alias que exista (una sección, un
+// id suelto o el grupo de conexiones cx-<id>), y si no, ninguna. Las PRUEBAS sin ancla van a la sección de banco.
 const NODO_PAG = /^Nodos\/([^/]+)\/(README|PINOUT|PRUEBAS)(\.en)?\.md$/;
 const NODO_DIA = /^Nodos\/([^/]+)\/diagramas\/([^/]+)$/;
 const ANCLA_NODO = {
@@ -174,19 +175,48 @@ const ANCLA_NODO = {
   'what-happens-on-faults': 'fallas',
   'cómo-se-comporta': 'funciona', 'how-it-behaves': 'funciona',
   'qué-hace': 'foto', 'what-it-does': 'foto',
-  'calibrar-a-aire-libre': 'calibrar', 'calibrate-in-open-air': 'calibrar',
+  'qué-mide': 'sensores', 'what-it-measures': 'sensores',
+  'qué-master-la-admite': 'master', 'which-master-supports-it': 'master',
   'i²c--todos-los-sensores-a-3v3': 'sensores', 'i²c--all-sensors-at-3v3': 'sensores',
+  'alimentación': 'cx-pwr', 'power-supply': 'cx-pwr', 'consumo': 'cx-pwr', 'power-draw': 'cx-pwr',
+  'dht--5-v-con-bss138': 'cx-dht', 'dht--5-v-with-bss138': 'cx-dht',
+  'medición-del-riel-de-5-v': 'cx-riel', 'measuring-the-5-v-rail': 'cx-riel',
+  'uart--sensores-de-co₂': 'cx-co2', 'uart--co₂-sensors': 'cx-co2',
+  'módulo-de-8-relés-disparo-en-bajo': 'cx-m8', '8-relay-module-active-low': 'cx-m8',
+  'módulo-de-relés-4-u-8-canales': 'cx-m4', 'relay-module-4-or-8-channels': 'cx-m4',
+  'dim-por-pwm-2n2222': 'cx-dim', 'dimming-by-pwm-2n2222': 'cx-dim',
+  'la-puerta-switch-de-microondas': 'cx-puerta', 'the-door-microwave-switch': 'cx-puerta',
+  'otras-placas': 'placa', 'other-boards': ['otras-placas', 'placa'],
+  'placas-waveshare': ['otras-placas', 'placa'], 'waveshare-boards': ['otras-placas', 'placa'],
+  'protecciones-valores-de-fábrica': 'protecciones', 'protections-factory-defaults': 'protecciones',
+  'calibrar-humedad-prueba-de-la-sal': 'calibrar-humedad', 'calibrating-humidity-the-salt-test': 'calibrar-humedad',
+  'alta-en-canopilot': 'grabar', 'onboarding-in-canopilot': 'grabar',
+  'primera-prueba-con-una-placa': 'banco', 'first-test-on-a-board': 'banco',
   materials: 'materiales', board: 'placa', sensors: 'sensores', flashing: 'grabar', pending: 'pendiente',
 };
 const nodos = readdirSync(join(root, 'Nodos'), { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(join(root, 'Nodos', d.name, 'web.html'))).map((d) => d.name);
-const IDS_NODO = new Map(nodos.map((n) => [n, new Set([...leer('Nodos', n, 'web.html').matchAll(/\sid="([a-z0-9-]+)"/g)].map((m) => m[1]))]));
-const anclaNodo = (carpeta, tipo, ancla) => {
+// Los ids de la web: los del HTML y los de los grupos de conexiones, que dibuja el motor (cx-<id>, de NODO.conex). Un grupo
+// que no es de la placa elegida no se dibuja: el motor salta a su variante (cx-pwr-ws) o a la sección de cableado.
+const idsWeb = (html) => new Set([
+  ...[...html.matchAll(/\sid="([a-z0-9-]+)"/g)].map((m) => m[1]),
+  ...[...(html.match(/\n  conex: \[\n([\s\S]*?)\n  \],/)?.[1] ?? '').matchAll(/^    \{id: '([a-z0-9-]+)'/gm)].map((m) => 'cx-' + m[1]),
+]);
+const IDS_NODO = new Map(nodos.map((n) => [n, idsWeb(leer('Nodos', n, 'web.html'))]));
+// Los enlaces con ancla a una guía de nodo cuya ancla no llega a la web (ni su id ni un alias): el enlace cae al tope de la
+// ficha. Cada uno se anota acá, con la página que lo trae, y la lista de abajo (ANCLA_SIN_ID) dice cuáles se conocen: un
+// enlace nuevo que se degrada, o uno de la lista que ya no, hace fallar el armado. Se saca de la lista cuando la web del nodo
+// (artifacts/<n>/fuente.html) suma el id.
+const DEGRADADAS = new Map();
+const anclaNodo = (carpeta, tipo, ancla, pagina) => {
   const ids = IDS_NODO.get(carpeta), buscada = ancla || (tipo === 'PRUEBAS' ? 'banco' : '');
   if (ids.has(buscada)) return '#' + buscada;
-  const alias = ANCLA_NODO[buscada];
-  return alias && ids.has(alias) ? '#' + alias : '';
+  const alias = [].concat(ANCLA_NODO[buscada] ?? []).find((a) => ids.has(a));
+  if (alias) return '#' + alias;
+  if (ancla) DEGRADADAS.set(`${carpeta}/${tipo}#${ancla}`, [...(DEGRADADAS.get(`${carpeta}/${tipo}#${ancla}`) ?? []), pagina]);
+  return '';
 };
+const ANCLA_SIN_ID = new Set([]);
 // Lo que va entre el «Tenés que ver» de las lecciones y su lista: un <details> cerrado, para comparar con la imagen.
 const VER = [['Tenés que ver', 'Tenés que ver (tocá para comparar)'], ['You should see', 'You should see (tap to compare)']];
 const plegarVer = (h, [etiqueta, resumen]) => h.replace(
@@ -204,13 +234,15 @@ for (const p of PAGINAS) {
     const r = posix.normalize(posix.join(dir, ruta));
     if (r.startsWith('..') || !existsSync(join(root, r))) falla(`${p}: el enlace ${destino} no lleva a nada del repo`);
     const nodo = r.match(NODO_PAG), dia = r.match(NODO_DIA);
-    if (nodo && IDS_NODO.has(nodo[1])) return posix.relative(dir, `nodos/${nodo[1].toLowerCase()}.html`) + anclaNodo(nodo[1], nodo[2], ancla);
+    if (nodo && IDS_NODO.has(nodo[1])) return posix.relative(dir, `nodos/${nodo[1].toLowerCase()}.html`) + anclaNodo(nodo[1], nodo[2], ancla, p);
     if (dia) {
       const enSitio = `nodos/${dia[1].toLowerCase()}/diagramas/${dia[2]}`;
       copias.set(enSitio, join(root, r));
       return posix.relative(dir, enSitio);
     }
     const aca = PAGINAS.includes(r) ? r.replace(/\.md$/, '.html') : EN_EL_SITIO[r] ?? (IMAGENES.includes(posix.dirname(r)) ? r : null);
+    // Una imagen que el sitio no publica caería en la página de GitHub, no en la imagen: su carpeta va en IMAGENES.
+    if (!aca && /\.(png|svg|jpe?g|gif|webp)$/i.test(r)) falla(`${p}: la imagen ${destino} no la publica el sitio (sumá su carpeta a IMAGENES)`);
     return aca ? posix.relative(dir, aca) + a : `${REPO}/${statSync(join(root, r)).isDirectory() ? 'tree' : 'blob'}/main/${r}${a}`;
   };
   const { html: crudo, titulo } = mdAHtml(leer(p), { enlace });
@@ -228,6 +260,12 @@ for (const p of PAGINAS) {
   const malos = PROHIBIDO.filter((x) => x.test(pagina));
   if (malos.length) falla(`${p} lleva un dato de una instalación: ${malos.join(' ')}`);
   paginas.set(p.replace(/\.md$/, '.html'), pagina);
+}
+{
+  const nuevas = [...DEGRADADAS].filter(([k]) => !ANCLA_SIN_ID.has(k)).map(([k, ps]) => `${k} (${[...new Set(ps)].join(', ')})`);
+  const viejas = [...ANCLA_SIN_ID].filter((k) => !DEGRADADAS.has(k));
+  if (nuevas.length) falla(`enlaces con ancla que la guía de nodo no tiene (caen al tope de la ficha): sumá el id a la web del nodo o un alias a ANCLA_NODO:\n  ${nuevas.join('\n  ')}`);
+  if (viejas.length) falla(`ya andan, sacalos de ANCLA_SIN_ID:\n  ${viejas.join('\n  ')}`);
 }
 
 // Un índice chico por idioma y dos paquetes de texto. Las fuentes se conservan como Markdown, con sus enlaces .md
@@ -333,6 +371,44 @@ for (const [nombre, texto] of textos) {
     const archivo = join(salida, ruta.endsWith('/') ? ruta + 'index.html' : ruta);
     if (!existsSync(archivo) || !statSync(archivo).isFile()) falla(`${nombre}: la URL ${url} no existe en la salida`);
   }
+}
+// Cada Nodos/<Nodo>/ se baja y se usa sola, fuera del repo: sus .md no enlazan con rutas que salgan de la carpeta (../../guias),
+// que ahí se rompen. Enlazan con URL absolutas: lo que el sitio publica, a su dirección (sitio/URL, la de los .md y no la de
+// SITIO_URL); lo demás, al repo (REPO/blob/main/<ruta>). Acá se comprueba que cada una lleve a algo que existe, con su ancla:
+// la página en la salida recién armada y el ancla entre sus ids; el archivo del repo y el ancla entre sus títulos.
+{
+  const base = new URL(leer('sitio', 'URL').trim().replace(/\/*$/, '/'));
+  const idsDe = (html) => new Set([...idsWeb(html), ...[...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])]);
+  const mal = [];
+  for (const d of readdirSync(join(root, 'Nodos'), { withFileTypes: true }).filter((e) => e.isDirectory())) {
+    for (const f of readdirSync(join(root, 'Nodos', d.name)).filter((x) => x.endsWith('.md'))) {
+      const p = `Nodos/${d.name}/${f}`;
+      const texto = leer(p).replace(/^ *(```|~~~)[\s\S]*?^ *\1/gm, '');
+      for (const [, destino] of texto.matchAll(/!?\[[^\]]*\]\(([^)\s]+)\)/g)) {
+        const falta = (porque) => mal.push(`${p}: ${destino}: ${porque}`);
+        if (destino.startsWith('#')) continue;
+        if (!/^[a-z][a-z0-9+.-]*:/i.test(destino)) {
+          if (!posix.normalize(posix.join(`Nodos/${d.name}`, destino)).startsWith(`Nodos/${d.name}/`)) falta('sale de la carpeta del nodo: va con la URL absoluta');
+          continue;
+        }
+        const url = new URL(destino), ancla = decodeURIComponent(url.hash.slice(1));
+        if (url.origin === base.origin && url.pathname.startsWith(base.pathname)) {
+          const ruta = decodeURIComponent(url.pathname.slice(base.pathname.length)) || 'index.html';
+          const archivo = join(salida, ruta.endsWith('/') ? ruta + 'index.html' : ruta);
+          if (!existsSync(archivo) || !statSync(archivo).isFile()) falta('el sitio no tiene esa página');
+          else if (ancla && !(ruta.endsWith('.html') && idsDe(readFileSync(archivo, 'utf8')).has(ancla))) falta(`el sitio no tiene el ancla #${ancla} en ${ruta}`);
+        } else if (destino.startsWith(REPO + '/')) {
+          const m = destino.slice(REPO.length).match(/^\/(blob|tree)\/main\/([^#]+)(?:#.*)?$/);
+          if (!m) continue;   // el resto del repo (issues, releases...) no tiene fuente que mirar
+          const ruta = decodeURIComponent(m[2]);
+          if (!existsSync(join(root, ruta)) || statSync(join(root, ruta)).isDirectory() !== (m[1] === 'tree')) falta(`el repo no tiene ${ruta}`);
+          else if (PAGINAS.includes(ruta) || IMAGENES.includes(posix.dirname(ruta))) falta('lo publica el sitio: va con su dirección');
+          else if (ancla && !(ruta.endsWith('.md') ? anclas(leer(ruta)).includes(ancla) : /^L\d+(-L\d+)?$/.test(ancla))) falta(`${ruta} no tiene el ancla #${ancla}`);
+        }
+      }
+    }
+  }
+  if (mal.length) falla(`enlaces de Nodos/<Nodo>/ que no andan fuera del repo (la carpeta se usa suelta):\n  ${mal.join('\n  ')}`);
 }
 if (!sinFirmware) {
   mkdirSync(join(salida, 'firmware'));

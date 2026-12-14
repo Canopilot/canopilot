@@ -45,7 +45,7 @@ por Zigbee: esos equipos no tienen respaldo, y si la PC o el broker se caen, que
   `Invoke-RestMethod -Method Post -Uri http://<ip-del-master>:8080/cp/api/settings -ContentType 'application/json' -Body '{"mqtt_host":"127.0.0.1","mqtt_port":1883,"mqtt_base_topic":"zigbee2mqtt"}'`
   Si activaste la contraseña de la web en Más → Sistema → Ajustes → Acceso, agregá `-Headers @{Authorization = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('admin:TU_CLAVE'))}`.
   Bien: `(Invoke-RestMethod http://<ip-del-master>:8080/cp/api/settings).mqtt` muestra `connected : True`.
-- [ ] **5. Emparejar.** En `http://127.0.0.1:8081`, "Permit join" y el equipo en modo emparejamiento
+- [ ] **5. Emparejar.** En `http://127.0.0.1:8081`, «Permit join» y el equipo en modo emparejamiento
   (según su manual). Bien: aparece en la lista de Z2M. Ponele un nombre claro ahí; cambiarlo después no
   rompe el alta.
 - [ ] **6. Dar de alta.** Más → Equipos, en la web del master. Bien: el equipo aparece como **Nuevo**, con sus

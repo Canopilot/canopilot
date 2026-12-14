@@ -8,9 +8,11 @@ The master makes the decisions for the room. It collects the readings, runs phas
 - a **Raspberry Pi** (or any Linux) that stays on all the time;
 - an **ESP32-S3** (not yet tested on a board) with a microSD card.
 
-With the PC or the Pi you can open the web from outside home ([Getting in from outside](entrar-desde-afuera.en.md)). With the ESP32, only at home.
+With the PC or the Pi you can open the web from outside home ([Getting in from outside home](entrar-desde-afuera.en.md)). With the ESP32, only at home.
 
 It has no sensors or relays: the tutorials put those on separate nodes. Build it first, because without a master the nodes can be flashed but nobody can onboard them.
+
+If you follow [Installing Canopilot](instalar.en.md), the master on the PC already comes out of its §2: this guide is for the Raspberry Pi, the ESP32-S3 and for building it stage by stage, with a check at each one.
 
 **Before you start:** with the PC or the Pi, nothing. With the ESP32-S3, [03 · 5 V and 3.3 V](../aprender/03-5v-y-3v3.en.md) and [14 · Joining wires](../aprender/14-unir-cables.en.md).
 
@@ -52,7 +54,7 @@ Each stage ends with a test that you measure or see in the web. **If it does not
 
 #### Stage P3 · From outside and as an app (optional)
 
-- **What to do:** [Getting in from outside](entrar-desde-afuera.en.md), with the web installed as an app (its §4).
+- **What to do:** [Getting in from outside home](entrar-desde-afuera.en.md), with the web installed as an app (its §4).
 - **Test:** on mobile data, `https://<pc>.<your-tailnet>.ts.net/cp/` opens Status. Installed as an app, it opens without the browser bar.
 
 ### With a Raspberry Pi
@@ -65,7 +67,7 @@ Each stage ends with a test that you measure or see in the web. **If it does not
 #### Stage L2 · Make it come back on its own
 
 - **What to do:** unplug the Pi and plug it back in. The Pi switches itself on when the power returns.
-- **Test:** within 2 minutes the web is back without you touching anything, and from outside too ([Getting in from outside](entrar-desde-afuera.en.md)).
+- **Test:** within 2 minutes the web is back without you touching anything, and from outside too ([Getting in from outside home](entrar-desde-afuera.en.md)).
 
 ### With an ESP32-S3 (not yet tested on a board)
 
@@ -75,6 +77,8 @@ Each stage ends with a test that you measure or see in the web. **If it does not
 - **Test:** from your phone, the master's web app opens and warns that there is no SD card: you have not connected it yet ([ARCHITECTURE §4.7](../docs/ARQUITECTURA.en.md#47-data-on-sd)).
 
 #### Stage S2 · The microSD, on the breadboard
+
+![Master schematic: ESP32-S3 with the microSD module over SPI; CS on GPIO10, MOSI on GPIO11, CLK on GPIO12, MISO on GPIO13, VCC to 3V3 and GND to GND](../recipes/master/diagramas/esquema.en.png)
 
 - **What to do:** with the S3 off, connect the microSD module with Dupont wires, to the pins in the [master README › Wiring](../recipes/master/README.en.md#wiring). GPIO26 to GPIO37 are used by the S3's memory: connect nothing there ([ARCHITECTURE §4.1](../docs/ARQUITECTURA.en.md#41-hardware)).
 - **Test:** when you power it on, the web stops warning that there is no SD card. A while later, the day's CSV can be exported from the web and has rows ([SISTEMA §5.9](../docs/SISTEMA.en.md#59-data)).
@@ -116,7 +120,7 @@ Each stage ends with a test that you measure or see in the web. **If it does not
 
 #### Stage D · The first node
 
-- **What to do:** flash a node and onboard it. The simplest one is a Climate sensor ([Assembling the Climate sensor](armar-el-clima.en.md#stage-7--onboarding-in-canopilot)).
+- **What to do:** flash a node and onboard it (what onboarding is: [13 · The master's web app, first steps](../aprender/13-web-del-master.en.md)). The simplest one is a Climate sensor ([Assembling the Climate sensor](armar-el-clima.en.md#stage-7--onboarding-in-canopilot)).
 - **Test:** the node's card stops saying **New**, and its readings show up in **Status** ([PUESTA §4](../docs/PUESTA-EN-MARCHA.en.md#4-first-checks)).
 
 #### Stage E · It goes down and comes back
@@ -144,7 +148,7 @@ A folder for the master, with the photos named by stage (for example `S2-microsd
 ## Keep reading
 
 - The main path goes on with **an output and a target**: the Power node with one device
-  ([Building the control panel](armar-el-tablero.en.md)) and a climate in Control that drives it
+  ([Assembling the control panel](armar-el-tablero.en.md)) and a climate in Control that drives it
   ([How do I control the humidity of my room?](recorrido-humedad.en.md)). It is the same order as in [Installing Canopilot](instalar.en.md#5-add-what-it-controls).
 - [Using the master, screen by screen](usar-el-master.en.md): every screen of the web app.
 - [All guides](README.en.md).

@@ -330,5 +330,5 @@ motivo.
 - [Mantener el master](mantener-el-master.md): contraseña, actualizar, mover, desinstalar y respaldo.
 - [Avisos](avisos.md): qué significa cada uno y qué hacer.
 - [Reglas](usar-reglas.md) y [Atajos](usar-atajos.md).
-- [La web del master, primeros pasos](../aprender/13-web-del-master.md).
+- [13 · La web del master, primeros pasos](../aprender/13-web-del-master.md).
 - [Todos los recorridos](README.md#qué-querés-lograr).

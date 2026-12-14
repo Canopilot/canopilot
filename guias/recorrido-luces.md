@@ -25,7 +25,7 @@ Que las luces prendan y apaguen solas a la hora de la fase, de a una, y que el b
 |---|---|---|
 | 1 | Fuente central de 5 V y 5 A, ajustable a 5,1-5,2 V | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Fuente de 12 o 24 V y 1 A o más para la Potencia (acepta de 7 a 36 V): va aparte, por bornera | [Fuentes](que-comprar.md#fuentes) |
-| 1 | Cable de red de la Potencia al router: la Waveshare va por cable, no por WiFi | [Placas](que-comprar.md#placas) |
+| 1 | Cable de red de la Potencia al router: sin él, la Waveshare va por WiFi | [Placas](que-comprar.md#placas) |
 | — | Conectores de palanca tipo Wago 221 para unir los cables de la fuente | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Caja IP65 con prensacables, con su diferencial y su térmica: con el DIM abierto, las 4 lámparas tiran ~18 A | [Cajas](que-comprar.md#cajas), [Qué pedirle al electricista](que-pedirle-al-electricista.md) |
 
@@ -57,12 +57,11 @@ En el [simulador del sitio](../web/index.html):
 1. En Más → Cultivo → Fases, **Prenden a las** y **Horas de luz** de cada fase.
 2. En Más → Cultivo → Luces, en **Modo**, que las luces vayan «Por horario» (las manda el master) o con un sensor de
    luz.
-3. En Más → Equipos, la Potencia aparece como **Nuevo**: en su tarjeta, tocá **Configurar
-   salidas** (**Guardar salidas** la da de alta): en el bloque **Luz**, la sección **Lámparas** trae CH1 a CH4 con el
-   devkit y CH1 y CH2 con la Waveshare; para sumar CH3 o CH4, **Agregar lámpara**. Tocá **Revisar y guardar** y después
-   **Guardar salidas**.
-4. «Espera entre lámparas», en Más → Cultivo → Luces, «Alimentación y dimmer»: en la Waveshare, 2 s de fábrica (de 0,5
-   a 30 s); en la Potencia con devkit WROOM y en la Relay-6CH, 60 s (de 0,5 a 120 s). Sin BH1750 o sin DIM, «Alimentación» queda en **Automática** (viene así): el master usa el grupo Lámparas, las prende
+3. En Más → Equipos, la Potencia aparece como **Nuevo**: dala de alta con
+   [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#alta-potencia-riego). En **Configurar salidas**, en el bloque **Luz**, la sección **Lámparas** trae CH1-CH4 con el
+   devkit y CH1 y CH2 con la Waveshare; para sumar CH3 o CH4, **Agregar lámpara**.
+4. «Espera entre lámparas», en Más → Cultivo → Luces, «Alimentación y dimmer»: en la 8DI-8RO, 2 s de fábrica (de 0,5
+   a 30 s); en la Potencia con devkit ESP32-WROOM-32 y en la Relay-6CH, 60 s (de 0,5 a 120 s). Sin BH1750 o sin DIM, «Alimentación» queda en **Automática** (viene así): el master usa el grupo Lámparas, las prende
    con el horario y de noche las corta con el relé al terminar la rampa. Con los dos, manda la regla del paso 6.
 5. Con DIM: en **Configurar salidas**, dejá tildado **Regulable** en la luz (viene tildado), y en Más → Cultivo → Luces,
    «Rampa luces» (de 5 a 3600 s, 60 s de fábrica).
@@ -73,26 +72,13 @@ En el [simulador del sitio](../web/index.html):
    activa, «Alimentación» en Automática no las maneja: manda la regla. «Fuga de luz» aparece cuando existen la Potencia y el Clima con su BH1750
    `bh1750_23`; si tu BH1750 es otro, no aparece y se arma con **Agregar regla**.
 
-## 6. Comprobar que anda
+## 6. Sumar lámparas, NA o NC, y qué pasa al reiniciar
 
-En Fases, poné **Prenden a las** dos minutos después de la hora del master y guardá. A esa hora prenden de a una, con
-la espera entre lámparas, y en Estado la barra del ciclo marca las luces prendidas. Volvé a poner tu horario.
-
-## 7. Si no anda
-
-- **Dice «Sin hora».** Si las luces estaban prendidas por horario, el master las deja
-  completar la franja en curso y después las apaga. Tras reiniciar sin hora, quedan apagadas. Con luz continua,
-  sin un fin de franja programado, también quedan apagadas. Revisá la etapa de la hora en [Armar el master](armar-el-master.md).
-- **Prenden pero el brillo no cambia.** Falta la tilde **Regulable**, o el DIM no llega a los drivers: mirá el cableado en
-  [Armar el tablero](armar-el-tablero.md).
-
-## 8. Sumar lámparas, NA o NC, y qué pasa al reiniciar
-
-**Sumar lámparas.** El grupo **Lámparas** llega a cuatro, de CH1 a CH4. Con el devkit vienen las cuatro; en la
+**Sumar lámparas.** El grupo «Lámparas» llega a cuatro, CH1-CH4. Con el devkit vienen las cuatro; en la
 Waveshare, CH1 y CH2, y CH3 y CH4 se suman con **Agregar lámpara** (§5, paso 3), que marca **Salida 3 en Lámparas** o
 **Salida 4 en Lámparas** en el nodo. También se marcan desde la web del nodo.
 
-- Un canal del grupo es sólo de **Lámparas**: no acepta órdenes sueltas ni otra Función. Para usarlo en otra cosa,
+- Un canal del grupo es sólo de «Lámparas»: no acepta órdenes sueltas ni otra Función. Para usarlo en otra cosa,
   **Quitar de Lámparas** y elegile la Función; al salir del grupo queda apagado.
 - Para dejar una lámpara apagada un tiempo sin descablearla: en Más → Cultivo → Luces, **Lámparas una por una**,
   destildala y guardá. Vuelve cuando la tildás.
@@ -107,10 +93,23 @@ está el cable, COM–NA o COM–NC.
 **Al reiniciar:**
 
 - **La Potencia** arranca con las lámparas apagadas, nunca prendidas. Si es hora de luz, el master las vuelve a
-  prender de a una, con la espera entre lámparas.
+  prender de a una, con la «Espera entre lámparas».
 - **El master** las mantiene según el horario todo el tiempo: si se reinicia a mitad del día, las vuelve a prender.
 - **La Potencia sin el master** termina la franja en curso y sigue el horario sola. Si además se reinicia, quedan
   apagadas hasta que vuelva el master con hora. Más en [¿Qué pasa si se corta la luz o la WiFi?](cortes-de-luz-y-wifi.md).
+
+## 7. Comprobar que anda
+
+En Fases, poné **Prenden a las** dos minutos después de la hora del master y guardá. A esa hora prenden de a una, con
+la «Espera entre lámparas», y en Estado la barra del ciclo marca las luces prendidas. Volvé a poner tu horario.
+
+## 8. Si no anda
+
+- **Dice «Sin hora».** Si las luces estaban prendidas por horario, el master las deja
+  completar la franja en curso y después las apaga. Tras reiniciar sin hora, quedan apagadas. Con luz continua,
+  sin un fin de franja programado, también quedan apagadas. Revisá la etapa de la hora en [Armar el master](armar-el-master.md).
+- **Prenden pero el brillo no cambia.** Falta la tilde **Regulable**, o el DIM no llega a los drivers: mirá el cableado en
+  [Armar el tablero](armar-el-tablero.md).
 
 ## Seguí en
 

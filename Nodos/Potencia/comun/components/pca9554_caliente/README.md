@@ -12,9 +12,9 @@ pines siguen siendo entradas. Un error de lectura aborta sin inferir frío.
 Las escrituras por máscara conservan el resto de canales. Un error de lectura en
 setup se reintenta 3 veces antes de marcar fallado. Un error de escritura deja
 warning y conserva el cache anterior: la próxima escritura reintenta el registro
-entero (la receta reconcilia la válvula de CO2 cada segundo). Un `pin_mode` que
+entero (la receta reconcilia la válvula de CO₂ cada segundo). Un `pin_mode` que
 falla en setup deja ese pin como entrada hasta reiniciar: el relé no prende
-(falla hacia apagado). Esto no prueba el estado físico tras un error I2C.
+(falla hacia apagado). Esto no prueba el estado físico tras un error I²C.
 
 La receta no usa el estado adoptado para conservar las lámparas: `cp_relay`
 precarga OFF en su setup y el arranque corre `lamparas.turn_off()`, en frío y en

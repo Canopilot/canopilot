@@ -10,8 +10,8 @@ práctica también lo busca.
 - **Todo es local, sin nube.** Internet se usa para los avisos por Telegram y para ver si hay otra versión de un nodo
   ([Preguntas frecuentes](../FAQ.md)).
 - **Los nodos van por la WiFi de 2,4 GHz:** no ven la de 5 GHz ([Instalar › Antes de empezar](../guias/instalar.md#antes-de-empezar)).
-  La Potencia con la Waveshare 8DI-8RO va por cable de red, sin WiFi
-  ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md#placas-waveshare)): lo de 2,4 GHz no le toca; lo demás, sí.
+  La Potencia y el Riego con la Waveshare 8DI-8RO van por cable de red o por WiFi
+  ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md#placas-waveshare)): lo de 2,4 GHz les toca sólo sin cable; lo demás, siempre.
 - **La web del master está en una IP:** `http://<ip-del-master>:8080/cp/`. Si la IP cambia, cambia la dirección, y
   los nodos, que le piden la hora al master, la buscan en `pool.ntp.org`
   ([PUESTA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)).
@@ -46,6 +46,8 @@ su sección DHCP. Los nodos y el master la piden así, y nada asegura que el rou
 - **Un nodo, si querés.** El master lo encuentra solo por su nombre (mDNS) y, si el router le da otra IP, lo sigue: no
   lo toma como nuevo ([13 · La web del master](13-web-del-master.md#teoría-mínima)). Reservarla sirve para grabarlo
   por OTA o abrir su web siempre en la misma dirección.
+
+![El router reparte las IP y es la puerta de enlace; el master con IP reservada, los nodos por WiFi de 2,4 GHz, la Potencia 8DI-8RO por cable y el celular, también por 5 GHz, en la misma red; la red de invitados queda afuera](img/09-red-de-casa.svg)
 
 ## Dónde ver la IP de un nodo
 
@@ -93,12 +95,12 @@ Para que la del master no cambie, reservala: [Instalar §2](../guias/instalar.md
   nueva ([Mover el master a otra PC](../guias/mantener-el-master.md#mover-el-master-a-otra-pc)).
 - **Una clave de WiFi mal escrita.** A los 10 min, el nodo arma su propia red, `cp-…`: conectate desde el celular y
   elegí tu WiFi ([Instalar §3](../guias/instalar.md#3-grabá-el-primer-clima-desde-el-navegador)).
-- **Un nodo lejos del router.** Su tarjeta en Equipos dice «señal … dBm (débil)» por debajo de −75 dBm.
+- **Un nodo lejos del router.** Su tarjeta en Equipos dice «señal … dBm (débil)» por debajo de −75 dBm; la 8DI-8RO por WiFi no la muestra ([PINOUT](../Nodos/Potencia/PINOUT.md#placas-waveshare)).
 
 ## Seguí en
 
 - [Instalar §2](../guias/instalar.md#2-instalá-el-master-en-la-pc): reservar la IP de la PC, paso a paso.
 - [Armar el master › Etapa A](../guias/armar-el-master.md#etapa-a--la-ip-fija): la IP fija con la Pi o el ESP32-S3.
 - [¿Qué pasa si se corta la luz o la WiFi?](../guias/cortes-de-luz-y-wifi.md).
-- [Entrar desde afuera](../guias/entrar-desde-afuera.md): la web del master fuera de casa.
+- [Entrar desde afuera de casa](../guias/entrar-desde-afuera.md): la web del master fuera de casa.
 - [Todas las lecciones](README.md).

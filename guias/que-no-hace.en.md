@@ -27,7 +27,7 @@ will not get.
   ([SISTEMA §5.4](../docs/SISTEMA.en.md)).
 - **It does not read the air conditioner's remote, not even with the Air node:** the node only transmits IR, it has no
   receiver. If you use the remote, the master does not know and the unit keeps what you sent it
-  ([Air](../Nodos/Aire/README.en.md), [SISTEMA](../docs/SISTEMA.en.md)).
+  ([Air node](../Nodos/Aire/README.en.md), [SISTEMA](../docs/SISTEMA.en.md)).
 
 ## Irrigation
 
@@ -47,7 +47,7 @@ will not get.
 - **Canopilot nodes do not repeat the lights or the CO₂:** what each one does and what happens if power returns
   without network, in [What happens if the power or WiFi goes out?](cortes-de-luz-y-wifi.en.md#1-what-each-thing-does).
   The RTC is an upgrade ([SISTEMA §5.8](../docs/SISTEMA.en.md#58-when-the-master-is-missing)).
-- **An OTA update or a reboot of the Power node turns the lamps off on purpose,** on the WROOM and on the Waveshare: they
+- **An OTA update or a reboot of the Power node turns the lamps off on purpose,** on the ESP32-WROOM-32 devkit and on the Waveshare: they
   never restore an ON, and they come back staggered when the master asks for them. The WROOM also has no hot start and
   drops the 12 relays for a few seconds ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)).
 
@@ -60,7 +60,7 @@ will not get.
   ([PUESTA-EN-MARCHA §0](../docs/PUESTA-EN-MARCHA.en.md#0-once-before-you-start)).
 - **It is not exposed to the internet:** the web interface runs on HTTP. A new installation starts with user `admin`
   and password `canopilot` (change it). From outside you get in through Tailscale, a VPN
-  ([Getting in from outside](entrar-desde-afuera.en.md), [README](../README.en.md#safety), [SECURITY](../SECURITY.en.md)).
+  ([Getting in from outside home](entrar-desde-afuera.en.md), [README](../README.en.md#safety), [SECURITY](../SECURITY.en.md)).
 - **The ESP32 master has no MQTT,** so no Zigbee either: that is only with the PC master
   ([SISTEMA §4.3](../docs/SISTEMA.en.md)).
 - **MQTT (the one Zigbee uses) is not encrypted:** the broker has to be on your local network ([ARQUITECTURA](../docs/ARQUITECTURA.en.md)).
@@ -72,11 +72,11 @@ will not get.
 - **Climate sensor:**
   - it does not detect sensors while running: you have to reboot;
   - it does not read RS485, I²C multiplexers or analog sensors, and its UART is only for the CO₂ sensor (MH-Z19 or S8);
-  - it does not warn if the cooler stops ([Climate sensor](../Nodos/Clima/README.en.md)).
+  - it does not warn if the cooler stops ([Climate sensor node](../Nodos/Clima/README.en.md)).
 - **BH1750:** gives lux, not PPFD ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#i²c--all-sensors-at-3v3)).
 - **Camera:** one JPEG photo per request. No video or timelapse, and it does not talk to the master on its own: the PC master
   asks it for each photo, on demand or scheduled (the ESP32 master does not have that function)
-  ([Camera](../Nodos/Camara/README.en.md)).
+  ([Camera node](../Nodos/Camara/README.en.md)).
 - **The Climate sensor's CO₂ is not a people alarm:** the sensor that doses is the same one that sounds the buzzer
   ([Climate sensor](armar-el-clima.en.md)).
 - **The Power node does not fit on a C3 SuperMini** ([Power PINOUT › Other boards](../Nodos/Potencia/PINOUT.en.md#other-boards)).

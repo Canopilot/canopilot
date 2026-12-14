@@ -1,7 +1,8 @@
 """Arma la web de cada nodo: artifacts/<nodo>/fuente.html -> Nodos/<Nodo>/web.html.
 
 La web final vive en la carpeta del nodo y se abre sola: CSS, motor e imágenes van adentro (los esquemas de
-Nodos/<Nodo>/diagramas/ como data: URI, PNG o SVG) y no carga nada de afuera. La carpeta del nodo se comparte tal cual.
+Nodos/<Nodo>/diagramas/ o de guias/img/ como data: URI, PNG o SVG, con su .en.svg si lo hay) y no carga nada de afuera.
+La carpeta del nodo se comparte tal cual.
 Cada fuente lleva /*BASE_CSS*/ dentro de <style> (va web/sistema.css, el sistema visual que comparte con la web del
 master, y después artifacts/_base/base.css) y /*MOTOR*/ al final de su <script>, después de sus datos.
 Si la web sale con un dato de una instalación concreta o con una referencia a otro archivo, falla.
@@ -36,13 +37,31 @@ EXTERNO = [r"<link\b", r"""\bsrc=["'](?!data:)""", r"""\bhref=["'](?!#|https?://
 MIME = {".png": "image/png", ".svg": "image/svg+xml"}
 
 
+def paleta_igual() -> None:
+    # Las figuras de las webs y las de tools/diagramas usan la misma paleta: cada --c-* de base.css es un valor de C en
+    # estilo.mjs. Si uno cambia sin el otro, falla.
+    estilo = (REPO / "tools" / "diagramas" / "estilo.mjs").read_text(encoding="utf-8")
+    c = dict(re.findall(r"(\w+): '(#[0-9A-Fa-f]{6})'", re.search(r"export const C = \{(.*?)\n\};", estilo, re.S).group(1)))
+    css = re.findall(r"--c-(\w+):(#[0-9A-Fa-f]{6})", (BASE / "base.css").read_text(encoding="utf-8"))
+    malos = [f"--c-{k}" for k, v in css if c.get(k, "").lower() != v.lower()]
+    if not css or malos:
+        sys.exit(f"base.css: {malos or 'sin --c-*'} no coincide con C de tools/diagramas/estilo.mjs")
+
+
 def embeber(html: str, carpeta: Path) -> str:
+    # Un nombre suelto sale de Nodos/<Nodo>/diagramas/; una ruta (guias/img/x.svg), del repo. Si al lado hay un .en.svg,
+    # va también en data-src-en y el motor lo pone en src cuando la web está en inglés.
+    def uri(archivo: Path) -> str:
+        return f"data:{MIME[archivo.suffix]};base64,{base64.b64encode(archivo.read_bytes()).decode()}"
+
     def imagen(m: re.Match) -> str:
-        archivo = carpeta / "diagramas" / m.group(1)
+        ruta = m.group(1)
+        archivo = REPO / ruta if "/" in ruta else carpeta / "diagramas" / ruta
         if not archivo.is_file():
-            sys.exit(f"{carpeta.name}: falta diagramas/{m.group(1)}")
-        return f'src="data:{MIME[archivo.suffix]};base64,{base64.b64encode(archivo.read_bytes()).decode()}"'
-    return re.sub(r'src="([\w.-]+\.(?:png|svg))"', imagen, html)
+            sys.exit(f"{carpeta.name}: falta {archivo.relative_to(REPO).as_posix()}")
+        en = archivo.with_suffix(".en" + archivo.suffix)
+        return f'src="{uri(archivo)}"' + (f' data-src-en="{uri(en)}"' if en.is_file() else "")
+    return re.sub(r'src="((?:[\w-]+/)*[\w.-]+\.(?:png|svg))"', imagen, html)
 
 
 def armar(nodo: str) -> str:
@@ -86,6 +105,7 @@ args = [a for a in sys.argv[1:] if a != "--check"]
 check = "--check" in sys.argv[1:]
 nodos = args or sorted(p.parent.name for p in RAIZ.glob("*/fuente.html"))
 distintas = 0
+paleta_igual()
 for n in nodos:
     html = armar(n)
     salida = NODOS[n] / "web.html"

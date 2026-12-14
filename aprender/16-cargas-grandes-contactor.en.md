@@ -3,7 +3,7 @@
 # 16 · Big loads: the contactor
 
 Read first: [00 · Safety](00-seguridad.en.md) and [07 · Relays](07-reles.en.md). This practice is done **without
-220 V**: calculations from the labels and, if you already have the contactor, the tester on the loose contactor.
+220 V**: calculations from the labels and, if you already have the contactor, the multimeter on the loose contactor.
 
 ## What it's for in Canopilot
 
@@ -12,7 +12,7 @@ Read first: [00 · Safety](00-seguridad.en.md) and [07 · Relays](07-reles.en.md
   typically 10 A at 250 V ([07](07-reles.en.md#core-theory)).
 - **What does not fit goes with a contactor:** a heater over ~1500 W, or an exhaust fan, a lamp or a pump bigger than
   its relay ([What to buy](../guias/que-comprar.en.md#heater)).
-- **It is 220 V.** It is wired with the breakers down and checked with the tester ([00](00-seguridad.en.md#minimum-theory)).
+- **It is 220 V.** It is wired with the breakers down and checked with the multimeter ([00](00-seguridad.en.md#minimum-theory)).
   If you have never done it, a licensed electrician does it ([What to ask the electrician for](../guias/que-pedirle-al-electricista.en.md)).
 
 ## Core theory
@@ -26,8 +26,8 @@ do not use it to decide.
 **When the module's relay is not enough.** It depends on the load:
 
 - **A heater** draws what the calculation gives, non-stop: it is a continuous load and the relay sits in a closed
-  box. That is why the relay is used up to 80 %, with margin for when the mains runs high: on a 10 A one, up to
-  ~1500 W. Above that, a contactor ([07](07-reles.en.md#common-mistakes)).
+  box. That is why the relay is used up to 80 %: 8 A on a 10 A one, which at 220 V is 1760 W. With ~1500 W there is a margin
+  of ~15 % for when the mains runs high. Above that, a contactor ([07](07-reles.en.md#common-mistakes)).
 - **A motor or a compressor** (exhaust fan, fan, dehumidifier, pump) starts at 5 to 10 times its normal current
   ([07](07-reles.en.md#core-theory)). The relay is chosen by what its datasheet says for motors, not by the 10 A on
   the case ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)). If the datasheet says nothing about motors,
@@ -56,6 +56,8 @@ types: **AC-7a** for almost resistive loads and **AC-7b** for household motors.
 **How its coil connects to a channel.** The channel's relay stops switching the load and switches the coil instead;
 the load moves to the contactor's contacts.
 
+![The live goes through a small fuse to the relay COM and from NO to A1 of the contactor; A2 goes to neutral. The load takes the live through its fuse, in at 1/L1 and out at 2/T1; neutral and earth go direct](img/16-contactor.en.svg)
+
 - **The coil, 220 V AC:** the live, with a small fuse before it, to the relay's COM; the NO (or the NC: the one the
   load would have used) to **A1**; **A2** to the neutral of the same circuit as the live on the COM. That fuse is
   separate from the load's: the one the contactor's datasheet gives.
@@ -75,7 +77,7 @@ the load moves to the contactor's contacts.
 ## What to ask the electrician for
 
 Add it to your list of loads ([What to ask the electrician for §1](../guias/que-pedirle-al-electricista.en.md#1-before-you-call-them)),
-with the contactor at the end: «Output 9 · heater · NO · 220 V · 3000 W · with contactor». And ask for:
+with the contactor at the end: «Output N · heater · NO · 220 V · 3000 W · with contactor». And ask for:
 
 - the contactor in the box, with a 220 or 230 V, 50 Hz (or 50/60) coil, and rated for your load's current in its
   type: AC-1 for a heater, AC-3 for a motor (on a modular one, AC-7a and AC-7b);
@@ -90,7 +92,7 @@ with the contactor at the end: «Output 9 · heater · NO · 220 V · 3000 W · 
 ## Practice: does it fit the relay?
 
 **You need:** the labels of the devices that go on the Power node or the Irrigation node, and your phone's
-calculator. If you already have the contactor: loose, with no wires, and the tester ([04 · Multimeter](04-multimetro.en.md)).
+calculator. If you already have the contactor: loose, with no wires, and the multimeter ([04 · Multimeter](04-multimetro.en.md)).
 
 **Do this:**
 
@@ -100,7 +102,7 @@ calculator. If you already have the contactor: loose, with no wires, and the tes
    not use it to decide.
 3. Compare each result with the limit of its channel's relay.
 4. On the contactor, read the coil voltage: it is printed on the coil, sometimes as a code.
-5. With the tester on resistance, measure between A1 and A2. If the coil says AC/DC or a wide range, this measurement
+5. With the multimeter on resistance, measure between A1 and A2. If the coil says AC/DC or a wide range, this measurement
    does not apply.
 
 **You should see:**
@@ -111,7 +113,7 @@ calculator. If you already have the contactor: loose, with no wires, and the tes
   says nothing about motors, an AC-3 contactor.
 - **Step 4:** 220 or 230 V and 50 Hz (or 50/60), or a range that includes 220. Ui, Ue, 400 or 690 V belong to the
   contacts, not to the coil. If it says another voltage, that coil does not go on the live: ask the electrician.
-- **Step 5:** a value, neither 0 nor what the tester shows with the probes in the air. 0 would be a short; the
+- **Step 5:** a value, neither 0 nor what the multimeter shows with the probes in the air. 0 would be a short; the
   probes-in-the-air reading, a broken coil.
 
 ## Common mistakes
@@ -135,7 +137,7 @@ calculator. If you already have the contactor: loose, with no wires, and the tes
 ## Where to go next
 
 - [What to ask the electrician for](../guias/que-pedirle-al-electricista.en.md).
-- [Building the control panel › 220 V side](../guias/armar-el-tablero.en.md#220-v-side).
+- [Assembling the control panel › 220 V side](../guias/armar-el-tablero.en.md#220-v-side).
 - [What to buy › Climate equipment](../guias/que-comprar.en.md#climate-equipment).
 - [HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite): the 220 V pitfalls.
 - [All lessons](README.en.md).

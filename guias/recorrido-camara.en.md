@@ -19,15 +19,16 @@ See a live photo of the room and schedule up to 48 photos a day.
 |---|---|---|
 | 1 | The master on an always-on Windows PC or Raspberry Pi | [Boards](que-comprar.en.md#boards) |
 | 1 | A camera board from the Camera table; with the AI-Thinker, also the ESP32-CAM-MB base | [Camera](que-comprar.en.md#camera) |
-| 1 | 1000 µF capacitor, 10 V or more, at the node's input | [Power supplies](que-comprar.en.md#power-supplies) |
-| — | Two-conductor copper cable, 0.5 mm² per conductor, up to 10 m | [Power supplies](que-comprar.en.md#power-supplies) |
+| 1 | USB data cable: it flashes the board and, with a 5 V phone charger, also powers it | — |
 | 1 | A box for the room, with the lens clear | [Boxes](que-comprar.en.md#boxes) |
 
-**What gets forgotten**
+**Only with the central supply, instead of USB**
 
 | Qty | What | Where to choose it |
 |---|---|---|
 | 1 | Central 5 V, 5 A power supply, adjustable to 5.1-5.2 V | [Power supplies](que-comprar.en.md#power-supplies) |
+| 1 | 1000 µF capacitor, 10 V or more, at the node's input | [Power supplies](que-comprar.en.md#power-supplies) |
+| — | Two-conductor copper cable, 0.5 mm² per conductor, up to 10 m | [Power supplies](que-comprar.en.md#power-supplies) |
 | — | Wago 221 type lever connectors, to join the power supply wires | [Power supplies](que-comprar.en.md#power-supplies) |
 
 The Camera has no `cp_node`: the master requests photos over WiFi.
@@ -39,7 +40,7 @@ plugged in (§6).
 
 ## 4. Build it
 
-- The board, power supply and height: [Building the Camera](armar-la-camara.en.md).
+- The board, power and height: [Assembling the Camera node](armar-la-camara.en.md).
 - Flash it with ESPHome, not from the browser ([No browser](instalar.en.md#no-browser-flashing-with-esphome)).
 - To frame the room, see [Where each sensor goes › Camera](donde-va-cada-sensor.en.md#camera).
 

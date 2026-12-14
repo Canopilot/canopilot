@@ -1,6 +1,7 @@
 // Piezas del estilo B que todavía no están en estilo.mjs: resistencia (con patas y zigzag de 36 px, o con el zigzag a
-// todo lo largo: resistenciaH y resistenciaV), capacitor, NPN, switch, reed y motor, más la alimentación del devkit y la
-// de un módulo de relés, que repiten los esquemas de los nodos (Nodos/*/diagramas/esquema*) y las lecciones de aprender/.
+// todo lo largo: resistenciaH y resistenciaV), capacitor, NPN, switch, reed y motor, más la alimentación del devkit, la de
+// las Waveshare (bornesWS y alimentacionWS) y la de un módulo de relés, que repiten los esquemas de los nodos
+// (Nodos/*/diagramas/esquema*) y las lecciones de aprender/.
 // No es una figura (no llama a guardar()). Si pasan a estilo.mjs, este archivo se borra.
 import { C, RED, MARGEN, r1, cable, punto, tierra, rotulo, texto } from './estilo.mjs';
 
@@ -81,6 +82,24 @@ export function alimentacion(E, { xCap = 100, xGnd = 134 } = {}) {
   const frente = punto(xCap, pv.y, RED.v5) + rotulo(MARGEN, p3.y, '3V3', RED.v3, 40, 'izq') +
     rotulo(MARGEN, pv.y, '+5 V', RED.v5, 44, 'izq') + texto(xCap - 18, (pv.y + yb) / 2 + 5, '1000 µF', { ancla: 'end' });
   return { fondo, frente };
+}
+
+// Bornera de alimentación de las Waveshare: los dos pines izq del bloque, a las alturas y1 (+) e y2 (−).
+const WS_MAS = '+ 7-36 V', WS_MENOS = '− 7-36 V';
+export const bornesWS = (y1, y2) => [[WS_MAS, RED.v5, y1, 76], [WS_MENOS, RED.gnd, y2, 76]];
+
+// Alimentación de las Waveshare, a la izquierda del bloque E (pines de bornesWS): +12/24 V con su rótulo y el − a masa.
+export function alimentacionWS(E, { xGnd = 134 } = {}) {
+  const pv = E.pin(WS_MAS), pg = E.pin(WS_MENOS);
+  const fondo = cable(`M${MARGEN + 76} ${pv.y}H${pv.x}`, RED.v5) + cable(`M${pg.x} ${pg.y}H${xGnd}v14`, RED.gnd) + tierra(xGnd, pg.y + 14);
+  return { fondo, frente: rotulo(MARGEN, pv.y, '+12/24 V', RED.v5, 76, 'izq') };
+}
+
+// Pin de masa o de 3V3 a la derecha de un bloque: un tramo corto y la masa, o el rótulo de la red.
+export function patita(p, txt = 'GND', col = RED.gnd) {
+  if (txt === 'GND') return { fondo: cable(`M${p.x} ${p.y}h22v14`, col) + tierra(p.x + 22, p.y + 14), frente: '' };
+  const w = Math.round(txt.length * 7.3 + 17);
+  return { fondo: cable(`M${p.x} ${p.y}h28`, col), frente: rotulo(p.x + 28, p.y, txt, col, w, 'izq') };
 }
 
 // Patas de alimentación de abajo de un módulo: VCC y LV a 3V3, JD-VCC y HV a +5 V, GND a masa.

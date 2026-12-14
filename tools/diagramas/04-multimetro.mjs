@@ -7,8 +7,8 @@ import {
 guardar('04-multimetro', 'aprender/img/04-multimetro', () => {
   const W = 900, H = 676 + pieAlto();
   let s = '';
-  s += panel({ x: 16, y: 58, w: 428, h: 618, clave: t('TENSIÓN:', 'VOLTAGE:'), titulo: t('Las puntas en paralelo', 'Probes in parallel') });
-  s += panel({ x: 456, y: 58, w: 428, h: 618, clave: t('CORRIENTE:', 'CURRENT:'), titulo: t('El circuito se abre', 'The circuit is opened'), sub: t('y el multímetro va en serie', 'and the multimeter goes in series') });
+  s += panel({ x: 16, y: 58, w: 428, h: 618, clave: t('Tensión:', 'Voltage:'), titulo: t('las puntas en paralelo', 'probes in parallel') });
+  s += panel({ x: 456, y: 58, w: 428, h: 618, clave: t('Corriente:', 'Current:'), titulo: t('el circuito se abre', 'the circuit is opened'), sub: t('y el multímetro va en serie', 'and the multimeter goes in series') });
 
   // ===== izquierda: tensión =====
   {

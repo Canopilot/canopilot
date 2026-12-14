@@ -315,7 +315,9 @@ await prueba('portada: cada «(N)» y «Las N lecciones» cuenta lo que hay en s
 });
 
 await prueba('sitio: desde la portada, cada enlace lleva a una página y un ancla que existen', async () => {
-  const ctx = await browser.newContext({ ...ACA, viewport: { width: 390, height: 844 } });
+  // Las anclas de un .md son sus títulos y sus <a id> a mano (los de la lista de PUESTA-EN-MARCHA), no los de dentro de código.
+  cierto(anclas('# Uno\n- <a id="x"></a>**1**\n`<a id="y"></a>`\n```\n<a id="z"></a>\n```').join() === 'uno,x', 'anclas() no ve los <a id> fuera de código');
+  const ctx =await browser.newContext({ ...ACA, viewport: { width: 390, height: 844 } });
   const page = vigilar(await ctx.newPage());
   await page.route(/\/master\.html$/, (r) => r.abort());  // la muestra no hace falta para los enlaces
   const ids = new Map(), anclasPedidas = [], cola = ['index.html'], malas = [], repos = new Set();
@@ -361,8 +363,12 @@ await prueba('sitio: desde la portada, cada enlace lleva a una página y un ancl
     }
   }
   await ctx.close();
+  // Una guía de nodo sólo dibuja los grupos de conexiones de su placa: un #cx-<grupo> que no es de ella lo resuelve el motor
+  // (irAncla, artifacts/_base/motor.js) saltando a su variante (cx-puerta → cx-puerta-di) o, si no, a «cableado».
+  const llega = (pagina, ancla) => ids.get(pagina).has(ancla) || (pagina.startsWith('nodos/') && /^cx-[\w-]+$/.test(ancla)
+    && ([...ids.get(pagina)].some((i) => i.startsWith(ancla + '-')) || ids.get(pagina).has('cableado')));
   for (const [desde, destino, ancla] of anclasPedidas) {
-    if (!ids.get(destino).has(ancla)) malas.push(`${desde}: ${destino} no tiene el ancla #${ancla}`);
+    if (!llega(destino, ancla)) malas.push(`${desde}: ${destino} no tiene el ancla #${ancla}`);
   }
   cierto(ids.size > 70, `el recorrido llegó a pocas páginas: ${ids.size}`);
   cierto(repos.size <= 1, `los enlaces al repo van a más de un repo: ${[...repos]}`);
@@ -370,7 +376,7 @@ await prueba('sitio: desde la portada, cada enlace lleva a una página y un ancl
 });
 
 // Las webs de nodo: cada prueba del banco dice qué revisar si no da y lleva a un problema o a una sección de
-// la misma guía que existe.
+// la misma guía que existe, en cada placa de la guía (no sólo en la de arranque: el «Ver» cambia con la placa).
 await prueba('webs de nodo: cada prueba del banco dice qué revisar si no da y lleva a algo que existe en la guía', async () => {
   const ctx = await browser.newContext({ ...ACA, viewport: { width: 1280, height: 900 } });
   const page = vigilar(await ctx.newPage()), malas = [];
@@ -378,14 +384,19 @@ await prueba('webs de nodo: cada prueba del banco dice qué revisar si no da y l
     const respuesta = await page.goto(base + `nodos/${n}.html`);
     cierto(respuesta?.ok(), `${n}: la guía no carga (HTTP ${respuesta?.status()})`);
     await page.waitForSelector('.prueba');
-    const r = await page.evaluate(() => [...document.querySelectorAll('.prueba')].map((p) => {
-      const a = p.querySelector('.si a.ver'), destino = a ? a.getAttribute('href') : null;
-      return { id: p.dataset.item, si: !!p.querySelector('.si'), destino, existe: !!destino && !!document.getElementById(destino.slice(1)) };
-    }));
-    if (!r.length) malas.push(`${n}: no tiene pruebas de banco`);
-    for (const x of r) {
-      if (!x.si) malas.push(`${n} ${x.id}: no dice qué revisar si no da`);
-      else if (!x.existe) malas.push(`${n} ${x.id}: lleva a ${x.destino}, que no existe`);
+    // El selector de placa sólo está si la guía tiene más de una (la de la Cámara no lo tiene: se mira la única).
+    const placas = await page.$$eval('#cp-placa option:not([disabled])', (os) => os.map((o) => o.value));
+    for (const placa of placas.length ? placas : ['(única)']) {
+      if (placas.length) await page.selectOption('#cp-placa', placa);
+      const r = await page.evaluate(() => [...document.querySelectorAll('.prueba')].map((p) => {
+        const a = p.querySelector('.si a.ver'), destino = a ? a.getAttribute('href') : null;
+        return { id: p.dataset.item, si: !!p.querySelector('.si'), destino, existe: !!destino && !!document.getElementById(destino.slice(1)) };
+      }));
+      if (!r.length) malas.push(`${n} ${placa}: no tiene pruebas de banco`);
+      for (const x of r) {
+        if (!x.si) malas.push(`${n} ${placa} ${x.id}: no dice qué revisar si no da`);
+        else if (!x.existe) malas.push(`${n} ${placa} ${x.id}: lleva a ${x.destino}, que no existe`);
+      }
     }
   }
   await ctx.close();
@@ -534,6 +545,26 @@ await prueba('portada: Grabar lleva a cada placa su manifest y su binario de fá
   await cel.cerrar();
   if (!sin.aviso || sin.guia !== 'nodos/clima.html#grabar' || sin.conectar) malas.push(`sin Web Serial: ${JSON.stringify(sin)}`);
   errores.push(...cel.errores);
+  cierto(!malas.length, malas.join('\n         '));
+  cierto(!errores.length, 'errores en consola: ' + errores.join(' | '));
+});
+
+// La Waveshare 8DI-8RO va por cable o por WiFi: Grabar le pide la antena y el cable de red desenchufado, y la WiFi se pide
+// como en las otras placas, con su red de rescate. Lo de la antena y el cable sólo se ve con ella (data-solo="s3w").
+await prueba('portada: Grabar en la 8DI-8RO pide la antena, el cable desenchufado y la WiFi', async () => {
+  const { page, errores, cerrar } = await abrir('');
+  await page.click('[data-grabar="potencia"]');
+  const malas = [];
+  for (const placa of ['s3w', '38']) {
+    await page.check(`#grabar input[value="${placa}"]`);
+    const pasos = await page.$eval('#grabar ol', (ol) => ol.innerText);
+    if (!/Connect to Wi-Fi/.test(pasos)) malas.push(`${placa}: no pide la WiFi`);
+    if (!(await page.isVisible('#grabar [data-rescate]'))) malas.push(`${placa}: no explica la red de rescate`);
+    const dice = /antena/.test(pasos) && /cable de red/.test(pasos);
+    if (dice !== (placa === 's3w')) malas.push(`${placa}: ${dice ? 'habla' : 'no habla'} de la antena y el cable de red`);
+    if (/No usa WiFi/.test(pasos)) malas.push(`${placa}: dice que no usa WiFi`);
+  }
+  await cerrar();
   cierto(!malas.length, malas.join('\n         '));
   cierto(!errores.length, 'errores en consola: ' + errores.join(' | '));
 });

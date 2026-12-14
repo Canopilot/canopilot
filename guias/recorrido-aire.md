@@ -31,13 +31,13 @@ alcanza.
 | Cant. | Qué | Dónde se elige |
 |---|---|---|
 | 1 | Cable USB y fuente USB de 5 V para el Aire: el LED toma su 5 V de ahí | [Armar el Aire](armar-el-aire.md#1-lista-de-materiales) |
-| 1 | Para el Clima: fuente de 5 V, 2–3 A, ajustable a 5,1-5,2 V, capacitor de 1000 µF de 10 V o más y cable de cobre de dos polos de 0,5 mm² | [Fuentes](que-comprar.md#fuentes) |
+| 1 | Para el Clima: fuente de 5 V, 2-3 A, ajustable a 5,1-5,2 V, capacitor de 1000 µF de 10 V o más y cable de cobre de dos polos de 0,5 mm² | [Fuentes](que-comprar.md#fuentes) |
 | — | Conectores de palanca tipo Wago 221, sólo si la fuente reparte a varios nodos | [Fuentes](que-comprar.md#fuentes) |
 | — | Cables Dupont y protoboard para probar; para dejarlo fijo, placa perforada o un shield de borneras | [Armar el Aire](armar-el-aire.md#1-lista-de-materiales) |
 | — | Cinta o soporte para fijar el LED frente al receptor del aire, sin tapar sus ventilaciones | [Armar el Aire](armar-el-aire.md#2-dónde-apuntar-el-led-no-hay-tubo) |
 
 **Opcional:** un DS18B20 con su resistencia de 4,7 kΩ en la rejilla de salida, para que el master distinga un aire que
-enfría pero no alcanza de uno que no recibe la señal ([Sensor de salida del Aire](que-comprar.md#sensor-de-salida-del-aire-ds18b20-opcional)).
+enfría pero no alcanza de uno que no recibe la señal ([Sensor de salida del aire](que-comprar.md#sensor-de-salida-del-aire-ds18b20-opcional)).
 
 **Quizás ya tenés:** la PC, el router WiFi, el celular y el tester.
 
@@ -45,7 +45,7 @@ enfría pero no alcanza de uno que no recibe la señal ([Sensor de salida del Ai
 
 El [simulador del sitio](../web/index.html) no trae un aire armado: la página Aire sólo muestra el primer paso,
 «Conectar un equipo de aire». Antes de comprar, mirá que tu aire tenga receptor infrarrojo para su control remoto y que
-puedas poner el LED a 1–3 cm de él.
+puedas poner el LED a 1-3 cm de él.
 
 ## 4. Armarlo
 
@@ -57,9 +57,8 @@ puedas poner el LED a 1–3 cm de él.
 
 ## 5. Darlo de alta en el master
 
-1. En Más → Equipos, el Aire aparece como **Nuevo** (`cp-aire`). Abrí su tarjeta y tocá **Dar de alta**.
-2. En su tarjeta, **Configurar salidas**: en su salida elegí en **Función** «Aire», tocá **Revisar y guardar** y después
-   **Guardar salidas**. Sin esa función, la página Aire no maneja nada. Si otro equipo (un `climate/` de ESPHome o el
+1. En Más → Equipos, el Aire aparece como **Nuevo** (`cp-aire`). Abrí su tarjeta.
+2. En su tarjeta, dalo de alta con [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#alta-potencia-riego): en su salida elegí en **Función** «Aire». Sin esa función, la página Aire no maneja nada. Si otro equipo (un `climate/` de ESPHome o el
    `IRHVAC` de un Tasmota IR) también tiene la función Aire, manda el nodo y un aviso nombra el que queda sin control.
 3. En Más → Cultivo → Aire, tarjeta **Equipo**, tocá **Configurar equipo** (o **Cambiar protocolo** si ya hay uno).
    Se abre el asistente (el detalle del barrido, en [Aire › Protocolo](../Nodos/Aire/README.md#protocolo)):

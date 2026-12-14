@@ -6,7 +6,7 @@ Read first: [03 · 5 V and 3.3 V](03-5v-y-3v3.en.md): to flash over USB, the 5 V
 
 ## What it's for in Canopilot
 
-- **The first time, each node is flashed over USB:** from the browser at [canopilot.com](https://canopilot.com) (Climate sensor, Power, Irrigation and Aire, with nothing to install) or with `tools/flash.ps1`; after that, over WiFi (OTA) to its IP ([PUESTA-EN-MARCHA §2](../docs/PUESTA-EN-MARCHA.en.md#2-flash-the-other-nodes)). Climate sensor has its own script, `clima.ps1`, with `validar`, `compilar`, `flashear` and `logs` ([Climate sensor › Flashing](../Nodos/Clima/README.en.md#flashing)).
+- **The first time, each node is flashed over USB:** from the browser at [canopilot.com](https://canopilot.com) (Climate sensor, Power, Irrigation and Air, with nothing to install) or with `tools/flash.ps1`; after that, over WiFi (OTA) to its IP ([PUESTA-EN-MARCHA §2](../docs/PUESTA-EN-MARCHA.en.md#2-flash-the-other-nodes)). Climate sensor has its own script, `clima.ps1`, with `validar`, `compilar`, `flashear` and `logs` ([Climate sensor › Flashing](../Nodos/Clima/README.en.md#flashing)).
 - **The reference boards have a CP2102 chip** and do not enter download mode on their own: you have to **hold BOOT** while esptool connects ([HARDWARE §1](../docs/HARDWARE.en.md#1-hardware-decisions)).
 - **The log** says whether the node started, with which IP and which sensors it found.
 - **Pinned version:** ESPHome 2026.8.2. Changing the version means repeating the tests ([Climate sensor › Flashing](../Nodos/Clima/README.en.md#flashing)).
@@ -48,7 +48,7 @@ flashing needs two things:
 
 ## Practice: flash a node and read its IP
 
-**You need:** a node with no load wires, a USB data cable ([Tools](../guias/herramientas.en.md)), the PC with ESPHome installed and a complete `recipes/secrets.yaml` (above).
+**You need:** a node with no load wires, a USB data cable ([Minimal tools](../guias/herramientas.en.md)), the PC with ESPHome installed and a complete `recipes/secrets.yaml` (above).
 
 **Do this:**
 
@@ -81,6 +81,6 @@ flashing needs two things:
 - [PUESTA-EN-MARCHA §0 and §2](../docs/PUESTA-EN-MARCHA.en.md#2-flash-the-other-nodes): secrets, ports and flashing each node.
 - [HARDWARE §1](../docs/HARDWARE.en.md#1-hardware-decisions): the boards and download mode.
 - The "Flashing" section of each node's README, for example [Climate sensor](../Nodos/Clima/README.en.md#flashing).
-- [11 · Sensors](11-sensores.en.md).
+- [11 · Sensors: what they really measure](11-sensores.en.md).
 - [12 · Troubleshooting](12-diagnosticar.en.md).
 - [All lessons](README.en.md).

@@ -34,7 +34,7 @@ Con un Clima andando y el master prendido hace al menos 10 minutos:
 1. Anotá la IP del Clima: **Más → Equipos**, en su tarjeta, **Conexión**.
 2. Desenchufá la PC del master de la pared. En una notebook, que sigue con la batería: apagala con Inicio → Apagar y
    desenchufala.
-3. Esperá 5 minutos. En el celu, conectado a la WiFi de casa, abrí `http://<ip-del-Clima>/`. **Bien si:** la web del
+3. Esperá 5 minutos. En el celular, conectado a la WiFi de casa, abrí `http://<ip-del-Clima>/`. **Bien si:** la web del
    Clima abre y sigue mostrando temperatura y humedad.
 4. Enchufá la PC sin tocar nada más. **Bien si:** prende sola y, a los 2 minutos, la web del master abre en la misma
    dirección y Estado vuelve con lecturas.
@@ -46,7 +46,7 @@ Con un Clima andando y el master prendido hace al menos 10 minutos:
   **Power On**. Si tu PC no la tiene (pasa en muchas notebooks), después de un corte que agote la batería el master no
   vuelve hasta que la prendas vos.
 - **No vuelven las tareas con horario.** Mirá si la web del master dice «Sin hora»: si no tiene internet, toma la hora
-  del celu cuando abrís la web. La hora estimada del nodo no reemplaza la del master. Sin hora, la luz encendida
+  del celular cuando abrís la web. La hora estimada del nodo no reemplaza la del master. Sin hora, la luz encendida
   completa su franja según el tiempo transcurrido y queda apagada hasta recuperar la hora; las reglas por hora y los
   cambios de fase programados quedan en pausa.
 - **La Cámara no aparece.** Revisá su WiFi. Su punto de acceso de rescate no tiene página para cargar otra red: si

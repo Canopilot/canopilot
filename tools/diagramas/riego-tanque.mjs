@@ -59,7 +59,7 @@ guardar('riego-tanque', 'guias/img/riego-tanque', () => {
   s += flotante(88, CORTE) + flotante(88, BAJO);
   s += texto(108, CORTE - 24, 'CORTE', { peso: 700, color: C.danger });
   s += texto(108, CORTE - 7, t('Seco: frena la bomba', 'Dry: stops the pump'), { color: C.ink });
-  s += texto(108, BAJO - 24, t('BAJO', 'BAJO (low)'), { peso: 700, color: C.naranja });
+  s += texto(108, BAJO - 24, 'BAJO', { peso: 700, color: C.naranja });
   s += texto(108, BAJO - 7, t('Seco: aviso de tanque bajo', 'Dry: tank-low warning'), { color: C.ink });
   s += texto(60, 318, t('Flotantes reed M16,', 'M16 reed float switches,'), { peso: 600 });
   s += texto(60, 336, t('montados para que', 'mounted so they'), { color: C.ink });
@@ -82,7 +82,7 @@ guardar('riego-tanque', 'guias/img/riego-tanque', () => {
   s += sombra(`<rect x="470" y="508" width="100" height="12" rx="2" fill="${C.pizarra}"/>` +
     `<rect x="500" y="466" width="76" height="42" rx="8" fill="${C.azul}"/>` +
     `<circle cx="${xB}" cy="486" r="24" fill="url(#metal)" stroke="${C.gris}" stroke-width="1.2"/>`);
-  for (let x = 512; x < 570; x += 8) s += `<line x1="${x}" y1="470" x2="${x}" y2="504" stroke="#fff" stroke-opacity="0.3" stroke-width="2"/>`;
+  for (let x = 512; x < 570; x += 8) s += `<line x1="${x}" y1="470" x2="${x}" y2="504" stroke="${C.surf}" stroke-opacity="0.3" stroke-width="2"/>`;
   s += `<circle cx="${xB}" cy="486" r="9" fill="${C.surf2}" stroke="${C.gris}"/>`;
   s += texto(538, 456, t('Bomba', 'Pump'), { peso: 600, ancla: 'middle' });
   // filtro de malla
@@ -118,8 +118,8 @@ guardar('riego-tanque', 'guias/img/riego-tanque', () => {
       'BAJO goes at Δh = daily use × days of margin ÷ tank area, above CORTE.'),
     t('Ejemplo: 20 L/día × 2 días ÷ 20 dm² = 2 dm.', 'Example: 20 L/day × 2 days ÷ 20 dm² = 2 dm.')] });
 
-  s += pie({ ancho: W, alto: H, fuentes: t('Armar el riego › Hidráulica y Etapa 2; Dónde va cada sensor › Riego. No a escala.',
-    'Assembling the Irrigation node › Hydraulics and stage 2; Where each sensor goes › Irrigation. Not to scale.') });
+  s += pie({ ancho: W, alto: H, fuentes: t('Armar el Riego › Hidráulica y Etapa 2; Dónde va cada sensor › Riego. No a escala.',
+    'Assembling the Irrigation node › Hydraulics and Stage 2; Where each sensor goes › Irrigation. Not to scale.') });
   return lienzo({ ancho: W, alto: H, titulo: t('El tanque de riego y sus flotantes', 'The irrigation tank and its float switches'),
     alt: t('Tanque de solución en corte con la toma de la bomba, el flotante CORTE 3-5 cm arriba de la toma y el BAJO 2 dm más arriba en el ejemplo; la bomba, el caño común, el filtro de malla y una válvula por zona hasta los goteros',
       'Cutaway solution tank with the pump intake, the CORTE float switch 3-5 cm above the intake and BAJO 2 dm higher in the example; the pump, the shared pipe, the mesh filter and one valve per zone down to the drippers') }, s);

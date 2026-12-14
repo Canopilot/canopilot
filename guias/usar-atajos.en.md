@@ -1,6 +1,6 @@
 [Español](usar-atajos.md) · **English**
 
-# How do I stop everything when I enter the room?
+# How do I stop the outputs when I enter the room?
 
 With a shortcut: a button in Status that, for the minutes you choose, keeps off the outputs you loaded into it. Two
 come from the factory, and they can be edited: **I'm in the room** only turns CO₂ off; to stop everything when you go
@@ -18,7 +18,7 @@ automatic on its own.
 | Qty | What | Where to choose it |
 |---|---|---|
 | 1 | The master: an always-on Windows PC or Raspberry Pi, or an ESP32-S3 | [Boards](que-comprar.en.md#boards) |
-| 1 | At least one output added on the master, for example the CO₂ one | [Building the panel](armar-el-tablero.en.md) |
+| 1 | At least one output added on the master, for example the CO₂ one | [Assembling the control panel](armar-el-tablero.en.md) |
 
 The two factory shortcuts:
 
@@ -38,7 +38,7 @@ again.
 
 ## 4. Build it
 
-- It needs no wiring of its own. To add the outputs, follow [Building the panel](armar-el-tablero.en.md).
+- It needs no wiring of its own. To add the outputs, follow [Assembling the control panel](armar-el-tablero.en.md).
 
 ## 5. Set it up on the master
 

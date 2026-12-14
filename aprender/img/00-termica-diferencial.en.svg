@@ -9,7 +9,7 @@
 .ley{font-size:12.5px;fill:#5B646D}
 .car{font-size:13px;fill:#5B646D}
 .nota{font-size:12.5px;fill:#5B646D}
-.fte{font-size:12px;fill:#83898F}
+.fte{font-size:12px;fill:#5B646D}
 .k{font-weight:600;fill:#1C2126}
 </style>
 <defs>
@@ -19,7 +19,7 @@
 <linearGradient id="chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#DDE2E6"/></linearGradient>
 </defs>
 <!-- fondo propio: se lee igual en el modo oscuro de GitHub -->
-<rect x=".5" y=".5" width="859" height="667" rx="14" fill="#fff" stroke="#DDE2E6"/>
+<rect x=".5" y=".5" width="859" height="667" rx="14" fill="#FFFFFF" stroke="#DDE2E6"/>
 <text class="tit" x="24" y="40">The breaker cuts phase and neutral</text>
 <clipPath id="blq1"><rect x="24" y="100" width="124" height="250" rx="14"/></clipPath>
 <g clip-path="url(#blq1)"><rect x="24" y="100" width="124" height="250" fill="#ECEFF2" fill-opacity=".5"/><rect x="24" y="100" width="124" height="54" fill="#ECEFF2"/></g>
@@ -29,10 +29,10 @@
 <rect x="664" y="146" width="172" height="226" rx="10" fill="#ECEFF2" stroke="#1C2126" stroke-width="2.4"/>
 <text x="750" y="360" text-anchor="middle" font-size="13" fill="#5B646D">Casing</text>
 <path d="M136 176H664" fill="none" stroke="#11865a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M136 240H704" fill="none" stroke="#1f5fbf" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M136 240H704" fill="none" stroke="#1a8bc9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M136 316H704" fill="none" stroke="#8A5A00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="664" cy="176" r="4.5" fill="#11865a"/>
-<path d="M6 0L-5 -4.5L-5 4.5Z" fill="#8A5A00" transform="translate(325 316) rotate(0)"/><path d="M6 0L-5 -4.5L-5 4.5Z" fill="#8A5A00" transform="translate(515 316) rotate(0)"/><path d="M6 0L-5 -4.5L-5 4.5Z" fill="#1f5fbf" transform="translate(620 240) rotate(180)"/><path d="M6 0L-5 -4.5L-5 4.5Z" fill="#1f5fbf" transform="translate(325 240) rotate(180)"/>
+<path d="M6 0L-5 -4.5L-5 4.5Z" fill="#8A5A00" transform="translate(325 316) rotate(0)"/><path d="M6 0L-5 -4.5L-5 4.5Z" fill="#8A5A00" transform="translate(515 316) rotate(0)"/><path d="M6 0L-5 -4.5L-5 4.5Z" fill="#1a8bc9" transform="translate(620 240) rotate(180)"/><path d="M6 0L-5 -4.5L-5 4.5Z" fill="#1a8bc9" transform="translate(325 240) rotate(180)"/>
 <rect x="704" y="220" width="92" height="116" rx="8" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
 <text x="750" y="283" text-anchor="middle" font-size="15" font-weight="700" fill="#1C2126">Load</text>
 <path d="M748 220L758 202L742 190L754 146" fill="none" stroke="#B3261E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -60,25 +60,26 @@
 <text x="616" y="438" font-size="13" fill="#B3261E">through your body:</text>
 <text x="616" y="460" font-size="13" font-weight="700" fill="#B3261E">The RCD trips</text>
 <circle cx="148" cy="176" r="3" fill="#11865a"/>
-<circle cx="148" cy="240" r="3" fill="#1f5fbf"/>
+<circle cx="148" cy="240" r="3" fill="#1a8bc9"/>
 <circle cx="148" cy="316" r="3" fill="#8A5A00"/>
-<rect x="72" y="164" width="64" height="24" rx="6" fill="#fff" stroke="#11865a" stroke-width="1.5"/>
+<rect x="72" y="164" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#11865a" stroke-width="1.5"/>
 <text class="pin" x="104" y="180.5">Earth</text>
-<rect x="72" y="228" width="64" height="24" rx="6" fill="#fff" stroke="#1f5fbf" stroke-width="1.5"/>
+<rect x="72" y="228" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#1a8bc9" stroke-width="1.5"/>
 <text class="pin" x="104" y="244.5">Neutral</text>
-<rect x="72" y="304" width="64" height="24" rx="6" fill="#fff" stroke="#8A5A00" stroke-width="1.5"/>
+<rect x="72" y="304" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#8A5A00" stroke-width="1.5"/>
 <text class="pin" x="104" y="320.5">Phase</text>
 <rect x="24" y="502" width="520" height="38" rx="10" fill="#FFFFFF" stroke="#DDE2E6"/><rect x="24" y="502" width="5" height="38" rx="2.5" fill="#0B7A56"/><text x="42" y="525" font-size="13" fill="#1C2126"><tspan class="k">The ESP32 does not cut an overcurrent:</tspan> the breaker does.</text>
-<rect x="24" y="550" width="680" height="56" rx="10" fill="#FBE9E7"/><rect x="24" y="550" width="5" height="56" rx="2.5" fill="#B3261E"/><path d="M50 561 L61 581 L39 581 Z" fill="#B3261E" stroke="#B3261E" stroke-width="3" stroke-linejoin="round"/><rect x="49" y="567" width="2.4" height="7" rx="1.2" fill="#fff"/><circle cx="50.2" cy="577.2" r="1.4" fill="#fff"/><text x="72" y="573" font-size="13" font-weight="700" fill="#B3261E">The RCD does not trip if you touch phase and neutral at once, nor for what is before it.</text><text x="72" y="592" font-size="13" fill="#B3261E">It is a backup: you still work with the breaker off and checked with the multimeter.</text>
-<rect x="650" y="18" width="186" height="54" rx="9" fill="#F3F5F7"/>
+<rect x="24" y="550" width="680" height="56" rx="10" fill="#FBE9E7"/><rect x="24" y="550" width="5" height="56" rx="2.5" fill="#B3261E"/><path d="M50 561 L61 581 L39 581 Z" fill="#B3261E" stroke="#B3261E" stroke-width="3" stroke-linejoin="round"/><rect x="49" y="567" width="2.4" height="7" rx="1.2" fill="#FFFFFF"/><circle cx="50.2" cy="577.2" r="1.4" fill="#FFFFFF"/><text x="72" y="573" font-size="13" font-weight="700" fill="#B3261E">The RCD does not trip if you touch phase and neutral at once, nor for what is before it.</text><text x="72" y="592" font-size="13" fill="#B3261E">It is a backup: you still work with the breaker off and checked with the multimeter.</text>
+<g class="leyenda"><rect x="650" y="18" width="186" height="54" rx="9" fill="#F3F5F7"/>
 <path d="M666 36h22" fill="none" stroke="#8A5A00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <text class="ley" x="696" y="40.5">Phase</text>
-<path d="M756 36h22" fill="none" stroke="#1f5fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M756 36h22" fill="none" stroke="#1a8bc9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <text class="ley" x="786" y="40.5">Neutral</text>
 <path d="M666 55h22" fill="none" stroke="#11865a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <text class="ley" x="696" y="59.5">Earth</text>
 <path d="M756 55h22" fill="none" stroke="#B3261E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <text class="ley" x="786" y="59.5">Leak</text>
-<text class="fte" x="24" y="646"><tspan font-weight="600">Sources:</tspan> Lesson 00 · Safety (UNMdP, AEA 90364-7-771).</text>
+</g>
+<text class="fte" x="24" y="646"><tspan font-weight="600">Sources:</tspan> Lesson 00 · Safety; UNMdP; AEA 90364-7-770 (2017) §770.16.5.1-2; AEA 90364-7-771.</text>
 
 </svg>

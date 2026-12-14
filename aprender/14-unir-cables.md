@@ -22,7 +22,7 @@ también. Es para probar: un Dupont se sale con un tirón.
 
 **Placa perforada.** Es la protoboard, pero soldada ([05](05-soldar.md)). El devkit va enchufado en dos tiras de pines
 hembra soldadas, así se saca para cambiarlo. El cable de la fuente entra en una bornera de tornillo soldada a la placa,
-y el tirón lo aguanta la caja ([Montaje](../guias/montaje-sala-humeda.md)).
+y el tirón lo aguanta la caja ([Montaje en una sala húmeda](../guias/montaje-sala-humeda.md)).
 
 **Shield de borneras.** Una placa donde se enchufa el devkit, con una bornera de tornillo por pin: no se suelda. Tiene
 que ser para tu devkit, porque cambian los pines y el ancho entre filas; el de CZH-Labs, por ejemplo, sólo garantiza la
@@ -30,12 +30,14 @@ DevKitC de Espressif ([hoja D-1356](https://www.czh-labs.com/tmp/madeimg/datashe
 cable de hilos va retorcido y sin estañar: el estaño cede con el apriete y la unión se afloja
 ([RepRap](https://reprap.org/wiki/Wire_termination_for_screw_terminals)).
 
-**Conector de palanca (Wago).** Levantás la palanca, metés el cable pelado hasta el fondo y la bajás. Los WAGO 221 se
+**Conector de palanca (Wago).** Levantás la palanca, metés el cable pelado hasta el fondo y la bajás. Los Wago 221 se
 pelan 11 mm
 ([WAGO 221-415](https://www.wago.com/global/installation-terminal-blocks-and-connectors/splicing-connector-with-levers/p/221-415)).
 Entran los de 0,5 y 1 mm² de la fuente; un Dupont es más fino que su mínimo.
 
 ![La protoboard por dentro, con cada grupo de 5 agujeros unido y los rieles largos; la placa perforada con pads sueltos, el devkit que se enchufa en dos tiras hembra soldadas y la bornera de la fuente; y el Wago 221: se pela 11 mm, palanca arriba, cable hasta el fondo, palanca abajo, uno para +5 V y otro para GND](img/14-protoboard-wago.svg)
+
+**Faston.** Terminal plano que se enchufa a presión en la pata de un switch, sin soldar. El faston hembra se crimpa en la punta del cable con una crimpadora, y tiene que ser del ancho de la pata: medila antes de comprarlo. Es el de la puerta de la Potencia: si se suelta, la puerta se lee abierta, a propósito, para que la falla quede a la vista ([06](06-gpio-pull-ups.md)).
 
 ## Qué entra en cada uno
 
@@ -51,7 +53,7 @@ AWG pasado a mm², con la [tabla AWG](https://en.wikipedia.org/wiki/American_wir
 
 ## Práctica: probar las uniones con el tester
 
-**Necesitás:** el multímetro en continuidad, una protoboard, dos Dupont macho-macho, dos conectores WAGO 221 de tres o
+**Necesitás:** el tester en continuidad, una protoboard, dos Dupont macho-macho, dos conectores Wago 221 de tres o
 más entradas, seis pedazos cortos de cable de cobre de 0,5 mm² y el pelacables. Nada enchufado.
 
 **Hacés:**
@@ -104,11 +106,11 @@ abrí un issue con la foto de esa etapa ([CONTRIBUTING](../CONTRIBUTING.md)).
 - **Estañar la punta que va a un tornillo.** Se afloja con el tiempo.
 - **Un shield que no es para tu devkit.** Medí tu placa antes de comprarlo.
 - **El tirón en la soldadura o en la bornera.** Lo aguanta la caja, con un prensacables
-  ([Montaje](../guias/montaje-sala-humeda.md)).
+  ([Montaje en una sala húmeda](../guias/montaje-sala-humeda.md)).
 
 ## Seguí en
 
 - [Montaje en una sala húmeda](../guias/montaje-sala-humeda.md): cajas, prensacables y alivio de tracción.
-- [Herramientas](../guias/herramientas.md).
-- La guía de armado de cada nodo, desde [Guías](../guias/README.md).
+- [Herramientas mínimas](../guias/herramientas.md).
+- La guía de armado de cada nodo, desde [Guías prácticas](../guias/README.md).
 - [Todas las lecciones](README.md).

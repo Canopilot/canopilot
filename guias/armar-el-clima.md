@@ -4,7 +4,7 @@
 
 El Clima mide el clima a la altura de las plantas. Adentro van:
 
-- un devkit ESP32 WROOM-32, o un ESP32-C3 SuperMini (sus pines van marcados «C3» en cada etapa);
+- un devkit ESP32-WROOM-32, o un ESP32-C3 SuperMini (sus pines van marcados «C3» en cada etapa; en la instalación de referencia se descartó por la antena: −62 dBm contra −33 dBm de una antena de PCB en el mismo lugar);
 - los sensores que consigas, del catálogo: no hay combinación mínima;
 - el divisor del riel de 5 V;
 - en la instalación de referencia, un tubo aspirado por un cooler.
@@ -13,9 +13,9 @@ No lleva relés ni 220 V: sólo mide. Los tres Clima usan el mismo firmware, as�
 uno. La prueba de banco ya está en [PRUEBAS › Primera prueba con una placa](../Nodos/Clima/PRUEBAS.md): acá se
 ordena el trabajo y se manda ahí.
 
-**Antes de empezar:** [02 · Tensión, corriente y GND](../aprender/02-tension-corriente-gnd.md),
+**Antes de empezar:** [02 · Tensión, corriente y GND común](../aprender/02-tension-corriente-gnd.md),
 [03 · 5 V y 3,3 V](../aprender/03-5v-y-3v3.md), [05 · Soldar](../aprender/05-soldar.md),
-[04 · Multímetro](../aprender/04-multimetro.md) y [08 · Buses](../aprender/08-buses.md).
+[04 · Multímetro](../aprender/04-multimetro.md) y [08 · Buses: I²C, DHT y UART](../aprender/08-buses.md).
 
 **Camino mínimo:** un Clima con un SHT3x en la mesa, por USB: Etapa 1, Etapa 3 (sólo VCC, GND, SDA y SCL) y Etapa 7.
 La 2, la 5 y la 6 son para cuando lo lleves a la sala, con un cargador de celular o con la fuente central; la 4 y la
@@ -24,7 +24,7 @@ La 2, la 5 y la 6 son para cuando lo lleves a la sala, con un cargador de celula
 ## 1. Lista de materiales
 
 Están en el [PINOUT › Materiales](../Nodos/Clima/PINOUT.md#materiales), que viaja con la carpeta del nodo. Las
-herramientas, en [Herramientas](herramientas.md).
+herramientas, en [Herramientas mínimas](herramientas.md).
 
 ## 2. El tubo
 
@@ -45,14 +45,15 @@ Cada etapa termina con una prueba que se mide. **Si no da, no pasás a la siguie
 para la sala, en placa perforada o en un shield de borneras
 ([14 · Unir cables › Del banco a la caja](../aprender/14-unir-cables.md#del-banco-a-la-caja)). Hasta la etapa 6, el
 devkit va por USB, sin la fuente central: USB y fuente nunca a la vez
-([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)). Los sensores se conectan siempre con el nodo apagado: el I²C se
+([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)). Para agregar o cambiar un sensor, apagá el nodo: el I²C se
 detecta sólo al arrancar.
 
 ### Etapa 1 · El devkit solo, grabado
 
 - **Qué se hace:** grabá el Clima con la placa sola, sin sensores. Pasos y qué hacer si no conecta:
   [Instalar › 3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador). Sin navegador, o para cambiar la receta:
-  [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome).
+  [con ESPHome](instalar.md#sin-navegador-grabar-con-esphome). Qué es el puerto, BOOT y el log:
+  [10 · Grabar y leer logs](../aprender/10-grabar-y-logs.md).
 - **Prueba:** termina en «Device connected to the network!» y, en el master, **Más → Equipos** muestra `cp-clima-…`
   como **Nuevo**.
 
@@ -63,13 +64,13 @@ detecta sólo al arrancar.
   - una de 10 kΩ de VIN a GPIO35 y otra de GPIO35 a GND. Nunca GPIO35 directo al riel;
   - C3: el pin es GPIO3 y el divisor cambia, una de 15 kΩ de VIN a GPIO3 y una de 10 kΩ de GPIO3 a GND (con 5 V,
     el pin queda en 2,0 V: el ADC del C3 satura cerca de 2,5 V).
-- **Prueba:** con el nodo por USB, `Riel 5V` en la web del nodo da un valor parecido al del multímetro entre VIN y GND.
-  Parecido, no igual: la medida que vale es la del multímetro ([02](../aprender/02-tension-corriente-gnd.md)).
+- **Prueba:** con el nodo por USB, `Riel 5V` en la web del nodo da un valor parecido al del tester entre VIN y GND.
+  Parecido, no igual: la medida que vale es la del tester ([02](../aprender/02-tension-corriente-gnd.md)).
 
 ### Etapa 3 · Los sensores I²C
 
 - **Qué se hace** ([PINOUT › I²C](../Nodos/Clima/PINOUT.md#i²c--todos-los-sensores-a-3v3),
-  [08 · Buses](../aprender/08-buses.md)):
+  [08 · Buses: I²C, DHT y UART](../aprender/08-buses.md)):
   - VCC a 3V3, aunque el módulo diga que admite 5 V; GND a GND;
   - SDA a GPIO21 y SCL a GPIO22 (C3: SDA a GPIO6 y SCL a GPIO7), todos en paralelo;
   - una dirección distinta por sensor: dos SHT3x, uno con ADDR a GND (0x44) y otro con ADDR a 3V3 (0x45);
@@ -86,7 +87,7 @@ detecta sólo al arrancar.
   - VCC de cada DHT a 5 V. Un DHT de cuatro patas, con la rejilla de frente y las patas abajo: 1 VCC, 2 DATA, 3 NC,
     4 GND. Uno de tres pines, según su serigrafía.
 - **Prueba:** cada DHT aparece como un par propio de temperatura y humedad. En el DATA del lado del ESP32, el
-  multímetro mide un alto de 3,3 V, **nunca 5 V** ([PRUEBAS](../Nodos/Clima/PRUEBAS.md), paso 3).
+  tester mide un alto de 3,3 V, **nunca 5 V** ([PRUEBAS](../Nodos/Clima/PRUEBAS.md), paso 3).
 
 ### Etapa 5 · El tubo y el cooler
 
@@ -107,7 +108,7 @@ Dos caminos, uno por nodo: **USB y fuente central nunca a la vez**
     a VIN;
   - **con la fuente central:** desenchufar el USB. Un cable desde la fuente hasta la bornera del nodo
     ([qué cable](que-comprar.md#fuentes)), que va a VIN (+5 V) y GND.
-- **Prueba:** con el WiFi activo y el cooler andando, medí entre VIN y GND **en el nodo**.
+- **Prueba:** con la WiFi activa y el cooler andando, medí entre VIN y GND **en el nodo**.
   - Con la fuente central en 5,1-5,2 V tiene que dar 4,8 V o más (el criterio de
     [Armar el tablero](armar-el-tablero.md)).
   - Con el cargador, tiene que quedar holgado por encima de 4,3 V, donde el regulador del devkit deja de regular.
@@ -122,19 +123,19 @@ Dos caminos, uno por nodo: **USB y fuente central nunca a la vez**
   ([README › Alta](../Nodos/Clima/README.md#alta-en-canopilot), [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos)).
 - **Prueba:**
   - Apagá el nodo, sacá el cable de un sensor y encendelo otra vez: la lectura pasa a «—» con «Sin lectura» y, a los
-    10 minutos, llega por Telegram el aviso «<sensor> sin lectura» (se configura en [Instalar › 4](instalar.md#4-conectá-el-sensor-y-dalo-de-alta-en-el-master)). Volvé a conectarlo con el nodo apagado.
+    10 minutos, llega por Telegram el aviso «Clima 1 · Temperatura sin lectura hace 10 min» (se configura en [Instalar › 4](instalar.md#4-conectá-el-sensor-y-dalo-de-alta-en-el-master)). Volvé a conectarlo con el nodo apagado.
   - La prueba de la sal ([README](../Nodos/Clima/README.md#calibrar-humedad-prueba-de-la-sal)) lleva de 8 a 12 h y no
     hace falta para empezar. El sensor va en el frasco: con el tubo cerrado, abrilo. Si marca 78,6 % y la referencia
     es 75,3 %, en **Más → Equipos**, tarjeta del Clima › **Editar equipo**, poné −3,3 (75,3 − 78,6) en **Corrección** de la humedad y
     **Guardar equipo**.
 
-### Etapa 8 · CO2 y buzzer (si van)
+### Etapa 8 · CO₂ y buzzer (si van)
 
 El CO₂ y el buzzer vienen en el firmware, pero todavía no se probaron en banco.
 
 - **Qué se hace** ([PINOUT](../Nodos/Clima/PINOUT.md)); pueden ir varios a la vez (por UART, uno solo), y el recomendado es el SCD41:
   - SCD30, SCD40 o SCD41 por I²C, en el mismo bus que las demás (SDA a GPIO21, SCL a GPIO22, en el C3 GPIO6 y GPIO7; 0x61 el SCD30, 0x62 el SCD4x). Va en el tubo, después del SHT: si el tubo ya está cerrado, abrilo;
-  - MH-Z19B/C o SenseAir S8 por UART a 9600: alimentado a 5 V desde VIN, el TX del sensor a GPIO33 y el RX del sensor a GPIO32. Medí el TX con el multímetro antes de conectarlo: nunca 5 V en un GPIO;
+  - MH-Z19B/C o SenseAir S8 por UART a 9600: alimentado a 5 V desde VIN, el TX del sensor a GPIO33 y el RX del sensor a GPIO32. Medí el TX con el tester antes de conectarlo: nunca 5 V en un GPIO;
   - el buzzer activo de 3 pines, de disparo en alto (suena con el I/O en alto): VCC según la hoja del módulo, GND a GND, I/O a GPIO18 (C3: GPIO20). El módulo trae su propio transistor;
   - si la placa es un ESP32-C3, el TX del sensor de CO₂ va a GPIO1 y su RX a GPIO0.
 - **Prueba:**
@@ -157,7 +158,7 @@ lo que el tubo cerrado ya no deja ver.
 | 3 | Cada sensor, del lado de la serigrafía: VCC, SDA, SCL y cómo quedó ADDR. |
 | 4 | El BSS138 con LV y HV a la vista. Cada DHT con su pata 1 marcada. |
 | 5 | El tubo abierto antes de cerrarlo: el SHT colgado, el ESP32 y el cooler. El BH1750 afuera. Los conectores rotulados. |
-| 6 | El multímetro en VIN con el WiFi activo, con el número legible. |
+| 6 | El tester en VIN con la WiFi activa, con el número legible. |
 
 ## Seguí en
 

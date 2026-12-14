@@ -9,7 +9,7 @@
 .ley{font-size:12.5px;fill:#5B646D}
 .car{font-size:13px;fill:#5B646D}
 .nota{font-size:12.5px;fill:#5B646D}
-.fte{font-size:12px;fill:#83898F}
+.fte{font-size:12px;fill:#5B646D}
 .k{font-weight:600;fill:#1C2126}
 </style>
 <defs>
@@ -19,13 +19,13 @@
 <linearGradient id="chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#DDE2E6"/></linearGradient>
 </defs>
 <!-- fondo propio: se lee igual en el modo oscuro de GitHub -->
-<rect x=".5" y=".5" width="999" height="603" rx="14" fill="#fff" stroke="#DDE2E6"/>
+<rect x=".5" y=".5" width="999" height="603" rx="14" fill="#FFFFFF" stroke="#DDE2E6"/>
 <text class="tit" x="24" y="40">Módulo de relés: VCC y JD-VCC separados (un canal)</text>
 <clipPath id="blq1"><rect x="104" y="120" width="200" height="176" rx="14"/></clipPath>
 <g clip-path="url(#blq1)"><rect x="104" y="120" width="200" height="176" fill="#dbe8f8" fill-opacity=".5"/><rect x="104" y="120" width="200" height="54" fill="#dbe8f8"/></g>
 <path d="M104 174h200" stroke="#1f5fbf" stroke-opacity=".25"/>
 <rect x="104" y="120" width="200" height="176" rx="14" fill="none" stroke="#1f5fbf" stroke-opacity=".45" stroke-width="1.5"/>
-<text class="blq" x="204" y="145">ESP32 WROOM-32</text>
+<text class="blq" x="204" y="145">ESP32-WROOM-32</text>
 <text class="sub" x="204" y="163">(devkit)</text>
 <clipPath id="blq2"><rect x="420" y="120" width="300" height="290" rx="14"/></clipPath>
 <g clip-path="url(#blq2)"><rect x="420" y="120" width="300" height="290" fill="#fff1d8" fill-opacity=".5"/><rect x="420" y="120" width="300" height="54" fill="#fff1d8"/></g>
@@ -33,7 +33,7 @@
 <rect x="420" y="120" width="300" height="290" rx="14" fill="none" stroke="#c96500" stroke-opacity=".45" stroke-width="1.5"/>
 <text class="blq" x="570" y="145">Módulo de relés, canal 1</text>
 <text class="sub" x="570" y="163">(jumper JD-VCC sacado)</text>
-<rect x="506" y="240" width="138" height="110" rx="10" fill="#fff" fill-opacity=".75" stroke="#83898F" stroke-opacity=".55"/>
+<rect x="506" y="240" width="138" height="110" rx="10" fill="#FFFFFF" fill-opacity=".75" stroke="#83898F" stroke-opacity=".55"/>
 <path d="M530 261a7 7 0 0 1 0 14a7 7 0 0 1 0 14a7 7 0 0 1 0 14a7 7 0 0 1 0 14a7 7 0 0 1 0 14" fill="none" stroke="#5B646D" stroke-width="2.2" stroke-linecap="round"/>
 <path d="M530 252v9M530 331v9" fill="none" stroke="#5B646D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M544 259v74M549 259v74" fill="none" stroke="#83898F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -41,8 +41,8 @@
 <path d="M656 206H586V296M656 266H628M656 326H628" fill="none" stroke="#83898F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M586 296L628 326" fill="none" stroke="#5B646D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="586" cy="296" r="3.8" fill="#5B646D"/>
-<circle cx="628" cy="266" r="3.6" fill="#fff" stroke="#5B646D" stroke-width="1.8"/>
-<circle cx="628" cy="326" r="3.6" fill="#fff" stroke="#5B646D" stroke-width="1.8"/>
+<circle cx="628" cy="266" r="3.6" fill="#FFFFFF" stroke="#5B646D" stroke-width="1.8"/>
+<circle cx="628" cy="326" r="3.6" fill="#FFFFFF" stroke="#5B646D" stroke-width="1.8"/>
 <path d="M78 206H116" fill="none" stroke="#c96500" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M116 266H80v16" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M70 282h20M74 287.5h12M78 293h4" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -53,17 +53,17 @@
 <path d="M620 394V440" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M610 440h20M614 445.5h12M618 451h4" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M708 206H752M708 266H752M708 326H752" fill="none" stroke="#83898F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="756" cy="206" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/>
-<circle cx="756" cy="266" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/>
-<circle cx="756" cy="326" r="4" fill="#fff" stroke="#83898F" stroke-width="1.6"/>
+<circle cx="756" cy="206" r="4" fill="#FFFFFF" stroke="#83898F" stroke-width="1.6"/>
+<circle cx="756" cy="266" r="4" fill="#FFFFFF" stroke="#83898F" stroke-width="1.6"/>
+<circle cx="756" cy="326" r="4" fill="#FFFFFF" stroke="#83898F" stroke-width="1.6"/>
 <circle cx="104" cy="206" r="3" fill="#c96500"/>
 <circle cx="104" cy="266" r="3" fill="#2a3340"/>
 <circle cx="304" cy="206" r="3" fill="#1f5fbf"/>
-<rect x="116" y="194" width="52" height="24" rx="6" fill="#fff" stroke="#c96500" stroke-width="1.5"/>
+<rect x="116" y="194" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#c96500" stroke-width="1.5"/>
 <text class="pin" x="142" y="210.5">3V3</text>
-<rect x="116" y="254" width="52" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<rect x="116" y="254" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
 <text class="pin" x="142" y="270.5">GND</text>
-<rect x="228" y="194" width="64" height="24" rx="6" fill="#fff" stroke="#1f5fbf" stroke-width="1.5"/>
+<rect x="228" y="194" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
 <text class="pin" x="260" y="210.5">GPIO16</text>
 <circle cx="420" cy="206" r="3" fill="#1f5fbf"/>
 <circle cx="420" cy="266" r="3" fill="#c96500"/>
@@ -73,21 +73,21 @@
 <circle cx="720" cy="326" r="3" fill="#83898F"/>
 <circle cx="530" cy="410" r="3" fill="#c8322b"/>
 <circle cx="620" cy="410" r="3" fill="#2a3340"/>
-<rect x="432" y="194" width="52" height="24" rx="6" fill="#fff" stroke="#1f5fbf" stroke-width="1.5"/>
+<rect x="432" y="194" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
 <text class="pin" x="458" y="210.5">IN1</text>
-<rect x="432" y="254" width="52" height="24" rx="6" fill="#fff" stroke="#c96500" stroke-width="1.5"/>
+<rect x="432" y="254" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#c96500" stroke-width="1.5"/>
 <text class="pin" x="458" y="270.5">VCC</text>
-<rect x="432" y="314" width="52" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<rect x="432" y="314" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
 <text class="pin" x="458" y="330.5">GND</text>
-<rect x="656" y="194" width="52" height="24" rx="6" fill="#fff" stroke="#83898F" stroke-width="1.5"/>
+<rect x="656" y="194" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
 <text class="pin" x="682" y="210.5">COM</text>
-<rect x="656" y="254" width="52" height="24" rx="6" fill="#fff" stroke="#83898F" stroke-width="1.5"/>
+<rect x="656" y="254" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
 <text class="pin" x="682" y="270.5">NA</text>
-<rect x="656" y="314" width="52" height="24" rx="6" fill="#fff" stroke="#83898F" stroke-width="1.5"/>
+<rect x="656" y="314" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
 <text class="pin" x="682" y="330.5">NC</text>
-<rect x="498" y="370" width="64" height="24" rx="6" fill="#fff" stroke="#c8322b" stroke-width="1.5"/>
+<rect x="498" y="370" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#c8322b" stroke-width="1.5"/>
 <text class="pin" x="530" y="386.5">JD-VCC</text>
-<rect x="594" y="370" width="52" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<rect x="594" y="370" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
 <text class="pin" x="620" y="386.5">GND</text>
 <rect x="38" y="195" width="40" height="22" rx="11" fill="#c96500" fill-opacity=".09" stroke="#c96500" stroke-opacity=".5"/>
 <text class="red" x="58" y="210.5" style="fill:#c96500">3V3</text>
@@ -100,7 +100,7 @@
 <text class="car" x="768" y="210.5"><tspan class="k">COM:</tspan> común de la carga</text>
 <text class="car" x="768" y="270.5"><tspan class="k">NA:</tspan> cerrado con el relé prendido</text>
 <text class="car" x="768" y="330.5"><tspan class="k">NC:</tspan> cerrado con el relé suelto</text>
-<rect x="780" y="18" width="196" height="54" rx="9" fill="#F3F5F7"/>
+<g class="leyenda"><rect x="780" y="18" width="196" height="54" rx="9" fill="#F3F5F7"/>
 <path d="M796 36h22" fill="none" stroke="#c8322b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <text class="ley" x="826" y="40.5">+5 V</text>
 <path d="M890 36h22" fill="none" stroke="#c96500" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -109,10 +109,11 @@
 <text class="ley" x="826" y="59.5">GND</text>
 <path d="M890 55h22" fill="none" stroke="#1f5fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <text class="ley" x="920" y="59.5">Señal</text>
+</g>
 <path d="M24 486H976" stroke="#DDE2E6"/>
 <text class="nota" x="24" y="512">Con el jumper JD-VCC sacado hay dos alimentaciones. Los IN, del lado de VCC (<tspan font-weight="600" fill="#c96500">3V3</tspan> del ESP32); las bobinas,</text>
 <text class="nota" x="24" y="531">de JD-VCC (<tspan font-weight="600" fill="#c8322b">+5 V</tspan> de la fuente, con su GND). Así el alto de 3,3 V suelta el relé de verdad.</text>
 <text class="nota" x="24" y="556"><tspan class="k">Disparo en bajo:</tspan> IN a GND prende el relé. Las bobinas de los 12 relés de la Potencia tiran ~1 A.</text>
-<text class="fte" x="24" y="582"><tspan font-weight="600">Fuentes:</tspan> PINOUT de Potencia y PUESTA-EN-MARCHA §1.0. Los 220 V de la carga no se dibujan.</text>
+<text class="fte" x="24" y="582"><tspan font-weight="600">Fuentes:</tspan> PINOUT de Potencia; PUESTA-EN-MARCHA §1.0. Los 220 V de la carga no se dibujan.</text>
 
 </svg>

@@ -18,6 +18,8 @@ packages:
 
 esphome:
   name: ${camara_id}
+  # Dos cámaras en la misma red no chocan: el nombre (y su red de rescate) lleva el final de la MAC.
+  name_add_mac_suffix: true
   friendly_name: ${friendly_name}
   project:
     name: canopilot.camara

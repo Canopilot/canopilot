@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="608" viewBox="0 0 760 608" role="img" aria-labelledby="t" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#1C2126">
+<title id="t">Master schematic: ESP32-S3 with the microSD module over SPI; CS on GPIO10, MOSI on GPIO11, CLK on GPIO12, MISO on GPIO13, VCC to 3V3 and GND to GND</title>
+<style>
+.tit{font-size:20px;font-weight:700}
+.blq{font-size:15px;font-weight:600;text-anchor:middle}
+.sub{font-size:12.5px;fill:#5B646D;text-anchor:middle}
+.pin{font-size:13px;font-weight:600;text-anchor:middle}
+.red{font-size:12.5px;font-weight:600;text-anchor:middle}
+.ley{font-size:12.5px;fill:#5B646D}
+.car{font-size:13px;fill:#5B646D}
+.nota{font-size:12.5px;fill:#5B646D}
+.fte{font-size:12px;fill:#5B646D}
+.k{font-weight:600;fill:#1C2126}
+</style>
+<defs>
+<filter id="sombra" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#1C2126" flood-opacity="0.18"/></filter>
+<filter id="sombra-cable" filterUnits="userSpaceOnUse" x="0" y="0" width="760" height="608" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#1C2126" flood-opacity="0.2"/></filter>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#a9afba"/></linearGradient>
+<linearGradient id="chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#DDE2E6"/></linearGradient>
+</defs>
+<!-- fondo propio: se lee igual en el modo oscuro de GitHub -->
+<rect x=".5" y=".5" width="759" height="607" rx="14" fill="#FFFFFF" stroke="#DDE2E6"/>
+<text class="tit" x="24" y="40">Master: ESP32-S3 and microSD</text>
+<clipPath id="blq1"><rect x="150" y="84" width="180" height="376" rx="14"/></clipPath>
+<g clip-path="url(#blq1)"><rect x="150" y="84" width="180" height="376" fill="#dbe8f8" fill-opacity=".5"/><rect x="150" y="84" width="180" height="54" fill="#dbe8f8"/></g>
+<path d="M150 138h180" stroke="#1f5fbf" stroke-opacity=".25"/>
+<rect x="150" y="84" width="180" height="376" rx="14" fill="none" stroke="#1f5fbf" stroke-opacity=".45" stroke-width="1.5"/>
+<text class="blq" x="240" y="109">ESP32-S3 DevKitC-1</text>
+<text class="sub" x="240" y="127">(N16R8, on USB)</text>
+<clipPath id="blq2"><rect x="470" y="84" width="170" height="376" rx="14"/></clipPath>
+<g clip-path="url(#blq2)"><rect x="470" y="84" width="170" height="376" fill="#fff1d8" fill-opacity=".5"/><rect x="470" y="84" width="170" height="54" fill="#fff1d8"/></g>
+<path d="M470 138h170" stroke="#c96500" stroke-opacity=".25"/>
+<rect x="470" y="84" width="170" height="376" rx="14" fill="none" stroke="#c96500" stroke-opacity=".45" stroke-width="1.5"/>
+<text class="blq" x="555" y="109">microSD module</text>
+<text class="sub" x="555" y="127">(SPI)</text>
+<path d="M318 160H482" fill="none" stroke="#c96500" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M318 220H482" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M318 270H482" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M318 320H482" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M318 370H482" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M318 430H482" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="330" cy="160" r="3" fill="#c96500"/>
+<circle cx="330" cy="220" r="3" fill="#1f5fbf"/>
+<circle cx="330" cy="270" r="3" fill="#1f5fbf"/>
+<circle cx="330" cy="320" r="3" fill="#1f5fbf"/>
+<circle cx="330" cy="370" r="3" fill="#1f5fbf"/>
+<circle cx="330" cy="430" r="3" fill="#2a3340"/>
+<rect x="266" y="148" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#c96500" stroke-width="1.5"/>
+<text class="pin" x="292" y="164.5">3V3</text>
+<rect x="254" y="208" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
+<text class="pin" x="286" y="224.5">GPIO10</text>
+<rect x="254" y="258" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
+<text class="pin" x="286" y="274.5">GPIO11</text>
+<rect x="254" y="308" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
+<text class="pin" x="286" y="324.5">GPIO12</text>
+<rect x="254" y="358" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
+<text class="pin" x="286" y="374.5">GPIO13</text>
+<rect x="266" y="418" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
+<text class="pin" x="292" y="434.5">GND</text>
+<circle cx="470" cy="160" r="3" fill="#c96500"/>
+<circle cx="470" cy="220" r="3" fill="#1f5fbf"/>
+<circle cx="470" cy="270" r="3" fill="#1f5fbf"/>
+<circle cx="470" cy="320" r="3" fill="#1f5fbf"/>
+<circle cx="470" cy="370" r="3" fill="#1f5fbf"/>
+<circle cx="470" cy="430" r="3" fill="#2a3340"/>
+<rect x="482" y="148" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#c96500" stroke-width="1.5"/>
+<text class="pin" x="508" y="164.5">VCC</text>
+<rect x="482" y="208" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
+<text class="pin" x="508" y="224.5">CS</text>
+<rect x="482" y="258" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
+<text class="pin" x="508" y="274.5">MOSI</text>
+<rect x="482" y="308" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
+<text class="pin" x="508" y="324.5">CLK</text>
+<rect x="482" y="358" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
+<text class="pin" x="508" y="374.5">MISO</text>
+<rect x="482" y="418" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
+<text class="pin" x="508" y="434.5">GND</text>
+<g class="leyenda"><rect x="486" y="18" width="250" height="35" rx="9" fill="#F3F5F7"/>
+<path d="M502 36h22" fill="none" stroke="#c96500" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="532" y="40.5">3V3</text>
+<path d="M578 36h22" fill="none" stroke="#2a3340" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="608" y="40.5">GND</text>
+<path d="M654 36h22" fill="none" stroke="#1f5fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="684" y="40.5">Signal</text>
+</g>
+<path d="M24 484H736" stroke="#DDE2E6"/>
+<text class="nota" x="24" y="510">Module VCC to 3V3; to 5 V only if the module has a regulator.</text>
+<text class="nota" x="24" y="535">GPIO26-GPIO37 are taken by the octal PSRAM: do not use them.</text>
+<text class="nota" x="24" y="560">The microSD is optional: without it, the web page shows only the last few hours.</text>
+<text class="fte" x="24" y="586"><tspan font-weight="600">Sources:</tspan> Master recipe › Wiring; master.yaml.</text>
+
+</svg>

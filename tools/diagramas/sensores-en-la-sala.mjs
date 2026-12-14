@@ -49,7 +49,7 @@ guardar('sensores-en-la-sala', 'guias/img/sensores-en-la-sala', () => {
   s += `<circle cx="845" cy="131" r="22" fill="${C.ink}"/>`;
   for (let i = 0; i < 3; i++) s += `<ellipse cx="845" cy="122" rx="5" ry="10" fill="${C.borde}" transform="rotate(${i * 120} 845 131)"/>`;
   s += `<circle cx="845" cy="131" r="4" fill="${C.borde}"/>`;
-  s += texto(845, 188, t('Extractor', 'Extractor'), { peso: 600, ancla: 'middle' });
+  s += texto(837, 188, t('Extractor', 'Extractor'), { peso: 600, ancla: 'middle' });
 
   // ---------- alarma de CO₂: abajo, a 30-45 cm del piso
   const ay = 520;
@@ -84,7 +84,7 @@ guardar('sensores-en-la-sala', 'guias/img/sensores-en-la-sala', () => {
   s += puntaFlecha(zx + 132, my + 30, 0, C.acc, 8) + `<path d="M${zx + 96} ${my + 30}H${zx + 126}" stroke="${C.acc}" stroke-width="2"/>`;
   s += texto(zx + 78, my + 5, t('Hoja', 'Door'), { peso: 600, ancla: 'middle' });
   s += texto(zx + 213, my - 32, t('Marco', 'Frame'), { peso: 600, ancla: 'middle' });
-  s += texto(zx + 167, my - 20, 'Switch', { peso: 600, ancla: 'middle' });
+  s += texto(zx + 176, my - 20, 'Switch', { peso: 600, ancla: 'end' });
   s += texto(zx + 150, my + 42, t('Émbolo', 'Plunger'), { color: C.muted, ancla: 'start' });
 
   s += pie({ ancho: W, alto: H, fuentes: t('Dónde va cada sensor. La altura del CO₂ que dosifica es criterio de esa guía. No a escala.',

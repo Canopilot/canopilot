@@ -26,15 +26,15 @@ The dehumidifier keeps the room's humidity at the number you choose, on its own.
 |---|---|---|
 | 1 | Central 5 V, 5 A power supply, adjustable to 5.1-5.2 V | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | 12 or 24 V, 1 A or more power supply for the Power node (it accepts 7 to 36 V): separate, on its terminal block | [Power supplies](que-comprar.en.md#power-supplies) |
-| 1 | Network cable from the Power node to the router: the Waveshare goes by cable, not by WiFi | [Boards](que-comprar.en.md#boards) |
+| 1 | Network cable from the Power node to the router: without it, the Waveshare goes by WiFi | [Boards](que-comprar.en.md#boards) |
 | 1 per node | 1000 µF capacitor, 10 V or more, at each node's input | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 per node | Two-conductor copper cable, 0.5 mm² per conductor, up to 10 m | [Power supplies](que-comprar.en.md#power-supplies) |
 | — | Wago 221 type lever connectors to join the power supply wires | [Power supplies](que-comprar.en.md#power-supplies) |
-| 1 | IP65 box with cable glands for the Power node, with its RCD, breaker and fuse: the electrician asks for them | [Boxes](que-comprar.en.md#boxes), [What to ask the electrician](que-pedirle-al-electricista.en.md) |
+| 1 | IP65 box with cable glands for the Power node, with its RCD, breaker and fuse: the electrician asks for them | [Boxes](que-comprar.en.md#boxes), [What to ask the electrician for](que-pedirle-al-electricista.en.md) |
 
 **Optional:** a humidifier on a free output, so humidity also goes up when it drops
 ([Climate equipment](que-comprar.en.md#climate-equipment)), or on a WiFi plug, without using an output
-([WiFi plugs](enchufes-wifi.en.md)); a second Climate sensor, to average two points of the room or use
+([WiFi plugs: Shelly and Tasmota](enchufes-wifi.en.md)); a second Climate sensor, to average two points of the room or use
 one as backup ([Climate sensors](que-comprar.en.md#climate-sensors)).
 
 **You may already have:** the PC, the WiFi router, the phone, the multimeter and the dehumidifier.
@@ -58,16 +58,16 @@ The [site simulator](../web/index.html) already has a humidity climate set up, w
 
 - The master: [Assembling the master](armar-el-master.en.md).
 - The Climate sensor: [Assembling the Climate sensor](armar-el-clima.en.md) and [Where each sensor goes](donde-va-cada-sensor.en.md).
-- The Power node: [Building the control panel](armar-el-tablero.en.md). The 220 V side: [What to ask the electrician](que-pedirle-al-electricista.en.md).
+- The Power node: [Assembling the control panel](armar-el-tablero.en.md). The 220 V side: [What to ask the electrician for](que-pedirle-al-electricista.en.md).
 - Flash the Climate sensor ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)) and the Power node from its card on the website.
+- Once the Climate sensor is running, the salt test corrects its humidity reading, in 8 to 12 hours ([Assembling the Climate sensor › Stage 7](armar-el-clima.en.md#stage-7--onboarding-in-canopilot)).
 
 ## 5. Set it up on the master
 
 1. In More → Devices, the nodes show up as **New**:
    - On the Climate sensor, with its signals already named (for example `clima1/sht3x_44/rh`), tap **Register the 2
      ticked ones**.
-   - On the Power node's card, tap **Configure outputs** (**Save outputs** adds it): on a free output choose «Dehumidifier» in **Function**, tap **Review and
-     save** and then **Save outputs**.
+   - On the Power node's card, onboard it with [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#alta-potencia-riego): on a free output choose «Dehumidifier» in **Function**.
 2. In Control → Climate, **Add climate**:
    - **Watches:** Humidity.
    - **Target** and **Total band:** for example 60 and 5. With the target empty it follows the phase, only if the phase
@@ -88,7 +88,7 @@ Put your target back.
 ## 7. If it does not work
 
 - **The climate says «No sensor reading: not regulating».** The Climate sensor is not reaching the master: check in Status that
-  its humidity shows a few seconds «ago» ([13 · The master's web app](../aprender/13-web-del-master.en.md)).
+  its humidity shows a few seconds «ago» ([13 · The master's web app, first steps](../aprender/13-web-del-master.en.md)).
 - **The output says ON and the dehumidifier does not start.** It may not start again on its own, or it may be in its own
   off mode ([Dehumidifier](que-comprar.en.md#dehumidifier)).
 

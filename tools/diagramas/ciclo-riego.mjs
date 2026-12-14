@@ -26,8 +26,8 @@ guardar('ciclo-riego', 'Nodos/Riego/diagramas/ciclo-riego', () => {
   s += cota(x(610), XF, yB - 14, `${negrita('1440 s')} ${t('«Bomba descanso»', 'pump rest')}`);
   s += cota(X0, x(10), yB + 42, `${negrita('10 s')} ${t('«Bomba demora apertura»', 'pump opening delay')}`, { abajo: true, desde: true });
 
-  s += pie({ ancho: W, alto: H, fuentes: t('Riego · README (ajustes de fábrica). Escala cortada.',
-    'Irrigation · README (factory settings). Broken time scale.') });
+  s += pie({ ancho: W, alto: H, fuentes: t('README de Riego › Protecciones (valores de fábrica). Escala cortada.',
+    'Irrigation node README › Protections (factory defaults). Broken time scale.') });
   return lienzo({
     ancho: W, alto: H, titulo: t('Un riego: la zona abre y la bomba arranca después', 'One watering: the zone opens and the pump starts after'),
     alt: t('La zona abre, la bomba espera 10 s, bombea como máximo 600 s y después descansa 1440 s',

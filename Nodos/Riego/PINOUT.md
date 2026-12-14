@@ -1,11 +1,11 @@
 **Español** · [English](PINOUT.en.md)
 
-# RIEGO — pinout y conexiones
+# Nodo Riego — pinout y conexiones
 
-Placa: devkit ESP32 WROOM-32 de 38 o 30 pines; el dibujo es el de 30 (tipo DOIT DevKit V1). **El orden de los pines cambia entre clones:
+Placa: devkit ESP32-WROOM-32 de 38 o 30 pines; el dibujo es el de 30 (tipo DOIT DevKit V1). **El orden de los pines cambia entre clones:
 guiate por la serigrafía de tu placa, no por el dibujo.**
 
-```
+```text
                       antena
                 ┌──────────────────┐
              EN ┤                  ├── D23 → zona 5
@@ -37,8 +37,8 @@ Ningún GPIO de riego es strap (0, 2, 5, 12, 15) ni de flash (6-11). Los libres,
 |---|---|---|
 | +5 V y GND de la fuente | VIN y GND | |
 | — | VIN–GND | 1000 µF en el nodo |
-| Un cable de la alimentación de cada carga: la fase si es de 220 V, el + si es de continua | COM de su relé; el NA, a la carga | fusible antes |
-| El otro cable: neutro o − | la carga, directo | con 220 V, la tierra también directa; si es de continua, diodo en paralelo con la carga, con la banda (el cátodo) del lado del + |
+| Un cable de la alimentación de cada carga: la fase si es de 220 V, el + si es de continua, un cable del secundario del transformador si es una válvula de 24 VAC | COM de su relé; el NA, a la carga | fusible antes |
+| El otro cable: neutro, − o el otro del secundario | la carga, directo | con 220 V, la tierra también directa; si es de continua, diodo en paralelo con la carga, con la banda (el cátodo) del lado del +; la de 24 VAC va sin diodo |
 
 Para grabar por USB, desconectar la fuente de 5 V del nodo.
 
@@ -65,7 +65,7 @@ y las zonas 1 a 3.
 | GND | GND |
 | JD-VCC | +5 V de la fuente, **con el jumper JD-VCC sacado** |
 
-Mismo módulo que la potencia: dispara en bajo (`reles_invertidos: "true"`). Si el tuyo dispara en alto, `"false"`.
+Mismo módulo que la Potencia: dispara en bajo (`reles_invertidos: "true"`). Si el tuyo dispara en alto, `"false"`.
 Con el valor equivocado el relé queda prendido desde el arranque y el nodo no lo sabe: probar en banco que cada canal
 suelte (PUESTA-EN-MARCHA §1.0b).
 
@@ -82,7 +82,7 @@ Montados para que **con agua cierren a GND**. Compra, montaje y alturas:
 
 | Flotante | Va a | Qué hace |
 |---|---|---|
-| BAJO | GPIO27 | aviso "Tanque de riego bajo"; no corta |
+| BAJO | GPIO27 | aviso «Tanque de riego bajo»; no corta |
 | CORTE | GPIO32 | traba: con CORTE seco la bomba de riego no arranca |
 
 Por cada flotante, en la placa del nodo (por si el cable pasa cerca de 220 V):
@@ -92,14 +92,14 @@ Por cada flotante, en la placa del nodo (por si el cable pasa cerca de 220 V):
 - 1 kΩ en serie entre el GPIO y el cable del flotante;
 - el otro cable del flotante, a GND.
 
-Con "Flotantes instalados" destildado (de fábrica) no hay traba ni aviso: tildalo en la web del master, en Equipos ›
+Con «Flotantes instalados» destildado (de fábrica) no hay traba ni aviso: tildalo en la web del master, en Equipos ›
 el equipo de riego › Avanzado, cuando estén instalados.
 
 ## Pines libres
 
 | Placa | Libres |
 |---|---|
-| DevKit (38 o 30) | GPIO4, 14, 19, 25, 26 y 33 |
+| Devkit (38 o 30) | GPIO4, 14, 19, 25, 26 y 33 |
 | C3 SuperMini | GPIO0, 1, 3 y 7 |
 
 La receta no los usa: quedan para lo que agregues vos.
@@ -119,7 +119,7 @@ Con una placa Waveshare cambian la placa, los relés y la fuente: [Placas Wavesh
 - 2 flotantes reed con rosca M16, 0,5 A máx., y por cada uno una resistencia de 10 kΩ, una de 1 kΩ y un capacitor
   de 100 nF.
 - Cable de 5 V y GND hasta la fuente central, más grueso que en los otros nodos por las bobinas
-  ([Qué comprar › Fuentes](../../guias/que-comprar.md#fuentes)).
+  ([Qué comprar › Fuentes](https://canopilot.com/guias/que-comprar.html#fuentes)).
 
 ## Otras placas
 
@@ -128,7 +128,7 @@ Con una placa Waveshare cambian la placa, los relés y la fuente: [Placas Wavesh
   fabricantes: guiate por la serigrafía. Quedan sin usar 2, 8 y 9 (strap) y 18 y 19 (USB).
 - **Waveshare ESP32-S3-ETH-8DI-8RO y ESP32-S3-Relay-6CH:** traen los relés; [Placas Waveshare](#placas-waveshare).
 
-| Función | DevKit (38 o 30) | C3 SuperMini |
+| Función | Devkit (38 o 30) | C3 SuperMini |
 |---|---|---|
 | Bomba | 16 | 4 |
 | Zona 1 y 2 | 17 y 18 | 5 y 6 |
@@ -143,19 +143,25 @@ hasta que arranca ESPHome.
 Traen relés (COM/NO/NC, 10 A) y fuente de 7 a 36 V por bornera: no llevan módulo de relés, capacitor de 1000 µF
 ni el cable de 5 V. El firmware es el mismo; cambia la receta.
 
-| | ESP32-S3-ETH-8DI-8RO (o POE-ETH) | ESP32-S3-Relay-6CH |
+| | ESP32-S3-ETH-8DI-8RO (o ESP32-S3-POE-ETH-8DI-8RO) | ESP32-S3-Relay-6CH |
 |---|---|---|
 | Receta | `riego-s3.yaml` | `riego-s3-6ch.yaml` |
-| Red | cable de red (W5500), sin WiFi | WiFi |
+| Red | cable de red (W5500) o WiFi | WiFi |
 | Bomba | CH1 | CH1 |
-| Zonas | 1 a 6 en CH2–CH7 | 1 a 5 en CH2–CH6 |
-| Flotante BAJO | entre **DI1** y su GND, sin resistencias | entre **GPIO4** del conector H1 y GND |
-| Flotante CORTE | entre **DI2** y su GND, sin resistencias | entre **GPIO5** del conector H1 y GND |
+| Zonas | 1 a 6 en CH2-CH7 | 1 a 5 en CH2-CH6 |
+| Flotante BAJO | entre **DI1** y **DGND**, sin resistencias | entre **GPIO4** del conector H1 y GND |
+| Flotante CORTE | entre **DI2** y **DGND**, sin resistencias | entre **GPIO5** del conector H1 y GND |
 
+- 8DI-8RO, red: va por el cable de red y, sin cable, por WiFi. Enroscá la antena en el conector SMA antes de encenderla: el módulo ESP32-S3-WROOM-1U no trae antena propia. Con el cable puesto la WiFi se apaga, así que se carga con el cable de red desenchufado. Por WiFi no se ve la señal en Equipos.
+- Relay-6CH, red: enroscá la antena en el conector SMA antes de encenderla: el módulo ESP32-S3-WROOM-1U no trae antena propia.
 - Bomba y válvulas, en COM y NO de su relé: sin tensión quedan apagadas.
 - 8DI-8RO: las entradas están aisladas por optoacoplador. Con agua el flotante cierra y la placa lee mojado; abierto
-  o con el cable cortado lee seco y traba la bomba. Quedan libres CH8, DI3–DI8 y GPIO1, 2 y 21 del conector 2x14.
+  o con el cable cortado lee seco y traba la bomba. Quedan libres CH8, DI3-DI8 y GPIO1, 2 y 21 del conector 2×14.
 - Relay-6CH: por cada flotante, las mismas piezas que en el devkit (10 kΩ a 3V3, 100 nF a GND y 1 kΩ en serie,
   [Flotantes](#flotantes-del-tanque-de-solución)). No usar GPIO21 (buzzer) ni GPIO38 (LED).
-- Antes de dejarla: con "Flotantes instalados" tildado y el tanque lleno, "Riego trabado por tanque vacío" está
+- Antes de dejarla: con «Flotantes instalados» tildado y el tanque lleno, «Riego trabado por tanque vacío» está
   apagado; al desenchufar el cable de CORTE se prende a los pocos segundos.
+
+![Esquema del Riego en la 8DI-8RO: la bomba en CH1, las zonas 1 a 6 en CH2-CH7 y los flotantes BAJO y CORTE entre DI1, DI2 y DGND](diagramas/esquema-s3w.png)
+
+![Esquema del Riego en la Relay-6CH: la bomba en CH1, las zonas 1 a 5 en CH2-CH6 y los flotantes BAJO y CORTE en IO4 e IO5 del conector H1, con sus resistencias](diagramas/esquema-s3w6.png)

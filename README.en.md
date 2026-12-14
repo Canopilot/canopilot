@@ -35,7 +35,7 @@ not sell hardware: each part is bought separately and each node comes with its o
 ```text
 phone ────▶ MASTER   an ESP32-S3 with ESPHome (not yet tested on a board), or a Windows PC or Raspberry Pi (not tested yet) kept on
               │      phases · controllers · rules · irrigation · data · Telegram · web
-              ├──▶ Canopilot nodes (ESPHome + cp_node): Climate sensor · Power · Irrigation · Aire · Camera (PC master only)
+              ├──▶ Canopilot nodes (ESPHome + cp_node): Climate sensor · Power · Irrigation · Air · Camera (PC master only)
               ├──▶ ESPHome, Shelly and Tasmota already on the network
               └──▶ Zigbee2MQTT (PC master only)
 ```
@@ -44,23 +44,25 @@ The logic (`components/cp_core`) is plain C++17, with no ESPHome dependencies: t
 
 | Node | What it does |
 |---|---|
-| [Climate sensor](Nodos/Clima/README.en.md) | temperature, humidity, pressure, light and CO₂; optional buzzer; detects only the sensors connected to it |
+| [Climate sensor node](Nodos/Clima/README.en.md) | temperature, humidity, pressure, light and CO₂; optional buzzer; detects only the sensors connected to it |
 | [Power node](Nodos/Potencia/README.en.md) | up to 12 relays, light dimming via PWM and door sensor |
-| [Irrigation](Nodos/Riego/README.en.md) | pump, zones and float switches in the solution tank |
-| [Aire](Nodos/Aire/README.en.md) | Sends the setpoint to the air conditioner by IR (940 nm LED); no IR receiver |
-| [Camera](Nodos/Camara/README.en.md) | ESP32-CAM: photos on request or on a schedule, no video; PC master only |
+| [Irrigation node](Nodos/Riego/README.en.md) | pump, zones and float switches in the solution tank |
+| [Air node](Nodos/Aire/README.en.md) | Sends the setpoint to the air conditioner by IR (940 nm LED); no IR receiver |
+| [Camera node](Nodos/Camara/README.en.md) | ESP32-CAM: photos on request or on a schedule, no video; PC master only |
 
-Each node comes with the recipe ready to flash, the pin-by-pin pinout, the electrical schematic and a bench web page (`web.html`) that opens without internet. Exceptions: the Aire has no schematic or `web.html` yet; the camera has no pinout or schematic.
+Each node comes with the recipe ready to flash, the pin-by-pin pinout, the electrical schematic and a bench web page (`web.html`) that opens without internet. Exceptions: the Air node has no `web.html` yet; the camera has no pinout or schematic.
 
 ## Project status
 
 - **Beta (0.11).**
-- **Software:** tested on the PC and in CI with more than 900 C++ tests, web tests in a real browser, simulation of the recipes' safety barriers and validation of all recipes with ESPHome.
+- **Software:** tested on the PC and in CI with more than a thousand C++ tests, web tests in a real browser, simulation of the recipes' safety barriers and validation of all recipes with ESPHome.
 - **Pinned version:** ESPHome 2026.8.2.
 
 ## Try it without hardware
 
-With bash and g++ (on Windows, Git Bash and MinGW-w64):
+Without installing anything: [canopilot.com](https://canopilot.com) has the same master web app running a simulated room in the browser, with charts that show each cause and its effect.
+
+On your PC, with bash and g++ (on Windows, Git Bash and MinGW-w64):
 
 ```bash
 bash sim/build.sh
@@ -68,8 +70,6 @@ bash sim/vivo.sh
 ```
 
 Open <http://127.0.0.1:8095/cp/>: it is a simulated room, with sensors, outputs and the climate moving on its own, at 60×.
-
-Without installing anything: [canopilot.com](https://canopilot.com) has the same master web app running a simulated room in the browser, with charts that show each cause and its effect.
 
 ## Setting up an installation
 
@@ -89,7 +89,7 @@ installation, node by node, is in [HARDWARE](docs/HARDWARE.en.md), and the full 
 
 Canopilot is **not a safety device**: an ESP32 can hang, a relay can stick, a sensor can freeze.
 
-- **CO₂:** with CO₂ injection and people entering the room, an **independent CO₂ alarm** is recommended, with its own sensor: it is the only thing that cuts the valve if the software fails or the relay sticks. Without an alarm, the valve goes straight to its output; with one, its contact goes in series with the valve and cuts it without going through the software. How to wire it and how to test it before connecting the gas cylinder: [PUESTA-EN-MARCHA.md §1.8](docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads). Also: a manual shut-off valve on the cylinder and the hourly cap chosen with the flow shown by the regulator's flow meter.
+- **CO₂:** with CO₂ injection and people entering the room, an **independent CO₂ alarm** is recommended, with its own sensor: it is the only thing that cuts the valve if the software fails or the relay sticks. Without an alarm, the valve goes straight to its output; with one, its contact goes in series with the valve and cuts it without going through the software. How to wire it and how to test it before connecting the gas cylinder: [PUESTA-EN-MARCHA.md §1.8](docs/PUESTA-EN-MARCHA.en.md#paso-1-8). Also: a manual shut-off valve on the cylinder and the hourly cap chosen with the flow shown by the regulator's flow meter.
 - **What the software covers:** the master cuts the gas by itself, and reopens it by itself once the problem clears, if CO₂ exceeds the cap, if it rises with the valve closed (stuck valve or leak), if the sensor always repeats the same number, or if it gives readings that jump around senselessly ([SISTEMA §5.4](docs/SISTEMA.en.md)).
 - **What it does not cover:** the software does not close a stuck valve; it only tells you to shut the manual valve. A sensor that reads low but still moves cannot be told apart from a healthy one. That is why the independent alarm is recommended.
 - **220 V:** the relay terminals carry mains voltage. Wire them with the breakers switched off, in a closed box and with an RCD. Overcurrent is cut by the **breaker**, never by an ESP32.
@@ -107,6 +107,7 @@ To report a security problem, follow [SECURITY.md](SECURITY.en.md).
 | [ATAJOS](docs/ATAJOS.en.md) | the buttons that force outputs for a while |
 | [HARDWARE](docs/HARDWARE.en.md) | the reference installation |
 | [PUESTA-EN-MARCHA](docs/PUESTA-EN-MARCHA.en.md) | the commissioning checklist |
+| [PRUEBA-LARGA](docs/PRUEBA-LARGA.en.md) | the 15-day test in a real installation, before publishing |
 | [ZIGBEE](docs/ZIGBEE.en.md) | optional, with the PC master: dongle, Mosquitto, Zigbee2MQTT and onboarding |
 | [PLANTILLAS-CICLO](docs/PLANTILLAS-CICLO.en.md) | export and import a grow plan to share it |
 | [DESARROLLO](docs/DESARROLLO.en.md) | repo structure, tests, CI and how a version is released |

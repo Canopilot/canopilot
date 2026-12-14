@@ -30,7 +30,7 @@ guardar('11-hr-y-temperatura', 'aprender/img/11-hr-y-temperatura', () => {
   // el escalón: +1 °C a la derecha, 3 a 4 puntos abajo
   s += umbral(A[0], B[0], A[1]) + `<path d="M${B[0]} ${A[1]}V${B[1]}" stroke="${C.muted}" stroke-width="1.4" stroke-dasharray="4 3"/>`;
   s += texto((A[0] + B[0]) / 2, A[1] - 10, '+1 °C', { peso: 600, ancla: 'middle' });
-  s += texto(B[0] + 12, (A[1] + B[1]) / 2 + 4.5, t('3 a 4 puntos menos de HR', '3 to 4 points less RH'), { peso: 600 });
+  s += texto(B[0] + 12, (A[1] + B[1]) / 2 + 4.5, t('3-4 puntos menos de HR', '3-4 points less RH'), { peso: 600 });
   s += hito(A[0], A[1]) + hito(B[0], B[1]);
 
   s += nota({ x: 24, y: 312, w: W - 48, h: 38, lineas: [
@@ -41,7 +41,7 @@ guardar('11-hr-y-temperatura', 'aprender/img/11-hr-y-temperatura', () => {
     'Lesson 11 · Sensors. The curve: constant vapor pressure (Magnus).') });
   return lienzo({
     ancho: W, alto: H, titulo: t('El mismo aire, 1 °C más caliente, marca menos HR', 'The same air, 1 °C warmer, reads lower RH'),
-    alt: t('Cerca de 25 °C y 60 % de HR, el mismo aire 1 °C más caliente marca 3 a 4 puntos menos de HR',
-      'Near 25 °C and 60 % RH, the same air 1 °C warmer reads 3 to 4 points less RH'),
+    alt: t('Cerca de 25 °C y 60 % de HR, el mismo aire 1 °C más caliente marca 3-4 puntos menos de HR',
+      'Near 25 °C and 60 % RH, the same air 1 °C warmer reads 3-4 points less RH'),
   }, s);
 });

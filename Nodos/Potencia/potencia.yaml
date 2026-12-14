@@ -1,5 +1,5 @@
 # Canopilot potencia: todos los relés configurables, sin roles fijos.
-# Salida N NC se restaura antes de habilitar el pin; CH8 NC y las demás NA.
+# Salida N NC se restaura antes de habilitar el pin; de fábrica, todas NA.
 # La válvula usa el puerto elegido (CH7 de fábrica), con sus protecciones locales.
 # Módulos de relés: con 8 + 4, el de 4 va a CH1-CH4 (las lámparas) y el de 8 a CH5-CH12; con uno solo, el de 8 va en
 # CH1-CH8 y el de 4, en CH1-CH4. El mapa canal-GPIO de abajo no cambia, sólo en qué módulo y IN se conecta cada uno.
@@ -21,7 +21,7 @@ packages:
   salida5: !include {file: comun/packages/cp-salida.yaml, vars: {n: 5, pin: {number: GPIO21, inverted: "${reles_invertidos}"}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
   salida6: !include {file: comun/packages/cp-salida.yaml, vars: {n: 6, pin: {number: GPIO22, inverted: "${reles_invertidos}"}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
   salida7: !include {file: comun/packages/cp-salida.yaml, vars: {n: 7, pin: {number: GPIO23, inverted: "${reles_invertidos}"}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
-  salida8: !include {file: comun/packages/cp-salida.yaml, vars: {n: 8, pin: {number: GPIO25, inverted: "${reles_invertidos}"}, nc: true, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
+  salida8: !include {file: comun/packages/cp-salida.yaml, vars: {n: 8, pin: {number: GPIO25, inverted: "${reles_invertidos}"}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
   salida9: !include {file: comun/packages/cp-salida.yaml, vars: {n: 9, pin: {number: GPIO13, inverted: "${reles_invertidos}"}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
   salida10: !include {file: comun/packages/cp-salida.yaml, vars: {n: 10, pin: {number: GPIO33, inverted: "${reles_invertidos}"}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}
   salida11: !include {file: comun/packages/cp-salida.yaml, vars: {n: 11, pin: {number: GPIO4, inverted: "${reles_invertidos}"}, nc: false, min_prendido: 0, min_apagado: 0, max_prendido: 0, descanso: 0, piso: 0}}

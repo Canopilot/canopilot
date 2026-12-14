@@ -22,8 +22,8 @@ hardware: cada pieza se compra suelta y cada nodo trae su guía.
 - **Clima:** higrostato, termostato, VPD y CO₂, con objetivo y banda de día y de noche para cada fase (vege, flora,
   secado o las que armes).
 - **Luces:** horario por fase con dim y rampa, o lectura de un sensor de luz si las maneja un timer.
-- **Reglas Cuando / Si / Hacer**, desde el celular. Por ejemplo: *"60 min antes de que prendan las luces → regar
-  la zona 1"* o *"el deshumidificador está al 95 % hace 24 h → avisar"*.
+- **Reglas Cuando / Si / Hacer**, desde el celular. Por ejemplo: *«60 min antes de que prendan las luces → regar
+  la zona 1»* o *«el deshumidificador está al 95 % hace 24 h → avisar»*.
 - **Riego:** programa por zona, riego manual, cola, cebado, caudal por gotero, y enclavamientos de bomba y válvulas.
 - **Atajos:** botones como *Estoy en la sala* (corta el CO₂ 15 min) o *Fumigar*.
 - **Datos:** un CSV por día, gráficos con el objetivo y la banda, y el historial de cada acción con su causa.
@@ -48,25 +48,28 @@ PC y en los tests.
 
 | Nodo | Qué hace |
 |---|---|
-| [Clima](Nodos/Clima/README.md) | temperatura, humedad, presión, luz y CO₂; buzzer opcional; detecta solo los sensores que tenga conectados |
-| [Potencia](Nodos/Potencia/README.md) | hasta 12 relés, dim de las luces por PWM y sensor de puerta |
-| [Riego](Nodos/Riego/README.md) | bomba, zonas y flotantes del tanque de solución |
-| [Aire](Nodos/Aire/README.md) | Manda la consigna por IR (LED 940 nm) al aire acondicionado; sin receptor IR |
-| [Cámara](Nodos/Camara/README.md) | ESP32-CAM: fotos a pedido o programadas, sin video; sólo con el master de PC |
+| [Nodo Clima](Nodos/Clima/README.md) | temperatura, humedad, presión, luz y CO₂; buzzer opcional; detecta solo los sensores que tenga conectados |
+| [Nodo Potencia](Nodos/Potencia/README.md) | hasta 12 relés, dim de las luces por PWM y sensor de puerta |
+| [Nodo Riego](Nodos/Riego/README.md) | bomba, zonas y flotantes del tanque de solución |
+| [Nodo Aire](Nodos/Aire/README.md) | Manda la consigna por IR (LED 940 nm) al aire acondicionado; sin receptor IR |
+| [Nodo Cámara](Nodos/Camara/README.md) | ESP32-CAM: fotos a pedido o programadas, sin video; sólo con el master de PC |
 
 Cada nodo trae la receta lista para grabar, el pinout pin por pin, el esquema eléctrico y una web de banco
-(`web.html`) que se abre sin internet. Excepciones: el Aire todavía no tiene esquema ni `web.html`; la cámara no tiene pinout ni esquema.
+(`web.html`) que se abre sin internet. Excepciones: el Aire todavía no tiene `web.html`; la cámara no tiene pinout ni esquema.
 
 ## Estado del proyecto
 
 - **Beta (0.11).**
-- **Software:** probado en la PC y en CI con más de 900 tests de C++, tests de la web en un navegador real,
+- **Software:** probado en la PC y en CI con más de mil tests de C++, tests de la web en un navegador real,
   simulación de las barreras de seguridad de las recetas y validación de todas las recetas con ESPHome.
 - **Versión fijada:** ESPHome 2026.8.2.
 
 ## Probalo sin hardware
 
-Con bash y g++ (en Windows, Git Bash y MinGW-w64):
+Sin instalar nada: [canopilot.com](https://canopilot.com) trae la misma web del master
+manejando una sala simulada en el navegador, con gráficos que muestran cada causa y su efecto.
+
+En tu PC, con bash y g++ (en Windows, Git Bash y MinGW-w64):
 
 ```bash
 bash sim/build.sh
@@ -74,9 +77,6 @@ bash sim/vivo.sh
 ```
 
 Abrí <http://127.0.0.1:8095/cp/>: es una sala simulada, con sensores, salidas y el clima moviéndose solo, a 60×.
-
-Sin instalar nada: [canopilot.com](https://canopilot.com) trae la misma web del master
-manejando una sala simulada en el navegador, con gráficos que muestran cada causa y su efecto.
 
 ## Armar una instalación
 
@@ -97,7 +97,7 @@ Canopilot **no es un dispositivo de seguridad**: un ESP32 se cuelga, un relé se
 - **CO₂:** con inyección de CO₂ y gente entrando a la sala se recomienda una **alarma de CO₂ independiente**, con su
   propio sensor: es lo único que corta la válvula si falla el software o se pega el relé. Sin alarma, la válvula va directo a
   su salida; con alarma, su contacto va en serie con la válvula y la corta sin pasar por el software. Cómo se cablea y
-  cómo se prueba antes de conectar la garrafa: [PUESTA-EN-MARCHA.md §1.8](docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas). Además: llave
+  cómo se prueba antes de conectar la garrafa: [PUESTA-EN-MARCHA.md §1.8](docs/PUESTA-EN-MARCHA.md#paso-1-8). Además: llave
   manual en la garrafa y el tope por hora elegido con el caudal del caudalímetro del regulador.
 - **Qué cubre el software:** el master corta el gas solo, y lo suelta solo cuando pasa, si el CO₂ supera el tope, si
   sube con la válvula cerrada (válvula pegada o pérdida), si el sensor repite siempre el mismo número o si da lecturas
@@ -122,6 +122,7 @@ Para reportar un problema de seguridad, seguí [SECURITY.md](SECURITY.md).
 | [ATAJOS](docs/ATAJOS.md) | los botones que fuerzan salidas por un rato |
 | [HARDWARE](docs/HARDWARE.md) | la instalación de referencia |
 | [PUESTA-EN-MARCHA](docs/PUESTA-EN-MARCHA.md) | el checklist para ponerla en marcha |
+| [PRUEBA-LARGA](docs/PRUEBA-LARGA.md) | la prueba de 15 días en una instalación real, antes de publicar |
 | [ZIGBEE](docs/ZIGBEE.md) | opcional, con el master de PC: dongle, Mosquitto, Zigbee2MQTT y alta |
 | [PLANTILLAS-CICLO](docs/PLANTILLAS-CICLO.md) | exportar e importar un plan de cultivo para compartirlo |
 | [DESARROLLO](docs/DESARROLLO.md) | estructura del repo, tests, CI y cómo se saca una versión |

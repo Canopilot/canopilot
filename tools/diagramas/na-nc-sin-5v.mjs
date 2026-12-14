@@ -1,6 +1,6 @@
 // Sin 5 V el relé suelta: en COM-NA la carga se apaga, en COM-NC sigue andando. Estilo C.
 // node tools/diagramas/na-nc-sin-5v.mjs
-import { C, t, negrita, guardar, lienzo, pie, pieAlto, texto, panel, nota, bornera, bobina, cablePlano, sombra, sombraCable, ranuras } from './estilo.mjs';
+import { C, RED, t, negrita, guardar, lienzo, pie, pieAlto, texto, panel, nota, bornera, bobina, cablePlano, sombra, sombraCable, ranuras } from './estilo.mjs';
 
 // Calefactor: caja con rejilla; prendido no se dibuja (acá siempre está apagado).
 function calefactor(x, y) {
@@ -19,7 +19,7 @@ function ventilador(cx, cy) {
 // Un panel: relé suelto, bornera COM/NA/NC y la carga cableada a COM y al contacto que se usa.
 function lado(x0, { clave, titulo, sub, usa, carga }) {
   const nc = usa === 'NC';
-  const on = nc ? C.verde : C.line;                      // color del camino de la corriente
+  const on = nc ? C.ink : C.line;                        // camino cerrado adentro del relé: tinta; abierto: gris
   const R = { COM: 158, NA: 194, NC: 230 };
   const WX = x0 + 20, WY = 116, WW = 200, WH = 146;      // ventana del relé
   const PX = x0 + 132, KX = x0 + 172, BXr = x0 + 236;    // pivote, contactos, bornera
@@ -39,7 +39,7 @@ function lado(x0, { clave, titulo, sub, usa, carga }) {
   s += lin(`M${PX} ${PY}L${KX} ${R.NC}`, nc ? on : C.muted, 3);
   s += `<path d="M${x0 + 67} ${PY + 5}H${PX + 12}" stroke="${C.line}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
   s += `<circle cx="${PX}" cy="${PY}" r="4" fill="${nc ? on : C.muted}"/>`;
-  for (const k of ['NA', 'NC']) s += `<circle cx="${KX}" cy="${R[k]}" r="3.8" fill="#fff" stroke="${k === 'NC' && nc ? on : C.muted}" stroke-width="1.8"/>`;
+  for (const k of ['NA', 'NC']) s += `<circle cx="${KX}" cy="${R[k]}" r="3.8" fill="${C.surf}" stroke="${k === 'NC' && nc ? on : C.muted}" stroke-width="1.8"/>`;
   s += texto(BXr - 44, R.COM - 7, 'COM', { tam: 13, peso: 600, ancla: 'middle' });
   s += texto(BXr - 44, R.NA - 7, t('NA', 'NO'), { tam: 13, peso: 600, ancla: 'middle' });
   s += texto(BXr - 44, R.NC - 7, 'NC', { tam: 13, peso: 600, ancla: 'middle' });
@@ -48,10 +48,10 @@ function lado(x0, { clave, titulo, sub, usa, carga }) {
   const b = bornera({ x: BXr, y: R.COM, n: 3, paso: R.NA - R.COM, dir: 'v', celda: [22, 20], color: C.azul });
   const LX = x0 + 286, LY = 214;
   const yU = R[usa];
-  const colC = nc ? 'verde' : 'gris';
-  let cab = cablePlano(`M${x0 + 362} 108V${R.COM}H${BXr}`, colC, 4);                    // fase, a COM
-  cab += cablePlano(`M${BXr} ${yU}H${x0 + 266}V${LY + 31}H${LX}`, colC, 4);            // contacto → carga
-  cab += cablePlano(`M${LX + 76} ${LY + 31}H${x0 + 362}V${308}`, colC, 4);             // carga → neutro
+  // los cables, en el color de su red; si la carga anda lo dicen el ventilador y el rótulo de abajo
+  let cab = cablePlano(`M${x0 + 362} 108V${R.COM}H${BXr}`, RED.fase, 4);                // fase, a COM
+  cab += cablePlano(`M${BXr} ${yU}H${x0 + 266}V${LY + 31}H${LX}`, RED.fase, 4);        // contacto → carga
+  cab += cablePlano(`M${LX + 76} ${LY + 31}H${x0 + 362}V${308}`, RED.neutro, 4);       // carga → neutro
   s += b.fondo + sombraCable(cab) + b.frente;
   s += nc ? ventilador(LX + 38, LY + 31) : calefactor(LX - 5, LY);
   s += texto(x0 + 356, 102, t('Fase', 'Live'), { color: C.muted, ancla: 'end' });
@@ -77,7 +77,7 @@ guardar('na-nc-sin-5v', 'Nodos/Potencia/diagramas/na-nc-sin-5v', () => {
     t('aunque el nodo se caiga.', 'even if the node goes down.')] });
   s += pie({
     ancho: W, alto: H,
-    fuentes: t('Web de la Potencia; README de Potencia, «Qué pasa ante fallas».', 'Power node web page; Power node README, "What happens on failures".'),
+    fuentes: t('Web de la Potencia; README de Potencia › Qué pasa ante fallas.', 'Power node web page; Power node README › What happens on faults.'),
   });
   return lienzo({
     ancho: W, alto: H, titulo: t('Sin 5 V, el relé suelta: qué pasa con la carga', 'Without 5 V the relay releases: what happens to the load'),

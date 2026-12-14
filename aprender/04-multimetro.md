@@ -9,12 +9,17 @@ Antes, [00 · Seguridad](00-seguridad.md). Esta práctica va con 5 V, nunca con 
 El banco (las pruebas en la mesa, antes de instalar) de cada nodo se hace con el multímetro (el «tester» de las guías):
 
 - **Continuidad:** la polaridad del módulo de relés y el arranque en frío de la Potencia, el switch de la puerta y los
-  flotantes del Riego, antes de instalarlos ([PUESTA-EN-MARCHA §1.0b, §1.2 y §1.3b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas),
+  flotantes del Riego, antes de instalarlos ([PUESTA-EN-MARCHA §1.0b, §1.2 y §1.3b](../docs/PUESTA-EN-MARCHA.md#paso-1-0b),
   [PINOUT de Riego](../Nodos/Riego/PINOUT.md#flotantes-del-tanque-de-solución)).
-- **Tensión:** el dim de las luces (9,7 V o más al 100 %, menos de 0,3 V apagado) y, si tenés alarma de
-  CO₂, sus tres pruebas en los bornes de la válvula ([PUESTA-EN-MARCHA §1.7b y §1.8](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)).
+- **Tensión:** el dim de las luces (9,7 V o más al 100 %, menos de 0,3 V apagado; el paso, en
+  [PUESTA-EN-MARCHA §1.7b](../docs/PUESTA-EN-MARCHA.md#paso-1-7b), y las cifras, en
+  [DESARROLLO › Banco del autor](../docs/DESARROLLO.md#banco-del-autor)) y, si tenés alarma de
+  CO₂, sus tres pruebas en los bornes de la válvula ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md#paso-1-8)).
 - **Resistencia:** las resistencias de 10 kΩ al 1 % del divisor del riel, antes de soldarlas
   ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#medición-del-riel-de-5-v)).
+- **Con una Waveshare** no hay módulo de relés: los relés vienen en la placa. El switch de la puerta y los flotantes van
+  entre una entrada y su masa, y se prueban con continuidad antes de instalarlos
+  ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md#placas-waveshare), [PINOUT de Riego](../Nodos/Riego/PINOUT.md#placas-waveshare)).
 
 ## Teoría mínima
 
@@ -77,6 +82,6 @@ dos cables sueltos.
 - [PUESTA-EN-MARCHA §1](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas): el banco de la Potencia, casi todo con el multímetro.
 - [PINOUT de Riego › Flotantes](../Nodos/Riego/PINOUT.md#flotantes-del-tanque-de-solución): probarlos antes de
   instalarlos.
-- [02 · Tensión, corriente y GND común](02-tension-corriente-gnd.md) y [Herramientas](../guias/herramientas.md).
+- [02 · Tensión, corriente y GND común](02-tension-corriente-gnd.md) y [Herramientas mínimas](../guias/herramientas.md).
 - [12 · Diagnosticar](12-diagnosticar.md).
 - [Todas las lecciones](README.md).

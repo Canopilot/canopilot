@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="904" height="764" viewBox="0 0 904 764" role="img" aria-labelledby="t" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#1C2126">
+<title id="t">La fase pasa por un fusible chico al COM del relé y del NA a A1 del contactor; A2 va al neutro. La carga toma la fase por su fusible, entra por 1/L1 y sale por 2/T1; neutro y tierra van directo</title>
+<style>
+.tit{font-size:20px;font-weight:700}
+.blq{font-size:15px;font-weight:600;text-anchor:middle}
+.sub{font-size:12.5px;fill:#5B646D;text-anchor:middle}
+.pin{font-size:13px;font-weight:600;text-anchor:middle}
+.red{font-size:12.5px;font-weight:600;text-anchor:middle}
+.ley{font-size:12.5px;fill:#5B646D}
+.car{font-size:13px;fill:#5B646D}
+.nota{font-size:12.5px;fill:#5B646D}
+.fte{font-size:12px;fill:#5B646D}
+.k{font-weight:600;fill:#1C2126}
+</style>
+<defs>
+<filter id="sombra" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#1C2126" flood-opacity="0.18"/></filter>
+<filter id="sombra-cable" filterUnits="userSpaceOnUse" x="0" y="0" width="904" height="764" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#1C2126" flood-opacity="0.2"/></filter>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#a9afba"/></linearGradient>
+<linearGradient id="chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#DDE2E6"/></linearGradient>
+</defs>
+<!-- fondo propio: se lee igual en el modo oscuro de GitHub -->
+<rect x=".5" y=".5" width="903" height="763" rx="14" fill="#FFFFFF" stroke="#DDE2E6"/>
+<text class="tit" x="24" y="40">El contactor: el relé prende su bobina</text>
+<clipPath id="blq1"><rect x="24" y="110" width="116" height="430" rx="14"/></clipPath>
+<g clip-path="url(#blq1)"><rect x="24" y="110" width="116" height="430" fill="#ECEFF2" fill-opacity=".5"/><rect x="24" y="110" width="116" height="54" fill="#ECEFF2"/></g>
+<path d="M24 164h116" stroke="#83898F" stroke-opacity=".25"/>
+<rect x="24" y="110" width="116" height="430" rx="14" fill="none" stroke="#83898F" stroke-opacity=".45" stroke-width="1.5"/>
+<text class="blq" x="82" y="135">Red 220 V</text>
+<text class="sub" x="82" y="153">(de la térmica)</text>
+<clipPath id="blq2"><rect x="270" y="264" width="190" height="150" rx="14"/></clipPath>
+<g clip-path="url(#blq2)"><rect x="270" y="264" width="190" height="150" fill="#fff1d8" fill-opacity=".5"/><rect x="270" y="264" width="190" height="54" fill="#fff1d8"/></g>
+<path d="M270 318h190" stroke="#c96500" stroke-opacity=".25"/>
+<rect x="270" y="264" width="190" height="150" rx="14" fill="none" stroke="#c96500" stroke-opacity=".45" stroke-width="1.5"/>
+<text class="blq" x="365" y="289">Relé del canal</text>
+<text class="sub" x="365" y="307">(suelto: NA abierto)</text>
+<clipPath id="blq3"><rect x="530" y="110" width="220" height="310" rx="14"/></clipPath>
+<g clip-path="url(#blq3)"><rect x="530" y="110" width="220" height="310" fill="#ECEFF2" fill-opacity=".5"/><rect x="530" y="110" width="220" height="54" fill="#ECEFF2"/></g>
+<path d="M530 164h220" stroke="#83898F" stroke-opacity=".25"/>
+<rect x="530" y="110" width="220" height="310" rx="14" fill="none" stroke="#83898F" stroke-opacity=".45" stroke-width="1.5"/>
+<text class="blq" x="640" y="135">Contactor</text>
+<text class="sub" x="640" y="153">(bobina de 220 V)</text>
+<clipPath id="blq4"><rect x="780" y="110" width="100" height="430" rx="14"/></clipPath>
+<g clip-path="url(#blq4)"><rect x="780" y="110" width="100" height="430" fill="#ECEFF2" fill-opacity=".5"/><rect x="780" y="110" width="100" height="54" fill="#ECEFF2"/></g>
+<path d="M780 164h100" stroke="#83898F" stroke-opacity=".25"/>
+<rect x="780" y="110" width="100" height="430" rx="14" fill="none" stroke="#83898F" stroke-opacity=".45" stroke-width="1.5"/>
+<text class="blq" x="830" y="135">Carga</text>
+<path d="M128 200H542" fill="none" stroke="#8A5A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="291" y="192" width="38" height="16" rx="2" fill="#FFFFFF" stroke="#8A5A00" stroke-width="2"/><path d="M291 200H329" fill="none" stroke="#8A5A00" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><text x="310" y="184" text-anchor="middle" font-size="13" font-weight="600" fill="#1C2126">Fusible de la carga</text>
+<path d="M594 200H610M658 200H686" fill="none" stroke="#8A5A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M610 200L655.5 186" fill="none" stroke="#5B646D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="610" cy="200" r="3.8" fill="#5B646D"/><circle cx="658" cy="200" r="3.6" fill="#FFFFFF" stroke="#5B646D" stroke-width="1.8"/>
+<path d="M738 200H792" fill="none" stroke="#8A5A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 470H792" fill="none" stroke="#1a8bc9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 510H792" fill="none" stroke="#11865a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M172 200V330H282" fill="none" stroke="#8A5A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="195" y="322" width="38" height="16" rx="2" fill="#FFFFFF" stroke="#8A5A00" stroke-width="2"/><path d="M195 330H233" fill="none" stroke="#8A5A00" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><text x="214" y="356" text-anchor="middle" font-size="13" font-weight="600" fill="#1C2126">Fusible chico</text>
+<path d="M334 330H354M380 330H396M380 374H396" fill="none" stroke="#5B646D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M354 330L377.5 371" fill="none" stroke="#5B646D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="354" cy="330" r="3.8" fill="#5B646D"/><circle cx="380" cy="330" r="3.6" fill="#FFFFFF" stroke="#5B646D" stroke-width="1.8"/><circle cx="380" cy="374" r="3.6" fill="#FFFFFF" stroke="#5B646D" stroke-width="1.8"/>
+<path d="M448 330H542" fill="none" stroke="#8A5A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M542 390H500V470" fill="none" stroke="#1a8bc9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M542 330H626" fill="none" stroke="#8A5A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M542 390H626" fill="none" stroke="#1a8bc9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M626 339a7 7 0 0 1 0 14a7 7 0 0 1 0 14a7 7 0 0 1 0 14" fill="none" stroke="#5B646D" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M626 330v9M626 381v9" fill="none" stroke="#5B646D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M640 337v46M645 337v46" fill="none" stroke="#83898F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M643 335V192" stroke="#5B646D" stroke-width="1.5" stroke-dasharray="4 3"/>
+<path d="M608 330V346M608 374V390" fill="none" stroke="#5B646D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="599" y="346" width="18" height="28" rx="2" fill="#FFFFFF" stroke="#5B646D" stroke-width="1.6"/><text x="608" y="364" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5B646D">RC</text>
+<path d="M738 330H664M738 390H664" fill="none" stroke="#5B646D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M664 330V347" fill="none" stroke="#5B646D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M664 373V390" fill="none" stroke="#5B646D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M664 373L679 344" fill="none" stroke="#5B646D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="664" cy="347" r="3.5" fill="#FFFFFF" stroke="#5B646D" stroke-width="1.8"/><circle cx="664" cy="373" r="3.5" fill="#FFFFFF" stroke="#5B646D" stroke-width="1.8"/><circle cx="172" cy="200" r="3" fill="#8A5A00"/><circle cx="500" cy="470" r="3" fill="#1a8bc9"/><circle cx="608" cy="330" r="3" fill="#8A5A00"/><circle cx="608" cy="390" r="3" fill="#1a8bc9"/><circle cx="140" cy="200" r="3" fill="#8A5A00"/>
+<circle cx="140" cy="470" r="3" fill="#1a8bc9"/>
+<circle cx="140" cy="510" r="3" fill="#11865a"/>
+<rect x="76" y="188" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#8A5A00" stroke-width="1.5"/>
+<text class="pin" x="102" y="204.5">Fase</text>
+<rect x="64" y="458" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#1a8bc9" stroke-width="1.5"/>
+<text class="pin" x="96" y="474.5">Neutro</text>
+<rect x="64" y="498" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#11865a" stroke-width="1.5"/>
+<text class="pin" x="96" y="514.5">Tierra</text>
+<circle cx="270" cy="330" r="3" fill="#8A5A00"/>
+<circle cx="460" cy="330" r="3" fill="#8A5A00"/>
+<circle cx="460" cy="374" r="3" fill="#83898F"/>
+<rect x="282" y="318" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#8A5A00" stroke-width="1.5"/>
+<text class="pin" x="308" y="334.5">COM</text>
+<rect x="396" y="318" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#8A5A00" stroke-width="1.5"/>
+<text class="pin" x="422" y="334.5">NA</text>
+<rect x="396" y="362" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
+<text class="pin" x="422" y="378.5">NC</text>
+<circle cx="530" cy="200" r="3" fill="#8A5A00"/>
+<circle cx="530" cy="330" r="3" fill="#8A5A00"/>
+<circle cx="530" cy="390" r="3" fill="#1a8bc9"/>
+<circle cx="750" cy="200" r="3" fill="#8A5A00"/>
+<circle cx="750" cy="330" r="3" fill="#83898F"/>
+<circle cx="750" cy="390" r="3" fill="#83898F"/>
+<rect x="542" y="188" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#8A5A00" stroke-width="1.5"/>
+<text class="pin" x="568" y="204.5">1/L1</text>
+<rect x="542" y="318" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#8A5A00" stroke-width="1.5"/>
+<text class="pin" x="568" y="334.5">A1</text>
+<rect x="542" y="378" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#1a8bc9" stroke-width="1.5"/>
+<text class="pin" x="568" y="394.5">A2</text>
+<rect x="686" y="188" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#8A5A00" stroke-width="1.5"/>
+<text class="pin" x="712" y="204.5">2/T1</text>
+<rect x="686" y="318" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
+<text class="pin" x="712" y="334.5">13</text>
+<rect x="686" y="378" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
+<text class="pin" x="712" y="394.5">14</text>
+<circle cx="780" cy="200" r="3" fill="#8A5A00"/>
+<circle cx="780" cy="470" r="3" fill="#1a8bc9"/>
+<circle cx="780" cy="510" r="3" fill="#11865a"/>
+<rect x="792" y="188" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#8A5A00" stroke-width="1.5"/>
+<text class="pin" x="818" y="204.5">Fase</text>
+<rect x="792" y="458" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#1a8bc9" stroke-width="1.5"/>
+<text class="pin" x="824" y="474.5">Neutro</text>
+<rect x="792" y="498" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#11865a" stroke-width="1.5"/>
+<text class="pin" x="824" y="514.5">Tierra</text>
+<rect x="24" y="562" width="856" height="56" rx="10" fill="#FBE9E7"/><rect x="24" y="562" width="5" height="56" rx="2.5" fill="#B3261E"/><path d="M50 573 L61 593 L39 593 Z" fill="#B3261E" stroke="#B3261E" stroke-width="3" stroke-linejoin="round"/><rect x="49" y="579" width="2.4" height="7" rx="1.2" fill="#FFFFFF"/><circle cx="50.2" cy="589.2" r="1.4" fill="#FFFFFF"/><text x="72" y="585" font-size="13" font-weight="700" fill="#B3261E">220 V: con las térmicas bajas. Si nunca cableaste 220 V, lo hace un electricista matriculado.</text><text x="72" y="604" font-size="13" fill="#B3261E">Dos fusibles aparte: el chico, el que diga la hoja del contactor; el de la carga, con su cable, para la corriente de la carga.</text>
+<g class="leyenda"><rect x="600" y="18" width="280" height="35" rx="9" fill="#F3F5F7"/>
+<path d="M616 36h22" fill="none" stroke="#8A5A00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="646" y="40.5">Fase</text>
+<path d="M708 36h22" fill="none" stroke="#1a8bc9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="738" y="40.5">Neutro</text>
+<path d="M800 36h22" fill="none" stroke="#11865a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="830" y="40.5">Tierra</text>
+</g>
+<path d="M24 640H880" stroke="#DDE2E6"/>
+<text class="nota" x="24" y="666">El NA (o el NC: el que habría llevado la carga) va a A1; A2, al neutro del mismo circuito.</text>
+<text class="nota" x="24" y="691">Bobina de alterna: sin diodo. En A1-A2, el supresor RC o el varistor del fabricante para esa bobina.</text>
+<text class="nota" x="24" y="716">13-14 es un contacto auxiliar: la carga va en 1/L1 y 2/T1. Neutro y tierra van directo a la carga.</text>
+<text class="fte" x="24" y="742"><tspan font-weight="600">Fuentes:</tspan> Lección 16 · Cargas grandes: el contactor › Teoría mínima.</text>
+
+</svg>

@@ -19,7 +19,7 @@ guardar('clima-esquema', 'Nodos/Clima/diagramas/esquema', () => {
   const H = 742 + pieAlto(notas);
 
   const E = bloque({
-    x: 160, y: 190, w: 150, h: YR + 42 - 190, tono: 'esp', titulo: 'ESP32 WROOM-32', sub: '(devkit)',
+    x: 160, y: 190, w: 150, h: YR + 42 - 190, tono: 'esp', titulo: 'ESP32-WROOM-32', sub: '(devkit)',
     izq: [['3V3', RED.v3, YSDA], ['VIN', RED.v5, YSCL], ['GND', RED.gnd, YSCL + 32]],
     der: [['GPIO21', RED.sda, YSDA], ['GPIO22', RED.scl, YSCL], ['GPIO4', RED.aux, fila(314, 0)],
       ['GPIO16', RED.aux, fila(314, 1)], ['GPIO17', RED.aux, fila(314, 2)], ['GPIO35', RED.aux, YR]],
@@ -84,7 +84,7 @@ guardar('clima-esquema', 'Nodos/Clima/diagramas/esquema', () => {
   s += E.frente + S.map((b) => b.frente).join('') + B.frente + D.map((b) => b.frente).join('') + al.frente + ab.frente + uniones;
   s += leyenda([[RED.v5, '+5 V'], [RED.v3, '3V3'], [RED.gnd, 'GND'], [RED.sda, 'SDA'], [RED.scl, 'SCL'], [RED.aux, t('Señal', 'Signal')]],
     { ancho: W, cols: 3, colW: 80, ultima: 66 });
-  s += pie({ ancho: W, alto: H, notas, fuentes: t('PINOUT de Clima y clima.yaml.', 'Climate sensor PINOUT and clima.yaml.') });
+  s += pie({ ancho: W, alto: H, notas, fuentes: t('PINOUT de Clima; clima.yaml.', 'Climate sensor PINOUT; clima.yaml.') });
   return lienzo({
     ancho: W, alto: H, titulo: t('Clima: sensores, riel de 5 V y cooler', 'Climate sensor: sensors, 5 V rail and fan'),
     alt: t('Esquema del Clima: SHT31, SHT30 y BH1750 por I²C a 3V3 en GPIO21 y 22, tres DHT por el BSS138 en GPIO4, 16 y 17, divisor del riel en GPIO35 y cooler a 5 V',

@@ -62,7 +62,7 @@ grabar hacen falta dos cosas:
 
 ## Práctica: grabar un nodo y leer su IP
 
-**Necesitás:** un nodo sin cables de carga, un cable USB de datos ([Herramientas](../guias/herramientas.md)), la PC con
+**Necesitás:** un nodo sin cables de carga, un cable USB de datos ([Herramientas mínimas](../guias/herramientas.md)), la PC con
 ESPHome instalado y `recipes/secrets.yaml` completo (arriba).
 
 **Hacés:**
@@ -100,6 +100,6 @@ ESPHome instalado y `recipes/secrets.yaml` completo (arriba).
 - [PUESTA-EN-MARCHA §0 y §2](../docs/PUESTA-EN-MARCHA.md#2-grabar-los-otros-nodos): secretos, puertos y grabado de cada nodo.
 - [HARDWARE §1](../docs/HARDWARE.md#1-decisiones-de-hardware): las placas y el modo descarga.
 - La sección «Grabar» del README de cada nodo, por ejemplo [Clima](../Nodos/Clima/README.md#grabar).
-- [11 · Sensores](11-sensores.md).
+- [11 · Sensores: qué miden de verdad](11-sensores.md).
 - [12 · Diagnosticar](12-diagnosticar.md).
 - [Todas las lecciones](README.md).

@@ -68,7 +68,7 @@ guardar('08-bus-i2c', 'aprender/img/08-bus-i2c', () => {
   s += leyenda([[RED.sda, 'SDA'], [RED.scl, 'SCL'], [RED.v3, '3V3'], [RED.gnd, 'GND']], { ancho: W, colW: 84, ultima: 44 });
   s += pie({
     ancho: W, alto: H, notas,
-    fuentes: t('PINOUT de Clima, «I²C · todos los sensores a 3V3».', 'Climate sensor PINOUT, “I²C · all sensors at 3V3”.'),
+    fuentes: t('PINOUT de Clima › I²C · todos los sensores a 3V3.', 'Climate sensor PINOUT › I²C · all sensors at 3V3.'),
   });
   return lienzo({ ancho: W, alto: H, titulo: t('Bus I²C con sus pull-ups (Clima)', 'I²C bus with its pull-ups (Climate sensor)') }, s);
 });

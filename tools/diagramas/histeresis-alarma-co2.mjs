@@ -38,8 +38,8 @@ guardar('histeresis-alarma-co2', 'guias/img/histeresis-alarma-co2', () => {
     p: [[0, 1800], [44, 1900], [84, 2000], [112, 2085], [140, 2010], [176, 1900], [212, 1835], [260, 1815]],
     salida: t('Gas de CO₂', 'CO₂ gas'), activo: t('Bloqueado', 'Blocked'), inactivo: t('Libre', 'Allowed'),
   });
-  s += pie({ ancho: W, alto: H, fuentes: t('Clima · README (CO₂ y buzzer); guía · Avisos (guardia del CO₂).',
-    'Climate sensor · README (CO₂ and buzzer); guide · Warnings (CO₂ guard).') });
+  s += pie({ ancho: W, alto: H, fuentes: t('README de Clima › Cómo se comporta; Avisos §2.',
+    'Climate sensor README › How it behaves; Alerts §2.') });
   return lienzo({
     ancho: W, alto: H, titulo: t('Alarma de CO₂: prende y apaga en valores distintos', 'CO₂ alarm: on and off at different values'),
     alt: t('El buzzer del Clima suena con 5000 ppm o más y calla bajo 4000; el master corta el gas al pasar 2000 ppm y lo suelta bajo 1900',

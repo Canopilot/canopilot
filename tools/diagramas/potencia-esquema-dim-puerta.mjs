@@ -16,7 +16,7 @@ guardar('potencia-esquema-dim-puerta', 'Nodos/Potencia/diagramas/esquema-dim-pue
   const H = 446 + pieAlto(notas);
 
   const E = bloque({
-    x: 160, y: TOP, w: 150, h: YP + 42 - TOP, tono: 'esp', titulo: 'ESP32 WROOM-32', sub: '(devkit)',
+    x: 160, y: TOP, w: 150, h: YP + 42 - TOP, tono: 'esp', titulo: 'ESP32-WROOM-32', sub: '(devkit)',
     izq: [['3V3', RED.v3, 164], ['VIN', RED.v5, 196], ['GND', RED.gnd, 228]],
     der: [['GPIO32', RED.sig, YD], ['GPIO35', RED.sig, YP]],
   });
@@ -53,10 +53,10 @@ guardar('potencia-esquema-dim-puerta', 'Nodos/Potencia/diagramas/esquema-dim-pue
     { ancho: W, cols: 5, colW: 86, ultima: 60 });
   s += pie({
     ancho: W, alto: H, notas,
-    fuentes: t('PINOUT de Potencia, «Dim por PWM» y «Puerta».', 'Potencia PINOUT, "Dimming by PWM" and "Door".'),
+    fuentes: t('PINOUT de Potencia › Dim por PWM y Puerta.', 'Power node PINOUT › Dimming by PWM and Door.'),
   });
   return lienzo({
-    ancho: W, alto: H, titulo: t('Potencia: dim y puerta', 'Potencia: dimming and door'),
+    ancho: W, alto: H, titulo: t('Potencia: dim y puerta', 'Power node: dimming and door'),
     alt: t('Esquema del dim y la puerta: GPIO32 a un 2N2222 que lleva DIM a masa; GPIO35 con 1 kΩ a 3V3 y el switch de microondas a GND',
       'Dimming and door schematic: GPIO32 drives a 2N2222 that pulls DIM to ground; GPIO35 with 1 kΩ to 3V3 and the microwave switch to GND'),
   }, s);

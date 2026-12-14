@@ -10,7 +10,7 @@ comprar, qué no vas a tener.
 - **No es un dispositivo de seguridad.** Un ESP32 se cuelga, un relé se pega, un sensor se traba
   ([README](../README.md#seguridad)).
 - **No reemplaza la alarma de CO₂ independiente ni la térmica.** La alarma es recomendada: es lo único que corta la
-  válvula si falla el software o se pega el relé ([La alarma de CO₂](alarma-co2.md)). El corte por sobrecorriente lo
+  válvula si falla el software o se pega el relé ([La alarma de CO₂ independiente](alarma-co2.md)). El corte por sobrecorriente lo
   hace la térmica, nunca un ESP32 ([SISTEMA §8](../docs/SISTEMA.md), [SECURITY](../SECURITY.md)).
 - **No cierra una válvula de CO₂ trabada abierta.** Avisa que cierres la llave de la garrafa
   ([SISTEMA §5.4](../docs/SISTEMA.md)).
@@ -27,7 +27,7 @@ comprar, qué no vas a tener.
   ([SISTEMA §5.4](../docs/SISTEMA.md)).
 - **No lee el control remoto del aire, tampoco con el nodo Aire:** el nodo sólo transmite IR, no tiene receptor. Si
   tocás el aire con el control, el master no se entera y el equipo queda con lo que le mandaste
-  ([Aire](../Nodos/Aire/README.md), [SISTEMA](../docs/SISTEMA.md)).
+  ([Nodo Aire](../Nodos/Aire/README.md), [SISTEMA](../docs/SISTEMA.md)).
 
 ## Riego
 
@@ -47,7 +47,7 @@ comprar, qué no vas a tener.
 - **Los nodos Canopilot no repiten las luces ni el CO₂:** qué hace cada uno y qué pasa si vuelve la tensión sin red,
   en [¿Qué pasa si se corta la luz o la WiFi?](cortes-de-luz-y-wifi.md#1-qué-hace-cada-cosa). El RTC es un upgrade
   ([SISTEMA §5.8](../docs/SISTEMA.md#58-cuando-falta-el-master)).
-- **Un OTA o un reinicio de la Potencia apagan las lámparas a propósito,** en la WROOM y en la Waveshare: nunca
+- **Un OTA o un reinicio de la Potencia apagan las lámparas a propósito,** en el devkit ESP32-WROOM-32 y en la Waveshare: nunca
   restauran un ON, y vuelven escalonadas cuando el master las pide. La WROOM, además, no tiene arranque en caliente y
   suelta los 12 relés unos segundos ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)).
 
@@ -59,7 +59,7 @@ comprar, qué no vas a tener.
   toman la hora del master; si su IP cambia, la buscan en `pool.ntp.org`
   ([PUESTA-EN-MARCHA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)).
 - **No se abre a internet:** la web va por HTTP. Una instalación nueva arranca con usuario `admin` y contraseña
-  `canopilot` (cambiala). Desde afuera se entra por Tailscale, una VPN ([Entrar desde afuera](entrar-desde-afuera.md),
+  `canopilot` (cambiala). Desde afuera se entra por Tailscale, una VPN ([Entrar desde afuera de casa](entrar-desde-afuera.md),
   [README](../README.md#seguridad), [SECURITY](../SECURITY.md)).
 - **El master ESP32 no tiene MQTT,** así que tampoco Zigbee: eso es sólo con el master de PC
   ([SISTEMA §4.3](../docs/SISTEMA.md)).
@@ -72,11 +72,11 @@ comprar, qué no vas a tener.
 - **Clima:**
   - no detecta sensores en caliente: hay que reiniciar;
   - no lee RS485, multiplexores I²C ni sensores analógicos, y su UART es sólo para el sensor de CO₂ (MH-Z19 o S8);
-  - no avisa si el cooler se para ([Clima](../Nodos/Clima/README.md)).
+  - no avisa si el cooler se para ([Nodo Clima](../Nodos/Clima/README.md)).
 - **BH1750:** da lux, no PPFD ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#i²c--todos-los-sensores-a-3v3)).
 - **Cámara:** una foto JPEG por pedido. Sin video ni timelapse, y no le habla al master por su cuenta: es el master de PC
   el que le pide cada foto, a pedido o programada (el master ESP32 no tiene esa función)
-  ([Cámara](../Nodos/Camara/README.md)).
+  ([Nodo Cámara](../Nodos/Camara/README.md)).
 - **El sensor de CO₂ del Clima no es la alarma de personas:** el sensor que dosifica es el mismo con el que suena el buzzer
   ([Clima](armar-el-clima.md)).
 - **La Potencia no entra en un C3 SuperMini** ([PINOUT de Potencia › Otras placas](../Nodos/Potencia/PINOUT.md#otras-placas)).

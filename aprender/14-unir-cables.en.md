@@ -20,9 +20,11 @@ Before that, [05 · Soldering](05-soldar.en.md). It is short: just what you need
 
 **Screw-terminal shield.** A board where the devkit plugs in, with one screw terminal per pin. Nothing is soldered. It must be made for your devkit, because the pins and the spacing between the rows change. The CZH-Labs one, for example, only guarantees Espressif's DevKitC ([datasheet D-1356](https://www.czh-labs.com/tmp/madeimg/datasheet/d-1356.pdf)). In a screw terminal, stranded wire goes in twisted and not tinned: solder gives under the clamping pressure, and the joint loosens ([RepRap](https://reprap.org/wiki/Wire_termination_for_screw_terminals)).
 
-**Lever connector** (Wago). You lift the lever, push the stripped wire all the way in, and lower the lever. WAGO 221 connectors need 11 mm of stripped wire ([WAGO 221-415](https://www.wago.com/global/installation-terminal-blocks-and-connectors/splicing-connector-with-levers/p/221-415)). They take the 0.5 and 1 mm² power wires. A Dupont wire is thinner than their minimum.
+**Lever connector** (Wago). You lift the lever, push the stripped wire all the way in, and lower the lever. Wago 221 connectors need 11 mm of stripped wire ([WAGO 221-415](https://www.wago.com/global/installation-terminal-blocks-and-connectors/splicing-connector-with-levers/p/221-415)). They take the 0.5 and 1 mm² power wires. A Dupont wire is thinner than their minimum.
 
 ![The breadboard on the inside, with each group of 5 holes joined and the long rails; the perfboard with separate pads, the devkit that plugs into two soldered female strips and the power screw terminal; and the Wago 221: strip 11 mm, lever up, wire all the way in, lever down, one for +5 V and one for GND](img/14-protoboard-wago.en.svg)
+
+**Faston.** A flat terminal that pushes onto a switch's tab, with no soldering. The female faston is crimped onto the end of the wire with a crimping tool, and it has to be the width of the tab: measure it before buying. It is the door's on the Power node: if it comes off, the door reads open, on purpose, so the fault shows ([06](06-gpio-pull-ups.en.md)).
 
 ## What goes in each one
 
@@ -36,15 +38,15 @@ AWG converted to mm², with the [AWG table](https://en.wikipedia.org/wiki/Americ
 | Screw-terminal shield | the final version, not soldered | whatever its terminal block says: each shield comes with its own | your shield's datasheet |
 | WAGO 221 | joining the power supply wires | 0.2 to 4 mm² (0.14 to 4 if fine-stranded) | [WAGO](https://www.wago.com/global/installation-terminal-blocks-and-connectors/splicing-connector-with-levers/p/221-415) |
 
-## Practice: test the joints with the tester
+## Practice: test the joints with the multimeter
 
-**You need:** the multimeter on continuity, a breadboard, two male-to-male Dupont wires, two WAGO 221 connectors with three or more entries, six short pieces of 0.5 mm² copper cable, and a wire stripper. Nothing plugged in.
+**You need:** the multimeter on continuity, a breadboard, two male-to-male Dupont wires, two Wago 221 connectors with three or more entries, six short pieces of 0.5 mm² copper cable, and a wire stripper. Nothing plugged in.
 
 **You do:**
 
-1. **Breadboard.** Put one end of a Dupont wire in one hole and the other end in another hole of the same group of five. Touch the free ends with the tester. Then move one Dupont wire to the next group and repeat.
+1. **Breadboard.** Put one end of a Dupont wire in one hole and the other end in another hole of the same group of five. Touch the free ends with the multimeter. Then move one Dupont wire to the next group and repeat.
 2. **Wago.** Strip 11 mm from the ends. In one Wago, join three wires: one is the input and two are outputs, like the +5 V that goes to two nodes. In the other Wago, do the same with the other three, like the GND.
-3. Tester between the input and each output of the same Wago. Then between one wire of one Wago and one of the other.
+3. Multimeter between the input and each output of the same Wago. Then between one wire of one Wago and one of the other.
 4. Pull each wire gently.
 
 **You should see:**
@@ -88,6 +90,6 @@ Each stage of an assembly guide ends with a test you measure, and **if it does n
 ## Where to go next
 
 - [Mounting in a humid room](../guias/montaje-sala-humeda.en.md): boxes, cable glands and strain relief.
-- [Tools](../guias/herramientas.en.md).
+- [Minimal tools](../guias/herramientas.en.md).
 - The assembly guide for each node, from [Guides](../guias/README.en.md).
 - [All lessons](README.en.md).

@@ -11,6 +11,7 @@ Before that, [01 · Reading a schematic](01-leer-un-esquema.en.md). Everything i
 - The devkit steps those 5 V down to 3.3 V with an AMS1117 regulator, which needs **~4.3 V** at its input. A Climate sensor publishes `Riel 5V` so you can see how much reaches it ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#measuring-the-5-v-rail)).
 - A Climate sensor draws ~0.25 A on average and ~0.6 A at WiFi peaks (typical, not measured). The Power node's relay coils add up to ~1 A ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#power-draw), [Power node PINOUT](../Nodos/Potencia/PINOUT.en.md)).
 - On one node, everything shares the same ground, and with the central supply, all the nodes' grounds are tied together through the supply cables.
+- The **Waveshare** boards (Power node and Irrigation) are powered with 7 to 36 V on a terminal block, without the 5 V of the central supply ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md#waveshare-boards), [Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md#waveshare-boards)). VIN, the regulator and this lesson's practice are for the nodes with a devkit.
 
 ## Minimum theory
 
@@ -56,9 +57,9 @@ Before that, [01 · Reading a schematic](01-leer-un-esquema.en.md). Everything i
 
 - **Measuring «at one point».** Voltage is always between two points: the black probe goes to GND.
 - **Measuring at the supply and thinking that reaches the node.** Measure at the node, with WiFi running ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#power-draw)).
-- **A long or thin cable for the 5 V.** The drop shows up at peaks, not at rest. Up to 10 m, at least 0.5 mm² of copper per pole ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)); further, 12 V and a buck.
+- **A long or thin cable for the 5 V.** The drop shows up at peaks, not at rest. Up to 10 m, at least 0.5 mm² of copper per pole, and 1 mm² for Irrigation because of the coils ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)); further, 12 V and a buck.
 - **Connecting the buck without setting it.** It can come putting out the full 12 V: measure its output before connecting the node.
-- **Forgetting the 1000 µF capacitor, or fitting it backwards.** It is electrolytic and has polarity ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#power-supply)).
+- **Forgetting the 1000 µF capacitor, or fitting it backwards.** It is electrolytic, rated 10 V or more, and has polarity ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#power-supply)).
 
 ## Keep reading
 

@@ -14,11 +14,14 @@ Antes, [01 · Leer un esquema](01-leer-un-esquema.md). Todo lo de esta lección 
   Potencia suman ~1 A ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#consumo),
   [PINOUT de Potencia](../Nodos/Potencia/PINOUT.md)).
 - En un nodo, todo comparte la misma masa, y con la fuente central las de todos los nodos quedan unidas por los cables de la fuente.
+- Las **Waveshare** (Potencia y Riego) se alimentan de 7 a 36 V por bornera, sin los 5 V de la fuente central
+  ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md#placas-waveshare), [PINOUT de Riego](../Nodos/Riego/PINOUT.md#placas-waveshare)).
+  VIN, el regulador y la práctica de esta lección son para los nodos con devkit.
 
 ## Teoría mínima
 
 **Tensión** (voltios, V): es una diferencia entre dos puntos. «5 V» quiere decir 5 V medidos contra GND. Por eso el
-multímetro siempre mide entre dos puntas.
+tester siempre mide entre dos puntas.
 
 **Corriente** (amperes, A): lo que circula por el cable. La pide la carga; la fuente la da hasta su límite.
 
@@ -51,7 +54,7 @@ Cuando las masas no se pueden unir, la señal cruza con luz, por un optoacoplado
 
 ## Práctica: cuánto le llega a tu nodo
 
-**Necesitás:** un nodo armado y andando (mejor un Clima, que tiene el divisor del riel) y un multímetro en tensión
+**Necesitás:** un nodo armado y andando (mejor un Clima, que tiene el divisor del riel) y un tester en tensión
 continua ([04 · Multímetro](04-multimetro.md)).
 
 **Hacés:**
@@ -70,18 +73,18 @@ continua ([04 · Multímetro](04-multimetro.md)).
   aunque el cable sea largo.
 - **Paso 3:** GPIO35 marca casi exactamente la mitad de VIN (por ejemplo, 2,55 V con 5,10 V).
   `Riel 5V` da algo parecido a VIN, no igual: el ADC del ESP32 (la parte que mide tensiones en un pin) sirve para ver la tendencia, y la medida que vale
-  es la del multímetro.
+  es la del tester.
 
 ## Errores típicos
 
 - **Medir «en un punto».** La tensión siempre es entre dos: la punta negra va a GND.
 - **Medir en la fuente y creer que eso llega al nodo.** Se mide en el nodo, con WiFi andando
   ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#consumo)).
-- **Un cable largo o fino para los 5 V.** La caída se nota en los picos, no en reposo. Hasta 10 m, 0,5 mm² de cobre por polo ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación))
-  como mínimo; más lejos, 12 V y buck.
+- **Un cable largo o fino para los 5 V.** La caída se nota en los picos, no en reposo. Hasta 10 m, 0,5 mm² de cobre por polo
+  como mínimo, y 1 mm² al Riego por las bobinas ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)); más lejos, 12 V y buck.
 - **Conectar el buck sin ajustarlo.** Puede venir dando los 12 V de entrada: se mide la salida antes de conectar el
   nodo.
-- **Olvidarse el capacitor de 1000 µF, o ponerlo al revés.** Es electrolítico y tiene polaridad
+- **Olvidarse el capacitor de 1000 µF, o ponerlo al revés.** Es electrolítico, de 10 V o más, y tiene polaridad
   ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#alimentación)).
 
 ## Seguí en

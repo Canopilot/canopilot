@@ -8,7 +8,7 @@ Un sensor bien elegido pero mal ubicado mide mal. Lo que no está en el repo va 
 
 ## Clima
 
-- **A la altura de las plantas** ([Clima](../Nodos/Clima/README.md)).
+- **A la altura de las plantas** ([Nodo Clima](../Nodos/Clima/README.md)).
 - **Lejos de lo que calienta.** Una fuente de calor cerca del sensor sube la temperatura que lee y baja la humedad.
   Sensirion pide desacoplarlo de toda fuente de calor y protegerlo del aire caliente y de la radiación
   ([Sensirion, SHTxx and STSxx Design Guide, rev. 1.1 de 2019](https://asset.conrad.com/media10/add/160267/c1/-/en/003533330IN01/informacije-3533330-sensirion-senzor-temperature-1-st-sht40-ad1b-r2.pdf)).
@@ -30,7 +30,7 @@ Un sensor bien elegido pero mal ubicado mide mal. Lo que no está en el repo va 
 - Si lo usás para la regla de fuga de luz, anotá lo que marca con las luces apagadas y con el dim al 10 %. El umbral
   de la regla «Fuga de luz» (**Control → Reglas**; de fábrica, 1000 lx) tiene que quedar por encima del segundo valor
   y bien por debajo de lo que marca con las lámparas al 100 %
-  (PUESTA-EN-MARCHA [§1.7b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas) y [§3](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos)).
+  (PUESTA-EN-MARCHA [§1.7b](../docs/PUESTA-EN-MARCHA.md#paso-1-7b) y [§3](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos)).
 
 ## CO₂: el sensor que dosifica
 
@@ -38,10 +38,10 @@ Un sensor bien elegido pero mal ubicado mide mal. Lo que no está en el repo va 
   extractor. Es un criterio de esta guía: el repo no fija una altura.
 - **Ojo cerca de la salida del gas:** un pulso da picos reales, y el guardián del master sólo cuenta los saltos con la
   válvula quieta por eso ([SISTEMA §5.4](../docs/SISTEMA.md)).
-- **Calibración:** a aire libre, con el botón Calibrar CO2
-  ([Clima](armar-el-clima.md)).
+- **Calibración:** a aire libre, con el botón **Calibrar CO2**
+  ([Armar el Clima, etapa 8](armar-el-clima.md#etapa-8--co₂-y-buzzer-si-van)).
 - **El buzzer de evacuación** se prueba con los ventiladores andando: soplá sobre el sensor hasta que la lectura llegue
-  a 5000 ppm ([Armar el Clima, etapa 8](armar-el-clima.md)) y tiene que oírse
+  a 5000 ppm ([Armar el Clima, etapa 8](armar-el-clima.md#etapa-8--co₂-y-buzzer-si-van)) y tiene que oírse
   ([HARDWARE §4](../docs/HARDWARE.md#4-buzzer-y-alarma-independiente)).
 
 ## CO₂: el sensor de la alarma independiente
@@ -49,7 +49,7 @@ Un sensor bien elegido pero mal ubicado mide mal. Lo que no está en el repo va 
 Si tenés la alarma (es recomendada, no obligatoria):
 
 - **Abajo,** porque el CO₂ es más pesado que el aire: los fabricantes lo piden a unos 30 a 45 cm del piso
-  ([La alarma de CO₂](alarma-co2.md)).
+  ([La alarma de CO₂ independiente](alarma-co2.md)).
 - **Es otro sensor,** no el que dosifica.
 
 ## Puerta
@@ -76,4 +76,5 @@ Si tenés la alarma (es recomendada, no obligatoria):
 
 - [Montaje en una sala húmeda](montaje-sala-humeda.md).
 - [PINOUT de Clima](../Nodos/Clima/PINOUT.md).
+- [11 · Sensores: qué miden de verdad](../aprender/11-sensores.md).
 - [Todas las guías](README.md).

@@ -36,9 +36,9 @@ The rest of the Climate sensor's materials is in its [PINOUT](../Nodos/Clima/PIN
 | — | Hose and clamps from the regulator to the valve, and from the valve to the room | [Gas, irrigation and door](que-comprar.en.md#gas-irrigation-and-door) |
 | 1 | Central 5 V, 5 A power supply, adjustable to 5.1-5.2 V | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | 12 or 24 V, 1 A or more power supply for the Power node (it accepts 7 to 36 V): separate, on its terminal block | [Power supplies](que-comprar.en.md#power-supplies) |
-| 1 | Network cable from the Power node to the router: the Waveshare goes by cable, not by WiFi | [Boards](que-comprar.en.md#boards) |
+| 1 | Network cable from the Power node to the router: without it, the Waveshare goes by WiFi | [Boards](que-comprar.en.md#boards) |
 | — | Wago 221 type lever connectors to join the power supply wires | [Power supplies](que-comprar.en.md#power-supplies) |
-| 1 | IP65 box with cable glands for the Power node, with its RCD, breaker and fuses | [Boxes](que-comprar.en.md#boxes), [What to ask the electrician](que-pedirle-al-electricista.en.md) |
+| 1 | IP65 box with cable glands for the Power node, with its RCD, breaker and fuses | [Boxes](que-comprar.en.md#boxes), [What to ask the electrician for](que-pedirle-al-electricista.en.md) |
 
 **Optional:** the independent CO₂ alarm, recommended, with a fail-safe contact in series with the valve
 ([Gas, irrigation and door](que-comprar.en.md#gas-irrigation-and-door)); and a BH1750 light sensor in the Climate
@@ -57,10 +57,10 @@ The [site simulator](../web/index.html) has a CO₂ climate set up, with target 
 
 ## 4. Build it
 
-- The Climate sensor: [Building the Climate sensor](armar-el-clima.en.md).
+- The Climate sensor: [Assembling the Climate sensor](armar-el-clima.en.md).
 - The alarm, if you have one: [The independent CO₂ alarm](alarma-co2.en.md).
-- The valve on the Power node: [Building the control panel](armar-el-tablero.en.md).
-- The cylinder, the regulator and the hourly cap: [15 · Cylinder, regulator and flow](../aprender/15-garrafa-regulador-caudal.en.md).
+- The valve on the Power node: [Assembling the control panel](armar-el-tablero.en.md).
+- The cylinder, the regulator and the hourly cap: [15 · Gas cylinder, regulator and flow rate](../aprender/15-garrafa-regulador-caudal.en.md).
 - The gas, in this order: cylinder › regulator › valve › hose to the room. How the NPT-thread valve joins the hose:
   [15 › Core theory](../aprender/15-garrafa-regulador-caudal.en.md#core-theory).
 - Flash the Climate sensor ([Installing §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)) and the Power node from its card on the website.
@@ -68,11 +68,11 @@ The [site simulator](../web/index.html) has a CO₂ climate set up, with target 
 ## 5. Set it up on the master
 
 1. **The sensor first.** In More → Devices, the Climate sensor shows up as **New**, with its CO₂ as one more signal,
-   for example `clima1/scd4x_62/co2`. Tap **Register the 3 ticked ones** (temperature, humidity and CO₂). Without a
+   for example `clima1/scd4x_62/co2`. Tap **Register the 3 ticked ones** (with one SHT and one SCD: temperature, humidity and CO₂; with more sensors, the number is different). Without a
    CO₂ sensor in the room, the master will not let you assign the valve.
-2. On the Power node's card, tap **Configure outputs**: on the valve's output choose «CO₂ valve» in
-   **Function**, tap **Review and save**; below it appears «I confirm the CO₂ valve is connected to …»: tick it, because without that tick **Save outputs** stays disabled. Then tap **Save outputs** (if the Power node was **New**, that adds it). If
-   you wired it on another free output, choose it there: the node moves the valve to that CH.
+2. On the Power node's card, **Configure outputs** (if it was **New**, it is onboarded with [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#alta-potencia-riego)): on the output where you wired the valve choose «CO₂ valve» in
+   **Function**. In **Review and save** appears «I confirm the CO₂ valve is connected to …»: tick it, because without that tick **Save outputs** stays disabled. The valve
+   goes on the port you choose in «Puerto de la válvula CO2»: the master asks the node for it.
 3. In Control → Climate, **Add climate**: **Watches** CO₂, the **Target** (CO₂ uses only the day one), the **Total
    band**, the **Measurement source** (the sensor's point) and one output with **Function** «CO₂ valve». In
    **Advanced**: Minimum pulse s, Maximum pulse s and Mixing wait s
@@ -93,7 +93,7 @@ valve and watch a cycle: pulse, mixing wait and the reading going up.
 ## 7. If it does not work
 
 - **The valve's ON shows disabled.** It says why: no CO₂ sensor, no reading or at the cap. Check in Status that the CO₂
-  has a reading ([Building the Climate sensor](armar-el-clima.en.md)).
+  has a reading ([Assembling the Climate sensor](armar-el-clima.en.md)).
 - **It does not inject and Status says «extractor prendido, sin CO₂» (exhaust fan on, no CO₂).** With an exhaust fan assigned, the CO₂ does not inject while
   it runs, and the fan has to show as off and up to date on the master. With no exhaust fan assigned, none is needed.
 - **It warns that the CO₂ does not rise with the pulses.** Empty cylinder, closed valve, undersized regulator or a leaky
@@ -101,5 +101,5 @@ valve and watch a cycle: pulse, mixing wait and the reading going up.
 
 ## Keep reading
 
-- [See the room with a camera](recorrido-camara.en.md).
+- [How do I see the room with a camera?](recorrido-camara.en.md).
 - [All the walkthroughs](README.en.md#what-do-you-want-to-achieve).

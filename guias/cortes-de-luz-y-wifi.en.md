@@ -56,5 +56,5 @@ With a Climate sensor running and the master on for at least 10 minutes:
 
 ## Keep reading
 
-- [Building the master](armar-el-master.en.md).
+- [Assembling the master](armar-el-master.en.md).
 - [All the walkthroughs](README.en.md#what-do-you-want-to-achieve).

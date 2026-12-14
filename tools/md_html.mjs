@@ -22,13 +22,16 @@ const FENCE = /^\s*(```|~~~)/;
 const ITEM = /^( *)([-*+]|\d{1,9}[.)])( +|$)/;
 const SEPARADOR = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
 
-/** Las anclas de los títulos de un .md, en orden, con -1, -2... para las repetidas (como GitHub). */
+/** Las anclas de los títulos de un .md, en orden, con -1, -2... para las repetidas (como GitHub); y los <a id> o <a name>
+ *  a mano, fuera de bloques y de código en línea, que GitHub también resuelve (los de la lista de PUESTA-EN-MARCHA). */
 export function anclas(md) {
   const vistas = new Map(), salida = [];
   let codigo = false;
   for (const linea of md.replace(/\r\n/g, '\n').split('\n')) {
     if (FENCE.test(linea)) { codigo = !codigo; continue; }
-    const m = !codigo && linea.match(TITULO);
+    if (codigo) continue;
+    for (const [, id] of linea.replace(/`[^`]*`/g, '').matchAll(/<a\s[^>]*?\b(?:id|name)\s*=\s*["']([^"']+)["']/gi)) salida.push(id);
+    const m = linea.match(TITULO);
     if (!m) continue;
     const s = ancla(m[2]), n = vistas.get(s) || 0;
     vistas.set(s, n + 1);

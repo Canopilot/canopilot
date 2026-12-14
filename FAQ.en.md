@@ -3,7 +3,7 @@
 # Frequently asked questions
 
 **Do I need to know how to program?**
-No. The nodes are flashed from the browser, with the firmware already made, and everything else is configured from the master's web app, without recompiling ([README](README.en.md), [10 · Flashing](aprender/10-grabar-y-logs.en.md)).
+No. The nodes are flashed from the browser, with the firmware already made, and everything else is configured from the master's web app, without recompiling ([README](README.en.md), [10 · Flashing and reading logs](aprender/10-grabar-y-logs.en.md)).
 
 **And electronics?**
 Not from the start either. [Learn](aprender/README.en.md) starts from zero, in short lessons, and tells you which ones you need for each node.
@@ -28,6 +28,9 @@ Each Canopilot node repeats what it was doing over the last 48 hours, except the
 **Does it tell me when something fails?**
 Yes, via Telegram: a device with no signal, a sensor with no reading, and whatever you build with rules ([SISTEMA §5.10](docs/SISTEMA.en.md#510-alerts)). If the master itself goes down, it cannot report that itself; with the master on a PC, an outside check alerts you, if you set it up ([master README](recipes/master/README.en.md#no-esp32-the-master-on-a-windows-pc)).
 
+**And if something does not work?**
+Each master alert says what it means and what to check in [Alerts](guias/avisos.en.md). If there is no alert, [12 · Troubleshooting](aprender/12-diagnosticar.en.md) isolates the fault with a multimeter and a log.
+
 **Can I use the sensors I already have?**
 Climate sensor recognizes the sensors in its catalog. One that is not there requires adding it once to the common firmware; a commercial name does not prove that a clone is compatible ([Climate sensor › What it measures](Nodos/Clima/README.en.md#what-it-measures)). ESPHome, Shelly or Tasmota devices you already have on the network are added as they are ([README › What it does](README.en.md#what-it-does)).
 
@@ -35,7 +38,7 @@ Climate sensor recognizes the sensors in its catalog. One that is not there requ
 Almost everything that goes in a node's box is soldered: resistors, capacitors, jumpers and transistors. The soldering lesson starts from zero ([05 · Soldering](aprender/05-soldar.en.md)).
 
 **Do I have to handle 220 V?**
-Only if you build the Power node or the Irrigation node with 220 V loads. If you have never wired 220 V, a licensed electrician does that part ([Building the control panel](guias/armar-el-tablero.en.md), [00 · Safety](aprender/00-seguridad.en.md)).
+Only if you build the Power node or the Irrigation node with 220 V loads. If you have never wired 220 V, a licensed electrician does that part ([Assembling the control panel](guias/armar-el-tablero.en.md), [00 · Safety](aprender/00-seguridad.en.md)).
 
 **Is it safe with CO₂?**
 Canopilot is not a safety device. With CO₂ injection and people entering the room, an independent CO₂ alarm is recommended: it is the only thing that cuts the valve if the software fails or the relay sticks ([README › Safety](README.en.md#safety), [The independent CO₂ alarm](guias/alarma-co2.en.md)).

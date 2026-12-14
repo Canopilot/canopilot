@@ -53,7 +53,7 @@ Hace:
 
 ### 4.2 Nodos nuestros — ESPHome + recetas
 
-Un nodo es un ESP32 con ESPHome y una **receta** nuestra (un YAML listo para flashear). Hay cuatro:
+Un nodo es un ESP32 con ESPHome y una **receta** nuestra (un YAML listo para grabar). Hay cuatro:
 Clima (clima, luz y CO₂), Potencia, Riego y Cámara. Qué hace cada uno: [Nodos/](../Nodos/README.md).
 
 Todo nodo nuestro lleva además el **componente de respaldo** (§5.8).
@@ -61,7 +61,7 @@ Todo nodo nuestro lleva además el **componente de respaldo** (§5.8).
 ### 4.3 Equipos ajenos
 
 Cualquier ESPHome de terceros, Shelly o Tasmota de la red. El master los lee y los manda por la API
-local que ya traen, sin reflashear. **No tienen respaldo**: si el master falta, quedan como estaban.
+local que ya traen, sin volver a grabar. **No tienen respaldo**: si el master falta, quedan como estaban.
 **Excepción: el riego en un Shelly o un Tasmota se apaga solo.** Cuando el master prende una bomba o una válvula de
 zona en un Shelly (Gen2 o más nuevo) o en un Tasmota, le manda con el ON cuántos segundos más puede seguir prendida:
 lo que le queda al riego, al manual o a la regla, más un margen.
@@ -69,7 +69,7 @@ Al Shelly se lo manda en el mismo ON (`toggle_after`); al Tasmota, en cada ON, p
 tope y después lo prende. En las demás salidas de un Tasmota, le escribe `PulseTime` 0 (sin tope). Si el master se
 cuelga, el propio equipo vuelve a apagado al vencer. Zigbee no tiene esa función. La Función Válvula de CO₂ no se
 puede poner en un equipo ajeno: va en la Potencia, que tiene su propio pulso máximo. Cómo sumar uno:
-[Enchufes WiFi](../guias/enchufes-wifi.md).
+[Enchufes WiFi: Shelly y Tasmota](../guias/enchufes-wifi.md).
 
 **Smart home (Zigbee, Z-Wave, Matter, Tuya…).** Cualquier relé, enchufe o
 sensor de esos mundos entra por un puente, no por un protocolo nuevo cada vez:
@@ -77,7 +77,7 @@ sensor de esos mundos entra por un puente, no por un protocolo nuevo cada vez:
   (Mosquitto en la PC), y Zigbee2MQTT conecta ese broker con el coordinador USB. El broker se carga en
   Ajustes (`mqtt_host`, puerto, usuario, clave y `base_topic`, que de fábrica es `zigbee2mqtt`). Los
   equipos aparecen como Nuevo a partir de `bridge/devices`: las binarias con escritura son salidas y las
-  numéricas, sensores. El master ESP32 no tiene MQTT. Contrato: `ARQUITECTURA.md`, "Zigbee2MQTT nativo".
+  numéricas, sensores. El master ESP32 no tiene MQTT. Contrato: `ARQUITECTURA.md`, «Zigbee2MQTT nativo».
 - **Home Assistant** (driver `HA`, después): el master leería `GET /api/states/<entity_id>` y mandaría
   `POST /api/services/<dominio>/<servicio>` con un token de larga duración. Traería de golpe todo lo que
   HA ya integra (Z-Wave, Matter, Tuya…), con el mismo cliente HTTP que Shelly/Tasmota.
@@ -93,10 +93,10 @@ debería depender de un Zigbee.
 
 ### 5.1 Alta de un dispositivo
 
-Flasheás o enchufás → aparece en el master como **nuevo** → tocás "agregar" y le decís **a qué
+Grabás o enchufás → aparece en el master como **nuevo** → lo confirmás y le decís **a qué
 sala pertenece y qué es** (deshumidificador, extractor, aire, bomba, válvula de zona 2, luz, sensor de clima…)
 → listo. Nada de consola ni bautismo por serie. Un dispositivo que no confirmaste no recibe órdenes: el
-master sólo lo lee, para mostrarte qué tiene (sensores, relés, canales) antes de que lo agregues.
+master sólo lo lee, para mostrarte qué tiene (sensores, relés, canales) antes de que lo confirmes.
 
 **Capacidades: la interfaz muestra sólo lo que hay.** Cada dispositivo
 dice qué tiene: un ESPHome/HA/Shelly/Tasmota lista sus entidades y un nodo nuestro además declara su
@@ -104,8 +104,8 @@ receta. Del conjunto de dispositivos confirmados de una sala el master **deriva 
 - variables disponibles = las señales que existen: sin ningún sensor de temperatura y humedad no hay
   Temperatura, Humedad ni VPD para elegir; **VPD** exige temperatura y humedad **del mismo punto**; CO₂
   exige un sensor de CO₂; y así con luz, humedad de sustrato, EC, pH, etc.;
-- Funciones y acciones disponibles = las que tienen salida: sin válvulas no hay "regar", sin equipo IR no
-  hay "mandar IR", sin dim no hay "poner el dim";
+- Funciones y acciones disponibles = las que tienen salida: sin válvulas no hay «regar», sin equipo IR no
+  hay «mandar IR», sin dim no hay «poner el dim»;
 - controladores, condiciones, disparadores y gráficos de la web se ofrecen sólo si su variable o su salida
   existe. Cuando se enchufa un sensor nuevo, aparecen; cuando se saca, un controlador que lo usaba no
   desaparece: queda **sin fuente** y se ve así (§5.4: sin dato válido apaga sus salidas y avisa).
@@ -136,13 +136,13 @@ A elección del usuario:
 - **el master las manda**: relé o enchufe, más dim 0-10 V con rampa opcional. Las mantiene según el horario de la fase todo el tiempo, no sólo en el cambio: si el master reinicia a mitad del día, vuelve a prenderlas. Un manual, una regla con duración o un atajo le ganan al horario; o
 - **el master las mide** con un sensor de luz (la luz la maneja un timer externo).
 
-En los dos casos el master genera los eventos **"luces prendidas"** y **"luces apagadas"**, que son
+En los dos casos el master genera los eventos **«luces prendidas»** y **«luces apagadas»**, que son
 el ancla de las reglas.
 
 - **Modo sensor:** prende al superar un umbral y apaga al bajar de otro (de fábrica: prende con
   ≥ 1000 lx, apaga con ≤ 100 lx). Entre los dos umbrales, el estado no cambia.
 - **Al arrancar**, la primera lectura válida fija el estado **sin disparar evento**: un reinicio con
-  las luces prendidas no dispara las reglas de "cuando se prenden las luces".
+  las luces prendidas no dispara las reglas de «cuando se prenden las luces».
 - **Cambiar de modo** (horario ↔ sensor) deja el estado en desconocido hasta la próxima lectura.
 - **Luz en la noche:** con las luces por horario, una luz prendida (o lux de día) en la noche de la fase avisa; ver §5.10.
 
@@ -152,7 +152,7 @@ Un controlador es una regla lista: se configura con **objetivo y banda**, con **
 noche**, y **por fase**.
 
 **Qué significa la banda:** es el **ancho total centrado en el objetivo**, con bordes en
-**objetivo ± banda/2**. Objetivo 1,0 y banda 0,2 dan 0,9–1,1. Con objetivo 60 %HR y banda 5:
+**objetivo ± banda/2**. Objetivo 1,0 y banda 0,2 dan 0,9-1,1. Con objetivo 60 %HR y banda 5:
 - el deshumidificador prende con ≥ 62,5 % y apaga con ≤ 57,5 %;
 - un humidificador sobre el mismo objetivo prende con ≤ 57,5 % y apaga con ≥ 62,5 %.
 
@@ -271,7 +271,7 @@ Se arman desde el celular con un formulario y **no se recompila nada**. Catálog
 
 **Cuando** (un disparador):
 - a una hora del día;
-- evento de luz, con offset (*"1 h antes de que prendan las luces"*);
+- evento de luz, con offset (*«1 h antes de que prendan las luces»*);
 - un sensor cruza un umbral, opcionalmente sostenido N minutos (una entrada on/off, como la puerta, se elige
   como «se abre» o «se cierra»);
 - un equipo cambia de estado;
@@ -279,8 +279,8 @@ Se arman desde el celular con un formulario y **no se recompila nada**. Catálog
 
 **Uso de cada equipo.** Cada salida confirmada, tenga Función o no, publica una señal
 `<clave de la salida>_duty`: el % del tiempo que estuvo prendida en las **últimas 24 h exactas**. Se usa
-como cualquier sensor, en el "Cuando" (con sostenido) y en el "Si", y queda en los datos. Es para
-*"el deshumidificador está al 100 % hace 3 días"*. Reglas:
+como cualquier sensor, en el «Cuando» (con sostenido) y en el «Si», y queda en los datos. Es para
+*«el deshumidificador está al 100 % hace 3 días»*. Reglas:
 - **Sin valor hasta tener 24 h enteras** de estado conocido. Se vuelve a empezar si el equipo se queda sin
   señal, si informa un estado que no se entiende, si la salida se quita o se reasigna, y si reinicia el
   master: la historia vive en memoria.
@@ -306,8 +306,8 @@ como cualquier sensor, en el "Cuando" (con sostenido) y en el "Si", y queda en l
 - activar o desactivar otra regla.
 
 **Cómo se ejecutan:**
-- Las acciones de un "Hacer" salen **en orden y en el mismo momento**. Una acción con duración no
-  frena a la siguiente; esperar entre acciones es "secuencias", que es upgrade.
+- Las acciones de un «Hacer» salen **en orden y en el mismo momento**. Una acción con duración no
+  frena a la siguiente; esperar entre acciones es «secuencias», que es upgrade.
 - **Prender o apagar con duración:** la regla manda sobre ese equipo hasta que la duración vence, y
   después vuelve a mandar quien estaba (el controlador, si hay).
 - **Prender o apagar sin duración:** es una orden puntual. En un equipo que no maneja ningún
@@ -317,17 +317,17 @@ como cualquier sensor, en el "Cuando" (con sostenido) y en el "Si", y queda en l
 Ejemplos que el catálogo puede expresar:
 - *Cuando se apagan las luces → hacer X.*
 - *Cuando faltan 60 min para que prendan las luces → regar zona 1 por 5 min.*
-- *Cuando el deshumidificador está prendido 95 % o más, sostenido 24 h → avisar "fijate el deshumidificador, no da abasto".*
-- *Cuando se apagan las luces → prender Salida 11 por 15 min* (un rojo lejano en una salida libre de la potencia).
+- *Cuando el deshumidificador está prendido 95 % o más, sostenido 24 h → avisar «fijate el deshumidificador, no da abasto».*
+- *Cuando se apagan las luces → prender la salida elegida por 15 min* (por ejemplo, un rojo lejano en una salida libre de la Potencia).
   Con offset −15 min queda en los últimos 15 min de luz.
-- *Cuando la puerta se abre → avisar "se abrió la puerta"*, o *sostenido 5 min → apagar el extractor*.
+- *Cuando la puerta se abre → avisar «se abrió la puerta»*, o *sostenido 5 min → apagar el extractor*.
 
 ### 5.6 Riego
 
 - **Se arma por capacidades, desde lo mínimo.** Las tres formas valen y se pasa de una
   a otra sumando equipos, sin cambiar las reglas:
 
-  | Tiene | "Regar zona N por M min" |
+  | Tiene | «Regar zona N por M min» |
   |---|---|
   | **Sólo la bomba** (lo mínimo, sin zonas) | una sola zona, la 1: prende la bomba M min |
   | **Sólo válvulas** (bomba de demanda con presostato, o gravedad) | abre la válvula de la zona M min |
@@ -386,14 +386,14 @@ Ejemplos que el catálogo puede expresar:
 - **Dim** de las luces (PWM sobre la entrada 0-10 V del driver).
 - **IR** al aire acondicionado (modo, temperatura). La página Aire lo prende siempre en **frío**, con la consigna
   en la misma orden; para apagarlo, **OFF**. A mano o desde una regla, un
-  aire se maneja eligiendo **frío, calor o apagado** con su temperatura: no hay un "prender" sin modo.
+  aire se maneja eligiendo **frío, calor o apagado** con su temperatura: no hay un «prender» sin modo.
 - **Aire**. Maneja un solo aire con termostato propio: el nodo Aire o, si no hay, un `climate/` de ESPHome
   (`climate_ir`) o, si no, el `IRHVAC` de un Tasmota IR. Si hay varios, manda el primero y un aviso nombra los que quedan
   sin control. En el nodo Aire, configurá el protocolo con el asistente. Un `climate/` o un `IRHVAC` no tiene asistente
   y su estado es asumido: lo último que se le mandó. Al `IRHVAC` elegile la marca en la página Aire. De fábrica
   queda en **Manual** y el master deja la consigna a tu cargo. **Fijo** aplica una consigna de día y otra de noche
   según las luces. **Dinámico** mueve la consigna para acercar la media del canopy al objetivo de la fase.
-  Cada 30 min mide los últimos 15 sin contar la puerta abierta. A más de 0.4 °C del objetivo, mueve la consigna
+  Cada 30 min mide los últimos 15 sin contar la puerta abierta. A más de 0,4 °C del objetivo, mueve la consigna
   1 o 2 °C. Al pasar de día a noche o al revés la consigna salta en el acto, sin esperar esos 30 min: a la que
   mejor anduvo en esa franja o, sin nada aprendido, corrida lo mismo que cambia el objetivo (27 → 23: 4 °C menos).
   Lo aprendido es dónde quedó el canopy con cada consigna, así que sigue sirviendo si el objetivo cambia con el
@@ -413,7 +413,7 @@ Ejemplos que el catálogo puede expresar:
   sacarla, destildá la tilde: la web pregunta «¿Seguro que querés sacarle la protección al …?» y, si cancelás, no
   cambia nada. Sin protección el master no retiene nada y, si el nodo tiene «piso apagado», le pide 0. Sacarla o
   volver a ponerla queda en el log.
-- **Medición de consumo** por equipo: energía acumulada, y aviso si un equipo "prendió" sin consumir.
+- **Medición de consumo** por equipo: energía acumulada, y aviso si un equipo «prendió» sin consumir.
 - **220 V por nivel**: el tutorial base usa enchufes o relés smart ya hechos; los relés propios a
   220 V son upgrade, con su capítulo aparte.
 
@@ -443,7 +443,7 @@ Ejemplos que el catálogo puede expresar:
   ninguna ventana de 60 min (de fábrica 120 s, de 1 a 3600 s), aunque el sensor lea de menos: es el techo de dosis
   que no depende del sensor. Cada pulso se acorta al saldo disponible, sin esperar al control de cada segundo.
   Se elige con el caudal que marca el caudalímetro del regulador y se ajusta en la web del
-  master, en Equipos › «Avanzado» de la potencia. El tope y lo que se abrió en la última hora sobreviven al reinicio:
+  master, en Equipos › «Avanzado» de la Potencia. El tope y lo que se abrió en la última hora sobreviven al reinicio:
   al volver, el consumo previo sigue contando hasta 61 min. Si reinicia con la válvula abierta, suma como máximo
   un pulso de 30 s y espera 15 min antes de volver a abrir. Después usa sólo el saldo del tope por hora; si ya lo
   agotó, espera a que venza ese consumo. Una reserva guardada por el firmware anterior también sigue contando.
@@ -457,7 +457,7 @@ Ejemplos que el catálogo puede expresar:
 
 - El master guarda en la **SD** los sensores, el estado de cada equipo y los eventos.
 - **Cada acción queda registrada con su causa**: qué regla o controlador la disparó. Es barato, y
-  es lo que después permite analizar *"qué hizo y por qué"*.
+  es lo que después permite analizar *«qué hizo y por qué»*.
 - Desde la web se ve un gráfico corto y se **exporta en CSV**.
 - Guardar historia larga y análisis en un servidor es upgrade.
 
@@ -498,11 +498,11 @@ Ejemplos que el catálogo puede expresar:
   (puede no dar abasto, tener el tanque lleno, una falla o estar apagado)». Con rótulo va el rótulo; el tanque lleno es
   del deshumidificador y el vacío, del humidificador. Se borra a la medianoche siguiente. Lo que el master no vio
   (reinicio, sin hora) cuenta como apagado: un reinicio puede costar el aviso de ese día, nunca agregar uno de más.
-- Todo lo demás se arma como regla con la acción "avisar".
+- Todo lo demás se arma como regla con la acción «avisar».
 
 - **Sin lectura:** cada clave de sensor vinculada a un dispositivo confirmado, aunque ningún
   controlador la use, genera `sin-lectura:<key>` tras **10 minutos sin recibir un valor finito**.
-  El texto es "<equipo> · <sensor> sin lectura hace 10 min" (los minutos desde la última lectura; si equipo y sensor
+  El texto es «<equipo> · <sensor> sin lectura hace 10 min» (los minutos desde la última lectura; si equipo y sensor
   se llaman igual, como «CO₂» y «CO2», va uno solo): usa el nombre de la entidad ESPHome si está disponible, y la
   clave en los demás casos. Se cierra con «✅ <nombre> volvió a dar lectura». No incluye salidas, puntos virtuales ni señales derivadas.
 - **Arranque y alta:** si nunca hubo una lectura válida, los 10 minutos se cuentan desde la carga
@@ -564,7 +564,7 @@ de ventilación la alcance. Un manual con brillo sólo envía DIM a una salida r
 vieja posterior a pararlo no vuelve a armar ese pedido.
 
 **Ventilación:** las salidas con Función Ventilador (`ventilador`) prenden por defecto y la base se reafirma cada tick
-(causa "ventilación"). Manual, regla con duración y atajo le ganan; al terminar, vuelve sola.
+(causa «ventilación»). Manual, regla con duración y atajo le ganan; al terminar, vuelve sola.
 Apagarla por regla exige duración: sin ella se ignora con un evento, sin pulso de relé.
 Un `exhaust_role` desconocido se conserva en configuración y respaldos, pero bloquea CO₂ con un
 error visible; la ausencia de salidas para una Función conocida sigue dando por cumplida esa barrera.
@@ -581,7 +581,7 @@ la elección es la misma del sitio y las guías. Cambiarlo recarga la página.
 | master + nodos, alta con un toque | un master para varias salas |
 | fases con defaults editables | recetas de fase compartibles |
 | luces: el master manda o mide | timelapse con la cámara |
-| controladores: higrostato, termostato, VPD, CO₂ | varios sensores con "peor punto", estratificación |
+| controladores: higrostato, termostato, VPD, CO₂ | varios sensores con «peor punto», estratificación |
 | reglas Cuando / Si / Hacer | secuencias con confirmación por sensor |
 | riego: bomba + válvulas, flujo sí/no, flotantes del tanque de solución (bajo y vacío) | EC/pH (sin nodo todavía), humedad de sustrato, nivel de tanque continuo |
 | potencia: on/off, dim, IR, consumo | relés propios a 220 V |

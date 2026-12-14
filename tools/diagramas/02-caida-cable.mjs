@@ -71,8 +71,8 @@ guardar('02-caida-cable', 'aprender/img/02-caida-cable', () => {
   s += leyenda([[RED.v5, '+5 V'], [RED.gnd, 'GND']], { ancho: W, colW: 84, ultima: 44 });
   s += pie({
     ancho: W, alto: H, notas,
-    fuentes: t('HARDWARE §3, PINOUT de Clima («Consumo») y Armar el tablero (4,8 V con la fuente en 5,1-5,2 V).',
-      'HARDWARE §3, Climate sensor PINOUT (“Power draw”) and Building the control panel (4.8 V with the supply at 5.1-5.2 V).'),
+    fuentes: t('HARDWARE §3; PINOUT de Clima › Consumo; Armar el tablero (4,8 V con la fuente en 5,1-5,2 V).',
+      'HARDWARE §3; Climate sensor PINOUT › Power draw; Assembling the control panel (4.8 V with the supply at 5.1-5.2 V).'),
   });
   return lienzo({ ancho: W, alto: H, titulo: t('Caída en el cable: al nodo llega menos', 'Voltage drop in the cable: less reaches the node') }, s);
 });

@@ -26,7 +26,8 @@ para decidir.
 **Cuándo no alcanza el relé del módulo.** Depende de la carga:
 
 - **Un calefactor** tira lo que da la cuenta, sin parar: es carga continua y el relé está en una caja cerrada. Por
-  eso el relé se usa hasta el 80 %, con margen para cuando la red sube: en uno de 10 A, hasta ~1500 W. Más, contactor
+  eso el relé se usa hasta el 80 %: 8 A en uno de 10 A, que a 220 V son 1760 W. Con ~1500 W queda un margen de ~15 %
+  para cuando la red sube. Más, contactor
   ([07](07-reles.md#errores-típicos)).
 - **Un motor o un compresor** (extractor, ventilador, deshumidificador, bomba) arranca con 5 a 10 veces su corriente
   normal ([07](07-reles.md#teoría-mínima)). El relé se elige por lo que su ficha dice para motores, no por los 10 A de
@@ -56,6 +57,8 @@ tipos: **AC-7a** para cargas casi resistivas y **AC-7b** para motores doméstico
 **Cómo se conecta su bobina a un canal.** El relé del canal deja de prender la carga y prende la bobina; la carga
 pasa a los contactos del contactor.
 
+![La fase pasa por un fusible chico al COM del relé y del NA a A1 del contactor; A2 va al neutro. La carga toma la fase por su fusible, entra por 1/L1 y sale por 2/T1; neutro y tierra van directo](img/16-contactor.svg)
+
 - **La bobina, de 220 V de alterna:** la fase, con un fusible chico antes, al COM del relé; el NA (o el NC: el que
   habría llevado la carga) a **A1**; **A2** al neutro del mismo circuito que la fase del COM. Ese fusible es aparte del
   de la carga: el que diga la hoja del contactor.
@@ -75,7 +78,7 @@ pasa a los contactos del contactor.
 ## Qué pedirle al electricista
 
 Sumalo a tu lista de cargas ([Qué pedirle al electricista §1](../guias/que-pedirle-al-electricista.md#1-antes-de-llamarlo)),
-con el contactor al final: «Salida 9 · calefactor · NA · 220 V · 3000 W · con contactor». Y pedile:
+con el contactor al final: «Salida N · calefactor · NA · 220 V · 3000 W · con contactor». Y pedile:
 
 - el contactor en la caja, con bobina de 220 o 230 V y 50 Hz (o 50/60), y para la corriente de tu carga en su tipo:
   AC-1 un calefactor, AC-3 un motor (en uno modular, AC-7a y AC-7b);

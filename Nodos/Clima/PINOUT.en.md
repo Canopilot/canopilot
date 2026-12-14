@@ -1,8 +1,8 @@
 [Español](PINOUT.md) · **English**
 
-# Climate sensor — pinout and connections
+# Climate sensor node — pinout and connections
 
-Board: ESP32 WROOM-32 devkit with 38 or 30 pins (the drawing is the 30-pin one, DOIT DevKit V1 type), with USB, a 3.3 V regulator and a 5V/VIN input. **The pin order changes between clones and between 38- and 30-pin boards: follow your board's silkscreen, not the drawing.** Do not use this map for the S3, C3 or WROVER. The bare WROOM module has no 5 V input. On a board, the I²C (SHT31, SHT30 and BH1750), the DHTs through the BSS138 and the OTA were tested ([PRUEBAS](PRUEBAS.en.md)).
+Board: ESP32-WROOM-32 devkit with 38 or 30 pins (the drawing is the 30-pin one, DOIT DevKit V1 type), with USB, a 3.3 V regulator and a 5V/VIN input. **The pin order changes between clones and between 38- and 30-pin boards: follow your board's silkscreen, not the drawing.** Do not use this map for the S3, C3 or WROVER. The bare WROOM module has no 5 V input. On a board, the I²C (SHT31, SHT30 and BH1750), the DHTs through the BSS138 and the OTA were tested ([PRUEBAS](PRUEBAS.en.md)).
 
 ```
                                 antena
@@ -115,7 +115,7 @@ MH-Z19B/C and SenseAir S8 speak UART at 9600 baud, with the sensor powered at 5 
 | Sensor TX | GPIO33 (ESP32 RX) | GPIO1 |
 | Sensor RX | GPIO32 (ESP32 TX) | GPIO0 |
 
-Sensor logic level: 3.3 V according to the MH-Z19B and S8 datasheets, wired directly to the ESP32.
+Sensor logic level: 3.3 V according to the MH-Z19B and S8 datasheets. Measure the TX with the multimeter before connecting it: never 5 V on a GPIO.
 
 ## Buzzer · CO₂ alarm
 Active 3-pin module (VCC, GND, I/O), high-trigger (sounds with the I/O high), with its own transistor: the I/O goes directly to **GPIO18** on the devkit or **GPIO20** on the C3. VCC and GND, as printed on the module's silkscreen. A low-trigger one sounds all the time and goes silent during the alarm.
@@ -152,7 +152,7 @@ The devkit's AMS1117 needs ~4.3 V at its input; the peaks last milliseconds and 
 - 40 mm PVC tube, white or gray lined with aluminum tape, and a 5 V 30×30×10 mm fan, preferably with a ball bearing.
 - Different connectors for **PWR (5V/GND)**, **I²C (3V3/GND/SDA/SCL)** and **DHT1/2/3 (5V/DATA/GND)**, with that order written on the box and on both ends: do not swap I²C and DHT just because they use the same connector.
 - Loose wires from UTP cable for jumpers and short connections (see [Power supply](#power-supply)).
-- Power, one of two: a 5 V cable to the central supply ([What to buy › Power supplies](../../guias/que-comprar.en.md#power-supplies)),
+- Power, one of two: a 5 V cable to the central supply ([What to buy › Power supplies](https://canopilot.com/guias/que-comprar.en.html#power-supplies)),
   or a 5 V phone charger of 1 A or more with its USB cable.
 - Strain relief, access to the USB and to BOOT/EN, antenna away from metal. Label with `cp-clima-...`, its name in Canopilot, date and ports in use.
 
@@ -171,9 +171,9 @@ The diagrams describe connections by **pin name**: they are not photos and do no
 ## Other boards
 
 - **38-pin DevKitC:** the same firmware and the same recipe (`clima.yaml`); only the location of each pin on the board changes.
-- **ESP32-C3 SuperMini:** `clima-c3.yaml`, the same firmware with different pins. With `clima.ps1`, add `-C3`. The pin order differs between manufacturers: follow the silkscreen. Pins 2, 8 and 9 (strapping) and 18 and 19 (USB) are left unused.
+- **ESP32-C3 SuperMini:** `clima-c3.yaml`, the same firmware with different pins. With `clima.ps1`, add `-C3`. In the reference installation it was ruled out because of its antenna: in the same spot it got −62 dBm against −33 dBm for a PCB antenna ([HARDWARE §1](comun/docs/HARDWARE.en.md)). The pin order differs between manufacturers: follow the silkscreen. Pins 2, 8 and 9 (strapping) and 18 and 19 (USB) are left unused.
 
-| Function | DevKit (38 or 30) | C3 SuperMini |
+| Function | Devkit (38 or 30) | C3 SuperMini |
 |---|---|---|
 | DHT 1 / 2 / 3 | 4 / 16 / 17 | 4 / 5 / 10 |
 | SDA / SCL | 21 / 22 | 6 / 7 |

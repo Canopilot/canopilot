@@ -2,7 +2,7 @@
 
 # 11 · Sensors: what they really measure
 
-Before that, [08 · Buses](08-buses.en.md) and [10 · Flashing and reading logs](10-grabar-y-logs.en.md): you are going
+Before that, [08 · Buses: I²C, DHT and UART](08-buses.en.md) and [10 · Flashing and reading logs](10-grabar-y-logs.en.md): you are going
 to look at readings from a node that is running.
 
 ## What it's for in Canopilot
@@ -10,7 +10,7 @@ to look at readings from a node that is running.
 - **The Climate sensor** measures temperature and humidity with any SHT, AHT, BME280 or DHT it has, and light with the BH1750
   ([Climate sensor › What it measures](../Nodos/Clima/README.en.md)).
 - **The Climate sensor's CO₂ sensor** measures CO₂ in ppm, and with that the evacuation buzzer sounds
-  ([Climate sensor](../Nodos/Clima/README.en.md)).
+  ([Climate sensor node](../Nodos/Clima/README.en.md)).
 - **The master decides with those readings:** if a sensor reads badly, the room is run badly even if the rest works.
 
 ## Minimum theory
@@ -34,7 +34,7 @@ whether it dropped with the same lamp, not the dose ([what Canopilot does not do
 
 **CO₂ does not calibrate itself in a grow room.** Many sensors have self-calibration that assumes they see outside air
 every so often and read it as 400 ppm; the real figure today is about 430 ([NOAA](https://gml.noaa.gov/ccgg/trends/)), less than the sensor's error. In a room with added CO₂ that does not happen, and the correction shifts them.
-That is why the node turns it off in all models ([Climate sensor](../Nodos/Clima/README.en.md)).
+That is why the node turns it off in all models ([Climate sensor node](../Nodos/Clima/README.en.md)).
 
 ## Practice: make each sensor react
 

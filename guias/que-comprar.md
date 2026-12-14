@@ -5,7 +5,9 @@
 Canopilot no vende hardware: cada pieza se compra suelta. Este es el catálogo: de cada pieza, para qué sirve, qué
 buscar para que sirva otra marca y con qué se reemplaza. Qué piezas lleva lo que querés hacer lo dice la
 [portada](../sitio/inicio.html#lograr), en «¿Qué querés lograr?», y el «Qué necesitás» de cada recorrido. Sin
-precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de montarlo**.
+precios ni tiendas: cambian; sólo la lista del primer Clima trae precios aproximados, con su fecha ([Ver temperatura y humedad](recorrido-clima-y-avisos.md#2-qué-necesitás)). Lo que compres, **probalo en el banco antes de montarlo**.
+
+**Índice:** [Placas](#placas) · [Sensores de clima](#sensores-de-clima) · [Sensor de CO₂](#sensor-de-co₂) · [Relés](#relés) · [Equipos de clima](#equipos-de-clima) · [Aire por IR](#aire-por-ir) · [Luces y DIM](#luces-y-dim) · [Armado](#armado-protoboard-cables-y-resistencias) · [Fuentes](#fuentes) · [Cajas](#cajas) · [Gas, riego y puerta](#gas-riego-y-puerta) · [Cámara](#cámara).
 
 ## Placas
 
@@ -15,7 +17,7 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 - **Qué buscar:** el módulo ESP32-WROOM-32 (lo dice la chapa del módulo), en un devkit de 38 o de 30 pines, con USB,
   regulador y 5V/VIN accesibles ([PINOUT de Clima › Materiales](../Nodos/Clima/PINOUT.md#materiales)). Los dos
   llevan el mismo firmware. El orden de los pines cambia entre clones: guiate por la serigrafía de tu placa. El chip
-  USB (CP2102, CH340 u otro) define qué driver instalás ([10 · Grabar](../aprender/10-grabar-y-logs.md)).
+  USB (CP2102, CH340 u otro) define qué driver instalás ([10 · Grabar y leer logs](../aprender/10-grabar-y-logs.md)).
 - **Evitá:** un **WROVER** para Clima, Potencia o Riego. En el WROVER, GPIO16 y 17 son de la PSRAM, y las recetas los
   usan ([PINOUT de Clima](../Nodos/Clima/PINOUT.md)).
 - **Se reemplaza con:** el ESP32-C3 SuperMini, sólo si lo necesitás. Clima, Riego y Aire tienen receta para él, pero la
@@ -27,26 +29,29 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 ### Placa de la Potencia: Waveshare ESP32-S3-ETH-8DI-8RO
 
 - **Para qué:** la Potencia en una sola placa, la recomendada: el ESP32, 8 relés de 10 A y 8 entradas aisladas. Va
-  por cable de red al router.
+  por cable de red al router o, sin cable, por WiFi.
   Se alimenta de 7 a 36 V por bornera: una fuente de 12 o 24 V y 1 A o más, aparte de la de 5 V de los otros nodos
   ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md#placas-waveshare)).
-- **Qué buscar:** ESP32-S3-ETH-8DI-8RO, o la POE-ETH-8DI-8RO, que es la misma placa con PoE. La -C (con CAN) también
+- **Qué buscar:** ESP32-S3-ETH-8DI-8RO, o la ESP32-S3-POE-ETH-8DI-8RO, que es la misma placa con PoE. La -C (con CAN) también
   sirve.
 - **Se reemplaza con:** la [ESP32-S3-Relay-6CH](#placa-de-la-potencia-por-wifi-waveshare-esp32-s3-relay-6ch) (6 relés,
-  por WiFi), o un devkit WROOM con módulos de relés, hasta 12 salidas ([README de Potencia](../Nodos/Potencia/README.md)).
-- **Además:** sirve también para el Riego: bomba y seis zonas ([PINOUT de Riego](../Nodos/Riego/PINOUT.md#placas-waveshare)).
+  por WiFi), o un devkit WROOM con módulos de relés, hasta 12 salidas ([Nodo Potencia](../Nodos/Potencia/README.md)).
+- **Además:** sirve también para el Riego, con la receta `riego-s3.yaml`: la bomba en CH1 y seis zonas en CH2-CH7, y los
+  flotantes sin resistencias ([PINOUT de Riego](../Nodos/Riego/PINOUT.md#placas-waveshare)). Es una placa por nodo: para la
+  Potencia y el Riego, dos.
 
 ### Placa de la Potencia por WiFi: Waveshare ESP32-S3-Relay-6CH
 
 - **Para qué:** la Potencia en una sola placa cuando no podés llevar un cable de red hasta el tablero: el ESP32 y 6
   relés de 10 A, por la WiFi de 2,4 GHz. Se alimenta de 7 a 36 V por bornera, con la misma fuente de 12 o 24 V que la
-  8DI-8RO ([Fuente de la Potencia Waveshare](#fuente-de-12-o-24-v-de-la-potencia-waveshare)).
+  8DI-8RO ([Fuente de la Potencia y el Riego Waveshare](#fuente-de-12-o-24-v-de-la-potencia-y-el-riego-waveshare)).
 - **Qué buscar:** ESP32-S3-Relay-6CH, de Waveshare.
 - **Evitá:** usarla en una Potencia que no se puede caer: la 8DI-8RO va por cable y sus entradas están aisladas.
 - **Se reemplaza con:** la 8DI-8RO, o un devkit WROOM con módulos de relés.
 - **Además:** no trae entradas: la puerta y el dim van a su conector de expansión H1
-  ([Armar el tablero §5.2](armar-el-tablero.md#52-esp32-s3-relay-6ch)). Sirve también para el Riego: bomba y cinco
-  zonas ([PINOUT de Riego](../Nodos/Riego/PINOUT.md#placas-waveshare)).
+  ([Armar el tablero §5.2](armar-el-tablero.md#52-esp32-s3-relay-6ch)). Sirve también para el Riego, con
+  `riego-s3-6ch.yaml`: la bomba en CH1 y cinco zonas en CH2-CH6, y los flotantes con sus resistencias
+  ([PINOUT de Riego](../Nodos/Riego/PINOUT.md#placas-waveshare)).
 
 ### El master: una PC o un ESP32-S3
 
@@ -96,7 +101,7 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 - **Qué buscar:** un cooler de 5 V de 30×30×10 mm, **mejor de rulemán** (*ball bearing*), y un tubo de PVC de 40 mm,
   blanco o gris forrado con cinta de aluminio ([PINOUT de Clima › Materiales](../Nodos/Clima/PINOUT.md#materiales)).
 - **Se reemplaza con:** la caja que inventes, siempre que el aire pase por el sensor
-  ([Clima](../Nodos/Clima/README.md)). Con el cooler parado no hay aviso: el sensor empieza a medir el calor del
+  ([Nodo Clima](../Nodos/Clima/README.md)). Con el cooler parado no hay aviso: el sensor empieza a medir el calor del
   ESP32.
 
 ### Sensor de luz BH1750
@@ -104,7 +109,7 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 - **Para qué:** que el master sepa si las luces están prendidas, y que el CO₂ y las luces sigan lo medido.
 - **Qué buscar:** un módulo BH1750 por I²C. ADDR a GND es 0x23; a 3V3, 0x5C. Publica lux, no PPFD
   ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#i²c--todos-los-sensores-a-3v3)). Va arriba del cooler, viendo la luz.
-- **Se reemplaza con:** nada: sin él, el master sigue el horario de la fase y de noche corta las **Lámparas** de la
+- **Se reemplaza con:** nada: sin él, el master sigue el horario de la fase y de noche corta las «Lámparas» de la
   Potencia con el relé.
 
 ## Sensor de CO₂
@@ -112,28 +117,28 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 ### Sensor SCD41
 
 - **Para qué:** mide el CO₂ en el Clima. Con eso el master dosifica, y el Clima hace sonar el
-  buzzer ([Clima](armar-el-clima.md)).
+  buzzer ([Clima](armar-el-clima.md#etapa-8--co₂-y-buzzer-si-van)).
 - **Qué buscar:** **SCD41.** El firmware lo detecta solo, por I²C.
 - **Se reemplaza con:** otro de los que levanta el firmware.
-  - **SCD30, SCD40 o S8.** El SCD40 está especificado sólo hasta 2000 ppm ([Clima](armar-el-clima.md)).
+  - **SCD30, SCD40 o S8.** El SCD40 está especificado sólo hasta 2000 ppm ([Sensirion, hoja de datos del SCD4x](https://sensirion.com/media/documents/48C4B7FB/67FE0194/CD_DS_SCD4x_Datasheet_D1.pdf)).
   - **MH-Z19:** leé la variante impresa. La receta pide la de **0-10000**; la de 0-5000 satura justo en el umbral de
-    evacuación ([Clima](armar-el-clima.md)).
+    evacuación ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)).
   - **Hay MH-Z19 truchos** (placa negra en vez de verde, lecturas que saltan): cómo reconocerlos, en
     [Revspace](https://www.revspace.nl/MH-Z19B).
 
 ### Buzzer de evacuación
 
 - **Para qué:** suena al llegar a 5000 ppm y se apaga por debajo de 4000 ppm
-  ([Clima](armar-el-clima.md)).
+  ([Clima](armar-el-clima.md#etapa-8--co₂-y-buzzer-si-van)).
 - **Qué buscar:** un módulo **activo** de 3 pines (VCC, GND, I/O), de disparo en alto (suena con el I/O en alto), con transistor propio: el GPIO va directo a su I/O
-  ([armar el Clima](armar-el-clima.md)). Que se oiga con los ventiladores andando.
+  ([armar el Clima](armar-el-clima.md#etapa-8--co₂-y-buzzer-si-van)). Que se oiga con los ventiladores andando.
 - **Se reemplaza con:** uno sin transistor propio, con un transistor aparte: el GPIO no lo mueve directo.
 
 ## Relés
 
 ### Módulos de 8 y de 4 relés
 
-- **Para qué:** prenden las cargas de 220 V. En la Potencia, elegí módulos según las salidas que uses: para una sala chica, uno de 4 puede llevar dos lámparas (CH1-CH2) y dos salidas libres; agregá otro módulo sólo si te faltan salidas (con uno de 8 y uno de 4, el de 4 lleva las lámparas y el de 8, CH5-CH12). El Riego usa uno de 4 o de 8 ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
+- **Para qué:** prenden las cargas de 220 V. En la Potencia, elegí módulos según las salidas que uses: para una sala chica, uno de 4 puede llevar dos lámparas (CH1-CH2) y dos salidas libres; agregá otro módulo sólo si te faltan salidas (con uno de 8 y uno de 4, el de 4 lleva las lámparas y el de 8, CH5-CH12). El Riego usa uno de 4 o de 8, o ninguno si va en una placa Waveshare, que ya los trae ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
 - **Qué buscar:** **disparo en bajo, con un optoacoplador por canal y el jumper JD-VCC.** Contactos de 10 A a 250 V:
   mirá la carcasa ([07 · Relés](../aprender/07-reles.md)).
 - **Evitá:**
@@ -147,10 +152,10 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
 
 ## Equipos de clima
 
-Van en las salidas libres de la Potencia (CH1 a CH4 son de lámparas). Qué hace cada CH y si va en NA o NC se elige en el master al agregar el equipo. En Equipos les asignás el equipo y su Función; varias salidas con la misma Función se prenden juntas
+Van en las salidas libres de la Potencia (CH1-CH4 son de lámparas). Qué hace cada CH y si va en NA o NC se elige en el master al agregar el equipo. En Equipos les asignás el equipo y su Función; varias salidas con la misma Función se prenden juntas
 ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
 
-![Los relés de la Potencia en la 8DI-8RO, la Relay-6CH y el devkit WROOM con un módulo de 4 relés y uno de 8: en las tres, las lámparas van en CH1 a CH4](img/salidas-por-placa.svg)
+![Los relés de la Potencia en la 8DI-8RO, la Relay-6CH y el devkit WROOM con un módulo de 4 relés y uno de 8: en las tres, las lámparas van en CH1-CH4](img/salidas-por-placa.svg)
 
 Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin gastar una salida
 ([Enchufes WiFi: Shelly y Tasmota](enchufes-wifi.md)).
@@ -159,7 +164,7 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 
 - **Para qué:** baja la humedad.
 - **Qué buscar:** que **vuelva a arrancar solo** cuando vuelve la tensión. Si queda apagado, la salida no lo puede
-  manejar ([PUESTA-EN-MARCHA §1.4](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)).
+  manejar ([PUESTA-EN-MARCHA §1.4](../docs/PUESTA-EN-MARCHA.md#paso-1-4)).
 - **Mínimos del compresor:** a un compresor no le sirve arrancar seguido; mirá qué pide el manual de tu equipo.
   Canopilot impone los suyos: de fábrica, la salida lo deja 5 min prendido y 5 min apagado como mínimo, y la web del
   master no deja bajar el apagado de 3 min (180 s). Si tu equipo pide más, subilo en Más → Equipos, en el
@@ -195,7 +200,7 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
   de datos del componente exacto, no por la cara plana ([PINOUT del Aire](../Nodos/Aire/PINOUT.md#led-ir-con-transistor-fábrica)).
 - **Se reemplaza con:** otro LED de 940 nm, o un NPN con sus pines confirmados.
 
-### Sensor de salida del Aire (DS18B20, opcional)
+### Sensor de salida del aire (DS18B20, opcional)
 
 - **Para qué:** medir la temperatura de la rejilla de salida del aire.
 - **Qué buscar:** un DS18B20 con una resistencia de 4,7 kΩ entre DATA y 3,3 V, o un módulo que ya la traiga
@@ -206,7 +211,7 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 
 ### Lámparas
 
-- **Para qué:** la luz de la sala, con el horario de la fase. CH1 a CH4, una lámpara por canal; en las Waveshare, CH1
+- **Para qué:** la luz de la sala, con el horario de la fase. CH1-CH4, una lámpara por canal; en las Waveshare, CH1
   y CH2 de fábrica, y CH3 y CH4 se suman ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
 - **Qué buscar:** que la corriente de cada una entre en su relé; si no, un contactor. Para regular el brillo, drivers
   que acepten PWM por su entrada DIM. Con el DIM abierto, las lámparas van al 100 %: la térmica la decide quien
@@ -218,10 +223,10 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 - **Para qué:** regular el brillo de las lámparas desde el master, con rampa.
 - **Qué buscar:** un transistor 2N2222 (TO-92) con una resistencia de 1 kΩ (base) y una de 10 kΩ (base-emisor)
   ([PINOUT de Potencia › Dim por PWM](../Nodos/Potencia/PINOUT.md#dim-por-pwm-2n2222)).
-- **Se reemplaza con:** un módulo MOSFET doble «15A 400W» (2× D4184). Sin DIM, las lámparas sólo prenden y apagan.
+- **Se reemplaza con:** un módulo MOSFET doble «15 A 400 W» (2× D4184). Sin DIM, las lámparas sólo prenden y apagan.
 - **Además:** si tus drivers toman el DIM por una ficha RJ45, como los de la instalación de referencia, una ficha RJ45
   hembra para placa, en el tablero: se usan el pin 3 (`DIM+`) y el 5 (`DIM−`)
-  ([PUESTA §1.7b](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)).
+  ([PUESTA §1.7b](../docs/PUESTA-EN-MARCHA.md#paso-1-7b)).
 
 ## Armado: protoboard, cables y resistencias
 
@@ -241,19 +246,18 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 
 ### Resistencias
 
-- **Para qué:** dos por Clima, para que mida su riel de 5 V: 10 kΩ y 10 kΩ, o 15 kΩ y 10 kΩ en el C3 ([Armar el Clima](armar-el-clima.md)). En la
+- **Para qué:** dos por Clima, para que mida su riel de 5 V: 10 kΩ y 10 kΩ, o 15 kΩ y 10 kΩ en el C3 ([Armar el Clima](armar-el-clima.md#etapa-2--el-capacitor-y-el-divisor-del-riel)). En la
   Potencia con devkit WROOM, una de 1 kΩ para la puerta y, con el DIM por transistor, una de 1 kΩ y una de 10 kΩ más
   ([Armar el tablero](armar-el-tablero.md)). En el Riego, por cada flotante, una de 10 kΩ, una de 1 kΩ y un capacitor
-  de 100 nF ([Armar el riego](armar-el-riego.md)).
+  de 100 nF; con la 8DI-8RO, ninguno ([Armar el Riego](armar-el-riego.md)).
 - **Qué buscar:** de ¼ W; las del divisor del Clima, al 1 %; el capacitor, cerámico (dice 104).
 - **Se reemplaza con:** nada.
 
-### Cable de red de la Potencia Waveshare
+### Cable de red de la Potencia y el Riego Waveshare
 
-- **Para qué:** une la Potencia Waveshare al router: va por cable, no por WiFi.
+- **Para qué:** une la Potencia Waveshare, o el Riego en una 8DI-8RO, al router.
 - **Qué buscar:** un cable de red armado, del largo que necesites.
-- **Se reemplaza con:** la [ESP32-S3-Relay-6CH](#placa-de-la-potencia-por-wifi-waveshare-esp32-s3-relay-6ch), que va
-  por WiFi.
+- **Se reemplaza con:** la WiFi de la propia placa, sin cable ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md#placas-waveshare)).
 
 ## Fuentes
 
@@ -290,13 +294,16 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 - **Evitá:** el cargador y la fuente central en el mismo nodo ([Fuente central de 5 V](#fuente-central-de-5-v)).
 - **Se reemplaza con:** la [fuente central de 5 V](#fuente-central-de-5-v), si el Clima va con los demás nodos.
 
-### Fuente de 12 o 24 V de la Potencia Waveshare
+### Fuente de 12 o 24 V de la Potencia y el Riego Waveshare
 
-- **Para qué:** alimenta la placa Waveshare de la Potencia (la 8DI-8RO o la Relay-6CH) por su bornera, que acepta de
-  7 a 36 V. Va aparte de la fuente central de 5 V, que sigue alimentando a los otros nodos
-  ([PINOUT de Potencia › Placas Waveshare](../Nodos/Potencia/PINOUT.md#placas-waveshare)).
+- **Para qué:** alimenta la placa Waveshare de la Potencia o del Riego (la 8DI-8RO o la Relay-6CH) por su bornera, que
+  acepta de 7 a 36 V. Va aparte de la fuente central de 5 V, que sigue alimentando a los otros nodos
+  ([PINOUT de Potencia › Placas Waveshare](../Nodos/Potencia/PINOUT.md#placas-waveshare), [PINOUT de Riego](../Nodos/Riego/PINOUT.md#placas-waveshare)).
 - **Qué buscar:** de 12 o 24 V y 1 A o más, con marca. Su entrada es de 220 V: va en la zona de 220 V del tablero
   y la conecta quien hace esa parte ([Qué pedirle al electricista](que-pedirle-al-electricista.md)).
+- **Además:** si las válvulas de CO₂ y del riego son de **continua** (DC) y del **mismo voltaje** que ella, la misma
+  fuente las alimenta y no sumás otra. Muchas de riego son de 24 V de alterna (VAC) y no se alimentan de esta fuente.
+  Sumale a ese 1 A la corriente de la etiqueta de cada una que pueda estar abierta a la vez.
 - **Se reemplaza con:** la central de 12 V, si usás esa (tiradas de más de 10 m) y le sobra 1 A. Con el devkit WROOM
   no hace falta: va con la central de 5 V.
 
@@ -312,7 +319,7 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 
 - **Para qué:** lleva los 5 V de la fuente al 5V/VIN de cada nodo, y el GND de la fuente a su GND.
 - **Qué buscar:** **cobre, de dos polos, de 0,5 mm² por polo como mínimo** (por ejemplo, el paralelo de 2 × 0,5 mm²),
-  para cada nodo hasta 10 m; **1 mm²** para el riego ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
+  para cada nodo hasta 10 m; **1 mm²** para el riego con devkit ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)). Una placa Waveshare no lleva este cable.
 - **Se reemplaza con:** otro cable de cobre de dos polos de esa sección, no «CCA» (aluminio cobreado): tiene cerca de
   1,5 veces más resistencia y no llega.\*
 
@@ -329,7 +336,7 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 
 - **Para qué:** lleva la Potencia, o el nodo de riego, con su lado de 220 V: baja tensión de un lado y 220 V del otro.
 - **Qué buscar:** **IP65 cerrada, con prensacables.** Qué quiere decir el IP65, y que cada agujero sin su prensacables
-  le saca el IP: [Montaje en una sala húmeda](montaje-sala-humeda.md#la-caja-de-220-v). Arriba, un diferencial de
+  le saca el IP: [Montaje en una sala húmeda](montaje-sala-humeda.md#la-caja-de-220-v). A la entrada, un diferencial de
   30 mA; la térmica y los fusibles los decide quien instala
   ([Qué pedirle al electricista](que-pedirle-al-electricista.md)).
 - **Se reemplaza con:** nada: en una sala húmeda, lo de 220 V va cerrado.
@@ -345,12 +352,13 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 
 ### Electroválvula de CO₂
 
-- **Para qué:** deja pasar el gas, en una salida libre de la Potencia que elegís en Equipos.
-- **Qué buscar:** **solenoide normal cerrada, de resorte, rosca NPT, no BSP,** de 220 V o de 12 V de continua (DC):
-  la tensión está en su etiqueta ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)). Verificá en el
+- **Para qué:** deja pasar el gas, en el puerto que elijas en «Puerto de la válvula CO2».
+- **Qué buscar:** **solenoide normal cerrada, de resorte, rosca NPT, no BSP,** de 220 V o de continua (DC):
+  la tensión está en su etiqueta ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)). Verificá en el
   banco que sin tensión queda **cerrada**.
-- **Si es de 12 V DC** (la opción de baja tensión: sin 220 V en la válvula):
-  - su fuente de 12 V, con marca, que dé la corriente que dice la etiqueta de la válvula;
+- **Si es de continua** (la opción de baja tensión: sin 220 V en la válvula):
+  - su fuente, del voltaje de la válvula y con marca, que dé la corriente de su etiqueta; con una Waveshare, la de
+    la placa, si la válvula es de su voltaje ([Fuente de 12 o 24 V](#fuente-de-12-o-24-v-de-la-potencia-y-el-riego-waveshare));
   - un diodo en paralelo con la bobina, con la banda (el cátodo) del lado del +;
   - el relé corta el + de esa fuente, con un fusible antes de su COM, y su hoja tiene que admitir en continua la
     corriente de la válvula ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)).
@@ -368,12 +376,13 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 ### Manguera y abrazaderas de CO₂
 
 - **Para qué:** del regulador a la válvula, y de la válvula a la sala.
-- **Qué buscar:** la que entre en la espiga del regulador que compraste.
+- **Qué buscar:** la que entre en la salida del regulador que compraste y en la espiga de la válvula (rosca NPT de un
+  lado, púa del otro; mirá si la rosca de tu válvula es hembra o macho), con abrazaderas.
 - **Se reemplaza con:** —
 
 ### Alarma de CO₂ independiente
 
-- **Para qué:** corta el gas aunque Canopilot falle: va en serie con la válvula ([La alarma de CO₂](alarma-co2.md)).
+- **Para qué:** corta el gas aunque Canopilot falle: va en serie con la válvula ([La alarma de CO₂ independiente](alarma-co2.md)).
 - **Qué buscar:** contacto fail-safe y lo demás de
   [La alarma de CO₂ › Qué tiene que cumplir](alarma-co2.md#qué-tiene-que-cumplir).
 - **Se reemplaza con:** nada. Es recomendada: sin ella, su salida alimenta la válvula directo y, si el relé se suelda, el
@@ -391,7 +400,10 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 
 - **Para qué:** una por zona: abren el agua de esa zona.
 - **Qué buscar:** **que cierren solas sin tensión:** solenoide normal cerrada o motorizada con retorno
-  ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)). Mirá la tensión en la etiqueta y la rosca: NPT o BSP. Las de
+  ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)). Mirá la tensión en la etiqueta y la rosca: NPT o BSP. Con una
+  Waveshare, las de continua (DC) del voltaje de su fuente ([Fuente de 12 o 24 V](#fuente-de-12-o-24-v-de-la-potencia-y-el-riego-waveshare))
+  van con un fusible antes del COM y un diodo en la bobina, como la [bomba](#bomba-de-riego); las de 24 V de alterna (VAC),
+  con su transformador y sin diodo. Las de
   capacitor de retorno van acá, porque el nodo espera la carga
   ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)).
 - **Se reemplaza con:** nada que quede abierta sin tensión.
@@ -399,7 +411,7 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 ### Flotantes del tanque
 
 - **Para qué:** que no riegue con el tanque de solución vacío.
-- **Qué buscar:** **flotantes reed** con rosca M16, 0,5 A máx. Probalos con el multímetro antes de instalarlos
+- **Qué buscar:** **flotantes reed** con rosca M16, 0,5 A máx. Probalos con el tester antes de instalarlos
   ([PINOUT de Riego](../Nodos/Riego/PINOUT.md#flotantes-del-tanque-de-solución)).
 - **Se reemplaza con:** nada: son opcionales.
 
@@ -422,7 +434,7 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 
 ## Seguí en
 
-- [08 · Buses](../aprender/08-buses.md): direcciones y por qué dos sensores iguales chocan.
+- [08 · Buses: I²C, DHT y UART](../aprender/08-buses.md): direcciones y por qué dos sensores iguales chocan.
 - [Todas las guías](README.md).
 
 \* También sirve un cable de red (UTP) de cobre, con los 4 pares: 4 hilos a +5 V y 4 a GND; con un solo par no alcanza.

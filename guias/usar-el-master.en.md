@@ -335,5 +335,5 @@ reason.
 - [Maintaining the master](mantener-el-master.en.md): password, updating, moving, uninstalling and backup.
 - [Alerts](avisos.en.md): what each one means and what to do.
 - [Rules](usar-reglas.en.md) and [Shortcuts](usar-atajos.en.md).
-- [The master's web app, first steps](../aprender/13-web-del-master.en.md).
+- [13 · The master's web app, first steps](../aprender/13-web-del-master.en.md).
 - [All the walkthroughs](README.en.md#what-do-you-want-to-achieve).

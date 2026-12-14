@@ -28,7 +28,7 @@ simulador guarda la regla pero no la dispara: la prueba se hace en tu master rea
 
 ## 4. Armarlo
 
-- La regla no requiere cableado. Para sumar nodos y lecturas, seguí [Armar el master](armar-el-master.md) y el recorrido de ese equipo.
+- La regla no requiere cableado. Para sumar nodos y lecturas, mirá [Equipos](usar-el-master.md#equipos) y el recorrido de ese equipo.
 
 ## 5. Configurarlo en el master
 
@@ -71,7 +71,7 @@ Con minutos, la regla manda sobre esa salida durante ese tiempo y después vuelv
 - **Primera regla:** al minuto llega `prueba de regla` a Telegram. Después tocá **Quitar regla** y **Guardar cambios**,
   o apagá su interruptor (**Habilitar regla**).
 - **Segunda regla:** a la hora que pusiste, el extractor prende. En Estado, su fila dice quién lo maneja:
-  «Regla «Ventilar al apagar»». A los 2 minutos vuelve a lo que decidía antes.
+  Regla «Ventilar al apagar». A los 2 minutos vuelve a lo que decidía antes.
 
 Para ver después qué hizo cada regla y por qué:
 
@@ -92,6 +92,6 @@ Para ver después qué hizo cada regla y por qué:
 
 ## Seguí en
 
-- [¿Cómo freno todo cuando entro a la sala?](usar-atajos.md): un botón en Estado que apaga lo que elijas.
+- [¿Cómo freno las salidas cuando entro a la sala?](usar-atajos.md): un botón en Estado que apaga lo que elijas.
 - [Usar el master, pantalla por pantalla](usar-el-master.md).
 - [Todos los recorridos](README.md#qué-querés-lograr).

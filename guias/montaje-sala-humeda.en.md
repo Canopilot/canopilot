@@ -3,12 +3,12 @@
 # Mounting in a humid room
 
 A grow room has high humidity, irrigation water, condensation and fumigation. The electronics must stay **dry**: that is
-the repo rule ([Climate sensor PINOUT › Suction tube](../Nodos/Clima/PINOUT.en.md#aspirated-tube)). First, read [00 ·
+the repo rule ([Climate sensor PINOUT › Aspirated tube](../Nodos/Clima/PINOUT.en.md#aspirated-tube)). First, read [00 ·
 Safety](../aprender/00-seguridad.en.md).
 
 ## The 220 V box
 
-- **Closed IP65 box, with cable glands,** a ceramic fuse and a 30 mA RCD at the top
+- **Closed IP65 box, with cable glands,** a ceramic fuse and a 30 mA RCD at the panel's input
   ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)).
 - **What IP65 means:** the 6 means dust-tight; the 5 means it resists jets of water at low pressure from any
   direction. It is not for submersion ([RS](https://uk.rs-online.com/web/content/discovery/ideas-and-advice/ip-ratings)).
@@ -62,13 +62,13 @@ Coat **after** testing the node on the bench, and cover first whatever must stay
 
 ## The nodes in the room
 
-- **Climate sensor:** inside the suction tube, with the electronics dry and the sensor away from the regulator. White tube, or
+- **Climate sensor:** inside the aspirated tube, with the electronics dry and the sensor away from the regulator. White tube, or
   grey tube wrapped in aluminum tape, so the light does not heat it
-  ([Climate sensor PINOUT › Suction tube](../Nodos/Clima/PINOUT.en.md#aspirated-tube)).
+  ([Climate sensor PINOUT › Aspirated tube](../Nodos/Clima/PINOUT.en.md#aspirated-tube)).
 - **Camera:** in its box, with the lens clear, at the height given by the calculation in
   [Where each sensor goes](donde-va-cada-sensor.en.md#camera).
-- **Aire:** the LED outside the split unit, 1-3 cm from the receiver window, without covering the vents. No wire goes
-  into the unit ([Building the Aire node](armar-el-aire.en.md)).
+- **Air:** the LED outside the split unit, 1-3 cm from the receiver window, without covering the vents. No wire goes
+  into the unit ([Assembling the Air node](armar-el-aire.en.md)).
 - **Irrigation:** if it carries 220 V, a box with the two zones, like the control panel; the solution tank, a few
   meters away, because the float switches are read by wire ([Assembling the Irrigation node](armar-el-riego.en.md)).
 - **Antenna away from metal,** and access to the USB and to BOOT/EN without disassembly

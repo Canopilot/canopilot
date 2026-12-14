@@ -1,8 +1,8 @@
 **Español** · [English](PINOUT.en.md)
 
-# Clima — pinout y conexiones
+# Nodo Clima — pinout y conexiones
 
-Placa: devkit ESP32 WROOM-32 de 38 o 30 pines (el dibujo es el de 30, tipo DOIT DevKit V1), con USB, regulador de 3,3 V y entrada 5V/VIN. **El
+Placa: devkit ESP32-WROOM-32 de 38 o 30 pines (el dibujo es el de 30, tipo DOIT DevKit V1), con USB, regulador de 3,3 V y entrada 5V/VIN. **El
 orden de los pines cambia entre clones y entre placas de 38 y 30 pines: guiate por la serigrafía de tu placa, no por
 el dibujo.** No usar este mapa para S3, C3 ni WROVER. El módulo WROOM suelto no tiene entrada de 5 V. En placa se
 probaron el I²C (SHT31, SHT30 y BH1750), los DHT por el BSS138 y la OTA ([PRUEBAS](PRUEBAS.md)).
@@ -135,7 +135,7 @@ MH-Z19B/C y SenseAir S8 hablan UART a 9600 baudios, con el sensor alimentado a 5
 | TX del sensor | GPIO33 (RX del ESP32) | GPIO1 |
 | RX del sensor | GPIO32 (TX del ESP32) | GPIO0 |
 
-Nivel lógico del sensor: 3,3 V según la hoja de datos de MH-Z19B y S8, directo al ESP32.
+Nivel lógico del sensor: 3,3 V según la hoja de datos de MH-Z19B y S8. Medí el TX con el tester antes de conectarlo: nunca 5 V en un GPIO.
 
 ## Buzzer · alarma de CO₂
 Módulo activo de 3 pines (VCC, GND, I/O), de disparo en alto (suena con el I/O en alto), con transistor propio: el I/O va directo a **GPIO18** del devkit o **GPIO20** del C3. VCC y GND, según la serigrafía del módulo. Uno de disparo en bajo suena siempre y calla en la alarma.
@@ -167,7 +167,7 @@ Por Clima: ~0,25 A promedio (~1,3 W) y ~0,6 A en los picos de WiFi *(típicos, n
 0,06-0,15 A según modelo, sensores menos de 1 mA. La fuente de 5 V, o el cargador de celular de 1 A o más, tiene que dar esos picos con margen.
 
 El AMS1117 del devkit necesita ~4,3 V a la entrada; los picos duran milisegundos y los absorbe el capacitor de 1000 µF.
-Medir los 5 V **en el nodo** con WiFi activo: con un cable largo o fino, la caída en los picos deja al regulador sin
+Medir los 5 V **en el nodo** con la WiFi activa: con un cable largo o fino, la caída en los picos deja al regulador sin
 margen.
 
 ## Materiales
@@ -185,7 +185,7 @@ margen.
 - Conectores distintos para **PWR (5V/GND)**, **I²C (3V3/GND/SDA/SCL)** y **DHT1/2/3 (5V/DATA/GND)**, con ese orden
   escrito en la caja y en ambos extremos: no intercambiar I²C y DHT por usar la misma ficha.
 - Hilos sueltos de cable UTP para los puentes y las conexiones cortas (ver [Alimentación](#alimentación)).
-- Alimentación, una de dos: cable de 5 V hasta la fuente central ([Qué comprar › Fuentes](../../guias/que-comprar.md#fuentes)),
+- Alimentación, una de dos: cable de 5 V hasta la fuente central ([Qué comprar › Fuentes](https://canopilot.com/guias/que-comprar.html#fuentes)),
   o un cargador de celular de 5 V y 1 A o más con su cable USB.
 - Alivio de tracción, acceso al USB y a BOOT/EN, antena lejos del metal. Etiqueta con `cp-clima-...`, su nombre en
   Canopilot, fecha y puertos ocupados.
@@ -206,10 +206,10 @@ distinto.
 ## Otras placas
 
 - **DevKitC de 38 pines:** el mismo firmware y la misma receta (`clima.yaml`); sólo cambia dónde está cada pin en la placa.
-- **ESP32-C3 SuperMini:** `clima-c3.yaml`, el mismo firmware con otros pines. Con `clima.ps1`, agregá `-C3`. El orden de los pines cambia entre
+- **ESP32-C3 SuperMini:** `clima-c3.yaml`, el mismo firmware con otros pines. Con `clima.ps1`, agregá `-C3`. En la instalación de referencia se descartó por la antena: en el mismo lugar dio −62 dBm contra −33 dBm de una antena de PCB ([HARDWARE §1](comun/docs/HARDWARE.md)). El orden de los pines cambia entre
   fabricantes: guiate por la serigrafía. Quedan sin usar 2, 8 y 9 (strap) y 18 y 19 (USB).
 
-| Función | DevKit (38 o 30) | C3 SuperMini |
+| Función | Devkit (38 o 30) | C3 SuperMini |
 |---|---|---|
 | DHT 1 / 2 / 3 | 4 / 16 / 17 | 4 / 5 / 10 |
 | SDA / SCL | 21 / 22 | 6 / 7 |

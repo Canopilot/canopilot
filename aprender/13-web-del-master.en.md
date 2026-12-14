@@ -19,7 +19,7 @@ each alert means: [Alerts](../guias/avisos.en.md).
 
 **Where it is.** At `http://<master-ip>:8080/cp/`, from your phone or any PC on your network
 ([PUESTA §0](../docs/PUESTA-EN-MARCHA.en.md#0-once-before-you-start)). The first login and changing the password:
-[Building the master › Stage C](../guias/armar-el-master.en.md#stage-c--settings-and-backup).
+[Assembling the master › Stage C](../guias/armar-el-master.en.md#stage-c--settings-and-backup).
 
 **Devices** (More → Devices) has one card per device. The master finds the nodes on your network by itself. With Devices empty it says «Connect your device; it will show up here.» and looks again on its own while the screen is open. If one does not show up, add it by IP in **Add device** ([PUESTA §2](../docs/PUESTA-EN-MARCHA.en.md#2-flash-the-other-nodes)).
 
@@ -29,7 +29,7 @@ each alert means: [Alerts](../guias/avisos.en.md).
 
 ## Practice: walk through the simulated room
 
-**You need:** a phone or a PC, with the site's home page open at «La web del master · simulada» (the master's web app · simulated). Tap **Tap to try it**. Nothing you do is saved.
+**You need:** a phone or a PC, with the site's home page open at the «Watch it decide» section. Tap **Tap to try it**. Nothing you do is saved.
 
 **You do:**
 
@@ -57,7 +57,7 @@ With your first real node, onboarding follows that node's guide; for example, [A
 - **Not testing Telegram.** The alert that never arrives is discovered on the day you needed it
   ([How do I see the temperature and humidity, and get alerts?](../guias/recorrido-clima-y-avisos.en.md#5-set-it-up-on-the-master)).
 - **Opening the web app to the internet.** It is not encrypted. To get in from outside, use a VPN
-  ([Getting in from outside](../guias/entrar-desde-afuera.en.md)).
+  ([Getting in from outside home](../guias/entrar-desde-afuera.en.md)).
 - **Thinking it will alert you if it goes down.** The master cannot alert about its own outage. With the master on a PC, a check from outside alerts you, if you set it up ([master README](../recipes/master/README.en.md#no-esp32-the-master-on-a-windows-pc)).
 
 ## Where to go next

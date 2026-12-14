@@ -4,24 +4,29 @@
 // referencias de pin que siguen a la placa elegida, y guarda en este navegador lo tildado.
 //
 // NODO = {
-//   id, nombre, placas: ['d38', 'c3', 'd30'] (de la más común a la menos; la primera es la de fábrica),
+//   id, nombre, placas: ['d38', 'c3', 'd30', 's3w', 's3w6'] (de la más común a la menos; la primera es la de fábrica),
 //   noEntra: {placa: por qué}, tokens: {nombre: texto},
-//   rasgos: ['usb', 'wifi', 'master', '5v', 'devkit', 'reles'] (eligen los problemas comunes),
+//   rasgos: ['usb', 'wifi', 'eth', 'master', '5v', 'devkit', 'reles', 'salidas'] (eligen los problemas comunes; puede
+//           ir por placa, {d: […], ws: […]}),
 //   redes: {clave: {n: nombre, c: color}}, con color rojo, naranja, gris, azul, violeta, turquesa, verde, rosa, ocre o cafe,
-//   pines: {clave: {g: gpio | [gpios] | {d30, d38, d, c3, cam: gpio}, p: '5v' | '3v3' | 'gnd' | 'vcc', r: red,
-//                   corto, t, va, nota, falla}}, en el orden en que los muestra la tabla de pines,
-//   conex: [{id, t, r, fig, figOpc, cols, intro, filas: [[id, desde, va a, nota, claves]], pie, mas}],
-//   materiales: [{g, items: [[id, cantidad, texto, nota, opcional]]}],
-//   banco: [{id, t, hacer, bien, si, ver}], grabar: [{t, p, cmd, bien, mas}], ajustes: [[clave, valor, para qué]],
-//   tarjetas: [{ch, k, g, que, meta: [], suelto}], fallas: [[falla, qué hace, cómo se ve, claves]],
-//   problemas: [{id, e, s, p, c: [[causa, arreglo]], mas}], pendiente: [[texto, estado]]
+//   pines: {clave: {g: gpio | [gpios] | borne | {d30, d38, d, c3, cam, s3w, s3w6, ws: …}, p: '5v' | '3v3' | 'gnd' | 'vcc' | 'vin',
+//                   r: red, corto, t, va, nota, falla, placas}}, en el orden en que los muestra la tabla de pines,
+//   conex: [{id, t, r, fig, figOpc, cols, intro, filas: [[id, desde, va a, nota, claves]], pie, mas, placas}],
+//   materiales: [{g, items: [[id, cantidad, texto, nota, opcional, placas]]}],
+//   banco: [{id, t, hacer, bien, si, ver, placas}], grabar: [{t, p, cmd, bien, mas, placas}],
+//   ajustes: [[clave, valor, para qué, placas]], tarjetas: [{ch, k, g, que, meta: [], suelto, placas}],
+//   fallas: [[falla, qué hace, cómo se ve, claves, placas]], problemas: [{id, e, s, p, c: [[causa, arreglo]], mas, placas}],
+//   pendiente: [[texto, estado, placas]]
 // }
-// Cualquier texto puede ser {d: …, c3: …} si cambia con la placa, y llevar {{clave}} (pin), {{#clave}} (sólo el
-// número) o {{@token}}. En la prosa, data-placa="c3" o data-placa="d" muestra un bloque sólo con esa placa.
+// placas (en cualquier lista o pin) = sólo con esas placas o familias (d, c3, ws). Un borne de una placa con relés es un
+// texto ('k1.com', 'di1'…, ver BORNES), no un número: se muestra por su serigrafía y no tiene GPIO.
+// Cualquier texto puede ser {d: …, c3: …, ws: …} si cambia con la placa, y llevar {{clave}} (pin), {{#clave}} (sólo el
+// número) o {{@token}}. En la prosa, data-placa="c3", "d", "ws" o "s3w6" muestra un bloque sólo con esa placa o familia.
 // Idiomas: castellano e inglés, y cambiar recarga la página. Un texto de NODO va como {es: …, en: …}, adentro o afuera
 // del de la placa. En la prosa, el contenido de cada bloque va en <span lang="es"> y <span lang="en">, y el CSS
 // muestra el del idioma de la página; alt, title y aria-label en inglés van en data-alt-en, data-title-en y
-// data-aria-label-en. Los textos del motor van con L('…', '…'). tools/webs.py --check avisa si falta el inglés.
+// data-aria-label-en, y la imagen en inglés en data-src-en (la pone tools/webs.py si hay un .en.svg). Los textos del
+// motor van con L('…', '…'). tools/webs.py --check avisa si falta el inglés.
 const CP = (() => {
 'use strict';
 const N = NODO, doc = document, raiz = doc.documentElement;
@@ -60,7 +65,7 @@ const L = (es, en) => IDIOMA === 'en' ? en : es;
 // Pines de cada lado, de arriba hacia abajo, vistos de frente con la antena (o el USB del C3) arriba: [serigrafía, gpio
 // o '5v' | '3v3' | 'gnd' | 'en' | 'vcc']. El orden cambia entre clones: la página lo dice al lado del dibujo.
 const PLACAS = {
-  d30: {n: {es: 'DevKit 30 pines', en: '30-pin DevKit'}, fam: 'd', forma: 'devkit', chip: 'esp32', mod: ['ESP32', 'WROOM-32'], bot: ['EN', 'BOOT'],
+  d30: {n: {es: 'Devkit 30 pines', en: '30-pin devkit'}, fam: 'd', forma: 'devkit', chip: 'esp32', mod: ['ESP32', 'WROOM-32'], bot: ['EN', 'BOOT'],
     L: [['EN', 'en'], ['VP', 36], ['VN', 39], ['D34', 34], ['D35', 35], ['D32', 32], ['D33', 33], ['D25', 25], ['D26', 26],
       ['D27', 27], ['D14', 14], ['D12', 12], ['D13', 13], ['GND', 'gnd'], ['VIN', '5v']],
     R: [['D23', 23], ['D22', 22], ['TX0', 1], ['RX0', 3], ['D21', 21], ['D19', 19], ['D18', 18], ['D5', 5], ['TX2', 17],
@@ -76,9 +81,38 @@ const PLACAS = {
   cam: {n: 'ESP32-CAM AI-Thinker', fam: 'cam', forma: 'cam', chip: 'cam',
     L: [['5V', '5v'], ['GND', 'gnd'], ['IO12', 12], ['IO13', 13], ['IO15', 15], ['IO14', 14], ['IO2', 2], ['IO4', 4]],
     R: [['3V3', '3v3'], ['IO16', 16], ['IO0', 0], ['GND', 'gnd'], ['VCC', 'vcc'], ['U0R', 3], ['U0T', 1], ['GND', 'gnd']]},
+  // Waveshare (forma ws): placas con relés y borneras, dibujadas paradas, giradas 90° a la derecha: los relés del borde
+  // de arriba quedan a la derecha y las borneras del borde de abajo, a la izquierda. Cada pin trae [serigrafía, valor, y,
+  // tipo, distancia a su borde]; el tipo es borne (de tornillo), pin (de un conector) o rele (un canal: 3 bornes).
+  // geo: [ancho, alto]; deco: [qué, x1, y1, x2, y2, texto, lado del rótulo ('izq' o a la derecha)], con x desde el borde
+  // izquierdo (el de las borneras).
+  s3w: {n: 'Waveshare ESP32-S3-ETH-8DI-8RO', fam: 'ws', forma: 'ws', chip: 's3', geo: [320, 542], orient: ['RJ45 · USB', 'RS485'],
+    L: [['COM', 'dicom', 205, 'borne'], ['DGND', 'dgnd', 225.7, 'borne'], ['DI1', 'di1', 246.4, 'borne'], ['DI2', 'di2', 267.1, 'borne'],
+      ['DI3', 'di3', 287.8, 'borne'], ['DI4', 'di4', 308.5, 'borne'], ['DI5', 'di5', 329.2, 'borne'], ['DI6', 'di6', 349.9, 'borne'],
+      ['DI7', 'di7', 370.6, 'borne'], ['DI8', 'di8', 391.3, 'borne'], ['+ 7-36 V', 'vin', 412, 'borne'], ['− 7-36 V', 'gnd', 432.7, 'borne'],
+      ['A+', 'a485', 457, 'borne'], ['B−', 'b485', 477.7, 'borne'], ['PE', 'pe', 498.4, 'borne'],
+      ['G (pin 19)', 'gh', 244.1, 'pin', 62], ['GPIO1 (pin 23)', 1, 263.9, 'pin', 62]],
+    R: [1, 2, 3, 4, 5, 6, 7, 8].map(n => ['CH' + n, 'k' + n, 79 + (n - 1) * 55.9, 'rele']),
+    deco: [['modulo', 50, 16, 112, 80, 'ESP32-S3'], ['sma', -14, 54, 8, 68, 'ANT'], ['rj45', -10, 88, 52, 148, 'RJ45'],
+      ['usb', -8, 156, 20, 172, 'USB'], ['boton', 132, 18, 148, 34, 'RESET'], ['boton', 26, 176, 42, 192, 'BOOT', 'izq'],
+      ['header', 62, 155.4, 74, 9.86, 14], ['silk', 80, 150, 0, 0, '2×14'], ['zumbador', 125, 265, 13, 0, ''],
+      ['reles', 0, 0, 0, 0, ''], ['silk', 150, 520, 0, 0, '8DI-8RO']],
+    atras: [['tf', 20, 20, 80, 70, 'TF'], ['chip', 130, 240, 170, 280, 'W5500'], ['chip', 150, 300, 180, 330, 'TCA9554']]},
+  s3w6: {n: 'Waveshare ESP32-S3-Relay-6CH', fam: 'ws', forma: 'ws', chip: 's3', geo: [334, 540], orient: [L('Antena', 'Antenna'), 'RS485'],
+    L: [['+ 7-36 V', 'vin', 338, 'borne'], ['− 7-36 V', 'gnd', 362, 'borne'], ['A+', 'a485', 395, 'borne'], ['B−', 'b485', 414, 'borne'],
+      ['G', 'pe', 433, 'borne'], ['3V3 (H1)', '3v3', 238.5, 'pin', 66], ['GND (H1)', 'gh', 259, 'pin', 66],
+      ['IO5 (H1)', 5, 269.3, 'pin', 66], ['IO4 (H1)', 4, 279.5, 'pin', 66]],
+    R: [1, 2, 3, 4, 5, 6].map(n => ['CH' + n, 'k' + n, 128.5 + (n - 1) * 55.8, 'rele']),
+    deco: [['modulo', 66, 56, 136, 110, 'ESP32-S3'], ['sma', -14, 106, 8, 120, 'ANT'], ['boton', 30, 146, 46, 162, 'BOOT', 'izq'],
+      ['boton', 30, 174, 46, 190, 'RESET', 'izq'], ['usb', -8, 240, 20, 258, 'USB'], ['header', 66, 136, 0, 10.25, 20],
+      ['header', 119, 136, 0, 10.25, 20], ['silk', 92, 128, 0, 0, 'H1'], ['silk', 145, 128, 0, 0, 'H2'], ['reles', 0, 0, 0, 0, ''],
+      ['silk', 167, 520, 0, 0, 'Relay-6CH']],
+    atras: []},
 };
 const GEOM = {devkit: {paso: 24, ancho: 184, arriba: 64, abajo: 62, pad: 13}, c3: {paso: 27, ancho: 146, arriba: 76, abajo: 60, pad: 13},
-  cam: {paso: 27, ancho: 178, arriba: 46, abajo: 46, pad: 13}};
+  cam: {paso: 27, ancho: 178, arriba: 46, abajo: 46, pad: 13}, ws: {pad: 0}};
+// Distancia del pad a su borde en la forma ws, por tipo, y lo que sobresale cada uno (para la línea guía).
+const WS_DX = {borne: 12, pin: 62, rele: 12}, WS_R = {borne: 12, pin: 7, rele: 0, pad: 9.8};
 // Pines que piden cuidado, por chip: [letra, por qué].
 const ARRANQUE = L('pin de arranque: ', 'strapping pin: ');
 const ESP32 = {0: ['A', ARRANQUE + L('a GND al encender entra en modo descarga (es el botón BOOT)', 'tied to GND at power-up it enters download mode (it is the BOOT button)')],
@@ -99,10 +133,15 @@ const ESPECIALES = {esp32: ESP32,
   c3: {2: ['A', ARRANQUE + L('nivel al encender', 'level at power-up')],
     8: ['A', ARRANQUE + L('en la SuperMini también maneja el LED azul', 'on the SuperMini it also drives the blue LED')],
     9: ['A', ARRANQUE + L('es el botón BOOT', 'it is the BOOT button')], 18: ['U', L('USB nativo (D−)', 'native USB (D−)')],
-    19: ['U', L('USB nativo (D+)', 'native USB (D+)')], 20: ['S', L('RX del UART0', 'UART0 RX')], 21: ['S', L('TX del UART0', 'UART0 TX')]}};
+    19: ['U', L('USB nativo (D+)', 'native USB (D+)')], 20: ['S', L('RX del UART0', 'UART0 RX')], 21: ['S', L('TX del UART0', 'UART0 TX')]},
+  s3: {0: ['A', ARRANQUE + L('es el botón BOOT', 'it is the BOOT button')], 3: ['A', ARRANQUE + L('nivel al encender', 'level at power-up')],
+    45: ['A', ARRANQUE + L('nivel al encender', 'level at power-up')], 46: ['A', ARRANQUE + L('nivel al encender', 'level at power-up')],
+    19: ['U', L('USB nativo (D−)', 'native USB (D−)')], 20: ['U', L('USB nativo (D+)', 'native USB (D+)')],
+    43: ['S', L('TX del UART0', 'UART0 TX')], 44: ['S', L('RX del UART0', 'UART0 RX')]}};
 const TIPO_PIN = {en: L('reset (EN): a GND reinicia la placa', 'reset (EN): to GND restarts the board'),
+  vin: L('entrada de 7 a 36 V de la placa', '7 to 36 V board input'),
   vcc: L('salida de 3,3 o 5 V según un puente de la placa: no alimentar por acá', '3.3 or 5 V output set by a board jumper: do not power through it'),
-  '5v': L('entrada de 5 V', '5 V input'), '3v3': L('salida de 3,3 V del regulador de la placa', '3.3 V output of the board regulator'), gnd: L('masa', 'ground')};
+  '5v': L('entrada de 5 V', '5 V input'), '3v3': L('salida de 3,3 V del regulador de la placa', '3.3 V output of the board regulator'), gnd: L('masa', 'ground'), gh: L('masa del conector', 'header ground')};
 
 // ------------------------------------------------------------------------------------------------------------ estado
 const placasNodo = (N.placas || ['d38']).filter(p => PLACAS[p]);
@@ -128,30 +167,41 @@ const T = v => {   // {es, en} elige idioma; {d, c3, …} elige placa; se pueden
   while (v != null && typeof v === 'object' && !Array.isArray(v)) v = 'es' in v ? v[IDIOMA] ?? v.es : v[S.placa] ?? v[pl().fam] ?? v.d;
   return v ?? '';
 };
-function gpio(k) {
+// placas: lista de placas o familias; sin lista, vale para todas.
+const valeEn = (placas, placa) => !placas || placas.includes(placa) || placas.includes(PLACAS[placa].fam);
+const vale = placas => valeEn(placas, S.placa);
+const rasgos = () => [].concat(T(N.rasgos) || []);
+function gpio(k, placa = S.placa) {
   const p = N.pines[k];
-  if (!p || p.g == null) return null;
-  return typeof p.g === 'object' && !Array.isArray(p.g) ? (p.g[S.placa] ?? p.g[pl().fam] ?? null) : p.g;
+  if (!p || p.g == null || !valeEn(p.placas, placa)) return null;
+  return typeof p.g === 'object' && !Array.isArray(p.g) ? (p.g[placa] ?? p.g[PLACAS[placa].fam] ?? null) : p.g;
 }
-// Pines de la placa elegida que corresponden a una clave: [[lado, índice, serigrafía]].
+// Pines de la placa que corresponden a una clave: [[lado, índice, serigrafía]].
 function fisicos(k, placa = S.placa) {
   const p = N.pines[k], P0 = PLACAS[placa];
-  if (!p) return [];
-  const gs = [].concat(gpio(k) ?? []), out = [];
+  if (!p || !valeEn(p.placas, placa)) return [];
+  const gs = [].concat(gpio(k, placa) ?? []), out = [];
   for (const lado of ['L', 'R']) P0[lado].forEach(([nm, v], i) => { if (p.p ? v === p.p : gs.includes(v)) out.push([lado, i, nm]); });
   return out;
 }
-function nombre(k) {
+// Un borne (texto) se nombra por su serigrafía; un GPIO, por su número.
+const esBorne = g => [].concat(g ?? []).some(x => typeof x === 'string');
+function nombre(k, placa = S.placa) {
   const p = N.pines[k];
   if (!p) return k;
-  if (p.p) { const f = fisicos(k)[0]; return f ? f[2] : p.p.toUpperCase(); }
-  const g = gpio(k);
-  return g == null ? '—' : 'GPIO' + [].concat(g).join(', ');
+  if (p.p) { const f = fisicos(k, placa)[0]; return f ? f[2] : p.p.toUpperCase(); }
+  const g = gpio(k, placa);
+  if (g == null) return '—';
+  if (esBorne(g)) return [...new Set(fisicos(k, placa).map(f => f[2]))].join(' · ') || '—';
+  return 'GPIO' + [].concat(g).join(', ');
 }
-function numero(k) { const g = gpio(k); return g == null ? nombre(k) : [].concat(g).join(', '); }
+function numero(k) { const g = gpio(k); return g == null || esBorne(g) ? nombre(k) : [].concat(g).join(', '); }
 const colorDe = k => (N.redes[(N.pines[k] || {}).r] || {}).c || 'gris';
 function claveFisica(v) {
-  for (const [k, p] of Object.entries(N.pines)) if (p.p ? p.p === v : [].concat(gpio(k) ?? []).includes(v)) return k;
+  for (const [k, p] of Object.entries(N.pines)) {
+    if (!vale(p.placas)) continue;
+    if (p.p ? p.p === v : [].concat(gpio(k) ?? []).includes(v)) return k;
+  }
   return null;
 }
 const TOK = /\{\{([#@]?)([\w-]+)\}\}/g;
@@ -192,11 +242,10 @@ const ICO = {
 };
 
 // ------------------------------------------------------------------------------------------------- dibujo de la placa
+// Los colores de las piezas son los de C en tools/diagramas/estilo.mjs (--c-* de base.css), sin hex sueltos.
 const DEFS = `<defs>
-<linearGradient id="cp-pcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#28363f"/><stop offset="1" stop-color="#172129"/></linearGradient>
-<linearGradient id="cp-pcb-atras" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e2b33"/><stop offset="1" stop-color="#10181d"/></linearGradient>
-<linearGradient id="cp-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4e8eb"/><stop offset=".55" stop-color="#bcc3c9"/><stop offset="1" stop-color="#9aa3aa"/></linearGradient>
-<radialGradient id="cp-sold" cx=".36" cy=".34" r=".72"><stop offset="0" stop-color="#f7f9fa"/><stop offset=".55" stop-color="#bcc4ca"/><stop offset="1" stop-color="#7a838a"/></radialGradient>
+<linearGradient id="cp-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--c-surf2)"/><stop offset="1" style="stop-color:var(--c-borde)"/></linearGradient>
+<radialGradient id="cp-sold" cx=".36" cy=".34" r=".72"><stop offset="0" style="stop-color:var(--c-surf)"/><stop offset=".55" style="stop-color:var(--c-borde)"/><stop offset="1" style="stop-color:var(--c-gris)"/></radialGradient>
 </defs>`;
 let lienzoTexto;
 function anchoTexto(s) {
@@ -212,22 +261,26 @@ function hechoClave(k) {
   return ids.length > 0 && ids.every(id => LISTAS.hecho.has(id));
 }
 function svgPlaca(o = {}) {
-  const placa = o.placa || S.placa, P0 = PLACAS[placa], G = GEOM[P0.forma];
+  const placa = o.placa || S.placa, P0 = PLACAS[placa], G = GEOM[P0.forma], ws = P0.forma === 'ws';
   const atras = (o.lado || S.lado) === 'atras', rot = (o.rot ?? S.rot) === 180, esp = o.esp ?? S.esp;
-  const n = Math.max(P0.L.length, P0.R.length), BW = G.ancho, xp = BW / 2 - G.pad;
-  const BH = G.arriba + (n - 1) * G.paso + G.abajo;
+  const n = Math.max(P0.L.length, P0.R.length), BW = ws ? P0.geo[0] : G.ancho, xp = BW / 2 - G.pad;
+  const BH = ws ? P0.geo[1] : G.arriba + (n - 1) * G.paso + G.abajo;
   const tr = (x, y) => { if (atras) x = -x; if (rot) { x = -x; y = BH - y; } return [x, y]; };
   const r = (x1, y1, x2, y2, a) => {
     const [p, q] = tr(x1, y1), [u, v] = tr(x2, y2);
     return `<rect x="${Math.min(p, u)}" y="${Math.min(q, v)}" width="${Math.abs(u - p)}" height="${Math.abs(v - q)}" ${a}/>`;
   };
   const t = (x, y, s, a) => { const [p, q] = tr(x, y); return `<text x="${p}" y="${q}" ${a}>${esc(s)}</text>`; };
+  // Rótulo centrado en el alto de (x, y), y rótulo al costado de una pieza (izq: del lado de x1). Con la placa espejada
+  // (dorso o 180°) el costado cambia de anclaje, para no caer encima de la pieza.
+  const tc = (x, y, s, a) => { const [p, q] = tr(x, y); return `<text x="${p}" y="${q + 3}" ${a}>${esc(s)}</text>`; };
+  const tl = (x, y, s, izq = false) => tc(x, y, s, `class="silk-c"${izq !== (atras !== rot) ? ' text-anchor="end"' : ''}`);
   const c = (x, y, rr, a) => { const [p, q] = tr(x, y); return `<circle cx="${p}" cy="${q}" r="${rr}" ${a}/>`; };
   const camino = (pts, a) => `<path d="${pts.map(([x, y], i) => { const [p, q] = tr(x, y); return (i ? 'L' : 'M') + p.toFixed(1) + ' ' + q.toFixed(1); }).join(' ')}" ${a}/>`;
   const LBL = 136, M = 15, vx = -(BW / 2 + M + LBL), vw = BW + 2 * (M + LBL);
   let s = `<svg class="placa${o.clase ? ' ' + o.clase : ''}" viewBox="${vx} -36 ${vw} ${BH + 74}" role="img" aria-label="${esc(T(P0.n) + (atras ? L(', vista del lado de las soldaduras', ', solder side view') : L(', vista de frente', ', front view')))}">`;
   s += r(-BW / 2, 0, BW / 2, BH, `class="pcb${atras ? ' atras' : ''}" rx="8"`);
-  const fan = (x1, y1, x2, y2, txt) => r(x1, y1, x2, y2, 'class="fantasma" rx="3"') + (txt ? t((x1 + x2) / 2, (y1 + y2) / 2 + 3, txt, 'class="fantasma-t" text-anchor="middle"') : '');
+  const fan = (x1, y1, x2, y2, txt) => r(x1, y1, x2, y2, 'class="fantasma" rx="3"') + (txt ? tc((x1 + x2) / 2, (y1 + y2) / 2, txt, 'class="fantasma-t" text-anchor="middle"') : '');
   if (P0.forma === 'devkit') {
     const mt = 6, ma = 46, mb = G.arriba + 8.6 * G.paso, mx = 37, my = (ma + mb) / 2;
     if (!atras) {
@@ -244,11 +297,11 @@ function svgPlaca(o = {}) {
       s += t(-54, BH - 13, P0.bot[0], 'class="silk-c" text-anchor="middle"') + t(54, BH - 13, P0.bot[1], 'class="silk-c" text-anchor="middle"');
       s += r(-17, BH - 26, 17, BH + 6, 'class="usb" rx="2"');
     } else {
-      s += r(-mx, mt, mx, mb, 'class="fantasma" rx="3"') + t(0, my - 5, L('módulo', 'module'), 'class="fantasma-t" text-anchor="middle"') + t(0, my + 8, L('del otro lado', 'other side'), 'class="fantasma-t" text-anchor="middle"');
+      s += r(-mx, mt, mx, mb, 'class="fantasma" rx="3"') + t(0, my - 5, L('Módulo', 'Module'), 'class="fantasma-t" text-anchor="middle"') + t(0, my + 8, L('Del otro lado', 'Other side'), 'class="fantasma-t" text-anchor="middle"');
       s += fan(-17, BH - 26, 17, BH + 6, '') + fan(-62, BH - 40, -46, BH - 26, '') + fan(46, BH - 40, 62, BH - 26, '');
       s += t(-54, BH - 13, P0.bot[0], 'class="fantasma-t" text-anchor="middle"') + t(54, BH - 13, P0.bot[1], 'class="fantasma-t" text-anchor="middle"');
     }
-    s += t(0, -16, L('antena', 'antenna'), 'class="orient" text-anchor="middle"') + t(0, BH + 28, 'USB', 'class="orient" text-anchor="middle"');
+    s += t(0, -16, L('Antena', 'Antenna'), 'class="orient" text-anchor="middle"') + t(0, BH + 28, 'USB', 'class="orient" text-anchor="middle"');
   } else if (P0.forma === 'c3') {
     const cy = G.arriba + 3.5 * G.paso;
     if (!atras) {
@@ -256,56 +309,112 @@ function svgPlaca(o = {}) {
       s += r(-56, 24, -40, 38, 'class="boton-p" rx="2"') + c(-48, 31, 3.4, 'class="boton-c"') + t(-48, 52, P0.bot[0], 'class="silk-c" text-anchor="middle"');
       s += r(40, 24, 56, 38, 'class="boton-p" rx="2"') + c(48, 31, 3.4, 'class="boton-c"') + t(48, 52, P0.bot[1], 'class="silk-c" text-anchor="middle"');
       s += r(-19, cy - 19, 19, cy + 19, 'class="chip" rx="2"') + t(0, cy + 3, 'C3', 'class="silk-c" text-anchor="middle"');
-      s += r(-24, BH - 34, 24, BH - 16, 'class="chip" rx="1"') + t(0, BH - 22, L('antena', 'antenna'), 'class="silk-c" text-anchor="middle"');
+      s += r(-24, BH - 34, 24, BH - 16, 'class="chip" rx="1"') + t(0, BH - 22, L('Antena', 'Antenna'), 'class="silk-c" text-anchor="middle"');
     } else {
-      s += fan(-19, -8, 19, 16, '') + fan(-19, cy - 19, 19, cy + 19, 'chip') + fan(-24, BH - 34, 24, BH - 16, '');
+      s += fan(-19, -8, 19, 16, '') + fan(-19, cy - 19, 19, cy + 19, 'Chip') + fan(-24, BH - 34, 24, BH - 16, '');
       s += t(-48, 52, P0.bot[0], 'class="fantasma-t" text-anchor="middle"') + t(48, 52, P0.bot[1], 'class="fantasma-t" text-anchor="middle"');
     }
-    s += t(0, -20, 'USB-C', 'class="orient" text-anchor="middle"') + t(0, BH + 28, L('antena', 'antenna'), 'class="orient" text-anchor="middle"');
+    s += t(0, -20, 'USB-C', 'class="orient" text-anchor="middle"') + t(0, BH + 28, L('Antena', 'Antenna'), 'class="orient" text-anchor="middle"');
   } else if (P0.forma === 'cam') {
     if (!atras) {
       s += r(-35, 10, 35, BH - 12, 'class="modulo" rx="2"') + t(0, BH - 26, 'ESP32-S', 'class="mod-t" text-anchor="middle"');
       s += c(0, 118, 25, 'class="lente"') + c(0, 118, 11, 'class="lente2"') + t(0, 160, 'OV2640', 'class="mod-t chico" text-anchor="middle"');
     } else {
       s += r(-34, 26, 34, 118, 'class="modulo" rx="3"') + t(0, 76, 'microSD', 'class="mod-t" text-anchor="middle"');
-      s += fan(-30, 140, 30, 200, L('cámara · del otro lado', 'camera · other side'));
+      s += fan(-30, 140, 30, 200, L('Cámara · del otro lado', 'Camera · other side'));
     }
+  } else if (ws) s += decoWs(P0, BW, atras, {r, t, c, fan, tc, tl});
+  if (ws) s += t(0, -16, P0.orient[0], 'class="orient" text-anchor="middle"') + t(0, BH + 28, P0.orient[1], 'class="orient" text-anchor="middle"');
+  // pines: dónde va cada pad y dónde su rótulo; en la forma ws los rótulos de un lado se separan si se pisan
+  const pads = [];
+  for (const lado of ['L', 'R']) P0[lado].forEach(([nm, v, y, tipo = 'pad', dx], i) => {
+    const x = ws ? (lado === 'L' ? 1 : -1) * (dx ?? WS_DX[tipo]) + (lado === 'L' ? -BW / 2 : BW / 2) : lado === 'L' ? -xp : xp;
+    const [X, Y] = tr(x, ws ? y : G.arriba + i * G.paso), k = claveFisica(v);
+    pads.push({lado, i, nm, v, tipo, X, Y, Yl: Y, k});
+  });
+  for (const izq of [true, false]) {
+    const con = pads.filter(q => q.k && (q.X < 0) === izq).sort((a, b) => a.Y - b.Y);
+    for (let j = 1; j < con.length; j++) con[j].Yl = Math.max(con[j].Yl, con[j - 1].Yl + 23);
   }
-  // pines
-  for (const lado of ['L', 'R']) P0[lado].forEach(([nm, v], i) => {
-    const [X, Y] = tr(lado === 'L' ? -xp : xp, G.arriba + i * G.paso), izq = X < 0;
-    const k = claveFisica(v), p = k && N.pines[k], col = k ? colorDe(k) : 'gris';
+  const alto = ws ? 19 : G.paso;
+  for (const {lado, i, nm, v, tipo, X, Y, Yl, k} of pads) {
+    const izq = X < 0, p = k && N.pines[k], col = k ? colorDe(k) : 'gris', sg = izq ? -1 : 1;
     const dk = k || `pin:${lado}${i}`, e = typeof v === 'number' ? (ESPECIALES[P0.chip] || {})[v] : null;
     const corto = p ? T(p.corto) || nombre(k) : '';
     const w = p ? Math.min(LBL, anchoTexto(corto) + 20) : 0, borde = izq ? -(BW / 2 + M) : BW / 2 + M;
     const x1 = izq ? (p ? borde - w - 6 : X - 13) : X - 50, x2 = izq ? X + 50 : (p ? borde + w + 6 : X + 13);
     s += `<g class="pin${p ? '' : ' libre'}${p && hechoClave(k) ? ' hecho' : ''}" data-k="${dk}" style="--c:var(--n-${col});--cb:var(--nb-${col})" tabindex="0" role="button" aria-label="${esc(nm + (p ? ': ' + sinEtiquetas(T(p.t)) : ''))}">`;
-    s += `<rect class="hit" x="${x1}" y="${Y - G.paso / 2 + 1}" width="${x2 - x1}" height="${G.paso - 2}" rx="5"/>`;
+    s += `<rect class="hit" x="${x1}" y="${Y - alto / 2 + 1}" width="${x2 - x1}" height="${alto - 2}" rx="5"/>`;
     if (p) {
-      const x0 = izq ? borde - w : borde;
-      s += `<line class="guia" x1="${izq ? X - 9.8 : X + 9.8}" y1="${Y}" x2="${borde}" y2="${Y}"/>`;
-      s += `<rect class="pill" x="${x0}" y="${Y - 10.5}" width="${w}" height="21" rx="10.5"/>`;
-      s += `<text class="pill-t" x="${x0 + w / 2}" y="${Y + 4}" text-anchor="middle">${esc(corto)}</text>`;
-      if (hechoClave(k)) s += `<text class="tilde" x="${izq ? x0 - 9 : x0 + w + 9}" y="${Y + 4}" text-anchor="middle">✓</text>`;
-      s += `<circle class="anillo" cx="${X}" cy="${Y}" r="9.8"/>`;
+      const x0 = izq ? borde - w : borde, ra = tipo === 'rele' ? 13 : WS_R[tipo];
+      if (Yl !== Y) s += `<rect class="hit" x="${izq ? x0 - 6 : x0}" y="${Yl - 10.5}" width="${w + 6}" height="21" rx="5"/>`;
+      s += Yl === Y ? `<line class="guia" x1="${X + sg * ra}" y1="${Y}" x2="${borde}" y2="${Y}"/>`
+        : `<path class="guia" fill="none" d="M${X + sg * ra} ${Y} H${borde - sg * 14} L${borde} ${Yl}"/>`;
+      s += `<rect class="pill" x="${x0}" y="${Yl - 10.5}" width="${w}" height="21" rx="10.5"/>`;
+      s += `<text class="pill-t" x="${x0 + w / 2}" y="${Yl + 4}" text-anchor="middle">${esc(corto)}</text>`;
+      if (hechoClave(k)) s += `<text class="tilde" x="${izq ? x0 - 9 : x0 + w + 9}" y="${Yl + 4}" text-anchor="middle">✓</text>`;
+      s += tipo === 'rele' ? `<rect class="anillo" x="${X - 13}" y="${Y - 31}" width="26" height="62" rx="6"/>`
+        : `<circle class="anillo" cx="${X}" cy="${Y}" r="${WS_R[tipo]}"/>`;
     }
-    s += atras ? `<circle class="pad sold" cx="${X}" cy="${Y}" r="7"/><circle cx="${X}" cy="${Y}" r="1.8" fill="#59626a"/>`
+    if (tipo === 'pad') s += atras ? `<circle class="pad sold" cx="${X}" cy="${Y}" r="7"/><circle cx="${X}" cy="${Y}" r="1.8" style="fill:var(--c-muted)"/>`
       : `<circle class="pad" cx="${X}" cy="${Y}" r="6.6"/><circle class="agujero" cx="${X}" cy="${Y}" r="2.7"/>`;
-    s += `<text class="silk" x="${izq ? X + 12.5 : X - 12.5}" y="${Y + 3.7}" text-anchor="${izq ? 'start' : 'end'}">${esc(nm)}</text>`;
+    else if (tipo === 'pin') s += atras ? `<circle class="pad sold" cx="${X}" cy="${Y}" r="4.2"/>`
+      : `<rect class="pad" x="${X - 4.2}" y="${Y - 4.2}" width="8.4" height="8.4" rx="1"/><circle class="agujero" cx="${X}" cy="${Y}" r="1.8"/>`;
+    else for (const dy of tipo === 'rele' ? [-18.6, 0, 18.6] : [0]) s += borneWs(X, Y + dy, atras);
+    if (tipo !== 'pin') {
+      const sx = X - sg * (tipo === 'pad' ? 12.5 : 16);
+      s += `<text class="silk" x="${sx}" y="${Y + 3.7}" text-anchor="${izq ? 'start' : 'end'}">${esc(nm)}</text>`;
+    }
     if (esp && e) {
       const bx = izq ? -(BW / 2) - 7 : BW / 2 + 7;
       s += `<circle class="esp-m" cx="${bx}" cy="${Y}" r="6.2"/><text class="esp-t" x="${bx}" y="${Y + 3}" text-anchor="middle">${e[0]}</text>`;
     }
     s += '</g>';
-  });
+  }
   return s + '</svg>';
+}
+// Un borne de tornillo; del lado de las soldaduras, sus dos patas.
+function borneWs(X, Y, atras) {
+  if (atras) return `<circle class="pad sold" cx="${X}" cy="${Y}" r="4.5"/>`;
+  return `<rect class="borne" x="${X - 9}" y="${Y - 9}" width="18" height="18" rx="2"/><circle class="tornillo" cx="${X}" cy="${Y}" r="5.6"/>` +
+    `<path class="ranura" d="M${X - 3.6} ${Y + 3.6}L${X + 3.6} ${Y - 3.6}"/>`;
+}
+// Lo que no es pin en una placa ws: módulo, conectores, botones, relés, conector de pines.
+function decoWs(P0, BW, atras, {r, t, c, fan, tc, tl}) {
+  const x = v => v - BW / 2;
+  let s = '';
+  if (atras) {
+    for (const [, x1, y1, x2, y2, txt] of P0.deco.filter(d => ['modulo', 'rj45', 'usb', 'sma'].includes(d[0])))
+      s += fan(x(x1), y1, x(x2), y2, txt);
+    for (const [q, x1, y1, x2, y2, txt] of P0.atras) s += r(x(x1), y1, x(x2), y2, `class="${q === 'tf' ? 'usb' : 'chip'}" rx="2"`) +
+      tc(x((x1 + x2) / 2), (y1 + y2) / 2, txt, `class="${q === 'tf' ? 'mod-t' : 'silk-c'}" text-anchor="middle"`);
+    return s;
+  }
+  for (const [q, x1, y1, x2, y2, txt, lado] of P0.deco) {
+    const ym = (y1 + y2) / 2;
+    if (q === 'modulo') s += r(x(x1), y1, x(x2), y2, 'class="modulo" rx="2"') + tc(x((x1 + x2) / 2), ym, txt, 'class="mod-t" text-anchor="middle"');
+    else if (q === 'sma') s += r(x(x1), y1, x(x2), y2, 'class="usb" rx="2"') + tl(x(x2) + 6, ym, txt);
+    else if (q === 'rj45') s += r(x(x1), y1, x(x2), y2, 'class="usb" rx="2"') + r(x(x1 + 8), y1 + 12, x(x2 - 14), y2 - 12, 'class="chip" rx="1"') +
+      tl(x(x2) + 4, ym, txt);
+    else if (q === 'usb') s += r(x(x1), y1, x(x2), y2, 'class="usb" rx="3"') + tl(x(x2) + 4, ym, txt);
+    else if (q === 'boton') s += r(x(x1), y1, x(x2), y2, 'class="boton-p" rx="2"') + c(x((x1 + x2) / 2), ym, 3.6, 'class="boton-c"') +
+      (lado === 'izq' ? tl(x(x1) - 3, ym, txt, true) : tl(x(x2) + 4, ym, txt));
+    else if (q === 'zumbador') s += c(x(x1), y1, x2, 'class="chip"') + c(x(x1), y1, 2.5, 'class="agujero"');   // x2: radio
+    else if (q === 'silk') s += t(x(x1), y1, txt, 'class="silk-c" text-anchor="middle"');
+    else if (q === 'header') {   // [x de la primera fila, y del pin 1, x de la segunda fila (0: una sola), paso, pines]
+      for (const fx of [x1, x2].filter(Boolean)) for (let i = 0; i < txt; i++)
+        s += r(x(fx) - 4.2, y1 + i * y2 - 4.2, x(fx) + 4.2, y1 + i * y2 + 4.2, 'class="pad hd" rx="1"');
+    } else if (q === 'reles') for (const [, , y] of P0.R) s += r(x(BW - 120), y - 24, x(BW - 52), y + 24, 'class="rele" rx="3"') +
+      tc(x(BW - 86), y, 'HLS8L', 'class="rele-t" text-anchor="middle"');
+  }
+  return s;
 }
 
 // ------------------------------------------------------------------------------------------- figuras de componentes
 // Las que tienen patas se dan vuelta con la placa: vistas de abajo, quedan espejadas como en la perfboard.
 const FIG = {};
-const figLado = (l, frente) => l === 'atras' ? L('visto de abajo · soldaduras', 'seen from below · solder side')
-  : frente ? L('visto de frente', 'seen from the front') : L('visto de arriba', 'seen from above');
+const figLado = (l, frente) => l === 'atras' ? L('Visto de abajo · soldaduras', 'Seen from below · solder side')
+  : frente ? L('Visto de frente', 'Seen from the front') : L('Visto de arriba', 'Seen from above');
 function patita(k, extra = '') {
   if (!k) return `<g${extra}>`;
   return `<g data-k="${k}" style="--c:var(--n-${colorDe(k.split(/\s+/)[0])})"${extra}>`;
@@ -313,9 +422,9 @@ function patita(k, extra = '') {
 FIG.dip = (o, lado) => {   // o: {patas: 6 | 4, nombres: [...], claves: [...], titulo}
   const n = o.patas || 6, mitad = n / 2, paso = 28, bh = mitad * paso + 14, bw = 70, atr = lado === 'atras';
   const W0 = 330, H0 = bh + 64, cx = W0 / 2, top = 34;
-  let s = `<svg class="comp" viewBox="0 0 ${W0} ${H0}" width="${W0}" role="img" aria-label="${esc((T(o.titulo) || 'DIP') + ', ' + figLado(lado))}">`;
+  let s = `<svg class="comp" viewBox="0 0 ${W0} ${H0}" width="${W0}" role="img" aria-label="${esc((T(o.titulo) || 'DIP') + ' · ' + figLado(lado))}">`;
   s += `<rect class="cuerpo-c" x="${cx - bw / 2}" y="${top}" width="${bw}" height="${bh}" rx="5"/>`;
-  s += `<path d="M${cx - 9} ${top} a9 9 0 0 0 18 0" fill="#11161a"/>`;
+  s += `<path d="M${cx - 9} ${top} a9 9 0 0 0 18 0" style="fill:var(--c-pizarra)"/>`;
   s += `<text class="tn" x="${cx}" y="${top + bh / 2 + 4}" text-anchor="middle">${esc(T(o.titulo))}</text>`;
   for (let i = 0; i < n; i++) {
     const izqLog = i < mitad, fila = izqLog ? i : n - 1 - i;
@@ -325,16 +434,16 @@ FIG.dip = (o, lado) => {   // o: {patas: 6 | 4, nombres: [...], claves: [...], t
     s += `<line class="pata" x1="${xb}" y1="${y}" x2="${xe}" y2="${y}"/><rect class="pad-c${atr ? ' sold' : ''}" x="${xe - 5}" y="${y - 5}" width="10" height="10" rx="${atr ? 5 : 2}"/>`;
     s += `<text class="tn" x="${izq ? xb + 9 : xb - 9}" y="${y + 3.5}" text-anchor="${izq ? 'start' : 'end'}">${i + 1}</text>`;
     s += `<text class="tl" x="${izq ? xe - 10 : xe + 10}" y="${y + 4}" text-anchor="${izq ? 'end' : 'start'}">${esc(T(o.nombres[i]))}</text></g>`;
-    if (i === 0) s += `<circle cx="${izq ? xb + 11 : xb - 11}" cy="${top + 10}" r="3" fill="#e8edf0"/>`;
+    if (i === 0) s += `<circle cx="${izq ? xb + 11 : xb - 11}" cy="${top + 10}" r="3" style="fill:var(--c-claro)"/>`;
   }
-  return s + `<text class="tm" x="${cx}" y="${H0 - 8}" text-anchor="middle">${L('muesca y punto = pata 1', 'notch and dot = pin 1')}</text></svg>`;
+  return s + `<text class="tm" x="${cx}" y="${H0 - 8}" text-anchor="middle">${L('Muesca y punto = pata 1', 'Notch and dot = pin 1')}</text></svg>`;
 };
 FIG.dht = (o, lado) => {   // DHT de 4 patas: mirando la rejilla con las patas abajo, 1 VCC, 2 DATA, 3 NC, 4 GND
-  const atr = lado === 'atras', nombres = ['VCC', 'DATA', 'NC', 'GND'], W0 = 230, cx = W0 / 2, bw = 120, bh = 92, top = 12, paso = 30;
-  let s = `<svg class="comp" viewBox="0 0 ${W0} ${top + bh + 86}" width="${W0}" role="img" aria-label="DHT, ${figLado(lado, true)}">`;
-  s += `<rect x="${cx - bw / 2}" y="${top}" width="${bw}" height="${bh}" rx="6" fill="${atr ? '#d9dcd8' : '#f1f2ee'}" stroke="#9aa09a"/>`;
-  if (!atr) for (let r = 0; r < 5; r++) for (let q = 0; q < 6; q++) s += `<rect x="${cx - 46 + q * 16}" y="${top + 10 + r * 14}" width="10" height="8" rx="2" fill="#c7cbc5"/>`;
-  else s += `<text x="${cx}" y="${top + bh / 2 + 4}" text-anchor="middle" style="font-size:10px;fill:#5b646d">${L('dorso', 'back')}</text>`;
+  const atr = lado === 'atras', nombres = ['VCC', 'DATA', 'NC', 'GND'], W0 = 230, cx = W0 / 2, bw = 120, bh = 92, top = 12, paso = 36;
+  let s = `<svg class="comp" viewBox="0 0 ${W0} ${top + bh + 86}" width="${W0}" role="img" aria-label="DHT · ${figLado(lado, true)}">`;
+  s += `<rect x="${cx - bw / 2}" y="${top}" width="${bw}" height="${bh}" rx="6" style="fill:var(${atr ? '--c-surf2' : '--c-surf'});stroke:var(--c-borde)"/>`;
+  if (!atr) for (let r = 0; r < 5; r++) for (let q = 0; q < 6; q++) s += `<rect x="${cx - 46 + q * 16}" y="${top + 10 + r * 14}" width="10" height="8" rx="2" style="fill:var(--c-claro)"/>`;
+  else s += `<text x="${cx}" y="${top + bh / 2 + 4}" text-anchor="middle" class="tm" style="fill:var(--c-muted)">${L('Dorso', 'Back')}</text>`;
   for (let i = 0; i < 4; i++) {
     const pos = atr ? 3 - i : i, x = cx - 1.5 * paso + pos * paso;
     s += patita(o.claves && o.claves[i]);
@@ -346,13 +455,13 @@ FIG.dht = (o, lado) => {   // DHT de 4 patas: mirando la rejilla con las patas a
 FIG.bss138 = (o, lado) => {   // módulo BSS138 de 4 canales, el diseño más común: HV arriba, LV abajo
   const atr = lado === 'atras', arriba = ['HV1', 'HV2', 'HV', 'GND', 'HV3', 'HV4'], abajo = ['LV1', 'LV2', 'LV', 'GND', 'LV3', 'LV4'];
   const W0 = 280, cx = W0 / 2, paso = 34, bw = 6 * paso + 8, top = 30, bh = 92;
-  let s = `<svg class="comp" viewBox="0 0 ${W0} ${top + bh + 40}" width="${W0}" role="img" aria-label="${L('Módulo BSS138', 'BSS138 module')}, ${figLado(lado)}">`;
-  s += `<rect x="${cx - bw / 2}" y="${top}" width="${bw}" height="${bh}" rx="6" fill="${atr ? '#16324a' : '#1d4466'}" stroke="#0e2233"/>`;
+  let s = `<svg class="comp" viewBox="0 0 ${W0} ${top + bh + 40}" width="${W0}" role="img" aria-label="${L('Módulo BSS138', 'BSS138 module')} · ${figLado(lado)}">`;
+  s += `<rect x="${cx - bw / 2}" y="${top}" width="${bw}" height="${bh}" rx="6" style="fill:var(--c-pizarra)"/>`;
   s += `<text class="tn" x="${cx}" y="${top + bh / 2 + 4}" text-anchor="middle">BSS138 ×4</text>`;
   const fila = (nombres, y, ty) => nombres.forEach((nm, i) => {
     const pos = atr ? 5 - i : i, x = cx - 2.5 * paso + pos * paso;
     s += patita(o.claves && o.claves[nm]);
-    s += `<circle class="pad-c${atr ? ' sold' : ''}" cx="${x}" cy="${y}" r="7"/><circle cx="${x}" cy="${y}" r="2.6" fill="#0d1418"/>`;
+    s += `<circle class="pad-c${atr ? ' sold' : ''}" cx="${x}" cy="${y}" r="7"/><circle cx="${x}" cy="${y}" r="2.6" style="fill:var(--c-ink)"/>`;
     s += `<text class="tl" x="${x}" y="${ty}" text-anchor="middle">${nm}</text></g>`;
   });
   fila(arriba, top + 16, top - 8);
@@ -362,8 +471,8 @@ FIG.bss138 = (o, lado) => {   // módulo BSS138 de 4 canales, el diseño más co
 FIG.reles = o => {   // esquema de alimentación del módulo de relés de disparo en bajo: jumper JD-VCC afuera
   const W0 = 380, n = o.n || 8, k = o.claves || {};
   let s = `<svg class="comp" viewBox="0 0 ${W0} 236" width="${W0}" role="img" aria-label="${L(`Módulo de ${n} relés: alimentación y jumper JD-VCC`, `${n}-relay module: power and JD-VCC jumper`)}">`;
-  s += `<rect x="150" y="16" width="214" height="204" rx="8" fill="#1d4466" stroke="#0e2233"/>`;
-  s += `<text class="tn" x="257" y="36" text-anchor="middle">${L(`módulo de ${n} relés`, `${n}-relay module`)}</text>`;
+  s += `<rect x="150" y="16" width="214" height="204" rx="8" style="fill:var(--c-pizarra)"/>`;
+  s += `<text class="tn" x="257" y="36" text-anchor="middle">${L(`Módulo de ${n} relés`, `${n}-relay module`)}</text>`;
   const pin = (y, nm, desde, kk, color) => {
     s += patita(kk);
     s += `<line x1="96" y1="${y}" x2="150" y2="${y}" stroke="${color}" stroke-width="2.4"/><circle class="pad-c" cx="164" cy="${y}" r="6"/>`;
@@ -373,19 +482,19 @@ FIG.reles = o => {   // esquema de alimentación del módulo de relés de dispar
   pin(90, 'IN1…IN' + n, 'GPIO', k.in, 'var(--n-verde)');
   pin(116, 'GND', 'GND', k.gnd, 'var(--n-gris)');
   pin(170, 'JD-VCC', L('5 V central', 'central 5 V'), k.jd, 'var(--n-rojo)');
-  s += `<rect x="232" y="146" width="20" height="38" rx="4" fill="none" stroke="#f3c54a" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+  s += `<rect x="232" y="146" width="20" height="38" rx="4" fill="none" style="stroke:var(--c-dia)" stroke-width="1.6" stroke-dasharray="4 3"/>`;
   s += `<path d="M234 150l16 30M250 150l-16 30" stroke="var(--danger)" stroke-width="2.6"/>`;
-  s += `<text class="tn" x="262" y="160">jumper</text><text class="tn" x="262" y="174">JD-VCC</text><text class="tn" x="262" y="188" style="fill:#f3c54a">${L('sacado', 'removed')}</text>`;
+  s += `<text class="tn" x="262" y="160">Jumper</text><text class="tn" x="262" y="174">JD-VCC</text><text class="tn" x="262" y="188" style="fill:var(--c-dia)">${L('Sacado', 'Removed')}</text>`;
   // contacto en reposo: la lámina de COM apoyada en NC
-  s += `<path d="M318 54v20M318 74l17 36M336 113v14M300 113v14" stroke="#e8edf0" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-  s += `<circle cx="318" cy="54" r="3" fill="#e8edf0"/><circle cx="318" cy="74" r="2.4" fill="#e8edf0"/><circle cx="336" cy="112" r="2.6" fill="none" stroke="#e8edf0" stroke-width="1.6"/><circle cx="300" cy="112" r="2.6" fill="none" stroke="#e8edf0" stroke-width="1.6"/>`;
+  s += `<path d="M318 54v20M318 74l17 36M336 113v14M300 113v14" style="stroke:var(--c-claro)" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  s += `<circle cx="318" cy="54" r="3" style="fill:var(--c-claro)"/><circle cx="318" cy="74" r="2.4" style="fill:var(--c-claro)"/><circle cx="336" cy="112" r="2.6" fill="none" style="stroke:var(--c-claro)" stroke-width="1.6"/><circle cx="300" cy="112" r="2.6" fill="none" style="stroke:var(--c-claro)" stroke-width="1.6"/>`;
   s += `<text class="tn" x="326" y="58">COM</text><text class="tn" x="300" y="142" text-anchor="middle">${L('NA', 'NO')}</text><text class="tn" x="336" y="142" text-anchor="middle">NC</text>`;
   return s + '</svg>';
 };
 FIG.divisor = o => {   // divisor del riel de 5 V: R1 arriba, R2 abajo, punto medio al ADC
   const r1 = T(o.r1), r2 = T(o.r2), k = o.clave;
   let s = `<svg class="comp" viewBox="0 0 260 210" width="260" role="img" aria-label="${L('Divisor del riel', 'Rail divider')}">`;
-  const res = (y, txt) => `<rect x="70" y="${y}" width="20" height="44" rx="3" fill="#d8c8a8" stroke="#8c7a55"/><text class="tl" x="100" y="${y + 26}">${esc(txt)}</text>`;
+  const res = (y, txt) => `<rect x="70" y="${y}" width="20" height="44" rx="3" style="fill:var(--c-surf);stroke:var(--c-ink)" stroke-width="1.6"/><text class="tl" x="100" y="${y + 26}">${esc(txt)}</text>`;
   s += `<text class="tl" x="80" y="16" text-anchor="middle" style="fill:var(--n-rojo);font-weight:700">+5 V (${esc(T(o.v5 || 'VIN'))})</text>`;
   s += `<line x1="80" y1="22" x2="80" y2="40" stroke="var(--n-rojo)" stroke-width="2"/>` + res(40, r1);
   s += `<line x1="80" y1="84" x2="80" y2="120" stroke="var(--n-turquesa)" stroke-width="2"/><circle cx="80" cy="102" r="3.5" fill="var(--n-turquesa)"/>`;
@@ -428,9 +537,10 @@ function barraProgreso(lista, total, texto) {
       LISTAS[lista].clear(); LN.set(lista, []); sincronizar(); progreso();
     }}));
 }
-const vale = placas => !placas || placas.includes(S.placa) || placas.includes(pl().fam);
 const itemsMat = g => g.items.filter(it => vale(it[5]));
 const gruposConex = () => (N.conex || []).filter(g => vale(g.placas));
+// Lo de NODO que vale para la placa elegida: en los objetos, su campo placas; en las filas, la columna i.
+const dePlaca = (xs, i) => (xs || []).filter(x => vale(i == null ? x.placas : x[i]));
 R.materiales = el => {
   el.append(barraProgreso('mat', 0, L('conseguidos', 'in hand')));
   for (const g of N.materiales || []) {
@@ -451,15 +561,18 @@ R.pines = el => {   // los pines que usa el nodo, en el orden de NODO.pines (CH1
     const p = N.pines[k], f = fisicos(k), cuenta = {};
     for (const [, , nm] of f) cuenta[nm] = (cuenta[nm] || 0) + 1;
     const en = Object.entries(cuenta).map(([nm, c]) => c > 1 ? `${nm} ×${c}` : nm).join(', ') || '—';
-    return `<tr data-k="${k}" style="--c:var(--n-${colorDe(k)})"><td class="pin"><span class="punto"></span>${esc(en)}</td><td class="mono">${esc(p.p ? '—' : nombre(k).replace('GPIO', ''))}</td><td><b>${fmt(p.t)}</b></td><td>${fmt(p.va || '')}</td></tr>`;
+    return `<tr data-k="${k}" style="--c:var(--n-${colorDe(k)})"><td class="pin"><span class="punto"></span>${esc(en)}</td><td class="mono">${esc(p.p || esBorne(gpio(k)) ? '—' : nombre(k).replace('GPIO', ''))}</td><td><b>${fmt(p.t)}</b></td><td>${fmt(p.va || '')}</td></tr>`;
   }).join('');
   el.innerHTML = `<div class="marco-tabla"><table class="tabla"><thead><tr><th>${L('En la placa', 'On the board')}</th><th>GPIO</th><th>${L('Qué es', 'What it is')}</th><th>${L('Va a', 'Goes to')}</th></tr></thead><tbody>${filas}</tbody></table></div>`;
 };
-R.otras = el => {   // equivalencias de pines entre la DevKit y el C3, desde los datos
-  const ks = Object.keys(N.pines).filter(k => { const g = N.pines[k].g; return g && typeof g === 'object' && !Array.isArray(g) && g.c3 != null; });
-  if (!ks.length) return;
-  const filas = ks.map(k => `<tr data-k="${k}" style="--c:var(--n-${colorDe(k)})"><td><span class="punto"></span>${fmt(N.pines[k].t)}</td><td class="mono">GPIO${N.pines[k].g.d}</td><td class="mono">GPIO${N.pines[k].g.c3}</td></tr>`).join('');
-  el.innerHTML = `<div class="marco-tabla"><table class="tabla"><thead><tr><th>${L('Función', 'Function')}</th><th>${L('DevKit 38 o 30', 'DevKit 38 or 30')}</th><th>C3 SuperMini</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+R.otras = el => {   // equivalencias de pines entre las placas del nodo, desde los datos
+  const cols = [placasNodo.find(p => PLACAS[p].fam === 'd'), ...placasNodo.filter(p => PLACAS[p].fam !== 'd')].filter(Boolean);
+  const ks = Object.keys(N.pines).filter(k => { const g = N.pines[k].g; return g && typeof g === 'object' && !Array.isArray(g); });
+  if (!ks.length || cols.length < 2) return;
+  const titulo = p => PLACAS[p].fam === 'd' ? L('Devkit 38 o 30', 'Devkit 38 or 30') : T(PLACAS[p].n).replace('Waveshare ESP32-S3-', '');
+  const celda = (k, p) => { const nm = nombre(k, p); return nm === '—' ? '—' : nm.replace(/^GPIO(?=\d)/, ''); };
+  const filas = ks.map(k => `<tr data-k="${k}" style="--c:var(--n-${colorDe(k)})"><td><span class="punto"></span>${fmt(N.pines[k].t)}</td>${cols.map(p => `<td class="mono">${esc(celda(k, p))}</td>`).join('')}</tr>`).join('');
+  el.innerHTML = `<div class="marco-tabla"><table class="tabla"><thead><tr><th>${L('Función', 'Function')}</th>${cols.map(p => `<th>${esc(titulo(p))}</th>`).join('')}</tr></thead><tbody>${filas}</tbody></table></div>`;
 };
 function grupoConex(g) {
   const col = (N.redes[g.r] || {}).c || 'gris';
@@ -495,12 +608,12 @@ R.tarjetas = el => {
       h('div', {class: 'arriba'}, h('span', {class: 'ch', html: fmt(t.ch)}), h('span', {class: 'g', html: t.g ? fmt(t.g) : esc(t.k.split(/\s+/).map(numero).join(' · '))})),
       h('div', {class: 'que', html: fmt(t.que)}),
       t.meta && h('div', {class: 'meta', html: t.meta.map(T).map(m => `<span class="${/^NC/.test(m) ? 'nc' : /220/.test(m) ? 'hv' : ''}">${esc(m)}</span>`).join('')}),
-      t.suelto && h('div', {class: 'suelto', html: `<b>${T(t.sueltoT) || L('Suelto o sin 5 V:', 'Loose or without 5 V:')}</b> ` + fmt(t.suelto)})));
+      t.suelto && h('div', {class: 'suelto', html: `<b>${T(t.sueltoT) || (rasgos().includes('5v') ? L('Suelto o sin 5 V:', 'Loose or without 5 V:') : L('Suelto o sin alimentación:', 'Released or unpowered:'))}</b> ` + fmt(t.suelto)})));
   }
 };
 R.banco = el => {   // cada prueba con su nota; «Copiar resultados» arma el Markdown para las pruebas del nodo
   const notas = LN.get('banco-notas', {});
-  const barra = barraProgreso('banco', (N.banco || []).length, L('pruebas hechas', 'tests done'));
+  const barra = barraProgreso('banco', dePlaca(N.banco).length, L('pruebas hechas', 'tests done'));
   const bc = h('button', {type: 'button', class: 'boton chico', text: L('Copiar resultados', 'Copy results'),
     title: L('Copia lo tildado, con la placa, la fecha y las notas, como Markdown para pegar en las pruebas del nodo',
       'Copies what is ticked, with the board, the date and the notes, as Markdown to paste into the node tests')});
@@ -508,7 +621,7 @@ R.banco = el => {   // cada prueba con su nota; «Copiar resultados» arma el Ma
   barra.append(bc);
   el.append(barra);
   const box = h('div', {class: 'banco'});
-  for (const b of N.banco || []) {
+  for (const b of dePlaca(N.banco)) {
     const nota = h('input', {type: 'text', class: 'nota-prueba', placeholder: L('Nota: lo que mediste o viste', 'Note: what you measured or saw'), 'aria-label': L('Nota de la prueba ', 'Note for test ') + b.id});
     nota.value = notas[b.id] || '';
     nota.addEventListener('input', () => {
@@ -526,6 +639,7 @@ R.banco = el => {   // cada prueba con su nota; «Copiar resultados» arma el Ma
 };
 // «Qué revisar» de una prueba lleva a un problema de esta guía (#p-<id>) o, si ninguno encaja, a una de sus secciones.
 function verEnlace(id) {
+  id = T(id);
   if (!id) return '';
   const p = problemasDelNodo().find(x => x.id === id);
   if (p) return ` <a class="ver" href="#p-${id}">${L('Ver: ', 'See: ')}${fmt(p.s)} →</a>`;
@@ -535,7 +649,7 @@ function verEnlace(id) {
 }
 function plano(v) { const t = doc.createElement('div'); t.innerHTML = fmt(v); return t.textContent.replace(/\s+/g, ' ').trim(); }
 function resultadosBanco() {
-  const notas = LN.get('banco-notas', {}), d = new Date(), bs = N.banco || [];
+  const notas = LN.get('banco-notas', {}), d = new Date(), bs = dePlaca(N.banco);
   const fecha = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const hechas = bs.filter(b => LISTAS.banco.has(b.id)).length;
   return [`### ${L('Banco · Nodo ' + T(N.nombre), 'Bench · ' + T(N.nombre) + ' node')} · ${T(pl().n)} · ${fecha}`, '',
@@ -543,15 +657,15 @@ function resultadosBanco() {
     ...bs.map(b => `- [${LISTAS.banco.has(b.id) ? 'x' : ' '}] **${b.id}. ${plano(b.t)}.**${notas[b.id] ? ' ' + notas[b.id].trim() : ''}`), ''].join('\n');
 }
 R.fallas = el => {
-  const filas = (N.fallas || []).map(([f, hace, ve, ks]) =>
+  const filas = dePlaca(N.fallas, 4).map(([f, hace, ve, ks]) =>
     `<tr${ks ? ` data-k="${ks}" style="--c:var(--n-${colorDe(ks.split(/\s+/)[0])})"` : ''}><td><b>${fmt(f)}</b></td><td>${fmt(hace)}</td><td class="muted">${fmt(ve || '')}</td></tr>`).join('');
   el.innerHTML = `<div class="marco-tabla"><table class="tabla"><thead><tr><th>${L('Si pasa esto', 'If this happens')}</th><th>${L('El nodo hace', 'The node does')}</th><th>${L('Cómo te das cuenta', 'How you notice')}</th></tr></thead><tbody>${filas}</tbody></table></div>`;
 };
 R.pendiente = el => {
-  el.innerHTML = '<ul class="pendiente">' + (N.pendiente || []).map(([t, e]) => `<li><span>${fmt(t)}</span>${e ? `<span class="sin">${esc(T(e))}</span>` : ''}</li>`).join('') + '</ul>';
+  el.innerHTML = '<ul class="pendiente">' + dePlaca(N.pendiente, 2).map(([t, e]) => `<li><span>${fmt(t)}</span>${e ? `<span class="sin">${esc(T(e))}</span>` : ''}</li>`).join('') + '</ul>';
 };
 R.ajustes = el => {
-  const filas = (N.ajustes || []).map(([k, v, para]) => `<tr><td class="mono">${esc(k)}</td><td class="mono" data-ajuste="${esc(k)}">${esc(T(v))}</td><td>${fmt(para)}</td></tr>`).join('');
+  const filas = dePlaca(N.ajustes, 3).map(([k, v, para]) => `<tr><td class="mono">${esc(k)}</td><td class="mono" data-ajuste="${esc(k)}">${esc(T(v))}</td><td>${fmt(para)}</td></tr>`).join('');
   el.innerHTML = `<div class="marco-tabla"><table class="tabla"><thead><tr><th>${L('Clave', 'Key')}</th><th>${L('Valor', 'Value')}</th><th>${L('Para qué', 'What for')}</th></tr></thead><tbody>${filas}</tbody></table></div>`;
   ajustePolaridad();
 };
@@ -563,7 +677,7 @@ function bloqueCmd(c) {
   return h('div', {class: 'cmd'}, pre, b);
 }
 R.grabar = el => {
-  const usaIp = (N.rasgos || []).includes('wifi');
+  const usaIp = rasgos().includes('wifi') || rasgos().includes('eth');
   const com = h('input', {id: 'cp-com', placeholder: 'COMn', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'cp-com-ayuda'});
   com.value = LN.get('com', '');
   const ip = usaIp ? h('input', {id: 'cp-ip', placeholder: L('IP del nodo', 'Node IP'), autocomplete: 'off', spellcheck: 'false'}) : null;
@@ -572,7 +686,7 @@ R.grabar = el => {
     h('p', {class: 'ayuda', id: 'cp-com-ayuda', html: L('Se completan solos en los comandos de abajo y quedan guardados en este navegador. ¿Cuál es tu puerto? Enchufá la placa y corré en PowerShell <code>[System.IO.Ports.SerialPort]::GetPortNames()</code>: es el que aparece nuevo.',
       'They fill in the commands below and stay saved in this browser. Which is your port? Plug in the board and run <code>[System.IO.Ports.SerialPort]::GetPortNames()</code> in PowerShell: it is the one that shows up new.')})));
   const ol = h('ol', {class: 'pasos'});
-  for (const p of N.grabar || []) {
+  for (const p of dePlaca(N.grabar)) {
     const li = h('li', null, h('h3', {html: fmt(p.t)}));
     if (p.p) li.append(h('div', {class: 'txt-paso', html: fmt(p.p)}));
     for (const c of [].concat(T(p.cmd) || [])) li.append(bloqueCmd(c));
@@ -621,7 +735,7 @@ W.polaridad = el => {
 <p>Sin energía en el ESP32, tester en continuidad entre COM y NA de un canal. Puente de IN a GND del módulo y energizá sólo el módulo. ¿Ese canal cerró (pitido y el LED del canal prendido)?</p>
 <div class="segmento" role="group"><button type="button" data-v="bajo">Sí, cerró</button><button type="button" data-v="alto">No cerró</button></div>`,
   `<h4>Active low or active high?</h4>
-<p>With the ESP32 unpowered, put a meter in continuity mode between COM and NO of one channel. Jumper IN to the module GND and power only the module. Did that channel close (beep and the channel LED on)?</p>
+<p>With the ESP32 unpowered, put a multimeter in continuity mode between COM and NO of one channel. Jumper IN to the module GND and power only the module. Did that channel close (beep and the channel LED on)?</p>
 <div class="segmento" role="group"><button type="button" data-v="bajo">Yes, it closed</button><button type="button" data-v="alto">It did not close</button></div>`)
     + '<p class="veredicto" data-r="ver"></p>';
   const pintar = () => {
@@ -691,7 +805,11 @@ const PROB = [
   {id: 'puerto', e: 'Grabar', si: ['usb'], s: {es: 'Windows no muestra un puerto COM nuevo al enchufar la placa', en: 'Windows does not show a new COM port when you plug in the board'},
     p: {es: 'Administrador de dispositivos → Puertos (COM y LPT), antes y después de enchufar. O en PowerShell: <code>[System.IO.Ports.SerialPort]::GetPortNames()</code>.', en: 'Device Manager → Ports (COM & LPT), before and after plugging in. Or in PowerShell: <code>[System.IO.Ports.SerialPort]::GetPortNames()</code>.'},
     c: [[{es: 'Cable USB de sólo carga, sin datos', en: 'Charge-only USB cable, no data'}, {es: 'es lo más común: probá con un cable que sepas que pasa datos.', en: 'it is the most common cause: try a cable you know carries data.'}],
-      [{es: 'Falta el driver del chip USB de la placa (CP2102 o CH340)', en: 'The driver for the board USB chip (CP2102 or CH340) is missing'}, {es: 'Windows Update suele instalarlo solo; si aparece un «dispositivo desconocido», instalá el driver del fabricante del chip (Silicon Labs para el CP2102, WCH para el CH340).', en: 'Windows Update usually installs it by itself; if an «unknown device» shows up, install the chip maker\'s driver (Silicon Labs for the CP2102, WCH for the CH340).'}],
+      [{d: {es: 'Falta el driver del chip USB de la placa (CP2102 o CH340)', en: 'The driver for the board USB chip (CP2102 or CH340) is missing'},
+        c3: {es: 'El USB es el del propio chip y no aparece hasta que el programa lo levanta', en: 'The USB is the chip\'s own and does not show up until the firmware brings it up'}},
+        {d: {es: 'Windows Update suele instalarlo solo; si aparece un «dispositivo desconocido», instalá el driver del fabricante del chip (Silicon Labs para el CP2102, WCH para el CH340).', en: 'Windows Update usually installs it by itself; if an «unknown device» shows up, install the chip maker\'s driver (Silicon Labs for the CP2102, WCH for the CH340).'},
+          c3: {es: 'no lleva driver: entrá en modo descarga (mantené BOOT, tocá RST, soltá BOOT) y el puerto aparece.', en: 'it needs no driver: enter download mode (hold BOOT, tap RST, release BOOT) and the port shows up.'},
+          ws: {es: 'no lleva driver: entrá en modo descarga (mantené BOOT, tocá RESET, soltá BOOT) y el puerto aparece.', en: 'it needs no driver: enter download mode (hold BOOT, tap RESET, release BOOT) and the port shows up.'}}],
       [{es: 'Puerto o hub USB flojo', en: 'Loose USB port or hub'}, {es: 'probá otro puerto de la PC, sin hub.', en: 'try another PC port, without a hub.'}]]},
   {id: 'boot', e: 'Grabar', si: ['devkit'], s: {es: 'esptool no conecta: queda en «Connecting...» o dice «Wrong boot mode detected (0x13)»', en: 'esptool does not connect: it hangs on «Connecting...» or says «Wrong boot mode detected (0x13)»'},
     p: {d: {es: 'Mantené <span class="boot">BOOT</span> apretado mientras dice <code>Connecting...</code> y soltalo cuando empieza a escribir.', en: 'Hold <span class="boot">BOOT</span> while it says <code>Connecting...</code> and release it when it starts writing.'},
@@ -699,15 +817,21 @@ const PROB = [
     c: [[{es: 'La placa no entra sola en modo descarga: les pasó a las placas de la instalación de referencia', en: 'The board does not enter download mode by itself: it happened with the reference installation boards'}, {es: 'BOOT apretado cada vez que grabás por USB; las siguientes van por OTA. Arreglo fijo: un capacitor de 10 µF entre EN y GND.', en: 'BOOT held every time you flash over USB; the next ones go over OTA. Permanent fix: a 10 µF capacitor between EN and GND.'}],
       [{es: 'La fuente de 5 V sigue conectada y alimenta el nodo junto con el USB', en: 'The 5 V supply is still connected and powers the node together with the USB'}, {es: 'desconectala para grabar por USB.', en: 'disconnect it to flash over USB.'}],
       [{es: 'Algo cableado a un pin de arranque lo fuerza a un nivel', en: 'Something wired to a strapping pin forces it to a level'}, {es: 'desconectá lo que haya en esos pines (en el panel, «pines especiales» los marca con A) y probá de nuevo.', en: 'disconnect whatever is on those pins (in the panel, «special pins» marks them with A) and try again.'}]]},
+  {id: 'boot-s3', e: 'Grabar', si: ['s3'], s: {es: 'esptool no conecta con la placa: queda en «Connecting...» o no encuentra el puerto', en: 'esptool does not connect to the board: it hangs on «Connecting...» or cannot find the port'},
+    p: {es: 'Modo descarga a mano: mantené <span class="boot">BOOT</span>, tocá <span class="boot">RESET</span> y soltá BOOT. El puerto COM puede cambiar de número: buscalo de nuevo y grabá.', en: 'Download mode by hand: hold <span class="boot">BOOT</span>, tap <span class="boot">RESET</span> and release BOOT. The COM port may change number: look for it again and flash.'},
+    c: [[{es: 'La placa no entra sola en modo descarga', en: 'The board does not enter download mode by itself'}, {es: 'modo descarga a mano; las siguientes van por la red.', en: 'download mode by hand; the next ones go over the network.'}],
+      [{es: 'Cable USB de sólo carga', en: 'Charge-only USB cable'}, {es: 'probá con un cable que sepas que pasa datos.', en: 'try a cable you know carries data.'}]]},
   {id: 'ocupado', e: 'Grabar', si: ['usb'], s: {es: 'El puerto está ocupado o da «Access is denied»', en: 'The port is busy or says «Access is denied»'},
     p: {es: 'Cerrá cualquier otra ventana que esté mirando ese puerto (los logs de ESPHome, Arduino, PuTTY) y probá de nuevo.', en: 'Close any other window watching that port (ESPHome logs, Arduino, PuTTY) and try again.'},
     c: [[{es: 'Otra ventana tiene el puerto abierto', en: 'Another window has the port open'}, {es: 'un puerto COM lo usa un solo programa a la vez: cerrala.', en: 'a COM port is used by one program at a time: close it.'}],
       [{es: 'El número de puerto cambió al cambiar de USB', en: 'The port number changed when switching USB'}, {es: 'buscalo de nuevo, antes y después de enchufar.', en: 'look for it again, before and after plugging in.'}]]},
-  {id: 'ota', e: 'Grabar', si: ['wifi'], s: {es: 'La actualización por WiFi (OTA) falla', en: 'The WiFi update (OTA) fails'},
+  {id: 'ota', e: 'Grabar', si: ['wifi|eth'], s: {d: {es: 'La actualización por WiFi (OTA) falla', en: 'The WiFi update (OTA) fails'},
+    s3w: {es: 'La actualización por la red (OTA) falla', en: 'The network update (OTA) fails'}},
     p: {es: 'Abrí <code>http://&lt;IP del nodo&gt;/</code> en el navegador: si la web del nodo no abre, el nodo no está en la red.', en: 'Open <code>http://&lt;node IP&gt;/</code> in the browser: if the node web does not open, the node is not on the network.'},
     c: [[{es: 'La clave OTA del binario no coincide: cambiaste <code>ota_password</code> en <code>recipes/secrets.yaml</code> después de grabar', en: 'The binary OTA password does not match: you changed <code>ota_password</code> in <code>recipes/secrets.yaml</code> after flashing'}, {es: 'grabá una vez por USB con la clave nueva.', en: 'flash once over USB with the new password.'}],
       [{es: 'La IP cambió', en: 'The IP changed'}, {es: 'reservá la IP del nodo en el router, o usá su nombre <code>.local</code>.', en: 'reserve the node IP on the router, or use its <code>.local</code> name.'}],
-      [{es: 'Señal débil durante la carga', en: 'Weak signal during the upload'}, {es: 'acercá el nodo o el router y reintentá.', en: 'move the node or the router closer and retry.'}]]},
+      [{d: {es: 'Señal débil durante la carga', en: 'Weak signal during the upload'}, s3w: {es: 'Cable de red o puerto del switch flojo', en: 'Loose network cable or switch port'}},
+        {d: {es: 'acercá el nodo o el router y reintentá.', en: 'move the node or the router closer and retry.'}, s3w: {es: 'mirá las luces del RJ45 y probá otro puerto o cable.', en: 'check the RJ45 lights and try another port or cable.'}}]]},
   {id: 'reinicia', e: 'Arranque', si: ['devkit'], s: {es: 'Graba bien pero no arranca, o se reinicia una y otra vez', en: 'It flashes fine but does not boot, or restarts over and over'},
     p: {es: 'Mirá el log por USB: la última línea antes del reinicio suele decir la causa.', en: 'Check the log over USB: the last line before the restart usually says the cause.'},
     c: [[{es: '«Brownout detector was triggered»: la tensión cae', en: '«Brownout detector was triggered»: the voltage drops'}, {es: 'cable USB largo o fino, un hub o una fuente floja.', en: 'a long or thin USB cable, a hub or a weak supply.'}],
@@ -719,6 +843,10 @@ const PROB = [
       [{es: '<code>wifi_ssid</code> o <code>wifi_password</code> mal escritos en <code>recipes/secrets.yaml</code>', en: '<code>wifi_ssid</code> or <code>wifi_password</code> mistyped in <code>recipes/secrets.yaml</code>'}, {es: 'corregilos y volvé a grabar por USB: la clave va dentro del binario.', en: 'fix them and flash again over USB: the password goes inside the binary.'}],
       [{es: 'Poca señal: la antena contra metal o dentro de una caja metálica', en: 'Weak signal: the antenna against metal or inside a metal box'}, {es: 'la antena lejos del metal; probá con el nodo cerca del router.', en: 'the antenna away from metal; try with the node near the router.'}]],
     mas: {es: 'Si a los 10 minutos no conecta, el nodo levanta su propia red (el AP de rescate, con el nombre del nodo y la clave <code>fallback_password</code>) con un portal para cargar otra WiFi. Según el código de ESPHome, el AP se apaga solo cuando vuelve a conectar <span class="sin">sin probar en placa</span>.', en: 'If it does not connect within 10 minutes, the node brings up its own network (the rescue AP, with the node name and the password <code>fallback_password</code>) with a portal to load another WiFi. According to the ESPHome code, the AP turns off by itself when it reconnects <span class="sin">untested on a board</span>.'}},
+  {id: 'eth', e: 'Red', si: ['eth'], s: {es: 'El nodo no aparece en la red por cable', en: 'The node does not show up on the wired network'},
+    p: {es: 'Mirá las luces del RJ45 con el cable puesto y el log por USB: dice si tiene enlace y qué IP le dio el router.', en: 'Check the RJ45 lights with the cable plugged in, and the log over USB: it says whether it has a link and which IP the router gave it.'},
+    c: [[{es: 'Cable o puerto del switch: el RJ45 sin luces', en: 'Cable or switch port: the RJ45 without lights'}, {es: 'otro cable u otro puerto; el switch tiene que estar en la misma red que el master.', en: 'another cable or another port; the switch must be on the same network as the master.'}],
+      [{es: 'El router no le da IP', en: 'The router does not give it an IP'}, {es: 'mirá la lista de clientes del router; reservale una IP.', en: 'check the router client list; reserve it an IP.'}]]},
   {id: 'ap', e: 'Red', si: ['wifi'], s: {es: 'Aparece una red WiFi con el nombre del nodo', en: 'A WiFi network with the node name shows up'},
     p: {es: 'Es el AP de rescate: el nodo no pudo conectarse a tu WiFi durante 10 minutos.', en: 'It is the rescue AP: the node could not connect to your WiFi for 10 minutes.'},
     c: [[{es: 'Cambió la clave o el nombre de tu WiFi', en: 'Your WiFi password or name changed'}, {es: 'conectate a esa red con la clave <code>fallback_password</code>: se abre un portal para cargar la WiFi nueva. Si no se abre solo, entrá a cualquier página desde el navegador.', en: 'connect to that network with the password <code>fallback_password</code>: a portal opens to load the new WiFi. If it does not open by itself, go to any page from the browser.'}],
@@ -726,7 +854,8 @@ const PROB = [
   {id: 'master', e: 'Master', si: ['master'], s: {es: 'El master no muestra el nodo en Equipos', en: 'The master does not show the node in Equipos'},
     p: {es: 'Abrí <code>http://&lt;IP del nodo&gt;/</code> desde la PC del master: si la web del nodo abre, el nodo está en la red.', en: 'Open <code>http://&lt;node IP&gt;/</code> from the master PC: if the node web opens, the node is on the network.'},
     c: [[{es: 'El master lo busca por mDNS y tu red no lo deja pasar (otra subred, un router que lo filtra)', en: 'The master looks for it over mDNS and your network does not let it through (another subnet, a router that filters it)'}, {es: 'en Equipos, «Agregar por IP», con Tipo ESPHome, la IP y un nombre.', en: 'in Equipos, «Agregar por IP», with Tipo ESPHome, the IP and a name.'}],
-      [{es: 'El nodo no está en la red', en: 'The node is not on the network'}, {es: 'mirá «El nodo no se conecta a la WiFi».', en: 'see «The node does not connect to WiFi».'}]]},
+      [{es: 'El nodo no está en la red', en: 'The node is not on the network'}, {d: {es: 'mirá «El nodo no se conecta a la WiFi».', en: 'see «The node does not connect to WiFi».'},
+        s3w: {es: 'mirá «El nodo no aparece en la red por cable» o, sin cable, «El nodo no se conecta a la WiFi».', en: 'see «The node does not show up on the wired network» or, without a cable, «The node does not connect to WiFi».'}}]]},
   {id: 'hora', e: 'Master', si: ['master'], s: {es: 'La hora del nodo está corrida', en: 'The node clock is off'},
     p: {es: 'Fijate que <code>master_ip</code> en <code>recipes/secrets.yaml</code> sea la IP actual de la PC del master.', en: 'Check that <code>master_ip</code> in <code>recipes/secrets.yaml</code> is the current IP of the master PC.'},
     c: [[{es: 'La PC del master cambió de IP', en: 'The master PC changed its IP'}, {es: 'reservá su IP en el router. Los nodos la usan como servidor de hora; si no la encuentran, usan pool.ntp.org.', en: 'reserve its IP on the router. The nodes use it as their time server; if they cannot find it, they use pool.ntp.org.'}]]},
@@ -735,6 +864,11 @@ const PROB = [
     c: [[{es: 'La fuente no da la corriente de los picos de WiFi, o está baja', en: 'The supply cannot deliver the WiFi peaks, or it is low'}, {es: 'una fuente de 5 V con margen; si se ajusta, ponela en 5,1-5,2 V.', en: 'a 5 V supply with headroom; if it is adjustable, set it to 5.1-5.2 V.'}],
       [{es: 'Cable largo o fino entre la fuente y el nodo', en: 'Long or thin cable between the supply and the node'}, {es: 'en los picos, la caída del cable deja al regulador sin margen (necesita ~4,3 V): cable más corto o más grueso.', en: 'at the peaks, the cable drop leaves the regulator without headroom (it needs ~4.3 V): a shorter or thicker cable.'}],
       [{es: 'Falta el capacitor de 1000 µF en el nodo, o está al revés', en: 'The 1000 µF capacitor at the node is missing, or it is the wrong way round'}, {es: 'ponelo entre {{v5}} y {{gnd}} respetando la polaridad.', en: 'fit it between {{v5}} and {{gnd}} minding the polarity.'}]]},
+  {id: 'vin', e: 'Alimentación', si: ['vin'], s: {es: 'La placa no prende: el LED PWR queda apagado', en: 'The board does not power up: the PWR LED stays off'},
+    p: {es: 'Medí con el tester en la bornera de 7 a 36 V, entre + y −, con la fuente prendida.', en: 'Measure with the multimeter at the 7-36 V terminal, between + and −, with the supply on.'},
+    c: [[{es: 'Fuente al revés en la bornera', en: 'Supply reversed at the terminal'}, {es: 'el + de la fuente al +; el tester tiene que marcar positivo con la punta roja en +.', en: 'supply + to +; the multimeter must read positive with the red probe on +.'}],
+      [{es: 'Fuente fuera de 7 a 36 V (una de 5 V no alcanza)', en: 'Supply outside 7 to 36 V (a 5 V one is not enough)'}, {es: 'una de 12 o 24 V.', en: 'a 12 or 24 V one.'}],
+      [{es: 'Cable flojo en el tornillo', en: 'Loose wire in the screw'}, {es: 'tirá suave de cada cable: no se tiene que salir.', en: 'pull each wire gently: it must not come out.'}]]},
   {id: 'pol', e: 'Salidas', si: ['reles'], s: {es: 'Un relé queda prendido desde que arranca, o todos hacen lo contrario de lo que mandás', en: 'A relay stays on from boot, or all of them do the opposite of what you command'},
     p: {es: 'Hacé la prueba de polaridad del paso «Polaridad del módulo» de Grabar.', en: 'Do the polarity test from the «Module polarity» step in Flash.'},
     c: [[{es: '<code>reles_invertidos</code> no coincide con el módulo', en: '<code>reles_invertidos</code> does not match the module'}, {es: 'disparo en bajo → <code>"true"</code> (lo que trae la receta); disparo en alto → <code>"false"</code>. Volvé a grabar.', en: 'active low → <code>"true"</code> (what the recipe has); active high → <code>"false"</code>. Flash again.'}]]},
@@ -743,16 +877,16 @@ const PROB = [
     c: [[{es: 'Jumper JD-VCC puesto y VCC a 5 V: los 3,3 V del ESP32 no alcanzan para apagar el opto del módulo', en: 'JD-VCC jumper fitted and VCC at 5 V: the ESP32 3.3 V is not enough to turn off the module opto'}, {es: 'sacá el jumper; VCC del módulo a 3V3 y JD-VCC a los 5 V centrales.', en: 'remove the jumper; module VCC to 3V3 and JD-VCC to the central 5 V.'}],
       [{es: 'Módulo de disparo en alto con la receta en <code>"true"</code>', en: 'Active-high module with the recipe at <code>"true"</code>'}, {es: 'hacé la prueba de polaridad.', en: 'do the polarity test.'}]]},
   {id: 'clic', e: 'Salidas', si: ['reles'], s: {es: 'Los relés hacen clic al enchufar o al reiniciar', en: 'The relays click when plugging in or restarting'},
-    p: {es: 'Medí con osciloscopio los pines de los relés durante el arranque: un multímetro no ve un pulso de milisegundos.', en: 'Measure the relay pins with an oscilloscope during boot: a multimeter cannot see a millisecond pulse.'},
+    p: {es: 'Medí con osciloscopio los pines de los relés durante el arranque: un tester no ve un pulso de milisegundos.', en: 'Measure the relay pins with an oscilloscope during boot: a multimeter cannot see a millisecond pulse.'},
     c: [[{es: 'Un pin baja antes de que arranque ESPHome: hasta ahí manda el chip', en: 'A pin drops before ESPHome starts: until then the chip is in charge'}, {es: 'pull-up de 10 kΩ de IN a 3V3, sólo en módulos de disparo en bajo revisados (algunos ya lo traen).', en: 'a 10 kΩ pull-up from IN to 3V3, only on checked active-low modules (some already have it).'}]]},
-  {id: 'carga', e: 'Salidas', si: ['reles'], s: {es: 'El relé hace clic pero la carga no prende', en: 'The relay clicks but the load does not turn on'},
-    p: {es: 'Con todo sin tensión, tester en continuidad entre COM y el borne que usás, con el relé prendido y apagado.', en: 'With everything unpowered, meter in continuity mode between COM and the terminal you use, with the relay on and off.'},
+  {id: 'carga', e: 'Salidas', si: ['reles|bornes'], s: {es: 'El relé hace clic pero la carga no prende', en: 'The relay clicks but the load does not turn on'},
+    p: {es: 'Con todo sin tensión, tester en continuidad entre COM y el borne que usás, con el relé prendido y apagado.', en: 'With everything unpowered, multimeter in continuity mode between COM and the terminal you use, with the relay on and off.'},
     c: [[{es: 'Cableada en el borne equivocado', en: 'Wired to the wrong terminal'}, {es: 'COM–NA prende cuando el relé cierra; COM–NC prende con el relé suelto.', en: 'COM–NO turns on when the relay closes; COM–NC turns on with the relay released.'}],
       [{es: 'Fusible o térmica abiertos', en: 'Blown fuse or tripped breaker'}, {es: 'revisalos con todo sin tensión.', en: 'check them with everything unpowered.'}]]},
 ];
-function problemasDelNodo() {
-  const tiene = r => (N.rasgos || []).includes(r);
-  const todos = (N.problemas || []).concat(PROB.filter(p => !p.si || p.si.every(tiene)));
+function problemasDelNodo() {   // si: rasgos que tiene que tener el nodo con esta placa; «a|b» = cualquiera de los dos
+  const tiene = r => r.split('|').some(x => rasgos().includes(x));
+  const todos = (N.problemas || []).filter(p => vale(p.placas)).concat(PROB.filter(p => !p.si || p.si.every(tiene)));
   return todos.map((p, i) => [p, i]).sort((a, b) => (ETAPAS.indexOf(a[0].e) - ETAPAS.indexOf(b[0].e)) || a[1] - b[1]).map(x => x[0]);
 }
 function tarjetaProblema(p) {
@@ -821,11 +955,7 @@ function armarCascara() {
 <div class="panel-svg" id="cp-svg"></div><div class="panel-ley" id="cp-ley"></div></div>
 <div class="detalle" id="cp-detalle" aria-live="polite"></div>`;
   $('#cp-girar').addEventListener('click', () => { S.rot = S.rot ? 0 : 180; LS.set('rot', S.rot); dibujarPanel(); });
-  const ley = $('#cp-ley');
-  for (const [id, red] of Object.entries(N.redes)) {
-    const ks = Object.keys(N.pines).filter(k => N.pines[k].r === id).join(' ');
-    if (ks) ley.append(h('button', {type: 'button', class: 'ley', 'data-k': ks, style: `--c:var(--n-${red.c})`, text: T(red.n)}));
-  }
+  armarLeyenda();
   $('#cp-esp').addEventListener('click', () => { S.esp = !S.esp; LS.set('esp', S.esp); $('#cp-esp').setAttribute('aria-pressed', String(S.esp)); dibujarPanel(); });
   // botón flotante y velo para pantallas angostas
   doc.body.append(h('button', {class: 'fab', type: 'button', id: 'cp-fab', onclick: () => doc.body.classList.toggle('panel-abierto')},
@@ -976,10 +1106,10 @@ function sincronizar() {
 }
 function progreso() {   // los grupos opcionales y los materiales opcionales no cuentan para el total
   const obl = gruposConex().filter(g => !g.op), mats = (N.materiales || []).flatMap(itemsMat).filter(it => !it[4]);
-  const totales = {hecho: obl.reduce((a, g) => a + g.filas.length, 0), mat: mats.length, banco: (N.banco || []).length};
+  const totales = {hecho: obl.reduce((a, g) => a + g.filas.length, 0), mat: mats.length, banco: dePlaca(N.banco).length};
   const cuenta = l => l === 'hecho' ? obl.reduce((a, g) => a + g.filas.filter(f => LISTAS.hecho.has(f[0])).length, 0)
     : l === 'mat' ? mats.filter(it => LISTAS.mat.has(it[0])).length
-      : (N.banco || []).filter(b => LISTAS.banco.has(b.id)).length;
+      : dePlaca(N.banco).filter(b => LISTAS.banco.has(b.id)).length;
   for (const e of $$('[data-prog]')) {
     const l = e.dataset.prog, c = cuenta(l), t = totales[l];
     e.textContent = `${c}/${t}`;
@@ -1022,12 +1152,23 @@ function redibujar() {
   refrescar();
   progreso();
 }
+// La leyenda lista sólo las redes con algún pin en la placa elegida.
+function armarLeyenda() {
+  const ley = $('#cp-ley');
+  ley.replaceChildren();
+  for (const [id, red] of Object.entries(N.redes)) {
+    const ks = Object.keys(N.pines).filter(k => N.pines[k].r === id && fisicos(k).length).join(' ');
+    if (ks) ley.append(h('button', {type: 'button', class: 'ley', 'data-k': ks, style: `--c:var(--n-${red.c})`, text: T(red.n)}));
+  }
+}
 function cambiarPlaca(p) {
   if (!placasNodo.includes(p)) return;
   S.placa = p; LN.set('placa', p); LS.set('placa', p);
   S.sel = null; S.hover = null;
   redibujar();
   dibujarPanel();
+  armarLeyenda();
+  $('#vista-problemas').replaceChildren(); $('.ind-prob').replaceChildren(); armarProblemas();
   doc.dispatchEvent(new CustomEvent('cp:placa', {detail: p}));
 }
 function cambiarLado() {
@@ -1086,8 +1227,19 @@ function ruta() {
     } else scrollTo({top: 0});
   } else {
     if (S.vista !== 'guia') verVista('guia');
-    if (hs) { const el = doc.getElementById(hs); if (el) requestAnimationFrame(() => el.scrollIntoView()); }
+    if (hs) irAncla(hs);
   }
+}
+// Un grupo de conexiones que no es de la placa elegida no se dibuja: cx-pwr con una Waveshare va a su variante
+// (cx-pwr-ws) o al cableado. Abre los <details> que lo envuelven y lo vuelve a ubicar cuando terminan de cargar los
+// esquemas, que corren lo de abajo.
+function irAncla(id) {
+  const el = doc.getElementById(id) || (/^cx-[\w-]+$/.test(id) && ($(`[id^="${id}-"]`) || doc.getElementById('cableado')));
+  if (!el) return;
+  for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+  const ir = () => requestAnimationFrame(() => el.scrollIntoView());
+  ir();
+  Promise.all($$('img').map(i => i.decode().catch(() => {}))).then(ir);
 }
 function eventos() {
   doc.addEventListener('pointerover', e => {
@@ -1152,7 +1304,7 @@ function iniciar() {
   montarTodo();
   if (IDIOMA === 'en') {
     doc.title = T(N.nombre) + ' node · Canopilot';
-    for (const a of ['alt', 'title', 'aria-label']) for (const e of $$(`[data-${a}-en]`)) e.setAttribute(a, e.getAttribute(`data-${a}-en`));
+    for (const a of ['alt', 'title', 'aria-label', 'src']) for (const e of $$(`[data-${a}-en]`)) e.setAttribute(a, e.getAttribute(`data-${a}-en`));
   }
   for (const img of $$('.esquema img')) { img.tabIndex = 0; img.setAttribute('role', 'button'); img.title = L('Ampliar', 'Enlarge'); }
   for (const el of $$('[data-widget]')) if (W[el.dataset.widget]) { el._montado = true; W[el.dataset.widget](el); }
@@ -1167,13 +1319,9 @@ function iniciar() {
   eventos();
   ruta();
   try {
-    const v = sessionStorage.getItem('cp-web:volver'), el = v && doc.getElementById(v);
+    const v = sessionStorage.getItem('cp-web:volver');
     sessionStorage.removeItem('cp-web:volver');
-    if (el && !location.hash) {   // otra vez cuando terminan de cargar los esquemas, que corren lo de abajo
-      const ir = () => requestAnimationFrame(() => el.scrollIntoView());
-      ir();
-      Promise.all($$('img').map(i => i.decode().catch(() => {}))).then(ir);
-    }
+    if (v && !location.hash) irAncla(v);
   } catch { /* sin almacenamiento */ }
   doc.dispatchEvent(new CustomEvent('cp:listo'));
 }

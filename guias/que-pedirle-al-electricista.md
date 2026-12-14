@@ -79,7 +79,7 @@ rotulada y el diferencial probado.
   válvula si falla el software o se pega el relé ([HARDWARE §4](../docs/HARDWARE.md#4-buzzer-y-alarma-independiente)).
 - **La baja tensión, lejos de 220 V.** El DIM y la puerta llegan a borneras al lado de 220 V: sin pelos
   sueltos ([Armar el tablero](armar-el-tablero.md)).
-- **La sobrecorriente la corta la térmica,** nunca un ESP32 ([README › Seguridad](../README.md#seguridad)).
+- **La sobrecorriente la corta la térmica,** nunca un ESP32 ([00 · Seguridad](../aprender/00-seguridad.md#teoría-mínima)).
 
 ## 4. Qué tiene que medir
 

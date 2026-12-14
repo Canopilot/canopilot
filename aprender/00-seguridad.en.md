@@ -18,7 +18,7 @@ In a room with Canopilot there are two things that can kill you: the 220 V mains
 
 - The **circuit breaker** (thermal-magnetic) protects the wires from overloads and short circuits ([UNMdP, Electroconciencia No. 7](https://electrica.fi.mdp.edu.ar/electroconciencia/electroconciencia-hojita-n7-protecciones-electricas-domiciliarias.pdf)). It does not protect you.
 - The **RCD** (residual-current device) protects people: it cuts the power when part of the current leaks to earth, for example through your body. For that, its operating current cannot exceed **30 mA** ([UNR notes on AEA 90364-7-771, 2006 edition](https://www.fceia.unr.edu.ar/de-sire/Apunte_ProyectoInstalacionesElectricas.pdf)). It does not trip if you touch the phase and the neutral at the same time: that current returns through the neutral and does not leak to earth. Nor does it protect what is connected before it.
-- The ESP32 does not cut an overcurrent. The circuit breaker does ([README](../README.en.md#safety)).
+- The ESP32 does not cut an overcurrent. The circuit breaker does.
 
 ![The breaker cuts phase and neutral and protects the wires; if part of the current leaks to earth, through a faulty casing or through the body, the 30 mA RCD trips](img/00-termica-diferencial.en.svg)
 

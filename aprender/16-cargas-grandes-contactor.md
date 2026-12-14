@@ -133,7 +133,7 @@ el contactor: suelto, sin ningún cable, y el tester ([04 · Multímetro](04-mul
   690 V son de los contactos, no de la bobina.
 - **El contactor en el neutro.** Igual que el relé, corta la fase ([00](00-seguridad.md#errores-típicos)).
 - **Dos equipos en un mismo relé.** Suman sus corrientes: van en dos salidas.
-- **Creer que el contactor protege.** La sobrecorriente la corta la térmica ([README › Seguridad](../README.md#seguridad)),
+- **Creer que el contactor protege.** La sobrecorriente la corta la térmica ([00 · Seguridad](00-seguridad.md#teoría-mínima)),
   y la térmica y el cable de la sala tienen que bancar todo junto
   ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)).
 - **Confiar el calefactor sólo al contactor o al SSR.** Los dos se pueden pegar: el calefactor tiene que tener su

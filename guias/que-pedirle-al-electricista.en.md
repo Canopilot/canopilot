@@ -52,7 +52,7 @@ If you have never wired 220 V, a licensed electrician does that part of the Powe
 
 - **The valve output with the CO₂ alarm contact in series, if there is an alarm.** With the alarm unpowered, the valve gets no voltage; without an alarm, that output feeds the valve directly. The alarm is recommended because it is the only thing that cuts the valve if the software fails or the relay sticks ([HARDWARE §4](../docs/HARDWARE.en.md#4-buzzer-and-independent-alarm)).
 - **Low voltage, far from 220 V.** The DIM and the door reach terminal blocks next to the 220 V side: no loose strands ([Assembling the control panel](armar-el-tablero.en.md)).
-- **Overcurrent is cut by the circuit breaker, never by an ESP32** ([README › Safety](../README.en.md#safety)).
+- **Overcurrent is cut by the circuit breaker, never by an ESP32** ([00 · Safety](../aprender/00-seguridad.en.md#minimum-theory)).
 
 ## 4. What it has to measure
 

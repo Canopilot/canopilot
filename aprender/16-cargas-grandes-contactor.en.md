@@ -136,7 +136,7 @@ calculator. If you already have the contactor: loose, with no wires, and the mul
   or 690 V belong to the contacts, not to the coil.
 - **The contactor on the neutral.** Like the relay, it cuts the live ([00](00-seguridad.en.md#common-mistakes)).
 - **Two devices on the same relay.** They add up their currents: they go on two outputs.
-- **Believing the contactor protects.** Overcurrent is cut by the breaker ([README › Safety](../README.en.md#safety)),
+- **Believing the contactor protects.** Overcurrent is cut by the breaker ([00 · Safety](00-seguridad.en.md#minimum-theory)),
   and the room's breaker and cable have to handle everything together
   ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)).
 - **Trusting the heater to the contactor or the SSR alone.** Both can stick: the heater has to have its own

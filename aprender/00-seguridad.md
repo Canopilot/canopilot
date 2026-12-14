@@ -29,7 +29,7 @@ con tensión; el neutro, el de vuelta. Hay dos protecciones y ninguna reemplaza 
   ([apunte de la UNR sobre la AEA 90364-7-771, ed. 2006](https://www.fceia.unr.edu.ar/de-sire/Apunte_ProyectoInstalacionesElectricas.pdf)).
   No corta si tocás la fase y el neutro a la vez: esa corriente vuelve por el neutro y no se va a tierra. Tampoco
   protege lo que está conectado antes de él.
-- El ESP32 no corta una sobrecorriente. La corta la térmica ([README](../README.md#seguridad)).
+- El ESP32 no corta una sobrecorriente. La corta la térmica.
 
 ![La térmica corta fase y neutro y protege los cables; si parte de la corriente se va a tierra, por una carcasa con falla o por el cuerpo, el diferencial de 30 mA corta](img/00-termica-diferencial.svg)
 

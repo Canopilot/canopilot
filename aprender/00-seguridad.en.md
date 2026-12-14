@@ -8,7 +8,7 @@ It comes before any other lesson. If you cannot meet something on this page, do 
 
 - The relay terminals (the screws where each appliance's wires go; a relay is a switch that the ESP32 operates, see [07](07-reles.en.md)) on the **Power node** (CH1-CH12) carry **220 V**: lamps, dehumidifier, exhaust fan, ventilation, heating and humidification ([Power node](../Nodos/Potencia/README.en.md#configurable-outputs)). On the **Irrigation** node, the pump and the valves can run on 220 V ([Irrigation node](../Nodos/Riego/README.en.md)).
 - The **CO₂ valve** lets gas flow from a gas cylinder into a room where people come in.
-- Canopilot **is not a safety device**: an ESP32 can hang, a relay can stick, a sensor can jam ([README](../README.en.md#safety)).
+- Canopilot **is not a safety device**: an ESP32 can hang, a relay can stick, a sensor can jam ([Front page](https://canopilot.com/#seguridad)).
 
 ## Minimum theory
 

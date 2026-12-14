@@ -16,22 +16,22 @@ The practices in lessons 02, 06, 08 and 12 look at a node's web page or the mast
 
 | # | Lesson | What you learn | Used for |
 |---|---|---|---|
-| 00 | [Safety](00-seguridad.en.md) | 220 V, breaker and RCD, earthing (PE), CO₂ | everything, before you start |
+| 00 | [Safety](00-seguridad.en.md) | 220 V, breaker and RCD, earthing (PE), CO₂ | working with 220 V mains or CO₂, before you start |
 | 01 | [Reading a schematic](01-leer-un-esquema.en.md) | lines, junctions, labels, symbols, the name of each pin | following each node's schematic and PINOUT |
 | 02 | [Voltage, current and common GND](02-tension-corriente-gnd.en.md) | Ohm's law, power, voltage drop in the cable, common ground | powering the nodes |
 | 03 | [5 V and 3.3 V](03-5v-y-3v3.en.md) | what the ESP32 can withstand, the regulator, how to go from 5 to 3.3 V | connecting sensors without breaking anything |
-| 04 | [Multimeter](04-multimetro.en.md) | voltage, continuity, resistance, categories | each node's bench |
+| 04 | [Multimeter](04-multimetro.en.md) | voltage, continuity, resistance, categories | each node's bench test |
 | 05 | [Soldering](05-soldar.en.md) | solder, flux, cold joints, fumes and lead | building the enclosures |
-| 06 | [GPIO, pull-up and pull-down](06-gpio-pull-ups.en.md) | inputs and outputs, an LED with its resistor, making a failure visible, strapping pins | the door, floating lines |
+| 06 | [GPIO, pull-up and pull-down](06-gpio-pull-ups.en.md) | inputs and outputs, an LED with its resistor, making a failure visible, strapping pins | the door and the float switches |
 | 07 | [Relays](07-reles.en.md) | coil and contact, NO and NC, the module, JD-VCC, the transistor, limits | the Power node and Irrigation |
-| 08 | [Buses: I²C, DHT and UART](08-buses.en.md) | addresses, bus pull-ups, 1-Wire, crossed TX and RX | Climate sensor and the air conditioner's outlet sensor |
+| 08 | [Buses: I²C, DHT and UART](08-buses.en.md) | addresses, bus pull-ups, 1-Wire, crossed TX and RX | the Climate sensor and the air conditioner's outlet sensor |
 | 09 | [Home networks](09-redes-en-casa.en.md) | the home network, 2.4 GHz, IP, DHCP, MAC, reserving an IP | making the master and the nodes find each other |
 | 10 | [Flashing and reading logs](10-grabar-y-logs.en.md) | serial port, download mode, OTA, log levels | flashing each node |
 | 11 | [Sensors: what they really measure](11-sensores.en.md) | what each one really measures, heat, decimals, lux, CO₂ without self-calibration | trusting the readings |
 | 12 | [Troubleshooting](12-diagnosticar.en.md) | the method: several causes, the smallest test, predicting before looking | when something does not work |
 | 13 | [The master's web app, first steps](13-web-del-master.en.md) | where it is, Devices, adding a node, each output's Function, the simulated room | adding each node |
 | 14 | [Joining wires](14-unir-cables.en.md) | Dupont and breadboard, perfboard, terminal shield, Wago, faston | going from the bench to the enclosure |
-| 15 | [Gas cylinder, regulator and flow rate](15-garrafa-regulador-caudal.en.md) | the gas chain, the flow, the hourly cap, cylinder safety | before connecting the cylinder |
+| 15 | [Gas cylinder, regulator and flow rate](15-garrafa-regulador-caudal.en.md) | the gas chain, the flow, the hourly cap, cylinder safety | connecting the cylinder |
 | 16 | [Big loads: the contactor](16-cargas-grandes-contactor.en.md) | from watts to amperes, when the relay is not enough, the contactor and its coil | a heater, a motor or a lamp that does not fit the relay |
 
 ## By node

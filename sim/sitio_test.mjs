@@ -130,7 +130,7 @@ await prueba('sitio: sitemap completo, pares es/en y metadatos por página', asy
           for (const [lang, r] of [['es', es], ['en', en]]) if (!pares.some((p) => p.getAttribute('hreflang') === lang && p.getAttribute('href') === new URL(r, sitio).href)) malas.push(`${ruta}: falta el par ${lang}`);
         } else if (pares.length) malas.push(`${ruta}: par sin página`);
       }
-      for (const [ruta, html] of paginas.filter(([p]) => p === 'index.html' || /^(aprender|guias)\//.test(p) || /^FAQ/.test(p))) {
+      for (const [ruta, html] of paginas.filter(([p]) => p === 'index.html' || /^(aprender|guias|docs|recipes)\//.test(p) || /^FAQ|^indice/.test(p))) {
         const doc = parser.parseFromString(html, 'text/html'), en = ruta.endsWith('.en.html');
         const canonical = doc.querySelector('[rel=canonical]')?.href;
         if (canonical !== new URL(ruta === 'index.html' ? '' : ruta, sitio).href) malas.push(`${ruta}: canonical incorrecto`);
@@ -267,6 +267,22 @@ await prueba('portada: sin scroll horizontal en 390 px', async () => {
   await cerrar();
 });
 
+// El menú de arriba se esconde en el celular (900 px o menos): justo arriba de eso es donde menos lugar tiene.
+await prueba('portada: el menú entra en una línea y sin scroll horizontal, de 901 a 1100 px', async () => {
+  const malos = [];
+  for (const ancho of [901, 1000, 1100]) {
+    const { page, cerrar } = await abrir('', { width: ancho, height: 800 });
+    for (const vuelta of [0, 1]) {
+      if (vuelta) await page.click('#cp-idioma');
+      const m = await page.evaluate(() => [document.documentElement.lang, document.documentElement.scrollWidth > innerWidth,
+        new Set([...document.querySelectorAll('.barra nav a')].map((a) => Math.round(a.getBoundingClientRect().top))).size]);
+      if (m[1] || m[2] !== 1) malos.push(`${ancho} px, ${m[0]}: ${m[1] ? 'scroll horizontal' : ''} ${m[2]} filas de menú`);
+    }
+    await cerrar();
+  }
+  cierto(!malos.length, malos.join('; '));
+});
+
 await prueba('portada: EN/ES cambia en el lugar y queda guardado', async () => {
   const { page, cerrar } = await abrir('');
   const antes = await page.locator('h1').innerText();
@@ -299,8 +315,8 @@ await prueba('portada: cada enlace al repositorio existe, y en inglés va al .en
 // El recorrido: desde index.html, cada enlace y cada imagen del sitio en los dos idiomas. Lo interno tiene que existir, y
 // su ancla también (el id de un elemento de esa página); lo que va al repo en GitHub, a un archivo del repo y, si es un
 // .md, a uno de sus títulos. Los data-repo de la portada los prueba la de arriba, y la web del master no se recorre: sus #
-// son pantallas, no anclas, como los # de una guía de nodo a sí misma (#problemas). Las páginas de aprender/, guias/ y
-// FAQ, además, sin scroll horizontal en 390 px.
+// son pantallas, no anclas, como los # de una guía de nodo a sí misma (#problemas). Las páginas de aprender/, guias/, docs/,
+// FAQ y el índice, además, sin scroll horizontal en 390 px.
 await prueba('portada: cada «(N)» y «Las N lecciones» cuenta lo que hay en su lista', async () => {
   const { page, cerrar } = await abrir('index.html');
   const malos = await page.evaluate(() => [...document.querySelectorAll('details')].flatMap((d) => {
@@ -340,7 +356,7 @@ await prueba('sitio: desde la portada, cada enlace lleva a una página y un ancl
       vista.enlaces.push(...(await leerPagina()).enlaces);
     }
     ids.set(ruta, new Set(vista.ids));
-    if (/^(aprender|guias)\/|^FAQ/.test(ruta) && vista.scroll) malas.push(`${ruta}: scroll horizontal en 390 px`);
+    if (/^(aprender|guias|docs|recipes)\/|^FAQ|^indice/.test(ruta) && vista.scroll) malas.push(`${ruta}: scroll horizontal en 390 px`);
     for (const u of new Set(vista.enlaces)) {
       const url = new URL(u), gh = u.match(GITHUB);
       if (gh) {
@@ -372,6 +388,30 @@ await prueba('sitio: desde la portada, cada enlace lleva a una página y un ancl
   }
   cierto(ids.size > 70, `el recorrido llegó a pocas páginas: ${ids.size}`);
   cierto(repos.size <= 1, `los enlaces al repo van a más de un repo: ${[...repos]}`);
+  cierto(!malas.length, [...new Set(malas)].join('\n         '));
+});
+
+// Que nadie se pierda: cada página dice dónde está y lleva a la portada; las que van en orden (lecciones, recorridos, guías de
+// un tema) tienen anterior o siguiente; las guías de nodo, una barra para volver al sitio; y lo que sale del sitio se marca.
+await prueba('páginas: cada una dice dónde estás, vuelve a la portada y marca lo que sale del sitio', async () => {
+  const malas = [], leerH = (r) => readFileSync(join(raiz, r), 'utf8');
+  const docs = readdirSync(raiz, { recursive: true }).map((p) => p.replace(/\\/g, '/'))
+    .filter((p) => /^(aprender|guias|docs)\/[^/]+\.html$|^recipes\/.+\.html$|^FAQ(\.en)?\.html$|^indice(\.en)?\.html$/.test(p));
+  cierto(docs.some((p) => p.startsWith('docs/')) && docs.some((p) => p.startsWith('recipes/')) && docs.includes('indice.html') &&
+    docs.includes('indice.en.html'), 'faltan los docs, la receta del master o el índice');
+  for (const ruta of docs) {
+    const html = leerH(ruta), migas = html.match(/<nav class="migas"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+    if (!migas) { malas.push(`${ruta}: no dice dónde estás`); continue; }
+    const primera = migas.match(/<a href="([^"]+)"/)?.[1];
+    if (!primera || new URL(primera, base + ruta).href !== base + 'index.html') malas.push(`${ruta}: las migas no empiezan en la portada`);
+    if (/^aprender\/\d\d-|^guias\/recorrido-/.test(ruta) && !/<nav class="seguir"/.test(html)) malas.push(`${ruta}: sin anterior ni siguiente`);
+    if (/^aprender\/\d\d-|^guias\/(?!README)|^docs\/|^recipes\//.test(ruta) && (migas.match(/<a /g) ?? []).length < 2) malas.push(`${ruta}: las migas no dicen su sección`);
+    const cuerpo = html.split('<main')[1].split('</main>')[0];
+    for (const [a] of cuerpo.matchAll(/<a [^>]*href="https?:[^"]*"[^>]*>/g)) if (!/class="sale"/.test(a)) malas.push(`${ruta}: sale sin marca: ${a}`);
+  }
+  for (const n of readdirSync(join(raiz, 'nodos')).filter((f) => f.endsWith('.html'))) {
+    if (!/<nav class="cp-volver"[^>]*><a href="\.\.\/index\.html">/.test(leerH(`nodos/${n}`))) malas.push(`nodos/${n}: sin la barra para volver al sitio`);
+  }
   cierto(!malas.length, [...new Set(malas)].join('\n         '));
 });
 

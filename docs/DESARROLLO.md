@@ -117,9 +117,12 @@ lo prueba en Chromium (la CI también); si cambia lo que contesta la API, falla,
 con cada push a `main`, si en el repo Pages tiene «GitHub Actions» como fuente.
 
 Las lecciones, las guías y las preguntas frecuentes (`aprender/`, `guias/` y `FAQ.md`, con sus `.en.md`) también van
-al sitio, como páginas: `tools/md_html.mjs` pasa cada `.md` a HTML, sin dependencias y con las anclas de GitHub, y
-`sitio/pagina.html` le pone el CSS del sitio. Los enlaces entre ellas van a `.html`; los demás (`docs/`, `Nodos/`,
-`recipes/`), al repo en GitHub, con la dirección en `REPO`, en `tools/sitio.mjs`. `sim/sitio_test.mjs` recorre los
+al sitio, como páginas, y los docs de la lista `DOCS` de `tools/sitio.mjs` (parte de `docs/` y la receta del master):
+`tools/md_html.mjs` pasa cada `.md` a HTML, sin dependencias y con las anclas de GitHub, y `sitio/pagina.html` le pone
+el CSS del sitio, dónde estás, la anterior y la siguiente y las relacionadas. Los enlaces entre ellas van a `.html`, y
+los del README, el PINOUT y las PRUEBAS de un nodo, a su web; los demás salen al repo en GitHub, con la dirección en
+`REPO`, en `tools/sitio.mjs`, y llevan ↗. El índice (`indice.html`) y los recorridos, las lecciones y las guías de la
+portada salen de `guias/README.md` y `aprender/README.md`. `sim/sitio_test.mjs` recorre los
 enlaces del sitio desde `index.html`, en los dos idiomas, y falla si falta un archivo o un ancla.
 
 El botón «Grabar» de cada nodo graba desde el navegador con [ESP Web Tools](https://github.com/esphome/esp-web-tools)

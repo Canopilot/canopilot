@@ -56,10 +56,10 @@ The technical words in the lessons and the guides, one line each. The link goes 
 - **Log:** what the firmware reports while it runs. → [10](10-grabar-y-logs.en.md)
 - **Lux:** how much light the human eye sees. The BH1750 measures it, and it is not the light the plant uses. → [11](11-sensores.en.md)
 - **MAC:** the unique number of each device's network card. An IP is reserved with it. → [09](09-redes-en-casa.en.md)
-- **Master:** the PC, the Raspberry Pi or the ESP32-S3 that decides for the room: it gathers the data and sends it to the nodes. → [README](../README.en.md#how-it-is-built)
+- **Master:** the PC, the Raspberry Pi or the ESP32-S3 that decides for the room: it gathers the data and sends it to the nodes. → [Front page](https://canopilot.com/#nodos)
 - **Relay module:** a board with several relays, each with its own IN input. → [07](07-reles.en.md)
 - **Multimeter:** the device that measures voltage, continuity and resistance. → [04](04-multimetro.en.md)
-- **Node:** each ESP32 with its job: Climate sensor, Power, Irrigation, Air conditioner or Camera. → [README](../README.en.md#how-it-is-built)
+- **Node:** each ESP32 with its job: Climate sensor, Power, Irrigation, Air conditioner or Camera. → [Front page](https://canopilot.com/#nodos)
 - **Leaf offset:** how many degrees the leaf is from the air (negative = colder). It comes at 0, which is the air VPD, and it only applies with the lights on. It is measured with an infrared thermometer, which is optional. → [11](11-sensores.en.md)
 - **OTA:** flashing a node over WiFi, without a cable. → [10](10-grabar-y-logs.en.md)
 - **PE (protective earth):** the earth wire: it joins the metal parts to the house's earth and, on a fault, makes the RCD trip. → [00](00-seguridad.en.md)
@@ -72,7 +72,7 @@ The technical words in the lessons and the guides, one line each. The link goes 
 - **Pull-up and pull-down:** a resistor that holds an input high or low when nothing is driving it. → [06](06-gpio-pull-ups.en.md)
 - **PWM:** a signal that switches on and off very fast: how long it is on in each cycle sets the intensity. The lamps' DIM
   uses it. → [HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)
-- **Recipe:** the configuration file of each node, ready to flash. → [README](../README.en.md#how-it-is-built)
+- **Recipe:** the configuration file of each node, ready to flash. → [Front page](https://canopilot.com/#nodos)
 - **Reed:** a switch that closes with a magnet. The Irrigation floats are of this type. → [06](06-gpio-pull-ups.en.md)
 - **Regulator (gas cylinder):** drops the cylinder's gas pressure to working pressure and has the flow meter (L/min). →
   [15](15-garrafa-regulador-caudal.en.md)

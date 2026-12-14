@@ -8,7 +8,7 @@ comprar, qué no vas a tener.
 ## Seguridad
 
 - **No es un dispositivo de seguridad.** Un ESP32 se cuelga, un relé se pega, un sensor se traba
-  ([README](../README.md#seguridad)).
+  ([Portada](https://canopilot.com/#seguridad)).
 - **No reemplaza la alarma de CO₂ independiente ni la térmica.** La alarma es recomendada: es lo único que corta la
   válvula si falla el software o se pega el relé ([La alarma de CO₂ independiente](alarma-co2.md)). El corte por sobrecorriente lo
   hace la térmica, nunca un ESP32 ([SISTEMA §8](../docs/SISTEMA.md), [SECURITY](../SECURITY.md)).

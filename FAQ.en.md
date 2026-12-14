@@ -9,7 +9,7 @@ No. The nodes are flashed from the browser, with the firmware already made, and 
 Not from the start either. [Learn](aprender/README.en.md) starts from zero, in short lessons, and tells you which ones you need for each node.
 
 **Can I try it without buying anything?**
-Yes. The front page runs the master's web app driving a simulated room, and the simulator also runs on your PC ([README › Try it without hardware](README.en.md#try-it-without-hardware)).
+Yes. [The front page](https://canopilot.com/#muestra) runs the master's web app driving a simulated room, and the simulator also [runs on your PC](https://canopilot.com/#como).
 
 **How much does it cost?**
 To start, a Climate sensor is enough, with your PC as the master: from about US$ 15. One node of each kind, with power supply and master, ~US$ 105-290. It is only the electronics: no loads, alarm, enclosures or tools ([front page › How much it costs](sitio/inicio.html#costo)).
@@ -20,7 +20,7 @@ and for a node flashed from the site to see whether there is another version: wi
 not show up.
 
 **Do I need a PC on all the time?**
-The master, the one that decides for the room, is an always-on Windows PC or Raspberry Pi, or an ESP32-S3 (not yet tested on a board) ([README › How it is built](README.en.md#how-it-is-built)).
+The master, the one that decides for the room, is an always-on Windows PC or Raspberry Pi, or an ESP32-S3 (not yet tested on a board) ([Front page › A node for each job](https://canopilot.com/#nodos)).
 
 **What happens if the master goes down or the power goes out?**
 Each Canopilot node repeats what it was doing over the last 48 hours, except the lights and the CO₂; other brands' devices stay as they were. What each node does, also if power returns without network, in [What happens if the power or WiFi goes out?](guias/cortes-de-luz-y-wifi.en.md#1-what-each-thing-does).
@@ -32,7 +32,7 @@ Yes, via Telegram: a device with no signal, a sensor with no reading, and whatev
 Each master alert says what it means and what to check in [Alerts](guias/avisos.en.md). If there is no alert, [12 · Troubleshooting](aprender/12-diagnosticar.en.md) isolates the fault with a multimeter and a log.
 
 **Can I use the sensors I already have?**
-Climate sensor recognizes the sensors in its catalog. One that is not there requires adding it once to the common firmware; a commercial name does not prove that a clone is compatible ([Climate sensor › What it measures](Nodos/Clima/README.en.md#what-it-measures)). ESPHome, Shelly or Tasmota devices you already have on the network are added as they are ([README › What it does](README.en.md#what-it-does)).
+Climate sensor recognizes the sensors in its catalog. One that is not there requires adding it once to the common firmware; a commercial name does not prove that a clone is compatible ([Climate sensor › What it measures](Nodos/Clima/README.en.md#what-it-measures)). ESPHome, Shelly or Tasmota devices you already have on the network are added as they are ([Front page › Everything stays at home](https://canopilot.com/#como)).
 
 **Do I have to solder?**
 Almost everything that goes in a node's box is soldered: resistors, capacitors, jumpers and transistors. The soldering lesson starts from zero ([05 · Soldering](aprender/05-soldar.en.md)).
@@ -41,7 +41,7 @@ Almost everything that goes in a node's box is soldered: resistors, capacitors, 
 Only if you build the Power node or the Irrigation node with 220 V loads. If you have never wired 220 V, a licensed electrician does that part ([Assembling the control panel](guias/armar-el-tablero.en.md), [00 · Safety](aprender/00-seguridad.en.md)).
 
 **Is it safe with CO₂?**
-Canopilot is not a safety device. With CO₂ injection and people entering the room, an independent CO₂ alarm is recommended: it is the only thing that cuts the valve if the software fails or the relay sticks ([README › Safety](README.en.md#safety), [The independent CO₂ alarm](guias/alarma-co2.en.md)).
+Canopilot is not a safety device. With CO₂ injection and people entering the room, an independent CO₂ alarm is recommended: it is the only thing that cuts the valve if the software fails or the relay sticks ([Front page › Not a safety device](https://canopilot.com/#seguridad), [The independent CO₂ alarm](guias/alarma-co2.en.md)).
 
 **Can I see it from outside the house?**
 Not directly: the master's web app is for your network. To connect from outside, use a VPN: the step by step, with Tailscale, is in [Getting in from outside home](guias/entrar-desde-afuera.en.md) ([README › Safety](README.en.md#safety)).

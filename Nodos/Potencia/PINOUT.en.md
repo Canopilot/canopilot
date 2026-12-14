@@ -2,7 +2,7 @@
 
 # Power node — pinout and connections
 
-«Lámparas» is four on the ESP32-WROOM-32 (CH1-CH4) and two on the Waveshare boards (CH1 and CH2; CH3 and CH4 are added in the settings). Before using a channel individually, disable **Salida N en Lámparas**; CO₂ automatically removes its channel from the group. On S3, CH1-CH8 map to PCA9554 bits 0-7. Startup restores contact settings before enabling pins and preloads logical OFF; «Lámparas» stays off until the master asks for it, then comes back staggered. Firmware cannot hold a pin during reset; NC loads connect when relay power is lost. See [README](README.en.md#configurable-outputs).
+«Lámparas» is four on the ESP32-WROOM-32 (CH1-CH4) and two on the Waveshare boards (CH1 and CH2; CH3 and CH4 are added in the settings). Before using a channel individually, disable **Salida N en Lámparas**; CO₂ automatically removes its channel from the group. On S3, CH1-CH8 map to PCA9554 bits 0-7. Startup restores contact settings before enabling pins and preloads logical OFF; «Lámparas» stays off until the master asks for it, then comes back staggered. Firmware cannot hold a pin during reset; NC loads connect when relay power is lost. The lamps, better through a contactor or an SSR switched by their channel; straight on the relay only if the inrush current of their drivers fits ([16 · Big loads](https://canopilot.com/aprender/16-cargas-grandes-contactor.en.html)). See [README](README.en.md#configurable-outputs).
 
 
 Board: ESP32-WROOM-32 devkit with 38 or 30 pins; the drawing is the 30-pin one (DOIT DevKit V1 type). **Pin order changes between clones:

@@ -109,7 +109,7 @@ Use a continuity tester (beep) between COM and NO of the channel indicated.
   node's web UI; after that, the master asks for them.
 - [ ] <a id="paso-1-6"></a>**1.6 Staggering from the node's web UI, once onboarded.** Open `http://<IP>/`. Turn "Lámparas" ("lamps") on: CH1-CH4 close one at a time
   ("Espera entre lámparas", wait between lamps: 60 s from the factory). Turn it off: they open together. "Escalonar lámparas" ("stagger lamps") comes ticked: leave it that way.
-- [ ] <a id="paso-1-7"></a>**1.7 Wiring.** With the board unpowered and the breakers down: lamps to CH1-CH4 (NO), the DIM to the 2N2222 (collector to `DIM+`,
+- [ ] <a id="paso-1-7"></a>**1.7 Wiring.** With the board unpowered and the breakers down: lamps to CH1-CH4 (NO) or, better, the contactor or SSR that switches them (16), the DIM to the 2N2222 (collector to `DIM+`,
   RJ45 pin 3; emitter to `DIM−`, pin 5), valve (if you use CO₂) to the port you chose in «Puerto de la válvula CO2», straight or, if you have a CO₂ alarm, with its contact in series (§1.8), and each device on the output you gave its Function: on COM–NO or COM–NC, as you chose in the master. The DIM is low voltage next to 220 V terminals: no loose strands. Switch the breakers on and power the board.
   Pass: the lamps do not light: "Lámparas" starts off (1.5).
   ⚡ With the DIM open they go to 100 %: the breaker and the room's cable have to handle it

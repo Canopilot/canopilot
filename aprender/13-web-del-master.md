@@ -2,8 +2,8 @@
 
 # 13 · La web del master, primeros pasos
 
-No hace falta hardware: la portada del sitio trae esta misma web manejando una sala simulada
-([README › Probalo sin hardware](../README.md#probalo-sin-hardware)). Para tener la tuya, [Armar el master](../guias/armar-el-master.md).
+No hace falta hardware: [la portada del sitio](https://canopilot.com/#muestra) trae esta misma web manejando una sala
+simulada. Para tener la tuya, [Armar el master](../guias/armar-el-master.md).
 
 ## Para qué te sirve en Canopilot
 

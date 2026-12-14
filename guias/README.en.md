@@ -30,6 +30,7 @@ Status.
 | [How do I set up a rule?](usar-reglas.en.md) | When, If and Do, and how to test it on the master |
 | [How do I stop the outputs when I enter the room?](usar-atajos.en.md) | the I'm in the room and Fumigate shortcuts |
 | [Reading the charts and tuning the control](leer-graficos-y-afinar.en.md) | what the curves show and what to adjust with it |
+| [What happens if the power or WiFi goes out?](cortes-de-luz-y-wifi.en.md) | node backup and the master's return |
 
 ### For the first room, in this order
 

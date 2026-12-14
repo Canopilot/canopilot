@@ -40,6 +40,7 @@ Every relay has «Salida N»: CH1-CH12 on WROOM, CH1-CH8 on the 8DI-8RO and CH1-
 - NC OFF energizes the coil; NO OFF releases it. Loss of relay power connects an NC load. Firmware cannot control contacts while the ESP32 is held in reset: measure that interval on the bench.
 - Compressor minimum on/off, running limit and rest are persistent profile settings, with no channel-specific protection. Factory profiles are free outputs; choose their Function before use.
 - A heater is a continuous load and the relay sits in a closed box: it is used up to 80 %, with margin for when the mains runs high. On a 10 A one, up to ~1500 W; above that, a [contactor](https://canopilot.com/aprender/16-cargas-grandes-contactor.en.html).
+- The lamps, better through a contactor or an SSR switched by the channel's relay; straight on the relay only if the inrush current of their drivers fits ([16 · Big loads](https://canopilot.com/aprender/16-cargas-grandes-contactor.en.html)).
 
 «Puerto de la válvula CO2» is a persistent select on the node web UI. Any channel can be selected. First the valve closes, then the new channel is forced OFF and reserved. If an I²C write fails, the port remains unchanged. The reserved «Salida N» stays visible for compatibility, reports OFF and rejects ordinary commands, including backup commands; only «Valvula CO2» drives that relay. Moving the valve clears pending ordinary requests on both ports.
 

@@ -363,7 +363,10 @@ dl.preguntas dd{margin:4px 0 0;color:var(--suave)}
 .lista .n{font:500 16px/1.6 var(--f-num);color:var(--suave)}
 .lista b{font-size:18px;font-weight:700;display:block;line-height:1.35}
 .lista small{display:block;font-size:15px;color:var(--suave);margin-top:2px}
-.aprender .sub{margin-bottom:14px}
+.aprender .sub,.guias .sub{margin-bottom:14px}
+.guias .temas{columns:3;column-gap:56px}
+.guias .tema{break-inside:avoid;margin-bottom:44px}
+.guias .lista a{grid-template-columns:minmax(0,1fr)}
 .aprender .mas-aprender{margin-top:56px}
 .atajos{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:28px}
 
@@ -438,8 +441,10 @@ dialog.grabar details.otra .opciones{margin-top:8px}
   .registro li{grid-template-columns:72px 1fr;font-size:17px}
   .pie .envase{grid-template-columns:1fr 1fr}
   .pie .envase>div:first-child{grid-column:1/-1}
+  .guias .temas{columns:1}
+  .guias .tema{margin-bottom:36px}
 }
-@media (min-width:901px) and (max-width:1100px){.estante,.raro .rarezas{grid-template-columns:repeat(2,minmax(0,1fr))}.casa .columnas{grid-template-columns:1fr 1fr}}
+@media (min-width:901px) and (max-width:1100px){.estante,.raro .rarezas{grid-template-columns:repeat(2,minmax(0,1fr))}.casa .columnas{grid-template-columns:1fr 1fr}.guias .temas{columns:2}.barra .envase{gap:24px}.barra nav{gap:18px}}
 /* tema oscuro: lo que no sale de las variables */
 :root[data-theme="dark"] .saltar{color:#18221C}
 :root[data-theme="dark"] :is(.noche,.pie){border-top:1px solid var(--noche3)}
@@ -492,6 +497,8 @@ dialog.grabar details.otra .opciones{margin-top:8px}
       <a href="#nodos"><span lang="es">Nodos</span><span lang="en">Nodes</span></a>
       <a href="#primero"><span lang="es">Empezar</span><span lang="en">Start</span></a>
       <a href="#aprender"><span lang="es">Aprender</span><span lang="en">Learn</span></a>
+      <a href="#guias"><span lang="es">Guías</span><span lang="en">Guides</span></a>
+      <a data-sitio="indice.html"><span lang="es">Índice</span><span lang="en">Index</span></a>
     </nav>
     <div class="der">
       <button class="idioma" type="button" id="cp-idioma" title="Read this page in English" data-title-en="Leer esta página en castellano"><span lang="es">English</span><span lang="en">Castellano</span></button>
@@ -859,48 +866,11 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
     <div class="dos">
       <div>
         <h3 class="sub"><span lang="es">Recorridos</span><span lang="en">Walkthroughs</span></h3>
-        <ol class="lista" id="recorridos">
-          <li><a data-sitio="guias/recorrido-clima-y-avisos.html"><span class="n">1</span><span><b><span lang="es">¿Cómo veo la temperatura y la humedad, y recibo avisos?</span><span lang="en">How do I see the temperature and humidity, and get alerts?</span></b><small><span lang="es">El master, un Clima y Telegram: el camino principal.</span><span lang="en">The master, a Climate sensor and Telegram: the main path.</span></small></span></a></li>
-          <li><a data-sitio="guias/recorrido-humedad.html"><span class="n">2</span><span><b><span lang="es">¿Cómo controlo la humedad de mi sala?</span><span lang="en">How do I control the humidity of my room?</span></b><small><span lang="es">La primera salida y el primer objetivo: el deshumidificador.</span><span lang="en">The first output and the first target: the dehumidifier.</span></small></span></a></li>
-          <li><a data-sitio="guias/recorrido-temperatura.html"><span class="n">3</span><span><b><span lang="es">¿Cómo controlo la temperatura?</span><span lang="en">How do I control the temperature?</span></b><small><span lang="es">Calefactor y extractor, con la temperatura de la fase.</span><span lang="en">Heater and exhaust fan, with the phase temperature.</span></small></span></a></li>
-          <li><a data-sitio="guias/recorrido-riego.html"><span class="n">4</span><span><b><span lang="es">¿Cómo riego una zona?</span><span lang="en">How do I irrigate a zone?</span></b><small><span lang="es">La bomba y una válvula por zona.</span><span lang="en">The pump and one valve per zone.</span></small></span></a></li>
-          <li><a data-sitio="guias/recorrido-co2.html"><span class="n">5</span><span><b><span lang="es">¿Cómo sumo CO₂ a mi sala?</span><span lang="en">How do I add CO₂ to my room?</span></b><small><span lang="es">El sensor del Clima, su alarma, la electroválvula y la garrafa.</span><span lang="en">The Climate sensor's CO₂ sensor, its alarm, the solenoid valve and the cylinder.</span></small></span></a></li>
-        </ol>
-        <details class="desplegable"><summary><span lang="es">Cinco recorridos más</span><span lang="en">Five more walkthroughs</span></summary>
-          <ol class="lista">
-            <li><a data-sitio="guias/recorrido-luces.html"><span class="n">6</span><span><b><span lang="es">¿Cómo manejo las luces?</span><span lang="en">How do I run the lights?</span></b><small><span lang="es">El horario de la fase y el dimmer.</span><span lang="en">The phase schedule and dimming.</span></small></span></a></li>
-            <li><a data-sitio="guias/recorrido-camara.html"><span class="n">7</span><span><b><span lang="es">¿Cómo veo la sala con una cámara?</span><span lang="en">How do I see the room with a camera?</span></b><small><span lang="es">Fotos a pedido y programadas.</span><span lang="en">Photos on demand and on a schedule.</span></small></span></a></li>
-            <li><a data-sitio="guias/usar-reglas.html"><span class="n">8</span><span><b><span lang="es">¿Cómo armo una regla?</span><span lang="en">How do I set up a rule?</span></b><small><span lang="es">Cuando, Si y Hacer, con una prueba en el simulador.</span><span lang="en">When, If and Do, with a simulator test.</span></small></span></a></li>
-            <li><a data-sitio="guias/usar-atajos.html"><span class="n">9</span><span><b><span lang="es">¿Cómo freno las salidas cuando entro a la sala?</span><span lang="en">How do I stop the outputs when I enter the room?</span></b><small><span lang="es">El atajo «Estoy en la sala».</span><span lang="en">The “I'm in the room” shortcut.</span></small></span></a></li>
-            <li><a data-sitio="guias/cortes-de-luz-y-wifi.html"><span class="n">10</span><span><b><span lang="es">¿Qué pasa si se corta la luz o la WiFi?</span><span lang="en">What happens if the power or WiFi goes out?</span></b><small><span lang="es">El respaldo de los nodos y la vuelta del master.</span><span lang="en">Node backup and the master's return.</span></small></span></a></li>
-          </ol>
-        </details>
+        <!--RECORRIDOS-->
       </div>
       <div>
         <h3 class="sub"><span lang="es">Lecciones</span><span lang="en">Lessons</span></h3>
-        <ol class="lista">
-          <li><a data-sitio="aprender/00-seguridad.html"><span class="n">00</span><span><b><span lang="es">Seguridad</span><span lang="en">Safety</span></b><small><span lang="es">220 V, térmica, diferencial y CO₂: antes de empezar.</span><span lang="en">Mains, breakers, RCDs and CO₂: before you start.</span></small></span></a></li>
-          <li><a data-sitio="aprender/01-leer-un-esquema.html"><span class="n">01</span><span><b><span lang="es">Leer un esquema</span><span lang="en">Reading a schematic</span></b><small><span lang="es">Para seguir el esquema y el PINOUT de cada nodo.</span><span lang="en">To follow each node's schematic and PINOUT.</span></small></span></a></li>
-          <li><a data-sitio="aprender/02-tension-corriente-gnd.html"><span class="n">02</span><span><b><span lang="es">Tensión, corriente y GND común</span><span lang="en">Voltage, current and common GND</span></b><small><span lang="es">Para alimentar los nodos.</span><span lang="en">To power the nodes.</span></small></span></a></li>
-          <li><a data-sitio="aprender/03-5v-y-3v3.html"><span class="n">03</span><span><b><span lang="es">5 V y 3,3 V</span><span lang="en">5 V and 3.3 V</span></b><small><span lang="es">Para conectar sensores sin romper nada.</span><span lang="en">To wire sensors without breaking anything.</span></small></span></a></li>
-          <li><a data-sitio="aprender/04-multimetro.html"><span class="n">04</span><span><b><span lang="es">Multímetro</span><span lang="en">Multimeter</span></b><small><span lang="es">Para la prueba de banco de cada nodo.</span><span lang="en">For every node's bench test.</span></small></span></a></li>
-        </ol>
-        <details class="desplegable"><summary><span lang="es">Doce lecciones más</span><span lang="en">Twelve more lessons</span></summary>
-          <ol class="lista">
-            <li><a data-sitio="aprender/05-soldar.html"><span class="n">05</span><span><b><span lang="es">Soldar</span><span lang="en">Soldering</span></b><small><span lang="es">Para armar las cajas.</span><span lang="en">To build the boxes.</span></small></span></a></li>
-            <li><a data-sitio="aprender/06-gpio-pull-ups.html"><span class="n">06</span><span><b><span lang="es">GPIO, pull-up y pull-down</span><span lang="en">GPIO, pull-up and pull-down</span></b><small><span lang="es">La puerta y los flotantes.</span><span lang="en">The door and the floats.</span></small></span></a></li>
-            <li><a data-sitio="aprender/07-reles.html"><span class="n">07</span><span><b><span lang="es">Relés</span><span lang="en">Relays</span></b><small><span lang="es">La Potencia y el Riego.</span><span lang="en">The Power and Irrigation nodes.</span></small></span></a></li>
-            <li><a data-sitio="aprender/08-buses.html"><span class="n">08</span><span><b><span lang="es">Buses: I²C, DHT y UART</span><span lang="en">Buses: I²C, DHT and UART</span></b><small><span lang="es">El Clima, con su sensor de CO₂.</span><span lang="en">The Climate sensor, with its CO₂ sensor.</span></small></span></a></li>
-            <li><a data-sitio="aprender/09-redes-en-casa.html"><span class="n">09</span><span><b><span lang="es">Redes en casa</span><span lang="en">Home networks</span></b><small><span lang="es">Para que el master y los nodos se encuentren.</span><span lang="en">So the master and the nodes find each other.</span></small></span></a></li>
-            <li><a data-sitio="aprender/10-grabar-y-logs.html"><span class="n">10</span><span><b><span lang="es">Grabar y leer logs</span><span lang="en">Flashing and reading logs</span></b><small><span lang="es">Para grabar cada nodo.</span><span lang="en">To flash every node.</span></small></span></a></li>
-            <li><a data-sitio="aprender/11-sensores.html"><span class="n">11</span><span><b><span lang="es">Sensores: qué miden de verdad</span><span lang="en">Sensors: what they really measure</span></b><small><span lang="es">Y cuándo confiar en cada uno.</span><span lang="en">And when to trust each one.</span></small></span></a></li>
-            <li><a data-sitio="aprender/12-diagnosticar.html"><span class="n">12</span><span><b><span lang="es">Diagnosticar</span><span lang="en">Troubleshooting</span></b><small><span lang="es">Cuando algo no anda.</span><span lang="en">When something doesn't work.</span></small></span></a></li>
-            <li><a data-sitio="aprender/13-web-del-master.html"><span class="n">13</span><span><b><span lang="es">La web del master, primeros pasos</span><span lang="en">The master's web app, first steps</span></b><small><span lang="es">Sumar cada nodo y recibir los avisos.</span><span lang="en">Adding each node and getting alerts.</span></small></span></a></li>
-            <li><a data-sitio="aprender/14-unir-cables.html"><span class="n">14</span><span><b><span lang="es">Unir cables</span><span lang="en">Joining wires</span></b><small><span lang="es">Pasar de la mesa a la caja.</span><span lang="en">Going from the bench to the box.</span></small></span></a></li>
-            <li><a data-sitio="aprender/15-garrafa-regulador-caudal.html"><span class="n">15</span><span><b><span lang="es">Garrafa, regulador y caudal</span><span lang="en">Gas cylinder, regulator and flow rate</span></b><small><span lang="es">Antes de conectar la garrafa.</span><span lang="en">Before connecting the cylinder.</span></small></span></a></li>
-            <li><a data-sitio="aprender/16-cargas-grandes-contactor.html"><span class="n">16</span><span><b><span lang="es">Cargas grandes: el contactor</span><span lang="en">Big loads: the contactor</span></b><small><span lang="es">Cuando una carga no entra en un relé.</span><span lang="en">When a load is too big for a relay.</span></small></span></a></li>
-          </ol>
-        </details>
+        <!--LECCIONES-->
       </div>
     </div>
     <p class="atajos mas-aprender">
@@ -910,6 +880,18 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
       <a class="mas" data-sitio="aprender/glosario.html"><span lang="es">Glosario</span><span lang="en">Glossary</span></a>
       <a class="mas" data-sitio="FAQ.html"><span lang="es">Preguntas frecuentes</span><span lang="en">FAQ</span></a>
     </p>
+  </div>
+</section>
+
+<section class="sec guias" id="guias" aria-labelledby="guias-t" style="padding-top:0">
+  <div class="envase">
+    <div class="intro apilada">
+      <h2 id="guias-t"><span lang="es">Las guías, por tema.</span><span lang="en">The guides, by topic.</span></h2>
+      <p><span lang="es">De la compra a la sala, y después el día a día.</span><span lang="en">From buying the parts to the room, and then day to day.</span> <a class="mas" data-sitio="indice.html"><span lang="es">Todo, de un vistazo</span><span lang="en">Everything at a glance</span></a></p>
+    </div>
+    <div class="temas">
+<!--GUIAS-->
+    </div>
   </div>
 </section>
 </main>
@@ -970,6 +952,7 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
       <a data-sitio="guias/armar-el-master.html"><span lang="es">Instalar el master</span><span lang="en">Install the master</span></a>
       <a data-sitio="guias/checklist-puesta-en-marcha.html"><span lang="es">Puesta en marcha</span><span lang="en">Commissioning</span></a></div>
     <div><h4><span lang="es">Aprender</span><span lang="en">Learn</span></h4>
+      <a data-sitio="indice.html"><span lang="es">Índice</span><span lang="en">Index</span></a>
       <a data-sitio="aprender/README.html"><span lang="es">Lecciones</span><span lang="en">Lessons</span></a>
       <a data-sitio="guias/README.html"><span lang="es">Guías</span><span lang="en">Guides</span></a>
       <a data-sitio="FAQ.html"><span lang="es">Preguntas frecuentes</span><span lang="en">FAQ</span></a></div>

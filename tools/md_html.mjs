@@ -53,6 +53,8 @@ function enLinea(md, enlace) {
   let t = md
     .replace(/`([^`]+)`/g, (_, c) => guardar(`<code>${escapar(c.replace(/\n/g, ' ').replace(/^ (.*) $/, '$1'))}</code>`))
     .replace(/\\([\\`*_{}[\]()#+\-.!|])/g, (_, c) => guardar(escapar(c)));
+  // las anclas a mano (<a id="paso-1-4"></a>, las de la lista de PUESTA-EN-MARCHA) quedan como anclas, como en GitHub
+  t = t.replace(/<a\s+(?:id|name)\s*=\s*["']([^"']+)["']\s*><\/a>/gi, (_, id) => guardar(`<a id="${escapar(id)}"></a>`));
   const destino = (d) => escapar(enlace(d.replace(/&amp;/g, '&')));
   t = escapar(t)
     .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => guardar(`<img src="${destino(src)}" alt="${alt}" loading="lazy">`))

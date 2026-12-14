@@ -118,7 +118,7 @@ Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
   nodo; después, las pide el master.
 - [ ] <a id="paso-1-6"></a>**1.6 Escalonado desde la web del nodo, ya con el alta.** Abrí `http://<IP>/`. Prendé «Lámparas»: CH1-CH4 cierran de a una
   («Espera entre lámparas»: 60 s de fábrica). Apagala: abren juntos. «Escalonar lámparas» viene tildado: dejalo así.
-- [ ] <a id="paso-1-7"></a>**1.7 Cablear.** Con la placa sin energía y las térmicas bajas: lámparas a CH1-CH4 (NA), el DIM al 2N2222 (colector al `DIM+`,
+- [ ] <a id="paso-1-7"></a>**1.7 Cablear.** Con la placa sin energía y las térmicas bajas: lámparas a CH1-CH4 (NA) o, mejor, el contactor o el SSR que las prende ([16](../aprender/16-cargas-grandes-contactor.md#teoría-mínima)), el DIM al 2N2222 (colector al `DIM+`,
   RJ45 pin 3; emisor al `DIM−`, pin 5), válvula (si usás CO₂) al puerto que elegiste en «Puerto de la válvula CO2», directo o, si tenés alarma de CO₂, con su contacto en serie (§1.8), y cada equipo en la salida a la que le diste su Función: en COM–NA o COM–NC, como lo elegiste en el master. El DIM es baja tensión al lado de bornes de 220 V: sin
   pelos sueltos. Subí las térmicas y energizá la placa.
   Bien: las lámparas no prenden: «Lámparas» arranca apagada (1.5).

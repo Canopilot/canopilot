@@ -40,6 +40,8 @@ rotulada y el diferencial probado.
   la tierra;
 - cada carga en su relé: **el relé corta la fase**, con un fusible antes (recomendado; sin térmica por salida)
   ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder));
+- las lámparas, mejor por un contactor o un SSR que prende su relé; directo al relé, sólo si el pico de arranque
+  (inrush) de sus drivers entra ([16 · Cargas grandes](../aprender/16-cargas-grandes-contactor.md#teoría-mínima));
 - un equipo que viene con ficha, con un tomacorriente por salida o con la ficha cortada, como prefiera
   ([Armar el tablero › Lado de 220 V](armar-el-tablero.md#lado-de-220-v)). Con más de 10 A, ni ficha ni tomacorriente
   de 10 A: uno de 20 A, o la carga cableada directo a borneras de esa corriente;

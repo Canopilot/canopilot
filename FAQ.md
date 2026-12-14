@@ -11,8 +11,8 @@ Tampoco de entrada. [Aprender](aprender/README.md) arranca de cero, en lecciones
 para cada nodo.
 
 **¿Puedo probarlo sin comprar nada?**
-Sí. La portada trae la web del master manejando una sala simulada, y el simulador también corre en tu PC
-([README › Probalo sin hardware](README.md#probalo-sin-hardware)).
+Sí. [La portada](https://canopilot.com/#muestra) trae la web del master manejando una sala simulada, y el simulador
+también [corre en tu PC](https://canopilot.com/#como).
 
 **¿Cuánto sale?**
 Para empezar alcanza un Clima, con tu PC de master: desde unos US$ 15. Un nodo de cada uno, con fuente y master,
@@ -25,7 +25,7 @@ internet no aparece **Actualizar a**.
 
 **¿Necesito una PC prendida todo el tiempo?**
 El master, el que decide por la sala, es una PC con Windows o una Raspberry Pi siempre prendidas, o un ESP32-S3 (todavía sin probar en placa)
-([README › Cómo está armado](README.md#cómo-está-armado)).
+([Portada › Un nodo para cada cosa](https://canopilot.com/#nodos)).
 
 **¿Qué pasa si se cae el master o se corta la luz?**
 Cada nodo propio repite lo que venía haciendo en las últimas 48 horas, salvo las luces y el CO₂; los equipos de otras
@@ -44,7 +44,7 @@ Cada aviso del master dice qué significa y qué revisar en [Avisos](guias/aviso
 **¿Puedo usar los sensores que ya tengo?**
 Clima reconoce los sensores de su catálogo. Uno que no esté ahí requiere agregarlo una vez al firmware común; el nombre
 comercial no prueba que un clon sea compatible ([Clima › Qué mide](Nodos/Clima/README.md#qué-mide)). Los equipos
-ESPHome, Shelly o Tasmota que ya tengas en la red se suman como están ([README › Qué hace](README.md#qué-hace)).
+ESPHome, Shelly o Tasmota que ya tengas en la red se suman como están ([Portada › Todo queda en tu casa](https://canopilot.com/#como)).
 
 **¿Hay que soldar?**
 Casi todo lo que va en la caja de un nodo se suelda: resistencias, capacitores, puentes y transistores.
@@ -57,7 +57,7 @@ Sólo si armás la Potencia o el Riego con cargas de 220 V. Si nunca cableaste 2
 **¿Es seguro con CO₂?**
 Canopilot no es un dispositivo de seguridad. Con inyección de CO₂ y gente entrando a la sala se recomienda una alarma
 de CO₂ independiente: es lo único que corta la válvula si falla el software o se pega el relé
-([README › Seguridad](README.md#seguridad), [La alarma de CO₂ independiente](guias/alarma-co2.md)).
+([Portada › No es un dispositivo de seguridad](https://canopilot.com/#seguridad), [La alarma de CO₂ independiente](guias/alarma-co2.md)).
 
 **¿Lo puedo ver desde afuera de casa?**
 No directamente: la web del master es para tu red. Para entrar de afuera, usá una VPN: el paso a paso, con Tailscale,

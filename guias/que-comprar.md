@@ -146,7 +146,7 @@ precios ni tiendas: cambian. Lo que compres, **probalo en el banco antes de mont
     puede no soltar el relé ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md));
   - **los módulos sin optoacoplador.** Se reconocen por un chip chico de 4 patas al lado de cada entrada, casi siempre
     un PC817 o un EL817. Sin él no hay jumper JD-VCC, y la entrada queda atada a los 5 V de las bobinas.
-- **Se reemplaza con:** un [contactor](../aprender/16-cargas-grandes-contactor.md), para una carga que no entra en el relé. Un calefactor, hasta el 80 % del relé:
+- **Se reemplaza con:** un [contactor](../aprender/16-cargas-grandes-contactor.md) o un SSR, para una carga que no entra en el relé; con motor, un contactor AC-3. Un calefactor, hasta el 80 % del relé:
   en uno de 10 A, hasta ~1500 W ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)). Con menos relés, se cablean sólo las
   salidas que se usan.
 
@@ -182,13 +182,13 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 - **Para qué:** sube la temperatura. Como criterio, elegí NA (normal abierto; en la placa dice NO) para que sin 5 V se apague.
 - **Qué buscar:** que su corriente entre en el relé y que tenga **su propio termostato o corte térmico**
   ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
-- **Se reemplaza con:** uno más grande, con un [contactor](../aprender/16-cargas-grandes-contactor.md).
+- **Se reemplaza con:** uno más grande, con un [contactor](../aprender/16-cargas-grandes-contactor.md) o un SSR.
 
 ### Extractor
 
 - **Para qué:** saca el aire de la sala.
 - **Qué buscar:** que su corriente entre en el relé.
-- **Se reemplaza con:** uno más grande, con un contactor.
+- **Se reemplaza con:** uno más grande, con un contactor AC-3, el de motores.
 
 ## Aire por IR
 
@@ -213,7 +213,8 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
 
 - **Para qué:** la luz de la sala, con el horario de la fase. CH1-CH4, una lámpara por canal; en las Waveshare, CH1
   y CH2 de fábrica, y CH3 y CH4 se suman ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)).
-- **Qué buscar:** que la corriente de cada una entre en su relé; si no, un contactor. Para regular el brillo, drivers
+- **Qué buscar:** mejor un contactor o un SSR por lámpara, que prende su relé; directo al relé, sólo si el pico de arranque
+  (inrush) de sus drivers entra ([16 · Cargas grandes](../aprender/16-cargas-grandes-contactor.md#teoría-mínima)). Para regular el brillo, drivers
   que acepten PWM por su entrada DIM. Con el DIM abierto, las lámparas van al 100 %: la térmica la decide quien
   instala ([Qué pedirle al electricista](que-pedirle-al-electricista.md)).
 - **Se reemplaza con:** menos lámparas: de 1 a 4.

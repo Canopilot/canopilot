@@ -77,7 +77,7 @@ Then, from sheet 1, 1.4, 1.7, 1.7b and 1.8: the rest is already in this sheet.
 | ☐ | 1.4b Adding the Power node in Devices | Status → Outputs lists the outputs with their Function |
 | ☐ | 1.5 Reboot («Reiniciar»), once added and with Lámparas on | the CH1 beep stops and does not come back: Lámparas stays off |
 | ☐ | 1.6 Staggered start, once added | Lámparas turns on one at a time and off together; «Escalonar» (stagger) stays **ticked** |
-| ☐ | 1.7 Wire up, **breakers off** | on power-up, the lamps do not light |
+| ☐ | 1.7 Wire up, **breakers off** | each lamp, through a contactor or an SSR, or straight if the inrush current of its drivers fits its relay ([16](../aprender/16-cargas-grandes-contactor.en.md#core-theory)); on power-up, the lamps do not light |
 | ☐ | 1.7b Dimming (Lámparas on, «Luces dim» from Status) | they connect without lighting; ON lights them in 5 s, the Level dims them, OFF switches them fully off |
 
 ### 1.8 Before connecting the gas cylinder: the tap and the flow, or the cylinder stays disconnected

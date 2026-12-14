@@ -149,7 +149,7 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
     high may not release the relay ([Power PINOUT](../Nodos/Potencia/PINOUT.en.md));
   - **modules without an optocoupler.** You can spot them by a small 4-leg chip next to each input, almost always a
     PC817 or an EL817. Without it there is no JD-VCC jumper, and the input is tied to the 5 V of the coils.
-- **Replaced by:** a [contactor](../aprender/16-cargas-grandes-contactor.en.md), for a load that does not fit the relay. A heater, up to 80 % of the relay: on a
+- **Replaced by:** a [contactor](../aprender/16-cargas-grandes-contactor.en.md) or an SSR, for a load that does not fit the relay; with a motor, an AC-3 contactor. A heater, up to 80 % of the relay: on a
   10 A one, up to ~1500 W ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)). With fewer relays, you only wire the
   outputs you use.
 
@@ -184,13 +184,13 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 - **What for:** it raises the temperature. As a criterion, use NO (normally open) so it switches off without 5 V.
 - **What to look for:** that its current fits the relay and that it has **its own thermostat or thermal cut-off**
   ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
-- **Replaced by:** a bigger one, with a [contactor](../aprender/16-cargas-grandes-contactor.en.md).
+- **Replaced by:** a bigger one, with a [contactor](../aprender/16-cargas-grandes-contactor.en.md) or an SSR.
 
 ### Exhaust fan
 
 - **What for:** it takes air out of the room.
 - **What to look for:** that its current fits the relay.
-- **Replaced by:** a bigger one, with a contactor.
+- **Replaced by:** a bigger one, with an AC-3 contactor, the motor one.
 
 ## Air over IR
 
@@ -216,7 +216,8 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 
 - **What for:** the room's light, on the phase schedule. CH1-CH4, one lamp per channel; on the Waveshare boards,
   CH1 and CH2 from the factory, and CH3 and CH4 are added ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
-- **What to look for:** that the current of each one fits its relay; if it does not, a contactor. To set the
+- **What to look for:** better a contactor or an SSR per lamp, switched by its relay; straight on the relay only if the
+  inrush current of its drivers fits ([16 · Big loads](../aprender/16-cargas-grandes-contactor.en.md#core-theory)). To set the
   brightness, drivers that accept PWM on their DIM input. With the DIM open, the lamps run at 100 %: the breaker is
   decided by whoever installs it ([What to ask the electrician for](que-pedirle-al-electricista.en.md)).
 - **Replaced by:** fewer lamps: from 1 to 4.

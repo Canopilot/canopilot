@@ -100,6 +100,7 @@ resistance), using all 4 pairs: 4 wires to +5 V and 4 to GND. It is enough for e
   fuse (recommended), closed IP65 box and cable glands; 30 mA RCD at the panel's input. The dehumidifier has to restart on its own
   when power returns: otherwise no output can control it.
 - **Open DIM = lamps at 100 %:** ~18 A with all 4, plus dehumidifier. The breaker and the room's cable have to handle it. The physical breaker cuts it, never an ESP32.
+- **Lamp drivers on the relay:** when they turn on they draw an inrush peak that wears or welds the contact. Better a contactor or an SSR switched by the channel's relay; straight on the relay only if that peak fits (16 · Big loads).
 - **MH-Z19 (if used):** read the variant printed on it (0-2000, 0-5000 or 0-10000); with 0-5000 it saturates right at the evacuation threshold.
   The node turns off its self-calibration.
 - **CO₂ valve: NC solenoid, spring return.** Verify on the bench that without voltage it stays **closed**. NPT thread, not BSP.

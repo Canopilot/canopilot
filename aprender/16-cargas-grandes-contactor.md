@@ -14,7 +14,7 @@ las etiquetas y, si ya tenés el contactor, el tester con el contactor suelto.
   o un equipo con fuente (como los drivers de las lámparas) arranca con un pico que gasta o suelda el contacto. Mejor un
   contactor o un SSR (relé de estado sólido), y el relé del canal sólo los prende.
 - **Lo que no entra, siempre con contactor o SSR:** un calefactor de más de ~1500 W, o un extractor, una lámpara o una
-  bomba más grandes que su relé ([Qué comprar](../guias/que-comprar.md#calefactor)).
+  bomba más grandes que su relé; con motor, contactor AC-3 ([Qué comprar](../guias/que-comprar.md#calefactor)).
 - **Es 220 V.** Se cablea con las térmicas bajas y comprobado con el tester ([00](00-seguridad.md#teoría-mínima)). Si
   nunca lo hiciste, lo hace un electricista matriculado ([Qué pedirle al electricista](../guias/que-pedirle-al-electricista.md)).
 
@@ -37,12 +37,12 @@ para decidir.
   normal ([07](07-reles.md#teoría-mínima)). El relé se elige por lo que su ficha dice para motores, no por los 10 A de
   la carcasa ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)). Si la ficha no habla de motores, va
   con un contactor AC-3, el de motores.
-- **Las lámparas** van una por relé, cada una con una corriente que entre
+- **Las lámparas**, mejor con un contactor o un SSR cada una, que prende su relé
   ([Qué comprar › Lámparas](../guias/que-comprar.md#lámparas)). En la instalación de referencia, las 4 suman ~18 A
-  ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)): ~4,5 A cada una. Al prender, el
-  driver tira un pico: mirá la corriente de arranque (inrush) en la hoja del driver, multiplicala por los drivers de ese
-  relé y comparala con lo que admite el relé. Si no entra, o si la ficha del relé no da la corriente de arranque,
-  contactor o SSR.
+  ([HARDWARE §5](../docs/HARDWARE.md#5-trampas-que-ya-mordieron-o-pueden-morder)): ~4,5 A cada una. Directo al relé
+  van una por relé, si entra su corriente y también el pico que tira el driver al prender: mirá la corriente de
+  arranque (inrush) en la hoja del driver, multiplicala por los drivers de ese relé y comparala con lo que admite el
+  relé. Si no entra, o si la ficha del relé no da la corriente de arranque, contactor o SSR.
 - **Dos equipos en un mismo relé** suman sus corrientes. Mejor dos salidas con la misma Función, que se prenden juntas
   ([Qué comprar › Equipos de clima](../guias/que-comprar.md#equipos-de-clima)).
 
@@ -53,9 +53,12 @@ corriente. La bobina tiene dos bornes, **A1** y **A2**, y su tensión viene impr
 ([Schneider](https://www.se.com/us/en/faqs/FA110040/), [Schneider](https://www.se.com/us/en/faqs/FA103983/)). No va
 a un GPIO: la prende el relé del canal.
 
-**El SSR** (relé de estado sólido) conmuta sin contacto que se gaste. Su entrada la prende el relé del canal, con la
-tensión que pida su hoja; para 220 V de alterna va uno de salida de alterna, con el disipador que pida su hoja, porque
-se calienta con la corriente.
+**El SSR** (relé de estado sólido) conmuta sin contacto que se gaste. Su entrada (INPUT) casi siempre es de continua
+y baja tensión, por ejemplo 3-32 V DC: el relé del canal le pasa el + de la fuente de la placa (5, 12 o 24 V) a su
+borne + de entrada, y el − de esa fuente va a su −. **Nunca 220 V en una entrada de continua: lo quema.** Si su
+etiqueta dice entrada de alterna (por ejemplo 80-250 V AC), se cablea como la bobina del contactor. Para 220 V de
+alterna, la salida (OUTPUT) tiene que ser de alterna, con el disipador que pida su hoja, porque se calienta con la
+corriente.
 
 **Su límite depende de la carga.** El fabricante da uno por tipo: **AC-1** para cargas resistivas, como un calefactor,
 y **AC-3** para motores. Un LC1D18 de Schneider, por ejemplo, aguanta 18 A con un motor y 32 A con un calefactor

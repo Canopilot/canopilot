@@ -17,7 +17,7 @@ Que las luces prendan y apaguen solas a la hora de la fase, de a una, y que el b
 |---|---|---|
 | 1 | El master: una PC con Windows o una Raspberry Pi siempre prendidas, o un ESP32-S3 | [Placas](que-comprar.md#placas) |
 | 1 | La Potencia Waveshare (ESP32-S3-ETH-8DI-8RO), la recomendada: trae el ESP32 y 8 relés; una lámpara por canal, CH1 y CH2, o hasta CH4 con cuatro | [Placas](que-comprar.md#placas) |
-| 1 a 4 | Lámparas, cada una con una corriente que entre en su relé; si no entra, un contactor | [Luces y DIM](que-comprar.md#luces-y-dim) |
+| 1 a 4 | Lámparas, mejor con un contactor o un SSR cada una, que prende su relé; directo al relé, sólo si el pico de arranque (inrush) de sus drivers entra | [Luces y DIM](que-comprar.md#luces-y-dim), [16 · Cargas grandes](../aprender/16-cargas-grandes-contactor.md#teoría-mínima) |
 
 **Lo que se olvida**
 
@@ -48,8 +48,8 @@ En el [simulador del sitio](../web/index.html):
 
 ## 4. Armarlo
 
-- La Potencia y el DIM: [Armar el tablero](armar-el-tablero.md). Las lámparas van al contacto NA (normal abierto; en
-  la placa dice NO). Lo de 220 V: [Qué pedirle al electricista](que-pedirle-al-electricista.md).
+- La Potencia y el DIM: [Armar el tablero](armar-el-tablero.md). Las lámparas, o el contactor o el SSR que las
+  prende, van al contacto NA (normal abierto; en la placa dice NO). Lo de 220 V: [Qué pedirle al electricista](que-pedirle-al-electricista.md).
 - Grabá la Potencia como en [Armar el tablero](armar-el-tablero.md): §5 con la Waveshare, §6.2 con el devkit.
 
 ## 5. Configurarlo en el master

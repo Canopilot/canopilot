@@ -23,6 +23,7 @@ If you have never wired 220 V, a licensed electrician does that part of the Powe
 
 - the breakers (double-pole), the input from the central supply (with a Waveshare board, also its 12 or 24 V supply's input), and the earth;
 - each load on its relay: **the relay cuts the live wire**, with a fuse before it (recommended; no circuit breaker per output) ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite));
+- the lamps, better through a contactor or an SSR switched by their relay; straight on the relay only if the inrush current of their drivers fits ([16 · Big loads](../aprender/16-cargas-grandes-contactor.en.md#core-theory));
 - a device that comes with a plug, with one socket per output or with the plug cut off, as they prefer ([Assembling the control panel › 220 V side](armar-el-tablero.en.md#220-v-side)). Over 10 A, no 10 A plug or socket: a 20 A one, or the load wired straight to terminal blocks rated for that current;
 - a load with a contactor, with the fuse on the contactor's branch, with its cable, for the load's current; and, recommended, a separate small one for the coil, the one the contactor's datasheet gives ([16 · The contactor](../aprender/16-cargas-grandes-contactor.en.md#what-to-ask-the-electrician-for));
 - a motor with no thermal protection of its own, with a motor protection breaker or a thermal overload relay set to the current on its label;

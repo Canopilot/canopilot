@@ -2,8 +2,8 @@
 
 # 13 · The master's web app, first steps
 
-You do not need hardware: the site's home page runs this same web app on a simulated room
-([README › Try it without hardware](../README.en.md#try-it-without-hardware)). To have your own, [Assembling the master](../guias/armar-el-master.en.md).
+You do not need hardware: [the site's home page](https://canopilot.com/#muestra) runs this same web app on a simulated room.
+To have your own, [Assembling the master](../guias/armar-el-master.en.md).
 
 ## What it's for in Canopilot
 

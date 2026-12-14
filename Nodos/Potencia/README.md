@@ -42,6 +42,7 @@ Todos los relés tienen «Salida N»: CH1-CH12 en WROOM, CH1-CH8 en la 8DI-8RO y
 - En NC, OFF energiza la bobina; en NA, OFF la suelta. Sin alimentación del relé, una carga NC queda conectada. Durante el reset del ESP32 el firmware no controla el contacto: ese intervalo se mide en banco.
 - Los mínimos prendido/apagado, tope de marcha y descanso son ajustes persistentes del perfil, sin protección fija por canal. Los perfiles de fábrica son salidas libres; elegí la Función antes de usarlas.
 - Un calefactor es carga continua y el relé está en una caja cerrada: se usa hasta el 80 %, con margen para cuando la red sube. En uno de 10 A, hasta ~1500 W; más, [contactor](https://canopilot.com/aprender/16-cargas-grandes-contactor.html).
+- Las lámparas, mejor por un contactor o un SSR que prende el relé del canal; directo al relé, sólo si el pico de arranque (inrush) de sus drivers entra ([16 · Cargas grandes](https://canopilot.com/aprender/16-cargas-grandes-contactor.html)).
 
 «Puerto de la válvula CO2» es un select persistente en la web del nodo. Admite cualquier canal. Primero cierra la válvula y luego fuerza OFF y reserva el nuevo canal. Si falla la escritura I²C, conserva el puerto anterior. La «Salida N» reservada sigue visible por compatibilidad, informa OFF y rechaza órdenes comunes y del respaldo: sólo «Valvula CO2» maneja ese relé. El cambio borra los pedidos comunes pendientes de ambos puertos.
 

@@ -12,7 +12,7 @@ garrafa.
   **Riego**, la bomba y las válvulas pueden ser de 220 V ([Nodo Riego](../Nodos/Riego/README.md)).
 - La **válvula de CO₂** deja pasar gas de una garrafa a una sala donde entra gente.
 - Canopilot **no es un dispositivo de seguridad**: un ESP32 se cuelga, un relé se pega, un sensor se traba
-  ([README](../README.md#seguridad)).
+  ([Portada](https://canopilot.com/#seguridad)).
 
 ## Teoría mínima
 

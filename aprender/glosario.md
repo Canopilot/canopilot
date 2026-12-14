@@ -78,10 +78,10 @@ Las palabras técnicas de las lecciones y las guías, en una línea cada una. El
   [11](11-sensores.md)
 - **MAC:** el número propio de la placa de red de cada equipo. Con ella se reserva una IP. → [09](09-redes-en-casa.md)
 - **Master:** la PC, la Raspberry Pi o el ESP32-S3 que decide por la sala: junta los datos y les manda a los nodos. →
-  [README](../README.md#cómo-está-armado)
+  [Portada](https://canopilot.com/#nodos)
 - **Módulo de relés:** una placa con varios relés, cada uno con su entrada IN. → [07](07-reles.md)
 - **Multímetro (tester):** el aparato que mide tensión, continuidad y resistencia. → [04](04-multimetro.md)
-- **Nodo:** cada ESP32 con su trabajo: Clima, Potencia, Riego, Aire o Cámara. → [README](../README.md#cómo-está-armado)
+- **Nodo:** cada ESP32 con su trabajo: Clima, Potencia, Riego, Aire o Cámara. → [Portada](https://canopilot.com/#nodos)
 - **Offset de hoja:** cuántos grados está la hoja respecto del aire (negativo = más fría). Viene en 0, que es el VPD del aire, y vale sólo con las luces prendidas. Se mide con un termómetro infrarrojo, que es opcional. → [11](11-sensores.md)
 - **OTA:** grabar un nodo por WiFi, sin cable. → [10](10-grabar-y-logs.md)
 - **PE (tierra de protección):** el cable de tierra: une las partes metálicas con la tierra de la casa y, ante una falla, hace que el diferencial corte. → [00](00-seguridad.md)
@@ -97,7 +97,7 @@ Las palabras técnicas de las lecciones y las guías, en una línea cada una. El
   [06](06-gpio-pull-ups.md)
 - **PWM:** una señal que se prende y se apaga muy rápido: cuánto está prendida en cada ciclo fija la intensidad. El DIM de
   las lámparas la usa. → [HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)
-- **Receta:** el archivo de configuración de cada nodo, listo para grabar. → [README](../README.md#cómo-está-armado)
+- **Receta:** el archivo de configuración de cada nodo, listo para grabar. → [Portada](https://canopilot.com/#nodos)
 - **Reed:** un interruptor que cierra con un imán. Los flotantes del Riego son de este tipo. → [06](06-gpio-pull-ups.md)
 - **Regulador (de la garrafa):** baja la presión del gas de la garrafa a la de trabajo y trae el caudalímetro (L/min). →
   [15](15-garrafa-regulador-caudal.md)

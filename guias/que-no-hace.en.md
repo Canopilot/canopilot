@@ -8,7 +8,7 @@ will not get.
 ## Safety
 
 - **It is not a safety device.** An ESP32 can hang, a relay can stick, a sensor can get stuck
-  ([README](../README.en.md#safety)).
+  ([Front page](https://canopilot.com/#seguridad)).
 - **It does not replace the independent CO₂ alarm or the circuit breaker.** The alarm is recommended: it is the only
   thing that cuts the valve if the software fails or the relay sticks ([The CO₂ alarm](alarma-co2.en.md)).
   Overcurrent protection is done by the circuit breaker, never by an ESP32 ([SISTEMA §8](../docs/SISTEMA.en.md), [SECURITY](../SECURITY.en.md)).

@@ -79,7 +79,7 @@ Después, de la hoja 1, el 1.4, el 1.7, el 1.7b y el 1.8: lo demás ya está en 
 | ☐ | 1.4b Alta de la Potencia en Equipos | Estado → Salidas lista las salidas con su Función |
 | ☐ | 1.5 Reinicio («Reiniciar»), ya con el alta y Lámparas prendida | el pitido de CH1 se corta y no vuelve: Lámparas queda apagada |
 | ☐ | 1.6 Escalonado, ya con el alta | Lámparas prende de a una y apaga junta; «Escalonar» queda **tildado** |
-| ☐ | 1.7 Cablear, **térmicas bajas** | al energizar, las lámparas no prenden |
+| ☐ | 1.7 Cablear, **térmicas bajas** | cada lámpara, por un contactor o un SSR, o directo si el pico de arranque (inrush) de sus drivers entra en su relé ([16](../aprender/16-cargas-grandes-contactor.md#teoría-mínima)); al energizar, las lámparas no prenden |
 | ☐ | 1.7b Dim (Lámparas prendida, «Luces dim» desde Estado) | conectan sin prender; ON prende en 5 s, el Nivel las baja, OFF apaga del todo |
 
 ### 1.8 Antes de conectar la garrafa: la llave y el caudal, o la garrafa queda desconectada

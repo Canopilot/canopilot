@@ -63,7 +63,7 @@ From [HARDWARE](../docs/HARDWARE.en.md) and the [PINOUT](../Nodos/Potencia/PINOU
 | — | 220 V terminal blocks, for live, neutral and earth of each load | | one per cable; the type is chosen by whoever installs it (HARDWARE §6) |
 | — | For a device that comes with a plug (dehumidifier, heater): one socket per output, wired to its terminal blocks, or the plug is cut off and its three wires go to the terminal blocks | the live goes through the relay (COM–NO or COM–NC); neutral and earth go straight. Plugs do not fix which pin is live: find it with a voltage tester screwdriver. In the outlet, seen from the front with earth down, the live goes to the right-hand slot. Over 10 A, no 10 A plug or socket: a 20 A one, or the load wired straight to terminal blocks rated for that current | which of the two is decided by whoever installs it (HARDWARE §6) |
 | — | 220 V cable | | cross-section depends on each load's current (HARDWARE §6) |
-| 1 (if needed) | Contactor | a load that does not fit the relay. A heater, up to 80 % of the relay: on a 10 A one, up to ~1500 W | README › What each output does; [16 · Big loads: the contactor](../aprender/16-cargas-grandes-contactor.en.md) |
+| 1 per output (if needed) | Contactor or SSR | a heavy load or one with a power supply, like the lamp drivers: the channel's relay only switches it on. Straight on the relay, only what fits: a heater, up to 80 % of the relay (on a 10 A one, up to ~1500 W); a lamp, if the inrush current of its drivers fits. **Mind the input voltage:** the contactor coil takes the one printed on it (with 220 V, the live from the COM); the SSR input, the one on its label, almost always DC (the + of the board's supply): 220 V there destroys it | README › What each output does; [16 · Big loads: the contactor](../aprender/16-cargas-grandes-contactor.en.md) |
 | 1 (recommended) | Independent CO₂ alarm, with contact | in series with the valve, on its output; without an alarm, the output goes straight to the valve | [The CO₂ alarm](alarma-co2.en.md) |
 | — | CO₂ valve: normally closed, spring-return solenoid, NPT thread (not BSP). One with a closing capacitor will not work | the output you pick in Devices | 220 V or DC ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)); the DC one takes its own supply, diode and fuse ([What to buy](que-comprar.en.md#co₂-solenoid-valve)); the current, from its datasheet |
 
@@ -168,7 +168,9 @@ If you have never wired 220 V, a licensed electrician does the 220 V part
 1. The protections, the supply input and earth, with what they measure before powering up
    ([What to ask the electrician for](que-pedirle-al-electricista.en.md#4-what-it-has-to-measure)).
 2. [§1.7](../docs/PUESTA-EN-MARCHA.en.md#paso-1-7): the loads (with the Waveshare, on the channels in [§5.1](#51-esp32-s3-eth-8di-8ro)).
-   The valve, with the alarm contact in series if you have one.
+   The valve, with the alarm contact in series if you have one. The lamps, better through a contactor or an SSR
+   switched by their channel; straight on the relay only if the inrush current of their drivers fits
+   ([16](../aprender/16-cargas-grandes-contactor.en.md#core-theory)).
 
 **Afterwards (you):**
 

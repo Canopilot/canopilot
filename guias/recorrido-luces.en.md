@@ -18,7 +18,7 @@ ramp.
 |---|---|---|
 | 1 | The master: an always-on Windows PC or Raspberry Pi, or an ESP32-S3 | [Boards](que-comprar.en.md#boards) |
 | 1 | The Waveshare Power node (ESP32-S3-ETH-8DI-8RO), the recommended one: it carries the ESP32 and 8 relays; one lamp per channel, CH1 and CH2, or up to CH4 with four | [Boards](que-comprar.en.md#boards) |
-| 1 to 4 | Lamps, each with a current that fits its relay; if it does not, a contactor | [Lights and DIM](que-comprar.en.md#lights-and-dim) |
+| 1 to 4 | Lamps, better each with a contactor or an SSR, switched by its relay; straight on the relay only if the inrush current of their drivers fits | [Lights and DIM](que-comprar.en.md#lights-and-dim), [16 · Big loads](../aprender/16-cargas-grandes-contactor.en.md#core-theory) |
 
 **What gets forgotten**
 
@@ -49,8 +49,8 @@ In the [site simulator](../web/index.html):
 
 ## 4. Build it
 
-- The Power node and the DIM: [Assembling the control panel](armar-el-tablero.en.md). The lamps go on the NO contact
-  (normally open; the board says NO). The 220 V side: [What to ask the electrician for](que-pedirle-al-electricista.en.md).
+- The Power node and the DIM: [Assembling the control panel](armar-el-tablero.en.md). The lamps, or the contactor or SSR
+  that switches them, go on the NO contact (normally open; the board says NO). The 220 V side: [What to ask the electrician for](que-pedirle-al-electricista.en.md).
 - Flash the Power node as in [Assembling the control panel](armar-el-tablero.en.md): §5 with the Waveshare, §6.2 with the devkit.
 
 ## 5. Set it up on the master

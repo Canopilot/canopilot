@@ -2,7 +2,7 @@
 
 # Nodo Potencia — pinout y conexiones
 
-El grupo «Lámparas» son cuatro en el ESP32-WROOM-32 (CH1-CH4) y dos en las Waveshare (CH1 y CH2; CH3 y CH4 se suman en la configuración). Para otra función, desmarcá **Salida N en Lámparas** antes de usar el canal individual; CO₂ lo retira automáticamente del grupo. En S3, CH1-CH8 son bits 0-7 del PCA9554. Al arrancar se restaura el contacto antes de habilitar los pines y se precarga OFF lógico; «Lámparas» queda apagada hasta que el master la pide, y entonces vuelve escalonada. El firmware no sostiene el pin durante reset; sin alimentación del relé, las cargas NC quedan conectadas. Ver [README](README.md#salidas-configurables).
+El grupo «Lámparas» son cuatro en el ESP32-WROOM-32 (CH1-CH4) y dos en las Waveshare (CH1 y CH2; CH3 y CH4 se suman en la configuración). Para otra función, desmarcá **Salida N en Lámparas** antes de usar el canal individual; CO₂ lo retira automáticamente del grupo. En S3, CH1-CH8 son bits 0-7 del PCA9554. Al arrancar se restaura el contacto antes de habilitar los pines y se precarga OFF lógico; «Lámparas» queda apagada hasta que el master la pide, y entonces vuelve escalonada. El firmware no sostiene el pin durante reset; sin alimentación del relé, las cargas NC quedan conectadas. Las lámparas, mejor por un contactor o un SSR que prende su canal; directo al relé, sólo si el pico de arranque (inrush) de sus drivers entra ([16 · Cargas grandes](https://canopilot.com/aprender/16-cargas-grandes-contactor.html)). Ver [README](README.md#salidas-configurables).
 
 
 Placa: devkit ESP32-WROOM-32 de 38 o 30 pines; el dibujo es el de 30 (tipo DOIT DevKit V1). **El orden de los pines cambia entre clones:

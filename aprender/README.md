@@ -16,22 +16,22 @@ Las prácticas de la 02, 06, 08 y 12 miran la web de un nodo o del master: hacel
 
 | # | Lección | Qué aprendés | Te sirve para |
 |---|---|---|---|
-| 00 | [Seguridad](00-seguridad.md) | 220 V, térmica y diferencial, la tierra (PE), CO₂ | todo, antes de empezar |
+| 00 | [Seguridad](00-seguridad.md) | 220 V, térmica y diferencial, la tierra (PE), CO₂ | tocar 220 V o CO₂, antes de empezar |
 | 01 | [Leer un esquema](01-leer-un-esquema.md) | líneas, uniones, rótulos, símbolos, el nombre de cada pin | seguir el esquema y el PINOUT de cada nodo |
 | 02 | [Tensión, corriente y GND común](02-tension-corriente-gnd.md) | ley de Ohm, potencia, caída en el cable, masa común | alimentar los nodos |
 | 03 | [5 V y 3,3 V](03-5v-y-3v3.md) | qué aguanta el ESP32, el regulador, cómo se cruza de 5 a 3,3 V | conectar sensores sin romper nada |
-| 04 | [Multímetro](04-multimetro.md) | tensión, continuidad, resistencia, categorías | el banco de cada nodo |
+| 04 | [Multímetro](04-multimetro.md) | tensión, continuidad, resistencia, categorías | la prueba de banco de cada nodo |
 | 05 | [Soldar](05-soldar.md) | estaño, flux, soldadura fría, humo y plomo | armar las cajas |
-| 06 | [GPIO, pull-up y pull-down](06-gpio-pull-ups.md) | entradas y salidas, un LED con su resistencia, que la falla quede a la vista, pines de strap | la puerta, los flotantes |
+| 06 | [GPIO, pull-up y pull-down](06-gpio-pull-ups.md) | entradas y salidas, un LED con su resistencia, que la falla quede a la vista, pines de strap | la puerta y los flotantes |
 | 07 | [Relés](07-reles.md) | bobina y contacto, NA y NC, el módulo, JD-VCC, el transistor, límites | la Potencia y el Riego |
-| 08 | [Buses: I²C, DHT y UART](08-buses.md) | direcciones, pull-ups del bus, 1-Wire, TX y RX cruzados | Clima y el sensor de salida del Aire |
+| 08 | [Buses: I²C, DHT y UART](08-buses.md) | direcciones, pull-ups del bus, 1-Wire, TX y RX cruzados | el Clima y el sensor de salida del Aire |
 | 09 | [Redes en casa](09-redes-en-casa.md) | la red de casa, 2,4 GHz, IP, DHCP, MAC, reservar una IP | que el master y los nodos se encuentren |
 | 10 | [Grabar y leer logs](10-grabar-y-logs.md) | puerto serie, modo descarga, OTA, niveles de log | grabar cada nodo |
 | 11 | [Sensores: qué miden de verdad](11-sensores.md) | qué mide de verdad cada uno, calor, decimales, lux, CO₂ sin autocalibración | confiar en las lecturas |
 | 12 | [Diagnosticar](12-diagnosticar.md) | el método: varias causas, la prueba más chica, predecir antes de mirar | cuando algo no anda |
 | 13 | [La web del master, primeros pasos](13-web-del-master.md) | dónde está, Equipos, dar de alta, la Función de cada salida, la sala simulada | dar de alta cada nodo |
 | 14 | [Unir cables](14-unir-cables.md) | Dupont y protoboard, placa perforada, shield de borneras, Wago, faston | pasar del banco a la caja |
-| 15 | [Garrafa, regulador y caudal](15-garrafa-regulador-caudal.md) | la cadena del gas, el caudal, el tope por hora, seguridad con la garrafa | antes de conectar la garrafa |
+| 15 | [Garrafa, regulador y caudal](15-garrafa-regulador-caudal.md) | la cadena del gas, el caudal, el tope por hora, seguridad con la garrafa | conectar la garrafa |
 | 16 | [Cargas grandes: el contactor](16-cargas-grandes-contactor.md) | de watts a amperes, cuándo no alcanza el relé, el contactor y su bobina | un calefactor, un motor o una lámpara que no entran en el relé |
 
 ## Por nodo

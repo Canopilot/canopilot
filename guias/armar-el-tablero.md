@@ -61,7 +61,7 @@ De [HARDWARE](../docs/HARDWARE.md) y el [PINOUT](../Nodos/Potencia/PINOUT.md) de
 | — | Borneras de 220 V, para fase, neutro y tierra de cada carga | | una por cable; el tipo lo elige quien instala (HARDWARE §6) |
 | — | Para un equipo que viene con ficha (deshumidificador, calefactor): un tomacorriente por salida, cableado a sus borneras, o se corta la ficha y sus tres cables van a las borneras | la fase pasa por el relé (COM–NA o COM–NC); el neutro y la tierra van directos. Las fichas no fijan cuál es la fase: se busca con un buscapolo. En el toma, de frente y con la tierra abajo, la fase va a la ranura de la derecha. Con más de 10 A, ni ficha ni tomacorriente de 10 A: uno de 20 A, o la carga cableada directo a borneras de esa corriente | cuál de las dos, lo decide quien instala (HARDWARE §6) |
 | — | Cable de 220 V | | la sección, según la corriente de cada carga (HARDWARE §6) |
-| 1 (si hace falta) | Contactor | una carga que no entra en el relé. Un calefactor, hasta el 80 % del relé: en uno de 10 A, hasta ~1500 W | README › Qué hace cada salida; [16 · Cargas grandes: el contactor](../aprender/16-cargas-grandes-contactor.md) |
+| 1 por salida (si hace falta) | Contactor o SSR | una carga pesada o con fuente, como los drivers de las lámparas: el relé del canal sólo lo prende. Directo al relé, sólo lo que entra: un calefactor, hasta el 80 % del relé (en uno de 10 A, hasta ~1500 W); una lámpara, si el pico de arranque (inrush) de sus drivers entra. **Ojo con la tensión de entrada:** la bobina del contactor, la impresa en ella (con 220 V, la fase del COM); la entrada del SSR, la de su etiqueta, casi siempre de continua (el + de la fuente de la placa): 220 V ahí lo quema | README › Qué hace cada salida; [16 · Cargas grandes: el contactor](../aprender/16-cargas-grandes-contactor.md) |
 | 1 (recomendada) | Alarma de CO₂ independiente, con contacto | en serie con la válvula, en su salida; sin alarma, la salida va directo a la válvula | [La alarma de CO₂ independiente](alarma-co2.md) |
 | — | Válvula de CO₂: solenoide normal cerrada, de resorte, rosca NPT (no BSP). Una con capacitor de cierre no sirve | la salida que elijas en Equipos | de 220 V o de continua ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)); la de continua lleva su fuente, diodo y fusible ([Qué comprar](que-comprar.md#electroválvula-de-co₂)); la corriente, la de su hoja |
 
@@ -166,7 +166,9 @@ Si nunca cableaste 220 V, la parte de 220 V la hace un electricista matriculado
 1. Las protecciones, la entrada de la fuente y la tierra, con lo que mide antes de energizar
    ([Qué pedirle al electricista](que-pedirle-al-electricista.md#4-qué-tiene-que-medir)).
 2. [§1.7](../docs/PUESTA-EN-MARCHA.md#paso-1-7): las cargas (con la Waveshare, en los canales de [§5.1](#51-esp32-s3-eth-8di-8ro)).
-   La válvula, con el contacto de la alarma en serie si la tenés.
+   La válvula, con el contacto de la alarma en serie si la tenés. Las lámparas, mejor por un contactor o un SSR que
+   prende su canal; directo al relé, sólo si el pico de arranque (inrush) de sus drivers entra
+   ([16](../aprender/16-cargas-grandes-contactor.md#teoría-mínima)).
 
 **Después (vos):**
 

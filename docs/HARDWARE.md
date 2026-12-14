@@ -125,6 +125,9 @@ resistencia), con los 4 pares: 4 hilos a +5 V y 4 a GND. Alcanza para todos los 
   cuando vuelve la tensión: si no, ninguna salida lo puede manejar.
 - **DIM abierto = lámparas al 100 %:** ~18 A las 4, más deshumidificador y aire. La térmica y el cable de la sala tienen que
   bancarlo. La corta la térmica física, nunca un ESP32.
+- **Drivers de las lámparas en el relé:** al prender tiran un pico de arranque (inrush) que gasta o suelda el contacto.
+  Mejor un contactor o un SSR que prende el relé del canal; directo al relé, sólo si ese pico entra
+  ([16 · Cargas grandes](../aprender/16-cargas-grandes-contactor.md#teoría-mínima)).
 - **MH-Z19 (si se usara):** leer la variante impresa (0-2000, 0-5000 o 0-10000); con 0-5000 satura justo en el umbral de
   evacuación. El nodo le apaga la autocalibración.
 - **Válvula de CO₂: solenoide NC, de resorte.** Verificar en banco que sin tensión queda **cerrada**. Rosca NPT, no BSP.

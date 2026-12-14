@@ -30,6 +30,7 @@ el master y comprobar que anda. El primero es el camino principal: el master, un
 | [¿Cómo armo una regla?](usar-reglas.md) | Cuando, Si y Hacer, y cómo probarla en el master |
 | [¿Cómo freno las salidas cuando entro a la sala?](usar-atajos.md) | los atajos Estoy en la sala y Fumigar |
 | [Leer los gráficos y afinar el control](leer-graficos-y-afinar.md) | qué muestran las curvas y qué ajustar con eso |
+| [¿Qué pasa si se corta la luz o la WiFi?](cortes-de-luz-y-wifi.md) | el respaldo de los nodos y la vuelta del master |
 
 ### Para la primera sala, en este orden
 

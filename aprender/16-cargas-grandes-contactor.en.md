@@ -14,7 +14,7 @@ Read first: [00 · Safety](00-seguridad.en.md) and [07 · Relays](07-reles.en.md
   motor or a device with a power supply (like the lamp drivers) starts with a peak that wears or welds the contact.
   Better a contactor or an SSR (solid-state relay), and the channel's relay only switches them on.
 - **What does not fit, always with a contactor or SSR:** a heater over ~1500 W, or an exhaust fan, a lamp or a pump
-  bigger than its relay ([What to buy](../guias/que-comprar.en.md#heater)).
+  bigger than its relay; with a motor, an AC-3 contactor ([What to buy](../guias/que-comprar.en.md#heater)).
 - **It is 220 V.** It is wired with the breakers down and checked with the multimeter ([00](00-seguridad.en.md#minimum-theory)).
   If you have never done it, a licensed electrician does it ([What to ask the electrician for](../guias/que-pedirle-al-electricista.en.md)).
 
@@ -36,12 +36,13 @@ do not use it to decide.
   ([07](07-reles.en.md#core-theory)). The relay is chosen by what its datasheet says for motors, not by the 10 A on
   the case ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)). If the datasheet says nothing about motors,
   it goes with an AC-3 contactor, the motor one.
-- **The lamps** go one per relay, each with a current that fits
+- **The lamps**, better each with a contactor or an SSR, switched by its relay
   ([What to buy › Lamps](../guias/que-comprar.en.md#lamps)). In the reference installation, the 4 add up to ~18 A
-  ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)): ~4.5 A each. When it
-  switches on, the driver draws a peak: look up the inrush current in the driver's datasheet, multiply it by the
-  drivers on that relay and compare it with what the relay accepts. If it does not fit, or if the relay's datasheet
-  does not give the inrush current, a contactor or SSR.
+  ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)): ~4.5 A each. Straight on
+  the relay they go one per relay, if their current fits and so does the peak the driver draws when it switches on:
+  look up the inrush current in the driver's datasheet, multiply it by the drivers on that relay and compare it with
+  what the relay accepts. If it does not fit, or if the relay's datasheet does not give the inrush current, a
+  contactor or SSR.
 - **Two devices on the same relay** add up their currents. Better two outputs with the same Function, which switch on
   together ([What to buy › Climate equipment](../guias/que-comprar.en.md#climate-equipment)).
 
@@ -52,9 +53,11 @@ has two terminals, **A1** and **A2**, and its voltage is printed on the coil, so
 ([Schneider](https://www.se.com/us/en/faqs/FA110040/), [Schneider](https://www.se.com/us/en/faqs/FA103983/)). It
 does not go to a GPIO: the channel's relay switches it on.
 
-**The SSR** (solid-state relay) switches without a contact that wears out. The channel's relay switches its input on,
-with the voltage its datasheet asks for; for 220 V AC it is one with an AC output, with the heatsink its datasheet asks
-for, because it heats up with the current.
+**The SSR** (solid-state relay) switches without a contact that wears out. Its input is almost always low-voltage DC,
+for example 3-32 V DC: the channel's relay passes the + of the board's supply (5, 12 or 24 V) to its input + terminal,
+and that supply's − goes to its −. **Never 220 V on a DC input: it destroys it.** If its label says AC input (for
+example 80-250 V AC), it is wired like the contactor coil. For 220 V AC, the output has to be AC, with the heatsink its
+datasheet asks for, because it heats up with the current.
 
 **Its limit depends on the load.** The manufacturer gives one per type: **AC-1** for resistive loads, like a heater,
 and **AC-3** for motors. A Schneider LC1D18, for example, handles 18 A with a motor and 32 A with a heater

@@ -102,6 +102,10 @@ std::optional<ApiResponse> Master::api_manual_(ApiCtx &c) {
     if (result == ManualExtend::GAS_LIMIT) return this->error_(400, "CO2: sólo con plazo, hasta 5 min");
     const auto r = this->room_.arbiter().resolve(key);
     const int64_t remaining_s = (static_cast<int64_t>(r.duration_ms) - ms_since(r.since_ms, now_ms) + 999) / 1000;
+    {
+      JsonDocument ev; ev["output"] = key; ev["op"] = "extend"; ev["minutes"] = minutes; ev["remaining_s"] = remaining_s;
+      this->event_("manual", to_json(ev), req["actor"] | "web", wall, now_ms);
+    }
     JsonDocument doc;
     doc["ok"] = true;
     doc["key"] = key;
@@ -163,6 +167,15 @@ std::optional<ApiResponse> Master::api_manual_(ApiCtx &c) {
     if (const char *blocked = this->room_.manual(output, on, now_ms, duration_ms, mode, temp, level,
                                                 req["mode"].is<const char *>(), &wall))
       return this->error_(409, blocked);
+    {
+      // El reclamo manual queda en el log aunque no salga orden (la salida ya estaba así): sin esto no hay rastro.
+      JsonDocument ev; ev["output"] = output; ev["op"] = on ? "on" : "off";
+      if (duration_ms > 0) ev["minutes"] = minutes; else ev["minutes"] = nullptr;
+      if (std::isfinite(level)) ev["level"] = level;
+      if (!mode.empty()) ev["mode"] = mode;
+      if (std::isfinite(temp)) ev["temp"] = temp;
+      this->event_("manual", to_json(ev), req["actor"] | "web", wall, now_ms);
+    }
     if (this->light_cut_output_(output)) {
       if (!on) this->latch_light_maintenance_();
       else this->clear_light_maintenance_();
@@ -180,6 +193,10 @@ std::optional<ApiResponse> Master::api_manual_(ApiCtx &c) {
         !this->set_aire_forced_off_(false, now_ms))
       return this->error_(500, "no se pudo guardar el fin del apagado forzado");
     this->room_.manual_release(output);
+    {
+      JsonDocument ev; ev["output"] = output; ev["op"] = "auto";
+      this->event_("manual", to_json(ev), req["actor"] | "web", wall, now_ms);
+    }
     return ok();
   }
   return std::nullopt;

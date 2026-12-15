@@ -207,7 +207,7 @@ TEST_CASE("hora estimada no abre un atajo nuevo: pide hora real") {
   CHECK_EQ(reboot.api("POST", "/cp/api/shortcut", "", R"({"id":"presencia"})", cptest::no_time(), 1000).status, 409);
 }
 
-// Vigía V15: el nodo lee el latido en char body_[192] (components/cp_node/cp_node.h). Uno más largo no se lee: cuenta
+// El nodo lee el latido en char body_[192] (components/cp_node/cp_node.h). Uno más largo no se lee: cuenta
 // como vida pero sin hora ni horario, y una Potencia con firmware viejo deja las lámparas en OFF sin error visible. El
 // cuerpo más largo que arma el master (hora real de 10 cifras, luz prendida con fin y horario de 5 cifras) tiene que
 // entrar.

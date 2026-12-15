@@ -179,7 +179,10 @@ ApiResponse Master::state_(const WallTime &wall, uint32_t now_ms) {
       s["value"] = nullptr;
       float last_value;
       uint32_t last_at;
-      if (this->room_.last_sensor_reading(key, last_value, last_at)) {
+      const bool known = this->room_.last_sensor_reading(key, last_value, last_at);
+      if (known && this->room_.binary_current(key, now_ms)) {
+        s["value"] = last_value;
+      } else if (known) {
         s["last_value"] = last_value;
         s["last_value_age_s"] = ms_since(last_at, now_ms) / 1000U;
       }

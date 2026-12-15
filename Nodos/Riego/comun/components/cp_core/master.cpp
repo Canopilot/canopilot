@@ -983,6 +983,8 @@ void Master::config_event_(const std::string &before, const std::string &after, 
   event["actor"] = actor;
   if (!reason.empty()) event["reason"] = reason;
   config_diff(old["config"], current["config"], "", event["changes"].to<JsonArray>());
+  // Un guardado sin cambios (p. ej. cada nivel temporal de luz) no deja evento: sería ruido en el log.
+  if (event["changes"].size() == 0) return;
   redact_config(event["changes"]);
   this->event_("config", to_json(event), "config", wall, now_ms);
 }

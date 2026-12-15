@@ -364,6 +364,13 @@ class Room {
   bool last_sensor_reading(const std::string &key, float &value, uint32_t &at_ms) const {
     return this->sensor_minutes_.last_valid(key, value, at_ms);
   }
+  // Un binario (puerta, falla) publica sólo al cambiar: su último valor sigue vigente mientras su equipo hable y no
+  // haya llegado un unknown.
+  bool binary_current(const std::string &key, uint32_t now_ms) const {
+    const auto sensor = this->sensors_.find(key);
+    return sensor != this->sensors_.end() && sensor->second.binary && !sensor->second.unknown &&
+           !this->alerts_.device_silent(sensor->second.source.device, now_ms);
+  }
   RulesEngine &rules() { return this->rules_; }
   std::vector<Controller> &controllers() { return this->controllers_; }
   const std::vector<ControllerStep> &controller_steps() const { return this->steps_; }

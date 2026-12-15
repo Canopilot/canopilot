@@ -109,7 +109,7 @@ struct Sala {
 
 }  // namespace
 
-TEST_CASE("vigia: otro equipo que termina su inventario no suelta las salidas del que todavía junta el suyo") {
+TEST_CASE("reconexión: otro equipo que termina su inventario no suelta las salidas del que todavía junta el suyo") {
   Sala s;
   // Primer inventario de los dos (conexiones 1 y 2): volcado y ping 2,5 s después.
   s.humedad(1);
@@ -155,7 +155,7 @@ TEST_CASE("vigia: otro equipo que termina su inventario no suelta las salidas de
   CHECK(s.m.room().arbiter().resolve("pot/s5").on);
 }
 
-TEST_CASE("vigia: una salida ausente en el último inventario completo no vuelve durante el reinventario") {
+TEST_CASE("reconexión: una salida ausente en el último inventario completo no vuelve durante el reinventario") {
   Sala s;
   s.inventario_sin_ventilador();
   s.clima_cierra_con_pot_juntando();
@@ -168,7 +168,7 @@ TEST_CASE("vigia: una salida ausente en el último inventario completo no vuelve
   s.ausente_sigue_ausente("después (sigue ausente)");
 }
 
-TEST_CASE("vigia: una salida ausente que el equipo vuelve a informar vuelve al cerrar su inventario, no antes") {
+TEST_CASE("reconexión: una salida ausente que el equipo vuelve a informar vuelve al cerrar su inventario, no antes") {
   Sala s;
   s.inventario_sin_ventilador();
   s.clima_cierra_con_pot_juntando();
@@ -182,7 +182,7 @@ TEST_CASE("vigia: una salida ausente que el equipo vuelve a informar vuelve al c
   CHECK(s.en_catalogo("pot/s12"));
 }
 
-TEST_CASE("vigia: inventario trunco con inventario previo completo decide el último completo") {
+TEST_CASE("reconexión: inventario trunco con inventario previo completo decide el último completo") {
   Sala s;
   s.inventario_sin_ventilador();
   // pot reconecta y su volcado desborda las 64 entidades que guarda: queda trunco, sin cerrar como conocido.
@@ -200,7 +200,7 @@ TEST_CASE("vigia: inventario trunco con inventario previo completo decide el úl
   s.ausente_sigue_ausente("trunco (tick)");
 }
 
-// V12: el aire del módulo con «Apagar si queda prendida sin dueño». La sala despachaba antes de que step_aire_ fijara
+// El aire del módulo con «Apagar si queda prendida sin dueño». La sala despachaba antes de que step_aire_ fijara
 // aire_modulo_, y step_aire_ lo vaciaba mientras el nodo Aire no tenía number/Consigna (begin_inventory borra sus
 // ajustes al reconectar; el volcado de ESPHome trae el switch antes que el number). Resultado: OFF «sin dueño» y ON
 // «consigna del aire» en el mismo tick, en el primer tick del master y en el primero tras cada reconexión del nodo.
@@ -239,7 +239,7 @@ struct SalaAire {
 
 }  // namespace
 
-TEST_CASE("vigia V12: el aire del módulo no recibe un OFF «sin dueño» al arrancar el master ni al reconectar su nodo") {
+TEST_CASE("reconexión: el aire del módulo no recibe un OFF «sin dueño» al arrancar el master ni al reconectar su nodo") {
   for (const bool apagar_sin_dueno : {true, false}) {
     fprintf(stderr, "  apagar_sin_dueno=%s\n", apagar_sin_dueno ? "true" : "false");
     SalaAire s(apagar_sin_dueno);

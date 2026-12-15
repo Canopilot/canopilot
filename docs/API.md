@@ -174,9 +174,11 @@ Las fechas y la programación van a la sección persistida `phases`.
 `POST /light/level {"phase":"flora","pct":38}` reemplaza la consigna de la fase mientras el
 horario mantiene la luz encendida. Requiere un dimmer en modo por horario. `pct` acepta un
 entero de 1 a 100 o `null` para volver al nivel de la fase. Si la fase del pedido ya no
-está activa, devuelve 409. El valor dura hasta cambiar de fase, cambiar el modo de luz
-o reiniciar el máster. `GET /state` lo publica en `light.phase_override_pct` (`null`
+está activa, devuelve 409. El valor sigue día tras día, también tras
+reiniciar el máster, hasta cambiar de fase o mandar `null`; en modo sensor queda en pausa. `GET /state` lo publica en `light.phase_override_pct` (`null`
 sin nivel temporal), y `light.level_source` vale `"temporal"` cuando esa consigna gobierna.
+Cada cambio guardado deja un evento `nivel-temporal` en el registro: causa = el `actor` del pedido (`web` si no trae),
+valor = `{"phase","pct","before"}`, con `null` donde no hay nivel temporal.
 
 ## Degradé de clima y modo de Fases
 

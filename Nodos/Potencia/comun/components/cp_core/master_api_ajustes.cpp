@@ -205,7 +205,16 @@ std::optional<ApiResponse> Master::api_ajustes_(ApiCtx &c) {
     if (next == previous) return ok();
     this->room_.set_phase_light_override(next);
     this->api_save_(c, "phases");
-    if (!c.save_error.empty()) this->room_.set_phase_light_override(previous);
+    if (!c.save_error.empty()) {
+      this->room_.set_phase_light_override(previous);
+      return ok();
+    }
+    // Queda fuera del historial de ajustes (persist_config_): sin este evento no habría rastro de quién lo puso o sacó.
+    JsonDocument ev;
+    ev["phase"] = this->room_.phases().active().name;
+    if (next >= 1) ev["pct"] = next; else ev["pct"] = nullptr;
+    if (previous >= 1) ev["before"] = previous; else ev["before"] = nullptr;
+    this->event_("nivel-temporal", to_json(ev), req["actor"] | "web", wall, now_ms);
     return ok();
   }
   if (post && path == "/cp/api/light/maintenance") {

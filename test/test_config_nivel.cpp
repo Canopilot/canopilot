@@ -138,6 +138,40 @@ TEST_CASE("nivel temporal: valida fase y nivel antes de guardar") {
   CHECK_EQ(store.writes, writes + 2);
 }
 
+TEST_CASE("nivel temporal: ponerlo y sacarlo deja un evento «nivel-temporal»; repetirlo, rechazarlo o no guardarlo, no") {
+  ConfigStore store;
+  cptest::FakeLog log;
+  Master m(&store, &log, nullptr);
+  m.begin();
+  equip(m, true, false);
+  const auto phase = phases_of(m)["active"].as<std::string>();
+  const auto command = [&](const std::string &rest) {
+    return api(m, "POST", "light/level", "{\"phase\":\"" + phase + "\"," + rest + "}").status;
+  };
+  CHECK_EQ(command(R"("pct":40,"actor":"ana")"), 200);
+  CHECK_EQ(command(R"("pct":40)"), 200);
+  CHECK_EQ(command(R"("pct":0)"), 400);
+  store.fail_phases = true;
+  CHECK_EQ(command(R"("pct":64)"), 500);
+  store.fail_phases = false;
+  CHECK_EQ(command(R"("pct":null)"), 200);
+  std::vector<LogRecord> ev;
+  for (const auto &rec : log.records)
+    if (rec.kind == LogKind::EVENT && rec.id == "nivel-temporal") ev.push_back(rec);
+  CHECK_EQ(ev.size(), 2U);
+  if (ev.size() == 2) {
+    CHECK_EQ(ev[0].cause, std::string("ana"));
+    auto v = parse(ev[0].value);
+    CHECK_EQ(v["phase"].as<std::string>(), phase);
+    CHECK_EQ(v["pct"].as<int>(), 40);
+    CHECK(v["before"].isNull());
+    CHECK_EQ(ev[1].cause, std::string("web"));
+    v = parse(ev[1].value);
+    CHECK(v["pct"].isNull());
+    CHECK_EQ(v["before"].as<int>(), 40);
+  }
+}
+
 TEST_CASE("nivel temporal: reinicio conserva la fase; volver o cambiar de fase lo descarta") {
   for (const bool bundle : {false, true}) {
     ConfigStore store;

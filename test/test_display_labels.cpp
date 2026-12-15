@@ -215,3 +215,29 @@ TEST_CASE("rotulos: salidas sin label usan rol y canal duplicado sin cambiar API
   }
   CHECK(literal);
 }
+
+TEST_CASE("estado: una puerta quieta conserva su valor mientras su equipo hable") {
+  LabelStore store;
+  Master m{&store, nullptr, nullptr};
+  m.begin();
+  CHECK_EQ(label_post(m, "devices/add", R"({"id":"potencia","label":"Potencia","driver":"esphome","host":"192.0.2.19"})").status, 200);
+  CHECK_EQ(label_post(m, "devices/confirm", R"({"id":"potencia","kind":"potencia","links":[{"entity":"binary_sensor/Puerta","key":"potencia/puerta"}]})").status, 200);
+  const auto door = [&m](uint32_t now_ms) {
+    const auto state = label_json(m.api("GET", "/cp/api/state", "", "", cptest::at(10, 5), now_ms).body);
+    for (JsonObjectConst sensor : state["sensors"].as<JsonArrayConst>())
+      if (sensor["key"] == "potencia/puerta") return sensor["value"].isNull() ? -1 : sensor["value"].as<int>();
+    return -2;
+  };
+  m.room().on_device_seen("potencia", 1000);
+  m.room().on_sensor("potencia/puerta", 0, 1000);
+  CHECK_EQ(door(2000), 0);
+  // Diez minutos sin cambios, con el equipo hablando: sigue cerrada, no «sin lectura».
+  m.room().on_device_seen("potencia", 600000);
+  CHECK_EQ(door(601000), 0);
+  // Un unknown explícito, o el equipo callado: no se sabe.
+  m.room().on_sensor_unknown("potencia/puerta", 602000);
+  CHECK_EQ(door(603000), -1);
+  m.room().on_sensor("potencia/puerta", 1, 604000);
+  CHECK_EQ(door(605000), 1);
+  CHECK_EQ(door(604000 + 3600000), -1);
+}

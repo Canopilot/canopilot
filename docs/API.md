@@ -75,7 +75,8 @@ prendidas. A oscuras, sin saber si hay luz o con offset 0, usan el del aire como
 el historial siguen siendo del aire.
 
 - `GET /state`: `{"sensors":[{"key":"clima/vpd","value":1.267,"age_s":0}]}` (extracto).
-  Sin valor: `"value":null`. Sin parámetros ni errores propios.
+  Sin valor: `"value":null`. Un sensor binario (puerta, falla) publica sólo al cambiar: conserva su último `value` mientras
+  su equipo responda. Sin parámetros ni errores propios.
 - `GET /data?key=clima%2Fvpd`: `{"key":"clima/vpd","samples":[[1790700000,1.267]]}`.
   Sin muestras: `"samples":[]`; sin key: `{"keys":["clima/vpd"]}`. La lista también trae `catalog`: `{key, point, variable, label, unit}` de las claves físicas confirmadas; sin metadata no se inventa magnitud.
 - `GET /export?date=2026-09-29` (host): CSV diario, incluye filas `sensor,clima/vpd,1.27`.

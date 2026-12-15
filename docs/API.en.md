@@ -75,7 +75,8 @@ when the light state is unknown or with offset 0, they use air VPD as before. Pu
 remain air VPD.
 
 - `GET /state`: `{"sensors":[{"key":"clima/vpd","value":1.267,"age_s":0}]}` (excerpt).
-  No value: `"value":null`. No parameters or own errors.
+  No value: `"value":null`. A binary sensor (door, fault) only publishes on change: it keeps its last `value` while
+  its device responds. No parameters or own errors.
 - `GET /data?key=clima%2Fvpd`: `{"key":"clima/vpd","samples":[[1790700000,1.267]]}`.
   No samples: `"samples":[]`; no key: `{"keys":["clima/vpd"]}`. The list also includes `catalog`: `{key, point, variable, label, unit}` for confirmed physical keys; without metadata no magnitude is invented.
 - `GET /export?date=2026-09-29` (host): daily CSV, includes rows `sensor,clima/vpd,1.27`.

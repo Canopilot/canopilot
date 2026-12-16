@@ -773,6 +773,31 @@ bool secret_key(const std::string &key) {
 }
 
 // Objetos por clave, arrays por índice. Ausencia se registra como null; los secretos nunca salen al log.
+// Con qué campo se reconoce cada elemento de una lista de la config: el id (equipos, reglas, controladores) o la
+// entidad (señales de un equipo). nullptr si a alguno le falta, si se repite o si los comunes cambiaron de orden.
+const char *list_identity(JsonArrayConst before, JsonArrayConst after) {
+  for (const char *field : {"id", "entity"}) {
+    auto ids = [field](JsonArrayConst list, std::vector<std::string> &out) {
+      for (JsonVariantConst v : list) {
+        const char *id = v[field].as<const char *>();
+        if (id == nullptr || *id == 0 || std::find(out.begin(), out.end(), id) != out.end()) return false;
+        out.push_back(id);
+      }
+      return true;
+    };
+    std::vector<std::string> a, b;
+    if (!ids(before, a) || !ids(after, b)) continue;
+    auto common = [](const std::vector<std::string> &list, const std::vector<std::string> &other) {
+      std::vector<std::string> out;
+      for (const auto &id : list)
+        if (std::find(other.begin(), other.end(), id) != other.end()) out.push_back(id);
+      return out;
+    };
+    if (common(a, b) == common(b, a)) return field;
+  }
+  return nullptr;
+}
+
 void config_diff(JsonVariantConst before, JsonVariantConst after, const std::string &path, JsonArray changes,
                  bool secret = false) {
   if (before == after) return;
@@ -783,8 +808,23 @@ void config_diff(JsonVariantConst before, JsonVariantConst after, const std::str
     for (const auto &key : keys)
       config_diff(before[key], after[key], path.empty() ? key : path + "/" + key, changes, secret_key(key));
   } else if (before.is<JsonArrayConst>() && after.is<JsonArrayConst>()) {
-    for (size_t i = 0; i < std::max(before.size(), after.size()); ++i)
-      config_diff(before[i], after[i], path + "/" + std::to_string(i), changes);
+    // Por identidad, uno agregado o sacado en el medio es un solo cambio; por posición figurarían cambiados todos los
+    // que le siguen. El número de la ruta es la posición nueva, o la vieja si se sacó.
+    if (const char *field = list_identity(before, after)) {
+      auto find = [field](JsonVariantConst list, JsonVariantConst item) {
+        for (JsonVariantConst v : list.as<JsonArrayConst>())
+          if (v[field] == item[field]) return v;
+        return JsonVariantConst();
+      };
+      for (size_t i = 0; i < after.size(); ++i)
+        config_diff(find(before, after[i]), after[i], path + "/" + std::to_string(i), changes);
+      for (size_t i = 0; i < before.size(); ++i)
+        if (find(after, before[i]).isNull())
+          config_diff(before[i], JsonVariantConst(), path + "/" + std::to_string(i), changes);
+    } else {
+      for (size_t i = 0; i < std::max(before.size(), after.size()); ++i)
+        config_diff(before[i], after[i], path + "/" + std::to_string(i), changes);
+    }
   } else {
     auto c = changes.add<JsonObject>(); c["key"] = path;
     if (secret) { c["before"] = "***"; c["after"] = "***"; }

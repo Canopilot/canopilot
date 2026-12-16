@@ -291,6 +291,34 @@ TEST_CASE("formato de datos: guardar varias secciones agrupa las claves en un so
   CHECK(room); CHECK(device);
 }
 
+TEST_CASE("formato de datos: una señal agregada o sacada en el medio es un solo cambio en el evento config") {
+  DataFixture f;
+  auto confirm = [&f](const std::string &links, int sec) {
+    f.log.records.clear();
+    CHECK_EQ(f.post("devices/confirm", R"({"id":"clima","room":"Sala","links":[)" + links + "]}", sec).status, 200);
+    auto rows = f.rows(LogKind::EVENT, "config"); CHECK_EQ(rows.size(), 1U);
+    return rows.empty() ? JsonDocument() : data_json(rows[0].value);
+  };
+  const std::string t = R"({"entity":"sensor/T","key":"a/temp"})", rh = R"({"entity":"sensor/RH","key":"a/rh"})",
+                    co2 = R"({"entity":"sensor/CO2","key":"a/co2"})";
+
+  auto d = confirm(t + "," + co2 + "," + rh, 1);
+  CHECK_EQ(d["changes"].size(), 1U);
+  CHECK_EQ(d["changes"][0]["key"].as<std::string>(), std::string("devices/devices/0/links/1"));
+  CHECK(d["changes"][0]["before"].isNull());
+  CHECK_EQ(d["changes"][0]["after"]["entity"].as<std::string>(), std::string("sensor/CO2"));
+
+  d = confirm(t + "," + rh, 2);
+  CHECK_EQ(d["changes"].size(), 1U);
+  CHECK_EQ(d["changes"][0]["key"].as<std::string>(), std::string("devices/devices/0/links/1"));
+  CHECK_EQ(d["changes"][0]["before"]["entity"].as<std::string>(), std::string("sensor/CO2"));
+  CHECK(d["changes"][0]["after"].isNull());
+
+  // Cambiar sólo el orden también queda anotado.
+  d = confirm(rh + "," + t, 3);
+  CHECK(d["changes"].size() > 0U);
+}
+
 TEST_CASE("formato de datos: sin hora y rollover no inventa fecha ni cuenta ticks") {
   cptest::FakeLog log; Master m(nullptr, &log, nullptr); m.begin();
   const uint32_t start = 0xFFFFFF00U;

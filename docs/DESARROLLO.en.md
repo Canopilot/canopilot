@@ -125,7 +125,7 @@ All the diagrams in `aprender/img/`, `guias/img/` and `Nodos/<Node>/diagramas/` 
 
 ## Versions
 
-- There is a single version for the whole project, in [`VERSION`](../VERSION), following [SemVer](https://semver.org/): the third number goes up with a fix, the second with something new that breaks nothing, and the first when updating requires doing something by hand, such as rewiring a node. Every release raises at least the third number: two releases never share a number, and the number carries no dates.
+- There is a single version for the whole project, in [`VERSION`](../VERSION), in the form of [SemVer](https://semver.org/). Every release raises the third number, whether it brings fixes or something new. The second and the first go up only when the maintainer decides. Between releases, `VERSION` is not touched. Two releases never share a number, and the number carries no dates.
 - `python tools/sincronizar_nodos.py` copies it into the `project:` of each recipe in `Nodos/`. Nodes with cp_node report it in the heartbeat and the master shows it in Devices; the CI fails if a recipe was left with another one.
 - The masters show it in Settings: alone if the commit is the tagged one, and otherwise with `-dev`, like `1.0.1-dev`; in a copy without git, alone. The PC and Linux masters take it from `tools/version.sh`, and the ESP32 master from `components/cp_master`, with the same rule, at build time.
 - To release a version:

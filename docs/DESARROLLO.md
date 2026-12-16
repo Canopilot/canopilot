@@ -171,10 +171,10 @@ Todos los diagramas de `aprender/img/`, `guias/img/` y `Nodos/<Nodo>/diagramas/`
 
 ## Versiones
 
-- Hay una sola versión para todo el proyecto, en [`VERSION`](../VERSION), con [SemVer](https://semver.org/): el
-  tercer número sube con un arreglo, el segundo con algo nuevo que no rompe nada, y el primero cuando actualizar
-  obliga a hacer algo a mano, como recablear un nodo. Cada publicación sube al menos el tercero: nunca salen dos
-  publicaciones con el mismo número, y el número no lleva fechas.
+- Hay una sola versión para todo el proyecto, en [`VERSION`](../VERSION), con la forma de [SemVer](https://semver.org/).
+  Cada publicación sube el tercer número, traiga arreglos o cosas nuevas. El segundo y el primero suben sólo cuando
+  lo decide el mantenedor. Entre publicaciones, `VERSION` no se toca. Nunca salen dos publicaciones con el mismo
+  número, y el número no lleva fechas.
 - `python tools/sincronizar_nodos.py` la copia al `project:` de cada receta de `Nodos/`. Los nodos con cp_node la
   informan en el latido y el master la muestra en Equipos; la CI falla si una receta quedó con otra.
 - Los masters la muestran en Ajustes: sola si el commit es el del tag, y si no con `-dev`, como `1.0.1-dev`; en una

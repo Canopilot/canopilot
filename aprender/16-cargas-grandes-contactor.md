@@ -69,7 +69,7 @@ pasa a los contactos del contactor.
 - **Con más de 10 A, ni ficha ni tomacorriente de 10 A:** uno de 20 A, o la carga cableada directo a borneras de esa
   corriente.
 - **En la web no cambia nada.** El contactor copia lo que hace el relé. En Equipos, **Configurar CHN** →
-  **Normalmente cerrado (NC)** sigue diciendo cómo cableaste el relé
+  **Normalmente abierto (NA)** o **cerrado (NC)** sigue diciendo cómo cableaste el relé
   ([Potencia](../Nodos/Potencia/README.md#salidas-configurables)), y los mínimos de un compresor siguen igual.
 
 ## Qué pedirle al electricista

@@ -2,7 +2,7 @@
 # Sala simulada típico: 2 Clima, potencia (deshumidificador, CO2, aire), riego, un virtual `clima`,
 # un controlador de HR y una regla. Todo en loopback. Para `source` desde vivo.sh y web_test.sh.
 #   source sim/cuarto.sh
-#   cuarto_arrancar PUERTO_MASTER PUERTO_BASE_EQUIPOS   (usa 6 puertos desde la base; el base+5 es un ESPHome «candidato» que contesta y no está registrado: lo usan los tests de alta)
+#   cuarto_arrancar PUERTO_MASTER PUERTO_BASE_EQUIPOS   (usa 7 puertos desde la base; el base+5 es un ESPHome «candidato» que contesta y no está registrado: lo usan los tests de alta; el base+6, una Potencia con contacto y piso por salida, sin registrar)
 #   trap cuarto_parar EXIT
 # Deja H, M, STATE y la función api RUTA JSON. Hace falta haber corrido sim/build.sh.
 # Opcionales (sim/vivo.sh): SIM_VELOCIDAD (5 por defecto) y SIM_DERIVA=SEMILLA para que el clima se mueva solo;
@@ -45,7 +45,7 @@ cuarto_arrancar() {
   # Windows un puerto cerrado de loopback no rechaza al instante (reintenta ~2 s) y un timeout corto parece "ocupado".
   local escuchando
   escuchando=$(cuarto_escuchando)
-  for p in "$M" "$b" $((b + 1)) $((b + 2)) $((b + 3)) $((b + 4)) $((b + 5)); do
+  for p in "$M" "$b" $((b + 1)) $((b + 2)) $((b + 3)) $((b + 4)) $((b + 5)) $((b + 6)); do
     ! grep -qE "(127\.0\.0\.1|0\.0\.0\.0|\[::\]):$p[[:space:]]" <<<"$escuchando" ||
       { echo "cuarto: el puerto $p ya está ocupado (¿otra corrida en paralelo?)" >&2; exit 1; }
   done
@@ -60,7 +60,7 @@ cuarto_arrancar() {
   local aire=()
   [[ ${WEB_TEST_AIRE:-0} == 1 ]] && aire=(--esphome aire:$((b + 4)):aire)
   "$bin/cp_fake_devices.exe" --bind "$H" --state "$STATE" --speed "$v" "${deriva[@]}" "${aire[@]}" --esphome clima1:$b:clima-co2 \
-    --esphome clima2:$((b + 1)):clima --esphome potencia:$((b + 2)):potencia --esphome riego:$((b + 3)):riego --esphome candidato:$((b + 5)):clima \
+    --esphome clima2:$((b + 1)):clima --esphome potencia:$((b + 2)):potencia --esphome riego:$((b + 3)):riego --esphome candidato:$((b + 5)):clima --esphome tiempos:$((b + 6)):potencia-tiempos \
     >"$STATE/devices.log" 2>&1 &
   DEV=$!
   local datos=()

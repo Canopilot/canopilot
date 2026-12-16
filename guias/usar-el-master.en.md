@@ -279,8 +279,9 @@ equipment already protects itself.
 
 ### Running cap (maximum duty)
 
-On a node with its own outputs, such as the Power node, each output has its protections on the card: **Edit device** ›
-**Advanced** › **Protections** › the output (**CH1**, **CH2**…) › **Advanced**.
+On a node with its own outputs, such as the Power node, each output has its protections, with any function except Lamp,
+CO₂ valve and “Nothing connected”: **Configure outputs** › **Configure CH1**, **CH2**… The cap as a percentage is in
+**Edit device** › **Advanced** › **Protections** › the output › **Advanced**.
 
 1. **Minimum on** and **Minimum off:** the shortest time it stays in each state.
 2. **Running cap:** **Maximum time** sets the **Accumulated running** and the **Rest**; **Maximum duty (%)** derives

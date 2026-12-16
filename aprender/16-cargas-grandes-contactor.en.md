@@ -69,7 +69,7 @@ the load moves to the contactor's contacts.
 - **Over 10 A, no 10 A plug or socket:** a 20 A one, or the load wired straight to terminal blocks rated for that
   current.
 - **Nothing changes in the web app.** The contactor copies what the relay does. In **Devices**, **Configure CHN** →
-  **Normally closed (NC)** still says how you wired the relay
+  **Normally open (NO)** or **closed (NC)** still says how you wired the relay
   ([Power node](../Nodos/Potencia/README.en.md#configurable-outputs)), and a compressor's minimums stay the same.
 
 ## What to ask the electrician for

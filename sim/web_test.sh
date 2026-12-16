@@ -5,7 +5,7 @@
 # al final, un único resumen «web: ok/total».
 # Uso: bash sim/web_test.sh [filtro] [--archivos 03,05]
 #   WEB_TEST_TANDAS=N   tandas (por defecto la mitad de los núcleos, entre 1 y 4)
-#   La tanda i (desde 0) usa el master WEB_TEST_MASTER+i y los equipos desde WEB_TEST_BASE+10*i (seis puertos).
+#   La tanda i (desde 0) usa el master WEB_TEST_MASTER+i y los equipos desde WEB_TEST_BASE+10*i (siete puertos).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 source sim/cuarto.sh

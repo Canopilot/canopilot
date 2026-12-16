@@ -165,7 +165,7 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 - **Compressor minimums:** a compressor does not like starting often; check what your unit's manual asks for.
   Canopilot imposes its own: by default, the output keeps it on 5 min and off 5 min at least, and the master's web
   does not let you lower the off time below 3 min (180 s). If your unit asks for more, raise it in More → Devices, in
-  the Power node's **Advanced**, in that output's section: **Minimum off**.
+  the Power node's **Configure outputs**, in that output's **Configure CH…**: **Minimum off**.
 - **Replaced by:** two dehumidifiers on two outputs with the same Function.
 
 ### Humidifier

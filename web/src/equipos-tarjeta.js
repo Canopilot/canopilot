@@ -418,8 +418,6 @@ function salidasDelEquipo(ficha) {
   const segundos = (x) => fmt(x, 0) + " s";
   // «differs»: la salida está bloqueada porque el piso del compresor de la Potencia no es el requerido. «Aplicar protección»
   // muestra cómo cambian los cuatro tiempos y, recién con «Confirmar», manda el piso y espera su eco.
-  // Perfil del firmware (Nodos/Potencia/comun/packages/cp-salida.yaml): 180 s aplica 300/300/0/900 s; 0 s los quita.
-  const PERFIL_PISO = {180: [300, 300, 0, 900], 0: [0, 0, 0, 0]};
   const claveDistinta = (u) => [u.output, u.entity, u.value, u.read].join("|");
   const filasDistintas = new Map();
   const filaDistinta = (u) => {

@@ -43,6 +43,7 @@ equipos-resumen.js
 equipos-tarjeta.js
 confirmar-equipo.js
 equipos-avanzado.js
+equipos-tiempos.js
 equipos-virtuales.js
 fases.js
 luces.js

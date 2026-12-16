@@ -275,8 +275,9 @@ solo.
 
 ### Tope de marcha (duty máximo)
 
-En un nodo con salidas propias, como la Potencia, cada salida tiene sus protecciones en la tarjeta: **Editar equipo** ›
-**Avanzado** › **Protecciones** › la salida (**CH1**, **CH2**…) › **Avanzado**.
+En un nodo con salidas propias, como la Potencia, cada salida tiene sus protecciones, con cualquier función menos Lámpara,
+Válvula de CO₂ y «Nada conectado»: **Configurar salidas** › **Configurar CH1**, **CH2**… El tope en porcentaje está en
+**Editar equipo** › **Avanzado** › **Protecciones** › la salida › **Avanzado**.
 
 1. **Mínimo prendido** y **Mínimo apagado:** el tiempo más corto que queda en cada estado.
 2. **Tope de marcha:** **Tiempo máximo** fija la **Marcha acumulada** y el **Descanso**; **Duty máximo (%)** los saca

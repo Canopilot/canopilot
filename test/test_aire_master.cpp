@@ -872,6 +872,29 @@ TEST_CASE("aire master: si el nodo pierde el protocolo confirmado avisa que el a
   CHECK(a.state()["aire"]["idle"] == "");
 }
 
+// Al reiniciarse el nodo el volcado puede llegar sin «Protocolo»: eso no es haberlo perdido.
+TEST_CASE("aire master: un protocolo que todavía no llegó no avisa que se perdió, y a los 10 min avisa que falta") {
+  Aire a;
+  a.asistente_publico();
+  CHECK_EQ(a.post("aire/equipment", R"({"device":"aire1","protocol":"Midea IR","type":"Frío","tested":true})").status, 200);
+  a.run(1, 25.0f);
+  a.m.on_esphome_event("aire1", SseEvent{"ping", "{}", ""}, a.wall(), a.ms, 77);
+  a.volcado();
+  a.evento_aire(R"({"id":"select/Tipo","name":"Tipo","state":"Frío","option":["Frío","Frío y calor"]})");
+  a.run(4, 25.0f);
+  CHECK(a.state()["aire"]["idle"] == "sin_configurar");
+  CHECK(!a.alert_active("aire:no_obedece"));
+  a.run(7, 25.0f);
+  CHECK(a.alert_active("aire:no_obedece"));
+  const std::string alerts = a.get("alerts").body;
+  CHECK(alerts.find("no informa su protocolo") != std::string::npos);
+  CHECK(alerts.find("perdió el protocolo") == std::string::npos);
+  a.evento_aire(R"({"id":"select/Protocolo","name":"Protocolo","state":"Midea IR","option":["Sin elegir","Midea IR","Coolix"]})");
+  a.run(0.5f, 25.0f);
+  CHECK(!a.alert_active("aire:no_obedece"));
+  CHECK(a.state()["aire"]["idle"] == "");
+}
+
 TEST_CASE("aire master: un aire nunca confirmado no avisa que no obedece: el asistente es el paso que falta") {
   Aire a;
   a.asistente_publico();

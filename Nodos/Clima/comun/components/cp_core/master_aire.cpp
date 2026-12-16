@@ -26,6 +26,8 @@ constexpr const char *kAireSeveralAlert = "aire:varios";
 constexpr const char *kAireNoProtocol = "Sin elegir";  // lo que informa el nodo sin protocolo grabado
 // Cambiar el protocolo en el asistente también lo deja sin confirmar un rato: el aviso espera esto.
 constexpr uint32_t kAireLostGraceMs = 2U * 60U * 1000U;
+// Al reconectar, el volcado del nodo puede llegar sin el protocolo: falta el dato, no lo perdió.
+constexpr uint32_t kAireUnreportedGraceMs = 10U * 60U * 1000U;
 
 // Un nodo Clima: dado de alta como clima, o anunciado como cp-clima (el nombre de la receta).
 bool clima_device(const Device &d) {
@@ -412,8 +414,11 @@ void Master::step_aire_(const WallTime &wall, uint32_t now_ms) {
     this->aire_lost_ms_.reset();
   } else {
     const auto *protocol = aire_setting(this->gateway_, *device, kAireProtocolEntity);
-    this->aire_lost_forgot_ = !protocol || protocol->selected.empty() || protocol->selected == kAireNoProtocol;
-    if (!this->aire_lost_ms_) this->aire_lost_ms_ = now_ms;
+    const auto *type = aire_setting(this->gateway_, *device, kAireTypeEntity);
+    const bool unreported = !protocol || !type || protocol->selected.empty() || type->selected.empty();
+    this->aire_lost_forgot_ = !unreported && protocol->selected == kAireNoProtocol;
+    if (!this->aire_lost_ms_ || unreported != this->aire_lost_unreported_) this->aire_lost_ms_ = now_ms;
+    this->aire_lost_unreported_ = unreported;
   }
   if (idle != AireIdle::NONE) {
     this->aire_.idle(idle);
@@ -461,8 +466,11 @@ void Master::step_aire_(const WallTime &wall, uint32_t now_ms) {
   };
   update_idle_alert(AireIdle::NO_RESPONSE, kAireNoResponseAlert, "aire\ncontrol\nmin_c");
   update_idle_alert(AireIdle::NO_CANOPY, kAireNoCanopyAlert, "aire\ncontrol");
-  if (this->aire_lost_ms_ && ms_since(*this->aire_lost_ms_, now_ms) >= kAireLostGraceMs) {
-    const std::string text = "El aire no obedece: " +
+  if (this->aire_lost_ms_ && ms_since(*this->aire_lost_ms_, now_ms) >=
+                                 (this->aire_lost_unreported_ ? kAireUnreportedGraceMs : kAireLostGraceMs)) {
+    const std::string text = this->aire_lost_unreported_ ?
+        "El aire quedó sin control: el equipo no informa su protocolo hace 10 min. Revisá su WiFi y reinicialo." :
+        "El aire no obedece: " +
         (this->aire_lost_forgot_ ? "el equipo perdió el protocolo «" + saved.protocol +
                                        "» (pasa si se corta la luz poco después de configurarlo)"
                                  : "el equipo tiene otro protocolo o tipo que el confirmado («" + saved.protocol + "»)") +

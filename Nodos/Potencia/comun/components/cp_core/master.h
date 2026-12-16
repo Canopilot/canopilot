@@ -442,6 +442,7 @@ class Master {
   std::optional<uint32_t> aire_cancel_ms_, aire_cool_ms_;
   // Desde cuándo un aire ya confirmado no confirma su protocolo (el nodo lo perdió o tiene otro): avisa tras la gracia.
   std::optional<uint32_t> aire_lost_ms_;
+  bool aire_lost_unreported_{false};  // el nodo habla pero no llegó su protocolo o su tipo
   bool aire_lost_forgot_{false};  // el nodo volvió en «Sin elegir»: lo olvidó, no lo cambiaron
   std::vector<ControllerConfig> controllers_;
   std::vector<VirtualSensor> virtuals_;

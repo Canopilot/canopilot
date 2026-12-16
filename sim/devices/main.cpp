@@ -14,7 +14,7 @@
 // Uso: cp_fake_devices --esphome riego1:9101:riego --esphome clima1:9102:clima --shelly enchufe1:9201
 //                      --tasmota tasmota1:9301 [--speed N] [--bind 0.0.0.0] [--latido-adelanto-ms N] [--deriva N]
 //                      --camera cam1:9401 [--state DIR_EXISTENTE]
-// Perfiles de --esphome: clima, clima-co2 (un Clima con SCD41 y buzzer), riego, potencia-s3 y, si no se nombra otro,
+// Perfiles de --esphome: clima, clima-co2 (un Clima con SCD41 y buzzer), riego, potencia-s3, potencia-tiempos y, si no se nombra otro,
 // potencia.
 #include <algorithm>
 #include <atomic>
@@ -180,6 +180,18 @@ class FakeEsphome {
       this->add_number("Salida 8 min prendido", 0.0f, 0.0f, 7200.0f, "s");
       this->add_number("Salida 8 max prendido", 0.0f, 0.0f, 86400.0f, "s");
       this->add_number("Salida 8 descanso", 0.0f, 0.0f, 7200.0f, "s");
+    } else if (profile == "potencia-tiempos") {
+      // Dos salidas con todos los ajustes de cp-salida.yaml: contacto, los cuatro tiempos y el piso apagado que los carga.
+      for (const std::string n : {"5", "6"}) {
+        this->add("switch", "Salida " + n);
+        this->add("switch", "Salida " + n + " NC");
+        this->entities_.back().config = true;
+        this->add_number("Salida " + n + " piso apagado", 0.0f, 0.0f, 180.0f, "s", 180.0f);
+        this->add_number("Salida " + n + " min prendido", 0.0f, 0.0f, 7200.0f, "s");
+        this->add_number("Salida " + n + " min apagado", 0.0f, 0.0f, 7200.0f, "s");
+        this->add_number("Salida " + n + " max prendido", 0.0f, 0.0f, 86400.0f, "s");
+        this->add_number("Salida " + n + " descanso", 0.0f, 0.0f, 7200.0f, "s");
+      }
     } else {
       this->add("switch", "Salida 1");
       this->add("switch", "Salida 2");
@@ -246,6 +258,19 @@ class FakeEsphome {
       e->value = value;
       this->setting_commands_++;
       this->publish(*e);
+      // Como cp-salida.yaml: escribir el piso reemplaza los cuatro tiempos de esa salida.
+      const size_t suffix = e->name.rfind(" piso apagado");
+      if (suffix == std::string::npos) return;
+      const std::string output = e->name.substr(0, suffix);
+      const bool on = value >= 180.0f;
+      const std::pair<const char *, float> times[] = {{" min prendido", on ? 300.0f : 0.0f}, {" min apagado", on ? 300.0f : 0.0f},
+                                                      {" max prendido", 0.0f}, {" descanso", on ? 900.0f : 0.0f}};
+      for (const auto &[name, seconds] : times) {
+        Entity *t = this->find("number", output + name);
+        if (t == nullptr) continue;
+        t->value = seconds;
+        this->publish(*t);
+      }
     });
     s.Post(R"(/select/(.+)/set)", [this](const httplib::Request &req, httplib::Response &res) {
       std::lock_guard<std::mutex> lock(this->mutex_);

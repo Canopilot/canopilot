@@ -167,8 +167,8 @@ Un humidificador o un ventilador chico también puede ir en un enchufe WiFi, sin
   manejar ([PUESTA-EN-MARCHA §1.4](../docs/PUESTA-EN-MARCHA.md#paso-1-4)).
 - **Mínimos del compresor:** a un compresor no le sirve arrancar seguido; mirá qué pide el manual de tu equipo.
   Canopilot impone los suyos: de fábrica, la salida lo deja 5 min prendido y 5 min apagado como mínimo, y la web del
-  master no deja bajar el apagado de 3 min (180 s). Si tu equipo pide más, subilo en Más → Equipos, en el
-  **Avanzado** de la Potencia, en la sección de esa salida: **Mínimo apagado**.
+  master no deja bajar el apagado de 3 min (180 s). Si tu equipo pide más, subilo en Más → Equipos, en
+  **Configurar salidas** de la Potencia, en **Configurar CH…** de esa salida: **Mínimo apagado**.
 - **Se reemplaza con:** dos deshumidificadores en dos salidas con la misma Función.
 
 ### Humidificador

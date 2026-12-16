@@ -21,7 +21,8 @@ async function cambiarDireccionEquipo(ficha) {
   return false;
 }
 
-async function guardarEquipoTarjeta(ficha, kindValor, enlaces, nuevasSalidas, unused) {
+// despues(id, cerrar): lo que falta escribir en el nodo con las salidas ya guardadas; la tarjeta se actualiza al llamar a cerrar.
+async function guardarEquipoTarjeta(ficha, kindValor, enlaces, nuevasSalidas, unused, despues) {
   const {d, idElegido, visible, conexionEditable, hostInput, puertoInput, user, pass, elegirRepuesto, tarjeta, alGuardar, estadoTarjeta} = ficha;
   const parte = tarjeta._parte, idFinal = idElegido(), fotoA = JSON.stringify(tarjeta._collect());
   // Un confirmado nunca cambia de dirección por devices/confirm: la sonda de arriba la muda si contesta.
@@ -44,8 +45,11 @@ async function guardarEquipoTarjeta(ficha, kindValor, enlaces, nuevasSalidas, un
       const recientes = estadoTarjeta.salidasRecien.obtener();
       estadoTarjeta.salidasRecien.actualizar([...new Set([...(recientes ?? []), ...nuevasSalidas.map((l) => l.key)])]);
     }
-    alGuardar({parte, idNuevo: idFinal, fotoA, tarjeta, enlaces});
-    avisoReferenciasRevision(respuesta);
+    const cerrar = () => {
+      alGuardar({parte, idNuevo: idFinal, fotoA, tarjeta, enlaces});
+      avisoReferenciasRevision(respuesta);
+    };
+    if (despues) despues(idFinal, cerrar); else cerrar();
   }, true);
 }
 
@@ -85,8 +89,8 @@ function confirmacionDeEquipo(ficha) {
     enviarConfirm(d.kind || "", [...enlaces, ...enlacesSalida], undefined, unused);
   }
   // Guarda el equipo con estos enlaces. kindValor: d.kind (confirm) o la familia (editor de salidas).
-  function enviarConfirm(kindValor, enlaces, nuevasSalidas, unused) {
-    guardarEquipoTarjeta(ficha, kindValor, enlaces, nuevasSalidas, unused);
+  function enviarConfirm(kindValor, enlaces, nuevasSalidas, unused, despues) {
+    guardarEquipoTarjeta(ficha, kindValor, enlaces, nuevasSalidas, unused, despues);
   }
   Object.assign(ficha, {botonConfirmar, confirmarEquipo, enviarConfirm});
 }
@@ -323,19 +327,22 @@ function filasDelEditor(ficha) {
     if (cambioNombre(f)) nuevo.label = f.label.value.trim();
     return nuevo;
   };
-  // Ajustes del nodo que cambió el borrador, en el orden en que se mandan: sacar del grupo Lámparas, contacto, sumar al grupo y la Luz.
+  // Ajustes del nodo que cambió el borrador, en el orden en que se mandan: sacar del grupo Lámparas, contacto, tiempos,
+  // sumar al grupo y la Luz. Los tiempos que esperan a las salidas guardadas salen de ajustesDespues.
   const ajustesPendientes = () => {
-    const sacar = [], contacto = [], sumar = [];
+    const sacar = [], contacto = [], tiempos = [], sumar = [];
     for (const f of ed.filas) {
       const nc = f.contacto?.();
       const antesNC = f.entNC ? valorContacto(ajusteDeEquipo(d, f.entNC)) : undefined;
       if (f.entNC && nc !== null && nc !== antesNC) contacto.push({entity: f.entNC, value: nc, f, antes: antesNC});
+      tiempos.push(...(f.ajustesTiempos?.().antes || []));
       if (!f.entLampara) continue;
       const antes = ajusteDeEquipo(d, f.entLampara)?.value === 1 ? 1 : 0, value = f.sel.value === OPCION_LAMPARA ? 1 : 0;
       if (value !== antes) (value ? sumar : sacar).push({entity: f.entLampara, value, f});
     }
-    return [...sacar, ...contacto, ...sumar, ...ficha.ajustesDeLuz()];
+    return [...sacar, ...contacto, ...tiempos, ...sumar, ...ficha.ajustesDeLuz()];
   };
+  const ajustesDespues = () => ed.filas.flatMap((f) => f.ajustesTiempos?.().despues || []);
   const hayCambios = () => ed.filas.some(filaElegida) || ajustesPendientes().length > 0;
   const sinDestino = () => ed.filas.some((f) => f.pideDestino && !f.sel.value);
   const actualizarRevisar = () => { ficha.botonRevisar.disabled = !ed.familia || !hayCambios() || sinDestino() || !nombresValidos.refresh(); };
@@ -361,6 +368,7 @@ function filasDelEditor(ficha) {
     // «Otro» pide nombre: el desplegable del borne se abre solo.
     if (f.config && f.sel.value === "otro") f.config.open = true;
     if (f.sel.value) f.pideDestino = false;
+    f.refrescarTiempos?.();
     if (f.lineaContacto) pintarContacto(f);
     pintarNotas(f);
     pintarDuplicados();
@@ -377,7 +385,7 @@ function filasDelEditor(ficha) {
     ficha.refrescarLuz();
     actualizarRevisar();
   };
-  Object.assign(ficha, {cambioNombre, filaElegida, enlaceDeFila, ajustesPendientes, hayCambios, actualizarRevisar, nombresDelEditor, actualizarPlaceholders, actualizarFila, agregarFilas});
+  Object.assign(ficha, {cambioNombre, filaElegida, enlaceDeFila, ajustesPendientes, ajustesDespues, hayCambios, actualizarRevisar, nombresDelEditor, actualizarPlaceholders, actualizarFila, agregarFilas});
 }
 
 // Las opciones del selector de una fila: la lista del master (admitted_roles) o la local si el equipo no trae el campo.
@@ -445,14 +453,17 @@ function crearFilaSalida(ficha, e, nueva) {
   return f;
 }
 
-// El borne de una Potencia: «CHN» de título, la línea del contacto bajo la función y «Configurar CHN» con nombre, contacto y
-// protección. Sirve al crear la fila y cuando los ajustes llegan tarde: mueve las piezas sin rehacer el selector.
+// El borne de una Potencia: «CHN» de título, la línea del contacto bajo la función y «Configurar CHN» con nombre, contacto,
+// protección y tiempos. Sirve al crear la fila y cuando los ajustes llegan tarde: mueve las piezas sin rehacer el selector.
 function armarBorne(ficha, f) {
   const n = canalDe(f.e);
   f.titulo = () => "CH" + n + (f.label.value.trim() ? " · " + f.label.value.trim() : "");
   f.lineaContacto = h("p", {class: "mute", "data-contacto": "", hidden: true});
   f.contactoBox = h("div", {class: "contacto", "data-contacto-radios": "", hidden: true});
   f.config = h("details", {class: "borne-config", "data-borne-config": ""}, sumFlecha(L("Configurar ", "Configure ") + "CH" + n), f.campoNombre, f.contactoBox, f.campoProteccion);
+  tiemposDeFila(ficha, f);
+  f.config.append(f.tiemposBox);
+  f.proteccion.addEventListener("change", () => { f.refrescarTiempos(); ficha.actualizarRevisar(); });
   f.config.open = f.sel.value === "otro";
   f.campoRol.after(f.lineaContacto, f.config);
   f.campoRol.querySelector("label").firstChild.textContent = f.titulo();
@@ -468,7 +479,8 @@ function refrescarContacto(ficha, f) {
     f.nc = h("input", {type: "checkbox", "data-contacto-nc": ""});
     f.ncTocado = false;
     f.nc.addEventListener("change", () => { f.ncTocado = true; ficha.actualizarFila(f); });
-    f.contactoBox.replaceChildren(h("label", {class: "chk"}, f.nc, L("Normalmente cerrado (NC)", "Normally closed (NC)")));
+    f.ncRotulo = h("span", {});
+    f.contactoBox.replaceChildren(h("label", {class: "chk"}, f.nc, f.ncRotulo));
     f.contactoBox.hidden = false;
   }
   f.ncLeido = s ? valorContacto(s) : null;
@@ -478,6 +490,8 @@ function refrescarContacto(ficha, f) {
 }
 function pintarContacto(f) {
   const v = f.contacto();
+  if (f.ncRotulo) f.ncRotulo.textContent = v === null ? L("Contacto NA / NC", "NO / NC contact")
+    : v === 1 ? L("Normalmente cerrado (NC)", "Normally closed (NC)") : L("Normalmente abierto (NA)", "Normally open (NO)");
   f.lineaContacto.hidden = !f.entNC || f.sel.value === OPCION_LAMPARA;
   f.lineaContacto.textContent = v === null ? L("Esperando lectura del contacto", "Waiting for contact reading")
     : v === 1 ? L("Sin corriente en el relé: carga conectada (NC)", "With no power to the relay: load connected (NC)")
@@ -532,7 +546,7 @@ function panelDelEditor(ficha) {
 
 // Guardar las salidas: con un rol repetido pide confirmar; «Guardar igual» sigue con el mismo guardado.
 function guardadoDeSalidas(ficha) {
-  const {d, contexto, ed, nombresValidos, esFilaSalida, idElegido, filaElegida, enlaceDeFila, nombreRol, ajustesPendientes} = ficha;
+  const {d, contexto, ed, nombresValidos, esFilaSalida, idElegido, filaElegida, enlaceDeFila, nombreRol, ajustesPendientes, ajustesDespues} = ficha;
   const botonGuardarSalidas = h("button", {type: "button", "data-guardar-salidas": "", disabled: true, onclick: () => guardarSalidas()}, L("Guardar salidas", "Save outputs"));
   // «Equipo / borne»: el dato físico que se confirma, no el nombre del rol que se le da.
   const dondeSalida = (e) => `${nombreEquipo(d)} / ${ficha.potencia() && canalDe(e) ? "CH" + canalDe(e) : puertoVisible(e.slice(e.indexOf("/") + 1))}`;
@@ -568,9 +582,10 @@ function guardadoDeSalidas(ficha) {
     confirmarAqui(botonGuardarSalidas, L("Hay una función en más de una salida: ", "A function is on more than one output: ") + lista + L(". ¿Guardar igual?", ". Save anyway?"), L("Guardar igual", "Save anyway"))
       .then((ok) => { if (ok && nombresValidos.refresh()) enviarSalidas(); });
   }
-  // Primero los ajustes del nodo, cada uno confirmado; si uno falla se corta ahí y no se manda el confirm.
+  // Primero los ajustes del nodo, cada uno confirmado; si uno falla se corta ahí y no se manda el confirm. En un alta van
+  // todos después: el master no escribe ajustes en un equipo sin confirmar.
   async function enviarSalidas() {
-    const ajustes = ajustesPendientes();
+    const alta = d.status !== "confirmed", ajustes = alta ? [] : ajustesPendientes();
     falloAjuste.hidden = true;
     if (ajustes.length) {
       botonGuardarSalidas.disabled = true;
@@ -592,7 +607,23 @@ function guardadoDeSalidas(ficha) {
     // Un CH Lámpara queda sin enlace propio: lo maneja el grupo «Lámparas».
     const salidas = elegidas.filter((f) => f.sel.value !== OPCION_LAMPARA).map((f) => enlaceDeFila(id, f));
     const demas = d.links.filter((l) => !dentro.has(l.entity) && (!esFilaSalida(l.entity) || !d.inventory?.missing?.includes(l.entity)));
-    ficha.enviarConfirm(ed.familia, [...salidas, ...demas], salidas);
+    const luego = [...(alta ? ajustesPendientes() : []), ...ajustesDespues()];
+    ficha.enviarConfirm(ed.familia, [...salidas, ...demas], salidas, undefined, luego.length ? (idFinal, cerrar) => escribirDespues(idFinal, luego, cerrar) : undefined);
+  }
+  // Los ajustes que esperan a las salidas guardadas. Si uno falla, lo dice y «Reintentar» sigue desde ése.
+  async function escribirDespues(id, lista, cerrar) {
+    falloAjuste.hidden = true;
+    botonGuardarSalidas.disabled = true;
+    const {aplicados, fallo} = await escribirAjustesEquipo(id, lista);
+    botonGuardarSalidas.disabled = false;
+    if (!fallo) { cerrar(); return; }
+    const faltan = lista.slice(aplicados.length);
+    const texto = L("Las salidas se guardaron. ", "The outputs were saved. ") + faltan.map(nombreAjuste).join(", ") + L(" falta: ", " is missing: ") + fallo.error.message + " ";
+    falloAjuste.replaceChildren(texto,
+      h("button", {type: "button", class: "ghost chico", "data-reintentar-ajustes": "", onclick: () => escribirDespues(id, faltan, cerrar)}, L("Reintentar", "Retry")), " ",
+      h("button", {type: "button", class: "ghost chico", onclick: () => cerrar()}, L("Cerrar", "Close")));
+    falloAjuste.hidden = false;
+    toast(texto);
   }
   Object.assign(ficha, {botonGuardarSalidas, dondeSalida, duplicadasSalidas, falloAjuste});
 }
@@ -624,6 +655,10 @@ function revisionDeSalidas(ficha) {
       const c = ajustes.find((a) => a.f === f && a.entity === f.entNC);
       return c ? h("p", {"data-revisar-contacto": ""}, `CH${canalDe(f.e)}: ${textoNC(c.antes)} → ${textoNC(c.value)}`) : null;
     };
+    const lineaTiempos = (f) => {
+      const cambios = f.cambiosTiempos?.() || [];
+      return cambios.length ? h("p", {"data-revisar-tiempos": ""}, cambios.join(" · ")) : null;
+    };
     const contactoDe = (f) => f.entNC ? textoNC(f.contacto?.() ?? valorContacto(ajusteDeEquipo(d, f.entNC))) : null;
     const controles = contexto?.controllers || [], nombresControl = nombresControladores(controles);
     // Ambientes que usaban esa función y, tras guardar, no tendrían ninguna salida con ella en la sala.
@@ -646,14 +681,14 @@ function revisionDeSalidas(ficha) {
       // Elegida pero igual a lo guardado (función, nombre, opciones y ajustes del nodo): lo dice, con su nombre.
       const igual = !!previo && (previo.role || "") === (nuevo.role || "") && (previo.label || "") === (nuevo.label || "") &&
         (previo.apagar_sin_dueno !== false) === (nuevo.apagar_sin_dueno !== false) && (previo.protection !== false) === (nuevo.protection !== false) &&
-        (previo.dimmable === true) === (nuevo.dimmable === true) && (previo.no_use === true) === (nuevo.no_use === true) && !ajustes.some((a) => a.f === f);
+        (previo.dimmable === true) === (nuevo.dimmable === true) && (previo.no_use === true) === (nuevo.no_use === true) && !ajustes.some((a) => a.f === f) && !lineaTiempos(f);
       if (igual) bloque.push(h("p", {class: "mute"}, (rotulo(nuevo) ? rotulo(nuevo) + " · " : "") + L("sin cambios", "no changes")));
       else if (rotulo(nuevo) && !cambioNombre(f)) bloque.push(h("p", {class: "mute"}, L("Nombre: ", "Name: ") + rotulo(nuevo)));
       const sinSalida = previo?.role && previo.role !== nuevo.role ? ambientesSinSalida(previo.role) : [];
       if (sinSalida.length) bloque.push(h("p", {class: "notice", "data-revisar-ambiente": ""}, sinSalida.join(", ") +
         L(" se queda sin salida de ", " is left without an output for ") + nombreRol(previo.role) + "."));
       if (cambioNombre(f)) bloque.push(h("p", {}, L("Nombre: ", "Name: ") + nuevo.label));
-      bloque.push(lineaContacto(f));
+      bloque.push(lineaContacto(f), lineaTiempos(f));
       if (esTercero(d)) bloque.push(f.nota.querySelector("[data-master-off]")?.cloneNode(true));
       if (previo?.role && previo.role !== nuevo.role) bloque.push(h("p", {class: "notice"}, L("Las reglas y tareas que apuntan a esta salida quedarán en revisión. Revisalas con el equipo que conectaste antes de volver a usarlas.", "Rules and tasks targeting this output will need review. Check them against the device you connected before using them again.")));
       if (nuevo.role === "ventilador" && previo?.role !== "ventilador") bloque.push(h("p", {class: "notice", "data-aviso-ventilador": ""}, L("Al guardar, se habilita la ventilación automática; un manual o una regla con duración puede mantenerla apagada.", "On save, automatic ventilation is enabled; a manual or a rule with a duration can keep it off.")));
@@ -752,7 +787,7 @@ function capacidadesEnEditor(ficha) {
   ed.filas.forEach((f) => sincronizarOpciones(ficha, f));
   // Ajustes que llegaron tarde: el contacto sigue al ajuste y un CH que recién se sabe de una Potencia toma su forma de borne.
   for (const f of ed.filas) {
-    if (f.config) refrescarContacto(ficha, f);
+    if (f.config) { refrescarContacto(ficha, f); f.refrescarTiempos(); }
     else if (ficha.potencia() && canalDe(f.e) && !f.destino) armarBorne(ficha, f);
   }
   ficha.actualizarPlaceholders();

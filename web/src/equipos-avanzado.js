@@ -85,8 +85,8 @@ const AYUDA_TOPE_MARCHA = L("Tiempo fija la marcha acumulada máxima y el descan
 const NOTA_MARCHA_ACUMULADA = L("La marcha se suma entre encendidos y se reinicia al completar el Descanso con la salida continuamente apagada. 0 significa sin tope.", "Running time adds up across activations and resets after the output stays off continuously for the Rest time. 0 means no cap.");
 
 // Espera a que /devices muestre el valor nuevo del ajuste: recién ahí el nodo lo confirmó.
-async function esperarAjusteEquipo(id, entity, valor) {
-  for (let i = 0; i < 20; ++i) {
+async function esperarAjusteEquipo(id, entity, valor, intentos = 20) {
+  for (let i = 0; i < intentos; ++i) {
     const {devices} = await api("devices");
     if (devices.find((e) => e.id === id)?.settings?.find((a) => a.entity === entity)?.value === valor) return;
     await new Promise((r) => setTimeout(r, 200));
@@ -94,12 +94,13 @@ async function esperarAjusteEquipo(id, entity, valor) {
   throw new Error(L("El equipo todavía no confirmó el valor.", "The device has not confirmed the value yet."));
 }
 // Manda los ajustes en orden, esperando cada uno. Corta en el primero que falla: devuelve {aplicados, fallo: {cambio, error}}.
+// loEscribeElMaster: ese valor lo manda el master al guardar las salidas; acá sólo se espera, hasta 15 s.
 async function escribirAjustesEquipo(id, cambios) {
   const aplicados = [];
   for (const c of cambios) {
     try {
-      await api("devices/setting", {device: id, entity: c.entity, value: c.value});
-      await esperarAjusteEquipo(id, c.entity, c.value);
+      if (!c.loEscribeElMaster) await api("devices/setting", {device: id, entity: c.entity, value: c.value});
+      await esperarAjusteEquipo(id, c.entity, c.value, c.loEscribeElMaster ? 75 : undefined);
       aplicados.push(c);
     } catch (error) { return {aplicados, fallo: {cambio: c, error}}; }
   }

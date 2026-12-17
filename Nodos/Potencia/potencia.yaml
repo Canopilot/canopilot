@@ -34,7 +34,7 @@ packages:
 esphome:
   project:
     name: canopilot.potencia
-    version: "0.11.1"
+    version: "0.11.2"
 
 external_components:
   - source:

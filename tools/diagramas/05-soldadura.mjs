@@ -5,7 +5,7 @@ import { C, t, guardar, lienzo, pie, pieAlto, texto, panel, sombra, r1, llamadaT
 // ---------- primitivas propias (estilo.mjs no tiene soldador, placa en corte ni estaño)
 const ESTANO = 'url(#l5-estano)';
 const DEFS = `<defs><linearGradient id="l5-estano" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.surf}"/><stop offset="0.55" stop-color="${C.claro}"/><stop offset="1" stop-color="${C.borde}"/></linearGradient></defs>`;
-const numero = (x, y, n) => `<circle cx="${x}" cy="${y}" r="10" fill="${C.acc}"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${n}</text>`;
+const numero = (x, y, n) => `<circle cx="${x}" cy="${y}" r="10" fill="${C.acc}"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="${C.surf}">${n}</text>`;
 // Placa perforada en corte: tablero, pads de cobre arriba y agujeros. k = escala.
 function placa(x0, x1, y, pads, k = 1) {
   const g = 16 * k, pw = 44 * k, ph = 5 * k, hw = 8 * k;
@@ -21,18 +21,18 @@ const pata = (x, y0, y1, w = 5) => `<rect x="${x - w / 2}" y="${y0}" width="${w}
 function filete(x, y, mitad, alto, w) {
   const d = `M${x - mitad} ${y} Q${x - w * 1.6} ${y - 2} ${x - w / 2} ${y - alto} L${x + w / 2} ${y - alto} Q${x + w * 1.6} ${y - 2} ${x + mitad} ${y} Z`;
   return `<path d="${d}" fill="${ESTANO}" stroke="${C.gris}" stroke-width="1"/>` +
-    `<path d="M${x - mitad * 0.7} ${y - 2} Q${x - w * 1.3} ${y - 4} ${x - w / 2 - 1.5} ${y - alto * 0.8}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`;
+    `<path d="M${x - mitad * 0.7} ${y - 2} Q${x - w * 1.3} ${y - 4} ${x - w / 2 - 1.5} ${y - alto * 0.8}" fill="none" stroke="${C.surf}" stroke-width="1.6" stroke-linecap="round"/>`;
 }
 const badge = (x, y, ok) => ok
-  ? `<circle cx="${x}" cy="${y}" r="13" fill="${C.verde}"/><path d="M${x - 6} ${y} l4 4.5 l8 -9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`
-  : `<circle cx="${x}" cy="${y}" r="13" fill="${C.danger}"/><path d="M${x - 5} ${y - 5} l10 10 M${x + 5} ${y - 5} l-10 10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>`;
+  ? `<circle cx="${x}" cy="${y}" r="13" fill="${C.verde}"/><path d="M${x - 6} ${y} l4 4.5 l8 -9" fill="none" stroke="${C.surf}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`
+  : `<circle cx="${x}" cy="${y}" r="13" fill="${C.danger}"/><path d="M${x - 5} ${y - 5} l10 10 M${x + 5} ${y - 5} l-10 10" stroke="${C.surf}" stroke-width="2.6" stroke-linecap="round"/>`;
 
 guardar('05-soldadura', 'aprender/img/05-soldadura', () => {
   const W = 900, H = 646 + pieAlto();
   let s = DEFS;
 
   // ===== arriba: cómo se apoyan la punta y el estaño =====
-  s += panel({ x: 16, y: 58, w: 868, h: 320, clave: t('CÓMO:', 'HOW:'), titulo: t('La punta calienta la unión y el estaño va a la unión', 'The tip heats the joint and the solder goes to the joint') });
+  s += panel({ x: 16, y: 58, w: 868, h: 320, clave: t('Cómo:', 'How:'), titulo: t('la punta calienta la unión y el estaño va a la unión', 'the tip heats the joint and the solder goes to the joint') });
   const by = 272, jx = 440, k = 1.8, p0 = jx - 115;
   s += placa(152, 728, by, [210, p0, jx, jx + 115, 670], k);
   // resistencia abajo de la placa, con sus patas por p0 y jx
@@ -74,9 +74,9 @@ guardar('05-soldadura', 'aprender/img/05-soldadura', () => {
   // ===== abajo: buena, fría y puente =====
   const py = 390, ph = 254, pw = 284;
   const cajas = [
-    [16, t('BUENA:', 'GOOD:'), true, t('Lisa, cubre el pad', 'Smooth, covers the pad'), t('y sube por la pata', 'and climbs the leg')],
-    [308, t('FRÍA:', 'COLD:'), false, t('Bolita o granulada:', 'A blob, or grainy:'), t('anda a veces sí, a veces no', 'works only sometimes')],
-    [600, t('PUENTE:', 'BRIDGE:'), false, t('Estaño de más une dos pads:', 'Extra solder joins two pads:'), t('sacalo con malla desoldante', 'remove it with desoldering braid')],
+    [16, t('Buena:', 'Good:'), true, t('Lisa, cubre el pad', 'Smooth, covers the pad'), t('y sube por la pata', 'and climbs the leg')],
+    [308, t('Fría:', 'Cold:'), false, t('Bolita o granulada:', 'A blob, or grainy:'), t('anda a veces sí, a veces no', 'works only sometimes')],
+    [600, t('Puente:', 'Bridge:'), false, t('Estaño de más une dos pads:', 'Extra solder joins two pads:'), t('sacalo con malla desoldante', 'remove it with desoldering braid')],
   ];
   const yb = py + 152, K = 2.2;
   for (const [x, clave, ok, l1, l2] of cajas) {
@@ -102,7 +102,7 @@ guardar('05-soldadura', 'aprender/img/05-soldadura', () => {
     s += `<path d="M${c - 14} ${yb - 19} Q${c} ${yb - 13} ${c + 14} ${yb - 19}" fill="none" stroke="${C.ink}" stroke-width="1.4"/>`;
     for (const [dx, dy] of [[-14, -52], [-6, -60], [6, -54], [14, -42], [-16, -36], [-2, -40], [10, -30], [2, -26], [-9, -28], [17, -56]])
       s += `<circle cx="${c + dx}" cy="${yb + dy}" r="1.8" fill="${C.gris}"/>`;
-    s += `<path d="M${c - 20} ${yb - 60} Q${c - 14} ${yb - 68} ${c - 5} ${yb - 69}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+    s += `<path d="M${c - 20} ${yb - 60} Q${c - 14} ${yb - 68} ${c - 5} ${yb - 69}" fill="none" stroke="${C.surf}" stroke-width="2" stroke-linecap="round"/>`;
   }
   // puente: dos pads unidos por estaño
   {
@@ -114,8 +114,8 @@ guardar('05-soldadura', 'aprender/img/05-soldadura', () => {
     s += `<ellipse cx="${c}" cy="${yb - 14}" rx="34" ry="24" fill="none" stroke="${C.danger}" stroke-width="2" stroke-dasharray="5 3"/>`;
   }
 
-  s += pie({ ancho: W, alto: H, fuentes: t('Lección 05 · Soldar: cómo se hace, la práctica en la perfboard y los errores típicos.',
-    'Lesson 05 · Soldering: how to do it, the perfboard practice and the typical mistakes.') });
+  s += pie({ ancho: W, alto: H, fuentes: t('Lección 05 · Soldar › Teoría mínima, Práctica y Errores típicos.',
+    'Lesson 05 · Soldering › Minimum theory, Practice and Common mistakes.') });
   return lienzo({ ancho: W, alto: H, titulo: t('Soldar: la punta, el estaño y cómo tiene que quedar', 'Soldering: the tip, the solder and how it should look'),
     alt: t('La punta del soldador toca a la vez el pad y la pata y el estaño se arrima a la unión desde el otro lado; abajo, una soldadura buena, lisa y cóncava, una fría en bolita granulada y un puente de estaño entre dos pads',
       'The iron tip touches the pad and the leg at once and the solder is fed to the joint from the other side; below, a good joint, smooth and concave, a cold one as a grainy blob, and a solder bridge between two pads') }, s);

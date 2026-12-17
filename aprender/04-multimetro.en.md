@@ -6,11 +6,12 @@ Before that, [00 · Safety](00-seguridad.en.md). This practice runs on 5 V, neve
 
 ## What it is for in Canopilot
 
-Each node's bench (the tests on the table, before installing) is done with the multimeter (the «tester» in the guides):
+Each node's bench (the tests on the table, before installing) is done with the multimeter:
 
-- **Continuity:** the polarity of the relay module and the Power node's cold start, the door switch and the Irrigation tank floats, before you install them ([PUESTA-EN-MARCHA §1.0b, §1.2 and §1.3b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads), [Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md#nutrient-solution-tank-float-switches)).
-- **Voltage:** the lights' dimming signal (9.7 V or more at 100%, less than 0.3 V when off) and, if you have a CO₂ alarm, its three tests at the valve terminals ([PUESTA-EN-MARCHA §1.7b and §1.8](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)).
-- **Resistance:** the 10 kΩ 1% resistors of the rail divider, before you solder them ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#measuring-the-5-v-rail)).
+- **Continuity:** the polarity of the relay module and the Power node's cold start, the door switch and the Irrigation tank floats, before you install them ([PUESTA-EN-MARCHA §1.0b, §1.2 and §1.3b](../docs/PUESTA-EN-MARCHA.en.md#paso-1-0b), [Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md#nutrient-solution-tank-float-switches)).
+- **Voltage:** the lights' dimming signal (9.7 V or more at 100 %, less than 0.3 V when off; the step is in [PUESTA-EN-MARCHA §1.7b](../docs/PUESTA-EN-MARCHA.en.md#paso-1-7b), and the figures in [DESARROLLO › Author's bench](../docs/DESARROLLO.en.md#authors-bench)) and, if you have a CO₂ alarm, its three tests at the valve terminals ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.en.md#paso-1-8)).
+- **Resistance:** the 10 kΩ 1 % resistors of the rail divider, before you solder them ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#measuring-the-5-v-rail)).
+- **With a Waveshare** there is no relay module: the relays come on the board. The door switch and the floats go between an input and its ground, and are tested with continuity before you install them ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md#waveshare-boards), [Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md#waveshare-boards)).
 
 ## Minimum theory
 
@@ -30,7 +31,7 @@ Continuity and resistance always go **with no voltage in the circuit**: the mult
 
 ## Practice: the three modes
 
-**You need:** the multimeter, an enclosed 5 V power supply, like the one on the bench ([Building the control panel](../guias/armar-el-tablero.en.md#3-build-stages)), one of the 10 kΩ 1% resistors from the divider and two loose wires.
+**You need:** the multimeter, an enclosed 5 V power supply, like the one on the bench ([Assembling the control panel](../guias/armar-el-tablero.en.md#3-build-stages)), one of the 10 kΩ 1 % resistors from the divider and two loose wires.
 
 **Do this:**
 
@@ -40,7 +41,7 @@ Continuity and resistance always go **with no voltage in the circuit**: the mult
 
 **You should see:**
 
-- **Step 1:** between 9.90 and 10.10 kΩ, which is the 1% of the resistor, plus your multimeter's error.
+- **Step 1:** between 9.90 and 10.10 kΩ, which is the 1 % of the resistor, plus your multimeter's error.
 - **Step 2:** it beeps probe to probe and on the same wire. Between two different wires, it does not beep.
 - **Step 3:** about 5 V; if your supply is adjustable, what you set (5.1-5.2 V in the reference installation, [HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)). With the probes swapped, the same number, negative.
 
@@ -58,6 +59,6 @@ Continuity and resistance always go **with no voltage in the circuit**: the mult
 
 - [PUESTA-EN-MARCHA §1](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads): the Power node bench, almost all with the multimeter.
 - [Irrigation PINOUT › Floats](../Nodos/Riego/PINOUT.en.md#nutrient-solution-tank-float-switches): test them before you install them.
-- [02 · Voltage, current and common GND](02-tension-corriente-gnd.en.md) and [Tools](../guias/herramientas.en.md).
+- [02 · Voltage, current and common GND](02-tension-corriente-gnd.en.md) and [Minimal tools](../guias/herramientas.en.md).
 - [12 · Diagnose](12-diagnosticar.en.md).
 - [All lessons](README.en.md).

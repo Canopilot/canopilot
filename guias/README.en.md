@@ -2,7 +2,11 @@
 
 # Practical guides
 
-What you need to build an installation: tools, shopping, building each box, mounting, and safety. Each guide links to the docs and to the [lessons](../aprender/README.en.md) that explain the why.
+What you need to build an installation: tools, shopping, building each box, mounting, and safety. Each guide links to the docs and to the [lessons](../aprender/README.en.md) that explain the why. The technical words are in the
+[Glossary](../aprender/glosario.en.md).
+
+**First time:** [Installing Canopilot](instalar.en.md); then the walkthrough for what you want to achieve.
+**Something does not work:** [Alerts: what each one means and what to do](avisos.en.md) and [12 · Troubleshooting](../aprender/12-diagnosticar.en.md).
 
 Before wiring anything at 220 V or connecting the gas cylinder: [00 · Safety](../aprender/00-seguridad.en.md).
 
@@ -21,11 +25,12 @@ Status.
 | [How do I irrigate a zone?](recorrido-riego.en.md) | the pump and one valve per zone |
 | [How do I run the lights?](recorrido-luces.en.md) | the phase schedule and the DIM |
 | [How do I add CO₂ to my room?](recorrido-co2.en.md) | the Climate sensor, the solenoid valve and the cylinder, and the recommended alarm |
-| [How do I control the air conditioner in my room?](recorrido-aire.en.md) | the Aire node, which sends it the setpoint over IR |
+| [How do I control the air conditioner in my room?](recorrido-aire.en.md) | the Air node, which sends it the setpoint over IR |
 | [How do I see the room with a camera?](recorrido-camara.en.md) | photos on demand and on a schedule |
 | [How do I set up a rule?](usar-reglas.en.md) | When, If and Do, and how to test it on the master |
-| [How do I stop everything when I enter the room?](usar-atajos.en.md) | the I'm in the room and Fumigate shortcuts |
+| [How do I stop the outputs when I enter the room?](usar-atajos.en.md) | the I'm in the room and Fumigate shortcuts |
 | [Reading the charts and tuning the control](leer-graficos-y-afinar.en.md) | what the curves show and what to adjust with it |
+| [What happens if the power or WiFi goes out?](cortes-de-luz-y-wifi.en.md) | node backup and the master's return |
 
 ### For the first room, in this order
 
@@ -37,7 +42,7 @@ Each walkthrough uses what you built in the previous ones.
    sensor's readings.
 3. [Phase plan](recorrido-fases.en.md): the light schedule and the targets the next walkthroughs take.
 4. [Temperature](recorrido-temperatura.en.md): more outputs on the same Power node, with the phase target. If the room
-   has an air conditioner, [Aire](recorrido-aire.en.md): its node, with the same Climate sensor.
+   has an air conditioner, [Air](recorrido-aire.en.md): its node, with the same Climate sensor.
 5. [Lights](recorrido-luces.en.md): the lamps on the Power node, with the phase schedule.
 6. [Irrigation](recorrido-riego.en.md): a separate node; of the above it only uses the master.
 7. [CO₂](recorrido-co2.en.md): a CO₂ sensor on the Climate sensor and the valve on the Power node; it injects with the
@@ -64,7 +69,7 @@ The [Camera](recorrido-camara.en.md) goes whenever you want, with the master on 
 |---|---|
 | [What to buy and what to avoid](que-comprar.en.md) | boards, sensors, relays, power supplies, and what is not worth buying |
 | [Minimal tools](herramientas.en.md) | what you need on the bench to build and test |
-| [What to ask the electrician](que-pedirle-al-electricista.en.md) | what you ask for, what you show them and what they must measure on the Power and Irrigation nodes |
+| [What to ask the electrician for](que-pedirle-al-electricista.en.md) | what you ask for, what you show them and what they must measure on the Power and Irrigation nodes |
 | [WiFi plugs: Shelly and Tasmota](enchufes-wifi.en.md) | add a humidifier or a fan without an electrician: what to plug in and what happens if the master goes down |
 
 ### Building
@@ -72,11 +77,11 @@ The [Camera](recorrido-camara.en.md) goes whenever you want, with the master on 
 | Guide | What it is for |
 |---|---|
 | [Assembling the master](armar-el-master.en.md) | the PC, the Raspberry Pi or the ESP32-S3 that decides for the room, by stage with its test |
-| [Assembling the Climate sensor](armar-el-clima.en.md) | the climate node: materials, the tube, stages with their test and check photos |
-| [Building the control panel](armar-el-tablero.en.md) | the Power node's box: materials, layout, stages with their test, and check photos |
+| [Assembling the Climate sensor](armar-el-clima.en.md) | the Climate sensor: materials, the tube, stages with their test and check photos |
+| [Assembling the control panel](armar-el-tablero.en.md) | the Power node's box: materials, layout, stages with their test, and check photos |
 | [Assembling the Irrigation node](armar-el-riego.en.md) | relays, floats, loads and the plumbing, by stage |
-| [Assembling the Aire node](armar-el-aire.en.md) | the node that sends the setpoint to the air conditioner over IR, like a remote control |
-| [Assembling the Camera](armar-la-camara.en.md) | the board, the power supply and the height |
+| [Assembling the Air node](armar-el-aire.en.md) | the node that sends the setpoint to the air conditioner over IR, like a remote control |
+| [Assembling the Camera node](armar-la-camara.en.md) | the board, the power supply and the height |
 | [Where each sensor goes](donde-va-cada-sensor.en.md) | where to place Climate sensor, CO₂, door, irrigation, and camera |
 | [Mounting in a humid room](montaje-sala-humeda.en.md) | boxes, cable glands, condensation, and varnish |
 | [The independent CO₂ alarm](alarma-co2.en.md) | why it is recommended, what it must meet, and how to wire it |
@@ -89,19 +94,19 @@ shortcut or cut CO₂: configure that separately.
 
 | Guide | What it is for |
 |---|---|
-| [Commissioning checklist](checklist-puesta-en-marcha.en.md) | two A4 sheets to print and tick off at the bench |
+| [Commissioning checklist (to print)](checklist-puesta-en-marcha.en.md) | to print and tick off at the bench |
 
 ### Using
 
 | Guide | What it is for |
 |---|---|
 | [Using the master, screen by screen](usar-el-master.en.md) | Status, Phases, Charts, Tasks, Devices and Settings: what each one is for and how to use it |
-| [Alerts: what each one means and what to do](avisos.en.md) | every master alert, its cause and what to check |
+| [Alerts: what each one means and what to do](avisos.en.md) | every master alert, its cause and what to check, by topic: [Climate](avisos.en.md#3-climate), [CO₂](avisos.en.md#4-co₂), [Lights](avisos.en.md#5-lights), [Irrigation](avisos.en.md#6-irrigation), [Devices and network](avisos.en.md#7-devices-and-network), [Air](avisos.en.md#8-air) |
 
 ### Maintaining
 
 | Guide | What it is for |
 |---|---|
-| [Maintaining the master](mantener-el-master.en.md) | forgotten password, update, move to another PC, uninstall, restore a backup, change the WiFi and replace a node |
-| [Getting in from outside](entrar-desde-afuera.en.md) | the master's web from your phone, away from home, with Tailscale |
+| [Maintaining the master](mantener-el-master.en.md) | [forgotten password](mantener-el-master.en.md#i-forgot-the-password), [update](mantener-el-master.en.md#update-the-master), [move to another PC](mantener-el-master.en.md#move-the-master-to-another-pc), [uninstall](mantener-el-master.en.md#uninstall-the-master), [restore a backup](mantener-el-master.en.md#restore-a-backup), [change the WiFi](mantener-el-master.en.md#i-changed-the-router-or-the-wifi-password) and [replace a node](mantener-el-master.en.md#replace-a-node-that-broke) |
+| [Getting in from outside home](entrar-desde-afuera.en.md) | the master's web from your phone, away from home, with Tailscale |
 | [What happens if the power or WiFi goes out?](cortes-de-luz-y-wifi.en.md) | node backup and the master's return |

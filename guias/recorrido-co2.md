@@ -36,7 +36,7 @@ El resto de los materiales del Clima está en su [PINOUT](../Nodos/Clima/PINOUT.
 | — | Manguera y abrazaderas del regulador a la válvula, y de la válvula a la sala | [Gas, riego y puerta](que-comprar.md#gas-riego-y-puerta) |
 | 1 | Fuente central de 5 V y 5 A, ajustable a 5,1-5,2 V | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Fuente de 12 o 24 V y 1 A o más para la Potencia (acepta de 7 a 36 V): va aparte, por bornera | [Fuentes](que-comprar.md#fuentes) |
-| 1 | Cable de red de la Potencia al router: la Waveshare va por cable, no por WiFi | [Placas](que-comprar.md#placas) |
+| 1 | Opcional, con la 8DI-8RO: cable de red de la Potencia al router; sin él, va por WiFi, con su antena | [Placas](que-comprar.md#placas) |
 | — | Conectores de palanca tipo Wago 221 para unir los cables de la fuente | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Caja IP65 con prensacables para la Potencia, con su diferencial, térmica y fusibles | [Cajas](que-comprar.md#cajas), [Qué pedirle al electricista](que-pedirle-al-electricista.md) |
 
@@ -68,12 +68,11 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de CO₂ armado, 
 ## 5. Configurarlo en el master
 
 1. **Primero el sensor.** En Más → Equipos, el Clima aparece como **Nuevo**, con su CO₂ como una señal más, por
-   ejemplo `clima1/scd4x_62/co2`. Tocá **Registrar las 3 marcadas** (temperatura, humedad y CO₂). Sin un sensor de
+   ejemplo `clima1/scd4x_62/co2`. Tocá **Registrar las 3 marcadas** (con un SHT y un SCD: temperatura, humedad y CO₂; con más sensores, el número es otro). Sin un sensor de
    CO₂ en la sala, el master no deja asignar la válvula.
-2. En la tarjeta de la Potencia, tocá **Configurar salidas**: en la salida de la válvula elegí en
-   **Función** «Válvula de CO₂», tocá **Revisar y guardar**; abajo aparece «Confirmo que en … está conectada la válvula de CO₂»: tildala, porque sin esa tilde **Guardar salidas** queda deshabilitado. Después tocá **Guardar salidas** (si la Potencia estaba en
-   **Nuevo**, con eso queda dada de alta). Si la cableaste en otra salida libre, elegila ahí: el nodo pasa la válvula a
-   ese CH.
+2. En la tarjeta de la Potencia, **Configurar salidas** (si estaba en **Nuevo**, se da de alta con [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#alta-potencia-riego)): en la salida donde cableaste la válvula elegí en
+   **Función** «Válvula de CO₂». En **Revisar y guardar** aparece «Confirmo que en … está conectada la válvula de CO₂»: tildala, porque sin esa tilde **Guardar salidas** queda deshabilitado. La válvula va en el puerto que elijas en «Puerto de la válvula CO2»: el master
+   se lo pide al nodo.
 3. En Control → Ambiente, **Agregar ambiente**: **Mira** CO₂, el **Objetivo** (el CO₂ usa sólo el de día), la **Banda
    total**, la **Fuente de medición** (el punto del sensor) y una salida con **Función** «Válvula de CO₂». En
    **Avanzado**: Pulso mínimo s, Pulso máximo s y Espera de mezcla s
@@ -101,5 +100,5 @@ ciclo: pulso, espera de mezcla y la lectura que sube.
 
 ## Seguí en
 
-- [Ver la sala con una cámara](recorrido-camara.md).
+- [¿Cómo veo la sala con una cámara?](recorrido-camara.md).
 - [Todos los recorridos](README.md#qué-querés-lograr).

@@ -2,8 +2,8 @@
 
 # 13 · La web del master, primeros pasos
 
-No hace falta hardware: la portada del sitio trae esta misma web manejando una sala simulada
-([README › Probalo sin hardware](../README.md#probalo-sin-hardware)). Para tener la tuya, [Armar el master](../guias/armar-el-master.md).
+No hace falta hardware: [la portada del sitio](https://canopilot.com/#muestra) trae esta misma web manejando una sala
+simulada. Para tener la tuya, [Armar el master](../guias/armar-el-master.md).
 
 ## Para qué te sirve en Canopilot
 
@@ -35,7 +35,7 @@ sólo lo que existe: sin sensor de CO₂ no hay ambiente de CO₂ ([SISTEMA §5.
 
 ## Práctica: recorrer la sala simulada
 
-**Necesitás:** el celular o la PC, con la portada del sitio abierta en «La web del master · simulada». Tocá
+**Necesitás:** el celular o la PC, con la portada del sitio abierta en la sección «Mirá cómo decide». Tocá
 **Tocá para probarla**. Nada de lo que hagas se guarda.
 
 **Hacés:**
@@ -65,7 +65,7 @@ Con tu primer nodo de verdad, el alta va como en la guía de ese nodo; por ejemp
 - **No probar Telegram.** El aviso que no llega se descubre el día que hacía falta
   ([¿Cómo veo la temperatura y la humedad, y recibo avisos?](../guias/recorrido-clima-y-avisos.md#5-configurarlo-en-el-master)).
 - **Abrir la web a internet.** Va sin cifrar. Para entrar de afuera, VPN
-  ([Entrar desde afuera](../guias/entrar-desde-afuera.md)).
+  ([Entrar desde afuera de casa](../guias/entrar-desde-afuera.md)).
 - **Creer que te va a avisar si se cae.** El master no puede avisar su propia caída. Con el master en una PC, te
   avisa un check de afuera, si lo configurás ([README del master](../recipes/master/README.md#sin-esp32-el-master-en-una-pc-con-windows)).
 

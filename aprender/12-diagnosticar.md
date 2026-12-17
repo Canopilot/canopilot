@@ -2,7 +2,7 @@
 
 # 12 · Diagnosticar
 
-Esta lección junta las anteriores: casi toda falla se separa con un multímetro ([04](04-multimetro.md)) y un log
+Esta lección junta las anteriores: casi toda falla se separa con un tester ([04](04-multimetro.md)) y un log
 ([10](10-grabar-y-logs.md)).
 
 ## Para qué te sirve en Canopilot
@@ -45,7 +45,7 @@ La prueba más chica es mirar si el cooler gira. Después, compararlo contra los
 
 ## Práctica: una falla a propósito, con reloj
 
-**Necesitás:** un Clima andando y dado de alta en el master (Equipos → Dar de alta, [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos)), la web del master abierta y un reloj.
+**Necesitás:** un Clima andando y dado de alta en el master (Equipos → **Registrar las N marcadas**, [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos)), la web del master abierta y un reloj.
 
 **Hacés:**
 
@@ -60,7 +60,7 @@ La prueba más chica es mirar si el cooler gira. Después, compararlo contra los
   ([Clima](../Nodos/Clima/README.md#qué-pasa-ante-fallas)).
 - **A los 180 s:** en el master, la lectura vence: «—» y «Sin lectura»
   ([PUESTA-EN-MARCHA §4](../docs/PUESTA-EN-MARCHA.md#4-primeras-comprobaciones)).
-- **A los 10 min:** llega el aviso «Sin lectura de … hace 10 min» ([SISTEMA §5.10](../docs/SISTEMA.md)).
+- **A los 10 min:** llega el aviso «Clima 1 · Temperatura sin lectura hace 10 min» ([SISTEMA §5.10](../docs/SISTEMA.md)).
 - **Al reconectar,** vuelve la lectura en el mismo lugar de la web y el aviso se cierra solo
   ([Clima](../Nodos/Clima/README.md#qué-pasa-ante-fallas), [SISTEMA §5.10](../docs/SISTEMA.md)).
 
@@ -82,5 +82,5 @@ Si algo no coincidió con lo que escribiste, ahí hay algo para aprender: o del 
 ## Seguí en
 
 - [Avisos: qué significa cada uno y qué hacer](../guias/avisos.md).
-- [Checklist de puesta en marcha](../guias/checklist-puesta-en-marcha.md).
+- [Checklist de puesta en marcha (para imprimir)](../guias/checklist-puesta-en-marcha.md).
 - [Todas las lecciones](README.md).

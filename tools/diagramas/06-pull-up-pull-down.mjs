@@ -6,7 +6,7 @@ import { resistenciaV } from './piezas-esquema.mjs';
 // Contacto abierto vertical entre (x, y0) y (x, y1): dos bornes y la palanca levantada. No está en estilo.mjs.
 const contacto = (x, y0, y1) =>
   cable(`M${x} ${y1 - 4}L${x + 20} ${y0 + 4}`, C.muted, 2.6) + '\n' +
-  [y0, y1].map((y) => `<circle cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="${C.muted}" stroke-width="2"/>`).join('');
+  [y0, y1].map((y) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${C.surf}" stroke="${C.muted}" stroke-width="2"/>`).join('');
 
 guardar('06-pull-up-pull-down', 'aprender/img/06-pull-up-pull-down', () => {
   const W = 780, MID = W / 2;
@@ -44,7 +44,7 @@ guardar('06-pull-up-pull-down', 'aprender/img/06-pull-up-pull-down', () => {
 
   s += mitad({
     x0: 24, titulo: t('Pull-up · la puerta de la Potencia', 'Pull-up · the Power node door'), gpio: 'GPIO35', pullUp: true,
-    etR: '1 kΩ', etC: [t('Switch de puerta', 'Door switch'), 'COM–NO'],
+    etR: '1 kΩ', etC: [t('Switch de puerta', 'Door switch'), 'COM-NO'],
   });
   s += mitad({
     x0: MID + 18, titulo: t('Pull-down · genérico', 'Pull-down · generic'), gpio: 'GPIO', pullUp: false,
@@ -54,7 +54,7 @@ guardar('06-pull-up-pull-down', 'aprender/img/06-pull-up-pull-down', () => {
   s += leyenda([[RED.v3, '3V3'], [RED.sig, t('Entrada', 'Input')], [RED.gnd, 'GND']], { ancho: W, cols: 3, colW: 84, ultima: 44 });
   s += pie({
     ancho: W, alto: H, notas,
-    fuentes: t('Potencia › La puerta; hoja del ESP32, tabla 5-3.', 'Power node › The door; ESP32 datasheet, table 5-3.'),
+    fuentes: t('README de Potencia › La puerta: switch de microondas; hoja del ESP32, tabla 5-3.', 'Power node README › The door: microwave switch; ESP32 datasheet, table 5-3.'),
   });
   return lienzo({ ancho: W, alto: H, titulo: t('Pull-up y pull-down', 'Pull-up and pull-down') }, s);
 });

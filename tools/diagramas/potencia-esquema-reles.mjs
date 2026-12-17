@@ -30,7 +30,7 @@ guardar('potencia-esquema-reles', 'Nodos/Potencia/diagramas/esquema-reles', () =
   const M4 = modulo(TOP, 4, t('Módulo de 4 relés', '4-relay module'), 0);
   const M8 = modulo(Y8, 8, t('Módulo de 8 relés', '8-relay module'), 4);
   const E = bloque({
-    x: 160, y: TOP, w: 150, h: fila(Y8, 7) + 32 - TOP, tono: 'esp', titulo: 'ESP32 WROOM-32', sub: '(devkit)',
+    x: 160, y: TOP, w: 150, h: fila(Y8, 7) + 32 - TOP, tono: 'esp', titulo: 'ESP32-WROOM-32', sub: '(devkit)',
     izq: [['3V3', RED.v3, fila(TOP, 0)], ['VIN', RED.v5, fila(TOP, 1)], ['GND', RED.gnd, fila(TOP, 2)]],
     der: [...g4.map((g, i) => [g, RED.sig, fila(TOP, i)]), ...g8.map((g, i) => [g, RED.sig, fila(Y8, i)])],
   });
@@ -58,12 +58,12 @@ guardar('potencia-esquema-reles', 'Nodos/Potencia/diagramas/esquema-reles', () =
     { ancho: W, cols: 5, colW: 86, ultima: 66 });
   s += pie({
     ancho: W, alto: H, notas,
-    fuentes: t('PINOUT de Potencia y potencia.yaml. Los 220 V de las cargas no se dibujan.',
-      "Potencia PINOUT and potencia.yaml. The loads' 220 V is not drawn."),
+    fuentes: t('PINOUT de Potencia; potencia.yaml. Los 220 V de las cargas no se dibujan.',
+      "Power node PINOUT; potencia.yaml. The loads' 220 V is not drawn."),
   });
   return lienzo({
-    ancho: W, alto: H, titulo: t('Potencia: módulos de relés', 'Potencia: relay modules'),
-    alt: t('Esquema de la Potencia: ESP32 con 12 GPIO a los módulos de 4 y 8 relés. El de 4 va arriba, con las lámparas 1 a 4 (CH1 a CH4, GPIO16 a 19); el de 8 va abajo, con CH5 a CH12 (GPIO21, 22, 23, 25, 13, 33, 4 y 27). VCC a 3V3 y JD-VCC a +5 V',
-      'Potencia schematic: ESP32 with 12 GPIOs to the 4- and 8-relay modules. The 4-relay module is on top, with lamps 1 to 4 (CH1 to CH4, GPIO16 to 19); the 8-relay module is below, with CH5 to CH12 (GPIO21, 22, 23, 25, 13, 33, 4 and 27). VCC to 3V3 and JD-VCC to +5 V'),
+    ancho: W, alto: H, titulo: t('Potencia: módulos de relés', 'Power node: relay modules'),
+    alt: t('Esquema de la Potencia: ESP32 con 12 GPIO a los módulos de 4 y 8 relés. El de 4 va arriba, con las lámparas 1-4 (CH1-CH4, GPIO16-19); el de 8 va abajo, con CH5-CH12 (GPIO21, 22, 23, 25, 13, 33, 4 y 27). VCC a 3V3 y JD-VCC a +5 V',
+      'Power node schematic: ESP32 with 12 GPIOs to the 4- and 8-relay modules. The 4-relay module is on top, with lamps 1-4 (CH1-CH4, GPIO16-19); the 8-relay module is below, with CH5-CH12 (GPIO21, 22, 23, 25, 13, 33, 4 and 27). VCC to 3V3 and JD-VCC to +5 V'),
   }, s);
 });

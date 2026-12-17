@@ -5,14 +5,14 @@ import {
   sombraCable, cable,
 } from './estilo.mjs';
 
-const pill = (cx, cy, txt, fondo, w = 52) => `<rect x="${cx - w / 2}" y="${cy - 12}" width="${w}" height="24" rx="12" fill="${fondo}"/><text x="${cx}" y="${cy + 4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${txt}</text>`;
+const pill = (cx, cy, txt, fondo, w = 52) => `<rect x="${cx - w / 2}" y="${cy - 12}" width="${w}" height="24" rx="12" fill="${fondo}"/><text x="${cx}" y="${cy + 4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="${C.surf}">${txt}</text>`;
 
 // Contacto chico entre dos puntos: 'cerrado', 'abierto' o 'cortado' (abierto y con el cable partido).
 function contacto(cx, cy, estado) {
   const a = cx - 26, b = cx + 26;
   let s = cable(`M${a - 14} ${cy}H${a}M${b} ${cy}H${b + 14}`, C.muted, 2);
   s += estado === 'cerrado' ? cable(`M${a} ${cy}L${b} ${cy}`, C.ink, 2.6) : cable(`M${a} ${cy}L${b - 6} ${cy - 15}`, C.ink, 2.6);
-  s += `<circle cx="${a}" cy="${cy}" r="3.5" fill="${C.ink}"/><circle cx="${b}" cy="${cy}" r="3.5" fill="#fff" stroke="${C.ink}" stroke-width="1.6"/>`;
+  s += `<circle cx="${a}" cy="${cy}" r="3.5" fill="${C.ink}"/><circle cx="${b}" cy="${cy}" r="3.5" fill="${C.surf}" stroke="${C.ink}" stroke-width="1.6"/>`;
   if (estado === 'cortado') s += `<rect x="${b + 4}" y="${cy - 3}" width="10" height="6" fill="${C.surf}"/>` + cable(`M${b + 5} ${cy - 6}l8 12M${b + 13} ${cy - 6}l-8 12`, C.danger, 2);
   return s;
 }
@@ -20,7 +20,7 @@ function contacto(cx, cy, estado) {
 guardar('switch-puerta', 'Nodos/Potencia/diagramas/switch-puerta', () => {
   const W = 880, H = 514 + pieAlto();
   let s = '';
-  s += panel({ x: 16, y: 58, w: 416, h: 442, clave: '1.', titulo: t('Qué patas usar', 'Which tabs to use'), sub: t('Tester en continuidad', 'Tester on continuity') });
+  s += panel({ x: 16, y: 58, w: 416, h: 442, clave: '1.', titulo: t('Qué patas usar', 'Which tabs to use'), sub: t('Tester en continuidad', 'Multimeter on continuity') });
   s += panel({ x: 444, y: 58, w: 420, h: 442, clave: '2.', titulo: t('Cómo lo lee el nodo', 'How the node reads it'), sub: t('Con el devkit', 'With the devkit') });
 
   // ===== 1: el switch y el tester =====
@@ -35,7 +35,7 @@ guardar('switch-puerta', 'Nodos/Potencia/diagramas/switch-puerta', () => {
     let sw = `<rect x="${SX}" y="${SY}" width="${SW}" height="${SH}" rx="6" fill="${C.pizarra}"/>`;
     for (const [n, x] of Object.entries(pata)) {
       sw += `<rect x="${x - 7}" y="${SY + SH}" width="14" height="28" rx="2" fill="url(#metal)" stroke="${C.gris}"/><circle cx="${x}" cy="${SY + SH + 16}" r="2.5" fill="${C.gris}"/>`;
-      sw += `<text x="${x}" y="${SY + SH - 12}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${n}</text>`;
+      sw += `<text x="${x}" y="${SY + SH - 12}" text-anchor="middle" font-size="13" font-weight="700" fill="${C.surf}">${n}</text>`;
     }
     s += sombra(sw);
     // tester: negra en COM, roja en NO
@@ -109,12 +109,12 @@ guardar('switch-puerta', 'Nodos/Potencia/diagramas/switch-puerta', () => {
 
   s += pie({
     ancho: W, alto: H,
-    fuentes: t('README de Potencia, «La puerta: switch de microondas»; PINOUT de Potencia, «Puerta».',
-      'Power node README, "The door: microwave switch"; Power node PINOUT, "Door".'),
+    fuentes: t('README de Potencia › La puerta: switch de microondas; PINOUT de Potencia › Puerta.',
+      'Power node README › The door: microwave switch; Power node PINOUT › Door.'),
   });
   return lienzo({
     ancho: W, alto: H, titulo: t('La puerta: el switch de microondas', 'The door: the microwave switch'),
     alt: t('El switch de la puerta: qué patas usar, cómo se prueba con el tester y cómo lo lee el nodo',
-      'The door switch: which tabs to use, how to test it with the tester and how the node reads it'),
+      'The door switch: which tabs to use, how to test it with the multimeter and how the node reads it'),
   }, s);
 });

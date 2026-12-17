@@ -11,12 +11,12 @@ guardar('02-divisor', 'aprender/img/02-divisor', () => {
   const notas = [[
     t('Dos resistencias iguales en serie: por las dos pasa la misma corriente y en el medio queda la mitad.',
       'Two equal resistors in series: the same current flows through both, and you get half in the middle.'),
-    t('El nodo mide ese punto y publica «Riel 5V».', 'The node measures that point and publishes “Riel 5V”.'),
+    t('El nodo mide ese punto y publica «Riel 5V».', 'The node measures that point and publishes "Riel 5V".'),
   ]];
   const H = 410 + pieAlto(notas);
 
   const E = bloque({
-    x: 500, y: 96, w: 210, h: 272, tono: 'esp', titulo: 'ESP32 WROOM-32', sub: '(devkit)',
+    x: 500, y: 96, w: 210, h: 272, tono: 'esp', titulo: 'ESP32-WROOM-32', sub: '(devkit)',
     izq: [['VIN', RED.v5, RV], ['GPIO35', RED.sig, RM], ['GND', RED.gnd, RG]],
   });
   const [VIN, G35, GND] = E.izq;
@@ -47,7 +47,7 @@ guardar('02-divisor', 'aprender/img/02-divisor', () => {
   s += leyenda([[RED.v5, '+5 V'], [RED.sig, t('Señal', 'Signal')], [RED.gnd, 'GND']], { ancho: W, cols: 3, colW: 84, ultima: 44 });
   s += pie({
     ancho: W, alto: H, notas,
-    fuentes: t('PINOUT de Clima, «Medición del riel de 5 V».', 'Climate sensor PINOUT, “Measuring the 5 V rail”.'),
+    fuentes: t('PINOUT de Clima › Medición del riel de 5 V.', 'Climate sensor PINOUT › Measuring the 5 V rail.'),
   });
   return lienzo({ ancho: W, alto: H, titulo: t('Divisor de tensión: el riel de 5 V de Clima', "Voltage divider: the Climate sensor's 5 V rail") }, s);
 });

@@ -15,8 +15,8 @@ function plantaArriba(x, y, r = 26) {
 guardar('camara-altura', 'guias/img/camara-altura', () => {
   const W = 860, H = 612 + pieAlto();
   let s = '';
-  s += panel({ x: 16, y: 58, w: 504, h: 546, clave: t('DE COSTADO:', 'SIDE VIEW:'), titulo: t('el cono de la lente', 'the lens cone') });
-  s += panel({ x: 532, y: 58, w: 312, h: 546, clave: t('DE ARRIBA:', 'FROM ABOVE:'), titulo: t('lo que entra en el cuadro', 'what fits in the frame') });
+  s += panel({ x: 16, y: 58, w: 504, h: 546, clave: t('De costado:', 'Side view:'), titulo: t('el cono de la lente', 'the lens cone') });
+  s += panel({ x: 532, y: 58, w: 312, h: 546, clave: t('De arriba:', 'From above:'), titulo: t('lo que entra en el cuadro', 'what fits in the frame') });
 
   // ---------- de costado: cámara, cono y plantas
   const cx = 210, lente = 158, h = 290, copa = lente + h, piso = 584, med = 0.52 * h;   // 1,04·h de ancho

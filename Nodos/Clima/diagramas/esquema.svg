@@ -9,7 +9,7 @@
 .ley{font-size:12.5px;fill:#5B646D}
 .car{font-size:13px;fill:#5B646D}
 .nota{font-size:12.5px;fill:#5B646D}
-.fte{font-size:12px;fill:#83898F}
+.fte{font-size:12px;fill:#5B646D}
 .k{font-weight:600;fill:#1C2126}
 </style>
 <defs>
@@ -19,13 +19,13 @@
 <linearGradient id="chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#DDE2E6"/></linearGradient>
 </defs>
 <!-- fondo propio: se lee igual en el modo oscuro de GitHub -->
-<rect x=".5" y=".5" width="899" height="840" rx="14" fill="#fff" stroke="#DDE2E6"/>
+<rect x=".5" y=".5" width="899" height="840" rx="14" fill="#FFFFFF" stroke="#DDE2E6"/>
 <text class="tit" x="24" y="40">Clima: sensores, riel de 5 V y cooler</text>
 <clipPath id="blq1"><rect x="160" y="190" width="150" height="452" rx="14"/></clipPath>
 <g clip-path="url(#blq1)"><rect x="160" y="190" width="150" height="452" fill="#dbe8f8" fill-opacity=".5"/><rect x="160" y="190" width="150" height="54" fill="#dbe8f8"/></g>
 <path d="M160 244h150" stroke="#1f5fbf" stroke-opacity=".25"/>
 <rect x="160" y="190" width="150" height="452" rx="14" fill="none" stroke="#1f5fbf" stroke-opacity=".45" stroke-width="1.5"/>
-<text class="blq" x="235" y="215">ESP32 WROOM-32</text>
+<text class="blq" x="235" y="215">ESP32-WROOM-32</text>
 <text class="sub" x="235" y="233">(devkit)</text>
 <clipPath id="blq2"><rect x="330" y="88" width="174" height="110" rx="14"/></clipPath>
 <g clip-path="url(#blq2)"><rect x="330" y="88" width="174" height="110" fill="#E3F2EC" fill-opacity=".5"/><rect x="330" y="88" width="174" height="54" fill="#E3F2EC"/></g>
@@ -75,59 +75,59 @@
 <circle cx="310" cy="426" r="3" fill="#7b3fc4"/>
 <circle cx="310" cy="458" r="3" fill="#7b3fc4"/>
 <circle cx="310" cy="600" r="3" fill="#7b3fc4"/>
-<rect x="172" y="256" width="52" height="24" rx="6" fill="#fff" stroke="#c96500" stroke-width="1.5"/>
+<rect x="172" y="256" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#c96500" stroke-width="1.5"/>
 <text class="pin" x="198" y="272.5">3V3</text>
-<rect x="172" y="288" width="52" height="24" rx="6" fill="#fff" stroke="#c8322b" stroke-width="1.5"/>
+<rect x="172" y="288" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#c8322b" stroke-width="1.5"/>
 <text class="pin" x="198" y="304.5">VIN</text>
-<rect x="172" y="320" width="52" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<rect x="172" y="320" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
 <text class="pin" x="198" y="336.5">GND</text>
-<rect x="234" y="256" width="64" height="24" rx="6" fill="#fff" stroke="#1f5fbf" stroke-width="1.5"/>
+<rect x="234" y="256" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
 <text class="pin" x="266" y="272.5">GPIO21</text>
-<rect x="234" y="288" width="64" height="24" rx="6" fill="#fff" stroke="#11865a" stroke-width="1.5"/>
+<rect x="234" y="288" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#11865a" stroke-width="1.5"/>
 <text class="pin" x="266" y="304.5">GPIO22</text>
-<rect x="234" y="382" width="64" height="24" rx="6" fill="#fff" stroke="#7b3fc4" stroke-width="1.5"/>
+<rect x="234" y="382" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#7b3fc4" stroke-width="1.5"/>
 <text class="pin" x="266" y="398.5">GPIO4</text>
-<rect x="234" y="414" width="64" height="24" rx="6" fill="#fff" stroke="#7b3fc4" stroke-width="1.5"/>
+<rect x="234" y="414" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#7b3fc4" stroke-width="1.5"/>
 <text class="pin" x="266" y="430.5">GPIO16</text>
-<rect x="234" y="446" width="64" height="24" rx="6" fill="#fff" stroke="#7b3fc4" stroke-width="1.5"/>
+<rect x="234" y="446" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#7b3fc4" stroke-width="1.5"/>
 <text class="pin" x="266" y="462.5">GPIO17</text>
-<rect x="234" y="588" width="64" height="24" rx="6" fill="#fff" stroke="#7b3fc4" stroke-width="1.5"/>
+<rect x="234" y="588" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#7b3fc4" stroke-width="1.5"/>
 <text class="pin" x="266" y="604.5">GPIO35</text>
 <circle cx="357" cy="198" r="3" fill="#c96500"/>
 <circle cx="397" cy="198" r="3" fill="#2a3340"/>
 <circle cx="437" cy="198" r="3" fill="#1f5fbf"/>
 <circle cx="477" cy="198" r="3" fill="#11865a"/>
-<rect x="339" y="158" width="36" height="24" rx="6" fill="#fff" stroke="#c96500" stroke-width="1.5"/>
+<rect x="339" y="158" width="36" height="24" rx="6" fill="#FFFFFF" stroke="#c96500" stroke-width="1.5"/>
 <text class="pin" x="357" y="174.5">VCC</text>
-<rect x="379" y="158" width="36" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<rect x="379" y="158" width="36" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
 <text class="pin" x="397" y="174.5">GND</text>
-<rect x="419" y="158" width="36" height="24" rx="6" fill="#fff" stroke="#1f5fbf" stroke-width="1.5"/>
+<rect x="419" y="158" width="36" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
 <text class="pin" x="437" y="174.5">SDA</text>
-<rect x="459" y="158" width="36" height="24" rx="6" fill="#fff" stroke="#11865a" stroke-width="1.5"/>
+<rect x="459" y="158" width="36" height="24" rx="6" fill="#FFFFFF" stroke="#11865a" stroke-width="1.5"/>
 <text class="pin" x="477" y="174.5">SCL</text>
 <circle cx="543" cy="198" r="3" fill="#c96500"/>
 <circle cx="583" cy="198" r="3" fill="#2a3340"/>
 <circle cx="623" cy="198" r="3" fill="#1f5fbf"/>
 <circle cx="663" cy="198" r="3" fill="#11865a"/>
-<rect x="525" y="158" width="36" height="24" rx="6" fill="#fff" stroke="#c96500" stroke-width="1.5"/>
+<rect x="525" y="158" width="36" height="24" rx="6" fill="#FFFFFF" stroke="#c96500" stroke-width="1.5"/>
 <text class="pin" x="543" y="174.5">VCC</text>
-<rect x="565" y="158" width="36" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<rect x="565" y="158" width="36" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
 <text class="pin" x="583" y="174.5">GND</text>
-<rect x="605" y="158" width="36" height="24" rx="6" fill="#fff" stroke="#1f5fbf" stroke-width="1.5"/>
+<rect x="605" y="158" width="36" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
 <text class="pin" x="623" y="174.5">SDA</text>
-<rect x="645" y="158" width="36" height="24" rx="6" fill="#fff" stroke="#11865a" stroke-width="1.5"/>
+<rect x="645" y="158" width="36" height="24" rx="6" fill="#FFFFFF" stroke="#11865a" stroke-width="1.5"/>
 <text class="pin" x="663" y="174.5">SCL</text>
 <circle cx="729" cy="198" r="3" fill="#c96500"/>
 <circle cx="769" cy="198" r="3" fill="#2a3340"/>
 <circle cx="809" cy="198" r="3" fill="#1f5fbf"/>
 <circle cx="849" cy="198" r="3" fill="#11865a"/>
-<rect x="711" y="158" width="36" height="24" rx="6" fill="#fff" stroke="#c96500" stroke-width="1.5"/>
+<rect x="711" y="158" width="36" height="24" rx="6" fill="#FFFFFF" stroke="#c96500" stroke-width="1.5"/>
 <text class="pin" x="729" y="174.5">VCC</text>
-<rect x="751" y="158" width="36" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<rect x="751" y="158" width="36" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
 <text class="pin" x="769" y="174.5">GND</text>
-<rect x="791" y="158" width="36" height="24" rx="6" fill="#fff" stroke="#1f5fbf" stroke-width="1.5"/>
+<rect x="791" y="158" width="36" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
 <text class="pin" x="809" y="174.5">SDA</text>
-<rect x="831" y="158" width="36" height="24" rx="6" fill="#fff" stroke="#11865a" stroke-width="1.5"/>
+<rect x="831" y="158" width="36" height="24" rx="6" fill="#FFFFFF" stroke="#11865a" stroke-width="1.5"/>
 <text class="pin" x="849" y="174.5">SCL</text>
 <circle cx="400" cy="394" r="3" fill="#7b3fc4"/>
 <circle cx="400" cy="426" r="3" fill="#7b3fc4"/>
@@ -138,50 +138,50 @@
 <circle cx="437" cy="520" r="3" fill="#c96500"/>
 <circle cx="485" cy="520" r="3" fill="#2a3340"/>
 <circle cx="533" cy="520" r="3" fill="#c8322b"/>
-<rect x="412" y="382" width="52" height="24" rx="6" fill="#fff" stroke="#7b3fc4" stroke-width="1.5"/>
+<rect x="412" y="382" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#7b3fc4" stroke-width="1.5"/>
 <text class="pin" x="438" y="398.5">LV1</text>
-<rect x="412" y="414" width="52" height="24" rx="6" fill="#fff" stroke="#7b3fc4" stroke-width="1.5"/>
+<rect x="412" y="414" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#7b3fc4" stroke-width="1.5"/>
 <text class="pin" x="438" y="430.5">LV2</text>
-<rect x="412" y="446" width="52" height="24" rx="6" fill="#fff" stroke="#7b3fc4" stroke-width="1.5"/>
+<rect x="412" y="446" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#7b3fc4" stroke-width="1.5"/>
 <text class="pin" x="438" y="462.5">LV3</text>
-<rect x="506" y="382" width="52" height="24" rx="6" fill="#fff" stroke="#7b3fc4" stroke-width="1.5"/>
+<rect x="506" y="382" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#7b3fc4" stroke-width="1.5"/>
 <text class="pin" x="532" y="398.5">HV1</text>
-<rect x="506" y="414" width="52" height="24" rx="6" fill="#fff" stroke="#7b3fc4" stroke-width="1.5"/>
+<rect x="506" y="414" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#7b3fc4" stroke-width="1.5"/>
 <text class="pin" x="532" y="430.5">HV2</text>
-<rect x="506" y="446" width="52" height="24" rx="6" fill="#fff" stroke="#7b3fc4" stroke-width="1.5"/>
+<rect x="506" y="446" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#7b3fc4" stroke-width="1.5"/>
 <text class="pin" x="532" y="462.5">HV3</text>
-<rect x="414" y="480" width="46" height="24" rx="6" fill="#fff" stroke="#c96500" stroke-width="1.5"/>
+<rect x="414" y="480" width="46" height="24" rx="6" fill="#FFFFFF" stroke="#c96500" stroke-width="1.5"/>
 <text class="pin" x="437" y="496.5">LV</text>
-<rect x="462" y="480" width="46" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<rect x="462" y="480" width="46" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
 <text class="pin" x="485" y="496.5">GND</text>
-<rect x="510" y="480" width="46" height="24" rx="6" fill="#fff" stroke="#c8322b" stroke-width="1.5"/>
+<rect x="510" y="480" width="46" height="24" rx="6" fill="#FFFFFF" stroke="#c8322b" stroke-width="1.5"/>
 <text class="pin" x="533" y="496.5">HV</text>
 <circle cx="650" cy="404" r="3" fill="#7b3fc4"/>
 <circle cx="800" cy="390" r="3" fill="#c8322b"/>
 <circle cx="800" cy="418" r="3" fill="#2a3340"/>
-<rect x="662" y="392" width="52" height="24" rx="6" fill="#fff" stroke="#7b3fc4" stroke-width="1.5"/>
+<rect x="662" y="392" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#7b3fc4" stroke-width="1.5"/>
 <text class="pin" x="688" y="408.5">DATA</text>
-<rect x="742" y="378" width="46" height="24" rx="6" fill="#fff" stroke="#c8322b" stroke-width="1.5"/>
+<rect x="742" y="378" width="46" height="24" rx="6" fill="#FFFFFF" stroke="#c8322b" stroke-width="1.5"/>
 <text class="pin" x="765" y="394.5">VCC</text>
-<rect x="742" y="406" width="46" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<rect x="742" y="406" width="46" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
 <text class="pin" x="765" y="422.5">GND</text>
 <circle cx="650" cy="540" r="3" fill="#7b3fc4"/>
 <circle cx="800" cy="526" r="3" fill="#c8322b"/>
 <circle cx="800" cy="554" r="3" fill="#2a3340"/>
-<rect x="662" y="528" width="52" height="24" rx="6" fill="#fff" stroke="#7b3fc4" stroke-width="1.5"/>
+<rect x="662" y="528" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#7b3fc4" stroke-width="1.5"/>
 <text class="pin" x="688" y="544.5">DATA</text>
-<rect x="742" y="514" width="46" height="24" rx="6" fill="#fff" stroke="#c8322b" stroke-width="1.5"/>
+<rect x="742" y="514" width="46" height="24" rx="6" fill="#FFFFFF" stroke="#c8322b" stroke-width="1.5"/>
 <text class="pin" x="765" y="530.5">VCC</text>
-<rect x="742" y="542" width="46" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<rect x="742" y="542" width="46" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
 <text class="pin" x="765" y="558.5">GND</text>
 <circle cx="650" cy="676" r="3" fill="#7b3fc4"/>
 <circle cx="800" cy="662" r="3" fill="#c8322b"/>
 <circle cx="800" cy="690" r="3" fill="#2a3340"/>
-<rect x="662" y="664" width="52" height="24" rx="6" fill="#fff" stroke="#7b3fc4" stroke-width="1.5"/>
+<rect x="662" y="664" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#7b3fc4" stroke-width="1.5"/>
 <text class="pin" x="688" y="680.5">DATA</text>
-<rect x="742" y="650" width="46" height="24" rx="6" fill="#fff" stroke="#c8322b" stroke-width="1.5"/>
+<rect x="742" y="650" width="46" height="24" rx="6" fill="#FFFFFF" stroke="#c8322b" stroke-width="1.5"/>
 <text class="pin" x="765" y="666.5">VCC</text>
-<rect x="742" y="678" width="46" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<rect x="742" y="678" width="46" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
 <text class="pin" x="765" y="694.5">GND</text>
 <circle cx="100" cy="300" r="3" fill="#c8322b"/><rect x="24" y="257" width="40" height="22" rx="11" fill="#c96500" fill-opacity=".09" stroke="#c96500" stroke-opacity=".5"/>
 <text class="red" x="44" y="272.5" style="fill:#c96500">3V3</text><rect x="24" y="289" width="44" height="22" rx="11" fill="#c8322b" fill-opacity=".09" stroke="#c8322b" stroke-opacity=".5"/>
@@ -195,7 +195,7 @@
 <text class="red" x="842" y="530.5" style="fill:#c8322b">+5 V</text><rect x="820" y="651" width="44" height="22" rx="11" fill="#c8322b" fill-opacity=".09" stroke="#c8322b" stroke-opacity=".5"/>
 <text class="red" x="842" y="666.5" style="fill:#c8322b">+5 V</text><circle cx="350" cy="600" r="3" fill="#7b3fc4"/><rect x="440" y="589" width="44" height="22" rx="11" fill="#c8322b" fill-opacity=".09" stroke="#c8322b" stroke-opacity=".5"/>
 <text class="red" x="462" y="604.5" style="fill:#c8322b">+5 V</text><rect x="38" y="459" width="44" height="22" rx="11" fill="#c8322b" fill-opacity=".09" stroke="#c8322b" stroke-opacity=".5"/>
-<text class="red" x="60" y="474.5" style="fill:#c8322b">+5 V</text><rect x="618" y="18" width="258" height="54" rx="9" fill="#F3F5F7"/>
+<text class="red" x="60" y="474.5" style="fill:#c8322b">+5 V</text><g class="leyenda"><rect x="618" y="18" width="258" height="54" rx="9" fill="#F3F5F7"/>
 <path d="M634 36h22" fill="none" stroke="#c8322b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <text class="ley" x="664" y="40.5">+5 V</text>
 <path d="M714 36h22" fill="none" stroke="#c96500" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -208,9 +208,10 @@
 <text class="ley" x="744" y="59.5">SCL</text>
 <path d="M794 55h22" fill="none" stroke="#7b3fc4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <text class="ley" x="824" y="59.5">Señal</text>
+</g>
 <path d="M24 742H876" stroke="#DDE2E6"/>
 <text class="nota" x="24" y="768">I²C a 3V3, con pull-ups a 3V3: los traen los módulos; si ninguno, 4,7 kΩ por línea. Una dirección por sensor.</text>
 <text class="nota" x="24" y="793">DHT opcionales, con DATA por el BSS138. Divisor 10 kΩ / 10 kΩ 1 %: 2,5 V en GPIO35 con el riel en 5 V.</text>
-<text class="fte" x="24" y="819"><tspan font-weight="600">Fuentes:</tspan> PINOUT de Clima y clima.yaml.</text>
+<text class="fte" x="24" y="819"><tspan font-weight="600">Fuentes:</tspan> PINOUT de Clima; clima.yaml.</text>
 
 </svg>

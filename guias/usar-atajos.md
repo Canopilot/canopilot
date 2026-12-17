@@ -1,6 +1,6 @@
 **Español** · [English](usar-atajos.en.md)
 
-# ¿Cómo freno todo cuando entro a la sala?
+# ¿Cómo freno las salidas cuando entro a la sala?
 
 Con un atajo: un botón en Estado que, durante los minutos que elijas, deja apagadas las salidas que le cargaste. De
 fábrica vienen dos, y se editan: **Estoy en la sala** apaga sólo el CO₂; para frenar todo al entrar, sumale las otras

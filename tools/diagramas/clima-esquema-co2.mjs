@@ -16,7 +16,7 @@ guardar('clima-esquema-co2', 'Nodos/Clima/diagramas/esquema-co2', () => {
   const H = 536 + pieAlto(notas);
 
   const E = bloque({
-    x: 160, y: TOP, w: 150, h: 518 - TOP, tono: 'esp', titulo: 'ESP32 WROOM-32', sub: '(devkit)',
+    x: 160, y: TOP, w: 150, h: 518 - TOP, tono: 'esp', titulo: 'ESP32-WROOM-32', sub: '(devkit)',
     izq: [['3V3', RED.v3, 164], ['VIN', RED.v5, 196], ['GND', RED.gnd, 228]],
     der: [['GPIO21', RED.sda, 164], ['GPIO22', RED.scl, 196], ['GPIO32', RED.aux, 320], ['GPIO33', RED.aux, 352], ['GPIO18', RED.aux, 476]],
   });
@@ -55,7 +55,7 @@ guardar('clima-esquema-co2', 'Nodos/Clima/diagramas/esquema-co2', () => {
   s += E.frente + SCD.frente + MH.frente + BZ.frente + al.frente + frente;
   s += leyenda([[RED.v5, '+5 V'], [RED.v3, '3V3'], [RED.gnd, 'GND'], [RED.sda, 'SDA'], [RED.scl, 'SCL'], [RED.aux, t('Señal', 'Signal')]],
     { ancho: W, cols: 3, colW: 80, ultima: 66 });
-  s += pie({ ancho: W, alto: H, notas, fuentes: t('PINOUT de Clima y clima.yaml.', 'Climate sensor PINOUT and clima.yaml.') });
+  s += pie({ ancho: W, alto: H, notas, fuentes: t('PINOUT de Clima; clima.yaml.', 'Climate sensor PINOUT; clima.yaml.') });
   return lienzo({
     ancho: W, alto: H, titulo: t('Clima: CO₂ y buzzer (si van)', 'Climate sensor: CO₂ and buzzer (if fitted)'),
     alt: t('Esquema del CO₂ del Clima: SCD por I²C a 3V3 en GPIO21 y 22, MH-Z19 o S8 por UART en GPIO32 y 33 con +5 V, y buzzer en GPIO18',

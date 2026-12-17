@@ -7,6 +7,8 @@ volver a cargar un respaldo, cambiar la WiFi y reemplazar un nodo. Vale para la 
 el ESP32-S3 se aclara donde cambia.
 Cómo se arma: [Armar el master](armar-el-master.md).
 
+**Ir a:** [Contraseña](#me-olvidé-la-contraseña) · [Actualizar](#actualizar-el-master) · [Mover a otra PC](#mover-el-master-a-otra-pc) · [Desinstalar](#desinstalar-el-master) · [Bajar un respaldo](#bajar-un-respaldo) · [Restaurar un respaldo](#restaurar-un-respaldo) · [Cambié la WiFi](#cambié-el-router-o-la-clave-de-la-wifi) · [Reemplazar un nodo](#reemplazar-un-nodo-que-se-rompió) · [El instalador dice que ya hay un master](#el-instalador-dice-que-esta-pc-ya-tiene-un-master) · [Puerto 8080 tomado](#el-instalador-dice-que-el-puerto-8080-está-tomado)
+
 ## Me olvidé la contraseña
 
 La clave de la web (usuario `admin`) se guarda en claro en el master y en cada respaldo que bajaste: alcanza con
@@ -28,7 +30,7 @@ leerla, sin reiniciar nada.
 
 - **ESP32-S3:** no hay un archivo para abrir. Si tenés un respaldo bajado, abrilo con el Bloc de notas y buscá
   `web_password`: es la misma clave. Sin respaldo, hay que borrar la flash del master (`esptool erase-flash`), volver a
-  grabarlo ([Cómo flashear](../recipes/master/README.md#cómo-flashear)) y configurarlo de nuevo: la clave vuelve a ser
+  grabarlo ([Cómo grabar](../recipes/master/README.md#cómo-grabar)) y configurarlo de nuevo: la clave vuelve a ser
   `canopilot`.
 
 Entrá con esa clave y, si querés otra: **Más → Sistema → Ajustes → Acceso**, **Contraseña** y **Repetir contraseña**,
@@ -49,7 +51,7 @@ En la PC y la Pi conserva la config y los datos. Se actualiza el master; los nod
      lo general no pide permisos. El puerto queda el de antes, y al final dice que tu configuración y tu clave quedaron
      como estaban.
    - Pi: en la carpeta nueva, `sudo ./instalar.sh`. `--datos` y `--puerto` quedan como estaban si no los repetís.
-   - ESP32-S3: bajá un respaldo y volvé a grabarlo con ESPHome ([Cómo flashear](../recipes/master/README.md#cómo-flashear));
+   - ESP32-S3: bajá un respaldo y volvé a grabarlo con ESPHome ([Cómo grabar](../recipes/master/README.md#cómo-grabar));
      desde la segunda vez va por la red.
 4. **Comprobá:** abajo de todo en Ajustes está la versión nueva, y Estado muestra las lecturas. Mientras el master se
    reinicia, los nodos siguen con lo que venían haciendo ([SISTEMA §5.8](../docs/SISTEMA.md#58-cuando-falta-el-master)).
@@ -187,7 +189,8 @@ salidas hasta que vuelvan ([Avisos › Clima](avisos.md#3-clima)).
 5. **Los que no tienen esa página:**
    - La Cámara: corregí `recipes/secrets.yaml` y volvé a grabarla por USB
      ([Instalar › Sin navegador](instalar.md#sin-navegador-grabar-con-esphome)).
-   - La Potencia 8DI-8RO va por cable: pasale el cable al router nuevo.
+   - La 8DI-8RO (Potencia o Riego) que va por cable: pasale el cable al router nuevo. Su WiFi, si la cargaste, se cambia como en
+     el paso 3, con el cable desenchufado ([Placas Waveshare](../Nodos/Potencia/PINOUT.md#placas-waveshare)).
    - Los enchufes Shelly o Tasmota: como dice su manual ([Enchufes WiFi §4](enchufes-wifi.md#4-ponelo-en-tu-wifi)).
 6. **En Más → Equipos:** si el router les dio otra IP, el master encuentra a los nodos solo, por su nombre. Al que siga
    sin señal: en su tarjeta, **Corregir dirección**, con la IP de la lista de equipos conectados del router.

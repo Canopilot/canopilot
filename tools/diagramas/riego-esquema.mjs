@@ -15,15 +15,15 @@ guardar('riego-esquema', 'Nodos/Riego/diagramas/esquema', () => {
     ['GPIO32', 610, t('Flotante CORTE', 'CORTE float switch'), t('(traba el riego)', '(interlock)')],
   ];
   const notas = [
-    [t('Todo es opcional: cableá sólo lo que uses. Con un módulo de 4 relés entran la bomba y las zonas 1 a 3.',
-      'Everything is optional: wire only what you use. A 4-relay module fits the pump and zones 1 to 3.')],
+    [t('Todo es opcional: cableá sólo lo que uses. Con un módulo de 4 relés entran la bomba y las zonas 1-3.',
+      'Everything is optional: wire only what you use. A 4-relay module fits the pump and zones 1-3.')],
     [t('Flotantes: con agua cierran a GND. Pull-up interno + 10 kΩ a 3V3, 1 kΩ en serie al cable y 100 nF a GND.',
       'Float switches: they close to GND in water. Internal pull-up + 10 kΩ to 3V3, 1 kΩ in series with the cable and 100 nF to GND.')],
   ];
   const H = 702 + pieAlto(notas);
 
   const E = bloque({
-    x: 160, y: TOP, w: 150, h: 652 - TOP, tono: 'esp', titulo: 'ESP32 WROOM-32', sub: '(devkit)',
+    x: 160, y: TOP, w: 150, h: 652 - TOP, tono: 'esp', titulo: 'ESP32-WROOM-32', sub: '(devkit)',
     izq: [['3V3', RED.v3, fila(0)], ['VIN', RED.v5, fila(1)], ['GND', RED.gnd, fila(2)]],
     der: [...gp.map((g, i) => [g, RED.sig, fila(i)]), ...flot.map(([g, y]) => [g, RED.sig, y])],
   });
@@ -59,14 +59,14 @@ guardar('riego-esquema', 'Nodos/Riego/diagramas/esquema', () => {
 
   s += E.frente + M.frente + al.frente + am.frente + frente;
   s += leyenda([[RED.v5, '+5 V'], [RED.v3, '3V3'], [RED.gnd, 'GND'], [RED.sig, t('Señal', 'Signal')], [RED.carga, t('Carga', 'Load')]],
-    { ancho: W, cols: 5, colW: 86, ultima: 66 });
+    { ancho: W, cols: 3, colW: 86, ultima: 66 });
   s += pie({
     ancho: W, alto: H, notas,
-    fuentes: t('PINOUT de Riego y riego.yaml. Los 220 V de las cargas no se dibujan.', "Riego PINOUT and riego.yaml. The loads' 220 V is not drawn."),
+    fuentes: t('PINOUT de Riego; riego.yaml. Los 220 V de las cargas no se dibujan.', "Irrigation node PINOUT; riego.yaml. The loads' 220 V is not drawn."),
   });
   return lienzo({
-    ancho: W, alto: H, titulo: t('Riego: relés y flotantes', 'Riego: relays and float switches'),
+    ancho: W, alto: H, titulo: t('Riego: relés y flotantes', 'Irrigation node: relays and float switches'),
     alt: t('Esquema del Riego: ESP32 con la bomba y seis zonas en un módulo de 8 relés, y los flotantes BAJO en GPIO27 y CORTE en GPIO32',
-      'Riego schematic: ESP32 with the pump and six zones on an 8-relay module, and the BAJO float switch on GPIO27 and CORTE on GPIO32'),
+      'Irrigation node schematic: ESP32 with the pump and six zones on an 8-relay module, and the BAJO float switch on GPIO27 and CORTE on GPIO32'),
   }, s);
 });

@@ -4,7 +4,9 @@
 
 What to do with a master that is already running: read the password if you forgot it, update it, move it to another PC,
 remove it, load a backup again, change the WiFi and replace a node. It applies to the Windows PC and to the Raspberry Pi;
-the ESP32-S3 is noted where it differs. How it is built: [Building the master](armar-el-master.en.md).
+the ESP32-S3 is noted where it differs. How it is built: [Assembling the master](armar-el-master.en.md).
+
+**Go to:** [Password](#i-forgot-the-password) · [Update](#update-the-master) · [Move to another PC](#move-the-master-to-another-pc) · [Uninstall](#uninstall-the-master) · [Download a backup](#download-a-backup) · [Restore a backup](#restore-a-backup) · [I changed the WiFi](#i-changed-the-router-or-the-wifi-password) · [Replace a node](#replace-a-node-that-broke) · [The installer says there is already a master](#the-installer-says-this-pc-already-has-a-master) · [Port 8080 taken](#the-installer-says-port-8080-is-taken)
 
 ## I forgot the password
 
@@ -59,13 +61,13 @@ access); if it does, in **More → Devices** (on a computer, the menu is on the 
 to** and the version, on the card itself: it is not in its **More**. Tap it: the node downloads that version, signed by the project, restarts
 and comes back in a minute or two. It never updates on its own. Before flashing it closes the CO₂, the pump and the
 zones, and the Power node turns the lamps off until the master asks for them again
-([What Canopilot doesn't do](que-no-hace.en.md)): better update it with the lights off.
+([What Canopilot does not do](que-no-hace.en.md)): better update it with the lights off.
 
 - **A factory node without the button,** if it has internet access, has firmware from before the button: flash it
   once from the site, like the
   first time ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)),
   without ticking «Erase device»: that keeps its settings.
-- **A node with your own recipe** (you flashed it with ESPHome) has no button: update it over Wi-Fi with ESPHome, with
+- **A node with your own recipe** (you flashed it with ESPHome) has no button: update it over WiFi with ESPHome, with
   the node's IP in place of the COM port ([No browser](instalar.en.md#no-browser-flashing-with-esphome)). To move a
   factory node to your recipe, the first time goes over USB: the factory firmware only accepts programs signed by the
   project. Without the button, `(there is a newer one)` next to the firmware means another node of the same type has a
@@ -85,7 +87,7 @@ nodes keep doing what they were doing ([What happens if the power or WiFi goes o
 3. **Take out the old master:** [Uninstall the master](#uninstall-the-master), without deleting its folder yet.
 4. **Hand the IP to the new one:** on the router, change the MAC of the old PC's reservation to the new PC's
    (`ipconfig /all`, as in Installing Canopilot §2). If you set the IP in Windows, set the same one on the new PC. With
-   another IP, the nodes look for the time at `pool.ntp.org` ([What Canopilot doesn't do](que-no-hace.en.md)).
+   another IP, the nodes look for the time at `pool.ntp.org` ([What Canopilot does not do](que-no-hace.en.md)).
 5. **Restore the backup** on the new master: [Restore a backup](#restore-a-backup).
 6. **The charts** (optional, untested): copy the files from the old master's `datos` folder
    (`%USERPROFILE%\canopilot-master\datos` on Windows, `/var/lib/canopilot/datos` on the Pi) into the new one's `datos`,
@@ -144,7 +146,7 @@ When it finishes, the **Review after restoring** card appears at the top of Sett
 you tap **Done**:
 
 - **Devices:** «Every device answered», or «No contact yet: …» with **Go to Devices**. At first it is normal. If it
-  persists, the device is off, on another Wi-Fi or changed IP: on its card, **Fix address**.
+  persists, the device is off, on another WiFi or changed IP: on its card, **Fix address**.
 - **Inventory:** «Inventory matches». With «Inventory differs, …», the device lacks a signal the backup had or has a new
   output: **Check terminals**.
 - **Outputs:** «Every output reported», or «Outputs not reported: …» with **Go to Status**.
@@ -170,7 +172,7 @@ readings, the climates turn their outputs off until the readings come back ([Ale
    - PC or Pi: connect it to the new network and reserve its IP on the router, as in
      [Installing Canopilot §2](instalar.en.md#2-install-the-master-on-the-pc); ideally the same one as before. With
      another IP the web address changes, and the nodes look for the time at `pool.ntp.org`
-     ([What Canopilot doesn't do](que-no-hace.en.md)).
+     ([What Canopilot does not do](que-no-hace.en.md)).
    - ESP32-S3: if the old network still works, load the new one from **More → System → Settings → Master WiFi**,
      **Network** and **Password**. If not, after 90 s without a network it brings up «cp-master rescate»: join it from
      your phone with the `fallback_password` from `recipes/secrets.yaml` and, on the page that opens, choose the new
@@ -189,7 +191,8 @@ readings, the climates turn their outputs off until the readings come back ([Ale
 5. **The ones without that page:**
    - The Camera: fix `recipes/secrets.yaml` and flash it again over USB
      ([Installing › No browser](instalar.en.md#no-browser-flashing-with-esphome)).
-   - The Power node 8DI-8RO goes over a cable: move its cable to the new router.
+   - The 8DI-8RO (Power or Irrigation node) that goes over a cable: move its cable to the new router. Its WiFi, if you loaded it,
+     changes as in step 3, with the cable unplugged ([Waveshare boards](../Nodos/Potencia/PINOUT.en.md#waveshare-boards)).
    - Shelly or Tasmota plugs: as their manual says ([WiFi plugs §4](enchufes-wifi.en.md#4-put-it-on-your-wifi)).
 6. **In More → Devices:** if the router gave them another IP, the master finds the nodes by itself, by their name. For
    any still without signal: on its card, **Fix address**, with the IP from the router's list of connected devices.
@@ -211,7 +214,7 @@ back.
    [Installing Canopilot §2](instalar.en.md#2-install-the-master-on-the-pc); if it was reserved for the old one, change
    the MAC. The MAC is in the router's list of connected devices. Unplug the node and plug it back in so it takes the
    IP. Without the same IP, the master does not offer the transfer.
-5. **If it does not show up as New:** a Power, Aire or Irrigation node flashed with your recipe has the same name as
+5. **If it does not show up as New:** a Power, Air or Irrigation node flashed with your recipe has the same name as
    the old one, and a removed name does not come back in on its own. In **Removed**, **Add again**.
 6. **Add it with the old one's settings:** its **New** card says «A removed device used this address…»: leave
    **Transfer …** with the old one's name selected. On a node with outputs, if it says «This device was here before.
@@ -277,6 +280,6 @@ so the installer stops. Two ways out:
 
 ## Next
 
-- [Building the master](armar-el-master.en.md): the three master options, stage by stage.
+- [Assembling the master](armar-el-master.en.md): the three master options, stage by stage.
 - [master README](../recipes/master/README.en.md): every installer option.
 - [All guides](README.en.md).

@@ -55,27 +55,27 @@ es una **soldadura fría**: anda a veces sí y a veces no.
 
 ## Práctica: un puente en la perfboard
 
-**Necesitás:** un pedazo de perfboard (placa perforada, con un pad de cobre en cada agujero), un hilo de cable UTP, el soldador, estaño y el multímetro en continuidad.
+**Necesitás:** un pedazo de perfboard (placa perforada, con un pad de cobre en cada agujero), un hilo de cable UTP, el soldador, estaño y el tester en continuidad.
 
 **Hacés:**
 
 1. Cortá el hilo para unir dos agujeros separados por tres. Pasalo por los agujeros y soldá los dos extremos, sin
    pelarlo (la cubierta se retrae).
-2. Con el multímetro, medí entre los dos extremos del puente.
+2. Con el tester, medí entre los dos extremos del puente.
 3. Medí entre cada pad soldado y el pad de al lado, que no tiene nada.
 4. Tirá suave del hilo.
 
 **Tenés que ver:**
 
 - **Paso 2:** pita.
-- **Paso 3:** **no** pita. Si pita, hay estaño de más uniendo los dos pads: sacalo con malla desoldante ([Herramientas](../guias/herramientas.md)) y volvé a medir.
+- **Paso 3:** **no** pita. Si pita, hay estaño de más uniendo los dos pads: sacalo con malla desoldante ([Herramientas mínimas](../guias/herramientas.md)) y volvé a medir.
 - **Paso 4:** el hilo no se mueve y la soldadura no se agrieta.
 
 ## Errores típicos
 
 - **Calentar sólo el estaño y dejarlo caer en la unión.** Queda una bolita que no mojó el pad: soldadura fría.
 - **Mover la pieza mientras se enfría.** La soldadura queda granulada y falla con la vibración.
-- **Estaño de más,** que une pads vecinos. Se ve con el multímetro, no siempre a ojo.
+- **Estaño de más,** que une pads vecinos. Se ve con el tester, no siempre a ojo.
 - **Dejar la punta demasiado tiempo.** El pad se despega de la perfboard.
 - **Soldar el capacitor de 1000 µF al revés.** Tiene polaridad ([PINOUT de Clima](../Nodos/Clima/PINOUT.md#alimentación)).
 - **Soldar con la placa alimentada.** Siempre sin los 5 V y sin el USB.
@@ -87,7 +87,7 @@ es una **soldadura fría**: anda a veces sí y a veces no.
 
 - [PINOUT de Clima](../Nodos/Clima/PINOUT.md), [de Potencia](../Nodos/Potencia/PINOUT.md) y
   [de Riego](../Nodos/Riego/PINOUT.md): qué se suelda en cada nodo.
-- [Herramientas](../guias/herramientas.md): el soldador, el estaño y lo demás.
+- [Herramientas mínimas](../guias/herramientas.md): el soldador, el estaño y lo demás.
 - [06 · GPIO, pull-up y pull-down](06-gpio-pull-ups.md).
 - [Montaje en una sala húmeda](../guias/montaje-sala-humeda.md): barniz y cajas.
 - [Todas las lecciones](README.md).

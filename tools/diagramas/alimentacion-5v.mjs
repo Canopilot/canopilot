@@ -27,6 +27,7 @@ function capacitor(cx, cy) {
     `<ellipse cx="${cx}" cy="${y + 2}" rx="${w / 2 - 1}" ry="2" fill="${C.gris}"/>`;
 }
 // Nodo: caja con bornera 5V/VIN y GND a la izquierda y el capacitor de 1000 µF. { svg, frente, mas, menos }
+// «5V/VIN» va pegado: es la serigrafía del pin (según la placa dice 5V o VIN).
 const NW = 144;
 function nodo(x, y, nombre, paso = 28) {
   const y1 = y + 40, h = 40 + paso + 28;
@@ -53,7 +54,7 @@ guardar('alimentacion-5v', 'guias/img/alimentacion-5v', () => {
   let s = '';
 
   // =============================== hasta 10 m: 5 V con Wagos ===============================
-  s += panel({ x: 16, y: 58, w: 868, h: 390, clave: t('HASTA 10 m:', 'UP TO 10 m:'), titulo: t('5 V a cada nodo', '5 V to each node'),
+  s += panel({ x: 16, y: 58, w: 868, h: 390, clave: t('Hasta 10 m:', 'Up to 10 m:'), titulo: t('5 V a cada nodo', '5 V to each node'),
     sub: t('Fuente central de 5 V y 5 A, en la caja de la Potencia', 'Central 5 V, 5 A supply, in the Power node box') });
   {
     s += `<rect x="30" y="118" width="456" height="296" rx="12" fill="none" stroke="${C.line}" stroke-width="1.4" stroke-dasharray="7 5"/>`;
@@ -89,7 +90,7 @@ guardar('alimentacion-5v', 'guias/img/alimentacion-5v', () => {
   }
 
   // =============================== más de 10 m: 12 V y buck ===============================
-  s += panel({ x: 16, y: 460, w: 868, h: 306, clave: t('MÁS DE 10 m:', 'OVER 10 m:'),
+  s += panel({ x: 16, y: 460, w: 868, h: 306, clave: t('Más de 10 m:', 'Over 10 m:'),
     titulo: t('12 V y un buck en cada nodo, también en los cercanos', '12 V and a buck on every node, the near ones too'),
     sub: t('Fuente central de 12 V y 3 A; con 0,5 mm² por polo llega a unos 50 m', 'Central 12 V, 3 A supply; with 0.5 mm² per pole it reaches about 50 m') });
   {
@@ -131,7 +132,7 @@ guardar('alimentacion-5v', 'guias/img/alimentacion-5v', () => {
   }
 
   s += pie({ ancho: W, alto: H, fuentes: t('HARDWARE §3; Qué comprar › Fuentes; Armar el tablero › Etapa 3.',
-    'HARDWARE §3; What to buy › Power supplies; Build the panel, stage 3.') });
+    'HARDWARE §3; What to buy › Power supplies; Assembling the control panel › Stage 3.') });
   return lienzo({
     ancho: W, alto: H, titulo: t('Alimentación de los nodos: 5 V hasta 10 m, 12 V y buck más lejos', 'Powering the nodes: 5 V up to 10 m, 12 V and a buck beyond'),
     alt: t('Fuente central de 5 V y 5 A en la caja de la Potencia, Wago +5 V y Wago GND, y un cable a cada nodo con 1000 µF; a más de 10 m, fuente de 12 V y un buck LM2596 por nodo',

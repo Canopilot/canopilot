@@ -8,14 +8,24 @@
 //   igual al .es o con tildes. Texto con & o <: &amp; y &lt;. Dentro de un texto: negrita('…'), resalta('…', color).
 // · Mayúsculas, en es y en en: todo texto independiente (título, rótulo, nota, leyenda, eje, tramo, borne con nombre) arranca con mayúscula.
 //   Quedan como están: unidades y valores («10 kΩ»), variables («h»), pines («GPIO21»), subtítulos entre paréntesis y la 2.ª línea de una frase.
+// · Encabezado de un panel: la clave como oración y con dos puntos, y lo que sigue en minúscula («Tensión: las puntas
+//   en paralelo»); con numeral («1.», «2.») sólo si son pasos. Pines y bornes, como su
+//   serigrafía («5V», «VIN», «3V3»); el resto de las unidades, con espacio («5 V», «7-36 V») y × en las medidas («2×14»).
+//   En inglés, comillas rectas "…" y apóstrofo ' (nada de “…” ni ’).
+// · Leyenda (leyenda(), arriba a la derecha): primero el + de la alimentación (+5 V o +12/24 V), después 3V3, GND,
+//   las señales, la carga y el resto. Que no pise el título en ninguno de los dos idiomas.
+// · Fuentes del pie: «Documento › Sección; Documento §N; archivo.yaml.», con el título del documento (en inglés, el
+//   del .en.md) y sin comillas. Lo que aclara la figura va después, como frase aparte («No a escala.»).
 // · Colores: sólo C (tokens de web/sistema.css y web/src/estilo.html) y RED (un color por red: +5 V, 3V3, GND, y los
 //   220 V: fase, neutro, tierra). Una red nueva se agrega a RED, acá, no en la figura. Nada de hex sueltos.
+//   Rojo = positivo, sea 5 V o 12/24 V (RED.v5; la leyenda rotula cuál es), y pizarra = GND.
+// · Fuera de esta familia: sitio/figuras (ilustraciones isométricas del sitio) y docs/img (banner y captura).
 // · Px del viewBox, ancho 720-900 (07-modulo-reles llega a 1000). MARGEN (24) para título, leyenda y pie; el pie va
 //   con pie() y el alto del lienzo es lo dibujado + pieAlto(notas).
 // · Cada primitiva devuelve un string SVG; se concatenan. Las que reciben cables devuelven { svg, ...anclas }
 //   (pin('GPIO16'), borne…, con x e y absolutos); bloque y bornera traen además fondo y frente: fondo antes de los
 //   cables, frente después. Capas: paneles y bloques → cables → pines y bornes → rótulos y textos.
-// · Un estilo por figura:
+// · Un estilo por figura, de los dos que hay (la figura lo nombra en su primera línea):
 //   B, esquema (redes y pines; ejemplo 07-modulo-reles.mjs): bloque, cable, punto, pin, rotulo, tierra, terminal,
 //     bobina, inversor, leyenda.
 //   C, ilustración plana (objetos reales; ejemplo 04-multimetro.mjs): panel, caja, fuente, bornera, multimetro,
@@ -26,10 +36,11 @@
 //   es una figura: todos.mjs sólo corre los .mjs que llaman a guardar()):
 //     piezas-esquema.mjs  estilo B: resistencia, resistenciaH/V, capacitor, npn, interruptor, reed, motor, alimentación.
 //     graficos.mjs        valor contra tiempo: ejes, tiempo, umbral, guia, hito, marca, serie, franja, cota, corte.
-//     pictogramas.mjs     íconos de trazo, tarjeta de equipo y enlace (mapa-del-sistema, sin-master, tailscale).
+//     pictogramas.mjs     íconos de trazo, tarjeta de equipo y enlace (mapa-del-sistema, sin-master, tailscale, 09-red-de-casa).
 //   Una pieza que sólo usa una figura se queda en esa figura.
 // · Verificar: node tools/diagramas/render.mjs <svg…> deja los PNG en %TEMP%\canopilot-diagramas y lista los
-//   textos que se pisan o se salen; mirá los dos idiomas. Todas las figuras: node tools/diagramas/todos.mjs.
+//   textos que se pisan, se salen o tocan la caja de la leyenda; mirá los dos idiomas. Todas las figuras:
+//   node tools/diagramas/todos.mjs.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,6 +59,7 @@ export const C = {
   rojo: '#c8322b',    // --evento-0
   naranja: '#c96500', // --serie-3
   azul: '#1f5fbf',    // --serie-0
+  celeste: '#1a8bc9', // el neutro de 220 V (IEC 60445: azul claro); no está en la web: se distingue del azul y da 3,7:1
   verde: '#11865a',   // --serie-2
   violeta: '#7b3fc4', // --serie-1
   gris: '#7a848d',    // --evento-luz
@@ -61,7 +73,7 @@ export const C = {
 export const RED = {
   v5: C.rojo, v3: C.naranja, gnd: C.pizarra, sig: C.azul, sda: C.azul, scl: C.verde, aux: C.violeta,
   carga: C.line,      // cables de la carga (lo que conmuta un relé)
-  fase: C.warn, neutro: C.azul, tierra: C.verde,
+  fase: C.warn, neutro: C.celeste, tierra: C.verde,
 };
 
 // Relleno y trazo de los bloques del estilo B.
@@ -115,7 +127,7 @@ const CLASES = `
 .ley{font-size:12.5px;fill:${C.muted}}
 .car{font-size:13px;fill:${C.muted}}
 .nota{font-size:12.5px;fill:${C.muted}}
-.fte{font-size:12px;fill:${C.line}}
+.fte{font-size:12px;fill:${C.muted}}
 .k{font-weight:600;fill:${C.ink}}
 `;
 // sombra-cable lleva la región explícita (todo el lienzo, en px del viewBox) y no un porcentaje del bbox: un cable recto
@@ -134,7 +146,7 @@ export function lienzo({ ancho, alto, titulo, alt }, cuerpo) {
 <style>${CLASES}</style>
 <defs>${defs(ancho, alto)}</defs>
 <!-- fondo propio: se lee igual en el modo oscuro de GitHub -->
-<rect x=".5" y=".5" width="${ancho - 1}" height="${alto - 1}" rx="14" fill="#fff" stroke="${C.claro}"/>
+<rect x=".5" y=".5" width="${ancho - 1}" height="${alto - 1}" rx="14" fill="${C.surf}" stroke="${C.claro}"/>
 <text class="tit" x="${MARGEN}" y="40">${titulo}</text>
 ${cuerpo}
 </svg>
@@ -167,18 +179,21 @@ export function texto(x, y, s, { clase, tam = 13, peso, color = C.ink, ancla } =
   return `<text x="${x}" y="${y}"${ancla ? ` text-anchor="${ancla}"` : ''} font-size="${tam}"${peso ? ` font-weight="${peso}"` : ''} fill="${color}">${s}</text>`;
 }
 
-// Leyenda de redes arriba a la derecha: items = [[color, 'texto'], …], de a `cols` por fila.
+// Leyenda de redes arriba a la derecha: items = [[color, 'texto'], …], de a `cols` por fila. Un tercer valor true
+// dibuja la muestra con raya (un enlace que no es cable, p. ej. los avisos de mapa-del-sistema).
 export function leyenda(items, { ancho, x, y = 18, cols = 2, colW = 94, ultima = 70 }) {
   const filas = Math.ceil(items.length / cols);
   const w = 32 + (cols - 1) * colW + ultima, h = 35 + (filas - 1) * 19;
   x ??= ancho - MARGEN - w;
-  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${C.bg}"/>\n`;
-  items.forEach(([col, txt], i) => {
+  let s = `<g class="leyenda"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${C.bg}"/>\n`;
+  items.forEach(([col, txt, raya], i) => {
     const dx = (i % cols) * colW, dy = Math.floor(i / cols) * 19;
-    s += cable(`M${x + 16 + dx} ${y + 18 + dy}h22`, col, 3) + '\n';
+    s += (raya
+      ? `<path d="M${x + 16 + dx} ${y + 18 + dy}h22" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 5"/>`
+      : cable(`M${x + 16 + dx} ${y + 18 + dy}h22`, col, 3)) + '\n';
     s += `<text class="ley" x="${x + 46 + dx}" y="${y + 22.5 + dy}">${txt}</text>\n`;
   });
-  return s;
+  return s + '</g>\n';
 }
 
 // Recuadro con barra de color a la izquierda. tipo 'info' (verde) o 'peligro' (rojo, con triángulo y 1.ª línea en negrita).
@@ -189,7 +204,7 @@ export function nota({ x, y, w, h, lineas, tipo = 'info' }) {
   s += `<rect x="${x}" y="${y}" width="5" height="${h}" rx="2.5" fill="${p ? C.danger : C.acc}"/>`;
   if (p) {
     s += `<path d="M${x + 26} ${y + 11} L${x + 37} ${y + 31} L${x + 15} ${y + 31} Z" fill="${C.danger}" stroke="${C.danger}" stroke-width="3" stroke-linejoin="round"/>`;
-    s += `<rect x="${x + 25}" y="${y + 17}" width="2.4" height="7" rx="1.2" fill="#fff"/><circle cx="${x + 26.2}" cy="${y + 27.2}" r="1.4" fill="#fff"/>`;
+    s += `<rect x="${x + 25}" y="${y + 17}" width="2.4" height="7" rx="1.2" fill="${C.surf}"/><circle cx="${x + 26.2}" cy="${y + 27.2}" r="1.4" fill="${C.surf}"/>`;
   }
   lineas.forEach((l, i) => {
     s += `<text x="${x + (p ? 48 : 18)}" y="${y + 23 + 19 * i}" font-size="13"${p && !i ? ' font-weight="700"' : ''} fill="${p ? C.danger : C.ink}">${l}</text>`;
@@ -205,12 +220,12 @@ export const cable = (d, col, sw = 2.2) =>
   `<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
 export const punto = (x, y, col, r = 3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>`;
 export const terminal = (x, y, col = RED.carga) =>
-  `<circle cx="${x}" cy="${y}" r="4" fill="#fff" stroke="${col}" stroke-width="1.6"/>`;
+  `<circle cx="${x}" cy="${y}" r="4" fill="${C.surf}" stroke="${col}" stroke-width="1.6"/>`;
 export const tierra = (x, y, col = RED.gnd) => cable(`M${x - 10} ${y}h20M${x - 6} ${y + 5.5}h12M${x - 2} ${y + 11}h4`, col);
 
 // Etiqueta de pin: rectángulo blanco con el borde del color de su red.
 export function pin(cx, cy, txt, col, w = anchoPin(txt)) {
-  return `<rect x="${cx - w / 2}" y="${cy - PIN.alto / 2}" width="${w}" height="${PIN.alto}" rx="6" fill="#fff" stroke="${col}" stroke-width="1.5"/>\n` +
+  return `<rect x="${cx - w / 2}" y="${cy - PIN.alto / 2}" width="${w}" height="${PIN.alto}" rx="6" fill="${C.surf}" stroke="${col}" stroke-width="1.5"/>\n` +
     `<text class="pin" x="${cx}" y="${cy + 4.5}">${txt}</text>`;
 }
 
@@ -262,7 +277,7 @@ export function inversor({ desde, yCOM, yNA, yNC, px, py, kx }) {
   let s = cable(`M${desde} ${yCOM}H${px}V${py}M${desde} ${yNA}H${kx}M${desde} ${yNC}H${kx}`, RED.carga, 1.8) + '\n';
   s += cable(`M${px} ${py}L${kx} ${yNC}`, C.muted, 2.6) + '\n';
   s += punto(px, py, C.muted, 3.8) + '\n';
-  for (const y of [yNA, yNC]) s += `<circle cx="${kx}" cy="${y}" r="3.6" fill="#fff" stroke="${C.muted}" stroke-width="1.8"/>\n`;
+  for (const y of [yNA, yNC]) s += `<circle cx="${kx}" cy="${y}" r="3.6" fill="${C.surf}" stroke="${C.muted}" stroke-width="1.8"/>\n`;
   return { svg: s, hoja: (y) => px + (y - py) * (kx - px) / (yNC - py) };
 }
 
@@ -290,7 +305,7 @@ export function cablePlano(d, color = 'rojo', w = 5) {
   const L = lead(color);
   return `<path d="${d}" fill="none" stroke="${L.d}" stroke-width="${w + 1.6}" stroke-linecap="round"/>` +
     `<path d="${d}" fill="none" stroke="${L.c}" stroke-width="${w}" stroke-linecap="round"/>` +
-    `<path d="${d}" fill="none" stroke="#fff" stroke-opacity="${L.hl}" stroke-width="1.3" stroke-linecap="round"/>`;
+    `<path d="${d}" fill="none" stroke="${C.surf}" stroke-opacity="${L.hl}" stroke-width="1.3" stroke-linecap="round"/>`;
 }
 
 // Punta de prueba vertical. dir=+1: la punta mira arriba y el mango baja; dir=-1: al revés. { svg, x, y: donde sale el cable }.
@@ -302,7 +317,7 @@ export function punta(x, tipY, dir, color) {
   let s = '';
   s += `<path d="M${x - 0.7} ${y(0)} L${x + 0.7} ${y(0)} L${x + 1.9} ${y(17)} L${x - 1.9} ${y(17)} Z" fill="${C.surf2}" stroke="${C.gris}" stroke-width="0.9" stroke-linejoin="round"/>`;
   s += `<rect x="${x - 6}" y="${top(21, 80)}" width="12" height="${h(21, 80)}" rx="6" fill="${L.c}"/>`;
-  s += `<rect x="${x - 3.6}" y="${top(26, 54)}" width="2.2" height="${h(26, 54)}" rx="1.1" fill="#fff" fill-opacity="${L.hl + 0.06}"/>`;
+  s += `<rect x="${x - 3.6}" y="${top(26, 54)}" width="2.2" height="${h(26, 54)}" rx="1.1" fill="${C.surf}" fill-opacity="${L.hl + 0.06}"/>`;
   for (const g of [60, 65, 70, 75]) s += `<line x1="${x - 4.5}" y1="${y(g)}" x2="${x + 4.5}" y2="${y(g)}" stroke="${L.d}" stroke-width="1.6" stroke-linecap="round"/>`;
   s += `<rect x="${x - 9}" y="${top(17, 22)}" width="18" height="${h(17, 22)}" rx="2.5" fill="${L.d}"/>`;
   s += `<path d="M${x - 4.8} ${y(80)} L${x + 4.8} ${y(80)} L${x + 3} ${y(92)} L${x - 3} ${y(92)} Z" fill="${L.d}"/>`;
@@ -314,7 +329,7 @@ export function ficha(x, y, color, largo) {
   const L = lead(color);
   return `<path d="M${x - 6} ${y} L${x + 6} ${y} L${x + 4.5} ${y + largo} Q${x} ${y + largo + 3} ${x - 4.5} ${y + largo} Z" fill="${L.d}"/>` +
     `<circle cx="${x}" cy="${y}" r="10.5" fill="${L.c}" stroke="${L.d}" stroke-width="1.2"/>` +
-    `<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="#fff" stroke-opacity="${L.hl + 0.1}" stroke-width="1.5"/>`;
+    `<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="${C.surf}" stroke-opacity="${L.hl + 0.1}" stroke-width="1.5"/>`;
 }
 
 export function tornillo(x, y, ang = 45) {
@@ -333,7 +348,7 @@ export function ranuras(x, y, filas, cols, w = 13, gx = 5, gy = 7) {
 export function led(x, y, col = C.verde) {
   return `<circle cx="${x}" cy="${y}" r="6" fill="${col}" fill-opacity="0.18"/>` +
     `<circle cx="${x}" cy="${y}" r="3.2" fill="${col}"/>` +
-    `<circle cx="${x - 1}" cy="${y - 1}" r="1" fill="#fff" fill-opacity="0.7"/>`;
+    `<circle cx="${x - 1}" cy="${y - 1}" r="1" fill="${C.surf}" fill-opacity="0.7"/>`;
 }
 
 // Preset de ajuste de 14 × 14 con la esquina en (ax, ay): cuerpo azul y ranura girada.
@@ -448,26 +463,26 @@ const POS = [['OFF', -80], ['V~', -40], ['V⎓', 0], ['Ω', 40], ['A⎓', 80]];
 const BORNES = [['A', 'A / mA', 30, C.naranja], ['COM', 'COM', 70, C.muted], ['V', 'V Ω', 110, C.rojo]];
 export function multimetro(x, y, { lcd = '', modo, sel }) {
   let s = sombra(`<rect x="${x}" y="${y}" width="${MW}" height="${MH}" rx="20" fill="${C.acc}"/>`);
-  s += `<rect x="${x + 1}" y="${y + 1}" width="${MW - 2}" height="${MH - 2}" rx="19" fill="none" stroke="#fff" stroke-opacity="0.22"/>`;
+  s += `<rect x="${x + 1}" y="${y + 1}" width="${MW - 2}" height="${MH - 2}" rx="19" fill="none" stroke="${C.surf}" stroke-opacity="0.22"/>`;
   s += `<rect x="${x + 8}" y="${y + 8}" width="${MW - 16}" height="${MH - 16}" rx="13" fill="${C.pizarra}"/>`;
   s += `<rect x="${x + 16}" y="${y + 16}" width="108" height="46" rx="7" fill="${C.ink}"/>`;
   s += `<rect x="${x + 21}" y="${y + 21}" width="98" height="36" rx="4" fill="${C.accSoft}"/>`;
-  s += `<path d="M${x + 21} ${y + 25} Q${x + 21} ${y + 21} ${x + 25} ${y + 21} L${x + 62} ${y + 21} L${x + 44} ${y + 57} L${x + 25} ${y + 57} Q${x + 21} ${y + 57} ${x + 21} ${y + 53} Z" fill="#fff" fill-opacity="0.35"/>`;
+  s += `<path d="M${x + 21} ${y + 25} Q${x + 21} ${y + 21} ${x + 25} ${y + 21} L${x + 62} ${y + 21} L${x + 44} ${y + 57} L${x + 25} ${y + 57} Q${x + 21} ${y + 57} ${x + 21} ${y + 53} Z" fill="${C.surf}" fill-opacity="0.35"/>`;
   if (lcd) s += `<text x="${x + 70}" y="${y + 46}" text-anchor="middle" font-size="19" font-weight="600" fill="${C.ink}">${lcd}</text>`;
   s += `<rect x="${x + 16}" y="${y + 69}" width="20" height="11" rx="5.5" fill="${C.muted}"/>`;
   s += `<rect x="${x + 104}" y="${y + 69}" width="20" height="11" rx="5.5" fill="${C.muted}"/>`;
   s += `<rect x="${x + 41}" y="${y + 66}" width="58" height="17" rx="8.5" fill="${C.acc}"/>`;
-  s += `<text x="${x + 70}" y="${y + 78.5}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#fff">${modo}</text>`;
+  s += `<text x="${x + 70}" y="${y + 78.5}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${C.surf}">${modo}</text>`;
   const cx = x + 70, cy = y + 142;
   s += `<circle cx="${cx}" cy="${cy}" r="35" fill="${C.ink}" fill-opacity="0.45"/>`;
   POS.forEach(([txt, a], i) => {
     const rad = (a * Math.PI) / 180, on = i === sel;
-    s += `<circle cx="${r1(cx + 30 * Math.sin(rad))}" cy="${r1(cy - 30 * Math.cos(rad))}" r="${on ? 2.4 : 1.6}" fill="${on ? '#fff' : C.gris}"/>`;
-    s += `<text x="${r1(cx + 47 * Math.sin(rad))}" y="${r1(cy - 47 * Math.cos(rad) + 3.2)}" text-anchor="middle" font-size="${on ? 9.5 : 8.5}" font-weight="${on ? 700 : 500}" fill="${on ? '#fff' : C.borde}">${txt}</text>`;
+    s += `<circle cx="${r1(cx + 30 * Math.sin(rad))}" cy="${r1(cy - 30 * Math.cos(rad))}" r="${on ? 2.4 : 1.6}" fill="${on ? C.surf : C.gris}"/>`;
+    s += `<text x="${r1(cx + 47 * Math.sin(rad))}" y="${r1(cy - 47 * Math.cos(rad) + 3.2)}" text-anchor="middle" font-size="${on ? 9.5 : 8.5}" font-weight="${on ? 700 : 500}" fill="${on ? C.surf : C.borde}">${txt}</text>`;
   });
   s += `<circle cx="${cx}" cy="${cy}" r="24" fill="${C.ink}" stroke="${C.muted}" stroke-width="2"/>`;
   s += `<g transform="rotate(${POS[sel][1]} ${cx} ${cy})"><rect x="${cx - 7}" y="${cy - 22}" width="14" height="44" rx="7" fill="${C.pizarra}" stroke="${C.muted}" stroke-width="1"/>` +
-    `<line x1="${cx}" y1="${cy - 9}" x2="${cx}" y2="${cy - 18}" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>`;
+    `<line x1="${cx}" y1="${cy - 9}" x2="${cx}" y2="${cy - 18}" stroke="${C.surf}" stroke-width="3" stroke-linecap="round"/></g>`;
   const borne = {};
   for (const [k, txt, dx, col] of BORNES) {
     s += `<text x="${x + dx}" y="${y + 190}" text-anchor="middle" font-size="9" font-weight="600" fill="${C.claro}">${txt}</text>`;
@@ -519,7 +534,7 @@ export function devkit(x, y, { rot = 0, marcar = {} } = {}) {
   ];
   const marcados = new Map(Object.entries(marcar).map(([k, col]) => [buscarPin(pines, k, ALIAS_GPIO, 'devkit'), col]));
   let s = `<rect x="0" y="0" width="${W}" height="${H - 4}" rx="9" fill="${C.pizarra}"/>`;
-  s += `<rect x="1" y="1" width="${W - 2}" height="${H - 6}" rx="8" fill="none" stroke="#fff" stroke-opacity="0.12"/>`;
+  s += `<rect x="1" y="1" width="${W - 2}" height="${H - 6}" rx="8" fill="none" stroke="${C.surf}" stroke-opacity="0.12"/>`;
   // módulo WROOM: placa con la antena arriba y la tapa de metal
   s += `<rect x="40" y="8" width="88" height="142" rx="3" fill="${C.ink}"/>`;
   s += `<path d="M50 34V16h8v18h8V16h8v18h8V16h8v18h8V16h8v18h6" fill="none" stroke="${C.borde}" stroke-width="1.6" stroke-opacity="0.7"/>`;
@@ -540,9 +555,9 @@ export function devkit(x, y, { rot = 0, marcar = {} } = {}) {
   for (const p of pines) {
     const col = marcados.get(p);
     s += pad(p.lx, p.ly);
-    if (col) s += `<circle cx="${p.lx}" cy="${p.ly}" r="7.4" fill="none" stroke="#fff" stroke-width="4"/><circle cx="${p.lx}" cy="${p.ly}" r="7.4" fill="none" stroke="${col}" stroke-width="2.2"/>`;
+    if (col) s += `<circle cx="${p.lx}" cy="${p.ly}" r="7.4" fill="none" stroke="${C.surf}" stroke-width="4"/><circle cx="${p.lx}" cy="${p.ly}" r="7.4" fill="none" stroke="${col}" stroke-width="2.2"/>`;
     const tx = p.lado === 'izq' ? p.lx + 9 + (col ? 2 : 0) : p.lx - 9 - (col ? 2 : 0);
-    const st = col ? ` style="fill:#fff;font-size:8.5px"` : '';
+    const st = col ? ` style="fill:${C.surf};font-size:8.5px"` : '';
     s += serigrafia(tx, p.ly + 2.7, p.n, p.lado === 'izq' ? 'start' : 'end', st);
   }
   const pt = (px, py) => g.p(px, py);
@@ -555,7 +570,7 @@ export function devkit(x, y, { rot = 0, marcar = {} } = {}) {
 
 // Módulo de relés de disparo en bajo, con opto y jumper JD-VCC, visto de arriba. Un canal por fila; en el borde
 // izquierdo la tira de entrada (GND, IN1…INn, VCC) y debajo la del jumper (JD-VCC, VCC, GND); a la derecha una bornera
-// por canal (COM, NA, NC, el orden del esquema). jumper: true = puesto. pin('IN1'), pin('VCC:2') (el del jumper),
+// por canal (NC, COM, NA: el COM al medio, como en el módulo). jumper: true = puesto. pin('IN1'), pin('VCC:2') (el del jumper),
 // borne('NA', 1). { svg, ancho, alto, pin(n), borne(n, canal), rele(canal) }.
 export function moduloReles(x, y, { canales = 1, jumper = false, rot = 0 } = {}) {
   const W = 250, RH = 80, P = 14;
@@ -566,10 +581,10 @@ export function moduloReles(x, y, { canales = 1, jumper = false, rot = 0 } = {})
   const H = Math.max(16 + canales * RH + 16, jum.at(-1).ly + 7 + 18);
   const g = girar(x, y, W, H, rot);
   let s = `<rect x="0" y="0" width="${W}" height="${H}" rx="8" fill="${C.pizarra}"/>`;
-  s += `<rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="7" fill="none" stroke="#fff" stroke-opacity="0.12"/>`;
+  s += `<rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="7" fill="none" stroke="${C.surf}" stroke-opacity="0.12"/>`;
   s += postes(14, ent[0].ly, ent.length) + postes(14, jum[0].ly, jum.length);
   for (const p of pines) s += serigrafia(26, p.ly + 2.7, p.n);
-  if (jumper) s += `<rect x="6" y="${jum[0].ly - 6}" width="16" height="${P + 12}" rx="2.5" fill="${C.ink}" stroke="${C.borde}" stroke-width="1.2"/><rect x="9" y="${jum[0].ly - 3}" width="3" height="${P + 6}" rx="1.5" fill="#fff" fill-opacity="0.18"/>`;
+  if (jumper) s += `<rect x="6" y="${jum[0].ly - 6}" width="16" height="${P + 12}" rx="2.5" fill="${C.ink}" stroke="${C.borde}" stroke-width="1.2"/><rect x="9" y="${jum[0].ly - 3}" width="3" height="${P + 6}" rx="1.5" fill="${C.surf}" fill-opacity="0.18"/>`;
   const bornes = [], reles = [];
   for (let c = 0; c < canales; c++) {
     const ry = 16 + c * RH;
@@ -579,13 +594,13 @@ export function moduloReles(x, y, { canales = 1, jumper = false, rot = 0 } = {})
     s += `<rect x="64" y="${ry + 48}" width="8" height="5" rx="1" fill="${C.rojo}" fill-opacity="0.6"/>`;
     s += serigrafia(68, ry + 64, `IN${c + 1}`, 'middle');
     s += `<rect x="92" y="${ry + 10}" width="100" height="60" rx="5" fill="${C.azul}"/>`;
-    s += `<rect x="96" y="${ry + 14}" width="92" height="52" rx="3" fill="none" stroke="#fff" stroke-opacity="0.25"/>`;
-    for (let k = 0; k < 3; k++) s += `<rect x="106" y="${ry + 28 + k * 9}" width="${[60, 46, 52][k]}" height="3" rx="1.5" fill="#fff" fill-opacity="0.4"/>`;
+    s += `<rect x="96" y="${ry + 14}" width="92" height="52" rx="3" fill="none" stroke="${C.surf}" stroke-opacity="0.25"/>`;
+    for (let k = 0; k < 3; k++) s += `<rect x="106" y="${ry + 28 + k * 9}" width="${[60, 46, 52][k]}" height="3" rx="1.5" fill="${C.surf}" fill-opacity="0.4"/>`;
     reles.push({ x: 142, y: ry + 40 });
     const b = bornera({ x: W - 16, y: ry + 18, n: 3, paso: 22, dir: 'v', celda: [22, 20], color: C.azul });
     s += b.svg;
-    ['COM', t('NA', 'NO'), 'NC'].forEach((txt, k) => { s += serigrafia(W - 32, b.borne[k].y + 2.7, txt, 'end'); });
-    ['COM', 'NA', 'NC'].forEach((n, k) => bornes.push({ n, canal: c + 1, lx: b.borne[k].x, ly: b.borne[k].y }));
+    ['NC', 'COM', t('NA', 'NO')].forEach((txt, k) => { s += serigrafia(W - 32, b.borne[k].y + 2.7, txt, 'end'); });
+    ['NC', 'COM', 'NA'].forEach((n, k) => bornes.push({ n, canal: c + 1, lx: b.borne[k].x, ly: b.borne[k].y }));
   }
   return {
     svg: `<g transform="${g.tr}">${s}</g>`, ancho: g.ancho, alto: g.alto,

@@ -6,8 +6,8 @@ Before that, [03 · 5 V and 3.3 V](03-5v-y-3v3.en.md).
 
 ## What it is for in Canopilot
 
-- **Power node door, on GPIO35:** it takes a **1 kΩ pull-up to 3.3 V, required**, because that pin has no pull-up of its own ([Power node › The door](../Nodos/Potencia/README.en.md#the-door-microwave-switch)).
-- **Irrigation tank floats:** 10 kΩ to 3V3 in addition to the internal one, 100 nF to GND and 1 kΩ in series ([Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md)).
+- **Power node door with a devkit, on GPIO35:** it takes a **1 kΩ pull-up to 3.3 V, required**, because that pin has no pull-up of its own ([Power node › The door](../Nodos/Potencia/README.en.md#the-door-microwave-switch)). On the 8DI-8RO it goes between DI1 and DGND, with no resistor: the input is isolated by an optocoupler. On the Relay-6CH, on GPIO4 of the H1 header, with the internal pull-up, and 1 kΩ from GPIO4 to 3V3 if the cable is long ([Power node PINOUT › Waveshare boards](../Nodos/Potencia/PINOUT.en.md#waveshare-boards)).
+- **Irrigation tank floats with a devkit:** 10 kΩ to 3V3 in addition to the internal one, 100 nF to GND and 1 kΩ in series ([Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md)). On the 8DI-8RO they go between DI1 or DI2 and DGND, with no resistors; on the Relay-6CH, with the same parts ([Irrigation PINOUT › Waveshare boards](../Nodos/Riego/PINOUT.en.md#waveshare-boards)).
 - **Climate sensor I²C:** 4.7 kΩ pull-ups to 3V3 if the modules do not have them ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#i²c--all-sensors-at-3v3)).
 - **Pins you do not use:** the strapping pins (0, 2, 5, 12 and 15) and the flash pins (6 to 11). GPIO12 high at boot leaves the board unable to boot ([HARDWARE §1](../docs/HARDWARE.en.md#1-hardware-decisions)).
 
@@ -17,6 +17,8 @@ A **GPIO** is a pin that the program uses as an output or as an input.
 
 - **As an output** it sets it high (3.3 V) or low (0 V).
 - **As an input** it reads whether it is high or low ([03](03-5v-y-3v3.en.md)).
+
+**An output with an LED.** An LED does not limit its own current: with no resistor in series it passes whatever the supply allows and burns out. The resistor sets the cap: current = (voltage − LED drop) ÷ resistance ([02](02-tension-corriente-gnd.en.md)). In the air conditioner node's infrared LED, (5 V − 1.2 V for the LED − 0.2 V for the transistor) ÷ 100 Ω ≈ 36 mA. That is almost all a GPIO can give (about 40 mA, [03](03-5v-y-3v3.en.md)): so the LED goes through a transistor ([07](07-reles.en.md)) and never straight to the GPIO ([Aire PINOUT](../Nodos/Aire/PINOUT.en.md#ir-led-with-transistor-factory)).
 
 **A floating input drifts.** An input left hanging reads anything, depending on the noise or on what you touch. That is why you put a resistor on it to hold it when nobody is driving it:
 
@@ -38,7 +40,9 @@ A **GPIO** is a pin that the program uses as an output or as an input.
 
 ## Practice: read the door with the multimeter
 
-**You need:** the Power node on the bench, with the door wired and the 1 kΩ in place ([PUESTA-EN-MARCHA §1.3b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)), and the multimeter on DC voltage.
+This practice is with a devkit (GPIO35). A Waveshare has no GPIO35: the reading is step 4, with the door closed and open.
+
+**You need:** the Power node on the bench, with the door wired and the 1 kΩ in place ([PUESTA-EN-MARCHA §1.3b](../docs/PUESTA-EN-MARCHA.en.md#paso-1-3b)), and the multimeter on DC voltage.
 
 **Without the Power node** (if you start with a Climate sensor): the devkit over USB, a breadboard, a 10 kΩ resistor from 3V3 to a free row and a Dupont from that row that you can touch to GND. It is the same door: the loose Dupont is «open», and on GND it is «closed». Measure on the row instead of GPIO35; step 4 does not apply.
 
@@ -53,7 +57,7 @@ A **GPIO** is a pin that the program uses as an output or as an input.
 
 - **Step 2:** the same as in step 1. The pull-up takes the pin to 3.3 V.
 - **Step 3:** almost 0 V, always below 0.8 V, which is the maximum the ESP32 reads as low ([03](03-5v-y-3v3.en.md)).
-- **Step 4:** «open» and «closed», as on the door. If it reads the other way round, the switch is NC: follow [PUESTA-EN-MARCHA §1.3b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads).
+- **Step 4:** «open» and «closed», as on the door. If it reads the other way round, the switch is NC: follow [PUESTA-EN-MARCHA §1.3b](../docs/PUESTA-EN-MARCHA.en.md#paso-1-3b).
 
 ## Common mistakes
 
@@ -68,5 +72,5 @@ A **GPIO** is a pin that the program uses as an output or as an input.
 ## Keep reading
 
 - [07 · Relays](07-reles.en.md).
-- [08 · Buses](08-buses.en.md).
+- [08 · Buses: I²C, DHT and UART](08-buses.en.md).
 - [All lessons](README.en.md).

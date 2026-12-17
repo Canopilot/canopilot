@@ -2,7 +2,7 @@
 // node tools/diagramas/carga-en-rele.mjs
 import { C, RED, t, negrita, guardar, lienzo, pie, leyenda, texto, nota, bloque, cable } from './estilo.mjs';
 
-// La paleta no trae redes de 220 V: se arman acá con colores de C (fase marrón, neutro azul, tierra verde).
+// + y − de la carga de continua (12 o 24 V): los colores de + y GND del resto de los esquemas.
 const MAS = RED.v5, MENOS = RED.gnd;
 
 // Fusible: rectángulo con el cable pasando por adentro, y su nombre arriba.
@@ -60,7 +60,7 @@ guardar('carga-en-rele', 'guias/img/carga-en-rele', () => {
     vivo: [t('Fase', 'Live'), RED.fase], directos: [[t('Neutro', 'Neutral'), RED.neutro, 290, 64], [t('Tierra', 'Earth'), RED.tierra, 326, 64]],
   });
   // De dónde viene la red: entre los pines de fase y neutro de la fuente
-  [t('Desde la térmica', 'From the room’s'), t('y el diferencial', 'breaker and RCD'), t('de la sala', '')].forEach((l, i) => {
+  [t('Desde la térmica', "From the room's"), t('y el diferencial', 'breaker and RCD'), t('de la sala', '')].forEach((l, i) => {
     if (l) s += texto(SX + SW / 2, A.Y1 + 36 + 19 * i, l, { tam: 13, ancla: 'middle', color: C.muted }) + '\n';
   });
   s += A.frente;
@@ -98,9 +98,9 @@ guardar('carga-en-rele', 'guias/img/carga-en-rele', () => {
       'With 220 V, the breakers off. If you have never wired 220 V, a licensed electrician does it.'),
     t('Antes de energizar: caja cerrada, prensacables y continuidad de tierra.', 'Before energizing: box closed, cable glands and earth continuity.')] }) + '\n';
 
-  s += leyenda([[RED.fase, t('Fase', 'Live')], [RED.neutro, t('Neutro', 'Neutral')], [RED.tierra, t('Tierra', 'Earth')], [MAS, '+'], [MENOS, '−']],
-    { ancho: W, cols: 3, colW: 84, ultima: 56 });
-  s += pie({ ancho: W, alto: H, fuentes: t('Armar el riego › Etapa 4; HARDWARE §3; lección 07.', 'Build the irrigation node, stage 4; HARDWARE §3; lesson 07.') });
+  s += leyenda([[RED.fase, t('Fase', 'Live')], [RED.neutro, t('Neutro', 'Neutral')], [RED.tierra, t('Tierra', 'Earth')], [MAS, '+12/24 V'], [MENOS, 'GND']],
+    { ancho: W, cols: 3, colW: 96, ultima: 56 });
+  s += pie({ ancho: W, alto: H, fuentes: t('Armar el Riego › Etapa 4; HARDWARE §3; Lección 07 · Relés.', 'Assembling the Irrigation node › Stage 4; HARDWARE §3; Lesson 07 · Relays.') });
   return lienzo({
     ancho: W, alto: H, titulo: t('Una carga en el relé: el fusible antes del COM', 'A load on the relay: the fuse before COM'),
     alt: t('La fase (o el +) pasa por el fusible al COM y del NA a la carga; neutro, tierra y − van directo; en continua, un diodo en los bornes de la carga con la banda del lado del +; en alterna, sin diodo',

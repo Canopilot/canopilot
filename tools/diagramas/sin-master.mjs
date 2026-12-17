@@ -26,14 +26,14 @@ guardar('sin-master', 'guias/img/sin-master', () => {
   celdas.forEach(([k, nombre, lineas], i) => {
     const x = 24 + (i % 3) * (wC + gap), y = y0 + Math.floor(i / 3) * (hC + gap);
     s += `<rect x="${x}" y="${y}" width="${wC}" height="${hC}" rx="12" fill="${C.bg}" stroke="${C.claro}"/>`;
-    s += `<circle cx="${x + 34}" cy="${y + 36}" r="22" fill="#fff" stroke="${C.claro}"/>` + icono(k, x + 34, y + 36, 1.2);
+    s += `<circle cx="${x + 34}" cy="${y + 36}" r="22" fill="${C.surf}" stroke="${C.claro}"/>` + icono(k, x + 34, y + 36, 1.2);
     s += texto(x + 66, y + 41, nombre, { tam: 14, peso: 700 });
     lineas.forEach((l, j) => { s += texto(x + 16, y + 80 + 19 * j, l); });
   });
-  s += pie({ ancho: W, alto: H, fuentes: t('guía · Cortes de luz y WiFi (§1); Enchufes WiFi (§3).', 'guide · Power and WiFi outages (§1); WiFi plugs (§3).') });
+  s += pie({ ancho: W, alto: H, fuentes: t('¿Qué pasa si se corta la luz o la WiFi? §1; Enchufes WiFi §3.', 'What happens if the power or WiFi goes out? §1; WiFi plugs §3.') });
   return lienzo({
     ancho: W, alto: H, titulo: t('Sin master: qué hace cada equipo', 'Without the master: what each device does'),
     alt: t('Sin master, Potencia y Riego repiten ayer y anteayer, las luces siguen su horario, la válvula de CO₂ cierra, el Clima mide sin entregar, la Cámara levanta su red de rescate y el enchufe WiFi queda como estaba',
-      'Without the master, Power and Irrigation repeat yesterday and the day before, the lights keep their schedule, the CO₂ valve closes, the Climate sensor measures without delivering, the Camera brings up its recovery network and the WiFi plug stays as it was'),
+      'Without the master, the Power node and the Irrigation node repeat yesterday and the day before, the lights keep their schedule, the CO₂ valve closes, the Climate sensor measures without delivering, the Camera node brings up its recovery network and the WiFi plug stays as it was'),
   }, s);
 });

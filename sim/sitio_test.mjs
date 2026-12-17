@@ -130,7 +130,7 @@ await prueba('sitio: sitemap completo, pares es/en y metadatos por página', asy
           for (const [lang, r] of [['es', es], ['en', en]]) if (!pares.some((p) => p.getAttribute('hreflang') === lang && p.getAttribute('href') === new URL(r, sitio).href)) malas.push(`${ruta}: falta el par ${lang}`);
         } else if (pares.length) malas.push(`${ruta}: par sin página`);
       }
-      for (const [ruta, html] of paginas.filter(([p]) => p === 'index.html' || /^(aprender|guias)\//.test(p) || /^FAQ/.test(p))) {
+      for (const [ruta, html] of paginas.filter(([p]) => p === 'index.html' || /^(aprender|guias|docs|recipes)\//.test(p) || /^FAQ|^indice/.test(p))) {
         const doc = parser.parseFromString(html, 'text/html'), en = ruta.endsWith('.en.html');
         const canonical = doc.querySelector('[rel=canonical]')?.href;
         if (canonical !== new URL(ruta === 'index.html' ? '' : ruta, sitio).href) malas.push(`${ruta}: canonical incorrecto`);
@@ -267,6 +267,22 @@ await prueba('portada: sin scroll horizontal en 390 px', async () => {
   await cerrar();
 });
 
+// El menú de arriba se esconde en el celular (900 px o menos): justo arriba de eso es donde menos lugar tiene.
+await prueba('portada: el menú entra en una línea y sin scroll horizontal, de 901 a 1100 px', async () => {
+  const malos = [];
+  for (const ancho of [901, 1000, 1100]) {
+    const { page, cerrar } = await abrir('', { width: ancho, height: 800 });
+    for (const vuelta of [0, 1]) {
+      if (vuelta) await page.click('#cp-idioma');
+      const m = await page.evaluate(() => [document.documentElement.lang, document.documentElement.scrollWidth > innerWidth,
+        new Set([...document.querySelectorAll('.barra nav a')].map((a) => Math.round(a.getBoundingClientRect().top))).size]);
+      if (m[1] || m[2] !== 1) malos.push(`${ancho} px, ${m[0]}: ${m[1] ? 'scroll horizontal' : ''} ${m[2]} filas de menú`);
+    }
+    await cerrar();
+  }
+  cierto(!malos.length, malos.join('; '));
+});
+
 await prueba('portada: EN/ES cambia en el lugar y queda guardado', async () => {
   const { page, cerrar } = await abrir('');
   const antes = await page.locator('h1').innerText();
@@ -299,8 +315,8 @@ await prueba('portada: cada enlace al repositorio existe, y en inglés va al .en
 // El recorrido: desde index.html, cada enlace y cada imagen del sitio en los dos idiomas. Lo interno tiene que existir, y
 // su ancla también (el id de un elemento de esa página); lo que va al repo en GitHub, a un archivo del repo y, si es un
 // .md, a uno de sus títulos. Los data-repo de la portada los prueba la de arriba, y la web del master no se recorre: sus #
-// son pantallas, no anclas, como los # de una guía de nodo a sí misma (#problemas). Las páginas de aprender/, guias/ y
-// FAQ, además, sin scroll horizontal en 390 px.
+// son pantallas, no anclas, como los # de una guía de nodo a sí misma (#problemas). Las páginas de aprender/, guias/, docs/,
+// FAQ y el índice, además, sin scroll horizontal en 390 px.
 await prueba('portada: cada «(N)» y «Las N lecciones» cuenta lo que hay en su lista', async () => {
   const { page, cerrar } = await abrir('index.html');
   const malos = await page.evaluate(() => [...document.querySelectorAll('details')].flatMap((d) => {
@@ -315,7 +331,9 @@ await prueba('portada: cada «(N)» y «Las N lecciones» cuenta lo que hay en s
 });
 
 await prueba('sitio: desde la portada, cada enlace lleva a una página y un ancla que existen', async () => {
-  const ctx = await browser.newContext({ ...ACA, viewport: { width: 390, height: 844 } });
+  // Las anclas de un .md son sus títulos y sus <a id> a mano (los de la lista de PUESTA-EN-MARCHA), no los de dentro de código.
+  cierto(anclas('# Uno\n- <a id="x"></a>**1**\n`<a id="y"></a>`\n```\n<a id="z"></a>\n```').join() === 'uno,x', 'anclas() no ve los <a id> fuera de código');
+  const ctx =await browser.newContext({ ...ACA, viewport: { width: 390, height: 844 } });
   const page = vigilar(await ctx.newPage());
   await page.route(/\/master\.html$/, (r) => r.abort());  // la muestra no hace falta para los enlaces
   const ids = new Map(), anclasPedidas = [], cola = ['index.html'], malas = [], repos = new Set();
@@ -329,6 +347,8 @@ await prueba('sitio: desde la portada, cada enlace lleva a una página y un ancl
     const ruta = cola.shift();
     if (ids.has(ruta)) continue;
     await page.goto(base + ruta);
+    // una fuente ancha, como la que cae en Linux (el CI): el scroll horizontal que en Windows no se ve, acá sí
+    await page.addStyleTag({ content: '*{font-family:Verdana,"DejaVu Sans",sans-serif !important}' });
     const vista = await leerPagina();
     if (await page.$('#cp-idioma')) {
       // en 390 px las guías de nodo lo tienen en el menú; y cambian de idioma recargando
@@ -338,7 +358,7 @@ await prueba('sitio: desde la portada, cada enlace lleva a una página y un ancl
       vista.enlaces.push(...(await leerPagina()).enlaces);
     }
     ids.set(ruta, new Set(vista.ids));
-    if (/^(aprender|guias)\/|^FAQ/.test(ruta) && vista.scroll) malas.push(`${ruta}: scroll horizontal en 390 px`);
+    if (/^(aprender|guias|docs|recipes)\/|^FAQ|^indice/.test(ruta) && vista.scroll) malas.push(`${ruta}: scroll horizontal en 390 px`);
     for (const u of new Set(vista.enlaces)) {
       const url = new URL(u), gh = u.match(GITHUB);
       if (gh) {
@@ -361,16 +381,44 @@ await prueba('sitio: desde la portada, cada enlace lleva a una página y un ancl
     }
   }
   await ctx.close();
+  // Una guía de nodo sólo dibuja los grupos de conexiones de su placa: un #cx-<grupo> que no es de ella lo resuelve el motor
+  // (irAncla, artifacts/_base/motor.js) saltando a su variante (cx-puerta → cx-puerta-di) o, si no, a «cableado».
+  const llega = (pagina, ancla) => ids.get(pagina).has(ancla) || (pagina.startsWith('nodos/') && /^cx-[\w-]+$/.test(ancla)
+    && ([...ids.get(pagina)].some((i) => i.startsWith(ancla + '-')) || ids.get(pagina).has('cableado')));
   for (const [desde, destino, ancla] of anclasPedidas) {
-    if (!ids.get(destino).has(ancla)) malas.push(`${desde}: ${destino} no tiene el ancla #${ancla}`);
+    if (!llega(destino, ancla)) malas.push(`${desde}: ${destino} no tiene el ancla #${ancla}`);
   }
   cierto(ids.size > 70, `el recorrido llegó a pocas páginas: ${ids.size}`);
   cierto(repos.size <= 1, `los enlaces al repo van a más de un repo: ${[...repos]}`);
   cierto(!malas.length, [...new Set(malas)].join('\n         '));
 });
 
+// Que nadie se pierda: cada página dice dónde está y lleva a la portada; las que van en orden (lecciones, recorridos, guías de
+// un tema) tienen anterior o siguiente; las guías de nodo, una barra para volver al sitio; y lo que sale del sitio se marca.
+await prueba('páginas: cada una dice dónde estás, vuelve a la portada y marca lo que sale del sitio', async () => {
+  const malas = [], leerH = (r) => readFileSync(join(raiz, r), 'utf8');
+  const docs = readdirSync(raiz, { recursive: true }).map((p) => p.replace(/\\/g, '/'))
+    .filter((p) => /^(aprender|guias|docs)\/[^/]+\.html$|^recipes\/.+\.html$|^FAQ(\.en)?\.html$|^indice(\.en)?\.html$/.test(p));
+  cierto(docs.some((p) => p.startsWith('docs/')) && docs.some((p) => p.startsWith('recipes/')) && docs.includes('indice.html') &&
+    docs.includes('indice.en.html'), 'faltan los docs, la receta del master o el índice');
+  for (const ruta of docs) {
+    const html = leerH(ruta), migas = html.match(/<nav class="migas"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+    if (!migas) { malas.push(`${ruta}: no dice dónde estás`); continue; }
+    const primera = migas.match(/<a href="([^"]+)"/)?.[1];
+    if (!primera || new URL(primera, base + ruta).href !== base + 'index.html') malas.push(`${ruta}: las migas no empiezan en la portada`);
+    if (/^aprender\/\d\d-|^guias\/recorrido-/.test(ruta) && !/<nav class="seguir"/.test(html)) malas.push(`${ruta}: sin anterior ni siguiente`);
+    if (/^aprender\/\d\d-|^guias\/(?!README)|^docs\/|^recipes\//.test(ruta) && (migas.match(/<a /g) ?? []).length < 2) malas.push(`${ruta}: las migas no dicen su sección`);
+    const cuerpo = html.split('<main')[1].split('</main>')[0];
+    for (const [a] of cuerpo.matchAll(/<a [^>]*href="https?:[^"]*"[^>]*>/g)) if (!/class="sale"/.test(a)) malas.push(`${ruta}: sale sin marca: ${a}`);
+  }
+  for (const n of readdirSync(join(raiz, 'nodos')).filter((f) => f.endsWith('.html'))) {
+    if (!/<nav class="cp-volver"[^>]*><a href="\.\.\/index\.html">/.test(leerH(`nodos/${n}`))) malas.push(`nodos/${n}: sin la barra para volver al sitio`);
+  }
+  cierto(!malas.length, [...new Set(malas)].join('\n         '));
+});
+
 // Las webs de nodo: cada prueba del banco dice qué revisar si no da y lleva a un problema o a una sección de
-// la misma guía que existe.
+// la misma guía que existe, en cada placa de la guía (no sólo en la de arranque: el «Ver» cambia con la placa).
 await prueba('webs de nodo: cada prueba del banco dice qué revisar si no da y lleva a algo que existe en la guía', async () => {
   const ctx = await browser.newContext({ ...ACA, viewport: { width: 1280, height: 900 } });
   const page = vigilar(await ctx.newPage()), malas = [];
@@ -378,14 +426,19 @@ await prueba('webs de nodo: cada prueba del banco dice qué revisar si no da y l
     const respuesta = await page.goto(base + `nodos/${n}.html`);
     cierto(respuesta?.ok(), `${n}: la guía no carga (HTTP ${respuesta?.status()})`);
     await page.waitForSelector('.prueba');
-    const r = await page.evaluate(() => [...document.querySelectorAll('.prueba')].map((p) => {
-      const a = p.querySelector('.si a.ver'), destino = a ? a.getAttribute('href') : null;
-      return { id: p.dataset.item, si: !!p.querySelector('.si'), destino, existe: !!destino && !!document.getElementById(destino.slice(1)) };
-    }));
-    if (!r.length) malas.push(`${n}: no tiene pruebas de banco`);
-    for (const x of r) {
-      if (!x.si) malas.push(`${n} ${x.id}: no dice qué revisar si no da`);
-      else if (!x.existe) malas.push(`${n} ${x.id}: lleva a ${x.destino}, que no existe`);
+    // El selector de placa sólo está si la guía tiene más de una (la de la Cámara no lo tiene: se mira la única).
+    const placas = await page.$$eval('#cp-placa option:not([disabled])', (os) => os.map((o) => o.value));
+    for (const placa of placas.length ? placas : ['(única)']) {
+      if (placas.length) await page.selectOption('#cp-placa', placa);
+      const r = await page.evaluate(() => [...document.querySelectorAll('.prueba')].map((p) => {
+        const a = p.querySelector('.si a.ver'), destino = a ? a.getAttribute('href') : null;
+        return { id: p.dataset.item, si: !!p.querySelector('.si'), destino, existe: !!destino && !!document.getElementById(destino.slice(1)) };
+      }));
+      if (!r.length) malas.push(`${n} ${placa}: no tiene pruebas de banco`);
+      for (const x of r) {
+        if (!x.si) malas.push(`${n} ${placa} ${x.id}: no dice qué revisar si no da`);
+        else if (!x.existe) malas.push(`${n} ${placa} ${x.id}: lleva a ${x.destino}, que no existe`);
+      }
     }
   }
   await ctx.close();
@@ -534,6 +587,26 @@ await prueba('portada: Grabar lleva a cada placa su manifest y su binario de fá
   await cel.cerrar();
   if (!sin.aviso || sin.guia !== 'nodos/clima.html#grabar' || sin.conectar) malas.push(`sin Web Serial: ${JSON.stringify(sin)}`);
   errores.push(...cel.errores);
+  cierto(!malas.length, malas.join('\n         '));
+  cierto(!errores.length, 'errores en consola: ' + errores.join(' | '));
+});
+
+// La Waveshare 8DI-8RO va por cable o por WiFi: Grabar le pide la antena y el cable de red desenchufado, y la WiFi se pide
+// como en las otras placas, con su red de rescate. Lo de la antena y el cable sólo se ve con ella (data-solo="s3w").
+await prueba('portada: Grabar en la 8DI-8RO pide la antena, el cable desenchufado y la WiFi', async () => {
+  const { page, errores, cerrar } = await abrir('');
+  await page.click('[data-grabar="potencia"]');
+  const malas = [];
+  for (const placa of ['s3w', '38']) {
+    await page.check(`#grabar input[value="${placa}"]`);
+    const pasos = await page.$eval('#grabar ol', (ol) => ol.innerText);
+    if (!/Connect to Wi-Fi/.test(pasos)) malas.push(`${placa}: no pide la WiFi`);
+    if (!(await page.isVisible('#grabar [data-rescate]'))) malas.push(`${placa}: no explica la red de rescate`);
+    const dice = /antena/.test(pasos) && /cable de red/.test(pasos);
+    if (dice !== (placa === 's3w')) malas.push(`${placa}: ${dice ? 'habla' : 'no habla'} de la antena y el cable de red`);
+    if (/No usa WiFi/.test(pasos)) malas.push(`${placa}: dice que no usa WiFi`);
+  }
+  await cerrar();
   cierto(!malas.length, malas.join('\n         '));
   cierto(!errores.length, 'errores en consola: ' + errores.join(' | '));
 });

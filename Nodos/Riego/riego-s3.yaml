@@ -1,6 +1,6 @@
 # Riego en la Waveshare ESP32-S3-ETH-8DI-8RO (y sus variantes POE-ETH y -C, mismo pinout): el mismo firmware que
 # riego.yaml con los relés y entradas de la placa (PINOUT.md, «Placas Waveshare»). 8 relés por I2C (PCA9554 en 0x20),
-# red por cable (W5500), alimentación de 7 a 36 V por bornera.
+# red por cable (W5500) y, si se corta, por WiFi, alimentación de 7 a 36 V por bornera.
 # Relés, todos en NA: bomba en CH1, zonas 1 a 6 en CH2 a CH7 (zonas/s3.yaml); CH8 libre. Cada relé se escribe con
 # resultado: sin confirmación por I2C no cambia el estado (un apagado se reintenta cada segundo).
 # Flotantes: BAJO en DI1 (GPIO4) y CORTE en DI2 (GPIO5), entre la entrada y su GND. Las entradas están aisladas por
@@ -28,6 +28,11 @@ ethernet:
   cs_pin: GPIO16
   interrupt_pin: GPIO12
   # La placa no tiene reset del W5500 conectado al ESP32.
+  # Con red por el cable, la WiFi apagada: una sola IP para el master y sin red de rescate. Sin cable, vuelve.
+  on_connect:
+    - wifi.disable:
+  on_disconnect:
+    - wifi.enable:
 
 i2c:
   sda: GPIO42
@@ -44,8 +49,10 @@ pca9554:
     address: 0x20
     pin_count: 8
 
-# Por cable de red: sin WiFi, sin su rescate y sin su señal.
-wifi: !remove
-captive_portal: !remove
+# WiFi o, si se enchufa, cable (que tiene prioridad; ethernet: arriba): con el cable puesto la WiFi se apaga y, al
+# sacarlo, vuelve con su rescate, como en las demás placas; la antena va enroscada en el SMA (viene en la caja). Sin
+# la señal de WiFi: con el cable no publica y el master avisaría «sin lectura».
+network:
+  priority: [ethernet, wifi]
 sensor:
   - id: !remove wifi_senal

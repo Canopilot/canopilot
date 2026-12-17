@@ -38,6 +38,8 @@ With the master down, each of our nodes keeps repeating what it was doing (see t
 
 Without an SD card, delete the `sd:` block of `cp_master` in the recipe.
 
+![Master schematic: ESP32-S3 with the microSD module over SPI; CS on GPIO10, MOSI on GPIO11, CLK on GPIO12, MISO on GPIO13, VCC to 3V3 and GND to GND](diagramas/esquema.en.png)
+
 ## How to flash
 
 1. Install Python, the code and ESPHome 2026.8.2 as in
@@ -77,7 +79,7 @@ You don't need to install anything first. On the PC that will stay on:
 4. If Windows warns about an unknown publisher, click **Run**.
 5. It asks for administrator permission twice: click **Yes** both times. If the second one doesn't show up, a shield is flashing in the taskbar: click it.
 6. When it's done, the black window says `listo` and the address for your phone (it starts with `http://` and ends in `:8080/cp/`). Write it down and close the window with any key.
-7. On your phone, on the same Wi-Fi, open that address. The browser asks for a username and password: `admin` and `canopilot`. At the top it says «Factory password in use»: tap **Change it** and set your own.
+7. On your phone, on the same WiFi, open that address. The browser asks for a username and password: `admin` and `canopilot`. At the top it says «Factory password in use»: tap **Change it** and set your own.
 
 Done: it keeps running on its own, also after restarting the PC. Then reserve the PC's IP in your router and continue from step 3 of [How to get it running](#how-to-get-it-running).
 
@@ -107,14 +109,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/pc-master/instalar.ps1
 - **The PC doesn't go to sleep on its own:** while the supervisor runs, Windows doesn't put it to sleep for inactivity (the same request a video player makes; it is noted in `master.log`). **It doesn't stop what a person does:** closing the lid, the power button or Start → Sleep put it to sleep all the same, and on newer laptops (with modern standby) so does turning the screen off. So do it anyway: **Sleep: Never** and, on a laptop, the lid on «Do nothing» and the screen on Never, while plugged in ([Installing Canopilot](../../guias/instalar.en.md#2-install-the-master-on-the-pc)).
 - What the software does not cover: the PC has to **turn itself back on** when the power returns (BIOS, "Restore on AC power loss" under *Power On*), and Windows must not stop at "Automatic Repair" if the power drops twice while it starts ([long test §0](../../docs/PRUEBA-LARGA.en.md)). If the master is still missing, the nodes switch to backup and keep repeating what they were doing.
 - The web interface is at `http://<pc-ip>:8080/cp/`. On the router, reserve the PC's IP: that IP goes in `master_ip` of `recipes/secrets.yaml`, which all node recipes read.
-- From outside home, and to install the web as an app on the phone (https): Tailscale on the PC and `tailscale serve --bg 8080` ([Getting in from outside](../../guias/entrar-desde-afuera.en.md)).
+- From outside home, and to install the web as an app on the phone (https): Tailscale on the PC and `tailscale serve --bg 8080` ([Getting in from outside home](../../guias/entrar-desde-afuera.en.md)).
 - `estado\settings.json` stores the Telegram token and the web password, the same way the ESP32's flash does. Do not share that folder.
 - A Shelly with a password does not work from the PC (it uses digest authentication). Without a password, it does.
 - To take it off the PC: [Uninstall the master](../../guias/mantener-el-master.en.md#uninstall-the-master).
 
 ## No ESP32: the master on Linux (Raspberry Pi)
 
-A Raspberry Pi, or any machine with Linux, can also be the master. It is the same program as the Windows PC one: same logic, same web interface, same data. With Tailscale you can get in from your phone away from home ([Getting in from outside](../../guias/entrar-desde-afuera.en.md)).
+A Raspberry Pi, or any machine with Linux, can also be the master. It is the same program as the Windows PC one: same logic, same web interface, same data. With Tailscale you can get in from your phone away from home ([Getting in from outside home](../../guias/entrar-desde-afuera.en.md)).
 
 > Not tested on a Raspberry Pi yet: the package is tested on a PC with Debian 13.
 

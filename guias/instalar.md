@@ -7,30 +7,32 @@ desde el navegador en [canopilot.com](https://canopilot.com), sin instalar progr
 
 Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada uno termina en algo que se ve.
 
+**Los pasos:** [1 Elegí qué armar](#1-elegí-qué-armar-y-comprá-las-piezas) · [2 El master en la PC](#2-instalá-el-master-en-la-pc) · [3 El primer Clima](#3-grabá-el-primer-clima-desde-el-navegador) · [4 El sensor y el alta](#4-conectá-el-sensor-y-dalo-de-alta-en-el-master) · [5 Lo que controla](#5-sumá-lo-que-controla) · [6 La sala](#6-llevalo-a-la-sala) · [Sin navegador](#sin-navegador-grabar-con-esphome)
+
 ## Antes de empezar
 
 - **Una PC con Windows 10 u 11 de 64 bits que pueda quedar siempre prendida.** Es el master. Sirve una vieja. También va en una
   Raspberry Pi (todavía sin probar) o en un ESP32-S3 (todavía sin probar en placa): [Armar el master](armar-el-master.md).
   Una Mac no sirve: [qué no sirve como master](mantener-el-master.md#qué-no-sirve-como-master).
 - **WiFi de 2,4 GHz.** Los ESP32 no ven la de 5 GHz. Si tu router tiene dos redes, usá la de 2,4.
-- **Chrome o Edge en una compu**, para grabar los nodos: Edge ya viene con Windows. Desde el celular no se puede.
+- **Chrome, Edge o Firefox 151 o más nuevo, en una compu**, para grabar los nodos: Edge ya viene con Windows. Desde el celular no se puede.
 - **Un cable USB de datos.** Muchos cables de cargar el celular sólo cargan, y la compu no ve la placa.
 - **Entrar a la configuración del router**, para reservar una IP ([qué es](../aprender/09-redes-en-casa.md); los pasos, en [§2](#2-instalá-el-master-en-la-pc)). La
   dirección y la clave suelen estar en una etiqueta del router.
-- **[Telegram](https://telegram.org/apps) en el celu**, si querés los avisos.
+- **[Telegram](https://telegram.org/apps) en el celular**, si querés los avisos.
 - Recomendado: mirá la demo de [canopilot.com](https://canopilot.com). Es la web real del master, con una sala
   inventada.
 
-![El master, el celu y los nodos se hablan por el router WiFi de 2,4 GHz; el master manda los avisos por Telegram al celu; la fuente central, en la caja de la Potencia, da 5 V a Clima, Riego y Cámara, y el Aire va con su fuente USB](img/mapa-del-sistema.svg)
+![El master, el celular y los nodos se hablan por el router WiFi de 2,4 GHz; el master manda los avisos por Telegram al celular; la fuente central, en la caja de la Potencia, da 5 V a Clima, Riego y Cámara, y el Aire va con su fuente USB](img/mapa-del-sistema.svg)
 
 ## 1. Elegí qué armar y comprá las piezas
 
 - En [canopilot.com](https://canopilot.com), **¿Qué querés lograr?**: tildás lo que querés y te dice qué nodos, qué
   piezas, cuánto salen y en qué orden.
-- **Recomendado: empezá por un Clima solo.** Es una placa ESP32 DevKit, un sensor SHT3x o SHT4x y cables Dupont hembra-hembra. Mide
+- **Recomendado: empezá por un Clima solo.** Es una placa ESP32 devkit, un sensor SHT3x o SHT4x y cables Dupont hembra-hembra. Mide
   temperatura y humedad, y no toca 220 V. Lo demás se suma después.
-- Qué comprar y qué evitar: [Qué comprar](que-comprar.md). En la mesa alcanza con el cable USB; el tester y el
-  soldador hacen falta al llevarlo a la sala ([Herramientas](herramientas.md)).
+- Qué comprar y qué evitar: [Qué comprar y qué evitar](que-comprar.md). En la mesa alcanza con el cable USB; el tester y el
+  soldador hacen falta al llevarlo a la sala ([Herramientas mínimas](herramientas.md)).
 - Antes de comprar, los límites: [Qué no hace Canopilot](que-no-hace.md).
 
 ## 2. Instalá el master en la PC
@@ -105,18 +107,18 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
   [CH340](https://www.wch-ic.com/downloads/CH341SER_EXE.html). Instalalo y tocá Conectar de nuevo.
 - **Si dice que no pudo conectar:** mantené apretado el botón **BOOT** de la placa mientras tocás Conectar, y
   soltalo cuando empieza a grabar. En el C3 SuperMini: desenchufala, volvé a enchufarla con BOOT apretado y soltalo.
-- Al terminar pide la WiFi: elegí la de 2,4 GHz, poné la clave y esperá «Device connected to the network!».
+- Al terminar, tocá «Next» y «Connect to Wi-Fi»: elegí la de 2,4 GHz, poné la clave y esperá «Device connected to the network!».
 - **Si te salteaste la WiFi o la clave estaba mal:** la placa arma su propia red, `cp-…`, con la clave `canopilot`. Si la clave de la WiFi estaba mal, tarda 10 min en aparecer.
-  Conectate desde el celu y elegí tu WiFi.
+  Conectate desde el celular y elegí tu WiFi.
 - La Cámara y el master ESP32-S3 todavía no se graban desde el navegador: van [con ESPHome](#sin-navegador-grabar-con-esphome).
 
 ## 4. Conectá el sensor y dalo de alta en el master
 
-- **Con la placa desenchufada**, uní el sensor a la placa con cuatro cables Dupont hembra-hembra. Nunca cables con
-  la placa prendida. Vale igual para SHT3x y SHT4x. Guiate por lo que dice impreso al lado de cada pin: GPIO21 puede
-  decir 21, D21 o G21.
+- **Con la placa desenchufada**, uní el sensor a la placa con cuatro cables Dupont hembra-hembra. Para agregar o
+  cambiar un sensor, el nodo va apagado: nunca cables con la placa prendida, y el I²C se detecta sólo al arrancar. Vale igual para SHT3x y SHT4x. Guiate por lo que dice impreso al lado de cada pin: GPIO21 puede
+  decir 21, D21 o G21 ([cómo se nombra cada pin](../aprender/01-leer-un-esquema.md)).
 
-  | Sensor | Placa ESP32 DevKit | C3 SuperMini |
+  | Sensor | Placa ESP32 devkit | C3 SuperMini |
   |---|---|---|
   | VCC (o VIN) | 3V3 | 3V3 (o 3.3) |
   | GND | GND | GND (o G) |
@@ -125,7 +127,8 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
 
 - Volvé a enchufarla. En el master, **Más → Equipos** (en la compu, el menú está a la izquierda), aparece
   **Clima 1** como **Nuevo**: tocalo. Ya trae marcadas la temperatura y la humedad: tocá
-  **Registrar las 2 marcadas** (con más sensores, el número es otro).
+  **Registrar las 2 marcadas** (con más sensores, el número es otro). Qué es el alta y cómo
+  recorrer la web: [13 · La web del master, primeros pasos](../aprender/13-web-del-master.md).
 - **Si no aparece en un minuto:** tocá **Actualizar lista**. La PC y la placa tienen que estar en la misma WiFi (no
   en la de invitados). Si sigue sin aparecer: **Agregar equipo**, con el tipo ESPHome (viene puesto), la IP de la
   placa (está en la lista de equipos conectados del router) y un nombre, y tocá **Agregar**.
@@ -143,17 +146,17 @@ Con esto ya tenés la sala medida, con gráficos y avisos.
 - **Antes, [00 · Seguridad](../aprender/00-seguridad.md).** La Potencia y el Riego llevan 220 V: si nunca cableaste
   220 V, que lo haga un electricista ([Qué pedirle al electricista](que-pedirle-al-electricista.md)).
 - **La primera salida:** la Potencia con un equipo, por ejemplo el deshumidificador, y un ambiente en **Control** que
-  lo maneje con su objetivo ([¿Cómo controlo la humedad?](recorrido-humedad.md)). La Potencia Waveshare
-  (ESP32-S3-ETH-8DI-8RO), la recomendada, va por cable de red al router y se alimenta aparte, con una fuente de 12 o
+  lo maneje con su objetivo ([¿Cómo controlo la humedad de mi sala?](recorrido-humedad.md)). La Potencia Waveshare
+  (ESP32-S3-ETH-8DI-8RO), la recomendada, va por WiFi, con su antena, o por cable de red al router, y se alimenta aparte, con una fuente de 12 o
   24 V: se graba igual desde el navegador.
-- **Lo demás, de a una cosa:** temperatura, riego, luces y cámara, cada una con su recorrido en
+- **Lo demás, de a una cosa:** temperatura, riego, luces, aire y cámara, cada una con su recorrido en
   [¿Qué querés lograr?](README.md#qué-querés-lograr). En el simulador se ve la web antes de comprar; las reglas y la
   cámara se prueban en el master real.
 - **Lo que ya tenés en un enchufe WiFi** (Shelly o Tasmota): qué conectarle y qué no, en
-  [Enchufes WiFi](enchufes-wifi.md).
+  [Enchufes WiFi: Shelly y Tasmota](enchufes-wifi.md).
 - **CO₂: la alarma independiente es recomendada:** es lo único que corta la válvula si falla el software o se pega el
   relé. Sin alarma, la válvula va directo a su salida; con alarma, va en serie y se prueba antes de conectar la garrafa
-  ([La alarma de CO₂](alarma-co2.md), [¿Cómo sumo CO₂?](recorrido-co2.md)).
+  ([La alarma de CO₂ independiente](alarma-co2.md), [¿Cómo sumo CO₂?](recorrido-co2.md)).
 
 ## 6. Llevalo a la sala
 
@@ -165,7 +168,7 @@ Con esto ya tenés la sala medida, con gráficos y avisos.
   [Montaje en una sala húmeda](montaje-sala-humeda.md).
 - Imprimí el [Checklist de puesta en marcha](checklist-puesta-en-marcha.md) y tildá en orden las hojas que te tocan
   (lo dice arriba de todo).
-- Opcional: la web desde afuera de casa, con Tailscale ([Entrar desde afuera](entrar-desde-afuera.md)).
+- Opcional: la web desde afuera de casa, con Tailscale ([Entrar desde afuera de casa](entrar-desde-afuera.md)).
 
 ## Sin navegador: grabar con ESPHome
 
@@ -198,13 +201,13 @@ Hace falta para la Cámara, para el master ESP32-S3 o para cambiar una receta. E
    `Nodos\<Nodo>\<receta>.yaml`, por ejemplo `Nodos\Potencia\potencia.yaml` o `Nodos\Riego\riego.yaml`. Para cambiarle
    un valor, abrila con el Bloc de notas (`notepad Nodos\Potencia\potencia.yaml`), editá con espacios, no con Tab,
    guardá y grabá de nuevo. El master ESP32-S3:
-   [README del master › Cómo flashear](../recipes/master/README.md#cómo-flashear).
+   [README del master › Cómo grabar](../recipes/master/README.md#cómo-grabar).
 
 **Los binarios que salen de acá llevan tu WiFi:** no los compartas.
 
 ## Seguí en
 
-- [Usar el master](usar-el-master.md): cada pantalla de la web.
-- [PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.md): la instalación completa, paso por paso.
+- [Usar el master, pantalla por pantalla](usar-el-master.md): cada pantalla de la web.
+- [PUESTA-EN-MARCHA](../docs/PUESTA-EN-MARCHA.md): la puesta en marcha completa, paso por paso. Si grabaste desde el navegador, seguí el [checklist](checklist-puesta-en-marcha.md): sus comandos son para ESPHome.
 - [Glosario](../aprender/glosario.md): cada palabra técnica, en una línea.
 - [Todas las guías](README.md).

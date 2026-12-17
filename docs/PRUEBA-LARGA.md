@@ -22,7 +22,7 @@ Sin esto la prueba no arranca.
 - [ ] **La puesta en marcha completa:** [PUESTA-EN-MARCHA](PUESTA-EN-MARCHA.md), con todos los equipos dados de alta y
   ninguno en **Nuevo**.
 - [ ] **Con CO₂:** §1.8 cumplido (llave manual y tope por hora) y, si tenés alarma independiente, sus tres pruebas
-  aprobadas. Si no, la garrafa queda desconectada y el CO₂ queda fuera de la prueba ([La alarma de CO₂](../guias/alarma-co2.md)).
+  aprobadas. Si no, la garrafa queda desconectada y el CO₂ queda fuera de la prueba ([La alarma de CO₂ independiente](../guias/alarma-co2.md)).
 - [ ] **Una sola versión:** la que deja `master,arranque` el día 1. Los nodos y el master no se actualizan durante la
   prueba (ver §5).
 - [ ] **La PC no se reinicia ni se suspende sola:** actualizaciones de Windows en pausa o fuera de horario, y sin
@@ -43,8 +43,8 @@ Sin esto la prueba no arranca.
   healthchecks.io que avise por Telegram ([master en PC](../recipes/master/README.md#sin-esp32-el-master-en-una-pc-con-windows)). El supervisor lo llama una vez
   por minuto mientras el master contesta. Sin eso, nadie avisa que se cayó el master, la PC, la luz o la red
   (F7, F8): al volver, el master no manda nada.
-- [ ] **Telegram anda:** la comprobación «Sensor desconectado» de [PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.md#4-primeras-comprobaciones) hizo llegar
-  el aviso.
+- [ ] **Telegram anda:** el aviso de prueba o el del Clima desenchufado ([Comprobar que anda](../guias/recorrido-clima-y-avisos.md#6-comprobar-que-anda))
+  llegó.
 - [ ] **Los avisos, de fábrica,** anotados en la bitácora: sin señal a los 5 min ([ARQUITECTURA](ARQUITECTURA.md)),
   sin lectura a los 10 min ([SISTEMA §5.10](SISTEMA.md)), y los límites de temperatura que hayas puesto.
 - [ ] **El respaldo de configuración descargado** y guardado en privado ([PUESTA-EN-MARCHA §4](PUESTA-EN-MARCHA.md#4-primeras-comprobaciones)).
@@ -145,7 +145,7 @@ Lo que vale es el CSV.
   - **Al volver:**
     - el nodo arranca;
     - las lámparas que estaban prendidas vuelven de a una, 60 s entre cada una (~3 min), y en oscuro hasta la orden de
-      día ([PUESTA-EN-MARCHA §1.2 y §1.5](PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas));
+      día ([PUESTA-EN-MARCHA §1.2](PUESTA-EN-MARCHA.md#paso-1-2) y [§1.5](PUESTA-EN-MARCHA.md#paso-1-5));
     - el master reafirma lo suyo.
 - **Por qué de noche:** a oscuras, el dim ya está en 0 y la falla no corta luz a las plantas.
 - **En el informe:** el aviso de sin señal. Si en ese rato el master mandó una orden a alguna salida, aparece como
@@ -168,7 +168,7 @@ Lo que vale es el CSV.
 
 #### F4 · El sensor de CO₂ del Clima apagado (con luces prendidas)
 
-- **Qué tiene que hacer** ([SISTEMA §5.4](SISTEMA.md) · [Clima](../Nodos/Clima/README.md)):
+- **Qué tiene que hacer** ([SISTEMA §5.4](SISTEMA.md) · [Nodo Clima](../Nodos/Clima/README.md)):
   - **Mientras dura:**
     - sin lectura de CO₂ no hay gas: la válvula no abre, ni en automático ni en manual;
     - a los 5 min, el aviso de sin señal; si el CO₂ no tiene otra fuente, también el `sin-dato` de su controlador;
@@ -198,7 +198,7 @@ Lo que vale es el CSV.
   sensor).
 - **F5b, 15 min:**
   - Pasa todos los umbrales.
-  - A los 10 min sin WiFi, cada nodo levanta su red de rescate (AP) ([PUESTA-EN-MARCHA §2](PUESTA-EN-MARCHA.md#2-grabar-los-otros-nodos)).
+  - A los 10 min sin WiFi, cada nodo levanta su red de rescate (AP) ([PUESTA-EN-MARCHA §2](PUESTA-EN-MARCHA.md#2-grabar-los-otros-nodos)). La 8DI-8RO por WiFi, igual; la que va por cable, si el cable sigue con red, deja la WiFi apagada y no levanta la red de rescate. Anotá, para cada 8DI-8RO con cable, si el cable cayó durante el corte.
   - Al volver el router, el AP tendría que apagarse y el nodo reconectarse. Según el código, eso no está verificado en
     hardware: esta prueba lo verifica.
   - Si el AP ya subió una vez en ese arranque, un corte posterior no lo vuelve a levantar.

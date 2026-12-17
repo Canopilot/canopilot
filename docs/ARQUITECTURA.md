@@ -38,15 +38,15 @@ contra código y docs oficiales); las referencias `Gx.y` de este archivo apuntan
 
 ## 3. Estructura del repo
 
-```
+```text
 canopilot/
   README.md
-  docs/                    SISTEMA · ARQUITECTURA · HARDWARE · PUESTA-EN-MARCHA · API · ATAJOS · DESARROLLO · referencias/
+  docs/                    SISTEMA · ARQUITECTURA · HARDWARE · PUESTA-EN-MARCHA · PRUEBA-LARGA · API · ATAJOS · DESARROLLO · ZIGBEE · PLANTILLAS-CICLO · referencias/
   components/
     cp_core/               lógica pura, PLANA (ver trampa T-plano), sin headers de ESPHome/IDF
     cp_master/             __init__.py + .h/.cpp planos; AUTO_LOAD: cp_core
     cp_node/               __init__.py + .h/.cpp planos; AUTO_LOAD: cp_core
-    pca9554_caliente/      PCA9554 de ESPHome con arranque en caliente (variante S3 de la potencia)
+    pca9554_caliente/      PCA9554 de ESPHome con arranque en caliente (variante S3 de la Potencia)
   Nodos/                   un nodo por carpeta: receta, README, PINOUT, esquema y web de banco
   recipes/                 master.yaml, master/, packages/, secrets.example.yaml
   test/                    tests host de cp_core (fuera de components/: nunca entran al firmware)
@@ -99,9 +99,9 @@ canopilot/
   - `_shelly._tcp` (Gen2+).
 - **Tasmota no aparece por mDNS** (viene apagado, G1.14/G2.19) → alta manual por IP. En Tasmota
   ≥15.5, además, la web del master muestra la instrucción `SetOption128 1` (G2.17).
-- Un dispositivo descubierto queda **"nuevo"** hasta que el usuario lo confirma y le asigna
+- Un dispositivo descubierto queda **«nuevo»** hasta que el usuario lo confirma y le asigna
   **sala, rol y qué entidad es cada cosa**. Sólo los confirmados reciben órdenes y latido.
-- **Un "nuevo" se lee, pero no se manda:** se sondea en sólo lectura para que la tarjeta de alta muestre sus
+- **Un «nuevo» se lee, pero no se manda:** se sondea en sólo lectura para que la tarjeta de alta muestre sus
   entidades, con menos prioridad que los confirmados y como mucho cada 60 s (de fábrica).
 - **Puerto de un ESPHome:** con `api:`, el nodo anuncia `_esphomelib._tcp` en el puerto de la API (6053,
   `mdns_component.cpp:96`), que no habla HTTP. Se usa el puerto de `_http._tcp` del mismo host; si no
@@ -338,7 +338,7 @@ Pruebas: `test/test_zigbee.cpp`, mini broker + plug/power, temperatura/HR y suel
   contraseña `canopilot`, y la guarda. El master ESP32 registra la web con `add_handler` y la cola httpd → loop
   le pasa el header `Authorization` a la API.
 - **WiFi desde la web:** `save_wifi_sta` no reconecta si ya hay conexión (`wifi_component.cpp:1093-1116`).
-  Guardar responde "el master se reinicia en la red nueva" y reinicia desde el loop 2 s después
+  Guardar responde «el master se reinicia en la red nueva» y reinicia desde el loop 2 s después
   (`App.safe_reboot`). `master.yaml` lleva `wifi: ap:` con contraseña desde `secrets` + `captive_portal:`:
   si la red nueva no conecta, levanta su propia red para corregir la clave.
 - **Textos:** en español, en una tabla aparte.
@@ -391,9 +391,9 @@ Pruebas: `test/test_zigbee.cpp`, mini broker + plug/power, temperatura/HR y suel
 | `recipes/master.yaml` | `cp_master`, `psram`, `web_server_base` |
 | `Nodos/<Nodo>/<nodo>.yaml` | `cp_node` más lo propio de cada nodo (ver su README) |
 
-**Potencia: tres placas.** La de referencia es un ESP32 WROOM con un módulo de 8 relés y uno de 4
+**Potencia: tres placas.** La de referencia es un ESP32-WROOM-32 con un módulo de 8 relés y uno de 4
 (`Nodos/Potencia/potencia.yaml`; canales en su README). La variante `potencia-s3.yaml` es para una Waveshare
-ESP32-S3-ETH-8DI-8RO: relés de 10 A con NA/NC por un TCA9554 en 0x20 (I2C SDA 42, SCL 41), Ethernet W5500,
+ESP32-S3-ETH-8DI-8RO: relés de 10 A con NA/NC por un TCA9554 en 0x20 (I²C SDA 42, SCL 41), Ethernet W5500,
 8 entradas aisladas en GPIO4-11 y RS485 en 17/18. Diferencias de la WROOM:
 - sin expansor no hay arranque en caliente: un OTA o un reinicio sueltan los relés unos segundos. En las dos placas
   las lámparas se apagan a propósito en cada arranque (nunca restauran un ON) y vuelven escalonadas cuando el master
@@ -402,28 +402,28 @@ ESP32-S3-ETH-8DI-8RO: relés de 10 A con NA/NC por un TCA9554 en 0x20 (I2C SDA 4
 
 `potencia-s3-6ch.yaml` es para la Waveshare ESP32-S3-Relay-6CH: 6 relés por GPIO directo, WiFi, y la puerta (GPIO4) y el dim (GPIO5) en su conector H1.
 
-Numeración de la variante S3, la 8DI-8RO de `potencia-s3.yaml` (la WROOM usa lámparas en CH1-CH4 y extracción en CH5). Todos los canales son `cp-salida`
-y el rol lo asigna el master. Las lámparas de fábrica son CH1-CH4 en el devkit y CH1-CH2 en las Waveshare (CH3-CH4 se suman en **Lámparas**), con el relé en NA: sin energía, apagadas. Qué hace cada CH y si va en NA o NC se elige en el master al agregar el equipo; el **Puerto de la válvula CO2** admite cualquier canal.
+Numeración de la variante S3, la 8DI-8RO de `potencia-s3.yaml`. Todos los canales son `cp-salida`
+y el rol lo asigna el master. Las lámparas de fábrica son CH1-CH4 en el devkit y CH1-CH2 en las Waveshare (CH3-CH4 se suman en «Lámparas»), con el relé en NA: sin energía, apagadas. Qué hace cada CH y si va en NA o NC se elige en el master al agregar el equipo; el «Puerto de la válvula CO2» admite cualquier canal.
 
 - **Luces:** día y noche van por el `DIM` de los drivers; los de la instalación de referencia (MOSO) apagan con
-  0,4-0,7 V. En la WROOM el nivel lo da un PWM sobre el mismo `DIM` con un NPN a colector abierto ("Luces dim";
+  0,4-0,7 V. En la WROOM el nivel lo da un PWM sobre el mismo `DIM` con un NPN a colector abierto («Luces dim»;
   HARDWARE §2.1), que también hace el oscuro, con rampa ajustable en horario (60 s de fábrica) y de 5 s a mano.
   Una fuga de luz de noche la corta el master con la regla «Fuga de luz» sobre los canales de las lámparas; las dos reglas de fábrica
   («Fuga de luz» y «Lámparas antes del día») vienen pausadas (PUESTA-EN-MARCHA §3). Sin sus equipos confirmados esperan sin avisos; cada una entra al motor al existir
   sus salidas y, si usa uno, su sensor. Las reglas guardadas por el usuario mantienen la validación de referencias.
   En las Waveshare, «Luces dim» es el mismo PWM: por GPIO1 en la 8DI-8RO y por GPIO5 en la Relay-6CH.
-- **Arranque:** `DIM` en oscuro, lámparas escalonadas con "Espera entre lámparas" (de fábrica 60 s; 2 s en la 8DI-8RO) y, si es de
+- **Arranque:** `DIM` en oscuro, lámparas escalonadas con «Espera entre lámparas» (de fábrica 60 s; 2 s en la 8DI-8RO) y, si es de
   día, se abre el `DIM`.
-- **Escalonado configurable:** el nodo expone "Escalonar lámparas" (sí/no, de fábrica sí) y "Espera entre
-  lámparas" (0,5-120 s, de fábrica 60 s), guardados en flash: sobreviven a un reinicio. Rige en
+- **Escalonado configurable:** el nodo expone «Escalonar lámparas» (sí/no, de fábrica sí) y «Espera entre
+  lámparas» (0,5-120 s, de fábrica 60 s), guardados en flash: sobreviven a un reinicio. Rige en
   cada paso de apagadas a prendidas, no sólo en el arranque. Sin tildar, prenden todas juntas. En la web van en
-  el Avanzado de la potencia (Equipos).
+  el Avanzado de la Potencia (Equipos).
 - **Trampa (ESPHome 2026.8.2, `pca9554.cpp` `setup()`):** cada arranque pone el expansor como entrada con salida
   0, así que en la S3 un OTA o un reinicio cortan las lámparas. `components/pca9554_caliente` es una copia que, en
   arranque en caliente (CONFIG_REG ≠ 0xFF), adopta OUTPUT y CONFIG en vez de escribir 0. En frío el TCA9554
   arranca con la salida en 0xFF. Eso no conserva las lámparas: `cp_relay` precarga OFF en su setup y el arranque corre
   `lamparas.turn_off()`, en frío y en caliente; quedan apagadas y vuelven escalonadas cuando el master las pide.
-- **CO₂:** el sensor y el buzzer van en el Clima; la válvula va en un relé de la Potencia. La potencia sólo prende o apaga la válvula, con un
+- **CO₂:** el sensor y el buzzer van en el Clima; la válvula va en un relé de la Potencia. La Potencia sólo prende o apaga la válvula, con un
   tope de apertura en el nodo por si el master se cae con la válvula abierta.
 - **RS485 de la S3 (GPIO17/18):** libre. Ahí irían un medidor PZEM-016 (la versión Modbus del PZEM-004T) y un
   módulo de salida 0-10 V por Modbus. Las 8 DI son entradas aisladas por opto (sólo sí/no): no sirven para UART
@@ -431,7 +431,7 @@ y el rol lo asigna el master. Las lámparas de fábrica son CH1-CH4 en el devkit
 
 **Para elegir hardware:**
 
-- **pH/EC:** `ufire_ise`/`ufire_ec` (I2C, calibración por acción), EZO (la calibración va por lambda, y la doc
+- **pH/EC:** `ufire_ise`/`ufire_ec` (I²C, calibración por acción), EZO (la calibración va por lambda, y la doc
   tiene métodos que no existen, G3.4) o analógico + `ads1115`.
 - **Dim de drivers que entregan corriente por `DIM`:** los MOSO **entregan** 200-400 µA por driver (16 en
   paralelo, 3,2-6,4 mA), así que la salida que los maneja tiene que **absorber**. Piden alto 9,7-10,3 V (lo pone
@@ -456,17 +456,17 @@ y el rol lo asigna el master. Las lámparas de fábrica son CH1-CH4 en el devkit
 
 | Módulo | Qué resuelve |
 |---|---|
-| `devices_*` | registro: id, driver, dirección, sala, rol, mapeo de entidades; estado "nuevo" o confirmado |
+| `devices_*` | registro: id, driver, dirección, sala, rol, mapeo de entidades; estado «nuevo» o confirmado |
 | `signal_*` | valor + timestamp + válido; vencido pasados N s sin dato (de fábrica 180 s). Lectura fuera de rango plausible = sin dato: CO₂ fuera de 20 a 10000 ppm (`kCo2MinPpm`, `kCo2MaxPpm` en `signal_table.h`) |
 | `phase_*` | fases por sala con presets (`SISTEMA.md` §5.2) y edición; fase activa |
 | `light_*` | modo horario (de la fase) o modo sensor (umbral con histéresis); eventos on/off; **próximo evento previsto**. En modo sensor se predice con el último ciclo observado + 24 h |
 | `ctrl_*` | higrostato, termostato, VPD, CO₂. Variable T/HR/VPD/CO₂; **fuente**: sensor A, sensor B, promedio, mínimo, máximo o diferencia A−B (de fábrica promedio); objetivo día/noche por fase; banda; salidas por rol. CO₂: sólo con luces prendidas y nunca con el extractor corriendo |
 | `vpd_*` | presión de vapor saturada (Magnus-Tetens); VPD del aire y de hoja. El offset de hoja es uno de la sala (`RoomSettings::leaf_offset_c`, de fábrica 0) y vale con luz (`Room::leaf_offset_now`) |
-| `rules_*` | Cuando / Si / Hacer con el catálogo de `SISTEMA.md` §5.5; disparo por flanco; "sostenido N min"; offsets de luz ±; acciones con duración. Un disparador por sensor **fija su base en la primera evaluación** y no dispara sin un cruce real; reconfigurar conserva el estado de los disparadores cuya regla no cambió (mismo id y mismo Cuando). Sin esto, guardar la config vuelve a regar: el patrón de los 31 L |
-| `irrigation_*` | "regar zona N por M min" = abrir válvula → prender bomba → M min → apagar bomba → cerrar válvula. La bomba sólo prende con una válvula abierta. Una zona por vez, con cola. Chequeo de flujo: sin flujo a los **15 s** de prender (de fábrica) → aviso; **sólo cuentan muestras posteriores al encendido de la bomba**. Un riego en curso termina su secuencia aunque se reconfigure; la cola descarta zonas que ya no existen |
+| `rules_*` | Cuando / Si / Hacer con el catálogo de `SISTEMA.md` §5.5; disparo por flanco; «sostenido N min»; offsets de luz ±; acciones con duración. Un disparador por sensor **fija su base en la primera evaluación** y no dispara sin un cruce real; reconfigurar conserva el estado de los disparadores cuya regla no cambió (mismo id y mismo Cuando). Sin esto, guardar la config vuelve a regar: el patrón de los 31 L |
+| `irrigation_*` | «regar zona N por M min» = abrir válvula → prender bomba → M min → apagar bomba → cerrar válvula. La bomba sólo prende con una válvula abierta. Una zona por vez, con cola. Chequeo de flujo: sin flujo a los **15 s** de prender (de fábrica) → aviso; **sólo cuentan muestras posteriores al encendido de la bomba**. Un riego en curso termina su secuencia aunque se reconfigure; la cola descarta zonas que ya no existen |
 | `arbiter_*` | una salida, un dueño a la vez. Precedencia de fábrica: manual > regla con duración activa > controlador > respaldo. **Reclamos por reclamante dentro de cada nivel** (`controlador:hr`, `regla:x`): en controlador gana prendido si alguno lo pide; en regla gana la más reciente, y al vencer vuelve la anterior. Una orden puntual con un dueño de mayor nivel se descarta y se registra como ignorada: no queda latente. Reconfigurar suelta todos los reclamos de controlador, y los controladores nuevos reclaman en el tick siguiente. **Luz en modo horario:** las salidas del rol `luz` las reclama el horario a nivel controlador, con causa `luz:horario`, así un reinicio a mitad de ciclo las vuelve a prender; en modo sensor el master no las manda. **Reafirmación:** si el estado observado difiere de la orden vigente por más de 5 s, se reenvía, como mucho una vez cada 30 s |
 | `co2_guard` | bloqueos del gas: tope, subida con la válvula cerrada, sensor congelado y sensor errático; se sueltan solos. Lee la lectura cruda de la fuente de CO₂ y el estado mandado u observado de las salidas de gas. La sala corta en `gas_safe_` y en `command_allowed` toda orden de prender gas mientras bloquea |
-| `alerts_*` | dispositivo sin señal (de fábrica 5 min), bomba sin flujo, y la acción "avisar" de las reglas; anti-repetición |
+| `alerts_*` | dispositivo sin señal (de fábrica 5 min), bomba sin flujo, y la acción «avisar» de las reglas; anti-repetición |
 | `datalog_*` | formato de la línea CSV y del ring del gráfico corto |
 | `profile_*` | grabador y repetidor de 48 h de `cp_node` (§5.2) |
 | `sntp_*` | armar y parsear el paquete de 48 bytes |
@@ -552,7 +552,7 @@ De la versión anterior del firmware, que no usaba ESPHome:
 - **WiFi para ESP32:** WPA2-AES (no WPA3), modo mixto n/ax (nunca ax-only), canal fijo 1/6/11, 20 MHz y band
   steering apagado. Es del stack WiFi del chip y vale igual con ESPHome.
 - **Sobrecorriente:** la corta la térmica física, nunca un ESP32 (`SISTEMA.md` §8).
-- **Test de alta:** el camino "recién flasheado, sin confirmar" lleva su propio test. Antes ningún test arrancaba
+- **Test de alta:** el camino «recién grabado, sin confirmar» lleva su propio test. Antes ningún test arrancaba
   sin identidad, y eso escondió dos bugs de arranque.
 - **Descubrimiento con límite de tasa:** un loop de anuncio sin límite llegó a hacer 3,5 M publicaciones en 12 s.
 - **Datos:** filas en orden de **medición**, no de llegada; el id de un dispositivo va **sin la sala**, así
@@ -564,8 +564,8 @@ De la versión anterior del firmware, que no usaba ESPHome:
 - el deshumidificador sube el VPD (~80 % del efecto es su propio calor);
 - un sensor de riego roto pidiendo agua son 31 L en 12 eventos.
 
-**Idea, no base:** T y HR congeladas **juntas** = sensor trabado. Si se implementa, es un caso más de "fuente
-vencida" en `signal_*`, no un módulo aparte.
+**Idea, no base:** T y HR congeladas **juntas** = sensor trabado. Si se implementa, es un caso más de «fuente
+vencida» en `signal_*`, no un módulo aparte.
 
 ## 11. Notas de la API
 

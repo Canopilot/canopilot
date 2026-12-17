@@ -419,7 +419,12 @@ if (!padre) {
       titulo.textContent = (en ? 'Simulator' : 'Simulador') + (abierto ? ' ▾' : ' ▸');
       for (const b of panel.querySelectorAll('[data-simular]')) b.hidden = !abierto;
     });
-    panel.append(titulo);
+    // la vuelta al sitio: master.html suelto no tiene otra
+    const volver = document.createElement('a');
+    volver.href = 'index.html';
+    volver.textContent = '← Canopilot';
+    volver.style.cssText = 'width:100%;padding:2px;color:inherit;font-weight:700;text-decoration:none';
+    panel.append(titulo, volver);
     for (const [texto, variable, delta] of [[(en ? 'RH' : 'HR') + ' +5\u00a0%', 'rh', 5], [(en ? 'RH' : 'HR') + ' −5\u00a0%', 'rh', -5],
       ['T +1\u00a0°C', 't', 1], ['T −1\u00a0°C', 't', -1]]) {
       const b = document.createElement('button');

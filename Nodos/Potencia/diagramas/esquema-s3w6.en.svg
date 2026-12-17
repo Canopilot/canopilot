@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="854" viewBox="0 0 840 854" role="img" aria-labelledby="t" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#1C2126">
+<title id="t">Power node schematic on the Waveshare ESP32-S3-Relay-6CH: 12 or 24 V supply to the terminal block; lamps 1 and 2 on CH1 and CH2 and outputs 3-6 on CH3-CH6; dimming from IO5 on the H1 header with a 2N2222; door switch between IO4 and GND</title>
+<style>
+.tit{font-size:20px;font-weight:700}
+.blq{font-size:15px;font-weight:600;text-anchor:middle}
+.sub{font-size:12.5px;fill:#5B646D;text-anchor:middle}
+.pin{font-size:13px;font-weight:600;text-anchor:middle}
+.red{font-size:12.5px;font-weight:600;text-anchor:middle}
+.ley{font-size:12.5px;fill:#5B646D}
+.car{font-size:13px;fill:#5B646D}
+.nota{font-size:12.5px;fill:#5B646D}
+.fte{font-size:12px;fill:#5B646D}
+.k{font-weight:600;fill:#1C2126}
+</style>
+<defs>
+<filter id="sombra" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#1C2126" flood-opacity="0.18"/></filter>
+<filter id="sombra-cable" filterUnits="userSpaceOnUse" x="0" y="0" width="840" height="854" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#1C2126" flood-opacity="0.2"/></filter>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#a9afba"/></linearGradient>
+<linearGradient id="chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#DDE2E6"/></linearGradient>
+</defs>
+<!-- fondo propio: se lee igual en el modo oscuro de GitHub -->
+<rect x=".5" y=".5" width="839" height="853" rx="14" fill="#FFFFFF" stroke="#DDE2E6"/>
+<text class="tit" x="24" y="40">Power node: Relay-6CH board</text>
+<clipPath id="blq1"><rect x="160" y="84" width="220" height="576" rx="14"/></clipPath>
+<g clip-path="url(#blq1)"><rect x="160" y="84" width="220" height="576" fill="#dbe8f8" fill-opacity=".5"/><rect x="160" y="84" width="220" height="54" fill="#dbe8f8"/></g>
+<path d="M160 138h220" stroke="#1f5fbf" stroke-opacity=".25"/>
+<rect x="160" y="84" width="220" height="576" rx="14" fill="none" stroke="#1f5fbf" stroke-opacity=".45" stroke-width="1.5"/>
+<text class="blq" x="270" y="109">ESP32-S3-Relay-6CH</text>
+<text class="sub" x="270" y="127">(Waveshare)</text>
+<path d="M100 164H172" fill="none" stroke="#c8322b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M172 196H134v14" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M124 210h20M128 215.5h12M132 221h4" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M368 164H408M368 196H408M368 228H408M368 260H408M368 292H408M368 324H408" fill="none" stroke="#83898F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M368 506h22v14" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M380 520h20M384 525.5h12M388 531h4" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M368 410H400" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M400 410L414 410" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M450 410L464 410" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M414 410l3 -6l6 12l6 -12l6 12l6 -12l6 12l3 -6" fill="none" stroke="#5B646D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M464 410H510" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M494 410L494 425" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M494 461L494 476" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M494 425l-6 3l12 6l-12 6l12 6l-12 6l12 6l-6 3" fill="none" stroke="#5B646D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M494 476H626M546 440V492" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M536 492h20M540 497.5h12M544 503h4" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M546 380V364H626" fill="none" stroke="#7b3fc4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="540" cy="410" r="19" fill="#FFFFFF" stroke="#5B646D" stroke-width="1.6"/><path d="M510 410H532" fill="none" stroke="#5B646D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M532 399V421" fill="none" stroke="#5B646D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M532 405L546 396V380M532 415L546 424V440" fill="none" stroke="#5B646D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M546 424L536 422.9L540.9 415.3Z" fill="#5B646D"/><circle cx="494" cy="410" r="3" fill="#1f5fbf"/><circle cx="546" cy="476" r="3" fill="#2a3340"/><circle cx="630" cy="364" r="4" fill="#FFFFFF" stroke="#83898F" stroke-width="1.6"/><circle cx="630" cy="476" r="4" fill="#FFFFFF" stroke="#83898F" stroke-width="1.6"/><text x="432" y="396" text-anchor="middle" font-size="13" fill="#1C2126">1 kΩ</text><text x="482" y="448" text-anchor="end" font-size="13" fill="#1C2126">10 kΩ</text><text x="568" y="415" font-size="13" fill="#1C2126">2N2222</text><text class="car" x="642" y="368.5">DIM+ of the MOSO drivers</text><text class="car" x="642" y="480.5">DIM− of the MOSO drivers</text><path d="M368 620H600" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M600 620V647" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M600 673V700" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M600 673L615 644" fill="none" stroke="#5B646D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="600" cy="647" r="3.5" fill="#FFFFFF" stroke="#5B646D" stroke-width="1.8"/><circle cx="600" cy="673" r="3.5" fill="#FFFFFF" stroke="#5B646D" stroke-width="1.8"/><path d="M590 700h20M594 705.5h12M598 711h4" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><text x="588" y="651.5" text-anchor="end" font-size="13" fill="#5B646D">NO</text><text x="588" y="677.5" text-anchor="end" font-size="13" fill="#5B646D">COM</text><text x="624" y="660" font-size="13" font-weight="600" fill="#1C2126">Microwave</text><text x="624" y="677" font-size="13" font-weight="600" fill="#1C2126">switch</text><path d="M368 556H440" fill="none" stroke="#c96500" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M440 620L440 606" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M440 570L440 556" fill="none" stroke="#c96500" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M440 606l-6 -3l12 -6l-12 -6l12 -6l-12 -6l12 -6l-6 -3" fill="none" stroke="#5B646D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="440" cy="620" r="3" fill="#1f5fbf"/><text x="454" y="584" font-size="13" fill="#1C2126">1 kΩ</text><text class="car" x="454" y="601">(if the cable is long)</text><circle cx="160" cy="164" r="3" fill="#c8322b"/>
+<circle cx="160" cy="196" r="3" fill="#2a3340"/>
+<circle cx="380" cy="164" r="3" fill="#83898F"/>
+<circle cx="380" cy="196" r="3" fill="#83898F"/>
+<circle cx="380" cy="228" r="3" fill="#83898F"/>
+<circle cx="380" cy="260" r="3" fill="#83898F"/>
+<circle cx="380" cy="292" r="3" fill="#83898F"/>
+<circle cx="380" cy="324" r="3" fill="#83898F"/>
+<circle cx="380" cy="410" r="3" fill="#1f5fbf"/>
+<circle cx="380" cy="506" r="3" fill="#2a3340"/>
+<circle cx="380" cy="556" r="3" fill="#c96500"/>
+<circle cx="380" cy="620" r="3" fill="#1f5fbf"/>
+<rect x="172" y="152" width="76" height="24" rx="6" fill="#FFFFFF" stroke="#c8322b" stroke-width="1.5"/>
+<text class="pin" x="210" y="168.5">+ 7-36 V</text>
+<rect x="172" y="184" width="76" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
+<text class="pin" x="210" y="200.5">− 7-36 V</text>
+<rect x="316" y="152" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
+<text class="pin" x="342" y="168.5">CH1</text>
+<rect x="316" y="184" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
+<text class="pin" x="342" y="200.5">CH2</text>
+<rect x="316" y="216" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
+<text class="pin" x="342" y="232.5">CH3</text>
+<rect x="316" y="248" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
+<text class="pin" x="342" y="264.5">CH4</text>
+<rect x="316" y="280" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
+<text class="pin" x="342" y="296.5">CH5</text>
+<rect x="316" y="312" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
+<text class="pin" x="342" y="328.5">CH6</text>
+<rect x="316" y="398" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
+<text class="pin" x="342" y="414.5">IO5</text>
+<rect x="316" y="494" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
+<text class="pin" x="342" y="510.5">GND</text>
+<rect x="316" y="544" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#c96500" stroke-width="1.5"/>
+<text class="pin" x="342" y="560.5">3V3</text>
+<rect x="316" y="608" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
+<text class="pin" x="342" y="624.5">IO4</text>
+<rect x="24" y="153" width="76" height="22" rx="11" fill="#c8322b" fill-opacity=".09" stroke="#c8322b" stroke-opacity=".5"/>
+<text class="red" x="62" y="168.5" style="fill:#c8322b">+12/24 V</text><circle cx="412" cy="164" r="4" fill="#FFFFFF" stroke="#83898F" stroke-width="1.6"/><text class="car" x="424" y="168.5"><tspan class="k">Lamp 1</tspan></text><circle cx="412" cy="196" r="4" fill="#FFFFFF" stroke="#83898F" stroke-width="1.6"/><text class="car" x="424" y="200.5"><tspan class="k">Lamp 2</tspan></text><circle cx="412" cy="228" r="4" fill="#FFFFFF" stroke="#83898F" stroke-width="1.6"/><text class="car" x="424" y="232.5"><tspan class="k">Output 3</tspan></text><circle cx="412" cy="260" r="4" fill="#FFFFFF" stroke="#83898F" stroke-width="1.6"/><text class="car" x="424" y="264.5"><tspan class="k">Output 4</tspan></text><circle cx="412" cy="292" r="4" fill="#FFFFFF" stroke="#83898F" stroke-width="1.6"/><text class="car" x="424" y="296.5"><tspan class="k">Output 5</tspan></text><circle cx="412" cy="324" r="4" fill="#FFFFFF" stroke="#83898F" stroke-width="1.6"/><text class="car" x="424" y="328.5"><tspan class="k">Output 6</tspan></text><text x="368" y="384" text-anchor="end" font-size="12.5" fill="#5B646D">H1 header</text><g class="leyenda"><rect x="524" y="18" width="292" height="54" rx="9" fill="#F3F5F7"/>
+<path d="M540 36h22" fill="none" stroke="#c8322b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="570" y="40.5">+12/24 V</text>
+<path d="M640 36h22" fill="none" stroke="#c96500" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="670" y="40.5">3V3</text>
+<path d="M740 36h22" fill="none" stroke="#2a3340" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="770" y="40.5">GND</text>
+<path d="M540 55h22" fill="none" stroke="#1f5fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="570" y="59.5">Signal</text>
+<path d="M640 55h22" fill="none" stroke="#83898F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="670" y="59.5">Load</text>
+<path d="M740 55h22" fill="none" stroke="#7b3fc4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="770" y="59.5">DIM+</text>
+</g>
+<path d="M24 730H816" stroke="#DDE2E6"/>
+<text class="nota" x="24" y="756">Lamps: CH1 and CH2. What each CH does and whether it goes on NO or NC is chosen in the master.</text>
+<text class="nota" x="24" y="781">Dim: transistor saturated = DIM to ground = lights at minimum. The 10 kΩ keeps it off while the ESP32 boots.</text>
+<text class="nota" x="24" y="806">Door: the switch closes with the door shut and IO4 reads low. It uses the internal pull-up; with a long cable, add the 1 kΩ.</text>
+<text class="fte" x="24" y="832"><tspan font-weight="600">Sources:</tspan> Power node PINOUT › Waveshare boards; potencia-s3-6ch.yaml. The loads' 220 V is not drawn.</text>
+
+</svg>

@@ -29,7 +29,7 @@ Check the amps or watts printed on the plug: what you connect cannot go over the
 | Fan or exhaust fan | Yes | **Fan** and **Exhaust fan** functions. Its current has to fit what the plug can take. |
 | Dehumidifier | Yes, if it starts on its own when power returns | It is a compressor: the master waits 3 min between turning it off and turning it on again ("Compressor protection", ticked from the factory). |
 | Small light: an LED panel or a lamp that fits the plug | Yes | **Light** function. |
-| Grow lamps that, added together, go over what the plug can take | No | They go on the Power node, with a contactor if needed ([Building the control panel](armar-el-tablero.en.md)). |
+| Grow lamps that, added together, go over what the plug can take | No | They go on the Power node, with a contactor if needed ([Assembling the control panel](armar-el-tablero.en.md)). |
 | Heater without its own thermostat or thermal cutoff | No | If the master goes down it stays as it was: if it was left on, nothing cuts it. With its own thermostat and thermal cutoff, and within what the plug can take, yes: the master asks you to tick "I confirm the heater is connected to …". |
 | CO₂ valve | No | The function is not offered on a plug: the valve needs the pulse cap and the per-hour cap that the Power node carries ([How do I add CO₂ to my room?](recorrido-co2.en.md)). |
 | Air conditioner | No | The "Air conditioner" function only goes on a device that drives it by IR ([How do I control the air conditioner in my room?](recorrido-aire.en.md)). |

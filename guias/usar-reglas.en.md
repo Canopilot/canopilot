@@ -28,7 +28,7 @@ simulator saves the rule but does not fire it: the test is done on your real mas
 
 ## 4. Build it
 
-- The rule needs no wiring. To add nodes and readings, follow [Building the master](armar-el-master.en.md) and that device's walkthrough.
+- The rule needs no wiring. To add nodes and readings, see [Devices](usar-el-master.en.md#devices) and that device's walkthrough.
 
 ## 5. Set it up on the master
 
@@ -93,6 +93,6 @@ To see later what each rule did and why:
 
 ## Keep reading
 
-- [How do I stop everything when I enter the room?](usar-atajos.en.md): a button in Status that turns off what you choose.
+- [How do I stop the outputs when I enter the room?](usar-atajos.en.md): a button in Status that turns off what you choose.
 - [Using the master, screen by screen](usar-el-master.en.md).
 - [All the walkthroughs](README.en.md#what-do-you-want-to-achieve).

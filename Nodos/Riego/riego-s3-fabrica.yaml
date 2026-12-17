@@ -1,14 +1,10 @@
-# Binario de fábrica de riego-s3.yaml (Waveshare ESP32-S3-ETH-8DI-8RO), el que graba el botón «Grabar» del sitio.
-# Lo compila tools/fabrica.py. Va por cable de red con DHCP: no hay WiFi que cargar, así que no lleva cp-fabrica.yaml
-# (su Improv y su red de rescate son de WiFi); sólo le saca la clave de OTA, como aquél. Para grabar tu placa con tu
-# clave de OTA ya escrita, riego-s3.yaml.
+# Binario de fábrica de riego-s3.yaml (Waveshare ESP32-S3-ETH-8DI-8RO), el que graba el botón «Grabar» del sitio:
+# sin WiFi compilada y con Improv por USB (comun/packages/cp-fabrica.yaml). Lo compila tools/fabrica.py. Por cable anda
+# sin cargarle nada (DHCP); la WiFi se le carga con el cable de red desenchufado (con cable, la WiFi está apagada). Para
+# grabar tu placa con tu WiFi ya escrita, riego-s3.yaml.
 packages:
   nodo: !include riego-s3.yaml
-
-# Sin clave de OTA: una clave escrita en un binario público no protege nada (ver comun/packages/cp-fabrica.yaml).
-ota:
-  - id: !extend ota_esphome
-    password: !remove
+  fabrica: !include comun/packages/cp-fabrica.yaml
 
 # Con el nombre + los últimos 3 bytes de la MAC (cp-riego-a1b2c3): dos placas grabadas con el mismo binario no chocan en la
 # red (mDNS) ni en Equipos del master. La receta propia conserva el nombre fijo.

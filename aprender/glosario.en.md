@@ -4,6 +4,7 @@
 
 The technical words in the lessons and the guides, one line each. The link goes to where it is explained well.
 
+- **1-Wire:** a single data wire that goes back and forth, with a 4.7 kΩ pull-up to 3.3 V. The DS18B20 uses it. → [08](08-buses.en.md)
 - **3V3:** 3.3 V. It is also the name of the devkit pin that delivers those 3.3 V. → [03](03-5v-y-3v3.en.md)
 - **ADC:** the part of the ESP32 that measures a voltage on a pin. Good for seeing trends, not for measuring finely. → [02](02-tension-corriente-gnd.en.md)
 - **Independent CO₂ alarm:** a separate device, with its own sensor, that shuts the valve without going through Canopilot. With CO₂ injection and people entering the room, it is recommended. → [The independent CO₂ alarm](../guias/alarma-co2.en.md)
@@ -26,36 +27,42 @@ The technical words in the lessons and the guides, one line each. The link goes 
 - **DHT:** temperature and humidity sensor that runs at 5 V, with a single data wire. → [08](08-buses.en.md)
 - **Residual-current device:** the protection that trips when current leaks to ground, for example through your body. It protects people. → [00](00-seguridad.en.md)
 - **DIM:** the wire that lowers the lamps' intensity. → [HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)
+- **Diode:** a part that lets current through in one direction only. On a DC load it goes in parallel, with the band (the cathode) on the + side, and protects the relay's contact. → [07](07-reles.en.md)
 - **Voltage divider:** two resistors in series that leave part of the voltage in the middle. → [02](02-tension-corriente-gnd.en.md)
-- **Dupont:** a wire with connectors on the ends, for joining pins without soldering. They are sold ready-made. → [Tools](../guias/herramientas.en.md)
+- **DS18B20:** temperature sensor with a single data wire. It is the air conditioner node's outlet sensor, optional. → [Assembling the Air node](../guias/armar-el-aire.en.md#stage-3--the-ds18b20-optional)
+- **Dupont:** a wire with connectors on the ends, for joining pins without soldering. They are sold ready-made. → [Minimal tools](../guias/herramientas.en.md)
 - **Solenoid valve:** a valve that a coil opens or closes. Canopilot's must close by themselves with no voltage. In irrigation,
   one per zone. → [15](15-garrafa-regulador-caudal.en.md)
 - **ESP32:** the WiFi chip that is the brain of each node. → [03](03-5v-y-3v3.en.md)
 - **ESPHome:** the program used to build and flash the nodes' firmware. → [10](10-grabar-y-logs.en.md)
 - **Fail-safe:** if something gets cut or switched off, everything stays on the side that does no harm. → [06](06-gpio-pull-ups.en.md)
-- **Phase (of the grow):** each step of the grow, with its light schedule and its targets. They are set in More → Crop →
+- **Phase (of the grow):** each period of the grow, with its light schedule and its targets. They are set in More → Crop →
   Phases. → [How do I run the lights?](../guias/recorrido-luces.en.md)
 - **Phase and neutral:** the two 220 V wires. The phase carries voltage; the neutral is the return. → [00](00-seguridad.en.md)
+- **Faston:** a flat terminal that pushes onto a switch's tab, like the door's. → [14](14-unir-cables.en.md)
 - **Firmware:** the program that runs inside the ESP32. → [10](10-grabar-y-logs.en.md)
 - **Float switch:** a switch that floats in a tank and closes or opens a contact depending on the water level. Irrigation reads
   two: BAJO, which warns, and CORTE, which locks the pump. → [Irrigation › Float switches](../Nodos/Riego/README.en.md#nutrient-solution-tank-float-switches)
 - **Flux:** what the solder has inside it to make it wet the metal. → [05](05-soldar.en.md)
+- **Fuse:** a part that melts and cuts the circuit if more current passes than the wire can take. It goes before each load. → [Assembling the control panel](../guias/armar-el-tablero.en.md)
 - **GND (ground):** the common negative. Voltages are measured against GND. → [02](02-tension-corriente-gnd.en.md)
 - **GPIO:** each ESP32 pin the program uses as an input or an output. → [06](06-gpio-pull-ups.en.md)
 - **Flash:** copy the firmware to the ESP32, over USB the first time and over WiFi after that. → [10](10-grabar-y-logs.en.md)
 - **RH (relative humidity):** how much water the air holds, compared with the maximum it can hold at that temperature. → [11](11-sensores.en.md)
 - **I²C:** a two-wire bus, SDA (data) and SCL (clock), with several sensors attached. Each one answers to its address, such as `0x44`. → [08](08-buses.en.md)
 - **IP:** a device's address on the network: four numbers from 0 to 255 separated by dots. → [09](09-redes-en-casa.en.md)
+- **IP65:** a box's protection rating: dust-tight and proof against low-pressure water jets. Not for submerging. → [Mounting in a humid room](../guias/montaje-sala-humeda.en.md)
 - **JD-VCC:** the relay module pin that powers the coils, separate from VCC. → [07](07-reles.en.md)
 - **Log:** what the firmware reports while it runs. → [10](10-grabar-y-logs.en.md)
 - **Lux:** how much light the human eye sees. The BH1750 measures it, and it is not the light the plant uses. → [11](11-sensores.en.md)
 - **MAC:** the unique number of each device's network card. An IP is reserved with it. → [09](09-redes-en-casa.en.md)
-- **Master:** the PC, the Raspberry Pi or the ESP32-S3 that decides for the room: it gathers the data and sends it to the nodes. → [README](../README.en.md#how-it-is-built)
+- **Master:** the PC, the Raspberry Pi or the ESP32-S3 that decides for the room: it gathers the data and sends it to the nodes. → [Front page](https://canopilot.com/#nodos)
 - **Relay module:** a board with several relays, each with its own IN input. → [07](07-reles.en.md)
-- **Multimeter (tester):** the device that measures voltage, continuity and resistance. → [04](04-multimetro.en.md)
-- **Node:** each ESP32 with its job: Climate sensor, Power, Irrigation, Air conditioner or Camera. → [README](../README.en.md#how-it-is-built)
+- **Multimeter:** the device that measures voltage, continuity and resistance. → [04](04-multimetro.en.md)
+- **Node:** each ESP32 with its job: Climate sensor, Power, Irrigation, Air conditioner or Camera. → [Front page](https://canopilot.com/#nodos)
 - **Leaf offset:** how many degrees the leaf is from the air (negative = colder). It comes at 0, which is the air VPD, and it only applies with the lights on. It is measured with an infrared thermometer, which is optional. → [11](11-sensores.en.md)
 - **OTA:** flashing a node over WiFi, without a cable. → [10](10-grabar-y-logs.en.md)
+- **PE (protective earth):** the earth wire: it joins the metal parts to the house's earth and, on a fault, makes the RCD trip. → [00](00-seguridad.en.md)
 - **Perfboard (perforated board):** a board with holes and a copper pad on each one, for soldering components. → [05](05-soldar.en.md)
 - **PPFD:** the light the plant uses to grow. Lux does not measure it. → [11](11-sensores.en.md)
 - **ppm:** parts per million. It is how much CO₂ there is in the air: outside, about 430 today; the sensors calibrate it as
@@ -65,7 +72,8 @@ The technical words in the lessons and the guides, one line each. The link goes 
 - **Pull-up and pull-down:** a resistor that holds an input high or low when nothing is driving it. → [06](06-gpio-pull-ups.en.md)
 - **PWM:** a signal that switches on and off very fast: how long it is on in each cycle sets the intensity. The lamps' DIM
   uses it. → [HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)
-- **Recipe:** the configuration file of each node, ready to flash. → [README](../README.en.md#how-it-is-built)
+- **Recipe:** the configuration file of each node, ready to flash. → [Front page](https://canopilot.com/#nodos)
+- **Reed:** a switch that closes with a magnet. The Irrigation floats are of this type. → [06](06-gpio-pull-ups.en.md)
 - **Regulator (gas cylinder):** drops the cylinder's gas pressure to working pressure and has the flow meter (L/min). →
   [15](15-garrafa-regulador-caudal.en.md)
 - **Regulator (devkit):** the devkit component that steps 5 V down to 3.3 V. It needs about 4.3 V at the input. → [03](03-5v-y-3v3.en.md)
@@ -77,14 +85,16 @@ The technical words in the lessons and the guides, one line each. The link goes 
 - **Terminal-block shield:** a board where the devkit plugs in, with one screw terminal per pin: no soldering. →
   [14](14-unir-cables.en.md)
 - **Cold solder joint:** a joint that did not wet well. It sometimes works and sometimes does not. → [05](05-soldar.en.md)
-- **Control panel:** in the guides, the Power node's box, with the relays and the power supply. The one in the house, with the circuit breakers and the residual-current device, is named in full: house electrical panel. → [Building the control panel](../guias/armar-el-tablero.en.md)
+- **Control panel:** in the guides, the Power node's box, with the relays and the power supply. The one in the house, with the circuit breakers and the residual-current device, is named in full: house electrical panel. → [Assembling the control panel](../guias/armar-el-tablero.en.md)
+- **Tailscale:** a private network between your devices, to open the master's web page from outside the house without opening ports on the router. → [Getting in from outside home](../guias/entrar-desde-afuera.en.md)
 - **Voltage (V, volts):** the difference between two points. “5 V” means 5 V against GND. → [02](02-tension-corriente-gnd.en.md)
 - **Circuit breaker (thermomagnetic):** the switch in the house electrical panel that trips if a wire overloads. It protects the wires, not you. → [00](00-seguridad.en.md)
 - **Transistor:** an electronic switch: a small signal from the ESP32 controls a larger current. The relay modules and the
-  buzzer module have their own. → [03](03-5v-y-3v3.en.md)
+  buzzer module have their own; the dim and the air conditioner node's infrared LED use an NPN, the 2N2222. → [07](07-reles.en.md)
 - **UART:** two crossed wires, the TX of one to the RX of the other. The MH-Z19 uses it. → [08](08-buses.en.md)
 - **UTP (network cable):** the internet cable, with 4 twisted pairs.
 - **VIN:** the pin where the 5 V enter the devkit. → [02](02-tension-corriente-gnd.en.md)
 - **VPD:** how much the air “dries out” the plant. The master calculates it from the temperature and humidity at the same point. → [SISTEMA §5.4](../docs/SISTEMA.en.md)
 - **Wago:** the lever connector for joining wires without soldering: lift the lever, push the stripped wire in and lower it.
   → [14](14-unir-cables.en.md)
+- **Waveshare:** the ESP32-S3 boards with the relays included (ESP32-S3-ETH-8DI-8RO and ESP32-S3-Relay-6CH), for the Power node and Irrigation. → [What to buy › Boards](../guias/que-comprar.en.md#boards)

@@ -38,7 +38,9 @@ Con el master caído, cada nodo nuestro repite lo que venía haciendo (ver las r
 
 Sin SD, borrá el bloque `sd:` de `cp_master` en la receta.
 
-## Cómo flashear
+![Esquema del master: ESP32-S3 con el módulo microSD por SPI; CS en GPIO10, MOSI en GPIO11, CLK en GPIO12, MISO en GPIO13, VCC a 3V3 y GND a GND](diagramas/esquema.png)
+
+## Cómo grabar
 
 1. Instalá Python, el código y ESPHome 2026.8.2 como en
    [Instalar › Sin navegador](../../guias/instalar.md#sin-navegador-grabar-con-esphome), pasos 1 a 3.
@@ -134,13 +136,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/pc-master/instalar.ps1
   moderna) apagar la pantalla también. Por eso, igual: **Suspender en Nunca** y, en una notebook, la tapa en «No hacer
   nada» y la pantalla en Nunca, enchufada ([Instalar Canopilot](../../guias/instalar.md#2-instalá-el-master-en-la-pc)).
 - Lo que no cubre el software: la PC tiene que **volver a prender sola** cuando vuelve la luz (BIOS,
-  "Restore on AC power loss" en *Power On*), y Windows no tiene que quedarse en «Reparación automática»
+  «Restore on AC power loss» en *Power On*), y Windows no tiene que quedarse en «Reparación automática»
   si la luz se corta dos veces mientras arranca ([prueba larga §0](../../docs/PRUEBA-LARGA.md)). Si el
   master falta igual, los nodos entran en respaldo y repiten lo que venían haciendo.
 - La web queda en `http://<ip-de-la-pc>:8080/cp/`. En el router reservá la IP de la PC: esa IP va en
   `master_ip` de `recipes/secrets.yaml`, que leen todas las recetas de nodo.
-- Desde afuera de casa, y para instalar la web como app en el celu (https): Tailscale en la PC y
-  `tailscale serve --bg 8080` ([Entrar desde afuera](../../guias/entrar-desde-afuera.md)).
+- Desde afuera de casa, y para instalar la web como app en el celular (https): Tailscale en la PC y
+  `tailscale serve --bg 8080` ([Entrar desde afuera de casa](../../guias/entrar-desde-afuera.md)).
 - `estado\settings.json` guarda el token de Telegram y la contraseña de la web, como la flash del
   ESP32. No compartas esa carpeta.
 - Desde la PC no anda un Shelly con contraseña (usa digest). Sin contraseña, sí.
@@ -149,8 +151,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/pc-master/instalar.ps1
 ## Sin ESP32: el master en Linux (Raspberry Pi)
 
 Una Raspberry Pi, o cualquier equipo con Linux, también puede ser el master. Es el mismo programa que el de la PC con
-Windows: misma lógica, misma web, mismos datos. Con Tailscale se entra desde el celu afuera de casa
-([Entrar desde afuera](../../guias/entrar-desde-afuera.md)).
+Windows: misma lógica, misma web, mismos datos. Con Tailscale se entra desde el celular afuera de casa
+([Entrar desde afuera de casa](../../guias/entrar-desde-afuera.md)).
 
 > En una Raspberry Pi todavía no se probó: el paquete está probado en una PC con Debian 13.
 
@@ -197,7 +199,7 @@ Cómo queda:
   aviso a Telegram), el vigía la llama mientras el master contesta;
 - **la hora:** una Pi no tiene pila de reloj (salvo la Pi 5 con su pila). Al arrancar tiene la hora del último apagado
   hasta que la sincroniza por internet. Hasta entonces el master queda **sin hora**, como un ESP32 recién prendido: no
-  se la pasa a los nodos y la web dice "Sin hora del master". La toma del celu cuando abrís la web, y la del sistema
+  se la pasa a los nodos y la web dice «Sin hora del master». La toma del celular cuando abrís la web, y la del sistema
   apenas sincroniza;
 - la web queda en `http://<ip-de-la-pi>:8080/cp/`, con usuario `admin` y clave `canopilot`: cambiala apenas entrás,
   en **Más → Sistema → Ajustes → Acceso**. En el router reservá la IP de la Pi: esa IP va en `master_ip` de
@@ -227,32 +229,32 @@ Desde el repo, en Linux con Docker: `CANDIDATE_COMMIT=$(git rev-parse HEAD) bash
 arma el mismo paquete en `.build/release/`.
 
 Los nodos viven en `Nodos/<Nodo>/<nodo>.yaml` (versionados; incluyen `../../recipes/packages/`).
-Una copia privada `recipes/mi-*.yaml` sigue siendo ignorada por git. Para flashear desde Windows,
+Una copia privada `recipes/mi-*.yaml` sigue siendo ignorada por git. Para grabar desde Windows,
 `tools/flash.ps1 Nodos/Riego/riego.yaml COMn` la primera vez por USB,
-y después con la IP del nodo en lugar del COM. No flashea si `secrets.yaml` sigue con la WiFi de ejemplo.
+y después con la IP del nodo en lugar del COM. No graba si `secrets.yaml` sigue con la WiFi de ejemplo.
 
 ## Problemas comunes
 
 - **Cambié la red desde la web y el master no volvió.** Si no puede conectarse (por ejemplo, clave mal
-  escrita), el master levanta su propia red **"cp-master rescate"** con la clave `fallback_password`.
+  escrita), el master levanta su propia red **«cp-master rescate»** con la clave `fallback_password`.
   Conectate con el celular: se abre el portal para elegir la red y escribir la clave de nuevo.
-- **No conecta al WiFi o se cae seguido.** El ESP32 sólo usa 2,4 GHz. En el router:
+- **No conecta a la WiFi o se cae seguido.** El ESP32 sólo usa 2,4 GHz. En el router:
   - WPA2-AES (no WPA3);
-  - modo mixto n/ax (nunca "sólo ax");
+  - modo mixto n/ax (nunca «sólo ax»);
   - canal fijo 1, 6 u 11;
   - ancho de 20 MHz;
   - band steering apagado.
-- **"Sin hora".** No hay internet para SNTP. Con abrir la web desde el celular alcanza: el master
+- **«Sin hora».** No hay internet para SNTP. Con abrir la web desde el celular alcanza: el master
   toma la hora del teléfono. Estado muestra cuánto falta para el corte. (La luz encendida completa
   su franja según el tiempo transcurrido y queda apagada hasta recuperar hora confiable; las reglas
   por hora y las transiciones programadas de fase quedan en pausa.)
-- **"No hay dónde guardar el historial".** No hay tarjeta, no montó o el cableado está mal. El resto funciona igual.
+- **«No hay dónde guardar el historial».** No hay tarjeta, no montó o el cableado está mal. El resto funciona igual.
 - **Un nodo no aparece como nuevo.** Tiene que estar en la misma red y con `web_server:` (las
   recetas de nodo ya lo traen). Revisá que no esté en otra VLAN o red de invitados.
-- **"X sin señal".** El equipo no habló en 5 minutos: sin alimentación, fuera de la red, o
+- **«X sin señal».** El equipo no habló en 5 minutos: sin alimentación, fuera de la red, o
   cambió de IP y todavía no se volvió a anunciar.
 - **No me acuerdo la contraseña.** El usuario es `admin`. Una instalación nueva arranca con `canopilot`. En la PC y en
   la Pi la clave queda en `estado\settings.json` (en la Pi, `/var/lib/canopilot/estado/settings.json`) y en cada
   respaldo, en `web_password`: [cómo leerla](../../guias/mantener-el-master.md#me-olvidé-la-contraseña). En el ESP32-S3
   no hay archivo: si ya la cambiaste y no la recordás ni tenés un respaldo, hay que borrar la flash del master (por
-  ejemplo `esptool erase-flash`), volver a flashear y configurar de nuevo.
+  ejemplo `esptool erase-flash`), volver a grabar y configurar de nuevo.

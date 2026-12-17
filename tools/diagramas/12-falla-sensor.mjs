@@ -17,7 +17,7 @@ guardar('12-falla-sensor', 'aprender/img/12-falla-sensor', () => {
   const carril = (i, nombre, tramos) => texto(X0 - 14, fila(i) + 18.5, nombre, { peso: 600, ancla: 'end' }) + franja(fila(i), tramos);
   s += carril(0, 'Sensor', [[X0, e[0], 'ok'], [e[0], e[4], 'falla', t('Desconectado', 'Unplugged')], [e[4], XF, 'ok']]);
   s += carril(1, t('Nodo', 'Node'), [[X0, e[1], 'ok'], [e[1], e[4], 'falla', t('Publica NA', 'Publishes NA')], [e[4], XF, 'ok']]);
-  s += carril(2, 'Master', [[X0, e[2], 'ok'], [e[2], e[4], 'falla', t('«—» Sin lectura', '«—» No reading')], [e[4], XF, 'ok']]);
+  s += carril(2, 'Master', [[X0, e[2], 'ok'], [e[2], e[4], 'falla', t('«—» Sin lectura', '"—" No reading')], [e[4], XF, 'ok']]);
   s += carril(3, t('Aviso', 'Warning'), [[X0, e[3], 'off'], [e[3], e[4], 'alarma', t('Abierto', 'Open')], [e[4], XF, 'off', t('Cerrado', 'Closed')]]);
 
   s += ejes(X0, YA, YA, XF + 4) + tiempo(XF + 4, YA);
@@ -26,11 +26,11 @@ guardar('12-falla-sensor', 'aprender/img/12-falla-sensor', () => {
     s += `<path d="M${e[i]} ${YA - 5}v10" stroke="${C.line}" stroke-width="1.3"/>` + texto(e[i], YA + 20, l, { color: C.muted, ancla: 'middle' });
   });
 
-  s += pie({ ancho: W, alto: H, fuentes: t('Lección 12 · Diagnosticar; Clima · README; SISTEMA §5.10. Sin escala.',
-    'Lesson 12 · Diagnosing; Climate sensor · README; SISTEMA §5.10. Not to scale.') });
+  s += pie({ ancho: W, alto: H, fuentes: t('Lección 12 · Diagnosticar; README de Clima; SISTEMA §5.10. Sin escala.',
+    'Lesson 12 · Troubleshooting; Climate sensor README; SISTEMA §5.10. Not to scale.') });
   return lienzo({
     ancho: W, alto: H, titulo: t('Un sensor se desconecta: qué pasa y cuándo', 'A sensor is unplugged: what happens and when'),
     alt: t('A los 15 s el nodo publica NA, a los 180 s el master muestra «—», a los 10 min llega el aviso y al reconectar todo vuelve y el aviso se cierra',
-      'At 15 s the node publishes NA, at 180 s the master shows «—», at 10 min the warning arrives, and on plugging back everything returns and the warning closes'),
+      'At 15 s the node publishes NA, at 180 s the master shows "—", at 10 min the warning arrives, and on plugging back everything returns and the warning closes'),
   }, s);
 });

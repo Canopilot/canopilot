@@ -2,7 +2,7 @@
 
 # 11 · Sensores: qué miden de verdad
 
-Antes, [08 · Buses](08-buses.md) y [10 · Grabar y leer logs](10-grabar-y-logs.md): vas a mirar lecturas de un nodo
+Antes, [08 · Buses: I²C, DHT y UART](08-buses.md) y [10 · Grabar y leer logs](10-grabar-y-logs.md): vas a mirar lecturas de un nodo
 andando.
 
 ## Para qué te sirve en Canopilot
@@ -10,7 +10,7 @@ andando.
 - **El Clima** mide temperatura y humedad con los SHT, AHT, BME280 o DHT que tenga, y luz con el BH1750
   ([Clima › Qué mide](../Nodos/Clima/README.md)).
 - **El sensor de CO₂ del Clima** mide CO₂ en ppm, y con eso suena el buzzer de evacuación
-  ([Clima](../Nodos/Clima/README.md)).
+  ([Nodo Clima](../Nodos/Clima/README.md)).
 - **El master decide con esas lecturas:** si un sensor mide mal, la sala se maneja mal aunque todo lo demás ande.
 
 ## Teoría mínima
@@ -35,7 +35,7 @@ prendida o si bajó con la misma lámpara, no para medir la dosis ([qué no hace
 **El CO₂ no se calibra solo en una sala de cultivo.** Muchos sensores traen una autocalibración que supone que cada
 tanto ven aire de afuera y lo toman como 400 ppm; el de verdad anda hoy por los 430
 ([NOAA](https://gml.noaa.gov/ccgg/trends/)), menos que el error del sensor. En una sala con CO₂ agregado eso no pasa y la corrección los corre. Por eso
-el nodo la apaga en todos los modelos ([Clima](../Nodos/Clima/README.md)).
+el nodo la apaga en todos los modelos ([Nodo Clima](../Nodos/Clima/README.md)).
 
 ## Práctica: hacé reaccionar a cada sensor
 

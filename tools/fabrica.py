@@ -1,5 +1,5 @@
 """Compila los binarios de fábrica, los que graba el botón «Grabar» del sitio: cada Nodos/<Nodo>/<receta>-fabrica.yaml,
-sin WiFi compilada y con Improv por USB (recipes/packages/cp-fabrica.yaml). Deja .build/fabrica/<receta>.bin, el
+sin red WiFi compilada y con Improv por USB (recipes/packages/cp-fabrica.yaml). Deja .build/fabrica/<receta>.bin, el
 firmware.factory.bin de ESPHome (bootloader, particiones y programa: se graba entero en 0x0), de donde lo toma
 tools/sitio.mjs.
 

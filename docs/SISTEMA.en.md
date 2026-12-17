@@ -53,7 +53,7 @@ Every node of ours also carries the **backup component** (§5.8).
 ### 4.3 Third-party devices
 
 Any third-party ESPHome, Shelly or Tasmota device on the network. The master reads them and sends commands through the local API they already have, without reflashing. **They have no backup**: if the master is missing, they stay as they were.
-**Exception: irrigation on a Shelly or a Tasmota switches itself off.** When the master turns on a pump or a zone valve on a Shelly (Gen2 or newer) or on a Tasmota, it sends with the ON how many more seconds it may stay on: what is left of the irrigation, of the manual command or of the rule, plus a margin. The Shelly gets it in the same ON (`toggle_after`); the Tasmota, on every ON, first gets `PulseTime` written with that cap and is then turned on. On a Tasmota's other outputs, the master writes `PulseTime` 0 (no cap). If the master hangs, the device itself goes back to off when it expires. Zigbee has no such function. The CO₂ valve Function cannot be set on a third-party device: it goes on the Power node, which has its own maximum pulse. How to add one: [WiFi plugs](../guias/enchufes-wifi.en.md).
+**Exception: irrigation on a Shelly or a Tasmota switches itself off.** When the master turns on a pump or a zone valve on a Shelly (Gen2 or newer) or on a Tasmota, it sends with the ON how many more seconds it may stay on: what is left of the irrigation, of the manual command or of the rule, plus a margin. The Shelly gets it in the same ON (`toggle_after`); the Tasmota, on every ON, first gets `PulseTime` written with that cap and is then turned on. On a Tasmota's other outputs, the master writes `PulseTime` 0 (no cap). If the master hangs, the device itself goes back to off when it expires. Zigbee has no such function. The CO₂ valve Function cannot be set on a third-party device: it goes on the Power node, which has its own maximum pulse. How to add one: [WiFi plugs: Shelly and Tasmota](../guias/enchufes-wifi.en.md).
 
 **Smart home (Zigbee, Z-Wave, Matter, Tuya…).** Any relay, plug or sensor from those ecosystems comes in through a bridge, not through a new protocol each time:
 - **Native Zigbee2MQTT:** the PC master is an MQTT 3.1.1 client of a local broker (Mosquitto on the PC), and Zigbee2MQTT connects that broker to the USB coordinator. The broker is entered in Settings (`mqtt_host`, port, user, password and `base_topic`, which by default is `zigbee2mqtt`). Devices appear as New from `bridge/devices`: writable binary entities are outputs, and numeric ones are sensors. The ESP32 master has no MQTT. Contract: `ARQUITECTURA.md`, "Native Zigbee2MQTT".
@@ -67,12 +67,12 @@ One of these devices is added like any other (§5.1) and **behaves the same**: i
 
 ### 5.1 Adding a device
 
-You flash it or plug it in → it shows up in the master as **new** → you tap "add" and tell it **which room it belongs to and what it is** (dehumidifier, exhaust fan, air conditioner, pump, zone 2 valve, light, climate sensor…) → done. No console and no serial naming step. A device you have not confirmed receives no commands: the master only reads it, to show you what it has (sensors, relays, channels) before you add it.
+You flash it or plug it in → it shows up in the master as **new** → you confirm it and tell it **which room it belongs to and what it is** (dehumidifier, exhaust fan, air conditioner, pump, zone 2 valve, light, climate sensor…) → done. No console and no serial naming step. A device you have not confirmed receives no commands: the master only reads it, to show you what it has (sensors, relays, channels) before you confirm it.
 
 **Capabilities: the interface shows only what is there.** Each device says what it has: an ESPHome/HA/Shelly/Tasmota device lists its entities, and one of our nodes also declares its recipe. From the set of confirmed devices in a room, the master **derives the capabilities**:
 - available variables = the signals that exist: without any temperature and humidity sensor there is no Temperature, Humidity or VPD to choose from; **VPD** requires temperature and humidity **from the same point**; CO₂ requires a CO₂ sensor; and likewise with light, substrate moisture, EC, pH, etc.;
 - available Functions and actions = those that have an output: without valves there is no "irrigate", without an IR device there is no "send IR", without dimming there is no "set dim";
-- controllers, conditions, triggers and web charts are offered only if their variable or their output exists. When a new sensor is plugged in, they appear; when one is removed, a controller that used it does not disappear: it is left **with no source** and shows that (§5.4: with no valid data it turns off its outputs and raises an alert).
+- controllers, conditions, triggers and web charts are offered only if their variable or their output exists. When a new sensor is plugged in (with the node off), they appear when the node starts; when one is removed, a controller that used it does not disappear: it is left **with no source** and shows that (§5.4: with no valid data it turns off its outputs and raises an alert).
 
 ### 5.2 Phases
 
@@ -109,7 +109,7 @@ In both cases the master generates the **"lights on"** and **"lights off"** even
 A controller is a ready-made rule: it is configured with a **target and band**, with a **day and night value**, and **per phase**.
 
 **What the band means:** it is the **total width centered on the target**, with edges at **target ± band/2**.
-Target 1.0 and band 0.2 give 0.9–1.1. With target 60 %RH and band 5:
+Target 1.0 and band 0.2 give 0.9-1.1. With target 60 %RH and band 5:
 - the dehumidifier turns on at ≥ 62.5 % and turns off at ≤ 57.5 %;
 - a humidifier on the same target turns on at ≤ 57.5 % and turns off at ≥ 62.5 %.
 
@@ -158,7 +158,7 @@ pass through. Losing time later does not restart the grace.
 - **Fast rise with the valve closed:** it does not wait for the settle. Once the mixing wait has passed, if it rises at least 3 times the slow-rise threshold (90 ppm/min with the factory setting; at night it is not doubled) in two one-minute windows in a row, it blocks: a pulse does not explain a rise like that. It releases like the slow rise: after the settle, once it has stopped rising for 5 min.
 - **Frozen sensor:** it repeats exactly the same number for 5 min. It releases when the reading moves again for real (8 changes of at least 3 ppm each: a broken sensor that alternates between two numbers does not qualify).
 - **Erratic sensor:** three impossible readings (below 20 or above 10000 ppm) or jumps of more than 300 ppm at more than 30 ppm/s within 5 min, such as a wet sensor. Jumps count only while the valve is still: near the gas outlet a pulse gives real spikes. It releases after 10 min of normal readings.
-- **Open door:** the door has been open for the duration in Settings → Alerts (1–60 min, factory setting 0 leaves it off).
+- **Open door:** the door has been open for the duration in Settings → Alerts (1-60 min, factory setting 0 leaves it off).
   This blocks gas even if the CO₂ reading is valid. Closing the door releases the block. Assign a sensor the Puerta Function to use it (on the Power node, the «A door contact is connected» switch). The front page shows the reason in yellow and the history records it.
 - **Door reading unavailable:** with the door block enabled, an offline device, an unknown state, or a sensor that has
   yet to report counts as an open door. The block releases when it reports again. Device and sensor alerts tell you
@@ -221,7 +221,7 @@ Examples the catalog can express:
 - *When the lights turn off → do X.*
 - *When 60 min remain before the lights turn on → irrigate zone 1 for 5 min.*
 - *When the dehumidifier has been on 95 % or more, sustained for 24 h → send the alert "check the dehumidifier, it can't keep up".*
-- *When the lights turn off → turn on Salida 11 for 15 min* (a far-red light on a free output of the Power node). With offset −15 min it falls in the last 15 min of light.
+- *When the lights turn off → turn on the chosen output for 15 min* (for example, a far-red light on a free output of the Power node). With offset −15 min it falls in the last 15 min of light.
 - *When the door opens → alert "the door was opened"*, or *sustained 5 min → turn off the exhaust fan*.
 
 ### 5.6 Irrigation
@@ -265,7 +265,7 @@ Examples the catalog can express:
   queued. Resuming a pause while the pump is blocked by a pending close stays pending until it is released: it neither
   opens the zone nor spends the remaining time. If that wait expires with the pump unconfirmed, the pending resume is
   cancelled with an alert and the zone stays paused: a run never completes without a pump ON.
-- **Yes/no flow** at the pump outlet (with a flow sensor: the Riego recipe does not include one): if the pump turned on (or, with no pump command, if the valve opened) and there was no flow after 15 s, it **raises an alert**. It does not measure flow rate.
+- **Yes/no flow** at the pump outlet (with a flow sensor: the Irrigation recipe does not include one): if the pump turned on (or, with no pump command, if the valve opened) and there was no flow after 15 s, it **raises an alert**. It does not measure flow rate.
 - **Tank EC and pH**: there is no node or recipe that measures them yet. With a sensor that publishes them they are logged
   like any signal, and the out-of-range alert is built as a rule.
 - **What triggers irrigation:** the engine lets any rule irrigate, including based on what a sensor reads. The factory recipes and tutorials irrigate **on a schedule or tied to the lights**.

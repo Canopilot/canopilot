@@ -8,7 +8,7 @@ manda la receta. Precios y links de compra no van acá: cambian.
 
 ## 1. Decisiones de hardware
 
-- **Los nodos, en devkit ESP32 WROOM-32** (`board: esp32dev`), salvo la Cámara (ESP32-CAM) y las placas Waveshare de la
+- **Los nodos, en devkit ESP32-WROOM-32** (`board: esp32dev`), salvo la Cámara (ESP32-CAM) y las placas Waveshare de la
   Potencia y del Riego (abajo). El C3 SuperMini tiene receta propia
   (`<nodo>-c3.yaml`), pero acá se descartó: la antena es lotería de lote (−62 dBm contra −33 dBm de una antena de PCB
   en el mismo lugar). Conviene tener una placa de repuesto.
@@ -24,7 +24,7 @@ manda la receta. Precios y links de compra no van acá: cambian.
 - **Riego, igual:** el mismo firmware en la ESP32-S3-ETH-8DI-8RO (`riego-s3.yaml`) y en la ESP32-S3-Relay-6CH
   (`riego-s3-6ch.yaml`, hasta cinco zonas).
 - **Una fuente central de 5 V para todos los nodos** (§3); con tiradas de más de 10 m, 12 V y un buck por nodo.
-- **Ningún nodo lleva relé salvo potencia y riego.** La válvula de CO₂ va a un relé de la potencia; el sensor de CO₂ va en el Clima.
+- **Ningún nodo lleva relé salvo la Potencia y el Riego.** La válvula de CO₂ va a un relé de la Potencia; el sensor de CO₂ va en el Clima.
 
 ## 2. Nodos
 
@@ -32,8 +32,10 @@ manda la receta. Precios y links de compra no van acá: cambian.
 |---|---|---|---|
 | Clima 1, 2 y 3 | `Nodos/Clima/clima.yaml`, la misma para todos | Sensores presentes del catálogo, incluido CO₂ (SCD30/40/41, MH-Z19, S8); BH1750 opcional; buzzer | Entrada 5 V; I²C 3V3 SDA 21/SCL 22; DHT a 5 V vía BSS138, GPIO4/16/17; riel 5 V GPIO35; CO₂ UART TX→33, RX→32; buzzer GPIO18 |
 | Potencia | `Nodos/Potencia/potencia.yaml` | módulos de 8 y 4 relés + entrada de puerta | ver §2.1 |
-| Riego | `Nodos/Riego/riego.yaml` | módulo de 4 u 8 relés del mismo tipo que el de la potencia (bomba de riego y hasta 6 zonas, todo opcional) + 2 flotantes de contacto a GND en el tanque de solución, opcionales. El desagote no es parte del sistema | bomba 16 · zonas 1 a 6: 17, 18, 21, 22, 23, 13 · BAJO de solución 27 · CORTE de solución 32 |
+| Riego | `Nodos/Riego/riego.yaml` | módulo de 4 u 8 relés del mismo tipo que el de la Potencia (bomba de riego y hasta 6 zonas, todo opcional) + 2 flotantes de contacto a GND en el tanque de solución, opcionales. El desagote no es parte del sistema | bomba 16 · zonas 1 a 6: 17, 18, 21, 22, 23, 13 · BAJO de solución 27 · CORTE de solución 32 |
 | Aire | `Nodos/Aire/aire.yaml` | LED IR de 940 nm con transistor NPN 2N2222; DS18B20 opcional | GPIO25 (IR), GPIO26 (DS18B20, opcional) |
+| Cámara | `Nodos/Camara/camara.yaml` | ESP32 con cámara (AI-Thinker ESP32-CAM de fábrica, u otra de las placas de su README); entrega una foto JPEG por pedido. Sólo con el master en PC o Raspberry Pi | los de cada placa, en `Nodos/Camara/modelos/` |
+| Potencia y Riego en placa Waveshare | `potencia-s3.yaml`, `potencia-s3-6ch.yaml`, `riego-s3.yaml` y `riego-s3-6ch.yaml`, cada una en la carpeta de su nodo | ESP32-S3 con los relés incluidos: ESP32-S3-ETH-8DI-8RO (8 relés, por WiFi o cable de red) o ESP32-S3-Relay-6CH (6 relés, por WiFi); alimentación de 7 a 36 V por bornera | Potencia › Placas Waveshare y Riego › Placas Waveshare |
 
 Clima usa un único firmware adaptativo: no se editan bloques según qué sensor haya.
 Conexiones, catálogo, 5 V, imágenes y carga: `Nodos/Clima/README.md`.
@@ -45,13 +47,13 @@ Los tres nodos usan `Nodos/Clima/clima.yaml`.
 
 ### 2.1 Potencia: mapa de canales
 
-Qué lleva cada canal, con qué contacto y qué hace sin 5 V:
-Potencia › Qué hace cada salida. Qué cable va a qué pin:
+Con qué contacto va cada canal y qué hace sin 5 V:
+Potencia › Salidas configurables. Qué cable va a qué pin:
 PINOUT de la Potencia. Lo que decide el diseño:
 
 - **La salida de la válvula de CO₂** va directo a la válvula o, si tenés la alarma de CO₂ (recomendada), en serie con su contacto (§4).
 - **El dim** va por PWM a 500 Hz, con un 2N2222: su emisor une el GND del ESP32 con el `DIM−` de los drivers. Sirve
-  también el módulo MOSFET doble "15A 400W".
+  también el módulo MOSFET doble «15 A 400 W».
 
 Con el devkit y dos módulos (8 + 4), el de 4 lleva las lámparas (CH1-CH4) y el de 8, CH5-CH12; con un solo módulo, el de 8 va en CH1-CH8 y el de 4, en CH1-CH4.
 
@@ -59,7 +61,7 @@ Módulo de disparo en bajo: **sin el jumper JD-VCC**, VCC del módulo a 3,3 V y 
 dispara en alto, `reles_invertidos: "false"`. El riego usa un módulo de 4 u 8 canales del mismo tipo,
 con el mismo cableado y `reles_invertidos: "true"`. Si en el módulo conviven cargas de 220 V y de baja tensión,
 queda un canal sin cablear entre unas y otras. Con los flotantes instalados y el tanque de solución vacío, el nodo no deja regar.
-La receta de la potencia **no** tiene arranque en caliente: un OTA o un reset sueltan los 12 relés unos segundos y las lámparas quedan apagadas hasta que el master las pide.
+La receta de la Potencia **no** tiene arranque en caliente: un OTA o un reset sueltan los 12 relés unos segundos y las lámparas quedan apagadas hasta que el master las pide.
 
 Qué hace cada CH y si va en NA o NC se elige en el master al agregar el equipo. Una salida en NC es para lo que conviene que siga andando,
 como la ventilación: la bobina sólo se energiza para pararla (por ejemplo, con un atajo, `ATAJOS.md`). Sin 5 V o en un
@@ -80,10 +82,10 @@ El `DIM` va en anillo: un corte en un punto lo sigue alimentando el otro lado.
 Une el GND del nodo con el `DIM−` de la sala; los MOSO aíslan el `DIM` de la red (3750 Vac). La hoja avisa de
 resplandor residual con el dim apagado: mirarlo con la sala a oscuras.
 
-**Rampa.** "Luces dim" nunca corta de golpe: al prender sube desde el 10 % hasta el último
-brillo; al apagar baja hasta el 10 % y corta. En horario (master o respaldo) dura lo que diga el ajuste "Rampa luces"
+**Rampa.** «Luces dim» nunca corta de golpe: al prender sube desde el 10 % hasta el último
+brillo; al apagar baja hasta el 10 % y corta. En horario (master o respaldo) dura lo que diga el ajuste «Rampa luces»
 del nodo (Equipos → Avanzado → Luces; 5-3600 s, 60 de fábrica); a mano o con un atajo, 5 s. El
-respaldo la maneja con el switch "Luces", interno: el master no lo ve.
+respaldo la maneja con el switch «Luces», interno: el master no lo ve.
 
 ## 3. Alimentación
 
@@ -104,7 +106,7 @@ respaldo la maneja con el switch "Luces", interno: el master no lo ve.
   5,1-5,2 V; suele ser de muchas vueltas.
 - Para grabar por USB, desenchufar del nodo el cable de la fuente.
 - **Válvula de cada zona**, que cierre sola sin tensión (solenoide normal cerrada o motorizada con retorno).
-- **Bomba y válvulas**, de 220 V o de una fuente aparte: el relé corta la fase o el +, con fusible antes; con
+- **Bomba y válvulas**, de 220 V o de una fuente aparte: el relé corta la fase o el +, con fusible antes (recomendado); con
   220 V, la tierra directa a la carga, y si es de continua, diodo en paralelo, con la banda (cátodo) del lado del +.
 
 \* También sirve un cable de red (UTP) de cobre, no «CCA» (aluminio cobreado, con cerca de 1,5 veces más
@@ -119,10 +121,13 @@ resistencia), con los 4 pares: 4 hilos a +5 V y 4 a GND. Alcanza para todos los 
 
 - **Relés con 3,3 V:** probar cada canal que haga clic **al prender y al apagar** antes de cablear cargas.
 - **Deshumidificador de 220 V:** el relé corta la fase; las fichas argentinas no fijan fase y neutro (buscapolo); fusible
-  cerámico, caja IP65 cerrada y prensacables; diferencial de 30 mA arriba. El deshumidificador tiene que volver a arrancar solo
+  cerámico (recomendado), caja IP65 cerrada y prensacables; diferencial de 30 mA a la entrada del tablero. El deshumidificador tiene que volver a arrancar solo
   cuando vuelve la tensión: si no, ninguna salida lo puede manejar.
 - **DIM abierto = lámparas al 100 %:** ~18 A las 4, más deshumidificador y aire. La térmica y el cable de la sala tienen que
   bancarlo. La corta la térmica física, nunca un ESP32.
+- **Drivers de las lámparas en el relé:** al prender tiran un pico de arranque (inrush) que gasta o suelda el contacto.
+  Mejor un contactor o un SSR que prende el relé del canal; directo al relé, sólo si ese pico entra
+  (16 · Cargas grandes).
 - **MH-Z19 (si se usara):** leer la variante impresa (0-2000, 0-5000 o 0-10000); con 0-5000 satura justo en el umbral de
   evacuación. El nodo le apaga la autocalibración.
 - **Válvula de CO₂: solenoide NC, de resorte.** Verificar en banco que sin tensión queda **cerrada**. Rosca NPT, no BSP.
@@ -133,7 +138,7 @@ resistencia), con los 4 pares: 4 hilos a +5 V y 4 a GND. Alcanza para todos los 
 
 ## 6. Lo que decide quien lo instala antes de energizar
 
-- **Energizar la caja de 220 V:** caja cerrada, prensacables, continuidad de tierra, fusible y una prueba con
+- **Energizar la caja de 220 V:** caja cerrada, prensacables, continuidad de tierra, fusible (recomendado) y una prueba con
   lámpara común en lugar del deshumidificador.
 - **Abrir la garrafa:** buzzer probado, SCD instalado (o variante del MH-Z19 leída), el caudal que marca el caudalímetro del
   regulador y el tope por hora elegido con ese caudal (la cuenta, en la lección 15).

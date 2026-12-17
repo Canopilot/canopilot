@@ -4,7 +4,7 @@
 
 Con inyección de CO₂ y gente entrando a la sala, **es recomendada, no obligatoria**: es lo único que corta la válvula
 si falla el software o se pega el relé, y suena con su propio sensor si la válvula se traba abierta
-([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)).
+([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md#paso-1-8)).
 
 **Antes de empezar:** [00 · Seguridad](../aprender/00-seguridad.md) y [04 · Multímetro](../aprender/04-multimetro.md).
 
@@ -15,16 +15,16 @@ si falla el software o se pega el relé, y suena con su propio sensor si la vál
 - **El relé de la válvula se puede soldar** y dejar la válvula con tensión ([07 · Relés](../aprender/07-reles.md)).
 - **Un sensor que lee de menos, pero se mueve,** no se distingue de uno sano ([README](../README.md#seguridad)).
 - **El sensor del Clima no cuenta.** Es el mismo que dosifica, y su buzzer suena con ese mismo sensor
-  ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas)).
+  ([PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md#paso-1-8)).
 
 ## Qué tiene que cumplir
 
 | # | Requisito | De dónde sale |
 |---|---|---|
-| 1 | **Sensor propio**, que no sea el del Clima. | [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas) |
-| 2 | **Suena sola**, aunque el master, la Potencia y el Clima estén caídos. Va con su propia alimentación, no con los 5 V de Canopilot. | [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas) |
+| 1 | **Sensor propio**, que no sea el del Clima. | [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md#paso-1-8) |
+| 2 | **Suena sola**, aunque el master, la Potencia y el Clima estén caídos. Va con su propia alimentación, no con los 5 V de Canopilot. | [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md#paso-1-8) |
 | 3 | **Un contacto que cierre sólo con la alarma alimentada y sin disparo.** Sin tensión o disparada, abre. Se le dice relé **fail-safe** o normalmente energizado. | [HARDWARE §4](../docs/HARDWARE.md#4-buzzer-y-alarma-independiente) |
-| 4 | **Ese contacto banca la tensión y la corriente de tu válvula.** Mirá la hoja de la alarma y la de la válvula. | La de tu válvula: conviene una de 220 V si el contacto la banca; con un contacto de 30 V DC, una de 12 V DC, con su fuente, diodo y fusible, dentro de la corriente del contacto ([HARDWARE §2.1](../docs/HARDWARE.md#21-potencia-mapa-de-canales)) |
+| 4 | **Ese contacto banca la tensión y la corriente de tu válvula.** Mirá la hoja de la alarma y la de la válvula. | La de tu válvula: conviene una de 220 V si el contacto la banca; con un contacto de 30 V DC, una de 12 o 24 V DC, con su fuente, diodo y fusible, dentro de la corriente del contacto ([HARDWARE §3](../docs/HARDWARE.md#3-alimentación)) |
 | 5 | **El sensor va abajo**, porque el CO₂ es más pesado que el aire (densidad relativa 1,53). Los fabricantes lo piden a unos 30 a 45 cm del piso. | [NIOSH](https://www.cdc.gov/niosh/npg/npgd0103.html), [Analox, manual Ax60+ §1](https://www.keison.co.uk/products/analox/AX60+Manual.pdf), [CO2Meter, manual RAD-0102-6](https://cdn.shopify.com/s/files/1/0019/5952/files/MAN-RAD-0102-6-Remote-CO2-Storage-Safety-3-Alarm-CO2Meter-Rev03.08.pdf) |
 | 6 | **Se ve y se oye desde afuera de la sala**, antes de entrar. | Práctica de fabricante: CO2Meter pone el display afuera del espacio vigilado, a la altura de los ojos ([manual RAD-0102-6](https://cdn.shopify.com/s/files/1/0019/5952/files/MAN-RAD-0102-6-Remote-CO2-Storage-Safety-3-Alarm-CO2Meter-Rev03.08.pdf)). Es una recomendación de esta guía. |
 
@@ -33,7 +33,7 @@ una de esas, si se queda sin tensión, el contacto queda como en reposo y la vá
 **no cumple** el requisito.
 
 **Umbral.** El buzzer del Clima suena a 5000 ppm
-([Clima](armar-el-clima.md)); la alarma independiente, en ese valor o
+([Clima](armar-el-clima.md#etapa-8--co₂-y-buzzer-si-van)); la alarma independiente, en ese valor o
 más abajo. De referencia, NIOSH pone el límite en 5000 ppm promedio en 8 h y 30.000 ppm como
 tope por 15 min ([NIOSH](https://www.cdc.gov/niosh/npg/npgd0103.html)). Las alarmas de abajo traen de fábrica
 niveles en 5000 ppm y en 3 %.
@@ -98,7 +98,7 @@ Mantenimiento, calibración y cada cuánto probarla: lo que pida el fabricante d
 
 ## Seguí en
 
-- [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md#1-banco-de-la-potencia-sin-cargas): lo que se cumple antes de conectar la garrafa.
+- [PUESTA-EN-MARCHA §1.8](../docs/PUESTA-EN-MARCHA.md#paso-1-8): lo que se cumple antes de conectar la garrafa.
 - [HARDWARE §4 y §6](../docs/HARDWARE.md).
 - [00 · Seguridad](../aprender/00-seguridad.md) y [07 · Relés](../aprender/07-reles.md).
 - [Dónde va cada sensor](donde-va-cada-sensor.md) y [Qué comprar y qué evitar](que-comprar.md).

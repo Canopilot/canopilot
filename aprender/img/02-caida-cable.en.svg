@@ -9,7 +9,7 @@
 .ley{font-size:12.5px;fill:#5B646D}
 .car{font-size:13px;fill:#5B646D}
 .nota{font-size:12.5px;fill:#5B646D}
-.fte{font-size:12px;fill:#83898F}
+.fte{font-size:12px;fill:#5B646D}
 .k{font-weight:600;fill:#1C2126}
 </style>
 <defs>
@@ -19,7 +19,7 @@
 <linearGradient id="chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#DDE2E6"/></linearGradient>
 </defs>
 <!-- fondo propio: se lee igual en el modo oscuro de GitHub -->
-<rect x=".5" y=".5" width="859" height="472" rx="14" fill="#fff" stroke="#DDE2E6"/>
+<rect x=".5" y=".5" width="859" height="472" rx="14" fill="#FFFFFF" stroke="#DDE2E6"/>
 <text class="tit" x="24" y="40">Voltage drop in the cable: less reaches the node</text>
 <clipPath id="blq1"><rect x="24" y="104" width="190" height="244" rx="14"/></clipPath>
 <g clip-path="url(#blq1)"><rect x="24" y="104" width="190" height="244" fill="#ECEFF2" fill-opacity=".5"/><rect x="24" y="104" width="190" height="54" fill="#ECEFF2"/></g>
@@ -52,15 +52,15 @@
 <text class="car" x="564" y="265">Covers the peaks</text>
 <circle cx="214" cy="182" r="3" fill="#c8322b"/>
 <circle cx="214" cy="316" r="3" fill="#2a3340"/>
-<rect x="150" y="170" width="52" height="24" rx="6" fill="#fff" stroke="#c8322b" stroke-width="1.5"/>
+<rect x="150" y="170" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#c8322b" stroke-width="1.5"/>
 <text class="pin" x="176" y="186.5">+5 V</text>
-<rect x="150" y="304" width="52" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<rect x="150" y="304" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
 <text class="pin" x="176" y="320.5">GND</text>
 <circle cx="670" cy="182" r="3" fill="#c8322b"/>
 <circle cx="670" cy="316" r="3" fill="#2a3340"/>
-<rect x="682" y="170" width="52" height="24" rx="6" fill="#fff" stroke="#c8322b" stroke-width="1.5"/>
+<rect x="682" y="170" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#c8322b" stroke-width="1.5"/>
 <text class="pin" x="708" y="186.5">VIN</text>
-<rect x="682" y="304" width="52" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<rect x="682" y="304" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
 <text class="pin" x="708" y="320.5">GND</text>
 <path d="M176 206V292" fill="none" stroke="#1C2126" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M171 209L176 200L181 209ZM171 289L176 298L181 289Z" fill="#1C2126"/>
@@ -69,14 +69,15 @@
 <path d="M703 209L708 200L713 209ZM703 289L708 298L713 289Z" fill="#1C2126"/>
 <text x="720" y="245" font-size="15" font-weight="700" fill="#1C2126">4.8 V</text>
 <text class="car" x="720" y="264">or more</text>
-<rect x="676" y="18" width="160" height="35" rx="9" fill="#F3F5F7"/>
+<g class="leyenda"><rect x="676" y="18" width="160" height="35" rx="9" fill="#F3F5F7"/>
 <path d="M692 36h22" fill="none" stroke="#c8322b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <text class="ley" x="722" y="40.5">+5 V</text>
 <path d="M776 36h22" fill="none" stroke="#2a3340" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <text class="ley" x="806" y="40.5">GND</text>
+</g>
 <path d="M24 380H836" stroke="#DDE2E6"/>
 <text class="nota" x="24" y="406">The current goes out on the +5 V wire and comes back on the GND wire: voltage drops in both. Longer, thinner</text>
 <text class="nota" x="24" y="425">or more current (the WiFi peaks): more drop. The devkit regulator needs ~4.3 V at VIN.</text>
-<text class="fte" x="24" y="451"><tspan font-weight="600">Sources:</tspan> HARDWARE §3, Climate sensor PINOUT (“Power draw”) and Building the control panel (4.8 V with the supply at 5.1-5.2 V).</text>
+<text class="fte" x="24" y="451"><tspan font-weight="600">Sources:</tspan> HARDWARE §3; Climate sensor PINOUT › Power draw; Assembling the control panel (4.8 V with the supply at 5.1-5.2 V).</text>
 
 </svg>

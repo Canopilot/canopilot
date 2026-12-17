@@ -26,7 +26,7 @@ Que el deshumidificador mantenga la humedad de la sala en el número que elijas,
 |---|---|---|
 | 1 | Fuente central de 5 V y 5 A, ajustable a 5,1-5,2 V | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Fuente de 12 o 24 V y 1 A o más para la Potencia (acepta de 7 a 36 V): va aparte, por bornera | [Fuentes](que-comprar.md#fuentes) |
-| 1 | Cable de red de la Potencia al router: la Waveshare va por cable, no por WiFi | [Placas](que-comprar.md#placas) |
+| 1 | Opcional, con la 8DI-8RO: cable de red de la Potencia al router; sin él, va por WiFi, con su antena | [Placas](que-comprar.md#placas) |
 | 1 por nodo | Capacitor de 1000 µF, de 10 V o más, en la entrada de cada nodo | [Fuentes](que-comprar.md#fuentes) |
 | 1 por nodo | Cable de cobre de dos polos, 0,5 mm² por polo, hasta 10 m | [Fuentes](que-comprar.md#fuentes) |
 | — | Conectores de palanca tipo Wago 221 para unir los cables de la fuente | [Fuentes](que-comprar.md#fuentes) |
@@ -34,7 +34,7 @@ Que el deshumidificador mantenga la humedad de la sala en el número que elijas,
 
 **Opcional:** un humidificador en una salida libre, para que también suba la humedad cuando baja
 ([Equipos de clima](que-comprar.md#equipos-de-clima)), o en un enchufe WiFi, sin gastar una salida
-([Enchufes WiFi](enchufes-wifi.md)); un segundo Clima, para promediar dos puntos de la sala o usar
+([Enchufes WiFi: Shelly y Tasmota](enchufes-wifi.md)); un segundo Clima, para promediar dos puntos de la sala o usar
 uno de respaldo ([Sensores de clima](que-comprar.md#sensores-de-clima)).
 
 **Quizás ya tenés:** la PC, el router WiFi, el celular, el tester y el deshumidificador.
@@ -60,13 +60,13 @@ En el [simulador del sitio](../web/index.html) ya hay un ambiente de humedad arm
 - El Clima: [Armar el Clima](armar-el-clima.md) y [Dónde va cada sensor](donde-va-cada-sensor.md).
 - La Potencia: [Armar el tablero](armar-el-tablero.md). Lo de 220 V: [Qué pedirle al electricista](que-pedirle-al-electricista.md).
 - Grabá el Clima ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)) y la Potencia desde su tarjeta en el sitio.
+- Con el Clima andando, la prueba de la sal corrige la humedad de su sensor, de 8 a 12 horas ([Armar el Clima › Etapa 7](armar-el-clima.md#etapa-7--alta-en-canopilot)).
 
 ## 5. Configurarlo en el master
 
 1. En Más → Equipos, los nodos aparecen como **Nuevo**:
    - En el Clima, con sus señales ya nombradas (por ejemplo `clima1/sht3x_44/rh`), tocá **Registrar las 2 marcadas**.
-   - En la tarjeta de la Potencia, tocá **Configurar salidas** (**Guardar salidas** la da de alta): en una salida libre elegí en **Función** «Deshumidificador», tocá **Revisar y
-     guardar** y después **Guardar salidas**.
+   - En la tarjeta de la Potencia, dala de alta con [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#alta-potencia-riego): en una salida libre elegí en **Función** «Deshumidificador».
 2. En Control → Ambiente, **Agregar ambiente**:
    - **Mira:** Humedad.
    - **Objetivo** y **Banda total:** por ejemplo 60 y 5. Con el objetivo vacío sigue a la fase, sólo si la fase fija la
@@ -87,7 +87,7 @@ Volvé a poner tu objetivo.
 ## 7. Si no anda
 
 - **El ambiente dice «Sin lectura del sensor: no regula».** El Clima no llega al master: mirá en Estado que su
-  humedad tenga «hace» unos segundos ([13 · La web del master](../aprender/13-web-del-master.md)).
+  humedad tenga «hace» unos segundos ([13 · La web del master, primeros pasos](../aprender/13-web-del-master.md)).
 - **La salida dice ON y el deshumidificador no arranca.** Puede que no vuelva a arrancar solo, o que esté en su propio
   modo apagado ([Deshumidificador](que-comprar.md#deshumidificador)).
 

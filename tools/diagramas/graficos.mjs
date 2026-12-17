@@ -9,7 +9,7 @@ export const ejes = (x, y0, y1, x1) => `<path d="M${x} ${y0}V${y1}H${x1}" fill="
 export const tiempo = (x, y) => texto(x, y + 20, t('Tiempo', 'Time'), { color: C.muted, ancla: 'end' });
 export const umbral = (x0, x1, y, col = C.muted) => `<path d="M${x0} ${y}H${x1}" stroke="${col}" stroke-width="1.4" stroke-dasharray="6 4"/>`;
 export const guia = (x, y0, y1) => `<path d="M${x} ${y0}V${y1}" stroke="${C.claro}" stroke-width="1.2"/>`;
-export const hito = (x, y) => `<circle cx="${x}" cy="${y}" r="4.2" fill="#fff" stroke="${C.azul}" stroke-width="2.2"/>`;
+export const hito = (x, y) => `<circle cx="${x}" cy="${y}" r="4.2" fill="${C.surf}" stroke="${C.azul}" stroke-width="2.2"/>`;
 export const marca = (x, y, s) => texto(x, y + 4.5, s, { color: C.muted, ancla: 'end' });
 // Curva suave que pasa por todos los puntos [[x, y], …].
 export function serie(p, col = C.azul) {
@@ -20,13 +20,13 @@ export function serie(p, col = C.azul) {
   }
   return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
-const TONO_FRANJA = { on: [C.acc, '#fff'], off: [C.surf2, C.muted], alarma: [C.danger, '#fff'], ok: [C.accSoft, C.acc], falla: [C.dangerSoft, C.danger] };
+const TONO_FRANJA = { on: [C.acc, C.surf], off: [C.surf2, C.muted], alarma: [C.danger, C.surf], ok: [C.accSoft, C.acc], falla: [C.dangerSoft, C.danger] };
 // Franja de una salida: tramos [[x0, x1, tono, texto]] seguidos, con las puntas redondeadas.
 export function franja(y, tramos, h = 28) {
   const x0 = tramos[0][0], x1 = tramos.at(-1)[1], id = `fr${++nId}`;
   let s = `<clipPath id="${id}"><rect x="${x0}" y="${y}" width="${x1 - x0}" height="${h}" rx="7"/></clipPath><g clip-path="url(#${id})">`;
   for (const [a, b, tono] of tramos) s += `<rect x="${a}" y="${y}" width="${b - a}" height="${h}" fill="${TONO_FRANJA[tono][0]}"/>`;
-  for (const [a] of tramos.slice(1)) s += `<path d="M${a} ${y}v${h}" stroke="#fff" stroke-width="2"/>`;
+  for (const [a] of tramos.slice(1)) s += `<path d="M${a} ${y}v${h}" stroke="${C.surf}" stroke-width="2"/>`;
   s += '</g>';
   for (const [a, b, tono, txt] of tramos) if (txt) s += texto((a + b) / 2, y + h / 2 + 4.5, txt, { peso: 600, color: TONO_FRANJA[tono][1], ancla: 'middle' });
   return s;
@@ -37,5 +37,5 @@ export function cota(x0, x1, y, txt, { abajo = false, desde = false } = {}) {
     texto(desde ? x0 : (x0 + x1) / 2, abajo ? y + 20 : y - 9, txt, { ancla: desde ? 'start' : 'middle' });
 }
 // Corte de la escala del tiempo en x: banda blanca inclinada de y0 hasta el eje (ya), con sus dos rayitas en el eje.
-export const corte = (x, y0, ya) => `<path d="M${x - 5} ${y0}L${x + 1} ${y0}L${x + 5} ${ya + 7}L${x - 1} ${ya + 7}Z" fill="#fff"/>` +
+export const corte = (x, y0, ya) => `<path d="M${x - 5} ${y0}L${x + 1} ${y0}L${x + 5} ${ya + 7}L${x - 1} ${ya + 7}Z" fill="${C.surf}"/>` +
   `<path d="M${x - 6} ${ya + 6}L${x - 2} ${ya - 6}M${x + 2} ${ya + 6}L${x + 6} ${ya - 6}" stroke="${C.line}" stroke-width="1.3" stroke-linecap="round"/>`;

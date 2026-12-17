@@ -86,7 +86,8 @@ guardar('00-termica-diferencial', 'aprender/img/00-termica-diferencial', () => {
 
   s += leyenda([[RED.fase, t('Fase', 'Phase')], [RED.neutro, t('Neutro', 'Neutral')], [RED.tierra, t('Tierra', 'Earth')], [FUGA, t('Fuga', 'Leak')]],
     { ancho: W, colW: 90, ultima: 64 });
-  s += pie({ ancho: W, alto: H, fuentes: t('Lección 00 · Seguridad (UNMdP, AEA 90364-7-771).', 'Lesson 00 · Safety (UNMdP, AEA 90364-7-771).') });
+  s += pie({ ancho: W, alto: H, fuentes: t('Lección 00 · Seguridad; UNMdP; AEA 90364-7-770 (2017) §770.16.5.1-2; AEA 90364-7-771.',
+    'Lesson 00 · Safety; UNMdP; AEA 90364-7-770 (2017) §770.16.5.1-2; AEA 90364-7-771.') });
   return lienzo({
     ancho: W, alto: H, titulo: t('La térmica corta fase y neutro', 'The breaker cuts phase and neutral'),
     alt: t('La térmica corta fase y neutro y protege los cables; si parte de la corriente se va a tierra, por una carcasa con falla o por el cuerpo, el diferencial de 30 mA corta',

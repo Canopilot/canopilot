@@ -25,7 +25,7 @@ Una instalación nueva es un almacén donde faltan el respaldo `config`, la marc
 de configuración que el master carga al iniciar. El reloj, las vistas y el historial no cuentan. Un error de
 lectura cuenta como estado existente, no como instalación nueva.
 
-En ese caso el master deja activa la contraseña de fábrica —usuario `admin`, contraseña `canopilot`— y la guarda
+En ese caso el master deja activa la contraseña de fábrica — usuario `admin`, contraseña `canopilot` — y la guarda
 en `settings` en el acto, así un reinicio no vuelve a tratarla como nueva. Hay que cambiarla en Ajustes → Acceso
 (`POST /settings`). Una instalación que ya tenía configuración conserva su acceso, incluso con la contraseña apagada.
 
@@ -223,12 +223,12 @@ o HR (%). La otra es derivada y no se edita.
 - El `GET` agrega, sólo para mostrar, la otra humedad: `derived_rh` (%, a 0,1) si la franja fija VPD, o
   `derived_vpd` (kPa, a 0,01) si fija HR, calculada a la temperatura objetivo de esa franja. De día usa el offset de
   hoja de la sala; de noche, 0. Así Estado y Fases muestran la misma humedad derivada. Si la HR calculada queda
-  fuera de 0–100 %, no se publica `derived_rh`. El `POST` los ignora,
+  fuera de 0-100 %, no se publica `derived_rh`. El `POST` los ignora,
   así que se puede devolver el JSON del `GET` tal cual. El modo de la franja es cuál de `vpd`/`rh` trae.
 - Controladores sin objetivo propio para la fase activa: el de temperatura toma la `temp` de la franja; el de HR
   toma el `rh` **sólo si la franja está por HR**; el de VPD toma el `vpd` **sólo si la franja está por VPD**. Si no,
-  quedan inactivos, sueltan sus salidas y `why` vale `phase_by_vpd` ("la fase controla por VPD") o `phase_by_rh`
-  ("la fase controla por HR") en `GET /state` y en la causa. Los objetivos explícitos del controlador siguen ganando.
+  quedan inactivos, sueltan sus salidas y `why` vale `phase_by_vpd` («la fase controla por VPD») o `phase_by_rh`
+  («la fase controla por HR») en `GET /state` y en la causa. Los objetivos explícitos del controlador siguen ganando.
   El modo se decide franja por franja: una fase puede ir por VPD de día y por HR de noche.
 - El VPD de fase se compara con el mismo VPD con el que deciden los controladores: de día, con `leaf_offset`
   distinto de 0, el de hoja.
@@ -318,7 +318,7 @@ con listas de roles en el orden del catálogo. La web ofrece «Sólo manual y re
 - `warning` (aditivo, en `links`): un aviso del master sobre ese enlace. Hoy `no_power_relay`: una luz regulable (DIM) de una sala sin relé de alimentación de luces (sin alimentación: `light.power.key` en null). Sin aviso no viaja. La web lo muestra tal cual, sin deducirlo.
 - El control no usa este campo. Sigue usando `efectos` de `GET /limits`.
 
-## Guardián del CO2
+## Guardián del CO₂
 
 `GET /state` agrega `co2_guard`:
 
@@ -329,10 +329,10 @@ con listas de roles en el orden del catálogo. La web ofrece «Sólo manual y re
 
 - `blocks`: los bloqueos vigentes (`alto`, `sube_cerrada`, `congelado`, `erratico`, `puerta`, `puerta_sin_lectura`), con el texto que muestra la web.
   Vacío si el gas está libre. Se sueltan solos; no hay ruta para soltarlos a mano.
-- `weak`: el CO2 no sube con los pulsos hace 1 h. Sólo avisa: no bloquea.
+- `weak`: el CO₂ no sube con los pulsos hace 1 h. Sólo avisa: no bloquea.
 - `max_ppm` y `rise_ppm_min`: los ajustes vigentes.
 - `ppm`: la lectura de CO2 con la que se decide el gas (`null` sin lectura). Sale de la fuente del primer ambiente de
-  CO2, esté habilitado o no, o, sin ambiente de CO2, del sensor `<equipo>/<slot>/co2` que más marca.
+  CO₂, esté habilitado o no, o, sin ambiente de CO₂, del sensor `<equipo>/<slot>/co2` que más marca.
 - `reading_block`: por qué esa lectura no deja abrir el gas, ni en automático ni en manual: `sin sensor de CO2`,
   `sin lectura de CO2` o `CO2 en el tope de 2000 ppm`. Vacío si la deja. La web deshabilita el ON manual con este texto.
 
@@ -349,11 +349,11 @@ del día o más (clave `a-tope:<salida>`; se borra a la medianoche siguiente). E
 vio (reinicio, sin hora) cuenta como apagado, así que un reinicio puede costar el aviso de ese día, nunca agregar uno de
 más. Un equipo con los avisos en pausa no avisa. Fuera de rango: 400 sin tocar nada.
 
-Sin un sensor de CO2 en la sala (una entidad de sensor con clave `<equipo>/<slot>/co2`), `POST /devices/confirm` no asigna el
-rol `co2_valvula` (ni `co2`) y `POST /controllers` no arma un ambiente de CO2 con una salida que lo suba: 400 con el
+Sin un sensor de CO₂ en la sala (una entidad de sensor con clave `<equipo>/<slot>/co2`), `POST /devices/confirm` no asigna el
+rol `co2_valvula` (ni `co2`) y `POST /controllers` no arma un ambiente de CO₂ con una salida que lo suba: 400 con el
 motivo. Lo que ya estaba armado se puede volver a guardar.
 
-Sensores de CO₂ del Clima: `<equipo>/<slot>/co2` sale de SCD4x (`scd4x_62`, I2C 0x62), SCD30 (`scd30_61`, I2C 0x61), MH-Z19 (`mhz19_uart`) o S8 (`s8_uart`, UART). Temperatura y presión del BMP280 (`bmp280_76` y `bmp280_77`, I2C 0x76/0x77) son slots del mismo equipo `<equipo>/`.
+Sensores de CO₂ del Clima: `<equipo>/<slot>/co2` sale de SCD4x (`scd4x_62`, I²C 0x62), SCD30 (`scd30_61`, I²C 0x61), MH-Z19 (`mhz19_uart`) o S8 (`s8_uart`, UART). Temperatura y presión del BMP280 (`bmp280_76` y `bmp280_77`, I²C 0x76/0x77) son slots del mismo equipo `<equipo>/`.
 
 Cada bloqueo y cada desbloqueo deja un evento en el registro (`co2-bloqueo` / `co2-desbloqueo`, valor = el tipo) y un
 aviso por Telegram; mientras dura, el aviso se repite con el intervalo de Avisos (de fábrica 0: sale una sola vez).
@@ -428,7 +428,7 @@ Los ajustes van en `POST /settings`, en el objeto `aire`. Cada campo presente pi
 | `min_c` | 17 a `max_c` − 1 | 20 | Piso de rutina en Dinámico. Se respeta el paso del equipo redondeando el piso hacia arriba. |
 | `max_c` | 18-30 | 27 | Tope de rutina en Dinámico. Si un respaldo anterior tenía un tope menor de 21 y carece de `min_c`, se carga un piso 1 °C debajo del tope. |
 | `no_response_min` | 1-240, entero | 90 | Ventana que usa Dinámico para verificar si baja el canopy. |
-| `fixed_day_c`, `fixed_night_c` | Rango y paso de `number/Consigna` en Fijo | `null` | Fijo requiere ambas. Sin datos del nodo usa 18–28 °C de a 1. La configuración anterior admite 17–30 y `null` para dejar esa franja al control. |
+| `fixed_day_c`, `fixed_night_c` | Rango y paso de `number/Consigna` en Fijo | `null` | Fijo requiere ambas. Sin datos del nodo usa 18-28 °C de a 1. La configuración anterior admite 17-30 y `null` para dejar esa franja al control. |
 | `emergency_c` | 25-40 | 30 | Emergencia: la media sostenida en esto o más… |
 | `emergency_min` | 1-60, entero | 10 | …durante estos minutos, con dato en el 80 % de ellos. |
 | `alarm_c` | más que `emergency_c`, hasta 45 | 32 | Alarma. |
@@ -436,7 +436,7 @@ Los ajustes van en `POST /settings`, en el objeto `aire`. Cada campo presente pi
 
 Fuera de rango, con la ventana más larga que el paso o con la alarma no más alta que la emergencia: 400 sin tocar nada.
 
-**Canopy.** Los tres modos descartan lecturas fuera de 5–45 °C y saltos mayores de 3 °C respecto de la última
+**Canopy.** Los tres modos descartan lecturas fuera de 5-45 °C y saltos mayores de 3 °C respecto de la última
 lectura aceptada del punto en hasta un minuto. Con tres puntos válidos o más, se quita el mayor desvío si supera
 3 °C respecto de la mediana de los otros y se vuelve a evaluar. Se avisa qué puntos quedaron afuera con
 `aire:canopy_atipico`. Si Dinámico pasa 30 min sin dato, vuelve a la mejor consigna conocida de la franja o
@@ -686,14 +686,14 @@ atajos y de acciones. Destinos/acciones:
 - `extractor`, `ventilador`, `deshumidificador`, `humidificador`, `calefactor`: `off` u `on`.
 
 Se pueden guardar destinos temporalmente ausentes. La web ofrece todos y marca los que no tienen salidas.
-Sin sección `shortcuts`, se crean `presencia` ("Estoy en la sala", 15 min, `co2:off`) y `fumigar`
-("Fumigar", 30 min, `co2`, `extractor`, `ventilador`, `luz`: `off`). `shortcuts:[]` quita los botones;
+Sin sección `shortcuts`, se crean `presencia` («Estoy en la sala», 15 min, `co2:off`) y `fumigar`
+(«Fumigar», 30 min, `co2`, `extractor`, `ventilador`, `luz`: `off`). `shortcuts:[]` quita los botones;
 no repone defaults al reiniciar.
 
 `POST /shortcut {"id":"fumigar"}` arranca con la duración configurada y requiere hora real válida.
 Éxito: `{"ok":true,"until_epoch":1790701800}`. Reemplaza al activo, incluso al mismo id: el plazo
 arranca de cero. No suma tiempo ni acciones del anterior. `POST /shortcut/stop {}` termina ya,
-es idempotente y funciona sin hora. No existe "Extender" para atajos.
+es idempotente y funciona sin hora. No existe «Extender» para atajos.
 
 `GET /state` publica el atajo activo y la copia de acciones con que arrancó:
 
@@ -738,7 +738,7 @@ o registro activo ilegible. 503: no se pudo guardar el cambio activo; se aplica 
 no se promete persistencia (incluye Stop). SISTEMA §8 sigue recomendando la alarma independiente
 para personas; las pruebas host no confirman el efecto físico.
 
-El rol `ventilador` tiene una base `on`, reafirmada en cada tick con causa "ventilación";
+El rol `ventilador` tiene una base `on`, reafirmada en cada tick con causa «ventilación»;
 manual, regla con duración y atajo le ganan. Para CO₂, sin ninguna salida con el `exhaust_role`
 configurado y conocido, se permite guardar el controlador y la barrera del extractor se da por cumplida.
 Con extractor asignado mantiene la exigencia de observarlo apagado y fresco; las demás barreras siguen.
@@ -926,7 +926,7 @@ El resto de `GET /cp/api/state` agrega campos sin retirar los existentes:
   aire que se maneja por su consigna): no hay orden, así que vale lo que reporta el equipo (`false` sin reporte).
   La salida que prende las lámparas es la excepción: `true` salvo con el corte de mantenimiento.
 - `outputs[].valve_port`: sólo en la salida con la válvula de CO₂ que va por el selector «Puerto de la válvula CO2»
-  del Potencia. `channel` es el borne que el master le pide al nodo (por ejemplo `"CH5"`) y `confirmed`, si el nodo ya lo informa.
+  del Potencia. `channel` es el borne que el master le pide al nodo (con la forma `"CH<n>"`) y `confirmed`, si el nodo ya lo informa.
   Sin confirmar, la válvula no abre y un ON manual se rechaza.
 - `irrigation.stage`: etapa real de la secuencia: `idle`, `valve_open`, `pumping`,
   `pump_stopped` o `valve_closed`. También se usa `pumping` para riego por gravedad.

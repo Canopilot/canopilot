@@ -1,4 +1,5 @@
-// SVG → PNG con el Chromium headless de Playwright, y por consola los textos que se pisan o se salen del lienzo.
+// SVG → PNG con el Chromium headless de Playwright, y por consola los textos que se pisan, se salen del lienzo o
+// caen sobre la caja de la leyenda.
 // node tools/diagramas/render.mjs <svg o carpeta…> [--out <carpeta>] [--escala 1.5]
 // Sin --out, los PNG van a %TEMP%\canopilot-diagramas (afuera del repo). Imprime la ruta absoluta de cada PNG.
 import { createRequire } from 'node:module';
@@ -44,6 +45,16 @@ for (const f of svgs) {
       if (Math.min(a.x1, c.x1) - Math.max(a.x0, c.x0) > 1 && Math.min(a.y1, c.y1) - Math.max(a.y0, c.y0) > 1) sol.push(`«${a.s}» × «${c.s}»`);
     }
     const fuera = ts.filter((t) => t.x0 < -1 || t.y0 < -1 || t.x1 > o.width + 1 || t.y1 > o.height + 1).map((t) => `«${t.s}»`);
+    // La caja de la leyenda tapa lo que tiene abajo: ningún texto de afuera la toca.
+    for (const g of svg.querySelectorAll('g.leyenda')) {
+      const c = g.getBoundingClientRect();
+      for (const t of svg.querySelectorAll('text')) {
+        if (g.contains(t)) continue;
+        const k = t.getBoundingClientRect();
+        if (Math.min(k.right, c.right) - Math.max(k.left, c.left) > 1 && Math.min(k.bottom, c.bottom) - Math.max(k.top, c.top) > 1)
+          sol.push(`«${t.textContent.trim().slice(0, 36)}» × leyenda`);
+      }
+    }
     return { sol, fuera };
   });
   console.log(png);

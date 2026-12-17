@@ -1,35 +1,35 @@
 [Español](PINOUT.md) · **English**
 
-# RIEGO — pinout and connections
+# Irrigation node — pinout and connections
 
-Board: ESP32 WROOM-32 devkit with 38 or 30 pins; the drawing is the 30-pin one (DOIT DevKit V1 type). **Pin order changes between clones:
+Board: ESP32-WROOM-32 devkit with 38 or 30 pins; the drawing is the 30-pin one (DOIT DevKit V1 type). **Pin order changes between clones:
 follow the silkscreen on your board, not the drawing.**
 
-```
-                      antena
+```text
+                      antenna
                 ┌──────────────────┐
-             EN ┤                  ├── D23 → zona 5
-        VP (36) ┤                  ├── D22 → zona 4
+             EN ┤                  ├── D23 → zone 5
+        VP (36) ┤                  ├── D22 → zone 4
         VN (39) ┤                  ├── TX0
             D34 ┤                  ├── RX0
-            D35 ┤                  ├── D21 → zona 3
-SOL CORTE ← D32 ┤                  ├── D19 (libre)
-    D33 (libre) ┤                  ├── D18  → IN3  zona 2
-    D25 (libre) ┤                  ├── D5
-    D26 (libre) ┤                  ├── TX2 (17) → IN2  zona 1
- SOL BAJO ← D27 ┤                  ├── RX2 (16) → IN1  bomba de riego
-    D14 (libre) ┤                  ├── D4 (libre)
+            D35 ┤                  ├── D21 → zone 3
+SOL CORTE ← D32 ┤                  ├── D19 (free)
+     D33 (free) ┤                  ├── D18  → IN3  zone 2
+     D25 (free) ┤                  ├── D5
+     D26 (free) ┤                  ├── TX2 (17) → IN2  zone 1
+ SOL BAJO ← D27 ┤                  ├── RX2 (16) → IN1  irrigation pump
+     D14 (free) ┤                  ├── D4 (free)
             D12 ┤                  ├── D2
-   D13 (zona 6) ┤                  ├── D15
-            GND ┤                  ├── GND  → GND del módulo, flotantes
-      5 V → VIN ┤                  ├── 3V3  → VCC del módulo de relés, pull-up de flotantes
+   D13 (zone 6) ┤                  ├── D15
+            GND ┤                  ├── GND  → module GND, float switches
+      5 V → VIN ┤                  ├── 3V3  → VCC of the relay module, float pull-ups
                 └───────┬──┬───────┘
                          USB
 ```
 
 None of the irrigation GPIOs is a strapping pin (0, 2, 5, 12, 15) or a flash pin (6-11). The free ones are in [Free pins](#free-pins).
 
-![Riego schematic: pump and six zones on an 8-relay module; BAJO float switch on GPIO27 and CORTE on GPIO32](diagramas/esquema.en.png)
+![Irrigation node schematic: pump and six zones on an 8-relay module; BAJO float switch on GPIO27 and CORTE on GPIO32](diagramas/esquema.en.png)
 
 ## Power supply
 
@@ -37,8 +37,8 @@ None of the irrigation GPIOs is a strapping pin (0, 2, 5, 12, 15) or a flash pin
 |---|---|---|
 | +5 V and GND from the supply | VIN and GND | |
 | — | VIN–GND | 1000 µF on the node |
-| One wire of each load's power: the live if it is 220 V, the + if it is DC | COM of its relay; the NO, to the load | fuse upstream |
-| The other wire: neutral or − | the load, direct | with 220 V, the earth also direct; if it is DC, a diode in parallel with the load, with the band (the cathode) on the + side |
+| One wire of each load's power: the live if it is 220 V, the + if it is DC, one wire of the transformer's secondary if it is a 24 VAC valve | COM of its relay; the NO, to the load | fuse upstream, recommended |
+| The other wire: neutral, − or the other of the secondary | the load, direct | with 220 V, the earth also direct; if it is DC, a diode in parallel with the load, with the band (the cathode) on the + side; a 24 VAC one goes without a diode |
 
 To flash over USB, disconnect the 5 V supply from the node.
 
@@ -97,7 +97,7 @@ the irrigation device › Avanzado, once they are installed.
 
 | Board | Free |
 |---|---|
-| DevKit (38 or 30) | GPIO4, 14, 19, 25, 26 and 33 |
+| Devkit (38 or 30) | GPIO4, 14, 19, 25, 26 and 33 |
 | C3 SuperMini | GPIO0, 1, 3 and 7 |
 
 The recipe does not use them: they are left for whatever you add.
@@ -111,10 +111,10 @@ With a Waveshare board the board, the relays and the supply change: [Waveshare b
 - Electrolytic capacitor, 1000 µF, 10 V or more, between VIN and GND.
 - Per zone, a normally closed solenoid valve or a motorized ball valve with a return capacitor, that closes on its own without power. Check the voltage on the label and the thread: NPT or BSP.
 - The irrigation pump.
-- Per load, a fuse before the COM of its relay. Per DC load, also a diode in parallel with the load, with the band (the cathode) on the + side, and its supply ([`comun/docs/HARDWARE.md`](comun/docs/HARDWARE.en.md) §3).
+- Per load, a fuse before the COM of its relay, recommended. Per DC load, also a diode in parallel with the load, with the band (the cathode) on the + side, and its supply ([`comun/docs/HARDWARE.md`](comun/docs/HARDWARE.en.md) §3).
 - 2 reed float switches with M16 thread, 0.5 A max., and for each one a 10 kΩ resistor, a 1 kΩ resistor and a 100 nF capacitor.
 - 5 V and GND cable to the central supply, thicker than on the other nodes because of the coils
-  ([What to buy › Power supplies](../../guias/que-comprar.en.md#power-supplies)).
+  ([What to buy › Power supplies](https://canopilot.com/guias/que-comprar.en.html#power-supplies)).
 
 ## Other boards
 
@@ -123,7 +123,7 @@ With a Waveshare board the board, the relays and the supply change: [Waveshare b
   manufacturers: follow the silkscreen. Left unused: 2, 8 and 9 (strapping) and 18 and 19 (USB).
 - **Waveshare ESP32-S3-ETH-8DI-8RO and ESP32-S3-Relay-6CH:** relays on board; [Waveshare boards](#waveshare-boards).
 
-| Function | DevKit (38 or 30) | C3 SuperMini |
+| Function | Devkit (38 or 30) | C3 SuperMini |
 |---|---|---|
 | Irrigation pump | 16 | 4 |
 | Zone 1 and 2 | 17 and 18 | 5 and 6 |
@@ -138,19 +138,25 @@ until ESPHome starts.
 They come with relays (COM/NO/NC, 10 A) and a 7 to 36 V supply input on screw terminals: no relay module, no 1000 µF
 capacitor and no 5 V cable. Same firmware; the recipe changes.
 
-| | ESP32-S3-ETH-8DI-8RO (or POE-ETH) | ESP32-S3-Relay-6CH |
+| | ESP32-S3-ETH-8DI-8RO (or ESP32-S3-POE-ETH-8DI-8RO) | ESP32-S3-Relay-6CH |
 |---|---|---|
 | Recipe | `riego-s3.yaml` | `riego-s3-6ch.yaml` |
-| Network | wired network (W5500), no WiFi | WiFi |
+| Network | WiFi, with its antenna, or wired network (W5500) | WiFi, with its antenna |
 | Irrigation pump | CH1 | CH1 |
-| Zones | 1 to 6 on CH2–CH7 | 1 to 5 on CH2–CH6 |
-| BAJO float switch | between **DI1** and its GND, no resistors | between **GPIO4** on header H1 and GND |
-| CORTE float switch | between **DI2** and its GND, no resistors | between **GPIO5** on header H1 and GND |
+| Zones | 1 to 6 on CH2-CH7 | 1 to 5 on CH2-CH6 |
+| BAJO float switch | between **DI1** and **DGND**, no resistors | between **GPIO4** on header H1 and GND |
+| CORTE float switch | between **DI2** and **DGND**, no resistors | between **GPIO5** on header H1 and GND |
 
+- 8DI-8RO, network: it goes over WiFi or, if you prefer, over a network cable. Over WiFi, the antenna is mandatory: screw it onto the SMA connector before powering it on; the ESP32-S3-WROOM-1U module has no antenna of its own. With the cable plugged in the WiFi turns off, so you load it with the network cable unplugged. Over WiFi the signal does not show in Devices.
+- Relay-6CH, network: screw the antenna onto the SMA connector before powering it on: the ESP32-S3-WROOM-1U module has no antenna of its own.
 - Pump and valves on COM and NO of their relay: without power they stay off.
 - 8DI-8RO: inputs are optocoupler-isolated. In water the float switch closes and the board reads wet; open or with
-  a cut cable it reads dry and locks the pump. Left free: CH8, DI3–DI8 and GPIO1, 2 and 21 on the 2x14 header.
+  a cut cable it reads dry and locks the pump. Left free: CH8, DI3-DI8 and GPIO1, 2 and 21 on the 2×14 header.
 - Relay-6CH: for each float switch, the same parts as on the devkit (10 kΩ to 3V3, 100 nF to GND and 1 kΩ in series,
   [Float switches](#nutrient-solution-tank-float-switches)). Do not use GPIO21 (buzzer) or GPIO38 (LED).
 - Before leaving it: with "Flotantes instalados" (Floats installed) ticked and the tank full, "Riego trabado por
   tanque vacío" (Irrigation locked by empty tank) is off; unplugging the CORTE cable turns it on within a few seconds.
+
+![Irrigation node schematic on the 8DI-8RO: the pump on CH1, zones 1 to 6 on CH2-CH7 and the BAJO and CORTE float switches between DI1, DI2 and DGND](diagramas/esquema-s3w.en.png)
+
+![Irrigation node schematic on the Relay-6CH: the pump on CH1, zones 1 to 5 on CH2-CH6 and the BAJO and CORTE float switches on IO4 and IO5 of the H1 header, with their resistors](diagramas/esquema-s3w6.en.png)

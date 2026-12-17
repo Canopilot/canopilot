@@ -33,8 +33,8 @@ guardar('banda-humedad', 'guias/img/banda-humedad', () => {
   s += texto(xa, yFr - 8, t('Deshumidificador', 'Dehumidifier'), { peso: 600 });
   s += franja(yFr, [[xa, xOn, 'off', t('Apagado', 'Off')], [xOn, xOff, 'on', t('Prendido', 'On')], [xOff, xb, 'off', t('Apagado', 'Off')]]);
 
-  s += pie({ ancho: W, alto: H, fuentes: t('guía · Recorrido de humedad; SISTEMA §5.4. Objetivo 60 %, banda total 5.',
-    'guide · Humidity walkthrough; SISTEMA §5.4. Target 60 %, total band 5.') });
+  s += pie({ ancho: W, alto: H, fuentes: t('¿Cómo controlo la humedad de mi sala?; SISTEMA §5.4. Objetivo 60 %, banda total 5.',
+    'How do I control the humidity of my room?; SISTEMA §5.4. Target 60 %, total band 5.') });
   return lienzo({
     ancho: W, alto: H, titulo: t('Humedad: objetivo 60 %, banda 5', 'Humidity: target 60 %, band 5'),
     alt: t('El deshumidificador prende con 62,5 % y apaga con 57,5 %; adentro de la banda sigue como estaba',

@@ -91,12 +91,12 @@ guardar('clima-tubo', 'guias/img/clima-tubo', () => {
 
   s += pie({
     ancho: W, alto: H,
-    fuentes: t('PINOUT de Clima, «Tubo aspirado». No a escala, salvo lo ancho del tubo, el cooler y el devkit.',
-      'Climate node PINOUT, "Suction tube". Not to scale, except the widths of the tube, cooler and devkit.'),
+    fuentes: t('PINOUT de Clima › Tubo aspirado. No a escala, salvo lo ancho del tubo, el cooler y el devkit.',
+      'Climate sensor PINOUT › Aspirated tube. Not to scale, except the widths of the tube, cooler and devkit.'),
   });
   return lienzo({
-    ancho: W, alto: H, titulo: t('El tubo aspirado del Clima, de abajo hacia arriba', 'The Climate suction tube, from bottom to top'),
+    ancho: W, alto: H, titulo: t('El tubo aspirado del Clima, de abajo hacia arriba', 'The Climate sensor aspirated tube, from bottom to top'),
     alt: t('El tubo aspirado: SHT abajo, SCD, ESP32, cooler adentro, en la boca de arriba y BH1750 afuera',
-      'The suction tube: SHT at the bottom, SCD, ESP32, cooler inside the top opening and BH1750 outside'),
+      'The aspirated tube: SHT at the bottom, SCD, ESP32, cooler inside the top opening and BH1750 outside'),
   }, s);
 });

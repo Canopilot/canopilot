@@ -38,23 +38,23 @@ checked against code and official docs); the `Gx.y` references in this file poin
 
 ## 3. Repo structure
 
-```
+```text
 canopilot/
   README.md
-  docs/                    SISTEMA · ARQUITECTURA · HARDWARE · PUESTA-EN-MARCHA · API · ATAJOS · DESARROLLO · referencias/
+  docs/                    SISTEMA · ARQUITECTURA · HARDWARE · PUESTA-EN-MARCHA · PRUEBA-LARGA · API · ATAJOS · DESARROLLO · ZIGBEE · PLANTILLAS-CICLO · referencias/
   components/
-    cp_core/               lógica pura, PLANA (ver trampa T-plano), sin headers de ESPHome/IDF
-    cp_master/             __init__.py + .h/.cpp planos; AUTO_LOAD: cp_core
-    cp_node/               __init__.py + .h/.cpp planos; AUTO_LOAD: cp_core
-    pca9554_caliente/      PCA9554 de ESPHome con arranque en caliente (variante S3 de la potencia)
-  Nodos/                   un nodo por carpeta: receta, README, PINOUT, esquema y web de banco
+    cp_core/               pure logic, FLAT (see trap T-plano), no ESPHome/IDF headers
+    cp_master/             __init__.py + flat .h/.cpp; AUTO_LOAD: cp_core
+    cp_node/               __init__.py + flat .h/.cpp; AUTO_LOAD: cp_core
+    pca9554_caliente/      ESPHome's PCA9554 with hot start (the Power node's S3 variant)
+  Nodos/                   one node per folder: recipe, README, PINOUT, schematic and bench web page
   recipes/                 master.yaml, master/, packages/, secrets.example.yaml
-  test/                    tests host de cp_core (fuera de components/: nunca entran al firmware)
-  web/                     fuente de la SPA del master; el build la embebe gzip en cp_master
-  sim/                     dispositivos falsos y el master compilado para la PC
-  artifacts/               fuentes de las webs de banco de los nodos (tools/webs.py)
+  test/                    host tests of cp_core (outside components/: they never enter the firmware)
+  web/                     source of the master's SPA; the build embeds it gzipped in cp_master
+  sim/                     fake devices and the master compiled for the PC
+  artifacts/               sources of the nodes' bench web pages (tools/webs.py)
   tools/                   test.sh, compile_all, flash.ps1, diagramas/, sincronizar_nodos.py, build_web.mjs…
-  third_party/             ArduinoJson y cpp-httplib, sólo para host
+  third_party/             ArduinoJson and cpp-httplib, host only
 ```
 
 - **T-plano (verified, G4.11):** ESPHome copies to the build **only the root-level sources** of each
@@ -385,9 +385,9 @@ Tests: `test/test_zigbee.cpp`, mini broker + plug/power, temperature/RH and soil
 | `recipes/master.yaml` | `cp_master`, `psram`, `web_server_base` |
 | `Nodos/<Nodo>/<nodo>.yaml` | `cp_node` plus each node's own components (see its README) |
 
-**Power node: three boards.** The reference one is an ESP32 WROOM with an 8-relay module and a 4-relay one
+**Power node: three boards.** The reference one is an ESP32-WROOM-32 with an 8-relay module and a 4-relay one
 (`Nodos/Potencia/potencia.yaml`; channels in its README). The `potencia-s3.yaml` variant is for a Waveshare
-ESP32-S3-ETH-8DI-8RO: 10 A relays with NO/NC via a TCA9554 at 0x20 (I2C SDA 42, SCL 41), W5500 Ethernet,
+ESP32-S3-ETH-8DI-8RO: 10 A relays with NO/NC via a TCA9554 at 0x20 (I²C SDA 42, SCL 41), W5500 Ethernet,
 8 isolated inputs on GPIO4-11 and RS485 on 17/18. Differences from the WROOM:
 - without an expander there is no hot start: an OTA or a reboot releases the relays for a few seconds. On both boards
   the lamps turn off on purpose at every boot (they never restore an ON) and come back staggered when the master asks
@@ -396,8 +396,8 @@ ESP32-S3-ETH-8DI-8RO: 10 A relays with NO/NC via a TCA9554 at 0x20 (I2C SDA 42, 
 
 `potencia-s3-6ch.yaml` is for the Waveshare ESP32-S3-Relay-6CH: 6 relays on direct GPIO, WiFi, and the door (GPIO4) and the dim (GPIO5) on its H1 header.
 
-Channel numbering of the S3 variant, the 8DI-8RO in `potencia-s3.yaml` (the WROOM uses lamps on CH1-CH4 and exhaust on CH5). Every channel is a `cp-salida`
-and the master assigns the role. The factory lamps are CH1-CH4 on the devkit and CH1-CH2 on the Waveshare boards (CH3-CH4 are added in **Lámparas**), with the relay on NO: with no power, off. What each CH does and whether it is NO or NC is chosen in the master when you add the equipment; the **Puerto de la válvula CO2** selector accepts any channel.
+Channel numbering of the S3 variant, the 8DI-8RO in `potencia-s3.yaml`. Every channel is a `cp-salida`
+and the master assigns the role. The factory lamps are CH1-CH4 on the devkit and CH1-CH2 on the Waveshare boards (CH3-CH4 are added in «Lámparas»), with the relay on NO: with no power, off. What each CH does and whether it is NO or NC is chosen in the master when you add the equipment; the «Puerto de la válvula CO2» selector accepts any channel.
 
 - **Lights:** day and night go through the drivers' `DIM`; the ones in the reference installation (MOSO) switch off at
   0.4-0.7 V. On the WROOM the level is set by a PWM on the same `DIM` through an open-collector NPN ("Luces dim" (lights dim);
@@ -417,14 +417,14 @@ and the master assigns the role. The factory lamps are CH1-CH4 on the devkit and
   hot start (CONFIG_REG ≠ 0xFF), adopts OUTPUT and CONFIG instead of writing 0. On cold start the TCA9554
   starts with output at 0xFF. That does not keep the lamps: `cp_relay` preloads OFF in its setup and boot runs
   `lamparas.turn_off()`, on cold and on hot start; they stay off and come back staggered when the master asks for them.
-- **CO₂:** the sensor and the buzzer go in the Climate node; the valve goes on a Power node relay. The Power node only turns the valve on or off, with an
+- **CO₂:** the sensor and the buzzer go in the Climate sensor; the valve goes on a Power node relay. The Power node only turns the valve on or off, with an
   opening cap in the node in case the master drops with the valve open.
 - **S3 RS485 (GPIO17/18):** free. A PZEM-016 meter (the Modbus version of the PZEM-004T) and a 0-10 V output module over Modbus would go there. The 8 DIs are opto-isolated inputs (yes/no only): they are not useful for UART
   or for sourcing voltage.
 
 **To choose hardware:**
 
-- **pH/EC:** `ufire_ise`/`ufire_ec` (I2C, calibration per action), EZO (calibration goes through a lambda, and the docs
+- **pH/EC:** `ufire_ise`/`ufire_ec` (I²C, calibration per action), EZO (calibration goes through a lambda, and the docs
   have methods that do not exist, G3.4) or analog + `ads1115`.
 - **Dimming drivers that source current through `DIM`:** the MOSO drivers **source** 200-400 µA per driver (16 in
   parallel, 3.2-6.4 mA), so the output driving them must **sink**. They ask for a high of 9.7-10.3 V (set by the
@@ -598,7 +598,7 @@ In `/state`, controls with source `average`, `min` or `max` keep
 with/without a valid reading of the variable, per the same `source_members` of the control.
 VPD requires the valid T/RH pair. Membership is not reconstructed from the aggregated value.
 Each control adds `takes`: for each of its roles, the outputs it takes (`Room::outputs_taken`, with the same
-`takes_output_` that each step claims with: its `keys` and without the Aire module's air conditioner). The web does
+`takes_output_` that each step claims with: its `keys` and without the Air module's air conditioner). The web does
 not rebuild it from roles and outputs.
 Sensors add `derived`: the same `received_sensor` distinction that the log uses
 to separate receptions from internal snapshots. The spread excludes derivatives and

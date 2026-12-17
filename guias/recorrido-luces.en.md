@@ -18,7 +18,7 @@ ramp.
 |---|---|---|
 | 1 | The master: an always-on Windows PC or Raspberry Pi, or an ESP32-S3 | [Boards](que-comprar.en.md#boards) |
 | 1 | The Waveshare Power node (ESP32-S3-ETH-8DI-8RO), the recommended one: it carries the ESP32 and 8 relays; one lamp per channel, CH1 and CH2, or up to CH4 with four | [Boards](que-comprar.en.md#boards) |
-| 1 to 4 | Lamps, each with a current that fits its relay; if it does not, a contactor | [Lights and DIM](que-comprar.en.md#lights-and-dim) |
+| 1 to 4 | Lamps, better each with a contactor or an SSR, switched by its relay; straight on the relay only if the inrush current of their drivers fits | [Lights and DIM](que-comprar.en.md#lights-and-dim), [16 · Big loads](../aprender/16-cargas-grandes-contactor.en.md#core-theory) |
 
 **What gets forgotten**
 
@@ -26,9 +26,9 @@ ramp.
 |---|---|---|
 | 1 | Central 5 V, 5 A power supply, adjustable to 5.1-5.2 V | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | 12 or 24 V, 1 A or more power supply for the Power node (it accepts 7 to 36 V): separate, on its terminal block | [Power supplies](que-comprar.en.md#power-supplies) |
-| 1 | Network cable from the Power node to the router: the Waveshare goes by cable, not by WiFi | [Boards](que-comprar.en.md#boards) |
+| 1 | Optional, with the 8DI-8RO: network cable from the Power node to the router; without it, it goes by WiFi, with its antenna | [Boards](que-comprar.en.md#boards) |
 | — | Wago 221 type lever connectors to join the power supply wires | [Power supplies](que-comprar.en.md#power-supplies) |
-| 1 | IP65 box with cable glands, with its RCD and breaker: with the DIM open, the 4 lamps draw ~18 A | [Boxes](que-comprar.en.md#boxes), [What to ask the electrician](que-pedirle-al-electricista.en.md) |
+| 1 | IP65 box with cable glands, with its RCD and breaker: with the DIM open, the 4 lamps draw ~18 A | [Boxes](que-comprar.en.md#boxes), [What to ask the electrician for](que-pedirle-al-electricista.en.md) |
 
 **Optional:** the DIM, to set the brightness: a 2N2222 with a 1 kΩ and a 10 kΩ resistor, or a dual MOSFET module, up to
 the drivers that accept PWM on their DIM input ([Lights and DIM](que-comprar.en.md#lights-and-dim)). A BH1750 light sensor
@@ -49,20 +49,20 @@ In the [site simulator](../web/index.html):
 
 ## 4. Build it
 
-- The Power node and the DIM: [Building the control panel](armar-el-tablero.en.md). The lamps go on the NO contact
-  (normally open; the board says NO). The 220 V side: [What to ask the electrician](que-pedirle-al-electricista.en.md).
-- Flash the Power node as in [Building the control panel](armar-el-tablero.en.md): §5 with the Waveshare, §6.2 with the devkit.
+- The Power node and the DIM: [Assembling the control panel](armar-el-tablero.en.md). The lamps, or the contactor or SSR
+  that switches them, go on the NO contact (normally open; the board says NO). The 220 V side: [What to ask the electrician for](que-pedirle-al-electricista.en.md).
+- Flash the Power node as in [Assembling the control panel](armar-el-tablero.en.md): §5 with the Waveshare, §6.2 with the devkit.
 
 ## 5. Set it up on the master
 
 1. In More → Crop → Phases, **Lights on at** and **Hours of light** of each phase.
 2. In More → Crop → Lights, under **Mode**, have the lights go «By schedule» (the master drives them) or with a light
    sensor.
-3. In More → Devices, the Power node shows up as **New**: on its card, tap **Configure outputs** (**Save outputs** adds
-   it): in the **Light** block, the **Lamps** section brings CH1 to CH4 on the devkit and CH1 and CH2 on the Waveshare;
-   to add CH3 or CH4, **Add lamp**. Tap **Review and save** and then **Save outputs**.
-4. «Espera entre lámparas» (wait between lamps), in More → Crop → Lights, «Power and dimmer»: on the Waveshare, 2 s from
-   the factory (from 0.5 to 30 s); on the Power node with a WROOM devkit and on the Relay-6CH, 60 s (from 0.5 to 120 s).
+3. In More → Devices, the Power node shows up as **New**: onboard it with
+   [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#alta-potencia-riego). In **Configure outputs**, in the **Light** block, the **Lamps** section brings CH1-CH4 on the devkit and CH1 and CH2 on the Waveshare;
+   to add CH3 or CH4, **Add lamp**.
+4. «Espera entre lámparas» (wait between lamps), in More → Crop → Lights, «Power and dimmer»: on the 8DI-8RO, 2 s from
+   the factory (from 0.5 to 30 s); on the Power node with an ESP32-WROOM-32 devkit and on the Relay-6CH, 60 s (from 0.5 to 120 s).
    Without a BH1750 or without DIM, **Power** stays on **Automatic** (it comes that way): the master uses the Lámparas
    group, turns them on with the schedule and at night cuts them with the relay when the ramp ends. With both, the rule
    of step 6 drives them.
@@ -76,26 +76,13 @@ In the [site simulator](../web/index.html):
    and the Climate sensor with its BH1750 `bh1750_23` exist; if your BH1750 is another one, it does not appear and you
    build it with **Add rule**.
 
-## 6. Check that it works
+## 6. Adding lamps, NO or NC, and what happens on a restart
 
-In Phases, set **Lights on at** two minutes after the master's time and save. At that time they turn on one at a time,
-with the wait between lamps, and in Status the cycle bar marks the lights on. Put your schedule back.
-
-## 7. If it does not work
-
-- **It says «Clock not set».** If the schedule already turned the lights on, the master lets them finish the
-  current period and then turns them off. After a restart without valid time, the lights stay off. Continuous
-  lighting also stays off if there is no scheduled end. Check the time stage in [Assembling the master](armar-el-master.en.md).
-- **They turn on but the brightness does not change.** The **Dimmable** tick is missing, or the DIM does not reach the
-  drivers: check the wiring in [Building the control panel](armar-el-tablero.en.md).
-
-## 8. Adding lamps, NO or NC, and what happens on a restart
-
-**Adding lamps.** The **Lámparas** group goes up to four, from CH1 to CH4. The devkit comes with all four; the
+**Adding lamps.** The «Lámparas» group goes up to four, CH1-CH4. The devkit comes with all four; the
 Waveshare with CH1 and CH2, and CH3 and CH4 are added with **Add lamp** (§5, step 3), which ticks **Salida 3 en
 Lámparas** or **Salida 4 en Lámparas** on the node. They can also be ticked from the node's web page.
 
-- A channel in the group belongs to **Lámparas** only: it takes no individual commands and no other Function. To use it
+- A channel in the group belongs to «Lámparas» only: it takes no individual commands and no other Function. To use it
   for something else, **Remove from Lamps** and choose its Function; when it leaves the group it stays off.
 - To keep a lamp off for a while without unwiring it: in More → Crop → Lights, **Lamps one by one**, untick it and
   save. It comes back when you tick it.
@@ -116,6 +103,19 @@ COM–NC.
 - **The Power node without the master** finishes the current period and keeps the schedule on its own. If it also
   restarts, they stay off until the master is back with a valid time. More in
   [What happens if the power or WiFi goes out?](cortes-de-luz-y-wifi.en.md).
+
+## 7. Check that it works
+
+In Phases, set **Lights on at** two minutes after the master's time and save. At that time they turn on one at a time,
+with the wait between lamps, and in Status the cycle bar marks the lights on. Put your schedule back.
+
+## 8. If it does not work
+
+- **It says «Clock not set».** If the schedule already turned the lights on, the master lets them finish the
+  current period and then turns them off. After a restart without valid time, the lights stay off. Continuous
+  lighting also stays off if there is no scheduled end. Check the time stage in [Assembling the master](armar-el-master.en.md).
+- **They turn on but the brightness does not change.** The **Dimmable** tick is missing, or the DIM does not reach the
+  drivers: check the wiring in [Assembling the control panel](armar-el-tablero.en.md).
 
 ## Keep reading
 

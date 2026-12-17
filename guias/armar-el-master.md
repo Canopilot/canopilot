@@ -10,11 +10,14 @@ avisos. Hay uno por sala, y puede ser una de tres cosas
 - una **Raspberry Pi** (o cualquier Linux) que quede siempre prendida;
 - un **ESP32-S3** (todavía sin probar en placa) con una microSD.
 
-Con la PC o la Pi se entra a la web desde afuera de casa ([Entrar desde afuera](entrar-desde-afuera.md)). Con el
+Con la PC o la Pi se entra a la web desde afuera de casa ([Entrar desde afuera de casa](entrar-desde-afuera.md)). Con el
 ESP32, sólo en casa.
 
 No lleva sensores ni relés: los tutoriales los ponen en nodos aparte. Conviene armarlo primero, porque sin master los
 nodos se graban pero nadie los da de alta.
+
+Si seguís [Instalar Canopilot](instalar.md), el master en la PC ya sale de su §2: esta guía es para la Raspberry Pi, el
+ESP32-S3 y para armarlo etapa por etapa, con una prueba en cada una.
 
 **Antes de empezar:** con la PC o la Pi, nada. Con el ESP32-S3,
 [03 · 5 V y 3,3 V](../aprender/03-5v-y-3v3.md) y [14 · Unir cables](../aprender/14-unir-cables.md).
@@ -30,7 +33,7 @@ nodos se graban pero nadie los da de alta.
 | Dónde guarda los datos | en la PC | en el pendrive. En la microSD también anda, pero la web avisa: un corte de luz puede dañarla | en la microSD; sin tarjeta, sólo lo último, para el gráfico corto, y la web lo avisa ([ARQUITECTURA §4.7](../docs/ARQUITECTURA.md#47-datos-en-sd)) |
 | Desde afuera de casa | sí, con Tailscale | sí, con Tailscale | no |
 | Zigbee | sí, con Zigbee2MQTT ([Zigbee](../docs/ZIGBEE.md)) | sí, con Zigbee2MQTT | no |
-| Instalarlo | con doble clic: [los pasos](../recipes/master/README.md#instalarlo-o-actualizarlo) | el [README del master](../recipes/master/README.md#sin-esp32-el-master-en-linux-raspberry-pi) | con ESPHome: [cómo flashear](../recipes/master/README.md#cómo-flashear) |
+| Instalarlo | con doble clic: [los pasos](../recipes/master/README.md#instalarlo-o-actualizarlo) | el [README del master](../recipes/master/README.md#sin-esp32-el-master-en-linux-raspberry-pi) | con ESPHome: [cómo grabar](../recipes/master/README.md#cómo-grabar) |
 
 Con cualquiera de los tres, el router tiene que dejarte reservar una IP: así la dirección de la web no cambia y, si
 grabás con ESPHome, la `master_ip` de los nodos sigue valiendo
@@ -61,7 +64,7 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
 
 #### Etapa P3 · Desde afuera y como app (opcional)
 
-- **Qué se hace:** [Entrar desde afuera](entrar-desde-afuera.md), con la web instalada como app (su §4).
+- **Qué se hace:** [Entrar desde afuera de casa](entrar-desde-afuera.md), con la web instalada como app (su §4).
 - **Prueba:** con datos móviles, `https://<pc>.<tu-red>.ts.net/cp/` abre Estado. Instalada como app, abre sin la
   barra del navegador.
 
@@ -79,18 +82,20 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
 
 - **Qué se hace:** desenchufar la Pi y volver a enchufarla. La Pi prende sola cuando vuelve la luz.
 - **Prueba:** a los 2 minutos la web vuelve sin que toques nada, y desde afuera también
-  ([Entrar desde afuera](entrar-desde-afuera.md)).
+  ([Entrar desde afuera de casa](entrar-desde-afuera.md)).
 
 ### Con un ESP32-S3 (todavía sin probar en placa)
 
 #### Etapa S1 · El S3 solo, grabado
 
-- **Qué se hace:** grabarlo por USB con ESPHome, como dice el [README del master › Cómo flashear](../recipes/master/README.md#cómo-flashear).
+- **Qué se hace:** grabarlo por USB con ESPHome, como dice el [README del master › Cómo grabar](../recipes/master/README.md#cómo-grabar).
   Para el S3 no hay binario para grabar desde el navegador. Sin nada conectado.
 - **Prueba:** desde el celular, la web del master abre y avisa que no hay SD: todavía no la conectaste
   ([ARQUITECTURA §4.7](../docs/ARQUITECTURA.md#47-datos-en-sd)).
 
 #### Etapa S2 · La microSD, en la protoboard
+
+![Esquema del master: ESP32-S3 con el módulo microSD por SPI; CS en GPIO10, MOSI en GPIO11, CLK en GPIO12, MISO en GPIO13, VCC a 3V3 y GND a GND](../recipes/master/diagramas/esquema.png)
 
 - **Qué se hace:** con el S3 apagado, el módulo microSD con Dupont, en los pines del
   [README del master › Cableado](../recipes/master/README.md#cableado). Los GPIO26 a GPIO37 los usa la memoria del S3:
@@ -118,7 +123,7 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
 
 - **Qué se hace:** nada. El master toma la hora de internet y, si no hay, la del celular cuando abrís la web
   ([ARQUITECTURA §4.8](../docs/ARQUITECTURA.md#48-hora)).
-- **Prueba:** Estado muestra la hora de tu reloj. Sin hora confiable, la web dice “Sin hora”; qué queda en pausa:
+- **Prueba:** Estado muestra la hora de tu reloj. Sin hora confiable, la web dice «Sin hora»; qué queda en pausa:
   [Cortes de luz y WiFi › Si no anda](cortes-de-luz-y-wifi.md#3-si-no-anda).
 
 #### Etapa C · Ajustes y respaldo
@@ -138,7 +143,8 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
 
 #### Etapa D · El primer nodo
 
-- **Qué se hace:** grabar un nodo y darlo de alta. El más simple es un Clima
+- **Qué se hace:** grabar un nodo y darlo de alta (qué es el alta:
+  [13 · La web del master, primeros pasos](../aprender/13-web-del-master.md)). El más simple es un Clima
   ([Armar el Clima](armar-el-clima.md#etapa-7--alta-en-canopilot)).
 - **Prueba:** la tarjeta del nodo deja de decir **Nuevo**, y sus lecturas aparecen en Estado
   ([PUESTA §4](../docs/PUESTA-EN-MARCHA.md#4-primeras-comprobaciones)).
@@ -170,6 +176,6 @@ Una carpeta para el master, con las fotos nombradas por etapa (por ejemplo `S2-m
 
 - El camino principal sigue con **una salida y un objetivo**: la Potencia con un equipo
   ([Armar el tablero](armar-el-tablero.md)) y un ambiente en Control que lo maneje
-  ([¿Cómo controlo la humedad?](recorrido-humedad.md)). Es el mismo orden de [Instalar Canopilot](instalar.md#5-sumá-lo-que-controla).
-- [Usar el master](usar-el-master.md): cada pantalla de la web.
+  ([¿Cómo controlo la humedad de mi sala?](recorrido-humedad.md)). Es el mismo orden de [Instalar Canopilot](instalar.md#5-sumá-lo-que-controla).
+- [Usar el master, pantalla por pantalla](usar-el-master.md): cada pantalla de la web.
 - [Todas las guías](README.md).

@@ -33,13 +33,13 @@ Compilation produces `firmware.factory.bin` and `firmware.ota.bin` under `.build
 
 Confirmed on the board: detection of SHT31 at 0x44, SHT30 at 0x45 and BH1750 at 0x5C (step 5 with those sensors), onboarding with I²C sensors (step 6), and the OTA update with the same binary (step 9): the serial log shows `Update complete`, a software restart, and the three sensors detected again. Also the DHT readings through the BSS138. The rest is still **pending**. This is the minimum physical test before repeating the node:
 
-1. With no power applied, check the WROOM-32 board pinout and assemble according to [PINOUT](PINOUT.en.md). Do not include other nodes' loads. Flash over USB with the external power supply disconnected.
+1. With no power applied, check the ESP32-WROOM-32 board pinout and assemble according to [PINOUT](PINOUT.en.md). Do not include other nodes' loads. Flash over USB with the external power supply disconnected.
 2. With the single firmware image, start with no sensors: WiFi and the web page must respond; there must be no fictitious temperature/humidity/light entities or failed optional drivers.
 3. Power off and connect an SHT30 at 0x45 + a DHT22 on GPIO4 through the BSS138, with VCC at 5 V. Power on: two independent pairs must appear. Measure DATA on the ESP32 side: a high level of 3.3 V, never 5 V.
 4. Replace it with a DHT11 and test each port, without recompiling. With a DHT11 the first reading may take two cycles while it tries the right start pulse. Test the other catalog models that are actually purchased; there is still no validation of each commercial module.
 5. Add an SHT45 at 0x44 and a BH1750 at 0x23, restart without recompiling and check that they are added. Cover the BH1750: zero or very low light is a valid reading, not an absence of the sensor.
 6. Onboard it once in Canopilot. Keep the `/events` stream open from before the first DHT reading: verify that the new entity arrives and is incorporated without reconnecting or manually assigning each signal. Confirm that the node web page also shows it; reload it if the page was open before detection.
-7. Interrupt a sensor that was already publishing while the node stays powered: after 15 s I2C (30 s for the BMP280) / 30 s DHT (plus up to 1 s of the check) it has no data, without losing the rest. Restore it and check recovery. If the controller ended up in failure during its own startup, restart the node.
+7. Interrupt a sensor that was already publishing while the node stays powered: after 15 s I²C (30 s for the BMP280) / 30 s DHT (plus up to 1 s of the check) it has no data, without losing the rest. Restore it and check recovery. If the controller ended up in failure during its own startup, restart the node.
 8. Restart without one of the known sensors: the node skips that entity; the master keeps the link and its previous reading expires after 180 s. Restart the master and verify that it keeps the automatic links.
 9. Test power-up from the 5 V supply and from a phone charger, voltage drop with WiFi active, WiFi reconnection, the rescue AP, and an OTA update with the same binary. Only then repeat the assembly on the other Climate sensor units.
 
@@ -51,4 +51,5 @@ Confirmed on the board: detection of SHT31 at 0x44, SHT30 at 0x45 and BH1750 at 
 - The master keeps its persistent links as the expected inventory. No other NVS inventory or erase button was added to the node. A loss since startup is reflected by the master's expiry, not by a new fictitious entity.
 - Names and hostname are those of this version. The migration is explicit in the README; automatic compatibility of old links is not promised.
 - This component only tests the **Climate sensor** ports, which have no relays or loads; the buzzer is its only output. Do not install it in the Power/Irrigation nodes to “detect everything”: their GPIOs have a different function. RS485 is not part of this code.
-- The I2C measurement drivers are ESPHome's. The probe validates protocol/CRC where available, but it is not claimed that all those drivers validate CRC on every reading, nor that they tell apart the manufacturer of each clone.
+- The C3 SuperMini (`clima-c3.yaml`) was ruled out in the reference installation because of its antenna: in the same spot it got −62 dBm against −33 dBm for a PCB antenna ([HARDWARE §1](comun/docs/HARDWARE.en.md)).
+- The I²C measurement drivers are ESPHome's. The probe validates protocol/CRC where available, but it is not claimed that all those drivers validate CRC on every reading, nor that they tell apart the manufacturer of each clone.

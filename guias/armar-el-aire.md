@@ -4,16 +4,16 @@
 
 El Aire manda la consigna al aire acondicionado por IR, como un control remoto. Adentro van:
 
-- un devkit ESP32 WROOM-32;
+- un devkit ESP32-WROOM-32;
 - un LED IR de 940 nm con un transistor NPN y tres resistencias;
 - en la rejilla de salida, si querés medirla, un DS18B20.
 
-No abre el equipo ni toca su placa, y no lleva 220 V ni relés. Todavía no tiene web de banco ni diagramas, y el
+No abre el equipo ni toca su placa, y no lleva 220 V ni relés. Todavía no tiene web de banco, y el
 IR no confirma si el equipo está prendido. La prueba del LED se hace con el tester.
 
-**Antes de empezar:** [02 · Tensión, corriente y GND](../aprender/02-tension-corriente-gnd.md),
+**Antes de empezar:** [02 · Tensión, corriente y GND común](../aprender/02-tension-corriente-gnd.md),
 [03 · 5 V y 3,3 V](../aprender/03-5v-y-3v3.md), [04 · Multímetro](../aprender/04-multimetro.md) y
-[05 · Soldar](../aprender/05-soldar.md). Y el master andando ([Instalar](instalar.md)): la prueba de la etapa 1 se mira ahí.
+[05 · Soldar](../aprender/05-soldar.md). Si va el sensor de salida, [08 · Buses: I²C, DHT y UART](../aprender/08-buses.md). Y el master andando ([Instalar Canopilot](instalar.md)): la prueba de la etapa 1 se mira ahí.
 
 ## 1. Lista de materiales
 
@@ -23,14 +23,17 @@ IR no confirma si el equipo está prendido. La prueba del LED se hace con el tes
 - Resistencias de ¼ W: 100 Ω, 1 kΩ y 10 kΩ.
 - Cables y aislación.
 - Si va el sensor de salida: un DS18B20 y una resistencia de 4,7 kΩ (o un módulo que ya la traiga).
+- En lugar del devkit puede ir una ESP32-C3 SuperMini, con la receta `aire-c3.yaml`, sin probar todavía en una
+  placa: se graba igual que el devkit, eligiendo esa placa, y el IR y el DS18B20 cambian de pin
+  ([PINOUT › ESP32-C3 SuperMini](../Nodos/Aire/PINOUT.md#esp32-c3-supermini)).
 
-Detalle en el [README del Aire › Armado](../Nodos/Aire/README.md#armado). Las herramientas, en [Herramientas](herramientas.md).
+Detalle en el [README del Aire › Armado](../Nodos/Aire/README.md#armado). Las herramientas, en [Herramientas mínimas](herramientas.md).
 
 ## 2. Dónde apuntar el LED (no hay tubo)
 
 El Aire no lleva tubo: el LED va afuera del equipo, apuntado a su receptor IR.
 
-- Empezá a **1–3 cm** de la ventana del receptor, apuntá el LED hacia ella y fijalo sin tapar las ventilaciones.
+- Empezá a **1-3 cm** de la ventana del receptor, apuntá el LED hacia ella y fijalo sin tapar las ventilaciones.
 - Aislá las conexiones del LED y del transistor. Ningún cable entra al split, ni al interior ni a su masa.
 - La orientación del LED y las patas del transistor se confirman con la hoja de datos, no por la forma:
   [PINOUT del Aire](../Nodos/Aire/PINOUT.md#led-ir-con-transistor-fábrica).
@@ -43,6 +46,8 @@ dejarlo fijo, en placa perforada o en un shield de borneras
 ([14 · Unir cables › Del banco a la caja](../aprender/14-unir-cables.md#del-banco-a-la-caja)). El devkit va por USB, y
 el LED toma sus 5 V de ese mismo USB por el pin **VIN** (o **5V**), nunca de 3V3 ni de un GPIO. Los sensores se conectan con el nodo apagado: el DS18B20
 se detecta sólo al arrancar.
+
+![Esquema del Aire: VIN con 100 Ω al LED IR y el LED al colector de un NPN; GPIO25 con 1 kΩ a la base y 10 kΩ a masa; el DS18B20 opcional en GPIO26 con 4,7 kΩ a 3V3](../Nodos/Aire/diagramas/esquema.png)
 
 ### Etapa 1 · El devkit solo, grabado
 
@@ -70,7 +75,7 @@ se detecta sólo al arrancar.
 - **Qué se hace:** con el nodo apagado, VDD a 3,3 V, GND a GND, DATA a GPIO26 y 4,7 kΩ entre DATA y 3,3 V, o un
   módulo que ya la traiga. Qué pata es cada una, según la hoja de tu sonda: el color de los cables no es garantía. Va en la rejilla ([README › Sensor opcional](../Nodos/Aire/README.md#sensor-opcional-de-salida)). Sin él, el nodo
   funciona igual.
-- **Prueba:** con el nodo arrancado, en `http://<IP>/` el sensor **Salida del aire** muestra la temperatura y se
+- **Prueba:** con el nodo arrancado, en `http://<IP>/` el sensor «Salida del aire» muestra la temperatura y se
   actualiza cada 30 s. Sacá el cable de DATA y reiniciá: queda sin dato.
 
 ## 4. Fotos de control

@@ -9,7 +9,7 @@
 .ley{font-size:12.5px;fill:#5B646D}
 .car{font-size:13px;fill:#5B646D}
 .nota{font-size:12.5px;fill:#5B646D}
-.fte{font-size:12px;fill:#83898F}
+.fte{font-size:12px;fill:#5B646D}
 .k{font-weight:600;fill:#1C2126}
 </style>
 <defs>
@@ -19,13 +19,13 @@
 <linearGradient id="chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#DDE2E6"/></linearGradient>
 </defs>
 <!-- fondo propio: se lee igual en el modo oscuro de GitHub -->
-<rect x=".5" y=".5" width="859" height="604" rx="14" fill="#fff" stroke="#DDE2E6"/>
+<rect x=".5" y=".5" width="859" height="604" rx="14" fill="#FFFFFF" stroke="#DDE2E6"/>
 <text class="tit" x="24" y="40">5 V and 3.3 V on a Climate sensor</text>
 <clipPath id="blq1"><rect x="160" y="96" width="180" height="306" rx="14"/></clipPath>
 <g clip-path="url(#blq1)"><rect x="160" y="96" width="180" height="306" fill="#dbe8f8" fill-opacity=".5"/><rect x="160" y="96" width="180" height="54" fill="#dbe8f8"/></g>
 <path d="M160 150h180" stroke="#1f5fbf" stroke-opacity=".25"/>
 <rect x="160" y="96" width="180" height="306" rx="14" fill="none" stroke="#1f5fbf" stroke-opacity=".45" stroke-width="1.5"/>
-<text class="blq" x="250" y="121">ESP32 WROOM-32</text>
+<text class="blq" x="250" y="121">ESP32-WROOM-32</text>
 <text class="sub" x="250" y="139">(devkit)</text>
 <clipPath id="blq2"><rect x="430" y="96" width="170" height="170" rx="14"/></clipPath>
 <g clip-path="url(#blq2)"><rect x="430" y="96" width="170" height="170" fill="#E3F2EC" fill-opacity=".5"/><rect x="430" y="96" width="170" height="54" fill="#E3F2EC"/></g>
@@ -66,53 +66,53 @@
 <circle cx="340" cy="170" r="3" fill="#1f5fbf"/>
 <circle cx="340" cy="230" r="3" fill="#11865a"/>
 <circle cx="340" cy="362" r="3" fill="#7b3fc4"/>
-<rect x="172" y="158" width="52" height="24" rx="6" fill="#fff" stroke="#c8322b" stroke-width="1.5"/>
+<rect x="172" y="158" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#c8322b" stroke-width="1.5"/>
 <text class="pin" x="198" y="174.5">VIN</text>
-<rect x="172" y="218" width="52" height="24" rx="6" fill="#fff" stroke="#c96500" stroke-width="1.5"/>
+<rect x="172" y="218" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#c96500" stroke-width="1.5"/>
 <text class="pin" x="198" y="234.5">3V3</text>
-<rect x="172" y="350" width="52" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<rect x="172" y="350" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
 <text class="pin" x="198" y="366.5">GND</text>
-<rect x="264" y="158" width="64" height="24" rx="6" fill="#fff" stroke="#1f5fbf" stroke-width="1.5"/>
+<rect x="264" y="158" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
 <text class="pin" x="296" y="174.5">GPIO21</text>
-<rect x="264" y="218" width="64" height="24" rx="6" fill="#fff" stroke="#11865a" stroke-width="1.5"/>
+<rect x="264" y="218" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#11865a" stroke-width="1.5"/>
 <text class="pin" x="296" y="234.5">GPIO22</text>
-<rect x="264" y="350" width="64" height="24" rx="6" fill="#fff" stroke="#7b3fc4" stroke-width="1.5"/>
+<rect x="264" y="350" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#7b3fc4" stroke-width="1.5"/>
 <text class="pin" x="296" y="366.5">GPIO4</text>
 <circle cx="430" cy="170" r="3" fill="#1f5fbf"/>
 <circle cx="430" cy="230" r="3" fill="#11865a"/>
 <circle cx="600" cy="170" r="3" fill="#c96500"/>
 <circle cx="600" cy="230" r="3" fill="#2a3340"/>
-<rect x="442" y="158" width="52" height="24" rx="6" fill="#fff" stroke="#1f5fbf" stroke-width="1.5"/>
+<rect x="442" y="158" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
 <text class="pin" x="468" y="174.5">SDA</text>
-<rect x="442" y="218" width="52" height="24" rx="6" fill="#fff" stroke="#11865a" stroke-width="1.5"/>
+<rect x="442" y="218" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#11865a" stroke-width="1.5"/>
 <text class="pin" x="468" y="234.5">SCL</text>
-<rect x="536" y="158" width="52" height="24" rx="6" fill="#fff" stroke="#c96500" stroke-width="1.5"/>
+<rect x="536" y="158" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#c96500" stroke-width="1.5"/>
 <text class="pin" x="562" y="174.5">VCC</text>
-<rect x="536" y="218" width="52" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<rect x="536" y="218" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
 <text class="pin" x="562" y="234.5">GND</text>
 <circle cx="430" cy="362" r="3" fill="#7b3fc4"/>
 <circle cx="640" cy="362" r="3" fill="#7b3fc4"/>
 <circle cx="470" cy="450" r="3" fill="#c96500"/>
 <circle cx="535" cy="450" r="3" fill="#2a3340"/>
 <circle cx="600" cy="450" r="3" fill="#c8322b"/>
-<rect x="442" y="350" width="52" height="24" rx="6" fill="#fff" stroke="#7b3fc4" stroke-width="1.5"/>
+<rect x="442" y="350" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#7b3fc4" stroke-width="1.5"/>
 <text class="pin" x="468" y="366.5">LV1</text>
-<rect x="576" y="350" width="52" height="24" rx="6" fill="#fff" stroke="#7b3fc4" stroke-width="1.5"/>
+<rect x="576" y="350" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#7b3fc4" stroke-width="1.5"/>
 <text class="pin" x="602" y="366.5">HV1</text>
-<rect x="444" y="410" width="52" height="24" rx="6" fill="#fff" stroke="#c96500" stroke-width="1.5"/>
+<rect x="444" y="410" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#c96500" stroke-width="1.5"/>
 <text class="pin" x="470" y="426.5">LV</text>
-<rect x="509" y="410" width="52" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<rect x="509" y="410" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
 <text class="pin" x="535" y="426.5">GND</text>
-<rect x="574" y="410" width="52" height="24" rx="6" fill="#fff" stroke="#c8322b" stroke-width="1.5"/>
+<rect x="574" y="410" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#c8322b" stroke-width="1.5"/>
 <text class="pin" x="600" y="426.5">HV</text>
 <circle cx="710" cy="362" r="3" fill="#7b3fc4"/>
 <circle cx="742" cy="450" r="3" fill="#c8322b"/>
 <circle cx="804" cy="450" r="3" fill="#2a3340"/>
-<rect x="722" y="350" width="52" height="24" rx="6" fill="#fff" stroke="#7b3fc4" stroke-width="1.5"/>
+<rect x="722" y="350" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#7b3fc4" stroke-width="1.5"/>
 <text class="pin" x="748" y="366.5">DATA</text>
-<rect x="716" y="410" width="52" height="24" rx="6" fill="#fff" stroke="#c8322b" stroke-width="1.5"/>
+<rect x="716" y="410" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#c8322b" stroke-width="1.5"/>
 <text class="pin" x="742" y="426.5">VCC</text>
-<rect x="778" y="410" width="52" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<rect x="778" y="410" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
 <text class="pin" x="804" y="426.5">GND</text>
 <rect x="88" y="159" width="46" height="22" rx="11" fill="#c8322b" fill-opacity=".09" stroke="#c8322b" stroke-opacity=".5"/>
 <text class="red" x="111" y="174.5" style="fill:#c8322b">+5 V</text>
@@ -128,7 +128,7 @@
 <text class="red" x="742" y="488.5" style="fill:#c8322b">+5 V</text>
 <text x="385" y="350" text-anchor="middle" font-size="14" font-weight="700" fill="#c96500">3.3 V</text>
 <text x="675" y="350" text-anchor="middle" font-size="14" font-weight="700" fill="#c8322b">5 V</text>
-<rect x="590" y="18" width="246" height="54" rx="9" fill="#F3F5F7"/>
+<g class="leyenda"><rect x="590" y="18" width="246" height="54" rx="9" fill="#F3F5F7"/>
 <path d="M606 36h22" fill="none" stroke="#c8322b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <text class="ley" x="636" y="40.5">+5 V</text>
 <path d="M686 36h22" fill="none" stroke="#c96500" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -141,9 +141,10 @@
 <text class="ley" x="716" y="59.5">SCL</text>
 <path d="M766 55h22" fill="none" stroke="#7b3fc4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <text class="ley" x="796" y="59.5">DATA</text>
+</g>
 <path d="M24 512H836" stroke="#DDE2E6"/>
 <text class="nota" x="24" y="538">The devkit takes 5 V on VIN, and its regulator gives 3.3 V on the 3V3 pin, which is an output.</text>
 <text class="nota" x="24" y="557">On the GPIO side, never more than 3.3 V: the DHT DATA line crosses through the BSS138.</text>
-<text class="fte" x="24" y="583"><tspan font-weight="600">Sources:</tspan> Climate sensor PINOUT (“I²C · all sensors at 3V3” and “DHT · 5 V with BSS138”).</text>
+<text class="fte" x="24" y="583"><tspan font-weight="600">Sources:</tspan> Climate sensor PINOUT › I²C · all sensors at 3V3 and DHT · 5 V with BSS138.</text>
 
 </svg>

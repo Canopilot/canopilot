@@ -7,6 +7,8 @@ for, what to look for so another brand works, and what replaces it. Which parts 
 [home page](../sitio/inicio.html#lograr), under «What do you want to do?», and in the «What you need» of each
 walkthrough. No prices or stores: they change. Whatever you buy, **test it on the bench before mounting it**.
 
+**Index:** [Boards](#boards) · [Climate sensors](#climate-sensors) · [CO₂ sensor](#co₂-sensor) · [Relays](#relays) · [Climate equipment](#climate-equipment) · [Air over IR](#air-over-ir) · [Lights and DIM](#lights-and-dim) · [Assembly](#assembly-breadboard-cables-and-resistors) · [Power supplies](#power-supplies) · [Boxes](#boxes) · [Gas, irrigation and door](#gas-irrigation-and-door) · [Camera](#camera).
+
 ## Boards
 
 ### ESP32-WROOM-32 devkit
@@ -15,7 +17,7 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
 - **What to look for:** the ESP32-WROOM-32 module (the module's metal can says so), on a 38-pin or 30-pin devkit, with
   USB, a regulator and 5V/VIN reachable ([Climate sensor PINOUT › Materials](../Nodos/Clima/PINOUT.en.md#materials)). Both
   take the same firmware. Pin order changes between clones: follow the silkscreen on your board. The USB chip (CP2102,
-  CH340 or other) decides which driver you install ([10 · Flashing](../aprender/10-grabar-y-logs.en.md)).
+  CH340 or other) decides which driver you install ([10 · Flashing and reading logs](../aprender/10-grabar-y-logs.en.md)).
 - **Avoid:** a **WROVER** for Climate sensor, Power or Irrigation. On the WROVER, GPIO16 and 17 belong to the PSRAM, and the recipes
   use them ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md)).
 - **Replaced by:** the ESP32-C3 SuperMini, only if you need it. Climate sensor, Irrigation and Air conditioner have a recipe for it, but
@@ -28,38 +30,41 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
 ### Power node board: Waveshare ESP32-S3-ETH-8DI-8RO
 
 - **What for:** the Power node on a single board, the recommended one: the ESP32, 8 relays rated 10 A and 8 isolated
-  inputs. It goes over a network cable to the router. It is powered with 7 to 36 V on screw terminals: a 12 or 24 V, 1 A or more supply, separate from the 5 V one
+  inputs. It goes over WiFi or, if you prefer, over a network cable to the router. Over WiFi, the antenna is mandatory: it screws onto its SMA connector. It is powered with 7 to 36 V on screw terminals: a 12 or 24 V, 1 A or more supply, separate from the 5 V one
   of the other nodes ([Power PINOUT](../Nodos/Potencia/PINOUT.en.md#waveshare-boards)).
-- **What to look for:** ESP32-S3-ETH-8DI-8RO, or the POE-ETH-8DI-8RO, which is the same board with PoE. The -C (with
+- **What to look for:** ESP32-S3-ETH-8DI-8RO, or the ESP32-S3-POE-ETH-8DI-8RO, which is the same board with PoE. The -C (with
   CAN) also works.
-- **Replaced by:** the [ESP32-S3-Relay-6CH](#power-node-board-over-wifi-waveshare-esp32-s3-relay-6ch) (6 relays, over
-  WiFi), or a WROOM devkit with relay modules, up to 12 outputs ([Power README](../Nodos/Potencia/README.en.md)).
-- **Also:** it works for Irrigation too: pump and six zones ([Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md#waveshare-boards)).
+- **Replaced by:** the [ESP32-S3-Relay-6CH](#irrigation-or-power-node-board-over-wifi-waveshare-esp32-s3-relay-6ch) (6 relays, over
+  WiFi), or a WROOM devkit with relay modules, up to 12 outputs ([Power node](../Nodos/Potencia/README.en.md)).
+- **Also:** it works for Irrigation too, with the `riego-s3.yaml` recipe: the pump on CH1 and six zones on CH2-CH7, and
+  the floats with no resistors ([Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md#waveshare-boards)). It is one board per
+  node: two for the Power node and Irrigation.
 
-### Power node board over WiFi: Waveshare ESP32-S3-Relay-6CH
+### Irrigation or Power node board over WiFi: Waveshare ESP32-S3-Relay-6CH
 
-- **What for:** the Power node on a single board when you cannot run a network cable to the panel: the ESP32 and 6
+- **What for:** the Irrigation node (the recommended one) or the Power node on a single board: the ESP32 and 6
   10 A relays, over 2.4 GHz WiFi. It is powered with 7 to 36 V through a terminal block, from the same 12 or 24 V
-  supply as the 8DI-8RO ([Waveshare Power node supply](#12-or-24-v-supply-for-the-waveshare-power-node)).
+  supply as the 8DI-8RO ([Waveshare Power and Irrigation nodes supply](#12-or-24-v-supply-for-the-waveshare-power-and-irrigation-nodes)).
 - **What to look for:** ESP32-S3-Relay-6CH, by Waveshare.
-- **Avoid:** using it for a Power node that must not go down: the 8DI-8RO goes over a cable and its inputs are
+- **Avoid:** using it for a Power node that must not go down: the 8DI-8RO can go over a cable and its inputs are
   isolated.
 - **Replaced by:** the 8DI-8RO, or a WROOM devkit with relay modules.
 - **Also:** it has no inputs: the door and the dim go to its H1 expansion header
-  ([Building the panel §5.2](armar-el-tablero.en.md#52-esp32-s3-relay-6ch)). It works for Irrigation too: pump and five
-  zones ([Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md#waveshare-boards)).
+  ([Assembling the control panel §5.2](armar-el-tablero.en.md#52-esp32-s3-relay-6ch)). It works for Irrigation too, with
+  `riego-s3-6ch.yaml`: the pump on CH1 and five zones on CH2-CH6, and the floats with their resistors
+  ([Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md#waveshare-boards)).
 
 ### The master: a PC or an ESP32-S3
 
 - **What for:** it decides for the room: it gathers the readings, runs phases, controllers and rules, stores the data
-  and sends the alerts. There is one per room ([Building the master](armar-el-master.en.md)).
+  and sends the alerts. There is one per room ([Assembling the master](armar-el-master.en.md)).
 - **What to look for:** a Windows PC, or a Raspberry Pi 3 or newer with a USB stick for the data, that stays on all
   the time, on the same network as the nodes. Or an ESP32-S3
   N16R8 (16 MB flash, 8 MB octal PSRAM) on a DevKitC-1 style board, an SPI microSD module with its card and a 5 V USB
   power supply ([master recipe › Parts](../recipes/master/README.en.md#parts)). Without a microSD only the last hours
   stay in the web app, and the web app says so.
 - **Replaced by:** one by the other: the table in
-  [Building the master › PC or ESP32-S3](armar-el-master.en.md#1-pc-raspberry-pi-or-esp32-s3) compares them. With either one, the
+  [Assembling the master › PC or ESP32-S3](armar-el-master.en.md#1-pc-raspberry-pi-or-esp32-s3) compares them. With either one, the
   router has to let you reserve an IP.
 
 ## Climate sensors
@@ -87,7 +92,7 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
 
 - **What for:** the DHT11, DHT22 and AM2302 run at 5 V and the ESP32 reads at 3.3 V: the BSS138 passes DATA from one
   to the other. Without it, a DHT cannot be connected
-  ([Building the Climate sensor, stage 4](armar-el-clima.en.md#stage-4--the-dhts-through-the-bss138-if-you-fit-them)).
+  ([Assembling the Climate sensor, stage 4](armar-el-clima.en.md#stage-4--the-dhts-through-the-bss138-if-you-fit-them)).
 - **What to look for:** a 4-channel bidirectional BSS138 module, with pull-ups on both sides. One per Climate sensor
   covers the three DHTs ([Climate sensor PINOUT › DHT](../Nodos/Clima/PINOUT.en.md#dht--5-v-with-bss138)).
 - **Replaced by:** nothing. With an SHT3x or an SHT4x it is not needed.
@@ -99,7 +104,7 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
 - **What to look for:** a 5 V fan, 30×30×10 mm, **ball bearing preferred**, and a 40 mm PVC tube, white, or grey
   wrapped in aluminium tape ([Climate sensor PINOUT › Materials](../Nodos/Clima/PINOUT.en.md#materials)).
 - **Replaced by:** whatever box you come up with, as long as the air passes over the sensor
-  ([Climate sensor](../Nodos/Clima/README.en.md)). With the fan stopped there is no alert: the sensor starts measuring the
+  ([Climate sensor node](../Nodos/Clima/README.en.md)). With the fan stopped there is no alert: the sensor starts measuring the
   ESP32's heat.
 
 ### BH1750 light sensor
@@ -107,35 +112,35 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
 - **What for:** so the master knows whether the lights are on, and the CO₂ and the lights follow what is measured.
 - **What to look for:** a BH1750 module over I²C. ADDR to GND is 0x23; to 3V3, 0x5C. It publishes lux, not PPFD
   ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#i²c--all-sensors-at-3v3)). It goes above the fan, seeing the light.
-- **Replaced by:** nothing: without it, the master follows the phase schedule and cuts the Power node's **Lámparas**
+- **Replaced by:** nothing: without it, the master follows the phase schedule and cuts the Power node's «Lámparas»
   with the relay at night.
 
 ## CO₂ sensor
 
 ### SCD41 sensor
 
-- **What for:** it measures the CO₂ in the Climate sensor. With it the master doses, and the Climate sensor sounds the buzzer ([Climate sensor](armar-el-clima.en.md)).
+- **What for:** it measures the CO₂ in the Climate sensor. With it the master doses, and the Climate sensor sounds the buzzer ([Climate sensor](armar-el-clima.en.md#stage-8--co₂-and-buzzer-if-you-fit-them)).
 - **What to look for:** **SCD41.** The firmware detects it by itself, over I²C.
 - **Replaced by:** another one the firmware picks up.
-  - **SCD30, SCD40 or S8.** The SCD40 is specified only up to 2000 ppm ([Climate sensor](armar-el-clima.en.md)).
+  - **SCD30, SCD40 or S8.** The SCD40 is specified only up to 2000 ppm ([Sensirion, SCD4x datasheet](https://sensirion.com/media/documents/48C4B7FB/67FE0194/CD_DS_SCD4x_Datasheet_D1.pdf)).
   - **MH-Z19:** read the printed variant. The recipe calls for the **0-10000** one; the 0-5000 saturates right at the
-    venting threshold ([Climate sensor](armar-el-clima.en.md)).
+    venting threshold ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)).
   - **There are fake MH-Z19s** (black board instead of green, jumpy readings): how to spot them, at
     [Revspace](https://www.revspace.nl/MH-Z19B).
 
 ### Evacuation buzzer
 
 - **What for:** it sounds on reaching 5000 ppm and goes quiet below 4000 ppm
-  ([Climate sensor](armar-el-clima.en.md)).
+  ([Climate sensor](armar-el-clima.en.md#stage-8--co₂-and-buzzer-if-you-fit-them)).
 - **What to look for:** an **active** 3-pin module (VCC, GND, I/O), high-trigger (sounds with the I/O high), with its own transistor: the GPIO goes straight to
-  its I/O ([Climate sensor](armar-el-clima.en.md)). It must be heard with the fans running.
+  its I/O ([Climate sensor](armar-el-clima.en.md#stage-8--co₂-and-buzzer-if-you-fit-them)). It must be heard with the fans running.
 - **Replaced by:** one without its own transistor, with a separate transistor: the GPIO does not drive it directly.
 
 ## Relays
 
 ### 8-relay and 4-relay modules
 
-- **What for:** they switch the 220 V loads. On the Power node, choose modules for the outputs you use: for a small room, one 4-relay module can carry two lamps (CH1-CH2) and two free outputs; add another module only if you need more outputs (with an 8 and a 4, the 4 carries the lamps and the 8 carries CH5-CH12). The Irrigation node uses a 4 or 8-relay one
+- **What for:** they switch the 220 V loads. On the Power node, choose modules for the outputs you use: for a small room, one 4-relay module can carry two lamps (CH1-CH2) and two free outputs; add another module only if you need more outputs (with an 8 and a 4, the 4 carries the lamps and the 8 carries CH5-CH12). The Irrigation node uses a 4 or 8-relay one, or none on a Waveshare board, which already has the relays
   ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
 - **What to look for:** **active-low trigger, with one optocoupler per channel and the JD-VCC jumper.** Contacts rated
   10 A at 250 V: check the housing ([07 · Relays](../aprender/07-reles.en.md)).
@@ -144,15 +149,15 @@ walkthrough. No prices or stores: they change. Whatever you buy, **test it on th
     high may not release the relay ([Power PINOUT](../Nodos/Potencia/PINOUT.en.md));
   - **modules without an optocoupler.** You can spot them by a small 4-leg chip next to each input, almost always a
     PC817 or an EL817. Without it there is no JD-VCC jumper, and the input is tied to the 5 V of the coils.
-- **Replaced by:** a [contactor](../aprender/16-cargas-grandes-contactor.en.md), for a load that does not fit the relay. A heater, up to 80 % of the relay: on a
+- **Replaced by:** a [contactor](../aprender/16-cargas-grandes-contactor.en.md) or an SSR, for a load that does not fit the relay; with a motor, an AC-3 contactor. A heater, up to 80 % of the relay: on a
   10 A one, up to ~1500 W ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)). With fewer relays, you only wire the
   outputs you use.
 
 ## Climate equipment
 
-They go on the Power node's free outputs (CH1 to CH4 are for lamps). What each CH does and whether it is NO or NC is chosen in the master when you add the equipment. In Devices, assign each one its equipment and Function; several outputs with the same Function switch on together ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
+They go on the Power node's free outputs (CH1-CH4 are for lamps). What each CH does and whether it is NO or NC is chosen in the master when you add the equipment. In Devices, assign each one its equipment and Function; several outputs with the same Function switch on together ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
 
-![The Power node relays on the 8DI-8RO, the Relay-6CH and the WROOM devkit with a 4-relay and an 8-relay module: on all three, the lamps go on CH1 to CH4](img/salidas-por-placa.en.svg)
+![The Power node relays on the 8DI-8RO, the Relay-6CH and the WROOM devkit with a 4-relay and an 8-relay module: on all three, the lamps go on CH1-CH4](img/salidas-por-placa.en.svg)
 
 A humidifier or a small fan can also go on a WiFi plug, without using an output
 ([WiFi plugs: Shelly and Tasmota](enchufes-wifi.en.md)).
@@ -161,7 +166,7 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 
 - **What for:** it lowers the humidity.
 - **What to look for:** that it **starts again on its own** when power comes back. If it stays off, the output cannot
-  drive it ([PUESTA-EN-MARCHA §1.4](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)).
+  drive it ([PUESTA-EN-MARCHA §1.4](../docs/PUESTA-EN-MARCHA.en.md#paso-1-4)).
 - **Compressor minimums:** a compressor does not like starting often; check what your unit's manual asks for.
   Canopilot imposes its own: by default, the output keeps it on 5 min and off 5 min at least, and the master's web
   does not let you lower the off time below 3 min (180 s). If your unit asks for more, raise it in More → Devices, in
@@ -179,15 +184,15 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 - **What for:** it raises the temperature. As a criterion, use NO (normally open) so it switches off without 5 V.
 - **What to look for:** that its current fits the relay and that it has **its own thermostat or thermal cut-off**
   ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
-- **Replaced by:** a bigger one, with a [contactor](../aprender/16-cargas-grandes-contactor.en.md).
+- **Replaced by:** a bigger one, with a [contactor](../aprender/16-cargas-grandes-contactor.en.md) or an SSR.
 
 ### Exhaust fan
 
 - **What for:** it takes air out of the room.
 - **What to look for:** that its current fits the relay.
-- **Replaced by:** a bigger one, with a contactor.
+- **Replaced by:** a bigger one, with an AC-3 contactor, the motor one.
 
-## Aire over IR
+## Air over IR
 
 ### IR LED 940 nm and NPN transistor
 
@@ -195,25 +200,26 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 - **What to look for:** a 940 nm IR LED (its light is not visible), an NPN transistor such as the 2N2222 (TO-92) and ¼ W
   resistors: 100 Ω in series with the LED, 1 kΩ at the base and 10 kΩ between base and emitter. Confirm base, collector
   and emitter on the datasheet of the exact part, not by the flat face
-  ([Aire PINOUT](../Nodos/Aire/PINOUT.en.md#ir-led-with-transistor-factory)).
+  ([Air node PINOUT](../Nodos/Aire/PINOUT.en.md#ir-led-with-transistor-factory)).
 - **Replaced by:** another 940 nm LED, or an NPN with its pins confirmed.
 
 ### Outlet sensor, DS18B20 (optional)
 
 - **What for:** measuring the temperature of the air outlet grille.
 - **What to look for:** a DS18B20 with a 4.7 kΩ resistor between DATA and 3.3 V, or a module that already has it
-  ([Aire PINOUT](../Nodos/Aire/PINOUT.en.md#optional-outlet-sensor-ds18b20)).
+  ([Air node PINOUT](../Nodos/Aire/PINOUT.en.md#optional-outlet-sensor-ds18b20)).
 - **Replaced by:** nothing needed: it is optional, and the node works without it.
 
 ## Lights and DIM
 
 ### Lamps
 
-- **What for:** the room's light, on the phase schedule. CH1 to CH4, one lamp per channel; on the Waveshare boards,
+- **What for:** the room's light, on the phase schedule. CH1-CH4, one lamp per channel; on the Waveshare boards,
   CH1 and CH2 from the factory, and CH3 and CH4 are added ([Power](../Nodos/Potencia/README.en.md#configurable-outputs)).
-- **What to look for:** that the current of each one fits its relay; if it does not, a contactor. To set the
+- **What to look for:** better a contactor or an SSR per lamp, switched by its relay; straight on the relay only if the
+  inrush current of its drivers fits ([16 · Big loads](../aprender/16-cargas-grandes-contactor.en.md#core-theory)). To set the
   brightness, drivers that accept PWM on their DIM input. With the DIM open, the lamps run at 100 %: the breaker is
-  decided by whoever installs it ([What to ask the electrician](que-pedirle-al-electricista.en.md)).
+  decided by whoever installs it ([What to ask the electrician for](que-pedirle-al-electricista.en.md)).
 - **Replaced by:** fewer lamps: from 1 to 4.
 
 ### DIM
@@ -221,10 +227,10 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 - **What for:** setting the lamps' brightness from the master, with a ramp.
 - **What to look for:** a 2N2222 transistor (TO-92) with a 1 kΩ resistor (base) and a 10 kΩ one (base-emitter)
   ([Power PINOUT › Dimming by PWM](../Nodos/Potencia/PINOUT.en.md#dimming-by-pwm-2n2222)).
-- **Replaced by:** a «15A 400W» dual MOSFET module (2× D4184). Without the DIM, the lamps only switch on and off.
+- **Replaced by:** a «15 A 400 W» dual MOSFET module (2× D4184). Without the DIM, the lamps only switch on and off.
 - **Also:** if your drivers take the DIM through an RJ45 jack, like the ones in the reference installation, a
   PCB-mount female RJ45 jack in the panel: pin 3 (`DIM+`) and pin 5 (`DIM−`) are used
-  ([PUESTA §1.7b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads)).
+  ([PUESTA §1.7b](../docs/PUESTA-EN-MARCHA.en.md#paso-1-7b)).
 
 ## Assembly: breadboard, cables and resistors
 
@@ -245,19 +251,18 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 ### Resistors
 
 - **What for:** two per Climate sensor, so it measures its 5 V rail: 10 kΩ and 10 kΩ, or 15 kΩ and 10 kΩ on the C3
-  ([Assembling the Climate sensor](armar-el-clima.en.md)). On the Power node with a WROOM devkit, one 1 kΩ for the
+  ([Assembling the Climate sensor](armar-el-clima.en.md#stage-2--the-capacitor-and-the-rail-divider)). On the Power node with a WROOM devkit, one 1 kΩ for the
   door and, with the DIM through a transistor, one more 1 kΩ and one 10 kΩ
-  ([Building the control panel](armar-el-tablero.en.md)). On the Irrigation node, for each float switch, one 10 kΩ,
-  one 1 kΩ and a 100 nF capacitor ([Building the irrigation node](armar-el-riego.en.md)).
+  ([Assembling the control panel](armar-el-tablero.en.md)). On the Irrigation node, for each float switch, one 10 kΩ,
+  one 1 kΩ and a 100 nF capacitor; on the 8DI-8RO, none ([Assembling the Irrigation node](armar-el-riego.en.md)).
 - **What to look for:** ¼ W; the Climate sensor divider ones, 1 %; the capacitor, ceramic (marked 104).
 - **Replaced by:** nothing.
 
-### Network cable for the Waveshare Power node
+### Network cable for the Waveshare Power and Irrigation nodes
 
-- **What for:** it joins the Waveshare Power node to the router: it goes over cable, not WiFi.
+- **What for:** optional: it joins the 8DI-8RO (Power or Irrigation node) to the router. With the cable plugged in, its WiFi turns off.
 - **What to look for:** a ready-made network cable, as long as you need.
-- **Replaced by:** the [ESP32-S3-Relay-6CH](#power-node-board-over-wifi-waveshare-esp32-s3-relay-6ch), which goes
-  over WiFi.
+- **Replaced by:** the board's own WiFi, with its antenna ([Power PINOUT](../Nodos/Potencia/PINOUT.en.md#waveshare-boards)).
 
 ## Power supplies
 
@@ -271,10 +276,9 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
   The Power node with a WROOM devkit carries its supply inside the box, with a short cable: at 10 m not even 1 mm² is
   enough for that amp.
 - **What to look for:**
-  - **that it delivers the current with margin.** The reference installation uses a central 5 V, 5 A supply
-    ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply));
-  - **that it can be adjusted** to 5.1-5.2 V, as in the reference installation;
-  - **that it has a brand.** An unbranded one has no one to answer for its safety.
+  - **5 V and the current of what it powers, oversized a little** to stay safe. The reference installation uses
+    a central 5 V, 5 A supply ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply));
+  - **that it can be adjusted** to 5.1-5.2 V, as in the reference installation.
 - **Avoid:** the supply and the USB connected at the same time to the same node. To flash over USB, unplug the supply
   cable from the node ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
 - **Replaced by:** for runs longer than 10 m, a central 12 V, 3 A supply and an LM2596 buck (3 A) at each node, the
@@ -283,13 +287,13 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
   goes to the 5V/VIN, with the 1000 µF capacitor there, and its input and output share GND
   ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)). **Adjust the buck before connecting the node:** out of the
   box it can put out up to the 12 V of its input, and that burns the ESP32. With 12 V at the input and nothing at the
-  output, measure the output with the tester and turn the trimmer screw until 5.1-5.2 V (it is usually many turns).
+  output, measure the output with the multimeter and turn the trimmer screw until 5.1-5.2 V (it is usually many turns).
 
 ### 5 V phone charger, for a Climate sensor on its own
 
 - **What for:** it powers a Climate sensor over its USB when it runs on its own, instead of the central supply and the
-  5 V cable ([Building the Climate sensor, stage 6](armar-el-clima.en.md#stage-6--power-in-the-room)).
-- **What to look for:** 5 V and 1 A or more, branded, and a USB cable that fits your board: a Climate sensor draws
+  5 V cable ([Assembling the Climate sensor, stage 6](armar-el-clima.en.md#stage-6--power-in-the-room)).
+- **What to look for:** 5 V and 1 A or more, and a USB cable that fits your board: a Climate sensor draws
   ~0.6 A at WiFi peaks ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#power-draw)). Its input is 220 V: plug it
   in outside the humid room and run only the USB cable to the node
   ([Mounting in a humid room](montaje-sala-humeda.en.md)).
@@ -297,13 +301,17 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 - **Replaced by:** the [central 5 V power supply](#central-5-v-power-supply), if the Climate sensor shares the supply
   with the other nodes.
 
-### 12 or 24 V supply for the Waveshare Power node
+### 12 or 24 V supply for the Waveshare Power and Irrigation nodes
 
-- **What for:** it powers the Power node's Waveshare board (the 8DI-8RO or the Relay-6CH) through its terminal block,
-  which accepts 7 to 36 V. It is separate from the central 5 V supply, which still powers the other nodes
-  ([Power PINOUT › Waveshare boards](../Nodos/Potencia/PINOUT.en.md#waveshare-boards)).
-- **What to look for:** 12 or 24 V and 1 A or more, branded. Its input is 220 V: it goes in the panel's 220 V zone
-  and is connected by whoever does that part ([What to ask the electrician](que-pedirle-al-electricista.en.md)).
+- **What for:** it powers the Waveshare board of the Power node or the Irrigation node (the 8DI-8RO or the Relay-6CH)
+  through its terminal block, which accepts 7 to 36 V. It is separate from the central 5 V supply, which still powers the other nodes
+  ([Power PINOUT › Waveshare boards](../Nodos/Potencia/PINOUT.en.md#waveshare-boards), [Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md#waveshare-boards)).
+- **What to look for:** 12 or 24 V and 1 A or more, oversized a little. Its input is 220 V: it goes in the panel's 220 V zone
+  and is connected by whoever does that part ([What to ask the electrician for](que-pedirle-al-electricista.en.md)).
+- **Also:** if the pump and the CO₂ and irrigation valves are **direct current** (DC) and the **same voltage** as it,
+  the same supply powers them and you do not add another. Many irrigation valves are 24 V alternating current (VAC) and
+  are not powered from this supply. Add to that 1 A the current on the label of the pump and of each valve that can be
+  open at the same time, and oversize a little.
 - **Replaced by:** the central 12 V supply, if you use that one (runs over 10 m) and it has 1 A to spare. With the
   WROOM devkit it is not needed: it runs on the central 5 V supply.
 
@@ -319,7 +327,7 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 
 - **What for:** it carries the 5 V from the supply to each node's 5V/VIN, and the supply's GND to its GND.
 - **What to look for:** **copper, two-conductor, 0.5 mm² per conductor at least** (for example, 2 × 0.5 mm² zip cord),
-  for each node up to 10 m; **1 mm²** for the irrigation node ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
+  for each node up to 10 m; **1 mm²** for the irrigation node with a devkit ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)). A Waveshare board takes no 5 V cable.
 - **Replaced by:** another copper two-conductor cable of that gauge, not "CCA" (copper-clad aluminium): it has about
   1.5 times the resistance and falls short.\*
 
@@ -337,9 +345,9 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 - **What for:** it holds the Power node, or the irrigation node, with its 220 V side: low voltage on one side and
   220 V on the other.
 - **What to look for:** **closed IP65, with cable glands.** What IP65 means, and that every hole without its cable
-  gland takes away the IP: [Mounting in a humid room](montaje-sala-humeda.en.md#the-220-v-box). Upstream, a 30 mA RCD;
+  gland takes away the IP: [Mounting in a humid room](montaje-sala-humeda.en.md#the-220-v-box). At the panel's input, a 30 mA RCD;
   the breaker and the fuses are decided by whoever installs it
-  ([What to ask the electrician](que-pedirle-al-electricista.en.md)).
+  ([What to ask the electrician for](que-pedirle-al-electricista.en.md)).
 - **Replaced by:** nothing: in a humid room, the 220 V side stays closed.
 
 ### Box for the nodes in the room
@@ -354,14 +362,15 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 
 ### CO₂ solenoid valve
 
-- **What for:** it lets the gas through, on a free output of the Power node that you pick in Devices.
-- **What to look for:** **normally closed, spring-return solenoid, NPT thread, not BSP,** at 220 V or 12 V direct
-  current (DC): the voltage is on its label ([HARDWARE §2.1](../docs/HARDWARE.en.md#21-power-channel-map)). Check on
+- **What for:** it lets the gas through, on the port you choose in «Puerto de la válvula CO2».
+- **What to look for:** **normally closed, spring-return solenoid, NPT thread, not BSP,** at 220 V or direct
+  current (DC): the voltage is on its label ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)). Check on
   the bench that without power it stays **closed**.
-- **If it is 12 V DC** (the low-voltage option: no 220 V at the valve):
-  - its own 12 V supply, branded, that delivers the current on the valve's label;
+- **If it is DC** (the low-voltage option: no 220 V at the valve):
+  - its own supply, at the valve's voltage, that delivers the current on its label and a little more; with a Waveshare,
+    the board's, if the valve is at its voltage ([12 or 24 V supply](#12-or-24-v-supply-for-the-waveshare-power-and-irrigation-nodes));
   - a diode in parallel with the coil, with the band (the cathode) on the + side;
-  - the relay switches the + of that supply, with a fuse before its COM, and its datasheet has to allow the valve's
+  - the relay switches the + of that supply, with a fuse before its COM (recommended), and its datasheet has to allow the valve's
     current in DC ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)).
 - **Avoid:** one with a closing capacitor: it needs about 30 s powered to charge it, and the CO₂ pulses are 5 s long
   by default, so a short one leaves it open ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)).
@@ -378,7 +387,8 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 ### CO₂ hose and clamps
 
 - **What for:** from the regulator to the valve, and from the valve to the room.
-- **What to look for:** the one that fits the barb on the regulator you bought.
+- **What to look for:** the one that fits the outlet of the regulator you bought and the barb fitting on the valve (NPT
+  thread on one end, barb on the other; check whether your valve's thread is female or male), with clamps.
 - **Replaced by:** —
 
 ### Independent CO₂ alarm
@@ -393,7 +403,7 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 ### Irrigation pump
 
 - **What for:** it irrigates; the irrigation node switches it on at the pump output.
-- **What to look for:** that its current fits the relay. Per load, a fuse before its relay's COM; if it is DC, also a
+- **What to look for:** that its current fits the relay. A fuse before its relay's COM is recommended. If it is DC, a
   diode in parallel with the coil, with the band (the cathode) on the + side
   ([Irrigation PINOUT › Materials](../Nodos/Riego/PINOUT.en.md#materials)).
 - **Replaced by:** a bigger one, with a contactor.
@@ -403,7 +413,9 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 - **What for:** one per zone: they open that zone's water.
 - **What to look for:** **that they close on their own without power:** normally closed solenoid, or motorized with
   return ([HARDWARE §3](../docs/HARDWARE.en.md#3-power-supply)). Check the voltage on the label and the thread: NPT
-  or BSP. The ones with a return capacitor go here, because the node waits for the charge
+  or BSP. With a Waveshare, the DC ones at the voltage of its supply ([12 or 24 V supply](#12-or-24-v-supply-for-the-waveshare-power-and-irrigation-nodes))
+  go with a diode on the coil and, recommended, a fuse before the COM, like the [pump](#irrigation-pump); the 24 VAC ones, with their
+  transformer and no diode. The ones with a return capacitor go here, because the node waits for the charge
   ([HARDWARE §5](../docs/HARDWARE.en.md#5-pitfalls-that-have-already-bitten-or-may-bite)).
 - **Replaced by:** nothing that stays open without power.
 
@@ -433,7 +445,7 @@ A humidifier or a small fan can also go on a WiFi plug, without using an output
 
 ## Keep reading
 
-- [08 · Buses](../aprender/08-buses.en.md): addresses, and why two identical sensors clash.
+- [08 · Buses: I²C, DHT and UART](../aprender/08-buses.en.md): addresses, and why two identical sensors clash.
 - [All guides](README.en.md).
 
 \* Copper network cable (UTP) also works, with all 4 pairs: 4 wires to +5 V and 4 to GND; a single pair is not enough.

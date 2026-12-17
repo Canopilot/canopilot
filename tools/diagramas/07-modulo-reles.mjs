@@ -19,7 +19,7 @@ guardar('07-modulo-reles', 'aprender/img/07-modulo-reles', () => {
   const H = 486 + pieAlto(notas);
 
   const E = bloque({
-    x: 104, y: TOP, w: 200, h: 176, tono: 'esp', titulo: 'ESP32 WROOM-32', sub: '(devkit)',
+    x: 104, y: TOP, w: 200, h: 176, tono: 'esp', titulo: 'ESP32-WROOM-32', sub: '(devkit)',
     izq: [['3V3', RED.v3, R1], ['GND', RED.gnd, R2]], der: [['GPIO16', RED.sig, R1]],
   });
   const M = bloque({
@@ -33,7 +33,7 @@ guardar('07-modulo-reles', 'aprender/img/07-modulo-reles', () => {
   let s = E.fondo + M.fondo;
 
   // Adentro del módulo: el relé (bobina + contacto inversor). Dibujo, no cableado de la placa.
-  s += `<rect x="506" y="240" width="138" height="110" rx="10" fill="#fff" fill-opacity=".75" stroke="${C.line}" stroke-opacity=".55"/>\n`;
+  s += `<rect x="506" y="240" width="138" height="110" rx="10" fill="${C.surf}" fill-opacity=".75" stroke="${C.line}" stroke-opacity=".55"/>\n`;
   s += bobina(530, 261) + '\n';
   const k = inversor({ desde: MX1 - PIN.margen - PIN.ancho, yCOM: R1, yNA: R2, yNC: R3, px: 586, py: (R2 + R3) / 2, kx: 628 });
   s += `<path d="M553 310H${k.hoja(310) - 3}" stroke="${C.line}" stroke-width="1.5" stroke-dasharray="4 3"/>\n`;
@@ -68,8 +68,8 @@ guardar('07-modulo-reles', 'aprender/img/07-modulo-reles', () => {
   s += leyenda([[RED.v5, '+5 V'], [RED.v3, '3V3'], [RED.gnd, 'GND'], [RED.sig, t('Señal', 'Signal')]], { ancho: W });
   s += pie({
     ancho: W, alto: H, notas,
-    fuentes: t('PINOUT de Potencia y PUESTA-EN-MARCHA §1.0. Los 220 V de la carga no se dibujan.',
-      "Power node PINOUT and PUESTA-EN-MARCHA §1.0. The load's 220 V is not drawn."),
+    fuentes: t('PINOUT de Potencia; PUESTA-EN-MARCHA §1.0. Los 220 V de la carga no se dibujan.',
+      "Power node PINOUT; PUESTA-EN-MARCHA §1.0. The load's 220 V is not drawn."),
   });
   return lienzo({ ancho: W, alto: H, titulo: t('Módulo de relés: VCC y JD-VCC separados (un canal)', 'Relay module: separate VCC and JD-VCC (one channel)') }, s);
 });

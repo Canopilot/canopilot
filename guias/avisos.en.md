@@ -7,6 +7,8 @@ to do and where it is adjusted or turned off. The numbers in the texts are examp
 
 Where it says **Settings → Alerts** it means **More → System → Settings → Alerts**.
 
+**Go to:** [1 Where you see them](#1-where-you-see-them-and-how-they-reach-you) · [2 On by default](#2-what-is-on-by-default) · [3 Climate](#3-climate) · [4 CO₂](#4-co₂) · [5 Lights](#5-lights) · [6 Irrigation](#6-irrigation) · [7 Devices and network](#7-devices-and-network) · [8 Air](#8-air) · [9 Configuration](#9-configuration) · [10 If it does not arrive or arrives too much](#10-if-it-does-not-arrive-or-arrives-too-much)
+
 ## 1. Where you see them and how they reach you
 
 - **On the master:** Status, **Alerts** card. Each active alert says how long ago it started and has a button that
@@ -167,7 +169,7 @@ The texts on the Air conditioner page, under «Now», are in
 
 ## Keep reading
 
-- [See the temperature and humidity, and get alerts](recorrido-clima-y-avisos.en.md).
+- [How do I see the temperature and humidity, and get alerts?](recorrido-clima-y-avisos.en.md).
 - [Using rules](usar-reglas.en.md), for an alert of your own.
-- [13 · The master's web](../aprender/13-web-del-master.en.md).
+- [13 · The master's web app, first steps](../aprender/13-web-del-master.en.md).
 - [All the guides](README.en.md).

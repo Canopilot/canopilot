@@ -9,7 +9,7 @@
 .ley{font-size:12.5px;fill:#5B646D}
 .car{font-size:13px;fill:#5B646D}
 .nota{font-size:12.5px;fill:#5B646D}
-.fte{font-size:12px;fill:#83898F}
+.fte{font-size:12px;fill:#5B646D}
 .k{font-weight:600;fill:#1C2126}
 </style>
 <defs>
@@ -19,7 +19,7 @@
 <linearGradient id="chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#DDE2E6"/></linearGradient>
 </defs>
 <!-- fondo propio: se lee igual en el modo oscuro de GitHub -->
-<rect x=".5" y=".5" width="779" height="499" rx="14" fill="#fff" stroke="#DDE2E6"/>
+<rect x=".5" y=".5" width="779" height="499" rx="14" fill="#FFFFFF" stroke="#DDE2E6"/>
 <text class="tit" x="24" y="40">The symbols in our schematics</text>
 <rect x="25" y="66" width="172" height="164" rx="12" fill="#F3F5F7"/>
 <path d="M55 128h112M111 88v80" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="111" cy="128" r="5" fill="#1f5fbf"/>
@@ -59,9 +59,9 @@
 <path d="M553 364h34" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="565" cy="330" r="3" fill="#c96500"/>
 <circle cx="565" cy="364" r="3" fill="#1f5fbf"/>
-<rect x="501" y="318" width="52" height="24" rx="6" fill="#fff" stroke="#c96500" stroke-width="1.5"/>
+<rect x="501" y="318" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#c96500" stroke-width="1.5"/>
 <text class="pin" x="527" y="334.5">3V3</text>
-<rect x="501" y="352" width="52" height="24" rx="6" fill="#fff" stroke="#1f5fbf" stroke-width="1.5"/>
+<rect x="501" y="352" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
 <text class="pin" x="527" y="368.5">SDA</text>
 <text x="615" y="306" font-size="15" font-weight="700" fill="#1C2126">Board or module</text>
 <text x="615" y="330" font-size="13" fill="#5B646D">The name of each</text>

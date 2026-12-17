@@ -28,7 +28,7 @@ function wagoLado(x, y, abierta, color) {
   s += `<rect x="${x - 1}" y="${yc - 8}" width="4" height="16" fill="${C.pizarra}" fill-opacity="0.5"/>`;
   // palanca naranja, con el eje atrás
   const px = x + L - 10, py = y + 2;
-  s += `<g transform="rotate(${abierta ? 50 : 0} ${px} ${py})"><rect x="${x + 6}" y="${py - 10}" width="${px - x - 2}" height="11" rx="4" fill="${C.naranja}"/><rect x="${x + 10}" y="${py - 8}" width="30" height="2.4" rx="1.2" fill="#fff" fill-opacity="0.4"/></g>`;
+  s += `<g transform="rotate(${abierta ? 50 : 0} ${px} ${py})"><rect x="${x + 6}" y="${py - 10}" width="${px - x - 2}" height="11" rx="4" fill="${C.naranja}"/><rect x="${x + 10}" y="${py - 8}" width="30" height="2.4" rx="1.2" fill="${C.surf}" fill-opacity="0.4"/></g>`;
   s += `<circle cx="${px}" cy="${py - 4}" r="3" fill="${C.warn}"/>`;
   if (abierta) s += puntaFlecha(x + 16, yc - 16, 0, C.acc, 9) + `<path d="M${x - 24} ${yc - 16} H${x + 10}" stroke="${C.acc}" stroke-width="2"/>`;
   return s;
@@ -41,7 +41,7 @@ function wagoArriba(x, y, color) {
   s += sombraCable(cables.map((cx) => cablePlano(`M${cx} ${y + h} V${y + h + 64}`, color, 8)).join(''));
   for (const cx of cables) s += `<rect x="${cx - 3.5}" y="${y + 40}" width="7" height="${h - 40}" rx="1.5" fill="${C.naranja}"/><path d="M${cx - 1.2} ${y + 41}V${y + h}M${cx + 1.2} ${y + 41}V${y + h}" stroke="${C.dia}" stroke-opacity="0.6"/>`;
   s += sombra(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${C.surf2}" fill-opacity="0.6" stroke="${C.borde}" stroke-width="1.4"/>`);
-  for (const cx of cables) s += `<rect x="${cx - 9}" y="${y + 5}" width="18" height="30" rx="4" fill="${C.naranja}"/><rect x="${cx - 6}" y="${y + 9}" width="3" height="20" rx="1.5" fill="#fff" fill-opacity="0.35"/>`;
+  for (const cx of cables) s += `<rect x="${cx - 9}" y="${y + 5}" width="18" height="30" rx="4" fill="${C.naranja}"/><rect x="${cx - 6}" y="${y + 9}" width="3" height="20" rx="1.5" fill="${C.surf}" fill-opacity="0.35"/>`;
   return s;
 }
 
@@ -50,7 +50,7 @@ guardar('14-protoboard-wago', 'aprender/img/14-protoboard-wago', () => {
   let s = '';
 
   // ===== protoboard por dentro =====
-  s += panel({ x: 16, y: 58, w: 428, h: 330, clave: t('PROTOBOARD:', 'BREADBOARD:'), titulo: t('Por dentro', 'On the inside'), sub: t('Para probar; un Dupont se sale con un tirón', 'For testing; a Dupont pulls out with a tug') });
+  s += panel({ x: 16, y: 58, w: 428, h: 330, clave: t('Protoboard:', 'Breadboard:'), titulo: t('por dentro', 'on the inside'), sub: t('Para probar; un Dupont se sale con un tirón', 'For testing; a Dupont pulls out with a tug') });
   {
     const x0 = 36, y0 = 116, p = 15, n = 24, cx = (i) => x0 + 22 + i * p;
     const rieles = [y0 + 18, y0 + 33], ae = [0, 1, 2, 3, 4].map((k) => y0 + 56 + k * p), fj = [0, 1, 2, 3, 4].map((k) => y0 + 140 + k * p);
@@ -80,7 +80,7 @@ guardar('14-protoboard-wago', 'aprender/img/14-protoboard-wago', () => {
   }
 
   // ===== placa perforada =====
-  s += panel({ x: 456, y: 58, w: 428, h: 330, clave: t('PLACA PERFORADA:', 'PERFBOARD:'), titulo: t('La protoboard, soldada', 'The breadboard, soldered') });
+  s += panel({ x: 456, y: 58, w: 428, h: 330, clave: t('Placa perforada:', 'Perfboard:'), titulo: t('la protoboard, soldada', 'the breadboard, soldered') });
   {
     const k = 0.6, p = 14 * k, bx = 476, by = 104, cols = 16, filas = 24;
     const dk = devkit(0, 0);
@@ -114,7 +114,7 @@ guardar('14-protoboard-wago', 'aprender/img/14-protoboard-wago', () => {
   }
 
   // ===== Wago 221 =====
-  s += panel({ x: 16, y: 400, w: 868, h: 250, clave: 'WAGO 221:', titulo: t('Uno para +5 V y otro para GND', 'One for +5 V and one for GND'),
+  s += panel({ x: 16, y: 400, w: 868, h: 250, clave: 'Wago 221:', titulo: t('uno para +5 V y otro para GND', 'one for +5 V and one for GND'),
     sub: t('Para los cables de 0,5 y 1 mm² de la fuente', 'For the 0.5 and 1 mm² power wires') });
   {
     const y = 500;
@@ -140,8 +140,8 @@ guardar('14-protoboard-wago', 'aprender/img/14-protoboard-wago', () => {
     s += texto(797, 634, t('y 2 salidas a dos nodos', 'and 2 outputs to two nodes'), { ancla: 'middle' });
   }
 
-  s += pie({ ancho: W, alto: H, fuentes: t('Lección 14 · Unir cables: teoría mínima y práctica; WAGO 221-415 (pelado de 11 mm).',
-    'Lesson 14 · Joining wires: minimum theory and practice; WAGO 221-415 (11 mm strip length).') });
+  s += pie({ ancho: W, alto: H, fuentes: t('Lección 14 · Unir cables › Teoría mínima y Práctica; WAGO 221-415 (pelado de 11 mm).',
+    'Lesson 14 · Joining wires › Core theory and Practice; WAGO 221-415 (11 mm strip length).') });
   return lienzo({ ancho: W, alto: H, titulo: t('Protoboard, placa perforada y Wago', 'Breadboard, perfboard and Wago'),
     alt: t('La protoboard por dentro, con cada grupo de 5 agujeros unido y los rieles largos; la placa perforada con pads sueltos, el devkit que se enchufa en dos tiras hembra soldadas y la bornera de la fuente; y el Wago 221: se pela 11 mm, palanca arriba, cable hasta el fondo, palanca abajo, uno para +5 V y otro para GND',
       'The breadboard on the inside, with each group of 5 holes joined and the long rails; the perfboard with separate pads, the devkit that plugs into two soldered female strips and the power screw terminal; and the Wago 221: strip 11 mm, lever up, wire all the way in, lever down, one for +5 V and one for GND') }, s);

@@ -1,8 +1,10 @@
 [Español](PINOUT.md) · **English**
 
-# Aire — pinout
+# Air node — pinout and connections
 
-ESP32 WROOM-32 (`esp32dev`), 30- or 38-pin devkit. **GPIO25 / IO25 / D25** identifies the signal, not physical pin number 25. The standard assembly stays outside the split unit.
+ESP32-WROOM-32 (`esp32dev`), 30- or 38-pin devkit. **GPIO25 / IO25 / D25** identifies the signal, not physical pin number 25. The standard assembly stays outside the split unit.
+
+![Air node schematic: VIN through 100 Ω to the IR LED and the LED to the collector of an NPN; GPIO25 through 1 kΩ to the base and 10 kΩ to ground; the optional DS18B20 on GPIO26 with 4.7 kΩ to 3V3](diagramas/esquema.en.png)
 
 ## IR LED with transistor (factory)
 
@@ -21,7 +23,7 @@ ESP32 GND -------------------------------- emitter
 - 10 kΩ keeps the transistor off during boot.
 - LED, transistor and ESP32 share GND. **No wire connects inside the split or to its ground.**
 
-Use `ir_portadora: "50%"`, a non-inverted output and `eot_level: false`. GPIO high turns on the NPN; the LED stays off after transmission. Each protocol determines the carrier frequency, usually 38 kHz. Start 1–3 cm from the receiver window and aim and secure the LED without covering vents. The original remote still works.
+Use `ir_portadora: "50%"`, a non-inverted output and `eot_level: false`. GPIO high turns on the NPN; the LED stays off after transmission. Each protocol determines the carrier frequency, usually 38 kHz. Start 1-3 cm from the receiver window and aim and secure the LED without covering vents. The original remote still works.
 
 GPIO27 stays free; the node does not use `remote_receiver`. IR does not confirm the unit's physical state.
 
@@ -35,4 +37,4 @@ GPIO26 is separate from IR on GPIO25 and leaves GPIO27 free. The sensor is disco
 
 ## ESP32-C3 SuperMini
 
-`aire-c3.yaml` is the same firmware with the IR emitter on **GPIO4** and the optional DS18B20 on **GPIO5**; the wiring is as above. Strap pins (2, 8, 9) and USB pins (18, 19) are not used. The C3 cannot be flashed from the browser: it goes [with ESPHome](../../guias/instalar.en.md#no-browser-flashing-with-esphome).
+`aire-c3.yaml` is the same firmware with the IR emitter on **GPIO4** and the optional DS18B20 on **GPIO5**; the wiring is as above. Strap pins (2, 8, 9) and USB pins (18, 19) are not used. It is flashed from the browser, picking the ESP32-C3 SuperMini board, or [with ESPHome](https://canopilot.com/guias/instalar.en.html#no-browser-flashing-with-esphome). Not tested on a board yet.

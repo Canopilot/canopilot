@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="881" viewBox="0 0 840 881" role="img" aria-labelledby="t" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#1C2126">
+<title id="t">Esquema del Riego en la Waveshare ESP32-S3-ETH-8DI-8RO: fuente de 12 o 24 V a la bornera; la bomba en CH1 y las zonas 1-6 en CH2-CH7; flotante BAJO entre DI1 y DGND y CORTE entre DI2 y DGND</title>
+<style>
+.tit{font-size:20px;font-weight:700}
+.blq{font-size:15px;font-weight:600;text-anchor:middle}
+.sub{font-size:12.5px;fill:#5B646D;text-anchor:middle}
+.pin{font-size:13px;font-weight:600;text-anchor:middle}
+.red{font-size:12.5px;font-weight:600;text-anchor:middle}
+.ley{font-size:12.5px;fill:#5B646D}
+.car{font-size:13px;fill:#5B646D}
+.nota{font-size:12.5px;fill:#5B646D}
+.fte{font-size:12px;fill:#5B646D}
+.k{font-weight:600;fill:#1C2126}
+</style>
+<defs>
+<filter id="sombra" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#1C2126" flood-opacity="0.18"/></filter>
+<filter id="sombra-cable" filterUnits="userSpaceOnUse" x="0" y="0" width="840" height="881" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#1C2126" flood-opacity="0.2"/></filter>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#a9afba"/></linearGradient>
+<linearGradient id="chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#DDE2E6"/></linearGradient>
+</defs>
+<!-- fondo propio: se lee igual en el modo oscuro de GitHub -->
+<rect x=".5" y=".5" width="839" height="880" rx="14" fill="#FFFFFF" stroke="#DDE2E6"/>
+<text class="tit" x="24" y="40">Riego: placa 8DI-8RO</text>
+<clipPath id="blq1"><rect x="160" y="84" width="220" height="648" rx="14"/></clipPath>
+<g clip-path="url(#blq1)"><rect x="160" y="84" width="220" height="648" fill="#dbe8f8" fill-opacity=".5"/><rect x="160" y="84" width="220" height="54" fill="#dbe8f8"/></g>
+<path d="M160 138h220" stroke="#1f5fbf" stroke-opacity=".25"/>
+<rect x="160" y="84" width="220" height="648" rx="14" fill="none" stroke="#1f5fbf" stroke-opacity=".45" stroke-width="1.5"/>
+<text class="blq" x="270" y="109">ESP32-S3-ETH-8DI-8RO</text>
+<text class="sub" x="270" y="127">(Waveshare)</text>
+<path d="M100 164H172" fill="none" stroke="#c8322b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M172 196H134v14" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M124 210h20M128 215.5h12M132 221h4" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M368 164H408M368 196H408M368 228H408M368 260H408M368 292H408M368 324H408M368 356H408" fill="none" stroke="#83898F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M368 700h28" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M368 500H420" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M420 500H650" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-dasharray="7 5"/><path d="M650 500V510" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M650 554V564" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="639" y="510" width="22" height="44" rx="11" fill="#FFFFFF" stroke="#5B646D" stroke-width="1.6"/><path d="M650 510v5l-4 4V537M650 554v-5l4 -4V527" fill="none" stroke="#5B646D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M368 610H420" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M420 610H650" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-dasharray="7 5"/><path d="M650 610V620" fill="none" stroke="#1f5fbf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M650 664V674" fill="none" stroke="#2a3340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="639" y="620" width="22" height="44" rx="11" fill="#FFFFFF" stroke="#5B646D" stroke-width="1.6"/><path d="M650 620v5l-4 4V647M650 664v-5l4 -4V637" fill="none" stroke="#5B646D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="160" cy="164" r="3" fill="#c8322b"/>
+<circle cx="160" cy="196" r="3" fill="#2a3340"/>
+<circle cx="380" cy="164" r="3" fill="#83898F"/>
+<circle cx="380" cy="196" r="3" fill="#83898F"/>
+<circle cx="380" cy="228" r="3" fill="#83898F"/>
+<circle cx="380" cy="260" r="3" fill="#83898F"/>
+<circle cx="380" cy="292" r="3" fill="#83898F"/>
+<circle cx="380" cy="324" r="3" fill="#83898F"/>
+<circle cx="380" cy="356" r="3" fill="#83898F"/>
+<circle cx="380" cy="500" r="3" fill="#1f5fbf"/>
+<circle cx="380" cy="610" r="3" fill="#1f5fbf"/>
+<circle cx="380" cy="700" r="3" fill="#2a3340"/>
+<rect x="172" y="152" width="76" height="24" rx="6" fill="#FFFFFF" stroke="#c8322b" stroke-width="1.5"/>
+<text class="pin" x="210" y="168.5">+ 7-36 V</text>
+<rect x="172" y="184" width="76" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
+<text class="pin" x="210" y="200.5">− 7-36 V</text>
+<rect x="316" y="152" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
+<text class="pin" x="342" y="168.5">CH1</text>
+<rect x="316" y="184" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
+<text class="pin" x="342" y="200.5">CH2</text>
+<rect x="316" y="216" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
+<text class="pin" x="342" y="232.5">CH3</text>
+<rect x="316" y="248" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
+<text class="pin" x="342" y="264.5">CH4</text>
+<rect x="316" y="280" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
+<text class="pin" x="342" y="296.5">CH5</text>
+<rect x="316" y="312" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
+<text class="pin" x="342" y="328.5">CH6</text>
+<rect x="316" y="344" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#83898F" stroke-width="1.5"/>
+<text class="pin" x="342" y="360.5">CH7</text>
+<rect x="316" y="488" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
+<text class="pin" x="342" y="504.5">DI1</text>
+<rect x="316" y="598" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
+<text class="pin" x="342" y="614.5">DI2</text>
+<rect x="316" y="688" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
+<text class="pin" x="342" y="704.5">DGND</text>
+<rect x="24" y="153" width="76" height="22" rx="11" fill="#c8322b" fill-opacity=".09" stroke="#c8322b" stroke-opacity=".5"/>
+<text class="red" x="62" y="168.5" style="fill:#c8322b">+12/24 V</text><circle cx="412" cy="164" r="4" fill="#FFFFFF" stroke="#83898F" stroke-width="1.6"/><text class="car" x="424" y="168.5"><tspan class="k">Bomba de riego</tspan></text><circle cx="412" cy="196" r="4" fill="#FFFFFF" stroke="#83898F" stroke-width="1.6"/><text class="car" x="424" y="200.5"><tspan class="k">Zona 1</tspan></text><circle cx="412" cy="228" r="4" fill="#FFFFFF" stroke="#83898F" stroke-width="1.6"/><text class="car" x="424" y="232.5"><tspan class="k">Zona 2</tspan></text><circle cx="412" cy="260" r="4" fill="#FFFFFF" stroke="#83898F" stroke-width="1.6"/><text class="car" x="424" y="264.5"><tspan class="k">Zona 3</tspan></text><circle cx="412" cy="292" r="4" fill="#FFFFFF" stroke="#83898F" stroke-width="1.6"/><text class="car" x="424" y="296.5"><tspan class="k">Zona 4</tspan></text><circle cx="412" cy="324" r="4" fill="#FFFFFF" stroke="#83898F" stroke-width="1.6"/><text class="car" x="424" y="328.5"><tspan class="k">Zona 5</tspan></text><circle cx="412" cy="356" r="4" fill="#FFFFFF" stroke="#83898F" stroke-width="1.6"/><text class="car" x="424" y="360.5"><tspan class="k">Zona 6</tspan></text><rect x="396" y="689" width="46" height="22" rx="11" fill="#2a3340" fill-opacity=".09" stroke="#2a3340" stroke-opacity=".5"/>
+<text class="red" x="419" y="704.5" style="fill:#2a3340">DGND</text><rect x="627" y="564" width="46" height="22" rx="11" fill="#2a3340" fill-opacity=".09" stroke="#2a3340" stroke-opacity=".5"/>
+<text class="red" x="650" y="579.5" style="fill:#2a3340">DGND</text><text class="car" x="535" y="492">Cable</text><text x="672" y="528" font-size="13" font-weight="600" fill="#1C2126">Flotante BAJO</text><text x="672" y="546" font-size="13" fill="#5B646D">(aviso)</text><rect x="627" y="674" width="46" height="22" rx="11" fill="#2a3340" fill-opacity=".09" stroke="#2a3340" stroke-opacity=".5"/>
+<text class="red" x="650" y="689.5" style="fill:#2a3340">DGND</text><text class="car" x="535" y="602">Cable</text><text x="672" y="638" font-size="13" font-weight="600" fill="#1C2126">Flotante CORTE</text><text x="672" y="656" font-size="13" fill="#5B646D">(traba el riego)</text><text x="368" y="474" text-anchor="end" font-size="12.5" fill="#5B646D">Entradas</text><g class="leyenda"><rect x="442" y="18" width="374" height="35" rx="9" fill="#F3F5F7"/>
+<path d="M458 36h22" fill="none" stroke="#c8322b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="488" y="40.5">+12/24 V</text>
+<path d="M550 36h22" fill="none" stroke="#2a3340" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="580" y="40.5">GND</text>
+<path d="M642 36h22" fill="none" stroke="#1f5fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="672" y="40.5">Señal</text>
+<path d="M734 36h22" fill="none" stroke="#83898F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ley" x="764" y="40.5">Carga</text>
+</g>
+<path d="M24 782H816" stroke="#DDE2E6"/>
+<text class="nota" x="24" y="808">Todo es opcional: cableá sólo lo que uses.</text>
+<text class="nota" x="24" y="833">Flotantes: con agua cierran a DGND. DI1 y DI2 son entradas aisladas: sin resistencias ni capacitor.</text>
+<text class="fte" x="24" y="859"><tspan font-weight="600">Fuentes:</tspan> PINOUT de Riego › Placas Waveshare; riego-s3.yaml. Los 220 V de las cargas no se dibujan.</text>
+
+</svg>

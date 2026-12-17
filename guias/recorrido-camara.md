@@ -19,15 +19,16 @@ Ver una foto de la sala en vivo y dejar programadas hasta 48 fotos por día.
 |---|---|---|
 | 1 | El master en una PC con Windows o una Raspberry Pi siempre prendidas | [Placas](que-comprar.md#placas) |
 | 1 | Una placa de cámara de la tabla de Cámara; con la AI-Thinker, también la base ESP32-CAM-MB | [Cámara](que-comprar.md#cámara) |
-| 1 | Capacitor de 1000 µF, de 10 V o más, en la entrada del nodo | [Fuentes](que-comprar.md#fuentes) |
-| — | Cable de cobre de dos polos, 0,5 mm² por polo, hasta 10 m | [Fuentes](que-comprar.md#fuentes) |
+| 1 | Cable USB de datos: graba la placa y, con un cargador de celular de 5 V, también la alimenta | — |
 | 1 | Una caja para la sala, con la lente libre | [Cajas](que-comprar.md#cajas) |
 
-**Lo que se olvida**
+**Sólo con la fuente central, en vez de USB**
 
 | Cant. | Qué | Dónde se elige |
 |---|---|---|
 | 1 | Fuente central de 5 V y 5 A, ajustable a 5,1-5,2 V | [Fuentes](que-comprar.md#fuentes) |
+| 1 | Capacitor de 1000 µF, de 10 V o más, en la entrada del nodo | [Fuentes](que-comprar.md#fuentes) |
+| — | Cable de cobre de dos polos, 0,5 mm² por polo, hasta 10 m | [Fuentes](que-comprar.md#fuentes) |
 | — | Conectores de palanca tipo Wago 221, para unir los cables de la fuente | [Fuentes](que-comprar.md#fuentes) |
 
 La cámara no lleva `cp_node`: el master le pide las fotos por WiFi.
@@ -39,7 +40,7 @@ enchufada (§6).
 
 ## 4. Armarlo
 
-- La placa, la fuente y la altura: [Armar la Cámara](armar-la-camara.md).
+- La placa, la alimentación y la altura: [Armar la Cámara](armar-la-camara.md).
 - Grabala con ESPHome, no desde el navegador ([Sin navegador](instalar.md#sin-navegador-grabar-con-esphome)).
 - Para encuadrar la sala, mirá [Dónde va cada sensor › Cámara](donde-va-cada-sensor.md#cámara).
 

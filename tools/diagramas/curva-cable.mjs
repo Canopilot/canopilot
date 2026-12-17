@@ -3,7 +3,7 @@
 import { C, t, guardar, lienzo, pie, pieAlto, texto, caja, tornillo, cablePlano, sombra, sombraCable, llamada } from './estilo.mjs';
 
 // Gota de agua con la punta arriba, centrada en (x, y).
-const gota = (x, y, k = 1) => `<path d="M${x} ${y - 8 * k} C${x + 5.5 * k} ${y - 1.5 * k} ${x + 5.5 * k} ${y + 5 * k} ${x} ${y + 5 * k} C${x - 5.5 * k} ${y + 5 * k} ${x - 5.5 * k} ${y - 1.5 * k} ${x} ${y - 8 * k} Z" fill="${C.azul}" stroke="#fff" stroke-width="1.2"/>`;
+const gota = (x, y, k = 1) => `<path d="M${x} ${y - 8 * k} C${x + 5.5 * k} ${y - 1.5 * k} ${x + 5.5 * k} ${y + 5 * k} ${x} ${y + 5 * k} C${x - 5.5 * k} ${y + 5 * k} ${x - 5.5 * k} ${y - 1.5 * k} ${x} ${y - 8 * k} Z" fill="${C.azul}" stroke="${C.surf}" stroke-width="1.2"/>`;
 
 // Prensacables: tuerca y cúpula, con la salida del cable en (x, y). dir: 'abajo' o 'der'.
 function prensacables(x, y, dir) {
@@ -12,7 +12,7 @@ function prensacables(x, y, dir) {
     : `<rect x="${cx}" y="${cy - w / 2}" width="${h}" height="${w}" rx="${rx}" fill="${f}"/>`);
   const [ax, ay] = v ? [x, y - 22] : [x - 22, y];   // arranque, contra la caja
   let s = r(ax, ay, 34, 10, C.gris) + (v ? r(ax, ay + 10, 26, 12, C.muted, 5) : r(ax + 10, ay, 26, 12, C.muted, 5));
-  s += v ? `<path d="M${ax - 13} ${ay + 15}h26" stroke="#fff" stroke-opacity=".3"/>` : `<path d="M${ax + 15} ${ay - 13}v26" stroke="#fff" stroke-opacity=".3"/>`;
+  s += v ? `<path d="M${ax - 13} ${ay + 15}h26" stroke="${C.surf}" stroke-opacity=".3"/>` : `<path d="M${ax + 15} ${ay - 13}v26" stroke="${C.surf}" stroke-opacity=".3"/>`;
   return sombra(s);
 }
 
@@ -50,7 +50,7 @@ guardar('curva-cable', 'guias/img/curva-cable', () => {
 
   s += pie({
     ancho: W, alto: H,
-    fuentes: t('guía Montaje en una sala húmeda, «Cables». No a escala.', 'Mounting in a humid room guide, "Cables". Not to scale.'),
+    fuentes: t('Montaje en una sala húmeda › Cables. No a escala.', 'Mounting in a humid room › Cables. Not to scale.'),
   });
   return lienzo({
     ancho: W, alto: H, titulo: t('La curva del cable antes del prensacables', 'The cable loop before the cable gland'),

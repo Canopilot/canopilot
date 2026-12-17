@@ -27,10 +27,10 @@ The heater and the exhaust fan keep the room's temperature at the phase's number
 |---|---|---|
 | 1 | Central 5 V, 5 A power supply, adjustable to 5.1-5.2 V | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | 12 or 24 V, 1 A or more power supply for the Power node (it accepts 7 to 36 V): separate, on its terminal block | [Power supplies](que-comprar.en.md#power-supplies) |
-| 1 | Network cable from the Power node to the router: the Waveshare goes by cable, not by WiFi | [Boards](que-comprar.en.md#boards) |
+| 1 | Optional, with the 8DI-8RO: network cable from the Power node to the router; without it, it goes by WiFi, with its antenna | [Boards](que-comprar.en.md#boards) |
 | 1 per node | 1000 µF capacitor and two-conductor copper cable, 0.5 mm² per conductor, up to 10 m | [Power supplies](que-comprar.en.md#power-supplies) |
 | — | Wago 221 type lever connectors to join the power supply wires | [Power supplies](que-comprar.en.md#power-supplies) |
-| 1 | IP65 box with cable glands for the Power node, with its RCD, breaker and fuses | [Boxes](que-comprar.en.md#boxes), [What to ask the electrician](que-pedirle-al-electricista.en.md) |
+| 1 | IP65 box with cable glands for the Power node, with its RCD, breaker and fuses | [Boxes](que-comprar.en.md#boxes), [What to ask the electrician for](que-pedirle-al-electricista.en.md) |
 
 **Optional:** with more than six devices, a WROOM devkit with relay modules reaches 12 outputs ([Boards](que-comprar.en.md#boards)).
 
@@ -52,16 +52,18 @@ The [site simulator](../web/index.html) has a temperature climate without output
 
 ## 4. Build it
 
-- The Power node: [Building the control panel](armar-el-tablero.en.md). As a criterion, use NO (normally open; the board says NO) for the heater so it switches off without 5 V, and its current has to fit
+- The master: [Assembling the master](armar-el-master.en.md).
+- The Climate sensor: [Assembling the Climate sensor](armar-el-clima.en.md) and [Where each sensor goes](donde-va-cada-sensor.en.md).
+- The Power node: [Assembling the control panel](armar-el-tablero.en.md). As a criterion, use NO (normally open; the board says NO) for the heater so it switches off without 5 V, and its current has to fit
   the relay ([Power node › What each output does](../Nodos/Potencia/README.en.md#configurable-outputs)).
-- The 220 V side: [What to ask the electrician](que-pedirle-al-electricista.en.md).
-- Flash the Power node from its card on the website.
+- The 220 V side: [What to ask the electrician for](que-pedirle-al-electricista.en.md).
+- Flash the Climate sensor ([Installing Canopilot §3](instalar.en.md#3-flash-the-first-climate-sensor-node-from-the-browser)) and the Power node from its card on the website.
 
 ## 5. Set it up on the master
 
-1. In More → Devices, the Power node shows up as **New**: on its card, tap **Configure outputs** (**Save outputs** adds it): on a
-   free output choose «Heater» in **Function**, and on
-   another one, «Exhaust fan». Tap **Review and save**; below it appears «I confirm the heater is connected to …»: tick it, because without that tick **Save outputs** stays disabled. Then tap **Save outputs**.
+1. In More → Devices, the nodes show up as **New**:
+   - On the Climate sensor, with its signals already named (for example `clima1/sht3x_44/temp`), tap **Register the 2 ticked ones** (with more sensors, the number is different).
+   - On the Power node's card, onboard it with [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#alta-potencia-riego): on a free output choose «Heater» in **Function**, and on another one, «Exhaust fan». In **Review and save** appears «I confirm the heater is connected to …»: tick it, because without that tick **Save outputs** stays disabled.
 2. In More → Crop → Phases, each phase's day and night temperature: it is the thermostat's target if the climate
    does not set its own.
 3. In Control → Climate, **Add climate**: **Watches** Temperature, the **Total band**, the **Measurement source** (the
@@ -79,9 +81,9 @@ the phase's applies.
 ## 7. If it does not work
 
 - **The heater is not among the climate's functions.** The climate offers only the functions that move what it
-  watches: check that the output has the **Function** in Devices, in **Configure outputs** ([13 · The master's web app](../aprender/13-web-del-master.en.md)).
+  watches: check that the output has the **Function** in Devices, in **Configure outputs** ([13 · The master's web app, first steps](../aprender/13-web-del-master.en.md)).
 - **The relay clicks and the heater does not turn on.** Check the wiring on the 220 V side with the electrician
-  ([What to ask the electrician](que-pedirle-al-electricista.en.md)).
+  ([What to ask the electrician for](que-pedirle-al-electricista.en.md)).
 
 ## Keep reading
 

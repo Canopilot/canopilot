@@ -54,7 +54,7 @@ A good joint is smooth, covers the pad and climbs up the leg. If it looks like a
 **You should see:**
 
 - **Step 2:** it beeps.
-- **Step 3:** it does **not** beep. If it beeps, there is extra solder joining the two pads: remove it with desoldering braid ([Tools](../guias/herramientas.en.md)) and measure again.
+- **Step 3:** it does **not** beep. If it beeps, there is extra solder joining the two pads: remove it with desoldering braid ([Minimal tools](../guias/herramientas.en.md)) and measure again.
 - **Step 4:** the wire does not move and the solder does not crack.
 
 ## Common mistakes
@@ -71,7 +71,7 @@ A good joint is smooth, covers the pad and climbs up the leg. If it looks like a
 ## Keep reading
 
 - [Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md), [Power node PINOUT](../Nodos/Potencia/PINOUT.en.md) and [Irrigation PINOUT](../Nodos/Riego/PINOUT.en.md): what gets soldered in each node.
-- [Tools](../guias/herramientas.en.md): the soldering iron, the solder and everything else.
+- [Minimal tools](../guias/herramientas.en.md): the soldering iron, the solder and everything else.
 - [06 · GPIO, pull-up and pull-down](06-gpio-pull-ups.en.md).
 - [Mounting in a humid room](../guias/montaje-sala-humeda.en.md): varnish and boxes.
 - [All lessons](README.en.md).

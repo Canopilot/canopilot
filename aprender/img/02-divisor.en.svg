@@ -9,7 +9,7 @@
 .ley{font-size:12.5px;fill:#5B646D}
 .car{font-size:13px;fill:#5B646D}
 .nota{font-size:12.5px;fill:#5B646D}
-.fte{font-size:12px;fill:#83898F}
+.fte{font-size:12px;fill:#5B646D}
 .k{font-weight:600;fill:#1C2126}
 </style>
 <defs>
@@ -19,13 +19,13 @@
 <linearGradient id="chapa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ECEFF2"/><stop offset="1" stop-color="#DDE2E6"/></linearGradient>
 </defs>
 <!-- fondo propio: se lee igual en el modo oscuro de GitHub -->
-<rect x=".5" y=".5" width="759" height="502" rx="14" fill="#fff" stroke="#DDE2E6"/>
+<rect x=".5" y=".5" width="759" height="502" rx="14" fill="#FFFFFF" stroke="#DDE2E6"/>
 <text class="tit" x="24" y="40">Voltage divider: the Climate sensor's 5 V rail</text>
 <clipPath id="blq1"><rect x="500" y="96" width="210" height="272" rx="14"/></clipPath>
 <g clip-path="url(#blq1)"><rect x="500" y="96" width="210" height="272" fill="#dbe8f8" fill-opacity=".5"/><rect x="500" y="96" width="210" height="54" fill="#dbe8f8"/></g>
 <path d="M500 150h210" stroke="#1f5fbf" stroke-opacity=".25"/>
 <rect x="500" y="96" width="210" height="272" rx="14" fill="none" stroke="#1f5fbf" stroke-opacity=".45" stroke-width="1.5"/>
-<text class="blq" x="605" y="121">ESP32 WROOM-32</text>
+<text class="blq" x="605" y="121">ESP32-WROOM-32</text>
 <text class="sub" x="605" y="139">(devkit)</text>
 <path d="M512 170H210V189" fill="none" stroke="#c8322b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M210 189L217 193.33333333333334L203 202L217 210.66666666666666L203 219.33333333333334L217 228L203 236.66666666666666L210 241" fill="none" stroke="#5B646D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -39,11 +39,11 @@
 <circle cx="500" cy="170" r="3" fill="#c8322b"/>
 <circle cx="500" cy="260" r="3" fill="#1f5fbf"/>
 <circle cx="500" cy="350" r="3" fill="#2a3340"/>
-<rect x="512" y="158" width="52" height="24" rx="6" fill="#fff" stroke="#c8322b" stroke-width="1.5"/>
+<rect x="512" y="158" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#c8322b" stroke-width="1.5"/>
 <text class="pin" x="538" y="174.5">VIN</text>
-<rect x="512" y="248" width="64" height="24" rx="6" fill="#fff" stroke="#1f5fbf" stroke-width="1.5"/>
+<rect x="512" y="248" width="64" height="24" rx="6" fill="#FFFFFF" stroke="#1f5fbf" stroke-width="1.5"/>
 <text class="pin" x="544" y="264.5">GPIO35</text>
-<rect x="512" y="338" width="52" height="24" rx="6" fill="#fff" stroke="#2a3340" stroke-width="1.5"/>
+<rect x="512" y="338" width="52" height="24" rx="6" fill="#FFFFFF" stroke="#2a3340" stroke-width="1.5"/>
 <text class="pin" x="538" y="354.5">GND</text>
 <text x="228" y="220" font-size="14" font-weight="600" fill="#1C2126">10 kΩ · 1 %</text>
 <text x="228" y="310" font-size="14" font-weight="600" fill="#1C2126">10 kΩ · 1 %</text>
@@ -52,16 +52,17 @@
 <path d="M158 316L164 328L170 316Z" fill="#5B646D"/>
 <text x="152" y="256" text-anchor="end" font-size="14" font-weight="700" fill="#1C2126">0.25 mA</text>
 <text x="152" y="275" text-anchor="end" font-size="13" fill="#5B646D">5 V ÷ 20 kΩ</text>
-<rect x="492" y="18" width="244" height="35" rx="9" fill="#F3F5F7"/>
+<g class="leyenda"><rect x="492" y="18" width="244" height="35" rx="9" fill="#F3F5F7"/>
 <path d="M508 36h22" fill="none" stroke="#c8322b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <text class="ley" x="538" y="40.5">+5 V</text>
 <path d="M592 36h22" fill="none" stroke="#1f5fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <text class="ley" x="622" y="40.5">Signal</text>
 <path d="M676 36h22" fill="none" stroke="#2a3340" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <text class="ley" x="706" y="40.5">GND</text>
+</g>
 <path d="M24 410H736" stroke="#DDE2E6"/>
 <text class="nota" x="24" y="436">Two equal resistors in series: the same current flows through both, and you get half in the middle.</text>
-<text class="nota" x="24" y="455">The node measures that point and publishes “Riel 5V”.</text>
-<text class="fte" x="24" y="481"><tspan font-weight="600">Sources:</tspan> Climate sensor PINOUT, “Measuring the 5 V rail”.</text>
+<text class="nota" x="24" y="455">The node measures that point and publishes "Riel 5V".</text>
+<text class="fte" x="24" y="481"><tspan font-weight="600">Sources:</tspan> Climate sensor PINOUT › Measuring the 5 V rail.</text>
 
 </svg>

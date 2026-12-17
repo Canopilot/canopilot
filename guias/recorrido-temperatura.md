@@ -27,7 +27,7 @@ Que el calefactor y el extractor mantengan la temperatura de la sala en el núme
 |---|---|---|
 | 1 | Fuente central de 5 V y 5 A, ajustable a 5,1-5,2 V | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Fuente de 12 o 24 V y 1 A o más para la Potencia (acepta de 7 a 36 V): va aparte, por bornera | [Fuentes](que-comprar.md#fuentes) |
-| 1 | Cable de red de la Potencia al router: la Waveshare va por cable, no por WiFi | [Placas](que-comprar.md#placas) |
+| 1 | Opcional, con la 8DI-8RO: cable de red de la Potencia al router; sin él, va por WiFi, con su antena | [Placas](que-comprar.md#placas) |
 | 1 por nodo | Capacitor de 1000 µF y cable de cobre de dos polos, 0,5 mm² por polo, hasta 10 m | [Fuentes](que-comprar.md#fuentes) |
 | — | Conectores de palanca tipo Wago 221 para unir los cables de la fuente | [Fuentes](que-comprar.md#fuentes) |
 | 1 | Caja IP65 con prensacables para la Potencia, con su diferencial, térmica y fusibles | [Cajas](que-comprar.md#cajas), [Qué pedirle al electricista](que-pedirle-al-electricista.md) |
@@ -50,16 +50,18 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de temperatura si
 
 ## 4. Armarlo
 
+- El master: [Armar el master](armar-el-master.md).
+- El Clima: [Armar el Clima](armar-el-clima.md) y [Dónde va cada sensor](donde-va-cada-sensor.md).
 - La Potencia: [Armar el tablero](armar-el-tablero.md). Como criterio, el calefactor va en NA (normal abierto; en la placa dice NO) para que sin 5 V se apague, y la corriente tiene que entrar en el
   relé ([Potencia › Qué hace cada salida](../Nodos/Potencia/README.md#salidas-configurables)).
 - Lo de 220 V: [Qué pedirle al electricista](que-pedirle-al-electricista.md).
-- Grabá la Potencia desde su tarjeta en el sitio.
+- Grabá el Clima ([Instalar Canopilot §3](instalar.md#3-grabá-el-primer-clima-desde-el-navegador)) y la Potencia desde su tarjeta en el sitio.
 
 ## 5. Configurarlo en el master
 
-1. En Más → Equipos, la Potencia aparece como **Nuevo**: en su tarjeta, tocá **Configurar
-   salidas** (**Guardar salidas** la da de alta): en una salida libre elegí en **Función**
-   «Calefactor» y en otra, «Extractor». Tocá **Revisar y guardar**; abajo aparece «Confirmo que en … está conectado el calefactor»: tildala, porque sin esa tilde **Guardar salidas** queda deshabilitado. Después tocá **Guardar salidas**.
+1. En Más → Equipos, los nodos aparecen como **Nuevo**:
+   - En el Clima, con sus señales ya nombradas (por ejemplo `clima1/sht3x_44/temp`), tocá **Registrar las 2 marcadas** (con más sensores, el número es otro).
+   - En la tarjeta de la Potencia, dala de alta con [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#alta-potencia-riego): en una salida libre elegí en **Función** «Calefactor» y en otra, «Extractor». En **Revisar y guardar** aparece «Confirmo que en … está conectado el calefactor»: tildala, porque sin esa tilde **Guardar salidas** queda deshabilitado.
 2. En Más → Cultivo → Fases, la temperatura de día y de noche de cada fase: es el objetivo del termostato si el
    ambiente no pone uno propio.
 3. En Control → Ambiente, **Agregar ambiente**: **Mira** Temperatura, la **Banda total**, la **Fuente de medición** (el
@@ -77,7 +79,7 @@ objetivo vacío para que rija el de la fase.
 ## 7. Si no anda
 
 - **El calefactor no aparece entre las funciones del ambiente.** El ambiente ofrece sólo las funciones que mueven lo
-  que mira: revisá que la salida tenga la **Función** en Equipos, en **Configurar salidas** ([13 · La web del master](../aprender/13-web-del-master.md)).
+  que mira: revisá que la salida tenga la **Función** en Equipos, en **Configurar salidas** ([13 · La web del master, primeros pasos](../aprender/13-web-del-master.md)).
 - **El relé hace clic y el calefactor no prende.** Revisá el cableado del lado de 220 V con el electricista
   ([Qué pedirle al electricista](que-pedirle-al-electricista.md)).
 

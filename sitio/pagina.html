@@ -60,6 +60,39 @@ main.doc{max-width:820px;margin:0 auto;padding:22px 24px 56px}
 /* Los dibujos tienen el fondo blanco: en el tema oscuro van en su recuadro. */
 .doc img{display:block;max-width:100%;height:auto;margin:1.1em auto}
 .doc hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+/* Dónde estás (arriba, con el idioma), la anterior y la siguiente, y las relacionadas (abajo). */
+.ubicacion{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 18px;margin:0 0 10px;font-size:13.5px;color:var(--muted)}
+.ubicacion .idiomas{margin:0}
+.migas{display:flex;flex-wrap:wrap;gap:0 .45em;min-width:0}
+.migas a{color:var(--muted);text-decoration:none}
+.migas a:hover{color:var(--accent);text-decoration:underline}
+.migas>span{color:var(--line-strong)}
+.migas [aria-current]{color:var(--ink);font-weight:550}
+.doc .etapas{display:flex;justify-content:flex-end;gap:.6em;margin:.8em 0 0;font-size:13px}
+.doc .etapas a{color:var(--muted);text-decoration:none}
+.doc .etapas a:hover{color:var(--accent);text-decoration:underline}
+.doc .etapas span{color:var(--line-strong)}
+.seguir{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:2.6em 0 0;padding-top:1.4em;border-top:1px solid var(--line)}
+.seguir a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-s);text-decoration:none;color:var(--ink);font-weight:550;line-height:1.35}
+.seguir a:hover{border-color:var(--accent)}
+.seguir small{display:block;color:var(--muted);font-size:12.5px;font-weight:400;margin-bottom:2px}
+.seguir .sig{grid-column:2;text-align:right}
+.relacionadas{margin-top:1.8em}
+.doc .relacionadas h2{font-size:14px;margin:0 0 .4em;color:var(--muted);font-weight:550}
+.relacionadas ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:4px 20px}
+.relacionadas li{margin:0}
+/* Lo que sale del sitio: a GitHub o a otra página de internet. */
+.doc a.sale::after{content:"\2197";display:inline-block;margin-left:.15em;font-size:.8em;text-decoration:none}
+/* El índice general: más ancho, en columnas. */
+main.doc.ancho{max-width:1120px}
+.mapa{columns:2 380px;column-gap:48px}
+.mapa section{margin-bottom:1.6em}
+.mapa h2{margin-top:0;break-after:avoid}
+.mapa h3{break-after:avoid}
+.mapa ul,.mapa ol{list-style:none;padding:0}
+.mapa li{break-inside:avoid;margin:0 0 .45em}
+.mapa li a{font-weight:550}
+.mapa li small{display:block;color:var(--muted);font-size:13.5px;line-height:1.4}
 footer.pie{border-top:1px solid var(--line)}
 footer.pie .dentro{max-width:820px;margin:0 auto;padding:20px 24px 36px;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--muted)}
 footer.pie a{margin-left:auto}
@@ -71,8 +104,10 @@ footer.pie a{margin-left:auto}
 @media (max-width:560px){
   .barra{padding:0 12px;gap:8px}
   .barra .marca .cp{display:none}
-  .barra .secciones{margin-left:0}
-  .barra .secciones a{padding:6px 7px}
+  /* con una fuente más ancha (Linux) los cuatro enlaces no entran: la barra se achica y desliza adentro, nunca la página */
+  .barra .secciones{margin-left:0;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+  .barra .secciones::-webkit-scrollbar{display:none}
+  .barra .secciones a{padding:6px 5px;font-size:13.5px}
   main.doc{padding:16px 16px 40px}
   footer.pie .dentro{padding:18px 16px 30px}
 }
@@ -85,6 +120,7 @@ footer.pie a{margin-left:auto}
     <span class="cp">Canopilot</span>
   </a>
   <nav class="secciones" aria-label="{{secciones}}">
+    <a href="{{raiz}}indice{{en}}.html">{{indice}}</a>
     <a href="{{raiz}}aprender/README{{en}}.html"><span lang="es">Lecciones</span><span lang="en">Lessons</span></a>
     <a href="{{raiz}}guias/README{{en}}.html"><span lang="es">Guías</span><span lang="en">Guides</span></a>
     <a href="{{raiz}}FAQ{{en}}.html"><span lang="es">Preguntas</span><span lang="en">FAQ</span></a>
@@ -94,8 +130,10 @@ footer.pie a{margin-left:auto}
   </div>
 </header>
 
-<main class="doc">
+<main class="doc{{ancho}}">
+<div class="ubicacion">{{migas}}{{idiomas}}</div>
 {{contenido}}
+{{seguir}}
 </main>
 
 <footer class="pie">

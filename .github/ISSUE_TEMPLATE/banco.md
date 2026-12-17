@@ -11,7 +11,7 @@ labels: banco
 
 <!-- lo que copió «Copiar resultados» · what «Copy results» copied -->
 
-**Placa · Board:** <!-- modelo y dónde la compraste, p. ej. ESP32 WROOM-32 de 30 pines · model and where you bought it, e.g. 30-pin ESP32 WROOM-32 -->
+**Placa · Board:** <!-- modelo y dónde la compraste, p. ej. ESP32-WROOM-32 de 30 pines · model and where you bought it, e.g. 30-pin ESP32-WROOM-32 -->
 
 **Sensores y módulos · Sensors and modules:** <!-- cada uno con su marca o vendedor, y la dirección I²C si el log la muestra · each with its brand or seller, and the I²C address if the log shows it -->
 

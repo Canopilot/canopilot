@@ -35,7 +35,7 @@ The smallest test is to check whether the cooler turns. Then, compare it with th
 
 ## Practice: one deliberate fault, with a clock
 
-**You need:** a Climate sensor running and added on the master (Devices → Add device, [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices)), the master's web page open, and a clock.
+**You need:** a Climate sensor running and added on the master (Devices → **Register the N ticked ones**, [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices)), the master's web page open, and a clock.
 
 **Do this:**
 
@@ -48,7 +48,7 @@ The smallest test is to check whether the cooler turns. Then, compare it with th
 
 - **At ~15 s:** the node publishes `NA` for that sensor; the rest keeps running ([Climate sensor](../Nodos/Clima/README.en.md#what-happens-on-failures)).
 - **At 180 s:** in the master, the reading goes stale: «—» and «Sin lectura» (No reading) ([PUESTA-EN-MARCHA §4](../docs/PUESTA-EN-MARCHA.en.md#4-first-checks)).
-- **At 10 min:** the warning «Sin lectura de … hace 10 min» (No reading from … 10 min ago) arrives ([SISTEMA §5.10](../docs/SISTEMA.en.md)).
+- **At 10 min:** the warning «Clima 1 · Temperatura sin lectura hace 10 min» (that sensor has had no reading for 10 min) arrives ([SISTEMA §5.10](../docs/SISTEMA.en.md)).
 - **On reconnecting,** the reading comes back on the same place in the web page and the warning closes by itself ([Climate sensor](../Nodos/Clima/README.en.md#what-happens-on-failures), [SISTEMA §5.10](../docs/SISTEMA.en.md)).
 
 ![At 15 s the node publishes NA, at 180 s the master shows «—», at 10 min the warning arrives, and on plugging back everything returns and the warning closes](img/12-falla-sensor.en.svg)
@@ -68,5 +68,5 @@ If something did not match what you wrote, there is something to learn there: ei
 ## Where to go next
 
 - [Alerts: what each one means and what to do](../guias/avisos.en.md).
-- [Commissioning checklist](../guias/checklist-puesta-en-marcha.en.md).
+- [Commissioning checklist (to print)](../guias/checklist-puesta-en-marcha.en.md).
 - [All lessons](README.en.md).

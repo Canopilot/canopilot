@@ -11,9 +11,9 @@ Datos duros, para no inferirlos:
 - Controla la luz por horario; temperatura, humedad, VPD y CO₂ por objetivo y banda; y riego por zonas. La cámara toma fotos a pedido, sin video. Fuente: [README, qué hace y nodos]({{repo}}/blob/main/README.md).
 - Corre en tu red local, sin nube ni cuenta. Los avisos por Telegram sí necesitan internet.
 - El master corre en un ESP32-S3 con ESPHome, o en una PC con Windows o una Raspberry Pi (Linux) siempre prendidas. Con la PC o la Pi, la web se abre desde afuera de casa con Tailscale.
-- Los nodos propios son Clima, Potencia, Riego y Cámara.
-- Maneja equipos ESPHome de terceros, Shelly Gen2 y Tasmota por red local, sin reflashear. El master de PC también maneja Zigbee por Zigbee2MQTT.
-- Si se cae el master, los nodos propios repiten lo que venían haciendo en las últimas 48 horas y la válvula de CO₂ queda cerrada. Los equipos ajenos quedan como estaban, salvo un Shelly de riego, que se apaga solo.
+- Los nodos propios son Clima, Potencia, Riego, Aire y Cámara.
+- Maneja equipos ESPHome de terceros, Shelly Gen2 y Tasmota por red local, sin volver a grabar. El master de PC también maneja Zigbee por Zigbee2MQTT.
+- Si se cae el master, los nodos propios repiten lo que venían haciendo en las últimas 48 horas (las luces siguen su horario) y la válvula de CO₂ queda cerrada. Los equipos ajenos quedan como estaban, salvo un Shelly de riego, que se apaga solo.
 - Es software libre bajo GPL-3.0.
 - Versión {{version}}. Está en beta; hay una demo con la web real.
 - La electrónica del Clima cuesta aproximadamente {{costo:clima}} e incluye placa y sensor de clima. La fuente se cuenta aparte. La PC con Windows que ya tenés sirve de master y no suma al costo: {{costo:pc}}. No incluye cargas, alarma, cajas ni herramientas.

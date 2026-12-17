@@ -1,0 +1,205 @@
+<title>Nodo Aire · Canopilot</title>
+<style>
+/*BASE_CSS*/
+</style>
+
+<main id="guia">
+<header class="heroe">
+  <span class="ceja"><span lang="es">Canopilot · nodo de aire acondicionado</span><span lang="en">Canopilot · air conditioner node</span></span>
+  <h1><span lang="es">Aire<small>El control remoto del split, por infrarrojo</small></span><span lang="en">Air<small>The split's remote control, over infrared</small></span></h1>
+  <p class="bajada"><span lang="es">Una placa ESP32 con un <b>LED infrarrojo y un transistor</b>, apuntada al receptor del split. Le manda la consigna como el control remoto: no hace falta abrir el equipo y el control original sigue funcionando. El nodo manda las órdenes <b>sin confirmar que lleguen</b>. Un DS18B20 opcional mide la salida del aire.</span><span lang="en">An ESP32 board with an <b>infrared LED and a transistor</b>, aimed at the split's receiver. It sends the setpoint like the remote does: there is no need to open the unit and the original remote keeps working. The node sends commands <b>without confirming they arrive</b>. An optional DS18B20 measures the air outlet.</span></p>
+  <div class="chips">
+    <span class="chip warn"><span lang="es">Probado en un split real · la C3, sin probar en placa</span><span lang="en">Tested on one real split · the C3, not tested on a board</span></span>
+    <span class="chip"><span lang="es">82 protocolos candidatos</span><span lang="en">82 candidate protocols</span></span>
+  </div>
+  <dl class="hechos">
+    <div><dt><span lang="es">Placa</span><span lang="en">Board</span></dt><dd>{{@placa}}</dd></div>
+    <div><dt><span lang="es">Alimentación</span><span lang="en">Power</span></dt><dd><span lang="es">por USB, 5 V</span><span lang="en">over USB, 5 V</span></dd></div>
+    <div><dt><span lang="es">Receta</span><span lang="en">Recipe</span></dt><dd><code>{{@receta}}</code></dd></div>
+    <div><dt><span lang="es">Nombre en la red</span><span lang="en">Network name</span></dt><dd><code>cp-aire</code></dd></div>
+  </dl>
+</header>
+
+<section id="materiales" data-progreso="mat">
+  <h2><span lang="es">Materiales</span><span lang="en">Materials</span></h2>
+  <p class="lead"><span lang="es">Lo que lleva un Aire. Tildá lo que ya tenés: queda guardado en este navegador.</span><span lang="en">What an Air node needs. Tick what you already have: it stays saved in this browser.</span></p>
+  <div data-render="materiales"></div>
+</section>
+
+<section id="placa">
+  <h2><span lang="es">Placa y pines</span><span lang="en">Board and pins</span></h2>
+  <p class="lead"><span lang="es">El dibujo de la derecha es la placa: pasá el mouse por un pin y se ilumina todo lo que va ahí. Con <b>Invertir placa</b> la ves del lado de las soldaduras.</span><span lang="en">The drawing on the right is the board: hover over a pin and everything that goes there lights up. With <b>Flip board</b> you see the solder side.</span></p>
+  <div class="aviso ojo" data-placa="d"><span class="ico">!</span><div><p><span lang="es"><b>El orden de los pines cambia entre clones y entre placas de 38 y 30 pines:</b> guiate por la serigrafía de tu placa, no por el dibujo. GPIO25 es la señal, no la pata física número 25.</span><span lang="en"><b>The pin order changes between clones and between 38- and 30-pin boards:</b> go by your board's silkscreen, not by the drawing. GPIO25 is the signal, not physical leg number 25.</span></p></div></div>
+  <div class="aviso ojo" data-placa="c3"><span class="ico">!</span><div><p><span lang="es"><b>El orden de los pines cambia entre fabricantes de SuperMini:</b> guiate por la serigrafía. Ningún pin usado es de arranque (2, 8, 9) ni del USB (18, 19). La receta es <code>aire-c3.yaml</code>: el mismo firmware, sin probar todavía en una placa.</span><span lang="en"><b>The pin order changes between SuperMini makers:</b> go by the silkscreen. No pin in use is a boot pin (2, 8, 9) or a USB pin (18, 19). The recipe is <code>aire-c3.yaml</code>: the same firmware, not tested on a board yet.</span></p></div></div>
+  <div data-render="pines"></div>
+  <details class="mas suelto" id="otras-placas"><summary><span lang="es">Otras placas: C3 SuperMini y devkit de 30 pines</span><span lang="en">Other boards: C3 SuperMini and 30-pin devkit</span></summary><div class="dentro">
+    <p><span lang="es">El <b>ESP32-C3 SuperMini</b> tiene su receta, <code>aire-c3.yaml</code>, con el mismo firmware y otros pines. El <b>devkit de 30 pines</b> usa la misma receta que el de 38: sólo cambia dónde está cada pin. Elegí la placa arriba, en la barra: todo el texto pasa a sus pines.</span><span lang="en">The <b>ESP32-C3 SuperMini</b> has its own recipe, <code>aire-c3.yaml</code>, with the same firmware and other pins. The <b>30-pin devkit</b> uses the same recipe as the 38-pin one: only where each pin sits changes. Pick the board up top, in the bar: all the text switches to its pins.</span></p>
+    <div data-render="otras"></div>
+  </div></details>
+</section>
+
+<section id="cableado" data-progreso="hecho">
+  <h2><span lang="es">Cableado</span><span lang="en">Wiring</span></h2>
+  <p class="lead"><span lang="es">Con el nodo apagado. Primero con Dupont sobre la protoboard; para dejarlo fijo, en placa perforada o en un shield de borneras. Ningún cable entra al split.</span><span lang="en">With the node off. First with Dupont wires on the breadboard; to make it permanent, on perfboard or a terminal shield. No wire goes into the split.</span></p>
+  <div data-render="conex"></div>
+  <p><span lang="es">Con caídas aproximadas de 1,2 V en el LED y 0,2 V en el transistor: <code>(5 − 1,2 − 0,2) / 100 ≈ 36 mA</code> durante una marca. Usá un LED que admita esa corriente y una resistencia de 100 Ω de ¼ W.</span><span lang="en">With approximate drops of 1.2 V on the LED and 0.2 V on the transistor: <code>(5 − 1.2 − 0.2) / 100 ≈ 36 mA</code> during a mark. Use an LED rated for that current and a ¼ W 100 Ω resistor.</span></p>
+</section>
+
+<section id="esquema">
+  <h2><span lang="es">Esquema eléctrico</span><span lang="en">Wiring diagram</span></h2>
+  <p class="lead"><span lang="es">Las conexiones por nombre de pin. Tocá el esquema para ampliarlo.<span data-placa="c3"> El esquema dibuja el devkit; los pines del texto ya son los del C3.</span></span><span lang="en">The connections by pin name. Tap the diagram to enlarge it.<span data-placa="c3"> The diagram draws the devkit; the pins in the text are already the C3 ones.</span></span></p>
+  <figure class="esquema"><img src="esquema.svg" alt="Esquema del Aire: VIN con 100 Ω al LED IR y el LED al colector de un NPN; GPIO25 con 1 kΩ a la base y 10 kΩ a masa; el DS18B20 opcional en GPIO26 con 4,7 kΩ a 3V3" data-alt-en="Air node diagram: VIN through 100 Ω to the IR LED and the LED to the collector of an NPN; GPIO25 through 1 kΩ to the base and 10 kΩ to ground; the optional DS18B20 on GPIO26 with 4.7 kΩ to 3V3"><figcaption><span lang="es"><span>LED IR con transistor y DS18B20 opcional.</span></span><span lang="en"><span>IR LED with transistor and optional DS18B20.</span></span></figcaption></figure>
+</section>
+
+<section id="montaje">
+  <h2><span lang="es">Dónde apuntar el LED</span><span lang="en">Where to aim the LED</span></h2>
+  <p><span lang="es">Empezá a <b>1-3 cm</b> de la ventana del receptor del split, apuntá el LED hacia ella y fijalo sin tapar ventilaciones. Aislá las conexiones. Dejá <code>ir_portadora: "50%"</code>: la portadora suele ser de 38 kHz y la fija cada protocolo.</span><span lang="en">Start <b>1-3 cm</b> from the split's receiver window, aim the LED at it and fix it without covering any vents. Insulate the connections. Leave <code>ir_portadora: "50%"</code>: the carrier is usually 38 kHz and each protocol sets it.</span></p>
+</section>
+
+<section id="protocolo">
+  <h2><span lang="es">Protocolo</span><span lang="en">Protocol</span></h2>
+  <p class="lead"><span lang="es">De fábrica queda <b>Sin elegir</b>: un nombre de marca no asegura compatibilidad. Si conocés el protocolo, elegilo en <b>Protocolo</b>.</span><span lang="en">From the factory it is <b>Sin elegir</b> (not selected): a brand name does not guarantee compatibility. If you know the protocol, pick it in <b>Protocolo</b>.</span></p>
+  <p><span lang="es">Si no, apuntá el LED y tocá <b>Buscar</b>: manda frío con el ventilador en Auto, un candidato cada 8 s. Seguí el <b>Asistente</b> y tocá <b>¡Ese!</b> cuando responda el equipo; se conservan el último protocolo enviado y el anterior, por si tardaste. <b>Cancelar</b> frena la búsqueda; mientras corre, Prender, Apagar y las pruebas no mandan nada.</span><span lang="en">Otherwise, aim the LED and tap <b>Buscar</b> (search): it sends cooling with the fan on Auto, one candidate every 8 s. Follow the <b>Asistente</b> (assistant) and tap <b>¡Ese!</b> (that one) when the unit responds; the last protocol sent and the one before it are kept, in case you were slow. <b>Cancelar</b> stops the search; while it runs, Prender, Apagar and the tests send nothing.</span></p>
+  <p><span lang="es">Probá el candidato con <b>Prender</b>, <b>Apagar</b>, <b>Mínima</b> y <b>Máxima</b> (la consigna mínima y la máxima), y <b>Calor</b> si corresponde. Un pitido no alcanza: mirá el display, la temperatura y que el equipo apague. Respetá las pausas del compresor que indique el fabricante. Después, guardá el equipo en el master.</span><span lang="en">Test the candidate with <b>Prender</b> (on), <b>Apagar</b> (off), <b>Mínima</b> and <b>Máxima</b> (the minimum and the maximum setpoint), and <b>Calor</b> (heat) if it applies. A beep is not enough: check the display, the temperature and that the unit turns off. Respect the compressor pauses the manufacturer specifies. Then save the unit on the master.</span></p>
+  <p><span lang="es">El catálogo trae <b>82 candidatos</b> de ESPHome 2026.8.2: 27 nativos y 55 de HeatpumpIR. Se prueban primero BGH AUD, Philco PHS32, Carrier, Midea IR, Coolix, Noblex, Hisense AUD, Samsung y LG IR. Sólo se probó el del split propio.</span><span lang="en">The catalog carries <b>82 candidates</b> from ESPHome 2026.8.2: 27 native and 55 from HeatpumpIR. BGH AUD, Philco PHS32, Carrier, Midea IR, Coolix, Noblex, Hisense AUD, Samsung and LG IR are tried first. Only the one for the author's split was tested.</span></p>
+</section>
+
+<section id="grabar">
+  <h2><span lang="es">Grabar</span><span lang="en">Flash</span></h2>
+  <p class="lead"><span lang="es">Desde el navegador no hace falta nada más que la placa por USB. Para cambiar la receta o grabar sin navegador: el <code>.venv</code> del repo con ESPHome 2026.8.2 y los comandos en PowerShell, desde la carpeta del repo.</span><span lang="en">From the browser you only need the board over USB. To change the recipe or flash without a browser: the repo <code>.venv</code> with ESPHome 2026.8.2 and the commands in PowerShell, from the repo folder.</span></p>
+  <div data-render="grabar"></div>
+  <div class="aviso peligro"><span class="ico">!</span><div><p><span lang="es"><b>Los binarios que compilás llevan las credenciales de tu WiFi:</b> no los publiques ni los subas a Git. WiFi, OTA y la IP del master salen de <code>recipes/secrets.yaml</code>; el <code>secrets.yaml</code> de la carpeta del nodo es un enlace generado.</span><span lang="en"><b>The binaries you compile carry your WiFi credentials:</b> do not publish them or push them to Git. WiFi, OTA and the master IP come from <code>recipes/secrets.yaml</code>; the <code>secrets.yaml</code> in the node folder is a generated link.</span></p></div></div>
+</section>
+
+<section id="banco" data-progreso="banco">
+  <h2><span lang="es">Banco y puesta en marcha</span><span lang="en">Bench and commissioning</span></h2>
+  <p class="lead"><span lang="es">Cada prueba se mide. Si no da, no pasás a la siguiente.</span><span lang="en">Each test is measured. If it does not pass, do not move on to the next one.</span></p>
+  <div data-render="banco"></div>
+</section>
+
+<section id="fallas">
+  <h2><span lang="es">Ante fallas</span><span lang="en">When things fail</span></h2>
+  <div data-render="fallas"></div>
+</section>
+
+<section id="pendiente">
+  <h2><span lang="es">Pendiente</span><span lang="en">Pending</span></h2>
+  <div data-render="pendiente"></div>
+  <p class="pie-pag"><span lang="es">Sale de <code>Nodos/Aire/README.md</code>, <code>PINOUT.md</code> y <code>aire.yaml</code> del repo de Canopilot.</span><span lang="en">It comes from <code>Nodos/Aire/README.md</code>, <code>PINOUT.md</code> and <code>aire.yaml</code> in the Canopilot repo.</span></p>
+</section>
+</main>
+
+<script>
+const NODO = {
+  id: 'aire', nombre: {es: 'Aire', en: 'Air'}, placas: ['d38', 'c3', 'd30'],
+  rasgos: ['usb', 'wifi', 'master', 'devkit'],
+  tokens: {
+    placa: {d: {es: 'ESP32-WROOM-32 (devkit)', en: 'ESP32-WROOM-32 (devkit)'}, c3: {es: 'ESP32-C3 SuperMini', en: 'ESP32-C3 SuperMini'}},
+    receta: {d: {es: 'Nodos/Aire/aire.yaml', en: 'Nodos/Aire/aire.yaml'}, c3: {es: 'Nodos/Aire/aire-c3.yaml', en: 'Nodos/Aire/aire-c3.yaml'}},
+  },
+  redes: {
+    p5: {n: '+5 V', c: 'rojo'}, p33: {n: '3V3', c: 'naranja'}, gnd: {n: 'GND', c: 'gris'},
+    ir: {n: 'IR', c: 'violeta'}, ds: {n: {es: '1-Wire', en: '1-Wire'}, c: 'azul'},
+  },
+  pines: {
+    v5: {p: '5v', r: 'p5', corto: {es: '5 V del LED', en: 'LED 5 V'}, t: {es: '5 V del USB', en: '5 V from USB'}, va: {es: '100 Ω al ánodo del LED IR', en: '100 Ω to the IR LED anode'},
+      nota: {d: {es: 'el pin VIN (en algunas placas dice 5V): los 5 V del USB', en: 'the VIN pin (5V on some boards): the USB 5 V'}, c3: {es: 'el pin 5V: los 5 V del USB', en: 'the 5V pin: the USB 5 V'}}, falla: {es: 'nunca el LED desde 3V3 ni desde un GPIO', en: 'never the LED from 3V3 or from a GPIO'}},
+    gnd: {p: 'gnd', r: 'gnd', corto: {es: 'Masa', en: 'Ground'}, t: {es: 'Masa', en: 'Ground'}, va: {es: 'emisor del NPN y GND del DS18B20', en: 'NPN emitter and DS18B20 GND'}, nota: {es: 'masa común del nodo; ningún cable a la masa del split', en: 'common node ground; no wire to the split ground'}},
+    v33: {p: '3v3', r: 'p33', corto: {es: 'VDD del DS18B20', en: 'DS18B20 VDD'}, t: {es: '3,3 V (salida)', en: '3.3 V (output)'}, va: {es: 'VDD del DS18B20 y su resistencia de 4,7 kΩ', en: 'DS18B20 VDD and its 4.7 kΩ resistor'}, nota: {es: 'sólo con el DS18B20', en: 'only with the DS18B20'}},
+    ir: {g: {d: 25, c3: 4}, r: 'ir', corto: {es: 'Señal IR', en: 'IR signal'}, t: {es: 'Señal del IR', en: 'IR signal'}, va: {es: '1 kΩ a la base del NPN', en: '1 kΩ to the NPN base'},
+      nota: {es: 'en alto prende el transistor y el LED emite', en: 'high turns the transistor on and the LED emits'}, falla: {es: 'los 10 kΩ entre base y emisor lo mantienen apagado al arrancar', en: 'the 10 kΩ between base and emitter keep it off at boot'}},
+    ds: {g: {d: 26, c3: 5}, r: 'ds', corto: 'DS18B20', t: {es: 'DATA del DS18B20 (opcional)', en: 'DS18B20 DATA (optional)'}, va: {es: 'DATA de la sonda, con 4,7 kΩ a 3,3 V', en: 'probe DATA, with 4.7 kΩ to 3.3 V'},
+      nota: {es: 'se detecta al arrancar', en: 'detected at boot'}, falla: {es: 'sin sonda, «Salida del aire» queda sin dato y el nodo sigue', en: 'with no probe, «Salida del aire» has no data and the node carries on'}},
+  },
+  conex: [
+    {id: 'ir', t: {es: 'LED IR con transistor', en: 'IR LED with transistor'}, r: 'ir',
+      intro: {es: 'NPN, por ejemplo 2N2222: confirmá base, colector y emisor en la hoja de datos del componente exacto, que cambian según fabricante y encapsulado. Ánodo del LED: suele ser la pata larga; cátodo: el lado plano.', en: 'NPN, for example a 2N2222: check base, collector and emitter in the datasheet of the exact part, since they change with maker and package. LED anode: usually the long leg; cathode: the flat side.'},
+      filas: [
+        ['ir-led', {es: '100 Ω, ¼ W, al ánodo del LED IR de 940 nm', en: '100 Ω, ¼ W, to the anode of the 940 nm IR LED'}, '{{v5}}', {es: 'unos 36 mA por marca', en: 'about 36 mA per mark'}, 'v5'],
+        ['ir-cat', {es: 'Cátodo del LED', en: 'LED cathode'}, {es: 'colector del NPN', en: 'NPN collector'}, '', ''],
+        ['ir-base', {es: '1 kΩ a la base del NPN', en: '1 kΩ to the NPN base'}, '{{ir}}', '', 'ir'],
+        ['ir-emisor', {es: 'Emisor del NPN', en: 'NPN emitter'}, '{{gnd}}', '', 'gnd'],
+        ['ir-10k', {es: '10 kΩ', en: '10 kΩ'}, {es: 'entre base y emisor del NPN', en: 'between the NPN base and emitter'}, {es: 'mantiene apagado el LED durante el arranque', en: 'keeps the LED off during boot'}, ''],
+      ],
+      pie: {es: 'El transistor da el alcance: no conectes el LED directo al GPIO. Alimentá la placa por USB.', en: 'The transistor gives the range: do not wire the LED straight to the GPIO. Power the board over USB.'}},
+    {id: 'ds', t: {es: 'DS18B20 en la rejilla (opcional)', en: 'DS18B20 at the vent (optional)'}, r: 'ds',
+      intro: {es: 'Un solo DS18B20, de tres hilos, sin modo parásito. Confirmá qué pata es cada una en la hoja de tu sonda: el color de los cables no es una garantía.', en: 'A single three-wire DS18B20, no parasite mode. Check which leg is which on your probe sheet: the wire colors are no guarantee.'},
+      filas: [
+        ['ds-vdd', 'VDD', '{{v33}}', '', 'v33'],
+        ['ds-gnd', 'GND', '{{gnd}}', '', 'gnd'],
+        ['ds-data', 'DATA', '{{ds}}', {es: '4,7 kΩ entre DATA y 3,3 V, o un módulo que ya la traiga', en: '4.7 kΩ between DATA and 3.3 V, or a module that already has it'}, 'ds'],
+      ],
+      pie: {es: 'Publica «Salida del aire» cada 30 s. Se detecta al arrancar: si la conectás después, reiniciá el nodo.', en: 'It publishes «Salida del aire» every 30 s. It is detected at boot: if you plug it in later, restart the node.'}},
+  ],
+  materiales: [
+    {g: {es: 'Electrónica', en: 'Electronics'}, items: [
+      ['placa', '1', {d: {es: 'Devkit ESP32-WROOM-32 de 38 o 30 pines', en: 'ESP32-WROOM-32 devkit, 38 or 30 pins'}, c3: {es: 'ESP32-C3 SuperMini', en: 'ESP32-C3 SuperMini'}}, {d: {es: 'con USB y el pin VIN (o 5V) accesible', en: 'with USB and an accessible VIN (or 5V) pin'}, c3: {es: 'con el pin 5V accesible', en: 'with an accessible 5V pin'}}],
+      ['usb', '1', {es: 'Fuente USB de 5 V con su cable', en: '5 V USB supply with its cable'}, {es: 'alimenta la placa y el LED', en: 'it powers the board and the LED'}],
+      ['led', '1', {es: 'LED IR de 940 nm', en: '940 nm IR LED'}, {es: 'que admita unos 36 mA', en: 'rated for about 36 mA'}],
+      ['npn', '1', {es: 'Transistor NPN, por ejemplo 2N2222', en: 'NPN transistor, for example a 2N2222'}, ''],
+      ['res', '3', {es: 'Resistencias de 100 Ω (¼ W), 1 kΩ y 10 kΩ', en: '100 Ω (¼ W), 1 kΩ and 10 kΩ resistors'}, {es: 'una de cada una', en: 'one of each'}],
+      ['ds', '1', {es: 'DS18B20 de tres hilos y una resistencia de 4,7 kΩ', en: 'Three-wire DS18B20 and a 4.7 kΩ resistor'}, {es: 'sólo si querés medir la salida del aire; la resistencia no hace falta si el módulo la trae', en: 'only if you want to measure the air outlet; the resistor is not needed if the module has it'}, true],
+    ]},
+    {g: {es: 'Cables y aislación', en: 'Wires and insulation'}, items: [
+      ['cables', '—', {es: 'Cables Dupont y protoboard; después, placa perforada o shield de borneras', en: 'Dupont wires and a breadboard; later, perfboard or a terminal shield'}, ''],
+      ['aisla', '—', {es: 'Aislación para las conexiones', en: 'Insulation for the connections'}, ''],
+    ]},
+  ],
+  grabar: [
+    {t: {es: 'Desde el navegador, sin compilar', en: 'From the browser, without compiling'},
+      p: {es: 'En <a href="https://canopilot.com">canopilot.com</a>, tarjeta del Aire, <b>Grabar</b>, con Chrome o Edge en una compu y la placa sola por USB. Elegí la placa: el devkit o la ESP32-C3 SuperMini. Al final te pide la WiFi.', en: 'On <a href="https://canopilot.com">canopilot.com</a>, Air card, <b>Flash</b>, with Chrome or Edge on a computer and the board alone over USB. Pick the board: the devkit or the ESP32-C3 SuperMini. At the end it asks for the WiFi.'},
+      bien: {es: 'graba y el nodo se conecta a tu WiFi.', en: 'it flashes and the node joins your WiFi.'}},
+    {t: {d: {es: 'Sin navegador: primera carga por USB, con <span class="boot">BOOT</span> apretado', en: 'Without a browser: first upload over USB, with <span class="boot">BOOT</span> held'}, c3: {es: 'Sin navegador: primera carga por USB, en modo descarga', en: 'Without a browser: first upload over USB, in download mode'}},
+      p: {d: {es: 'Las claves van en <code>recipes/secrets.yaml</code>: copiá <code>recipes/secrets.example.yaml</code> y completá WiFi, clave OTA y la IP del master. Mantené BOOT apretado mientras dice <code>Connecting...</code>: muchas devkit no entran solas en modo descarga.', en: 'The passwords go in <code>recipes/secrets.yaml</code>: copy <code>recipes/secrets.example.yaml</code> and fill in WiFi, OTA password and the master IP. Hold BOOT while it says <code>Connecting...</code>: many devkits do not enter download mode by themselves.'},
+        c3: {es: 'Las claves van en <code>recipes/secrets.yaml</code>: copiá <code>recipes/secrets.example.yaml</code> y completá WiFi, clave OTA y la IP del master. Mantené <span class="boot">BOOT</span>, tocá <span class="boot">RST</span> y soltá BOOT.', en: 'The passwords go in <code>recipes/secrets.yaml</code>: copy <code>recipes/secrets.example.yaml</code> and fill in WiFi, OTA password and the master IP. Hold <span class="boot">BOOT</span>, tap <span class="boot">RST</span> and release BOOT.'}},
+      cmd: {d: 'powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Aire/aire.yaml {COM}', c3: 'powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Aire/aire-c3.yaml {COM}'},
+      bien: {es: 'compila, graba y el log muestra la IP. Anotala.', en: 'it compiles, flashes and the log shows the IP. Write it down.'},
+      masT: {es: '¿No conecta?', en: 'Does not connect?'}, mas: {es: 'Mirá <a href="#p-boot">esptool no conecta</a> y <a href="#p-puerto">no aparece el puerto</a> en Problemas.', en: 'See <a href="#p-boot">esptool does not connect</a> and <a href="#p-puerto">the port does not show up</a> in Problems.'}},
+    {t: {es: 'Las siguientes, por WiFi (OTA)', en: 'The next ones, over WiFi (OTA)'},
+      cmd: {d: 'powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Aire/aire.yaml {IP}', c3: 'powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Aire/aire-c3.yaml {IP}'},
+      p: {es: 'Con la IP del nodo.', en: 'With the node IP.'}},
+    {t: {es: 'Dar de alta en el master', en: 'Add it to the master'},
+      p: {es: 'En <b>Más → Equipos</b>, confirmá <code>cp-aire</code>. En <b>Configurar salidas</b>, elegí la <b>Función</b> «Aire» para el switch del nodo. En la página Aire del master, <b>Configurar equipo</b>: el protocolo y el <b>Tipo</b>, Frío o Frío y calor.', en: 'In <b>More → Devices</b>, confirm <code>cp-aire</code>. In <b>Configure outputs</b>, pick the <b>Function</b> «Air» for the node switch. On the master Air page, <b>Set up equipment</b>: the protocol and the <b>Type</b>, Cool or Cool and heat.'},
+      bien: {es: 'el nodo deja de estar en Nuevo y el master maneja el aire.', en: 'the node leaves New and the master drives the air conditioner.'}},
+  ],
+  banco: [
+    {id: '1', t: {es: 'El nodo solo, grabado', en: 'The node alone, flashed'}, hacer: {es: 'Grabalo sin LED, sin transistor y sin sensor.', en: 'Flash it with no LED, no transistor and no sensor.'}, bien: {es: 'en el master, <b>Más → Equipos</b> muestra <code>cp-aire</code> como <b>Nuevo</b>, con su IP, y <code>http://&lt;IP&gt;/</code> muestra Prender, Apagar y Buscar.', en: 'on the master, <b>More → Devices</b> shows <code>cp-aire</code> as <b>New</b>, with its IP, and <code>http://&lt;IP&gt;/</code> shows Prender, Apagar and Buscar.'}, si: {es: 'si no aparece, mirá la WiFi.', en: 'if it does not show up, check the WiFi.'}, ver: 'wifi'},
+    {id: '2', t: {es: 'Transistor en reposo', en: 'Transistor at rest'}, hacer: {es: 'Con el nodo apagado, armá el LED y el transistor. Encendido y en reposo, medí en DC los dos extremos de la resistencia de 100 Ω.', en: 'With the node off, build the LED and the transistor. Powered and idle, measure in DC across both ends of the 100 Ω resistor.'}, bien: {es: 'cerca de 0 V: el transistor no conduce.', en: 'close to 0 V: the transistor is not conducting.'}, si: {es: 'si lee varios voltios, apagá y revisá el transistor y su orientación.', en: 'if it reads several volts, power off and check the transistor and its orientation.'}, ver: 'irprende'},
+    {id: '3', t: {es: 'El LED emite', en: 'The LED emits'}, hacer: {es: 'Apuntá el LED a la cámara del celular y tocá <b>Buscar</b> en <code>http://&lt;IP&gt;/</code>.', en: 'Aim the LED at the phone camera and tap <b>Buscar</b> on <code>http://&lt;IP&gt;/</code>.'}, bien: {es: 'un destello violeta o blanco cada 8 s. Con dos o tres alcanza: tocá <b>Cancelar</b>.', en: 'a purple or white flash every 8 s. Two or three are enough: tap <b>Cancelar</b>.'}, si: {es: 'si no se ve nada, probá con la cámara frontal: algunas traseras filtran el IR.', en: 'if you see nothing, try the front camera: some rear ones filter IR.'}, ver: 'irnada'},
+    {id: '4', t: {es: 'DS18B20 (opcional)', en: 'DS18B20 (optional)'}, hacer: {es: 'Con el nodo apagado, conectá la sonda y arrancalo.', en: 'With the node off, connect the probe and start it.'}, bien: {es: '«Salida del aire» muestra la temperatura y se actualiza cada 30 s.', en: '«Salida del aire» shows the temperature and updates every 30 s.'}, si: {es: 'si queda sin dato, revisá la sonda.', en: 'if it has no data, check the probe.'}, ver: 'dssin'},
+    {id: '5', t: {es: 'El protocolo', en: 'The protocol'}, hacer: {es: 'Con el LED a 1-3 cm de la ventana del receptor, elegí el protocolo o buscalo, y probá Prender, Apagar, Mínima y Máxima.', en: 'With the LED 1-3 cm from the receiver window, pick the protocol or search for it, and try Prender, Apagar, Mínima and Máxima.'}, bien: {es: 'el display del equipo cambia con cada una y el equipo apaga.', en: 'the unit display changes with each one and the unit turns off.'}, si: {es: 'si ninguno responde, revisá orientación y cableado del LED y repetí.', en: 'if none responds, check the LED aim and wiring and retry.'}, ver: 'protocolo'},
+    {id: '6', t: {es: 'En el master', en: 'On the master'}, hacer: {es: 'Dalo de alta como en Grabar. En <b>Manual</b>, Frío y una temperatura que el aire admita, y <b>Aplicar cambios</b>.', en: 'Add it as in Flash. In <b>Manual</b>, Cool and a temperature the unit accepts, then <b>Apply changes</b>.'}, bien: {es: 'el aire prende en frío con esa temperatura; lo ves en su display.', en: 'the unit starts cooling at that temperature; you see it on its display.'}, si: {es: 'si dice «Falta confirmar el protocolo», completá el asistente.', en: 'if it says the protocol still needs confirming, finish the assistant.'}, ver: 'master'},
+  ],
+  fallas: [
+    [{es: 'Se corta la WiFi o el nodo se cae', en: 'WiFi drops or the node goes down'}, {es: 'el equipo sigue con lo último que recibió; el master no manda nada hasta que el nodo vuelva', en: 'the unit keeps the last thing it received; the master sends nothing until the node is back'}, {es: '«El aire no contesta…» en el master', en: '«The air conditioner is not answering…» on the master'}],
+    [{es: 'El nodo se reinicia', en: 'The node restarts'}, {es: 'al arrancar no transmite; el protocolo vuelve por nombre', en: 'it does not transmit at boot; the protocol comes back by name'}, {es: 'el aire sigue como estaba', en: 'the unit stays as it was'}],
+    [{es: 'Alguien usa el control original', en: 'Someone uses the original remote'}, {es: 'el nodo no se entera', en: 'the node does not find out'}, {es: 'lo que muestra Aire queda desfasado hasta la próxima orden', en: 'what Aire shows is out of step until the next command'}],
+  ],
+  problemas: [
+    {id: 'irnada', e: 'Salidas', s: {es: 'El aire no reacciona a nada', en: 'The air conditioner does not react to anything'},
+      p: {es: 'Repetí la prueba del LED con la cámara del celular.', en: 'Repeat the LED test with the phone camera.'},
+      c: [[{es: 'El LED está invertido', en: 'The LED is reversed'}, {es: 'apagá y dalo vuelta: el ánodo va a la resistencia de 100 Ω.', en: 'power off and turn it around: the anode goes to the 100 Ω resistor.'}],
+        [{es: 'Las patas del transistor', en: 'The transistor legs'}, {es: 'confirmalas en la hoja de datos del componente exacto.', en: 'check them in the datasheet of the exact part.'}],
+        [{es: 'La señal no llega', en: 'The signal does not arrive'}, {es: 'revisá que el 1 kΩ vaya de {{ir}} a la base.', en: 'check that the 1 kΩ goes from {{ir}} to the base.'}],
+        [{es: 'El LED emite pero el equipo no responde', en: 'The LED emits but the unit does not respond'}, {es: 'acercalo a 1-3 cm de la ventana del receptor y apuntalo; después, otro protocolo.', en: 'bring it within 1-3 cm of the receiver window and aim it; then, another protocol.'}]]},
+    {id: 'irprende', e: 'Salidas', s: {es: 'Varios voltios sobre la de 100 Ω en reposo', en: 'Several volts across the 100 Ω at rest'},
+      p: {es: 'El transistor conduce sin orden: el LED queda prendido.', en: 'The transistor conducts with no command: the LED stays on.'},
+      c: [[{es: 'El transistor está al revés o con otras patas', en: 'The transistor is reversed or has other legs'}, {es: 'apagá y revisá su orientación en la hoja de datos.', en: 'power off and check its orientation in the datasheet.'}],
+        [{es: 'Falta la de 10 kΩ entre base y emisor', en: 'The 10 kΩ between base and emitter is missing'}, {es: 'ponela: mantiene apagado el transistor.', en: 'add it: it keeps the transistor off.'}]]},
+    {id: 'dssin', e: 'Sensores', s: {es: '«Salida del aire» sin dato', en: '«Salida del aire» with no data'},
+      p: {es: 'Sin sonda es lo normal: el nodo sigue igual.', en: 'With no probe this is normal: the node carries on.'},
+      c: [[{es: 'La sonda se conectó con el nodo andando', en: 'The probe was connected with the node running'}, {es: 'se detecta al arrancar: reiniciá el nodo.', en: 'it is detected at boot: restart the node.'}],
+        [{es: 'Falta la de 4,7 kΩ', en: 'The 4.7 kΩ is missing'}, {es: 'entre DATA y 3,3 V, salvo que el módulo la traiga.', en: 'between DATA and 3.3 V, unless the module has it.'}],
+        [{es: 'Patas cambiadas', en: 'Swapped legs'}, {es: 'confirmalas en la hoja de la sonda, no por el color.', en: 'check them on the probe sheet, not by color.'}]]},
+    {id: 'compresor', e: 'Master', s: {es: 'Lo apagaste y no prende enseguida', en: 'You turned it off and it does not start right away'},
+      p: {es: 'El master protege el compresor: retiene el ON hasta 3 min desde el último apagado.', en: 'The master protects the compressor: it holds the ON up to 3 min after the last off.'},
+      c: [[{es: 'Protección del compresor', en: 'Compressor protection'}, {es: 'esperá; la tilde está en la salida, en Más → Equipos.', en: 'wait; the tick is on the output, in More → Devices.'}]]},
+  ],
+  pendiente: [
+    [{es: 'Cada protocolo del catálogo, uno por uno', en: 'Each protocol in the catalog, one by one'}, {es: 'sólo se probó el del split propio', en: 'only the one for the author\'s split was tested'}],
+    [{es: 'La C3 y su binario de fábrica', en: 'The C3 and its factory binary'}, {es: 'compilados, sin probar en placa', en: 'compiled, not tested on a board'}],
+    [{es: 'Varios aires', en: 'Several air conditioners'}, {es: 'el master maneja uno solo', en: 'the master handles a single one'}],
+  ],
+};
+/*MOTOR*/
+</script>

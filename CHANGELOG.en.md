@@ -22,7 +22,7 @@ UI): it lives in [`VERSION`](VERSION) and follows [SemVer](https://semver.org/).
   accepts only firmware signed by the project. Before flashing it closes the CO₂, the pump and the zones, and the
   Power node turns its outputs off until the master asks for them again. A node flashed from the site with an earlier
   version needs one more flash from the site, over USB, to get the button:
-  [Maintain the master](guias/mantener-el-master.en.md).
+  [Maintaining the master](guias/mantener-el-master.en.md).
 - **Security:** the web page of the nodes and of the ESP32 master no longer accepts a firmware upload without a
   password; only the rescue portal allows it.
 - **Figures:** the nodes in the real color of each material.
@@ -41,7 +41,7 @@ UI): it lives in [`VERSION`](VERSION) and follows [SemVer](https://semver.org/).
   the schedule.
 - **PC master:** while it runs, Windows does not put the PC to sleep for inactivity. The lid, the power button or
   Sleep still do: [Install](guias/instalar.en.md) says how to keep it always on.
-- **Aire:** it no longer triggers the device-on-all-day alert, and in Manual it no longer offers Heat for a
+- **Air:** it no longer triggers the device-on-all-day alert, and in Manual it no longer offers Heat for a
   cool-only unit. It adds a recipe for the ESP32-C3 SuperMini (`aire-c3.yaml`) *(unverified)*.
 - **Power 8DI-8RO:** **Lamps** brings CH1 and CH2, and CH3 and CH4 can be added from Devices.
 - **Guides:** [Installing Canopilot](guias/instalar.en.md), from buying to the room; one path for each thing you want
@@ -67,12 +67,12 @@ finished yet. 1.0.0 comes out when they are.
   it in Settings. The web UI warns while that password is still in use. Existing installations keep their access
   settings. If the saved settings cannot be read, the factory password applies instead of no password.
 - **The API rejects changes from another page:** a foreign site open in the same browser cannot drive the master.
-- **Nodes without compiling:** Climate sensor, Power node, Irrigation and Aire are flashed from the website with Chrome or Edge
-  on a computer, and the Wi-Fi is entered over the same USB cable *(unverified)*.
+- **Nodes without compiling:** Climate sensor, Power node, Irrigation and Air are flashed from the website with Chrome or Edge
+  on a computer, and the WiFi is entered over the same USB cable *(unverified)*.
 - **Nodes:** Climate sensor, Power node, Irrigation and Camera (PC master only), each with its recipe, its pinout, its schematic and its
   bench web page.
-- **Aire (beta):** air conditioner node over IR (940 nm LED with an NPN 2N2222 transistor). Still no bench web page or diagrams; see its README.
-- **CO₂ on the Climate sensor** (I2C and UART), with no CO₂ node and no permit; optional buzzer on the Climate sensor.
+- **Air (beta):** air conditioner node over IR (940 nm LED with an NPN 2N2222 transistor). Still no bench web page or diagrams; see its README.
+- **CO₂ on the Climate sensor** (I²C and UART), with no CO₂ node and no permit; optional buzzer on the Climate sensor.
 - **What you already have:** ESPHome, Shelly and Tasmota devices on the network; Zigbee through Zigbee2MQTT with the
   PC master.
 - **If the master goes down:** each of your own nodes keeps repeating what it was doing in the last 48 h, and the CO₂

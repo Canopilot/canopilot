@@ -7,7 +7,7 @@ import { C, t, guardar, lienzo, pie, pieAlto, texto, nota, sombra, sombraCable, 
 const manguera = (d, w = 11) =>
   `<path d="${d}" fill="none" stroke="${C.gris}" stroke-width="${w}" stroke-linecap="round"/>` +
   `<path d="${d}" fill="none" stroke="${C.claro}" stroke-width="${w - 4}" stroke-linecap="round"/>` +
-  `<path d="${d}" fill="none" stroke="#fff" stroke-opacity="0.8" stroke-width="1.6" stroke-linecap="round" transform="translate(0 -1.6)"/>`;
+  `<path d="${d}" fill="none" stroke="${C.surf}" stroke-opacity="0.8" stroke-width="1.6" stroke-linecap="round" transform="translate(0 -1.6)"/>`;
 // Púa horizontal: base en x, apunta a dir (+1 derecha, -1 izquierda), largo L, alto h; n conos que se angostan
 // hacia la punta, cada uno con su escalón (lo que agarra la manguera).
 function pua(x, y, dir, L, h = 9, k = 1, n = 3) {
@@ -46,7 +46,7 @@ guardar('15-garrafa', 'aprender/img/15-garrafa', () => {
   // ---------- garrafa
   const gx = 70, gw = 100, gc = gx + gw / 2, hombro = 300, cuello = 250;
   s += sombra(`<path d="M${gx} ${hombro} C${gx} ${hombro - 38} ${gc - 24} ${cuello + 2} ${gc - 14} ${cuello} L${gc + 14} ${cuello} C${gc + 24} ${cuello + 2} ${gx + gw} ${hombro - 38} ${gx + gw} ${hombro} L${gx + gw} ${PISO - 8} Q${gx + gw} ${PISO} ${gx + gw - 8} ${PISO} L${gx + 8} ${PISO} Q${gx} ${PISO} ${gx} ${PISO - 8} Z" fill="url(#g15c)" stroke="${C.pizarra}" stroke-width="1.2"/>`);
-  s += `<rect x="${gx + 18}" y="${hombro - 6}" width="6" height="${PISO - hombro - 20}" rx="3" fill="#fff" fill-opacity="0.22"/>`;
+  s += `<rect x="${gx + 18}" y="${hombro - 6}" width="6" height="${PISO - hombro - 20}" rx="3" fill="${C.surf}" fill-opacity="0.22"/>`;
   s += texto(gc, 470, 'CO₂', { tam: 24, peso: 700, ancla: 'middle', color: C.surf });
   s += texto(gc, 494, t('Garrafa', 'Cylinder'), { tam: 14, peso: 600, ancla: 'middle', color: C.surf });
   // cuello, llave y volante
@@ -86,7 +86,7 @@ guardar('15-garrafa', 'aprender/img/15-garrafa', () => {
   s += sombra(`<rect x="246" y="${yR - 22}" width="46" height="44" rx="6" fill="url(#metal)" stroke="${C.gris}" stroke-width="1.2"/>`);
   s += `<rect x="${qx}" y="108" width="${qw}" height="${yR - 22 - 108}" fill="${C.infoSoft}" stroke="${C.borde}" stroke-width="1.2"/>`;
   for (let y = 116; y < yR - 26; y += 9) s += `<line x1="${qx + 2}" y1="${y}" x2="${qx + (y % 18 < 9 ? 10 : 7)}" y2="${y}" stroke="${C.azul}" stroke-width="1"/>`;
-  s += `<circle cx="${qx + qw / 2 + 2}" cy="152" r="6.5" fill="${C.rojo}"/><circle cx="${qx + qw / 2}" cy="150" r="1.8" fill="#fff" fill-opacity="0.7"/>`;
+  s += `<circle cx="${qx + qw / 2 + 2}" cy="152" r="6.5" fill="${C.rojo}"/><circle cx="${qx + qw / 2}" cy="150" r="1.8" fill="${C.surf}" fill-opacity="0.7"/>`;
   s += `<rect x="${qx - 6}" y="96" width="${qw + 12}" height="13" rx="2" fill="url(#metal)" stroke="${C.gris}"/>`;
   s += `<rect x="${qx + 2}" y="76" width="${qw - 4}" height="21" rx="3" fill="${C.pizarra}"/>`;
   for (let x = qx + 5; x < qx + qw - 3; x += 4) s += `<line x1="${x}" y1="79" x2="${x}" y2="94" stroke="${C.gris}" stroke-width="1.2"/>`;
@@ -167,7 +167,7 @@ guardar('15-garrafa', 'aprender/img/15-garrafa', () => {
   s += burbujas(452, 504);
 
   s += pie({ ancho: W, alto: H, fuentes: t('Lección 15 · Garrafa, regulador y caudal; PUESTA-EN-MARCHA §1.8. No a escala.',
-    'Lesson 15 · Cylinder, regulator and flow rate; PUESTA-EN-MARCHA §1.8. Not to scale.') });
+    'Lesson 15 · Gas cylinder, regulator and flow rate; PUESTA-EN-MARCHA §1.8. Not to scale.') });
   return lienzo({ ancho: W, alto: H, titulo: t('La cadena del CO₂, de la garrafa a la sala', 'The CO₂ chain, from the cylinder to the room'),
     alt: t('Garrafa sujeta a la pared con su llave manual, regulador con reloj y caudalímetro, tramo corto de manguera, electroválvula normal cerrada conectada a una salida de la Potencia a través del contacto de la alarma, espiga con rosca NPT y púa, y manguera con abrazadera hacia la sala',
       'CO₂ cylinder strapped to the wall with its hand valve, regulator with gauge and flowmeter, short hose run, normally closed solenoid valve wired to an output of the Power node through the alarm contact, barb fitting with NPT thread and barb, and clamped hose to the room') }, s);

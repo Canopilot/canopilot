@@ -3,7 +3,11 @@
 # Guías prácticas
 
 Lo que hace falta para armar una instalación: herramientas, compras, el armado de cada caja, montaje y seguridad.
-Cada guía linkea a las docs y a las [lecciones](../aprender/README.md) donde se explica el porqué.
+Cada guía linkea a las docs y a las [lecciones](../aprender/README.md) donde se explica el porqué. Las palabras técnicas, en el
+[Glosario](../aprender/glosario.md).
+
+**Primera vez:** [Instalar Canopilot](instalar.md); después, el recorrido de lo que querés lograr.
+**Algo no anda:** [Avisos: qué significa cada uno y qué hacer](avisos.md) y [12 · Diagnosticar](../aprender/12-diagnosticar.md).
 
 Antes de cablear cualquier cosa de 220 V o de conectar la garrafa: [00 · Seguridad](../aprender/00-seguridad.md).
 
@@ -24,8 +28,9 @@ el master y comprobar que anda. El primero es el camino principal: el master, un
 | [¿Cómo controlo el aire acondicionado de mi sala?](recorrido-aire.md) | el nodo Aire, que le manda la consigna por IR |
 | [¿Cómo veo la sala con una cámara?](recorrido-camara.md) | fotos a pedido y programadas |
 | [¿Cómo armo una regla?](usar-reglas.md) | Cuando, Si y Hacer, y cómo probarla en el master |
-| [¿Cómo freno todo cuando entro a la sala?](usar-atajos.md) | los atajos Estoy en la sala y Fumigar |
+| [¿Cómo freno las salidas cuando entro a la sala?](usar-atajos.md) | los atajos Estoy en la sala y Fumigar |
 | [Leer los gráficos y afinar el control](leer-graficos-y-afinar.md) | qué muestran las curvas y qué ajustar con eso |
+| [¿Qué pasa si se corta la luz o la WiFi?](cortes-de-luz-y-wifi.md) | el respaldo de los nodos y la vuelta del master |
 
 ### Para la primera sala, en este orden
 
@@ -44,7 +49,7 @@ Cada recorrido usa lo que armaste en los anteriores.
    [la alarma de CO₂ independiente](alarma-co2.md), que se recomienda armar primero: es lo único que corta la válvula si
    falla el software o se pega el relé.
 8. [Reglas](usar-reglas.md) y [atajos](usar-atajos.md): sobre las salidas que ya tenés.
-9. [Leer los gráficos y afinar](leer-graficos-y-afinar.md): con unos días de datos.
+9. [Leer los gráficos y afinar el control](leer-graficos-y-afinar.md): con unos días de datos.
 
 La [Cámara](recorrido-camara.md) va cuando quieras, con el master en una PC o una Raspberry Pi.
 
@@ -88,19 +93,19 @@ corta CO₂: se configura aparte.
 
 | Guía | Para qué |
 |---|---|
-| [Checklist de puesta en marcha](checklist-puesta-en-marcha.md) | dos hojas A4 para imprimir y tildar en el banco |
+| [Checklist de puesta en marcha (para imprimir)](checklist-puesta-en-marcha.md) | para imprimir y tildar en el banco |
 
 ### Usar
 
 | Guía | Para qué |
 |---|---|
 | [Usar el master, pantalla por pantalla](usar-el-master.md) | Estado, Fases, Gráficos, Tareas, Equipos y Ajustes: para qué sirve cada una y cómo usarla |
-| [Avisos: qué significa cada uno y qué hacer](avisos.md) | cada aviso del master, su causa y qué revisar |
+| [Avisos: qué significa cada uno y qué hacer](avisos.md) | cada aviso del master, su causa y qué revisar, por tema: [Clima](avisos.md#3-clima), [CO₂](avisos.md#4-co₂), [Luces](avisos.md#5-luces), [Riego](avisos.md#6-riego), [Equipos y red](avisos.md#7-equipos-y-red), [Aire](avisos.md#8-aire) |
 
 ### Mantener
 
 | Guía | Para qué |
 |---|---|
-| [Mantener el master](mantener-el-master.md) | clave olvidada, actualizar, mover a otra PC, desinstalar, restaurar un respaldo, cambiar la WiFi y reemplazar un nodo |
-| [Entrar desde afuera](entrar-desde-afuera.md) | la web del master desde el celu, fuera de casa, con Tailscale |
+| [Mantener el master](mantener-el-master.md) | [clave olvidada](mantener-el-master.md#me-olvidé-la-contraseña), [actualizar](mantener-el-master.md#actualizar-el-master), [mover a otra PC](mantener-el-master.md#mover-el-master-a-otra-pc), [desinstalar](mantener-el-master.md#desinstalar-el-master), [restaurar un respaldo](mantener-el-master.md#restaurar-un-respaldo), [cambiar la WiFi](mantener-el-master.md#cambié-el-router-o-la-clave-de-la-wifi) y [reemplazar un nodo](mantener-el-master.md#reemplazar-un-nodo-que-se-rompió) |
+| [Entrar desde afuera de casa](entrar-desde-afuera.md) | la web del master desde el celular, fuera de casa, con Tailscale |
 | [¿Qué pasa si se corta la luz o la WiFi?](cortes-de-luz-y-wifi.md) | el respaldo de los nodos y la vuelta del master |

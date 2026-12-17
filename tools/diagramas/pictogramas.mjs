@@ -1,5 +1,5 @@
 // Pictogramas del mapa de equipos, estilo C: íconos de trazo, tarjeta de un equipo y línea de enlace. Los mismos en
-// mapa-del-sistema, sin-master y tailscale. No es una figura.
+// mapa-del-sistema, sin-master, tailscale y 09-red-de-casa. No es una figura.
 import { C, r1, texto } from './estilo.mjs';
 
 // Íconos de trazo en una grilla de 24; currentColor para los rellenos.
@@ -19,6 +19,7 @@ const ICONO = {
   valvula: '<path d="M3 8v9l9-4.5zM21 8v9l-9-4.5z" fill="currentColor"/><path d="M12 12.5V5M8.5 5h7"/>',
   enchufe: '<path d="M9 2.5v5M15 2.5v5M6 7.5h12v3.5a6 6 0 0 1-12 0zM12 17v4.5"/>',
   casa: '<path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/>',
+  globo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
 };
 export const icono = (k, cx, cy, esc = 1, col = C.acc) =>
   `<g transform="translate(${r1(cx - 12 * esc)} ${r1(cy - 12 * esc)}) scale(${esc})" color="${col}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONO[k]}</g>`;
@@ -28,11 +29,11 @@ export function tarjeta(x, y, w, h, k, nombre, subs = [], { vertical = false, ap
   let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${apagada ? C.surf : C.bg}" stroke="${apagada ? C.borde : C.claro}"${apagada ? ' stroke-dasharray="5 4"' : ''}/>`;
   const col = apagada ? C.gris : C.acc, tinta = apagada ? C.muted : C.ink;
   if (vertical) {
-    s += `<circle cx="${x + w / 2}" cy="${y + 27}" r="18" fill="#fff" stroke="${C.claro}"/>` + icono(k, x + w / 2, y + 27, 1, col);
+    s += `<circle cx="${x + w / 2}" cy="${y + 27}" r="18" fill="${C.surf}" stroke="${C.claro}"/>` + icono(k, x + w / 2, y + 27, 1, col);
     return s + texto(x + w / 2, y + h - 14, nombre, { tam: 14, peso: 700, color: tinta, ancla: 'middle' });
   }
   const cy = y + h / 2, y0 = cy + 5 - subs.length * 9.5;
-  s += `<circle cx="${x + 28}" cy="${cy}" r="18" fill="#fff" stroke="${C.claro}"/>` + icono(k, x + 28, cy, 1, col);
+  s += `<circle cx="${x + 28}" cy="${cy}" r="18" fill="${C.surf}" stroke="${C.claro}"/>` + icono(k, x + 28, cy, 1, col);
   s += texto(x + 56, y0, nombre, { tam: 14, peso: 700, color: tinta });
   subs.forEach((l, i) => { s += texto(x + 56, y0 + 19 * (i + 1), l, { color: C.muted }); });
   return s;

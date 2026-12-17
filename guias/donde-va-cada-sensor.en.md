@@ -8,36 +8,36 @@ A well-chosen sensor placed badly measures badly. What is not in the repo is mar
 
 ## Climate sensor
 
-- **At plant height** ([Climate sensor](../Nodos/Clima/README.en.md)).
+- **At plant height** ([Climate sensor node](../Nodos/Clima/README.en.md)).
 - **Away from anything that heats.** A heat source near the sensor raises the temperature it reads and lowers the humidity.
   Sensirion asks that it be decoupled from any heat source and shielded from hot air and radiation
   ([Sensirion, SHTxx and STSxx Design Guide, rev. 1.1 (2019)](https://asset.conrad.com/media10/add/160267/c1/-/en/003533330IN01/informacije-3533330-sensirion-senzor-temperature-1-st-sht40-ad1b-r2.pdf)).
   That is why, in the tube, the air goes past the sensor first and then past the ESP32.
-- **In the suction tube** of the reference installation, the SHT goes at the bottom, first in the air path, and the BH1750 on top, outside the tube ([Climate sensor PINOUT › Suction tube](../Nodos/Clima/PINOUT.en.md#aspirated-tube)).
+- **In the aspirated tube** of the reference installation, the SHT goes at the bottom, first in the air path, and the BH1750 on top, outside the tube ([Climate sensor PINOUT › Aspirated tube](../Nodos/Clima/PINOUT.en.md#aspirated-tube)).
 - **The tube, white** or covered with aluminum tape, so the lights do not heat it.
 - **Two sensors to compare, together** in the same tube ([HARDWARE §2](../docs/HARDWARE.en.md#2-nodes)).
 - **How many Climate sensor:** one is enough to control. The reference installation has three: the room reading averages the ones above the plants, and one is left loose to measure corners
   ([HARDWARE §2](../docs/HARDWARE.en.md#2-nodes)).
 
-![The suction tube: SHT at the bottom, SCD, ESP32, cooler inside the top opening and BH1750 outside](img/clima-tubo.en.svg)
+![The aspirated tube: SHT at the bottom, SCD, ESP32, cooler inside the top opening and BH1750 outside](img/clima-tubo.en.svg)
 
 ## Light: BH1750
 
 - **Exposed to light,** on the lamp side. It measures lux, not PPFD
   ([Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md#i²c--all-sensors-at-3v3)).
-- If you use it for the light leak rule, write down what it reads with the lights off and with dimming at 10%. The
+- If you use it for the light leak rule, write down what it reads with the lights off and with dimming at 10 %. The
   threshold of the «Fuga de luz» (light leak) rule (**Control → Rules**; 1000 lx out of the box) has to sit above the
   second value and well below what it reads with the lamps at 100 %
-  (PUESTA-EN-MARCHA [§1.7b](../docs/PUESTA-EN-MARCHA.en.md#1-power-node-bench-no-loads) and [§3](../docs/PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices)).
+  (PUESTA-EN-MARCHA [§1.7b](../docs/PUESTA-EN-MARCHA.en.md#paso-1-7b) and [§3](../docs/PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices)).
 
 ## CO₂: the sensor that doses
 
 - **Where and at what height:** at plant height, where the plants consume it, away from the gas outlet and the exhaust fan. This is a criterion of this guide; the repo does not set a height.
 - **Careful near the gas outlet:** a pulse gives real spikes, and the CO₂ guard on the master only counts jumps while the valve is still ([SISTEMA §5.4](../docs/SISTEMA.en.md)).
-- **Calibration:** outdoors, with the Calibrar CO2 (calibrate CO2) button
-  ([Climate sensor](armar-el-clima.en.md)).
+- **Calibration:** outdoors, with the **Calibrar CO2** (calibrate CO2) button
+  ([Assembling the Climate sensor, stage 8](armar-el-clima.en.md#stage-8--co₂-and-buzzer-if-you-fit-them)).
 - **The evacuation buzzer** is tested with the fans running: breathe over the sensor until the reading reaches
-  5000 ppm ([Building the Climate sensor node, stage 8](armar-el-clima.en.md)) and it has to be audible
+  5000 ppm ([Assembling the Climate sensor, stage 8](armar-el-clima.en.md#stage-8--co₂-and-buzzer-if-you-fit-them)) and it has to be audible
   ([HARDWARE §4](../docs/HARDWARE.en.md#4-buzzer-and-independent-alarm)).
 
 ## CO₂: the independent alarm sensor
@@ -72,4 +72,5 @@ If you have the alarm (it is recommended, not mandatory):
 
 - [Mounting in a humid room](montaje-sala-humeda.en.md).
 - [Climate sensor PINOUT](../Nodos/Clima/PINOUT.en.md).
+- [11 · Sensors: what they really measure](../aprender/11-sensores.en.md).
 - [All guides](README.en.md).

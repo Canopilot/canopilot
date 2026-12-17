@@ -1,15 +1,13 @@
 <title>Nodo Cámara · Canopilot</title>
 <style>
 /*BASE_CSS*/
-.cob svg{width:100%;max-width:420px;height:auto;display:block;margin:10px auto 0}
-.cob svg text{font-family:var(--fm);font-size:11px;fill:var(--ink)}
 </style>
 
 <main id="guia">
 <header class="heroe">
   <span class="ceja"><span lang="es">Canopilot · nodo de imagen</span><span lang="en">Canopilot · imaging node</span></span>
   <h1><span lang="es">Cámara<small>Una foto JPEG por pedido</small></span><span lang="en">Camera<small>One JPEG photo per request</small></span></h1>
-  <p class="bajada"><span lang="es">Una placa ESP32 con cámara que devuelve una foto JPEG cuando se la pedís, para ver la planta. La receta trae los pines de cinco placas: la AI-Thinker ESP32-CAM, la ESP-WROVER-KIT, la M5Stack Timer Camera X o F, la ESP-EYE y la XIAO ESP32S3 Sense; otra se agrega copiando un archivo. No hay video, timelapse ni tarjeta, y <b>no habla con el master</b>: nada del sistema depende de ella. Los pines de la cámara son fijos de cada placa; lo único que se cablea es la alimentación.</span><span lang="en">An ESP32 board with a camera that returns a JPEG photo when you ask for it, to look at the plant. The recipe carries the pins of five boards: the AI-Thinker ESP32-CAM, the ESP-WROVER-KIT, the M5Stack Timer Camera X or F, the ESP-EYE and the XIAO ESP32S3 Sense; another one is added by copying a file. There is no video, timelapse or card, and <b>it does not talk to the master</b>: nothing in the system depends on it. The camera pins are fixed by each board; the only thing you wire is power.</span></p>
+  <p class="bajada"><span lang="es">Una placa ESP32 con cámara que devuelve una foto JPEG cuando se la pedís, para ver la planta. La receta trae los pines de cinco placas: la AI-Thinker ESP32-CAM, la ESP-WROVER-KIT, la M5Stack Timer Camera X o F, la ESP-EYE y la XIAO ESP32S3 Sense; otra se agrega copiando un archivo. No hay video, timelapse ni tarjeta, y <b>nada del sistema depende de ella</b>. Los pines de la cámara son fijos de cada placa; lo único que se cablea es la alimentación.</span><span lang="en">An ESP32 board with a camera that returns a JPEG photo when you ask for it, to look at the plant. The recipe carries the pins of five boards: the AI-Thinker ESP32-CAM, the ESP-WROVER-KIT, the M5Stack Timer Camera X or F, the ESP-EYE and the XIAO ESP32S3 Sense; another one is added by copying a file. There is no video, timelapse or card, and <b>nothing in the system depends on it</b>. The camera pins are fixed by each board; the only thing you wire is power.</span></p>
   <div class="chips">
     <span class="chip warn"><span lang="es">Sin grabar en una placa · valida con esphome config</span><span lang="en">Not flashed on a board · validated with esphome config</span></span>
     <span class="chip">GET :8080 → JPEG</span>
@@ -19,7 +17,7 @@
     <div><dt><span lang="es">Alimentación</span><span lang="en">Power</span></dt><dd><span lang="es">+5 V y GND</span><span lang="en">+5 V and GND</span></dd></div>
     <div><dt><span lang="es">Foto</span><span lang="en">Photo</span></dt><dd>UXGA, 1600×1200, JPEG</dd></div>
     <div><dt><span lang="es">Receta</span><span lang="en">Recipe</span></dt><dd><code>Nodos/Camara/camara.yaml</code></dd></div>
-    <div><dt><span lang="es">Master</span><span lang="en">Master</span></dt><dd><span lang="es">no habla con el master</span><span lang="en">does not talk to the master</span></dd></div>
+    <div id="master"><dt><span lang="es">Master</span><span lang="en">Master</span></dt><dd><span lang="es">el de PC o Raspberry Pi; el ESP32-S3 no admite cámaras</span><span lang="en">the PC or Raspberry Pi one; the ESP32-S3 one does not take cameras</span></dd></div>
   </dl>
 </header>
 
@@ -39,7 +37,8 @@
 <section id="foto">
   <h2><span lang="es">Qué hace</span><span lang="en">What it does</span></h2>
   <p><span lang="es"><code>GET http://&lt;IP del nodo&gt;:8080/</code> devuelve un JPEG UXGA (1600×1200, calidad 10). Fuera de un pedido la cámara no saca fotos.</span><span lang="en"><code>GET http://&lt;node IP&gt;:8080/</code> returns a UXGA JPEG (1600×1200, quality 10). Outside a request the camera takes no photos.</span></p>
-  <div class="calc cob" data-widget="cobertura"></div>
+  <figure class="esquema"><img src="guias/img/camara-altura.svg" alt="Cuánto cubre la cámara según la altura: con lente de 66°, a una distancia h el cuadro cubre ≈ 1,04 × h por 0,78 × h" data-alt-en="How much the camera covers by height: with a 66° lens, at a distance h the frame covers ≈ 1.04 × h by 0.78 × h"><figcaption><span lang="es"><span>Lente común de 66°. Para otro ángulo, la calculadora de abajo.</span></span><span lang="en"><span>Usual 66° lens. For another angle, the calculator below.</span></span></figcaption></figure>
+  <div class="calc" data-widget="cobertura"></div>
 </section>
 
 <section id="cableado" data-progreso="hecho">
@@ -86,10 +85,10 @@ const NODO = {
   },
   pines: {
     v5: {p: '5v', r: 'p5', corto: '+5 V', t: {es: 'Entrada de 5 V', en: '5 V input'}, va: {es: '+5 V de la fuente', en: '+5 V from the supply'}, nota: {es: 'la placa regula a 3,3 V', en: 'the board regulates to 3.3 V'}, falla: {es: 'con la base MB, la alimenta el USB', en: 'with the MB base, USB powers it'}},
-    gnd: {p: 'gnd', r: 'gnd', corto: {es: 'masa', en: 'ground'}, t: {es: 'Masa', en: 'Ground'}, va: {es: 'GND de la fuente', en: 'Supply GND'}},
-    vcc: {p: 'vcc', r: 'vcc', corto: {es: 'no alimentar', en: 'do not power'}, t: {es: 'VCC (salida)', en: 'VCC (output)'}, va: {es: 'no se usa', en: 'not used'}, nota: {es: 'no alimentes por acá: usá el pin 5V', en: 'do not power through here: use the 5V pin'}},
+    gnd: {p: 'gnd', r: 'gnd', corto: {es: 'Masa', en: 'Ground'}, t: {es: 'Masa', en: 'Ground'}, va: {es: 'GND de la fuente', en: 'Supply GND'}},
+    vcc: {p: 'vcc', r: 'vcc', corto: {es: 'No alimentar', en: 'Do not power'}, t: {es: 'VCC (salida)', en: 'VCC (output)'}, va: {es: 'no se usa', en: 'not used'}, nota: {es: 'no alimentes por acá: usá el pin 5V', en: 'do not power through here: use the 5V pin'}},
     io0: {g: {cam: 0}, r: 'boot', corto: {es: 'IO0 · base MB', en: 'IO0 · MB base'}, t: {es: 'IO0 · arranque', en: 'IO0 · boot'}, va: {es: 'botón IO0 de la base MB', en: 'IO0 button of the MB base'}, nota: {es: 'también es el reloj de la cámara (XCLK)', en: 'it is also the camera clock (XCLK)'}, falla: {es: 'a GND al arrancar = modo descarga', en: 'to GND at boot = download mode'}},
-    serie: {g: {cam: [1, 3]}, r: 'serie', corto: {es: 'serie · base MB', en: 'serial · MB base'}, t: {es: 'Puerto serie', en: 'Serial port'}, va: {es: 'la base MB, para grabar y ver el log', en: 'the MB base, to flash and read the log'}, nota: {es: 'U0R es GPIO3 y U0T es GPIO1', en: 'U0R is GPIO3 and U0T is GPIO1'}},
+    serie: {g: {cam: [1, 3]}, r: 'serie', corto: {es: 'Serie · base MB', en: 'Serial · MB base'}, t: {es: 'Puerto serie', en: 'Serial port'}, va: {es: 'la base MB, para grabar y ver el log', en: 'the MB base, to flash and read the log'}, nota: {es: 'U0R es GPIO3 y U0T es GPIO1', en: 'U0R is GPIO3 and U0T is GPIO1'}},
     sd: {g: {cam: [2, 4, 12, 13, 14, 15]}, r: 'sd', corto: {es: 'microSD', en: 'microSD'}, t: {es: 'Pines de la tarjeta', en: 'Card pins'}, va: {es: 'ranura microSD; IO4 también prende el LED de flash', en: 'microSD slot; IO4 also turns on the flash LED'}, nota: {es: 'la receta no usa tarjeta ni flash', en: 'the recipe uses neither the card nor the flash'}},
     cam: {lista: true, r: 'cam', t: {es: 'Cámara (pines internos)', en: 'Camera (internal pins)'}, va: {es: 'XCLK GPIO0 · SCCB 26/27 · datos 5, 18, 19, 21, 36, 39, 34, 35', en: 'XCLK GPIO0 · SCCB 26/27 · data 5, 18, 19, 21, 36, 39, 34, 35'}, nota: {es: 'VSYNC 25 · HREF 23 · PCLK 22 · PWDN 32: fijos de la placa', en: 'VSYNC 25 · HREF 23 · PCLK 22 · PWDN 32: fixed by the board'}},
   },
@@ -105,8 +104,9 @@ const NODO = {
     {items: [
       ['cam', '1', {es: 'Placa ESP32 con cámara: AI-Thinker ESP32-CAM, ESP-WROVER-KIT, M5Stack Timer Camera X o F, ESP-EYE o XIAO ESP32S3 Sense', en: 'ESP32 board with a camera: AI-Thinker ESP32-CAM, ESP-WROVER-KIT, M5Stack Timer Camera X or F, ESP-EYE or XIAO ESP32S3 Sense'}, {es: 'la AI-Thinker es la de fábrica; otra se elige con modelo en camara.yaml', en: 'the AI-Thinker is the default; another one is chosen with modelo in camara.yaml'}],
       ['mb', '1', {es: 'Base de programación ESP32-CAM-MB (USB)', en: 'ESP32-CAM-MB programming base (USB)'}, {es: 'sólo con la AI-Thinker, que no tiene USB, y sólo para grabar: en la sala va sin la base', en: 'only with the AI-Thinker, which has no USB, and only for flashing: in the room it goes without the base'}, true],
-      ['utp', '—', {es: 'Hilos sueltos de cable UTP', en: 'Loose wires from a UTP cable'}, {es: 'para llevar +5 V y GND: alcanzan dos', en: 'to carry +5 V and GND: two are enough'}],
-      ['cap', '1', {es: 'Capacitor electrolítico de 1000 µF', en: '1000 µF electrolytic capacitor'}, {es: 'entre 5 V y GND, en la placa, respetando la polaridad', en: 'between 5 V and GND, on the board, minding the polarity'}],
+      ['usb', '1', {es: 'Cable USB de datos', en: 'USB data cable'}, {es: 'para grabar; una placa con USB también se alimenta por ahí, con un cargador de celular de 5 V', en: 'to flash; a board with USB can also be powered through it, with a 5 V phone charger'}],
+      ['utp', '—', {es: 'Hilos sueltos de cable UTP', en: 'Loose wires from a UTP cable'}, {es: 'sólo con la fuente central: para llevar +5 V y GND alcanzan dos', en: 'only with the central supply: two are enough to carry +5 V and GND'}, true],
+      ['cap', '1', {es: 'Capacitor electrolítico de 1000 µF', en: '1000 µF electrolytic capacitor'}, {es: 'sólo con la fuente central: entre 5 V y GND, en la placa, respetando la polaridad', en: 'only with the central supply: between 5 V and GND, on the board, minding the polarity'}, true],
       ['caja', '1', {es: 'Caja para la sala', en: 'Enclosure for the room'}, {es: 'con la lente libre', en: 'with the lens clear'}],
     ]},
   ],
@@ -158,7 +158,6 @@ CP.widget('cobertura', el => {
 <label>${L('O el ancho que querés cubrir (m)', 'Or the width you want to cover (m)')}<input type="number" data-c="w" min="0.1" max="5" step="0.05"></label>
 <label>${L('Ángulo de la lente, en diagonal (°)', 'Lens angle, diagonal (°)')}<input type="number" data-c="a" min="30" max="120" step="1"></label></div>
 <dl class="res"><div class="bien"><dt>${L('Cuadro', 'Frame')}</dt><dd data-r="cuadro"></dd></div><div><dt>${L('Distancia', 'Distance')}</dt><dd data-r="dist"></dd></div></dl>
-<div data-r="svg"></div>
 <p class="veredicto" data-r="ver"></p>`;
   const hI = el.querySelector('[data-c=h]'), wI = el.querySelector('[data-c=w]'), aI = el.querySelector('[data-c=a]');
   const n = v => v.toLocaleString(L('es-AR', 'en-US'), {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -166,11 +165,6 @@ CP.widget('cobertura', el => {
     const h = st.h, a = KA() * h, b = KB() * h;
     el.querySelector('[data-r=cuadro]').textContent = `${n(a)} × ${n(b)} m`;
     el.querySelector('[data-r=dist]').textContent = `${n(h)} m`;
-    const esc = 150 / Math.max(h, a / 1.4, 0.3), alto = h * esc, ancho = a * esc;
-    el.querySelector('[data-r=svg]').innerHTML = `<svg viewBox="0 0 420 220" role="img" aria-label="${L('Vista de costado de la cobertura', 'Side view of the coverage')}">
-<rect x="${210 - 10}" y="18" width="20" height="14" rx="3" fill="var(--ink)"/><path d="M210 32 L${210 - ancho / 2} ${32 + alto} L${210 + ancho / 2} ${32 + alto} Z" fill="color-mix(in srgb,var(--accent) 16%,transparent)" stroke="var(--accent)" stroke-dasharray="4 3"/>
-<line x1="${210 - ancho / 2}" y1="${32 + alto}" x2="${210 + ancho / 2}" y2="${32 + alto}" stroke="var(--accent)" stroke-width="3"/>
-<text x="210" y="${32 + alto + 18}" text-anchor="middle">${L(`${n(a)} m de ancho`, `${n(a)} m wide`)}</text><text x="${210 + ancho / 4 + 10}" y="${32 + alto / 2 + 4}">${n(h)} m</text></svg>`;
     el.querySelector('[data-r=ver]').textContent = L(
       `Lente de ${st.a}° en diagonal y cuadro 4:3: a una distancia h cubre ≈ ${n(KA())} × h de ancho por ${n(KB())} × h de alto. La común es de 66°; una gran angular deforma y el cálculo queda aproximado.`,
       `${st.a}° diagonal lens and 4:3 frame: at a distance h it covers ≈ ${n(KA())} × h wide by ${n(KB())} × h high. The usual one is 66°; a wide-angle lens distorts and the figure is approximate.`);

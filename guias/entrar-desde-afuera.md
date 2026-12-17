@@ -2,11 +2,11 @@
 
 # Entrar desde afuera de casa
 
-La web del master anda en la red de tu casa. Para abrirla desde el celu con datos móviles o desde otra casa, hace
+La web del master anda en la red de tu casa. Para abrirla desde el celular con datos móviles o desde otra casa, hace
 falta un camino de afuera hacia adentro. Canopilot usa **Tailscale**: una red privada entre tus equipos, gratis para
 uso personal. No abre puertos en el router y anda aunque tu proveedor de internet no te dé IP pública (CGNAT).
 
-![El celu y el master, con Tailscale y la misma cuenta, se ven por una red privada sin abrir puertos del router; el master ESP32-S3 sólo anda desde casa](img/tailscale.svg)
+![El celular y el master, con Tailscale y la misma cuenta, se ven por una red privada sin abrir puertos del router; el master ESP32-S3 sólo anda desde casa](img/tailscale.svg)
 
 | Master | Desde afuera |
 |---|---|
@@ -17,7 +17,7 @@ uso personal. No abre puertos en el router y anda aunque tu proveedor de interne
 El ESP32 no puede correr Tailscale. Si querés entrar desde afuera, el master tiene que ser una PC o una Pi
 ([Armar el master](armar-el-master.md)).
 
-## 1. En el celu
+## 1. En el celular
 
 Instalá la app **Tailscale** (Play Store o App Store) y entrá con una cuenta (Google, Microsoft, Apple o GitHub).
 Todos tus equipos tienen que entrar con **la misma cuenta**.
@@ -32,7 +32,7 @@ Al instalar, agregá `--tailscale`:
 sudo ./instalar.sh --datos /mnt/usb/canopilot --tailscale
 ```
 
-Aparece un link: abrilo en el celu o en la PC y aceptá con tu cuenta. Si el master ya estaba instalado, correr de
+Aparece un link: abrilo en el celular o en la PC y aceptá con tu cuenta. Si el master ya estaba instalado, correr de
 nuevo el instalador con `--tailscale` no toca la config ni los datos.
 
 ### PC con Windows
@@ -46,7 +46,7 @@ no conecta hasta que alguien entre a Windows, y desde afuera no abre.
 
 ## 3. Abrir la web
 
-Con la app de Tailscale prendida en el celu, abrí:
+Con la app de Tailscale prendida en el celular, abrí:
 
 ```
 http://<ip-de-tailscale-del-master>:8080/cp/
@@ -55,11 +55,11 @@ http://<ip-de-tailscale-del-master>:8080/cp/
 La IP de Tailscale empieza con `100.`. Está en la app, en la lista de equipos, al lado del nombre del master. La web
 pide la misma contraseña que en casa.
 
-**Prueba:** apagá el WiFi del celu, quedate con datos móviles y abrí esa dirección: abre Estado.
+**Prueba:** apagá la WiFi del celular, quedate con datos móviles y abrí esa dirección: abre Estado.
 
 ## 4. La web como app (opcional)
 
-Para instalar la web como app en el celu ("Agregar a pantalla de inicio") hace falta https. Tailscale lo da con
+Para instalar la web como app en el celular («Agregar a pantalla de inicio») hace falta https. Tailscale lo da con
 `tailscale serve`:
 
 1. en el master, corré `tailscale serve --bg 8080`:
@@ -80,7 +80,7 @@ iPhone, desde Safari: **Compartir › Agregar a inicio**).
   ([Armar el master › Etapa C](armar-el-master.md#etapa-c--ajustes-y-respaldo)).
 - Tailscale vence el acceso de cada equipo a los 180 días. Para el master: en
   [login.tailscale.com/admin/machines](https://login.tailscale.com/admin/machines), en el menú (⋯) del master,
-  **Disable key expiry**. En el celu, cuando vence, la app te pide entrar de nuevo con tu cuenta.
+  **Disable key expiry**. En el celular, cuando vence, la app te pide entrar de nuevo con tu cuenta.
 - Si el master se apaga o se corta internet en casa, desde afuera no abre. Los nodos siguen igual
   ([Cortes de luz y WiFi](cortes-de-luz-y-wifi.md)).
 

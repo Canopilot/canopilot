@@ -74,7 +74,7 @@ Sin opciones, `probar.sh` combina los cambios contra `base` (por defecto el merg
 
 Las suites corren en paralelo y se informan en el orden de siempre a medida que terminan. web, E2E y latencia esperan a build y después corren juntas, con los binarios de `.build/sim/`: `sim/build.sh` no reenlaza un `.exe` al día (Windows no permite reenlazar un binario vivo), así que sus llamadas internas no pisan lo que otra suite está corriendo. La versión (`CP_VERSION`) sólo entra en las fuentes que la usan: un commit nuevo no recompila el sim entero. Si build falla, sus dependientes se informan como omitidos por falla; no cuentan como aprobados. La salida es 0 si todo lo seleccionado pasó, 1 si hubo fallas y 2 si faltó ESPHome y la comprobación quedó incompleta. `--plan` con salida 0 sólo confirma el plan.
 
-Todo usa loopback y estado propio. `probar.sh` y CI usan web en 8193 y equipos desde 9321 (se pueden cambiar con `WEB_TEST_MASTER` y `WEB_TEST_BASE`); la invocación directa conserva 8093 y 9121. Cada tanda de la web usa el master `WEB_TEST_MASTER+i` y seis puertos desde `WEB_TEST_BASE+10*i` (i desde 0): el sexto (base+5) es un ESPHome simulado, «candidato», que contesta y no está registrado, para probar el alta de un equipo que responde. E2E usa `CP_E2E_MASTER_PORT` (18090), `CP_E2E_BASE_PORT` (19101, siete puertos consecutivos), `CP_E2E_MQTT_PORT` (19401) y `CP_E2E_ZIG_ADMIN_PORT` (19402); corta si están ocupados. Guarda estado, logs y PIDs en `.build/e2e/run-*/`. Latencia usa puertos efímeros y datos propios en `.build/control-blocking/run-*/`; limpieza usa 18290, 18293, 18294, 21101–21107, 21201–21205, 21211–21215, 21401 y 21402, con logs en `.build/cleanup/run-*/`. Ninguno usa los datos del master instalado. Los traps terminan y esperan sólo procesos de esa corrida.
+Todo usa loopback y estado propio. `probar.sh` y CI usan web en 8193 y equipos desde 9321 (se pueden cambiar con `WEB_TEST_MASTER` y `WEB_TEST_BASE`); la invocación directa conserva 8093 y 9121. Cada tanda de la web usa el master `WEB_TEST_MASTER+i` y seis puertos desde `WEB_TEST_BASE+10*i` (i desde 0): el sexto (base+5) es un ESPHome simulado, «candidato», que contesta y no está registrado, para probar el alta de un equipo que responde. E2E usa `CP_E2E_MASTER_PORT` (18090), `CP_E2E_BASE_PORT` (19101, siete puertos consecutivos), `CP_E2E_MQTT_PORT` (19401) y `CP_E2E_ZIG_ADMIN_PORT` (19402); corta si están ocupados. Guarda estado, logs y PIDs en `.build/e2e/run-*/`. Latencia usa puertos efímeros y datos propios en `.build/control-blocking/run-*/`; limpieza usa 18290, 18293, 18294, 21101-21107, 21201-21205, 21211-21215, 21401 y 21402, con logs en `.build/cleanup/run-*/`. Ninguno usa los datos del master instalado. Los traps terminan y esperan sólo procesos de esa corrida.
 
 En `.github/workflows/pruebas.yml`, el job web ejecuta web, E2E, latencia y la prueba de limpieza en serie. E2E, latencia y limpieza se ejecutan aun si una suite anterior falla, siempre que el build haya pasado y el job no esté cancelado; conservan la falla del job. Los pipelines usan `pipefail` y suben logs y diagnósticos al fallar. La CI también comprueba el contrato del selector.
 
@@ -92,7 +92,7 @@ En `.github/workflows/pruebas.yml`, el job web ejecuta web, E2E, latencia y la p
 
 - `/cp/` conserva la entrada autenticada tanto en PC como en ESP32; no se agrega bienvenida pública. `admin` se muestra en el acceso al cambio de clave. El primer recorrido ofrece nombre de sala opcional: «Elegir nombre» abre `#ajustes/sala/id`; «Ahora no» oculta sólo esa propuesta y permite seguir al Clima. `#ajustes/acceso` abre el cambio de clave. Se reutilizan `POST /cp/api/room` y `POST /cp/api/settings`; no hay un alta paralela ni otra operación de renombre. El navegador vuelve a pedir credenciales en la solicitud siguiente al cambio de clave.
 - `GET /cp/api/state` publica `cameras`: capacidad del master, no conectividad de una cámara. PC y Raspberry Pi la admiten; en el ESP32 el menú no muestra Cámara y un enlace directo a `#camara` muestra la explicación. La ausencia de capacidad no borra cámaras guardadas.
-- Sólo PC: `POST /cp/api/cameras/probe` recibe `{"host":"192.168.1.40","port":8080}` y comprueba `GET http://host:port/`. Valida host y puerto 1–65535; responde 400 si no sirven, 503 si no conecta, 504 por timeout, 422 si no recibe HTTP 200 con marcadores JPEG de inicio y fin, o 200 `{"ok":true}`. La sonda tiene plazo total de 5 s y no crea configuración, fotos ni ficha. El alta web espera su éxito antes de guardar la lista por `POST /cp/api/cameras`. Cambiar dirección después de una falla obliga a probar de nuevo.
+- Sólo PC: `POST /cp/api/cameras/probe` recibe `{"host":"192.168.1.40","port":8080}` y comprueba `GET http://host:port/`. Valida host y puerto 1-65535; responde 400 si no sirven, 503 si no conecta, 504 por timeout, 422 si no recibe HTTP 200 con marcadores JPEG de inicio y fin, o 200 `{"ok":true}`. La sonda tiene plazo total de 5 s y no crea configuración, fotos ni ficha. El alta web espera su éxito antes de guardar la lista por `POST /cp/api/cameras`. Cambiar dirección después de una falla obliga a probar de nuevo.
 - El transporte existente es HTTP a `/`, puerto 8080 por defecto: no implementa TLS, RTSP ni rutas personalizadas. Pegar una URL en la web toma host y puerto; no promete usar la ruta pegada. La comprobación de marcadores identifica el formato esperado; no es una decodificación completa de imagen.
 - Verificación de acceso: navegador limpio con fábrica, clave cambiada y acceso deshabilitado; abrir `/cp/` y la PWA, renombrar y comprobar referencias existentes. Cámara: `test/web/tests/11-camara.js` cubre la interfaz; `sim/test_camaras.cpp` cubre sonda JPEG, formato, timeout y ausencia de persistencia. Conservar el formulario al fallar y probar reintento sin duplicado; en ESP32 comprobar explicación de capacidad ausente. Las guías ES/EN enlazan los caminos medir/controlar/regar desde `guias/README`.
 
@@ -117,14 +117,17 @@ lo prueba en Chromium (la CI también); si cambia lo que contesta la API, falla,
 con cada push a `main`, si en el repo Pages tiene «GitHub Actions» como fuente.
 
 Las lecciones, las guías y las preguntas frecuentes (`aprender/`, `guias/` y `FAQ.md`, con sus `.en.md`) también van
-al sitio, como páginas: `tools/md_html.mjs` pasa cada `.md` a HTML, sin dependencias y con las anclas de GitHub, y
-`sitio/pagina.html` le pone el CSS del sitio. Los enlaces entre ellas van a `.html`; los demás (`docs/`, `Nodos/`,
-`recipes/`), al repo en GitHub, con la dirección en `REPO`, en `tools/sitio.mjs`. `sim/sitio_test.mjs` recorre los
+al sitio, como páginas, y los docs de la lista `DOCS` de `tools/sitio.mjs` (parte de `docs/` y la receta del master):
+`tools/md_html.mjs` pasa cada `.md` a HTML, sin dependencias y con las anclas de GitHub, y `sitio/pagina.html` le pone
+el CSS del sitio, dónde estás, la anterior y la siguiente y las relacionadas. Los enlaces entre ellas van a `.html`, y
+los del README, el PINOUT y las PRUEBAS de un nodo, a su web; los demás salen al repo en GitHub, con la dirección en
+`REPO`, en `tools/sitio.mjs`, y llevan ↗. El índice (`indice.html`) y los recorridos, las lecciones y las guías de la
+portada salen de `guias/README.md` y `aprender/README.md`. `sim/sitio_test.mjs` recorre los
 enlaces del sitio desde `index.html`, en los dos idiomas, y falla si falta un archivo o un ancla.
 
 El botón «Grabar» de cada nodo graba desde el navegador con [ESP Web Tools](https://github.com/esphome/esp-web-tools)
-(la 10.4.0, copiada en `third_party/esp-web-tools` y servida por el propio sitio) y carga la WiFi por Improv, por el mismo cable. Graba el binario de fábrica de
-`Nodos/<Nodo>/<receta>-fabrica.yaml`: la receta del nodo sin WiFi compilada, con Improv por USB y sin clave de OTA
+(la 10.4.0, copiada en `third_party/esp-web-tools` y servida por el propio sitio) y carga la WiFi por Improv, por el mismo cable (en la 8DI-8RO, con el cable de red desenchufado: [Potencia › Placas Waveshare](../Nodos/Potencia/PINOUT.md#placas-waveshare)). Graba el binario de fábrica de
+`Nodos/<Nodo>/<receta>-fabrica.yaml`: la receta del nodo sin red WiFi compilada, con Improv por USB y sin clave de OTA
 (`recipes/packages/cp-fabrica.yaml` dice por qué). `python tools/fabrica.py` los compila en `.build/fabrica/` (desde
 PowerShell; la primera vez, minutos por receta) y `tools/sitio.mjs` los publica en `firmware/`, con un manifest por
 placa. Sin ellos `tools/sitio.mjs` falla, salvo con `--sin-firmware`, como en `pruebas.yml`; `pages.yml` los
@@ -137,7 +140,7 @@ componentes y la `VERSION` de ese commit, y el manifest lleva esa versión, la m
 Para cambiar el firmware que se graba, se cambia la receta o el componente, y para una versión nueva, `VERSION`
 («Versiones», más abajo). Los binarios van en el mismo sitio y no en las Releases porque GitHub no manda CORS en los
 archivos de una Release, y sin eso el navegador no los puede bajar. Web Serial pide https (Pages) o `localhost`, y anda
-en Chrome, Edge y Firefox de escritorio, no en el celular: ahí el diálogo manda a la guía del nodo.
+en Chrome, Edge y Firefox 151 o más nuevo, de escritorio, no en el celular: ahí el diálogo manda a la guía del nodo.
 
 ## Las webs de los nodos
 
@@ -162,11 +165,14 @@ Todos los diagramas de `aprender/img/`, `guias/img/` y `Nodos/<Nodo>/diagramas/`
   nombre (`node tools/diagramas/todos.mjs riego-esquema`), y sale 1 si alguna falla.
 - Estilo: `tools/diagramas/estilo.mjs` (paleta de `web/sistema.css`, piezas y el `t('es', 'en')` de cada texto); sus
   convenciones están en el comentario del principio.
+- Fuera de esta familia: las figuras isométricas de la portada (`sitio/figuras/`), que son ilustración de portada, y
+  `docs/img/` (banner y captura). No usan `estilo.mjs` ni las corre `todos.mjs`.
 - Idiomas: cada figura sale en `<nombre>.svg` (castellano) y en `<nombre>.en.svg` (inglés).
-- PNG: los esquemas de nodo (`Nodos/<Nodo>/diagramas/esquema*.svg`) además salen en PNG a 2×, que es el que enlazan los
-  README, los PINOUT y la lección 01: `node tools/diagramas/render.mjs <svg…> --out Nodos/<Nodo>/diagramas --escala 2`.
-  `render.mjs` usa el Chromium de Playwright (paso 3 de «Qué hace falta») y avisa de los textos que se pisan o se salen;
-  sin `--out`, deja los PNG en `%TEMP%\canopilot-diagramas`, afuera del repo.
+- PNG: los esquemas de nodo (`Nodos/<Nodo>/diagramas/esquema*.svg`) y el del master
+  (`recipes/master/diagramas/esquema.svg`) además salen en PNG a 2×, que es el que enlazan los README, los PINOUT, las
+  guías de armado y la lección 01: `node tools/diagramas/render.mjs <svg…> --out <su carpeta diagramas> --escala 2`.
+  `render.mjs` usa el Chromium de Playwright (paso 3 de «Qué hace falta») y avisa de los textos que se pisan, se salen
+  o tocan la caja de la leyenda; sin `--out`, deja los PNG en `%TEMP%\canopilot-diagramas`, afuera del repo.
 - Después de cambiar un esquema de nodo, `python tools/webs.py`: la web del nodo lleva el SVG adentro.
 
 ## Versiones
@@ -228,13 +234,14 @@ manual de master-pc deja artefactos. Elegir un candidato no decide qué variante
 
 Lo que mide quien desarrolla para validar el diseño, una vez por placa y por módulo de referencia, y publica con la
 placa y el módulo que usó. No es una prueba del usuario: lo que hace quien instala está en
-[PUESTA-EN-MARCHA](PUESTA-EN-MARCHA.md). *(sin medir)* es una medición que todavía no se hizo; el resultado va al lado.
+[PUESTA-EN-MARCHA](PUESTA-EN-MARCHA.md). El sistema armado, 15 días seguidos antes de publicar: [PRUEBA-LARGA](PRUEBA-LARGA.md).
+*(sin medir)* es una medición que todavía no se hizo; el resultado va al lado.
 
 ### Potencia: los relés
 
 - **Arranque en frío (PUESTA 1.2):** CH1-CH4 cierran de a uno, 60 s entre cada uno (la «Espera entre lámparas» de
   fábrica): cuatro clics espaciados, la cuarta a los 3 min. *(sin medir)*
-- **Clics antes de la secuencia:** con el multímetro en un NA durante un arranque en frío y un RST, ningún relé hace
+- **Clics antes de la secuencia:** con el tester en un NA durante un arranque en frío y un RST, ningún relé hace
   clic antes. *(sin medir)*
 - **Nivel de los pines de relé antes del setup,** con osciloscopio. ESPHome toca el pin recién en el setup de su
   componente GPIO, prioridad 800 (`esphome/core/component.h:43`,

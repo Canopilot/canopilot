@@ -16,7 +16,8 @@ The master irrigates a zone when you ask it to or on a program, and stops on its
 | Qty | What | Where to choose it |
 |---|---|---|
 | 1 | The master: an always-on Windows PC or Raspberry Pi, or an ESP32-S3 | [Boards](que-comprar.en.md#boards) |
-| 1 | Irrigation node: an ESP32-WROOM-32 devkit and a 4 or 8-channel relay module, the same type as the Power node's | [Relays](que-comprar.en.md#relays) |
+| 1 | Irrigation node: a Waveshare ESP32-S3-Relay-6CH board, which carries the ESP32 and 6 relays ([Assembling the Irrigation node §5](armar-el-riego.en.md#5-with-a-waveshare-board)); or an ESP32-WROOM-32 devkit with a 4 or 8-channel relay module, the same type as the Power node's | [Boards](que-comprar.en.md#boards) |
+| 1 | With the Waveshare board: 12 or 24 V, 1 A or more power supply, into its terminal block | [Power supplies](que-comprar.en.md#power-supplies) |
 | 1 | Pump | [Gas, irrigation and door](que-comprar.en.md#gas-irrigation-and-door) |
 | 1 per zone | Valve that closes on its own without power: normally closed solenoid or motorized with return | [Gas, irrigation and door](que-comprar.en.md#gas-irrigation-and-door) |
 
@@ -26,16 +27,16 @@ The rest of the node's materials is in its [PINOUT › Materials](../Nodos/Riego
 
 | Qty | What | Where to choose it |
 |---|---|---|
-| 1 | Central 5 V, 5 A power supply, adjustable to 5.1-5.2 V | [Power supplies](que-comprar.en.md#power-supplies) |
-| 1 | Two-conductor copper cable of 1 mm² up to the central 5 V power supply | [Power supplies](que-comprar.en.md#power-supplies) |
-| 1 | 1000 µF capacitor at the node's input | [Power supplies](que-comprar.en.md#power-supplies) |
-| 1 per load | A fuse before its relay's COM; with a DC load, also a diode in parallel with the load, with the band (the cathode) on the + side | [PINOUT › Materials](../Nodos/Riego/PINOUT.en.md#materials) |
+| 1 | With the devkit: central 5 V, 5 A power supply, adjustable to 5.1-5.2 V | [Power supplies](que-comprar.en.md#power-supplies) |
+| 1 | With the devkit: two-conductor copper cable of 1 mm² up to the central 5 V power supply | [Power supplies](que-comprar.en.md#power-supplies) |
+| 1 | With the devkit: 1000 µF capacitor at the node's input | [Power supplies](que-comprar.en.md#power-supplies) |
+| 1 per load | Recommended: a fuse before its relay's COM. With a DC load, a diode in parallel with the load, with the band (the cathode) on the + side | [PINOUT › Materials](../Nodos/Riego/PINOUT.en.md#materials) |
 | 1 | If the valves or the pump are DC: a power supply at the voltage on their label, separate from the node's 5 V one and with current to spare for what runs at the same time | The valve's or pump's label |
 | — | Wago 221 type lever connectors to join the power supply wires | [Power supplies](que-comprar.en.md#power-supplies) |
-| 1 | IP65 box with cable glands for the node, with the 220 V parts the electrician asks for | [Boxes](que-comprar.en.md#boxes), [What to ask the electrician](que-pedirle-al-electricista.en.md) |
+| 1 | IP65 box with cable glands for the node, with the 220 V parts the electrician asks for | [Boxes](que-comprar.en.md#boxes), [What to ask the electrician for](que-pedirle-al-electricista.en.md) |
 
-**Optional:** two reed float switches in the nutrient tank, so it does not irrigate with the tank empty; each one takes
-a 10 kΩ resistor, a 1 kΩ resistor and a 100 nF capacitor.
+**Optional:** two reed float switches in the nutrient tank, so it does not irrigate with the tank empty; with the devkit or the Relay-6CH, each one takes
+a 10 kΩ resistor, a 1 kΩ resistor and a 100 nF capacitor; with the 8DI-8RO, no extra parts.
 
 **You may already have:** the pump, the hoses and the drippers, and the multimeter.
 
@@ -51,16 +52,15 @@ In the [site simulator](../web/index.html):
 
 ## 4. Build it
 
-- The node: [Assembling the Irrigation node](armar-el-riego.en.md). The 220 V side: [What to ask the electrician](que-pedirle-al-electricista.en.md).
+- The node: [Assembling the Irrigation node](armar-el-riego.en.md). The 220 V side: [What to ask the electrician for](que-pedirle-al-electricista.en.md).
 - Flash the Irrigation node from its card on the website. Try
   it on the bench with Dupont cables; for the room, solder, or use a screw-terminal shield or Wago type connectors
   ([Installing §6](instalar.en.md#6-take-it-to-the-room)).
 
 ## 5. Set it up on the master
 
-1. In More → Devices, the irrigation node shows up as **Riego 1** (the second one, **Riego 2**), marked **New**: on its card, tap **Configure outputs** (**Save outputs** adds it):
-   the pump with **Function** «Pump» and each wired zone with its own, from «Zone 1» onwards. Tap **Review and save**
-   and then **Save outputs**.
+1. In More → Devices, the irrigation node shows up as **Riego 1** (the second one, **Riego 2**), marked **New**. Onboard it with
+   [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#alta-potencia-riego): the pump with **Function** «Pump» and each wired zone with its own, from «Zone 1» onwards.
 2. If you fitted the float switches: in the node's **Edit device** › **Advanced** tick «Flotantes instalados» (Floats installed), and in
    **Edit device** the three signals that come from the two float switches («Tanque de riego bajo», «Riego trabado por tanque vacío» and «Flotantes incoherentes») go with **Function** «Fault»; tap **Save device**.
 3. In More → Operate → Irrigation, **Installation** tab, set the node's «Zona max abierta» a bit longer than the longest irrigation you program, priming

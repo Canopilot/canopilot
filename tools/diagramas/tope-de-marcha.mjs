@@ -12,8 +12,8 @@ guardar('tope-de-marcha', 'guias/img/tope-de-marcha', () => {
   s += texto(X0 - 14, y + 18.5, t('Salida', 'Output'), { peso: 600, ancla: 'end' });
   s += franja(y, [[X0, x(54), 'on', t('Marcha acumulada · 54 min', 'Accumulated running · 54 min')], [x(54), XF, 'off', '6 min']]);
   s += cota(X0, XF, y + 46, `${t('Ventana', 'Window')} ${negrita('60 min')}`, { abajo: true });
-  s += pie({ ancho: W, alto: H, fuentes: t('guía · Usar el master (Protecciones › Tope de marcha). El ejemplo de la guía.',
-    'guide · Using the master (Protections › Running cap). The example in the guide.') });
+  s += pie({ ancho: W, alto: H, fuentes: t('Usar el master › Tope de marcha. El ejemplo de la guía.',
+    'Using the master › Running cap. The example in the guide.') });
   return lienzo({
     ancho: W, alto: H, titulo: t('Tope de marcha: 90 % de una ventana de 60 min', 'Running cap: 90 % of a 60 min window'),
     alt: t('Con duty máximo 90 % y ventana de 60 min, la salida marcha 54 min y descansa 6',

@@ -1,8 +1,10 @@
 **Español** · [English](PINOUT.en.md)
 
-# Aire — pinout
+# Nodo Aire — pinout y conexiones
 
-ESP32 WROOM-32 (`esp32dev`), devkit de 30 o 38 pines. **GPIO25 / IO25 / D25** es la señal, no la pata física número 25. El armado habitual queda afuera del split.
+ESP32-WROOM-32 (`esp32dev`), devkit de 30 o 38 pines. **GPIO25 / IO25 / D25** es la señal, no la pata física número 25. El armado habitual queda afuera del split.
+
+![Esquema del Aire: VIN con 100 Ω al LED IR y el LED al colector de un NPN; GPIO25 con 1 kΩ a la base y 10 kΩ a masa; el DS18B20 opcional en GPIO26 con 4,7 kΩ a 3V3](diagramas/esquema.png)
 
 ## LED IR con transistor (fábrica)
 
@@ -21,7 +23,7 @@ GND ESP32 ------------------------------- emisor
 - 10 kΩ mantiene apagado el transistor durante el arranque.
 - LED, transistor y ESP32 comparten GND. **Ningún cable se conecta al interior ni a la masa del split.**
 
-`ir_portadora: "50%"`, salida no invertida y `eot_level: false`. GPIO alto enciende el NPN; al terminar, LED apagado. La portadora suele ser 38 kHz y la fija cada protocolo. Empezá a 1–3 cm de la ventana del receptor, orientá y fijá el LED sin tapar ventilaciones. El control original sigue funcionando.
+`ir_portadora: "50%"`, salida no invertida y `eot_level: false`. GPIO alto enciende el NPN; al terminar, LED apagado. La portadora suele ser 38 kHz y la fija cada protocolo. Empezá a 1-3 cm de la ventana del receptor, orientá y fijá el LED sin tapar ventilaciones. El control original sigue funcionando.
 
 GPIO27 queda libre; el nodo no usa `remote_receiver`. El IR no confirma el estado físico del split.
 
@@ -35,4 +37,4 @@ GPIO26 no comparte señal con el IR de GPIO25 ni ocupa GPIO27. Se descubre autom
 
 ## ESP32-C3 SuperMini
 
-`aire-c3.yaml` es el mismo firmware con el emisor IR en **GPIO4** y el DS18B20 opcional en **GPIO5**; el cableado es el de arriba. No se usan los pines de strap (2, 8, 9) ni los de USB (18, 19). El C3 no se graba desde el navegador: va [con ESPHome](../../guias/instalar.md#sin-navegador-grabar-con-esphome).
+`aire-c3.yaml` es el mismo firmware con el emisor IR en **GPIO4** y el DS18B20 opcional en **GPIO5**; el cableado es el de arriba. No se usan los pines de strap (2, 8, 9) ni los de USB (18, 19). Se graba desde el navegador, eligiendo la placa ESP32-C3 SuperMini, o [con ESPHome](https://canopilot.com/guias/instalar.html#sin-navegador-grabar-con-esphome). Sin probar todavía en una placa.

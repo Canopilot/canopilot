@@ -11,7 +11,7 @@ Canopilot maneja relés de 220 V y una válvula de CO₂. Hay dos tipos de probl
 
 ## Cómo reportar
 
-Usá **"Report a vulnerability"** en la pestaña *Security* del repositorio en GitHub o escribí a
+Usá **«Report a vulnerability»** en la pestaña *Security* del repositorio en GitHub o escribí a
 **contacto@canopilot.com**. No abras un issue público.
 
 Contá qué versión o commit usás, qué hardware, cómo se reproduce y qué puede pasar. Vas a tener respuesta en cuanto

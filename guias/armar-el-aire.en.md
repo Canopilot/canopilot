@@ -8,8 +8,8 @@ The Air node sends the setpoint to the air conditioner over IR, like a remote co
 - a 940 nm IR LED with an NPN transistor and three resistors;
 - at the outlet grille, if you want to measure it, a DS18B20.
 
-It does not open the unit or touch its board, and it has no 220 V and no relays. There is no bench web page
-yet, and IR does not confirm whether the unit is on. The LED test is done with the multimeter.
+It does not open the unit or touch its board, and it has no 220 V and no relays. IR does not confirm
+whether the unit is on. The LED test is done with the multimeter.
 
 **Before you start:** [02 · Voltage, current and common GND](../aprender/02-tension-corriente-gnd.en.md),
 [03 · 5 V and 3.3 V](../aprender/03-5v-y-3v3.en.md), [04 · Multimeter](../aprender/04-multimetro.en.md) and

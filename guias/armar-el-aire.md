@@ -8,8 +8,8 @@ El Aire manda la consigna al aire acondicionado por IR, como un control remoto. 
 - un LED IR de 940 nm con un transistor NPN y tres resistencias;
 - en la rejilla de salida, si querés medirla, un DS18B20.
 
-No abre el equipo ni toca su placa, y no lleva 220 V ni relés. Todavía no tiene web de banco, y el
-IR no confirma si el equipo está prendido. La prueba del LED se hace con el tester.
+No abre el equipo ni toca su placa, y no lleva 220 V ni relés. El IR no confirma si
+el equipo está prendido. La prueba del LED se hace con el tester.
 
 **Antes de empezar:** [02 · Tensión, corriente y GND común](../aprender/02-tension-corriente-gnd.md),
 [03 · 5 V y 3,3 V](../aprender/03-5v-y-3v3.md), [04 · Multímetro](../aprender/04-multimetro.md) y

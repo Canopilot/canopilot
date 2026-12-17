@@ -47,10 +47,10 @@ The logic (`components/cp_core`) is plain C++17, with no ESPHome dependencies: t
 | [Climate sensor node](Nodos/Clima/README.en.md) | temperature, humidity, pressure, light and CO₂; optional buzzer; detects only the sensors connected to it |
 | [Power node](Nodos/Potencia/README.en.md) | up to 12 relays, light dimming via PWM and door sensor |
 | [Irrigation node](Nodos/Riego/README.en.md) | pump, zones and float switches in the solution tank |
-| [Air node](Nodos/Aire/README.en.md) | Sends the setpoint to the air conditioner by IR (940 nm LED); no IR receiver |
+| [Air node](Nodos/Aire/README.en.md) | sends the setpoint to the air conditioner by infrared, like a remote control, without opening the unit |
 | [Camera node](Nodos/Camara/README.en.md) | ESP32-CAM: photos on request or on a schedule, no video; PC master only |
 
-Each node comes with the recipe ready to flash, the pin-by-pin pinout, the electrical schematic and a bench web page (`web.html`) that opens without internet. Exceptions: the Air node has no `web.html` yet; the camera has no pinout or schematic.
+Each node comes with the recipe ready to flash, the pin-by-pin pinout, the electrical schematic and a bench web page (`web.html`) that opens without internet. The Camera has no pinout or schematic.
 
 ## Project status
 

@@ -10650,7 +10650,7 @@ function tiemposDeFila(ficha, f) {
   for (const x of entradas) {
     x.input.dataset.tiempo = x.campo;
     x.input.addEventListener("input", () => { x.tocado = true; ficha.actualizarRevisar(); });
-    const dominio = reglaDominio("Salida " + n + " " + x.campo, hermano, protegido);
+    const dominio = reglaDominio("salida " + n + " " + x.campo, hermano, protegido);
     // Sólo se exige al cambiar algún tiempo: los que ya tenía el nodo no frenan otro cambio de la fila.
     x.regla = (v) => {
       const s = ajusteDeEquipo(d, `number/Salida ${n} ${x.campo}`);

@@ -6,6 +6,23 @@ Una sección por versión, de la más nueva a la más vieja. La versión es una 
 y web): vive en [`VERSION`](VERSION) y sigue [SemVer](https://semver.org/). Cómo se saca una versión:
 [docs/DESARROLLO.md](docs/DESARROLLO.md#versiones).
 
+## 0.11.2 — 2026-12-17
+
+- **Riego con placas Waveshare:** recetas para la ESP32-S3-Relay-6CH (bomba y 5 zonas) y la ESP32-S3-ETH-8DI-8RO
+  (bomba y 6 zonas), también para grabar desde el sitio *(sin probar en placa)*. Quien compila su receta del Riego con
+  ESPHome: `zonas_extra` pasa a llamarse `zonas`.
+- **8DI-8RO:** va por WiFi, con su antena puesta; el cable de red es opcional.
+- **Aire:** web de nodo con pinout y banco, y se graba desde el sitio también en la ESP32-C3 SuperMini
+  *(sin probar en placa)*.
+- **Potencia:** en «Configurar CHn» se eligen los tiempos de cada salida (mínimo prendido, mínimo apagado, marcha
+  acumulada y descanso) y si el contacto es NA o NC. La válvula de CO₂ puede ir en cualquier canal.
+- **Estado:** arriba, el día y la semana del ciclo; debajo del nombre de la fase, los de la fase.
+- **Master en Linux:** el descubrimiento de los nodos (mDNS) sale por la placa de red; en Debian y Raspberry Pi OS
+  salía por la dirección interna del equipo. El archivo temporal de Telegram respeta `TMPDIR`.
+- **Guías:** el tablero paso a paso con cada placa; lecciones de [redes en casa](aprender/09-redes-en-casa.md) y de
+  [cargas grandes con contactor](aprender/16-cargas-grandes-contactor.md); diagramas nuevos; y en el sitio, un índice
+  general y en cada página la anterior y la siguiente.
+
 ## 0.11.1 — 2026-12-12
 
 - **Lámparas sin sensor de luz:** el grupo **Lámparas** de la Potencia se arma sin sensor de luz y sin DIM: ningún

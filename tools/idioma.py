@@ -267,7 +267,7 @@ NO_UI = {
     "M-2 2 L2 -2 M0 9 L9 0 M7 11 L11 7", "Manual", "Manual ", "Manual · ", "No", "OFF", "OK", "ON", "POST",
     "Puerta corta CO2", "Reiniciar", "Selector", "Sensor", "Sensor ", "Shelly", "Stop ", "Stop \\u23f9 ", "T00:00:00Z",
     "Tasmota", "Telegram", "Telegram: ", "Temp", "UTC", "VPD", "VPD (kPa)", "Valvula CO2", "Zigbee2MQTT",
-    "connection bad", "max prendido", "min apagado", "min prendido", "notice error", "pill bad", "pill off",
+    "connection bad", "max prendido", "min apagado", "min prendido", "piso apagado", "notice error", "pill bad", "pill off",
     "pill ok", "pill warn", "rotate(-90 12 ", "use strict", "var(--accent, #5b8)", "zona min abierta",
     "zona:${n}:bloque:${id}:",
     # Claves comparadas en código (como Banda/Band) y símbolos iguales en los dos idiomas.
@@ -297,6 +297,7 @@ NO_UI = {
     # Abreviaturas, símbolos y formatos iguales en ambos idiomas.
     "CH", "CO₂: ", "NC", "Auto · ", "DD/MM", " / span ",
     "CH${canalDe(f.e)}: ${textoNC(c.antes)} → ${textoNC(c.value)}",
+    "${rotulo} ${fmt(antes, 0)} → ${fmt(value, 0)} s",
     # Valores de velocidad que el protocolo del nodo Aire espera.
     "HIGH", "MID", "LOW",
     # Mitades de traducciones armadas por tabla o concatenación (ya pareadas por estructura).

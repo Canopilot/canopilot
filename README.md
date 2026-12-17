@@ -51,11 +51,11 @@ PC y en los tests.
 | [Nodo Clima](Nodos/Clima/README.md) | temperatura, humedad, presión, luz y CO₂; buzzer opcional; detecta solo los sensores que tenga conectados |
 | [Nodo Potencia](Nodos/Potencia/README.md) | hasta 12 relés, dim de las luces por PWM y sensor de puerta |
 | [Nodo Riego](Nodos/Riego/README.md) | bomba, zonas y flotantes del tanque de solución |
-| [Nodo Aire](Nodos/Aire/README.md) | Manda la consigna por IR (LED 940 nm) al aire acondicionado; sin receptor IR |
+| [Nodo Aire](Nodos/Aire/README.md) | manda la consigna al aire acondicionado por infrarrojo, como un control remoto, sin abrir el equipo |
 | [Nodo Cámara](Nodos/Camara/README.md) | ESP32-CAM: fotos a pedido o programadas, sin video; sólo con el master de PC |
 
 Cada nodo trae la receta lista para grabar, el pinout pin por pin, el esquema eléctrico y una web de banco
-(`web.html`) que se abre sin internet. Excepciones: el Aire todavía no tiene `web.html`; la cámara no tiene pinout ni esquema.
+(`web.html`) que se abre sin internet. La Cámara no tiene pinout ni esquema.
 
 ## Estado del proyecto
 

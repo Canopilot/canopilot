@@ -6,6 +6,23 @@ One section per version, newest first. There is a single version for the whole p
 UI): it lives in [`VERSION`](VERSION) and follows [SemVer](https://semver.org/). How a version is released:
 [docs/DESARROLLO.en.md](docs/DESARROLLO.en.md#versions).
 
+## 0.11.2 — 2026-12-17
+
+- **Irrigation with Waveshare boards:** recipes for the ESP32-S3-Relay-6CH (pump and 5 zones) and the
+  ESP32-S3-ETH-8DI-8RO (pump and 6 zones), also flashable from the site *(not tested on a board)*. If you compile your
+  own irrigation recipe with ESPHome: `zonas_extra` is now called `zonas`.
+- **8DI-8RO:** it runs over WiFi, with its antenna fitted; the network cable is optional.
+- **Air:** a node web page with pinout and bench, and it can also be flashed from the site on the ESP32-C3 SuperMini
+  *(not tested on a board)*.
+- **Power:** «Configurar CHn» sets the times of each output (minimum on, minimum off, accumulated run and rest) and
+  whether the contact is NO or NC. The CO₂ valve can go on any channel.
+- **Status:** the day and week of the cycle at the top; those of the phase, below its name.
+- **Linux master:** node discovery (mDNS) goes out through the network card; on Debian and Raspberry Pi OS it went out
+  through the machine's internal address. The Telegram temporary file honors `TMPDIR`.
+- **Guides:** the power panel step by step with each board; lessons on [home networks](aprender/09-redes-en-casa.en.md)
+  and [large loads with a contactor](aprender/16-cargas-grandes-contactor.en.md); new diagrams; and on the site, a
+  general index and the previous and next page on every page.
+
 ## 0.11.1 — 2026-12-12
 
 - **Lamps without a light sensor:** the Power node's **Lámparas** group can be set up without a light sensor and

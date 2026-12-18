@@ -203,6 +203,50 @@ TEST_CASE("ajustes: cada cambio deja un evento «ajuste» con actor, equipo, ent
   CHECK_EQ(ajustes().size(), 2U);
 }
 
+TEST_CASE("vigia V30: lo vigente en el equipo deja un evento «ajuste-nodo» al conectar y en cada cambio") {
+  Riego r;
+  // Sin confirmar, nada: el log no se llena con lo que muestra cualquier equipo descubierto.
+  CHECK_EQ(r.post("devices/add", R"({"id":"riego1","driver":"esphome","host":"127.0.0.9"})").status, 200);
+  r.volcado("Zona max abierta", "600", "0", "3600");
+  const auto vigentes = [&r]() {
+    std::vector<LogRecord> out;
+    for (const auto &rec : r.log.records) if (rec.kind == LogKind::EVENT && rec.id == "ajuste-nodo") out.push_back(rec);
+    return out;
+  };
+  CHECK_EQ(vigentes().size(), 0U);
+  CHECK_EQ(r.post("devices/confirm", R"({"id":"riego1","kind":"riego","links":[
+    {"entity":"switch/Bomba","key":"riego1/bomba","role":"bomba"}]})").status, 200);
+  r.m.take_outbox();
+  r.volcado("Zona max abierta", "600", "0", "3600");  // ya estaba en la caché: no cambió
+  CHECK_EQ(vigentes().size(), 0U);
+  r.m.on_esphome_event("riego1", SseEvent{"state", R"({"id":"select/Ventilador","name":"Ventilador","state":"Baja","option":["Auto","Baja","Media","Alta"],"entity_category":1})", ""}, r.wall, r.ms);
+  auto e = vigentes();
+  CHECK_EQ(e.size(), 1U);
+  if (e.size() == 1) {
+    CHECK_EQ(e[0].cause, std::string("nodo"));
+    const auto v = json(e[0].value);
+    CHECK_EQ(std::string(v["device"] | ""), std::string("riego1"));
+    CHECK_EQ(std::string(v["entity"] | ""), std::string("select/Ventilador"));
+    CHECK(v["from"].isNull());
+    CHECK_EQ(std::string(v["to"] | ""), std::string("Baja"));
+  }
+  // El mismo valor repetido no suma; un cambio desde el equipo (p. ej. el control remoto), sí.
+  r.m.on_esphome_event("riego1", SseEvent{"state", R"({"id":"select/Ventilador","state":"Baja"})", ""}, r.wall, r.ms);
+  CHECK_EQ(vigentes().size(), 1U);
+  r.m.on_esphome_event("riego1", SseEvent{"state", R"({"id":"select/Ventilador","state":"Media"})", ""}, r.wall, r.ms);
+  r.volcado("Zona max abierta", "300", "0", "3600");
+  e = vigentes();
+  CHECK_EQ(e.size(), 3U);
+  if (e.size() == 3) {
+    const auto f = json(e[1].value);
+    CHECK_EQ(std::string(f["from"] | ""), std::string("Baja"));
+    CHECK_EQ(std::string(f["to"] | ""), std::string("Media"));
+    const auto z = json(e[2].value);
+    CHECK_EQ(z["from"].as<int>(), 600);
+    CHECK_EQ(z["to"].as<int>(), 300);
+  }
+}
+
 TEST_CASE("ajustes: se rechaza lo que el equipo no mostro, lo fuera de limites y lo que no es numero") {
   Riego r; r.confirmar();
   r.volcado("Zona max abierta", "600", "0", "3600");

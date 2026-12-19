@@ -222,3 +222,66 @@ TEST_CASE("aire franja: la mejor conocida fuera de banda con el objetivo nuevo s
   CHECK_NEAR(out.value, 23.0f, 0.01f);  // con 24 quedó en 23,66: +0,66 contra 23
   CHECK_NEAR(sim.ctl.best(AireFranja::NIGHT), 24.0f, 0.01f);
 }
+
+namespace {
+// La sala 17-12 15:46: el control había bajado la consigna a 21 (la mejor del día era 25) y el nodo Aire se
+// reinició; al volver, el master la tiraba a la de la franja.
+FranjaSim paused_at_21() {
+  FranjaSim sim(franja_config(30));
+  sim.ctl.restore_learning({{AireFranja::DAY, 25.0f, 0.0f, 27.0f, kEpoch}});
+  sim.tick(27.0f);
+  sim.setpoint_c = 21.0f;  // a la que había llegado el control
+  sim.until(10, 27.0f);
+  return sim;
+}
+}  // namespace
+
+TEST_CASE("vigia V29: tras una pausa corta en la misma franja retoma la consigna que tenía") {
+  FranjaSim sim = paused_at_21();
+  const unsigned sets = sim.sets;
+  for (int i = 0; i < 4; ++i) {  // 2 min sin contacto
+    sim.ctl.idle(AireIdle::NO_CONTACT, sim.now_ms);
+    sim.now_ms += 30000U;
+  }
+  const auto back = sim.tick(27.0f);
+  CHECK(!(back.set && std::fabs(back.value - 25.0f) < 0.01f));
+  CHECK(back.text.find("Pasó a día") == std::string::npos);
+  CHECK_NEAR(sim.setpoint_c, 21.0f, 0.01f);
+  CHECK(sim.ctl.last_text().find("Retomo") != std::string::npos);  // sin orden, el motivo igual cambia
+  CHECK_EQ(sim.sets, sets);  // el nodo ya tiene 21: no hace falta orden
+}
+
+TEST_CASE("vigia V29: con más de 30 min de pausa vuelve a la de la franja") {
+  FranjaSim sim = paused_at_21();
+  for (int i = 0; i < 62; ++i) {
+    sim.ctl.idle(AireIdle::NO_CONTACT, sim.now_ms);
+    sim.now_ms += 30000U;
+  }
+  const auto back = sim.tick(27.0f);
+  CHECK(back.set);
+  CHECK_NEAR(back.value, 25.0f, 0.01f);
+}
+
+TEST_CASE("vigia V29: si la franja cambió durante la pausa manda la de la franja nueva") {
+  FranjaSim sim = paused_at_21();
+  for (int i = 0; i < 4; ++i) {
+    sim.ctl.idle(AireIdle::NO_CONTACT, sim.now_ms);
+    sim.now_ms += 30000U;
+  }
+  sim.franja = AireFranja::NIGHT;
+  sim.target_c = 23.0f;
+  const auto back = sim.tick(27.0f);
+  CHECK(back.text.find("Retomo") == std::string::npos);
+}
+
+TEST_CASE("vigia V29: el nodo vuelve con otra consigna y el master le devuelve la que tenía") {
+  FranjaSim sim = paused_at_21();
+  for (int i = 0; i < 4; ++i) {
+    sim.ctl.idle(AireIdle::NO_CONTACT, sim.now_ms);
+    sim.now_ms += 30000U;
+  }
+  sim.setpoint_c = 24.0f;  // el split arranca en su default tras un corte
+  const auto back = sim.tick(27.0f);
+  CHECK(back.set);
+  CHECK_NEAR(back.value, 21.0f, 0.01f);
+}

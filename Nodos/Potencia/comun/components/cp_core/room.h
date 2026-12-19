@@ -247,6 +247,9 @@ class Room {
   void on_device_unknown(const std::string &output, const WallTime &wall,
                          uint32_t now_ms, const char *cause);
   void on_sensor_unknown(const std::string &key, uint32_t now_ms);
+  // Un evento del log que no nace de la sala (p. ej. lo vigente en un equipo, desde el gateway).
+  void log_event(const std::string &id, const std::string &value, const std::string &cause, const WallTime &wall,
+                 uint32_t now_ms) { this->log_(LogKind::EVENT, id, value, cause, wall, now_ms); }
   // El equipo pudo haber arrancado sin aplicar lo último que se le mandó (climate_ir restaura su modo
   // sin transmitir): se olvida lo mandado y el próximo tick reenvía lo vigente.
   void forget_sent(const std::string &output);

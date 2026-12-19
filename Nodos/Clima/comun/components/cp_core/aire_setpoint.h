@@ -35,6 +35,8 @@ constexpr uint32_t kAireResendMs = 30U * 60U * 1000U;  // reenvío de ON
 constexpr float kAireEmergencyReleaseC = 0.5f;  // la emergencia se suelta este margen debajo de emergency_c
 constexpr float kAireAlarmReleaseC = 0.5f;
 constexpr uint32_t kAireRetryMs = 60000;  // una orden igual no se repite antes de esto
+// Tras una pausa más corta que esto y en la misma franja, retoma la consigna que tenía en vez de la de la franja.
+constexpr uint32_t kAireResumeMs = 30U * 60U * 1000U;
 constexpr uint32_t kAireNoResponseMaxMin = 240;
 constexpr float kAireMinSetpointGapC = 1.0f;
 
@@ -157,8 +159,8 @@ class AireSetpoint {
   const AireSetpointConfig &config() const { return this->config_; }
 
   // El master no puede manejar la consigna ahora: olvida el reloj de pasos y la emergencia, conserva la mejor
-  // consigna de cada franja.
-  void idle(AireIdle why);
+  // consigna de cada franja. Recuerda la consigna y la franja del comienzo de la pausa (ver kAireResumeMs).
+  void idle(AireIdle why, uint32_t now_ms);
   // Mientras no maneja la consigna: suma la muestra del canopy y evalúa la alarma (con su histéresis).
   void watch_alarm(const AireSetpointInput &in);
   AireSetpointActions step(const AireSetpointInput &in);
@@ -239,6 +241,10 @@ class AireSetpoint {
   uint8_t reprobe_count_{0};
   float last_value_{NAN};
   uint32_t last_sent_ms_{0};
+  bool paused_{false};               // en pausa desde paused_since_ms_ (idle desde fuera)
+  uint32_t paused_since_ms_{0};
+  float resume_c_{NAN};              // consigna del nodo al empezar la pausa
+  AireFranja resume_franja_{AireFranja::UNKNOWN};
   std::string last_text_;
   std::deque<Bucket> buckets_;
   std::deque<ResponseSample> response_samples_;

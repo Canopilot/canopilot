@@ -119,7 +119,13 @@ void AireSetpoint::set_config(const AireSetpointConfig &config) {
   this->config_ = config;
 }
 
-void AireSetpoint::idle(AireIdle why) {
+void AireSetpoint::idle(AireIdle why, uint32_t now_ms) {
+  if (!this->paused_) {
+    this->paused_ = true;
+    this->paused_since_ms_ = now_ms;
+    this->resume_c_ = std::isfinite(this->stable_setpoint_c_) ? this->stable_setpoint_c_ : this->last_value_;
+    this->resume_franja_ = this->franja_;
+  }
   this->idle_ = why;
   this->started_ = false;
   this->resent_once_ = false;
@@ -490,6 +496,12 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
   const bool manual = this->config_.active_mode() == AireMode::MANUAL;
   const AireIdle previous_idle = this->idle_;
   this->idle_ = AireIdle::NONE;
+  // Una pausa corta (el nodo se reinició o se cortó un rato) no es un cambio de franja: retoma lo que tenía.
+  const bool resume = this->paused_ && in.now_ms - this->paused_since_ms_ <= kAireResumeMs &&
+                      in.franja != AireFranja::UNKNOWN && in.franja == this->resume_franja_ &&
+                      std::isfinite(this->resume_c_);
+  const uint32_t paused_min = (in.now_ms - this->paused_since_ms_) / 60000U;
+  this->paused_ = false;
   if (this->why_ == AireWhy::NO_CANOPY || this->why_ == AireWhy::NO_RESPONSE) {
     this->why_ = AireWhy::NONE;
     this->last_text_.clear();
@@ -625,6 +637,12 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
       this->want_(next, AireWhy::FIXED,
                   pasa + ": consigna " + grados(next) + ", la fija " +
                       franja_phrase(this->franja_) + ".",
+                  in, out);
+    } else if (resume && !restoring) {
+      const float next = this->clamp_(this->resume_c_, in);
+      this->want_(next, AireWhy::FRANJA,
+                  "Retomo tras " + std::to_string(paused_min) + " min sin manejar el aire: consigna " +
+                      grados(next) + ", la que tenía.",
                   in, out);
     } else {
       this->enter_franja_(in, restoring ? AireFranja::UNKNOWN : previous_franja, pasa, out);

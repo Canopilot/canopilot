@@ -421,7 +421,7 @@ void Master::step_aire_(const WallTime &wall, uint32_t now_ms) {
     this->aire_lost_unreported_ = unreported;
   }
   if (idle != AireIdle::NONE) {
-    this->aire_.idle(idle);
+    this->aire_.idle(idle, now_ms);
     // Sin manejar la consigna, la alarma del canopy sigue: es la que avisa que la sala se calienta.
     if (idle != AireIdle::NO_AIRE) this->aire_.watch_alarm(in);
   } else {

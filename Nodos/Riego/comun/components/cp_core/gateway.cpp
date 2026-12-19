@@ -613,7 +613,10 @@ void DeviceGateway::on_esphome_event(const std::string &device_id, const SseEven
   if (((st.domain == "number" || st.domain == "select") && !st.name.empty()) || config_switch || config_button) {
     auto &all = this->settings_[device_id];
     if (all.count(entity) != 0 || all.size() < kMaxSettingsPerDevice) {
+      const bool known = all.count(entity) != 0;
       Setting &s = all[entity];
+      const std::string before_selected = s.selected;
+      const float before_value = s.value;
       s.entity = entity;
       s.name = st.name;
       s.device = st.device;
@@ -641,6 +644,25 @@ void DeviceGateway::on_esphome_event(const std::string &device_id, const SseEven
         s.unit = st.unit;
       if (st.entity_category >= 0)
         s.category = st.entity_category;
+      // Lo vigente en el equipo, lo cambie quien lo cambie (web, control remoto, el propio master): sin esto,
+      // si nadie lo toca, el log no dice en qué está. El primer reporte tras conectar va con from null.
+      const bool same = s.is_select ? known && before_selected == s.selected
+                                    : known && (before_value == s.value || (std::isnan(before_value) && std::isnan(s.value)));
+      if (!same && !config_button && device->status == DeviceStatus::CONFIRMED) {
+        JsonDocument change;
+        change["device"] = device_id;
+        change["entity"] = entity;
+        if (s.is_select) {
+          if (known && !before_selected.empty()) change["from"] = before_selected; else change["from"] = nullptr;
+          change["to"] = s.selected;
+        } else {
+          if (known && std::isfinite(before_value)) change["from"] = before_value; else change["from"] = nullptr;
+          if (std::isfinite(s.value)) change["to"] = s.value; else change["to"] = nullptr;
+        }
+        std::string body;
+        serializeJson(change, body);
+        room.log_event("ajuste-nodo", body, "nodo", wall, now_ms);
+      }
     }
   }
   // text_sensor con entity_category diagnostico (2) es un diagnostico del equipo. Un estado posterior sin categoria

@@ -29,6 +29,7 @@ struct FranjaSim {
   float setpoint_c{25.0f};
   unsigned sets{0};
   unsigned ons{0};
+  bool have_setpoint{true};
 
   explicit FranjaSim(const AireSetpointConfig &config) { ctl.set_config(config); }
 
@@ -40,7 +41,7 @@ struct FranjaSim {
     in.temp_c = temp_c;
     in.franja = franja;
     in.target_c = target_c;
-    in.have_setpoint = true;
+    in.have_setpoint = have_setpoint;
     in.setpoint_c = setpoint_c;
     in.device_min_c = 17.0f;
     in.device_max_c = 30.0f;
@@ -272,6 +273,37 @@ TEST_CASE("vigia V29: si la franja cambió durante la pausa manda la de la franj
   sim.target_c = 23.0f;
   const auto back = sim.tick(27.0f);
   CHECK(back.text.find("Retomo") == std::string::npos);
+  // Sin nada aprendido de noche, corre la consigna lo que bajó el objetivo, como sin pausa.
+  CHECK(back.set);
+  CHECK(back.value < 21.0f - 0.5f);
+}
+
+TEST_CASE("vigia V29: si el nodo vuelve sin consigna todavía, retoma cuando la informa") {
+  FranjaSim sim = paused_at_21();
+  for (int i = 0; i < 4; ++i) {
+    sim.ctl.idle(AireIdle::SETUP, sim.now_ms);
+    sim.now_ms += 30000U;
+  }
+  sim.have_setpoint = false;
+  const auto first = sim.tick(27.0f);
+  CHECK(!first.set);
+  sim.have_setpoint = true;
+  sim.setpoint_c = 24.0f;
+  const auto back = sim.tick(27.0f);
+  CHECK(back.set);
+  CHECK_NEAR(back.value, 21.0f, 0.01f);
+}
+
+TEST_CASE("vigia V29: un apagado forzado no se retoma: vuelve a la de la franja") {
+  FranjaSim sim = paused_at_21();
+  for (int i = 0; i < 4; ++i) {
+    sim.ctl.idle(AireIdle::FORCED_OFF, sim.now_ms);
+    sim.now_ms += 30000U;
+  }
+  const auto back = sim.tick(27.0f);
+  CHECK(back.set);
+  CHECK_NEAR(back.value, 25.0f, 0.01f);
+  CHECK(back.text.find("Pasó a día") == std::string::npos);  // no hubo cambio de franja
 }
 
 TEST_CASE("vigia V29: el nodo vuelve con otra consigna y el master le devuelve la que tenía") {

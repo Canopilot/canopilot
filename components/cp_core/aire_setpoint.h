@@ -245,6 +245,7 @@ class AireSetpoint {
   uint32_t paused_since_ms_{0};
   float resume_c_{NAN};              // consigna del nodo al empezar la pausa
   AireFranja resume_franja_{AireFranja::UNKNOWN};
+  bool resume_ok_{false};           // la pausa fue sólo corte del nodo (sin contacto o sin protocolo)
   std::string last_text_;
   std::deque<Bucket> buckets_;
   std::deque<ResponseSample> response_samples_;

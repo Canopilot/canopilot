@@ -125,7 +125,10 @@ void AireSetpoint::idle(AireIdle why, uint32_t now_ms) {
     this->paused_since_ms_ = now_ms;
     this->resume_c_ = std::isfinite(this->stable_setpoint_c_) ? this->stable_setpoint_c_ : this->last_value_;
     this->resume_franja_ = this->franja_;
+    this->resume_ok_ = true;
   }
+  // Sólo un corte del nodo se retoma; un apagado forzado, una búsqueda de protocolo o un cambio de equipo, no.
+  if (why != AireIdle::NO_CONTACT && why != AireIdle::SETUP) this->resume_ok_ = false;
   this->idle_ = why;
   this->started_ = false;
   this->resent_once_ = false;
@@ -497,11 +500,14 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
   const AireIdle previous_idle = this->idle_;
   this->idle_ = AireIdle::NONE;
   // Una pausa corta (el nodo se reinició o se cortó un rato) no es un cambio de franja: retoma lo que tenía.
-  const bool resume = this->paused_ && in.now_ms - this->paused_since_ms_ <= kAireResumeMs &&
-                      in.franja != AireFranja::UNKNOWN && in.franja == this->resume_franja_ &&
-                      std::isfinite(this->resume_c_);
+  // Se decide recién con la franja y la consigna del nodo conocidas: antes no hay qué retomar ni a qué mandar.
+  const bool pause_done = this->paused_ && in.franja != AireFranja::UNKNOWN && in.have_setpoint &&
+                          std::isfinite(in.setpoint_c);
   const uint32_t paused_min = (in.now_ms - this->paused_since_ms_) / 60000U;
-  this->paused_ = false;
+  const AireFranja paused_franja = pause_done ? this->resume_franja_ : AireFranja::UNKNOWN;
+  const bool resume = pause_done && this->resume_ok_ && in.now_ms - this->paused_since_ms_ <= kAireResumeMs &&
+                      in.franja == this->resume_franja_ && std::isfinite(this->resume_c_);
+  if (pause_done) this->paused_ = false;
   if (this->why_ == AireWhy::NO_CANOPY || this->why_ == AireWhy::NO_RESPONSE) {
     this->why_ = AireWhy::NONE;
     this->last_text_.clear();
@@ -625,13 +631,17 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
   }
   if (manual || !in.have_setpoint) return out;
   const float fixed = this->fixed(this->franja_);
-  if (franja_changed || (this->restore_pending_ && in.epoch_s > 0)) {
+  if (franja_changed || pause_done || (this->restore_pending_ && in.epoch_s > 0)) {
     this->last_change_ms_ = now;
     // Tras un reinicio no «pasó» de franja: retoma lo aprendido antes.
     const bool restoring = this->restore_pending_ && in.epoch_s > 0;
     if (in.epoch_s > 0 && this->franja_ != AireFranja::UNKNOWN) this->restore_pending_ = false;
     const bool day = this->franja_ == AireFranja::DAY;
-    const std::string pasa = restoring ? "Retomo tras el reinicio" : day ? "Pasó a día" : "Pasó a noche";
+    const bool same_franja = pause_done && paused_franja == this->franja_;
+    const std::string pasa = restoring     ? "Retomo tras el reinicio"
+                             : same_franja ? "Vuelvo tras " + std::to_string(paused_min) + " min sin manejar el aire"
+                             : day         ? "Pasó a día"
+                                           : "Pasó a noche";
     if (std::isfinite(fixed)) {
       const float next = this->clamp_(fixed, in);
       this->want_(next, AireWhy::FIXED,
@@ -645,7 +655,9 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
                       grados(next) + ", la que tenía.",
                   in, out);
     } else {
-      this->enter_franja_(in, restoring ? AireFranja::UNKNOWN : previous_franja, pasa, out);
+      // Tras una pausa, la franja anterior es la del comienzo de la pausa (idle la borra).
+      const AireFranja before = previous_franja != AireFranja::UNKNOWN ? previous_franja : paused_franja;
+      this->enter_franja_(in, restoring ? AireFranja::UNKNOWN : before, pasa, out);
     }
     return out;
   }

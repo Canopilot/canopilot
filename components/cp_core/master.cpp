@@ -2046,7 +2046,8 @@ bool wants_response(HttpRequest::Purpose purpose) {
 
 bool wants_response(const HttpRequest &request) {
   return wants_response(request.purpose) ||
-         (request.purpose == HttpRequest::Purpose::COMMAND && (request.tag != 0 || request.assumed));
+         (request.purpose == HttpRequest::Purpose::COMMAND &&
+          (request.tag != 0 || request.assumed || request.command.confirm != 0));
 }
 
 }  // namespace cp

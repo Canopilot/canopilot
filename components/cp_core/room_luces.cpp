@@ -103,20 +103,32 @@ void Room::note_node_restart(const std::string &device, bool wait_heartbeat, uin
   if (!this->lamps_restart_node_(device)) return;
   this->lamps_restart_ = wait_heartbeat ? LampsRestart::WAITING_HEARTBEAT : LampsRestart::READY;
   this->lamps_restart_ms_ = now_ms;
+  this->lamps_restart_step_ms_ = now_ms;
   this->lamps_restart_sent_ms_ = 0;
 }
 
-void Room::note_node_heartbeat(const std::string &device) {
-  if (this->lamps_restart_ == LampsRestart::WAITING_HEARTBEAT && this->lamps_restart_node_(device))
-    this->lamps_restart_ = LampsRestart::READY;
+void Room::note_node_heartbeat(const std::string &device, uint32_t now_ms) {
+  if (this->lamps_restart_ != LampsRestart::WAITING_HEARTBEAT || !this->lamps_restart_node_(device)) return;
+  this->lamps_restart_ = LampsRestart::READY;
+  this->lamps_restart_step_ms_ = now_ms;
 }
 
-void Room::note_node_reconnected(const std::string &device, uint32_t now_ms) {
-  // El ON pudo quedar en la conexión que se cayó: vuelve a salir. Pasado ese margen llegó, aunque Lámparas siga OFF
-  // (escalonado en curso o un corte en el equipo, que se respeta).
-  if (this->lamps_restart_ == LampsRestart::SENT && this->lamps_restart_node_(device) &&
-      ms_since(this->lamps_restart_sent_ms_, now_ms) <= kLampsInFlightMs)
-    this->lamps_restart_ = LampsRestart::READY;
+void Room::note_command_answer(const Command &command, bool ok, uint32_t now_ms) {
+  if (command.confirm == 0 || command.confirm != this->lamps_restart_try_) return;
+  if (command.kind == CommandKind::DIM) {
+    // Un reinicio posterior vuelve a pedir el nivel al verlas prendidas: esta respuesta ya no cuenta.
+    if (this->lamps_restart_ != LampsRestart::LEVEL && this->lamps_restart_ != LampsRestart::NONE) return;
+    if (ok) {
+      if (this->lamps_restart_ == LampsRestart::LEVEL) this->lamps_restart_ = LampsRestart::NONE;
+    } else {
+      this->lamps_restart_ = LampsRestart::LEVEL;
+      this->lighting_.reapply_level();
+    }
+    return;
+  }
+  if (this->lamps_restart_ != LampsRestart::SENT || command.output != this->config_.light_lamps_key) return;
+  this->lamps_restart_ = ok ? LampsRestart::DELIVERED : LampsRestart::READY;
+  this->lamps_restart_step_ms_ = now_ms;
 }
 
 void Room::mark_sensor_program_(const WallTime &wall, uint32_t now_ms) {
@@ -272,6 +284,8 @@ void Room::apply_phase_level_(const WallTime &wall, uint32_t now_ms) {
     return;
   }
   const uint32_t ramp = this->lighting_.ramp_s() * 1000U;
+  // Tras un reinicio del nodo de las lámparas, el nivel espera la respuesta del dimmer: sin un 200 vuelve a salir.
+  const uint32_t confirm = this->lamps_restart_ == LampsRestart::LEVEL ? this->next_lamps_try_() : 0;
   bool all = true;
   bool any = false;
   for (const auto &output : this->config_.dimmable_outputs) {
@@ -287,6 +301,7 @@ void Room::apply_phase_level_(const WallTime &wall, uint32_t now_ms) {
     command.level_pct = static_cast<float>(level.pct);
     command.ramp_ms = ramp;
     command.cause = level.source;
+    command.confirm = confirm;
     if (!this->send_(command, wall, now_ms)) all = false;
   }
   if (all && any) this->lighting_.level_done();

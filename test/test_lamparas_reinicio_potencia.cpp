@@ -48,7 +48,9 @@ struct Sala {
   int lamps_on{0};     // ON a Lámparas desde el último reset
   int levels{0};       // ON con brillo a Luces
   std::string last_level;  // la última orden con brillo
+  int answer{200};     // respuesta del equipo a las órdenes que la piden; 0 = no llega
   std::vector<HttpRequest> pending_hb;
+  std::vector<HttpRequest> pending_cmd;
 
   ApiResponse api(const char *method, const char *path, const std::string &body = "") {
     return m.api(method, std::string("/cp/api/") + path, "", body, cptest::at(10, 0), ms);
@@ -80,12 +82,16 @@ struct Sala {
         continue;
       }
       if (r.purpose != HttpRequest::Purpose::COMMAND) continue;
+      if (wants_response(r)) pending_cmd.push_back(r);
       if (r.path.find("mparas") != std::string::npos && r.path.find("turn_on") != std::string::npos) ++lamps_on;
       if (r.path.find("Luces") != std::string::npos && r.path.find("brightness") != std::string::npos) {
         ++levels;
         last_level = r.path;
       }
     }
+    if (answer != 0)
+      for (auto &r : pending_cmd) m.on_response(r, answer, "", wall, ms);
+    pending_cmd.clear();
     if (!ack) return;
     for (auto &hb : pending_hb) m.on_response(hb, 200, R"({"ok":true})", wall, ms);
     pending_hb.clear();
@@ -221,7 +227,47 @@ TEST_CASE("V34: la Potencia se reinicia de dia: un solo ON a Lamparas, despues d
   CHECK_EQ(x.lamps_on, 0);
 }
 
-TEST_CASE("V34: la conexion se cae enseguida del ON: vuelve a salir; mas tarde, no") {
+TEST_CASE("V34: el ON no llega: vuelve a salir cada 30 s hasta que el equipo contesta 200") {
+  Sala x;
+  equipar(x);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  x.answer = -1;  // la petición falla, aunque el stream siga
+  reconecta(x, day, 20);
+  x.run(day, 100);
+  CHECK(x.lamps_on >= 3);
+  CHECK(x.lamps_on <= 4);
+  x.answer = 200;
+  x.lamps_on = 0;
+  x.run(day, 31);
+  CHECK_EQ(x.lamps_on, 1);
+  // Contestado: Lámparas sigue OFF (escalonado o un corte en el equipo) y no se repite.
+  for (int i = 0; i < 60; ++i) {
+    x.lamps(false, day);
+    x.run(day, 10);
+  }
+  CHECK_EQ(x.lamps_on, 1);
+}
+
+TEST_CASE("V34: el ON queda sin respuesta (cancelado o perdido): vuelve a salir al minuto") {
+  Sala x;
+  equipar(x);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  x.answer = 0;
+  reconecta(x, day, 20);
+  x.run(day, 30);
+  CHECK_EQ(x.lamps_on, 1);
+  x.run(day, 25);
+  CHECK_EQ(x.lamps_on, 1);
+  x.answer = 200;
+  x.run(day, 15);
+  CHECK_EQ(x.lamps_on, 2);
+  x.run(day, 600);
+  CHECK_EQ(x.lamps_on, 2);
+}
+
+TEST_CASE("V34: el nivel tras el reinicio no llega: vuelve a salir hasta que el dimmer contesta 200") {
   Sala x;
   equipar(x);
   const WallTime day = cptest::at(10, 0);
@@ -229,15 +275,17 @@ TEST_CASE("V34: la conexion se cae enseguida del ON: vuelve a salir; mas tarde, 
   reconecta(x, day, 20);
   x.run(day, 35);
   CHECK_EQ(x.lamps_on, 1);
-  // El ON pudo quedar en la conexión que se cayó (el uptime sigue: no es otro reinicio).
-  reconecta(x, day, 20 + 35 + 5);
-  x.run(day, 40);
-  CHECK_EQ(x.lamps_on, 2);
-  // Una caída después del minuto: el ON ya llegó; Lámparas sigue OFF por el escalonado o por un corte en el equipo.
-  x.run(day, 60);
-  reconecta(x, day, 20 + 35 + 5 + 40 + 60 + 5);
-  x.run(day, 600);
-  CHECK_EQ(x.lamps_on, 2);
+  x.answer = -1;
+  x.lamps(true, day);
+  x.sse(R"({"id":"light/Luces","name":"Luces","state":"ON","brightness":255})", day);
+  x.run(day, 10);
+  CHECK(x.levels >= 2);
+  x.answer = 200;
+  x.run(day, 5);
+  x.levels = 0;
+  x.run(day, 300);
+  CHECK_EQ(x.levels, 0);
+  CHECK(x.last_level.find("brightness=140") != std::string::npos);
 }
 
 TEST_CASE("V34: un corte en el equipo durante el escalonado del reinicio queda") {

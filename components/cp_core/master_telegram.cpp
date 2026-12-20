@@ -91,6 +91,8 @@ void Master::telegram_buscar_done_(const HttpRequest &request, int status, const
 void Master::on_response(const HttpRequest &request, int status, const std::string &body, const WallTime &wall_in,
                          uint32_t now_ms) {
   const WallTime wall = this->effective_wall_(wall_in, now_ms);
+  if (request.purpose == HttpRequest::Purpose::COMMAND && request.command.confirm != 0)
+    this->room_.note_command_answer(request.command, status == 200, now_ms);
   if (request.purpose == HttpRequest::Purpose::PROTECTION) {
     this->on_protection_response_(request, status, body);
     return;
@@ -140,7 +142,7 @@ void Master::on_response(const HttpRequest &request, int status, const std::stri
         deserializeJson(doc, body) || !doc.is<JsonObjectConst>())
       return;
     // Latido contestado por el arranque que se oye ahora: desde acá el nodo acepta un ON a sus luces.
-    this->room_.note_node_heartbeat(d->id);
+    this->room_.note_node_heartbeat(d->id, now_ms);
     JsonObjectConst fw = doc["fw"];
     const auto texto = [](JsonVariantConst v) {
       return v.is<const char *>() && std::strlen(v.as<const char *>()) <= 32 ? v.as<std::string>() : std::string();

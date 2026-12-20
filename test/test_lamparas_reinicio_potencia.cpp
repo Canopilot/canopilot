@@ -1,0 +1,285 @@
+// La Potencia se reinicia con el master andando: Lámparas arranca OFF y el master la daba por prendida.
+// Sala T81 (2026-12-06): de día, el dimmer quedó en «Preparando luces» y la sala a oscuras hasta reiniciar el master.
+#include <ArduinoJson.h>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "configured_store.h"
+#include "fakes.h"
+#include "harness.h"
+#include "master.h"
+
+using namespace cp;
+
+namespace {
+struct Store : cptest::ConfiguredStore {
+  std::map<std::string, std::string> data;
+  bool load(const std::string &key, std::string &out) override {
+    auto it = data.find(key);
+    if (it == data.end()) return false;
+    out = it->second;
+    return true;
+  }
+  bool save(const std::string &key, const std::string &value) override {
+    data[key] = value;
+    return true;
+  }
+};
+
+std::string dump(const JsonDocument &doc) {
+  std::string s;
+  serializeJson(doc, s);
+  return s;
+}
+JsonDocument parse(const std::string &s) {
+  JsonDocument d;
+  CHECK(!deserializeJson(d, s));
+  return d;
+}
+
+// Una sala con la Potencia (nodo Canopilot: recibe latido) y el reloj que avanza de a un segundo.
+struct Sala {
+  Store s;
+  Master m{&s, nullptr, nullptr};
+  uint32_t ms{1000};
+  uint32_t conn{1};
+  bool ack{true};      // contestar los latidos de la conexión actual
+  int lamps_on{0};     // ON a Lámparas desde el último reset
+  int levels{0};       // ON con brillo a Luces
+  std::vector<HttpRequest> pending_hb;
+
+  ApiResponse api(const char *method, const char *path, const std::string &body = "") {
+    return m.api(method, std::string("/cp/api/") + path, "", body, cptest::at(10, 0), ms);
+  }
+  void sse(const std::string &json, const WallTime &wall) {
+    m.on_esphome_event("pot", SseEvent{"state", json, ""}, wall, ms, conn);
+  }
+  void lamps(bool on, const WallTime &wall, const char *name = "Lamparas") {
+    sse(std::string("{\"id\":\"switch/") + name + "\",\"name\":\"" + name + "\",\"state\":\"" + (on ? "ON" : "OFF") +
+            "\",\"value\":" + (on ? "true" : "false") + "}",
+        wall);
+  }
+  void uptime(uint32_t s, const WallTime &wall) {
+    sse("{\"id\":\"sensor/Prendido\",\"name\":\"Prendido\",\"state\":\"" + std::to_string(s) + " s\",\"value\":" +
+            std::to_string(s) + "}",
+        wall);
+  }
+  void escalonar(const WallTime &wall) {
+    sse(R"({"id":"switch/Escalonar lámparas","name":"Escalonar lámparas","state":"ON","value":true,"entity_category":1})",
+        wall);
+    sse(R"({"id":"number/Espera entre lámparas","name":"Espera entre lámparas","state":"60","value":60,"entity_category":1})",
+        wall);
+  }
+  void tick(const WallTime &wall) {
+    m.tick(wall, ms += 1000);
+    for (auto &r : m.take_outbox()) {
+      if (r.purpose == HttpRequest::Purpose::HEARTBEAT) {
+        pending_hb.push_back(r);
+        continue;
+      }
+      if (r.purpose != HttpRequest::Purpose::COMMAND) continue;
+      if (r.path.find("mparas") != std::string::npos && r.path.find("turn_on") != std::string::npos) ++lamps_on;
+      if (r.path.find("Luces") != std::string::npos && r.path.find("brightness") != std::string::npos) ++levels;
+    }
+    if (!ack) return;
+    for (auto &hb : pending_hb) m.on_response(hb, 200, R"({"ok":true})", wall, ms);
+    pending_hb.clear();
+  }
+  void run(const WallTime &wall, int seconds) {
+    for (int i = 0; i < seconds; ++i) tick(wall);
+  }
+};
+
+// Clave elegida a mano, dimmer y sensor de luz (la sala de Agustín).
+void equipar(Sala &x, bool dimmer = true, bool lux = true) {
+  x.m.begin();
+  x.m.on_discovered(DriverKind::ESPHOME, "192.0.2.40", "pot", true, 1000);
+  std::string links = R"([{"entity":"switch/Lamparas","key":"pot/lamparas"})";
+  if (dimmer) links += R"(,{"entity":"light/Luces","key":"pot/luces","role":"luz"})";
+  if (lux) links += R"(,{"entity":"sensor/Luz BH1750","key":"pot/bh1750_23/lux"})";
+  links += "]";
+  CHECK_EQ(x.api("POST", "devices/confirm", std::string(R"({"id":"pot","links":)") + links + "}").status, 200);
+  if (dimmer) {
+    auto phases = parse(x.api("GET", "phases").body);
+    phases["phases"][0]["light_pct"] = 55;
+    CHECK_EQ(x.api("POST", "phases", dump(phases)).status, 200);
+  }
+  auto room = parse(x.api("GET", "room").body);
+  room["light_power_key"] = "pot/lamparas";
+  CHECK_EQ(x.api("POST", "room", dump(room)).status, 200);
+}
+
+// De día con todo prendido: conexión 1, prendida hace una hora.
+void dia_prendido(Sala &x, const WallTime &day) {
+  x.escalonar(day);
+  x.uptime(3600, day);
+  x.lamps(true, day);
+  x.sse(R"({"id":"light/Luces","name":"Luces","state":"ON","brightness":140})", day);
+  x.run(day, 120);
+  CHECK(!x.m.room().light_preparing());
+  x.lamps_on = x.levels = 0;
+}
+
+// Conexión nueva: el relé y el dimmer arrancan apagados. up_s: el uptime que trae (chico = se reinició).
+void reconecta(Sala &x, const WallTime &wall, uint32_t up_s, bool dimmer = true, const char *name = "Lamparas") {
+  x.conn++;
+  x.escalonar(wall);
+  x.lamps(false, wall, name);
+  if (dimmer) x.sse(R"({"id":"light/Luces","name":"Luces","state":"OFF"})", wall);
+  x.uptime(up_s, wall);
+}
+
+// Activar la regla de fábrica (viene pausada) sobre esta Potencia, como en Control → Reglas.
+void activar_regla_fabrica(Sala &x) {
+  const auto bk = parse(x.api("GET", "backup").body);
+  JsonDocument rules;
+  rules.set(bk["config"]["rules"]);
+  rules.remove("factory_defaults");
+  bool found = false;
+  for (JsonObject r : rules["rules"].as<JsonArray>()) {
+    if (std::string(r["id"] | "") != "lamparas-antes-del-dia") continue;
+    found = true;
+    r["enabled"] = true;
+    JsonArray acts = r["do"];
+    for (JsonObject a : acts)
+      if (!a["output"].isNull()) a["output"] = "pot/lamparas";
+  }
+  CHECK(found);
+  CHECK_EQ(x.api("POST", "rules", dump(rules)).status, 200);
+}
+
+// La regla prende Lámparas antes del día y el reloj avanza de a un segundo (la regla y el horario lo miran
+// correr). A las 06:10, de día y con la luz a su nivel, la Potencia se reinicia: un solo ON a Lámparas.
+void regla_y_reinicio(Sala &x, const char *name, bool nivel) {
+  const WallTime dawn = cptest::at(5, 50);
+  x.uptime(3600, dawn);
+  x.lamps(false, dawn, name);
+  x.sse(R"({"id":"light/Luces","name":"Luces","state":"OFF"})", dawn);
+  int s = 0;
+  for (; s < 400; ++s) x.tick(cptest::at(5, 50, s));  // 05:50 → 05:56:40
+  CHECK_EQ(x.lamps_on, 1);  // la regla, a las 05:55
+  x.lamps(true, cptest::at(5, 50, s), name);
+  for (; s < 900; ++s) x.tick(cptest::at(5, 50, s));  // → 06:05
+  x.sse(R"({"id":"light/Luces","name":"Luces","state":"ON","brightness":140})", cptest::at(5, 50, s));
+  for (; s < 1200; ++s) x.tick(cptest::at(5, 50, s));  // → 06:10
+  if (nivel) CHECK(x.levels >= 1);  // a las 06:00, el nivel de la fase
+  x.lamps_on = x.levels = 0;
+  reconecta(x, cptest::at(5, 50, s), 12, true, name);
+  for (; s < 1320; ++s) x.tick(cptest::at(5, 50, s));  // → 06:12
+  CHECK_EQ(x.lamps_on, 1);
+}
+}  // namespace
+
+TEST_CASE("V34: la Potencia se reinicia de dia: un solo ON a Lamparas, despues del latido, y vuelve el nivel") {
+  Sala x;
+  equipar(x);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  x.ack = false;
+  reconecta(x, day, 20);
+  x.run(day, 20);
+  // Antes del primer latido de este arranque el nodo no acepta un ON: no se gasta.
+  CHECK_EQ(x.lamps_on, 0);
+  CHECK(x.m.room().light_preparing());
+  x.ack = true;
+  x.run(day, 35);
+  CHECK_EQ(x.lamps_on, 1);
+  // Escalonado: el grupo reporta OFF hasta que prende el cuarto canal. No se reenvía, ni aunque un canal no llegue.
+  for (int i = 0; i < 40; ++i) {
+    x.lamps(false, day);
+    x.run(day, 10);
+  }
+  CHECK_EQ(x.lamps_on, 1);
+  x.lamps(true, day);
+  x.run(day, 5);
+  CHECK(!x.m.room().light_preparing());
+  CHECK(x.levels >= 1);
+  // Otro reinicio: otro ON, uno solo.
+  x.lamps_on = 0;
+  reconecta(x, day, 15);
+  x.run(day, 120);
+  CHECK_EQ(x.lamps_on, 1);
+}
+
+TEST_CASE("V34: sin reinicio (WiFi caida y Lamparas apagada en el equipo) no se reenvia") {
+  Sala x;
+  equipar(x);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  // El uptime sigue de largo: el nodo no se reinició; el OFF es un corte local hecho mientras no se lo oía.
+  reconecta(x, day, 3600 + 120 + 300);
+  x.run(day, 600);
+  CHECK_EQ(x.lamps_on, 0);
+}
+
+TEST_CASE("V34: de noche, una regla ON vieja no vuelve a energizar las lamparas tras un reinicio") {
+  Sala x;
+  equipar(x, false, false);  // sin dimmer: el relé es la luz
+  CHECK_EQ(x.api("POST", "rules",
+                 R"({"rules":[{"id":"lamparas-mediodia","when":{"kind":"time","at":"12:00"},"do":[{"kind":"switch","output":"pot/lamparas","on":true}]}]})")
+               .status,
+           200);
+  const WallTime noon = cptest::at(11, 59);
+  x.uptime(3600, noon);
+  x.lamps(true, noon);
+  x.run(noon, 10);
+  x.run(cptest::at(12, 0, 30), 10);
+  const WallTime night = cptest::at(2, 0, 0, 1);
+  x.run(night, 30);
+  x.lamps_on = 0;
+  reconecta(x, night, 10, false);
+  x.run(night, 600);
+  CHECK_EQ(x.lamps_on, 0);
+}
+
+TEST_CASE("V34: reinicio de noche con dimmer y sensor: el anticipo vuelve a mandar Lamparas") {
+  Sala x;
+  equipar(x);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  // De noche la alimentación queda prendida (el dimmer baja a cero y el sensor vigila).
+  const WallTime night = cptest::at(2, 0, 0, 1);
+  x.run(night, 30);
+  reconecta(x, night, 10);
+  x.run(night, 300);
+  CHECK_EQ(x.lamps_on, 0);  // de noche no se energiza
+  x.run(cptest::at(5, 58, 0, 1), 30);
+  CHECK_EQ(x.lamps_on, 1);  // el anticipo del escalonado (3 x 60 s)
+}
+
+TEST_CASE("V34: regla de fabrica Lamparas antes del dia con alimentacion automatica: reinicio de dia") {
+  Sala x;
+  x.m.begin();
+  x.m.on_discovered(DriverKind::ESPHOME, "192.0.2.40", "pot", true, 1000);
+  x.m.registry().find("pot")->fw_project = "canopilot.potencia";
+  x.m.registry().saw_entity("pot", "switch/Lámparas");
+  x.m.registry().saw_entity("pot", "light/Luces");
+  CHECK_EQ(x.api("POST", "devices/confirm",
+                 R"({"id":"pot","links":[{"entity":"switch/Lámparas","key":"pot/lamparas","role":""},{"entity":"light/Luces","key":"pot/luces","role":"luz"},{"entity":"sensor/Luz BH1750","key":"pot/bh1750_23/lux"}]})")
+               .status,
+           200);
+  CHECK_EQ(x.m.room().config().light_power_key, std::string("pot/lamparas"));
+  activar_regla_fabrica(x);
+  CHECK(x.m.room().config().light_power_blocked);
+  CHECK(x.m.room().config().light_power_key.empty());
+  regla_y_reinicio(x, "Lámparas", false);
+}
+
+// La sala de Agustín: clave elegida a mano y la regla de fábrica activa a la vez (estado guardado antes de que
+// elegir la clave pausara la regla).
+TEST_CASE("V34: clave elegida y regla de fabrica activa (la sala): reinicio de dia, ON y vuelve el nivel") {
+  Sala x;
+  equipar(x);
+  activar_regla_fabrica(x);
+  CHECK(x.m.room().config().light_power_blocked);
+  CHECK_EQ(x.m.room().config().light_power_key, std::string("pot/lamparas"));
+  regla_y_reinicio(x, "Lamparas", true);
+  int s = 1320;
+  x.lamps(true, cptest::at(5, 50, s));
+  // El dimmer prende con el brillo que recordaba (no el de la fase): el master le vuelve a mandar el nivel.
+  x.sse(R"({"id":"light/Luces","name":"Luces","state":"ON","brightness":255})", cptest::at(5, 50, s));
+  for (; s < 1350; ++s) x.tick(cptest::at(5, 50, s));
+  CHECK(!x.m.room().light_preparing());
+  CHECK(x.levels >= 1);
+}

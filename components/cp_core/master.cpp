@@ -1518,6 +1518,9 @@ void Master::apply_room_config_() {
     if (rule.id == "lamparas-antes-del-dia" && rule.enabled) cfg.light_power_blocked = true;
   if (!this->room_settings_.light_power_key.empty()) cfg.light_power_key = this->room_settings_.light_power_key;
   else if (this->room_settings_.light_power_auto) cfg.light_power_key = this->light_power_auto_key_(cfg.id);
+  // Con la regla «Lámparas antes del día», la luz no maneja la alimentación, pero un reinicio igual la deja OFF.
+  if (!cfg.light_power_key.empty()) cfg.light_lamps_key = cfg.light_power_key;
+  else if (this->room_settings_.light_power_auto) cfg.light_lamps_key = this->lamps_group_key_(cfg.id);
   cfg.light_power_watched = this->light_sensor_linked_(cfg.id);
   for (const auto &kv : this->registry_.roles(cfg.id))
     cfg.roles[kv.first] = kv.second;

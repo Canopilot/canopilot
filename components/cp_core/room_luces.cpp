@@ -93,6 +93,23 @@ bool Room::note_power_report(bool on) {
   return true;
 }
 
+bool Room::lamps_restart_node_(const std::string &device) const {
+  const auto source = this->config_.output_sources.find(this->config_.light_lamps_key);
+  return !this->config_.light_lamps_key.empty() && source != this->config_.output_sources.end() &&
+         source->second.device == device;
+}
+
+void Room::note_node_restart(const std::string &device, bool wait_heartbeat, uint32_t now_ms) {
+  if (!this->lamps_restart_node_(device)) return;
+  this->lamps_restart_ = wait_heartbeat ? LampsRestart::WAITING_HEARTBEAT : LampsRestart::READY;
+  this->lamps_restart_ms_ = now_ms;
+}
+
+void Room::note_node_heartbeat(const std::string &device) {
+  if (this->lamps_restart_ == LampsRestart::WAITING_HEARTBEAT && this->lamps_restart_node_(device))
+    this->lamps_restart_ = LampsRestart::READY;
+}
+
 void Room::mark_sensor_program_(const WallTime &wall, uint32_t now_ms) {
   const auto &schedule = this->lighting_.light().schedule();
   size_t zones = this->effective_programs().size();

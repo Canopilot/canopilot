@@ -415,50 +415,6 @@ TEST_CASE("alimentacion: reiniciar el master con lamparas ON no corta las luces"
   CHECK(!restarted.room().light_preparing());
 }
 
-TEST_CASE("alimentacion: la Potencia se reinicia de dia con el master vivo y las lamparas vuelven a tener energia") {
-  // 2026-12-06: la Potencia se reinició de día con el master andando; Lámparas volvió OFF y el master quedó en
-  // «Preparando luces» sin volver a mandarla (ya la daba por enviada y una orden base no se reafirma).
-  ConfigStore s;
-  Master m(&s, nullptr, nullptr);
-  m.begin();
-  equip(m);
-  auto phases = phases_of(m);
-  phases["phases"][0]["light_pct"] = 55;
-  CHECK_EQ(post_phases(m, phases).status, 200);
-  auto room = parse(api(m, "GET", "room").body);
-  room["light_power_key"] = "pot/lamparas";
-  CHECK_EQ(api(m, "POST", "room", dump(room)).status, 200);
-  const WallTime day = cptest::at(10, 0);
-  espera(m, false, 0, day, 1000);
-  sse(m, sw("Lamparas", true), 1, day, 1000);
-  sse(m, R"({"id":"light/Luces","name":"Luces","state":"ON","brightness":140})", 1, day, 1000);
-  uint32_t ms = 1000;
-  for (int i = 0; i < 120; ++i) m.tick(day, ms += 1000);
-  take_cmds(m);
-  CHECK(!m.room().light_preparing());
-  // Conexión nueva: el relé y el dimmer arrancan apagados.
-  ms += 1000;
-  espera(m, false, 0, day, ms, 2);
-  sse(m, sw("Lamparas", false), 2, day, ms);
-  sse(m, R"({"id":"light/Luces","name":"Luces","state":"OFF"})", 2, day, ms);
-  uint32_t lamps_at = 0;
-  bool level = false;
-  for (int i = 0; i < 300 && !level; ++i) {
-    m.tick(day, ms += 1000);
-    for (auto &c : take_cmds(m)) {
-      if (!lamps_at && c.path.find("Lamparas") != std::string::npos && c.path.find("turn_on") != std::string::npos) {
-        lamps_at = ms;
-        sse(m, sw("Lamparas", true), 2, day, ms);
-      }
-      if (lamps_at && c.path.find("Luces") != std::string::npos && c.path.find("turn_on") != std::string::npos)
-        level = true;
-    }
-  }
-  CHECK(lamps_at != 0);
-  CHECK(level);
-  CHECK(!m.room().light_preparing());
-}
-
 TEST_CASE("alimentacion: se guarda y se cambia sin sensor de luz") {
   ConfigStore s;
   Master m(&s, nullptr, nullptr);

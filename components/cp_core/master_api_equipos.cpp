@@ -38,6 +38,10 @@ const char *Master::link_impediment_(const Device &device, const EntityLink &lin
 std::string Master::light_power_auto_key_(const std::string &room) const {
   for (const auto &rule : this->rules_)
     if (rule.id == "lamparas-antes-del-dia" && rule.enabled) return "";
+  return this->lamps_group_key_(room);
+}
+
+std::string Master::lamps_group_key_(const std::string &room) const {
   std::string found;
   for (const auto &device : this->registry_.devices()) {
     if (device.status != DeviceStatus::CONFIRMED || device.room != room) continue;

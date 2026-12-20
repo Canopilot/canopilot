@@ -139,6 +139,8 @@ void Master::on_response(const HttpRequest &request, int status, const std::stri
         d->inventory_connection != request.tag ||
         deserializeJson(doc, body) || !doc.is<JsonObjectConst>())
       return;
+    // Latido contestado por el arranque que se oye ahora: desde acá el nodo acepta un ON a sus luces.
+    this->room_.note_node_heartbeat(d->id);
     JsonObjectConst fw = doc["fw"];
     const auto texto = [](JsonVariantConst v) {
       return v.is<const char *>() && std::strlen(v.as<const char *>()) <= 32 ? v.as<std::string>() : std::string();

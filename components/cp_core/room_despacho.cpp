@@ -424,7 +424,10 @@ void Room::deliver_command_(const std::string &out, const TickPlan &plan, Dispat
     mismatch = mismatch || (expected.has_mode && reported.has_mode && expected.mode != reported.mode) ||
         (expected.has_temp && reported.has_temp && std::fabs(expected.temp - reported.temp) > 0.0001f);
   }
-  if (!pending_off && ((r.owner == Owner::BASE && r.cause != "ventilación") || !mismatch)) {
+  // La energía de las lámparas de día sí: si la Potencia se reinicia, vuelve con el relé abierto y la orden ya
+  // enviada no cambia; sin reafirmarla, el dimmer quedaba en «Preparando luces» y la sala a oscuras (2026-12-06).
+  const bool base_reaffirmed = r.cause == "ventilación" || (light.power && cmd.on);
+  if (!pending_off && ((r.owner == Owner::BASE && !base_reaffirmed) || !mismatch)) {
     this->mismatch_since_ms_.erase(out);
     return;
   }

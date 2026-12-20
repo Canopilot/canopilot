@@ -57,10 +57,13 @@ constexpr const char *kPressureClaimant = "presostato";  // la bomba de riego co
 constexpr uint32_t kHandRampMs = 5000;
 constexpr uint32_t kResendAfterMs = 5000;
 constexpr uint32_t kResendEveryMs = 30000;
-// Tras un reinicio del nodo de las lámparas: el ON sale este margen después del latido (el nodo lo cuenta en su loop),
-// y sin respuesta en este plazo (orden cancelada o perdida) se vuelve a intentar.
-constexpr uint32_t kLampsAfterHeartbeatMs = 2000;
+// Tras un reinicio del nodo de las lámparas: el ON sale este margen después del latido. El nodo lo cuenta en su loop, y
+// un loop trabado más de 5 s lo reinicia el watchdog del ESP32 (CONFIG_ESP_TASK_WDT_TIMEOUT_S=5): pasado el margen, el
+// latido ya cuenta o el nodo arrancó de nuevo. Sin respuesta en kLampsAnswerMs (orden cancelada o perdida) se vuelve a
+// intentar; con fallas seguidas, la espera se duplica desde kResendEveryMs hasta kLampsRetryMaxMs.
+constexpr uint32_t kLampsAfterHeartbeatMs = 10000;
 constexpr uint32_t kLampsAnswerMs = 60000;
+constexpr uint32_t kLampsRetryMaxMs = 600000;
 // Tope de hardware de un ON a bomba, válvula o CO2: margen sobre lo que falta, y el pulso máximo de CO2 si no hay duración.
 constexpr uint32_t kHwMarginRiegoS = 30;
 constexpr uint32_t kHwMarginCo2S = 5;

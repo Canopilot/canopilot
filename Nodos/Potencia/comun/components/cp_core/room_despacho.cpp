@@ -130,11 +130,10 @@ void Room::flush_direct_(uint32_t before_seq, const WallTime &wall, uint32_t now
           this->direct_.emplace_back(0, command);
           continue;
         }
-        this->stagger_note_on_(command.output, now_ms);
       } else {
         this->stagger_left_ms_.erase(command.output);
       }
-      this->send_(command, wall, now_ms);
+      if (this->send_(command, wall, now_ms) && turning_on) this->stagger_note_on_(command.output, now_ms);
     }
   }
 }
@@ -394,18 +393,21 @@ void Room::deliver_command_(const std::string &out, const TickPlan &plan, Dispat
       // El dimmer arrancó con el nodo: sin «preparar» (regla de fábrica activa) nadie más le vuelve a mandar el nivel.
       this->lighting_.reapply_level();
       this->lamps_restart_ = this->config_.dimmable_outputs.empty() ? LampsRestart::NONE : LampsRestart::LEVEL;
+      this->lamps_level_pending_ = 0;
+      this->lamps_restart_fails_ = 0;
     } else if (this->lamps_restart_ == LampsRestart::WAITING_HEARTBEAT) {
       return;  // antes del primer latido de este arranque el nodo descarta el ON: no se gasta
     } else if (this->lamps_restart_ == LampsRestart::SENT &&
                ms_since(this->lamps_restart_step_ms_, now_ms) >= kLampsAnswerMs) {
       this->lamps_restart_ = LampsRestart::READY;  // sin respuesta: la orden se canceló o se perdió
       this->lamps_restart_step_ms_ = now_ms;
+      ++this->lamps_restart_fails_;
     }
     if (this->lamps_restart_ == LampsRestart::READY)
       lamps_restart_on = this->lighting_.power_wanted_now(wall, now_ms) &&
-                         ms_since(this->lamps_restart_step_ms_, now_ms) >= kLampsAfterHeartbeatMs &&
-                         (this->lamps_restart_sent_ms_ == 0 ||
-                          ms_since(this->lamps_restart_sent_ms_, now_ms) >= kResendEveryMs);
+                         (this->lamps_restart_sent_ms_ == 0
+                              ? ms_since(this->lamps_restart_step_ms_, now_ms) >= kLampsAfterHeartbeatMs
+                              : ms_since(this->lamps_restart_sent_ms_, now_ms) >= this->lamps_retry_wait_ms_());
   }
   const auto sent = this->sent_.find(out);
   const bool forced = r.owner == Owner::BASE && this->one_shot_.count(out) > 0;
@@ -439,6 +441,7 @@ void Room::deliver_command_(const std::string &out, const TickPlan &plan, Dispat
     this->output_status_[out].hint = hint;
     this->sent_[out] = cmd.on;
     this->sent_cause_[out] = cmd.cause;
+    if (out == this->config_.light_lamps_key) this->lamps_cut_ms_ = 0;  // una orden nueva deja atrás un corte en el equipo
     this->mismatch_since_ms_.erase(out);
     const bool lamps_try = cmd.on && this->lamps_restart_ == LampsRestart::READY && out == this->config_.light_lamps_key;
     if (lamps_try) {

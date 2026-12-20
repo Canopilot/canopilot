@@ -48,9 +48,12 @@ struct Sala {
   int lamps_on{0};     // ON a Lámparas desde el último reset
   int levels{0};       // ON con brillo a Luces
   std::string last_level;  // la última orden con brillo
+  int levels_confirm{0};   // de esas, las que piden respuesta
   int answer{200};     // respuesta del equipo a las órdenes que la piden; 0 = no llega
+  bool hold{false};    // retener las respuestas (en vuelo) hasta release()
   std::vector<HttpRequest> pending_hb;
   std::vector<HttpRequest> pending_cmd;
+  std::vector<HttpRequest> held;
 
   ApiResponse api(const char *method, const char *path, const std::string &body = "") {
     return m.api(method, std::string("/cp/api/") + path, "", body, cptest::at(10, 0), ms);
@@ -82,10 +85,11 @@ struct Sala {
         continue;
       }
       if (r.purpose != HttpRequest::Purpose::COMMAND) continue;
-      if (wants_response(r)) pending_cmd.push_back(r);
+      if (wants_response(r)) (hold ? held : pending_cmd).push_back(r);
       if (r.path.find("mparas") != std::string::npos && r.path.find("turn_on") != std::string::npos) ++lamps_on;
       if (r.path.find("Luces") != std::string::npos && r.path.find("brightness") != std::string::npos) {
         ++levels;
+        if (r.command.confirm != 0) ++levels_confirm;
         last_level = r.path;
       }
     }
@@ -95,6 +99,10 @@ struct Sala {
     if (!ack) return;
     for (auto &hb : pending_hb) m.on_response(hb, 200, R"({"ok":true})", wall, ms);
     pending_hb.clear();
+  }
+  void release(int status, const WallTime &wall) {
+    for (auto &r : held) m.on_response(r, status, "", wall, ms);
+    held.clear();
   }
   void run(const WallTime &wall, int seconds) {
     for (int i = 0; i < seconds; ++i) tick(wall);
@@ -227,7 +235,7 @@ TEST_CASE("V34: la Potencia se reinicia de dia: un solo ON a Lamparas, despues d
   CHECK_EQ(x.lamps_on, 0);
 }
 
-TEST_CASE("V34: el ON no llega: vuelve a salir cada 30 s hasta que el equipo contesta 200") {
+TEST_CASE("V34: el ON no llega: vuelve a salir hasta que el equipo contesta 200") {
   Sala x;
   equipar(x);
   const WallTime day = cptest::at(10, 0);
@@ -235,11 +243,11 @@ TEST_CASE("V34: el ON no llega: vuelve a salir cada 30 s hasta que el equipo con
   x.answer = -1;  // la petición falla, aunque el stream siga
   reconecta(x, day, 20);
   x.run(day, 100);
-  CHECK(x.lamps_on >= 3);
-  CHECK(x.lamps_on <= 4);
+  CHECK(x.lamps_on >= 2);
+  CHECK(x.lamps_on <= 3);
   x.answer = 200;
   x.lamps_on = 0;
-  x.run(day, 31);
+  x.run(day, 130);
   CHECK_EQ(x.lamps_on, 1);
   // Contestado: Lámparas sigue OFF (escalonado o un corte en el equipo) y no se repite.
   for (int i = 0; i < 60; ++i) {
@@ -256,9 +264,9 @@ TEST_CASE("V34: el ON queda sin respuesta (cancelado o perdido): vuelve a salir 
   dia_prendido(x, day);
   x.answer = 0;
   reconecta(x, day, 20);
-  x.run(day, 30);
+  for (int i = 0; i < 60 && x.lamps_on == 0; ++i) x.tick(day);
   CHECK_EQ(x.lamps_on, 1);
-  x.run(day, 25);
+  x.run(day, 55);
   CHECK_EQ(x.lamps_on, 1);
   x.answer = 200;
   x.run(day, 15);
@@ -267,7 +275,7 @@ TEST_CASE("V34: el ON queda sin respuesta (cancelado o perdido): vuelve a salir 
   CHECK_EQ(x.lamps_on, 2);
 }
 
-TEST_CASE("V34: el nivel tras el reinicio falla: vuelve a salir cada 30 s hasta que el dimmer contesta 200") {
+TEST_CASE("V34: el nivel tras el reinicio falla: vuelve a salir hasta que el dimmer contesta 200") {
   Sala x;
   equipar(x);
   const WallTime day = cptest::at(10, 0);
@@ -283,7 +291,7 @@ TEST_CASE("V34: el nivel tras el reinicio falla: vuelve a salir cada 30 s hasta 
   x.run(day, 25);
   CHECK_EQ(x.levels, 2);
   x.answer = 200;
-  x.run(day, 35);
+  x.run(day, 65);  // la espera se duplicó: 60 s
   CHECK_EQ(x.levels, 3);
   x.run(day, 300);
   CHECK_EQ(x.levels, 3);
@@ -476,4 +484,165 @@ TEST_CASE("V34: clave elegida y regla de fabrica activa (la sala): reinicio de d
   CHECK(!x.m.room().light_preparing());
   CHECK(x.levels >= 1);
   CHECK(x.last_level.find("brightness=140") != std::string::npos);  // el 55 % de la fase, no el 255 que recordaba
+}
+
+// Sin clave elegida no hay mantenimiento que enclave un corte: el reinicio no debe reponer lo que alguien apagó antes.
+TEST_CASE("V34: alimentacion Ninguna con la regla: un corte en el equipo y despues un reinicio de dia no vuelve a prender") {
+  Sala x;
+  equipar(x);
+  auto room = parse(x.api("GET", "room").body);
+  room["light_power_key"] = nullptr;
+  room["light_power_auto"] = false;
+  CHECK_EQ(x.api("POST", "room", dump(room)).status, 200);
+  activar_regla_fabrica(x);
+  CHECK(x.m.room().config().light_power_key.empty());
+  regla_y_reinicio(x, "Lamparas", false);  // el reinicio de las 06:10, con Lámparas prendida: un ON
+  int s = 1320;
+  x.lamps(true, cptest::at(5, 50, s));
+  for (; s < 1400; ++s) x.tick(cptest::at(5, 50, s));
+  // 06:13: alguien corta Lámparas en el equipo para trabajar. Sin reinicio, queda.
+  x.lamps_on = 0;
+  x.lamps(false, cptest::at(5, 50, s));
+  for (; s < 2000; ++s) x.tick(cptest::at(5, 50, s));
+  CHECK_EQ(x.lamps_on, 0);
+  CHECK(!x.m.room().light_maintenance());
+  // 06:23: la Potencia se reinicia (OTA, la desenchufan, un bajón). No se repone.
+  reconecta(x, cptest::at(5, 50, s), 12);
+  for (; s < 2600; ++s) x.tick(cptest::at(5, 50, s));
+  CHECK_EQ(x.lamps_on, 0);
+}
+
+TEST_CASE("V34: reinicio durante el escalonado de la manana (Lamparas todavia sin verse ON): se repone") {
+  Sala x;
+  equipar(x);
+  activar_regla_fabrica(x);
+  const WallTime dawn = cptest::at(5, 50);
+  x.escalonar(dawn);
+  x.uptime(3600, dawn);
+  x.lamps(false, dawn);
+  x.sse(R"({"id":"light/Luces","name":"Luces","state":"OFF"})", dawn);
+  int s = 0;
+  for (; s < 400; ++s) x.tick(cptest::at(5, 50, s));  // → 05:56:40
+  CHECK_EQ(x.lamps_on, 1);                             // la regla, a las 05:55; el escalonado sigue
+  reconecta(x, cptest::at(5, 50, s), 12);
+  for (; s < 720; ++s) x.tick(cptest::at(5, 50, s));  // → 06:02
+  CHECK_EQ(x.lamps_on, 2);
+}
+
+TEST_CASE("V34: el ON sale 10 s despues del latido, no antes (el watchdog del nodo es de 5 s)") {
+  Sala x;
+  equipar(x);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  x.ack = false;
+  reconecta(x, day, 20);
+  x.run(day, 20);
+  x.ack = true;
+  x.run(day, 6);
+  CHECK_EQ(x.lamps_on, 0);
+  x.run(day, 10);
+  CHECK_EQ(x.lamps_on, 1);
+}
+
+TEST_CASE("V34: un latido con hora estimada no habilita el ON: espera uno con hora real") {
+  Sala x;
+  equipar(x);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  WallTime est = cptest::at(10, 5);
+  est.est = true;
+  reconecta(x, est, 20);
+  x.run(est, 120);
+  CHECK_EQ(x.lamps_on, 0);
+  const WallTime real = cptest::at(10, 7);
+  x.run(real, 3);
+  CHECK_EQ(x.lamps_on, 0);  // el nodo todavía no vio la hora real: descartaría el ON
+  x.run(real, 45);
+  CHECK_EQ(x.lamps_on, 1);
+}
+
+TEST_CASE("V34: con el dimmer en error sostenido, el nivel se repite cada vez mas espaciado") {
+  Sala x;
+  equipar(x);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  reconecta(x, day, 20);
+  x.run(day, 45);
+  CHECK_EQ(x.lamps_on, 1);
+  x.answer = 404;
+  x.lamps(true, day);
+  x.sse(R"({"id":"light/Luces","name":"Luces","state":"ON","brightness":255})", day);
+  x.levels = 0;
+  x.run(day, 3600);
+  CHECK(x.levels >= 8);
+  CHECK(x.levels <= 12);  // 30 s, 60, 120... hasta 10 min (antes: 120 por hora)
+}
+
+TEST_CASE("V34: con el ON en error sostenido, se repite cada vez mas espaciado y para con el 200") {
+  Sala x;
+  equipar(x);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  x.answer = 401;
+  reconecta(x, day, 20);
+  x.run(day, 3600);
+  CHECK(x.lamps_on >= 8);
+  CHECK(x.lamps_on <= 12);
+  x.answer = 200;
+  x.lamps_on = 0;
+  x.run(day, 610);
+  CHECK_EQ(x.lamps_on, 1);
+  x.run(day, 1200);
+  CHECK_EQ(x.lamps_on, 1);
+}
+
+namespace {
+// Un LEVEL anterior quedó con un DIM sin respuesta; de madrugada, un reinicio en el anticipo con un ON en vuelo cuyo 200
+// llega después de ver Lámparas prendida. Devuelve los DIM con respuesta pedida que salen tras las 06:00 (dimmer en error).
+int nivel_tras_on_en_vuelo(bool level_viejo) {
+  Sala x;
+  equipar(x, true, false);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  if (level_viejo) {
+    reconecta(x, day, 20);
+    x.run(day, 45);
+    CHECK_EQ(x.lamps_on, 1);
+    x.hold = true;
+    x.lamps(true, day);
+    x.sse(R"({"id":"light/Luces","name":"Luces","state":"ON","brightness":255})", day);
+    x.run(day, 3);
+    CHECK_EQ(x.levels_confirm, 1);
+  }
+  const WallTime night = cptest::at(2, 0, 0, 1);
+  x.run(night, 300);
+  x.held.clear();
+  x.lamps(false, night);
+  x.sse(R"({"id":"light/Luces","name":"Luces","state":"OFF"})", night);
+  x.run(night, 30);
+  x.hold = true;
+  x.run(cptest::at(5, 56, 0, 1), 30);
+  x.run(cptest::at(5, 57, 10, 1), 10);
+  x.lamps(true, cptest::at(5, 57, 20, 1));
+  x.run(cptest::at(5, 57, 20, 1), 5);
+  x.held.clear();
+  reconecta(x, cptest::at(5, 57, 30, 1), 10);
+  x.run(cptest::at(5, 57, 30, 1), 20);
+  x.lamps(true, cptest::at(5, 57, 55, 1));
+  x.run(cptest::at(5, 57, 55, 1), 2);
+  x.release(200, cptest::at(5, 57, 57, 1));  // el 200 del ON, ya con Lámparas prendida
+  x.hold = false;
+  x.answer = -1;
+  x.run(cptest::at(5, 57, 58, 1), 5);
+  const int antes = x.levels_confirm;
+  x.run(cptest::at(6, 0, 1, 1), 3);
+  x.sse(R"({"id":"light/Luces","name":"Luces","state":"ON","brightness":255})", cptest::at(6, 0, 4, 1));
+  x.run(cptest::at(6, 0, 5, 1), 120);
+  return x.levels_confirm - antes;
+}
+}  // namespace
+
+TEST_CASE("V34: la respuesta de un ON en vuelo no da por puesto el nivel") {
+  CHECK(nivel_tras_on_en_vuelo(false) >= 2);
+  CHECK(nivel_tras_on_en_vuelo(true) >= 2);
 }

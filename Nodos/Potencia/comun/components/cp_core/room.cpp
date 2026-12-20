@@ -485,6 +485,11 @@ void Room::on_device_state(const std::string &output, bool on, const WallTime &w
   const auto it = this->observed_.find(output);
   if (it == this->observed_.end() || it->second != on)
     this->log_(LogKind::STATE, output, on ? "on" : "off", "", wall, now_ms);
+  if (output == this->config_.light_lamps_key) {
+    if (on) this->lamps_cut_ms_ = 0;
+    else if (it != this->observed_.end() && it->second && this->output_sent_on(output))
+      this->lamps_cut_ms_ = now_ms == 0 ? 1 : now_ms;  // de ON a OFF sin que el master lo apagara
+  }
   // Un OFF después de perder la observación cuenta desde ahora; repetir un OFF conocido no reinicia el plazo.
   if (on) this->off_since_.erase(output);
   else if ((it == this->observed_.end() || it->second) && this->master_hold_ms_ != 0) {

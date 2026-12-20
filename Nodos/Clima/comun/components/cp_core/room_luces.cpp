@@ -99,16 +99,33 @@ bool Room::lamps_restart_node_(const std::string &device) const {
          source->second.device == device;
 }
 
-void Room::note_node_restart(const std::string &device, bool wait_heartbeat, uint32_t now_ms) {
+void Room::note_node_restart(const std::string &device, bool wait_heartbeat, uint32_t boot_ms, uint32_t now_ms) {
   if (!this->lamps_restart_node_(device)) return;
+  // Cortada en el equipo antes del arranque: el reinicio no apagó nada que haya que reponer.
+  const bool cut_before = this->lamps_cut_ms_ != 0 && ms_since(this->lamps_cut_ms_, now_ms) > ms_since(boot_ms, now_ms);
+  this->lamps_cut_ms_ = 0;
+  this->lamps_level_pending_ = 0;
+  this->lamps_restart_fails_ = 0;
+  this->lamps_restart_sent_ms_ = 0;
+  if (cut_before) {
+    this->lamps_restart_ = LampsRestart::NONE;
+    return;
+  }
   this->lamps_restart_ = wait_heartbeat ? LampsRestart::WAITING_HEARTBEAT : LampsRestart::READY;
   this->lamps_restart_ms_ = now_ms;
   this->lamps_restart_step_ms_ = now_ms;
-  this->lamps_restart_sent_ms_ = 0;
 }
 
-void Room::note_node_heartbeat(const std::string &device, uint32_t now_ms) {
-  if (this->lamps_restart_ != LampsRestart::WAITING_HEARTBEAT || !this->lamps_restart_node_(device)) return;
+uint32_t Room::lamps_retry_wait_ms_() const {
+  uint32_t wait = kResendEveryMs;
+  for (uint32_t i = 1; i < this->lamps_restart_fails_ && wait < kLampsRetryMaxMs; ++i) wait *= 2;
+  return wait < kLampsRetryMaxMs ? wait : kLampsRetryMaxMs;
+}
+
+void Room::note_node_heartbeat(const std::string &device, bool real_time, uint32_t now_ms) {
+  // Sin hora real el nodo tampoco prende sus luces: hace falta un latido que la lleve.
+  if (!real_time || this->lamps_restart_ != LampsRestart::WAITING_HEARTBEAT || !this->lamps_restart_node_(device))
+    return;
   this->lamps_restart_ = LampsRestart::READY;
   this->lamps_restart_step_ms_ = now_ms;
 }
@@ -116,17 +133,21 @@ void Room::note_node_heartbeat(const std::string &device, uint32_t now_ms) {
 void Room::note_command_answer(const Command &command, bool ok, uint32_t now_ms) {
   // El número de intento es único: una respuesta de un intento anterior (u otro reinicio) no cuenta.
   if (command.confirm == 0 || command.confirm != this->lamps_restart_try_) return;
+  const bool dim = command.kind == CommandKind::DIM;
   if (this->lamps_restart_ == LampsRestart::LEVEL) {
+    if (!dim) return;  // la respuesta de un ON anterior no cuenta como nivel
     if (!ok) {
+      ++this->lamps_restart_fails_;
       this->lamps_level_pending_ = 0;
       this->lamps_restart_step_ms_ = now_ms;
-      this->lamps_restart_wait_ms_ = kResendEveryMs;
+      this->lamps_restart_wait_ms_ = this->lamps_retry_wait_ms_();
     } else if (this->lamps_level_pending_ > 0 && --this->lamps_level_pending_ == 0) {
       this->lamps_restart_ = LampsRestart::NONE;
     }
     return;
   }
-  if (this->lamps_restart_ != LampsRestart::SENT || command.output != this->config_.light_lamps_key) return;
+  if (dim || this->lamps_restart_ != LampsRestart::SENT || command.output != this->config_.light_lamps_key) return;
+  if (!ok) ++this->lamps_restart_fails_;
   this->lamps_restart_ = ok ? LampsRestart::DELIVERED : LampsRestart::READY;
   this->lamps_restart_step_ms_ = now_ms;
 }
@@ -316,7 +337,8 @@ void Room::apply_phase_level_(const WallTime &wall, uint32_t now_ms) {
   if (lamps_level) {
     this->lamps_level_pending_ = queued;
     this->lamps_restart_step_ms_ = now_ms;
-    this->lamps_restart_wait_ms_ = kLampsAnswerMs;
+    const uint32_t retry = this->lamps_retry_wait_ms_();
+    this->lamps_restart_wait_ms_ = retry > kLampsAnswerMs ? retry : kLampsAnswerMs;
   }
   if (all && any) this->lighting_.level_done();
 }

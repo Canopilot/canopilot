@@ -141,8 +141,11 @@ void Master::on_response(const HttpRequest &request, int status, const std::stri
         d->inventory_connection != request.tag ||
         deserializeJson(doc, body) || !doc.is<JsonObjectConst>())
       return;
-    // Latido contestado por el arranque que se oye ahora: desde acá el nodo acepta un ON a sus luces.
-    this->room_.note_node_heartbeat(d->id, now_ms);
+    // Latido contestado por el arranque que se oye ahora: con hora real, desde acá el nodo acepta un ON a sus luces.
+    JsonDocument sent;
+    const bool real_time = !deserializeJson(sent, request.body) && sent["epoch"].is<int64_t>() &&
+                           !(sent["epoch_est"] | false);
+    this->room_.note_node_heartbeat(d->id, real_time, now_ms);
     JsonObjectConst fw = doc["fw"];
     const auto texto = [](JsonVariantConst v) {
       return v.is<const char *>() && std::strlen(v.as<const char *>()) <= 32 ? v.as<std::string>() : std::string();

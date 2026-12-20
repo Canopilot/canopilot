@@ -201,6 +201,8 @@ class Room {
   // wait_heartbeat: un nodo Canopilot descarta un ON antes del primer latido de este arranque (note_node_heartbeat).
   void note_node_restart(const std::string &device, bool wait_heartbeat, uint32_t now_ms);
   void note_node_heartbeat(const std::string &device);
+  // Conexión nueva con el nodo, con o sin reinicio.
+  void note_node_reconnected(const std::string &device, uint32_t now_ms);
   int light_level_pct() const { return this->lighting_.shown_level().pct; }
   const char *light_level_source() const { return this->lighting_.shown_level().source; }
   bool light_preparing() const { return this->lighting_.preparing(); }
@@ -708,9 +710,9 @@ class Room {
   std::map<std::string, uint32_t> mismatch_since_ms_;
   std::map<std::string, uint32_t> last_resend_ms_;
   std::set<std::string> one_shot_;        // salidas con orden puntual en este tick
-  // Reinicio del nodo de las lámparas: hasta verlas prendidas después del reinicio, un ON vuelve a salir aunque sent_
-  // diga ON. lamps_restart_sent_ms_: el último ON de esta espera (0 = ninguno todavía).
-  enum class LampsRestart : uint8_t { NONE, WAITING_HEARTBEAT, READY };
+  // Reinicio del nodo de las lámparas: un ON vuelve a salir aunque sent_ diga ON (READY), una vez que salió espera
+  // verlas prendidas para volver a mandar el nivel (SENT). lamps_restart_sent_ms_: el último intento (0 = ninguno).
+  enum class LampsRestart : uint8_t { NONE, WAITING_HEARTBEAT, READY, SENT };
   LampsRestart lamps_restart_{LampsRestart::NONE};
   uint32_t lamps_restart_ms_{0};
   uint32_t lamps_restart_sent_ms_{0};

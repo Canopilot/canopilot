@@ -1523,10 +1523,10 @@ void Master::apply_room_config_() {
   }
   if (!this->room_settings_.light_power_key.empty()) cfg.light_power_key = this->room_settings_.light_power_key;
   else if (this->room_settings_.light_power_auto) cfg.light_power_key = this->light_power_auto_key_(cfg.id);
-  // Lo que alimenta las lámparas, para reponerlo si su nodo se reinicia (arrancan OFF): la clave elegida; si no, la
-  // de la regla «Lámparas antes del día» activa (la luz no maneja la alimentación); si no, el grupo en Automática.
-  if (!cfg.light_power_key.empty()) cfg.light_lamps_key = cfg.light_power_key;
-  else if (!rule_lamps.empty()) cfg.light_lamps_key = rule_lamps;
+  // Lo que alimenta las lámparas, para reponerlo si su nodo se reinicia (arrancan OFF): con la regla «Lámparas antes
+  // del día» activa, su salida (la luz no maneja la alimentación); si no, la clave elegida o el grupo en Automática.
+  if (!rule_lamps.empty()) cfg.light_lamps_key = rule_lamps;
+  else if (!cfg.light_power_key.empty()) cfg.light_lamps_key = cfg.light_power_key;
   else if (this->room_settings_.light_power_auto) cfg.light_lamps_key = this->lamps_group_key_(cfg.id);
   cfg.light_power_watched = this->light_sensor_linked_(cfg.id);
   for (const auto &kv : this->registry_.roles(cfg.id))

@@ -286,6 +286,7 @@ void Master::on_esphome_event(const std::string &device_id, const SseEvent &even
         if (this->gateway_.output_link(*before, link, climate)) this->room_.block_output(link.key);
       }
     }
+    if (before->status == DeviceStatus::CONFIRMED) this->room_.note_node_reconnected(device_id, now_ms);
     if (before->status == DeviceStatus::CONFIRMED && before->cp_node) {
       this->gateway_.heartbeat(*before, now_ms, this->outbox_);
       this->outbox_.back().body = this->heartbeat_body_(wall, now_ms);

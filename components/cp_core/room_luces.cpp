@@ -111,6 +111,14 @@ void Room::note_node_heartbeat(const std::string &device) {
     this->lamps_restart_ = LampsRestart::READY;
 }
 
+void Room::note_node_reconnected(const std::string &device, uint32_t now_ms) {
+  // El ON pudo quedar en la conexión que se cayó: vuelve a salir. Pasado ese margen llegó, aunque Lámparas siga OFF
+  // (escalonado en curso o un corte en el equipo, que se respeta).
+  if (this->lamps_restart_ == LampsRestart::SENT && this->lamps_restart_node_(device) &&
+      ms_since(this->lamps_restart_sent_ms_, now_ms) <= kLampsInFlightMs)
+    this->lamps_restart_ = LampsRestart::READY;
+}
+
 void Room::mark_sensor_program_(const WallTime &wall, uint32_t now_ms) {
   const auto &schedule = this->lighting_.light().schedule();
   size_t zones = this->effective_programs().size();

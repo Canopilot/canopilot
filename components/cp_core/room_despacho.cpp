@@ -378,9 +378,9 @@ void Room::deliver_command_(const std::string &out, const TickPlan &plan, Dispat
   if (cmd.on) cmd.hw_max_s = this->hardware_max_s_(out, r, now_ms);
   if (light.power) this->lighting_.power_sent(cmd.on);
   // El nodo de las lámparas se reinició: arrancó con Lámparas OFF y sent_ todavía dice ON (sala T81, 2026-12-06: de día,
-  // «Preparando luces» y la sala a oscuras). Vuelve a salir ON si la luz lo pide ahora (de día o en el anticipo, no un
-  // ON viejo de regla de noche) hasta ver Lámparas prendida después del reinicio: la orden se puede perder. Un corte
-  // hecho en el equipo sin reinicio no pasa por acá: queda.
+  // «Preparando luces» y la sala a oscuras). Vuelve a salir un ON si la luz lo pide ahora (de día o en el anticipo, no
+  // un ON viejo de regla de noche); se repite sólo si no salió o si la conexión se cayó enseguida. Un corte hecho en el
+  // equipo, también durante el escalonado, queda.
   bool lamps_restart_on = false;
   if (this->lamps_restart_ != LampsRestart::NONE && out == this->config_.light_lamps_key) {
     bool on = false;
@@ -393,10 +393,10 @@ void Room::deliver_command_(const std::string &out, const TickPlan &plan, Dispat
       this->lamps_restart_ = LampsRestart::NONE;
     } else if (this->lamps_restart_ == LampsRestart::WAITING_HEARTBEAT) {
       return;  // antes del primer latido de este arranque el nodo descarta el ON: no se gasta
-    } else {
+    } else if (this->lamps_restart_ == LampsRestart::READY) {
       lamps_restart_on = this->lighting_.power_wanted_now(wall, now_ms) &&
                          (this->lamps_restart_sent_ms_ == 0 ||
-                          ms_since(this->lamps_restart_sent_ms_, now_ms) >= kLampsRetryMs);
+                          ms_since(this->lamps_restart_sent_ms_, now_ms) >= kResendEveryMs);
     }
   }
   const auto sent = this->sent_.find(out);
@@ -433,11 +433,13 @@ void Room::deliver_command_(const std::string &out, const TickPlan &plan, Dispat
     this->sent_[out] = cmd.on;
     this->sent_cause_[out] = cmd.cause;
     this->mismatch_since_ms_.erase(out);
-    if (cmd.on && this->lamps_restart_ != LampsRestart::NONE && out == this->config_.light_lamps_key) {
-      if (this->lamps_restart_sent_ms_ != 0) cmd.cause = "reafirma " + cmd.cause;
+    const bool lamps_try = cmd.on && this->lamps_restart_ == LampsRestart::READY && out == this->config_.light_lamps_key;
+    if (lamps_try && this->lamps_restart_sent_ms_ != 0) cmd.cause = "reafirma " + cmd.cause;
+    const bool queued = this->send_(cmd, wall, now_ms);
+    if (lamps_try) {
       this->lamps_restart_sent_ms_ = now_ms == 0 ? 1 : now_ms;
+      if (queued) this->lamps_restart_ = LampsRestart::SENT;
     }
-    this->send_(cmd, wall, now_ms);
     return;
   }
   // Reafirmar: el equipo dice otra cosa que lo que manda su dueño. Una orden puntual (base) no se

@@ -135,7 +135,7 @@ void reconecta(Sala &x, const WallTime &wall, uint32_t up_s, bool dimmer = true,
 }
 
 // Activar la regla de fábrica (viene pausada) sobre esta Potencia, como en Control → Reglas.
-void activar_regla_fabrica(Sala &x) {
+void activar_regla_fabrica(Sala &x, const char *salida = "pot/lamparas") {
   const auto bk = parse(x.api("GET", "backup").body);
   JsonDocument rules;
   rules.set(bk["config"]["rules"]);
@@ -147,7 +147,7 @@ void activar_regla_fabrica(Sala &x) {
     r["enabled"] = true;
     JsonArray acts = r["do"];
     for (JsonObject a : acts)
-      if (!a["output"].isNull()) a["output"] = "pot/lamparas";
+      if (!a["output"].isNull()) a["output"] = salida;
   }
   CHECK(found);
   CHECK_EQ(x.api("POST", "rules", dump(rules)).status, 200);
@@ -221,25 +221,39 @@ TEST_CASE("V34: la Potencia se reinicia de dia: un solo ON a Lamparas, despues d
   CHECK_EQ(x.lamps_on, 0);
 }
 
-TEST_CASE("V34: el ON se pierde: vuelve a salir pasado el escalonado hasta ver Lamparas prendida") {
+TEST_CASE("V34: la conexion se cae enseguida del ON: vuelve a salir; mas tarde, no") {
   Sala x;
   equipar(x);
   const WallTime day = cptest::at(10, 0);
   dia_prendido(x, day);
   reconecta(x, day, 20);
-  // El equipo nunca recibe el ON: sigue reportando OFF.
-  for (int i = 0; i < 60; ++i) {
+  x.run(day, 35);
+  CHECK_EQ(x.lamps_on, 1);
+  // El ON pudo quedar en la conexión que se cayó (el uptime sigue: no es otro reinicio).
+  reconecta(x, day, 20 + 35 + 5);
+  x.run(day, 40);
+  CHECK_EQ(x.lamps_on, 2);
+  // Una caída después del minuto: el ON ya llegó; Lámparas sigue OFF por el escalonado o por un corte en el equipo.
+  x.run(day, 60);
+  reconecta(x, day, 20 + 35 + 5 + 40 + 60 + 5);
+  x.run(day, 600);
+  CHECK_EQ(x.lamps_on, 2);
+}
+
+TEST_CASE("V34: un corte en el equipo durante el escalonado del reinicio queda") {
+  Sala x;
+  equipar(x);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  reconecta(x, day, 20);
+  x.run(day, 35);
+  CHECK_EQ(x.lamps_on, 1);
+  // Escalonado en curso; alguien apaga Lámparas en el equipo. El grupo sigue OFF todo el día.
+  for (int i = 0; i < 120; ++i) {
     x.lamps(false, day);
     x.run(day, 10);
   }
-  // Cada 5 min, no cada 30 s: en 10 min, dos o tres.
-  CHECK(x.lamps_on >= 2);
-  CHECK(x.lamps_on <= 3);
-  x.lamps(true, day);
-  x.run(day, 5);
-  x.lamps_on = 0;
-  x.run(day, 600);
-  CHECK_EQ(x.lamps_on, 0);
+  CHECK_EQ(x.lamps_on, 1);
 }
 
 TEST_CASE("V34: sin latido no se gasta el ON; sale apenas llega, aunque tarde mas de 90 s") {
@@ -347,6 +361,18 @@ TEST_CASE("V34: regla de fabrica Lamparas antes del dia con alimentacion automat
   CHECK(x.m.room().config().light_power_blocked);
   CHECK(x.m.room().config().light_power_key.empty());
   regla_y_reinicio(x, "Lámparas", false);
+}
+
+TEST_CASE("V34: clave elegida en una Potencia y la regla activa sobre otra: se repone la de la regla") {
+  Sala x;
+  equipar(x);
+  x.m.on_discovered(DriverKind::ESPHOME, "192.0.2.41", "pot2", true, 1000);
+  CHECK_EQ(x.api("POST", "devices/confirm", R"({"id":"pot2","links":[{"entity":"switch/Lamparas","key":"pot2/lamparas"}]})")
+               .status,
+           200);
+  activar_regla_fabrica(x, "pot2/lamparas");
+  CHECK_EQ(x.m.room().config().light_power_key, std::string("pot/lamparas"));
+  CHECK_EQ(x.m.room().config().light_lamps_key, std::string("pot2/lamparas"));
 }
 
 TEST_CASE("V34: alimentacion Ninguna con la regla de fabrica activa: reinicio de dia, un ON") {

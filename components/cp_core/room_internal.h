@@ -57,8 +57,9 @@ constexpr const char *kPressureClaimant = "presostato";  // la bomba de riego co
 constexpr uint32_t kHandRampMs = 5000;
 constexpr uint32_t kResendAfterMs = 5000;
 constexpr uint32_t kResendEveryMs = 30000;
-// Tras un reinicio, el ON a Lámparas espera el primer latido de ese arranque; sin latido (equipo viejo), 3 vueltas.
-constexpr uint32_t kLampsHeartbeatWaitMs = 90000;
+// Tras un reinicio de su nodo, el ON a Lámparas se repite hasta verlas prendidas: más espaciado que un escalonado
+// típico (3 x 60 s). Repetirlo mientras el escalonado corre no conmuta nada.
+constexpr uint32_t kLampsRetryMs = 300000;
 // Tope de hardware de un ON a bomba, válvula o CO2: margen sobre lo que falta, y el pulso máximo de CO2 si no hay duración.
 constexpr uint32_t kHwMarginRiegoS = 30;
 constexpr uint32_t kHwMarginCo2S = 5;

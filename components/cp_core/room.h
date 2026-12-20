@@ -198,7 +198,7 @@ class Room {
   // true si este OFF, en la misma conexión que vio ON, corta la alimentación.
   bool note_power_report(bool on);
   // El nodo se reinició (su uptime volvió para atrás) y arrancó con Lámparas OFF, aunque el master la dé por prendida.
-  // wait_heartbeat: un nodo Canopilot no acepta un ON antes del primer latido de este arranque (note_node_heartbeat).
+  // wait_heartbeat: un nodo Canopilot descarta un ON antes del primer latido de este arranque (note_node_heartbeat).
   void note_node_restart(const std::string &device, bool wait_heartbeat, uint32_t now_ms);
   void note_node_heartbeat(const std::string &device);
   int light_level_pct() const { return this->lighting_.shown_level().pct; }
@@ -708,10 +708,12 @@ class Room {
   std::map<std::string, uint32_t> mismatch_since_ms_;
   std::map<std::string, uint32_t> last_resend_ms_;
   std::set<std::string> one_shot_;        // salidas con orden puntual en este tick
-  // Reinicio del nodo de las lámparas: hasta que salga la próxima orden, un ON vuelve a salir aunque sent_ diga ON.
+  // Reinicio del nodo de las lámparas: hasta verlas prendidas después del reinicio, un ON vuelve a salir aunque sent_
+  // diga ON. lamps_restart_sent_ms_: el último ON de esta espera (0 = ninguno todavía).
   enum class LampsRestart : uint8_t { NONE, WAITING_HEARTBEAT, READY };
   LampsRestart lamps_restart_{LampsRestart::NONE};
   uint32_t lamps_restart_ms_{0};
+  uint32_t lamps_restart_sent_ms_{0};
   bool lamps_restart_node_(const std::string &device) const;
   // Orden de las acciones de las reglas en este tick: los switch salen según su posición y los DIM/IR se intercalan.
   uint32_t action_seq_{0};

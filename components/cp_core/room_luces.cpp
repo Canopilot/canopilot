@@ -103,6 +103,7 @@ void Room::note_node_restart(const std::string &device, bool wait_heartbeat, uin
   if (!this->lamps_restart_node_(device)) return;
   this->lamps_restart_ = wait_heartbeat ? LampsRestart::WAITING_HEARTBEAT : LampsRestart::READY;
   this->lamps_restart_ms_ = now_ms;
+  this->lamps_restart_sent_ms_ = 0;
 }
 
 void Room::note_node_heartbeat(const std::string &device) {

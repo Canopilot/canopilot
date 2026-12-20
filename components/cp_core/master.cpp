@@ -1514,12 +1514,19 @@ void Master::apply_room_config_() {
   cfg.phase_programs = this->room_settings_.phase_programs;
   cfg.leaf_offset_c = this->room_settings_.leaf_offset_c;
   cfg.light_maintenance = this->room_settings_.light_maintenance;
-  for (const auto &rule : this->rules_)
-    if (rule.id == "lamparas-antes-del-dia" && rule.enabled) cfg.light_power_blocked = true;
+  std::string rule_lamps;
+  for (const auto &rule : this->rules_) {
+    if (rule.id != "lamparas-antes-del-dia" || !rule.enabled) continue;
+    cfg.light_power_blocked = true;
+    for (const auto &a : rule.actions)
+      if (a.kind == ActionKind::SWITCH && a.on && !a.output.empty() && rule_lamps.empty()) rule_lamps = a.output;
+  }
   if (!this->room_settings_.light_power_key.empty()) cfg.light_power_key = this->room_settings_.light_power_key;
   else if (this->room_settings_.light_power_auto) cfg.light_power_key = this->light_power_auto_key_(cfg.id);
-  // Con la regla «Lámparas antes del día», la luz no maneja la alimentación, pero un reinicio igual la deja OFF.
+  // Lo que alimenta las lámparas, para reponerlo si su nodo se reinicia (arrancan OFF): la clave elegida; si no, la
+  // de la regla «Lámparas antes del día» activa (la luz no maneja la alimentación); si no, el grupo en Automática.
   if (!cfg.light_power_key.empty()) cfg.light_lamps_key = cfg.light_power_key;
+  else if (!rule_lamps.empty()) cfg.light_lamps_key = rule_lamps;
   else if (this->room_settings_.light_power_auto) cfg.light_lamps_key = this->lamps_group_key_(cfg.id);
   cfg.light_power_watched = this->light_sensor_linked_(cfg.id);
   for (const auto &kv : this->registry_.roles(cfg.id))

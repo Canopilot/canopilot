@@ -378,15 +378,26 @@ void Room::deliver_command_(const std::string &out, const TickPlan &plan, Dispat
   if (cmd.on) cmd.hw_max_s = this->hardware_max_s_(out, r, now_ms);
   if (light.power) this->lighting_.power_sent(cmd.on);
   // El nodo de las lámparas se reinició: arrancó con Lámparas OFF y sent_ todavía dice ON (sala T81, 2026-12-06: de día,
-  // «Preparando luces» y la sala a oscuras). Vuelve a salir un ON, uno solo, si la luz lo pide ahora: de día o en el
-  // anticipo, no un ON viejo de regla de noche. Un corte hecho en el equipo sin reinicio no pasa por acá: queda.
+  // «Preparando luces» y la sala a oscuras). Vuelve a salir ON si la luz lo pide ahora (de día o en el anticipo, no un
+  // ON viejo de regla de noche) hasta ver Lámparas prendida después del reinicio: la orden se puede perder. Un corte
+  // hecho en el equipo sin reinicio no pasa por acá: queda.
   bool lamps_restart_on = false;
-  if (this->lamps_restart_ != LampsRestart::NONE && cmd.on && out == this->config_.light_lamps_key) {
-    // Antes del primer latido de este arranque el nodo no acepta un ON: esperarlo en vez de gastar la orden.
-    if (this->lamps_restart_ == LampsRestart::WAITING_HEARTBEAT &&
-        ms_since(this->lamps_restart_ms_, now_ms) < kLampsHeartbeatWaitMs)
-      return;
-    lamps_restart_on = this->lighting_.power_wanted_now(wall, now_ms);
+  if (this->lamps_restart_ != LampsRestart::NONE && out == this->config_.light_lamps_key) {
+    bool on = false;
+    const auto seen = this->observed_at_ms_.find(out);
+    const bool on_again = this->observed(out, on) && on && seen != this->observed_at_ms_.end() &&
+                          ms_since(this->lamps_restart_ms_, seen->second) <= ms_since(this->lamps_restart_ms_, now_ms);
+    if (!cmd.on || on_again) {
+      // El dimmer arrancó con el nodo: sin «preparar» (regla de fábrica activa) nadie más le vuelve a mandar el nivel.
+      if (on_again) this->lighting_.reapply_level();
+      this->lamps_restart_ = LampsRestart::NONE;
+    } else if (this->lamps_restart_ == LampsRestart::WAITING_HEARTBEAT) {
+      return;  // antes del primer latido de este arranque el nodo descarta el ON: no se gasta
+    } else {
+      lamps_restart_on = this->lighting_.power_wanted_now(wall, now_ms) &&
+                         (this->lamps_restart_sent_ms_ == 0 ||
+                          ms_since(this->lamps_restart_sent_ms_, now_ms) >= kLampsRetryMs);
+    }
   }
   const auto sent = this->sent_.find(out);
   const bool forced = r.owner == Owner::BASE && this->one_shot_.count(out) > 0;
@@ -422,9 +433,10 @@ void Room::deliver_command_(const std::string &out, const TickPlan &plan, Dispat
     this->sent_[out] = cmd.on;
     this->sent_cause_[out] = cmd.cause;
     this->mismatch_since_ms_.erase(out);
-    if (out == this->config_.light_lamps_key) this->lamps_restart_ = LampsRestart::NONE;
-    // El dimmer arrancó con el nodo: sin «preparar» (regla de fábrica activa) nadie más le vuelve a mandar el nivel.
-    if (lamps_restart_on) this->lighting_.reapply_level();
+    if (cmd.on && this->lamps_restart_ != LampsRestart::NONE && out == this->config_.light_lamps_key) {
+      if (this->lamps_restart_sent_ms_ != 0) cmd.cause = "reafirma " + cmd.cause;
+      this->lamps_restart_sent_ms_ = now_ms == 0 ? 1 : now_ms;
+    }
     this->send_(cmd, wall, now_ms);
     return;
   }

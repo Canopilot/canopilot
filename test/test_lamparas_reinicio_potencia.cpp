@@ -47,6 +47,7 @@ struct Sala {
   bool ack{true};      // contestar los latidos de la conexión actual
   int lamps_on{0};     // ON a Lámparas desde el último reset
   int levels{0};       // ON con brillo a Luces
+  std::string last_level;  // la última orden con brillo
   std::vector<HttpRequest> pending_hb;
 
   ApiResponse api(const char *method, const char *path, const std::string &body = "") {
@@ -80,7 +81,10 @@ struct Sala {
       }
       if (r.purpose != HttpRequest::Purpose::COMMAND) continue;
       if (r.path.find("mparas") != std::string::npos && r.path.find("turn_on") != std::string::npos) ++lamps_on;
-      if (r.path.find("Luces") != std::string::npos && r.path.find("brightness") != std::string::npos) ++levels;
+      if (r.path.find("Luces") != std::string::npos && r.path.find("brightness") != std::string::npos) {
+        ++levels;
+        last_level = r.path;
+      }
     }
     if (!ack) return;
     for (auto &hb : pending_hb) m.on_response(hb, 200, R"({"ok":true})", wall, ms);
@@ -185,20 +189,99 @@ TEST_CASE("V34: la Potencia se reinicia de dia: un solo ON a Lamparas, despues d
   x.ack = true;
   x.run(day, 35);
   CHECK_EQ(x.lamps_on, 1);
-  // Escalonado: el grupo reporta OFF hasta que prende el cuarto canal. No se reenvía, ni aunque un canal no llegue.
-  for (int i = 0; i < 40; ++i) {
+  // Escalonado (3 x 60 s): el grupo reporta OFF hasta que prende el cuarto canal. Mientras dura, no se repite.
+  for (int i = 0; i < 25; ++i) {
     x.lamps(false, day);
     x.run(day, 10);
   }
   CHECK_EQ(x.lamps_on, 1);
   x.lamps(true, day);
-  x.run(day, 5);
+  x.sse(R"({"id":"light/Luces","name":"Luces","state":"ON","brightness":255})", day);
+  x.run(day, 30);
   CHECK(!x.m.room().light_preparing());
   CHECK(x.levels >= 1);
-  // Otro reinicio: otro ON, uno solo.
+  CHECK(x.last_level.find("brightness=140") != std::string::npos);  // el 55 % de la fase
+  // Prendida: ya no se repite.
   x.lamps_on = 0;
+  x.run(day, 600);
+  CHECK_EQ(x.lamps_on, 0);
+  // Otro reinicio: otro ON, uno solo.
   reconecta(x, day, 15);
   x.run(day, 120);
+  CHECK_EQ(x.lamps_on, 1);
+  x.lamps(true, day);
+  x.run(day, 30);
+  // Un corte posterior en el equipo, sin reinicio, queda (mantenimiento); y un reinicio en mantenimiento tampoco prende.
+  x.lamps_on = 0;
+  x.lamps(false, day);
+  x.run(day, 600);
+  CHECK_EQ(x.lamps_on, 0);
+  reconecta(x, day, 15);
+  x.run(day, 600);
+  CHECK_EQ(x.lamps_on, 0);
+}
+
+TEST_CASE("V34: el ON se pierde: vuelve a salir pasado el escalonado hasta ver Lamparas prendida") {
+  Sala x;
+  equipar(x);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  reconecta(x, day, 20);
+  // El equipo nunca recibe el ON: sigue reportando OFF.
+  for (int i = 0; i < 60; ++i) {
+    x.lamps(false, day);
+    x.run(day, 10);
+  }
+  // Cada 5 min, no cada 30 s: en 10 min, dos o tres.
+  CHECK(x.lamps_on >= 2);
+  CHECK(x.lamps_on <= 3);
+  x.lamps(true, day);
+  x.run(day, 5);
+  x.lamps_on = 0;
+  x.run(day, 600);
+  CHECK_EQ(x.lamps_on, 0);
+}
+
+TEST_CASE("V34: sin latido no se gasta el ON; sale apenas llega, aunque tarde mas de 90 s") {
+  Sala x;
+  equipar(x);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  x.ack = false;
+  reconecta(x, day, 20);
+  x.run(day, 300);
+  CHECK_EQ(x.lamps_on, 0);
+  x.ack = true;
+  x.run(day, 35);
+  CHECK_EQ(x.lamps_on, 1);
+}
+
+TEST_CASE("V34: el latido llega antes que el uptime: el ON sale con el latido siguiente") {
+  Sala x;
+  equipar(x);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  x.conn++;
+  x.escalonar(day);
+  x.lamps(false, day);
+  x.sse(R"({"id":"light/Luces","name":"Luces","state":"OFF"})", day);
+  x.run(day, 35);  // latido contestado en la conexión nueva, todavía sin «Prendido»
+  x.uptime(55, day);
+  x.run(day, 40);
+  CHECK_EQ(x.lamps_on, 1);
+}
+
+TEST_CASE("V34: sin dimmer, reinicio de dia: un ON a Lamparas") {
+  Sala x;
+  equipar(x, false, false);
+  const WallTime day = cptest::at(10, 0);
+  x.escalonar(day);
+  x.uptime(3600, day);
+  x.lamps(true, day);
+  x.run(day, 120);
+  x.lamps_on = 0;
+  reconecta(x, day, 20, false);
+  x.run(day, 60);
   CHECK_EQ(x.lamps_on, 1);
 }
 
@@ -266,6 +349,20 @@ TEST_CASE("V34: regla de fabrica Lamparas antes del dia con alimentacion automat
   regla_y_reinicio(x, "Lámparas", false);
 }
 
+TEST_CASE("V34: alimentacion Ninguna con la regla de fabrica activa: reinicio de dia, un ON") {
+  Sala x;
+  equipar(x);
+  auto room = parse(x.api("GET", "room").body);
+  room["light_power_key"] = nullptr;
+  room["light_power_auto"] = false;
+  CHECK_EQ(x.api("POST", "room", dump(room)).status, 200);
+  CHECK(x.m.room().config().light_power_key.empty());
+  CHECK(x.m.room().config().light_lamps_key.empty());
+  activar_regla_fabrica(x);
+  CHECK_EQ(x.m.room().config().light_lamps_key, std::string("pot/lamparas"));
+  regla_y_reinicio(x, "Lamparas", false);
+}
+
 // La sala de Agustín: clave elegida a mano y la regla de fábrica activa a la vez (estado guardado antes de que
 // elegir la clave pausara la regla).
 TEST_CASE("V34: clave elegida y regla de fabrica activa (la sala): reinicio de dia, ON y vuelve el nivel") {
@@ -282,4 +379,5 @@ TEST_CASE("V34: clave elegida y regla de fabrica activa (la sala): reinicio de d
   for (; s < 1350; ++s) x.tick(cptest::at(5, 50, s));
   CHECK(!x.m.room().light_preparing());
   CHECK(x.levels >= 1);
+  CHECK(x.last_level.find("brightness=140") != std::string::npos);  // el 55 % de la fase, no el 255 que recordaba
 }

@@ -141,6 +141,9 @@ struct RoomConfig {
   bool light_power_blocked{false};
   // Un sensor de luz en la sala (un <punto>/lux confirmado): con él y un dimmer, de noche la alimentación no se corta.
   bool light_power_watched{false};
+  // Las lámparas, las alimente la luz (light_power_key) o la regla «Lámparas antes del día». Vacía = no hay.
+  // Tras un reinicio de su nodo arrancan OFF: Room::note_node_restart.
+  std::string light_lamps_key;
 };
 
 class Room {
@@ -194,6 +197,12 @@ class Room {
   void note_power_stream(uint32_t connection);
   // true si este OFF, en la misma conexión que vio ON, corta la alimentación.
   bool note_power_report(bool on);
+  // El nodo se reinició (su uptime volvió para atrás) y arrancó con Lámparas OFF, aunque el master la dé por prendida.
+  // wait_heartbeat: un nodo Canopilot descarta un ON antes del primer latido de este arranque (note_node_heartbeat).
+  void note_node_restart(const std::string &device, bool wait_heartbeat, uint32_t now_ms);
+  void note_node_heartbeat(const std::string &device, uint32_t now_ms);
+  // Respuesta del equipo a una orden con confirm: sin un 200, el ON a Lámparas o el nivel tras el reinicio se repiten.
+  void note_command_answer(const Command &command, bool ok, uint32_t now_ms);
   int light_level_pct() const { return this->lighting_.shown_level().pct; }
   const char *light_level_source() const { return this->lighting_.shown_level().source; }
   bool light_preparing() const { return this->lighting_.preparing(); }
@@ -701,6 +710,21 @@ class Room {
   std::map<std::string, uint32_t> mismatch_since_ms_;
   std::map<std::string, uint32_t> last_resend_ms_;
   std::set<std::string> one_shot_;        // salidas con orden puntual en este tick
+  // Reinicio del nodo de las lámparas: un ON vuelve a salir aunque sent_ diga ON (READY), espera la respuesta del equipo
+  // (SENT); con un 200 ya no se repite (DELIVERED: un corte en el equipo queda). Al verlas prendidas vuelve a salir el
+  // nivel, también con respuesta (LEVEL). lamps_restart_ms_: el reinicio; _step_ms_: el último cambio de estado;
+  // _sent_ms_: el último ON (0 = ninguno); _try_: el número del último intento. En LEVEL: _level_pending_, los DIM del
+  // último intento sin respuesta; pasados _wait_ms_ desde _step_ms_ sin todos los 200, el nivel vuelve a salir.
+  enum class LampsRestart : uint8_t { NONE, WAITING_HEARTBEAT, READY, SENT, DELIVERED, LEVEL };
+  LampsRestart lamps_restart_{LampsRestart::NONE};
+  uint32_t lamps_restart_ms_{0};
+  uint32_t lamps_restart_step_ms_{0};
+  uint32_t lamps_restart_sent_ms_{0};
+  uint32_t lamps_restart_try_{0};
+  uint32_t lamps_restart_wait_ms_{0};
+  uint32_t lamps_level_pending_{0};
+  uint32_t next_lamps_try_() { return ++this->lamps_restart_try_ == 0 ? ++this->lamps_restart_try_ : this->lamps_restart_try_; }
+  bool lamps_restart_node_(const std::string &device) const;
   // Orden de las acciones de las reglas en este tick: los switch salen según su posición y los DIM/IR se intercalan.
   uint32_t action_seq_{0};
   std::map<std::string, uint32_t> switch_seq_;

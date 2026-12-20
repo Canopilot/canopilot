@@ -59,20 +59,20 @@ int32_t Lighting::ramp_day(const Phase &phase, const WallTime &wall) {
   return std::max<int32_t>(0, *this->last_lux_on_day_ - start);
 }
 
+bool Lighting::power_wanted_now(const WallTime &wall, uint32_t now_ms) const {
+  if (this->maintenance_ || this->setup_.mode != LightMode::SCHEDULE || this->light_.waiting_for_time()) return false;
+  const LightState state = this->light_.state();
+  if (state == LightState::ON) return true;
+  if (state != LightState::OFF || !this->advance_known_) return false;
+  const int32_t until = this->light_.seconds_until_on(wall, now_ms);
+  return until >= 0 && static_cast<double>(until) <= this->advance_s_;
+}
+
 LightPowerStep Lighting::plan_power(const LightPowerView &power, const WallTime &wall, uint32_t now_ms) {
   // Sin dimmer, la alimentación es la luz: el horario la prende.
   const bool managed = power.listed && !power.blocked && !this->maintenance_ &&
                        this->setup_.mode == LightMode::SCHEDULE && !this->light_.waiting_for_time();
-  bool force = false;
-  if (managed) {
-    const LightState state = this->light_.state();
-    if (state == LightState::ON) {
-      force = true;
-    } else if (state == LightState::OFF && this->advance_known_) {
-      const int32_t until = this->light_.seconds_until_on(wall, now_ms);
-      force = until >= 0 && static_cast<double>(until) <= this->advance_s_;
-    }
-  }
+  bool force = managed && this->power_wanted_now(wall, now_ms);
   // La gracia termina con el primer reporte o al vencer; no se rearma por silencio ni por rollover.
   if (power.known || ms_since(this->boot_ms_, now_ms) >= kLightPowerObservationWaitMs) this->boot_wait_ = false;
   this->power_waiting_ = managed && !power.known && this->boot_wait_;

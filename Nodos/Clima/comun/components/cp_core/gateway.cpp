@@ -559,6 +559,7 @@ void DeviceGateway::on_esphome_event(const std::string &device_id, const SseEven
           r.reason = device->reset_reason;
         device->restarts.push_back(r);
         while (device->restarts.size() > kMaxRestartsKept) device->restarts.pop_front();
+        if (device->status == DeviceStatus::CONFIRMED) room.note_node_restart(device->id, device->cp_node, now_ms);
       }
     }
     device->uptime_s = st.value;

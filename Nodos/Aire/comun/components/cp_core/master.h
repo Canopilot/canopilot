@@ -374,6 +374,8 @@ class Master {
   // función) de un equipo confirmado de la sala. Vacía con la regla «Lámparas antes del día» activa (manda ella) o con dos
   // grupos (elige el usuario). La usa si no hay una elegida y no está «Ninguna»: la efectiva es room_.config().light_power_key.
   std::string light_power_auto_key_(const std::string &room) const;
+  // El grupo Lámparas de la sala, haya o no regla «Lámparas antes del día». Vacía si no hay uno solo.
+  std::string lamps_group_key_(const std::string &room) const;
   // Por qué el master no prendería esta función del equipo, o nullptr: «absent» (la salida no está en el inventario del nodo),
   // «valve_port» (el nodo no confirmó el borne de la válvula), «protection» (falta que el nodo confirme la protección) o
   // «co2_sensor» (no hay sensor de CO2 en la sala) o «aire_place» (Aire guardado fuera de un equipo Aire por IR, va antes

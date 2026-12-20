@@ -377,6 +377,36 @@ void Room::deliver_command_(const std::string &out, const TickPlan &plan, Dispat
   }
   if (cmd.on) cmd.hw_max_s = this->hardware_max_s_(out, r, now_ms);
   if (light.power) this->lighting_.power_sent(cmd.on);
+  // El nodo de las lámparas se reinició: arrancó con Lámparas OFF y sent_ todavía dice ON (sala T81, 2026-12-06: de día,
+  // «Preparando luces» y la sala a oscuras). Vuelve a salir un ON si la luz lo pide ahora (de día o en el anticipo, no
+  // un ON viejo de regla de noche); se repite sólo si el equipo no contesta 200. Contestado, un corte hecho en el
+  // equipo, también durante el escalonado, queda.
+  bool lamps_restart_on = false;
+  if (this->lamps_restart_ != LampsRestart::NONE && out == this->config_.light_lamps_key) {
+    bool on = false;
+    const auto seen = this->observed_at_ms_.find(out);
+    const bool on_again = this->lamps_restart_ != LampsRestart::LEVEL && this->observed(out, on) && on &&
+                          seen != this->observed_at_ms_.end() &&
+                          ms_since(this->lamps_restart_ms_, seen->second) <= ms_since(this->lamps_restart_ms_, now_ms);
+    if (!cmd.on) {
+      this->lamps_restart_ = LampsRestart::NONE;
+    } else if (on_again) {
+      // El dimmer arrancó con el nodo: sin «preparar» (regla de fábrica activa) nadie más le vuelve a mandar el nivel.
+      this->lighting_.reapply_level();
+      this->lamps_restart_ = this->config_.dimmable_outputs.empty() ? LampsRestart::NONE : LampsRestart::LEVEL;
+    } else if (this->lamps_restart_ == LampsRestart::WAITING_HEARTBEAT) {
+      return;  // antes del primer latido de este arranque el nodo descarta el ON: no se gasta
+    } else if (this->lamps_restart_ == LampsRestart::SENT &&
+               ms_since(this->lamps_restart_step_ms_, now_ms) >= kLampsAnswerMs) {
+      this->lamps_restart_ = LampsRestart::READY;  // sin respuesta: la orden se canceló o se perdió
+      this->lamps_restart_step_ms_ = now_ms;
+    }
+    if (this->lamps_restart_ == LampsRestart::READY)
+      lamps_restart_on = this->lighting_.power_wanted_now(wall, now_ms) &&
+                         ms_since(this->lamps_restart_step_ms_, now_ms) >= kLampsAfterHeartbeatMs &&
+                         (this->lamps_restart_sent_ms_ == 0 ||
+                          ms_since(this->lamps_restart_sent_ms_, now_ms) >= kResendEveryMs);
+  }
   const auto sent = this->sent_.find(out);
   const bool forced = r.owner == Owner::BASE && this->one_shot_.count(out) > 0;
   // Prendido por un termostato: si cambia el modo o el objetivo, el aire tiene que recibir la consigna nueva.
@@ -386,15 +416,15 @@ void Room::deliver_command_(const std::string &out, const TickPlan &plan, Dispat
   // incluso si el interlock ya había apagado la bomba antes de terminar el presupuesto.
   const bool reconfirm_irrigation_off = !pump.empty() && out == pump && !cmd.on &&
       plan.irrigation_stop_requested;
-  if (sent == this->sent_.end() || sent->second != cmd.on || forced || hint_changed || reconfirm_irrigation_off) {
-    const bool turning_on = cmd.on && (sent == this->sent_.end() || !sent->second);
+  if (sent == this->sent_.end() || sent->second != cmd.on || forced || hint_changed || reconfirm_irrigation_off ||
+      lamps_restart_on) {
+    const bool turning_on = cmd.on && (sent == this->sent_.end() || !sent->second || lamps_restart_on);
     if (turning_on) {
       uint32_t left = 0;
       if (this->stagger_on_deferred_(out, now_ms, left)) {
         this->stagger_left_ms_[out] = left;
         return;
       }
-      this->stagger_note_on_(out, now_ms);
     } else {
       this->stagger_left_ms_.erase(out);
     }
@@ -410,7 +440,16 @@ void Room::deliver_command_(const std::string &out, const TickPlan &plan, Dispat
     this->sent_[out] = cmd.on;
     this->sent_cause_[out] = cmd.cause;
     this->mismatch_since_ms_.erase(out);
-    this->send_(cmd, wall, now_ms);
+    const bool lamps_try = cmd.on && this->lamps_restart_ == LampsRestart::READY && out == this->config_.light_lamps_key;
+    if (lamps_try) {
+      if (this->lamps_restart_sent_ms_ != 0) cmd.cause = "reafirma " + cmd.cause;
+      cmd.confirm = this->next_lamps_try_();
+      this->lamps_restart_sent_ms_ = now_ms == 0 ? 1 : now_ms;
+      this->lamps_restart_step_ms_ = now_ms;
+    }
+    const bool queued = this->send_(cmd, wall, now_ms);
+    if (queued && turning_on) this->stagger_note_on_(out, now_ms);  // un ON que no salió no ocupa el turno
+    if (queued && lamps_try) this->lamps_restart_ = LampsRestart::SENT;
     return;
   }
   // Reafirmar: el equipo dice otra cosa que lo que manda su dueño. Una orden puntual (base) no se

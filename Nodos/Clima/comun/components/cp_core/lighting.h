@@ -87,6 +87,9 @@ class Lighting {
   // Ajusta lo que se le manda a una salida en el despacho. false: este tick no se le manda nada.
   bool shape(const LightOutput &output, bool pending_off, Resolution &r) const;
   void power_sent(bool on) { this->power_master_off_ = !on; }
+  // La luz pide energía ahora: horario con hora, sin mantenimiento, y de día o dentro del anticipo. Es lo que adelanta la
+  // alimentación y lo que deja volver a mandarla tras un reinicio de su nodo (no un ON viejo de regla, de noche).
+  bool power_wanted_now(const WallTime &wall, uint32_t now_ms) const;
   // Un DIM al dimmer no sale: mantenimiento, preparando o esperando el reporte de la alimentación.
   bool dims_held() const { return this->maintenance_ || this->preparing_ || this->power_waiting_; }
   bool preparing() const { return this->preparing_; }

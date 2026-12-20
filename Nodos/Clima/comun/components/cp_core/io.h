@@ -49,6 +49,8 @@ struct Command {
   // decide por ella si una orden es del atajo ni si sigue vigente.
   std::shared_ptr<const ShortcutRun> shortcut;
   bool current(uint32_t now_ms) const { return !shortcut || shortcut->current(now_ms); }
+  // != 0: pide la respuesta del equipo (Room::note_command_answer); el número identifica el intento.
+  uint32_t confirm{0};
 };
 
 // Campos efectivamente enviados o reportados. Presencia independiente: un campo ausente no renueva otro.

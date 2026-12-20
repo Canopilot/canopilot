@@ -713,13 +713,16 @@ class Room {
   // Reinicio del nodo de las lámparas: un ON vuelve a salir aunque sent_ diga ON (READY), espera la respuesta del equipo
   // (SENT); con un 200 ya no se repite (DELIVERED: un corte en el equipo queda). Al verlas prendidas vuelve a salir el
   // nivel, también con respuesta (LEVEL). lamps_restart_ms_: el reinicio; _step_ms_: el último cambio de estado;
-  // _sent_ms_: el último ON (0 = ninguno); _try_: el número del último intento.
+  // _sent_ms_: el último ON (0 = ninguno); _try_: el número del último intento. En LEVEL: _level_pending_, los DIM del
+  // último intento sin respuesta; pasados _wait_ms_ desde _step_ms_ sin todos los 200, el nivel vuelve a salir.
   enum class LampsRestart : uint8_t { NONE, WAITING_HEARTBEAT, READY, SENT, DELIVERED, LEVEL };
   LampsRestart lamps_restart_{LampsRestart::NONE};
   uint32_t lamps_restart_ms_{0};
   uint32_t lamps_restart_step_ms_{0};
   uint32_t lamps_restart_sent_ms_{0};
   uint32_t lamps_restart_try_{0};
+  uint32_t lamps_restart_wait_ms_{0};
+  uint32_t lamps_level_pending_{0};
   uint32_t next_lamps_try_() { return ++this->lamps_restart_try_ == 0 ? ++this->lamps_restart_try_ : this->lamps_restart_try_; }
   bool lamps_restart_node_(const std::string &device) const;
   // Orden de las acciones de las reglas en este tick: los switch salen según su posición y los DIM/IR se intercalan.

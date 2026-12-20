@@ -114,15 +114,15 @@ void Room::note_node_heartbeat(const std::string &device, uint32_t now_ms) {
 }
 
 void Room::note_command_answer(const Command &command, bool ok, uint32_t now_ms) {
+  // El número de intento es único: una respuesta de un intento anterior (u otro reinicio) no cuenta.
   if (command.confirm == 0 || command.confirm != this->lamps_restart_try_) return;
-  if (command.kind == CommandKind::DIM) {
-    // Un reinicio posterior vuelve a pedir el nivel al verlas prendidas: esta respuesta ya no cuenta.
-    if (this->lamps_restart_ != LampsRestart::LEVEL && this->lamps_restart_ != LampsRestart::NONE) return;
-    if (ok) {
-      if (this->lamps_restart_ == LampsRestart::LEVEL) this->lamps_restart_ = LampsRestart::NONE;
-    } else {
-      this->lamps_restart_ = LampsRestart::LEVEL;
-      this->lighting_.reapply_level();
+  if (this->lamps_restart_ == LampsRestart::LEVEL) {
+    if (!ok) {
+      this->lamps_level_pending_ = 0;
+      this->lamps_restart_step_ms_ = now_ms;
+      this->lamps_restart_wait_ms_ = kResendEveryMs;
+    } else if (this->lamps_level_pending_ > 0 && --this->lamps_level_pending_ == 0) {
+      this->lamps_restart_ = LampsRestart::NONE;
     }
     return;
   }
@@ -265,6 +265,10 @@ void Room::track_manual_level_() {
 }
 
 void Room::apply_phase_level_(const WallTime &wall, uint32_t now_ms) {
+  // Tras un reinicio del nodo de las lámparas: sin todos los 200 del dimmer a tiempo, el nivel vuelve a salir.
+  if (this->lamps_restart_ == LampsRestart::LEVEL && !this->lighting_.level_due() &&
+      ms_since(this->lamps_restart_step_ms_, now_ms) >= this->lamps_restart_wait_ms_)
+    this->lighting_.reapply_level();
   if (!this->lighting_.level_due()) return;
   if (this->lighting_.maintenance() || this->lighting_.preparing()) return;
   if (this->config_.light_mode != LightMode::SCHEDULE) return;
@@ -279,13 +283,15 @@ void Room::apply_phase_level_(const WallTime &wall, uint32_t now_ms) {
   }
   if (this->light().state() != LightState::ON) return;
   const LightLevel level = this->automatic_light_level_();
+  const bool lamps_level = this->lamps_restart_ == LampsRestart::LEVEL;
   if (level.pct < 1) {
     this->lighting_.level_done();
+    if (lamps_level) this->lamps_restart_ = LampsRestart::NONE;
     return;
   }
   const uint32_t ramp = this->lighting_.ramp_s() * 1000U;
-  // Tras un reinicio del nodo de las lámparas, el nivel espera la respuesta del dimmer: sin un 200 vuelve a salir.
-  const uint32_t confirm = this->lamps_restart_ == LampsRestart::LEVEL ? this->next_lamps_try_() : 0;
+  const uint32_t confirm = lamps_level ? this->next_lamps_try_() : 0;
+  uint32_t queued = 0;
   bool all = true;
   bool any = false;
   for (const auto &output : this->config_.dimmable_outputs) {
@@ -302,7 +308,15 @@ void Room::apply_phase_level_(const WallTime &wall, uint32_t now_ms) {
     command.ramp_ms = ramp;
     command.cause = level.source;
     command.confirm = confirm;
-    if (!this->send_(command, wall, now_ms)) all = false;
+    if (this->send_(command, wall, now_ms))
+      ++queued;
+    else
+      all = false;
+  }
+  if (lamps_level) {
+    this->lamps_level_pending_ = queued;
+    this->lamps_restart_step_ms_ = now_ms;
+    this->lamps_restart_wait_ms_ = kLampsAnswerMs;
   }
   if (all && any) this->lighting_.level_done();
 }

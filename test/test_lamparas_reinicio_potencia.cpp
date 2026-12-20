@@ -267,7 +267,7 @@ TEST_CASE("V34: el ON queda sin respuesta (cancelado o perdido): vuelve a salir 
   CHECK_EQ(x.lamps_on, 2);
 }
 
-TEST_CASE("V34: el nivel tras el reinicio no llega: vuelve a salir hasta que el dimmer contesta 200") {
+TEST_CASE("V34: el nivel tras el reinicio falla: vuelve a salir cada 30 s hasta que el dimmer contesta 200") {
   Sala x;
   equipar(x);
   const WallTime day = cptest::at(10, 0);
@@ -279,13 +279,35 @@ TEST_CASE("V34: el nivel tras el reinicio no llega: vuelve a salir hasta que el 
   x.lamps(true, day);
   x.sse(R"({"id":"light/Luces","name":"Luces","state":"ON","brightness":255})", day);
   x.run(day, 10);
-  CHECK(x.levels >= 2);
+  CHECK_EQ(x.levels, 1);  // sin martillar
+  x.run(day, 25);
+  CHECK_EQ(x.levels, 2);
   x.answer = 200;
-  x.run(day, 5);
-  x.levels = 0;
+  x.run(day, 35);
+  CHECK_EQ(x.levels, 3);
   x.run(day, 300);
-  CHECK_EQ(x.levels, 0);
+  CHECK_EQ(x.levels, 3);
   CHECK(x.last_level.find("brightness=140") != std::string::npos);
+}
+
+TEST_CASE("V34: el nivel tras el reinicio queda sin respuesta: vuelve a salir al minuto") {
+  Sala x;
+  equipar(x);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  reconecta(x, day, 20);
+  x.run(day, 35);
+  CHECK_EQ(x.lamps_on, 1);
+  x.answer = 0;
+  x.lamps(true, day);
+  x.sse(R"({"id":"light/Luces","name":"Luces","state":"ON","brightness":255})", day);
+  x.run(day, 50);
+  CHECK_EQ(x.levels, 1);
+  x.answer = 200;
+  x.run(day, 15);
+  CHECK_EQ(x.levels, 2);
+  x.run(day, 300);
+  CHECK_EQ(x.levels, 2);
 }
 
 TEST_CASE("V34: un corte en el equipo durante el escalonado del reinicio queda") {

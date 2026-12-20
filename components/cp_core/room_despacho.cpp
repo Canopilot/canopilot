@@ -425,7 +425,6 @@ void Room::deliver_command_(const std::string &out, const TickPlan &plan, Dispat
         this->stagger_left_ms_[out] = left;
         return;
       }
-      this->stagger_note_on_(out, now_ms);
     } else {
       this->stagger_left_ms_.erase(out);
     }
@@ -448,7 +447,9 @@ void Room::deliver_command_(const std::string &out, const TickPlan &plan, Dispat
       this->lamps_restart_sent_ms_ = now_ms == 0 ? 1 : now_ms;
       this->lamps_restart_step_ms_ = now_ms;
     }
-    if (this->send_(cmd, wall, now_ms) && lamps_try) this->lamps_restart_ = LampsRestart::SENT;
+    const bool queued = this->send_(cmd, wall, now_ms);
+    if (queued && turning_on) this->stagger_note_on_(out, now_ms);  // un ON que no salió no ocupa el turno
+    if (queued && lamps_try) this->lamps_restart_ = LampsRestart::SENT;
     return;
   }
   // Reafirmar: el equipo dice otra cosa que lo que manda su dueño. Una orden puntual (base) no se

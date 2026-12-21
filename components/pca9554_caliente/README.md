@@ -15,11 +15,11 @@ confirmó; se reintenta una vez por segundo y, cuando el chip contesta, se adopt
 su estado y el OFF pendiente sale. INPUT no decide nada: no habla de los relés.
 Un error de escritura deja
 warning y conserva el cache anterior, pero el relé puede haber cambiado igual:
-la próxima escritura manda el registro entero aunque pida lo mismo que el cache,
-y `cp_relay` reescribe cada segundo la salida que quedó sin confirmar. Un
-`pin_mode` que
-falla deja ese pin como entrada hasta la próxima escritura de la receta, que lo
-repite. Esto no prueba el estado físico tras un error I²C.
+la próxima escritura, de cualquier canal, manda el registro entero con lo último
+pedido de cada uno, aunque coincida con el cache, y `cp_relay` reescribe cada
+segundo la salida que quedó sin confirmar. Un `pin_mode` que falla deja ese pin
+como entrada hasta la próxima escritura de la receta, que lo repite. Esto no
+prueba el estado físico tras un error I²C.
 
 La receta no usa el estado adoptado para conservar las lámparas: `cp_relay`
 precarga OFF en su setup y el arranque corre `lamparas.turn_off()`, en frío y en

@@ -123,6 +123,20 @@ int main() {
   check(chip.write_output_mask(0x01, 0) && chip.registers[1] == 0, "OFF after a lost ACK is really written");
   const size_t settled = chip.writes.size();
   check(chip.write_output_mask(0x01, 0) && chip.writes.size() == settled, "a confirmed state is not rewritten");
+  // Two relays share the byte: A's OFF fails and B is written before the retry. A must not come back on.
+  for (bool landed : {true, false}) {
+    PCA9554Component pair;
+    pair.registers[1] = 0x01;
+    pair.registers[3] = 0;
+    pair.setup();
+    pair.lost_ack = landed;
+    pair.fail_write_reg = landed ? -1 : 1;
+    check(!pair.write_output_mask(0x01, 0) && pair.get_output_mask() == 0x01, "shared byte: A's OFF is unconfirmed");
+    pair.lost_ack = false;
+    pair.fail_write_reg = -1;
+    check(pair.write_output_mask(0x02, 0x02) && pair.registers[1] == 0x02, "shared byte: B's write carries A's OFF");
+    check(pair.write_output_mask(0x01, 0) && pair.get_output_mask() == 0x02, "shared byte: A's retry confirms OFF");
+  }
   chip.fail_write_reg = 3;
   chip.pin_mode(1, esphome::gpio::FLAG_INPUT);
   check(!chip.is_failed() && chip.status_has_warning() && chip.get_config_mask() == 0xff &&

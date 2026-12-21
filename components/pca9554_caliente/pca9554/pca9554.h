@@ -55,6 +55,8 @@ class PCA9554Component final : public Component,
   uint16_t config_mask_{0x00};
   /// The mask to write as output state - 1 means HIGH, 0 means LOW
   uint16_t output_mask_{0x00};
+  /// Last value asked for each output, confirmed or not
+  uint16_t wanted_mask_{0x00};
   /// The state of the actual input pin states - 1 means HIGH, 0 means LOW
   uint16_t input_mask_{0x00};
   bool warm_boot_{false};

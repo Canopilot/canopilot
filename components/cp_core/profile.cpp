@@ -330,7 +330,10 @@ std::vector<BackupCommand> NodeBackup::tick(const WallTime &wall, uint32_t now_m
   const int32_t into = con_reloj ? wall.sec_of_day % kSlotSeconds : static_cast<int32_t>(segundos % kSlotSeconds);
   const bool new_slot = slot != this->last_slot_;
   this->last_slot_ = slot;
-  if (new_slot || this->touched_.size() != n) this->touched_.assign(n, false);
+  if (new_slot || this->touched_.size() != n) {
+    this->touched_.assign(n, false);
+    this->reached_.assign(n, false);
+  }
   // Segundos prendida en la franja. Las luces quedan fuera del perfil de respaldo.
   std::vector<int32_t> on_for(n, 0);
   for (size_t i = 0; i < n; i++) {
@@ -393,15 +396,19 @@ std::vector<BackupCommand> NodeBackup::tick(const WallTime &wall, uint32_t now_m
     // Al empezar cada franja se reafirma; adentro de la franja sólo se manda el cambio, así un
     // toque a mano en el nodo dura hasta la franja siguiente.
     const bool irrigation = i == pump || std::find(zones.begin(), zones.end(), i) != zones.end();
-    // Una discrepancia entre el último comando y el estado observado detecta intervención local.
+    // Si llegó a estar como el último comando y después cambió, la tocaron en el nodo. Sin haber llegado no: un
+    // compresor espera su mínimo apagado y prende minutos más tarde.
     // Riego conserva sus cortes/interlocks; el permiso manual no puede puentear seguridad.
-    if (!irrigation && !new_slot && i < states.size() && this->last_sent_[i] >= 0 &&
-        states[i] != (this->last_sent_[i] == 1)) this->touched_[i] = true;
+    if (!irrigation && !new_slot && i < states.size() && this->last_sent_[i] >= 0) {
+      if (states[i] == (this->last_sent_[i] == 1)) this->reached_[i] = true;
+      else if (this->reached_[i]) this->touched_[i] = true;
+    }
     if (!irrigation && this->touched_[i]) continue;
     if (new_slot || this->last_sent_[i] != desired[i] ||
         (irrigation && i < states.size() && states[i] != (desired[i] == 1))) {
       commands.push_back(BackupCommand{i, desired[i] == 1});
       this->last_sent_[i] = desired[i];
+      this->reached_[i] = false;
     }
   }
   return commands;

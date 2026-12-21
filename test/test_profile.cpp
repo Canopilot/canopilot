@@ -145,6 +145,43 @@ TEST_CASE("perfil: un hueco largo entre ticks no se da por observado") {
   CHECK(node.profile.fraction(0, absolute_slot(at_second(D))) < 0.0f);
 }
 
+TEST_CASE("respaldo: una salida que obedece tarde no cuenta como tocada a mano") {
+  // El compresor espera su mínimo apagado: prende 120 s después de la orden y apaga enseguida.
+  Node node;
+  node.run(0, 2 * D + 9 * H, true);
+  const int64_t inicio = 2 * D + 10 * H;
+  int64_t pedida = -1;
+  int prendida_s = 0;
+  for (int64_t s = 2 * D + 9 * H; s < inicio + 900; s++) {
+    for (const auto &c : node.backup.tick(at_second(s), static_cast<uint32_t>(s * 1000), node.states)) {
+      if (c.output != 0) continue;
+      if (c.on && pedida < 0) pedida = s;
+      if (!c.on) { pedida = -1; node.states[0] = false; }
+    }
+    if (pedida >= 0 && s - pedida >= 120) node.states[0] = true;
+    if (s >= inicio) prendida_s += node.states[0] ? 1 : 0;
+  }
+  CHECK_EQ(prendida_s, 180);  // de los 120 a los 300 s: el OFF de la fracción sale igual
+}
+
+TEST_CASE("respaldo: un toque a mano dura hasta la franja siguiente") {
+  Node node;
+  node.run(0, 2 * D + 10 * H, true);
+  const int64_t inicio = 2 * D + 11 * H;
+  node.run(2 * D + 10 * H, inicio + 60, false);
+  CHECK(node.states[0]);
+  node.states[0] = false;  // alguien la apaga en el nodo
+  node.run(inicio + 60, inicio + 900, false);
+  CHECK(!node.states[0]);
+  node.states[0] = true;  // y no se la apaga la fracción si la vuelve a prender
+  node.run(inicio + 899, inicio + 900, false);
+  CHECK(node.states[0]);
+  node.run(inicio + 900, inicio + 901, false);
+  CHECK(node.states[0]);
+  node.run(inicio + 901, inicio + 1201, false);
+  CHECK(!node.states[0]);
+}
+
 TEST_CASE("respaldo: sin ninguna hora, luz y riego quedan apagadas") {
   Node node;
   node.run(0, 2 * D + 10 * H, true);

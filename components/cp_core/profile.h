@@ -127,6 +127,7 @@ class NodeBackup {
   uint32_t tick_ms_{0};  // hasta dónde se contó el tiempo observado
   int32_t last_slot_{-1};
   std::vector<int8_t> last_sent_;  // -1 sin mandar, 0 apagada, 1 prendida
+  std::vector<bool> reached_;      // la salida llegó a estar como el último comando
   std::vector<bool> touched_;      // cambio observado ajeno al respaldo, hasta la próxima franja
 };
 

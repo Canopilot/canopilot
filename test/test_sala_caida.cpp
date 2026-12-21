@@ -47,7 +47,6 @@ void five_talk(Sala &s) {
   }
 }
 
-bool has_prefix(const std::string &text, const std::string &prefix) { return text.compare(0, prefix.size(), prefix) == 0; }
 }  // namespace
 
 TEST_CASE("sala caída: cinco equipos callan juntos y sale un solo aviso con cuántos y desde qué hora") {

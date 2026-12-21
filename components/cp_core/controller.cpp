@@ -133,6 +133,7 @@ void Controller::inherit_state(const Controller &previous) {
   this->counted_slot_ = previous.counted_slot_;
   this->missing_data_ = previous.missing_data_;
   this->no_data_since_ms_ = previous.no_data_since_ms_;
+  this->had_data_ = previous.had_data_;
   this->co2_stage_ = previous.co2_stage_;
   this->co2_stage_since_ms_ = previous.co2_stage_since_ms_;
   this->co2_pulse_len_ms_ = previous.co2_pulse_len_ms_;
@@ -329,14 +330,17 @@ ControllerStep Controller::step(const ControllerContext &ctx) {
     }
     // Un corte breve no cambia las salidas, tampoco al arrancar sin lectura. El CO2 no espera: sin dato, la válvula
     // cierra en el acto.
-    if (!co2 && ms_since(this->no_data_since_ms_, ctx.now_ms) < this->no_data_grace_ms_)
+    const bool grace = ms_since(this->no_data_since_ms_, ctx.now_ms) < this->no_data_grace_ms_;
+    if (!co2 && grace)
       return step;
     step.no_data = true;
+    step.first_wait = grace && !this->had_data_;
     this->all_off_(step);
     return step;
   }
 
   this->missing_data_ = false;
+  this->had_data_ = true;
   step.active = true;
   // «En banda hoy» cuenta la lectura cruda (lo que vive la planta); el promedio sólo decide el mando.
   const float crudo = step.value;

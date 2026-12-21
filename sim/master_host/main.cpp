@@ -13,6 +13,7 @@
 //   --esperar-ntp 1  (Linux) no toma la hora del sistema hasta que NTP la sincroniza: una Pi sin pila arranca vieja.
 //   --mdns 1   descubre equipos por mDNS cada 20 s; --lan fija la interfaz (si no, pregunta por todas).
 //   --test-tick-lento-ms N  sólo para sim/test_ping.sh: cada tick tiene el mutex N ms más (un tick largo).
+//   --version  imprime la versión y sale. --help, este uso. Un flag desconocido o sin valor sale con 2 sin arrancar.
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -48,12 +49,18 @@
 #include "host_timing.h"
 #include "pc_services.h"
 #include "mqtt_client.h"
+#include "../../components/cp_master/web_index_gz.h"
 #include "../../components/cp_master/web_pwa_gz.h"
 #include "../../components/cp_master/api_request_body.h"
 #include "archivo_atomico.h"
 #include "camaras.h"
 #include "latido.h"
 #include "log_hora.h"
+#include "pagina_web.h"
+
+#ifndef CP_VERSION
+#define CP_VERSION "dev"  // sim/build.sh la pone con -DCP_VERSION
+#endif
 
 namespace {
 
@@ -111,6 +118,41 @@ std::string read_file(const std::string &path) {
   return ss.str();
 }
 
+const char *const kUso =
+    "Uso: cp_master_host [--port 8080] [--bind 0.0.0.0] [--web web/index.html] [--state dir] [--speed N]\n"
+    "                    [--data dir] [--sntp 1] [--mdns 1] [--lan IP] [--timing archivo.csv] [--no-time 1]\n"
+    "                    [--esperar-ntp 1] [--test-tick-lento-ms N] | --version | --help\n";
+
+// Todos los flags llevan valor. Un error de tipeo arrancaba un master de fábrica en 0.0.0.0:8080 al lado del de la sala.
+const char *const kFlags[] = {"--port", "--bind",   "--web",     "--state",        "--speed",
+                              "--data", "--sntp",   "--mdns",    "--lan",          "--timing",
+                              "--no-time", "--esperar-ntp", "--test-tick-lento-ms"};
+
+enum class Pedido { CORRER, VERSION, AYUDA, INVALIDO };
+
+Pedido revisar_argumentos(int argc, char **argv, std::string &error) {
+  for (int i = 1; i < argc; i++) {
+    const std::string a = argv[i];
+    if (a == "--version")
+      return Pedido::VERSION;
+    if (a == "--help" || a == "-h")
+      return Pedido::AYUDA;
+    bool conocido = false;
+    for (const char *f : kFlags)
+      conocido = conocido || a == f;
+    if (!conocido) {
+      error = "argumento desconocido: " + a;
+      return Pedido::INVALIDO;
+    }
+    if (i + 1 >= argc) {
+      error = a + " necesita un valor";
+      return Pedido::INVALIDO;
+    }
+    i++;
+  }
+  return Pedido::CORRER;
+}
+
 std::string arg(int argc, char **argv, const std::string &name, const std::string &fallback) {
   for (int i = 1; i + 1 < argc; i++) {
     if (name == argv[i])
@@ -122,6 +164,22 @@ std::string arg(int argc, char **argv, const std::string &name, const std::strin
 }  // namespace
 
 int main(int argc, char **argv) {
+  {
+    std::string error;
+    switch (revisar_argumentos(argc, argv, error)) {
+      case Pedido::VERSION:
+        std::printf("cp_master_host %s\n", CP_VERSION);
+        return 0;
+      case Pedido::AYUDA:
+        std::printf("%s", kUso);
+        return 0;
+      case Pedido::INVALIDO:
+        std::fprintf(stderr, "%s\n%s", error.c_str(), kUso);
+        return 2;
+      case Pedido::CORRER:
+        break;
+    }
+  }
   const int port = std::stoi(arg(argc, argv, "--port", "8080"));
   const std::string bind = arg(argc, argv, "--bind", "0.0.0.0");
   in_addr bind_check{};
@@ -134,7 +192,8 @@ int main(int argc, char **argv) {
     std::fprintf(stderr, "--timing: no se pudo abrir el archivo de diagnóstico\n");
     return 2;
   }
-  const std::string web_path = arg(argc, argv, "--web", "web/index.html");
+  pc::PaginaWeb web(arg(argc, argv, "--web", "web/index.html"), esphome::cp_master::CP_WEB_INDEX_GZ,
+                    sizeof(esphome::cp_master::CP_WEB_INDEX_GZ));
   SimClock clock;
   clock.speed = std::stod(arg(argc, argv, "--speed", "1"));
   clock.valid = arg(argc, argv, "--no-time", "0") == "0";
@@ -473,7 +532,22 @@ int main(int argc, char **argv) {
         return;
       }
     }
-    res.set_content(read_file(web_path), "text/html; charset=utf-8");
+    // no-cache: el navegador la guarda pero pregunta siempre; una web nueva se ve al recargar.
+    const auto pagina = web.leer();
+    res.set_header("ETag", pagina->etag);
+    res.set_header("Cache-Control", "no-cache");
+    res.set_header("Vary", "Accept-Encoding");
+    if (pc::etag_coincide(req.get_header_value("If-None-Match"), pagina->etag)) {
+      res.status = 304;
+      return;
+    }
+    if (pagina->embebida && pc::acepta_gzip(req.get_header_value("Accept-Encoding"))) {
+      res.set_header("Content-Encoding", "gzip");
+      res.set_content(reinterpret_cast<const char *>(esphome::cp_master::CP_WEB_INDEX_GZ),
+                      sizeof(esphome::cp_master::CP_WEB_INDEX_GZ), "text/html; charset=utf-8");
+      return;
+    }
+    res.set_content(pagina->html, "text/html; charset=utf-8");
   };
   server.Get("/", page);
   server.Get("/cp", page);

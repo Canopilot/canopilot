@@ -25,9 +25,9 @@ const child = spawn(join(root, '.build', 'sim', 'cp_master_host.exe'),
 let launchError;
 child.on('error', (error) => { launchError = error; });
 const exited = new Promise((resolve) => child.once('exit', resolve));
-const get = (path, authorization) => new Promise((resolve, reject) => {
+const get = (path, authorization, extra = {}) => new Promise((resolve, reject) => {
   const req = http.get({ hostname: '127.0.0.1', port, path,
-    headers: authorization ? { Authorization: authorization } : {} }, (res) => {
+    headers: { ...(authorization ? { Authorization: authorization } : {}), ...extra } }, (res) => {
     const chunks = [];
     res.on('data', (chunk) => chunks.push(chunk));
     res.on('error', reject);
@@ -127,6 +127,19 @@ try {
       console.log(`${response.status === 200 ? 'ok' : 'falló'} alias ${route} ${name} -> ${target.pathname}: HTTP ${response.status}`);
     }
   }
+  // Con Accept-Encoding va el gzip embebido, y con la ETag de la última vez, un 304 sin cuerpo.
+  const comprimida = await get('/cp/', auth, { 'Accept-Encoding': 'gzip, deflate, br' });
+  assert.equal(comprimida.status, 200);
+  assert.equal(comprimida.headers['content-encoding'], 'gzip', 'la página va comprimida');
+  assert.deepEqual(gunzipSync(comprimida.body), htmlSource, 'el gzip trae la misma página');
+  assert.equal(comprimida.headers['cache-control'], 'no-cache');
+  const etag = comprimida.headers.etag;
+  assert.ok(etag, 'la página trae ETag');
+  const igual = await get('/cp/', auth, { 'Accept-Encoding': 'gzip', 'If-None-Match': etag });
+  assert.equal(igual.status, 304, 'misma versión: 304');
+  assert.equal(igual.body.length, 0);
+  assert.equal((await get('/cp/', undefined, { 'If-None-Match': etag })).status, 401, 'la ETag no saltea la contraseña');
+  console.log(`ok GET /cp/: gzip de ${comprimida.body.length} B (plana ${htmlSource.length} B) y 304 con su ETag`);
   assert.deepEqual(aliasFailures, [], `enlaces PWA rotos (${aliasFailures.length}/${aliasChecks}): ${aliasFailures.join('; ')}`);
   console.log(`pwa-http: ${aliasChecks} enlaces resueltos desde /cp, /cp/ y /; HTML gzip embebido igual a fuente`);
   console.log(`pwa-http: ${assets.length} assets públicos, manifest/PNG/SVG válidos y autenticación preservada ok`);

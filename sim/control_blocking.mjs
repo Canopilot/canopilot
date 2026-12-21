@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, open, readFile, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, open, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { createWriteStream } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -338,4 +338,11 @@ try {
   if (failed) process.exitCode = 1;
 } finally {
   await writeFile(join(dir, 'report.json'), JSON.stringify(report, null, 2) + '\n');
+}
+// Cada corrida deja hasta 40 MB de CSV: en verde se borra; con una falla queda entera para mirarla.
+if (report.passed) {
+  try {
+    await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    console.log('Evidencia borrada: corrida verde');
+  } catch (e) { console.error('No se pudo borrar la evidencia: ' + e.message); }
 }

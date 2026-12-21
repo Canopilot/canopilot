@@ -16,10 +16,9 @@ on:
         required: true
         type: string
 
+# Escribir en Pages y pedir el token de OIDC sólo lo necesita «desplegar»; el trabajo que instala paquetes de pip y npm no.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -41,6 +40,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -74,11 +74,15 @@ jobs:
     # Los secretos de firma conviene guardarlos en el entorno «firma», limitado a main (Settings → Environments).
     environment: firma
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: read  # actions/configure-pages lee la configuración del sitio
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.candidato.outputs.commit }}
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -143,6 +147,9 @@ jobs:
     needs: publicar
     name: Publicar en Pages
     runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.publicar.outputs.page_url }}

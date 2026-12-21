@@ -172,7 +172,7 @@ Instalar o actualizar, en la Pi, con la última versión (conserva la config y l
 
 ```
 cd "$(mktemp -d)"    # una carpeta vacía: así el cd de abajo encuentra una sola
-curl -LO https://github.com/canopilot/canopilot/releases/latest/download/canopilot-master-linux.tar.gz
+curl -fLO https://github.com/canopilot/canopilot/releases/latest/download/canopilot-master-linux.tar.gz
 tar xzf canopilot-master-linux.tar.gz
 cd canopilot-master-linux-*/
 sudo ./instalar.sh --datos /mnt/usb/canopilot --tailscale

@@ -133,7 +133,7 @@ Install or update, on the Pi, with the latest version (keeps the config and the 
 
 ```
 cd "$(mktemp -d)"    # an empty folder: so the cd below finds just one
-curl -LO https://github.com/canopilot/canopilot/releases/latest/download/canopilot-master-linux.tar.gz
+curl -fLO https://github.com/canopilot/canopilot/releases/latest/download/canopilot-master-linux.tar.gz
 tar xzf canopilot-master-linux.tar.gz
 cd canopilot-master-linux-*/
 sudo ./instalar.sh --datos /mnt/usb/canopilot --tailscale

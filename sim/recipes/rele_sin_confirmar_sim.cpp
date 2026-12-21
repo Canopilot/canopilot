@@ -1,5 +1,8 @@
 // Un apagado que no se confirma no figura apagado, y se reescribe hasta confirmar.
-// Usa cp_relay real y las lambdas de estado, apertura y cierre extraídas de cp-salida, cp-lamparas y cp-potencia-co2.
+// Usa cp_relay real y las lambdas de estado, protecciones, apertura y cierre extraídas de cp-salida, cp-lamparas y
+// cp-potencia-co2.
+#include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <vector>
@@ -33,6 +36,11 @@ static Bobina lampara, salida, valvula;
 static bool lamparas_prendidas = false, valvula_abierta = false, co2_cierre_pendiente = false;
 static uint32_t co2_abierta_desde_ms = 0, co2_abierta_hora_ms = 0, co2_cerrada_ms = 0, co2_hora_guardada_ms = 0;
 static ESPPreferenceObject co2_hora_flash;
+struct Num { float state; };
+static Num salida5_min_apagado{0}, salida5_min_prendido{0}, salida5_max_prendido{60}, salida5_descanso{120};
+static Num salida5_piso_apagado{0};
+static bool salida5_prendida = false, salida5_descansando = false;
+static uint32_t salida5_revision = 0, salida5_ultimo_ms = 0, salida5_en_estado_ms = 0, salida5_rafaga_ms = 0;
 
 #define id(x) (x)
 static bool figura_salida() {
@@ -49,6 +57,9 @@ static void abrir() {
 }
 static void cerrar() {
 #include "co2_cierra.inc"
+}
+static void protecciones() {
+#include "salida_protecciones.inc"
 }
 #undef id
 
@@ -75,6 +86,16 @@ static int intentos_en_3s(Bobina &b) {
 static bool uno_por_segundo(Bobina &b) {
   const int n = intentos_en_3s(b);
   return n >= 2 && n <= 3;
+}
+// Corre segundos con las protecciones de Salida 5; devuelve cuántos estuvo prendida de verdad.
+static int prendida_en(int segundos) {
+  int n = 0;
+  for (int s = 0; s < segundos; ++s) {
+    segundo();
+    protecciones();
+    n += salida.prendida;
+  }
+  return n;
 }
 
 int main() {
@@ -173,6 +194,28 @@ int main() {
   check(!figura_valvula(), "válvula: cp_relay confirma el cierre");
   abrir();
   check(valvula.prendida && valvula_abierta && !co2_cierre_pendiente, "válvula: confirmado, abre normal");
+
+  // Tope de marcha (60 s) con la respuesta del ON perdida: prendió y no se sabe. Corre desde el primer intento.
+  salida5_ultimo_ms = fake_ms;
+  salida5_rele.request(true);
+  salida.error = salida.cambia = true;
+  check(prendida_en(100) == 60 && !salida.prendida, "tope: un ON sin confirmar también se corta");
+  check(salida5_descansando, "tope: queda descansando, con el pedido puesto");
+  // El descanso (120 s) cuenta desde el OFF confirmado, no desde el primer intento de apagar.
+  salida.error = salida.cambia = false;
+  check(prendida_en(115) == 0, "tope: el descanso empieza con el OFF confirmado");
+  check(prendida_en(75) == 60 && !salida.prendida, "tope: descansada, prende y vuelve a cortar a los 60 s");
+  // Un ON que el bus confirma tarde no pierde su mínimo prendido: cuenta desde la confirmación.
+  salida5_max_prendido.state = 0;
+  salida5_min_prendido.state = 30;
+  salida.error = true;
+  prendida_en(170);
+  check(!salida5_rele.confirmed() && !salida.prendida, "mínimo: ON intentado, todavía sin confirmar");
+  salida.error = false;
+  prendida_en(2);
+  salida5_rele.request(false);
+  const int minimo = prendida_en(40);
+  check(minimo >= 27 && minimo <= 30 && !salida.prendida, "mínimo: cuenta desde que el ON se confirma");
   std::printf("rele sin confirmar: %d/%d passed\n", checks - fails, checks);
   return fails ? 1 : 0;
 }

@@ -78,6 +78,8 @@ class Relay : public Component {
   bool is_on() const { return on_; }
   // Falso si la última escritura no se confirmó, desde el OFF del arranque: el relé puede no estar como dice is_on().
   bool confirmed() const { return confirmed_; }
+  // Prendido, o en duda: para lo que cuenta marcha y descanso.
+  bool may_be_on() const { return on_ || !confirmed_; }
   // Un apagado que no se pudo confirmar figura prendido. Con un ON pedido no: ahí lo que falta es el ON, y tiene
   // que figurar apagado para que el master avise que no obedece.
   bool off_pending() const { return !confirmed() && !lamp_requested_ && !requested(); }

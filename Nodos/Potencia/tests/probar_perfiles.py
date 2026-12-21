@@ -274,12 +274,16 @@ def lamp_steps(block, channels):
     return '\n'.join(steps) + '\n'
 
 
-# Relés sin confirmar: estado que ve el master, apertura y cierre de las recetas con cp_relay real.
+# Relés sin confirmar: estado que ve el master, protecciones, apertura y cierre de las recetas con cp_relay real.
 directory = BUILD / 'rele-sin-confirmar'
 directory.mkdir(exist_ok=True)
 packages = ROOT / 'recipes/packages'
 for target, body in {
     'estado_salida': state_lambda(packages / 'cp-salida.yaml', 'salida${n}').replace('${n}', '5'),
+    'salida_protecciones': extract(packages / 'cp-salida.yaml', '// Tiempo real, no ticks', dict(
+        n=5, piso=0, min_prendido=0, min_apagado=0, max_prendido=0, descanso=0,
+        apagar='return id(salida5_rele).common_write(false);',
+        prender='return id(salida5_rele).common_write(true);')),
     'estado_lamparas': state_lambda(packages / 'cp-lamparas.yaml', 'lamparas'),
     'estado_valvula': state_lambda(packages / 'cp-potencia-co2.yaml', 'valvula_co2'),
     'co2_abre': whole_lambda(packages / 'cp-potencia-co2.yaml', 'cp_relay::valve_write(true)'),

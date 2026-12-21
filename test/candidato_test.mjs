@@ -88,7 +88,9 @@ for (const [file, job] of [['pages', 'publicar'], ['master-pc', 'zip']]) {
 const masterWorkflow = readFileSync(join(root, '.github/workflows/master-pc.yml'), 'utf8');
 assert.match(masterWorkflow, /verify-tag "\$GITHUB_REF_NAME"/);
 assert.match(masterWorkflow, /--verify-tag --target "\$CANDIDATE_COMMIT"/);
-assert.match(masterWorkflow.split('      - name: Subir a la Release')[1], /if: github.event_name == 'push' && github.ref_type == 'tag'/);
+const publica = masterWorkflow.split('\n  publicar:\n')[1].split('\n    steps:\n')[0];
+assert.match(publica, /\n    if: github.event_name == 'push' && github.ref_type == 'tag'\n/);
+assert.match(publica, /\n    needs: \[candidato, zip, linux\]\n/);
 const checks = readFileSync(join(root, '.github/workflows/pruebas.yml'), 'utf8');
 assert.doesNotMatch(checks, /mkdir -p logs|tee logs\//, 'los logs no deben ensuciar el candidato');
 for (const job of ['cpp', 'web', 'recetas', 'esphome', 'estilo']) {

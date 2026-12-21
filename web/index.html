@@ -10113,7 +10113,7 @@ function guardadoDeSalidas(ficha) {
 
 // Paso dos: la revisión de lo que se va a guardar, con las confirmaciones de conexión que piden la válvula de CO₂ y el calefactor.
 function revisionDeSalidas(ficha) {
-  const {d, contexto, ed, nombresValidos, idElegido, enlaceActual, nombreRol, cambioNombre, filaElegida, enlaceDeFila, pasoUno, pasoDos, botonGuardarSalidas, dondeSalida, duplicadasSalidas, ajustesPendientes, falloAjuste} = ficha;
+  const {d, contexto, ed, idElegido, enlaceActual, nombreRol, cambioNombre, filaElegida, enlaceDeFila, pasoUno, pasoDos, botonGuardarSalidas, dondeSalida, duplicadasSalidas, ajustesPendientes, falloAjuste} = ficha;
   const motivoGuardarSalidas = h("p", {class: "mute", "data-motivo-guardar": "", hidden: true});
   const actualizarGuardar = () => {
     const faltan = ed.checks.filter((cb) => !cb.checked).length;

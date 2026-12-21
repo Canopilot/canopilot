@@ -686,6 +686,42 @@
     }
   });
 
+  // Ajustes queda abierta un rato en un celular mientras otro cambia algo: guardar manda sólo lo que se tocó acá.
+  await test("ajustes avisos: guardar un aviso no pisa el tope de CO2 que otro cambió con la pantalla abierta", async () => {
+    const antes = await get("settings"), tope = antes.co2_max_ppm === 1100 ? 1000 : 1100, puerta = antes.door_open_min === 7 ? 8 : 7;
+    try {
+      await abrir("ajustes");
+      const card = tarjeta("Avisos");
+      const r = await post("settings", {co2_max_ppm: tope});
+      assert(r.ok, "el otro celular no pudo guardar: " + r.error);
+      await escribir(campo(card, "Puerta abierta, avisar tras (min)"), puerta);
+      await clic(guardarPantalla());
+      await until(() => $(".barra-guardar").hidden, "que guarde los avisos");
+      const s = await get("settings");
+      assert(s.door_open_min === puerta, "no guardó lo suyo: " + s.door_open_min);
+      assert(s.co2_max_ppm === tope, "volvió atrás el tope de CO2: " + s.co2_max_ppm);
+    } finally {
+      await post("settings", {co2_max_ppm: antes.co2_max_ppm, door_open_min: antes.door_open_min});
+    }
+  });
+
+  await test("ajustes: cambiar el nombre de la sala no vuelve atrás el modo de luces que otro cambió con la pantalla abierta", async () => {
+    const antes = await get("room"), {id, on_lux, off_lux} = antes, modo = antes.light_mode === "sensor" ? "schedule" : "sensor";
+    try {
+      await abrir("ajustes");
+      const r = await post("room", {id, on_lux, off_lux, light_mode: modo});
+      assert(r.ok, "el otro celular no pudo guardar: " + r.error);
+      await escribir(campo(tarjeta("Sala"), "Nombre"), id + " nueva");
+      await clic(guardarPantalla());
+      await until(() => $(".barra-guardar").hidden, "que guarde el nombre");
+      const ahora = await get("room");
+      assert(ahora.id === id + " nueva", "no guardó el nombre: " + ahora.id);
+      assert(ahora.light_mode === modo, "volvió atrás el modo de luces: " + ahora.light_mode);
+    } finally {
+      await post("room", antes);
+    }
+  });
+
   await test("ajustes: un tiempo de Avisos fuera de rango, con decimales o vacío bloquea Guardar y Probar sin tocar el master", async () => {
     const antes = await get("settings");
     await abrir("ajustes");

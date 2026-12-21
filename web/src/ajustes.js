@@ -380,7 +380,6 @@ async function ajustes(gen = generation) {
   const token = Object.assign(text(s.telegram_token, "123456789:AA…"), {type: "password", autocomplete: "off"}), chat = text(s.telegram_chat, "-100…");
   token.dataset.campo = "telegram_token";
   chat.dataset.campo = "telegram_chat";
-  let tgGuardado = [token.value, chat.value];  // lo que tiene el master, para saber si quedan otros cambios sin guardar
   // Tiempos de aviso: el master los toma al guardar, sin reiniciar. Un valor vacío, fuera de rango o con decimales no se manda.
   const repetir = num(s.alert_repeat_min, "1"), silencio = num(s.device_silent_min, "1"), sinLectura = num(s.sensor_no_reading_min, "1"), puerta = num(s.door_open_min, "1"), luzNoche = num(s.light_night_min, "1"), edadSenal = num(s.signal_max_age_s, "1");
   const parT = num(s.pair_diff_temp_c, "0.1"), parHr = num(s.pair_diff_rh, "0.5"), parMin = num(s.pair_diff_min, "1");
@@ -446,12 +445,15 @@ async function ajustes(gen = generation) {
   };
   const opcional = (input) => input.value.trim() === "" ? undefined : Number(input.value);
   // Los tres últimos dicen «Apagado: no avisa» también vacíos: vacío manda 0; sin el campo el master conservaría el suyo y seguiría avisando.
-  const avisosBody = () => ({telegram_token: val(token), telegram_chat: val(chat), alert_repeat_min: Number(repetir.value), device_silent_min: Number(silencio.value),
+  const avisosTodo = () => ({telegram_token: val(token), telegram_chat: val(chat), alert_repeat_min: Number(repetir.value), device_silent_min: Number(silencio.value),
     sensor_no_reading_min: Number(sinLectura.value), door_open_min: Number(puerta.value), light_night_min: Number(luzNoche.value), signal_max_age_s: Number(edadSenal.value),
     co2_rise_ppm_min: Number(co2Subida.value), co2_max_ppm: Number(co2Tope.value), co2_door_min: Number(co2Puerta.value),
     ...Object.fromEntries(relativos.map((r) => [r.key, Number(r.input.value)])),
     pair_diff_temp_c: opcional(parT), pair_diff_rh: opcional(parHr), pair_diff_min: opcional(parMin), node_restarts_hour: opcional(reinicios), duty_high_pct: Number(aTope.value),
     temp_high_c: Number(tAlta.value), temp_low_c: Number(tBaja.value)});
+  // Sólo viaja lo que se cambió acá: la pantalla puede llevar rato abierta y lo demás ya puede ser otro en el master.
+  const avisosBase = avisosTodo();
+  const avisosBody = () => Object.fromEntries(Object.entries(avisosTodo()).filter(([k, v]) => v !== avisosBase[k]));
   const avisosFoto = () => [val(token), val(chat), repetir.value, silencio.value, sinLectura.value, puerta.value, luzNoche.value, edadSenal.value, co2Subida.value, co2Tope.value, co2Puerta.value,
     parT.value, parHr.value, parMin.value, reinicios.value, aTope.value, ...relativos.map((r) => r.input.value), tAlta.value, tBaja.value];
   const passOn = h("input", {type: "checkbox", checked: s.web_password_enabled}); passOn.dataset.campo = "web_password_enabled";
@@ -459,7 +461,7 @@ async function ajustes(gen = generation) {
   // El master devuelve la clave enmascarada ("***"): el campo empieza vacío. Vacío = no cambia; si se escribe, va con su repetición.
   const pass = h("input", {type: "password", autocomplete: "new-password", placeholder: L("Vacía = no cambia", "Empty = no change")}); pass.dataset.campo = "web_password";
   const passRepite = h("input", {type: "password", autocomplete: "new-password"}); passRepite.dataset.campo = "web_password_repite";
-  // El modo de las luces se elige en Luces › Modo; acá sólo se dice cuál es y se vuelve a mandar el guardado.
+  // El modo de las luces se elige en Luces › Modo; acá sólo se dice cuál es.
   const modoLuces = room.light_mode === "sensor" ? "sensor" : "schedule";
   const textoModoLuces = h("p", {class: "mute", "data-modo-luces": modoLuces},
     modoLuces === "sensor" ? L("Luces por sensor: las mide un sensor de luz. ", "Lights by sensor: a light sensor measures them. ") : L("Luces por horario: el master las manda. ", "Lights by schedule: the master drives them. "),
@@ -479,6 +481,7 @@ async function ajustes(gen = generation) {
     probarBtn.disabled = true;
     try {
       await api("settings", body);
+      Object.assign(avisosBase, body);
       vig.guardado("avisos", enviado);
       await api("telegram/test", {});
       quitarErrorJunto(probarBtn);
@@ -535,11 +538,12 @@ async function ajustes(gen = generation) {
     try { await api("telegram/elegir", {chat: id}); quitarErrorJunto(buscarBtn); }
     catch (e) { botones.forEach((b) => { b.disabled = false; }); errorJunto(buscarBtn, e); return; }
     // El master ya guardó el token y el chat: el campo muestra lo guardado y, si no había otros cambios, nada queda pendiente.
-    [token.value, chat.value] = tgGuardado;
+    token.value = avisosBase.telegram_token;
+    chat.value = avisosBase.telegram_chat;
     const limpio = !vig.sucio("avisos");
     token.value = "***";
     chat.value = id;
-    tgGuardado = ["***", id];
+    Object.assign(avisosBase, {telegram_token: "***", telegram_chat: id});
     if (limpio) vig.guardado("avisos");
     busqueda.hidden = true;
     resumenAvisos.textContent = textoResumenAvisos({configured: true});
@@ -661,12 +665,12 @@ async function ajustes(gen = generation) {
       sinClave.hidden = false;
       return;
     }
-    // Los lux no están en Ajustes: si la sala cambia, se manda lo que el master tiene ahora, no lo de la carga de la página (que pisaría lo que guardó Luces).
+    // El modo y los lux no se editan en Ajustes: si la sala cambia, se manda lo que el master tiene ahora, no lo de la carga de la página (que pisaría lo que guardó Luces).
     const cuartoSucio = vig.sucio("cuarto");
-    const luxFresco = cuartoSucio ? await api("room") : null;
+    const salaFresca = cuartoSucio ? await api("room") : null;
     if (gen !== generation) return;
     const peticiones = [
-      ["cuarto", "room", () => ({id: val(roomId), light_mode: modoLuces, on_lux: luxFresco.on_lux, off_lux: luxFresco.off_lux}),
+      ["cuarto", "room", () => ({id: val(roomId), light_mode: salaFresca.light_mode, on_lux: salaFresca.on_lux, off_lux: salaFresca.off_lux}),
         () => [val(roomId)]],
       ["avisos", "settings", avisosBody, avisosFoto],
       ...(rolesEscalon.length ? [["escalonado", "settings", cuerpoEscalon, fotoEscalon]] : []),
@@ -705,6 +709,7 @@ async function ajustes(gen = generation) {
       // repinta «Cambios sin guardar»: vaciar un campo por código no dispara el repintado.
       if (claveNueva && val(pass) === p.body.web_password) { pass.value = ""; passRepite.value = ""; }
       vig.guardado(p.parte, JSON.stringify(p.foto));
+      if (p.parte === "avisos") Object.assign(avisosBase, p.body);
       if (p.parte === "cuarto") anotarHito(p.body.id, {nombre: true});
       if (entrar) {
         pintarClaveFabrica(false);

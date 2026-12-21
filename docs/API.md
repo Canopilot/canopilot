@@ -344,6 +344,9 @@ con listas de roles en el orden del catálogo. La web ofrece «Sólo manual y re
 - `switch/Valvula CO2` lista `co2_valvula` aunque falte el ajuste «CO2 tope por hora». Confirmar `co2` o `co2_valvula` sin el ajuste sigue en 400. Con el ajuste, confirmar `co2` por la API sigue en 200. La web deshabilita la opción `co2_valvula` de la válvula cuando falta ese ajuste o `role_reasons` dice `co2_sensor`. Un `co2` guardado se reabre como `co2_valvula`. Para `switch/Salida N` de un Potencia, el rol de CO₂ publicado es `co2_valvula` cuando «Salida N max prendido» está entre 1 y 60 s. Confirmarlo ahí exige apagado sin dueño. Asignar `co2` o `co2_valvula` por primera vez exige un sensor `<punto>/co2`.
 - **Válvula con puerto.** Si el Potencia publica el `select` «Puerto de la válvula CO2» y entre sus opciones está `CHN`, `co2_valvula` también se admite en `switch/Salida N` sin «Salida N max prendido»: las protecciones son las de `switch/Valvula CO2`. El master pide ese puerto al nodo cada 60 s hasta verlo. Mientras el nodo no lo confirma (o falta el dato del puerto), la salida no abre: `POST /manual` con `on: true` responde 409 «falta que el nodo confirme el borne de la válvula», y cerrar sale por `switch/Valvula CO2`, que cierra la válvula en el borne donde está. Con el puerto confirmado, ON, OFF y estado van por `switch/Valvula CO2`.
 - `GET /devices` trae `co2_valve_hour_s` en el Potencia que publica «CO2 valvula ultima hora»: segundos que la válvula estuvo abierta en la última hora. Vale `null` si la lectura no es válida o tiene más de 3 min.
+  Con el ajuste del nodo «CO2 tope por hora» publicado y la lectura vigente, trae también `co2_valve_left_s`: lo que queda de la dosis de la hora
+  (tope menos usado, mínimo 0). Al llegar al tope (el nodo cierra la válvula solo) sale UN aviso por episodio, clave `co2-tope-hora:<equipo>`,
+  «Tope de CO₂ por hora alcanzado (N s)»; termina cuando lo usado baja de la mitad del tope. Sólo avisa: no cambia ninguna orden.
 - `GET /devices` trae `impediment` en cada elemento de `links`: por qué el master no prendería esa función; sin impedimento no viaja. Sólo en un equipo confirmado y en un enlace con rol. Valores: `absent` (con el inventario completo, el nodo no publica esa salida), `valve_port` (el nodo no confirmó el borne de la válvula), `protection` (falta que el nodo confirme la protección del compresor) `co2_sensor` (no hay un sensor `<punto>/co2` en la sala) y `aire_place` (una función Aire guardada fuera de un equipo Aire por IR, de antes de la regla: el control no la usa, no lleva bloqueo de compresor y tiene prioridad sobre los demás; la tarjeta lo dice una sola vez, en su aviso, no en la lista de impedimentos). La web lo muestra como impedimento sin recalcularlo; lo demás es aviso. No se guarda.
 - `warning` (aditivo, en `links`): un aviso del master sobre ese enlace. Hoy `no_power_relay`: una luz regulable (DIM) de una sala sin relé de alimentación de luces (sin alimentación: `light.power.key` en null). Sin aviso no viaja. La web lo muestra tal cual, sin deducirlo.
 - El control no usa este campo. Sigue usando `efectos` de `GET /limits`.
@@ -379,6 +382,11 @@ aviso con cuántos y desde qué hora, y los avisos sueltos de esos equipos («si
 historial. Al volver sale UN «Volvió la sala tras N min»; el equipo que no vuelve en 5 min recupera su aviso propio. Si lo
 que estuvo parado fue el tick del master, el texto dice «El master estuvo sin atender N min» y no manda «volvió». Fuera de
 rango: 400 sin tocar nada.
+
+`lamp_drop_pct` (entero, 0 o 5-90, de fábrica 0 = sin aviso) es el aviso «Lámpara caída» (clave `lampara-caida`): con las luces
+prendidas, fuera de la rampa y con la orden a las luces sin cambios, avisa si la luz medida baja ese porcentaje o más contra la mediana
+de su propio valor normal en TODOS los sensores de luz por más de 10 min. Hacen falta al menos dos sensores de luz con lectura vigente; un sensor
+mudo o un solo sensor que baja no avisa. Si cambia la orden a las luces se reinicia la referencia. Sólo avisa. Fuera de rango: 400 sin tocar nada.
 
 `duty_high_pct` (entero, 0 o 50-100, de fábrica 90; 0 = sin aviso): una vez por día, pasada la medianoche local, avisa
 de cada salida de deshumidificador, humidificador, extractor o calefactor que estuvo prendida ayer ese porcentaje
@@ -564,7 +572,7 @@ Aditivos: `watch` y `notify`. `watch` dice qué vigila cada aviso ahora, `[{"id"
 están todos los avisos que evalúa el master. `id` es `temp_high`, `temp_low`, `rh_high`, `light_night`, `door` o `fault`
 (estos dos, sólo con un sensor de su rol), `duty_high` (con una salida de las que vigila `duty_high_pct`), `temp_relative`, `rh_relative` o `co2_relative` (con un control encendido de
 esa variable), y los que no tienen ajuste: `no_reading` (con sensores), `pairs` (con un punto de mismo aire),
-`manual_long` (con salidas), `co2_no_rise` (con gas que cuidar), `device_silent` y `room_down` (con un equipo confirmado) y `failures`
+`manual_long` (con salidas), `co2_no_rise` (con gas que cuidar), `device_silent` y `room_down` (con un equipo confirmado), `lamp_drop` (`no_source` con menos de dos sensores de luz vigentes) y `failures`
 (fallas de riego, aire y órdenes; siempre). `state` es `on` (configurado y con lectura vigente), `no_source`
 (configurado, sin nada que leer), `unavailable` (configurado, pero ahora no se puede evaluar) u `off` (apagado en Avisos).
 Con `unavailable`, `reason` dice por qué: `no_clock` (sin hora), `light_mode` (las luces no van por horario) o

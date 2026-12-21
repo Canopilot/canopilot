@@ -185,7 +185,8 @@ function lineasValvula(d, enlace, st) {
   const causas = guardia ? [conLectura ? guardia.reading_block : "", ...(guardia.blocks || []).map((b) => b?.text)].filter(Boolean) : [];
   if (causas.length) lineas.push(h("p", {class: "nota warn", "data-valvula-bloqueo": ""}, L("No abre: ", "Won't open: ") + causas.map((c) => avisoEnIdioma(c)).join(" · ")));
   if (Object.hasOwn(d, "co2_valve_hour_s")) lineas.push(h("p", {class: "mute", "data-valvula-hora": ""},
-    L("Abierta en la última hora: ", "Open in the last hour: ") + (typeof d.co2_valve_hour_s === "number" ? dur(d.co2_valve_hour_s) : L("Sin lectura", "No reading"))));
+    L("Abierta en la última hora: ", "Open in the last hour: ") + (typeof d.co2_valve_hour_s === "number" ? dur(d.co2_valve_hour_s) : L("Sin lectura", "No reading")) +
+    (typeof d.co2_valve_left_s === "number" ? L(" · Queda ", " · Left ") + dur(d.co2_valve_left_s) : "")));
   return lineas;
 }
 

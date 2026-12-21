@@ -356,6 +356,9 @@ The value is an object of role lists in catalog order. The web offers "Manual an
 - `switch/Valvula CO2` lists `co2_valvula` even without the "CO2 tope por hora" setting. Confirming `co2` or `co2_valvula` without the setting is still 400. With the setting, confirming `co2` through the API is still 200. The web disables the valve's `co2_valvula` option when that setting is missing or `role_reasons` says `co2_sensor`. A saved `co2` reopens as `co2_valvula`. For `switch/Salida N` on a power node, the listed CO₂ role is `co2_valvula` when "Salida N max prendido" is between 1 and 60 s. Confirming it there requires turning off if left on with no owner. Assigning `co2` or `co2_valvula` for the first time requires a `<point>/co2` sensor.
 - **Valve with a port.** If the power node publishes the "Puerto de la válvula CO2" `select` and its options include `CHN`, `co2_valvula` is also accepted on `switch/Salida N` without "Salida N max prendido": the protections are those of `switch/Valvula CO2`. The master asks the node for that port every 60 s until it sees it. While the node has not confirmed it (or the port value is missing), the output does not open: `POST /manual` with `on: true` returns 409 "falta que el nodo confirme el borne de la válvula", and closing goes through `switch/Valvula CO2`, which closes the valve on whatever channel it is on. Once the port is confirmed, ON, OFF and state go through `switch/Valvula CO2`.
 - `GET /devices` includes `co2_valve_hour_s` for a power node that publishes "CO2 valvula ultima hora": seconds the valve was open in the last hour. It is `null` if the reading is invalid or older than 3 min.
+  With the node's «CO2 tope por hora» setting published and a current reading it also carries `co2_valve_left_s`: what is left of the hour's dose
+  (cap minus used, minimum 0). On reaching the cap (the node closes the valve by itself) ONE alert goes out per episode, key `co2-tope-hora:<device>`,
+  «Tope de CO₂ por hora alcanzado (N s)»; it ends when the used amount falls below half the cap. Alert only: no order changes.
 - Control does not use this field. It still uses `efectos` from `GET /limits`.
 - `GET /devices` includes `impediment` on each element of `links`: why the master would not turn that function on; without an impediment it is omitted. Only on a confirmed device and on a link with a role. Values: `absent` (with a complete inventory, the node does not publish that output), `valve_port` (the node has not confirmed the valve channel), `protection` (the node has not confirmed the compressor protection yet) `co2_sensor` (there is no `<point>/co2` sensor in the room) and `aire_place` (an Air function saved outside an IR Air device, from before the rule: the control does not use it, it gets no compressor lock and it takes precedence over the others; the card says it once, in its notice, not in the impediment list). The web shows it as an impediment without recomputing it; anything else is a warning. It is not saved.
 - `warning` (additive, in `links`): a master warning about that link. Today `no_power_relay`: a dimmable (DIM) light in a room without a light power relay (no power: `light.power.key` is null). Without a warning it is omitted. The web shows it as is, without deducing it.
@@ -391,6 +394,11 @@ alert goes out with how many and since when, and those devices' own alerts («si
 history. When they are back ONE «Volvió la sala tras N min» goes out; a device that is not back within 5 min gets its own alert again. If what stood
 still was the master's tick, the text says «El master estuvo sin atender N min» and no «back» message is sent. Out of
 range: 400 without touching anything.
+
+`lamp_drop_pct` (integer, 0 or 5-90, factory 0 = no alert) is the «Lámpara caída» (lamp down) alert (key `lampara-caida`): with the lights
+on, out of the ramp and the lights' order unchanged, it alerts if the measured light falls by that percentage or more against the median of
+its own normal value in ALL light sensors for over 10 min. At least two light sensors with a current reading are needed; a silent
+sensor or a single sensor that drops does not alert. If the lights' order changes the reference restarts. Alert only. Out of range: 400, nothing changed.
 
 `duty_high_pct` (integer, 0 or 50-100, factory 90; 0 = no alert): once a day, past local midnight, it alerts about each
 dehumidifier, humidifier, extractor or heater output that was on that share of yesterday or more (key
@@ -575,7 +583,7 @@ Additive: `watch` and `notify`. `watch` says what each alert watches now, `[{"id
 it covers every alert the master evaluates. `id` is `temp_high`, `temp_low`, `rh_high`, `light_night`, `door` or
 `fault` (these two only with a sensor of their role), `duty_high` (with an output that `duty_high_pct` watches), `temp_relative`, `rh_relative` or `co2_relative` (with an enabled
 control of that variable), and the ones without a setting: `no_reading` (with sensors), `pairs` (with a same-air point),
-`manual_long` (with outputs), `co2_no_rise` (with gas to guard), `device_silent` and `room_down` (with a confirmed device) and
+`manual_long` (with outputs), `co2_no_rise` (with gas to guard), `device_silent` and `room_down` (with a confirmed device), `lamp_drop` (`no_source` with fewer than two current light sensors) and
 `failures` (irrigation, air and command failures; always). `state` is `on` (set up and with a current reading),
 `no_source` (set up, nothing to read), `unavailable` (set up, but it cannot be evaluated now) or `off` (off in Alerts).
 With `unavailable`, `reason` says why: `no_clock` (no time), `light_mode` (lights are not on a schedule) or `no_night`

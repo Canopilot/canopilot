@@ -19,7 +19,7 @@ const avisoEnIdioma = (texto, key) => {
   if (IDIOMA !== "en" || typeof texto !== "string") return texto;
   // Sin key se trata de texto del guardia del sistema. Una regla, tarea o atajo puede tener una frase
   // idéntica a una plantilla: su identidad, y no el contenido, decide que se conserva como fue escrita.
-  if (key !== undefined && !/^(?:sin-senal:|sin-dato:|sin-lectura:|discrepan:|manual-largo:|a-tope:|nombre-repetido:|puerta:|co2-|riego-|inventario-|temp-alta$|temp-baja$|rh-alta$|luz-noche$|lamparas-no-prenden$|luz-mantenimiento$|sala-caida$)/.test(key)) return texto;
+  if (key !== undefined && !/^(?:sin-senal:|sin-dato:|sin-lectura:|discrepan:|manual-largo:|a-tope:|nombre-repetido:|puerta:|co2-|riego-|inventario-|temp-alta$|temp-baja$|rh-alta$|luz-noche$|lamparas-no-prenden$|luz-mantenimiento$|sala-caida$|lampara-caida$)/.test(key)) return texto;
   for (const {re, en} of TRADUCCIONES_AVISOS) if (re.test(texto)) return texto.replace(re, en);
   return texto;
 };

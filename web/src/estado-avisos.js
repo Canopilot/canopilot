@@ -341,7 +341,7 @@ const NOMBRE_VIGILANCIA = {temp_high: L("Temperatura alta", "High temperature"),
   temp_relative: L("Temperatura lejos del objetivo", "Temperature off target"), rh_relative: L("Humedad lejos del objetivo", "Humidity off target"),
   co2_relative: L("CO₂ lejos del objetivo", "CO₂ off target"), no_reading: L("Sensor sin lectura", "Sensor without reading"),
   pairs: L("Sensores pares que no coinciden", "Paired sensors that disagree"), manual_long: L("Manual hace más de 12 h", "Manual for over 12 h"),
-  duty_high: L("Equipo prendido casi todo el día", "Device on almost all day"), room_down: L("Se cayó la sala", "Room down"),
+  duty_high: L("Equipo prendido casi todo el día", "Device on almost all day"), room_down: L("Se cayó la sala", "Room down"), lamp_drop: L("Lámpara caída", "Lamp down"),
   co2_no_rise: L("CO₂ que no sube", "CO₂ not rising"), device_silent: L("Equipo sin señal", "Device without signal"),
   failures: L("Fallas de riego, aire y órdenes", "Irrigation, air and command failures")};
 // unavailable: configurado pero no se puede evaluar ahora; el master dice por qué.

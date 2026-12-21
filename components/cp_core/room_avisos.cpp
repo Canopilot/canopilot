@@ -268,6 +268,19 @@ bool Room::rh_alert_reading_(uint32_t now_ms, float &value, std::string &control
   return hay_lectura;
 }
 
+// Lámpara demasiado lejos de la copa: avisa mientras la distancia anotada pase del límite. Sin límite o sin medir, nada.
+void Room::check_lamp_height_(uint32_t now_ms) {
+  const char *alert = "altura-lampara";
+  if (this->lamp_max_cm_ <= 0.0f || this->lamp_cm_ <= this->lamp_max_cm_) {
+    this->alerts_.clear(alert, now_ms);
+    return;
+  }
+  this->alerts_.raise(alert,
+                      "La lámpara está a " + std::to_string(static_cast<long>(std::lround(this->lamp_cm_))) +
+                          " cm de la copa (límite " + std::to_string(static_cast<long>(std::lround(this->lamp_max_cm_))) + " cm)",
+                      now_ms);
+}
+
 void Room::check_rh_(const WallTime &wall, uint32_t now_ms) {
   const char *alert = "rh-alta";
   float value = NAN;

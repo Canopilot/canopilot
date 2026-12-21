@@ -768,6 +768,7 @@ void Room::tick(const WallTime &wall, uint32_t now_ms) {
   this->check_relative_(wall, now_ms);
   this->check_temp_(wall, now_ms);
   this->check_rh_(wall, now_ms);
+  this->check_lamp_height_(now_ms);
   this->check_light_night_(wall, now_ms);
   this->check_duty_high_(wall, now_ms);
   this->alert_long_manual_(now_ms);

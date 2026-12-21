@@ -61,6 +61,15 @@ un equipo confirmado de la sala, salvo con la regla `lamparas-antes-del-dia` act
 «Ninguna»: no maneja ninguna. `GET /state` trae en `light.power` la que usa (`key`) y la que usaría Automática
 (`auto_key`), o null. La alimentación no pide sensor de luz.
 
+## Altura de la lámpara
+
+`GET /room` trae `lamp_height_cm` (distancia de la lámpara a la copa, o null), `lamp_height_at` (epoch de la medición, o
+null si se anotó sin hora real) y `lamp_height_max_cm` (límite de aviso, o null = sin aviso). Los cambia
+`POST /cp/api/light/height` con `{"cm":130,"max_cm":60,"actor":"web"}` (`cm` y `max_cm` opcionales, cada uno de 1 a 500 o
+null; al menos uno): `cm` fija la fecha de la medición y deja un evento `altura` (valor `130`, o `sin medir` con null) en
+el CSV; `max_cm` solo no deja evento. `POST /room` no pisa estos campos. Con límite y `cm` mayor que él, el aviso
+`altura-lampara` está activo. Sólo registro: ninguna orden a equipos cambia. Fuera de rango: 400.
+
 ## VPD
 
 Las lecturas son VPD del aire en kPa. Cada punto con `/temp` y `/rh` frescos publica

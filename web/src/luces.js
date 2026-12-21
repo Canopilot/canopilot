@@ -189,6 +189,30 @@ function nivelTemporalLuces({st, sala, data, gen, regulable, refrescarEstado}) {
   return el;
 }
 
+// Distancia lámpara → copa: se anota con su fecha (la pone el master) y, si se quiere, avisa al pasar de un límite.
+// Es sólo un registro: no cambia ningún control.
+function tarjetaAlturaLampara(sala) {
+  const cm = num(sala.lamp_height_cm ?? ""), max = num(sala.lamp_height_max_cm ?? "");
+  cm.dataset.campo = "lamp_height_cm"; max.dataset.campo = "lamp_height_max_cm";
+  const v = validator();
+  v.check(cm, RULE.entre(1, 500, " cm")); v.check(max, RULE.entre(1, 500, " cm"));
+  const dias = Number.isFinite(sala.lamp_height_at) ? Math.max(0, Math.floor((Date.now() / 1000 - sala.lamp_height_at) / 86400)) : null;
+  const dato = Number.isFinite(sala.lamp_height_cm) ? fmt(sala.lamp_height_cm, 0) + " cm" + (dias === null ? ""
+    : dias === 0 ? L(", hoy", ", today") : L(", hace ", ", ") + dias + (dias === 1 ? L(" día", " day ago") : L(" días", " days ago"))) : null;
+  const guardar = orderButton("altura", L("Guardar altura", "Save height"), () => {
+    const body = {};
+    if (cm.value.trim() !== String(sala.lamp_height_cm ?? "")) body.cm = cm.value.trim() === "" ? null : Number(cm.value);
+    if (max.value.trim() !== String(sala.lamp_height_max_cm ?? "")) body.max_cm = max.value.trim() === "" ? null : Number(max.value);
+    if (!Object.keys(body).length) return;
+    order("altura", "light/height", body, null, () => go(), T.guardado);
+  }, "");
+  v.guard(guardar);
+  return h("div", {class: "card", "data-altura-lampara": ""}, h("h2", {}, L("Altura de la lámpara", "Lamp height")),
+    dato ? h("p", {"data-altura-dato": ""}, dato) : h("p", {class: "mute"}, L("Sin medir", "Not measured")),
+    h("div", {class: "grid2"}, field(L("Distancia a la copa (cm)", "Distance to canopy (cm)"), cm), field(L("Avisar si pasa de (cm)", "Warn above (cm)"), max)),
+    h("div", {class: "action"}, guardar));
+}
+
 async function luces(gen = generation) {
   const [data, sala, st, devs] = await Promise.all([
     api("phases"), api("room"), api("state"), api("devices")]);
@@ -484,6 +508,7 @@ async function luces(gen = generation) {
   renderApp(gen,
     h("div", {class: "card luces-ahora"}, h("h2", {}, L("Ahora", "Now")), quien, cadena, preparando, corteTxt, referencia, temporal),
     h("div", {class: "card"}, h("h2", {}, L("Modo", "Mode")), modo, notaSensor, luxes, avisoReg),
+    tarjetaAlturaLampara(sala),
     data.phases?.length ? h("div", {class: "card"}, h("h2", {}, L("Horario por fase", "Schedule by phase")),
       ...data.phases.map((fase) => resumenFaseLuces(fase, regulable))) : null,
     h("div", {class: "card"}, h("h2", {}, L("Alimentación y dimmer", "Power and dimmer")),

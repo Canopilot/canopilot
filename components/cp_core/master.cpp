@@ -1430,6 +1430,10 @@ bool detail::validate_room_update(JsonObjectConst request, const RoomSettings &c
   if (request["leaf_offset"].isUnbound() || request["leaf_offset"].isNull()) next.leaf_offset_c = current.leaf_offset_c;
   if (request["light_power_key"].isUnbound()) next.light_power_key = current.light_power_key;
   if (request["light_power_auto"].isUnbound()) next.light_power_auto = current.light_power_auto;
+  // La altura de la lámpara sólo cambia por POST /light/height (con su fecha y su evento), nunca por /room.
+  next.lamp_height_cm = current.lamp_height_cm;
+  next.lamp_height_at = current.lamp_height_at;
+  next.lamp_height_max_cm = current.lamp_height_max_cm;
   if (request["light_maintenance"].isUnbound()) next.light_maintenance = current.light_maintenance;
   next.light_maintenance_until = next.light_maintenance ? current.light_maintenance_until : 0;
   return true;
@@ -1485,6 +1489,7 @@ void Master::apply_room_config_() {
   this->room_.set_light_night_ms(this->settings_.light_night_min * 60000U);
   this->room_.set_temp_alerts(this->settings_.temp_high_c, this->settings_.temp_low_c);
   this->room_.set_rh_alert(this->settings_.rh_high_pct);
+  this->room_.set_lamp_height_alert(this->room_settings_.lamp_height_cm, this->room_settings_.lamp_height_max_cm);
   this->room_.set_duty_high_pct(this->settings_.duty_high_pct);
   this->room_.set_relative_alerts(this->settings_.relative_temp_c, this->settings_.relative_rh_pct,
                                   this->settings_.relative_co2_ppm, this->settings_.relative_sustain_min * 60000U);

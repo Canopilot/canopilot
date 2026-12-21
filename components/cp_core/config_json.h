@@ -61,7 +61,13 @@ struct RoomSettings {
   // Cortada a mano o porque la alimentación pasó de ON a OFF sola. Se persiste.
   bool light_maintenance{false};
   int64_t light_maintenance_until{0};  // Epoch UTC. Cero: mantenimiento hasta reanudar.
+  // Distancia de la lámpara a la copa en cm (0 = sin medir), cuándo se midió (epoch UTC; 0 = sin fecha) y desde cuántos
+  // cm avisar (0 = sin aviso). Es un registro: no cambia ningún control. Sólo POST /light/height los cambia.
+  float lamp_height_cm{0.0f};
+  int64_t lamp_height_at{0};
+  float lamp_height_max_cm{0.0f};
 };
+constexpr float kMaxLampHeightCm = 500.0f;
 constexpr uint32_t kMaxPrimeS = 3600;
 constexpr float kMaxLeafOffsetC = 15.0f;  // el offset de hoja va de -15 a 15 °C
 constexpr size_t kMaxPointNames = 64;

@@ -61,6 +61,15 @@ function) of a confirmed device in the room, except with the `lamparas-antes-del
 groups. false is «None»: it drives none. `GET /state` carries in `light.power` the one in use (`key`) and the one
 Automatic would use (`auto_key`), or null. Power does not require a light sensor.
 
+## Lamp height
+
+`GET /room` carries `lamp_height_cm` (distance from the lamp to the canopy, or null), `lamp_height_at` (epoch of the
+measurement, or null if logged without real time) and `lamp_height_max_cm` (alert limit, or null = no alert). They change
+through `POST /cp/api/light/height` with `{"cm":130,"max_cm":60,"actor":"web"}` (`cm` and `max_cm` optional, each 1 to
+500 or null; at least one): `cm` sets the measurement date and logs an `altura` event (value `130`, or `sin medir` with
+null) in the CSV; `max_cm` alone logs no event. `POST /room` does not overwrite these fields. With a limit and `cm` above
+it, the `altura-lampara` alert is active. Logging only: no command to any device changes. Out of range: 400.
+
 ## VPD
 
 The readings are air VPD in kPa. Each point with fresh `/temp` and `/rh` publishes `<point>/vpd`, including virtual

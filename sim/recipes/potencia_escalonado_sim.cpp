@@ -32,7 +32,7 @@
 #include "components/cp_relay/cp_relay.h"
 #include "components/cp_core/node_light.h"
 
-static uint32_t now_ms = 0;
+static uint32_t &now_ms = esphome::fake_ms;  // el mismo reloj que cp_relay
 [[maybe_unused]] static uint32_t millis() { return now_ms; }
 #define id(x) (x)
 
@@ -315,15 +315,16 @@ int main() {
   // E12: tras un fallo I2C, la espera arranca desde el encendido confirmado.
   init(); lampara1.fail = true; start_master(); advance(4 * G);
   check(prendidas(false, false, false, false), "E12 fallo ON frena toda la escalera");
-  lampara1.fail = false; advance(1);
-  check(prendidas(true, false, false, false), "E12 reintento ON en el loop");
+  lampara1.fail = false;
+  for (const uint32_t t_12 = now_ms; !lampara1.on && now_ms - t_12 < 1000;) advance(1);
+  check(prendidas(true, false, false, false), "E12 reintento ON en el loop, dentro del segundo");
   advance(G - 1);
   check(!lampara2.on, "E12 no junta arranques al recuperar I2C");
   advance(1);
   check(lampara2.on && lampara2.on_ms - lampara1.on_ms == G, "E12 espera completa tras recuperar");
   lampara1.fail = true; switch_off();
   check(lampara1.on && !lamparas_prendidas, "E12 OFF fallido queda pendiente");
-  lampara1.fail = false; advance(1);
+  lampara1.fail = false; advance(1000);
   check(prendidas(false, false, false, false), "E12 OFF reintenta aun con script cancelado");
 
   // E13: el Relay real revalida el permiso en loop, aun sin ejecutar el interval del YAML.
@@ -332,7 +333,7 @@ int main() {
   master_online = false;
   advance(180000u);
   lampara2.fail = false;
-  advance(1);
+  advance(1000);
   check(prendidas(true, false, false, false) && lampara2.ons == 0,
         "E13 recuperar I2C en respaldo no ejecuta el ON pendiente antes del tick YAML");
   advance(600000u);

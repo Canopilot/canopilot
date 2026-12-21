@@ -18,7 +18,9 @@ struct Bobina {
   bool error = false;   // la escritura vuelve con error
   bool cambia = false;  // y aun así llegó al relé (se perdió la respuesta)
   std::vector<bool> escritas;
+  int intentos = 0;
   bool escribir(bool energized) {
+    ++intentos;
     if (!error || cambia) {
       prendida = energized;
       escritas.push_back(energized);
@@ -61,6 +63,19 @@ static void segundo() {
   for (Relay *r : {&salida1_rele, &salida5_rele, &salida7_rele}) r->loop();
   if (co2_cierre_pendiente) cerrar();
 }
+// Cuántas veces se le escribe a esa bobina en 3 s, con un loop cada 10 ms.
+static int intentos_en_3s(Bobina &b) {
+  b.intentos = 0;
+  for (int i = 0; i < 300; ++i) {
+    fake_ms += 10;
+    for (Relay *r : {&salida1_rele, &salida5_rele, &salida7_rele}) r->loop();
+  }
+  return b.intentos;
+}
+static bool uno_por_segundo(Bobina &b) {
+  const int n = intentos_en_3s(b);
+  return n >= 2 && n <= 3;
+}
 
 int main() {
   static Pin pins[3];
@@ -76,6 +91,11 @@ int main() {
   }
   salida1_rele.set_lamp_capable(true);
   for (Relay *r : {&salida1_rele, &salida5_rele, &salida7_rele}) r->setup();
+  lampara.intentos = 0;
+  salida1_rele.loop();
+  check(lampara.intentos == 1, "arranque sin confirmar: el OFF se repite en la primera vuelta del loop");
+  for (Bobina *b : {&lampara, &salida, &valvula})
+    check(uno_por_segundo(*b), "arranque sin confirmar: después, un intento por segundo");
   for (int s = 0; s < 3; ++s) {
     check(figura_salida(), "arranque sin confirmar: Salida N no figura apagada");
     check(figura_lamparas(), "arranque sin confirmar: Lámparas no figura apagada");
@@ -121,7 +141,11 @@ int main() {
   // Lámpara: el ON perdido no termina la escalera y el OFF siempre se escribe.
   lampara.error = lampara.cambia = true;
   check(!salida1_rele.lamp_write(true) && !salida1_rele.lamp_ready() && lampara.prendida, "lámpara: ON sin confirmar");
+  check(uno_por_segundo(lampara), "lámpara: el ON se repite una vez por segundo");
+  lampara.intentos = 0;
   check(!salida1_rele.lamp_write(false) && figura_lamparas(), "lámpara: OFF sin confirmar figura prendida");
+  check(lampara.intentos == 1 && !lampara.prendida, "lámpara: el OFF sale en el acto, sin esperar el segundo");
+  check(uno_por_segundo(lampara), "lámpara: el OFF se repite una vez por segundo");
   lampara.prendida = true;
   lampara.error = lampara.cambia = false;
   segundo();

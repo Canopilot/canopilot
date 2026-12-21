@@ -114,11 +114,11 @@ int main() {
   bool lamp_fail = true;
   bank[3].set_writer([&](bool) { return !lamp_fail; });
   assert(!bank[3].lamp_write(true) && !bank[3].lamp_ready());
-  bank[3].loop(); assert(!bank[3].is_on());
-  lamp_fail = false; bank[3].loop(); assert(bank[3].lamp_ready());
+  fake_ms += 1000; bank[3].loop(); assert(!bank[3].is_on());
+  lamp_fail = false; fake_ms += 1000; bank[3].loop(); assert(bank[3].lamp_ready());
   lamp_fail = true; assert(!bank[3].lamp_write(false));
   assert(bank[3].is_on());
-  lamp_fail = false; bank[3].loop(); assert(!bank[3].is_on());
+  lamp_fail = false; fake_ms += 1000; bank[3].loop(); assert(!bank[3].is_on());
   assert(bank[3].set_lamp_member(false));
   assert(bank[0].common_write(true));
   bank[0].request(true);

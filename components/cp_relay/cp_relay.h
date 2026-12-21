@@ -55,17 +55,20 @@ class Relay : public Component {
     const bool preloaded = write_coil_(nc_);
     if (preloaded) pin_->setup();
     ready_ = confirmed_ = preloaded && write_coil_(nc_);
+    if (!ready_) failed_ms_ = millis() - RETRY_MS;  // Ese OFF se repite ya en la primera vuelta del loop.
   }
   void loop() override {
     // Un fallo al arrancar mantiene bloqueado ON y reintenta OFF.
     if (!ready_) {
+      if (!retry_due_()) return;
+      failed_ms_ = millis();
       if (!write_coil_(nc_)) return;
       pin_->setup();
       ready_ = confirmed_ = write_coil_(nc_);
     }
     if (is_lamp()) {
       lamp_write(lamp_requested_);  // Revalida el plazo también al reintentar I2C.
-    } else if (!confirmed_ && millis() - failed_ms_ >= 1000) {
+    } else if (!confirmed_ && retry_due_()) {
       // Una escritura con error puede haber entrado igual: se repite hasta confirmarla. Un ON, sólo si lo siguen
       // pidiendo; el de la válvula es un pulso, así que se cierra.
       drive(target_ && requested());
@@ -94,7 +97,10 @@ class Relay : public Component {
     if (!is_lamp()) return true;
     if (on && lamp_permission_ && !lamp_permission_(on_)) on = false;
     lamp_requested_ = on;
-    return (confirmed_ && on_ == on) || drive(on);  // El loop reintenta si falla I2C, incluso el OFF.
+    if (confirmed_ && on_ == on) return true;
+    // El loop repite lo que I2C no confirmó, incluso el OFF. Un cambio de orden no espera ese segundo.
+    if (!confirmed_ && target_ == on && !retry_due_()) return false;
+    return drive(on);
   }
   bool lamp_ready() const { return !is_lamp() || (on_ && confirmed_); }
   bool set_lamp_member(bool member) {
@@ -140,6 +146,8 @@ class Relay : public Component {
   void clear_request() { requested_ = lamp_requested_ = false; ++revision_; }
 
  protected:
+  static constexpr uint32_t RETRY_MS = 1000;  // Con el bus caído, un intento por segundo y no uno por vuelta.
+  bool retry_due_() const { return millis() - failed_ms_ >= RETRY_MS; }
   bool write_coil_(bool energized) {
     if (writer_) return writer_(energized);
     pin_->digital_write(energized);

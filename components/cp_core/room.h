@@ -674,6 +674,7 @@ class Room {
   std::vector<ControllerStep> steps_;
   Co2Guard co2_guard_;
   uint8_t co2_prev_blocks_{0};  // bloqueos del tick anterior: para anotar y avisar los cambios
+  bool door_first_wait_{true};  // desde el arranque, la puerta todavía no dio su primera lectura
   // Última acción de cada control (interventions): la anota step_co2_guard_ en el mismo cambio que va al registro.
   struct GuardAction {
     bool set{false};

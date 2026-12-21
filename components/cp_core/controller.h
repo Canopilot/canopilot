@@ -175,6 +175,9 @@ struct OutputDemand {
 struct ControllerStep {
   bool active{false};   // tiene objetivo y dato: está gobernando
   bool no_data{false};  // fuente inválida durante todo el plazo: apaga sus salidas y hay que avisar
+  // Espera su primera lectura dentro del plazo (sólo el CO2 llega acá con no_data): las salidas van apagadas, pero
+  // todavía no es una falla. Al arrancar, el dato llega un par de segundos después.
+  bool first_wait{false};
   float value{NAN};
   float reading{NAN};    // la lectura de la fuente antes del promedio (avg_s): lo que vive la planta
   float raw_value{NAN};  // sólo VPD: el de hoja sin recorte a 0; <= 0 = hoja mojada. NaN sin dato.
@@ -253,6 +256,7 @@ class Controller {
   uint32_t no_data_grace_ms_;
   bool missing_data_{false};
   uint32_t no_data_since_ms_{0};
+  bool had_data_{false};  // ya tuvo una lectura válida
   DayCounts today_;
   int32_t today_day_{-1};       // día de pared que cubre today_
   int32_t counted_minute_{-1};  // último minuto del día (sec_of_day / 60) ya contado

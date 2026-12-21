@@ -91,11 +91,12 @@ void Room::step_controller_(size_t i, size_t leaf_idx, int32_t climate_day, cons
     }
   }
   const std::string who = "Controlador " + this->controller_label_(cc);
-  if (step.no_data)
+  if (!step.no_data)
+    this->alerts_.recover("sin-dato:" + cc.id, now_ms);
+  else if (!step.first_wait)
     this->alerts_.raise("sin-dato:" + cc.id,
                         who + (cc.outputs.empty() ? " sin dato válido" : " sin dato válido: apagó sus salidas"), now_ms,
                         "", "", who + (cc.outputs.empty() ? ": volvió el dato" : ": volvió el dato, retoma el control"));
-  else this->alerts_.recover("sin-dato:" + cc.id, now_ms);
 }
 
 bool Room::takes_output_(const ControllerConfig &cc, const std::string &role, const std::string &out) const {

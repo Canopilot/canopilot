@@ -17,7 +17,8 @@ constexpr uint32_t kT0 = 1000000U;  // ms de arranque: lejos de cero
 constexpr uint32_t kMin = 60000U;
 
 struct Cuarto {
-  Master m{nullptr, nullptr, nullptr};
+  cptest::FakeLog log;
+  Master m{nullptr, nullptr, &log};
   explicit Cuarto(int door_min) {
     m.begin();
     const std::string body = R"({"co2_door_min":)" + std::to_string(door_min) + "}";
@@ -34,6 +35,12 @@ struct Cuarto {
       if (habla) m.room().on_device_seen("clima1", ms);
       m.room().tick(at(10, 0), ms);
     }
+  }
+  int eventos(const char *id) const {
+    int n = 0;
+    for (const auto &rec : log.records)
+      if (rec.kind == LogKind::EVENT && rec.id == id && rec.value == "puerta_sin_lectura") n++;
+    return n;
   }
   std::string state(uint32_t ms) { return m.api("GET", "/cp/api/state", "", "", at(10, 0), ms).body; }
   std::string alerts(uint32_t ms) { return m.api("GET", "/cp/api/alerts", "", "", at(10, 0), ms).body; }
@@ -75,6 +82,34 @@ TEST_CASE("puerta sin lectura: una puerta que nunca informó no deja entrar gas"
   Cuarto c(5);
   c.correr(kT0, kT0 + kMin, true);
   CHECK(c.m.room().co2_guard().has(Co2Block::DOOR_UNKNOWN));
+}
+
+TEST_CASE("puerta sin lectura: al arrancar, la espera de la primera lectura corta el gas pero no anota nada") {
+  Cuarto c(5);
+  c.m.room().tick(at(10, 0), kT0);
+  CHECK(c.m.room().co2_guard().has(Co2Block::DOOR_UNKNOWN));
+  c.m.room().tick(at(10, 0), kT0 + 1000U);
+  CHECK(c.m.room().co2_guard().has(Co2Block::DOOR_UNKNOWN));
+  c.m.room().on_sensor("clima1/puerta", 0.0f, kT0 + 1500U, at(10, 0));
+  c.m.room().tick(at(10, 0), kT0 + 2000U);
+  CHECK(!c.m.room().co2_guard().blocked());
+  CHECK_EQ(c.eventos("co2-bloqueo"), 0);
+  CHECK_EQ(c.eventos("co2-desbloqueo"), 0);
+  // Ya informó: otra pérdida se anota en el acto, aunque siga dentro del primer minuto.
+  c.m.room().on_sensor_unknown("clima1/puerta", kT0 + 3000U);
+  c.m.room().tick(at(10, 0), kT0 + 4000U);
+  CHECK_EQ(c.eventos("co2-bloqueo"), 1);
+}
+
+TEST_CASE("puerta sin lectura: si un minuto después de arrancar sigue sin informar, se anota una vez") {
+  Cuarto c(5);
+  c.correr(kT0, kT0 + kMin - 10000U, true);
+  CHECK_EQ(c.eventos("co2-bloqueo"), 0);
+  c.correr(kT0 + kMin, kT0 + 3 * kMin, true);
+  CHECK_EQ(c.eventos("co2-bloqueo"), 1);
+  c.m.room().on_sensor("clima1/puerta", 0.0f, kT0 + 3 * kMin + 5000U, at(10, 0));
+  c.m.room().tick(at(10, 0), kT0 + 3 * kMin + 10000U);
+  CHECK_EQ(c.eventos("co2-desbloqueo"), 1);
 }
 
 TEST_CASE("puerta sin lectura: cerrada y con el nodo hablando no bloquea (control)") {

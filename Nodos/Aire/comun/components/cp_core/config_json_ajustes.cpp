@@ -269,6 +269,7 @@ void write_master_settings(JsonObject root, const MasterSettings &s, bool with_s
   root["relative_sustain_min"] = s.relative_sustain_min;
   root["rh_high_pct"] = s.rh_high_pct;
   root["duty_high_pct"] = s.duty_high_pct;
+  root["lamp_drop_pct"] = s.lamp_drop_pct;
   root["signal_max_age_s"] = s.signal_max_age_s;
   root["co2_rise_ppm_min"] = s.co2_rise_ppm_min;
   root["co2_max_ppm"] = s.co2_max_ppm;
@@ -491,8 +492,13 @@ bool read_master_settings(JsonObjectConst root, MasterSettings &out, std::string
       !minutes("relative_sustain_min", 1, 240, s.relative_sustain_min) ||
       !minutes("pair_diff_min", 1, 240, s.pair_diff_min) ||
       !minutes("node_restarts_hour", 0, 60, s.node_restarts_hour) ||
-      !minutes("duty_high_pct", 0, 100, s.duty_high_pct))
+      !minutes("duty_high_pct", 0, 100, s.duty_high_pct) ||
+      !minutes("lamp_drop_pct", 0, 90, s.lamp_drop_pct))
     return false;
+  if (s.lamp_drop_pct != 0 && s.lamp_drop_pct < 5) {  // 0 = apagado; si no, 5-90
+    error = "lamp_drop_pct fuera de rango";
+    return false;
+  }
   if (s.duty_high_pct != 0 && s.duty_high_pct < 50) {  // 0 = apagado; si no, 50-100
     error = "duty_high_pct fuera de rango";
     return false;

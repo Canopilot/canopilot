@@ -533,6 +533,9 @@ std::optional<ApiResponse> Master::api_equipos_(ApiCtx &c) {
         const bool vigente = std::isfinite(d.co2_valve_hour_s) && now_ms - d.co2_valve_hour_ms <= 180000U;
         if (vigente) o["co2_valve_hour_s"] = d.co2_valve_hour_s;
         else o["co2_valve_hour_s"] = nullptr;
+        // Lo que queda de la dosis de la hora: el tope del nodo menos lo usado. Sin tope publicado o sin lectura vigente, no se dice.
+        float cap = NAN;
+        if (vigente && this->co2_hour_cap_(d, cap)) o["co2_valve_left_s"] = std::max(0.0f, cap - d.co2_valve_hour_s);
       }
       const std::string contact = this->device_contact_(d, now_ms);
       o["contact"] = contact;

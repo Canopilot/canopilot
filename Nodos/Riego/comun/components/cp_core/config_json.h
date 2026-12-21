@@ -104,6 +104,8 @@ struct MasterSettings {
   float rh_high_pct{85.0f};
   // Equipo a tope: aviso al día siguiente si un equipo regulado estuvo prendido al menos N % (50-100) del día local; 0 = sin aviso.
   uint32_t duty_high_pct{90};
+  // Lámpara caída: aviso si la luz medida baja N % (5-90) en todos los sensores de luz con la orden a la luz sin cambios; 0 = sin aviso.
+  uint32_t lamp_drop_pct{0};
   uint32_t signal_max_age_s{180};      // edad máxima de una señal, en s (60-600)
   uint32_t co2_rise_ppm_min{30};       // CO2: subida con la válvula cerrada que bloquea el gas (5-500 ppm/min)
   uint32_t co2_max_ppm{2000};          // CO2: tope que bloquea el gas hasta bajar 100 ppm (500-2000, kCo2HardMaxPpm)

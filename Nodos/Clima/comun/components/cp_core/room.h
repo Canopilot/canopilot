@@ -178,6 +178,7 @@ class Room {
   void set_lamp_height_alert(float cm, float max_cm) { this->lamp_cm_ = cm; this->lamp_max_cm_ = max_cm; }
   // Ajustes (Avisos): equipo a tope, en % del día local; 0 = sin aviso. Vale desde el próximo resumen.
   void set_duty_high_pct(uint32_t pct) { this->duty_high_pct_ = pct; }
+  void set_lamp_drop_pct(uint32_t pct) { this->lamp_drop_pct_ = pct; }
   // Ajustes (Avisos): cuánto pueden diferir el principal y el respaldo de una fuente FIRST, y por cuánto tiempo.
   // Nombres visibles de los puntos (Estado › Más mediciones): los avisos los usan en lugar de la clave.
   void set_point_names(const std::map<std::string, std::string> &names) { this->point_names_ = names; }
@@ -545,6 +546,10 @@ class Room {
   void check_rh_(const WallTime &wall, uint32_t now_ms);
   void check_lamp_height_(uint32_t now_ms);
   void check_light_night_(const WallTime &wall, uint32_t now_ms);
+  void check_lamp_drop_(uint32_t now_ms);
+  void lamp_drop_reset_(uint32_t now_ms);
+  // Sensores de luz con lectura vigente y no pausados: los que miran «Lámpara caída».
+  size_t lamp_sensors_(uint32_t now_ms, std::map<std::string, float> &out, bool &stale) const;
   void check_duty_high_(const WallTime &wall, uint32_t now_ms);
   void check_lamps_restart_(const WallTime &wall, uint32_t now_ms);
   // Salidas que vigila el aviso «a tope», con su rol.
@@ -663,6 +668,19 @@ class Room {
   float lamp_max_cm_{0.0f};
   bool rh_high_seen_{false};
   uint32_t duty_high_pct_{0};
+  // Lámpara caída: por sensor, la mediana de lo normal (hasta 30 muestras de 1 min) y desde cuándo está por debajo.
+  struct LampSensor {
+    std::vector<float> normal;
+    bool below{false};
+    uint32_t below_since_ms{0};
+  };
+  uint32_t lamp_drop_pct_{0};
+  std::map<std::string, LampSensor> lamp_sensors_state_;
+  std::string lamp_signature_;
+  bool lamp_regime_{false};
+  uint32_t lamp_regime_since_ms_{0};
+  uint32_t lamp_sample_ms_{0};
+  bool lamp_sampled_{false};
   int32_t duty_high_day_{0};  // día local del último resumen «a tope»
   bool duty_high_day_known_{false};
   uint32_t rh_high_since_ms_{0};

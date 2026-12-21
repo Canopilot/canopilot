@@ -1519,6 +1519,7 @@ void Master::apply_room_config_() {
   this->room_.set_rh_alert(this->settings_.rh_high_pct);
   this->room_.set_lamp_height_alert(this->room_settings_.lamp_height_cm, this->room_settings_.lamp_height_max_cm);
   this->room_.set_duty_high_pct(this->settings_.duty_high_pct);
+  this->room_.set_lamp_drop_pct(this->settings_.lamp_drop_pct);
   this->room_.set_relative_alerts(this->settings_.relative_temp_c, this->settings_.relative_rh_pct,
                                   this->settings_.relative_co2_ppm, this->settings_.relative_sustain_min * 60000U);
   this->room_.set_co2_rise_ppm_min(static_cast<float>(this->settings_.co2_rise_ppm_min));
@@ -2022,6 +2023,7 @@ void Master::tick(const WallTime &wall_in, uint32_t now_ms) {
   this->step_aire_(wall, now_ms);
   this->step_rule_settings_(wall, now_ms);
   this->step_restarts_(wall, now_ms);
+  this->step_co2_hour_(now_ms);
   this->delivery_.tick(this->settings_, now_ms);
   if (this->shortcut_active_(wall, now_ms) && this->room_.normal_levels() != this->shortcut_normal_levels_)
     this->save_shortcut_();

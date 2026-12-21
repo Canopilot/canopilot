@@ -1672,6 +1672,7 @@ void Master::apply_room_config_() {
   this->room_.configure(cfg);
   this->room_.set_stagger(this->settings_.stagger_on_s);
   this->review_inventory_alerts_();
+  this->review_valve_contact_();
   this->room_.set_light_maintenance(cfg.light_maintenance);
   if (this->shortcut_levels_loaded_) {
     this->room_.restore_normal_levels(this->shortcut_normal_levels_);

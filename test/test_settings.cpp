@@ -925,6 +925,88 @@ TEST_CASE("salidas: una lámpara va en NA; la API no suma un borne en NC ni pasa
   CHECK_EQ(p.post("devices/setting", R"({"device":"pot1","entity":"switch/Salida 2 NC","value":1})").status, 200);
 }
 
+namespace {
+// La Potencia con lo que informa un nodo que tiene válvula: el select del puerto, los contactos y un sensor de CO2.
+struct ConValvula : Potencia {
+  ConValvula() { volcado("CO2 tope por hora", 120); }
+  void contacto(int n, bool nc) {
+    const std::string nombre = "Salida " + std::to_string(n) + " NC";
+    m.on_esphome_event("pot1", SseEvent{"state", R"({"id":"switch/)" + nombre + R"(","name":")" + nombre + R"(","state":")" +
+        (nc ? "ON" : "OFF") + R"(","value":)" + (nc ? "true" : "false") + R"(,"entity_category":1})", ""}, wall, ms);
+  }
+  void puerto(const char *canal) {
+    m.on_esphome_event("pot1", SseEvent{"state", std::string(R"({"id":"select/Puerto de la válvula CO2","name":"Puerto de la válvula CO2","state":")") +
+        canal + R"(","option":["CH1","CH2","CH3"],"entity_category":1})", ""}, wall, ms);
+  }
+  ApiResponse roles(const char *salida1, const char *salida2) {
+    return post("devices/confirm", std::string(R"({"id":"pot1","kind":"potencia","links":[
+      {"entity":"switch/Salida 1","key":"pot1/salida1","role":")") + salida1 + R"("},
+      {"entity":"switch/Salida 2","key":"pot1/salida2","role":")" + salida2 + R"("},
+      {"entity":"sensor/CO2","key":"pot1/co2","role":""}]})");
+  }
+  ApiResponse nc(int n, int valor) {
+    return post("devices/setting", R"({"device":"pot1","entity":"switch/Salida )" + std::to_string(n) + R"( NC","value":)" +
+        std::to_string(valor) + "}");
+  }
+  ApiResponse elegir(const char *canal) {
+    return post("devices/setting", std::string(R"({"device":"pot1","entity":"select/Puerto de la válvula CO2","value":")") + canal + "\"}");
+  }
+};
+}  // namespace
+
+TEST_CASE("válvula de CO2: va en NA; la API no la pasa a NC, ni la lleva ni la asigna a un borne en NC") {
+  ConValvula p;
+  p.puerto("CH1");
+  p.contacto(1, false);
+  p.contacto(2, true);
+  p.m.take_outbox();
+  // El borne que el nodo tiene como válvula, aunque todavía no tenga la función.
+  const auto a_nc = p.nc(1, 1);
+  CHECK_EQ(a_nc.status, 409);
+  CHECK(a_nc.body.find("CH1 es la válvula de CO₂: va en NA") != std::string::npos);
+  const auto a_ch2 = p.elegir("CH2");
+  CHECK_EQ(a_ch2.status, 409);
+  CHECK(a_ch2.body.find("CH2 está en NC") != std::string::npos);
+  CHECK(p.m.take_outbox().empty());
+  const auto rol = p.roles("", "co2_valvula");
+  CHECK_EQ(rol.status, 409);
+  CHECK(rol.body.find("CH2 está en NC") != std::string::npos);
+  // Con CH2 en NA entra; y desde ahí tampoco sale a NC, aunque el nodo todavía informe el puerto viejo.
+  CHECK_EQ(p.nc(2, 0).status, 200);
+  p.contacto(2, false);
+  CHECK_EQ(p.roles("", "co2_valvula").status, 200);
+  CHECK_EQ(p.nc(2, 1).status, 409);
+  CHECK_EQ(p.elegir("CH2").status, 200);
+  p.puerto("CH2");
+  // El borne que dejó de ser la válvula vuelve a elegir contacto. Uno sin dato de contacto se comporta como siempre.
+  CHECK_EQ(p.nc(1, 1).status, 200);
+  CHECK_EQ(p.elegir("CH3").status, 200);
+}
+
+TEST_CASE("válvula de CO2: la que ya estaba en NC avisa, no se le cambia el contacto y se puede reconfirmar") {
+  ConValvula p;
+  const std::string aviso = "valvula-nc:pot1/salida1";
+  p.puerto("CH1");
+  CHECK_EQ(p.roles("co2_valvula", "").status, 200);
+  CHECK_EQ(p.m.room().alerts().active().count(aviso), 0U);  // sin dato del contacto no hay aviso
+  p.m.take_outbox();
+  p.contacto(1, true);
+  const auto &activos = p.m.room().alerts().active();
+  CHECK_EQ(activos.count(aviso), 1U);
+  if (activos.count(aviso)) CHECK(activos.at(aviso).text.find("está en NC") != std::string::npos);
+  CHECK_EQ(p.roles("co2_valvula", "").status, 200);
+  for (const auto &r : p.m.take_outbox()) CHECK(r.path.find("NC") == std::string::npos);
+  CHECK_EQ(p.nc(1, 0).status, 200);
+  CHECK_EQ(activos.count(aviso), 1U);  // recién se cierra cuando el nodo lo informa
+  p.contacto(1, false);
+  CHECK_EQ(activos.count(aviso), 0U);
+  // Sacarle la función también lo cierra.
+  p.contacto(1, true);
+  CHECK_EQ(activos.count(aviso), 1U);
+  CHECK_EQ(p.roles("", "").status, 200);
+  CHECK_EQ(activos.count(aviso), 0U);
+}
+
 TEST_CASE("válvula de CO2: se asigna a otro borne y no abre hasta que el nodo confirma el puerto") {
   Potencia p;
   const auto puerto = [&](const char *canal) {

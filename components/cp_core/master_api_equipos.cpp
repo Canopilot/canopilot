@@ -226,6 +226,31 @@ void Master::review_inventory_alerts_() {
   for (const auto &key : repaired) alerts.recover(key, this->last_now_ms_);
 }
 
+void Master::review_valve_contact_() {
+  const std::string prefix = "valvula-nc:";
+  auto &alerts = this->room_.alerts();
+  alerts.set_time(this->last_wall_);
+  std::set<std::string> keep;  // en NC, o sin dato del contacto: el aviso queda como estaba
+  for (const auto &d : this->registry_.devices()) {
+    if (d.status != DeviceStatus::CONFIRMED || d.driver != DriverKind::ESPHOME || d.room != this->room_settings_.id) continue;
+    for (const auto &l : d.links) {
+      if (!is_co2_output_role(l.role)) continue;
+      const std::string key = prefix + l.key, channel = this->gateway_.co2_valve_channel(d, l);
+      const auto nc = this->gateway_.contact_nc(d.id, channel);
+      if (nc && !*nc) continue;
+      keep.insert(key);
+      if (!nc || alerts.active().count(key) != 0) continue;
+      alerts.raise(key, alerts.display_device_name(d.id) + ": la válvula de CO₂ (" + channel +
+          ") está en NC y sin corriente en el relé queda abierta. Pasala a NA", this->last_now_ms_,
+          "dispositivos\n" + d.id + "\n" + l.entity, d.id, "La válvula de CO₂ ya no está en NC");
+    }
+  }
+  std::vector<std::string> fixed;
+  for (const auto &entry : alerts.active())
+    if (entry.first.rfind(prefix, 0) == 0 && keep.count(entry.first) == 0) fixed.push_back(entry.first);
+  for (const auto &key : fixed) alerts.recover(key, this->last_now_ms_);
+}
+
 void Master::apply_new_irrigation_limit_(const Device &device) {
   if (!this->new_irrigation_limits_.count(device.id)) return;
   const float maximum = this->gateway_.zone_open_max_seconds(device.id);
@@ -702,8 +727,22 @@ std::optional<ApiResponse> Master::api_equipos_(ApiCtx &c) {
       if (!grupo.empty() && vale_uno(salida + grupo + " NC"))
         return this->error_(409, "CH" + grupo + " está en NC: pasala a NA antes de sumarla a Lámparas");
     }
-    // Un piso que el nodo ya tiene en caché no se vuelve a escribir (el mismo criterio que la conciliación de protección).
     const auto *cached = this->gateway_.settings_of(device);
+    // La válvula de CO2 también va en NA: su borne no pasa a NC, y a uno en NC no se la lleva.
+    if (req["value"].is<const char *>() && cached != nullptr && cached->count(entity) != 0 &&
+        cached->at(entity).name == kCo2PortSelectName) {
+      const std::string channel = req["value"].as<const char *>();
+      if (cached->at(entity).selected != channel && this->gateway_.contact_nc(device, channel).value_or(false))
+        return this->error_(409, valve_contact_error(channel));
+    }
+    if (req["value"].is<double>() && req["value"].as<double>() != 0.0 && entity.size() > 17 &&
+        entity.compare(0, 14, "switch/Salida ") == 0 && entity.compare(entity.size() - 3, 3, " NC") == 0) {
+      const std::string channel = "CH" + entity.substr(14, entity.size() - 17);
+      const Device *target = this->registry_.find(device);
+      if (target != nullptr && this->gateway_.is_co2_valve_channel(*target, channel))
+        return this->error_(409, channel + " es la válvula de CO₂: va en NA. Pasá la válvula a otro borne antes de ponerlo en NC");
+    }
+    // Un piso que el nodo ya tiene en caché no se vuelve a escribir (el mismo criterio que la conciliación de protección).
     const bool floor_already_set = req["value"].is<double>() && cached != nullptr && cached->count(entity) != 0 &&
         is_floor_entity(entity) && cached->at(entity).value == static_cast<float>(req["value"].as<double>());
     if (!floor_already_set) {

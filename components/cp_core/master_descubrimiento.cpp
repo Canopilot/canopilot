@@ -320,6 +320,9 @@ void Master::on_esphome_event(const std::string &device_id, const SseEvent &even
   // El puerto de la válvula: confirmarlo (o perderlo) cambia si la salida con el rol puede abrir.
   if (after != nullptr && event.event == "state" && event.data.find(kCo2PortSelectName) != std::string::npos)
     this->refresh_protection_blocks_();
+  if (after != nullptr && event.event == "state" &&
+      (event.data.find(kCo2PortSelectName) != std::string::npos || event.data.find(" NC\"") != std::string::npos))
+    this->review_valve_contact_();
 }
 
 }  // namespace cp

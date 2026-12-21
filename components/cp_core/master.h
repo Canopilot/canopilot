@@ -163,6 +163,8 @@ class Master {
   void step_phase_plan_(const WallTime &wall, uint32_t now_ms);
   void review_inventory_(Device &device, const WallTime &wall, uint32_t now_ms);
   void review_inventory_alerts_();
+  // La válvula de CO2 en un borne en NC: aviso hasta que el nodo informe NA. El master no le cambia el contacto solo.
+  void review_valve_contact_();
   void apply_new_irrigation_limit_(const Device &device);
   // El equipo reporta 0 y el master tiene otro máximo pedido: aviso, y al reaparecer el equipo se lo reenvía.
   void review_irrigation_limit_(const Device &device, bool reappeared);

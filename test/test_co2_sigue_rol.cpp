@@ -76,6 +76,16 @@ TEST_CASE("co2 sigue al rol: puerto en otro canal, pide CHN cada 60 s y mientras
   CHECK(p.gateway.link_for_wire_entity(*p.devices.find("pot"), "switch/Valvula CO2")->key == "pot/valvula");
 }
 
+TEST_CASE("co2 sigue al rol: no le pide al nodo un borne en NC; en NA, sí") {
+  Potencia p(true);
+  p.puerto("CH7", true);
+  p.evento(R"({"id":"switch/Salida 11 NC","name":"Salida 11 NC","state":"ON","value":true,"entity_category":1})");
+  CHECK(p.pedidos_puerto(0).empty());
+  CHECK_EQ(p.ruta("pot/salida_11", true), std::string("RECHAZADA"));
+  p.evento(R"({"id":"switch/Salida 11 NC","name":"Salida 11 NC","state":"OFF","value":false,"entity_category":1})");
+  CHECK_EQ(p.pedidos_puerto(1000).size(), 1u);
+}
+
 TEST_CASE("co2 sigue al rol: con el puerto en CHN manda y lee por Valvula CO2") {
   Potencia p(true);
   p.puerto("CH7", true);

@@ -62,6 +62,8 @@ const TRADUCCIONES_AVISOS = [
   {re: /^CO2 desbloqueado: la puerta volvió a informar\.$/, en: "CO2 unblocked: the door reports again."},
   {re: /^(.+) perdió la salida asignada: (.+)$/, en: "$1 lost its assigned output: $2"},
   {re: /^(.+) perdió el sensor configurado: (.+)$/, en: "$1 lost its configured sensor: $2"},
+  {re: /^(.+): la válvula de CO₂ \((.+)\) está en NC y sin corriente en el relé queda abierta\. Pasala a NA$/, en: "$1: the CO₂ valve ($2) is on NC and stays open when the relay has no power. Set it to NO"},
+  {re: /^La válvula de CO₂ ya no está en NC$/, en: "The CO₂ valve is no longer on NC"},
   {re: /^Lectura descartada fuera de rango: (.+)$/, en: "Out-of-range reading discarded: $1"},
   {re: /^La lectura volvió al rango válido: (.+)$/, en: "Reading back in the valid range: $1"},
 ];

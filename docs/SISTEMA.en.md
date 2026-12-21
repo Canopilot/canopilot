@@ -210,7 +210,7 @@ They are built from the phone with a form and **nothing is recompiled**. Catalog
 - set the dim to X %, with optional ramp;
 - send an IR command (mode, temperature);
 - send a Telegram alert;
-- enable or disable another rule.
+- enable or disable another rule: it lasts until you change it or the master restarts.
 
 **How they run:**
 - The actions of a "Do" go out **in order and at the same moment**. An action with a duration does not hold up the next one; waiting between actions is "sequences", which is an upgrade.

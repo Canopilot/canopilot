@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdint>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -119,9 +120,14 @@ class RulesEngine {
  public:
   // Reemplaza todas las reglas (config nueva desde la web). Una regla con el mismo id y el mismo
   // "Cuando" conserva el estado de su disparador: guardar la config no vuelve a disparar nada.
-  void set_rules(std::vector<Rule> rules);
+  // `disarmed` son las que quien llama apagó porque les falta algo: no es un cambio del usuario.
+  void set_rules(std::vector<Rule> rules, const std::set<std::string> &disarmed = {});
   const std::vector<Rule> &rules() const { return this->rules_; }
+  // La prende o la apaga otra regla: dura hasta que el usuario cambie su enabled o el master reinicie.
   bool set_enabled(const std::string &id, bool enabled);
+  // El usuario eligió: vuelve a su enabled guardado.
+  void release_enabled(const std::string &id);
+  std::map<std::string, bool> switched() const;  // las que otra regla dejó distintas de lo guardado
   const Rule *find(const std::string &id) const;
 
   // Evalúa un tick y devuelve los índices de las reglas que disparan, en orden.
@@ -157,8 +163,15 @@ class RulesEngine {
   bool triggered_(const Rule &rule, TriggerState &st, const RuleContext &ctx);
   bool conditions_hold_(const Rule &rule, const RuleContext &ctx) const;
 
+  void rearm_(size_t i, bool enabled);
+
+  struct Switched {
+    bool configured;  // su enabled guardado cuando la cambió la otra regla
+    bool enabled;
+  };
   std::vector<Rule> rules_;
   std::vector<TriggerState> states_;
+  std::map<std::string, Switched> switched_;
 };
 
 }  // namespace cp

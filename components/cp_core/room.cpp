@@ -81,7 +81,7 @@ void Room::configure(const RoomConfig &config) {
   this->signals_.set_virtuals(std::move(virtual_defs));
   this->lighting_.configure(LightingSetup{config.light_mode, config.light_thresholds, config.light_sensor_key});
   this->lighting_.set_schedule(schedule_of(this->phases_.active()));
-  this->rules_.set_rules(config.rules);
+  this->rules_.set_rules(config.rules, config.unavailable_rules);
   this->irrigation_.reconfigure(config.irrigation);
   this->rebuild_controllers_(config);
   // Un sensor que dejó de ser fuente del CO2 no sigue bloqueando por congelado.

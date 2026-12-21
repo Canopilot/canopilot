@@ -105,7 +105,7 @@ const AYUDA_TIPO = {
     dim: L("Lleva un equipo regulable a un porcentaje, de golpe o con una rampa.", "Takes a dimmable device to a percentage, at once or with a ramp."),
     ir: L("Manda una orden por infrarrojo al aire acondicionado: modo y temperatura.", "Sends an infrared command to the air conditioner: mode and temperature."),
     notify: L("Manda un mensaje por Telegram cuando se dispara la regla. Podés incluir valores de la sala en el texto. Se configura en Ajustes.", "Sends a Telegram message when the rule fires. You can include room values in the text. It is set up in Settings."),
-    rule: L("Activa o desactiva otra regla: una regla desactivada no se dispara.", "Enables or disables another rule: a disabled rule does not fire.")
+    rule: L("Activa o desactiva otra regla: una regla desactivada no se dispara. Dura hasta que la cambies vos o el master reinicie.", "Enables or disables another rule: a disabled rule does not fire. It lasts until you change it or the master restarts.")
   }
 };
 const AYUDA_CAMPOS = {

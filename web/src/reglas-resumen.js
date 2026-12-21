@@ -133,7 +133,9 @@ function ruleForm(r, v) {
       noFunciona.append(...salidasFaltan.map((k) => h("button", {type: "button", class: "ghost", "data-regla-salida": k, onclick: (e) => { e.preventDefault(); elegirSalida(k); }},
         L("Elegí qué salida es", "Choose which output is") + " «" + nombreHumanoSalida(k) + "» →")));
       pintarInterruptor();
-      etiquetaRegla.textContent = f._problemas.length ? L("Pendiente", "Pending") : enabled.checked ? L("Activa", "Active") : L("Pausada", "Paused");
+      etiquetaRegla.textContent = f._problemas.length ? L("Pendiente", "Pending") : typeof r.running === "boolean" && enabled.checked === r.enabled
+        ? r.running ? L("Activa por otra regla", "Active by another rule") : L("Pausada por otra regla", "Paused by another rule")
+        : enabled.checked ? L("Activa", "Active") : L("Pausada", "Paused");
       pintarProblema(marca, datos.enabled && !CTX.telegram && datos.do.some((a) => a.kind === "notify") ? L("Avisa por Telegram, que no está configurado", "Notifies by Telegram, which is not set up") : null);
     } catch { frase.textContent = ""; }
     aviso.hidden = !enConflicto;

@@ -307,6 +307,11 @@ std::optional<ApiResponse> Master::api_control_(ApiCtx &c) {
     write_rules(doc.to<JsonObject>(), visible_rules(this->rules_, this->controllers_, this->room_.phases(),
         configuration_catalog(this->registry_, this->gateway_, this->virtuals_, this->room_settings_.id)));
     if (this->factory_rules_) doc["factory_defaults"] = true;
+    const auto switched = this->room_.rules().switched();
+    for (JsonObject rule : doc["rules"].as<JsonArray>()) {
+      const auto it = switched.find(rule["id"].as<std::string>());
+      if (it != switched.end()) rule["running"] = it->second;
+    }
     return ApiResponse{200, to_json(doc)};
   }
   if (post && path == "/cp/api/rules") {
@@ -322,6 +327,7 @@ std::optional<ApiResponse> Master::api_control_(ApiCtx &c) {
     const auto result = enable_rule(req, this->rules_, this->controllers_, this->room_.phases(),
         configuration_catalog(this->registry_, this->gateway_, this->virtuals_, this->room_settings_.id), configuration);
     if (result.status != 200) return this->error_(result.status, result.error);
+    this->room_.rules().release_enabled(req["id"].as<std::string>());  // lo que elige el usuario le gana a otra regla
     return ok();
   }
   return std::nullopt;

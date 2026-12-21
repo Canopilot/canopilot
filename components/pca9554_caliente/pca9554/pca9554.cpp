@@ -14,12 +14,13 @@ static const uint32_t ADOPT_RETRY_MS = 1000;
 
 void PCA9554Component::setup() {
   this->reg_width_ = (this->pin_count_ + 7) / 8;
+  // Read the inputs first: an error only leaves the warning, and reading them last would clear the one of a failed
+  // cold preload
+  this->read_inputs_();
   // Los relés pueden venir prendidos de antes de un reinicio: un tropiezo del bus acá no da el chip por fallado,
   // porque ningún OFF le llegaría hasta el próximo. Lo que no se pudo leer se reintenta en la primera escritura.
   if (!this->adopt_state_(3))
     ESP_LOGE(TAG, "PCA95xx at 0x%02X: state unknown, outputs unconfirmed until it answers", this->address_);
-  // Read the inputs: say nothing about the outputs, so an error only leaves the warning
-  this->read_inputs_();
   ESP_LOGD(TAG, "Initialization complete. Warning: %d, Error: %d", this->status_has_warning(),
            this->status_has_error());
 

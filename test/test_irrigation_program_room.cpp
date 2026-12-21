@@ -264,6 +264,20 @@ TEST_CASE("programa: el turno de las 23:59 no vuelve a correr en la gracia del d
   CHECK_EQ(ons, 1);
 }
 
+TEST_CASE("programa: el turno de las 23:59 corre a su hora también las noches siguientes") {
+  std::set<std::string> store;
+  RoomConfig cfg = cptest::irrigation_room();
+  cfg.programs = {zona_con_turnos(1, 20.0f, 59, 120)};
+  Cuarto cuarto(&store, cfg);
+  luz_horaria(cuarto.room, 23 * 60, 120);
+  cuarto.run(23 * H + 58 * M, 24 * H + 3 * M);
+  cuarto.run(47 * H + 58 * M, 48 * H - 10);
+  int ons = 0;
+  for (const auto &cmd : cuarto.io.to(kZona))
+    if (cmd.on) ++ons;
+  CHECK_EQ(ons, 2);
+}
+
 TEST_CASE("programa: el turno de las 23:59 que no corrió se recupera en la gracia del día nuevo") {
   std::set<std::string> store;
   RoomConfig cfg = cptest::irrigation_room();

@@ -518,6 +518,30 @@ void Room::check_duty_high_(const WallTime &wall, uint32_t now_ms) {
   }
 }
 
+void Room::check_lamps_restart_(const WallTime &wall, uint32_t now_ms) {
+  const char *alert = "lamparas-no-prenden";
+  const std::string &lamps = this->config_.light_lamps_key;
+  const bool pending = this->lamps_restart_ == LampsRestart::DELIVERED && this->lighting_.power_wanted_now(wall, now_ms);
+  if (!pending) {
+    bool on = false;
+    if (this->observed(lamps, on) && on)
+      this->alerts_.recover(alert, now_ms);
+    else
+      this->alerts_.clear(alert, now_ms);
+    return;
+  }
+  // El nodo contestó 200 y las lámparas no aparecen: descartó la orden o las cortaron durante el escalonado. Sólo avisa:
+  // otro ON podría pisar un corte hecho en el equipo.
+  const uint32_t held = ms_since(this->lamps_restart_step_ms_, now_ms);
+  if (held < kLampsSeenMs) return;
+  const std::string name = this->alerts_.display_name(lamps);
+  const std::string text = name + " no prendió después de reiniciarse su nodo: aceptó la orden hace " +
+                           std::to_string(held / 60000U) + " min y sigue apagada";
+  const bool active = this->alerts_.active().count(alert) != 0;
+  const bool sent = this->alerts_.raise(alert, text, now_ms, "", "", name + " prendió");
+  if (!active || sent) this->log_(LogKind::EVENT, alert, text, alert, wall, now_ms);
+}
+
 void Room::alert_long_manual_(uint32_t now_ms) {
   std::set<std::string> manual_long;
   for (const auto &v : this->output_views(now_ms)) {

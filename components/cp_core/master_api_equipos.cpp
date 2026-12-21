@@ -380,23 +380,21 @@ void Master::release_reviewed_outputs_(const OutputReview &review, uint32_t now_
     return outputs.count(command.output) || causes.count(command.cause) ||
         (command.cause.compare(0, 9, "reafirma ") == 0 && causes.count(command.cause.substr(9)));
   };
+  this->outbox_.erase(std::remove_if(this->outbox_.begin(), this->outbox_.end(), [&](const HttpRequest &request) {
+    return request.purpose == HttpRequest::Purpose::COMMAND && stale(request.command);
+  }), this->outbox_.end());
+  this->zigbee_.discard_if(stale);
   // Un borne que deja de ser de esta función y estaba prendido recibe un OFF por su link anterior (el registro
   // todavía lo tiene) antes de soltarlo; si no, quedaría prendido sin dueño. El mismo borne lo apaga set_base.
-  std::vector<HttpRequest> offs;
   for (const auto &key : outputs) {
     if (same_binding.count(key) || !this->room_.output_sent_on(key)) continue;
     Command off;
     off.output = key;
     off.on = false;
     off.cause = "función reasignada";
-    HttpRequest request;
-    if (this->gateway_.build_command(off, request)) offs.push_back(std::move(request));
+    std::string reason;
+    this->io_adapter_.send(off, reason);
   }
-  this->outbox_.erase(std::remove_if(this->outbox_.begin(), this->outbox_.end(), [&](const HttpRequest &request) {
-    return request.purpose == HttpRequest::Purpose::COMMAND && stale(request.command);
-  }), this->outbox_.end());
-  this->zigbee_.discard_if(stale);
-  for (auto &request : offs) this->outbox_.push_back(std::move(request));
   this->room_.release_reassigned_outputs(outputs, same_binding, causes, now_ms);
 }
 void Master::EquipmentConfigurationAdapter::apply() { this->master_.apply_room_config_(); }

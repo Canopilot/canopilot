@@ -803,3 +803,40 @@ TEST_CASE("Reanudar tras un corte a mano: el OFF que la Potencia repite mientras
   x.lamps(false, day);
   CHECK(x.m.room().light_maintenance());  // éste sí es otro corte a mano
 }
+
+TEST_CASE("Lamparas no prende tras el 200 del reinicio: avisa a los 10 min, no reenvia, y se resuelve al verla") {
+  Sala x;
+  equipar(x);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  reconecta(x, day, 20);
+  x.run(day, 35);
+  CHECK_EQ(x.lamps_on, 1);
+  const auto &avisos = x.m.room().alerts().active();
+  for (int i = 0; i < 54; ++i) {
+    x.lamps(false, day);
+    x.run(day, 10);
+  }
+  CHECK_EQ(avisos.count("lamparas-no-prenden"), 0U);  // 9 min: el escalonado todavía puede estar en curso
+  for (int i = 0; i < 12; ++i) {
+    x.lamps(false, day);
+    x.run(day, 10);
+  }
+  CHECK_EQ(avisos.count("lamparas-no-prenden"), 1U);
+  CHECK_EQ(x.lamps_on, 1);
+  x.lamps(true, day);
+  x.run(day, 10);
+  CHECK_EQ(avisos.count("lamparas-no-prenden"), 0U);
+}
+
+TEST_CASE("Lamparas que prende tras el reinicio no deja aviso") {
+  Sala x;
+  equipar(x);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  reconecta(x, day, 20);
+  x.run(day, 200);
+  x.lamps(true, day);
+  x.run(day, 900);
+  CHECK_EQ(x.m.room().alerts().active().count("lamparas-no-prenden"), 0U);
+}

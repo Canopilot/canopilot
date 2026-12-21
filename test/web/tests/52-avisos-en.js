@@ -6,6 +6,7 @@
       {key: "sin-lectura:clima", text: "Clima sala sin lectura hace 12 min", age_s: 720, active: true},
       {key: "luz-noche", text: "Luz detectada en la noche hace 86 min: clima-co2 marca 30000 lx", age_s: 60, active: true},
       {key: "temp-alta", text: "Temperatura alta: 31,5 °C en Canopy (avisa desde 30 °C)", age_s: 30, active: true},
+      {key: "lamparas-no-prenden", text: "Lámparas no prendió después de reiniciarse su nodo: aceptó la orden hace 10 min y sigue apagada", age_s: 20, active: true},
       {key: "raro/x", text: "Cosa rara del tablero: 3 de 7", age_s: 5, active: true},
     ];
     const stub = () => {
@@ -44,6 +45,7 @@
       // informada; cambia el texto, la aserción (que se traduzca entero) sigue igual.
       assert(textoEn.includes("Light detected at night for 86 min: clima-co2 reads 30000 lx"), "falta la traducción de luz nocturna");
       assert(textoEn.includes("High temperature: 31,5 °C in Canopy (alerts from 30 °C)"), "falta la traducción de temperatura alta");
+      assert(textoEn.includes("did not turn on after its node restarted: it accepted the command 10 min ago and is still off"), "falta la traducción de lámparas que no prenden");
       assert(textoEn.includes("Cosa rara del tablero: 3 de 7"), "el aviso desconocido cambió: " + textoEn);
       assert(!textoEn.includes("Luz detectada en la noche") && !textoEn.includes("sin lectura hace"), "quedó castellano en inglés");
 

@@ -204,7 +204,7 @@ std::optional<ApiResponse> Master::api_ajustes_(ApiCtx &c) {
     const int next = pct.isNull() ? -1 : pct.as<int>();
     if (next == previous) return ok();
     this->room_.set_phase_light_override(next);
-    this->api_save_(c, "phases");
+    this->api_save_(c, "phases", false);
     if (!c.save_error.empty()) {
       this->room_.set_phase_light_override(previous);
       return ok();

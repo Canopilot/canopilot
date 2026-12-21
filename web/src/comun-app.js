@@ -416,7 +416,7 @@ function barraGuardar(vig, guardar, valido = () => true, validador = null, rotul
   const boton = requiereMaster(h("button", {type: "button", onclick: async () => {
     if (enVuelo || !vig.hay() || !valido()) return;
     enVuelo = true; actualizar();
-    try { await guardar(); quitarErrorJunto(barra); } catch (e) { errorJunto(barra, e); }
+    try { await guardar(); quitarErrorJunto(barra); } catch (e) { errorJunto(barra, e, aplicadoSinGuardar(e)); }
     finally { enVuelo = false; actualizar(); }
   }}, rotulo));
   if (validador) validador.guard(boton);

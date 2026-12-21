@@ -64,7 +64,8 @@ TEST_CASE("config operations: renombrar conserva el orden y los resultados parci
     Master m(&store, &log, nullptr); m.begin(); store.writes.clear(); store.fail_at = fail;
     const auto result = post(m, "room", R"({"id":"nuevo","light_mode":"sensor","on_lux":500,"off_lux":200})");
     CHECK_EQ(result.status, fail ? 500 : 200);
-    if (fail) CHECK_EQ(parse(result.body)["error"].as<std::string>(), fail == 1 ? "no se pudo guardar devices" : "no se pudo guardar room");
+    if (fail) CHECK_EQ(parse(result.body)["error"].as<std::string>(), fail == 1 ? "Aplicado, pero no se pudo guardar devices: rige hasta que el master reinicie"
+                                                                                : "Aplicado, pero no se pudo guardar room: rige hasta que el master reinicie");
     CHECK_EQ(store.writes.size(), 2U);
     if (store.writes.size() == 2) {
       CHECK_EQ(store.writes[0], bundle ? "config" : "devices");

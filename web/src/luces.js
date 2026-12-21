@@ -391,14 +391,14 @@ async function luces(gen = generation) {
         try {
           await api("rules", {rules: reglas.map((r) => duplicadas.includes(r) ? {...r, enabled: false} : r)});
         } catch (e) {
-          if (e.status === 500 && e.message.includes("no se pudo guardar rules")) {
-            // La API puede haber cambiado la regla en memoria aunque falle el guardado.
+          if (aplicadoSinGuardar(e)) {
+            // La regla ya cambió en memoria: se vuelve atrás.
             try { await api("rules", {rules: reglas}); }
             catch (revertir) {
-              if (revertir.status !== 500 || !revertir.message.includes("no se pudo guardar rules"))
+              if (!aplicadoSinGuardar(revertir))
                 throw new Error(e.message + " " + L("Restaurar las reglas: ", "Restoring the rules: ") + revertir.message);
             }
-            throw new Error(L("La regla quedó activa. ", "The rule stays enabled. ") + e.message);
+            throw new Error(L("La regla quedó activa: el master no pudo guardar el cambio.", "The rule stays enabled: the master could not save the change."));
           }
           throw e;
         }
@@ -415,7 +415,7 @@ async function luces(gen = generation) {
         try { await api("room", body); }
         catch (e) {
           // Un fallo de persistencia de la sala deja la nueva clave en uso en el master.
-          cuartoEnMemoria = e.status === 500 && e.message === "no se pudo guardar room";
+          cuartoEnMemoria = aplicadoSinGuardar(e);
           if (duplicadas.length && e.status >= 400 && !e.uncertain && !cuartoEnMemoria) {
             try {
               await api("rules", {rules: reglas});
@@ -435,13 +435,12 @@ async function luces(gen = generation) {
     } catch (e) {
       const estado = [pedidosNodo.length ? L("Pedido al nodo: ", "Requested on node: ") + pedidosNodo.join(", ") + ". " : "",
         guardados.length ? L("Guardado: ", "Saved: ") + guardados.join(", ") + ". " : ""].join("");
-      const resultado = cuartoEnMemoria ? L("Aplicado en el master, pendiente de guardar: ", "Applied on the master, save pending: ")
-        : e.status >= 400 && e.status < 500 ? L("Rechazado: ", "Rejected: ")
-          : L("Guardado sin confirmar: ", "Save unconfirmed: ");
+      const resultado = e.status >= 400 && e.status < 500 ? L("Rechazado: ", "Rejected: ")
+        : L("Guardado sin confirmar: ", "Save unconfirmed: ");
       const aviso = reglaRestaurada
         ? L("No guardé la alimentación. La regla volvió a su estado anterior. ", "The power reference was not saved. The rule was restored. ")
-        : resultado + paso + ". ";
-      throw Object.assign(new Error(estado + aviso + e.message), {campo: e.campo});
+        : cuartoEnMemoria ? "" : resultado + paso + ". ";
+      throw Object.assign(new Error(estado + aviso + e.message), {campo: e.campo, status: e.status});
     }
     if (gen !== generation) return;
     toast(T.guardado);

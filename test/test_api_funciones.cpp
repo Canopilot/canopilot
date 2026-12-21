@@ -109,6 +109,12 @@ TEST_CASE("reasignar función descarta órdenes pendientes y el atajo encuentra 
   p.store.fail = true;
   CHECK_EQ(p.post("devices/confirm", move).status, 500);
   CHECK(!json(p.get("tasks").body)["tasks"][0]["review"].as<bool>());
+  // Quitar el equipo guarda antes el bloqueo de la tarea: si falla se deshace, y no dice «Aplicado».
+  const auto quitar = p.post("devices/remove", R"({"id":"p"})");
+  CHECK_EQ(quitar.status, 500);
+  CHECK_EQ(json(quitar.body)["error"].as<std::string>(), "no se pudo guardar tasks");
+  CHECK(p.m.registry().find("p") != nullptr);
+  CHECK(!json(p.get("tasks").body)["tasks"][0]["review"].as<bool>());
   p.store.fail = false;
   CHECK_EQ(p.post("devices/confirm", move).status, 200);
   CHECK(!p.m.room().arbiter().resolve("p/out").on);

@@ -406,7 +406,7 @@ await test("luces: conserva la regla deshabilitada si la alimentación quedó ap
     const panel = await until(() => $("[data-confirmar]"), "confirmación de la regla");
     await clic($("button.danger", panel));
     const aviso = await until(() => $(".barra-guardar .error-guardar"), "aviso de persistencia");
-    assert(aviso.textContent.includes("Aplicado en el master, pendiente de guardar"), "el aviso ocultó que la alimentación ya está en uso");
+    assert(aviso.textContent.includes("Aplicado, pero no se pudo guardar room") && aviso.classList.contains("warn"), "el aviso ocultó que la alimentación ya está en uso: " + aviso.textContent);
     assert(posts.map((p) => p.path).join() === "rules,room" && gets.rules.rules[0].enabled === false,
       "reactivó una regla que competiría con la alimentación en uso");
     assert(pendiente(), "la sala dejó de estar pendiente");
@@ -417,7 +417,7 @@ await test("luces: conserva la regla deshabilitada si la alimentación quedó ap
     if (path === "rules") gets.rules.rules = body.rules;
     if (path === "room") {
       Object.assign(gets.room, body);
-      if (falla) return {status: 500, body: {error: "no se pudo guardar room"}};
+      if (falla) return {status: 500, body: {error: "Aplicado, pero no se pudo guardar room: rige hasta que el master reinicie"}};
     }
   });
 });

@@ -51,10 +51,11 @@ ApiResponse Master::api(const std::string &method, const std::string &path, cons
   return response;
 }
 
-void Master::api_save_(ApiCtx &c, const std::string &section) {
-  if (!this->save_(section) && c.save_error.empty())
-    c.save_error = this->store_newer_ ? std::string("la config guardada es de una versión más nueva de Canopilot") + kNoSePisa
-                                      : "no se pudo guardar " + section;
+void Master::api_save_(ApiCtx &c, const std::string &section, bool rige) {
+  if (this->save_(section) || !c.save_error.empty()) return;
+  const std::string nueva = this->store_newer_ ? std::string("la config guardada es de una versión más nueva de Canopilot") + kNoSePisa : "";
+  if (rige) c.save_error = "Aplicado, pero no se pudo guardar " + section + ": " + (nueva.empty() ? "rige hasta que el master reinicie" : nueva);
+  else c.save_error = nueva.empty() ? "no se pudo guardar " + section : nueva;
 }
 
 ApiResponse Master::api_ok_(ApiCtx &c) {

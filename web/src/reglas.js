@@ -7,6 +7,8 @@ async function reglas(gen = generation) {
     co2: new Set(salidasConRoles(s, devices).outputs.filter((o) => o.co2).map((o) => o.key)),
     dimmables: new Set(s.outputs.filter((o) => o.dimmable).map((o) => o.key)),
     aires: new Set(s.outputs.filter((o) => o.climate).map((o) => o.key)),
+    // El master marca con rule_output los ajustes que una regla puede cambiar: la lista permitida vive sólo allá.
+    ajustes: devices.flatMap((d) => (d.settings || []).filter((x) => x.rule_output && x.options?.length).map((x) => ({output: x.rule_output, entity: x.entity, name: x.name, options: x.options}))),
     nombresControl: new Map(controllers.map((c, i) => [c.id, nombresControladores(controllers)[i]])),
     variablesControl: new Map(controllers.map((c) => [c.id, c.variable])), fases: phases.map((p) => p.name), reglas: rules.map((r) => r.id),
     binarios: new Map(devices.flatMap((d) => (d.links || []).filter((l) => /^binary_sensor\//.test(l.entity || "")).map((l) => [l.key, l.role || ""])))};
@@ -66,7 +68,7 @@ async function reglas(gen = generation) {
 // Cada parte de una regla es un objeto plano; el formulario edita sus campos según el tipo.
 const WHEN = {time: L("a una hora", "at a time"), light: L("evento de luz", "light event"), sensor: L("un sensor cruza un umbral", "a sensor crosses a threshold"), device: L("un equipo cambia", "a device changes"), every: L("cada N minutos", "every N minutes")};
 const IF = {lights: L("luces", "lights"), phase: L("la fase es", "the phase is"), between: L("entre horas", "between times"), sensor: L("un sensor", "a sensor"), device: L("un equipo", "a device"), day: L("día del ciclo o de la fase", "day of the cycle or of the phase")};
-const DO = {switch: L("prender/apagar", "turn on/off"), target: L("cambiar objetivo", "change target"), dim: L("Regular intensidad (%)", "Set intensity (%)"), ir: L("Controlar aire acondicionado", "Control air conditioner"), notify: L("avisar por Telegram", "notify by Telegram"), rule: L("activar regla", "enable rule")};
+const DO = {switch: L("prender/apagar", "turn on/off"), target: L("cambiar objetivo", "change target"), dim: L("Regular intensidad (%)", "Set intensity (%)"), ir: L("Controlar aire acondicionado", "Control air conditioner"), notify: L("avisar por Telegram", "notify by Telegram"), rule: L("activar regla", "enable rule"), setting: L("cambiar un ajuste", "change a setting")};
 const FIELDS = {
   time: [["at", L("hora", "time"), "time"]], light: [["light", L("luces", "lights"), {on: L("se prenden", "on"), off: L("se apagan", "off")}], ["offset_min", L("minutos antes (−) o después (+)", "minutes before (−) or after (+)"), "number"]],
   sensor: [["key", "sensor", "@sensores"], ["compare", "", {above: L("por encima de", "above"), below: L("por debajo de", "below")}], ["value", L("valor", "value"), "number"], ["sustain_min", L("sostenido min", "sustained min"), "number"], ["sustain_ramp", L("Sostener durante la rampa de luces más 1 min", "Hold for the light ramp plus 1 min"), "checkbox"]],
@@ -79,6 +81,7 @@ const FIELDS = {
   target: [["controller", L("ambiente", "climate"), "@controladores"], ["phase", L("fase", "phase"), "@fasesOpc"], ["day", L("día", "day"), "number"], ["night", L("noche", "night"), "number"]],
   dim: [["output", L("equipo", "device"), "@salidasAccion"], ["percent", "%", "number"], ["ramp_min", L("rampa min", "ramp min"), "number"]],
   ir: [["output", L("equipo", "device"), "@salidasAccion"], ["mode", L("modo", "mode"), {cool: L("frío", "cool"), heat: L("calor", "heat"), dry: L("seco", "dry"), fan: L("ventilar", "fan"), auto: "auto", off: L("apagar", "turn off")}], ["temp", "°C", "number"]],
+  setting: [["output", L("ajuste", "setting"), "@ajustes"], ["value", L("valor", "value"), "@valoresAjuste"]],
   notify: [["text", L("mensaje", "message")]], rule: [["rule", L("regla", "rule"), "@reglas"], ["on", "", {true: L("activar", "enable"), false: L("desactivar", "disable")}]]
 };
 
@@ -105,7 +108,8 @@ const AYUDA_TIPO = {
     dim: L("Lleva un equipo regulable a un porcentaje, de golpe o con una rampa.", "Takes a dimmable device to a percentage, at once or with a ramp."),
     ir: L("Manda una orden por infrarrojo al aire acondicionado: modo y temperatura.", "Sends an infrared command to the air conditioner: mode and temperature."),
     notify: L("Manda un mensaje por Telegram cuando se dispara la regla. Podés incluir valores de la sala en el texto. Se configura en Ajustes.", "Sends a Telegram message when the rule fires. You can include room values in the text. It is set up in Settings."),
-    rule: L("Activa o desactiva otra regla: una regla desactivada no se dispara.", "Enables or disables another rule: a disabled rule does not fire.")
+    rule: L("Activa o desactiva otra regla: una regla desactivada no se dispara.", "Enables or disables another rule: a disabled rule does not fire."),
+    setting: L("Cambia un ajuste de un equipo. Lo repite hasta que el equipo lo confirma, 6 veces por hora como máximo. En manual no lo cambia.", "Changes a device setting. It repeats it until the device confirms it, 6 times per hour at most. In manual mode it does not change it.")
   }
 };
 const AYUDA_CAMPOS = {
@@ -143,13 +147,15 @@ const VALIDAR = {
   "switch.minutes.co2": RULE.varias(RULE.requerido(L("Poné cuántos minutos para CO₂", "Enter how many minutes for CO₂")), RULE.mayorQue(0, L("Los minutos tienen que ser mayores que 0", "The minutes must be greater than 0")), RULE.entre(0, 5, " min")),
   "dim.percent": RULE.varias(RULE.entre(1, 100, "\u00a0%"), (n) => n !== null && !Number.isInteger(n) ? L("Usá un porcentaje entero", "Use a whole percentage") : null), "dim.ramp_min": RULE.noNegativo(L("La rampa no puede ser negativa", "The ramp cannot be negative")),
   "ir.temp": RULE.entre(5, 40, " °C"),
+  "setting.output": (clave) => clave ? null : L("Elegí el ajuste", "Choose the setting"),
+  "setting.value": (valor) => valor ? null : L("Elegí el valor", "Choose the value"),
   "day.from": RULE.varias(RULE.entre(1, 999), (n) => n === null || Number.isInteger(n) ? null : L("Usá un día entero", "Use a whole day")),
   "day.to": RULE.varias(RULE.entre(1, 999), (n) => n === null || Number.isInteger(n) ? null : L("Usá un día entero", "Use a whole day"))
 };
 
 // Lo que hay en la sala para elegir en las reglas: se carga al abrir la pantalla. Un valor guardado que ya no
 // está en la lista sigue a la vista (marcado) para que guardar no lo borre en silencio.
-let CTX = {telegram: true, salidas: [], sensores: [], controladores: [], fases: [], reglas: [], ventiladores: new Set(), binarios: new Map(), dimmables: new Set(), aires: new Set()};
+let CTX = {telegram: true, salidas: [], sensores: [], controladores: [], fases: [], reglas: [], ventiladores: new Set(), binarios: new Map(), dimmables: new Set(), aires: new Set(), ajustes: []};
 // Sensor binario (0/1) del equipo: una puerta se abre o se cierra; el resto se prende o se apaga. La regla lo guarda como umbral 0,5.
 const binario = (k) => CTX.binarios.has(k);
 const rotulosBinario = (k) => CTX.binarios.get(k) === "puerta" ? {above: L("se abre", "opens"), below: L("se cierra", "closes")} : {above: L("se prende", "turns on"), below: L("se apaga", "turns off")};
@@ -192,6 +198,29 @@ function selectorSalidaSwitch(value, group) {
     s.append(h("option", {value: key, "data-group": titulo, selected: group === titulo}, titulo + (salidas.length ? " (" + cantidad + ")" : L(" (sin salidas)", " (no outputs)"))));
   }
   return s;
+}
+// Un ajuste se nombra como en la página de su equipo; uno sin entrada acá, con el nombre que publica.
+const NOMBRE_AJUSTE = {"select/Ventilador": {nombre: L("Velocidad del ventilador", "Fan speed"), valor: (v) => rotuloVentilador(v)}};
+const ajusteDe = (a, contexto = CTX) => (contexto.ajustes || []).find((x) => x.output === a.output && x.entity === a.entity);
+const nombreAjuste = (a) => nombreHumanoSalida(a.output) + " · " + (NOMBRE_AJUSTE[a.entity]?.nombre || ajusteDe(a)?.name || String(a.entity || "").replace(/^[^/]*\//, ""));
+const valorAjuste = (a, valor = a.value) => valor && NOMBRE_AJUSTE[a.entity] ? NOMBRE_AJUSTE[a.entity].valor(valor) : valor;
+// Sin opciones publicadas (el nodo está callado) no se sabe: no es una falta.
+const opcionAusente = (a, contexto = CTX) => { const x = a.kind === "setting" && a.value && ajusteDe(a, contexto); return !!x && !x.options.includes(a.value); };
+const tiposDeAccion = (a) => CTX.ajustes?.length || a.kind === "setting" ? DO : Object.fromEntries(Object.entries(DO).filter(([k]) => k !== "setting"));
+function selectorAjuste(a) {
+  const lista = [...(CTX.ajustes || [])];
+  if (a.output && a.entity && !ajusteDe(a)) lista.push({output: a.output, entity: a.entity});
+  // Si hay uno solo no hay nada que elegir.
+  if (!a.entity && lista.length === 1) Object.assign(a, {output: lista[0].output, entity: lista[0].entity});
+  return h("select", {}, h("option", {value: ""}, L("— Elegir —", "— Pick —")), ...lista.map((x) =>
+    h("option", {value: x.output + " " + x.entity, "data-output": x.output, "data-entity": x.entity, selected: x.output === a.output && x.entity === a.entity}, nombreAjuste(x))));
+}
+function selectorValorAjuste(a) {
+  const opts = Object.assign(Object.create(null), {"": L("— Elegir —", "— Pick —")});
+  for (const o of ajusteDe(a)?.options || []) opts[o] = valorAjuste(a, o);
+  const v = String(a.value ?? "");
+  if (!Object.hasOwn(opts, v)) opts[v] = valorAjuste(a, v) + (opcionAusente(a) ? L(" (no existe)", " (does not exist)") : "");
+  return select(opts, v);
 }
 function esSenalTecnica(k) {
   const v = variableDe(k);
@@ -268,6 +297,8 @@ function problemasRegla(datos, contexto = CTX, claves = null) {
     } else if (a.kind === "ir") {
       if (!salidaAusente(a.output) && a.output && !contexto.aires?.has(a.output))
         falta.push(L("controlar aire acondicionado en ", "control air conditioner on ") + nombreHumanoSalida(a.output));
+    } else if (a.kind === "setting") {
+      if (!salidaAusente(a.output) && opcionAusente(a, contexto)) falta.push(nombreAjuste(a) + " " + valorAjuste(a));
     } else if (a.kind === "target" && a.controller && contexto.controladores && !contexto.controladores.includes(a.controller))
       falta.push(contexto.nombresControl?.get(a.controller) || L("el ambiente", "the climate"));
     if (a.kind === "target") faseAusente(a.phase);
@@ -318,6 +349,8 @@ function partEditor(obj, kinds, prefix, onRemove, v, rol, mover) {
       let input;
       const lista = typeof type === "string" && type[0] === "@" ? type.slice(1) : null;
       if (type === "checkbox") input = h("input", {type: "checkbox", checked: obj[k] === true});
+      else if (lista === "ajustes") input = selectorAjuste(obj);
+      else if (lista === "valoresAjuste") input = selectorValorAjuste(obj);
       else if (lista) input = pick(lista, obj[k], obj.kind === "switch" ? obj.group : undefined);
       else if (type && typeof type === "object") input = select(cap(type), String(obj[k] ?? Object.keys(type)[0]));
       else input = h("input", {type: type === "number" ? "number" : type === "time" ? "time" : "text", step: "any", value: obj[k] ?? "", placeholder: placeholder || null});
@@ -365,6 +398,11 @@ function partEditor(obj, kinds, prefix, onRemove, v, rol, mover) {
     if (v && obj.kind === "switch") {
       for (const key of ["output", "on"]) for (const ev of ["input", "change"]) inputs[key][0].addEventListener(ev, () => v.refresh());
     }
+    if (obj.kind === "setting") inputs.output[0].addEventListener("change", () => {  // otro ajuste, otras opciones
+      const elegido = inputs.output[0].selectedOptions[0].dataset;
+      Object.assign(obj, {output: elegido.output || "", entity: elegido.entity || "", value: ""});
+      render();
+    });
     if (obj.kind === "between") {
       const from = inputs.from[0], to = inputs.to[0], full = inputs.all_day[0];
       const showFull = () => { if (full.checked) from.value = to.value = "00:00"; from.disabled = to.disabled = full.checked; if (v && box.isConnected) v.refresh(); };
@@ -425,6 +463,10 @@ function partEditor(obj, kinds, prefix, onRemove, v, rol, mover) {
     if (inputs.key && inputs.value && binario(out.key)) out.value = 0.5;
     const group = kind.value === "switch" ? inputs.output[0].selectedOptions[0]?.dataset.group : undefined;
     if (group !== undefined) { out.group = group; delete out.output; }
+    if (kind.value === "setting") {
+      const {output = "", entity = ""} = inputs.output[0].selectedOptions[0]?.dataset || {};
+      Object.assign(out, {output, entity});
+    }
     return out;
   };
   return {el: box, collect, flechas};

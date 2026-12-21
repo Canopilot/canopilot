@@ -39,6 +39,7 @@ const fraseRegla = (r) => {
     : a.kind === "dim" ? L("atenuar ", "dim ") + salida(a.output) + L(" al ", " to ") + dato(a.percent) + "\u00a0%"
     : a.kind === "ir" ? L("poner el aire IR en ", "set the IR air conditioner to ") + dato(a.mode)
     : a.kind === "notify" ? L("avisar por Telegram", "notify by Telegram")
+    : a.kind === "setting" ? L("poner ", "set ") + "«" + (a.output ? nombreAjuste(a) : "…") + "»" + L(" en ", " to ") + dato(valorAjuste(a))
     : (a.on === false || a.on === "false" ? L("desactivar", "disable") : L("activar", "enable")) + L(" la regla ", " rule ") + dato(a.rule);
   return cuando(r.when) + (r.if.length ? L(", si ", ", if ") + r.if.map(si).join(L(" y ", " and ")) : "") + (r.do.length ? ": " + r.do.map(si2).join(L(" y ", " and ")) : "") + ".";
 };
@@ -81,7 +82,7 @@ function ruleForm(r, v) {
     return p;
   };
   r.if.forEach((c) => part(ifs, {...c}, IF, "if-"));
-  r.do.forEach((a) => part(dos, {...a}, DO, ""));
+  r.do.forEach((a) => part(dos, {...a}, tiposDeAccion(a), ""));
   const ifBox = h("div", {}, ifs.map((p) => p.el));
   const doBox = h("div", {}, dos.map((p) => p.el));
   // Reordenar cambia collect() (el orden de do): vigilar lo marca como cambio sin guardar.
@@ -98,7 +99,8 @@ function ruleForm(r, v) {
   f.collect = () => ({id: val(id), name: val(name), enabled: enabled.checked, when: when.collect(),
     if: ifs.map((p) => p.collect()), do: dos.map((p) => p.collect()), ...(r.review === true ? {review: !revisada} : {})});
   const revision = r.review === true ? h("div", {class: "notice", "data-rule-review": ""},
-    h("b", {}, L("Revisar", "Review")), h("p", {}, L("Cambió la función de una salida de esta regla. Revisá su evento, condiciones y acciones antes de habilitarla. Guardar la revisión la deja apagada hasta que la actives.", "An output used by this rule changed role. Check its event, conditions and actions before enabling it. Saving the review leaves it off until you activate it.")),
+    h("b", {}, L("Revisar", "Review")), h("p", {}, r.do.some((a) => opcionAusente(a)) ? L("El equipo ya no tiene la opción elegida. ", "The device no longer has the chosen option. ") : L("Cambió la función de una salida de esta regla. ", "An output used by this rule changed role. "),
+      L("Revisá su evento, condiciones y acciones antes de habilitarla. Guardar la revisión la deja apagada hasta que la actives.", "Check its event, conditions and actions before enabling it. Saving the review leaves it off until you activate it.")),
     h("button", {type: "button", class: "ghost", "data-rule-reviewed": "", onclick: () => confirmarRevision()}, L("Confirmar revisión", "Confirm review"))) : null;
   const confirmarRevision = () => {
     revisada = true;
@@ -144,7 +146,7 @@ function ruleForm(r, v) {
   const cabecera = h("summary", {class: "regla-cabecera"},
     h("div", {class: "regla-resumen"}, h("div", {class: "regla-titulo"}, titulo, h("span", {class: "pill"}, etiquetaRegla)), frase, noFunciona, aviso), interruptor);
   const acciones = h("div", {class: "regla-pie"},
-    h("button", {class: "ghost", type: "button", onclick: () => { added(doBox.appendChild(part(dos, {kind: "notify", text: ""}, DO, "").el)); pintarFlechas(); v.refresh(); }}, L("Agregar acción", "Add action")),
+    h("button", {class: "ghost", type: "button", onclick: () => { added(doBox.appendChild(part(dos, {kind: "notify", text: ""}, tiposDeAccion({}), "").el)); pintarFlechas(); v.refresh(); }}, L("Agregar acción", "Add action")),
     quitarBoton(L("Quitar regla", "Remove rule"), () => { f.removed = true; f.el.remove(); f.el._trasQuitar?.(); v.refresh(); }, {chico: true}));
   f.el = h("div", {class: "card", "data-regla": r.id},
     h("details", {class: "editor", open: !!r.nuevo || r.review === true}, cabecera, revision,

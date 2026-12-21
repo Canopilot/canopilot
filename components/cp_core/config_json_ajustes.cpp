@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <set>
+#include <utility>
 
 #include "co2_guard.h"
 #include "config_codec.h"
@@ -37,6 +38,9 @@ void write_room_settings(JsonObject root, const RoomSettings &s) {
   else root["light_power_key"] = s.light_power_key;
   root["light_power_auto"] = s.light_power_auto;
   root["light_maintenance"] = s.light_maintenance;
+  if (s.lamp_height_cm > 0.0f) root["lamp_height_cm"] = s.lamp_height_cm; else root["lamp_height_cm"] = nullptr;
+  if (s.lamp_height_at > 0) root["lamp_height_at"] = s.lamp_height_at; else root["lamp_height_at"] = nullptr;
+  if (s.lamp_height_max_cm > 0.0f) root["lamp_height_max_cm"] = s.lamp_height_max_cm; else root["lamp_height_max_cm"] = nullptr;
   if (s.light_maintenance && s.light_maintenance_until > 0)
     root["light_maintenance_until"] = s.light_maintenance_until;
   // Programas de riego: la misma lista de zonas que la API (irrigation_program.h).
@@ -161,6 +165,18 @@ bool read_room_settings(JsonObjectConst root, RoomSettings &out, std::string &er
     }
     s.light_power_key = str(root["light_power_key"]);
   }
+  // Altura de la lámpara: null o sin el campo = sin medir / sin aviso (config vieja).
+  for (const auto &field : {std::pair<const char *, float *>{"lamp_height_cm", &s.lamp_height_cm},
+                            std::pair<const char *, float *>{"lamp_height_max_cm", &s.lamp_height_max_cm}}) {
+    float &out = *field.second;
+    out = 0.0f;
+    if (root[field.first].isNull()) continue;
+    if (!finite_number(root[field.first], out) || out < 0.0f || out > kMaxLampHeightCm) {
+      error = std::string(field.first) + ": entre 0 y 500 cm";
+      return false;
+    }
+  }
+  s.lamp_height_at = root["lamp_height_at"].is<int64_t>() ? std::max<int64_t>(0, root["lamp_height_at"].as<int64_t>()) : 0;
   if (!root["light_power_auto"].isUnbound()) {
     if (!root["light_power_auto"].is<bool>()) {
       error = "light_power_auto tiene que ser true o false";

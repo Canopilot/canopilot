@@ -61,6 +61,15 @@ un equipo confirmado de la sala, salvo con la regla `lamparas-antes-del-dia` act
 «Ninguna»: no maneja ninguna. `GET /state` trae en `light.power` la que usa (`key`) y la que usaría Automática
 (`auto_key`), o null. La alimentación no pide sensor de luz.
 
+## Altura de la lámpara
+
+`GET /room` trae `lamp_height_cm` (distancia de la lámpara a la copa, o null), `lamp_height_at` (epoch de la medición, o
+null si se anotó sin hora real) y `lamp_height_max_cm` (límite de aviso, o null = sin aviso). Los cambia
+`POST /cp/api/light/height` con `{"cm":130,"max_cm":60,"actor":"web"}` (`cm` y `max_cm` opcionales, cada uno de 1 a 500 o
+null; al menos uno): `cm` fija la fecha de la medición y deja un evento `altura` (valor `130`, o `sin medir` con null) en
+el CSV; `max_cm` solo no deja evento. `POST /room` no pisa estos campos. Con límite y `cm` mayor que él, el aviso
+`altura-lampara` está activo. Sólo registro: ninguna orden a equipos cambia. Fuera de rango: 400.
+
 ## VPD
 
 Las lecturas son VPD del aire en kPa. Cada punto con `/temp` y `/rh` frescos publica
@@ -777,6 +786,12 @@ publicar `paused`; conserva restante y cola. `POST /irrigate/resume` con `{}` re
 con `stage:"resume_requested"` sólo desde `paused`, o 409. `/state` publica esas etapas;
 `remaining_s` queda detenido durante la pausa y `total_remaining_s` incluye actual y cola.
 El cebado `prime_s` se suma una vez al aceptar un trabajo; reanudar no vuelve a sumarlo.
+
+`POST /cp/api/irrigation/hand` con `{"liters":2.5,"ago_min":90,"actor":"web"}` (todo opcional) anota un riego hecho a
+mano («Regué»): un evento `riego` con valor `a mano` o `a mano 2.5 L` en el CSV (y en `/history`), con la hora de hace
+`ago_min` minutos (entero de 0 a 2880, 48 h; por defecto ahora). `liters` mayor que 0 y hasta 10000. Sólo registra: no abre
+válvulas, no toca bombas, programas ni cola. Fuera de rango: 400. Sin hora del master: 409. Sin almacenamiento de datos: 503.
+El riego automático no escribe este evento al correr, así que no se duplica.
 
 Durante una secuencia activa o pausada, `/manual`, `/manual/extend` y `/auto` rechazan con
 409 las órdenes a su bomba y a todas sus válvulas; otros controles siguen disponibles.

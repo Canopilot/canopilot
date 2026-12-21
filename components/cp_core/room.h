@@ -173,6 +173,8 @@ class Room {
     if (high_pct != this->rh_high_pct_) this->rh_high_seen_ = false;
     this->rh_high_pct_ = high_pct;
   }
+  // Altura de la lámpara y su límite en cm (0 = sin medir / sin aviso): avisa si la distancia pasa del límite.
+  void set_lamp_height_alert(float cm, float max_cm) { this->lamp_cm_ = cm; this->lamp_max_cm_ = max_cm; }
   // Ajustes (Avisos): equipo a tope, en % del día local; 0 = sin aviso. Vale desde el próximo resumen.
   void set_duty_high_pct(uint32_t pct) { this->duty_high_pct_ = pct; }
   // Ajustes (Avisos): cuánto pueden diferir el principal y el respaldo de una fuente FIRST, y por cuánto tiempo.
@@ -533,6 +535,7 @@ class Room {
   void check_pairs_(const WallTime &wall, uint32_t now_ms);
   void check_temp_(const WallTime &wall, uint32_t now_ms);
   void check_rh_(const WallTime &wall, uint32_t now_ms);
+  void check_lamp_height_(uint32_t now_ms);
   void check_light_night_(const WallTime &wall, uint32_t now_ms);
   void check_duty_high_(const WallTime &wall, uint32_t now_ms);
   void check_lamps_restart_(const WallTime &wall, uint32_t now_ms);
@@ -648,6 +651,8 @@ class Room {
   float temp_high_c_{0.0f};
   float temp_low_c_{0.0f};
   float rh_high_pct_{0.0f};
+  float lamp_cm_{0.0f};
+  float lamp_max_cm_{0.0f};
   bool rh_high_seen_{false};
   uint32_t duty_high_pct_{0};
   int32_t duty_high_day_{0};  // día local del último resumen «a tope»

@@ -181,6 +181,7 @@ TEST_CASE("sala caída: si el master estuvo parado, el aviso lo dice y no habla 
   s.alerts.check_devices(s.ms);
   CHECK_EQ(s.notify.texts.size(), 1U);
   CHECK(s.notify.texts.size() == 1U && s.notify.texts[0] == "⚠️ El master estuvo sin atender 10 min");
+  s.tick();
   // Al volver los equipos no hace falta otro mensaje: el aviso ya estaba en pasado.
   for (const char *id : {"d1", "d2", "d3", "d4", "d5"}) s.hear(id);
   s.tick();

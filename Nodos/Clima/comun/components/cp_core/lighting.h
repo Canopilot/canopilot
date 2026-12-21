@@ -86,7 +86,11 @@ class Lighting {
   LightPowerStep plan_power(const LightPowerView &power, const WallTime &wall, uint32_t now_ms);
   // Ajusta lo que se le manda a una salida en el despacho. false: este tick no se le manda nada.
   bool shape(const LightOutput &output, bool pending_off, Resolution &r) const;
-  void power_sent(bool on) { this->power_master_off_ = !on; }
+  // Con un OFF pedido, el ON que se había visto deja de contar: su aviso puede llegar después de «Reanudar».
+  void power_sent(bool on) {
+    this->power_master_off_ = !on;
+    if (!on) this->power_seen_on_ = false;
+  }
   // La luz pide energía ahora: horario con hora, sin mantenimiento, y de día o dentro del anticipo. Es lo que adelanta la
   // alimentación y lo que deja volver a mandarla tras un reinicio de su nodo (no un ON viejo de regla, de noche).
   bool power_wanted_now(const WallTime &wall, uint32_t now_ms) const;

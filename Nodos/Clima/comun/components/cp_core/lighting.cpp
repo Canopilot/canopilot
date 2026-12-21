@@ -170,15 +170,16 @@ bool Lighting::note_power_stream(uint32_t connection) {
 bool Lighting::note_power_report(bool has_power, bool on) {
   if (!has_power || this->power_conn_ == 0) return false;
   if (on) {
-    this->power_seen_on_ = true;
-    this->power_master_off_ = false;
+    // Con un OFF del master en camino, es el estado de antes.
+    if (!this->power_master_off_) this->power_seen_on_ = true;
     return false;
   }
   // Sólo un OFF que sigue a un ON informado puede ser un corte a mano. El nodo repite el OFF mientras escalona las
   // lámparas (hasta 3 min después de la orden): ese ya se contó, y no vuelve a cortar lo que se acaba de reanudar.
   const bool was_on = this->power_seen_on_;
   this->power_seen_on_ = false;
-  if (!was_on || this->power_master_off_ || this->maintenance_) return false;
+  this->power_master_off_ = false;  // el OFF pedido ya llegó
+  if (!was_on || this->maintenance_) return false;
   this->maintenance_ = true;
   return true;
 }

@@ -249,6 +249,26 @@ TEST_CASE("iluminación: apagada y prendida por el master en la misma conexión,
   CHECK(l.note_power_report(true, false));   // éste sí es un corte en el equipo
 }
 
+TEST_CASE("iluminación: el OFF que pidió el master no corta aunque llegue después de Reanudar o de un ON repetido") {
+  Lighting tarde;
+  CHECK(!tarde.note_power_stream(7));
+  CHECK(!tarde.note_power_report(true, true));
+  tarde.power_sent(false);
+  tarde.power_sent(true);  // «Reanudar» antes de que llegue el aviso
+  CHECK(!tarde.note_power_report(true, false));
+  CHECK(!tarde.maintenance());
+  CHECK(!tarde.note_power_report(true, true));
+  CHECK(tarde.note_power_report(true, false));  // éste sí es un corte en el equipo
+
+  Lighting cruzado;
+  CHECK(!cruzado.note_power_stream(7));
+  CHECK(!cruzado.note_power_report(true, true));
+  cruzado.power_sent(false);
+  CHECK(!cruzado.note_power_report(true, true));  // el estado que repite salió antes de recibir la orden
+  CHECK(!cruzado.note_power_report(true, false));
+  CHECK(!cruzado.maintenance());
+}
+
 TEST_CASE("iluminación: nivel automático, regla sobre fase; prender o cambiar la fase suelta la regla") {
   Phase phase = vege(55);
   Lighting l = por_horario(phase);

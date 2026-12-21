@@ -235,6 +235,7 @@ class Master {
   std::vector<std::string> aire_points_() const;
   float aire_canopy_(uint32_t now_ms);
   float aire_outlet_(const Device &device, uint32_t now_ms) const;
+  void aire_humidity_(AireSetpointInput &in);
   // El aire del módulo: el nodo Aire, si no un climate/ de ESPHome, si no el IRHVAC de un Tasmota (en ese orden, uno
   // solo). Un nodo que todavía no contestó cuenta sólo con allow_unseen; igual les gana a los otros dos.
   const Device *aire_equipment_(std::string &output, bool allow_unseen = false, AireVia *via = nullptr) const;

@@ -1,0 +1,285 @@
+// Cuidar el VPD (aire_setpoint.h): en la banda sana de temperatura manda el VPD. Cada caso se corre con la opción y sin
+// ella: sin ella tiene que dar lo de siempre.
+#include <cmath>
+#include <functional>
+#include <string>
+#include <vector>
+
+#include "aire_setpoint.h"
+#include "harness.h"
+
+using namespace cp;
+
+namespace {
+
+constexpr uint32_t kMin = 60000U;
+
+AireSetpointConfig config(bool care) {
+  AireSetpointConfig c;
+  c.enabled = true;
+  c.mode = AireMode::PHASE;
+  c.vpd_care = care;
+  return c;
+}
+
+// Corre el controlador cada 30 s; el nodo aplica cada consigna al toque. Borde del VPD: 1,2 ± 0,1.
+struct Sim {
+  AireSetpoint ctl;
+  uint32_t start{1000};
+  uint32_t now{1000};
+  float setpoint{23.0f};
+  float target{26.0f};
+  AireFranja franja{AireFranja::DAY};
+  bool door{false};
+  bool clock{true};
+  float vpd{1.2f};
+  AireDehu dehu{AireDehu::OFF};
+  std::vector<float> sent;
+  std::vector<float> sent_min;
+  std::vector<std::string> events;
+
+  explicit Sim(const AireSetpointConfig &c, float setpoint_c = 23.0f) : setpoint(setpoint_c) { ctl.set_config(c); }
+
+  float minute() const { return static_cast<float>(now - start) / kMin; }
+  void tick(float temp) {
+    AireSetpointInput in;
+    in.now_ms = now;
+    in.epoch_s = clock ? 1795000000LL + static_cast<int64_t>(now - start) / 1000 : 0;
+    in.have_temp = std::isfinite(temp);
+    in.temp_c = temp;
+    in.door_open = door;
+    in.franja = franja;
+    in.target_c = target;
+    in.have_setpoint = true;
+    in.setpoint_c = setpoint;
+    in.device_min_c = 17.0f;
+    in.device_max_c = 30.0f;
+    in.device_step_c = 1.0f;
+    in.vpd_kpa = vpd;
+    in.vpd_target_kpa = 1.2f;
+    in.vpd_band_kpa = 0.2f;
+    in.dehu = dehu;
+    const auto out = ctl.step(in);
+    if (out.set) {
+      sent.push_back(out.value);
+      sent_min.push_back(minute());
+      setpoint = out.value;
+    }
+    if (!out.text.empty()) events.push_back(out.text);
+  }
+  void run(float minutes, float temp) {
+    for (int i = 0; i < static_cast<int>(minutes * 2.0f); i++) {
+      tick(temp);
+      now += 30000U;
+    }
+  }
+};
+
+constexpr float kLow = 1.0f, kHigh = 1.4f;
+
+}  // namespace
+
+TEST_CASE("aire vpd: con frío y VPD bajo no sube si el deshu ya está al máximo; lo demás, como sin la opción") {
+  for (const bool care : {false, true})
+    for (const float vpd : {kLow, kHigh, 1.15f})
+      for (const AireDehu dehu : {AireDehu::ON, AireDehu::OFF}) {
+        Sim s(config(care), 23);
+        s.vpd = vpd;
+        s.dehu = dehu;
+        s.run(31, 25.2f);
+        const bool holds = care && vpd == kLow && dehu == AireDehu::ON;
+        CHECK_NEAR(s.setpoint, holds ? 23 : 24, 0.01);
+        CHECK_EQ(std::string(to_string(s.ctl.why())), std::string(holds ? "vpd_bajo" : "control"));
+        if (!holds) continue;
+        CHECK_EQ(s.ctl.last_text(), std::string("Canopy 25,2 °C de media en 15 min contra 26 °C: VPD bajo (1,00 kPa) "
+                                                "con el deshumidificador al 100 %, no sube de 23 °C."));
+        // Sostenida, no repite el evento; cuando el deshu deja de estar al máximo sube como siempre.
+        s.run(60, 25.2f);
+        CHECK_EQ(s.events.size(), 1U);
+        CHECK(s.sent.empty());
+        s.dehu = AireDehu::OFF;
+        s.run(30, 25.2f);
+        CHECK_NEAR(s.setpoint, 24, 0.01);
+        CHECK_EQ(std::string(to_string(s.ctl.why())), std::string("control"));
+      }
+}
+
+TEST_CASE("aire vpd: retiene desde el 90 % de la ventana, no antes") {
+  // La revisión de los 30 min ve 29 muestras: 27 prendidas son el 93 %, 26 el 89,7 %.
+  for (const int off_ticks : {2, 3}) {
+    Sim s(config(true), 23);
+    s.vpd = kLow;
+    s.dehu = AireDehu::ON;
+    s.run(20, 25.2f);
+    s.dehu = AireDehu::OFF;
+    s.run(off_ticks * 0.5f, 25.2f);
+    s.dehu = AireDehu::ON;
+    s.run(11.0f - off_ticks * 0.5f, 25.2f);
+    CHECK_NEAR(s.setpoint, off_ticks == 2 ? 23 : 24, 0.01);
+  }
+}
+
+TEST_CASE("aire vpd: fuera de la banda sana manda la temperatura") {
+  struct Caso { float healthy_c, temp, vpd; AireDehu dehu; float before, after; };
+  for (const Caso &c : {Caso{1.0f, 24.8f, kLow, AireDehu::ON, 23, 24}, Caso{1.5f, 24.8f, kLow, AireDehu::ON, 23, 23}}) {
+    auto cfg = config(true);
+    cfg.healthy_c = c.healthy_c;
+    Sim s(cfg, c.before);
+    s.vpd = c.vpd;
+    s.dehu = c.dehu;
+    s.run(31, c.temp);
+    CHECK_NEAR(s.setpoint, c.after, 0.01);
+  }
+}
+
+TEST_CASE("aire vpd: si falta el VPD, el estado del deshu o la hora real, controla como sin la opción") {
+  const std::vector<std::function<void(Sim &)>> fallas = {
+      [](Sim &s) { s.vpd = NAN; }, [](Sim &s) { s.dehu = AireDehu::UNKNOWN; }, [](Sim &s) { s.clock = false; }};
+  for (const auto &falla : fallas) {
+    Sim s(config(true), 23);
+    s.vpd = kLow;
+    s.dehu = AireDehu::ON;
+    s.run(28, 25.2f);  // se cae a mitad de la ventana: quedan 12 de 15 min con dato
+    falla(s);
+    s.run(3, 25.2f);
+    CHECK_NEAR(s.setpoint, 24, 0.01);
+  }
+  // Un dato que recién vuelve tampoco alcanza: pide el 60 % de la ventana.
+  for (const bool sin_vpd : {true, false}) {
+    Sim s(config(true), 23);
+    s.vpd = sin_vpd ? NAN : kLow;
+    s.dehu = sin_vpd ? AireDehu::ON : AireDehu::UNKNOWN;
+    s.run(23, 25.2f);
+    s.vpd = kLow;
+    s.dehu = AireDehu::ON;
+    s.run(8, 25.2f);
+    CHECK_NEAR(s.setpoint, 24, 0.01);
+  }
+}
+
+TEST_CASE("aire vpd: lo que mide con la puerta abierta no cuenta") {
+  auto cfg = config(true);
+  cfg.door_settle_min = 0;
+  Sim s(cfg, 23);
+  s.vpd = 1.15f;  // en banda: no retiene
+  s.dehu = AireDehu::ON;
+  s.run(17, 25.2f);
+  s.door = true;
+  s.vpd = 0.3f;
+  s.run(4, 25.2f);
+  s.door = false;
+  s.vpd = 1.15f;
+  s.run(10, 25.2f);
+  CHECK_NEAR(s.setpoint, 24, 0.01);
+}
+
+TEST_CASE("aire vpd: la consigna retenida se aprende como cualquier otra") {
+  Sim con(config(true), 23), sin(config(false), 23);
+  for (Sim *s : {&con, &sin}) {
+    s->vpd = kLow;
+    s->dehu = AireDehu::ON;
+    s->run(61, 25.2f);  // la primera revisión que aprende es la de los 60 min (franja_settle_min + window_min)
+  }
+  CHECK_NEAR(con.setpoint, 23, 0.01);
+  CHECK_EQ(con.ctl.learned_errors().size(), 1U);
+  CHECK_NEAR(con.ctl.learned_errors().at(0).setpoint_c, 23, 0.01);
+  CHECK_NEAR(con.ctl.learned_errors().at(0).error_c, -0.8f, 0.01);
+  CHECK_NEAR(con.ctl.best(AireFranja::DAY), 23, 0.01);
+  CHECK_NEAR(sin.setpoint, 25, 0.01);
+}
+
+TEST_CASE("aire vpd: el salto de franja se retiene en la banda sana, y con pausa, puerta o lejos salta igual") {
+  struct Caso {
+    const char *nombre;
+    bool care;
+    float target, temp, vpd;
+    AireDehu dehu;
+    bool pausa, puerta;
+    float after;
+    const char *why;
+  };
+  // De día 26 con consigna 24; el objetivo nuevo corre la consigna lo mismo que cambia.
+  for (const Caso &c : {
+           Caso{"sube, retiene", true, 27, 26.2f, kLow, AireDehu::ON, false, false, 24, "vpd_bajo"},
+           Caso{"sube, sin la opción", false, 27, 26.2f, kLow, AireDehu::ON, false, false, 25, "franja"},
+           Caso{"sube, deshu apagado", true, 27, 26.2f, kLow, AireDehu::OFF, false, false, 25, "franja"},
+           Caso{"sube, VPD alto", true, 27, 26.2f, kHigh, AireDehu::ON, false, false, 25, "franja"},
+           Caso{"lejos del objetivo nuevo", true, 28, 26, kLow, AireDehu::ON, false, false, 26, "franja"},
+           Caso{"tras una pausa", true, 27, 26.2f, kLow, AireDehu::ON, true, false, 25, "franja"},
+           Caso{"con la puerta abierta", true, 27, 26.2f, kLow, AireDehu::ON, false, true, 25, "franja"},
+       }) {
+    Sim s(config(c.care), 24);
+    s.vpd = c.vpd;
+    s.dehu = c.dehu;
+    s.run(20, c.temp);
+    if (c.pausa) s.ctl.idle(AireIdle::NO_CONTACT, s.now);
+    s.door = c.puerta;
+    s.franja = AireFranja::NIGHT;
+    s.target = c.target;
+    s.tick(c.temp);
+    if (std::fabs(s.setpoint - c.after) > 0.01f) std::printf("      caso: %s\n", c.nombre);
+    CHECK_NEAR(s.setpoint, c.after, 0.01);
+    CHECK_EQ(std::string(to_string(s.ctl.why())), std::string(c.why));
+    CHECK_EQ(s.events.size(), 1U);
+  }
+}
+
+TEST_CASE("aire vpd: la retención de una franja no queda explicando la siguiente ni otro modo") {
+  for (const int caso : {0, 1, 2}) {
+    Sim s(config(true), 23);
+    s.vpd = kLow;
+    s.dehu = AireDehu::ON;
+    s.run(31, 25.2f);
+    CHECK(s.ctl.why() == AireWhy::VPD_LOW);
+    if (caso == 0) s.franja = AireFranja::NIGHT;  // mismo objetivo: no hay salto
+    if (caso == 1) s.ctl.set_config(config(false));
+    if (caso == 2) {
+      auto manual = config(true);
+      manual.enabled = false;
+      manual.mode = AireMode::MANUAL;
+      s.ctl.set_config(manual);
+    }
+    s.tick(25.2f);
+    CHECK(s.ctl.why() == AireWhy::NONE);
+    CHECK(s.ctl.last_text().empty());
+  }
+}
+
+TEST_CASE("aire vpd: la vuelta de millis() no pierde la retención") {
+  const uint32_t antes = 0U - 20U * kMin;  // la vuelta cae a los 20 min; la revisión, a los 30
+  Sim hold(config(true), 23);
+  hold.start = hold.now = antes;
+  hold.vpd = kLow;
+  hold.dehu = AireDehu::ON;
+  hold.run(31, 25.2f);
+  CHECK(hold.now < antes);
+  CHECK(hold.ctl.why() == AireWhy::VPD_LOW);
+  CHECK_NEAR(hold.setpoint, 23, 0.01);
+}
+
+TEST_CASE("aire vpd: la emergencia, la fija y el tope no cambian con la opción") {
+  for (const bool care : {false, true}) {
+    Sim emergencia(config(care), 25);
+    emergencia.vpd = kHigh;
+    emergencia.run(12, 30.5f);
+    CHECK_NEAR(emergencia.setpoint, 17, 0.01);
+    CHECK(emergencia.ctl.emergency());
+
+    auto cfg = config(care);
+    cfg.mode = AireMode::FIXED;
+    cfg.fixed_day_c = cfg.fixed_night_c = 26.0f;
+    Sim fija(cfg, 23);
+    fija.vpd = kLow;
+    fija.dehu = AireDehu::ON;
+    fija.run(31, 25.2f);
+    CHECK_NEAR(fija.setpoint, 26, 0.01);
+    CHECK(fija.ctl.why() == AireWhy::FIXED);
+
+    Sim tope(config(care), 27);
+    tope.vpd = kLow;
+    tope.dehu = AireDehu::ON;
+    tope.run(31, 25.2f);
+    CHECK_NEAR(tope.setpoint, 27, 0.01);
+    CHECK(tope.ctl.last_text().find("ya está en el tope") != std::string::npos);
+  }
+}

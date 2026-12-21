@@ -15,6 +15,10 @@
 // - Cambio de franja: la consigna salta en el acto, sin esperar `step_min`: la de menor error aprendido (corrida
 //   hacia el objetivo si igual queda fuera de banda y el vecino no se probó) o, sin nada aprendido, la actual
 //   corrida lo mismo que cambia el objetivo entre franjas.
+// - Cuidar el VPD (vpd_care, apagado de fábrica): con la temperatura dentro de objetivo ± healthy_c manda el VPD.
+//   El aire es el que más seca, así que no sube la consigna con el VPD bajo y el deshu ya al 90 % o más de la ventana;
+//   tampoco en el salto de franja. Afuera de esa banda, o si falta el VPD, el estado del deshu o la hora real, controla
+//   como sin la opción.
 // - Emergencia: media de `emergency_min` en emergency_c o más pide Frío al mínimo del nodo y reenvía ON. Al bajar
 //   de emergency_c - kAireEmergencyReleaseC vuelve a la fija, a la consigna previa en Manual, o a la previa menos
 //   1 °C siguiendo la fase. Con la media en alarm_c o más, alarma.
@@ -66,6 +70,8 @@ struct AireSetpointConfig {
   uint32_t no_response_min{90}; // ventana para comprobar si baja el canopy
   float fixed_day_c{NAN};      // consigna fija de día; NaN = la maneja el control
   float fixed_night_c{NAN};    // consigna fija de noche; NaN = la maneja el control
+  bool vpd_care{false};        // Cuidar el VPD: en la banda sana de temperatura manda el VPD
+  float healthy_c{1.0f};       // banda sana: ± alrededor del objetivo (0,5-3, más que band_c)
   float emergency_c{30.0f};    // emergencia: media sostenida en esto o más (25-40)
   uint32_t emergency_min{10};  // durante tantos minutos (1-60)
   float alarm_c{32.0f};        // alarma: media en esto o más (mayor que emergency_c, hasta 45)
@@ -101,8 +107,13 @@ const char *const *irhvac_vendors(size_t &count);
 bool irhvac_vendor_known(const std::string &vendor);
 
 // Qué dejó la consigna como está: la última orden del master.
-enum class AireWhy : uint8_t { NONE, CONTROL, FRANJA, FIXED, LIMIT, EMERGENCY, EMERGENCY_EXIT, NO_RESPONSE, NO_CANOPY };
+// VPD_LOW no es una orden: dice que Cuidar el VPD la dejó donde estaba.
+enum class AireWhy : uint8_t { NONE, CONTROL, FRANJA, FIXED, LIMIT, EMERGENCY, EMERGENCY_EXIT, NO_RESPONSE, NO_CANOPY,
+                               VPD_LOW };
 const char *to_string(AireWhy why);  // "", "control", "franja", "fija", "limite", "emergencia", "fin_emergencia"
+
+// Los deshumidificadores de la sala juntos: ON si alguno informa prendido, OFF si todos informan apagado.
+enum class AireDehu : uint8_t { UNKNOWN, OFF, ON };
 
 struct AireSetpointInput {
   uint32_t now_ms{0};
@@ -120,6 +131,10 @@ struct AireSetpointInput {
   float device_step_c{NAN};
   bool can_send_on{true};     // nadie lo tiene apagado a propósito (manual o regla)
   bool observed_off{false};   // el nodo reporta el aire apagado
+  float vpd_kpa{NAN};         // VPD del controlador que gobierna la humedad; NaN = sin controlador activo o sin dato
+  float vpd_target_kpa{NAN};  // su objetivo en la franja
+  float vpd_band_kpa{NAN};    // su banda, ancho total
+  AireDehu dehu{AireDehu::UNKNOWN};
 };
 
 struct AireSetpointActions {
@@ -187,6 +202,11 @@ class AireSetpoint {
     uint32_t n_all{0};
     double sum_closed{0.0};
     uint32_t n_closed{0};
+    // Cuidar el VPD, también sin la puerta abierta.
+    double sum_vpd{0.0};
+    uint32_t n_vpd{0};
+    uint32_t n_dehu{0};
+    uint32_t n_dehu_on{0};
   };
   struct ResponseSample {
     uint32_t at_ms;
@@ -195,6 +215,11 @@ class AireSetpoint {
   };
   void sample_(const AireSetpointInput &in);
   bool mean_(uint32_t now_ms, uint32_t minutes, bool closed_only, float need, float &out) const;
+  bool vpd_care_ready_(const AireSetpointInput &in) const;
+  bool hold_for_vpd_(const AireSetpointInput &in, uint32_t minutes, float next, const std::string &head,
+                     AireWhy previous, AireSetpointActions &out);
+  // Suelta la explicación de una retención por VPD que ya no corre y la devuelve (NONE si no había).
+  AireWhy release_vpd_hold_();
   float clamp_(float value, const AireSetpointInput &in) const;
   void reset_response_();
   bool hold_for_response_(const AireSetpointInput &in, float mean, float floor_c);
@@ -202,7 +227,7 @@ class AireSetpoint {
   float learned_error_(float setpoint_c) const;
   float target_(AireFranja franja) const;
   float error_now_(const LearnedError &entry) const;
-  void enter_franja_(const AireSetpointInput &in, AireFranja previous, const std::string &pasa,
+  void enter_franja_(const AireSetpointInput &in, AireFranja previous, const std::string &pasa, bool vpd_care,
                      AireSetpointActions &out);
   void learn_error_(float setpoint_c, float error_c, float target_c, int64_t epoch_s);
   void update_best_();

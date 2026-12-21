@@ -401,7 +401,8 @@ cooling and the alarm. The new Air node waits for equipment confirmation and pau
   without the door open, `null` without enough data.
 - `outlet_c`: vent temperature from the Air node's `sensor/Salida del aire`. It is present with a valid, fresh reading.
 - `why`: what left the setpoint as it is: `control`, `franja` (on a period change: the best known, or the current one shifted as much as the target changed), `fija`, `limite`,
-  `emergencia`, `fin_emergencia`, `sin_respuesta` or `sin_canopy`. Empty until the master changes it.
+  `emergencia`, `fin_emergencia`, `sin_respuesta` or `sin_canopy`; with `vpd_care`, also `vpd_bajo` (low VPD: it was not
+  raised). Empty until the master changes it.
   `text`: the latest decision or the active alert.
 - `best_day` and `best_night`: the last setpoint that left the canopy in band in each period. They are not saved: after
   a restart they are learned again, and the setpoint stays the one the node has saved.
@@ -441,19 +442,27 @@ one keeps it:
 | `max_c` | 18-30 | 27 | Dynamic routine cap. An older backup with a cap below 21 and no `min_c` loads a floor 1 °C below its cap. |
 | `no_response_min` | 1-240, integer | 90 | Window Dynamic uses to check whether the canopy cools. |
 | `fixed_day_c`, `fixed_night_c` | `number/Consigna` range and step in Fixed mode | `null` | Fixed mode requires both. With no node data, it uses 18-28 °C in steps of 1. The previous configuration accepts 17-30 and uses `null` to hand that period to the controller. |
+| `vpd_care` | bool | `false` | Protect the VPD, in Dynamic. See below. |
+| `healthy_c` | 0.5-3, more than `band_c` with `vpd_care` | 1 | Healthy band ± around the target where VPD rules. |
 | `emergency_c` | 25-40 | 30 | Emergency: the sustained average at this or above… |
 | `emergency_min` | 1-60, integer | 10 | …for these minutes, with data in 80 % of them. |
 | `alarm_c` | more than `emergency_c`, up to 45 | 32 | Alarm. |
 | `points` | up to 16 points | `[]` | Canopy points; empty = the temperature ones of the Climate sensors (`cp-clima*`). |
 
-Out of range, with the window longer than the step or with the alarm not higher than the emergency: 400, nothing
-changed.
+Out of range, with the window longer than the step, with the alarm not higher than the emergency or, with `vpd_care`,
+with the healthy band not wider than `band_c`: 400, nothing changed.
 
 **Canopy.** All three modes discard readings outside 5-45 °C and jumps above 3 °C from the point's last accepted
 reading within one minute. With three or more valid points, the largest deviation is removed if it exceeds 3 °C
 from the median of the others, then the remaining points are checked again. `aire:canopy_atipico` identifies the
 excluded points. After 30 min without data, Dynamic uses the period's best known setting or holds the current one
 and raises `aire:sin_canopy`.
+
+**Protect the VPD.** With `vpd_care` and the canopy average no further than `healthy_c` from the target, Dynamic does
+not raise the setpoint if the average VPD is below its band and a dehumidifier was on for 90 % of the window or more.
+This also covers the jump on a day/night change. The VPD, its target and its band are those of the VPD controller in
+charge; the dehumidifiers are the outputs with the `deshumidificador` role. If any of that data or the real time is
+missing, it controls as without the option.
 
 **No response.** If Dynamic reaches its floor or the reported setpoint drops by at least 3 °C over
 `no_response_min` while the canopy average stays above target plus margin and fails to drop by at least 0.3 °C,
@@ -474,7 +483,8 @@ it pauses control and emergency cooling. `POST /auto` with the same output clear
 `GET /settings` reports `aire.forced_off` (`false` by default). Use `/manual` and `/auto` to change it.
 `/devices/setting` returns 409 for Search and tests that turn the unit on while the flag is active.
 
-Each command leaves an `aire-consigna` event in the log: value = the setpoint sent, cause = `<why>: <text>`. A manual
+Each command leaves an `aire-consigna` event in the log: value = the setpoint sent, cause = `<why>: <text>`. So does
+`vpd_care` when it starts holding the setpoint. A manual
 or a rule that has the air conditioner off does not get the ON.
 
 ## Action history

@@ -102,7 +102,9 @@ the power comes back.
 **Control settings** (collapsible) changes the above and the safety:
 
 - **How it adjusts** (Dynamic only): **Margin ± (°C)**, **Check every (min)**, **Average over the last (min)**,
-  **Minimum setpoint (°C)**, **Maximum setpoint (°C)**.
+  **Minimum setpoint (°C)**, **Maximum setpoint (°C)**. **Protect the VPD** is off by default: near the target
+  (**Healthy band ± (°C)**, 1), the master does not raise the setpoint when the VPD is low and the dehumidifier is at
+  its limit. It needs a climate that controls the VPD and an output with the Dehumidifier function.
 - **Safety:** **Emergency when the canopy reaches (°C)** (30), **Over the last (min)** (10) and **Alarm when it reaches
   (°C)** (32). In an emergency, the master requests Cool at the equipment's minimum setpoint and resends ON; when it falls
   half a degree below the limit it resumes: the fixed one, the manual one from before or, in Dynamic, the previous one

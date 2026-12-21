@@ -369,7 +369,7 @@ async function pantallaAire(gen) {
   const dia = num(ai.fixed_day_c ?? 24, "1"), noche = num(ai.fixed_night_c ?? 24, "1");
   const fijas = h("div", {class: "grid2"}, field(L("Luces prendidas (°C)", "Lights on (°C)"), dia), field(L("Luces apagadas (°C)", "Lights off (°C)"), noche));
   const armarCampos = (campos) => campos.map(([clave, titulo, ayuda, paso, min, max]) => {
-    const input = num(ai[clave] ?? (clave === "min_c" ? 20 : undefined), paso);
+    const input = num(ai[clave] ?? {min_c: 20, healthy_c: 1}[clave], paso);
     input.dataset.campo = clave;
     const campo = field(titulo, input);
     campo.append(h("p", {class: "mute aire-ayuda", id: input.id + "-ayuda"}, ayuda));
@@ -388,9 +388,16 @@ async function pantallaAire(gen) {
     ["emergency_min", L("Mirando los últimos (min)", "Over the last (min)"), L("Promedio que usan la emergencia y la alarma.", "Average used by emergency cooling and the alarm."), "1", 1, 60],
     ["alarm_c", L("Alarma si llega a (°C)", "Alarm when it reaches (°C)"), L("Temperatura a partir de la cual se genera la alarma.","Temperature that triggers the alarm."), "0.5", 25.5, 45]
   ]);
-  const controles = [...correccion, ...seguridad];
+  const [sana] = armarCampos([
+    ["healthy_c", L("Banda sana ± (°C)", "Healthy band ± (°C)"), L("Hasta acá del objetivo manda el VPD; más lejos, la temperatura.", "Within this much of the target, VPD rules; beyond it, temperature."), "0.1", 0.5, 3]
+  ]);
+  const cuidarVpd = h("input", {type: "checkbox", class: "casilla", checked: !!ai.vpd_care, "data-campo": "vpd_care"});
+  const controles = [...correccion, sana, ...seguridad];
   const grupo = (titulo, campos) => h("div", {}, h("h3", {}, titulo), h("div", {class: "grid2 aire-campos"}, ...campos.map(({campo}) => campo)));
   const comoCorrige = grupo(L("Cómo corrige", "How it adjusts"), correccion);
+  comoCorrige.append(h("label", {class: "chk"}, cuidarVpd, L("Cuidar el VPD", "Protect the VPD")),
+    h("p", {class: "mute aire-ayuda"}, L("No sube la consigna con el VPD bajo y el deshumidificador al máximo.", "It does not raise the setpoint when the VPD is low and the dehumidifier is at its limit.")),
+    h("div", {class: "grid2 aire-campos"}, sana.campo));
   const porClave = Object.fromEntries(controles.map(({clave, input}) => [clave, input]));
   const puntos = [...new Set([...(st.sensors || []).filter((x) => /\/temp$/.test(x.key)).map((x) => x.key.slice(0, -5)), ...(ai.points || [])])].sort();
   const medir = puntos.map((p) => h("input", {type: "checkbox", class: "casilla", checked: (ai.points || []).includes(p), "data-punto": p}));
@@ -401,7 +408,8 @@ async function pantallaAire(gen) {
       h("div", {class: "row"}, ...medir.map((c) => h("label", {class: "chk"}, c, nombrePunto(c.dataset.punto, puntos))))));
   const leer = () => ({modo: modo.value,
     manual: modo.value === "manual" ? mandos.map(leerMando) : [], aire: {
-    ...Object.fromEntries((modo.value === "phase" ? controles : seguridad).map(({clave, input}) => [clave, fval(input)])),
+    ...Object.fromEntries((modo.value === "phase" ? [...correccion, ...(cuidarVpd.checked ? [sana] : []), ...seguridad] : seguridad).map(({clave, input}) => [clave, fval(input)])),
+    ...(modo.value === "phase" ? {vpd_care: cuidarVpd.checked} : {}),
     ...(modo.value === "fixed" ? {fixed_day_c: fval(dia), fixed_night_c: fval(noche)} : {}),
     points: medir.filter((c) => c.checked).map((c) => c.dataset.punto)
   }});
@@ -413,6 +421,7 @@ async function pantallaAire(gen) {
       (n) => clave.endsWith("_min") && n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null,
       (n) => clave === "window_min" && n > Number(porClave.step_min.value) ? L("El promedio no puede abarcar más tiempo que el intervalo entre revisiones", "The averaging window cannot exceed the check interval") : null,
       (n) => clave === "min_c" && n !== null && n > Number(porClave.max_c.value) - 1 ? L("Tiene que ser al menos 1 °C menor que la máxima", "It must be at least 1 °C below the maximum") : null,
+      (n) => clave === "healthy_c" && n !== null && n <= Number(porClave.band_c.value) ? L("Tiene que ser más ancha que el margen", "It must be wider than the margin") : null,
       (n) => clave === "alarm_c" && n !== null && n <= Number(porClave.emergency_c.value) ? L("Tiene que ser más alta que la emergencia", "It must be higher than the emergency") : null));
   }
   for (const input of [dia, noche]) validar.check(input, RULE.varias(RULE.requerido(), (n) => {
@@ -480,10 +489,12 @@ async function pantallaAire(gen) {
       ? L("Levantá el apagado forzado para aplicar ajustes.", "Release the forced shutdown to apply settings.")
       : L("Ajustes del nodo no disponibles.", "Node settings unavailable.");
     comoCorrige.hidden = modo.value !== "phase";
+    sana.campo.hidden = !cuidarVpd.checked;
     pintarRotulo();
     validar.refresh();
   };
   modo.addEventListener("change", modoVisible);
+  cuidarVpd.addEventListener("change", modoVisible);
   const g = (v) => Number.isFinite(v) ? fmt(v, 1) + " °C" : "—";
   const wizard = asistenteAire(gen, refrescar, ai.equipment?.device);
   let serial = 0;
@@ -532,6 +543,7 @@ async function pantallaAire(gen) {
       fija: L("Pide la consigna fija de la franja (modo Fijo): no mira la sala, aunque la sala esté fría.", "Asks for the fixed setpoint of the time slot (Fixed mode): it does not look at the room, even when the room is cold."),
       franja: L("Al cambiar de franja pidió la mejor consigna conocida, o corrió la que tenía lo mismo que el objetivo; desde ahí la sala la recalcula.", "On the time slot change it asked for the best known setpoint, or shifted the current one as much as the target; from there the room recalculates it."),
       limite: L("Lo que calculó la sala estaba fuera de los límites del equipo: pide el borde permitido.", "What the room calculated was outside the equipment limits: it asks for the allowed edge."),
+      vpd_bajo: L("VPD bajo con el deshumidificador al máximo: no sube la consigna.", "Low VPD with the dehumidifier at its limit: the setpoint is not raised."),
     };
     porque.textContent = a.idle || !a.output ? "" : porqueAire[a.why] ?? "";
     porque.hidden = !porque.textContent;

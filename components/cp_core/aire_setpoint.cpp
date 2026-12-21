@@ -14,6 +14,7 @@ constexpr float kOutletCoolingDeltaC = 6.0f;
 constexpr float kOutletNoCoolingDeltaC = 3.0f;
 constexpr float kLearnImprovementC = 0.2f;
 constexpr float kReprobeDriftC = 0.3f;
+constexpr uint32_t kDehuSharePct = 90;  // prendido desde esta parte de la ventana, el deshu ya no da más
 
 const char *no_response_text(float mean, float outlet) {
   const float delta = mean - outlet;
@@ -32,6 +33,14 @@ std::string grados(float value) {
   for (auto &c : s)
     if (c == '.') c = ',';
   return s + " °C";
+}
+std::string kilopascales(float value) {
+  char buf[16];
+  snprintf(buf, sizeof(buf), "%.2f", static_cast<double>(value));
+  std::string s(buf);
+  for (auto &c : s)
+    if (c == '.') c = ',';
+  return s + " kPa";
 }
 const char *franja_phrase(AireFranja franja) {
   return franja == AireFranja::DAY ? "del día" : franja == AireFranja::NIGHT ? "de la noche" : "de la franja";
@@ -94,6 +103,7 @@ const char *to_string(AireWhy why) {
     case AireWhy::EMERGENCY_EXIT: return "fin_emergencia";
     case AireWhy::NO_RESPONSE: return "sin_respuesta";
     case AireWhy::NO_CANOPY: return "sin_canopy";
+    case AireWhy::VPD_LOW: return "vpd_bajo";
     default: return "";
   }
 }
@@ -389,6 +399,14 @@ void AireSetpoint::sample_(const AireSetpointInput &in) {
   if (this->control_sample_allowed_) {
     b.sum_closed += in.temp_c;
     b.n_closed++;
+    if (std::isfinite(in.vpd_kpa)) {
+      b.sum_vpd += in.vpd_kpa;
+      b.n_vpd++;
+    }
+    if (in.dehu != AireDehu::UNKNOWN) {
+      b.n_dehu++;
+      if (in.dehu == AireDehu::ON) b.n_dehu_on++;
+    }
   }
 }
 
@@ -408,6 +426,49 @@ bool AireSetpoint::mean_(uint32_t now_ms, uint32_t minutes, bool closed_only, fl
   if (n == 0 || static_cast<float>(with_data) < need * static_cast<float>(minutes)) return false;
   out = static_cast<float>(sum / n);
   return std::isfinite(out);
+}
+
+bool AireSetpoint::vpd_care_ready_(const AireSetpointInput &in) const {
+  return this->config_.vpd_care && this->control_sample_allowed_ && in.epoch_s > 0 && in.dehu != AireDehu::UNKNOWN &&
+         std::isfinite(in.vpd_kpa) && std::isfinite(in.vpd_target_kpa) && std::isfinite(in.vpd_band_kpa);
+}
+
+// Cuidar el VPD: true si la consigna se queda donde está en vez de ir a `next`. Pide dato en el 60 % de los minutos,
+// como la media de temperatura.
+bool AireSetpoint::hold_for_vpd_(const AireSetpointInput &in, uint32_t minutes, float next, const std::string &head,
+                                 AireWhy previous, AireSetpointActions &out) {
+  if (!std::isfinite(next) || next - in.setpoint_c < 0.01f) return false;
+  const uint32_t minute = in.now_ms / kMinuteMs;
+  double sum = 0.0;
+  uint32_t n = 0, with_vpd = 0, known = 0, on = 0, with_dehu = 0;
+  for (const auto &b : this->buckets_) {
+    if (minute - b.minute >= minutes) continue;
+    sum += b.sum_vpd;
+    n += b.n_vpd;
+    with_vpd += b.n_vpd > 0;
+    known += b.n_dehu;
+    on += b.n_dehu_on;
+    with_dehu += b.n_dehu > 0;
+  }
+  if (std::min(with_vpd, with_dehu) * 10U < minutes * 6U) return false;
+  const float vpd = static_cast<float>(sum / n);
+  if (!(vpd < in.vpd_target_kpa - in.vpd_band_kpa * 0.5f)) return false;
+  if (on * 100U < known * kDehuSharePct) return false;
+  const std::string pct = std::to_string((on * 100U + known / 2U) / known) + " %";
+  this->why_ = AireWhy::VPD_LOW;
+  this->last_text_ = head + ": VPD bajo (" + kilopascales(vpd) + ") con el deshumidificador al " + pct +
+                     ", no sube de " + grados(in.setpoint_c) + ".";
+  this->reset_reprobe_();
+  if (previous != this->why_) out.text = this->last_text_;  // al historial, sólo cuando empieza
+  return true;
+}
+
+AireWhy AireSetpoint::release_vpd_hold_() {
+  if (this->why_ != AireWhy::VPD_LOW) return AireWhy::NONE;
+  const AireWhy previous = this->why_;
+  this->why_ = AireWhy::NONE;
+  this->last_text_.clear();
+  return previous;
 }
 
 float AireSetpoint::window_mean(uint32_t now_ms) const {
@@ -459,8 +520,16 @@ void AireSetpoint::want_(float value, AireWhy why, const std::string &text, cons
 // - con algo aprendido, la consigna que dejó el canopy más cerca del objetivo de hoy; si igual quedó fuera de la
 //   banda y el vecino no se probó, se corre hacia el objetivo lo mismo que corregiría el control;
 // - sin nada aprendido, la consigna actual corrida lo mismo que cambia el objetivo entre franjas (27 → 23: 4 menos).
+// Con vpd_care, el salto se queda en la consigna de ahora si la sala ya está en la banda sana del objetivo nuevo y el
+// VPD pide no moverla.
 void AireSetpoint::enter_franja_(const AireSetpointInput &in, AireFranja previous, const std::string &pasa,
-                                 AireSetpointActions &out) {
+                                 bool vpd_care, AireSetpointActions &out) {
+  const auto jump = [&](float next, const std::string &text) {
+    if (vpd_care && std::fabs(this->window_mean(in.now_ms) - in.target_c) <= this->config_.healthy_c &&
+        this->hold_for_vpd_(in, this->config_.window_min, next, pasa, AireWhy::NONE, out))
+      return;
+    this->want_(next, AireWhy::FRANJA, text, in, out);
+  };
   const float best = this->best(this->franja_);
   if (std::isfinite(best)) {
     const float err = this->learned_error_(best);
@@ -477,7 +546,7 @@ void AireSetpoint::enter_franja_(const AireSetpointInput &in, AireFranja previou
               grados(in.target_c) + ".";
       }
     }
-    this->want_(next, AireWhy::FRANJA, pasa + ": consigna " + grados(next) + why, in, out);
+    jump(next, pasa + ": consigna " + grados(next) + why);
     return;
   }
   if (this->config_.active_mode() != AireMode::PHASE || !std::isfinite(in.target_c)) return;
@@ -486,11 +555,9 @@ void AireSetpoint::enter_franja_(const AireSetpointInput &in, AireFranja previou
   const float delta = std::round(in.target_c - before);
   if (std::fabs(delta) < 0.5f) return;
   const float next = this->clamp_(in.setpoint_c + delta, in);
-  this->want_(next, AireWhy::FRANJA,
-              pasa + ": consigna " + grados(next) + ", corrida " + grados(std::fabs(delta)) +
-                  (delta < 0.0f ? " abajo" : " arriba") + " como el objetivo (" + grados(before) + " → " +
-                  grados(in.target_c) + "), sin nada aprendido " + franja_phrase(this->franja_) + " todavía.",
-              in, out);
+  jump(next, pasa + ": consigna " + grados(next) + ", corrida " + grados(std::fabs(delta)) +
+                 (delta < 0.0f ? " abajo" : " arriba") + " como el objetivo (" + grados(before) + " → " +
+                 grados(in.target_c) + "), sin nada aprendido " + franja_phrase(this->franja_) + " todavía.");
 }
 
 AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
@@ -545,6 +612,7 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
     this->reset_reprobe_();
   }
   const bool dynamic = this->config_.active_mode() == AireMode::PHASE && !std::isfinite(this->fixed(this->franja_));
+  if (franja_changed || !dynamic || !this->config_.vpd_care) this->release_vpd_hold_();
   const bool no_canopy = dynamic && !in.have_temp && now - this->last_canopy_ms_ >= kNoCanopyMs;
   float hot = NAN;
   const bool have_hot = !no_canopy && this->mean_(now, this->config_.emergency_min, false, 0.8f, hot);
@@ -657,7 +725,10 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
     } else {
       // Tras una pausa, la franja anterior es la del comienzo de la pausa (idle la borra).
       const AireFranja before = previous_franja != AireFranja::UNKNOWN ? previous_franja : paused_franja;
-      this->enter_franja_(in, restoring ? AireFranja::UNKNOWN : before, pasa, out);
+      // Al retomar tras una pausa o un reinicio la ventana no cuenta lo que pasó con la consigna de ahora.
+      const bool vpd_care = franja_changed && previous_franja != AireFranja::UNKNOWN && !pause_done && !restoring &&
+                            this->vpd_care_ready_(in);
+      this->enter_franja_(in, restoring ? AireFranja::UNKNOWN : before, pasa, vpd_care, out);
     }
     return out;
   }
@@ -695,12 +766,14 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
     return out;
   }
   if (now - this->last_change_ms_ < this->config_.step_min * 60000U) return out;
+  const AireWhy previous_hold = this->release_vpd_hold_();
   if (!std::isfinite(mean)) {
     this->reset_reprobe_();
     return out;
   }
   this->last_change_ms_ = now;
   const float err = mean - in.target_c;
+  const bool vpd_care = this->vpd_care_ready_(in) && std::fabs(err) <= this->config_.healthy_c;
   // Comparar la deriva contra el registro anterior, antes de mezclarlo con esta revisión.
   const bool stable = now - this->stable_since_ms_ >= this->config_.step_min * kMinuteMs;
   // La media entera debe empezar después de la espera, incluso si la consigna no cambió con la franja.
@@ -725,6 +798,7 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
                        " (" + grados(in.setpoint_c) + ").";
     return out;
   }
+  if (vpd_care && this->hold_for_vpd_(in, this->config_.window_min, next, head, previous_hold, out)) return out;
   const float neighbor_error = this->learned_error_(next);
   bool reprobe = false;
   // La tolerancia sólo cubre el redondeo de float al comparar una mejora de exactamente 0,2 °C.

@@ -86,12 +86,17 @@ class DeviceIo {
   virtual IrrigationAdmission admit_irrigation(const std::string &, int32_t) { return IrrigationAdmission::ALLOW; }
   // Una regla de hora acaba de disparar: el master guarda las marcas de día antes de correr sus acciones.
   virtual void rule_time_fired() {}
+  // Una regla pide un ajuste del equipo de esa salida. El master valida, manda y repite hasta que el nodo lo confirma.
+  virtual void set_setting(const std::string & /*output*/, const std::string & /*entity*/,
+                           const std::string & /*value*/, const std::string & /*cause*/) {}
 };
 
 class Notifier {
  public:
   virtual ~Notifier() = default;
   virtual void notify(const std::string &text) = 0;
+  // Un aviso de la lista (su clave y cuál vez, Alerts::Event::at_ms): quien lleva la entrega puede decir si llegó.
+  virtual void notify_alert(const std::string &text, const std::string &, uint32_t) { this->notify(text); }
   // false si notify descarta los avisos (Telegram sin token o sin chat); el aviso se marca, no se reintenta.
   virtual bool configured() const { return true; }
 };

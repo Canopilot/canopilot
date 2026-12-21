@@ -118,27 +118,40 @@ void Clima::setup() {
       aht_->set_variant(aht10::AHT10Variant::AHT20);
     }
   }
-  // CO2 por I2C (SCD4x 0x62, SCD30 0x61): un sondeo por dirección, como los sensores ambientales.
+  // CO2: por I2C (SCD4x 0x62, SCD30 0x61) un sondeo por dirección, como los sensores ambientales; por UART (MH-Z19, S8)
+  // uno para toda la línea. Lo que no contesta se repite antes de deshabilitar su driver.
   co2::Family co2_found[128]{};
-  bool co2_probed[128]{};
-  for (const auto &candidate : co2_candidates_) {
-    const uint8_t address = candidate.address;
-    if (!co2_probed[address]) {
-      co2_found[address] = co2::detect_i2c(*this, address);
+  co2::Family uart_found = co2::Family::NONE;
+  const bool has_uart = uart_ != nullptr && !uart_candidates_.empty();
+  co2::probe_until_settled(*this, []() { return millis(); }, [&]() {
+    bool complete = true;
+    bool co2_probed[128]{};
+    for (const auto &candidate : co2_candidates_) {
+      const uint8_t address = candidate.address;
+      if (co2_probed[address]) continue;
       co2_probed[address] = true;
-      if (co2_found[address] != co2::Family::NONE) {
-        ++detected_;
-        co2_present_ = true;
-        ESP_LOGI(TAG,"I2C 0x%02X: CO2 %s",address,co2::name(co2_found[address]));
-      }
+      if (co2_found[address] == co2::Family::NONE) co2_found[address] = co2::detect_i2c(*this, address);
+      if (co2_found[address] == co2::Family::NONE) complete = false;
     }
-    if (co2_found[address] != candidate.family) candidate.driver->disable_loop();
+    if (has_uart && uart_found == co2::Family::NONE) {
+      UartPort port{uart_};
+      uart_found = co2::detect_uart(port);
+      if (uart_found == co2::Family::NONE) complete = false;
+    }
+    return complete;
+  });
+  for (uint8_t address = 0; address < 128; ++address) {
+    if (co2_found[address] == co2::Family::NONE) continue;
+    ++detected_;
+    co2_present_ = true;
+    ESP_LOGI(TAG,"I2C 0x%02X: CO2 %s",address,co2::name(co2_found[address]));
+  }
+  for (const auto &candidate : co2_candidates_) {
+    if (co2_found[candidate.address] != candidate.family) candidate.driver->disable_loop();
     else mark_calib_detected_(candidate.driver);
   }
-  // CO2 por UART (MH-Z19, S8): un sondeo para toda la línea. Sólo lectura; la ABC del S8 se apaga acá, como el viejo.
-  if (uart_ != nullptr && !uart_candidates_.empty()) {
-    UartPort port{uart_};
-    const co2::Family uart_found = co2::detect_uart(port);
+  // Por UART sólo lectura; la ABC del S8 se apaga acá, como el viejo.
+  if (has_uart) {
     if (uart_found != co2::Family::NONE) {
       co2_present_ = true;
       ESP_LOGI(TAG,"UART: CO2 %s",co2::name(uart_found));

@@ -12,7 +12,7 @@ práctica también lo busca.
 - **Los nodos van por la WiFi de 2,4 GHz:** no ven la de 5 GHz ([Instalar › Antes de empezar](../guias/instalar.md#antes-de-empezar)).
   La Potencia y el Riego con la Waveshare 8DI-8RO van por WiFi o, si querés, por cable de red
   ([PINOUT de Potencia](../Nodos/Potencia/PINOUT.md#placas-waveshare)): lo de 2,4 GHz les toca sólo sin cable; lo demás, siempre.
-- **La web del master está en una IP:** `http://<ip-del-master>:8080/cp/`. Si la IP cambia, cambia la dirección, y
+- **La web del master está en una IP:** `http://<ip-del-master>:8080/cp/` (en el ESP32-S3, sin `:8080`). Si la IP cambia, cambia la dirección, y
   los nodos, que le piden la hora al master, la buscan en `pool.ntp.org`
   ([PUESTA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)).
 - **Grabar por WiFi (OTA) y abrir la web de un nodo** van a su IP ([10 · Grabar y leer logs](10-grabar-y-logs.md)).

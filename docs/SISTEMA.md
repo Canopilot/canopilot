@@ -265,13 +265,27 @@ llega tarde unos minutos, cerca de la mitad de la ventana. Si el equipo va y vue
 conviene que sea ese período. **No lo uses en controles rápidos**, como la válvula de CO₂: se pasa de dosis mientras el
 promedio se pone al día. Sin marcar, sigue la última lectura, como hasta ahora.
 
+**Ciclo fijo (opcional, por controlador):** en lugar de prender en un borde de la banda y parar en el otro, el equipo
+anda una parte de cada ciclo, en una sola tanda. El ciclo dura de 10 a 60 minutos; lo sugerido es 15. La parte la
+corrige el master en cada ciclo, según cuánto se apartó del objetivo el promedio del anterior. Conviene cuando el equipo
+mueve la variable despacio y se pasa de la banda, como un deshumidificador. El precio son más arranques: hasta uno por
+ciclo (4 por hora con 15 minutos). Un ciclo de una hora empareja menos que la banda sola.
+
+- A más de una banda total del objetivo, el equipo anda sin cortes o no anda; vuelve al ciclo a media banda.
+- Cada tanda y cada pausa duran al menos 3 minutos, o el **Mínimo prendido** y el **Mínimo apagado** de la salida si son
+  mayores: el valor bueno sale del manual del equipo. Lo que no llega al mínimo se suma al ciclo siguiente.
+- Dos equipos del mismo rol andan lo mismo, desfasados medio ciclo.
+- No se puede usar en CO₂ ni en un controlador con salidas que suben y salidas que bajan.
+- Si otro ambiente empuja para el lado contrario, como un humidificador, dejá al menos una banda total entre los dos
+  objetivos: con el mismo, a ratos andan los dos.
+
 ### 5.5 Reglas Cuando / Si / Hacer
 
 Se arman desde el celular con un formulario y **no se recompila nada**. Catálogo v1:
 
 **Cuando** (un disparador):
 - a una hora del día;
-- evento de luz, con offset (*«1 h antes de que prendan las luces»*);
+- evento de luz, con offset en minutos enteros (*«1 h antes de que prendan las luces»*);
 - un sensor cruza un umbral, opcionalmente sostenido N minutos (una entrada on/off, como la puerta, se elige
   como «se abre» o «se cierra»);
 - un equipo cambia de estado;
@@ -303,7 +317,7 @@ como cualquier sensor, en el «Cuando» (con sostenido) y en el «Si», y queda 
 - poner el dim en X %, con rampa opcional;
 - mandar un comando IR (modo, temperatura);
 - avisar por Telegram;
-- activar o desactivar otra regla.
+- activar o desactivar otra regla: dura hasta que la cambies vos o el master reinicie.
 
 **Cómo se ejecutan:**
 - Las acciones de un «Hacer» salen **en orden y en el mismo momento**. Una acción con duración no
@@ -435,7 +449,10 @@ Ejemplos que el catálogo puede expresar:
   **RAM**: un reinicio lo pierde, y dimmer y Lámparas quedan **OFF** hasta un latido con hora real. Ni el perfil
   histórico ni una intención guardada encienden ninguna luz. El master no manda el horario en mantenimiento ni sin
   hora real; un master viejo, sin horario, deja sólo mantener lo prendido hasta el plazo de su último latido. Con el
-  **master vivo**, mandan sus órdenes; este respaldo no las reemplaza.
+  **master vivo**, mandan sus órdenes; este respaldo no las reemplaza. Un OFF que llega tras 180 s o más sin latidos
+  contestados (o hasta 3 min después de que volvieron, si no se la vio prendida) lo cortó la Potencia sola: no entra en
+  mantenimiento, queda en el historial como `corte del nodo` y Lámparas vuelve cuando la luz la pide. Si el horario
+  estuvo prendido todo ese hueco, la Potencia las conserva: ese OFF sí cuenta como un corte en el equipo.
 - **La válvula de CO₂ no se repite en respaldo:** sin master, el nodo no sabe
   si las luces están prendidas ni si corre el extractor asignado, que son condiciones del CO₂ (§5.4).
   Queda cerrada hasta que vuelva el master. Si el master se cae **con la válvula abierta**, la cierra
@@ -468,7 +485,7 @@ Ejemplos que el catálogo puede expresar:
   resolverse, si había salido, cierra con ✅ y su propio texto («✅ CO₂ volvió tras 7 min sin señal», «✅ Puerta
   cerrada», «✅ Temperatura normal de nuevo»). Lo que escribe una regla con «avisar» sale tal cual, sin ⚠️.
 - De fábrica: dispositivo sin señal por N minutos, y bomba sin flujo.
-- **Temperatura alta y baja** (Ajustes → Avisos, en 0 de fábrica: no avisan): si algún sensor de temperatura de la
+- **Temperatura alta y baja** (Ajustes → Avisos; una instalación nueva arranca en 32 y 15 °C, una que ya existía conserva lo que tenía y en 0 no avisa): si algún sensor de temperatura de la
   sala pasa del límite alto o baja del bajo, avisa con el peor valor y dónde. Se cierra con «✅ Temperatura normal de nuevo» medio
   grado adentro del límite. Sirve aunque Canopilot no maneje el aire: mide igual.
 - **Humedad alta** (Ajustes → Avisos, 85 % de HR de fábrica, 0 = no avisa; si no, entre 50 y 100): si la lectura principal

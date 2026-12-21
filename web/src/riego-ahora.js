@@ -25,6 +25,30 @@ function sincronizarAccionRiego(card, ir, draw) {
     : h("button", {type: "button", disabled: true}, etiqueta);
   caja.replaceChildren(boton);
 }
+// «Regué»: anota un riego hecho a mano (manguera, regadera) con litros y hora opcionales. Es sólo un registro: no abre
+// válvulas ni toca programas. La hora va como minutos atrás (hasta 48 h) para no depender del reloj del navegador.
+const REGUE_MAX_MIN = 2880;
+function tarjetaRegue(draw) {
+  const litros = kept("regue:litros", num("", "any")), cuando = kept("regue:cuando", h("input", {type: "datetime-local"}));
+  litros.min = "0";
+  const vr = validator();
+  vr.check(litros, RULE.mayorQue(0, L("Tiene que ser mayor que 0", "It must be greater than 0")));
+  const haceMin = () => cuando.value ? Math.round((Date.now() - new Date(cuando.value).getTime()) / 60000) : 0;
+  vr.check(cuando, () => { const m = haceMin(); return !Number.isFinite(m) || m < 0 ? L("No puede ser futura", "It cannot be in the future")
+    : m > REGUE_MAX_MIN ? L("Hasta 48 h atrás", "Up to 48 h back") : null; }, {text: true});
+  const enviar = orderButton("regue", L("Anotar", "Log"), () => {
+    const body = {};
+    if (litros.value !== "") body.liters = Number(litros.value);
+    if (cuando.value) body.ago_min = haceMin();
+    order("regue", "irrigation/hand", body, null, async () => { drafts["regue:litros"] = ""; drafts["regue:cuando"] = ""; await draw(); }, L("Riego anotado", "Irrigation logged"));
+  }, "");
+  vr.guard(enviar);
+  vr.refresh();
+  return h("details", {class: "card", "data-riego": "regue"}, sumFlecha(h("h2", {}, L("Regué", "I watered"))),
+    h("p", {class: "mute"}, L("Anota un riego a mano. No abre válvulas.", "Logs a hand watering. It opens no valves.")),
+    h("div", {class: "grid2"}, h("div", {}, field(L("Litros", "Liters"), litros)), h("div", {}, field(L("Hora (vacío: ahora)", "Time (empty: now)"), cuando))),
+    h("div", {class: "action"}, enviar));
+}
 function tarjetaRiego({s, sensores, recibido, co2, nombres, salidasRiego, draw, validadores, zonas, caudal, cebado, regando, devices, infoZona = () => null, prepZona = () => null}) {
   const filaSalida = filaSalidaDe({s, recibido, co2, nombres}), problema = problemaRiego(s, salidasRiego, devices);
   // Riego puntual: sólo zonas con la válvula instalada. Un programa guardado sin salida no se elige acá.

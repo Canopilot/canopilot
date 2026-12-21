@@ -396,6 +396,11 @@ ApiResponse Master::state_(const WallTime &wall, uint32_t now_ms) {
       c["reading"] = steps[i].reading;
     if (std::isfinite(steps[i].target))
       c["target"] = steps[i].target;
+    // Ciclo fijo: % del ciclo que anda y cuánto falta del ciclo. Sin el modo, ninguno de los dos.
+    if (std::isfinite(steps[i].duty)) {
+      c["duty"] = std::lround(100.0f * steps[i].duty);
+      c["cycle_left_s"] = steps[i].cycle_left_ms / 1000U;
+    }
   }
 
   JsonObject irr = doc["irrigation"].to<JsonObject>();

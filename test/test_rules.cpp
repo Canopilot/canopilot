@@ -577,6 +577,36 @@ TEST_CASE("reglas: activar o desactivar otra regla") {
   CHECK_EQ(after, 0);
 }
 
+TEST_CASE("reglas: lo que una regla apagó en otra sobrevive a guardar la config, y lo que elige el usuario le gana") {
+  RulesEngine engine;
+  Trigger every;
+  every.kind = TriggerKind::INTERVAL;
+  every.every_ms = 60000;
+  const std::vector<Rule> saved = {rule("a", every, {}), rule("b", every, {})};
+  engine.set_rules(saved);
+  CHECK(engine.set_enabled("a", false));
+  engine.set_rules(saved);  // cualquier guardado reaplica las reglas
+  CHECK(!engine.find("a")->enabled);
+  CHECK(engine.find("b")->enabled);
+  CHECK_EQ(engine.switched().size(), 1U);
+  // Desarmada porque falta una salida: al volver sigue como la dejó la otra regla.
+  auto broken = saved;
+  broken[0].enabled = false;
+  engine.set_rules(broken, {"a"});
+  engine.set_rules(saved);
+  CHECK(!engine.find("a")->enabled);
+  engine.release_enabled("a");
+  CHECK(engine.find("a")->enabled);
+  // El usuario la pausa y la vuelve a activar: queda como la dejó él.
+  CHECK(engine.set_enabled("a", false));
+  auto paused = saved;
+  paused[0].enabled = false;
+  engine.set_rules(paused);
+  engine.set_rules(saved);
+  CHECK(engine.find("a")->enabled);
+  CHECK(engine.switched().empty());
+}
+
 TEST_CASE("reglas: al vencer la duración de una regla, la salida vuelve al controlador en el mismo tick") {
   Sim sim;
   RoomConfig c;

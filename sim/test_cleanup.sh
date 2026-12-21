@@ -42,4 +42,15 @@ for p in 18290 21101 21102 21103 21104 21105 21106 21107 21401 21402 18293 21201
     echo "FALLA: quedó el puerto $p en escucha"; exit 1
   fi
 done
-echo "cleanup: ok (E2E rc 1, web rc 37, PIDs terminados y puertos libres; $WORK)"
+# Latencia: una corrida verde no deja su evidencia; una que falla, sí. La falla: el binario no es un master.
+rc=0
+node sim/control_blocking.mjs --scenario command --connection-error > "$WORK/latencia.log" 2>&1 || rc=$?
+[[ $rc == 0 ]] || { cat "$WORK/latencia.log"; echo "FALLA: latencia debía salir 0, salió $rc"; exit 1; }
+evidencia=$(sed -n 's/^Evidencia: //p' "$WORK/latencia.log")
+[[ -n $evidencia && ! -e $evidencia ]] || { echo "FALLA: la corrida verde dejó su evidencia en $evidencia"; exit 1; }
+rc=0
+node sim/control_blocking.mjs --scenario command --master .build/sim/cp_fake_devices.exe > "$WORK/latencia-falla.log" 2>&1 || rc=$?
+[[ $rc == 1 ]] || { cat "$WORK/latencia-falla.log"; echo "FALLA: latencia debía salir 1, salió $rc"; exit 1; }
+evidencia=$(sed -n 's/^Evidencia: //p' "$WORK/latencia-falla.log")
+[[ -s $evidencia/report.json ]] || { echo "FALLA: la corrida que falló no dejó su evidencia"; exit 1; }
+echo "cleanup: ok (E2E rc 1, web rc 37, latencia rc 0 y 1, PIDs terminados y puertos libres; $WORK)"

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <set>
+#include <utility>
 
 #include "co2_guard.h"
 #include "config_codec.h"
@@ -37,6 +38,9 @@ void write_room_settings(JsonObject root, const RoomSettings &s) {
   else root["light_power_key"] = s.light_power_key;
   root["light_power_auto"] = s.light_power_auto;
   root["light_maintenance"] = s.light_maintenance;
+  if (s.lamp_height_cm > 0.0f) root["lamp_height_cm"] = s.lamp_height_cm; else root["lamp_height_cm"] = nullptr;
+  if (s.lamp_height_at > 0) root["lamp_height_at"] = s.lamp_height_at; else root["lamp_height_at"] = nullptr;
+  if (s.lamp_height_max_cm > 0.0f) root["lamp_height_max_cm"] = s.lamp_height_max_cm; else root["lamp_height_max_cm"] = nullptr;
   if (s.light_maintenance && s.light_maintenance_until > 0)
     root["light_maintenance_until"] = s.light_maintenance_until;
   // Programas de riego: la misma lista de zonas que la API (irrigation_program.h).
@@ -161,6 +165,18 @@ bool read_room_settings(JsonObjectConst root, RoomSettings &out, std::string &er
     }
     s.light_power_key = str(root["light_power_key"]);
   }
+  // Altura de la lámpara: null o sin el campo = sin medir / sin aviso (config vieja).
+  for (const auto &field : {std::pair<const char *, float *>{"lamp_height_cm", &s.lamp_height_cm},
+                            std::pair<const char *, float *>{"lamp_height_max_cm", &s.lamp_height_max_cm}}) {
+    float &out = *field.second;
+    out = 0.0f;
+    if (root[field.first].isNull()) continue;
+    if (!finite_number(root[field.first], out) || out < 0.0f || out > kMaxLampHeightCm) {
+      error = std::string(field.first) + ": entre 0 y 500 cm";
+      return false;
+    }
+  }
+  s.lamp_height_at = root["lamp_height_at"].is<int64_t>() ? std::max<int64_t>(0, root["lamp_height_at"].as<int64_t>()) : 0;
   if (!root["light_power_auto"].isUnbound()) {
     if (!root["light_power_auto"].is<bool>()) {
       error = "light_power_auto tiene que ser true o false";
@@ -244,6 +260,7 @@ void write_master_settings(JsonObject root, const MasterSettings &s, bool with_s
   root["sensor_no_reading_min"] = s.sensor_no_reading_min;
   root["door_open_min"] = s.door_open_min;
   root["light_night_min"] = s.light_night_min;
+  root["room_down_min"] = s.room_down_min;
   root["temp_high_c"] = s.temp_high_c;
   root["temp_low_c"] = s.temp_low_c;
   root["relative_temp_c"] = s.relative_temp_c;
@@ -252,10 +269,12 @@ void write_master_settings(JsonObject root, const MasterSettings &s, bool with_s
   root["relative_sustain_min"] = s.relative_sustain_min;
   root["rh_high_pct"] = s.rh_high_pct;
   root["duty_high_pct"] = s.duty_high_pct;
+  root["lamp_drop_pct"] = s.lamp_drop_pct;
   root["signal_max_age_s"] = s.signal_max_age_s;
   root["co2_rise_ppm_min"] = s.co2_rise_ppm_min;
   root["co2_max_ppm"] = s.co2_max_ppm;
   root["co2_door_min"] = s.co2_door_min;
+  root["co2_flow_l_min"] = s.co2_flow_l_min;
   root["pair_diff_temp_c"] = s.pair_diff_temp_c;
   root["pair_diff_rh"] = s.pair_diff_rh;
   root["pair_diff_min"] = s.pair_diff_min;
@@ -291,6 +310,8 @@ void write_master_settings(JsonObject root, const MasterSettings &s, bool with_s
   else aire["fixed_day_c"] = nullptr;
   if (std::isfinite(a.fixed_night_c)) aire["fixed_night_c"] = a.fixed_night_c;
   else aire["fixed_night_c"] = nullptr;
+  aire["vpd_care"] = a.vpd_care;
+  aire["healthy_c"] = a.healthy_c;
   aire["emergency_c"] = a.emergency_c;
   aire["emergency_min"] = a.emergency_min;
   aire["alarm_c"] = a.alarm_c;
@@ -317,6 +338,10 @@ bool read_aire_settings(JsonObjectConst obj, AireSetpointConfig &out, std::strin
   if (present.count("forced_off")) {
     if (!obj["forced_off"].is<bool>()) return fail("forced_off");
     a.forced_off = obj["forced_off"].as<bool>();
+  }
+  if (present.count("vpd_care")) {
+    if (!obj["vpd_care"].is<bool>()) return fail("vpd_care");
+    a.vpd_care = obj["vpd_care"].as<bool>();
   }
   if (present.count("mode")) {
     const std::string mode = str(obj["mode"], "");
@@ -364,7 +389,7 @@ bool read_aire_settings(JsonObjectConst obj, AireSetpointConfig &out, std::strin
   if (!real("band_c", 0.1f, 2.0f, a.band_c) || !whole("step_min", 5, 240, a.step_min) ||
       !whole("window_min", 2, 60, a.window_min) || !real("step_max_c", 1.0f, 5.0f, a.step_max_c) ||
       !whole("door_settle_min", 0, 240, a.door_settle_min) || !whole("learn_max_age_h", 1, 8760, a.learn_max_age_h) ||
-      !whole("franja_settle_min", 0, 240, a.franja_settle_min) ||
+      !whole("franja_settle_min", 0, 240, a.franja_settle_min) || !real("healthy_c", 0.5f, 3.0f, a.healthy_c) ||
       !real("min_c", kAireFloorC, kAireMaxC, a.min_c) || !real("max_c", 18.0f, kAireMaxC, a.max_c) ||
       !whole("no_response_min", 1, kAireNoResponseMaxMin, a.no_response_min) || !fixed("fixed_day_c", a.fixed_day_c) ||
       !fixed("fixed_night_c", a.fixed_night_c) || !real("emergency_c", 25.0f, 40.0f, a.emergency_c) ||
@@ -388,6 +413,10 @@ bool read_aire_settings(JsonObjectConst obj, AireSetpointConfig &out, std::strin
   }
   if (a.window_min > a.step_min) {
     error = "aire: la ventana de la media no puede ser más larga que el paso";
+    return false;
+  }
+  if (a.vpd_care && a.healthy_c <= a.band_c) {
+    error = "aire: la banda sana tiene que ser más ancha que el margen";
     return false;
   }
   if (a.alarm_c <= a.emergency_c) {
@@ -454,6 +483,7 @@ bool read_master_settings(JsonObjectConst root, MasterSettings &out, std::string
       !minutes("sensor_no_reading_min", 1, 120, s.sensor_no_reading_min) ||
       !minutes("door_open_min", 0, 240, s.door_open_min) ||
       !minutes("light_night_min", 0, 240, s.light_night_min) ||
+      !minutes("room_down_min", 0, 10, s.room_down_min) ||
       !minutes("signal_max_age_s", 60, 600, s.signal_max_age_s) ||
       !minutes("co2_rise_ppm_min", 5, 500, s.co2_rise_ppm_min) ||
       !minutes("co2_max_ppm", 500, 5000, s.co2_max_ppm) ||
@@ -462,8 +492,13 @@ bool read_master_settings(JsonObjectConst root, MasterSettings &out, std::string
       !minutes("relative_sustain_min", 1, 240, s.relative_sustain_min) ||
       !minutes("pair_diff_min", 1, 240, s.pair_diff_min) ||
       !minutes("node_restarts_hour", 0, 60, s.node_restarts_hour) ||
-      !minutes("duty_high_pct", 0, 100, s.duty_high_pct))
+      !minutes("duty_high_pct", 0, 100, s.duty_high_pct) ||
+      !minutes("lamp_drop_pct", 0, 90, s.lamp_drop_pct))
     return false;
+  if (s.lamp_drop_pct != 0 && s.lamp_drop_pct < 5) {  // 0 = apagado; si no, 5-90
+    error = "lamp_drop_pct fuera de rango";
+    return false;
+  }
   if (s.duty_high_pct != 0 && s.duty_high_pct < 50) {  // 0 = apagado; si no, 50-100
     error = "duty_high_pct fuera de rango";
     return false;
@@ -481,7 +516,7 @@ bool read_master_settings(JsonObjectConst root, MasterSettings &out, std::string
     dst = value;
     return true;
   };
-  if (!limit("relative_temp_c", 0.0f, 50.0f, s.relative_temp_c) ||
+  if (!limit("relative_temp_c", 0.0f, 50.0f, s.relative_temp_c) || !limit("co2_flow_l_min", 0.0f, 100.0f, s.co2_flow_l_min) ||
       !limit("relative_rh_pct", 0.0f, 100.0f, s.relative_rh_pct) || !limit("rh_high_pct", 0.0f, 100.0f, s.rh_high_pct) ||
       !limit("pair_diff_temp_c", 0.1f, 5.0f, s.pair_diff_temp_c) || !limit("pair_diff_rh", 0.5f, 30.0f, s.pair_diff_rh) ||
       !limit("temp_high_c", 0.0f, 50.0f, s.temp_high_c) || !limit("temp_low_c", 0.0f, 50.0f, s.temp_low_c))

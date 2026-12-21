@@ -512,6 +512,30 @@ TEST_CASE("V34: alimentacion Ninguna con la regla: un corte en el equipo y despu
   CHECK_EQ(x.lamps_on, 0);
 }
 
+TEST_CASE("V34: sin clave, Lamparas prende y la cortan en el equipo antes de la respuesta: el ON no se repite") {
+  Sala x;
+  equipar(x);
+  auto room = parse(x.api("GET", "room").body);
+  room["light_power_key"] = nullptr;
+  room["light_power_auto"] = false;
+  CHECK_EQ(x.api("POST", "room", dump(room)).status, 200);
+  activar_regla_fabrica(x);
+  regla_y_reinicio(x, "Lamparas", false);
+  int s = 1320;
+  x.lamps(true, cptest::at(5, 50, s));
+  for (; s < 1400; ++s) x.tick(cptest::at(5, 50, s));
+  // Otro reinicio; al ON no le llega respuesta y los dos cambios entran en el mismo segundo.
+  x.lamps_on = 0;
+  x.answer = 0;
+  reconecta(x, cptest::at(5, 50, s), 12);
+  for (; s < 1430; ++s) x.tick(cptest::at(5, 50, s));
+  CHECK_EQ(x.lamps_on, 1);
+  x.lamps(true, cptest::at(5, 50, s));
+  x.lamps(false, cptest::at(5, 50, s));
+  for (; s < 2000; ++s) x.tick(cptest::at(5, 50, s));
+  CHECK_EQ(x.lamps_on, 1);
+}
+
 TEST_CASE("V34: reinicio durante el escalonado de la manana (Lamparas todavia sin verse ON): se repone") {
   Sala x;
   equipar(x);
@@ -645,4 +669,191 @@ int nivel_tras_on_en_vuelo(bool level_viejo) {
 TEST_CASE("V34: la respuesta de un ON en vuelo no da por puesto el nivel") {
   CHECK(nivel_tras_on_en_vuelo(false) >= 2);
   CHECK(nivel_tras_on_en_vuelo(true) >= 2);
+}
+
+// Sala T122 (20-12, 21:02): el master quedó trabado unos minutos. La Potencia, sin latido y de noche, cortó Lámparas
+// sola; el master leyó ese OFF como un corte a mano y dejó la luz en mantenimiento.
+namespace {
+// El reloj avanza con los ticks: n segundos desde h:m:s0.
+void correr(Sala &x, int h, int m, int s0, int n, int day = 0) {
+  for (int i = 0; i < n; ++i) x.tick(cptest::at(h, m, s0 + i, day));
+}
+// La fase de fábrica da luz de 6 a 24. Con dimmer y sensor, de noche Lámparas sigue con energía y el dimmer en cero.
+void prendido_hasta(Sala &x, int h, int m, int day) {
+  equipar(x);
+  dia_prendido(x, cptest::at(10, 0));
+  if (h < 6) x.sse(R"({"id":"light/Luces","name":"Luces","state":"OFF"})", cptest::at(h, m, 0, day));
+  correr(x, h, m, 0, 300, day);
+  x.lamps_on = x.levels = 0;
+  CHECK(!x.m.room().light_maintenance());
+}
+}  // namespace
+
+TEST_CASE("T122: el master se traba de noche y la Potencia corta sola: no es un corte a mano y al amanecer prende") {
+  Sala x;
+  prendido_hasta(x, 1, 55, 1);
+  // Trabado desde las 2:00: los eventos llegan con su hora real y el reloj del último tick.
+  x.lamps(false, cptest::at(2, 6, 26, 1));
+  CHECK(!x.m.room().light_maintenance());
+  correr(x, 2, 0, 0, 510, 1);  // se pone al día
+  x.lamps(false, cptest::at(2, 8, 38, 1));
+  correr(x, 2, 8, 38, 600, 1);
+  x.lamps(false, cptest::at(2, 19, 0, 1));  // el nodo lo repite, ya con latido
+  CHECK(!x.m.room().light_maintenance());
+  CHECK_EQ(x.lamps_on, 0);  // de noche no se energiza
+  correr(x, 5, 50, 0, 600, 1);
+  CHECK_EQ(x.lamps_on, 1);
+}
+
+TEST_CASE("T122: WiFi caida 5 min de noche, la Potencia corta sola y vuelve sin reiniciarse: al amanecer prende") {
+  Sala x;
+  prendido_hasta(x, 1, 55, 1);
+  x.ack = false;
+  correr(x, 2, 0, 0, 300, 1);
+  x.pending_hb.clear();
+  x.ack = true;
+  reconecta(x, cptest::at(2, 5, 0, 1), 3600 + x.ms / 1000);
+  correr(x, 2, 5, 0, 300, 1);
+  CHECK(!x.m.room().light_maintenance());
+  CHECK_EQ(x.lamps_on, 0);
+  correr(x, 5, 50, 0, 600, 1);
+  CHECK_EQ(x.lamps_on, 1);
+}
+
+TEST_CASE("T122: el master se traba durante el apagado de las 24: el OFF del nodo no es un corte a mano") {
+  Sala x;
+  prendido_hasta(x, 23, 50, 0);
+  x.lamps(false, cptest::at(0, 10, 0, 1));
+  CHECK(!x.m.room().light_maintenance());
+}
+
+TEST_CASE("T122: de dia la Potencia conserva las luces sin master: un OFF tras el hueco si es un corte a mano") {
+  Sala x;
+  prendido_hasta(x, 10, 10, 0);
+  x.lamps(false, cptest::at(10, 21));
+  CHECK(x.m.room().light_maintenance());
+  correr(x, 10, 15, 0, 900);
+  CHECK_EQ(x.lamps_on, 0);
+}
+
+TEST_CASE("T122: de noche y con latidos al dia, un OFF en el equipo sigue siendo un corte a mano") {
+  Sala x;
+  prendido_hasta(x, 1, 55, 1);
+  x.lamps(false, cptest::at(2, 0, 0, 1));
+  CHECK(x.m.room().light_maintenance());
+}
+
+TEST_CASE("T122: un hueco viejo ya no explica un OFF: es un corte a mano") {
+  Sala x;
+  prendido_hasta(x, 1, 55, 1);
+  x.ack = false;
+  correr(x, 2, 0, 0, 300, 1);
+  x.pending_hb.clear();
+  x.ack = true;
+  correr(x, 2, 5, 0, 300, 1);
+  x.lamps(false, cptest::at(2, 10, 0, 1));
+  CHECK(x.m.room().light_maintenance());
+}
+
+TEST_CASE("T122: antes de los 180 s sin latido la Potencia todavia no corta sola: un OFF es un corte a mano") {
+  Sala x;
+  prendido_hasta(x, 1, 55, 1);
+  x.ack = false;
+  correr(x, 2, 0, 0, 140, 1);
+  x.lamps(false, cptest::at(2, 2, 20, 1));
+  CHECK(x.m.room().light_maintenance());
+}
+
+TEST_CASE("T122: Lamparas vista prendida despues del hueco: el OFF que sigue es un corte a mano") {
+  Sala x;
+  prendido_hasta(x, 1, 55, 1);
+  x.ack = false;
+  correr(x, 2, 0, 0, 300, 1);  // los latidos llegaban y se perdía la respuesta: la Potencia no cortó
+  x.pending_hb.clear();
+  x.ack = true;
+  correr(x, 2, 5, 0, 60, 1);
+  x.lamps(true, cptest::at(2, 6, 0, 1));
+  x.lamps(false, cptest::at(2, 6, 20, 1));
+  CHECK(x.m.room().light_maintenance());
+}
+
+// La Potencia escalona sus cuatro lámparas de a 60 s: informa ON recién a los 180 s y, mientras, repite el OFF.
+void escalonado(Sala &x, const WallTime &wall) {
+  for (int i = 0; i < 2; ++i) {
+    x.run(wall, 65);
+    x.lamps(false, wall);
+    CHECK(!x.m.room().light_maintenance());
+  }
+  x.run(wall, 50);
+  x.lamps(true, wall);
+  CHECK(!x.m.room().light_maintenance());
+  CHECK(x.lamps_on > 0);
+}
+
+TEST_CASE("Reanudar tras un corte a mano: el OFF que la Potencia repite mientras escalona no vuelve a cortar") {
+  const auto day = cptest::at(10, 0);
+  Sala x;
+  equipar(x);
+  dia_prendido(x, day);
+  x.lamps(false, day);
+  CHECK(x.m.room().light_maintenance());
+  CHECK_EQ(x.api("POST", "light/maintenance", R"({"on":false})").status, 200);
+  escalonado(x, day);
+  x.run(day, 30);
+  x.lamps(false, day);
+  CHECK(x.m.room().light_maintenance());  // éste sí es otro corte a mano
+}
+
+TEST_CASE("Lamparas no prende tras el 200 del reinicio: avisa a los 10 min, no reenvia, y se resuelve al verla") {
+  Sala x;
+  equipar(x);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  reconecta(x, day, 20);
+  x.run(day, 35);
+  CHECK_EQ(x.lamps_on, 1);
+  const auto &avisos = x.m.room().alerts().active();
+  for (int i = 0; i < 54; ++i) {
+    x.lamps(false, day);
+    x.run(day, 10);
+  }
+  CHECK_EQ(avisos.count("lamparas-no-prenden"), 0U);  // 9 min: el escalonado todavía puede estar en curso
+  for (int i = 0; i < 12; ++i) {
+    x.lamps(false, day);
+    x.run(day, 10);
+  }
+  CHECK_EQ(avisos.count("lamparas-no-prenden"), 1U);
+  CHECK_EQ(x.lamps_on, 1);
+  x.lamps(true, day);
+  x.run(day, 10);
+  CHECK_EQ(avisos.count("lamparas-no-prenden"), 0U);
+}
+
+TEST_CASE("Lamparas que prende tras el reinicio no deja aviso") {
+  Sala x;
+  equipar(x);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  reconecta(x, day, 20);
+  x.run(day, 200);
+  x.lamps(true, day);
+  x.run(day, 900);
+  CHECK_EQ(x.m.room().alerts().active().count("lamparas-no-prenden"), 0U);
+}
+
+TEST_CASE("Un corte de Lamparas en el equipo avisa que la luz queda en mantenimiento, y se resuelve al reanudar") {
+  Sala x;
+  equipar(x);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  const auto &avisos = x.m.room().alerts().active();
+  CHECK_EQ(avisos.count("luz-mantenimiento"), 0U);
+  x.lamps(false, day);
+  CHECK(x.m.room().light_maintenance());
+  CHECK_EQ(avisos.count("luz-mantenimiento"), 1U);
+  x.run(day, 30);
+  CHECK_EQ(avisos.count("luz-mantenimiento"), 1U);
+  CHECK_EQ(x.api("POST", "light/maintenance", R"({"on":false})").status, 200);
+  x.run(day, 2);
+  CHECK_EQ(avisos.count("luz-mantenimiento"), 0U);
 }

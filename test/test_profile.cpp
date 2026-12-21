@@ -83,6 +83,136 @@ TEST_CASE("respaldo: sin latido 180 s repite la fracción de la franja") {
   CHECK(node.states[1]);
 }
 
+TEST_CASE("perfil: lo que figura prendido sin confirmar no se graba") {
+  for (const bool confirmed : {true, false}) {
+    Node node;
+    for (int64_t s = 0; s < 900; s++) {
+      node.backup.heartbeat(static_cast<uint32_t>(s * 1000));
+      node.backup.tick(at_second(s), static_cast<uint32_t>(s * 1000), {true, true}, confirmed);
+    }
+    const float ayer = node.profile.fraction(0, absolute_slot(at_second(D)));
+    CHECK(confirmed ? ayer == 1.0f : ayer < 0.0f);
+  }
+}
+
+TEST_CASE("perfil: con el tick real, cada poco más de un segundo, las franjas valen y se repiten") {
+  // El loop del nodo no cae justo en cada segundo: el tick llega cada 1008 ms.
+  constexpr int64_t kPaso = 1008;
+  Node node;
+  int64_t ms = 0;
+  for (; ms < 2 * D * 1000; ms += kPaso) {
+    node.backup.heartbeat(static_cast<uint32_t>(ms));
+    node.states = Node::master_says(ms / 1000);
+    node.backup.tick(at_second(ms / 1000), static_cast<uint32_t>(ms), node.states);
+  }
+  CHECK_NEAR(node.profile.fraction(0, absolute_slot(at_second(2 * D + 10 * H))), 1.0 / 3.0, 5e-3);
+  CHECK_NEAR(node.profile.fraction(1, absolute_slot(at_second(2 * D + 6 * H))), 1.0, 1e-6);
+  CHECK_NEAR(node.profile.average_duty(1), 1.0 / 96.0, 1e-4);
+  // Sin master desde la medianoche: a las 06:00 la bomba repite su franja entera, y nada más.
+  int64_t en_franja = 0, fuera = 0;
+  for (; ms < (2 * D + 8 * H) * 1000; ms += kPaso) {
+    for (const auto &c : node.backup.tick(at_second(ms / 1000), static_cast<uint32_t>(ms), node.states))
+      node.states[c.output] = c.on;
+    const int64_t sod = ms / 1000 - 2 * D;
+    if (node.states[1])
+      (sod >= 6 * H && sod < 6 * H + 900 ? en_franja : fuera) += kPaso;
+  }
+  CHECK_NEAR(static_cast<double>(en_franja) / 1000.0, 900.0, 3.0);
+  CHECK_EQ(fuera, 0);
+}
+
+TEST_CASE("perfil: una franja vale desde 855 s observados y se normaliza por lo observado") {
+  Profile p({"bomba"});
+  const int32_t manana = absolute_slot(at_second(D));
+  for (int64_t s = 0; s < 854; s++)
+    p.record(at_second(s), {s < 427}, 1);
+  CHECK(p.fraction(0, manana) < 0.0f);
+  CHECK(p.average_duty(0) < 0.0f);
+  p.record(at_second(854), {true}, 1);
+  CHECK_NEAR(p.fraction(0, manana), 428.0 / 855.0, 1e-6);
+  CHECK_NEAR(p.average_duty(0), 428.0 / 855.0, 1e-6);
+}
+
+TEST_CASE("perfil: un hueco largo entre ticks no se da por observado") {
+  Node node;
+  const auto tick = [&](int64_t s) {
+    node.backup.heartbeat(static_cast<uint32_t>(s * 1000));
+    node.backup.tick(at_second(s), static_cast<uint32_t>(s * 1000), {true, true});
+  };
+  for (int64_t s = 0; s <= 600; s++)
+    tick(s);
+  tick(899);  // 299 s sin mirar
+  CHECK(node.profile.fraction(0, absolute_slot(at_second(D))) < 0.0f);
+}
+
+TEST_CASE("respaldo: una salida que obedece tarde no cuenta como tocada a mano") {
+  // El compresor espera su mínimo apagado: prende 120 s después de la orden y apaga enseguida.
+  Node node;
+  node.run(0, 2 * D + 9 * H, true);
+  const int64_t inicio = 2 * D + 10 * H;
+  int64_t pedida = -1;
+  int prendida_s = 0;
+  for (int64_t s = 2 * D + 9 * H; s < inicio + 900; s++) {
+    for (const auto &c : node.backup.tick(at_second(s), static_cast<uint32_t>(s * 1000), node.states)) {
+      if (c.output != 0) continue;
+      if (c.on && pedida < 0) pedida = s;
+      if (!c.on) { pedida = -1; node.states[0] = false; }
+    }
+    if (pedida >= 0 && s - pedida >= 120) node.states[0] = true;
+    if (s >= inicio) prendida_s += node.states[0] ? 1 : 0;
+  }
+  CHECK_EQ(prendida_s, 180);  // de los 120 a los 300 s: el OFF de la fracción sale igual
+}
+
+TEST_CASE("respaldo: un corte por protección propia no deja sin mandar el OFF de la fracción") {
+  // La salida corta sola a los 60 s y descansa con el pedido puesto: sin el OFF volvería a prender, sola, pasada la
+  // fracción (300 s). Con 200 s de descanso está prendida justo al terminar: el OFF sale cuando su tope la corta.
+  for (const int64_t descanso : {400, 200}) {
+    Node node;
+    node.run(0, 2 * D + 9 * H, true);
+    const int64_t inicio = 2 * D + 10 * H;
+    bool pedida = false;
+    int64_t prendio = 0, corto = 0;
+    int en_fraccion_s = 0, despues_s = 0;
+    for (int64_t s = 2 * D + 9 * H; s < inicio + 900; s++) {
+      for (const auto &c : node.backup.tick(at_second(s), static_cast<uint32_t>(s * 1000), node.states)) {
+        if (c.output != 0) continue;
+        pedida = c.on;
+        if (!c.on) node.states[0] = false;
+      }
+      if (node.states[0] && s - prendio >= 60) {
+        node.states[0] = false;
+        corto = s;
+      } else if (!node.states[0] && pedida && s - corto >= descanso) {
+        node.states[0] = true;
+        prendio = s;
+      }
+      if (node.states[0] && s >= inicio) (s < inicio + 300 ? en_fraccion_s : despues_s)++;
+    }
+    CHECK(!pedida);
+    CHECK_EQ(en_fraccion_s, descanso == 400 ? 60 : 100);
+    CHECK_EQ(despues_s, descanso == 400 ? 0 : 20);
+  }
+}
+
+TEST_CASE("respaldo: un toque a mano dura hasta la franja siguiente") {
+  Node node;
+  node.run(0, 2 * D + 10 * H, true);
+  const int64_t inicio = 2 * D + 11 * H;
+  node.run(2 * D + 10 * H, inicio + 60, false);
+  CHECK(node.states[0]);
+  node.states[0] = false;  // alguien la apaga en el nodo
+  node.run(inicio + 60, inicio + 900, false);
+  CHECK(!node.states[0]);
+  node.states[0] = true;  // y no se la apaga la fracción si la vuelve a prender
+  node.run(inicio + 899, inicio + 900, false);
+  CHECK(node.states[0]);
+  node.run(inicio + 900, inicio + 901, false);
+  CHECK(node.states[0]);
+  node.run(inicio + 901, inicio + 1201, false);
+  CHECK(!node.states[0]);
+}
+
 TEST_CASE("respaldo: sin ninguna hora, luz y riego quedan apagadas") {
   Node node;
   node.run(0, 2 * D + 10 * H, true);

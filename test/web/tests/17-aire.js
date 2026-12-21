@@ -98,6 +98,42 @@
       }
     });
 
+    await test("aire: Cuidar el VPD viene apagado, muestra la banda sana al tildarlo y se guarda", async () => {
+      const {aire: {equipment: _equipment, forced_off: _forcedOff, ...antes}} = await get("settings");
+      try {
+        assert(antes.vpd_care === false && antes.healthy_c === 1, "de fábrica no viene apagado: " + JSON.stringify(antes));
+        await post("settings", {aire: {mode: "phase", band_c: 0.4}});
+        await abrir("aire");
+        await clic($("[data-aire-desplegar]")); // El sim no tiene nodo IR, modo y consignas arrancan plegados
+        const ajustes = $("details", control());
+        ajustes.open = true;
+        const cuidar = $("[data-campo=vpd_care]", ajustes), sana = campo(ajustes, "Banda sana ± (°C)");
+        assert(visible(cuidar) && !cuidar.checked && !visible(sana), "la opción no arranca apagada y sin su banda");
+        await clic(cuidar);
+        assert(visible(sana) && sana.value === "1", "al tildarla falta la banda sana de 1 °C");
+        for (const mal of ["0.4", "3.5", ""]) {
+          await escribir(sana, mal);
+          assert(guardarControl().disabled, "deja guardar una banda sana de «" + mal + "»");
+        }
+        await escribir(campo(ajustes, "Margen ± (°C)"), "0.7");
+        await escribir(sana, "0.7");
+        assert(guardarControl().disabled && /más ancha que el margen/.test(ajustes.textContent), "la banda sana no puede ser igual al margen");
+        await escribir(sana, "1.5");
+        await clic(guardarControl());
+        await until(async () => (await get("settings")).aire.vpd_care === true, "la opción guardada");
+        assert((await get("settings")).aire.healthy_c === 1.5, "no guardó la banda sana");
+        await clic(cuidar);
+        assert(!visible(sana) && !guardarControl().disabled, "destildada, la banda sana sigue a la vista o no deja guardar");
+        await clic(guardarControl());
+        await until(async () => (await get("settings")).aire.vpd_care === false, "la opción apagada");
+        assert((await get("settings")).aire.healthy_c === 1.5, "apagarla pisó la banda sana");
+        await elegir(modo(), "fixed");
+        assert(!visible(cuidar), "Fijo muestra Cuidar el VPD");
+      } finally {
+        await post("settings", {aire: {mode: antes.enabled ? "phase" : "manual", ...antes}});
+      }
+    });
+
     await test("aire: explica falta de respuesta, falta de canopy y salida opcional", async () => {
       const casos = [
         [undefined, "El aire no logra bajar la temperatura"],

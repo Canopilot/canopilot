@@ -93,8 +93,13 @@ function h(tag, attrs, ...kids) {
   return elemento(tag, attrs, kids);
 }
 
+// La misma fusión de la página: comun-app.js no es un módulo.
+const comunApp = readFileSync(join(raizRepo, 'web/src/comun-app.js'), 'utf8');
+const fusionarPorId = new Function('L', comunApp.slice(comunApp.indexOf('const contiene ='), comunApp.indexOf('// `partes` ({nombre')) +
+  '\nreturn fusionarPorId;')((es) => es);
 const base = {
   L: (es) => es,
+  fusionarPorId,
   h,
   hace: (t) => `hace ${t}`,
   segs: (s) => `${s} s`,
@@ -220,7 +225,8 @@ function mundo() {
   const posts = [];
   const gets = [];
   const pinturas = [];
-  const control = { sostenerPost: false, pendientes: [] };
+  const control = { sostenerPost: false, pendientes: [], enDisco: (fn) => { disco = fn(disco); } };
+  let relectura = false;
   const servicios = {
     ...base,
     quitarBoton: (_rotulo, fn) => h('button', { class: 'danger', onclick: () => fn() }),
@@ -238,6 +244,8 @@ function mundo() {
       }
       if (path === 'cameras') {
         const foto = disco.map((x) => ({ ...x }));
+        // La relectura de un guardado contesta en el momento; las de armar la pantalla las suelta cada caso.
+        if (relectura) { relectura = false; return Promise.resolve(foto); }
         const d = diferido();
         gets.push(d);
         return d.promise.then(() => foto);
@@ -258,6 +266,7 @@ function mundo() {
       },
       accion() {
         const en = generacion;
+        relectura = true;
         return {
           vigente: () => en === generacion,
           renovar() {
@@ -360,6 +369,18 @@ await caso('guardar en la tarjeta vieja incluye la cámara nueva', async () => {
   m.gets[1].soltar();
   await flush();
   assert.equal(m.pinturas.length, 1, 'la recarga del alta pintó después de guardar');
+});
+
+await caso('agregar conserva lo que otra pantalla agregó o cambió, y no pisa su id', async () => {
+  const m = await entrar();
+  const otra = { id: 'cam3', name: 'Secado', host: '10.0.0.7', port: 8080, photos_per_day: 4, live_interval_s: 1 };
+  m.control.enDisco((d) => [{ ...d[0], name: 'Renombrada' }, otra]);
+  await agregarPatio(m);
+  assert.deepEqual(m.posts[0], [{ id: 'cam1', name: 'Renombrada' }, { id: 'cam2', name: 'Patio' }, { id: 'cam3', name: 'Secado' }]);
+  const n = await entrar();
+  n.control.enDisco((d) => [...d, { ...otra, id: 'cam2' }]);
+  await agregarPatio(n);
+  assert.equal(n.posts.length, 0, 'mandó una lista con el id que ya usó la otra pantalla');
 });
 
 await caso('quitar mientras el alta sigue en vuelo no manda la lista vieja', async () => {

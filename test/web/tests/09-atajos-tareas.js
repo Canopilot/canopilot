@@ -5,17 +5,17 @@
     assert($$(".atajos > button .atajo-nombre").map((b) => b.textContent).join("|") === "Estoy en la sala|Fumigar", "los botones perdieron los nombres: " + $(".atajos").textContent);
     assert(!$(".atajos input") && !/Extender/.test($(".atajos").textContent), "sobrevivió el formulario de presencia");
     await clic(botonAtajo("presencia"));
-    await clic($('[data-atajo-lanzar="presencia"]'));
+    await ordenAtajo(ctx, $('[data-atajo-lanzar="presencia"]'));
     assert(botonAtajo("presencia").getAttribute("aria-pressed") === "true" && $(".cuenta-atajo", botonAtajo("presencia"))?.textContent === "15:00", "no arrancó la cuenta");
     assert(ctx.posts[0].path === "shortcut" && JSON.stringify(ctx.posts[0].body) === '{"id":"presencia"}', "no manda sólo id");
     await clic(botonAtajo("fumigar"));
-    await clic($('[data-atajo-lanzar="fumigar"]'));
+    await ordenAtajo(ctx, $('[data-atajo-lanzar="fumigar"]'));
     assert(ctx.state.shortcut.id === "fumigar" && !botonAtajo("presencia").classList.contains("activo") && $(".cuenta-atajo", botonAtajo("fumigar"))?.textContent === "30:00", "no reemplazó al activo");
     ctx.state.shortcut.remaining_s = 4;
-    await clic(botonAtajo("fumigar"));
+    await ordenAtajo(ctx, botonAtajo("fumigar"));
     assert(ctx.posts[2].path === "shortcut/stop" && JSON.stringify(ctx.posts[2].body) === "{}" && $(".atajo-nombre", botonAtajo("fumigar")).textContent === "Fumigar", "Stop no terminó el atajo");
     await clic(botonAtajo("fumigar"));
-    await clic($('[data-atajo-lanzar="fumigar"]'));
+    await ordenAtajo(ctx, $('[data-atajo-lanzar="fumigar"]'));
     assert(/30:00/.test(botonAtajo("fumigar").textContent) && ctx.posts[3].body.id === "fumigar", "el nuevo arranque reutilizó el restante");
   }));
 
@@ -151,19 +151,19 @@
     ctx.state.shortcut.remaining_s = null; ctx.state.time.valid = false;
     await abrir("estado");
     assert(botonAtajo("fumigar").getAttribute("aria-label") === "Parar Fumigar" && !$(".cuenta-atajo") && /no tiene hora/.test(botonAtajo("fumigar").title), "inventó cuenta sin hora");
-    await clic(botonAtajo("fumigar"));
+    await ordenAtajo(ctx, botonAtajo("fumigar"));
     assert(ctx.posts.at(-1).path === "shortcut/stop", "Stop depende de tener hora");
   }));
 
   await test("atajos portada: error de arranque o Stop conserva el estado y muestra el error", () => conAtajos(async (ctx) => {
     await abrir("estado"); ctx.errorOrden = "se necesita hora válida";
     await clic(botonAtajo("fumigar"));
-    await clic($('[data-atajo-lanzar="fumigar"]'));
+    await ordenAtajo(ctx, $('[data-atajo-lanzar="fumigar"]'));
     assert(!ctx.state.shortcut.active && $(".atajo-nombre", botonAtajo("fumigar")).textContent === "Fumigar" && !botonAtajo("fumigar").disabled, "el arranque fallido cambió la selección");
     assert($$(".toast").some((t) => t.textContent === ctx.errorOrden), "ocultó el error de arranque");
     ctx.errorOrden = null; await clic(botonAtajo("fumigar"));
-    await clic($('[data-atajo-lanzar="fumigar"]'));
-    ctx.errorOrden = "no se pudo guardar Stop"; await clic(botonAtajo("fumigar"));
+    await ordenAtajo(ctx, $('[data-atajo-lanzar="fumigar"]'));
+    ctx.errorOrden = "no se pudo guardar Stop"; await ordenAtajo(ctx, botonAtajo("fumigar"));
     assert(ctx.state.shortcut.active && botonAtajo("fumigar").getAttribute("aria-pressed") === "true" && !botonAtajo("fumigar").disabled, "el Stop fallido pareció confirmado");
     assert($$(".toast").some((t) => t.textContent === ctx.errorOrden), "ocultó el error de Stop");
   }));
@@ -178,7 +178,7 @@
     ctx.state.shortcut.actions = [{target: "luz", do: "off"}];
     await abrir("estado");
     assert(/Inyectando/.test($(".metric.co2").textContent), "cualquier atajo se presentó como pausa de CO₂");
-    await clic(botonAtajo("presencia")); assert(!$(".atajos"), "la fila vacía siguió visible después de Stop");
+    await ordenAtajo(ctx, botonAtajo("presencia")); assert(!$(".atajos"), "la fila vacía siguió visible después de Stop");
   }));
 
   await test("atajos órdenes: una petición en vuelo sigue bloqueada al redibujar y un 503 relee el estado en RAM", () => conAtajos(async (ctx) => {
@@ -192,12 +192,12 @@
     ctx.soltarOrden();
     await until(() => $$(".atajos > button").every((b) => !b.disabled), "que termine la orden");
     ctx.retenerOrden = false; ctx.errorPersistir = "atajo terminado en RAM; no se pudo persistir";
-    await clic(botonAtajo("fumigar"));
+    await ordenAtajo(ctx, botonAtajo("fumigar"));
     assert(!ctx.state.shortcut.active && $(".atajo-nombre", botonAtajo("fumigar")).textContent === "Fumigar", "503 ocultó el Stop que ya se aplicó en RAM");
     assert($$(".toast").some((t) => t.textContent === ctx.errorPersistir), "ocultó el fallo de persistencia");
     ctx.errorPersistir = "atajo activo en RAM; no se pudo persistir";
     await clic(botonAtajo("fumigar"));
-    await clic($('[data-atajo-lanzar="fumigar"]'));
+    await ordenAtajo(ctx, $('[data-atajo-lanzar="fumigar"]'));
     assert(ctx.state.shortcut.active && botonAtajo("fumigar").getAttribute("aria-pressed") === "true", "503 ocultó el arranque aplicado en RAM");
   }));
 
@@ -403,10 +403,10 @@
     assert(ctx.state.shortcut.name === "Fumigar" && ctx.state.shortcut.actions.length === 4 && ctx.config.find((a) => a.id === "fumigar").actions.length === 2, "editar alteró el activo o no guardó");
     assert(ctx.posts.every((p) => p.path === "shortcuts"), "editar disparó un atajo");
     await abrir("estado");
-    await clic(botonAtajo("fumigar"));
+    await ordenAtajo(ctx, botonAtajo("fumigar"));
     assert(ctx.posts.at(-1).path === "shortcut/stop" && !ctx.state.shortcut.active, "Stop no liberó el activo");
     await clic(botonAtajo("fumigar"));
-    await clic($('[data-atajo-lanzar="fumigar"]'));
+    await ordenAtajo(ctx, $('[data-atajo-lanzar="fumigar"]'));
     assert(ctx.posts.at(-1).path === "shortcut" && ctx.state.shortcut.actions.length === 2, "el siguiente arranque no usó lo guardado");
   }, {activo: {...atajosDePrueba()[1], active: true, remaining_s: 1200}}));
 
@@ -627,7 +627,7 @@
           return Promise.reject(new TypeError("respuesta perdida"));
         }
         gets++;
-        if (fallarGet && gets === 3)
+        if (fallarGet && gets === 5)
           return Promise.resolve(new Response('{"error":"sin lectura"}', {status: 503}));
         return Promise.resolve(new Response(JSON.stringify({tasks})));
       }
@@ -663,7 +663,7 @@
       set("tarea:nueva:minutos", 30);
       await cambiarSalida(salidas[1]);
       await until(() => $$(".task-row").length === 2, "la lista reconciliada");
-      assert(posts === 1 && gets === 2, "debía hacer un POST y un GET, sin reintentar");
+      assert(posts === 1 && gets === 3, "debía releer, hacer un POST y reconciliar con un GET, sin reintentar");
       assert(tasks[1].body.output === salidas[1] && read("tarea-run:otra") === "12", "perdió el estado o un borrador ajeno");
       assert(ordenes === 0, "guardar envió una orden");
 
@@ -674,7 +674,7 @@
       set("tarea:nueva:minutos", 22);
       await cambiarSalida(salidas[2]);
       const banner = await until(() => $("[data-saved-tasks] [role=status]"), "el banner del GET fallido");
-      assert(posts === 2 && gets === 3, "el GET fallido causó otro POST");
+      assert(posts === 2 && gets === 5, "el GET fallido causó otro POST");
       fallarGet = false;
       await clic($("button", banner));
       await until(() => read("tarea:nueva:nombre") === "Conservar", "el borrador tras reintentar GET");

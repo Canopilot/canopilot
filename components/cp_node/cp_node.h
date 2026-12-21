@@ -2,9 +2,11 @@
 
 #include <atomic>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "esphome/components/cp_core/hora_nodo.h"
@@ -26,6 +28,8 @@ class CpNode : public Component, public AsyncWebHandler {
   cp::NodeLightAction light_action();
   bool light_can_start() { return this->light_action() == cp::NodeLightAction::MASTER; }
   bool light_keep_on(bool currently_on);
+  // Si la receta puede tener relés sin confirmar (expansor I2C): falso = algún estado es una duda y no se graba.
+  void set_confirmed(std::function<bool()> confirmed) { this->confirmed_ = std::move(confirmed); }
   void add_output(switch_::Switch *output, const std::string &key, const std::string &tipo) {
     this->outputs_.push_back(output);
     this->keys_.push_back(key);
@@ -71,6 +75,7 @@ class CpNode : public Component, public AsyncWebHandler {
   std::vector<switch_::Switch *> outputs_;
   std::vector<std::string> keys_;
   std::vector<cp::Tipo> tipos_;
+  std::function<bool()> confirmed_;
 
   std::unique_ptr<cp::Profile> profile_;
   std::unique_ptr<cp::NodeBackup> backup_;

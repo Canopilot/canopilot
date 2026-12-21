@@ -9,6 +9,8 @@
 #
 # Las opciones se pueden juntar. Al actualizar, --datos y --puerto que no se repiten quedan como estaban.
 # Para desinstalar: sudo ./instalar.sh --desinstalar (no borra datos ni config).
+# Al actualizar, la versión que había queda en /opt/canopilot-master/anterior (guía: «Si la versión nueva no arranca»).
+# Para probar el instalador sin tocar el sistema: CANOPILOT_RAIZ=/carpeta antepone esa carpeta a /opt, /etc y /var.
 set -eu
 
 DATOS=
@@ -25,12 +27,17 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+R=${CANOPILOT_RAIZ:-}
+OPT=$R/opt/canopilot-master
+VAR=$R/var/lib/canopilot
+UNIDADES=$R/etc/systemd/system
+
 [ "$(id -u)" = 0 ] || { echo "Correlo con sudo: sudo $0 $*" >&2; exit 1; }
 command -v systemctl >/dev/null || { echo "Hace falta un Linux con systemd (Raspberry Pi OS, Debian, Ubuntu)." >&2; exit 1; }
 cd "$(dirname "$0")"
 
 # Una instalación anterior deja --datos y --puerto en su servicio: lo que no se repite queda como estaba.
-UNIDAD=/etc/systemd/system/canopilot-master.service
+UNIDAD=$UNIDADES/canopilot-master.service
 if [ -f "$UNIDAD" ]; then
   [ -n "$DATOS" ] || DATOS=$(sed -n 's/.* --data \([^ ]*\).*/\1/p' "$UNIDAD")
   [ -n "$PUERTO" ] || PUERTO=$(sed -n 's/.* --port \([0-9]*\).*/\1/p' "$UNIDAD")
@@ -40,9 +47,9 @@ PUERTO=${PUERTO:-8080}
 
 if [ "$DESINSTALAR" = 1 ]; then
   systemctl disable --now canopilot-vigia.timer canopilot-master 2>/dev/null || true
-  rm -f /etc/systemd/system/canopilot-master.service /etc/systemd/system/canopilot-vigia.service /etc/systemd/system/canopilot-vigia.timer
+  rm -f "$UNIDADES/canopilot-master.service" "$UNIDADES/canopilot-vigia.service" "$UNIDADES/canopilot-vigia.timer"
   systemctl daemon-reload
-  rm -rf /opt/canopilot-master
+  rm -rf "$OPT"
   echo "Desinstalado. La config queda en /var/lib/canopilot/estado y los datos en $DATOS."
   exit 0
 fi
@@ -71,9 +78,9 @@ if id canopilot >/dev/null 2>&1; then
 else
   useradd --system --home-dir /var/lib/canopilot --shell /usr/sbin/nologin canopilot
 fi
-mkdir -p /var/lib/canopilot/estado "$DATOS"
+mkdir -p "$VAR/estado" "$DATOS"
 # Recursivo: si el usuario cambió de número (otro equipo, una instalación vieja), lo de adentro también es suyo.
-chown -R canopilot:canopilot /var/lib/canopilot "$DATOS"
+chown -R canopilot:canopilot "$VAR" "$DATOS"
 
 # Datos en la microSD del sistema: funciona, pero se avisa (y la web lo muestra siempre).
 dev=$(df --output=source "$DATOS" 2>/dev/null | tail -n 1)
@@ -88,19 +95,68 @@ esac
 
 # Sin config previa es una instalación nueva: arranca con la contraseña de fábrica.
 NUEVA=1
-[ -f /var/lib/canopilot/estado/settings.json ] && NUEVA=0
+[ -f "$VAR/estado/settings.json" ] && NUEVA=0
+
+# La versión que anda se guarda en anterior/ antes de tocar nada (si falla acá, el servicio sigue andando). Si la
+# instalada nunca contestó el ping (sin-contestar), no se guarda: anterior/ sigue siendo la última que sí anduvo.
+mkdir -p "$OPT/web"
+if [ -f "$OPT/cp_master_host" ] && { [ ! -f "$OPT/sin-contestar" ] || [ ! -d "$OPT/anterior" ]; }; then
+  rm -rf "$OPT/anterior"
+  mkdir -p "$OPT/anterior/web"
+  cp -p "$OPT/cp_master_host" "$OPT/anterior/cp_master_host"
+  [ ! -f "$OPT/web/index.html" ] || cp -p "$OPT/web/index.html" "$OPT/anterior/web/index.html"
+fi
+
+# Si algo falla entre parar y arrancar, el servicio no queda parado: cada archivo se cambia de un solo movimiento
+# (mv), así que lo que no llegó a cambiarse sigue entero.
+PARADO=0
+rescate() {
+  rc=$?
+  if [ "$rc" != 0 ] && [ "$PARADO" = 1 ]; then
+    echo "El instalador falló (código $rc): no dejo el master parado." >&2
+    systemctl start canopilot-master 2>/dev/null || true
+  fi
+}
+trap rescate EXIT
+poner() {  # poner <modo> <origen> <destino>
+  install -m "$1" "$2" "$3.nuevo"
+  mv -f "$3.nuevo" "$3"
+}
+PARADO=1
 systemctl stop canopilot-master 2>/dev/null || true
-mkdir -p /opt/canopilot-master/web
-install -m 755 "$BIN" /opt/canopilot-master/cp_master_host
-install -m 644 web/index.html /opt/canopilot-master/web/index.html
-install -m 755 vigia.sh /opt/canopilot-master/vigia.sh
-sed -e "s|@DATOS@|$DATOS|" -e "s|@PUERTO@|$PUERTO|" canopilot-master.service > /etc/systemd/system/canopilot-master.service
-sed -e "s|@PUERTO@|$PUERTO|" canopilot-vigia.service > /etc/systemd/system/canopilot-vigia.service
-install -m 644 canopilot-vigia.timer /etc/systemd/system/canopilot-vigia.timer
-touch /var/lib/canopilot/master.log
-chown canopilot:canopilot /var/lib/canopilot/master.log
+poner 755 "$BIN" "$OPT/cp_master_host"
+poner 644 web/index.html "$OPT/web/index.html"
+poner 755 vigia.sh "$OPT/vigia.sh"
+sed -e "s|@DATOS@|$DATOS|" -e "s|@PUERTO@|$PUERTO|" canopilot-master.service > "$UNIDADES/canopilot-master.service.nuevo"
+mv -f "$UNIDADES/canopilot-master.service.nuevo" "$UNIDADES/canopilot-master.service"
+sed -e "s|@PUERTO@|$PUERTO|" canopilot-vigia.service > "$UNIDADES/canopilot-vigia.service.nuevo"
+mv -f "$UNIDADES/canopilot-vigia.service.nuevo" "$UNIDADES/canopilot-vigia.service"
+poner 644 canopilot-vigia.timer "$UNIDADES/canopilot-vigia.timer"
+touch "$VAR/master.log"
+chown canopilot:canopilot "$VAR/master.log"
+date > "$OPT/sin-contestar"
 systemctl daemon-reload
 systemctl enable --now canopilot-master canopilot-vigia.timer
+PARADO=0
+
+# El servicio arrancado no es un master que anda: se espera el ping. Con otro programa en el puerto, o una versión que
+# no arranca, systemd lo relanza cada 6 s para siempre y sólo master.log dice por qué.
+ok=0
+i=0
+while [ "$i" -lt "${ESPERA_PING:-30}" ]; do
+  if curl -sf -m 2 "http://127.0.0.1:$PUERTO/cp/api/ping" >/dev/null 2>&1; then ok=1; break; fi
+  i=$((i + 1))
+  sleep 1
+done
+if [ "$ok" != 1 ]; then
+  echo >&2
+  echo "El master no contesta en el puerto $PUERTO. Últimas líneas de $VAR/master.log:" >&2
+  tail -n 15 "$VAR/master.log" >&2 || true
+  echo "Si dice que el puerto está tomado: sudo ./instalar.sh --puerto 8081." >&2
+  [ ! -f "$OPT/anterior/cp_master_host" ] || echo "La versión anterior quedó en $OPT/anterior (guía: «Si la versión nueva no arranca»)." >&2
+  exit 1
+fi
+rm -f "$OPT/sin-contestar"
 
 # Hora: el master espera a que el sistema la sincronice por internet antes de pasársela a los nodos.
 if command -v timedatectl >/dev/null && ! timedatectl show -p NTP --value 2>/dev/null | grep -q yes; then

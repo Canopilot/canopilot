@@ -380,7 +380,6 @@ async function ajustes(gen = generation) {
   const token = Object.assign(text(s.telegram_token, "123456789:AA…"), {type: "password", autocomplete: "off"}), chat = text(s.telegram_chat, "-100…");
   token.dataset.campo = "telegram_token";
   chat.dataset.campo = "telegram_chat";
-  let tgGuardado = [token.value, chat.value];  // lo que tiene el master, para saber si quedan otros cambios sin guardar
   // Tiempos de aviso: el master los toma al guardar, sin reiniciar. Un valor vacío, fuera de rango o con decimales no se manda.
   const repetir = num(s.alert_repeat_min, "1"), silencio = num(s.device_silent_min, "1"), sinLectura = num(s.sensor_no_reading_min, "1"), puerta = num(s.door_open_min, "1"), luzNoche = num(s.light_night_min, "1"), edadSenal = num(s.signal_max_age_s, "1");
   const parT = num(s.pair_diff_temp_c, "0.1"), parHr = num(s.pair_diff_rh, "0.5"), parMin = num(s.pair_diff_min, "1");
@@ -399,6 +398,12 @@ async function ajustes(gen = generation) {
   // Equipo a tope: resumen del día anterior por equipo regulado. 0 = apagado, si no 50-100. Opcional: un master anterior no lo manda.
   const aTope = num(s.duty_high_pct, "1");
   aTope.dataset.campo = "duty_high_pct";
+  // Se cayó la sala: ventana en que callan 3 o más equipos para que salga un solo aviso. 0 = cada uno avisa solo. Opcional: un master anterior no lo manda.
+  const salaCaida = num(s.room_down_min, "1");
+  salaCaida.dataset.campo = "room_down_min";
+  // Lámpara caída: 0 = apagado, si no 5-90 % de caída de la luz medida. Opcional: un master anterior no lo manda.
+  const lampara = num(s.lamp_drop_pct, "1");
+  lampara.dataset.campo = "lamp_drop_pct";
   const avisosv = validator();
   const tiempoAviso = (input, falta, lo, hi, unidad) => avisosv.check(input, RULE.varias(RULE.requerido(falta), RULE.entre(lo, hi, unidad),
     (n) => n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
@@ -410,6 +415,10 @@ async function ajustes(gen = generation) {
   tiempoAviso(edadSenal, L("Falta la edad máxima de la señal", "The maximum age of the signal is missing"), 60, 600, " s");
   // Guardián del CO2: bloquea el gas mientras dure la falla y lo suelta solo.
   const co2Subida = num(s.co2_rise_ppm_min, "1"), co2Tope = num(s.co2_max_ppm, "1"), co2Puerta = num(s.co2_door_min, "1");
+  // Caudal del regulador (L/min): vacío = no se muestran litros, sólo segundos de válvula.
+  const co2Caudal = num(s.co2_flow_l_min > 0 ? s.co2_flow_l_min : "", "0.1");
+  co2Caudal.dataset.campo = "co2_flow_l_min";
+  const caudalLitros = () => co2Caudal.value.trim() === "" ? 0 : Number(co2Caudal.value);
   tiempoAviso(co2Subida, L("Falta la subida que bloquea el CO2", "The rise that blocks the CO2 is missing"), 5, 500, " ppm/min");
   tiempoAviso(co2Tope, L("Falta el tope de CO2", "The CO2 cap is missing"), 500, 2000, " ppm");  // se baja, nunca sube de 2000 (kCo2HardMaxPpm)
   tiempoAviso(co2Puerta, L("Falta el tiempo de puerta abierta del CO2", "The open-door time for CO2 is missing"), 0, 60, " min");
@@ -418,11 +427,15 @@ async function ajustes(gen = generation) {
     [edadSenal, "signal_max_age_s"], [co2Subida, "co2_rise_ppm_min"], [co2Tope, "co2_max_ppm"], [co2Puerta, "co2_door_min"], [parT, "pair_diff_temp_c"], [parHr, "pair_diff_rh"],
     [parMin, "pair_diff_min"]]) input.dataset.campo = clave;
   // Principal y respaldo: opcionales (un master anterior no los manda); vacío no se manda y el master conserva el suyo.
+  avisosv.check(co2Caudal, RULE.entre(0.1, 100, " L/min"));
   avisosv.check(parT, RULE.entre(0.1, 5, " °C"));
   avisosv.check(parHr, RULE.entre(0.5, 30, " %"));
   avisosv.check(parMin, RULE.varias(RULE.entre(1, 240, " min"), (n) => n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
   // Reinicios por hora: opcional como los de arriba (un master anterior no lo manda).
   avisosv.check(reinicios, RULE.varias(RULE.entre(0, 60, ""), (n) => n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
+  avisosv.check(lampara, RULE.varias((n) => n === null || n === 0 ? null : RULE.entre(5, 90, " %" + L(" (o 0 para apagar)", " (or 0 to turn off)"))(n),
+    (n) => n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
+  avisosv.check(salaCaida, RULE.varias(RULE.entre(0, 10, " min"), (n) => n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
   avisosv.check(aTope, RULE.varias((n) => n === null || n === 0 ? null : RULE.entre(50, 100, " %" + L(" (o 0 para apagar)", " (or 0 to turn off)"))(n),
     (n) => n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
   for (const r of relativos) {
@@ -445,20 +458,24 @@ async function ajustes(gen = generation) {
     return p;
   };
   const opcional = (input) => input.value.trim() === "" ? undefined : Number(input.value);
-  const avisosBody = () => ({telegram_token: val(token), telegram_chat: val(chat), alert_repeat_min: Number(repetir.value), device_silent_min: Number(silencio.value),
+  // Los tres últimos dicen «Apagado: no avisa» también vacíos: vacío manda 0; sin el campo el master conservaría el suyo y seguiría avisando.
+  const avisosTodo = () => ({telegram_token: val(token), telegram_chat: val(chat), alert_repeat_min: Number(repetir.value), device_silent_min: Number(silencio.value),
     sensor_no_reading_min: Number(sinLectura.value), door_open_min: Number(puerta.value), light_night_min: Number(luzNoche.value), signal_max_age_s: Number(edadSenal.value),
-    co2_rise_ppm_min: Number(co2Subida.value), co2_max_ppm: Number(co2Tope.value), co2_door_min: Number(co2Puerta.value),
+    co2_rise_ppm_min: Number(co2Subida.value), co2_max_ppm: Number(co2Tope.value), co2_door_min: Number(co2Puerta.value), co2_flow_l_min: caudalLitros(),
     ...Object.fromEntries(relativos.map((r) => [r.key, Number(r.input.value)])),
-    pair_diff_temp_c: opcional(parT), pair_diff_rh: opcional(parHr), pair_diff_min: opcional(parMin), node_restarts_hour: opcional(reinicios), duty_high_pct: opcional(aTope),
-    temp_high_c: opcional(tAlta), temp_low_c: opcional(tBaja)});
-  const avisosFoto = () => [val(token), val(chat), repetir.value, silencio.value, sinLectura.value, puerta.value, luzNoche.value, edadSenal.value, co2Subida.value, co2Tope.value, co2Puerta.value,
-    parT.value, parHr.value, parMin.value, reinicios.value, aTope.value, ...relativos.map((r) => r.input.value), tAlta.value, tBaja.value];
+    pair_diff_temp_c: opcional(parT), pair_diff_rh: opcional(parHr), pair_diff_min: opcional(parMin), node_restarts_hour: opcional(reinicios), duty_high_pct: Number(aTope.value), room_down_min: Number(salaCaida.value), lamp_drop_pct: opcional(lampara),
+    temp_high_c: Number(tAlta.value), temp_low_c: Number(tBaja.value)});
+  // Sólo viaja lo que se cambió acá: la pantalla puede llevar rato abierta y lo demás ya puede ser otro en el master.
+  const avisosBase = avisosTodo();
+  const avisosBody = () => Object.fromEntries(Object.entries(avisosTodo()).filter(([k, v]) => v !== avisosBase[k]));
+  const avisosFoto = () => [val(token), val(chat), repetir.value, silencio.value, sinLectura.value, puerta.value, luzNoche.value, edadSenal.value, co2Subida.value, co2Tope.value, co2Puerta.value, co2Caudal.value,
+    parT.value, parHr.value, parMin.value, reinicios.value, aTope.value, salaCaida.value, lampara.value, ...relativos.map((r) => r.input.value), tAlta.value, tBaja.value];
   const passOn = h("input", {type: "checkbox", checked: s.web_password_enabled}); passOn.dataset.campo = "web_password_enabled";
   let conClave = s.web_password_enabled === true;  // lo que el master pide ahora, no lo que dice el interruptor
   // El master devuelve la clave enmascarada ("***"): el campo empieza vacío. Vacío = no cambia; si se escribe, va con su repetición.
   const pass = h("input", {type: "password", autocomplete: "new-password", placeholder: L("Vacía = no cambia", "Empty = no change")}); pass.dataset.campo = "web_password";
   const passRepite = h("input", {type: "password", autocomplete: "new-password"}); passRepite.dataset.campo = "web_password_repite";
-  // El modo de las luces se elige en Luces › Modo; acá sólo se dice cuál es y se vuelve a mandar el guardado.
+  // El modo de las luces se elige en Luces › Modo; acá sólo se dice cuál es.
   const modoLuces = room.light_mode === "sensor" ? "sensor" : "schedule";
   const textoModoLuces = h("p", {class: "mute", "data-modo-luces": modoLuces},
     modoLuces === "sensor" ? L("Luces por sensor: las mide un sensor de luz. ", "Lights by sensor: a light sensor measures them. ") : L("Luces por horario: el master las manda. ", "Lights by schedule: the master drives them. "),
@@ -478,6 +495,7 @@ async function ajustes(gen = generation) {
     probarBtn.disabled = true;
     try {
       await api("settings", body);
+      Object.assign(avisosBase, body);
       vig.guardado("avisos", enviado);
       await api("telegram/test", {});
       quitarErrorJunto(probarBtn);
@@ -534,11 +552,12 @@ async function ajustes(gen = generation) {
     try { await api("telegram/elegir", {chat: id}); quitarErrorJunto(buscarBtn); }
     catch (e) { botones.forEach((b) => { b.disabled = false; }); errorJunto(buscarBtn, e); return; }
     // El master ya guardó el token y el chat: el campo muestra lo guardado y, si no había otros cambios, nada queda pendiente.
-    [token.value, chat.value] = tgGuardado;
+    token.value = avisosBase.telegram_token;
+    chat.value = avisosBase.telegram_chat;
     const limpio = !vig.sucio("avisos");
     token.value = "***";
     chat.value = id;
-    tgGuardado = ["***", id];
+    Object.assign(avisosBase, {telegram_token: "***", telegram_chat: id});
     if (limpio) vig.guardado("avisos");
     busqueda.hidden = true;
     resumenAvisos.textContent = textoResumenAvisos({configured: true});
@@ -660,12 +679,12 @@ async function ajustes(gen = generation) {
       sinClave.hidden = false;
       return;
     }
-    // Los lux no están en Ajustes: si la sala cambia, se manda lo que el master tiene ahora, no lo de la carga de la página (que pisaría lo que guardó Luces).
+    // El modo y los lux no se editan en Ajustes: si la sala cambia, se manda lo que el master tiene ahora, no lo de la carga de la página (que pisaría lo que guardó Luces).
     const cuartoSucio = vig.sucio("cuarto");
-    const luxFresco = cuartoSucio ? await api("room") : null;
+    const salaFresca = cuartoSucio ? await api("room") : null;
     if (gen !== generation) return;
     const peticiones = [
-      ["cuarto", "room", () => ({id: val(roomId), light_mode: modoLuces, on_lux: luxFresco.on_lux, off_lux: luxFresco.off_lux}),
+      ["cuarto", "room", () => ({id: val(roomId), light_mode: salaFresca.light_mode, on_lux: salaFresca.on_lux, off_lux: salaFresca.off_lux}),
         () => [val(roomId)]],
       ["avisos", "settings", avisosBody, avisosFoto],
       ...(rolesEscalon.length ? [["escalonado", "settings", cuerpoEscalon, fotoEscalon]] : []),
@@ -704,6 +723,7 @@ async function ajustes(gen = generation) {
       // repinta «Cambios sin guardar»: vaciar un campo por código no dispara el repintado.
       if (claveNueva && val(pass) === p.body.web_password) { pass.value = ""; passRepite.value = ""; }
       vig.guardado(p.parte, JSON.stringify(p.foto));
+      if (p.parte === "avisos") Object.assign(avisosBase, p.body);
       if (p.parte === "cuarto") anotarHito(p.body.id, {nombre: true});
       if (entrar) {
         pintarClaveFabrica(false);
@@ -759,8 +779,8 @@ async function ajustes(gen = generation) {
     [apariencia(st.room, resumenApariencia), resumenApariencia, "apariencia"],
     [h("div", {class: "card"}, h("h2", {}, L("Avisos", "Alerts")), vig.aviso("avisos"), h("div", {"data-ajustes-vigilancia": ""}, lineasVigilancia(alertas, true)),
       h("h3", {class: "subtitulo"}, L("Temperatura de la sala", "Room temperature")),
-      field(L("Temperatura alta, avisar desde (°C)", "High temperature, alert from (°C)"), tAlta, L("0 = no avisa (de fábrica). Mira todos los sensores de temperatura de la sala.", "0 = no alert (factory default). It watches all the room's temperature sensors.")), estadoAviso(tAlta),
-      field(L("Temperatura baja, avisar por debajo de (°C)", "Low temperature, alert below (°C)"), tBaja, L("0 = no avisa (de fábrica).", "0 = no alert (factory default).")), estadoAviso(tBaja),
+      field(L("Temperatura alta, avisar desde (°C)", "High temperature, alert from (°C)"), tAlta, L("0 = no avisa. De fábrica, 32 °C en una instalación nueva. Mira todos los sensores de temperatura de la sala.", "0 = no alert. Factory default on a new installation: 32 °C. It watches all the room's temperature sensors.")), estadoAviso(tAlta),
+      field(L("Temperatura baja, avisar por debajo de (°C)", "Low temperature, alert below (°C)"), tBaja, L("0 = no avisa. De fábrica, 15 °C en una instalación nueva.", "0 = no alert. Factory default on a new installation: 15 °C.")), estadoAviso(tBaja),
       h("h3", {class: "subtitulo"}, L("Tiempos", "Times")),
       h("div", {class: "grid2"}, field(L("Repetir el mismo aviso cada (min, 0 = una vez)", "Repeat the same alert every (min, 0 = once)"), repetir), field(L("Equipo sin señal, avisar tras (min)", "Device without signal, alert after (min)"), silencio),
         field(L("Sensor sin lectura, avisar tras (min)", "Sensor without reading, alert after (min)"), sinLectura), field(L("Puerta abierta, avisar tras (min)", "Door open, alert after (min)"), puerta, L("0 = no avisa (de fábrica): la puerta no hace nada que no pidas.", "0 = no alert (factory default): the door does nothing you do not ask for.")),
@@ -773,6 +793,14 @@ async function ajustes(gen = generation) {
         field(L("Principal y respaldo: avisar tras (min)", "Main and backup: alert after (min)"), parMin),
         field(L("Nodo que se reinicia: avisar con más de (por hora)", "Node that restarts: alert with more than (per hour)"), reinicios,
           L("0 = no avisa. Cada reinicio queda igual en el historial y en la ficha del equipo, con su motivo.", "0 = no alert. Each restart still goes to the history and to the device card, with its reason.")),
+        s.room_down_min === undefined ? null : field(L("Se cayó la sala: callan juntos 3 o más equipos en (min)", "Room down: 3 or more devices go quiet together within (min)"), salaCaida,
+          L("Sale un solo aviso, con cuántos y desde qué hora, y los avisos sueltos de esos equipos no van a Telegram (siguen en la lista). 0 = cada equipo avisa solo.",
+            "One single alert goes out, with how many and since when, and those devices' own alerts do not go to Telegram (they stay in the list). 0 = each device alerts on its own.")),
+        s.room_down_min === undefined ? null : estadoAviso(salaCaida),
+        s.lamp_drop_pct === undefined ? null : field(L("Lámpara caída: la luz medida bajó (%)", "Lamp down: measured light dropped by (%)"), lampara,
+          L("Avisa si, con la orden a las luces sin cambios y ya fuera de la rampa, la luz medida baja este porcentaje o más contra su valor normal en TODOS los sensores de luz por más de 10 min. Hacen falta al menos dos sensores. 0 = no avisa (15 es un buen valor).",
+            "Alerts if, with the lights' order unchanged and out of the ramp, the measured light falls by this percentage or more against its normal value in ALL light sensors for over 10 min. At least two sensors are needed. 0 = no alert (15 is a good value).")),
+        s.lamp_drop_pct === undefined ? null : estadoAviso(lampara),
         s.duty_high_pct === undefined ? null : field(L("Equipo prendido casi todo el día, avisar desde (% del día)", "Device on almost all day, alert from (% of the day)"), aTope,
           L("Al empezar el día avisa por cada deshumidificador, humidificador, extractor o calefactor que ayer estuvo prendido al menos este porcentaje del tiempo. 0 = no avisa.",
             "At the start of the day, alerts for each dehumidifier, humidifier, exhaust fan or heater that was on at least this share of yesterday. 0 = no alert.")),
@@ -782,6 +810,9 @@ async function ajustes(gen = generation) {
         L("toma como válvula pegada o pérdida; pasado el tope, el gas se corta hasta bajar 100 ppm.", "taken as a stuck valve or a leak; past the cap, the gas is cut until it drops 100 ppm.")),
       h("div", {class: "grid2"}, field(L("Subida con la válvula cerrada (ppm/min)", "Rise with the valve closed (ppm/min)"), co2Subida), field(L("Tope de CO2 (ppm)", "CO2 cap (ppm)"), co2Tope)),
       field(L("Puerta abierta, cortar el gas tras (min, 0 = nunca)", "Door open, cut the gas after (min, 0 = never)"), co2Puerta, L("Con la puerta abierta este tiempo, no entra gas hasta que la cierres. Una puerta que no informa (su equipo sin señal o el sensor sin lectura) también corta el gas. 0 = apagado (de fábrica).", "With the door open this long, no gas comes in until you close it. A door that does not report (its device without signal or the sensor without a reading) also cuts the gas. 0 = off (factory default).")),
+      field(L("Caudal del regulador de CO₂ (L/min)", "CO₂ regulator flow (L/min)"), co2Caudal,
+        L("Vacío = en Control › Ambiente sólo se ven segundos de válvula, sin litros. Con el caudal salen los litros, los kg y los días que quedan. No cambia ninguna orden.",
+          "Empty = Control › Climate shows only valve seconds, no liters. With the flow it shows liters, kg and days left. No command changes.")),
       h("h3", {class: "subtitulo"}, "Telegram"),
       h("ol", {class: "tg-pasos"}, h("li", {}, L("En Telegram, abrí @BotFather, mandá /newbot y copiá el token que te da.", "In Telegram, open @BotFather, send /newbot and copy the token it gives you.")),
         h("li", {}, L("Pegalo acá y escribile cualquier cosa a tu bot.", "Paste it here and send anything to your bot.")),

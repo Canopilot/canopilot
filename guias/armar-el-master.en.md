@@ -106,7 +106,7 @@ Each stage ends with a test that you measure or see in the web. **If it does not
 #### Stage C · Settings and backup
 
 - **What to do:**
-  1. Open `http://<master-ip>:8080/cp/`. User `admin`, password `canopilot`.
+  1. Open `http://<master-ip>:8080/cp/` (with the ESP32-S3, without `:8080`). User `admin`, password `canopilot`.
   2. If it asks for the **Room name (optional)**, type it or tap **Not now**. You can change it later in Settings.
   3. Tap **Change password** (or, on the «Factory password in use.» notice, **Change it**). Settings → Access opens:
      enter a password of your own and save. The browser asks you for it again once. If you forget it:

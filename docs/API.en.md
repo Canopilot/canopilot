@@ -9,6 +9,8 @@ Basic auth (`admin`). Invalid or missing credentials yield 401 `{"ok":false,"err
 `GET /ping` is public. A new installation starts with user `admin` and password `canopilot` already active.
 POST takes a JSON object; invalid JSON: 400. Unknown route: 404.
 Errors: `{"ok":false,"error":"mensaje"}`; successful write: `{"ok":true}` unless stated otherwise.
+A 500 starting with *Aplicado, pero no se pudo guardar* means the change is already in force and is lost when the master
+restarts.
 
 On the ESP32 master, the HTTP deadline distinguishes a request still pending from one already started.
 If it expires before starting, it responds 503 and states that it was not executed; the loop discards that request.
@@ -61,6 +63,27 @@ function) of a confirmed device in the room, except with the `lamparas-antes-del
 groups. false is «None»: it drives none. `GET /state` carries in `light.power` the one in use (`key`) and the one
 Automatic would use (`auto_key`), or null. Power does not require a light sensor.
 
+## Lamp height
+
+`GET /room` carries `lamp_height_cm` (distance from the lamp to the canopy, or null), `lamp_height_at` (epoch of the
+measurement, or null if logged without real time) and `lamp_height_max_cm` (alert limit, or null = no alert). They change
+through `POST /cp/api/light/height` with `{"cm":130,"max_cm":60,"actor":"web"}` (`cm` and `max_cm` optional, each 1 to
+500 or null; at least one): `cm` sets the measurement date and logs an `altura` event (value `130`, or `sin medir` with
+null) in the CSV; `max_cm` alone logs no event. `POST /room` does not overwrite these fields. With a limit and `cm` above
+it, the `altura-lampara` alert is active. Logging only: no command to any device changes. Out of range: 400.
+
+## CO₂ gas: liters and tube
+
+`GET /cp/api/co2/usage` counts the seconds the gas valve was observed open: `today.valve_s` (local day; 0 without real
+time) and `tube.valve_s` (since «Puse tubo nuevo»). With the regulator flow set (`co2_flow_l_min` in `POST /settings`, a
+number from 0 to 100 L/min, factory 0 = empty) it adds `flow_l_min`, `today.liters`, `tube.liters` and `tube.kg` (1 L is
+about 1.84 g at 20 °C and 1 atm); without flow they are null and only seconds show. `tube.days_left` appears only with
+`content_kg`, the flow and 3 whole days of data since the tube (master on for 90 % of the day); otherwise null. `gas` says whether the room has a CO₂
+valve. `POST /cp/api/co2/tube` with `{"weight_kg":14.2,"content_kg":10,"actor":"web"}` (all optional, each above 0 and up
+to 500) logs «new tube»: master date, tube count back to zero and a `tubo` event in the CSV. Out of range: 400. Without
+real master time: 409. It is saved every 10 min and when the tube is logged, and survives a restart. Counts only: no
+command to any device changes.
+
 ## VPD
 
 The readings are air VPD in kPa. Each point with fresh `/temp` and `/rh` publishes `<point>/vpd`, including virtual
@@ -106,6 +129,12 @@ returns 400: the Air page drives the air conditioner. A climate saved earlier wi
 actually takes. Without `keys` it is every output of the role; with `keys`, only those. The `aire` role is never
 included. A role without outputs comes with an empty list. Status and Control say whether the
 climate regulates based on this.
+
+`cycle_s` in a controller is the [fixed cycle](SISTEMA.en.md): 0 or absent, off; otherwise 600 to 3600. Outside that
+range, for CO₂, or with outputs that raise and outputs that lower at the same time, `POST /controllers` returns 400.
+While the mode applies, `GET /state` adds to that controller `duty` (what % of the cycle it runs; 100 or 0 when it is
+more than one band away from the target) and `cycle_left_s` (what is left of the first device's cycle; 0 when it is far).
+Without the mode, or without data, they are absent.
 
 ## Dated phases
 
@@ -327,6 +356,9 @@ The value is an object of role lists in catalog order. The web offers "Manual an
 - `switch/Valvula CO2` lists `co2_valvula` even without the "CO2 tope por hora" setting. Confirming `co2` or `co2_valvula` without the setting is still 400. With the setting, confirming `co2` through the API is still 200. The web disables the valve's `co2_valvula` option when that setting is missing or `role_reasons` says `co2_sensor`. A saved `co2` reopens as `co2_valvula`. For `switch/Salida N` on a power node, the listed CO₂ role is `co2_valvula` when "Salida N max prendido" is between 1 and 60 s. Confirming it there requires turning off if left on with no owner. Assigning `co2` or `co2_valvula` for the first time requires a `<point>/co2` sensor.
 - **Valve with a port.** If the power node publishes the "Puerto de la válvula CO2" `select` and its options include `CHN`, `co2_valvula` is also accepted on `switch/Salida N` without "Salida N max prendido": the protections are those of `switch/Valvula CO2`. The master asks the node for that port every 60 s until it sees it. While the node has not confirmed it (or the port value is missing), the output does not open: `POST /manual` with `on: true` returns 409 "falta que el nodo confirme el borne de la válvula", and closing goes through `switch/Valvula CO2`, which closes the valve on whatever channel it is on. Once the port is confirmed, ON, OFF and state go through `switch/Valvula CO2`.
 - `GET /devices` includes `co2_valve_hour_s` for a power node that publishes "CO2 valvula ultima hora": seconds the valve was open in the last hour. It is `null` if the reading is invalid or older than 3 min.
+  With the node's «CO2 tope por hora» setting published and a current reading it also carries `co2_valve_left_s`: what is left of the hour's dose
+  (cap minus used, minimum 0). On reaching the cap (the node closes the valve by itself) ONE alert goes out per episode, key `co2-tope-hora:<device>`,
+  «Tope de CO₂ por hora alcanzado (N s)»; it ends when the used amount falls below half the cap. Alert only: no order changes.
 - Control does not use this field. It still uses `efectos` from `GET /limits`.
 - `GET /devices` includes `impediment` on each element of `links`: why the master would not turn that function on; without an impediment it is omitted. Only on a confirmed device and on a link with a role. Values: `absent` (with a complete inventory, the node does not publish that output), `valve_port` (the node has not confirmed the valve channel), `protection` (the node has not confirmed the compressor protection yet) `co2_sensor` (there is no `<point>/co2` sensor in the room) and `aire_place` (an Air function saved outside an IR Air device, from before the rule: the control does not use it, it gets no compressor lock and it takes precedence over the others; the card says it once, in its notice, not in the impediment list). The web shows it as an impediment without recomputing it; anything else is a warning. It is not saved.
 - `warning` (additive, in `links`): a master warning about that link. Today `no_power_relay`: a dimmable (DIM) light in a room without a light power relay (no power: `light.power.key` is null). Without a warning it is omitted. The web shows it as is, without deducing it.
@@ -356,6 +388,18 @@ from 2001 to 5000 stays at 2000, which is the hard injection cap.
 `light_night_min` (integer, 0-240, factory 10; 0 = no alert) is how long light must last in a row during the scheduled night
 before the light-at-night alert (key `luz-noche`). It comes in `GET /settings` and is saved with `POST /settings`.
 
+`room_down_min` (integer, 0-10, factory 0 = no such alert; with 2 it goes out after 2 min) is the window of the «Se cayó la sala» (room down) alert (key
+`sala-caida`): if every device that was talking goes quiet together (3 or more, with their last voice within the window) ONE
+alert goes out with how many and since when, and those devices' own alerts («sin señal», «sin lectura») do not go to Telegram: they stay in the list and in the
+history. When they are back ONE «Volvió la sala tras N min» goes out; a device that is not back within 5 min gets its own alert again. If what stood
+still was the master's tick, for that window or longer, «El master estuvo sin atender N min» goes out (key `master-parado`) with
+no «back» message, and the devices have 5 min to talk again before alerting. Out of range: 400 without touching anything.
+
+`lamp_drop_pct` (integer, 0 or 5-90, factory 0 = no alert) is the «Lámpara caída» (lamp down) alert (key `lampara-caida`): with the lights
+on, out of the ramp and the lights' order unchanged, it alerts if the measured light falls by that percentage or more against the median of
+its own normal value in ALL light sensors for over 10 min. At least two light sensors with a current reading are needed; a silent
+sensor or a single sensor that drops does not alert. If the lights' order changes the reference restarts. Alert only. Out of range: 400, nothing changed.
+
 `duty_high_pct` (integer, 0 or 50-100, factory 90; 0 = no alert): once a day, past local midnight, it alerts about each
 dehumidifier, humidifier, extractor or heater output that was on that share of yesterday or more (key
 `a-tope:<output>`; cleared at the next midnight). The whole day counts: what the master did not see (restart, no clock)
@@ -363,7 +407,8 @@ counts as off, so a restart may cost that day's alert, never add an extra one. A
 
 Without a CO₂ sensor in the room (a sensor entity with key `<equipo>/<slot>/co2`), `POST /devices/confirm` does not assign the
 `co2_valvula` role (nor `co2`) and `POST /controllers` does not arm a CO₂ climate with an output that raises it: 400
-with the reason. What was already armed can be saved again.
+with the reason. What was already armed can be saved again. On a confirmed device, giving that role to a `switch/Salida N`
+in NC returns 409: the valve goes on NO.
 
 CO₂ sensors of the Climate sensor: `<equipo>/<slot>/co2` comes from SCD4x (`scd4x_62`, I²C 0x62), SCD30 (`scd30_61`, I²C 0x61), MH-Z19 (`mhz19_uart`) or S8 (`s8_uart`, UART). Temperature and pressure from the BMP280 (`bmp280_76` and `bmp280_77`, I²C 0x76/0x77) are slots of the same device `<equipo>/`.
 
@@ -401,7 +446,8 @@ cooling and the alarm. The new Air node waits for equipment confirmation and pau
   without the door open, `null` without enough data.
 - `outlet_c`: vent temperature from the Air node's `sensor/Salida del aire`. It is present with a valid, fresh reading.
 - `why`: what left the setpoint as it is: `control`, `franja` (on a period change: the best known, or the current one shifted as much as the target changed), `fija`, `limite`,
-  `emergencia`, `fin_emergencia`, `sin_respuesta` or `sin_canopy`. Empty until the master changes it.
+  `emergencia`, `fin_emergencia`, `sin_respuesta` or `sin_canopy`; with `vpd_care`, also `vpd_bajo` (low VPD: it was not
+  raised) and `vpd_alto` (high VPD: it was not lowered). Empty until the master changes it.
   `text`: the latest decision or the active alert.
 - `best_day` and `best_night`: the last setpoint that left the canopy in band in each period. They are not saved: after
   a restart they are learned again, and the setpoint stays the one the node has saved.
@@ -441,19 +487,30 @@ one keeps it:
 | `max_c` | 18-30 | 27 | Dynamic routine cap. An older backup with a cap below 21 and no `min_c` loads a floor 1 °C below its cap. |
 | `no_response_min` | 1-240, integer | 90 | Window Dynamic uses to check whether the canopy cools. |
 | `fixed_day_c`, `fixed_night_c` | `number/Consigna` range and step in Fixed mode | `null` | Fixed mode requires both. With no node data, it uses 18-28 °C in steps of 1. The previous configuration accepts 17-30 and uses `null` to hand that period to the controller. |
+| `vpd_care` | bool | `false` | Protect the VPD, in Dynamic. See below. |
+| `healthy_c` | 0.5-3, more than `band_c` with `vpd_care` | 1 | Healthy band ± around the target where VPD rules. |
 | `emergency_c` | 25-40 | 30 | Emergency: the sustained average at this or above… |
 | `emergency_min` | 1-60, integer | 10 | …for these minutes, with data in 80 % of them. |
 | `alarm_c` | more than `emergency_c`, up to 45 | 32 | Alarm. |
 | `points` | up to 16 points | `[]` | Canopy points; empty = the temperature ones of the Climate sensors (`cp-clima*`). |
 
-Out of range, with the window longer than the step or with the alarm not higher than the emergency: 400, nothing
-changed.
+Out of range, with the window longer than the step, with the alarm not higher than the emergency or, with `vpd_care`,
+with the healthy band not wider than `band_c`: 400, nothing changed.
 
 **Canopy.** All three modes discard readings outside 5-45 °C and jumps above 3 °C from the point's last accepted
 reading within one minute. With three or more valid points, the largest deviation is removed if it exceeds 3 °C
 from the median of the others, then the remaining points are checked again. `aire:canopy_atipico` identifies the
 excluded points. After 30 min without data, Dynamic uses the period's best known setting or holds the current one
 and raises `aire:sin_canopy`.
+
+**Protect the VPD.** With `vpd_care` and the canopy average no further than `healthy_c` from the target, Dynamic does not
+raise the setpoint if the average VPD is below its band and a dehumidifier was on for 90 % of the window or more, nor
+lower it if the average VPD is above its band and they were off for that same share. This also covers the jump on a
+day/night change. If the dehumidifier cycled in the last hour, the temperature and VPD averages span whole cycles, from
+turn-on to turn-on, until they cover `window_min` (60 min at most), without reaching past the last setpoint or the
+day/night change. The VPD, its target and its band are those of the VPD controller in charge; the dehumidifiers are the
+outputs with the `deshumidificador` role. Time with an unknown state counts against. If any of that data or the real
+time is missing, it controls as without the option.
 
 **No response.** If Dynamic reaches its floor or the reported setpoint drops by at least 3 °C over
 `no_response_min` while the canopy average stays above target plus margin and fails to drop by at least 0.3 °C,
@@ -474,7 +531,8 @@ it pauses control and emergency cooling. `POST /auto` with the same output clear
 `GET /settings` reports `aire.forced_off` (`false` by default). Use `/manual` and `/auto` to change it.
 `/devices/setting` returns 409 for Search and tests that turn the unit on while the flag is active.
 
-Each command leaves an `aire-consigna` event in the log: value = the setpoint sent, cause = `<why>: <text>`. A manual
+Each command leaves an `aire-consigna` event in the log: value = the setpoint sent, cause = `<why>: <text>`. So does
+`vpd_care` when it starts holding the setpoint. A manual
 or a rule that has the air conditioner off does not get the ON.
 
 ## Action history
@@ -517,11 +575,15 @@ History newest first, 128 events in RAM since this boot; includes activation, ef
 With `?history=0` it omits `history` (Settings asks that way: it only shows watching and controls); any other value
 includes it. No own errors.
 
+Each active alert that went out by Telegram carries `delivery`: `{"ok":true,"epoch":1790700005}` if Telegram received it (with
+the time) or `{"ok":false}` if the send failed (it retries by itself). While it waits for the reply, or if it did not go by Telegram, there is
+no `delivery`.
+
 Additive: `watch` and `notify`. `watch` says what each alert watches now, `[{"id":"temp_high","state":"on"}]`:
 it covers every alert the master evaluates. `id` is `temp_high`, `temp_low`, `rh_high`, `light_night`, `door` or
 `fault` (these two only with a sensor of their role), `duty_high` (with an output that `duty_high_pct` watches), `temp_relative`, `rh_relative` or `co2_relative` (with an enabled
 control of that variable), and the ones without a setting: `no_reading` (with sensors), `pairs` (with a same-air point),
-`manual_long` (with outputs), `co2_no_rise` (with gas to guard), `device_silent` (with a confirmed device) and
+`manual_long` (with outputs), `co2_no_rise` (with gas to guard), `device_silent` and `room_down` (with a confirmed device), `lamp_drop` (`no_source` with fewer than two current light sensors) and
 `failures` (irrigation, air and command failures; always). `state` is `on` (set up and with a current reading),
 `no_source` (set up, nothing to read), `unavailable` (set up, but it cannot be evaluated now) or `off` (off in Alerts).
 With `unavailable`, `reason` says why: `no_clock` (no time), `light_mode` (lights are not on a schedule) or `no_night`
@@ -537,7 +599,9 @@ action since the master started, `{"action":"block"|"release","cause":"alto","ag
 a restart.
 
 Keys (`<equipo>` = device, `<controlador>` = controller, `<salida>` = output): `sin-senal:<equipo>`, `sin-dato:<controlador>`, `sin-flujo:<salida>`,
-`no-enviada:<salida>`, `manual-largo:<salida>`. The resolved condition removes the active alert; a send failure is
+`no-enviada:<salida>`, `manual-largo:<salida>`, `lamparas-no-prenden` (the lamps' node restarted, answered 200 to the
+ON and they are still off 10 min later; not sent again), `luz-mantenimiento` (the power was cut at the device and the
+light waits for “Resume power”). The resolved condition removes the active alert; a send failure is
 resolved when another order to that output can be sent.
 Long manual (`manual-largo`): more than 12 h, on or off, is cleared when the manual is released or expires.
 Rule alerts are one-off (activation and immediate resolution in the history).
@@ -635,7 +699,8 @@ The nodes' common package (`recipes/packages/cp-node-base.yaml`) publishes `Pren
 - `restarts_hour`: how many started in the last hour.
 
 A restart is detected when `Prendido` is more than 120 s below the expected value (the previous reading plus the time
-elapsed). So a WiFi that drops and comes back does not count, and a restart that happened with the stream down does.
+elapsed) and does not exceed the time elapsed plus those 120 s. So a WiFi that drops and comes back does not count, nor
+does an old reading the master processes late, and a restart that happened with the stream down does.
 A node's first reading, when the master starts, does not count. Each restart leaves an event in the log: id = the
 device, value = `reinicio`, cause = the reason, or `sin motivo` if it does not arrive within 1 min. They are not saved:
 when the master restarts the list starts empty.
@@ -782,6 +847,12 @@ or 409. `/state` publishes those stages; `remaining_s` stays stopped during the 
 the current job and the queue.
 The priming `prime_s` is added once when a job is accepted; resuming does not add it again.
 
+`POST /cp/api/irrigation/hand` with `{"liters":2.5,"ago_min":90,"actor":"web"}` (everything optional) logs a hand
+watering («I watered»): a `riego` event with value `a mano` or `a mano 2.5 L` in the CSV (and in `/history`), stamped
+`ago_min` minutes ago (integer 0 to 2880, 48 h; now by default). `liters` greater than 0 and up to 10000. It only logs: it
+opens no valves and touches no pumps, programs or queue. Out of range: 400. No master time: 409. No data storage: 503.
+Automatic irrigation does not write this event when it runs, so nothing is duplicated.
+
 During an active or paused sequence, `/manual`, `/manual/extend` and `/auto` reject with 409 the commands to its pump
 and to all its valves; other controls remain available.
 «Parar» (Stop) empties the queue and halts the sequence, releasing its claims. A previous ON claim from another source
@@ -808,6 +879,13 @@ even if the master or WiFi goes down, and survive a restart (`restore_value`).
 the device's initial dump and are kept when a later state does not include them; null if the device did not provide
 them. `config` is true if the category is configuration. `kind` identifies `number`, `select`, `switch`, or `button`.
 A `select` carries its text `value` and the node's `options`.
+`rule_output` is only sent on a setting a rule may change, on a confirmed device: it is the output targeted by the
+`/rules` action `{"kind":"setting","output":"aire1/aire","entity":"select/Ventilador","value":"Media"}`. The allowed list
+is fixed (today, the air conditioner fan). `POST /rules` returns 400 for any other setting, for an option the node does
+not publish, or if the node has not published it yet. When it fires it sends one request, only if the value differs, and
+repeats it every 60 s until the node confirms it: 6 per hour per setting at most, and it gives up after an hour. It waits
+while the air conditioner assistant runs; with the output in manual it is dropped. If the node stops publishing the
+option, the rule goes to `review`.
 
 `POST /devices/setting`: `{"device":"riego1","entity":"number/Bomba max","value":900}`. A `number` uses a JSON
 number, a `select` a text option published by the node, and a config `switch` 0 or 1. For a config `button` send 1.
@@ -821,7 +899,7 @@ node already has is not rewritten and leaves no event.
 |---|---|
 | 400 | Invalid `value` type, out-of-range value, unknown option, entity without a setting, or device other than ESPHome |
 | 404 | unknown device or entity |
-| 409 | device not confirmed; `1` on `switch/Salida N NC` for a CH in Lamps, or on `switch/Salida N en Lámparas` for a CH in NC (a lamp uses NO) |
+| 409 | device not confirmed; `1` on `switch/Salida N NC` for a CH in Lamps, or on `switch/Salida N en Lámparas` for a CH in NC (a lamp uses NO); `1` on `switch/Salida N NC` for the CO₂ valve's CH, or setting `select/Puerto de la válvula CO2` to a CH in NC (the valve uses NO) |
 
 Limits that cross between settings (for example zone maximum against minimum open time, or dehumidifier off time below
 180 s) cannot be expressed by a `number` alone: the node's lambda applies them when they are used, so a crossed value

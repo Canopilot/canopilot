@@ -44,6 +44,7 @@ bool zona_pedida[6] = {}, zona_abierta[6] = {};
 uint32_t zona_desde_ms[6] = {};
 bool zona_bloqueada[6] = {};
 bool zona_cierre_pendiente[6] = {};
+bool zona_sin_confirmar[6] = {};
 // Los ajustes son number de ESPHome: la lambda lee id(x).state. Tope de zona alto para no cortar en estos escenarios.
 struct Num { float state; };
 Num zona_max_s{604800.0f}, zona_min_abierta{30.0f}, bomba_max{600.0f}, bomba_descanso{1440.0f};
@@ -111,7 +112,7 @@ static void reset() {
   bomba_prendida = bomba_en_tope = bomba_rele.on = false;
   bomba_arranque_pendiente = bomba_apagado_pendiente = false;
   bomba_desde_ms = bomba_tope_ms = 0;
-  for (int z = 0; z < 6; z++) zona_pedida[z] = zona_abierta[z] = zona_bloqueada[z] = zona_cierre_pendiente[z] = false;
+  for (int z = 0; z < 6; z++) zona_pedida[z] = zona_abierta[z] = zona_bloqueada[z] = zona_cierre_pendiente[z] = zona_sin_confirmar[z] = false;
   zona1_rele.on = zona2_rele.on = false;
   zona_max_s.state = 604800; zona_min_abierta.state = 30;
   bomba_max.state = 600; bomba_descanso.state = 1440;

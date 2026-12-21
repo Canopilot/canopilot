@@ -22,7 +22,7 @@ Summary of [PUESTA-EN-MARCHA.md](../docs/PUESTA-EN-MARCHA.en.md): the how-to is 
 
 | ☐ | Step | Pass if |
 |---|---|---|
-| ☐ | Master web page | opens `http://<master-ip>:8080/cp/` from the PC and from the phone |
+| ☐ | Master web page | opens `http://<master-ip>:8080/cp/` (ESP32-S3: without `:8080`) from the PC and from the phone |
 | ☐ | The PC's fixed IP reserved in the router | IP: ____________________ |
 | ☐ | ESPHome only: `recipes/secrets.yaml` complete (2.4 GHz WiFi) | `flash.ps1` does not print «sigue con un valor de ejemplo» (still has an example value) |
 | ☐ | ESPHome only: COM port noted for each board | COM: ______ ______ ______ ______ |

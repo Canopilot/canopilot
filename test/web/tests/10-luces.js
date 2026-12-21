@@ -148,9 +148,8 @@ await test("luces: el modo sensor avisa, deja el horario a la vista y el POST de
     await clic(guardarPantalla());
     await until(() => posts.some((p) => p.path === "room"), "POST room");
     const body = posts.find((p) => p.path === "room").body;
-    assert(body.light_mode === "sensor" && body.id === room.id && body.leaf_offset === room.leaf_offset, "cambió el id o el offset de la sala");
-    assert(["programs", "programs_by_phase", "phase_programs", "prime_s"].every((key) => !Object.hasOwn(body, key)),
-      "Luces reenvió los programas de riego");
+    assert(body.light_mode === "sensor" && body.id === room.id, "cambió el id de la sala");
+    assert(Object.keys(body).sort().join() === "id,light_mode,off_lux,on_lux", "Luces reenvió algo que no es de su tarjeta: " + Object.keys(body).join());
     assert(!posts.some((p) => p.path === "phases"), "en sensor se mandaron las fases");
   });
 });
@@ -364,6 +363,20 @@ await test("luces: la regla que prende esa clave se deshabilita al confirmar; si
   }, (path) => path === "rules" ? {status: 500, body: {error: "fallo"}} : null);
 });
 
+await test("luces: cambiar sólo la alimentación no vuelve atrás el modo ni los lux que otro cambió con la pantalla abierta", async () => {
+  const gets = getsLuces({devices: [dimmer()]});
+  await abrirLuces(gets, async (posts) => {
+    Object.assign(gets.room, {light_mode: "sensor", on_lux: 500, off_lux: 200});
+    await elegir($("[data-alimentacion]"), "pot/lamparas");
+    await clic(guardarPantalla());
+    await until(() => posts.some((p) => p.path === "room"), "POST room");
+    const body = posts.find((p) => p.path === "room").body;
+    assert(body.light_power_key === "pot/lamparas" && body.light_mode === "sensor" && body.on_lux === 500 && body.off_lux === 200,
+      "volvió atrás el modo o los lux: " + JSON.stringify(body));
+    await until(() => !pendiente?.(), "la pantalla quedó con cambios sin guardar");
+  });
+});
+
 await test("luces: un fallo parcial identifica el ajuste aplicado y reintenta sólo el pendiente", async () => {
   const gets = getsLuces({devices: [dimmer()]});
   let falla = true;
@@ -393,7 +406,7 @@ await test("luces: conserva la regla deshabilitada si la alimentación quedó ap
     const panel = await until(() => $("[data-confirmar]"), "confirmación de la regla");
     await clic($("button.danger", panel));
     const aviso = await until(() => $(".barra-guardar .error-guardar"), "aviso de persistencia");
-    assert(aviso.textContent.includes("Aplicado en el master, pendiente de guardar"), "el aviso ocultó que la alimentación ya está en uso");
+    assert(aviso.textContent.includes("Aplicado, pero no se pudo guardar room") && aviso.classList.contains("warn"), "el aviso ocultó que la alimentación ya está en uso: " + aviso.textContent);
     assert(posts.map((p) => p.path).join() === "rules,room" && gets.rules.rules[0].enabled === false,
       "reactivó una regla que competiría con la alimentación en uso");
     assert(pendiente(), "la sala dejó de estar pendiente");
@@ -404,7 +417,7 @@ await test("luces: conserva la regla deshabilitada si la alimentación quedó ap
     if (path === "rules") gets.rules.rules = body.rules;
     if (path === "room") {
       Object.assign(gets.room, body);
-      if (falla) return {status: 500, body: {error: "no se pudo guardar room"}};
+      if (falla) return {status: 500, body: {error: "Aplicado, pero no se pudo guardar room: rige hasta que el master reinicie"}};
     }
   });
 });

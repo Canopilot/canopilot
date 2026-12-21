@@ -145,7 +145,7 @@ void Master::on_response(const HttpRequest &request, int status, const std::stri
     JsonDocument sent;
     const bool real_time = !deserializeJson(sent, request.body) && sent["epoch"].is<int64_t>() &&
                            !(sent["epoch_est"] | false);
-    this->room_.note_node_heartbeat(d->id, real_time, now_ms);
+    this->room_.note_node_heartbeat(d->id, real_time, real_time ? sent["epoch"].as<int64_t>() : 0, wall, now_ms);
     JsonObjectConst fw = doc["fw"];
     const auto texto = [](JsonVariantConst v) {
       return v.is<const char *>() && std::strlen(v.as<const char *>()) <= 32 ? v.as<std::string>() : std::string();

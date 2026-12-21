@@ -215,6 +215,36 @@
       {entity: "switch/Valvula CO2", key: "pot12/co2_valvula", role: "", label: "", apagar_sin_dueno: true, no_use: true}],
     admitted_roles: Object.fromEntries(["switch/Salida 7", "switch/Salida 11", "switch/Valvula CO2"].map((e) => [e, {potencia: ["extractor", "co2_valvula", "otro"]}])), ...extra});
 
+  await test("potencia: la válvula de CO₂ va en NA: no se tilda NC ni se guarda en un CH en NC; la que ya estaba en NC avisa y deja guardar", async () => {
+    const con = (nc7, nc11) => { const d = p12Valvula("CH11"); return {...d, settings: [...d.settings, p12Aj("switch/Salida 7 NC", nc7), p12Aj("switch/Salida 11 NC", nc11)]}; };
+    const revisar = (card) => $("[data-revisar]", card);
+    let d = con(1, 0), m = p12Mock(d), card = await p12Abrir(d);
+    try {
+      const f7 = p12Fila(card, "switch/Salida 7"), f11 = p12Fila(card, "switch/Salida 11");
+      assert($("[data-contacto-nc]", f11).disabled && !$("[data-contacto-nc]", f7).disabled, "la válvula en NA deja tildar NC");
+      await elegir(p12Sel(card, "switch/Salida 11"), "otro");
+      assert(!$("[data-contacto-nc]", f11).disabled, "CH11 sin la válvula sigue sin poder pasar a NC");
+      await elegir(p12Sel(card, "switch/Salida 11"), "extractor");
+      await elegir(p12Sel(card, "switch/Salida 7"), "co2_valvula");
+      assert(p12Texto($("[data-valvula-nc]", f7)).startsWith("CH7: contacto NC. La válvula de CO₂ va en NA"), "CH7 en NC no lo dice: " + p12Texto(f7));
+      assert(revisar(card).disabled, "deja guardar la válvula en un CH en NC");
+      await clic($("[data-valvula-na]", f7));
+      assert(!$("[data-valvula-nc]", f7) && !revisar(card).disabled, "confirmar NA no destrabó");
+      await clic(revisar(card));
+      for (const c of $$("[data-confirma-conexion]", card)) await clic(c);
+      await clic($("[data-guardar-salidas]", card));
+      await until(() => m.posts.some((p) => p.ruta === "devices/confirm"), "confirm");
+      assert(m.posts[0].body.entity === "switch/Salida 7 NC" && m.posts[0].body.value === 0, "no pasó CH7 a NA antes de guardar: " + JSON.stringify(m.posts[0]));
+    } finally { m.fin(); card.remove(); }
+    d = con(0, 1); m = p12Mock(d); card = await p12Abrir(d);
+    try {
+      const f11 = p12Fila(card, "switch/Salida 11");
+      assert($("[data-valvula-nc]", f11) && !$("[data-contacto-nc]", f11).disabled, "la que ya estaba en NC no avisa o no deja pasarla a NA");
+      await elegir(p12Sel(card, "switch/Salida 7"), "extractor");
+      assert(!revisar(card).disabled, "una válvula que ya estaba en NC traba el resto");
+    } finally { m.fin(); card.remove(); }
+  });
+
   await test("potencia: válvula de CO₂ con selector de puerto: sin fila aparte ni selector en Avanzado; borne sin confirmar con «Reintentar» que relee; apertura de la última hora", async () => {
     const card = await p12Abrir(p12Valvula("CH11"));
     try {

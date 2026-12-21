@@ -310,7 +310,7 @@ void Master::on_esphome_event(const std::string &device_id, const SseEvent &even
       this->apply_room_config_();
     }
   }
-  this->note_light_power_(device_id, event, sse_connection);
+  this->note_light_power_(device_id, event, sse_connection, wall, now_ms);
   const Device *after = this->registry_.find(device_id);
   // La familia de un Clima por IP se asigna al ver el catálogo, antes de que haya enlaces.
   if (after != nullptr && (after->links.size() != links || after->kind != kind_before)) this->save_("devices");
@@ -320,6 +320,9 @@ void Master::on_esphome_event(const std::string &device_id, const SseEvent &even
   // El puerto de la válvula: confirmarlo (o perderlo) cambia si la salida con el rol puede abrir.
   if (after != nullptr && event.event == "state" && event.data.find(kCo2PortSelectName) != std::string::npos)
     this->refresh_protection_blocks_();
+  if (after != nullptr && event.event == "state" &&
+      (event.data.find(kCo2PortSelectName) != std::string::npos || event.data.find(" NC\"") != std::string::npos))
+    this->review_valve_contact_();
 }
 
 }  // namespace cp

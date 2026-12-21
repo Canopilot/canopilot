@@ -39,12 +39,12 @@ globals:
 switch:
   # Lo que ve el master. No va en el respaldo. No abre con la puerta abierta si «Puerta corta CO2» está
   # tildado, ni con el tope por hora cumplido, y un ON con la válvula abierta no estira el pulso: el tope corre desde
-  # que abrió.
+  # que abrió. Mientras un cierre no se confirma, figura abierta.
   - platform: template
     id: valvula_co2
     name: Valvula CO2
     restore_mode: DISABLED
-    lambda: return id(valvula_abierta);
+    lambda: return id(valvula_abierta) || esphome::cp_relay::valve_off_pending();
     turn_on_action:
       - if:
           condition:
@@ -69,8 +69,9 @@ switch:
                 global_preferences->sync();
                 id(co2_hora_guardada_ms) = reserva;
             - lambda: |-
-                if (!esphome::cp_relay::valve_write(true)) return;
-                id(co2_cierre_pendiente) = false;
+                if (esphome::cp_relay::valve_off_pending()) return;  // falta confirmar el cierre anterior
+                // Una apertura sin confirmar puede haber entrado igual: cuenta como abierta y el tick de 1 s la cierra.
+                id(co2_cierre_pendiente) = !esphome::cp_relay::valve_write(true);
                 id(valvula_abierta) = true;
                 id(co2_abierta_desde_ms) = millis();
             - if:
@@ -232,10 +233,18 @@ select:
     entity_category: config
     options: ${puertos}
     update_interval: 1s
-    lambda: return std::string("CH") + std::to_string(esphome::cp_relay::valve_port());
+    lambda: |-
+      // La válvula que ya estaba en NC conserva el contacto: lo dice una vez, y otra si vuelve a pasar.
+      static bool avisada = false;
+      const bool nc = esphome::cp_relay::valve_nc();
+      if (nc && !avisada) ESP_LOGW("potencia", "La válvula de CO2 está en NC: sin corriente en el relé queda abierta. Pasala a NA");
+      avisada = nc;
+      return std::string("CH") + std::to_string(esphome::cp_relay::valve_port());
     set_action:
       - switch.turn_off: valvula_co2
       - lambda: |-
           if (id(valvula_abierta)) return;  // I2C falló: conserva el puerto anterior.
           const uint8_t port = static_cast<uint8_t>(atoi(x.c_str() + 2));
-          esphome::cp_relay::select_valve(port);
+          if (!esphome::cp_relay::select_valve(port))
+            ESP_LOGW("potencia", "La válvula de CO2 sigue en CH%u: CH%u está en NC (va en NA) o un relé no confirmó el apagado",
+                     (unsigned) esphome::cp_relay::valve_port(), (unsigned) port);

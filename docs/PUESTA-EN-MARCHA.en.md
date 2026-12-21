@@ -68,7 +68,7 @@ Use a continuity tester (beep) between COM and NO of the channel indicated.
   - the NO outputs stay with COM–NO open. One with «Salida N NC» on in the node's web UI is NC: check which ones before wiring (it is changed in the master: Devices › Configure CHN › Contact);
   - an NC output has COM–NC closed with the ESP32 unpowered and **opens** as soon as the recipe starts (relay energized = load
     stopped), until the master commands it. With the recipe running its COM–NO is **closed** (it beeps).
-- [ ] <a id="paso-1-3"></a>**1.3 CO₂ valve.** Without power the valve is NC and stays closed.
+- [ ] <a id="paso-1-3"></a>**1.3 CO₂ valve.** The valve is NC (it stays closed without power) and its CH goes on NO: with «Salida N NC» ticked it would stay open without power.
   - Turn on "Valvula CO2" in the node's web UI: its CH (the port you chose in «Puerto de la válvula CO2», the CO₂ valve port, in the node's web UI) closes COM–NO and, without touching anything, **opens by itself after 30 s**.
   - Turn it on again and tap **Reiniciar** (restart) in the node's web UI: it is left released (open) and does not close again by itself; "Valvula CO2" does not open again until 15 min later.
   - With the valve on the regulator and unpowered, no gas flows (it is NC).
@@ -281,7 +281,7 @@ here: [see temperature and humidity](../guias/recorrido-clima-y-avisos.en.md#6-c
 | Manual command | Status → Outputs: on an output with a Function, tap **ON**, then **OFF** and finally **AUTO**. The time limit is under «Change duration»: «No expiry» comes ticked except on a dimmable light; untick it and fill in Minutes (empty = 30 min; on an air conditioner, also Mode and Temperature) | it turns on, off and back to automatic; you can see who sent it and, with a time limit, when it expires |
 | Power node restart | **Reiniciar** (restart) in the node's web UI, as in 1.5, now with loads | the lamps turn off on purpose and come back staggered when the master asks for them (it never restores an ON; the WROOM also has no hot start); the dehumidifier and the valve do what they did on the bench |
 | CO₂ paused | In Status, tap the «I'm in the room» shortcut and **Start**; then restart the master | the valve (`co2_valvula`) stays inhibited after the restart too |
-| PC down | Restart the PC | the automation comes back by itself (task `Canopilot master`). If you set up the heartbeat, the external alert arrives ([master README](../recipes/master/README.en.md#no-esp32-the-master-on-a-windows-pc)) |
+| PC down | Restart the PC | the automation comes back by itself (task `Canopilot master`). The heartbeat's external alert does not arrive on a restart: test it with the PC off for 10 minutes ([Install](../guias/instalar.en.md#2-install-the-master-on-the-pc)) |
 | Configuration downloaded | More → System → Settings → Backup: **Download backup** (`http://<master-ip>:8080/cp/api/backup`) | downloads a JSON with devices, phases, climates and rules. **It has credentials: keep it private** |
 
 Zigbee is optional and comes separately, after this: [Zigbee](ZIGBEE.en.md).

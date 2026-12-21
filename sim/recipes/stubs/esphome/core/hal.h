@@ -1,8 +1,11 @@
 #pragma once
 #include <cstddef>
 #include <cstdio>
+#include <cstdint>
 #define IRAM_ATTR
 namespace esphome {
+inline uint32_t fake_ms = 0;
+inline uint32_t millis() { return fake_ms; }
 namespace gpio { enum Flags { FLAG_INPUT = 1, FLAG_OUTPUT = 2 }; constexpr int INTERRUPT_FALLING_EDGE = 0; }
 class GPIOPin {
  public:

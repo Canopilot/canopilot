@@ -260,3 +260,60 @@ TEST_CASE("sin dato room: el OFF no_data respeta el minimo prendido real del nod
   io.tick(300000);
   CHECK(!io.salida_rele.on);
 }
+
+// El CO2 no espera para cerrar la válvula, pero al arrancar el sensor tarda un par de segundos en dar su primer dato:
+// eso no es una falla y no avisa.
+namespace {
+constexpr const char *kValve = "gas/valve";
+RoomConfig co2_room() {
+  ControllerConfig c;
+  c.id = "co2";
+  c.variable = Variable::CO2;
+  c.source = {SourceOp::SINGLE, {"gas"}};
+  c.targets = {{"vege", {1200.0f, 1200.0f}}};
+  c.band = 100.0f;
+  c.outputs = {{"co2_valvula", Direction::RAISES}};
+  c.pulse_ms = 10000;
+  c.wait_ms = 120000;
+  c.co2_night = true;
+  RoomConfig room;
+  room.roles = {{"co2_valvula", {kValve}}};
+  room.controllers = {c};
+  return room;
+}
+int sin_dato(const FakeNotifier &n) {
+  int count = 0;
+  for (const auto &text : n.texts) count += text.find("sin dato válido") != std::string::npos;
+  return count;
+}
+}  // namespace
+
+TEST_CASE("sin dato co2: al arrancar, la espera del primer dato mantiene la válvula cerrada y no avisa") {
+  FakeIo io;
+  FakeNotifier notifier;
+  Room room(&io, &notifier, nullptr);
+  room.configure(co2_room());
+  room.tick(at(10, 0), 0);
+  room.tick(at(10, 0, 1), 1000);
+  CHECK(room.controller_steps().front().no_data);
+  CHECK(!room.controller_steps().front().demands.front().on);
+  CHECK_EQ(sin_dato(notifier), 0);
+  room.on_sensor("gas/co2", 1190.0f, 2000);
+  room.tick(at(10, 0, 2), 2000);
+  CHECK_EQ(sin_dato(notifier), 0);
+  // Con el control ya andando, perder el dato avisa en el acto.
+  room.on_sensor("gas/co2", NAN, 3000);
+  room.tick(at(10, 0, 3), 3000);
+  CHECK_EQ(sin_dato(notifier), 1);
+}
+
+TEST_CASE("sin dato co2: si el primer dato no llega en un minuto, avisa") {
+  FakeIo io;
+  FakeNotifier notifier;
+  Room room(&io, &notifier, nullptr);
+  room.configure(co2_room());
+  for (uint32_t s = 0; s < kGraceMs / 1000U; s += 5) room.tick(at(10, 0, s), s * 1000U);
+  CHECK_EQ(sin_dato(notifier), 0);
+  room.tick(at(10, 1), kGraceMs);
+  CHECK_EQ(sin_dato(notifier), 1);
+}

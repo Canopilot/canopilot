@@ -71,7 +71,7 @@ Ejemplos de claves en el master: `clima1/sht3x_45/temp`, `clima1/sht3x_45/rh`, `
 - **Publica** cada canal recién después de su primera lectura finita. No promedia ni reemplaza valores entre sensores.
 - **Lee** el I²C cada 2 s (el BMP280, cada 10 s), los sensores de CO₂ y los DHT cada 5 s; DHT11 o DHT22 se decide por la trama y su checksum.
 - **I²C se detecta sólo al iniciar:** para agregar o cambiar un sensor, apagar, conectar y reiniciar. No hay
-  conexión en caliente. Un sensor ya detectado que se desconecta y vuelve retoma la misma entidad (ver Qué pasa ante fallas).
+  conexión en caliente. El de CO₂ se busca durante los primeros 3 s, porque tras un corte de luz puede tardar en contestar. Un sensor ya detectado que se desconecta y vuelve retoma la misma entidad (ver Qué pasa ante fallas).
 - **CO₂ y buzzer:** compilados. Cada sensor de CO₂ da su entidad («CO2 clima_scd4x_62», «CO2 clima_scd30_61», «CO2 clima_mhz19_uart» o «CO2 clima_s8_uart»; SCD4x y SCD30 pueden convivir) y «Alarma CO2» (ON con ≥5000 ppm en cualquiera, OFF con todas <4000), que hace sonar el buzzer. «Calibrar CO2» y «Calibracion CO2» acompañan al sensor de CO₂. Las entidades aparecen sólo si se detecta un CO₂.
 
 ## Qué pasa ante fallas

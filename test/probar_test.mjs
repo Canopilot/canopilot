@@ -6,11 +6,12 @@ import { resolve, join } from 'node:path';
 const root = resolve(import.meta.dirname, '..');
 await mkdir(join(root, '.build/probar-test'), { recursive: true });
 const work = await mkdtemp(join(root, '.build/probar-test/run-'));
-for (const d of ['tools', 'sim/recipes', 'bin']) await mkdir(join(work, d), { recursive: true });
+for (const d of ['tools', 'sim/recipes', 'bin', 'test']) await mkdir(join(work, d), { recursive: true });
 await copyFile(join(root, 'tools/probar.sh'), join(work, 'tools/probar.sh'));
 const put = (p, s) => writeFile(join(work, p), s, { mode: 0o755 });
 await put('bin/git', '#!/usr/bin/env bash\n[[ ${FAIL:-} != git-$1 ]] || exit 37\ncase "$1" in rev-parse|merge-base) echo HEAD;; diff) [[ -z ${CHANGED:-} ]] || printf "%s\\0" "$CHANGED";; esac\n');
 await put('bin/esphome', '#!/usr/bin/env bash\nexit 0\n');
+await put('test/instalar_linux_test.sh', 'exit 0\n');
 await put('bin/python3', '#!/usr/bin/env bash\nexit 0\n');
 await put('bin/node', '#!/usr/bin/env bash\n[[ $1 != sim/control_blocking.mjs || -e build-hecho ]] || exit 39\necho "node $*" >> trace\n[[ ${FAIL:-} != latencia || $1 != sim/control_blocking.mjs || $# != 1 ]] || exit 37\n');
 // build deja build-hecho al terminar bien; web y E2E (y latencia, en bin/node) salen 39 si arrancan antes.

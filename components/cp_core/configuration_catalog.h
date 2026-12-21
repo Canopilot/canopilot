@@ -17,7 +17,11 @@ struct ConfigurationCatalog {
   std::set<std::string> climate_outputs;
   std::map<std::string, std::set<Variable>> points;
   std::vector<std::string> irrigation_outputs;
+  // salida -> ajustes que una regla puede cambiar (kRuleSettings) -> opciones; vacías = el nodo todavía no las publicó
+  std::map<std::string, std::map<std::string, std::vector<std::string>>> rule_settings;
   bool supports(const std::string &point, Variable variable) const;
+  // Opciones de un ajuste que una regla puede cambiar en esa salida; nullptr = esa salida no lo tiene.
+  const std::vector<std::string> *rule_options(const std::string &output, const std::string &entity) const;
 };
 ConfigurationCatalog configuration_catalog(const DeviceRegistry &devices, const DeviceGateway &gateway,
     const std::vector<VirtualSensor> &virtuals, const std::string &room);

@@ -42,7 +42,8 @@ const Named ACTIONS[] = {{"switch", static_cast<int>(ActionKind::SWITCH)},
                          {"dim", static_cast<int>(ActionKind::DIM)},
                          {"ir", static_cast<int>(ActionKind::IR)},
                          {"notify", static_cast<int>(ActionKind::NOTIFY)},
-                         {"rule", static_cast<int>(ActionKind::ENABLE_RULE)}};
+                         {"rule", static_cast<int>(ActionKind::ENABLE_RULE)},
+                         {"setting", static_cast<int>(ActionKind::SET_SETTING)}};
 
 // Un límite de días: ausente o null = sin límite (0); si no, un entero de 1 a 999.
 bool day_bound(JsonVariantConst v, int32_t &out) {
@@ -152,7 +153,12 @@ bool read_trigger(JsonObjectConst o, Trigger &t, std::string &error) {
       return true;
     case TriggerKind::LIGHT:
       t.light_on = str(o["light"], "on") != "off";
-      t.offset_min = o["offset_min"].is<int>() ? o["offset_min"].as<int>() : 0;
+      // Lo que no es entero no se redondea ni se toma como 0: la regla dispararía justo en el cambio de luces.
+      if (!o["offset_min"].isNull() && !o["offset_min"].is<int>()) {
+        error = "\"Cuando\" de luz: el offset tiene que ser un número entero de minutos";
+        return false;
+      }
+      t.offset_min = o["offset_min"].as<int>();
       if (t.offset_min < -12 * 60 || t.offset_min > 12 * 60) {
         error = "\"Cuando\" de luz: el offset tiene que estar entre -720 y 720 min";
         return false;
@@ -326,6 +332,11 @@ void write_action(JsonObject o, const Action &a) {
       o["rule"] = a.rule;
       o["on"] = a.on;
       break;
+    case ActionKind::SET_SETTING:
+      o["output"] = a.output;
+      o["entity"] = a.entity;
+      o["value"] = a.value;
+      break;
   }
 }
 
@@ -388,6 +399,20 @@ bool read_action(JsonObjectConst o, Action &a, std::string &error) {
       a.on = o["on"].is<bool>() ? o["on"].as<bool>() : true;
       if (!valid_key(a.rule)) {
         error = "\"Hacer\" activar regla: falta la regla";
+        return false;
+      }
+      return true;
+    case ActionKind::SET_SETTING:
+      a.output = str(o["output"]);
+      a.entity = str(o["entity"]);
+      a.value = str(o["value"]);
+      // También con la regla apagada: lo que no está en la lista no entra a la configuración.
+      if (!rule_setting_allowed(a.entity)) {
+        error = "\"Hacer\" cambiar ajuste: una regla no puede cambiar \"" + a.entity + "\"";
+        return false;
+      }
+      if (!valid_key(a.output) || a.value.empty() || a.value.size() > kMaxLabelLength) {
+        error = "\"Hacer\" cambiar ajuste: falta el equipo o el valor";
         return false;
       }
       return true;

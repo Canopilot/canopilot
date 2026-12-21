@@ -68,6 +68,13 @@ bool Lighting::power_wanted_now(const WallTime &wall, uint32_t now_ms) const {
   return until >= 0 && static_cast<double>(until) <= this->advance_s_;
 }
 
+bool Lighting::lit_for(const WallTime &wall, int64_t seconds) const {
+  if (this->setup_.mode != LightMode::SCHEDULE || this->light_.scheduled_state(wall) != LightState::ON) return false;
+  const LightSchedule &schedule = this->light_.schedule();
+  if (schedule.minutes_on >= 1440) return true;
+  return schedule.minutes_on * 60 - schedule_seconds_until_off(schedule, wall.sec_of_day) >= seconds;
+}
+
 LightPowerStep Lighting::plan_power(const LightPowerView &power, const WallTime &wall, uint32_t now_ms) {
   // Sin dimmer, la alimentación es la luz: el horario la prende.
   const bool managed = power.listed && !power.blocked && !this->maintenance_ &&
@@ -163,11 +170,16 @@ bool Lighting::note_power_stream(uint32_t connection) {
 bool Lighting::note_power_report(bool has_power, bool on) {
   if (!has_power || this->power_conn_ == 0) return false;
   if (on) {
-    this->power_seen_on_ = true;
-    this->power_master_off_ = false;
+    // Con un OFF del master en camino, es el estado de antes.
+    if (!this->power_master_off_) this->power_seen_on_ = true;
     return false;
   }
-  if (!this->power_seen_on_ || this->power_master_off_ || this->maintenance_) return false;
+  // Sólo un OFF que sigue a un ON informado puede ser un corte a mano. El nodo repite el OFF mientras escalona las
+  // lámparas (hasta 3 min después de la orden): ese ya se contó, y no vuelve a cortar lo que se acaba de reanudar.
+  const bool was_on = this->power_seen_on_;
+  this->power_seen_on_ = false;
+  this->power_master_off_ = false;  // el OFF pedido ya llegó
+  if (!was_on || this->maintenance_) return false;
   this->maintenance_ = true;
   return true;
 }

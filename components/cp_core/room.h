@@ -13,6 +13,7 @@
 #include "alerts.h"
 #include "arbiter.h"
 #include "co2_guard.h"
+#include "co2_usage.h"
 #include "controller.h"
 #include "io.h"
 #include "irrigation.h"
@@ -86,8 +87,8 @@ constexpr uint32_t kDefaultDoorOpenMs = 0U;
 // este tiempo seguido (Ajustes, Avisos). 0 = sin aviso.
 constexpr uint32_t kDefaultLightNightMs = 10U * 60U * 1000U;
 constexpr uint32_t kFaultOnMs = 60U * 1000U;
-// Temperatura de la sala: aviso si algún sensor pasa del límite alto o baja del bajo (Ajustes, Avisos). De fábrica
-// 0 = sin ese aviso. Se suelta este margen adentro del límite, para que el ruido del sensor no lo haga ir y venir.
+// Temperatura de la sala: aviso si algún sensor pasa del límite alto o baja del bajo (Ajustes, Avisos). Una
+// instalación nueva arranca en kFactoryTempHighC/LowC (master_internal.h); una vieja y un campo ausente, en 0 = sin aviso. Se suelta este margen adentro del límite, para que el ruido del sensor no lo haga ir y venir.
 constexpr float kTempAlertHysteresisC = 0.5f;
 // Humedad alta (Ajustes, Avisos): se suelta este margen de HR adentro del límite, igual que la temperatura.
 constexpr float kRhAlertHysteresisPct = 2.0f;
@@ -173,8 +174,11 @@ class Room {
     if (high_pct != this->rh_high_pct_) this->rh_high_seen_ = false;
     this->rh_high_pct_ = high_pct;
   }
+  // Altura de la lámpara y su límite en cm (0 = sin medir / sin aviso): avisa si la distancia pasa del límite.
+  void set_lamp_height_alert(float cm, float max_cm) { this->lamp_cm_ = cm; this->lamp_max_cm_ = max_cm; }
   // Ajustes (Avisos): equipo a tope, en % del día local; 0 = sin aviso. Vale desde el próximo resumen.
   void set_duty_high_pct(uint32_t pct) { this->duty_high_pct_ = pct; }
+  void set_lamp_drop_pct(uint32_t pct) { this->lamp_drop_pct_ = pct; }
   // Ajustes (Avisos): cuánto pueden diferir el principal y el respaldo de una fuente FIRST, y por cuánto tiempo.
   // Nombres visibles de los puntos (Estado › Más mediciones): los avisos los usan en lugar de la clave.
   void set_point_names(const std::map<std::string, std::string> &names) { this->point_names_ = names; }
@@ -196,12 +200,14 @@ class Room {
   // connection 0 no se sigue (sondeo). Un id nuevo es reconexión: el primer OFF no es un corte.
   void note_power_stream(uint32_t connection);
   // true si este OFF, en la misma conexión que vio ON, corta la alimentación.
-  bool note_power_report(bool on);
+  bool note_power_report(bool on, const WallTime &wall);
   // El nodo se reinició (su uptime volvió para atrás) y arrancó con Lámparas OFF, aunque el master la dé por prendida.
   // wait_heartbeat: un nodo Canopilot descarta un ON antes del primer latido con hora real de este arranque
   // (note_node_heartbeat). boot_ms: cuándo arrancó; si antes alguien cortó Lámparas en el equipo, no se repone.
   void note_node_restart(const std::string &device, bool wait_heartbeat, uint32_t boot_ms, uint32_t now_ms);
-  void note_node_heartbeat(const std::string &device, bool real_time, uint32_t now_ms);
+  // sent_epoch: la hora que llevaba ese latido.
+  void note_node_heartbeat(const std::string &device, bool real_time, int64_t sent_epoch, const WallTime &wall,
+                           uint32_t now_ms);
   // Respuesta del equipo a una orden con confirm: sin un 200, el ON a Lámparas o el nivel tras el reinicio se repiten.
   void note_command_answer(const Command &command, bool ok, uint32_t now_ms);
   int light_level_pct() const { return this->lighting_.shown_level().pct; }
@@ -330,6 +336,10 @@ class Room {
   // La salida espera que el nodo confirme su protección (no el reposo del compresor, que es pasajero).
   bool protection_pending(const std::string &output) const { return this->protection_blocks_.count(output) != 0; }
   void set_master_guard(std::set<std::string> outputs, uint32_t hold_ms, uint32_t now_ms);
+  // Mínimos prendido y apagado que publica el nodo de cada salida: el ciclo fijo no planea tandas ni pausas más cortas.
+  void set_equipment_minimums(std::map<std::string, CycleEquipment> minimums) {
+    this->equipment_minimums_ = std::move(minimums);
+  }
   // Segundos mínimos entre arranques (ON) de salidas de la misma función. 0 o ausente = sin espera.
   // Luz, CO₂ y riego no entran: se ignoran aunque vengan en el mapa.
   void set_stagger(std::map<std::string, uint32_t> seconds_by_role);
@@ -425,6 +435,9 @@ class Room {
 
   // Guardián del CO2 (co2_guard.h): bloquea el gas mientras dure una falla y lo suelta solo.
   const Co2Guard &co2_guard() const { return this->co2_guard_; }
+  // Cuenta del gas (co2_usage.h): segundos de válvula por día y del tubo. La guarda el master.
+  Co2Usage &co2_usage() { return this->co2_usage_; }
+  const Co2Usage &co2_usage() const { return this->co2_usage_; }
   // Alguna puerta (rol puerta) está abierta ahora.
   bool door_open(uint32_t now_ms) const { return this->co2_door_open_ms_(now_ms) > 0; }
   // Salida que maneja el módulo Aire ("" = ninguna): ningún ambiente la prende ni la apaga. El master la fija cada paso.
@@ -531,8 +544,14 @@ class Room {
   void check_pairs_(const WallTime &wall, uint32_t now_ms);
   void check_temp_(const WallTime &wall, uint32_t now_ms);
   void check_rh_(const WallTime &wall, uint32_t now_ms);
+  void check_lamp_height_(uint32_t now_ms);
   void check_light_night_(const WallTime &wall, uint32_t now_ms);
+  void check_lamp_drop_(uint32_t now_ms);
+  void lamp_drop_reset_(uint32_t now_ms);
+  // Sensores de luz con lectura vigente y no pausados: los que miran «Lámpara caída».
+  size_t lamp_sensors_(uint32_t now_ms, std::map<std::string, float> &out, bool &stale) const;
   void check_duty_high_(const WallTime &wall, uint32_t now_ms);
+  void check_lamps_restart_(const WallTime &wall, uint32_t now_ms);
   // Salidas que vigila el aviso «a tope», con su rol.
   std::vector<std::pair<std::string, std::string>> duty_high_outputs_() const;
   // Fuentes de los avisos, compartidas por el evaluador y alert_watch: así «tiene lectura» se decide en un lugar.
@@ -645,8 +664,23 @@ class Room {
   float temp_high_c_{0.0f};
   float temp_low_c_{0.0f};
   float rh_high_pct_{0.0f};
+  float lamp_cm_{0.0f};
+  float lamp_max_cm_{0.0f};
   bool rh_high_seen_{false};
   uint32_t duty_high_pct_{0};
+  // Lámpara caída: por sensor, la mediana de lo normal (hasta 30 muestras de 1 min) y desde cuándo está por debajo.
+  struct LampSensor {
+    std::vector<float> normal;
+    bool below{false};
+    uint32_t below_since_ms{0};
+  };
+  uint32_t lamp_drop_pct_{0};
+  std::map<std::string, LampSensor> lamp_sensors_state_;
+  std::string lamp_signature_;
+  bool lamp_regime_{false};
+  uint32_t lamp_regime_since_ms_{0};
+  uint32_t lamp_sample_ms_{0};
+  bool lamp_sampled_{false};
   int32_t duty_high_day_{0};  // día local del último resumen «a tope»
   bool duty_high_day_known_{false};
   uint32_t rh_high_since_ms_{0};
@@ -671,7 +705,9 @@ class Room {
   std::vector<size_t> virtual_order_;  // índices de config_.virtuals, cada uno después de los que usa
   std::vector<ControllerStep> steps_;
   Co2Guard co2_guard_;
+  Co2Usage co2_usage_;
   uint8_t co2_prev_blocks_{0};  // bloqueos del tick anterior: para anotar y avisar los cambios
+  bool door_first_wait_{true};  // desde el arranque, la puerta todavía no dio su primera lectura
   // Última acción de cada control (interventions): la anota step_co2_guard_ en el mismo cambio que va al registro.
   struct GuardAction {
     bool set{false};
@@ -729,6 +765,17 @@ class Room {
   uint32_t lamps_restart_fails_{0};
   uint32_t lamps_cut_ms_{0};
   uint32_t lamps_retry_wait_ms_() const;
+  // Latidos que cada nodo contestó, en hora real: con el master trabado, los eventos llegan con el now_ms del último
+  // tick y el hueco no se vería. gap_*: el último hueco de kNodeAloneS o más, desde el último latido hasta que volvió.
+  struct NodeContact {
+    int64_t ok_epoch{0};
+    int64_t gap_from{0};
+    int64_t gap_end{0};
+  };
+  std::map<std::string, NodeContact> node_contact_;
+  // Un nodo sin latido (backup_after, de fábrica 180 s) apaga solo sus luces fuera del horario. Con un hueco así, un OFF
+  // de `output` no lo hizo nadie en el equipo; si el horario estuvo prendido todo el hueco, el nodo las conserva: sí.
+  bool node_cut_itself_(const std::string &output, const WallTime &wall) const;
   uint32_t next_lamps_try_() { return ++this->lamps_restart_try_ == 0 ? ++this->lamps_restart_try_ : this->lamps_restart_try_; }
   bool lamps_restart_node_(const std::string &device) const;
   // Orden de las acciones de las reglas en este tick: los switch salen según su posición y los DIM/IR se intercalan.
@@ -751,6 +798,7 @@ class Room {
   std::set<std::string> protection_blocks_;
   std::set<std::string> valve_port_blocks_;
   std::set<std::string> protection_noted_;  // salidas con una orden de ON retenida por protección ya anotada en el log
+  std::map<std::string, CycleEquipment> equipment_minimums_;  // salida -> mínimos publicados; sin la clave = sin dato
   std::set<std::string> master_guard_;      // compresores sin guarda en el nodo y con la protección puesta
   std::set<std::string> master_holds_;      // los de arriba con el ON retenido ahora
   std::map<std::string, uint32_t> off_since_;  // último OFF de cada salida, mientras falte menos de master_hold_ms_

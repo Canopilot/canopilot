@@ -73,7 +73,7 @@ Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
   - las salidas en NA quedan con COM–NA abierto. Una con «Salida N NC» prendido en la web del nodo es NC: mirá cuáles hay antes de cablear (se cambia en el master: Equipos › Configurar CHN › Contacto);
   - una salida en NC tiene COM–NC cerrado con el ESP32 sin energía y **abierto** apenas arranca la receta (relé prendido = carga
     parada), hasta que el master la mande. Con la receta andando su COM–NA está **cerrado** (pita).
-- [ ] <a id="paso-1-3"></a>**1.3 Válvula de CO₂.** Sin tensión la válvula es NC y queda cerrada.
+- [ ] <a id="paso-1-3"></a>**1.3 Válvula de CO₂.** La válvula es NC (sin tensión queda cerrada) y su CH va en NA: con «Salida N NC» tildado quedaría abierta sin energía.
   - Prendé «Valvula CO2» en la web del nodo: su CH (el puerto que elegiste en «Puerto de la válvula CO2», en la web del nodo) cierra COM–NA y, sin tocar nada, **abre sola a los 30 s**.
   - Prendela y tocá **Reiniciar** en la web del nodo: queda suelto (abierto) y no vuelve a cerrar solo; «Valvula CO2» no vuelve a abrir hasta 15 min después.
   - Con la válvula en el regulador y sin energía, no pasa gas (es NC).
@@ -291,7 +291,7 @@ repite acá: [ver temperatura y humedad](../guias/recorrido-clima-y-avisos.md#6-
 | Orden manual | Estado → Salidas: en una salida con Función, tocá **ON**, después **OFF** y por último **AUTO**. El plazo está en «Cambiar duración»: «Sin vencimiento» viene tildado salvo en una luz regulable; destildalo y completá Minutos (vacío = 30 min; en un aire, también Modo y Temperatura) | prende, apaga y vuelve al automático; se ve quién lo manda y, con plazo, cuándo vence |
 | Reinicio de la Potencia | **Reiniciar** en la web del nodo, como en 1.5, ahora con cargas | las lámparas se apagan a propósito y vuelven escalonadas cuando el master las pide (nunca restaura un ON; la WROOM, además, sin arranque en caliente); el deshumidificador y la válvula hacen lo del banco |
 | CO₂ pausado | En Estado, tocá el atajo «Estoy en la sala» y **Lanzar**; después reiniciá el master | la válvula (`co2_valvula`) queda inhibida también después del reinicio |
-| PC caída | Reiniciá la PC | la automatización vuelve sola (tarea `Canopilot master`). Si configuraste el latido, llega el aviso externo ([README del master](../recipes/master/README.md#sin-esp32-el-master-en-una-pc-con-windows)) |
+| PC caída | Reiniciá la PC | la automatización vuelve sola (tarea `Canopilot master`). El aviso externo del latido no llega con un reinicio: se prueba con la PC apagada 10 minutos ([Instalar](../guias/instalar.md#2-instalá-el-master-en-la-pc)) |
 | Configuración descargada | Más → Sistema → Ajustes → Respaldo: **Descargar respaldo** (`http://<ip-del-master>:8080/cp/api/backup`) | baja un JSON con equipos, fases, ambientes y reglas. **Tiene credenciales: guardalo privado** |
 
 Zigbee es opcional y va aparte, después de esto: [Zigbee](ZIGBEE.md).

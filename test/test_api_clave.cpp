@@ -167,6 +167,37 @@ TEST_CASE("clave de fábrica: ajustes guardados ilegibles no apagan la contrase�
   CHECK(libre.authorized(""));
 }
 
+// Un almacén que no puede leer una sección (el archivo tomado por otro programa) sólo mientras arranca el master.
+struct TomadoStore : MemStore {
+  std::string tomada;
+  StoreRead read_status(const std::string &section, std::string &out) override {
+    if (section == this->tomada) return StoreRead::READ_FAILED;
+    return Store::read_status(section, out);
+  }
+};
+
+TEST_CASE("config: lo que no se pudo leer al arrancar no se pisa") {
+  const auto wall = cptest::at(10, 0);
+  for (const char *tomada : {"devices", "config", "formato"}) {
+    TomadoStore store;
+    store.data["devices"] = R"({"devices":[]})";
+    store.data["settings"] = R"({"web_password_enabled":false})";
+    store.data[tomada] = R"({"version":1,"guardado":"antes"})";
+    const std::string antes = store.data[tomada], equipos = store.data["devices"];
+    store.tomada = tomada;
+    Master m(&store, nullptr, nullptr);
+    m.begin();
+    store.tomada.clear();  // el archivo ya se soltó: escribir andaría
+    m.on_discovered(DriverKind::ESPHOME, "192.0.2.9", "nuevo", true, 1000);
+    const auto alta = m.api("POST", "/cp/api/devices/confirm", "", R"({"id":"nuevo","links":[]})", wall, 1000);
+    CHECK_EQ(alta.status, 500);
+    CHECK(alta.body.find("no se pudo leer al arrancar") != std::string::npos);
+    CHECK(store.data[tomada] == antes);
+    CHECK(store.data["devices"] == equipos);
+    CHECK(m.api("GET", "/cp/api/state", "", "", wall, 1000).body.find("no se pudo leer del disco") != std::string::npos);
+  }
+}
+
 TEST_CASE("clave inicial: la actualización conserva el acceso sin clave en formatos existentes") {
   MemStore source;
   source.data["settings"] = R"({"web_password_enabled":false})";

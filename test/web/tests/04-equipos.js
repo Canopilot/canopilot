@@ -2484,12 +2484,13 @@
     await clic(guardar);
     assert(fx.llamadas.filter((p) => p.path === "virtuals").length === envios, "envió al servidor una lista con IDs duplicados");
   }));
-  await test("pulido final: virtuales conserva lo escrito durante el GET posterior al guardado", () => conDiseno(async () => {
+  await test("pulido final: virtuales conserva lo escrito durante el GET posterior al guardado", () => conDiseno(async (fx) => {
     await abrir("dispositivos");
     const nombre = $("details.virtual input[type=text]", tarjeta("Sensores virtuales"));
     await escribir(nombre, "virtual-a");
     const f0 = window.fetch; let liberar;
-    window.fetch = (u, opt) => !opt?.method && String(u).endsWith("/cp/api/virtuals")
+    const guardado = () => fx.llamadas.some((p) => p.path === "virtuals");
+    window.fetch = (u, opt) => !opt?.method && String(u).endsWith("/cp/api/virtuals") && guardado()
       ? new Promise((r) => { liberar = async () => r(await f0(u, opt)); }) : f0(u, opt);
     try {
       guardarPantalla().click(); await until(() => liberar, "GET de virtuales pendiente");

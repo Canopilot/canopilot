@@ -122,9 +122,18 @@ void NotificationDelivery::tick(const MasterSettings &settings, uint32_t now_ms)
   if (this->telegram_lote_.empty() || ms_since(this->telegram_lote_desde_ms_, now_ms) < kTelegramLoteMs) return;
   std::vector<std::string> avisos;
   avisos.swap(this->telegram_lote_);
+  std::vector<uint32_t> ids;
+  ids.swap(this->telegram_lote_ids_);
+  ids.erase(std::remove(ids.begin(), ids.end(), 0U), ids.end());
   for (const auto &text : telegram_messages(avisos)) {
     HttpRequest request;
-    if (telegram_request(settings, text, request)) this->queue_telegram_(request);
+    if (!telegram_request(settings, text, request)) continue;
+    this->queue_telegram_(request);
+    // Un lote que se parte en varios mensajes comparte la suerte del que llegue primero: no se sigue qué aviso va en cuál.
+    if (!ids.empty()) {
+      if (this->tag_entregas_.size() >= 64) this->tag_entregas_.erase(this->tag_entregas_.begin());
+      this->tag_entregas_[request.tag] = ids;
+    }
   }
 }
 
@@ -182,6 +191,16 @@ void NotificationDelivery::complete(const HttpRequest &request, int status, cons
     if (result.detail.size() > 120)
       result.detail.resize(utf8_prefix_bytes(result.detail, 120));
   }
+  const auto carried = this->tag_entregas_.find(request.tag);
+  if (carried != this->tag_entregas_.end()) {
+    for (auto &entrega : this->entregas_) {
+      if (std::find(carried->second.begin(), carried->second.end(), entrega.id) == carried->second.end()) continue;
+      // Lo que ya llegó no se desanota: un reintento posterior de otro lote no lo cambia.
+      if (result.ok && !entrega.state.ok) { entrega.state.ok = true; entrega.state.ok_ms = now_ms; }
+      entrega.state.failed = !entrega.state.ok;
+    }
+    if (result.ok) this->tag_entregas_.erase(carried);
+  }
   if (request.tag != 0 && request.tag == this->telegram_last_tag_) {
     this->telegram_has_last_ = true;
     this->telegram_last_ = result;
@@ -234,10 +253,30 @@ std::vector<HttpRequest> NotificationDelivery::take_outbox(uint32_t now_ms) {
   return out;
 }
 
-void NotificationDelivery::notify(const MasterSettings &settings, const std::string &text, uint32_t now_ms) {
+void NotificationDelivery::notify(const MasterSettings &settings, const std::string &text, uint32_t now_ms,
+                                  const std::string &key, uint32_t occurrence) {
   if (!telegram_configured(settings)) return;
   if (telegram_lote_.empty()) telegram_lote_desde_ms_ = now_ms;
   telegram_lote_.push_back(text);
+  uint32_t id = 0;
+  if (!key.empty()) {
+    // Lo repetido de un aviso que sigue activo (otra vez «Sigue») va a la misma anotación.
+    const auto same = std::find_if(entregas_.begin(), entregas_.end(),
+                                   [&](const Entrega &e) { return e.key == key && e.occurrence == occurrence; });
+    if (same != entregas_.end()) id = same->id;
+    else {
+      if (++entrega_id_ == 0) entrega_id_ = 1;
+      id = entrega_id_;
+      entregas_.push_back(Entrega{id, key, occurrence, Delivered{}});
+      if (entregas_.size() > 128) entregas_.pop_front();
+    }
+  }
+  telegram_lote_ids_.push_back(id);
+}
+const NotificationDelivery::Delivered *NotificationDelivery::delivered(const std::string &key, uint32_t occurrence) const {
+  for (const auto &e : entregas_)
+    if (e.key == key && e.occurrence == occurrence) return &e.state;
+  return nullptr;
 }
 bool NotificationDelivery::test(const MasterSettings &settings, const std::string &text, uint32_t now_ms) {
   HttpRequest request;

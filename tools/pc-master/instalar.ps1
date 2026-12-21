@@ -181,4 +181,10 @@ if ($ok) {
   if ($nueva) { Write-Host 'Usuario admin. La primera vez la contraseña es canopilot: cambiala en Ajustes.' }
   else { Write-Host 'Tu configuración y tu clave quedaron como estaban.' }
 }
-else { throw "el master no responde en el puerto $Puerto; mirar $Destino\master.log" }
+else {
+  $msg = "el master no responde en el puerto $Puerto; mirar $Destino\master.log"
+  if (Test-Path -LiteralPath (Join-Path $Destino 'anterior\cp_master_host.exe')) {
+    $msg += ". La versión anterior quedó en $Destino\anterior: para volver, instalá de nuevo el zip anterior (guía «Si la versión nueva no arranca»)"
+  }
+  throw $msg
+}

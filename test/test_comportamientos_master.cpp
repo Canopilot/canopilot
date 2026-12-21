@@ -142,6 +142,7 @@ TEST_CASE("toque deshumidificador en respaldo dura hasta franja siguiente") {
   // Otra ejecución: el usuario apaga antes del corte automático y vuelve a prender.
   NodeBackup manual(&p,1000); manual.heartbeat(0); manual.tick(at(0,0,0,2),0,{false});
   manual.tick(at(0,0,1,2),1000,{false});
+  CHECK(manual.tick(at(0,0,2,2),2000,{true}).empty());  // Obedeció: recién desde acá un cambio es de una mano.
   CHECK(manual.tick(at(0,2,0,2),120000,{false}).empty());
   CHECK(manual.tick(at(0,3,0,2),180000,{true}).empty());
   CHECK(manual.tick(at(0,7,30,2),450000,{true}).empty());

@@ -81,7 +81,7 @@ void Room::configure(const RoomConfig &config) {
   this->signals_.set_virtuals(std::move(virtual_defs));
   this->lighting_.configure(LightingSetup{config.light_mode, config.light_thresholds, config.light_sensor_key});
   this->lighting_.set_schedule(schedule_of(this->phases_.active()));
-  this->rules_.set_rules(config.rules);
+  this->rules_.set_rules(config.rules, config.unavailable_rules);
   this->irrigation_.reconfigure(config.irrigation);
   this->rebuild_controllers_(config);
   // Un sensor que dejó de ser fuente del CO2 no sigue bloqueando por congelado.
@@ -485,10 +485,25 @@ void Room::on_device_state(const std::string &output, bool on, const WallTime &w
   const auto it = this->observed_.find(output);
   if (it == this->observed_.end() || it->second != on)
     this->log_(LogKind::STATE, output, on ? "on" : "off", "", wall, now_ms);
+  if (on && (output == this->config_.light_lamps_key || output == this->config_.light_power_key)) {
+    // Prendida después del hueco: el nodo no la apagó, y un OFF que venga ahora es de alguien.
+    const auto contact = this->node_contact_.find(this->output_device_(output));
+    if (contact != this->node_contact_.end()) contact->second.gap_end = 0;
+  }
   if (output == this->config_.light_lamps_key) {
-    if (on) this->lamps_cut_ms_ = 0;
-    else if (it != this->observed_.end() && it->second && this->output_sent_on(output))
-      this->lamps_cut_ms_ = now_ms == 0 ? 1 : now_ms;  // de ON a OFF sin que el master lo apagara
+    if (on) {
+      this->lamps_cut_ms_ = 0;
+    } else if ((it == this->observed_.end() || it->second) && this->output_sent_on(output)) {
+      // De ON a OFF sin que el master lo apagara: lo cortó el nodo solo (se repone como tras un reinicio) o alguien.
+      if (this->node_cut_itself_(output, wall)) {
+        this->note_node_restart(this->output_device_(output), true, now_ms, now_ms);
+        this->log_(LogKind::EVENT, output, "corte del nodo", "sin latido del master", wall, now_ms);
+      } else if (it != this->observed_.end()) {
+        this->lamps_cut_ms_ = now_ms == 0 ? 1 : now_ms;
+        // El ON de la recuperación ya las había prendido: no se insiste.
+        if (this->lamps_restart_sent_ms_ != 0) this->lamps_restart_ = LampsRestart::NONE;
+      }
+    }
   }
   // Un OFF después de perder la observación cuenta desde ahora; repetir un OFF conocido no reinicia el plazo.
   if (on) this->off_since_.erase(output);
@@ -760,8 +775,12 @@ void Room::tick(const WallTime &wall, uint32_t now_ms) {
   this->check_relative_(wall, now_ms);
   this->check_temp_(wall, now_ms);
   this->check_rh_(wall, now_ms);
+  this->check_lamp_height_(now_ms);
   this->check_light_night_(wall, now_ms);
+  this->check_lamp_drop_(now_ms);
   this->check_duty_high_(wall, now_ms);
+  this->check_lamps_restart_(wall, now_ms);
+  if (!this->lighting_.maintenance()) this->alerts_.recover("luz-mantenimiento", now_ms);
   this->alert_long_manual_(now_ms);
 }
 

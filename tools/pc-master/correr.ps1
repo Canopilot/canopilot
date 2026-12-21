@@ -11,6 +11,9 @@
 # "listo" al final, y el supervisor para a su master, copia, borra nuevo\ y sale para que la tarea lo relance.
 # Renombrar listo a "tomado" es el candado con instalar.ps1: el primero que lo renombra se queda con el
 # recambio. Lo reemplazado queda en anterior\, y si una copia falla a mitad se vuelve a eso.
+# sin-contestar: se escribe al terminar un recambio y se borra la primera vez que el master nuevo contesta el ping.
+# Mientras esté, la versión instalada nunca anduvo: el próximo recambio no la guarda en anterior\ (pisaría la última
+# que sí anduvo, y reinstalar sobre una versión que no arranca dejaría sin copia buena).
 param([int]$Puerto = 8080, [string]$Lan = '', [int]$TickMaxS = 120)
 $ErrorActionPreference = 'Continue'
 Set-Location -LiteralPath $PSScriptRoot
@@ -31,6 +34,7 @@ $nuevo = Join-Path $PSScriptRoot 'nuevo'
 $listo = Join-Path $nuevo 'listo'
 $tomado = Join-Path $nuevo 'tomado'
 $anterior = Join-Path $PSScriptRoot 'anterior'
+$sinContestar = Join-Path $PSScriptRoot 'sin-contestar'
 $archivos = 'cp_master_host.exe', 'web\index.html', 'correr.ps1'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 function Anotar([string]$texto) {
@@ -109,6 +113,7 @@ while ($true) {
     }
     if ($estado -eq 'ok') {
       $fallas = 0
+      if (Test-Path -LiteralPath $sinContestar) { Remove-Item -LiteralPath $sinContestar -Force -ErrorAction SilentlyContinue }
       if ((Test-Path -LiteralPath $latido) -and ((Get-Date) - $ultimoLatido).TotalSeconds -ge 60) {
         $ultimoLatido = Get-Date
         $url = (Get-Content -LiteralPath $latido -TotalCount 1).Trim()
@@ -134,11 +139,16 @@ while ($true) {
     $faltan = @($archivos | Where-Object { -not (Test-Path -LiteralPath (Join-Path $nuevo $_)) })
     if ($faltan) { $fallo = "faltan en nuevo\: $($faltan -join ', ')" }
     else {
-      if (Test-Path -LiteralPath $anterior) { Remove-Item -LiteralPath $anterior -Recurse -Force }
-      New-Item -ItemType Directory -Force -Path "$anterior\web" | Out-Null
-      $fallo = Copiar $PSScriptRoot $anterior
-      if ($fallo) { $fallo = "sin respaldo en anterior\ ($fallo)" }
-      else {
+      # Lo instalado que nunca contestó no se guarda: anterior\ sigue siendo la última versión que sí anduvo.
+      if ((Test-Path -LiteralPath $sinContestar) -and (Test-Path -LiteralPath $anterior)) {
+        Anotar 'la versión instalada nunca contestó: anterior\ queda como está'
+      } else {
+        if (Test-Path -LiteralPath $anterior) { Remove-Item -LiteralPath $anterior -Recurse -Force }
+        New-Item -ItemType Directory -Force -Path "$anterior\web" | Out-Null
+        $fallo = Copiar $PSScriptRoot $anterior
+        if ($fallo) { $fallo = "sin respaldo en anterior\ ($fallo)" }
+      }
+      if (-not $fallo) {
         $fallo = Copiar $nuevo $PSScriptRoot
         if ($fallo) {
           $vuelta = Copiar $anterior $PSScriptRoot
@@ -151,6 +161,7 @@ while ($true) {
       Move-Item -LiteralPath $tomado -Destination "$listo.fallo" -Force
       Anotar "recambio fallido ($fallo): sigue la versión anterior"
     } else {
+      [IO.File]::WriteAllText($sinContestar, (Get-Date -Format s), $utf8)
       Remove-Item -LiteralPath $nuevo -Recurse -Force
       Anotar 'recambio hecho: el supervisor sale para que la tarea lo relance con lo nuevo'
       exit 0

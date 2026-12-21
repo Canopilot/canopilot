@@ -111,7 +111,7 @@ TEST_CASE("controller operations: valido invalido y fallo de guardado con reboot
     CHECK_EQ(get(m, "controllers"), before); CHECK(store.writes.empty());
     store.fail_at = fail ? 1 : 0;
     auto result = post(m, "controllers", R"({"controllers":[]})"); CHECK_EQ(result.status, fail ? 500 : 200);
-    if (fail) CHECK_EQ(parse(result.body)["error"].as<std::string>(), "no se pudo guardar controllers");
+    if (fail) CHECK_EQ(parse(result.body)["error"].as<std::string>(), "Aplicado, pero no se pudo guardar controllers: rige hasta que el master reinicie");
     CHECK_EQ(store.writes.size(), 1U); CHECK_EQ(store.writes[0], bundle ? "config" : "controllers");
     CHECK_EQ(parse(get(m, "controllers"))["controllers"].size(), 0U);
     Master reboot(&store, nullptr, nullptr); reboot.begin();
@@ -156,7 +156,7 @@ TEST_CASE("phase operations: cada accion aplicada sobrevive solo si guarda en se
     const auto before = get(m, "phases"); store.writes.clear(); store.fail_at = fail ? (op.archive ? 2 : 1) : 0;
     const auto response = post(m, op.path, op.body);
     CHECK_EQ(response.status, fail ? 500 : 200);
-    if (fail) CHECK_EQ(parse(response.body)["error"].as<std::string>(), "no se pudo guardar phases");
+    if (fail) CHECK_EQ(parse(response.body)["error"].as<std::string>(), "Aplicado, pero no se pudo guardar phases: rige hasta que el master reinicie");
     CHECK_EQ(store.writes.size(), op.archive ? 2U : 1U);
     CHECK_EQ(store.writes.back(), bundle ? "config" : "phases");
     const auto after = get(m, "phases"); CHECK(after != before);

@@ -268,6 +268,19 @@ bool Room::rh_alert_reading_(uint32_t now_ms, float &value, std::string &control
   return hay_lectura;
 }
 
+// Lámpara demasiado lejos de la copa: avisa mientras la distancia anotada pase del límite. Sin límite o sin medir, nada.
+void Room::check_lamp_height_(uint32_t now_ms) {
+  const char *alert = "altura-lampara";
+  if (this->lamp_max_cm_ <= 0.0f || this->lamp_cm_ <= this->lamp_max_cm_) {
+    this->alerts_.clear(alert, now_ms);
+    return;
+  }
+  this->alerts_.raise(alert,
+                      "La lámpara está a " + std::to_string(static_cast<long>(std::lround(this->lamp_cm_))) +
+                          " cm de la copa (límite " + std::to_string(static_cast<long>(std::lround(this->lamp_max_cm_))) + " cm)",
+                      now_ms);
+}
+
 void Room::check_rh_(const WallTime &wall, uint32_t now_ms) {
   const char *alert = "rh-alta";
   float value = NAN;
@@ -391,6 +404,105 @@ void Room::check_light_night_(const WallTime &wall, uint32_t now_ms) {
   if (!active || sent) this->log_(LogKind::EVENT, alert, text, alert, wall, now_ms);
 }
 
+// «Lámpara caída»: con la orden a las luces sin cambios y en régimen (prendidas, fuera de rampa), si la luz medida baja N % o
+// más contra su propia mediana normal en TODOS los sensores de luz por más de 10 min. Un sensor solo que baja es una planta
+// o una visita, no la lámpara: por eso hacen falta al menos dos. Sin lectura o con un sensor mudo no se evalúa: nunca avisa por falta de dato.
+constexpr uint32_t kLampDropHoldMs = 10U * 60000U;
+constexpr uint32_t kLampSampleMs = 60000U;
+constexpr size_t kLampNormalMax = 30;
+constexpr size_t kLampNormalMin = 5;
+constexpr size_t kLampMinSensors = 2;
+
+size_t Room::lamp_sensors_(uint32_t now_ms, std::map<std::string, float> &out, bool &stale) const {
+  this->signals_.for_each(now_ms, [&](const std::string &key, float value, uint32_t, bool fresh) {
+    std::string point;
+    Variable variable;
+    if (!split_signal_key(key, point, variable) || variable != Variable::LUX) return;
+    if (this->alerts_.paused(device_of(key))) return;
+    if (!fresh || !std::isfinite(value)) {
+      stale = true;
+      return;
+    }
+    out[key] = value;
+  });
+  return out.size();
+}
+
+void Room::lamp_drop_reset_(uint32_t now_ms) {
+  this->lamp_sensors_state_.clear();
+  this->lamp_sampled_ = false;
+  this->alerts_.clear("lampara-caida", now_ms);
+}
+
+void Room::check_lamp_drop_(uint32_t now_ms) {
+  const char *alert = "lampara-caida";
+  if (this->lamp_drop_pct_ == 0) {
+    if (this->lamp_regime_ || !this->lamp_sensors_state_.empty()) this->lamp_drop_reset_(now_ms);
+    this->lamp_regime_ = false;
+    return;
+  }
+  // Régimen: luces prendidas, sin rampa ni preparación, y la orden a las luces igual que antes.
+  std::string signature;
+  const auto role = this->config_.roles.find(kLightRole);
+  if (role != this->config_.roles.end())
+    for (const auto &out : role->second) {
+      const OutputReport c = this->effective_command(out);
+      signature += out + (c.has_on ? (c.on ? "=1" : "=0") : "=?") + (c.has_level ? ":" + std::to_string(static_cast<int>(c.level + 0.5f)) : "") + ";";
+    }
+  const bool regime = !signature.empty() && this->light().state() == LightState::ON && !this->lighting_.dims_held();
+  if (!regime || signature != this->lamp_signature_ || !this->lamp_regime_) {
+    const bool changed = signature != this->lamp_signature_ || !regime || !this->lamp_regime_;
+    this->lamp_signature_ = signature;
+    this->lamp_regime_ = regime;
+    this->lamp_regime_since_ms_ = now_ms;
+    if (changed) this->lamp_drop_reset_(now_ms);
+    return;
+  }
+  // La rampa de la luz regulable y un minuto de margen: antes la luz medida todavía sube o baja.
+  const uint32_t ramp_s = this->lighting_.ramp_s() != 0 ? this->lighting_.ramp_s() : kLightRampDefaultS;
+  if (ms_since(this->lamp_regime_since_ms_, now_ms) < ramp_s * 1000U + kLampSampleMs) return;
+  if (this->lamp_sampled_ && ms_since(this->lamp_sample_ms_, now_ms) < kLampSampleMs) return;
+  std::map<std::string, float> now;
+  bool stale = false;
+  this->lamp_sensors_(now_ms, now, stale);
+  if (stale || now.size() < kLampMinSensors) return;  // con un sensor mudo o de menos no se evalúa
+  this->lamp_sampled_ = true;
+  this->lamp_sample_ms_ = now_ms;
+  const float keep = 1.0f - static_cast<float>(this->lamp_drop_pct_) / 100.0f;
+  bool all_below = true;
+  uint32_t shortest = UINT32_MAX;
+  for (const auto &kv : now) {
+    auto &s = this->lamp_sensors_state_[kv.first];
+    float median = NAN;
+    if (s.normal.size() >= kLampNormalMin) {
+      auto sorted = s.normal;
+      std::sort(sorted.begin(), sorted.end());
+      median = sorted[sorted.size() / 2];
+    }
+    if (std::isfinite(median) && median > 0.0f && kv.second < median * keep) {
+      if (!s.below) {
+        s.below = true;
+        s.below_since_ms = now_ms;
+      }
+      shortest = std::min(shortest, ms_since(s.below_since_ms, now_ms));
+    } else {
+      // Lo normal alimenta la mediana; lo que baja no, así la referencia no se corre hacia la lámpara apagada.
+      s.below = false;
+      s.normal.push_back(kv.second);
+      if (s.normal.size() > kLampNormalMax) s.normal.erase(s.normal.begin());
+      all_below = false;
+    }
+  }
+  if (!all_below) {
+    this->alerts_.recover(alert, now_ms, "La luz medida volvió");
+    return;
+  }
+  if (shortest < kLampDropHoldMs) return;
+  const std::string text = "Lámpara caída: la luz medida bajó " + std::to_string(this->lamp_drop_pct_) + " % o más en todos los sensores hace " +
+                           std::to_string(shortest / 60000U) + " min";
+  this->alerts_.raise(alert, text, now_ms, "", "", "La luz medida volvió");
+}
+
 std::vector<Room::AlertWatch> Room::alert_watch(const WallTime &wall, uint32_t now_ms) const {
   std::vector<AlertWatch> out;
   float hottest, coldest, rh;
@@ -421,6 +533,12 @@ std::vector<Room::AlertWatch> Room::alert_watch(const WallTime &wall, uint32_t n
   if (this->light_night_ms_ == 0) out.push_back({"light_night", "off"});
   else if (night != nullptr) out.push_back({"light_night", "unavailable", night});
   else out.push_back({"light_night", this->light_night_scan_(now_ms, seen, relay, unknown) ? "on" : "no_source"});
+  if (this->lamp_drop_pct_ == 0) out.push_back({"lamp_drop", "off"});
+  else {
+    std::map<std::string, float> lux;
+    bool stale = false;
+    out.push_back({"lamp_drop", this->lamp_sensors_(now_ms, lux, stale) >= kLampMinSensors ? "on" : "no_source"});
+  }
   // Puerta y falla: sin sensor del rol no se listan (no hay nada que configurar); con alguno sin lectura, no_source.
   const auto binary = [&](const char *id, const char *role, bool enabled) {
     if (this->config_.roles.count(role) == 0 || this->config_.roles.at(role).empty()) return;
@@ -516,6 +634,30 @@ void Room::check_duty_high_(const WallTime &wall, uint32_t now_ms) {
     this->alerts_.raise("a-tope:" + output, "Ayer " + name + " estuvo prendido " + std::to_string(pct) +
                         " % del tiempo: revisá el equipo (puede no dar abasto, " + tank + "una falla o estar apagado)", now_ms, "", device);
   }
+}
+
+void Room::check_lamps_restart_(const WallTime &wall, uint32_t now_ms) {
+  const char *alert = "lamparas-no-prenden";
+  const std::string &lamps = this->config_.light_lamps_key;
+  const bool pending = this->lamps_restart_ == LampsRestart::DELIVERED && this->lighting_.power_wanted_now(wall, now_ms);
+  if (!pending) {
+    bool on = false;
+    if (this->observed(lamps, on) && on)
+      this->alerts_.recover(alert, now_ms);
+    else
+      this->alerts_.clear(alert, now_ms);
+    return;
+  }
+  // El nodo contestó 200 y las lámparas no aparecen: descartó la orden o las cortaron durante el escalonado. Sólo avisa:
+  // otro ON podría pisar un corte hecho en el equipo.
+  const uint32_t held = ms_since(this->lamps_restart_step_ms_, now_ms);
+  if (held < kLampsSeenMs) return;
+  const std::string name = this->alerts_.display_name(lamps);
+  const std::string text = name + " no prendió después de reiniciarse su nodo: aceptó la orden hace " +
+                           std::to_string(held / 60000U) + " min y sigue apagada";
+  const bool active = this->alerts_.active().count(alert) != 0;
+  const bool sent = this->alerts_.raise(alert, text, now_ms, "", "", name + " prendió");
+  if (!active || sent) this->log_(LogKind::EVENT, alert, text, alert, wall, now_ms);
 }
 
 void Room::alert_long_manual_(uint32_t now_ms) {

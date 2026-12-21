@@ -544,7 +544,7 @@ async function pantallaRiegoVista(gen, vista) {
     tarjetaAjustes.hidden = tarjetaPruebasRiego.hidden = calibracion.hidden = !instalacion;
     const cuerpo = config
       ? [opcionesPrograma, tarjetaZonas, calibracion, tarjetaAjustes, tarjetaPruebasRiego]
-      : !hayRiego ? [ahora] : [notaPrograma, avisoRiegoReinicio(s.irrigation), ahora, hoy];
+      : !hayRiego ? [ahora, tarjetaRegue(draw)] : [notaPrograma, avisoRiegoReinicio(s.irrigation), ahora, tarjetaRegue(draw), hoy];
     renderApp(gen, h("section", {class: "riego"}, navegacion, ...cuerpo), config && !instalacion ? barraCambios : null);
     if (instalacion && !montado) { ajustes.forEach(({el}) => el._refresh()); montado = true; }
     validadores.forEach((x) => x.refresh());

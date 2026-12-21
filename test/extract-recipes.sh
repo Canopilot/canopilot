@@ -18,6 +18,17 @@ extract_valve() {
   test -s "$out/$file"
 }
 
+# Estado que ve el master: la lambda de una línea del switch, elegida por su id.
+extract_state() {
+  awk -v target="$2" '
+    { sub(/\r$/, ""); }
+    $1 == "id:" { active = ($2 == target); }
+    active && /^ *lambda: / { sub(/^ *lambda: */, ""); print; found = 1; exit; }
+    END { if (!found) exit 2; }
+  ' "$1" | sed -e "s/\${n}/${4:-}/g" > "$out/$3"
+  test -s "$out/$3"
+}
+
 for name in riego; do
   recipe="Nodos/Riego/riego.yaml"
   default_pump=$(awk '/^  bomba_sin_valvulas:/ { gsub(/"/,"",$2); print $2; exit; }' "$recipe")
@@ -35,6 +46,8 @@ for name in riego; do
   extract_valve "$recipe" '// Tope local: permiso de bomba.' "$name-pump.inc" "$default_pump"
   extract_valve "$recipe" '// Tope local: permiso de bomba.' "$name-pump-alone.inc" true
   extract_valve "$recipe" '// Tope local: apagado de bomba.' "$name-pump-off.inc"
+  extract_state "$recipe" bomba "$name-pump-state.inc"
+  extract_state "$zona" 'zona${n}' "$name-state1.inc" 1
 done
 
 # OFF por no_data del controlador contra el mínimo prendido real de la salida.

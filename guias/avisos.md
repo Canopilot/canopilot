@@ -45,6 +45,8 @@ Donde dice **Ajustes → Avisos** es **Más → Sistema → Ajustes → Avisos**
 - Nodo que se reinicia más de 3 veces por hora.
 - Equipo prendido casi todo el día: que ayer estuvo 90 % del día o más.
 - Guardia del CO₂: tope de 2000 ppm y subida de 30 ppm/min con la válvula cerrada.
+- Temperatura alta (32 °C) y temperatura baja (15 °C), sólo en una instalación nueva: una que ya existía las conserva
+  como estaban (en 0 no avisan).
 
    ![El buzzer del Clima suena con 5000 ppm o más y calla bajo 4000; el master corta el gas al pasar 2000 ppm y lo suelta bajo 1900](img/histeresis-alarma-co2.svg)
 - Sin ajuste, siempre que exista lo que vigilan: manual hace más de 12 h, riego, falla, aire, nombre repetido, salida o
@@ -52,7 +54,6 @@ Donde dice **Ajustes → Avisos** es **Más → Sistema → Ajustes → Avisos**
 
 **Apagados** (en 0; los prendés en Ajustes → Avisos):
 
-- Temperatura alta y temperatura baja.
 - Puerta abierta.
 - Puerta abierta que corta el gas del CO₂.
 - La regla «Fuga de luz» viene como plantilla sin activar: no avisa hasta que la completes y la actives

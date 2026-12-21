@@ -16,7 +16,8 @@ async function leerTareas() {
   return tasksSnapshot;
 }
 // Guarda la lista completa en el master; si la respuesta se pierde, relee y compara antes de dar el guardado por hecho.
-async function persistirTareas(tasks) {
+async function persistirTareas(mias) {
+  const base = tasksSnapshot, tasks = fusionarPorId(base, mias, await leerTareas());
   try {
     const saved = await api("tasks", {tasks});
     tasksSnapshot = Array.isArray(saved.tasks) ? saved.tasks : tasks;

@@ -9,6 +9,7 @@ piden Basic auth (`admin`). Sin credenciales válidas devuelven 401 `{"ok":false
 `GET /ping` es público. Una instalación nueva arranca con el usuario `admin` y la contraseña `canopilot` ya activos.
 POST recibe un objeto JSON; JSON inválido: 400. Ruta inexistente: 404.
 Errores: `{"ok":false,"error":"mensaje"}`; éxito de escritura: `{"ok":true}` salvo indicación.
+Un 500 que empieza con «Aplicado, pero no se pudo guardar» dice que el cambio ya rige y se pierde al reiniciar el master.
 
 En el master ESP32, el plazo HTTP distingue un pedido pendiente de otro ya iniciado.
 Si vence antes de empezar, responde 503 y declara que no se ejecutó; el loop descarta ese pedido.

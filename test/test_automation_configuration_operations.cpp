@@ -43,7 +43,8 @@ TEST_CASE("automation operations: guardar rechazar fallo Store y reboot conserva
     CHECK_EQ(post(m, op.path, op.bad).status, 400); CHECK_EQ(get(m, section), before); CHECK(store.writes.empty());
     store.fail = fail; auto response = post(m, op.path, op.change);
     CHECK_EQ(response.status, fail ? (op.rollback ? 503 : 500) : 200);
-    if (fail) CHECK_EQ(parse(response.body)["error"].as<std::string>(), op.rollback ? "no se pudieron guardar las tareas" : std::string("no se pudo guardar ") + section);
+    if (fail) CHECK_EQ(parse(response.body)["error"].as<std::string>(), op.rollback ? "no se pudieron guardar las tareas"
+                                                                 : std::string("Aplicado, pero no se pudo guardar ") + section + ": rige hasta que el master reinicie");
     CHECK_EQ(store.writes.size(), 1U); CHECK_EQ(store.writes[0], bundle ? "config" : section);
     auto after = get(m, section); CHECK_EQ(after == before, fail && op.rollback);
     if (!fail && op.rollback) CHECK_EQ(parse(response.body)["tasks"].size(), 0U);

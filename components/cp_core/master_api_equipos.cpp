@@ -374,13 +374,13 @@ bool Master::review_output_changes_(const Device &before, const std::vector<Enti
   // con las referencias bloqueadas. En almacenes anteriores, cada sección tenía su propio guardado.
   if (rules) this->rules_.swap(plan.rules);
   if (tasks) this->tasks_.swap(plan.tasks);
-  if (rules) this->api_save_(c, "rules");
+  if (rules) this->api_save_(c, "rules", false);
   if (!c.save_error.empty()) {
     if (rules) this->rules_.swap(plan.rules);
     if (tasks) this->tasks_.swap(plan.tasks);
     return false;
   }
-  if (tasks && (!rules || !this->bundle_store_)) this->api_save_(c, "tasks");
+  if (tasks && (!rules || !this->bundle_store_)) this->api_save_(c, "tasks", false);
   if (!c.save_error.empty()) {
     this->tasks_.swap(plan.tasks);
     this->apply_room_config_();  // En el formato anterior, las reglas ya quedaron guardadas.

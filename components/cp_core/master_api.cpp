@@ -51,9 +51,10 @@ ApiResponse Master::api(const std::string &method, const std::string &path, cons
   return response;
 }
 
-void Master::api_save_(ApiCtx &c, const std::string &section) {
-  if (!this->save_(section) && c.save_error.empty())
-    c.save_error = this->save_error_(section);
+void Master::api_save_(ApiCtx &c, const std::string &section, bool rige) {
+  if (this->save_(section) || !c.save_error.empty()) return;
+  const std::string motivo = this->save_error_(section), comun = "no se pudo guardar " + section;
+  c.save_error = !rige ? motivo : "Aplicado, pero " + comun + ": " + (motivo == comun ? "rige hasta que el master reinicie" : motivo);
 }
 
 ApiResponse Master::api_ok_(ApiCtx &c) {

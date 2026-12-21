@@ -3,7 +3,7 @@
 // dejada: se corta. Galería: los 3 días más recientes con fotos, o el día elegido; config por cámara.
 // El reloj y el ciclo (`activo`, `renovar`) llegan de afuera. Conducta de la 0.9: una acción vieja no pinta.
 export async function crearPantallaCamara(servicios, ciclo) {
-  const { L, h, hace, segs, api, field, quitarBoton, sumFlecha, render, reloj, toast,
+  const { L, h, hace, segs, api, field, fusionarPorId, quitarBoton, sumFlecha, render, reloj, toast,
     plazoMs, document, fetch, performance, URL, setTimeout, clearTimeout, AbortController } = servicios;
   const REINTENTO_MS = 10000;
   let mutacionEnVuelo = false;
@@ -147,6 +147,9 @@ export async function crearPantallaCamara(servicios, ciclo) {
     } finally { boton.disabled = false; }
   }
 
+  const mandarLista = async (lista, mia) =>
+    api("cameras", fusionarPorId(lista.map(sinUltimaFoto), mia.map(sinUltimaFoto), (await api("cameras")).map(sinUltimaFoto)));
+
   async function guardar(boton, c, lista) {
     const accion = accionActual();
     const pantallaVigenteAlGuardar = ciclo.activo();
@@ -158,10 +161,9 @@ export async function crearPantallaCamara(servicios, ciclo) {
       const v = card.querySelector(`.camara-config [name="${key}"]`).value;
       nuevo[key] = attrs.type === "number" ? Number(v) : v.trim();
     }
-    const body = lista.map((x) => sinUltimaFoto(x === c ? nuevo : x));
     boton.disabled = true;
     try {
-      await api("cameras", body);
+      await mandarLista(lista, lista.map((x) => x === c ? nuevo : x));
       if (!accionVigente(accion)) return;
       Object.assign(c, nuevo);
       card.querySelector(".camara-fecha").textContent = fechaTexto(c);
@@ -184,7 +186,7 @@ export async function crearPantallaCamara(servicios, ciclo) {
     mutacionEnVuelo = true;
     boton.disabled = true;
     try {
-      await api("cameras", lista.filter((x) => x !== c).map((x) => sinUltimaFoto(x)));
+      await mandarLista(lista, lista.filter((x) => x !== c));
       const i = lista.indexOf(c);
       if (i >= 0) lista.splice(i, 1);
       if (accionVigente(accion)) accion.renovar();
@@ -277,7 +279,7 @@ export async function crearPantallaCamara(servicios, ciclo) {
       const nueva = {id, name, host, port: puerto, photos_per_day: 4, live_interval_s: 1};
       guardando = true;
       msg.textContent = L("JPEG recibido. Guardando…", "JPEG received. Saving…");
-      await api("cameras", [...lista.map(sinUltimaFoto), nueva]);
+      await mandarLista(lista, [...lista, nueva]);
       lista.push(nueva);
       if (accionVigente(accion)) {
         toast?.(L("Cámara agregada.", "Camera added."));

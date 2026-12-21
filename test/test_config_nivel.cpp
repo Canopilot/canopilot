@@ -212,7 +212,9 @@ TEST_CASE("nivel temporal: reinicio conserva la fase; volver o cambiar de fase l
     CHECK_EQ(lit["light"]["level_pct"].as<int>(), 38);
     CHECK_EQ(lit["light"]["level_source"].as<std::string>(), "temporal");
     store.fail_phases = true;
-    CHECK_EQ(set(restarted, "64").status, 500);
+    const auto deshecho = set(restarted, "64");
+    CHECK_EQ(deshecho.status, 500);
+    CHECK_EQ(parse(deshecho.body)["error"].as<std::string>(), "no se pudo guardar phases");  // no quedó aplicado: no dice «Aplicado»
     CHECK_EQ(set(restarted, "null").status, 500);
     CHECK_EQ(state(restarted)["light"]["phase_override_pct"].as<int>(), 38);
     store.fail_phases = false;

@@ -9,6 +9,8 @@ Basic auth (`admin`). Invalid or missing credentials yield 401 `{"ok":false,"err
 `GET /ping` is public. A new installation starts with user `admin` and password `canopilot` already active.
 POST takes a JSON object; invalid JSON: 400. Unknown route: 404.
 Errors: `{"ok":false,"error":"mensaje"}`; successful write: `{"ok":true}` unless stated otherwise.
+A 500 starting with *Aplicado, pero no se pudo guardar* means the change is already in force and is lost when the master
+restarts.
 
 On the ESP32 master, the HTTP deadline distinguishes a request still pending from one already started.
 If it expires before starting, it responds 503 and states that it was not executed; the loop discards that request.

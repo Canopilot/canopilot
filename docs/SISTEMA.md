@@ -271,7 +271,7 @@ Se arman desde el celular con un formulario y **no se recompila nada**. Catálog
 
 **Cuando** (un disparador):
 - a una hora del día;
-- evento de luz, con offset (*«1 h antes de que prendan las luces»*);
+- evento de luz, con offset en minutos enteros (*«1 h antes de que prendan las luces»*);
 - un sensor cruza un umbral, opcionalmente sostenido N minutos (una entrada on/off, como la puerta, se elige
   como «se abre» o «se cierra»);
 - un equipo cambia de estado;

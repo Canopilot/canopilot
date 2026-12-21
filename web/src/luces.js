@@ -344,9 +344,9 @@ async function luces(gen = generation) {
   const valorAjuste = (a) => a.input.type === "checkbox" ? Number(a.input.checked) : Number(a.input.value);
   const fotoAjuste = (a) => a.input.type === "checkbox" ? a.input.checked : a.input.value;
   for (const a of ajustes) a.guardado = fotoAjuste(a);
-  const fotoCuarto = () => [modo.value, modo.value === "sensor" ? luxDe(onLux, sala.on_lux) : sala.on_lux,
-    modo.value === "sensor" ? luxDe(offLux, sala.off_lux) : sala.off_lux, alimentacion.value];
-  let eleccionAnterior = eleccionGuardada();
+  // Con horario los lux no se editan: van en null y se guardan los que haya en el master.
+  const fotoCuarto = () => [modo.value, ...(modo.value === "sensor" ? [luxDe(onLux, sala.on_lux), luxDe(offLux, sala.off_lux)] : [null, null]), alimentacion.value];
+  let eleccionAnterior = eleccionGuardada(), fotoAnterior = fotoCuarto();
   const vig = vigilar(null, {
     cuarto: fotoCuarto,
     ...Object.fromEntries(ajustes.map((a, i) => [i, () => a.input.disabled ? a.guardado : fotoAjuste(a)])),
@@ -375,15 +375,13 @@ async function luces(gen = generation) {
   }}, L("Reanudar alimentación", "Resume power"));
 
   const guardar = async () => {
-    const foto = fotoCuarto(), [modoActual, prendeLux, apagaLux, eleccion] = foto;
+    const foto = fotoCuarto(), eleccion = foto[3];
     const clave = eleccion && eleccion !== NINGUNA ? eleccion : null;
     const guardarCuarto = vig.sucio("cuarto");
     const cambiosNodo = ajustes.flatMap((a, i) => !a.input.disabled && vig.sucio(i)
       ? [{parte: i, foto: fotoAjuste(a), etiqueta: (a.d.name || a.d.id) + " · " + a.etiqueta,
         body: {device: a.d.id, entity: a.s.entity, value: valorAjuste(a)}}] : []);
     const cambiaClave = eleccion !== eleccionAnterior;
-    const cuartoActual = guardarCuarto ? await api("room") : null;
-    if (gen !== generation) return;
     let reglas = [], duplicadas = [];
     if (clave && cambiaClave) {
       reglas = (await api("rules")).rules || [];
@@ -397,6 +395,7 @@ async function luces(gen = generation) {
         }
       }
     }
+    const cuartoActual = guardarCuarto ? await api("room") : null;
     if (gen !== generation) return;
     const pedidosNodo = [], guardados = [];
     let paso = "";
@@ -416,14 +415,14 @@ async function luces(gen = generation) {
         try {
           await api("rules", {rules: reglas.map((r) => duplicadas.includes(r) ? {...r, enabled: false} : r)});
         } catch (e) {
-          if (e.status === 500 && e.message.includes("no se pudo guardar rules")) {
-            // La API puede haber cambiado la regla en memoria aunque falle el guardado.
+          if (aplicadoSinGuardar(e)) {
+            // La regla ya cambió en memoria: se vuelve atrás.
             try { await api("rules", {rules: reglas}); }
             catch (revertir) {
-              if (revertir.status !== 500 || !revertir.message.includes("no se pudo guardar rules"))
+              if (!aplicadoSinGuardar(revertir))
                 throw new Error(e.message + " " + L("Restaurar las reglas: ", "Restoring the rules: ") + revertir.message);
             }
-            throw new Error(L("La regla quedó activa. ", "The rule stays enabled. ") + e.message);
+            throw new Error(L("La regla quedó activa: el master no pudo guardar el cambio.", "The rule stays enabled: the master could not save the change."));
           }
           throw e;
         }
@@ -431,17 +430,16 @@ async function luces(gen = generation) {
       }
       if (guardarCuarto) {
         paso = nombreCuarto;
-        const body = {...cuartoActual, light_mode: modoActual};
-        delete body.programs;
-        delete body.programs_by_phase;
-        delete body.phase_programs;
-        delete body.prime_s;
-        if (modoActual === "sensor") Object.assign(body, {on_lux: prendeLux, off_lux: apagaLux});
+        // Sólo lo de esta tarjeta (nunca el corte de las lámparas), y lo que acá no se tocó va como está ahora en el master.
+        const body = {id: cuartoActual.id};
+        ["light_mode", "on_lux", "off_lux"].forEach((campo, i) => {
+          body[campo] = foto[i] === null || foto[i] === fotoAnterior[i] ? cuartoActual[campo] : foto[i];
+        });
         if (cambiaClave) Object.assign(body, {light_power_key: clave, light_power_auto: eleccion !== NINGUNA});
         try { await api("room", body); }
         catch (e) {
           // Un fallo de persistencia de la sala deja la nueva clave en uso en el master.
-          cuartoEnMemoria = e.status === 500 && e.message === "no se pudo guardar room";
+          cuartoEnMemoria = aplicadoSinGuardar(e);
           if (duplicadas.length && e.status >= 400 && !e.uncertain && !cuartoEnMemoria) {
             try {
               await api("rules", {rules: reglas});
@@ -454,19 +452,19 @@ async function luces(gen = generation) {
           throw e;
         }
         eleccionAnterior = eleccion;
-        Object.assign(sala, body);
+        fotoAnterior = foto;
+        Object.assign(sala, cuartoActual, body);
         if (gen === generation) vig.guardado("cuarto", JSON.stringify(foto));
       }
     } catch (e) {
       const estado = [pedidosNodo.length ? L("Pedido al nodo: ", "Requested on node: ") + pedidosNodo.join(", ") + ". " : "",
         guardados.length ? L("Guardado: ", "Saved: ") + guardados.join(", ") + ". " : ""].join("");
-      const resultado = cuartoEnMemoria ? L("Aplicado en el master, pendiente de guardar: ", "Applied on the master, save pending: ")
-        : e.status >= 400 && e.status < 500 ? L("Rechazado: ", "Rejected: ")
-          : L("Guardado sin confirmar: ", "Save unconfirmed: ");
+      const resultado = e.status >= 400 && e.status < 500 ? L("Rechazado: ", "Rejected: ")
+        : L("Guardado sin confirmar: ", "Save unconfirmed: ");
       const aviso = reglaRestaurada
         ? L("No guardé la alimentación. La regla volvió a su estado anterior. ", "The power reference was not saved. The rule was restored. ")
-        : resultado + paso + ". ";
-      throw Object.assign(new Error(estado + aviso + e.message), {campo: e.campo});
+        : cuartoEnMemoria ? "" : resultado + paso + ". ";
+      throw Object.assign(new Error(estado + aviso + e.message), {campo: e.campo, status: e.status});
     }
     if (gen !== generation) return;
     toast(T.guardado);

@@ -333,7 +333,8 @@ class Master {
   std::optional<ApiResponse> api_control_(ApiCtx &c);
   std::optional<ApiResponse> api_ajustes_(ApiCtx &c);
   std::optional<ApiResponse> api_datos_(ApiCtx &c);
-  void api_save_(ApiCtx &c, const std::string &section);
+  // rige: si no se puede guardar, el cambio igual queda en memoria y el 500 lo dice («Aplicado, pero…»). El que lo deshace manda false.
+  void api_save_(ApiCtx &c, const std::string &section, bool rige = true);
   ApiResponse api_ok_(ApiCtx &c);
   void config_event_(const std::string &before, const std::string &after, const std::string &actor,
                      const std::string &reason, const WallTime &wall, uint32_t now_ms);

@@ -200,3 +200,27 @@
       assert(JSON.stringify((await get("phases")).cycle) === JSON.stringify(antes.cycle), "el test no restauró el historial del ciclo");
     }
   });
+
+  // Disco lleno: la fase nueva ya manda aunque no quedó guardada. La pantalla lo avisa y muestra la que rige.
+  await test("fases: activar sin poder guardar sale como advertencia y muestra la fase que rige", async () => {
+    const antes = await get("phases"), otra = antes.phases.find((p) => p.name !== antes.active).name, f0 = window.fetch;
+    const texto = "Aplicado, pero no se pudo guardar phases: rige hasta que el master reinicie";
+    window.fetch = async (u, o) => {
+      const r = await f0(u, o);
+      return String(u).endsWith("/cp/api/phases/activate") && r.ok ? new Response(JSON.stringify({ok: false, error: texto}), {status: 500}) : r;
+    };
+    try {
+      await abrir("fases");
+      await clic($$("button", planCard(otra)).find((b) => b.textContent === "Activar"));
+      await clic($("[data-activar-confirmar]", planCard(otra)));
+      const mismo = $$("[data-ciclo-confirmar] button", planCard(otra)).find((b) => b.textContent === "Mismo ciclo" && visible(b));
+      if (mismo) await clic(mismo);
+      const globo = await until(() => $$(".toast").find((t) => t.textContent.includes(texto)), "el aviso de que no quedó guardado");
+      assert(globo.classList.contains("warn"), "un cambio que ya rige sale como error");
+      await until(() => $$(".cab .pill", planCard(otra)).some((p) => p.textContent === "Activa"), "la fase que rige, marcada Activa");
+    } finally {
+      window.fetch = f0;
+      await post("phases/activate", {name: antes.active, started_on: antes.phases.find((p) => p.name === antes.active).started_on});
+      await post("phases", antes);
+    }
+  });

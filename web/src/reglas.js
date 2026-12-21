@@ -38,7 +38,7 @@ async function reglas(gen = generation) {
   };
   const barra = barraGuardar(vig, async () => {
     const lista = forms.filter((f) => !f.removed).map((f) => f.collect()), enviado = JSON.stringify(lista);
-    await api("rules", {rules: lista});
+    await api("rules", {rules: fusionarPorId(vig.base(), lista, (await api("rules")).rules)});
     if (gen !== generation) return;
     vig.guardado("", enviado);
     if (!vig.hay()) go();
@@ -139,7 +139,7 @@ const AYUDA_CAMPOS = {
 const AVISO_MAX = 512;
 const VALIDAR = {
   "notify.text": (text, input) => !text ? L('"Hacer" avisar: falta el texto', '"Do" notify: the text is missing') : new TextEncoder().encode(input.value).length > AVISO_MAX ? L("El aviso supera ", "The alert goes over ") + AVISO_MAX + " bytes" : null,
-  "light.offset_min": RULE.entre(-720, 720, "\u00a0min"),
+  "light.offset_min": RULE.varias(RULE.entre(-720, 720, "\u00a0min"), (n) => n === null || Number.isInteger(n) ? null : L("Usá minutos enteros", "Use whole minutes")),
   "sensor.value": RULE.requerido(L("Falta el valor", "The value is missing")), "if-sensor.value": RULE.requerido(L("Falta el valor", "The value is missing")),
   "sensor.sustain_min": RULE.noNegativo(L("Los minutos no pueden ser negativos", "The minutes cannot be negative")),
   "every.minutes": RULE.varias(RULE.requerido(L("Falta cada cuántos minutos", "The interval in minutes is missing")), RULE.mayorQue(0, L("Tiene que ser al menos 1 minuto", "It must be at least 1 minute"))),

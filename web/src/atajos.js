@@ -302,12 +302,14 @@ async function atajos(gen = generation) {
   const barra = barraGuardar(vig, async () => {
     if (!v.refresh()) return;
     const lista = recolectar(), enviado = JSON.stringify(lista);
-    await api("shortcuts", {shortcuts: lista});
+    const fusionada = fusionarPorId(vig.base(), lista, (await api("shortcuts")).shortcuts || []);
+    await api("shortcuts", {shortcuts: fusionada});
     if (gen !== generation) return;
     // Guardar no toca el atajo activo: si se editó, se dice que sigue con sus acciones hasta pararlo.
     const activo = st.shortcut?.active ? lista.find((a) => a.id === st.shortcut.id) : null;
     const cambio = activo && JSON.stringify(activo.actions) !== JSON.stringify(st.shortcut.actions ?? []);
     vig.guardado("", enviado);
+    if (!vig.hay() && JSON.stringify(fusionada) !== enviado) go();  // otro cambió la lista: se muestra como quedó
     toast(cambio ? L("Guardado. El atajo activo sigue con sus acciones anteriores hasta que lo pares o arranques otro.", "Saved. The active shortcut keeps its previous actions until you stop it or start another one.") : T.guardado);
   }, () => v.errors === 0, v);
   renderApp(gen, box, vacio, agregar, topeAlcanzado, barra);

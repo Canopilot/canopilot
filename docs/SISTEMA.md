@@ -265,6 +265,20 @@ llega tarde unos minutos, cerca de la mitad de la ventana. Si el equipo va y vue
 conviene que sea ese período. **No lo uses en controles rápidos**, como la válvula de CO₂: se pasa de dosis mientras el
 promedio se pone al día. Sin marcar, sigue la última lectura, como hasta ahora.
 
+**Ciclo fijo (opcional, por controlador):** en lugar de prender en un borde de la banda y parar en el otro, el equipo
+anda una parte de cada ciclo, en una sola tanda. El ciclo dura de 10 a 60 minutos; lo sugerido es 15. La parte la
+corrige el master en cada ciclo, según cuánto se apartó del objetivo el promedio del anterior. Conviene cuando el equipo
+mueve la variable despacio y se pasa de la banda, como un deshumidificador. El precio son más arranques: hasta uno por
+ciclo (4 por hora con 15 minutos). Un ciclo de una hora empareja menos que la banda sola.
+
+- A más de una banda total del objetivo, el equipo anda sin cortes o no anda; vuelve al ciclo a media banda.
+- Cada tanda y cada pausa duran al menos 3 minutos, o el **Mínimo prendido** y el **Mínimo apagado** de la salida si son
+  mayores: el valor bueno sale del manual del equipo. Lo que no llega al mínimo se suma al ciclo siguiente.
+- Dos equipos del mismo rol andan lo mismo, desfasados medio ciclo.
+- No se puede usar en CO₂ ni en un controlador con salidas que suben y salidas que bajan.
+- Si otro ambiente empuja para el lado contrario, como un humidificador, dejá al menos una banda total entre los dos
+  objetivos: con el mismo, a ratos andan los dos.
+
 ### 5.5 Reglas Cuando / Si / Hacer
 
 Se arman desde el celular con un formulario y **no se recompila nada**. Catálogo v1:

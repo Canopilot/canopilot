@@ -118,6 +118,12 @@ actually takes. Without `keys` it is every output of the role; with `keys`, only
 included. A role without outputs comes with an empty list. Status and Control say whether the
 climate regulates based on this.
 
+`cycle_s` in a controller is the [fixed cycle](SISTEMA.en.md): 0 or absent, off; otherwise 600 to 3600. Outside that
+range, for CO₂, or with outputs that raise and outputs that lower at the same time, `POST /controllers` returns 400.
+While the mode applies, `GET /state` adds to that controller `duty` (what % of the cycle it runs; 100 or 0 when it is
+more than one band away from the target) and `cycle_left_s` (what is left of the first device's cycle; 0 when it is far).
+Without the mode, or without data, they are absent.
+
 ## Dated phases
 
 `POST /cycle` with `{"end":true}` archives the current cycle, clears its entries and active start

@@ -175,6 +175,40 @@
     } finally { await post("controllers", antes); }
   });
 
+  await test("control: el ciclo fijo viene apagado, se guarda en segundos, y 9, 61 o salidas opuestas bloquean Guardar", async () => {
+    const antes = await get("controllers");
+    try {
+      const hr0 = antes.controllers.find((c) => c.id === "hr");
+      assert(!("cycle_s" in hr0), "el ambiente de fábrica ya trae cycle_s");
+      const r = await post("controllers", {controllers: antes.controllers.map((c) => c.id === "hr" ? {...c, outputs: [{role: "deshumidificador", direction: "lowers"}]} : c)});
+      assert(r.ok, "no se preparó el ambiente: " + r.error);
+      await abrir("controladores");
+      const form = control("hr");
+      const chk = $$("label.chk", form).find((l) => /Ciclo fijo/.test(l.textContent)).querySelector("input");
+      assert(!chk.checked, "el ciclo fijo tiene que venir apagado");
+      const min = campo(form, "Minutos del ciclo (de 10 a 60)");
+      assert(min.closest("[hidden]"), "los minutos se ven con el modo apagado");
+      const frase = () => form.textContent;
+      assert(/ y para(n)? al bajar a /.test(frase()), "sin el modo falta la frase de la banda");
+      chk.checked = true; chk.dispatchEvent(new Event("change"));
+      assert(!min.closest("[hidden]") && min.value === "15", "sugerido: " + min.value);
+      assert(/una parte de cada 15\u00a0min/.test(frase()), "la frase no dice el ciclo");
+      assert(!/ y para(n)? al bajar a |arranca en /.test(frase()), "sigue diciendo que para en el borde de la banda");
+      const guardarBtn = guardarPantalla();
+      for (const [valor, ok] of [["9", false], ["61", false], ["", false], ["12.5", false], ["20", true]]) {
+        min.value = valor; min.dispatchEvent(new Event("input"));
+        assert(guardarBtn.disabled === !ok, valor + " minutos: Guardar disabled=" + guardarBtn.disabled);
+      }
+      await guardar(0);
+      const hr = (await get("controllers")).controllers.find((c) => c.id === "hr");
+      assert(hr.cycle_s === 1200, "cycle_s: " + hr.cycle_s);
+      const vivo = await until(async () => { const c = (await get("state")).controllers.find((x) => x.id === "hr"); return c && "duty" in c && c; }, "el duty en /state");
+      assert(vivo.duty >= 0 && vivo.duty <= 100 && vivo.cycle_left_s >= 0 && vivo.cycle_left_s <= 1200, JSON.stringify(vivo));
+      const opuestas = await post("controllers", {controllers: antes.controllers.map((c) => c.id === "hr" ? {...c, cycle_s: 1200, outputs: [{role: "deshumidificador", direction: "lowers"}, {role: "humidificador", direction: "raises"}]} : c)});
+      assert(!opuestas.ok, "el master aceptó salidas opuestas con ciclo fijo");
+    } finally { await post("controllers", antes); }
+  });
+
   await test("causas: el id del controlador, la regla, el horario de luz y lo manual se leen por su nombre", async () => {
     await conEstado((fx) => {
       fx.controllers = [{id: "hr", variable: "rh", active: true, why: "in_band", no_data: false, value: 55, target: 60},

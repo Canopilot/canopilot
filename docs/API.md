@@ -116,6 +116,11 @@ responde 400: el aire lo maneja la página Aire. Un ambiente guardado antes con 
 toma de verdad. Sin `keys` son todas las del rol; con `keys`, sólo esas. El rol `aire` nunca entra. Un rol sin
 salidas va con la lista vacía. Estado y Control dicen si el ambiente regula a partir de esto.
 
+`cycle_s` en un controlador es el [ciclo fijo](SISTEMA.md): 0 o ausente, apagado; si no, de 600 a 3600. Fuera de ese
+rango, en CO₂ o con salidas que suben y salidas que bajan a la vez, `POST /controllers` responde 400. Mientras el modo
+rige, `GET /state` agrega en ese controlador `duty` (qué % del ciclo anda; 100 o 0 si está a más de una banda del
+objetivo) y `cycle_left_s` (lo que falta del ciclo del primer equipo; 0 si está lejos). Sin el modo, o sin dato, no van.
+
 ## Fases con fecha
 
 Fechas civiles locales `AAAA-MM-DD`, no UTC. Día 1 en el inicio, semana = `(día-1)/7+1`.

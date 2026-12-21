@@ -215,14 +215,15 @@ tail -f /var/lib/canopilot/master.log
 ```
 
 **El pendrive, montado solo al arrancar.** Formatealo en ext4 (se borra lo que tenga), y agregalo a `/etc/fstab` por su
-UUID; `nofail` hace que la Pi arranque igual si el pendrive no está:
+etiqueta (el `mkfs` de abajo se la pone); `nofail` hace que la Pi arranque igual si el pendrive no está:
 
 ```
-lsblk -f                                   # buscá el pendrive (sda1) y anotá su UUID
+lsblk -f                                   # buscá el pendrive (sda1)
 sudo mkfs.ext4 -L canopilot /dev/sda1      # sólo la primera vez: borra el pendrive
 sudo mkdir -p /mnt/usb
-echo 'UUID=<el-uuid> /mnt/usb ext4 defaults,noatime,nofail 0 2' | sudo tee -a /etc/fstab
+echo 'LABEL=canopilot /mnt/usb ext4 defaults,noatime,nofail 0 2' | sudo tee -a /etc/fstab
 sudo mount -a
+findmnt /mnt/usb                           # tiene que mostrar el pendrive; si no muestra nada, no se montó
 ```
 
 Desde el repo, en Linux con Docker: `CANDIDATE_COMMIT=$(git rev-parse HEAD) bash tools/linux-master/empaquetar.sh`

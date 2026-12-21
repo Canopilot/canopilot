@@ -50,6 +50,16 @@ if [ -n "$hits" ]; then
 fi
 echo "retirados: ningún .ps1 corrido directo"
 
+# El UUID de un pendrive se anota después de formatearlo, no antes: mkfs crea uno nuevo y el fstab no montaría nada
+# (los datos irían a la microSD). La guía monta por LABEL, que el mismo mkfs pone.
+hits=$(git grep --untracked -n -i -E 'anotá su UUID|note its UUID|UUID=<el-uuid>' -- '*.md' ':!CHANGELOG*')
+if [ -n "$hits" ]; then
+  echo "$hits" | cut -c1-200
+  echo "retirados: el pendrive se monta por LABEL=canopilot (el UUID anotado antes de mkfs ya no existe)"
+  exit 1
+fi
+echo "retirados: el pendrive no se monta por un UUID anotado antes de formatear"
+
 # Los pines de los nodos son fijos y están probados en placa (2026-12-07): ningún doc los presenta como provisionales.
 PINES='pines provisionales|provisional pins|pins are provisional|pines son provisionales|sin medir en placa|not yet measured on the board|not measured on a board|nunca energizad|never energized'
 hits=$(git grep --untracked -n -i -E "$PINES" -- . ':!CHANGELOG*' ':!test/check-retirados.sh')

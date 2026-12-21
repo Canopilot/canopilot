@@ -412,6 +412,10 @@ async function ajustes(gen = generation) {
   tiempoAviso(edadSenal, L("Falta la edad máxima de la señal", "The maximum age of the signal is missing"), 60, 600, " s");
   // Guardián del CO2: bloquea el gas mientras dure la falla y lo suelta solo.
   const co2Subida = num(s.co2_rise_ppm_min, "1"), co2Tope = num(s.co2_max_ppm, "1"), co2Puerta = num(s.co2_door_min, "1");
+  // Caudal del regulador (L/min): vacío = no se muestran litros, sólo segundos de válvula.
+  const co2Caudal = num(s.co2_flow_l_min > 0 ? s.co2_flow_l_min : "", "0.1");
+  co2Caudal.dataset.campo = "co2_flow_l_min";
+  const caudalLitros = () => co2Caudal.value.trim() === "" ? 0 : Number(co2Caudal.value);
   tiempoAviso(co2Subida, L("Falta la subida que bloquea el CO2", "The rise that blocks the CO2 is missing"), 5, 500, " ppm/min");
   tiempoAviso(co2Tope, L("Falta el tope de CO2", "The CO2 cap is missing"), 500, 2000, " ppm");  // se baja, nunca sube de 2000 (kCo2HardMaxPpm)
   tiempoAviso(co2Puerta, L("Falta el tiempo de puerta abierta del CO2", "The open-door time for CO2 is missing"), 0, 60, " min");
@@ -420,6 +424,7 @@ async function ajustes(gen = generation) {
     [edadSenal, "signal_max_age_s"], [co2Subida, "co2_rise_ppm_min"], [co2Tope, "co2_max_ppm"], [co2Puerta, "co2_door_min"], [parT, "pair_diff_temp_c"], [parHr, "pair_diff_rh"],
     [parMin, "pair_diff_min"]]) input.dataset.campo = clave;
   // Principal y respaldo: opcionales (un master anterior no los manda); vacío no se manda y el master conserva el suyo.
+  avisosv.check(co2Caudal, RULE.entre(0.1, 100, " L/min"));
   avisosv.check(parT, RULE.entre(0.1, 5, " °C"));
   avisosv.check(parHr, RULE.entre(0.5, 30, " %"));
   avisosv.check(parMin, RULE.varias(RULE.entre(1, 240, " min"), (n) => n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
@@ -451,14 +456,14 @@ async function ajustes(gen = generation) {
   // Los tres últimos dicen «Apagado: no avisa» también vacíos: vacío manda 0; sin el campo el master conservaría el suyo y seguiría avisando.
   const avisosTodo = () => ({telegram_token: val(token), telegram_chat: val(chat), alert_repeat_min: Number(repetir.value), device_silent_min: Number(silencio.value),
     sensor_no_reading_min: Number(sinLectura.value), door_open_min: Number(puerta.value), light_night_min: Number(luzNoche.value), signal_max_age_s: Number(edadSenal.value),
-    co2_rise_ppm_min: Number(co2Subida.value), co2_max_ppm: Number(co2Tope.value), co2_door_min: Number(co2Puerta.value),
+    co2_rise_ppm_min: Number(co2Subida.value), co2_max_ppm: Number(co2Tope.value), co2_door_min: Number(co2Puerta.value), co2_flow_l_min: caudalLitros(),
     ...Object.fromEntries(relativos.map((r) => [r.key, Number(r.input.value)])),
     pair_diff_temp_c: opcional(parT), pair_diff_rh: opcional(parHr), pair_diff_min: opcional(parMin), node_restarts_hour: opcional(reinicios), duty_high_pct: Number(aTope.value), room_down_min: Number(salaCaida.value),
     temp_high_c: Number(tAlta.value), temp_low_c: Number(tBaja.value)});
   // Sólo viaja lo que se cambió acá: la pantalla puede llevar rato abierta y lo demás ya puede ser otro en el master.
   const avisosBase = avisosTodo();
   const avisosBody = () => Object.fromEntries(Object.entries(avisosTodo()).filter(([k, v]) => v !== avisosBase[k]));
-  const avisosFoto = () => [val(token), val(chat), repetir.value, silencio.value, sinLectura.value, puerta.value, luzNoche.value, edadSenal.value, co2Subida.value, co2Tope.value, co2Puerta.value,
+  const avisosFoto = () => [val(token), val(chat), repetir.value, silencio.value, sinLectura.value, puerta.value, luzNoche.value, edadSenal.value, co2Subida.value, co2Tope.value, co2Puerta.value, co2Caudal.value,
     parT.value, parHr.value, parMin.value, reinicios.value, aTope.value, salaCaida.value, ...relativos.map((r) => r.input.value), tAlta.value, tBaja.value];
   const passOn = h("input", {type: "checkbox", checked: s.web_password_enabled}); passOn.dataset.campo = "web_password_enabled";
   let conClave = s.web_password_enabled === true;  // lo que el master pide ahora, no lo que dice el interruptor
@@ -796,6 +801,9 @@ async function ajustes(gen = generation) {
         L("toma como válvula pegada o pérdida; pasado el tope, el gas se corta hasta bajar 100 ppm.", "taken as a stuck valve or a leak; past the cap, the gas is cut until it drops 100 ppm.")),
       h("div", {class: "grid2"}, field(L("Subida con la válvula cerrada (ppm/min)", "Rise with the valve closed (ppm/min)"), co2Subida), field(L("Tope de CO2 (ppm)", "CO2 cap (ppm)"), co2Tope)),
       field(L("Puerta abierta, cortar el gas tras (min, 0 = nunca)", "Door open, cut the gas after (min, 0 = never)"), co2Puerta, L("Con la puerta abierta este tiempo, no entra gas hasta que la cierres. Una puerta que no informa (su equipo sin señal o el sensor sin lectura) también corta el gas. 0 = apagado (de fábrica).", "With the door open this long, no gas comes in until you close it. A door that does not report (its device without signal or the sensor without a reading) also cuts the gas. 0 = off (factory default).")),
+      field(L("Caudal del regulador de CO₂ (L/min)", "CO₂ regulator flow (L/min)"), co2Caudal,
+        L("Vacío = en Control › Gas de CO₂ sólo se ven segundos de válvula, sin litros. Con el caudal salen los litros, los kg y los días que quedan. No cambia ninguna orden.",
+          "Empty = Control › CO₂ gas shows only valve seconds, no liters. With the flow it shows liters, kg and days left. No command changes.")),
       h("h3", {class: "subtitulo"}, "Telegram"),
       h("ol", {class: "tg-pasos"}, h("li", {}, L("En Telegram, abrí @BotFather, mandá /newbot y copiá el token que te da.", "In Telegram, open @BotFather, send /newbot and copy the token it gives you.")),
         h("li", {}, L("Pegalo acá y escribile cualquier cosa a tu bot.", "Paste it here and send anything to your bot.")),

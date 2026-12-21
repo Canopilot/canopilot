@@ -48,6 +48,7 @@ equipos-virtuales.js
 fases.js
 luces.js
 control.js
+gas.js
 control-form.js
 reglas.js
 reglas-resumen.js

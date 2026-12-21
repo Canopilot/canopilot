@@ -108,6 +108,7 @@ struct MasterSettings {
   uint32_t co2_rise_ppm_min{30};       // CO2: subida con la válvula cerrada que bloquea el gas (5-500 ppm/min)
   uint32_t co2_max_ppm{2000};          // CO2: tope que bloquea el gas hasta bajar 100 ppm (500-2000, kCo2HardMaxPpm)
   uint32_t co2_door_min{0};            // CO2: minutos con la puerta abierta que bloquean el gas (1-60; 0 = apagado)
+  float co2_flow_l_min{0.0f};          // CO2: caudal del regulador en L/min (0-100); 0 = vacío: sólo segundos, sin litros
   // Principal con respaldo: aviso si difieren más que esto (°C 0,1-5; % HR 0,5-30) durante N min (1-240).
   float pair_diff_temp_c{0.6f};
   float pair_diff_rh{5.0f};

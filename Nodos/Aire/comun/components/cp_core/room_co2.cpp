@@ -144,6 +144,7 @@ void Room::step_co2_guard_(const WallTime &wall, uint32_t now_ms) {
   const std::string door_unknown = this->co2_door_unknown_(now_ms);
   in.door_unknown = !door_unknown.empty();
   this->co2_guard_.step(in);
+  this->co2_usage_.step(now_ms, in.valve_open, wall.day, wall.valid && !wall.est);
 
   // Cada bloqueo tiene su aviso mientras dura; al soltarse se anota y se avisa una vez que se desbloqueó.
   uint8_t blocks = this->co2_guard_.blocks();

@@ -71,6 +71,18 @@ null; al menos uno): `cm` fija la fecha de la medición y deja un evento `altura
 el CSV; `max_cm` solo no deja evento. `POST /room` no pisa estos campos. Con límite y `cm` mayor que él, el aviso
 `altura-lampara` está activo. Sólo registro: ninguna orden a equipos cambia. Fuera de rango: 400.
 
+## Gas de CO₂: litros y tubo
+
+`GET /cp/api/co2/usage` cuenta los segundos que se observó abierta la válvula de gas: `today.valve_s` (día local; 0 sin
+hora real) y `tube.valve_s` (desde «Puse tubo nuevo»). Con el caudal del regulador cargado (`co2_flow_l_min` en
+`POST /settings`, número de 0 a 100 L/min, de fábrica 0 = vacío) agrega `flow_l_min`, `today.liters`, `tube.liters` y
+`tube.kg` (1 L ≈ 1,84 g a 20 °C y 1 atm); sin caudal son null y sólo hay segundos. `tube.days_left` sale sólo con
+`content_kg`, caudal y 3 días enteros de datos desde el tubo; si no, null. `gas` dice si la sala tiene válvula de CO₂.
+`POST /cp/api/co2/tube` con `{"weight_kg":14.2,"content_kg":10,"actor":"web"}` (todo opcional, cada uno mayor que 0 y
+hasta 500) anota «puse tubo nuevo»: fecha del master, cuenta del tubo en cero y un evento `tubo` en el CSV. Fuera de
+rango: 400. Sin hora real del master: 409. Se guarda cada 10 min y al anotar el tubo, y sobrevive a un reinicio.
+Sólo cuentas: ninguna orden a equipos cambia.
+
 ## VPD
 
 Las lecturas son VPD del aire en kPa. Cada punto con `/temp` y `/rh` frescos publica

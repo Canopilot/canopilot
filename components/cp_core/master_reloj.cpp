@@ -61,6 +61,24 @@ void Master::step_band_counts_(const WallTime &wall, uint32_t now_ms) {
   if (!json.empty()) this->store_->save("band_counts", json);
 }
 
+bool Master::save_co2_usage_() {
+  if (this->store_ == nullptr) return true;
+  JsonDocument doc;
+  this->room_.co2_usage().write(doc.to<JsonObject>());
+  std::string json;
+  serializeJson(doc, json);
+  if (!this->store_->save("co2_uso", json)) return false;  // queda pendiente: se reintenta a los 10 min
+  this->room_.co2_usage().clear_dirty();
+  return true;
+}
+
+void Master::step_co2_usage_(uint32_t now_ms) {
+  constexpr uint32_t kCo2UsageSaveEveryMs = 10 * 60 * 1000;
+  if (!this->room_.co2_usage().dirty() || ms_since(this->co2_usage_saved_ms_, now_ms) < kCo2UsageSaveEveryMs) return;
+  this->co2_usage_saved_ms_ = now_ms;
+  this->save_co2_usage_();
+}
+
 void Master::load_clock_() {
   std::string data;
   if (this->store_ == nullptr || !this->store_->load("clock", data)) return;

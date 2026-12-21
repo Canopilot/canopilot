@@ -336,7 +336,7 @@ async function controladores(gen = generation) {
     // Medición va debajo de los ambientes: el primer «?» de un campo sigue siendo el del editor.
     renderApp(gen, estadoAnterior, manuales, tarjetas.length ? h("div", {class: "lista"}, ...tarjetas) : null,
       forms.some((f) => !f.removed) ? null : empty(L("No hay ambientes. Agregá uno para mantener temperatura, humedad, VPD o CO₂.", "No climates. Add one to hold temperature, humidity, VPD or CO₂.")),
-      medicion.card, alta, barra);
+      medicion.card, tarjetaGas(), alta, barra);
     for (const f of forms) f.el.addEventListener("toggle", sincronizarInterruptores, true);
     alta.addEventListener("toggle", sincronizarInterruptores);
     titular(); card._validar(); v.refresh(); pintarPendiente();

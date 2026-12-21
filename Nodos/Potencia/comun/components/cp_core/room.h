@@ -13,6 +13,7 @@
 #include "alerts.h"
 #include "arbiter.h"
 #include "co2_guard.h"
+#include "co2_usage.h"
 #include "controller.h"
 #include "io.h"
 #include "irrigation.h"
@@ -433,6 +434,9 @@ class Room {
 
   // Guardián del CO2 (co2_guard.h): bloquea el gas mientras dure una falla y lo suelta solo.
   const Co2Guard &co2_guard() const { return this->co2_guard_; }
+  // Cuenta del gas (co2_usage.h): segundos de válvula por día y del tubo. La guarda el master.
+  Co2Usage &co2_usage() { return this->co2_usage_; }
+  const Co2Usage &co2_usage() const { return this->co2_usage_; }
   // Alguna puerta (rol puerta) está abierta ahora.
   bool door_open(uint32_t now_ms) const { return this->co2_door_open_ms_(now_ms) > 0; }
   // Salida que maneja el módulo Aire ("" = ninguna): ningún ambiente la prende ni la apaga. El master la fija cada paso.
@@ -683,6 +687,7 @@ class Room {
   std::vector<size_t> virtual_order_;  // índices de config_.virtuals, cada uno después de los que usa
   std::vector<ControllerStep> steps_;
   Co2Guard co2_guard_;
+  Co2Usage co2_usage_;
   uint8_t co2_prev_blocks_{0};  // bloqueos del tick anterior: para anotar y avisar los cambios
   bool door_first_wait_{true};  // desde el arranque, la puerta todavía no dio su primera lectura
   // Última acción de cada control (interventions): la anota step_co2_guard_ en el mismo cambio que va al registro.

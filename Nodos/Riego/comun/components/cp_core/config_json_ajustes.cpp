@@ -273,6 +273,7 @@ void write_master_settings(JsonObject root, const MasterSettings &s, bool with_s
   root["co2_rise_ppm_min"] = s.co2_rise_ppm_min;
   root["co2_max_ppm"] = s.co2_max_ppm;
   root["co2_door_min"] = s.co2_door_min;
+  root["co2_flow_l_min"] = s.co2_flow_l_min;
   root["pair_diff_temp_c"] = s.pair_diff_temp_c;
   root["pair_diff_rh"] = s.pair_diff_rh;
   root["pair_diff_min"] = s.pair_diff_min;
@@ -509,7 +510,7 @@ bool read_master_settings(JsonObjectConst root, MasterSettings &out, std::string
     dst = value;
     return true;
   };
-  if (!limit("relative_temp_c", 0.0f, 50.0f, s.relative_temp_c) ||
+  if (!limit("relative_temp_c", 0.0f, 50.0f, s.relative_temp_c) || !limit("co2_flow_l_min", 0.0f, 100.0f, s.co2_flow_l_min) ||
       !limit("relative_rh_pct", 0.0f, 100.0f, s.relative_rh_pct) || !limit("rh_high_pct", 0.0f, 100.0f, s.rh_high_pct) ||
       !limit("pair_diff_temp_c", 0.1f, 5.0f, s.pair_diff_temp_c) || !limit("pair_diff_rh", 0.5f, 30.0f, s.pair_diff_rh) ||
       !limit("temp_high_c", 0.0f, 50.0f, s.temp_high_c) || !limit("temp_low_c", 0.0f, 50.0f, s.temp_low_c))

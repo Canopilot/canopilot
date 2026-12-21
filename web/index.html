@@ -12727,7 +12727,7 @@ async function controladores(gen = generation) {
     // Medición va debajo de los ambientes: el primer «?» de un campo sigue siendo el del editor.
     renderApp(gen, estadoAnterior, manuales, tarjetas.length ? h("div", {class: "lista"}, ...tarjetas) : null,
       forms.some((f) => !f.removed) ? null : empty(L("No hay ambientes. Agregá uno para mantener temperatura, humedad, VPD o CO₂.", "No climates. Add one to hold temperature, humidity, VPD or CO₂.")),
-      medicion.card, alta, barra);
+      medicion.card, tarjetaGas(), alta, barra);
     for (const f of forms) f.el.addEventListener("toggle", sincronizarInterruptores, true);
     alta.addEventListener("toggle", sincronizarInterruptores);
     titular(); card._validar(); v.refresh(); pintarPendiente();
@@ -12879,6 +12879,45 @@ function actualizarVistaControl(s) {
     esperaArranque.textContent = esperas.join(" · ");
 }
 
+// Gas de CO₂: cuánto abrió la válvula, los litros (con el caudal del regulador que se carga en Ajustes › Avisos) y lo
+// gastado desde que se puso el tubo. Sólo cuenta: no manda nada a ningún equipo.
+function tarjetaGas() {
+  const card = h("div", {class: "card", "data-gas": "", hidden: true});
+  const litros = (n) => fmt(n, n < 10 ? 1 : 0) + "\u00a0L";
+  const kilos = (n) => fmt(n, n < 1 ? 2 : 1) + "\u00a0kg";
+  const pintar = (u) => {
+    const peso = num(""), contenido = num("");
+    peso.dataset.campo = "tube_weight_kg"; contenido.dataset.campo = "tube_content_kg";
+    const v = validator();
+    v.check(peso, RULE.entre(0.1, 500, " kg")); v.check(contenido, RULE.entre(0.1, 500, " kg"));
+    const nuevo = orderButton("tubo", L("Puse tubo nuevo", "I fitted a new tube"), () => {
+      const body = {};
+      if (peso.value.trim() !== "") body.weight_kg = Number(peso.value);
+      if (contenido.value.trim() !== "") body.content_kg = Number(contenido.value);
+      order("tubo", "co2/tube", body, null, () => go(), T.guardado);
+    }, "");
+    v.guard(nuevo);
+    const t = u.tube;
+    const filas = [];
+    filas.push(h("p", {"data-gas-hoy": ""}, L("Hoy: ", "Today: ") + segs(Math.round(u.today.valve_s)) + L(" de válvula", " of valve") +
+      (u.today.liters === null ? "" : " · " + litros(u.today.liters))));
+    if (u.flow_l_min === null) filas.push(h("p", {class: "mute"}, L("Cargá el caudal del regulador en Ajustes › Avisos para ver litros.", "Set the regulator flow in Settings › Alerts to see liters.")));
+    if (t) {
+      const desde = new Date(t.since * 1000).toLocaleDateString(IDIOMA === "en" ? "en-GB" : "es-AR", {day: "numeric", month: "short"});
+      const partes = [L("Tubo desde ", "Tube since ") + desde, segs(Math.round(t.valve_s)) + L(" de válvula", " of valve")];
+      if (t.liters !== null) partes.push(litros(t.liters));
+      if (t.kg !== null) partes.push(kilos(t.kg) + L(" usados", " used"));
+      filas.push(h("p", {"data-gas-tubo": ""}, partes.join(" · ")));
+      if (t.days_left !== null) filas.push(h("p", {"data-gas-quedan": ""}, L("Quedan unos ", "About ") + Math.max(0, Math.round(t.days_left)) + L(" días", " days left")));
+    } else filas.push(h("p", {class: "mute"}, L("Sin tubo anotado.", "No tube logged.")));
+    card.replaceChildren(h("h2", {}, L("Gas de CO₂", "CO₂ gas")), ...filas,
+      h("div", {class: "grid2"}, field(L("Peso del tubo (kg, opcional)", "Tube weight (kg, optional)"), peso), field(L("Contenido (kg, opcional)", "Content (kg, optional)"), contenido)),
+      h("div", {class: "action"}, nuevo));
+    card.hidden = false;
+  };
+  api("co2/usage").then((u) => { if (u && u.gas === true) pintar(u); }).catch(() => {});
+  return card;
+}
 function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], ctx = {}) {
   const f = {removed: false, titulo: h("h2", {}, L("Ambiente", "Climate"))};
   // El identificador lo usan las reglas, las causas y el historial: sólo se elige al crear el control; después queda fijo.
@@ -14239,6 +14278,10 @@ async function ajustes(gen = generation) {
   tiempoAviso(edadSenal, L("Falta la edad máxima de la señal", "The maximum age of the signal is missing"), 60, 600, " s");
   // Guardián del CO2: bloquea el gas mientras dure la falla y lo suelta solo.
   const co2Subida = num(s.co2_rise_ppm_min, "1"), co2Tope = num(s.co2_max_ppm, "1"), co2Puerta = num(s.co2_door_min, "1");
+  // Caudal del regulador (L/min): vacío = no se muestran litros, sólo segundos de válvula.
+  const co2Caudal = num(s.co2_flow_l_min > 0 ? s.co2_flow_l_min : "", "0.1");
+  co2Caudal.dataset.campo = "co2_flow_l_min";
+  const caudalLitros = () => co2Caudal.value.trim() === "" ? 0 : Number(co2Caudal.value);
   tiempoAviso(co2Subida, L("Falta la subida que bloquea el CO2", "The rise that blocks the CO2 is missing"), 5, 500, " ppm/min");
   tiempoAviso(co2Tope, L("Falta el tope de CO2", "The CO2 cap is missing"), 500, 2000, " ppm");  // se baja, nunca sube de 2000 (kCo2HardMaxPpm)
   tiempoAviso(co2Puerta, L("Falta el tiempo de puerta abierta del CO2", "The open-door time for CO2 is missing"), 0, 60, " min");
@@ -14247,6 +14290,7 @@ async function ajustes(gen = generation) {
     [edadSenal, "signal_max_age_s"], [co2Subida, "co2_rise_ppm_min"], [co2Tope, "co2_max_ppm"], [co2Puerta, "co2_door_min"], [parT, "pair_diff_temp_c"], [parHr, "pair_diff_rh"],
     [parMin, "pair_diff_min"]]) input.dataset.campo = clave;
   // Principal y respaldo: opcionales (un master anterior no los manda); vacío no se manda y el master conserva el suyo.
+  avisosv.check(co2Caudal, RULE.entre(0.1, 100, " L/min"));
   avisosv.check(parT, RULE.entre(0.1, 5, " °C"));
   avisosv.check(parHr, RULE.entre(0.5, 30, " %"));
   avisosv.check(parMin, RULE.varias(RULE.entre(1, 240, " min"), (n) => n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
@@ -14278,14 +14322,14 @@ async function ajustes(gen = generation) {
   // Los tres últimos dicen «Apagado: no avisa» también vacíos: vacío manda 0; sin el campo el master conservaría el suyo y seguiría avisando.
   const avisosTodo = () => ({telegram_token: val(token), telegram_chat: val(chat), alert_repeat_min: Number(repetir.value), device_silent_min: Number(silencio.value),
     sensor_no_reading_min: Number(sinLectura.value), door_open_min: Number(puerta.value), light_night_min: Number(luzNoche.value), signal_max_age_s: Number(edadSenal.value),
-    co2_rise_ppm_min: Number(co2Subida.value), co2_max_ppm: Number(co2Tope.value), co2_door_min: Number(co2Puerta.value),
+    co2_rise_ppm_min: Number(co2Subida.value), co2_max_ppm: Number(co2Tope.value), co2_door_min: Number(co2Puerta.value), co2_flow_l_min: caudalLitros(),
     ...Object.fromEntries(relativos.map((r) => [r.key, Number(r.input.value)])),
     pair_diff_temp_c: opcional(parT), pair_diff_rh: opcional(parHr), pair_diff_min: opcional(parMin), node_restarts_hour: opcional(reinicios), duty_high_pct: Number(aTope.value), room_down_min: Number(salaCaida.value),
     temp_high_c: Number(tAlta.value), temp_low_c: Number(tBaja.value)});
   // Sólo viaja lo que se cambió acá: la pantalla puede llevar rato abierta y lo demás ya puede ser otro en el master.
   const avisosBase = avisosTodo();
   const avisosBody = () => Object.fromEntries(Object.entries(avisosTodo()).filter(([k, v]) => v !== avisosBase[k]));
-  const avisosFoto = () => [val(token), val(chat), repetir.value, silencio.value, sinLectura.value, puerta.value, luzNoche.value, edadSenal.value, co2Subida.value, co2Tope.value, co2Puerta.value,
+  const avisosFoto = () => [val(token), val(chat), repetir.value, silencio.value, sinLectura.value, puerta.value, luzNoche.value, edadSenal.value, co2Subida.value, co2Tope.value, co2Puerta.value, co2Caudal.value,
     parT.value, parHr.value, parMin.value, reinicios.value, aTope.value, salaCaida.value, ...relativos.map((r) => r.input.value), tAlta.value, tBaja.value];
   const passOn = h("input", {type: "checkbox", checked: s.web_password_enabled}); passOn.dataset.campo = "web_password_enabled";
   let conClave = s.web_password_enabled === true;  // lo que el master pide ahora, no lo que dice el interruptor
@@ -14623,6 +14667,9 @@ async function ajustes(gen = generation) {
         L("toma como válvula pegada o pérdida; pasado el tope, el gas se corta hasta bajar 100 ppm.", "taken as a stuck valve or a leak; past the cap, the gas is cut until it drops 100 ppm.")),
       h("div", {class: "grid2"}, field(L("Subida con la válvula cerrada (ppm/min)", "Rise with the valve closed (ppm/min)"), co2Subida), field(L("Tope de CO2 (ppm)", "CO2 cap (ppm)"), co2Tope)),
       field(L("Puerta abierta, cortar el gas tras (min, 0 = nunca)", "Door open, cut the gas after (min, 0 = never)"), co2Puerta, L("Con la puerta abierta este tiempo, no entra gas hasta que la cierres. Una puerta que no informa (su equipo sin señal o el sensor sin lectura) también corta el gas. 0 = apagado (de fábrica).", "With the door open this long, no gas comes in until you close it. A door that does not report (its device without signal or the sensor without a reading) also cuts the gas. 0 = off (factory default).")),
+      field(L("Caudal del regulador de CO₂ (L/min)", "CO₂ regulator flow (L/min)"), co2Caudal,
+        L("Vacío = en Control › Gas de CO₂ sólo se ven segundos de válvula, sin litros. Con el caudal salen los litros, los kg y los días que quedan. No cambia ninguna orden.",
+          "Empty = Control › CO₂ gas shows only valve seconds, no liters. With the flow it shows liters, kg and days left. No command changes.")),
       h("h3", {class: "subtitulo"}, "Telegram"),
       h("ol", {class: "tg-pasos"}, h("li", {}, L("En Telegram, abrí @BotFather, mandá /newbot y copiá el token que te da.", "In Telegram, open @BotFather, send /newbot and copy the token it gives you.")),
         h("li", {}, L("Pegalo acá y escribile cualquier cosa a tu bot.", "Paste it here and send anything to your bot.")),

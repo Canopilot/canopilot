@@ -303,7 +303,7 @@ como cualquier sensor, en el «Cuando» (con sostenido) y en el «Si», y queda 
 - poner el dim en X %, con rampa opcional;
 - mandar un comando IR (modo, temperatura);
 - avisar por Telegram;
-- activar o desactivar otra regla.
+- activar o desactivar otra regla: dura hasta que la cambies vos o el master reinicie.
 
 **Cómo se ejecutan:**
 - Las acciones de un «Hacer» salen **en orden y en el mismo momento**. Una acción con duración no

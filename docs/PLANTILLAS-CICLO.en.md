@@ -7,7 +7,7 @@ In Phases → Share cycle, **Export cycle** downloads the saved plan as
 
 **Import cycle** validates the file on the master and shows phases, durations and
 next phases. Only **Confirm plan replacement** applies the replacement.
-The plan is left without dates, history or a scheduled transition. Pick the
+A running cycle is closed today and kept under Previous cycles. The plan is left without dates, history or a scheduled transition. Pick the
 start date afterwards. Rules that use a phase prevent deleting it on import.
 
 Format v1 carries `formato: "canopilot-ciclo"`, `version: 1`, `phases`,

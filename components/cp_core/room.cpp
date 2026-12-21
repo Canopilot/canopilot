@@ -81,7 +81,7 @@ void Room::configure(const RoomConfig &config) {
   this->signals_.set_virtuals(std::move(virtual_defs));
   this->lighting_.configure(LightingSetup{config.light_mode, config.light_thresholds, config.light_sensor_key});
   this->lighting_.set_schedule(schedule_of(this->phases_.active()));
-  this->rules_.set_rules(config.rules);
+  this->rules_.set_rules(config.rules, config.unavailable_rules);
   this->irrigation_.reconfigure(config.irrigation);
   this->rebuild_controllers_(config);
   // Un sensor que dejó de ser fuente del CO2 no sigue bloqueando por congelado.
@@ -778,6 +778,7 @@ void Room::tick(const WallTime &wall, uint32_t now_ms) {
   this->check_light_night_(wall, now_ms);
   this->check_duty_high_(wall, now_ms);
   this->check_lamps_restart_(wall, now_ms);
+  if (!this->lighting_.maintenance()) this->alerts_.recover("luz-mantenimiento", now_ms);
   this->alert_long_manual_(now_ms);
 }
 

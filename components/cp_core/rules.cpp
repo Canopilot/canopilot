@@ -1,5 +1,6 @@
 #include "rules.h"
 
+#include <algorithm>
 #include <cmath>
 #include <utility>
 
@@ -38,7 +39,17 @@ uint32_t ramp_sustain_ms(uint32_t ramp_s) {
   return (minutes < 2U ? 2U : minutes) * 60000U;
 }
 
-void RulesEngine::set_rules(std::vector<Rule> rules) {
+void RulesEngine::set_rules(std::vector<Rule> rules, const std::set<std::string> &disarmed) {
+  for (auto it = this->switched_.begin(); it != this->switched_.end();) {
+    if (disarmed.count(it->first) != 0) { ++it; continue; }  // vuelve cuando se repare
+    const auto rule = std::find_if(rules.begin(), rules.end(), [&](const Rule &r) { return r.id == it->first; });
+    if (rule == rules.end() || rule->review || rule->enabled != it->second.configured) {
+      it = this->switched_.erase(it);
+      continue;
+    }
+    rule->enabled = it->second.enabled;
+    ++it;
+  }
   std::vector<TriggerState> states(rules.size());
   for (size_t i = 0; i < rules.size(); i++) {
     for (size_t j = 0; j < this->rules_.size(); j++) {
@@ -58,16 +69,38 @@ bool RulesEngine::set_enabled(const std::string &id, bool enabled) {
   for (size_t i = 0; i < this->rules_.size(); i++) {
     if (this->rules_[i].id == id) {
       if (enabled && this->rules_[i].review) return false;
-      if (this->rules_[i].enabled != enabled) {
-        const int32_t last_day = this->states_[i].last_fired_day;
-        this->states_[i] = TriggerState{};  // se rearma desde cero
-        this->states_[i].last_fired_day = last_day;
-      }
-      this->rules_[i].enabled = enabled;
+      const auto it = this->switched_.find(id);
+      const bool configured = it != this->switched_.end() ? it->second.configured : this->rules_[i].enabled;
+      if (enabled == configured) this->switched_.erase(id);
+      else this->switched_[id] = Switched{configured, enabled};
+      this->rearm_(i, enabled);
       return true;
     }
   }
   return false;
+}
+
+void RulesEngine::rearm_(size_t i, bool enabled) {
+  if (this->rules_[i].enabled != enabled) {
+    const int32_t last_day = this->states_[i].last_fired_day;
+    this->states_[i] = TriggerState{};  // se rearma desde cero
+    this->states_[i].last_fired_day = last_day;
+  }
+  this->rules_[i].enabled = enabled;
+}
+
+void RulesEngine::release_enabled(const std::string &id) {
+  const auto it = this->switched_.find(id);
+  if (it == this->switched_.end()) return;
+  for (size_t i = 0; i < this->rules_.size(); i++)
+    if (this->rules_[i].id == id && this->rules_[i].enabled == it->second.enabled) this->rearm_(i, it->second.configured);
+  this->switched_.erase(it);
+}
+
+std::map<std::string, bool> RulesEngine::switched() const {
+  std::map<std::string, bool> out;
+  for (const auto &kv : this->switched_) out[kv.first] = kv.second.enabled;
+  return out;
 }
 
 std::vector<RulesEngine::FiredDay> RulesEngine::fired_days() const {

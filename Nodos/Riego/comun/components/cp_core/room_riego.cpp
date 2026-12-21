@@ -34,7 +34,10 @@ void Room::cancel_changed_program_(const std::string &previous) {
   if (previous.substr(1) == this->program_selection_().substr(1)) return;
   // Los pendientes todavía no arrancaron: el programa nuevo puede volver a proponer ese mismo
   // slot con otra duración. Los activos y sus marcas de admisión conservan su identidad del día.
-  for (const auto &slot : this->irrigation_.cancel_program_queue()) this->program_state_.erase(slot);
+  for (const auto &slot : this->irrigation_.cancel_program_queue()) {
+    this->program_state_.erase(slot);
+    this->program_state_.erase(slot + ":ayer");
+  }
 }
 
 // Prueba de riego: reclama la válvula de la zona, o la bomba sola, por duration_ms. El reclamo del árbitro vence
@@ -105,22 +108,23 @@ void Room::run_program_(const WallTime &wall, uint32_t now_ms) {
     const int zone = static_cast<int>(index) + 1;
     std::vector<Shot> pending;
     for (const Shot &shot : shots_of_day(p, static_cast<uint32_t>(schedule.on_minute), static_cast<uint32_t>(schedule.minutes_on)))
-      if (!this->program_state_.count(program_slot(zone, shot.minute))) pending.push_back(shot);
+      if (!this->program_state_.count(program_state_key(zone, shot.minute, sec))) pending.push_back(shot);
     // Un turno por vez: due_shot devuelve el más reciente dentro de la gracia; se consume aunque no se pida.
     for (int i = due_shot(pending, sec, this->config_.program_grace_s); i >= 0;
          i = due_shot(pending, sec, this->config_.program_grace_s)) {
       const Shot shot = pending[static_cast<size_t>(i)];
       pending.erase(pending.begin() + i);
       const std::string slot = program_slot(zone, shot.minute);
+      const std::string key = program_state_key(zone, shot.minute, sec);
       const std::string cause = "programa:zona " + std::to_string(zone);
       if (this->irrigation_paused()) {
-        this->program_state_[slot] = "salteado";
+        this->program_state_[key] = "salteado";
         this->log_(LogKind::EVENT, "riego", "riego programado salteado por atajo", cause, wall, now_ms);
         continue;
       }
       // Con el riego en pausa el turno que vence se saltea: no queda en cola para correr al reanudar.
       if (this->irrigation_.pausing_or_paused()) {
-        this->program_state_[slot] = "salteado: pausa";
+        this->program_state_[key] = "salteado: pausa";
         this->log_(LogKind::EVENT, "riego", "riego programado salteado por pausa", cause, wall, now_ms);
         continue;
       }
@@ -131,13 +135,13 @@ void Room::run_program_(const WallTime &wall, uint32_t now_ms) {
       // no se vuelve a correr (la RAM del programa se vacía al cambiar de día).
       const int32_t shot_day = shot.minute * 60U > sec ? wall.day - 1 : wall.day;
       if (!this->irrigation_.request(zone, shot.ms, Owner::RULE, cause, slot, shot_day)) {
-        this->program_state_[slot] = "rechazado";
+        this->program_state_[key] = "rechazado";
         this->log_(LogKind::EVENT, "riego",
                    this->irrigation_.queue_full() ? "cola de riego llena" : "zona " + std::to_string(zone) + " no existe o sin duración",
                    cause, wall, now_ms);
         continue;
       }
-      this->program_state_[slot] = "pedido";
+      this->program_state_[key] = "pedido";
     }
   }
 }

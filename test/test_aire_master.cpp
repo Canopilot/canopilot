@@ -629,6 +629,77 @@ TEST_CASE("aire master: Ajustes valida la consigna del aire y la devuelve") {
   CHECK_NEAR(d["aire"]["band_c"].as<float>(), 0.5f, 0.001);
 }
 
+TEST_CASE("aire vpd: Ajustes valida y guarda Cuidar el VPD; de fábrica y en un respaldo viejo, apagado") {
+  Aire a;
+  JsonDocument d;
+  CHECK(!deserializeJson(d, a.get("settings").body));
+  CHECK(d["aire"]["vpd_care"] == false);
+  CHECK_NEAR(d["aire"]["healthy_c"].as<float>(), 1.0f, 0.001);
+  for (const auto *invalid : {"0.4", "3.1", "null", "\"1\""}) {
+    const auto r = a.post("settings", std::string(R"({"aire":{"healthy_c":)") + invalid + "}}");
+    CHECK_EQ(r.status, 400);
+    CHECK(r.body.find("healthy_c") != std::string::npos);
+  }
+  CHECK_EQ(a.post("settings", R"({"aire":{"vpd_care":1}})").status, 400);
+  // Con la banda sana dentro del margen la opción no haría nada.
+  CHECK_EQ(a.post("settings", R"({"aire":{"vpd_care":true,"healthy_c":0.7,"band_c":0.7}})").status, 400);
+  CHECK_EQ(a.post("settings", R"({"aire":{"healthy_c":0.7,"band_c":0.7}})").status, 200);  // apagada no molesta
+  CHECK_EQ(a.post("settings", R"({"aire":{"vpd_care":true,"healthy_c":1.5,"band_c":0.7}})").status, 200);
+  Aire reboot(a.store, 25, a.second);
+  CHECK_EQ(reboot.post("settings", R"({"aire":{"door_settle_min":7}})").status, 200);  // un PATCH ajeno los conserva
+  CHECK(!deserializeJson(d, reboot.get("settings").body));
+  CHECK(d["aire"]["vpd_care"] == true);
+  CHECK_NEAR(d["aire"]["healthy_c"].as<float>(), 1.5f, 0.001);
+  a.store.data["settings"] = R"({"aire":{"mode":"phase","band_c":1.2}})";
+  Aire old(a.store, 25, a.second);
+  CHECK(!deserializeJson(d, old.get("settings").body));
+  CHECK(d["aire"]["vpd_care"] == false);
+  CHECK_NEAR(d["aire"]["band_c"].as<float>(), 1.2f, 0.001);
+}
+
+TEST_CASE("aire vpd: el master le pasa el VPD que gobierna y si hay un deshu prendido") {
+  // La sala está a 24,2 °C (objetivo 25) con el VPD bajo: con el deshu prendido no sube la consigna.
+  struct Caso { const char *nombre; const char *cuidar; const char *controlador; const char *rol; const char *deshu; bool retiene; };
+  const char *vpd = R"("variable":"vpd","enabled":true,"targets":[{"phase":"vege","day":1.2,"night":1.2}],"band":0.2)";
+  const char *vpd_off = R"("variable":"vpd","enabled":false,"targets":[{"phase":"vege","day":1.2,"night":1.2}],"band":0.2)";
+  const char *rh = R"("variable":"rh","enabled":true,"targets":[{"phase":"vege","day":50,"night":50}],"band":5)";
+  for (const Caso &c : {Caso{"retiene", "true", vpd, "deshumidificador", "ON", true},
+                        Caso{"opción apagada", "false", vpd, "deshumidificador", "ON", false},
+                        Caso{"deshu apagado", "true", vpd, "deshumidificador", "OFF", false},
+                        Caso{"deshu que nunca informó", "true", vpd, "deshumidificador", nullptr, false},
+                        Caso{"sin rol deshu", "true", vpd, "otro", "ON", false},
+                        Caso{"controlador apagado", "true", vpd_off, "deshumidificador", "ON", false},
+                        Caso{"humedad por HR", "true", rh, "deshumidificador", "ON", false}}) {
+    Aire a;
+    a.consigna = 23;
+    a.volcado();
+    CHECK_EQ(a.post("devices/confirm", R"({"id":"clima1","kind":"clima","links":[
+      {"entity":"sensor/Temp","key":"clima1/temp","role":""},{"entity":"sensor/HR","key":"clima1/rh","role":""}]})").status, 200);
+    CHECK_EQ(a.post("devices/add", R"({"id":"pot1","driver":"esphome","host":"127.0.0.8"})").status, 200);
+    CHECK_EQ(a.post("devices/confirm", std::string(R"({"id":"pot1","kind":"potencia","links":[
+      {"entity":"switch/Salida 1","key":"pot1/s1","label":"Salida 1","role":")") + c.rol + R"("}]})").status, 200);
+    CHECK_EQ(a.post("controllers", std::string(R"({"controllers":[{"id":"hum",)") + c.controlador +
+                                       R"(,"source":{"op":"single","points":["clima1"]},"outputs":[]}]})").status, 200);
+    CHECK_EQ(a.post("settings", std::string(R"({"aire":{"mode":"phase","vpd_care":)") + c.cuidar + "}}").status, 200);
+    for (int i = 0; i < 62; i++) {
+      a.m.on_esphome_event("clima1", SseEvent{"state", R"({"id":"sensor/HR","name":"HR","state":"68 %","value":68,"uom":"%"})", ""},
+                           a.wall(), a.ms);
+      if (c.deshu)
+        a.m.on_esphome_event("pot1", SseEvent{"state", std::string(R"({"id":"switch/Salida 1","name":"Salida 1","state":")") +
+                                 c.deshu + R"(","value":)" + (std::string(c.deshu) == "ON" ? "true" : "false") + "}", ""},
+                             a.wall(), a.ms);
+      a.run(0.5f, 24.2f);
+    }
+    const auto st = a.state();
+    const std::string why = st["aire"]["why"] | "";
+    if ((why == "vpd_bajo") != c.retiene) std::printf("      caso: %s (why %s)\n", c.nombre, why.c_str());
+    CHECK_EQ(why, std::string(c.retiene ? "vpd_bajo" : "control"));
+    CHECK_NEAR(a.consigna, c.retiene ? 23 : 24, 0.01);
+    if (c.retiene)
+      CHECK(std::string(st["aire"]["text"] | "").find(" kPa) con el deshumidificador al 100 %, no sube de 23") != std::string::npos);
+  }
+}
+
 TEST_CASE("aire master: fija usa día y noche, no cambia por temperatura y lo mantiene prendido") {
   Aire a;
   CHECK_EQ(a.post("settings", R"({"aire":{"mode":"fixed","fixed_day_c":28}})").status, 400);

@@ -11,9 +11,9 @@ JsonDocument exported(Master &m) {
   const auto r = m.api("GET", "/cp/api/cycle/template", "", "", cptest::at(10, 0), 0);
   CHECK_EQ(r.status, 200); CHECK(!deserializeJson(d, r.body)); return d;
 }
-ApiResponse import(Master &m, const JsonDocument &d, bool validate = false) {
+ApiResponse import(Master &m, const JsonDocument &d, bool validate = false, const WallTime &wall = cptest::at(10, 0)) {
   std::string raw; serializeJson(d, raw);
-  return m.api("POST", validate ? "/cp/api/cycle/template/validate" : "/cp/api/cycle/template", "", raw, cptest::at(10, 0), 0);
+  return m.api("POST", validate ? "/cp/api/cycle/template/validate" : "/cp/api/cycle/template", "", raw, wall, 0);
 }
 std::string snapshot(Master &m) { std::string s; serializeJson(exported(m), s); return s; }
 struct TemplateStore : cptest::ConfiguredStore {
@@ -95,4 +95,34 @@ TEST_CASE("plantilla ciclo: CO2 sin identidades persiste y rechaza objetivos inv
   CHECK_EQ(import(m, d).status, 400); CHECK_EQ(snapshot(m), before);
   Master empty(nullptr, nullptr, nullptr); empty.begin();
   CHECK_EQ(import(empty, exported(m)).status, 400);
+}
+
+// Importar un plan reemplaza el ciclo en curso: tiene que quedar archivado, o no importarse nada.
+struct ArchivoRoto : TemplateStore {
+  bool roto{false};
+  bool save(const std::string &k, const std::string &v) override {
+    if (this->roto && k.compare(0, 6, "ciclo-") == 0) return false;
+    return TemplateStore::save(k, v);
+  }
+};
+TEST_CASE("plantilla ciclo: importar con un ciclo en marcha lo archiva, y si no puede no toca nada") {
+  ArchivoRoto store;
+  Master m(&store, nullptr, nullptr);
+  m.begin();
+  const auto wall = cptest::at(10, 0, 0, 20400);  // una fecha real: el inicio no puede ser anterior a 1970
+  const std::string desde = phase_date(wall.day - 20);
+  CHECK_EQ(m.api("POST", "/cp/api/phases/activate", "", R"({"name":"vege","new_cycle":true,"started_on":")" + desde + "\"}", wall, 0).status, 200);
+  const auto d = exported(m);
+  store.roto = true;
+  CHECK_EQ(import(m, d, false, wall).status, 503);
+  CHECK_EQ(m.room().phases().cycle().size(), 1U);
+  store.roto = false;
+  CHECK_EQ(import(m, d, true, wall).status, 200);
+  CHECK(store.data.count("ciclo-1") == 0);  // validar no archiva
+  CHECK_EQ(import(m, d, false, wall).status, 200);
+  CHECK(m.room().phases().cycle().empty());
+  JsonDocument one;
+  CHECK(!deserializeJson(one, m.api("GET", "/cp/api/cycle/archive", "n=1", "", wall, 0).body));
+  CHECK_EQ(one["inicio"].as<std::string>(), desde);
+  CHECK_EQ(one["fin"].as<std::string>(), phase_date(wall.day));
 }

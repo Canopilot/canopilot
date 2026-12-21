@@ -131,6 +131,9 @@ class DeviceGateway {
   bool is_co2_valve_channel(const Device &device, const std::string &channel) const;
   // El contacto que informa el nodo en switch/Salida N NC: true = NC. Sin valor si todavía no lo informó.
   std::optional<bool> contact_nc(const std::string &device_id, const std::string &channel) const;
+  // El borne no recibe la válvula de CO2: está en NC, o el nodo publica el contacto y todavía no dijo cómo está.
+  // Un nodo que no lo publica no se frena: no tiene cómo ponerlo en NC.
+  bool contact_refuses_valve(const std::string &device_id, const std::string &channel) const;
 
   // Un evento del stream SSE de un nodo ESPHome.
   void on_esphome_event(const std::string &device_id, const SseEvent &event, Room &room, const WallTime &wall,
@@ -165,6 +168,7 @@ class DeviceGateway {
     float pending_zone_bound{NAN};
   };
   const std::map<std::string, Setting> *settings_of(const std::string &device_id) const;
+  const Setting *setting_of(const std::string &device_id, const std::string &entity) const;  // nullptr = no lo publicó
   // Límites y paso de la consigna de un climate/ (NaN sin dato: el equipo todavía no mandó su volcado inicial).
   void climate_limits(const std::string &device_id, const std::string &entity, float &min_c, float &max_c,
                       float &step_c) const;

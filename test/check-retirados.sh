@@ -39,6 +39,38 @@ if [ -n "$hits" ]; then
 fi
 echo "retirados: ninguna afirmación que el código desmienta"
 
+# Un .ps1 corrido directo (& '.\x.ps1' o .\x.ps1) no corre con la política de fábrica de Windows (Restricted): en lo que
+# lee el usuario va con powershell -NoProfile -ExecutionPolicy Bypass -File.
+PS1_DIRECTO='^[[:space:]]*&[[:space:]]*['"'"'"]?[^'"'"'" ]*\.ps1|^[[:space:]]*\.\\[^ ]*\.ps1'
+hits=$(git grep --untracked -n -E "$PS1_DIRECTO" -- '*.md' 'sitio/*.html' ':!CHANGELOG*')
+if [ -n "$hits" ]; then
+  echo "$hits" | cut -c1-200
+  echo "retirados: $(echo "$hits" | wc -l) comandos .ps1 que Windows de fábrica no corre (usar -ExecutionPolicy Bypass -File)"
+  exit 1
+fi
+echo "retirados: ningún .ps1 corrido directo"
+
+# El UUID de un pendrive se anota después de formatearlo, no antes: mkfs crea uno nuevo y el fstab no montaría nada
+# (los datos irían a la microSD). La guía monta por LABEL, que el mismo mkfs pone.
+hits=$(git grep --untracked -n -i -E 'anotá su UUID|note its UUID|UUID=<el-uuid>' -- '*.md' ':!CHANGELOG*')
+if [ -n "$hits" ]; then
+  echo "$hits" | cut -c1-200
+  echo "retirados: el pendrive se monta por LABEL=canopilot (el UUID anotado antes de mkfs ya no existe)"
+  exit 1
+fi
+echo "retirados: el pendrive no se monta por un UUID anotado antes de formatear"
+
+# Los avisos de temperatura alta y baja vienen en 32 y 15 °C en una instalación nueva (kFactoryTempHighC/LowC): un texto
+# que dice «de fábrica» junto a ellos tiene que decir esos valores, no «0 = no avisa».
+hits=$(git grep --untracked -n -i -E 'temperatura (alta|baja)|(high|low)( and low)? temperature' -- '*.md' 'web/src/*.js' ':!CHANGELOG*' |
+  grep -i -E 'de fábrica|factory default|by default' | grep -v -E '32|15')
+if [ -n "$hits" ]; then
+  echo "$hits" | cut -c1-200
+  echo "retirados: los avisos de temperatura vienen en 32 y 15 °C de fábrica, no apagados"
+  exit 1
+fi
+echo "retirados: los avisos de temperatura de fábrica dicen 32 y 15 °C"
+
 # Los pines de los nodos son fijos y están probados en placa (2026-12-07): ningún doc los presenta como provisionales.
 PINES='pines provisionales|provisional pins|pins are provisional|pines son provisionales|sin medir en placa|not yet measured on the board|not measured on a board|nunca energizad|never energized'
 hits=$(git grep --untracked -n -i -E "$PINES" -- . ':!CHANGELOG*' ':!test/check-retirados.sh')

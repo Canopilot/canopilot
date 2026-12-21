@@ -9,6 +9,7 @@ piden Basic auth (`admin`). Sin credenciales válidas devuelven 401 `{"ok":false
 `GET /ping` es público. Una instalación nueva arranca con el usuario `admin` y la contraseña `canopilot` ya activos.
 POST recibe un objeto JSON; JSON inválido: 400. Ruta inexistente: 404.
 Errores: `{"ok":false,"error":"mensaje"}`; éxito de escritura: `{"ok":true}` salvo indicación.
+Un 500 que empieza con «Aplicado, pero no se pudo guardar» dice que el cambio ya rige y se pierde al reiniciar el master.
 
 En el master ESP32, el plazo HTTP distingue un pedido pendiente de otro ya iniciado.
 Si vence antes de empezar, responde 503 y declara que no se ejecutó; el loop descarta ese pedido.
@@ -61,6 +62,27 @@ un equipo confirmado de la sala, salvo con la regla `lamparas-antes-del-dia` act
 «Ninguna»: no maneja ninguna. `GET /state` trae en `light.power` la que usa (`key`) y la que usaría Automática
 (`auto_key`), o null. La alimentación no pide sensor de luz.
 
+## Altura de la lámpara
+
+`GET /room` trae `lamp_height_cm` (distancia de la lámpara a la copa, o null), `lamp_height_at` (epoch de la medición, o
+null si se anotó sin hora real) y `lamp_height_max_cm` (límite de aviso, o null = sin aviso). Los cambia
+`POST /cp/api/light/height` con `{"cm":130,"max_cm":60,"actor":"web"}` (`cm` y `max_cm` opcionales, cada uno de 1 a 500 o
+null; al menos uno): `cm` fija la fecha de la medición y deja un evento `altura` (valor `130`, o `sin medir` con null) en
+el CSV; `max_cm` solo no deja evento. `POST /room` no pisa estos campos. Con límite y `cm` mayor que él, el aviso
+`altura-lampara` está activo. Sólo registro: ninguna orden a equipos cambia. Fuera de rango: 400.
+
+## Gas de CO₂: litros y tubo
+
+`GET /cp/api/co2/usage` cuenta los segundos que se observó abierta la válvula de gas: `today.valve_s` (día local; 0 sin
+hora real) y `tube.valve_s` (desde «Puse tubo nuevo»). Con el caudal del regulador cargado (`co2_flow_l_min` en
+`POST /settings`, número de 0 a 100 L/min, de fábrica 0 = vacío) agrega `flow_l_min`, `today.liters`, `tube.liters` y
+`tube.kg` (1 L ≈ 1,84 g a 20 °C y 1 atm); sin caudal son null y sólo hay segundos. `tube.days_left` sale sólo con
+`content_kg`, caudal y 3 días enteros de datos desde el tubo (el master prendido el 90 % del día); si no, null. `gas` dice si la sala tiene válvula de CO₂.
+`POST /cp/api/co2/tube` con `{"weight_kg":14.2,"content_kg":10,"actor":"web"}` (todo opcional, cada uno mayor que 0 y
+hasta 500) anota «puse tubo nuevo»: fecha del master, cuenta del tubo en cero y un evento `tubo` en el CSV. Fuera de
+rango: 400. Sin hora real del master: 409. Se guarda cada 10 min y al anotar el tubo, y sobrevive a un reinicio.
+Sólo cuentas: ninguna orden a equipos cambia.
+
 ## VPD
 
 Las lecturas son VPD del aire en kPa. Cada punto con `/temp` y `/rh` frescos publica
@@ -105,6 +127,11 @@ responde 400: el aire lo maneja la página Aire. Un ambiente guardado antes con 
 `GET /state` trae en cada controlador `takes` (aditivo): por cada rol de sus salidas, las claves que ese ambiente
 toma de verdad. Sin `keys` son todas las del rol; con `keys`, sólo esas. El rol `aire` nunca entra. Un rol sin
 salidas va con la lista vacía. Estado y Control dicen si el ambiente regula a partir de esto.
+
+`cycle_s` en un controlador es el [ciclo fijo](SISTEMA.md): 0 o ausente, apagado; si no, de 600 a 3600. Fuera de ese
+rango, en CO₂ o con salidas que suben y salidas que bajan a la vez, `POST /controllers` responde 400. Mientras el modo
+rige, `GET /state` agrega en ese controlador `duty` (qué % del ciclo anda; 100 o 0 si está a más de una banda del
+objetivo) y `cycle_left_s` (lo que falta del ciclo del primer equipo; 0 si está lejos). Sin el modo, o sin dato, no van.
 
 ## Fases con fecha
 
@@ -317,6 +344,9 @@ con listas de roles en el orden del catálogo. La web ofrece «Sólo manual y re
 - `switch/Valvula CO2` lista `co2_valvula` aunque falte el ajuste «CO2 tope por hora». Confirmar `co2` o `co2_valvula` sin el ajuste sigue en 400. Con el ajuste, confirmar `co2` por la API sigue en 200. La web deshabilita la opción `co2_valvula` de la válvula cuando falta ese ajuste o `role_reasons` dice `co2_sensor`. Un `co2` guardado se reabre como `co2_valvula`. Para `switch/Salida N` de un Potencia, el rol de CO₂ publicado es `co2_valvula` cuando «Salida N max prendido» está entre 1 y 60 s. Confirmarlo ahí exige apagado sin dueño. Asignar `co2` o `co2_valvula` por primera vez exige un sensor `<punto>/co2`.
 - **Válvula con puerto.** Si el Potencia publica el `select` «Puerto de la válvula CO2» y entre sus opciones está `CHN`, `co2_valvula` también se admite en `switch/Salida N` sin «Salida N max prendido»: las protecciones son las de `switch/Valvula CO2`. El master pide ese puerto al nodo cada 60 s hasta verlo. Mientras el nodo no lo confirma (o falta el dato del puerto), la salida no abre: `POST /manual` con `on: true` responde 409 «falta que el nodo confirme el borne de la válvula», y cerrar sale por `switch/Valvula CO2`, que cierra la válvula en el borne donde está. Con el puerto confirmado, ON, OFF y estado van por `switch/Valvula CO2`.
 - `GET /devices` trae `co2_valve_hour_s` en el Potencia que publica «CO2 valvula ultima hora»: segundos que la válvula estuvo abierta en la última hora. Vale `null` si la lectura no es válida o tiene más de 3 min.
+  Con el ajuste del nodo «CO2 tope por hora» publicado y la lectura vigente, trae también `co2_valve_left_s`: lo que queda de la dosis de la hora
+  (tope menos usado, mínimo 0). Al llegar al tope (el nodo cierra la válvula solo) sale UN aviso por episodio, clave `co2-tope-hora:<equipo>`,
+  «Tope de CO₂ por hora alcanzado (N s)»; termina cuando lo usado baja de la mitad del tope. Sólo avisa: no cambia ninguna orden.
 - `GET /devices` trae `impediment` en cada elemento de `links`: por qué el master no prendería esa función; sin impedimento no viaja. Sólo en un equipo confirmado y en un enlace con rol. Valores: `absent` (con el inventario completo, el nodo no publica esa salida), `valve_port` (el nodo no confirmó el borne de la válvula), `protection` (falta que el nodo confirme la protección del compresor) `co2_sensor` (no hay un sensor `<punto>/co2` en la sala) y `aire_place` (una función Aire guardada fuera de un equipo Aire por IR, de antes de la regla: el control no la usa, no lleva bloqueo de compresor y tiene prioridad sobre los demás; la tarjeta lo dice una sola vez, en su aviso, no en la lista de impedimentos). La web lo muestra como impedimento sin recalcularlo; lo demás es aviso. No se guarda.
 - `warning` (aditivo, en `links`): un aviso del master sobre ese enlace. Hoy `no_power_relay`: una luz regulable (DIM) de una sala sin relé de alimentación de luces (sin alimentación: `light.power.key` en null). Sin aviso no viaja. La web lo muestra tal cual, sin deducirlo.
 - El control no usa este campo. Sigue usando `efectos` de `GET /limits`.
@@ -345,6 +375,18 @@ Los ajustes van en `POST /settings`: `co2_max_ppm` (entero, 500-5000, de fábric
 
 `light_night_min` (entero, 0-240, de fábrica 10; 0 = sin aviso) es el tiempo seguido de luz en la noche programada antes de
 avisar de luz en la noche (clave `luz-noche`). Sale en `GET /settings` y se guarda con `POST /settings`.
+
+`room_down_min` (entero, 0-10, de fábrica 0 = sin este aviso; con 2 sale a los 2 min) es la ventana del aviso «Se cayó la sala» (clave
+`sala-caida`): si callan juntos todos los equipos que hablaban (3 o más, con su última voz dentro de la ventana) sale UN
+aviso con cuántos y desde qué hora, y los avisos sueltos de esos equipos («sin señal», «sin lectura») no van a Telegram: siguen en la lista y en el
+historial. Al volver sale UN «Volvió la sala tras N min»; el equipo que no vuelve en 5 min recupera su aviso propio. Si lo
+que estuvo parado fue el tick del master, por esa ventana o más, sale «El master estuvo sin atender N min» (clave `master-parado`)
+sin «volvió», y los equipos tienen 5 min para volver a hablar antes de avisar. Fuera de rango: 400 sin tocar nada.
+
+`lamp_drop_pct` (entero, 0 o 5-90, de fábrica 0 = sin aviso) es el aviso «Lámpara caída» (clave `lampara-caida`): con las luces
+prendidas, fuera de la rampa y con la orden a las luces sin cambios, avisa si la luz medida baja ese porcentaje o más contra la mediana
+de su propio valor normal en TODOS los sensores de luz por más de 10 min. Hacen falta al menos dos sensores de luz con lectura vigente; un sensor
+mudo o un solo sensor que baja no avisa. Si cambia la orden a las luces se reinicia la referencia. Sólo avisa. Fuera de rango: 400 sin tocar nada.
 
 `duty_high_pct` (entero, 0 o 50-100, de fábrica 90; 0 = sin aviso): una vez por día, pasada la medianoche local, avisa
 de cada salida de deshumidificador, humidificador, extractor o calefactor que estuvo prendida ayer ese porcentaje
@@ -395,7 +437,8 @@ El Aire nuevo espera la confirmación del equipo antes de aplicar el control y l
 - `outlet_c`: temperatura de rejilla del `sensor/Salida del aire` del nodo Aire. La clave se omite si el sensor no
   reporta un valor válido y vigente.
 - `why`: qué dejó la consigna como está: `control`, `franja` (al cambiar de franja: la mejor conocida, o la actual corrida lo que cambió el objetivo), `fija`,
-  `limite`, `emergencia`, `fin_emergencia`, `sin_respuesta` o `sin_canopy`. Vacío si el master todavía no la tocó.
+  `limite`, `emergencia`, `fin_emergencia`, `sin_respuesta` o `sin_canopy`; con `vpd_care`, también `vpd_bajo` (no la
+  subió) y `vpd_alto` (no la bajó). Vacío si el master todavía no la tocó.
   `text`: la última decisión o el aviso activo.
 - `best_day` y `best_night`: la última consigna que dejó el canopy en banda en cada franja. No se guardan: tras un
   reinicio se vuelven a aprender, y la consigna sigue siendo la que el nodo tiene guardada.
@@ -433,18 +476,30 @@ Los ajustes van en `POST /settings`, en el objeto `aire`. Cada campo presente pi
 | `max_c` | 18-30 | 27 | Tope de rutina en Dinámico. Si un respaldo anterior tenía un tope menor de 21 y carece de `min_c`, se carga un piso 1 °C debajo del tope. |
 | `no_response_min` | 1-240, entero | 90 | Ventana que usa Dinámico para verificar si baja el canopy. |
 | `fixed_day_c`, `fixed_night_c` | Rango y paso de `number/Consigna` en Fijo | `null` | Fijo requiere ambas. Sin datos del nodo usa 18-28 °C de a 1. La configuración anterior admite 17-30 y `null` para dejar esa franja al control. |
+| `vpd_care` | bool | `false` | Cuidar el VPD, en Dinámico. Ver abajo. |
+| `healthy_c` | 0.5-3, más que `band_c` con `vpd_care` | 1 | Banda sana ± alrededor del objetivo donde manda el VPD. |
 | `emergency_c` | 25-40 | 30 | Emergencia: la media sostenida en esto o más… |
 | `emergency_min` | 1-60, entero | 10 | …durante estos minutos, con dato en el 80 % de ellos. |
 | `alarm_c` | más que `emergency_c`, hasta 45 | 32 | Alarma. |
 | `points` | hasta 16 puntos | `[]` | Puntos del canopy; vacío = los de temperatura de los nodos Clima (`cp-clima*`). |
 
-Fuera de rango, con la ventana más larga que el paso o con la alarma no más alta que la emergencia: 400 sin tocar nada.
+Fuera de rango, con la ventana más larga que el paso, con la alarma no más alta que la emergencia o, con `vpd_care`,
+con la banda sana no más ancha que `band_c`: 400 sin tocar nada.
 
 **Canopy.** Los tres modos descartan lecturas fuera de 5-45 °C y saltos mayores de 3 °C respecto de la última
 lectura aceptada del punto en hasta un minuto. Con tres puntos válidos o más, se quita el mayor desvío si supera
 3 °C respecto de la mediana de los otros y se vuelve a evaluar. Se avisa qué puntos quedaron afuera con
 `aire:canopy_atipico`. Si Dinámico pasa 30 min sin dato, vuelve a la mejor consigna conocida de la franja o
 conserva la actual y activa `aire:sin_canopy`.
+
+**Cuidar el VPD.** Con `vpd_care` y la media del canopy a no más de `healthy_c` del objetivo, Dinámico no sube la
+consigna si el VPD medio está debajo de su banda y hubo un deshumidificador prendido el 90 % de la ventana o más, ni la
+baja si el VPD medio está arriba de su banda y estuvieron apagados ese mismo tiempo. Vale también para el salto al
+cambiar de franja. Si el deshumidificador cicló en la última hora, la media de temperatura y VPD abarca ciclos enteros,
+de prendido a prendido, hasta cubrir `window_min` (60 min como mucho), sin pasar la última consigna ni el cambio de
+franja. El VPD, su objetivo y su banda son los del controlador de VPD que está gobernando; los deshumidificadores, las
+salidas con rol `deshumidificador`. El rato en que no se sabe su estado cuenta en contra. Si falta alguno de esos datos
+o la hora real, controla como sin la opción.
 
 **Falta de respuesta.** Si Dinámico llega al piso o la consigna reportada bajó al menos 3 °C durante
 `no_response_min` y la media del canopy sigue arriba del objetivo más margen sin bajar al menos 0,3 °C, mantiene
@@ -464,7 +519,8 @@ pausa el control y la emergencia. `POST /auto` con esa salida borra el flag y su
 `aire.forced_off` (`false` de fábrica). Para cambiarlo se usan `/manual` y `/auto`. `/devices/setting` responde 409 a
 Buscar y a las pruebas que encienden mientras el flag está activo.
 
-Cada orden deja un evento `aire-consigna` en el registro: valor = la consigna mandada, causa = `<why>: <text>`. Un manual
+Cada orden deja un evento `aire-consigna` en el registro: valor = la consigna mandada, causa = `<why>: <text>`. También
+cuando `vpd_care` empieza a retenerla. Un manual
 o una regla que tiene el aire apagado no recibe el ON.
 
 ## Historial de acciones
@@ -508,11 +564,15 @@ repetición efectiva y resolución (`active:false`). `epoch:null` si no había h
 Sin alertas: arrays vacíos. Con `?history=0` no trae `history` (Ajustes lo pide así: sólo muestra vigilancia y
 controles); cualquier otro valor lo trae. Sin errores propios.
 
+Cada aviso activo que salió por Telegram trae `delivery`: `{"ok":true,"epoch":1790700005}` si Telegram lo recibió (con la
+hora) o `{"ok":false}` si el envío falló (se reintenta solo). Mientras espera la respuesta, o si no salió por Telegram, no
+hay `delivery`.
+
 Aditivos: `watch` y `notify`. `watch` dice qué vigila cada aviso ahora, `[{"id":"temp_high","state":"on"}]`:
 están todos los avisos que evalúa el master. `id` es `temp_high`, `temp_low`, `rh_high`, `light_night`, `door` o `fault`
 (estos dos, sólo con un sensor de su rol), `duty_high` (con una salida de las que vigila `duty_high_pct`), `temp_relative`, `rh_relative` o `co2_relative` (con un control encendido de
 esa variable), y los que no tienen ajuste: `no_reading` (con sensores), `pairs` (con un punto de mismo aire),
-`manual_long` (con salidas), `co2_no_rise` (con gas que cuidar), `device_silent` (con un equipo confirmado) y `failures`
+`manual_long` (con salidas), `co2_no_rise` (con gas que cuidar), `device_silent` y `room_down` (con un equipo confirmado), `lamp_drop` (`no_source` con menos de dos sensores de luz vigentes) y `failures`
 (fallas de riego, aire y órdenes; siempre). `state` es `on` (configurado y con lectura vigente), `no_source`
 (configurado, sin nada que leer), `unavailable` (configurado, pero ahora no se puede evaluar) u `off` (apagado en Avisos).
 Con `unavailable`, `reason` dice por qué: `no_clock` (sin hora), `light_mode` (las luces no van por horario) o
@@ -529,7 +589,9 @@ o con un sensor de puerta). `armed`: configurado y con lectura vigente. `outputs
 sobrevive a un reinicio.
 
 Claves: `sin-senal:<equipo>`, `sin-dato:<controlador>`, `sin-flujo:<salida>`,
-`no-enviada:<salida>`, `manual-largo:<salida>`. La condición resuelta quita el aviso activo;
+`no-enviada:<salida>`, `manual-largo:<salida>`, `lamparas-no-prenden` (su nodo se reinició, contestó 200 al ON y
+a los 10 min siguen apagadas; no se reenvía), `luz-mantenimiento` (la alimentación se cortó en el equipo y la luz
+espera a «Reanudar alimentación»). La condición resuelta quita el aviso activo;
 un fallo de envío se resuelve cuando otra orden a esa salida puede enviarse.
 Manual largo: más de 12 h, prendido o apagado, se limpia al soltar o vencer el manual.
 Los avisos de reglas son puntuales (activación y resolución inmediata en el historial).
@@ -777,6 +839,12 @@ con `stage:"resume_requested"` sólo desde `paused`, o 409. `/state` publica esa
 `remaining_s` queda detenido durante la pausa y `total_remaining_s` incluye actual y cola.
 El cebado `prime_s` se suma una vez al aceptar un trabajo; reanudar no vuelve a sumarlo.
 
+`POST /cp/api/irrigation/hand` con `{"liters":2.5,"ago_min":90,"actor":"web"}` (todo opcional) anota un riego hecho a
+mano («Regué»): un evento `riego` con valor `a mano` o `a mano 2.5 L` en el CSV (y en `/history`), con la hora de hace
+`ago_min` minutos (entero de 0 a 2880, 48 h; por defecto ahora). `liters` mayor que 0 y hasta 10000. Sólo registra: no abre
+válvulas, no toca bombas, programas ni cola. Fuera de rango: 400. Sin hora del master: 409. Sin almacenamiento de datos: 503.
+El riego automático no escribe este evento al correr, así que no se duplica.
+
 Durante una secuencia activa o pausada, `/manual`, `/manual/extend` y `/auto` rechazan con
 409 las órdenes a su bomba y a todas sus válvulas; otros controles siguen disponibles.
 Parar vacía la cola y detiene la secuencia, liberando sus reclamos. Un reclamo ON anterior
@@ -803,6 +871,12 @@ el master o la WiFi se caigan, y sobreviven al reinicio (`restore_value`).
 volcado inicial del equipo y se conservan cuando un estado posterior no los trae; null si el equipo no los dio.
 `config` es true si la categoría es configuración. `kind` identifica `number`, `select`, `switch` o `button`.
 Un `select` incluye su `value` de texto y las `options` del nodo.
+`rule_output` sólo viaja en un ajuste que una regla puede cambiar, en un equipo confirmado: es la salida a la que apunta
+la acción `{"kind":"setting","output":"aire1/aire","entity":"select/Ventilador","value":"Media"}` de `/rules`. La lista
+permitida es fija (hoy, el ventilador del aire). `POST /rules` da 400 con otro ajuste, con una opción que el nodo no
+publica o si el nodo todavía no lo publicó. Al disparar manda un pedido, sólo si el valor es otro, y lo repite cada 60 s
+hasta que el nodo lo confirma: 6 por hora por ajuste como máximo, y a la hora lo abandona. Espera mientras corre el
+asistente del aire; con la salida en manual lo descarta. Si el nodo deja de publicar la opción, la regla queda en `review`.
 
 `POST /devices/setting`: `{"device":"riego1","entity":"number/Bomba max","value":900}`. Un `number` usa un
 número JSON, un `select` una opción de texto publicada por el nodo, y un `switch` de configuración 0 o 1.

@@ -1334,7 +1334,7 @@ const avisoEnIdioma = (texto, key) => {
   if (IDIOMA !== "en" || typeof texto !== "string") return texto;
   // Sin key se trata de texto del guardia del sistema. Una regla, tarea o atajo puede tener una frase
   // idéntica a una plantilla: su identidad, y no el contenido, decide que se conserva como fue escrita.
-  if (key !== undefined && !/^(?:sin-senal:|sin-dato:|sin-lectura:|discrepan:|manual-largo:|a-tope:|nombre-repetido:|puerta:|co2-|riego-|inventario-|temp-alta$|temp-baja$|rh-alta$|luz-noche$)/.test(key)) return texto;
+  if (key !== undefined && !/^(?:sin-senal:|sin-dato:|sin-lectura:|discrepan:|manual-largo:|a-tope:|nombre-repetido:|puerta:|co2-|riego-|inventario-|temp-alta$|temp-baja$|rh-alta$|luz-noche$|lamparas-no-prenden$|luz-mantenimiento$|sala-caida$|master-parado$|lampara-caida$)/.test(key)) return texto;
   for (const {re, en} of TRADUCCIONES_AVISOS) if (re.test(texto)) return texto.replace(re, en);
   return texto;
 };
@@ -1518,15 +1518,18 @@ async function api(path, body) {
   } finally { clearTimeout(corte); }
 }
 
+// El 500 de un cambio que ya rige en el master pero no quedó guardado: es advertencia, no error.
+const aplicadoSinGuardar = (e) => e.status === 500 && /pero no se pudo guardar/.test(e.message);
+
 async function save(path, body, then, conRespuesta = false) {
   const gen = generation, boton = botonPulsado, listo = marcarGuardando();
   // Si el usuario cambió de pantalla durante el guardado, no se vuelve a cargar la que él eligió después.
-  // El 500 de guardado parcial ya rige en el master: es advertencia, no error, y se redibuja como un incierto.
+  // Lo aplicado sin guardar se redibuja como un incierto.
   // Un error queda junto al botón que guardó hasta que salga bien o se descarte; lo escrito no se toca.
   try { const respuesta = await api(path, body); listo(); quitarErrorJunto(boton); toast(T.guardado); if (then && gen === generation) then(conRespuesta ? respuesta : undefined); }
   catch (e) {
     listo();
-    const parcial = e.status === 500 && /pero no se pudo guardar/.test(e.message);
+    const parcial = aplicadoSinGuardar(e);
     errorJunto(boton, e, parcial);
     if ((e.uncertain || parcial) && then && gen === generation) then();
   }
@@ -2429,6 +2432,16 @@ const TRADUCCIONES_AVISOS = [
   {re: /^CO2 sobre el objetivo: (.+?) en (.+?) \(objetivo (.+?)\) durante (\d+) min$/, en: "CO2 above target: $1 in $2 (target $3) for $4 min"},
   {re: /^Desvío respecto del objetivo resuelto en (.+)$/, en: "Deviation from target resolved in $1"},
   {re: /^(.+?) sin señal$/, en: "$1 has no signal"},
+  {re: /^Regla «(.+?)» en revisión: (.+?) ya no tiene la opción «(.+?)»$/, en: "Rule «$1» needs review: $2 no longer has the option «$3»"},
+  {re: /^Se cayó la sala: (\d+) equipos sin señal desde las (\d\d:\d\d)$/, en: "Room down: $1 devices without signal since $2"},
+  {re: /^Se cayó la sala: (\d+) equipos sin señal hace (\d+) min$/, en: "Room down: $1 devices without signal for $2 min"},
+  {re: /^El master estuvo sin atender (\d+) min$/, en: "The master was not attending for $1 min"},
+  {re: /^Volvió la sala tras (\d+) min$/, en: "The room is back after $1 min"},
+  {re: /^Volvió la sala$/, en: "The room is back"},
+  {re: /^Lámpara caída: la luz medida bajó (\d+) % o más en todos los sensores hace (\d+) min$/, en: "Lamp down: the measured light dropped $1 % or more in all sensors for $2 min"},
+  {re: /^La luz medida volvió$/, en: "The measured light is back"},
+  {re: /^Tope de CO₂ por hora alcanzado \((\d+) s\)$/, en: "Hourly CO₂ cap reached ($1 s)"},
+  {re: /^Hay saldo de CO₂ por hora de nuevo$/, en: "There is hourly CO₂ allowance again"},
   {re: /^Controlador (.+?) sin dato válido: apagó sus salidas$/, en: "Controller $1 has no valid reading: its outputs were turned off"},
   {re: /^Controlador (.+?) sin dato válido$/, en: "Controller $1 has no valid reading"},
   {re: /^(.+?) está en manual hace más de 12 h$/, en: "$1 has been in manual mode for over 12 h"},
@@ -2470,6 +2483,10 @@ const TRADUCCIONES_AVISOS = [
   {re: /^Humedad alta: (.+?) \(límite (.+)\)$/, en: "High humidity: $1 (limit $2)"},
   {re: /^Humedad normal de nuevo$/, en: "Humidity back to normal"},
   {re: /^Ya no hay luz en la noche$/, en: "No more light at night"},
+  {re: /^(.+) no prendió después de reiniciarse su nodo: aceptó la orden hace (\d+) min y sigue apagada$/, en: "$1 did not turn on after its node restarted: it accepted the command $2 min ago and is still off"},
+  {re: /^(.+) prendió$/, en: "$1 turned on"},
+  {re: /^(.+) se apagó en el equipo: la luz queda en mantenimiento hasta «Reanudar alimentación»$/, en: "$1 was turned off at the device: the light stays in maintenance until “Resume power”"},
+  {re: /^Alimentación de la luz reanudada$/, en: "Light power resumed"},
   {re: /^CO2 desbloqueado: dejó de subir con la válvula cerrada\.$/, en: "CO2 unblocked: it stopped rising with the valve closed."},
   {re: /^CO2 desbloqueado: el sensor de CO2 volvió a moverse\.$/, en: "CO2 unblocked: the CO2 sensor moved again."},
   {re: /^CO2 desbloqueado: el sensor de CO2 da lecturas normales\.$/, en: "CO2 unblocked: the CO2 sensor reads normally."},
@@ -2477,6 +2494,8 @@ const TRADUCCIONES_AVISOS = [
   {re: /^CO2 desbloqueado: la puerta volvió a informar\.$/, en: "CO2 unblocked: the door reports again."},
   {re: /^(.+) perdió la salida asignada: (.+)$/, en: "$1 lost its assigned output: $2"},
   {re: /^(.+) perdió el sensor configurado: (.+)$/, en: "$1 lost its configured sensor: $2"},
+  {re: /^(.+): la válvula de CO₂ \((.+)\) está en NC y sin corriente en el relé queda abierta\. Pasala a NA$/, en: "$1: the CO₂ valve ($2) is on NC and stays open when the relay has no power. Set it to NO"},
+  {re: /^La válvula de CO₂ ya no está en NC$/, en: "The CO₂ valve is no longer on NC"},
   {re: /^Lectura descartada fuera de rango: (.+)$/, en: "Out-of-range reading discarded: $1"},
   {re: /^La lectura volvió al rango válido: (.+)$/, en: "Reading back in the valid range: $1"},
 ];
@@ -2761,9 +2780,9 @@ const BLOQUEOS_SONDEO = [
 // Se está escribiendo en `raiz` si el foco está en un control editable. Un botón o un summary enfocado no cuenta: el
 // repintado le devuelve el foco (conservarVistaApp).
 const editandoEn = (raiz) => raiz.contains(document.activeElement) && document.activeElement.matches("input, select, textarea, [contenteditable=true]");
-function sondeoPuedeRepintar(gen = generation) {
+function sondeoPuedeRepintar(gen = generation, editando = editandoEn) {
   const app = $("#app");
-  if (gen !== generation || editandoEn(app)) return false;
+  if (gen !== generation || editando(app)) return false;
   return ![...app.querySelectorAll(BLOQUEOS_SONDEO)].some((el) => el.getClientRects().length);
 }
 
@@ -3113,6 +3132,21 @@ function ubicarAncla(gen, ruta) {
   if (!/^(INPUT|SELECT|TEXTAREA|A)$/.test(destino.tagName) && !destino.hasAttribute("tabindex")) destino.setAttribute("tabindex", "-1");
   destino.focus?.({preventScroll: true});
 }
+// ¿Está en `suyo` todo lo de `mio`? El master devuelve campos de más y calla los vacíos.
+const contiene = (suyo, mio) => mio && typeof mio === "object"
+  ? Object.keys(mio).every((k) => contiene(suyo?.[k], mio[k])) && (!Array.isArray(mio) || (suyo?.length || 0) === mio.length)
+  : (mio || null) === (suyo || null);
+// El master reemplaza la lista entera: lo que cambié o agregué va como lo dejé, lo que no toqué como está ahora (no como
+// estaba al abrir), lo que quité no va y lo que agregó otro queda al final.
+function fusionarPorId(base, mia, ahora) {
+  const foto = new Map(base.map((x) => [x.id, JSON.stringify(x)])), actual = new Map(ahora.map((x) => [x.id, x]));
+  const mios = new Set(mia.map((x) => x.id));
+  // Los IDs se proponen solos (regla3, cam2): dos pantallas pueden dar el mismo a cosas distintas. Si es el mismo alta que ya entró, se repite.
+  const chocado = mia.find((x) => !foto.has(x.id) && actual.has(x.id) && !contiene(actual.get(x.id), x));
+  if (chocado) throw new Error(L("Otra pantalla ya usó el ID «" + chocado.id + "»: recargá antes de guardar.", "Another screen already used the ID “" + chocado.id + "”: reload before saving."));
+  return [...mia.flatMap((x) => foto.get(x.id) !== JSON.stringify(x) ? [x] : actual.has(x.id) ? [actual.get(x.id)] : []),
+    ...ahora.filter((x) => !mios.has(x.id) && !foto.has(x.id))];
+}
 // `partes` ({nombre: recolectar}) sigue varias secciones a la vez: pendiente vale si cambió cualquiera y cada aviso(parte) se enciende sólo por la suya.
 function vigilar(recolectar, partes = null) {
   const fotoDe = (r) => { try { return JSON.stringify(r()); } catch { return "?"; } };
@@ -3124,7 +3158,7 @@ function vigilar(recolectar, partes = null) {
   const hay = () => claves().some(hayEn);
   pendiente = hay;
   pintarPendiente = () => { const x = hay(); avisos.forEach(({el, parte}) => { el.hidden = !(parte === undefined ? x : hayEn(parte)); }); observadores.forEach((fn) => fn()); };
-  return {hay, sucio: hayEn, observar: (fn) => observadores.push(fn), aviso: (parte) => { const a = h("p", {class: "sin-guardar", role: "status", hidden: true}, L("Cambios sin guardar", "Unsaved changes")); avisos.push({el: a, parte}); return a; }, guardado: (parte, foto = fotoDe(de(parte))) => { base[parte] = foto; pintarPendiente(); },
+  return {hay, sucio: hayEn, base: (parte = "") => JSON.parse(base[parte]), observar: (fn) => observadores.push(fn), aviso: (parte) => { const a = h("p", {class: "sin-guardar", role: "status", hidden: true}, L("Cambios sin guardar", "Unsaved changes")); avisos.push({el: a, parte}); return a; }, guardado: (parte, foto = fotoDe(de(parte))) => { base[parte] = foto; pintarPendiente(); },
     // Un equipo que aparece toma como base lo que tiene ahora; uno que se va se olvida, con su aviso.
     poner: (parte, r) => { partes[parte] = r; base[parte] = fotoDe(r); },
     // Un rename conserva el colector/aviso del borrador, pero cambia su identidad confirmada y la foto A enviada.
@@ -3149,7 +3183,7 @@ function barraGuardar(vig, guardar, valido = () => true, validador = null, rotul
   const boton = requiereMaster(h("button", {type: "button", onclick: async () => {
     if (enVuelo || !vig.hay() || !valido()) return;
     enVuelo = true; actualizar();
-    try { await guardar(); quitarErrorJunto(barra); } catch (e) { errorJunto(barra, e); }
+    try { await guardar(); quitarErrorJunto(barra); } catch (e) { errorJunto(barra, e, aplicadoSinGuardar(e)); }
     finally { enVuelo = false; actualizar(); }
   }}, rotulo));
   if (validador) validador.guard(boton);
@@ -3650,12 +3684,14 @@ async function atajos(gen = generation) {
   const barra = barraGuardar(vig, async () => {
     if (!v.refresh()) return;
     const lista = recolectar(), enviado = JSON.stringify(lista);
-    await api("shortcuts", {shortcuts: lista});
+    const fusionada = fusionarPorId(vig.base(), lista, (await api("shortcuts")).shortcuts || []);
+    await api("shortcuts", {shortcuts: fusionada});
     if (gen !== generation) return;
     // Guardar no toca el atajo activo: si se editó, se dice que sigue con sus acciones hasta pararlo.
     const activo = st.shortcut?.active ? lista.find((a) => a.id === st.shortcut.id) : null;
     const cambio = activo && JSON.stringify(activo.actions) !== JSON.stringify(st.shortcut.actions ?? []);
     vig.guardado("", enviado);
+    if (!vig.hay() && JSON.stringify(fusionada) !== enviado) go();  // otro cambió la lista: se muestra como quedó
     toast(cambio ? L("Guardado. El atajo activo sigue con sus acciones anteriores hasta que lo pares o arranques otro.", "Saved. The active shortcut keeps its previous actions until you stop it or start another one.") : T.guardado);
   }, () => v.errors === 0, v);
   renderApp(gen, box, vacio, agregar, topeAlcanzado, barra);
@@ -4053,6 +4089,30 @@ function sincronizarAccionRiego(card, ir, draw) {
     ? orderButton("riego", etiqueta, () => riegoOrder("irrigate/resume", {}, draw, L("Reanudación pedida", "Resume requested")))
     : h("button", {type: "button", disabled: true}, etiqueta);
   caja.replaceChildren(boton);
+}
+// «Regué»: anota un riego hecho a mano (manguera, regadera) con litros y hora opcionales. Es sólo un registro: no abre
+// válvulas ni toca programas. La hora va como minutos atrás (hasta 48 h) para no depender del reloj del navegador.
+const REGUE_MAX_MIN = 2880;
+function tarjetaRegue(draw) {
+  const litros = kept("regue:litros", num("", "any")), cuando = kept("regue:cuando", h("input", {type: "datetime-local"}));
+  litros.min = "0";
+  const vr = validator();
+  vr.check(litros, RULE.mayorQue(0, L("Tiene que ser mayor que 0", "It must be greater than 0")));
+  const haceMin = () => cuando.value ? Math.round((Date.now() - new Date(cuando.value).getTime()) / 60000) : 0;
+  vr.check(cuando, () => { const m = haceMin(); return !Number.isFinite(m) || m < 0 ? L("No puede ser futura", "It cannot be in the future")
+    : m > REGUE_MAX_MIN ? L("Hasta 48 h atrás", "Up to 48 h back") : null; }, {text: true});
+  const enviar = orderButton("regue", L("Anotar", "Log"), () => {
+    const body = {};
+    if (litros.value !== "") body.liters = Number(litros.value);
+    if (cuando.value) body.ago_min = haceMin();
+    order("regue", "irrigation/hand", body, null, async () => { drafts["regue:litros"] = ""; drafts["regue:cuando"] = ""; await draw(); }, L("Riego anotado", "Irrigation logged"));
+  }, "");
+  vr.guard(enviar);
+  vr.refresh();
+  return h("details", {class: "card", "data-riego": "regue"}, sumFlecha(h("h2", {}, L("Regué", "I watered"))),
+    h("p", {class: "mute"}, L("Anota un riego a mano. No abre válvulas.", "Logs a hand watering. It opens no valves.")),
+    h("div", {class: "grid2"}, h("div", {}, field(L("Litros", "Liters"), litros)), h("div", {}, field(L("Hora (vacío: ahora)", "Time (empty: now)"), cuando))),
+    h("div", {class: "action"}, enviar));
 }
 function tarjetaRiego({s, sensores, recibido, co2, nombres, salidasRiego, draw, validadores, zonas, caudal, cebado, regando, devices, infoZona = () => null, prepZona = () => null}) {
   const filaSalida = filaSalidaDe({s, recibido, co2, nombres}), problema = problemaRiego(s, salidasRiego, devices);
@@ -4930,7 +4990,7 @@ async function pantallaRiegoVista(gen, vista) {
     tarjetaAjustes.hidden = tarjetaPruebasRiego.hidden = calibracion.hidden = !instalacion;
     const cuerpo = config
       ? [opcionesPrograma, tarjetaZonas, calibracion, tarjetaAjustes, tarjetaPruebasRiego]
-      : !hayRiego ? [ahora] : [notaPrograma, avisoRiegoReinicio(s.irrigation), ahora, hoy];
+      : !hayRiego ? [ahora, tarjetaRegue(draw)] : [notaPrograma, avisoRiegoReinicio(s.irrigation), ahora, tarjetaRegue(draw), hoy];
     renderApp(gen, h("section", {class: "riego"}, navegacion, ...cuerpo), config && !instalacion ? barraCambios : null);
     if (instalacion && !montado) { ajustes.forEach(({el}) => el._refresh()); montado = true; }
     validadores.forEach((x) => x.refresh());
@@ -5309,8 +5369,16 @@ function conservarHistorialAvisos(actual, previo) {
   history.sort((a, b) => (b.epoch || 0) - (a.epoch || 0));
   return {...actual, history: history.slice(0, Number.isInteger(actual.capacity) && actual.capacity > 0 ? actual.capacity : 128)};
 }
+// Si el aviso salió por Telegram, el master dice si llegó (y cuándo) o no; mientras espera la respuesta no dice nada.
+const horaEntrega = (epoch) => new Date(epoch * 1000).toLocaleTimeString(L("es-AR", "en-US"), {hour: "2-digit", minute: "2-digit", ...HORA_24});
+function entregaAviso(a) {
+  const e = a.delivery;
+  if (!e || typeof e !== "object") return null;
+  return h("span", {class: "entrega-aviso", "data-entrega": e.ok === true ? "ok" : "falla"},
+    e.ok === true ? L("entregado", "delivered") + (Number.isFinite(e.epoch) ? " " + horaEntrega(e.epoch) : "") : L("sin entregar", "not delivered"));
+}
 function filaAviso(a, devices, historial = false, limpiar = null) {
-  const meta = [historial ? (a.epoch ? fechaAviso(a) : null) : hace(segs(a.age_s)), causaAviso(a, devices)].filter(Boolean);
+  const meta = [historial ? (a.epoch ? fechaAviso(a) : null) : hace(segs(a.age_s)), historial ? null : entregaAviso(a), causaAviso(a, devices)].filter(Boolean);
   const reasignar = a.ref?.[0] === "reasignar";
   const quitar = limpiar && !reasignar ? h("button", {class: "ghost", type: "button", onclick: () => limpiar([{key: a.key, occurrence: a.occurrence}])}, L("Limpiar aviso", "Clear alert")) : null;
   return h("li", {class: reasignar && !historial ? "aviso-reasignar" : "", "data-aviso": a.key}, h("div", {class: "fila-texto"}, h("span", {}, textoAviso(a)), meta.length ? h("small", {}, meta.flatMap((x, i) => i ? [" · ", x] : [x])) : null), quitar);
@@ -5368,7 +5436,7 @@ const NOMBRE_VIGILANCIA = {temp_high: L("Temperatura alta", "High temperature"),
   temp_relative: L("Temperatura lejos del objetivo", "Temperature off target"), rh_relative: L("Humedad lejos del objetivo", "Humidity off target"),
   co2_relative: L("CO₂ lejos del objetivo", "CO₂ off target"), no_reading: L("Sensor sin lectura", "Sensor without reading"),
   pairs: L("Sensores pares que no coinciden", "Paired sensors that disagree"), manual_long: L("Manual hace más de 12 h", "Manual for over 12 h"),
-  duty_high: L("Equipo prendido casi todo el día", "Device on almost all day"),
+  duty_high: L("Equipo prendido casi todo el día", "Device on almost all day"), room_down: L("Se cayó la sala", "Room down"), lamp_drop: L("Lámpara caída", "Lamp down"),
   co2_no_rise: L("CO₂ que no sube", "CO₂ not rising"), device_silent: L("Equipo sin señal", "Device without signal"),
   failures: L("Fallas de riego, aire y órdenes", "Irrigation, air and command failures")};
 // unavailable: configurado pero no se puede evaluar ahora; el master dice por qué.
@@ -5643,7 +5711,16 @@ async function pedirDatosEstado(request, tareasCargadas, ultimos, ultimosHora, s
   return {s, devices, fasesData, controlData, shortcutsData, alertasData, recibido, tareasRecibidas, caidos};
 }
 
+// Un deslizador, una casilla o un selector quedan con el foco después del toque: ahí nadie escribe y el sondeo sigue (el repintado
+// les devuelve el foco). Sí esperan el deslizador que se arrastra y el selector con la lista abierta, que repintado se cerraría.
+const editandoEstado = (raiz) => {
+  if (arrastrandoNivel) return true;
+  const el = document.activeElement;
+  if (!editandoEn(raiz) || el.matches("[type=range], [type=checkbox]")) return false;
+  try { return !el.matches("select:not(:open)"); } catch { return true; }  // navegador sin :open: el selector cuenta siempre
+};
 async function estado(gen = generation) {
+  const puedeRepintar = () => sondeoPuedeRepintar(gen, editandoEstado);
   // Cada visita arranca sin editor de tarea abierto ni borradores de tareas de la visita anterior: la lista y el editor salen del master.
   editarTareaId = null; tareaEditorAbierto = false;
   for (const k of Object.keys(drafts)) if (k.startsWith("tarea:")) delete drafts[k];
@@ -5749,7 +5826,7 @@ async function estado(gen = generation) {
     const activos = avisosActivos(alertasData);
     const clavesAvisos = new Set(activos.map((a) => a.key));
     const vencido = (x) => clavesAvisos.has("sin-lectura:" + x.key);
-    if (sondeo && !sondeoPuedeRepintar(gen)) {
+    if (sondeo && !puedeRepintar()) {
       const porClave = new Map(s.sensors.map((x) => [x.key, x]));
       for (const el of $("#app").querySelectorAll("[data-valor-medicion]")) {
         const x = porClave.get(el.dataset.valorMedicion);
@@ -5774,7 +5851,7 @@ async function estado(gen = generation) {
         if (r.point_slots && typeof r.point_slots === "object" && !Array.isArray(r.point_slots) && Object.keys(r.point_slots).length) {
           slotsPuntosGuardados = Object.assign(Object.create(null), r.point_slots);
           slotsPuntosVisibles = slotsVisiblesTempRh(paresTempRh, slotsPuntosGuardados).visible;
-          if (sondeoPuedeRepintar(gen)) draw(true);
+          if (puedeRepintar()) draw(true);
         } else reintentarSlotsPuntoDesde = Date.now() + 60000;
       }).catch((e) => { toast(L("No se pudo guardar la asignación A/B: ", "The A/B assignment could not be saved: ") + e.message); reintentarSlotsPuntoDesde = Date.now() + 60000; })
         .finally(() => { guardandoSlotsPunto = false; });
@@ -5794,7 +5871,7 @@ async function estado(gen = generation) {
     if (!historialTendenciaPedido) {
       historialTendenciaPedido = true;
       await cargarHistorialTendencia(s.sensors).catch(() => {});  // sin historial, la flecha se arma con los sondeos
-      if (gen !== generation || (sondeo && !sondeoPuedeRepintar(gen))) return;
+      if (gen !== generation || (sondeo && !puedeRepintar())) return;
     }
     const ahoraMs = Date.now();
     anotarTendencias(s.sensors, ahoraMs);
@@ -6998,7 +7075,8 @@ async function leerTareas() {
   return tasksSnapshot;
 }
 // Guarda la lista completa en el master; si la respuesta se pierde, relee y compara antes de dar el guardado por hecho.
-async function persistirTareas(tasks) {
+async function persistirTareas(mias) {
+  const base = tasksSnapshot, tasks = fusionarPorId(base, mias, await leerTareas());
   try {
     const saved = await api("tasks", {tasks});
     tasksSnapshot = Array.isArray(saved.tasks) ? saved.tasks : tasks;
@@ -8678,7 +8756,8 @@ function lineasValvula(d, enlace, st) {
   const causas = guardia ? [conLectura ? guardia.reading_block : "", ...(guardia.blocks || []).map((b) => b?.text)].filter(Boolean) : [];
   if (causas.length) lineas.push(h("p", {class: "nota warn", "data-valvula-bloqueo": ""}, L("No abre: ", "Won't open: ") + causas.map((c) => avisoEnIdioma(c)).join(" · ")));
   if (Object.hasOwn(d, "co2_valve_hour_s")) lineas.push(h("p", {class: "mute", "data-valvula-hora": ""},
-    L("Abierta en la última hora: ", "Open in the last hour: ") + (typeof d.co2_valve_hour_s === "number" ? dur(d.co2_valve_hour_s) : L("Sin lectura", "No reading"))));
+    L("Abierta en la última hora: ", "Open in the last hour: ") + (typeof d.co2_valve_hour_s === "number" ? dur(d.co2_valve_hour_s) : L("Sin lectura", "No reading")) +
+    (typeof d.co2_valve_left_s === "number" ? L(" · Queda ", " · Left ") + dur(d.co2_valve_left_s) : "")));
   return lineas;
 }
 
@@ -9680,10 +9759,13 @@ function notasDeSalidas(ficha) {
     // En Salidas no se elige Lámpara: se suma desde la sección Lámparas.
     const opLampara = f.sel.querySelector(`option[value="${OPCION_LAMPARA}"]`);
     if (opLampara) opLampara.hidden = true;
-    // Una lámpara va en NA: si el nodo la tiene en NC, se dice y se ofrece pasarla.
-    if (f.sel.value === OPCION_LAMPARA && f.contacto?.() === 1) lineas.push(h("p", {class: "nota warn", "data-lampara-nc": ""},
-      "CH" + canalDe(f.e) + L(": contacto NC. Quitá la lámpara o confirmá el cambio a NA", ": NC contact. Remove the lamp or confirm the change to NO"), " ",
-      h("button", {type: "button", class: "ghost chico", "data-lampara-na": "", onclick: () => { f.nc.checked = false; f.ncTocado = true; ficha.actualizarFila(f); }},
+    // Una lámpara va en NA, y la válvula de CO₂ también: si el nodo la tiene en NC, se dice y se ofrece pasarla.
+    const enNC = f.contacto?.() === 1 ? {[OPCION_LAMPARA]: "lampara", co2_valvula: "valvula"}[f.sel.value] : null;
+    if (enNC) lineas.push(h("p", {class: "nota warn", ["data-" + enNC + "-nc"]: ""},
+      "CH" + canalDe(f.e) + (enNC === "lampara"
+        ? L(": contacto NC. Quitá la lámpara o confirmá el cambio a NA", ": NC contact. Remove the lamp or confirm the change to NO")
+        : L(": contacto NC. La válvula de CO₂ va en NA", ": NC contact. The CO₂ valve goes on NO")), " ",
+      h("button", {type: "button", class: "ghost chico", ["data-" + enNC + "-na"]: "", onclick: () => { f.nc.checked = false; f.ncTocado = true; ficha.actualizarFila(f); }},
         L("Confirmar NA", "Confirm NO"))));
     if (esTercero(d)) {
       const conTope = ROL_RIEGO.test(f.sel.value);
@@ -9742,7 +9824,10 @@ function filasDelEditor(ficha) {
   const ajustesDespues = () => ed.filas.flatMap((f) => f.ajustesTiempos?.().despues || []);
   const hayCambios = () => ed.filas.some(filaElegida) || ajustesPendientes().length > 0;
   const sinDestino = () => ed.filas.some((f) => f.pideDestino && !f.sel.value);
-  const actualizarRevisar = () => { ficha.botonRevisar.disabled = !ed.familia || !hayCambios() || sinDestino() || !nombresValidos.refresh(); };
+  // Una válvula de CO₂ nueva no se guarda en NC (el master la rechaza). La que ya estaba así deja guardar lo demás.
+  const valvulaEnNC = () => ed.filas.some((f) => f.sel.value === "co2_valvula" && f.contacto?.() === 1 && !["co2_valvula", "co2"].includes(enlaceBase(f.e)?.role));
+  const puedeRevisar = () => !!ed.familia && hayCambios() && !sinDestino() && !valvulaEnNC() && nombresValidos.refresh();
+  const actualizarRevisar = () => { ficha.botonRevisar.disabled = !puedeRevisar(); };
   const nombresDelEditor = (sinNombreDe = null) => {
     const enlaces = ed.filas.map((f) => enlaceDeFila(idElegido(), f));
     return nombresSalidas(enlaces, [{...d, links: enlaces.map((l) => l.entity === sinNombreDe ? {...l, label: ""} : l)}]);
@@ -9782,7 +9867,7 @@ function filasDelEditor(ficha) {
     ficha.refrescarLuz();
     actualizarRevisar();
   };
-  Object.assign(ficha, {cambioNombre, filaElegida, enlaceDeFila, ajustesPendientes, ajustesDespues, hayCambios, actualizarRevisar, nombresDelEditor, actualizarPlaceholders, actualizarFila, agregarFilas});
+  Object.assign(ficha, {cambioNombre, filaElegida, enlaceDeFila, ajustesPendientes, ajustesDespues, puedeRevisar, actualizarRevisar, nombresDelEditor, actualizarPlaceholders, actualizarFila, agregarFilas});
 }
 
 // Las opciones del selector de una fila: la lista del master (admitted_roles) o la local si el equipo no trae el campo.
@@ -9887,6 +9972,7 @@ function refrescarContacto(ficha, f) {
 }
 function pintarContacto(f) {
   const v = f.contacto();
+  if (f.nc) f.nc.disabled = f.sel.value === "co2_valvula" && v !== 1;  // La válvula de CO₂ no pasa a NC; de NC a NA, sí.
   if (f.ncRotulo) f.ncRotulo.textContent = v === null ? L("Contacto NA / NC", "NO / NC contact")
     : v === 1 ? L("Normalmente cerrado (NC)", "Normally closed (NC)") : L("Normalmente abierto (NA)", "Normally open (NO)");
   f.lineaContacto.hidden = !f.entNC || f.sel.value === OPCION_LAMPARA;
@@ -10027,7 +10113,7 @@ function guardadoDeSalidas(ficha) {
 
 // Paso dos: la revisión de lo que se va a guardar, con las confirmaciones de conexión que piden la válvula de CO₂ y el calefactor.
 function revisionDeSalidas(ficha) {
-  const {d, contexto, ed, nombresValidos, idElegido, enlaceActual, nombreRol, cambioNombre, filaElegida, enlaceDeFila, pasoUno, pasoDos, botonGuardarSalidas, dondeSalida, duplicadasSalidas, ajustesPendientes, hayCambios, falloAjuste} = ficha;
+  const {d, contexto, ed, idElegido, enlaceActual, nombreRol, cambioNombre, filaElegida, enlaceDeFila, pasoUno, pasoDos, botonGuardarSalidas, dondeSalida, duplicadasSalidas, ajustesPendientes, falloAjuste} = ficha;
   const motivoGuardarSalidas = h("p", {class: "mute", "data-motivo-guardar": "", hidden: true});
   const actualizarGuardar = () => {
     const faltan = ed.checks.filter((cb) => !cb.checked).length;
@@ -10038,7 +10124,7 @@ function revisionDeSalidas(ficha) {
   };
   const volver = () => { ed.paso = 1; pasoUno.hidden = false; pasoDos.hidden = true; };
   const revisar = () => {
-    if (!ed.familia || !hayCambios() || ed.filas.some((f) => f.pideDestino && !f.sel.value) || !nombresValidos.refresh()) return;
+    if (!ficha.puedeRevisar()) return;
     ed.paso = 2; pasoUno.hidden = true; pasoDos.hidden = false;
     pintarRevision();
   };
@@ -10714,13 +10800,16 @@ function virtualsCard(virtuals, pts, alGuardar) {
   const draw = () => { box.replaceChildren(...forms.filter((f) => !f.removed).map((f) => f.el), ...(!forms.some((f) => !f.removed) ? [empty(L("No hay virtuales. Agregá uno para combinar mediciones de varios puntos.", "No virtual sensors. Add one to combine readings from several points."))] : [])); vv.refresh(); };
   const add = () => { editor.open = true; const f = virtualForm({id: "", name: "", op: "average", points: []}, pts, vv); sinRepetir(f); forms.push(f); draw(); added(f.el); };
   draw();
+  let base = forms.map((f) => f.collect());
   // Un virtual que cambia de nombre arrastra a los virtuales, controladores y reglas que lo usan: el servidor recibe el mapa viejo -> nuevo.
   const guardar = async () => {
     const vivos = forms.filter((f) => !f.removed).map((f) => ({f, v: f.collect()}));
     const renames = Object.fromEntries(vivos.filter(({f, v}) => f.original && v.id !== f.original).map(({f, v}) => [f.original, v.id]));
     const lista = vivos.map(({v}) => v), enviado = JSON.stringify(lista);
-    await api("virtuals", Object.assign({virtuals: lista}, Object.keys(renames).length ? {renames} : {}));
+    const fusionada = fusionarPorId(base, lista, (await api("virtuals")).virtuals);
+    await api("virtuals", Object.assign({virtuals: fusionada}, Object.keys(renames).length ? {renames} : {}));
     if (gen !== generation) return;
+    base = lista;
     vivos.forEach(({f, v}) => { f.original = v.id; });
     await alGuardar(enviado);
     toast(T.guardado);
@@ -11972,6 +12061,30 @@ function nivelTemporalLuces({st, sala, data, gen, regulable, refrescarEstado}) {
   return el;
 }
 
+// Distancia lámpara → copa: se anota con su fecha (la pone el master) y, si se quiere, avisa al pasar de un límite.
+// Es sólo un registro: no cambia ningún control.
+function tarjetaAlturaLampara(sala) {
+  const cm = num(sala.lamp_height_cm ?? ""), max = num(sala.lamp_height_max_cm ?? "");
+  cm.dataset.campo = "lamp_height_cm"; max.dataset.campo = "lamp_height_max_cm";
+  const v = validator();
+  v.check(cm, RULE.entre(1, 500, " cm")); v.check(max, RULE.entre(1, 500, " cm"));
+  const dias = Number.isFinite(sala.lamp_height_at) ? Math.max(0, Math.floor((Date.now() / 1000 - sala.lamp_height_at) / 86400)) : null;
+  const dato = Number.isFinite(sala.lamp_height_cm) ? fmt(sala.lamp_height_cm, 0) + " cm" + (dias === null ? ""
+    : dias === 0 ? L(", hoy", ", today") : L(", hace ", ", ") + dias + (dias === 1 ? L(" día", " day ago") : L(" días", " days ago"))) : null;
+  const guardar = orderButton("altura", L("Guardar altura", "Save height"), () => {
+    const body = {};
+    if (cm.value.trim() !== String(sala.lamp_height_cm ?? "")) body.cm = cm.value.trim() === "" ? null : Number(cm.value);
+    if (max.value.trim() !== String(sala.lamp_height_max_cm ?? "")) body.max_cm = max.value.trim() === "" ? null : Number(max.value);
+    if (!Object.keys(body).length) return;
+    order("altura", "light/height", body, null, () => go(), T.guardado);
+  }, "");
+  v.guard(guardar);
+  return h("div", {class: "card", "data-altura-lampara": ""}, h("h2", {}, L("Altura de la lámpara", "Lamp height")),
+    dato ? h("p", {"data-altura-dato": ""}, dato) : h("p", {class: "mute"}, L("Sin medir", "Not measured")),
+    h("div", {class: "grid2"}, field(L("Distancia a la copa (cm)", "Distance to canopy (cm)"), cm), field(L("Avisar si pasa de (cm)", "Warn above (cm)"), max)),
+    h("div", {class: "action"}, guardar));
+}
+
 async function luces(gen = generation) {
   const [data, sala, st, devs] = await Promise.all([
     api("phases"), api("room"), api("state"), api("devices")]);
@@ -12103,9 +12216,9 @@ async function luces(gen = generation) {
   const valorAjuste = (a) => a.input.type === "checkbox" ? Number(a.input.checked) : Number(a.input.value);
   const fotoAjuste = (a) => a.input.type === "checkbox" ? a.input.checked : a.input.value;
   for (const a of ajustes) a.guardado = fotoAjuste(a);
-  const fotoCuarto = () => [modo.value, modo.value === "sensor" ? luxDe(onLux, sala.on_lux) : sala.on_lux,
-    modo.value === "sensor" ? luxDe(offLux, sala.off_lux) : sala.off_lux, alimentacion.value];
-  let eleccionAnterior = eleccionGuardada();
+  // Con horario los lux no se editan: van en null y se guardan los que haya en el master.
+  const fotoCuarto = () => [modo.value, ...(modo.value === "sensor" ? [luxDe(onLux, sala.on_lux), luxDe(offLux, sala.off_lux)] : [null, null]), alimentacion.value];
+  let eleccionAnterior = eleccionGuardada(), fotoAnterior = fotoCuarto();
   const vig = vigilar(null, {
     cuarto: fotoCuarto,
     ...Object.fromEntries(ajustes.map((a, i) => [i, () => a.input.disabled ? a.guardado : fotoAjuste(a)])),
@@ -12134,15 +12247,13 @@ async function luces(gen = generation) {
   }}, L("Reanudar alimentación", "Resume power"));
 
   const guardar = async () => {
-    const foto = fotoCuarto(), [modoActual, prendeLux, apagaLux, eleccion] = foto;
+    const foto = fotoCuarto(), eleccion = foto[3];
     const clave = eleccion && eleccion !== NINGUNA ? eleccion : null;
     const guardarCuarto = vig.sucio("cuarto");
     const cambiosNodo = ajustes.flatMap((a, i) => !a.input.disabled && vig.sucio(i)
       ? [{parte: i, foto: fotoAjuste(a), etiqueta: (a.d.name || a.d.id) + " · " + a.etiqueta,
         body: {device: a.d.id, entity: a.s.entity, value: valorAjuste(a)}}] : []);
     const cambiaClave = eleccion !== eleccionAnterior;
-    const cuartoActual = guardarCuarto ? await api("room") : null;
-    if (gen !== generation) return;
     let reglas = [], duplicadas = [];
     if (clave && cambiaClave) {
       reglas = (await api("rules")).rules || [];
@@ -12156,6 +12267,7 @@ async function luces(gen = generation) {
         }
       }
     }
+    const cuartoActual = guardarCuarto ? await api("room") : null;
     if (gen !== generation) return;
     const pedidosNodo = [], guardados = [];
     let paso = "";
@@ -12175,14 +12287,14 @@ async function luces(gen = generation) {
         try {
           await api("rules", {rules: reglas.map((r) => duplicadas.includes(r) ? {...r, enabled: false} : r)});
         } catch (e) {
-          if (e.status === 500 && e.message.includes("no se pudo guardar rules")) {
-            // La API puede haber cambiado la regla en memoria aunque falle el guardado.
+          if (aplicadoSinGuardar(e)) {
+            // La regla ya cambió en memoria: se vuelve atrás.
             try { await api("rules", {rules: reglas}); }
             catch (revertir) {
-              if (revertir.status !== 500 || !revertir.message.includes("no se pudo guardar rules"))
+              if (!aplicadoSinGuardar(revertir))
                 throw new Error(e.message + " " + L("Restaurar las reglas: ", "Restoring the rules: ") + revertir.message);
             }
-            throw new Error(L("La regla quedó activa. ", "The rule stays enabled. ") + e.message);
+            throw new Error(L("La regla quedó activa: el master no pudo guardar el cambio.", "The rule stays enabled: the master could not save the change."));
           }
           throw e;
         }
@@ -12190,17 +12302,16 @@ async function luces(gen = generation) {
       }
       if (guardarCuarto) {
         paso = nombreCuarto;
-        const body = {...cuartoActual, light_mode: modoActual};
-        delete body.programs;
-        delete body.programs_by_phase;
-        delete body.phase_programs;
-        delete body.prime_s;
-        if (modoActual === "sensor") Object.assign(body, {on_lux: prendeLux, off_lux: apagaLux});
+        // Sólo lo de esta tarjeta (nunca el corte de las lámparas), y lo que acá no se tocó va como está ahora en el master.
+        const body = {id: cuartoActual.id};
+        ["light_mode", "on_lux", "off_lux"].forEach((campo, i) => {
+          body[campo] = foto[i] === null || foto[i] === fotoAnterior[i] ? cuartoActual[campo] : foto[i];
+        });
         if (cambiaClave) Object.assign(body, {light_power_key: clave, light_power_auto: eleccion !== NINGUNA});
         try { await api("room", body); }
         catch (e) {
           // Un fallo de persistencia de la sala deja la nueva clave en uso en el master.
-          cuartoEnMemoria = e.status === 500 && e.message === "no se pudo guardar room";
+          cuartoEnMemoria = aplicadoSinGuardar(e);
           if (duplicadas.length && e.status >= 400 && !e.uncertain && !cuartoEnMemoria) {
             try {
               await api("rules", {rules: reglas});
@@ -12213,19 +12324,19 @@ async function luces(gen = generation) {
           throw e;
         }
         eleccionAnterior = eleccion;
-        Object.assign(sala, body);
+        fotoAnterior = foto;
+        Object.assign(sala, cuartoActual, body);
         if (gen === generation) vig.guardado("cuarto", JSON.stringify(foto));
       }
     } catch (e) {
       const estado = [pedidosNodo.length ? L("Pedido al nodo: ", "Requested on node: ") + pedidosNodo.join(", ") + ". " : "",
         guardados.length ? L("Guardado: ", "Saved: ") + guardados.join(", ") + ". " : ""].join("");
-      const resultado = cuartoEnMemoria ? L("Aplicado en el master, pendiente de guardar: ", "Applied on the master, save pending: ")
-        : e.status >= 400 && e.status < 500 ? L("Rechazado: ", "Rejected: ")
-          : L("Guardado sin confirmar: ", "Save unconfirmed: ");
+      const resultado = e.status >= 400 && e.status < 500 ? L("Rechazado: ", "Rejected: ")
+        : L("Guardado sin confirmar: ", "Save unconfirmed: ");
       const aviso = reglaRestaurada
         ? L("No guardé la alimentación. La regla volvió a su estado anterior. ", "The power reference was not saved. The rule was restored. ")
-        : resultado + paso + ". ";
-      throw Object.assign(new Error(estado + aviso + e.message), {campo: e.campo});
+        : cuartoEnMemoria ? "" : resultado + paso + ". ";
+      throw Object.assign(new Error(estado + aviso + e.message), {campo: e.campo, status: e.status});
     }
     if (gen !== generation) return;
     toast(T.guardado);
@@ -12267,6 +12378,7 @@ async function luces(gen = generation) {
   renderApp(gen,
     h("div", {class: "card luces-ahora"}, h("h2", {}, L("Ahora", "Now")), quien, cadena, preparando, corteTxt, referencia, temporal),
     h("div", {class: "card"}, h("h2", {}, L("Modo", "Mode")), modo, notaSensor, luxes, avisoReg),
+    tarjetaAlturaLampara(sala),
     data.phases?.length ? h("div", {class: "card"}, h("h2", {}, L("Horario por fase", "Schedule by phase")),
       ...data.phases.map((fase) => resumenFaseLuces(fase, regulable))) : null,
     h("div", {class: "card"}, h("h2", {}, L("Alimentación y dimmer", "Power and dimmer")),
@@ -12587,12 +12699,14 @@ async function controladores(gen = generation) {
     const guardarControladores = vig.sucio("controladores"), guardarOffset = vig.sucio("offsetHoja");
     const lista = recolectar(), offset = medicion.offset.value;
     if (guardarControladores) {
-      await api("controllers", {controllers: lista});
+      await api("controllers", {controllers: fusionarPorId(vig.base("controladores"), lista, (await api("controllers")).controllers)});
       if (gen !== generation) return;
       vig.guardado("controladores", JSON.stringify(lista));
     }
     if (guardarOffset) {
-      await api("room", {...sala, leaf_offset: Number(offset)});
+      // `sala` es de cuando se abrió la pantalla: reenviarla volvería atrás lo cambiado después (el corte de las lámparas, un programa). Lo que no viaja el master lo conserva.
+      const {id, light_mode, on_lux, off_lux} = await api("room");
+      await api("room", {id, light_mode, on_lux, off_lux, leaf_offset: Number(offset)});
       if (gen !== generation) return;
       sala.leaf_offset = Number(offset);
       vig.guardado("offsetHoja", JSON.stringify(offset));
@@ -12618,7 +12732,7 @@ async function controladores(gen = generation) {
     // Medición va debajo de los ambientes: el primer «?» de un campo sigue siendo el del editor.
     renderApp(gen, estadoAnterior, manuales, tarjetas.length ? h("div", {class: "lista"}, ...tarjetas) : null,
       forms.some((f) => !f.removed) ? null : empty(L("No hay ambientes. Agregá uno para mantener temperatura, humedad, VPD o CO₂.", "No climates. Add one to hold temperature, humidity, VPD or CO₂.")),
-      medicion.card, alta, barra);
+      medicion.card, tarjetaGas(), alta, barra);
     for (const f of forms) f.el.addEventListener("toggle", sincronizarInterruptores, true);
     alta.addEventListener("toggle", sincronizarInterruptores);
     titular(); card._validar(); v.refresh(); pintarPendiente();
@@ -12693,6 +12807,9 @@ function actualizarVistaControl(s) {
       const prende = q.plural ? L(" prenden", " turn on") : L(" prende", " turns on"), para = q.plural ? L(" y paran", " and stop") : L(" y para", " and stops");
       if (variable.value === "co2") return q.texto + (q.plural ? L(" inyectan", " inject") : L(" inyecta", " injects")) + L(" un pulso si baja de ", " a pulse when it drops below ") + u(obj - b)
         + L(" y repite tras cada espera mientras siga abajo.", " and repeats after each wait while it stays below.");
+      if (s.cicloFijo()) return q.texto + (q.plural ? L(" andan", " run") : L(" anda", " runs")) + L(" una parte de cada ", " for a share of every ") + s.cicloFijo() + "\u00a0min"
+        + (vivo && Number.isFinite(vivo.duty) ? L(" (ahora, ", " (now, ") + vivo.duty + "\u00a0%)" : "") + L("; a más de ", "; more than ") + fmt(2 * b, 2) + "\u00a0" + s.unidadDif()
+        + (q.plural ? L(" del objetivo, andan sin cortes o no andan.", " away from the target, they run nonstop or not at all.") : L(" del objetivo, anda sin cortes o no anda.", " away from the target, it runs nonstop or not at all."));
       return dir === "lowers" ? q.texto + prende + L(" arriba de ", " above ") + u(obj + b) + para + L(" al bajar a ", " when it drops to ") + u(obj - b) + "."
         : q.texto + prende + L(" debajo de ", " below ") + u(obj - b) + para + L(" al llegar a ", " when it reaches ") + u(obj + b) + ".";
     };
@@ -12767,6 +12884,45 @@ function actualizarVistaControl(s) {
     esperaArranque.textContent = esperas.join(" · ");
 }
 
+// Gas de CO₂: cuánto abrió la válvula, los litros (con el caudal del regulador que se carga en Ajustes › Avisos) y lo
+// gastado desde que se puso el tubo. Sólo cuenta: no manda nada a ningún equipo.
+function tarjetaGas() {
+  const card = h("div", {class: "card", "data-gas": "", hidden: true});
+  const litros = (n) => fmt(n, n < 10 ? 1 : 0) + "\u00a0L";
+  const kilos = (n) => fmt(n, n < 1 ? 2 : 1) + "\u00a0kg";
+  const pintar = (u) => {
+    const peso = num(""), contenido = num("");
+    peso.dataset.campo = "tube_weight_kg"; contenido.dataset.campo = "tube_content_kg";
+    const v = validator();
+    v.check(peso, RULE.entre(0.1, 500, " kg")); v.check(contenido, RULE.entre(0.1, 500, " kg"));
+    const nuevo = orderButton("tubo", L("Puse tubo nuevo", "I fitted a new tube"), () => {
+      const body = {};
+      if (peso.value.trim() !== "") body.weight_kg = Number(peso.value);
+      if (contenido.value.trim() !== "") body.content_kg = Number(contenido.value);
+      order("tubo", "co2/tube", body, null, () => go(), T.guardado);
+    }, "");
+    v.guard(nuevo);
+    const t = u.tube;
+    const filas = [];
+    filas.push(h("p", {"data-gas-hoy": ""}, L("Hoy: ", "Today: ") + segs(Math.round(u.today.valve_s)) + L(" de válvula", " of valve") +
+      (u.today.liters === null ? "" : " · " + litros(u.today.liters))));
+    if (u.flow_l_min === null) filas.push(h("p", {class: "mute"}, L("Cargá el caudal del regulador en Ajustes › Avisos para ver litros.", "Set the regulator flow in Settings › Alerts to see liters.")));
+    if (t) {
+      const desde = new Date(t.since * 1000).toLocaleDateString(IDIOMA === "en" ? "en-GB" : "es-AR", {day: "numeric", month: "short"});
+      const partes = [L("Tubo desde ", "Tube since ") + desde, segs(Math.round(t.valve_s)) + L(" de válvula", " of valve")];
+      if (t.liters !== null) partes.push(litros(t.liters));
+      if (t.kg !== null) partes.push(kilos(t.kg) + L(" usados", " used"));
+      filas.push(h("p", {"data-gas-tubo": ""}, partes.join(" · ")));
+      if (t.days_left !== null) filas.push(h("p", {"data-gas-quedan": ""}, L("Quedan unos ", "About ") + Math.max(0, Math.round(t.days_left)) + L(" días", " days left")));
+    } else filas.push(h("p", {class: "mute"}, L("Sin tubo anotado.", "No tube logged.")));
+    card.replaceChildren(h("h2", {}, L("Gas de CO₂", "CO₂ gas")), ...filas,
+      h("div", {class: "grid2"}, field(L("Peso del tubo (kg, opcional)", "Tube weight (kg, optional)"), peso), field(L("Contenido (kg, opcional)", "Content (kg, optional)"), contenido)),
+      h("div", {class: "action"}, nuevo));
+    card.hidden = false;
+  };
+  api("co2/usage").then((u) => { if (u && u.gas === true) pintar(u); }).catch(() => {});
+  return card;
+}
 function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], ctx = {}) {
   const f = {removed: false, titulo: h("h2", {}, L("Ambiente", "Climate"))};
   // El identificador lo usan las reglas, las causas y el historial: sólo se elige al crear el control; después queda fijo.
@@ -12796,7 +12952,9 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
   const refrescarSalidas = () => { sinSalidas.hidden = outputs.length > 0; };
   const pintarSalida = (r, rol = r.role.value) => pintarSalidaControl(r, rol, {efectos, efectoDe, sujeto});
   const nuevaSalida = (o) => {
-    const r = {role: select({[o.role]: nombreClave(o.role)}, o.role), dir: select({[o.direction]: ""}, o.direction), fijo: h("p", {class: "mute salida-sentido"}), keys: o.keys};
+    const r = {role: select({[o.role]: nombreClave(o.role)}, o.role), dir: select({[o.direction]: ""}, o.direction), fijo: h("p", {class: "mute salida-sentido"})};
+    // `keys` limita el rol a algunas de sus salidas: acá no se edita, pero sin reenviarlo el ambiente pasaría a manejarlas todas.
+    r.collect = () => ({role: r.role.value, direction: r.direccion(), ...(o.keys && r.role.value === o.role ? {keys: o.keys} : {})});
     r.campoDir = field(L("Sentido", "Direction"), r.dir);
     r.direccion = () => { const e = efectoDe(r.role.value); return e === "lowers" || e === "raises" ? e : r.dir.value; };
     r.quitar = quitarBoton(L("Quitar salida", "Remove output"), () => { outputs.splice(outputs.indexOf(r), 1); r.el.remove(); refrescarSalidas(); f.actualizar(); v.refresh(); cambio(); }, {compacto: true});
@@ -12829,6 +12987,12 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
   const promedioMin = num(c.avg_s > 0 ? c.avg_s / 60 : "", "1");
   const campoPromedio = field(L("Minutos del promedio (de 2 a 30)", "Averaging minutes (2 to 30)"), promedioMin);
   campoPromedio.hidden = !promedioOn.checked;
+  // Ciclo fijo: de fábrica apagado (prende y para por la banda). El CO₂ no lo lleva: va por pulsos.
+  const cicloOn = h("input", {type: "checkbox", checked: c.cycle_s > 0}), cicloMin = num(c.cycle_s > 0 ? c.cycle_s / 60 : 15, "1");
+  const campoCiclo = field(L("Minutos del ciclo (de 10 a 60)", "Cycle minutes (10 to 60)"), cicloMin);
+  campoCiclo.hidden = !cicloOn.checked;
+  const cicloFijo = () => variable.value !== "co2" && cicloOn.checked ? Number(cicloMin.value) : 0;
+  let cicloAvanzado = null;
   // Los límites de un objetivo dependen de lo que mira el controlador.
   const objetivoOk = (n, i) => variable.value === "temp" ? RULE.entre(0, 50, "\u00a0°C")(n, i) : variable.value === "rh" ? RULE.entre(1, 100, "\u00a0%")(n, i)
     : variable.value === "vpd" ? (n !== null && !(n > 0 && n <= 5) ? L("El VPD tiene que ser mayor que 0 y hasta 5\u00a0kPa", "The VPD must be greater than 0 and up to 5 kPa") : null) : RULE.entre(0, 5000, "\u00a0ppm")(n, i);
@@ -12871,13 +13035,20 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
     (x) => x !== null && !Number.isInteger(x) ? L("Tiene que ser un número entero de minutos", "It must be a whole number of minutes") : null,
     RULE.entre(2, 30, " min"))(n));
   promedioOn.addEventListener("change", () => { campoPromedio.hidden = !promedioOn.checked; v.refresh(); cambio(); });
+  // Los mismos límites del master: de 600 a 3600 s, y todas las salidas para el mismo lado.
+  v.check(cicloMin, (n) => variable.value === "co2" || !cicloOn.checked ? null : RULE.varias(RULE.requerido(L("Falta cuánto dura el ciclo", "The cycle length is missing")),
+    (x) => x !== null && !Number.isInteger(x) ? L("Tiene que ser un número entero de minutos", "It must be a whole number of minutes") : null,
+    RULE.entre(10, 60, " min"),
+    () => new Set(outputs.map((o) => o.direccion())).size > 1 ? L("El ciclo fijo no admite salidas que suben y salidas que bajan a la vez", "The fixed cycle does not allow outputs that raise and outputs that lower at the same time") : null)(n));
+  cicloOn.addEventListener("change", () => { campoCiclo.hidden = !cicloOn.checked; f.actualizar(); v.refresh(); cambio(); });
+  cicloMin.addEventListener("input", () => f.actualizar());
   f.clave = () => id.value.trim();
   f.nombre = () => nombre.value.trim();
   f.collect = () => ({id: f.clave(), name: f.nombre(), variable: val(variable), source: {op: val(op), points: points.value()},
     targets: targets.filter((t) => t.day.value !== "" || t.night.value !== "").map((t) => ({phase: t.phase, day: fval(t.day), night: fval(t.night)})),
-    band: Number(band.value), outputs: outputs.map((o) => ({role: o.role.value, direction: o.direccion()})), enabled: enabled.checked,
+    band: Number(band.value), outputs: outputs.map((o) => o.collect()), enabled: enabled.checked,
     pulse_s: Number(pulse.value), pulse_max_s: pulseMax.value.trim() === "" ? 0 : Number(pulseMax.value), wait_s: Number(wait.value), avg_s: promedioOn.checked ? Number(promedioMin.value) * 60 : 0,
-    ...(variable.value === "co2" ? {co2_night: co2Noche.checked} : {})});
+    ...(variable.value === "co2" ? {co2_night: co2Noche.checked} : {}), ...(cicloFijo() ? {cycle_s: cicloFijo() * 60} : {})});
   f.variable = () => variable.value;
   f.nuevo = !!c.nuevo;
   // Texto tal cual está escrito (un número en blanco sigue en blanco): para reconstruir el control sin convertirlo en 0.
@@ -12949,6 +13120,7 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
   // Con objetivo 60 y banda total 5: baja desde 62,5 hasta 57,5; sube desde 57,5 hasta 62,5.
   // Sólo entra un rol con salida asignada: sin equipo no se dice que arranca.
   const ejemploDiferencia = () => {
+    if (cicloFijo()) return "";  // no arranca ni para en los bordes: lo dice la frase
     const obj = objetivoVigente(), b = Number(band.value), u = (x) => conUnidad(x, variable.value);
     const asignados = new Set(f.salidas().map((s) => s.rol));
     const baja = outputs.find((o) => o.direccion() === "lowers" && asignados.has(o.role.value));
@@ -12965,7 +13137,7 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
   };
   // «Cuándo prende y para», al pie del editor: la misma frase de la tarjeta, que sigue lo que se va escribiendo.
   const fraseEditor = h("p", {class: "frase-banda-editor", role: "status"});
-  const vistaControl = {points, variable, objetivoVigente, outputs, ctx, f, c, enabled, marca, resumen, origenObjetivo, band, estadoVista, esFemenino, fraseBanda, objetivoMalo, pendienteObjetivo, ahora, objetivoTxt, objetivoConFranja, objetivoPropio, franja, bandaTxt, explicacion, verExplicacion, toca, esperaArranque, targets, objetivoDeFase, phases, anclaObjetivo, franjaAhora, celdaAhora, campoObjetivo, objetivoAhora, origen, nombreFase, fraseEditor, etiquetaDif, lblDif, ejemploDiferencia, ejemploDif};
+  const vistaControl = {points, variable, objetivoVigente, outputs, ctx, f, c, enabled, marca, resumen, origenObjetivo, band, estadoVista, esFemenino, fraseBanda, objetivoMalo, pendienteObjetivo, ahora, objetivoTxt, objetivoConFranja, objetivoPropio, franja, bandaTxt, explicacion, verExplicacion, toca, esperaArranque, targets, objetivoDeFase, phases, anclaObjetivo, franjaAhora, celdaAhora, campoObjetivo, objetivoAhora, origen, nombreFase, fraseEditor, etiquetaDif, lblDif, ejemploDiferencia, ejemploDif, cicloFijo, unidadDif};
   f.actualizar = () => actualizarVistaControl(vistaControl);
   // «En banda hoy» se repinta en su lugar con cada conteo nuevo, sin tocar el editor.
   const bandaHoy = h("div", {style: "display:contents", "data-banda-hoy-slot": ""}, barrasEnBandaHoy(c));
@@ -13003,6 +13175,9 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
     h("label", {class: "chk"}, promedioOn, L("Promediar la medición", "Average the measurement")), campoPromedio,
     h("p", {class: "mute"}, L("Promedia la lectura de los últimos minutos antes de decidir. Retrasa la reacción alrededor de la mitad de la ventana. Sirve cuando el equipo mueve la variable despacio y el sensor tiene ruido, por ejemplo un deshumidificador contra el ciclo del split. Para cortar un vaivén periódico, poné una ventana igual al período. No lo uses en controles rápidos, como la válvula de CO₂: se pasa de dosis mientras el promedio alcanza.",
       "Averages the reading over the last minutes before deciding. It delays the reaction by about half the window. It helps when the equipment moves the variable slowly against sensor noise, for example a dehumidifier against the split cycle. To cut a periodic back-and-forth, use a window equal to its period. Do not use it on fast controls such as the CO₂ valve: it overdoses while the average catches up.")),
+    cicloAvanzado = h("div", {class: "ciclo-fijo"}, h("label", {class: "chk"}, cicloOn, L("Ciclo fijo", "Fixed cycle")), campoCiclo,
+      h("p", {class: "mute"}, L("Anda una parte de cada ciclo, la que haga falta. Conviene cuando el equipo mueve la variable despacio y se pasa de la banda, como un deshumidificador: queda más pareja, a cambio de hasta un arranque por ciclo.",
+        "Runs a share of each cycle, as much as needed. Useful when the equipment moves the variable slowly and overshoots the band, such as a dehumidifier: it stays steadier, at the cost of up to one start per cycle."))),
     co2Avanzado = h("div", {class: "co2-avanzado"}, h("h3", {class: "subtitulo"}, "CO₂"),
       h("label", {class: "chk"}, co2Noche, L("Inyectar también de noche", "Inject at night too")),
       h("p", {class: "mute"}, L("De fábrica no inyecta con las luces apagadas: de noche las plantas no lo usan y la sala suele tener de sobra. Tildado, de noche rige el objetivo de noche y, si está vacío, el de día.",
@@ -13029,6 +13204,7 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
   f.el._acciones = acciones;
   const updateExtras = () => {
     co2Avanzado.hidden = variable.value !== "co2";
+    cicloAvanzado.hidden = variable.value === "co2";
     for (const {falta, t} of faltasCo2) falta.hidden = variable.value !== "co2" || t.day.value.trim() !== "";
   };
   // En un ambiente nuevo, la banda sin tocar sigue a la variable (10 % de HR no sirve como 10 kPa de VPD).
@@ -13056,6 +13232,8 @@ async function reglas(gen = generation) {
     co2: new Set(salidasConRoles(s, devices).outputs.filter((o) => o.co2).map((o) => o.key)),
     dimmables: new Set(s.outputs.filter((o) => o.dimmable).map((o) => o.key)),
     aires: new Set(s.outputs.filter((o) => o.climate).map((o) => o.key)),
+    // El master marca con rule_output los ajustes que una regla puede cambiar: la lista permitida vive sólo allá.
+    ajustes: devices.flatMap((d) => (d.settings || []).filter((x) => x.rule_output && x.options?.length).map((x) => ({output: x.rule_output, entity: x.entity, name: x.name, options: x.options}))),
     nombresControl: new Map(controllers.map((c, i) => [c.id, nombresControladores(controllers)[i]])),
     variablesControl: new Map(controllers.map((c) => [c.id, c.variable])), fases: phases.map((p) => p.name), reglas: rules.map((r) => r.id),
     binarios: new Map(devices.flatMap((d) => (d.links || []).filter((l) => /^binary_sensor\//.test(l.entity || "")).map((l) => [l.key, l.role || ""])))};
@@ -13085,7 +13263,7 @@ async function reglas(gen = generation) {
   };
   const barra = barraGuardar(vig, async () => {
     const lista = forms.filter((f) => !f.removed).map((f) => f.collect()), enviado = JSON.stringify(lista);
-    await api("rules", {rules: lista});
+    await api("rules", {rules: fusionarPorId(vig.base(), lista, (await api("rules")).rules)});
     if (gen !== generation) return;
     vig.guardado("", enviado);
     if (!vig.hay()) go();
@@ -13115,7 +13293,7 @@ async function reglas(gen = generation) {
 // Cada parte de una regla es un objeto plano; el formulario edita sus campos según el tipo.
 const WHEN = {time: L("a una hora", "at a time"), light: L("evento de luz", "light event"), sensor: L("un sensor cruza un umbral", "a sensor crosses a threshold"), device: L("un equipo cambia", "a device changes"), every: L("cada N minutos", "every N minutes")};
 const IF = {lights: L("luces", "lights"), phase: L("la fase es", "the phase is"), between: L("entre horas", "between times"), sensor: L("un sensor", "a sensor"), device: L("un equipo", "a device"), day: L("día del ciclo o de la fase", "day of the cycle or of the phase")};
-const DO = {switch: L("prender/apagar", "turn on/off"), target: L("cambiar objetivo", "change target"), dim: L("Regular intensidad (%)", "Set intensity (%)"), ir: L("Controlar aire acondicionado", "Control air conditioner"), notify: L("avisar por Telegram", "notify by Telegram"), rule: L("activar regla", "enable rule")};
+const DO = {switch: L("prender/apagar", "turn on/off"), target: L("cambiar objetivo", "change target"), dim: L("Regular intensidad (%)", "Set intensity (%)"), ir: L("Controlar aire acondicionado", "Control air conditioner"), notify: L("avisar por Telegram", "notify by Telegram"), rule: L("activar regla", "enable rule"), setting: L("cambiar un ajuste", "change a setting")};
 const FIELDS = {
   time: [["at", L("hora", "time"), "time"]], light: [["light", L("luces", "lights"), {on: L("se prenden", "on"), off: L("se apagan", "off")}], ["offset_min", L("minutos antes (−) o después (+)", "minutes before (−) or after (+)"), "number"]],
   sensor: [["key", "sensor", "@sensores"], ["compare", "", {above: L("por encima de", "above"), below: L("por debajo de", "below")}], ["value", L("valor", "value"), "number"], ["sustain_min", L("sostenido min", "sustained min"), "number"], ["sustain_ramp", L("Sostener durante la rampa de luces más 1 min", "Hold for the light ramp plus 1 min"), "checkbox"]],
@@ -13128,6 +13306,7 @@ const FIELDS = {
   target: [["controller", L("ambiente", "climate"), "@controladores"], ["phase", L("fase", "phase"), "@fasesOpc"], ["day", L("día", "day"), "number"], ["night", L("noche", "night"), "number"]],
   dim: [["output", L("equipo", "device"), "@salidasAccion"], ["percent", "%", "number"], ["ramp_min", L("rampa min", "ramp min"), "number"]],
   ir: [["output", L("equipo", "device"), "@salidasAccion"], ["mode", L("modo", "mode"), {cool: L("frío", "cool"), heat: L("calor", "heat"), dry: L("seco", "dry"), fan: L("ventilar", "fan"), auto: "auto", off: L("apagar", "turn off")}], ["temp", "°C", "number"]],
+  setting: [["output", L("ajuste", "setting"), "@ajustes"], ["value", L("valor", "value"), "@valoresAjuste"]],
   notify: [["text", L("mensaje", "message")]], rule: [["rule", L("regla", "rule"), "@reglas"], ["on", "", {true: L("activar", "enable"), false: L("desactivar", "disable")}]]
 };
 
@@ -13154,7 +13333,8 @@ const AYUDA_TIPO = {
     dim: L("Lleva un equipo regulable a un porcentaje, de golpe o con una rampa.", "Takes a dimmable device to a percentage, at once or with a ramp."),
     ir: L("Manda una orden por infrarrojo al aire acondicionado: modo y temperatura.", "Sends an infrared command to the air conditioner: mode and temperature."),
     notify: L("Manda un mensaje por Telegram cuando se dispara la regla. Podés incluir valores de la sala en el texto. Se configura en Ajustes.", "Sends a Telegram message when the rule fires. You can include room values in the text. It is set up in Settings."),
-    rule: L("Activa o desactiva otra regla: una regla desactivada no se dispara.", "Enables or disables another rule: a disabled rule does not fire.")
+    rule: L("Activa o desactiva otra regla: una regla desactivada no se dispara. Dura hasta que la cambies vos o el master reinicie.", "Enables or disables another rule: a disabled rule does not fire. It lasts until you change it or the master restarts."),
+    setting: L("Cambia un ajuste de un equipo. Lo repite hasta que el equipo lo confirma, 6 veces por hora como máximo. En manual no lo cambia.", "Changes a device setting. It repeats it until the device confirms it, 6 times per hour at most. In manual mode it does not change it.")
   }
 };
 const AYUDA_CAMPOS = {
@@ -13184,7 +13364,7 @@ const AYUDA_CAMPOS = {
 const AVISO_MAX = 512;
 const VALIDAR = {
   "notify.text": (text, input) => !text ? L('"Hacer" avisar: falta el texto', '"Do" notify: the text is missing') : new TextEncoder().encode(input.value).length > AVISO_MAX ? L("El aviso supera ", "The alert goes over ") + AVISO_MAX + " bytes" : null,
-  "light.offset_min": RULE.entre(-720, 720, "\u00a0min"),
+  "light.offset_min": RULE.varias(RULE.entre(-720, 720, "\u00a0min"), (n) => n === null || Number.isInteger(n) ? null : L("Usá minutos enteros", "Use whole minutes")),
   "sensor.value": RULE.requerido(L("Falta el valor", "The value is missing")), "if-sensor.value": RULE.requerido(L("Falta el valor", "The value is missing")),
   "sensor.sustain_min": RULE.noNegativo(L("Los minutos no pueden ser negativos", "The minutes cannot be negative")),
   "every.minutes": RULE.varias(RULE.requerido(L("Falta cada cuántos minutos", "The interval in minutes is missing")), RULE.mayorQue(0, L("Tiene que ser al menos 1 minuto", "It must be at least 1 minute"))),
@@ -13192,13 +13372,15 @@ const VALIDAR = {
   "switch.minutes.co2": RULE.varias(RULE.requerido(L("Poné cuántos minutos para CO₂", "Enter how many minutes for CO₂")), RULE.mayorQue(0, L("Los minutos tienen que ser mayores que 0", "The minutes must be greater than 0")), RULE.entre(0, 5, " min")),
   "dim.percent": RULE.varias(RULE.entre(1, 100, "\u00a0%"), (n) => n !== null && !Number.isInteger(n) ? L("Usá un porcentaje entero", "Use a whole percentage") : null), "dim.ramp_min": RULE.noNegativo(L("La rampa no puede ser negativa", "The ramp cannot be negative")),
   "ir.temp": RULE.entre(5, 40, " °C"),
+  "setting.output": (clave) => clave ? null : L("Elegí el ajuste", "Choose the setting"),
+  "setting.value": (valor) => valor ? null : L("Elegí el valor", "Choose the value"),
   "day.from": RULE.varias(RULE.entre(1, 999), (n) => n === null || Number.isInteger(n) ? null : L("Usá un día entero", "Use a whole day")),
   "day.to": RULE.varias(RULE.entre(1, 999), (n) => n === null || Number.isInteger(n) ? null : L("Usá un día entero", "Use a whole day"))
 };
 
 // Lo que hay en la sala para elegir en las reglas: se carga al abrir la pantalla. Un valor guardado que ya no
 // está en la lista sigue a la vista (marcado) para que guardar no lo borre en silencio.
-let CTX = {telegram: true, salidas: [], sensores: [], controladores: [], fases: [], reglas: [], ventiladores: new Set(), binarios: new Map(), dimmables: new Set(), aires: new Set()};
+let CTX = {telegram: true, salidas: [], sensores: [], controladores: [], fases: [], reglas: [], ventiladores: new Set(), binarios: new Map(), dimmables: new Set(), aires: new Set(), ajustes: []};
 // Sensor binario (0/1) del equipo: una puerta se abre o se cierra; el resto se prende o se apaga. La regla lo guarda como umbral 0,5.
 const binario = (k) => CTX.binarios.has(k);
 const rotulosBinario = (k) => CTX.binarios.get(k) === "puerta" ? {above: L("se abre", "opens"), below: L("se cierra", "closes")} : {above: L("se prende", "turns on"), below: L("se apaga", "turns off")};
@@ -13241,6 +13423,29 @@ function selectorSalidaSwitch(value, group) {
     s.append(h("option", {value: key, "data-group": titulo, selected: group === titulo}, titulo + (salidas.length ? " (" + cantidad + ")" : L(" (sin salidas)", " (no outputs)"))));
   }
   return s;
+}
+// Un ajuste se nombra como en la página de su equipo; uno sin entrada acá, con el nombre que publica.
+const NOMBRE_AJUSTE = {"select/Ventilador": {nombre: L("Velocidad del ventilador", "Fan speed"), valor: (v) => rotuloVentilador(v)}};
+const ajusteDe = (a, contexto = CTX) => (contexto.ajustes || []).find((x) => x.output === a.output && x.entity === a.entity);
+const nombreAjuste = (a) => nombreHumanoSalida(a.output) + " · " + (NOMBRE_AJUSTE[a.entity]?.nombre || ajusteDe(a)?.name || String(a.entity || "").replace(/^[^/]*\//, ""));
+const valorAjuste = (a, valor = a.value) => valor && NOMBRE_AJUSTE[a.entity] ? NOMBRE_AJUSTE[a.entity].valor(valor) : valor;
+// Sin opciones publicadas (el nodo está callado) no se sabe: no es una falta.
+const opcionAusente = (a, contexto = CTX) => { const x = a.kind === "setting" && a.value && ajusteDe(a, contexto); return !!x && !x.options.includes(a.value); };
+const tiposDeAccion = (a) => CTX.ajustes?.length || a.kind === "setting" ? DO : Object.fromEntries(Object.entries(DO).filter(([k]) => k !== "setting"));
+function selectorAjuste(a) {
+  const lista = [...(CTX.ajustes || [])];
+  if (a.output && a.entity && !ajusteDe(a)) lista.push({output: a.output, entity: a.entity});
+  // Si hay uno solo no hay nada que elegir.
+  if (!a.entity && lista.length === 1) Object.assign(a, {output: lista[0].output, entity: lista[0].entity});
+  return h("select", {}, h("option", {value: ""}, L("— Elegir —", "— Pick —")), ...lista.map((x) =>
+    h("option", {value: x.output + " " + x.entity, "data-output": x.output, "data-entity": x.entity, selected: x.output === a.output && x.entity === a.entity}, nombreAjuste(x))));
+}
+function selectorValorAjuste(a) {
+  const opts = Object.assign(Object.create(null), {"": L("— Elegir —", "— Pick —")});
+  for (const o of ajusteDe(a)?.options || []) opts[o] = valorAjuste(a, o);
+  const v = String(a.value ?? "");
+  if (!Object.hasOwn(opts, v)) opts[v] = valorAjuste(a, v) + (opcionAusente(a) ? L(" (no existe)", " (does not exist)") : "");
+  return select(opts, v);
 }
 function esSenalTecnica(k) {
   const v = variableDe(k);
@@ -13317,6 +13522,8 @@ function problemasRegla(datos, contexto = CTX, claves = null) {
     } else if (a.kind === "ir") {
       if (!salidaAusente(a.output) && a.output && !contexto.aires?.has(a.output))
         falta.push(L("controlar aire acondicionado en ", "control air conditioner on ") + nombreHumanoSalida(a.output));
+    } else if (a.kind === "setting") {
+      if (!salidaAusente(a.output) && opcionAusente(a, contexto)) falta.push(nombreAjuste(a) + " " + valorAjuste(a));
     } else if (a.kind === "target" && a.controller && contexto.controladores && !contexto.controladores.includes(a.controller))
       falta.push(contexto.nombresControl?.get(a.controller) || L("el ambiente", "the climate"));
     if (a.kind === "target") faseAusente(a.phase);
@@ -13367,6 +13574,8 @@ function partEditor(obj, kinds, prefix, onRemove, v, rol, mover) {
       let input;
       const lista = typeof type === "string" && type[0] === "@" ? type.slice(1) : null;
       if (type === "checkbox") input = h("input", {type: "checkbox", checked: obj[k] === true});
+      else if (lista === "ajustes") input = selectorAjuste(obj);
+      else if (lista === "valoresAjuste") input = selectorValorAjuste(obj);
       else if (lista) input = pick(lista, obj[k], obj.kind === "switch" ? obj.group : undefined);
       else if (type && typeof type === "object") input = select(cap(type), String(obj[k] ?? Object.keys(type)[0]));
       else input = h("input", {type: type === "number" ? "number" : type === "time" ? "time" : "text", step: "any", value: obj[k] ?? "", placeholder: placeholder || null});
@@ -13414,6 +13623,11 @@ function partEditor(obj, kinds, prefix, onRemove, v, rol, mover) {
     if (v && obj.kind === "switch") {
       for (const key of ["output", "on"]) for (const ev of ["input", "change"]) inputs[key][0].addEventListener(ev, () => v.refresh());
     }
+    if (obj.kind === "setting") inputs.output[0].addEventListener("change", () => {  // otro ajuste, otras opciones
+      const elegido = inputs.output[0].selectedOptions[0].dataset;
+      Object.assign(obj, {output: elegido.output || "", entity: elegido.entity || "", value: ""});
+      render();
+    });
     if (obj.kind === "between") {
       const from = inputs.from[0], to = inputs.to[0], full = inputs.all_day[0];
       const showFull = () => { if (full.checked) from.value = to.value = "00:00"; from.disabled = to.disabled = full.checked; if (v && box.isConnected) v.refresh(); };
@@ -13474,6 +13688,10 @@ function partEditor(obj, kinds, prefix, onRemove, v, rol, mover) {
     if (inputs.key && inputs.value && binario(out.key)) out.value = 0.5;
     const group = kind.value === "switch" ? inputs.output[0].selectedOptions[0]?.dataset.group : undefined;
     if (group !== undefined) { out.group = group; delete out.output; }
+    if (kind.value === "setting") {
+      const {output = "", entity = ""} = inputs.output[0].selectedOptions[0]?.dataset || {};
+      Object.assign(out, {output, entity});
+    }
     return out;
   };
   return {el: box, collect, flechas};
@@ -13520,6 +13738,7 @@ const fraseRegla = (r) => {
     : a.kind === "dim" ? L("atenuar ", "dim ") + salida(a.output) + L(" al ", " to ") + dato(a.percent) + "\u00a0%"
     : a.kind === "ir" ? L("poner el aire IR en ", "set the IR air conditioner to ") + dato(a.mode)
     : a.kind === "notify" ? L("avisar por Telegram", "notify by Telegram")
+    : a.kind === "setting" ? L("poner ", "set ") + "«" + (a.output ? nombreAjuste(a) : "…") + "»" + L(" en ", " to ") + dato(valorAjuste(a))
     : (a.on === false || a.on === "false" ? L("desactivar", "disable") : L("activar", "enable")) + L(" la regla ", " rule ") + dato(a.rule);
   return cuando(r.when) + (r.if.length ? L(", si ", ", if ") + r.if.map(si).join(L(" y ", " and ")) : "") + (r.do.length ? ": " + r.do.map(si2).join(L(" y ", " and ")) : "") + ".";
 };
@@ -13562,7 +13781,7 @@ function ruleForm(r, v) {
     return p;
   };
   r.if.forEach((c) => part(ifs, {...c}, IF, "if-"));
-  r.do.forEach((a) => part(dos, {...a}, DO, ""));
+  r.do.forEach((a) => part(dos, {...a}, tiposDeAccion(a), ""));
   const ifBox = h("div", {}, ifs.map((p) => p.el));
   const doBox = h("div", {}, dos.map((p) => p.el));
   // Reordenar cambia collect() (el orden de do): vigilar lo marca como cambio sin guardar.
@@ -13579,7 +13798,8 @@ function ruleForm(r, v) {
   f.collect = () => ({id: val(id), name: val(name), enabled: enabled.checked, when: when.collect(),
     if: ifs.map((p) => p.collect()), do: dos.map((p) => p.collect()), ...(r.review === true ? {review: !revisada} : {})});
   const revision = r.review === true ? h("div", {class: "notice", "data-rule-review": ""},
-    h("b", {}, L("Revisar", "Review")), h("p", {}, L("Cambió la función de una salida de esta regla. Revisá su evento, condiciones y acciones antes de habilitarla. Guardar la revisión la deja apagada hasta que la actives.", "An output used by this rule changed role. Check its event, conditions and actions before enabling it. Saving the review leaves it off until you activate it.")),
+    h("b", {}, L("Revisar", "Review")), h("p", {}, r.do.some((a) => opcionAusente(a)) ? L("El equipo ya no tiene la opción elegida. ", "The device no longer has the chosen option. ") : L("Cambió la función de una salida de esta regla. ", "An output used by this rule changed role. "),
+      L("Revisá su evento, condiciones y acciones antes de habilitarla. Guardar la revisión la deja apagada hasta que la actives.", "Check its event, conditions and actions before enabling it. Saving the review leaves it off until you activate it.")),
     h("button", {type: "button", class: "ghost", "data-rule-reviewed": "", onclick: () => confirmarRevision()}, L("Confirmar revisión", "Confirm review"))) : null;
   const confirmarRevision = () => {
     revisada = true;
@@ -13614,7 +13834,9 @@ function ruleForm(r, v) {
       noFunciona.append(...salidasFaltan.map((k) => h("button", {type: "button", class: "ghost", "data-regla-salida": k, onclick: (e) => { e.preventDefault(); elegirSalida(k); }},
         L("Elegí qué salida es", "Choose which output is") + " «" + nombreHumanoSalida(k) + "» →")));
       pintarInterruptor();
-      etiquetaRegla.textContent = f._problemas.length ? L("Pendiente", "Pending") : enabled.checked ? L("Activa", "Active") : L("Pausada", "Paused");
+      etiquetaRegla.textContent = f._problemas.length ? L("Pendiente", "Pending") : typeof r.running === "boolean" && enabled.checked === r.enabled
+        ? r.running ? L("Activa por otra regla", "Active by another rule") : L("Pausada por otra regla", "Paused by another rule")
+        : enabled.checked ? L("Activa", "Active") : L("Pausada", "Paused");
       pintarProblema(marca, datos.enabled && !CTX.telegram && datos.do.some((a) => a.kind === "notify") ? L("Avisa por Telegram, que no está configurado", "Notifies by Telegram, which is not set up") : null);
     } catch { frase.textContent = ""; }
     aviso.hidden = !enConflicto;
@@ -13625,7 +13847,7 @@ function ruleForm(r, v) {
   const cabecera = h("summary", {class: "regla-cabecera"},
     h("div", {class: "regla-resumen"}, h("div", {class: "regla-titulo"}, titulo, h("span", {class: "pill"}, etiquetaRegla)), frase, noFunciona, aviso), interruptor);
   const acciones = h("div", {class: "regla-pie"},
-    h("button", {class: "ghost", type: "button", onclick: () => { added(doBox.appendChild(part(dos, {kind: "notify", text: ""}, DO, "").el)); pintarFlechas(); v.refresh(); }}, L("Agregar acción", "Add action")),
+    h("button", {class: "ghost", type: "button", onclick: () => { added(doBox.appendChild(part(dos, {kind: "notify", text: ""}, tiposDeAccion({}), "").el)); pintarFlechas(); v.refresh(); }}, L("Agregar acción", "Add action")),
     quitarBoton(L("Quitar regla", "Remove rule"), () => { f.removed = true; f.el.remove(); f.el._trasQuitar?.(); v.refresh(); }, {chico: true}));
   f.el = h("div", {class: "card", "data-regla": r.id},
     h("details", {class: "editor", open: !!r.nuevo || r.review === true}, cabecera, revision,
@@ -14029,7 +14251,6 @@ async function ajustes(gen = generation) {
   const token = Object.assign(text(s.telegram_token, "123456789:AA…"), {type: "password", autocomplete: "off"}), chat = text(s.telegram_chat, "-100…");
   token.dataset.campo = "telegram_token";
   chat.dataset.campo = "telegram_chat";
-  let tgGuardado = [token.value, chat.value];  // lo que tiene el master, para saber si quedan otros cambios sin guardar
   // Tiempos de aviso: el master los toma al guardar, sin reiniciar. Un valor vacío, fuera de rango o con decimales no se manda.
   const repetir = num(s.alert_repeat_min, "1"), silencio = num(s.device_silent_min, "1"), sinLectura = num(s.sensor_no_reading_min, "1"), puerta = num(s.door_open_min, "1"), luzNoche = num(s.light_night_min, "1"), edadSenal = num(s.signal_max_age_s, "1");
   const parT = num(s.pair_diff_temp_c, "0.1"), parHr = num(s.pair_diff_rh, "0.5"), parMin = num(s.pair_diff_min, "1");
@@ -14048,6 +14269,12 @@ async function ajustes(gen = generation) {
   // Equipo a tope: resumen del día anterior por equipo regulado. 0 = apagado, si no 50-100. Opcional: un master anterior no lo manda.
   const aTope = num(s.duty_high_pct, "1");
   aTope.dataset.campo = "duty_high_pct";
+  // Se cayó la sala: ventana en que callan 3 o más equipos para que salga un solo aviso. 0 = cada uno avisa solo. Opcional: un master anterior no lo manda.
+  const salaCaida = num(s.room_down_min, "1");
+  salaCaida.dataset.campo = "room_down_min";
+  // Lámpara caída: 0 = apagado, si no 5-90 % de caída de la luz medida. Opcional: un master anterior no lo manda.
+  const lampara = num(s.lamp_drop_pct, "1");
+  lampara.dataset.campo = "lamp_drop_pct";
   const avisosv = validator();
   const tiempoAviso = (input, falta, lo, hi, unidad) => avisosv.check(input, RULE.varias(RULE.requerido(falta), RULE.entre(lo, hi, unidad),
     (n) => n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
@@ -14059,6 +14286,10 @@ async function ajustes(gen = generation) {
   tiempoAviso(edadSenal, L("Falta la edad máxima de la señal", "The maximum age of the signal is missing"), 60, 600, " s");
   // Guardián del CO2: bloquea el gas mientras dure la falla y lo suelta solo.
   const co2Subida = num(s.co2_rise_ppm_min, "1"), co2Tope = num(s.co2_max_ppm, "1"), co2Puerta = num(s.co2_door_min, "1");
+  // Caudal del regulador (L/min): vacío = no se muestran litros, sólo segundos de válvula.
+  const co2Caudal = num(s.co2_flow_l_min > 0 ? s.co2_flow_l_min : "", "0.1");
+  co2Caudal.dataset.campo = "co2_flow_l_min";
+  const caudalLitros = () => co2Caudal.value.trim() === "" ? 0 : Number(co2Caudal.value);
   tiempoAviso(co2Subida, L("Falta la subida que bloquea el CO2", "The rise that blocks the CO2 is missing"), 5, 500, " ppm/min");
   tiempoAviso(co2Tope, L("Falta el tope de CO2", "The CO2 cap is missing"), 500, 2000, " ppm");  // se baja, nunca sube de 2000 (kCo2HardMaxPpm)
   tiempoAviso(co2Puerta, L("Falta el tiempo de puerta abierta del CO2", "The open-door time for CO2 is missing"), 0, 60, " min");
@@ -14067,11 +14298,15 @@ async function ajustes(gen = generation) {
     [edadSenal, "signal_max_age_s"], [co2Subida, "co2_rise_ppm_min"], [co2Tope, "co2_max_ppm"], [co2Puerta, "co2_door_min"], [parT, "pair_diff_temp_c"], [parHr, "pair_diff_rh"],
     [parMin, "pair_diff_min"]]) input.dataset.campo = clave;
   // Principal y respaldo: opcionales (un master anterior no los manda); vacío no se manda y el master conserva el suyo.
+  avisosv.check(co2Caudal, RULE.entre(0.1, 100, " L/min"));
   avisosv.check(parT, RULE.entre(0.1, 5, " °C"));
   avisosv.check(parHr, RULE.entre(0.5, 30, " %"));
   avisosv.check(parMin, RULE.varias(RULE.entre(1, 240, " min"), (n) => n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
   // Reinicios por hora: opcional como los de arriba (un master anterior no lo manda).
   avisosv.check(reinicios, RULE.varias(RULE.entre(0, 60, ""), (n) => n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
+  avisosv.check(lampara, RULE.varias((n) => n === null || n === 0 ? null : RULE.entre(5, 90, " %" + L(" (o 0 para apagar)", " (or 0 to turn off)"))(n),
+    (n) => n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
+  avisosv.check(salaCaida, RULE.varias(RULE.entre(0, 10, " min"), (n) => n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
   avisosv.check(aTope, RULE.varias((n) => n === null || n === 0 ? null : RULE.entre(50, 100, " %" + L(" (o 0 para apagar)", " (or 0 to turn off)"))(n),
     (n) => n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
   for (const r of relativos) {
@@ -14094,20 +14329,24 @@ async function ajustes(gen = generation) {
     return p;
   };
   const opcional = (input) => input.value.trim() === "" ? undefined : Number(input.value);
-  const avisosBody = () => ({telegram_token: val(token), telegram_chat: val(chat), alert_repeat_min: Number(repetir.value), device_silent_min: Number(silencio.value),
+  // Los tres últimos dicen «Apagado: no avisa» también vacíos: vacío manda 0; sin el campo el master conservaría el suyo y seguiría avisando.
+  const avisosTodo = () => ({telegram_token: val(token), telegram_chat: val(chat), alert_repeat_min: Number(repetir.value), device_silent_min: Number(silencio.value),
     sensor_no_reading_min: Number(sinLectura.value), door_open_min: Number(puerta.value), light_night_min: Number(luzNoche.value), signal_max_age_s: Number(edadSenal.value),
-    co2_rise_ppm_min: Number(co2Subida.value), co2_max_ppm: Number(co2Tope.value), co2_door_min: Number(co2Puerta.value),
+    co2_rise_ppm_min: Number(co2Subida.value), co2_max_ppm: Number(co2Tope.value), co2_door_min: Number(co2Puerta.value), co2_flow_l_min: caudalLitros(),
     ...Object.fromEntries(relativos.map((r) => [r.key, Number(r.input.value)])),
-    pair_diff_temp_c: opcional(parT), pair_diff_rh: opcional(parHr), pair_diff_min: opcional(parMin), node_restarts_hour: opcional(reinicios), duty_high_pct: opcional(aTope),
-    temp_high_c: opcional(tAlta), temp_low_c: opcional(tBaja)});
-  const avisosFoto = () => [val(token), val(chat), repetir.value, silencio.value, sinLectura.value, puerta.value, luzNoche.value, edadSenal.value, co2Subida.value, co2Tope.value, co2Puerta.value,
-    parT.value, parHr.value, parMin.value, reinicios.value, aTope.value, ...relativos.map((r) => r.input.value), tAlta.value, tBaja.value];
+    pair_diff_temp_c: opcional(parT), pair_diff_rh: opcional(parHr), pair_diff_min: opcional(parMin), node_restarts_hour: opcional(reinicios), duty_high_pct: Number(aTope.value), room_down_min: Number(salaCaida.value), lamp_drop_pct: opcional(lampara),
+    temp_high_c: Number(tAlta.value), temp_low_c: Number(tBaja.value)});
+  // Sólo viaja lo que se cambió acá: la pantalla puede llevar rato abierta y lo demás ya puede ser otro en el master.
+  const avisosBase = avisosTodo();
+  const avisosBody = () => Object.fromEntries(Object.entries(avisosTodo()).filter(([k, v]) => v !== avisosBase[k]));
+  const avisosFoto = () => [val(token), val(chat), repetir.value, silencio.value, sinLectura.value, puerta.value, luzNoche.value, edadSenal.value, co2Subida.value, co2Tope.value, co2Puerta.value, co2Caudal.value,
+    parT.value, parHr.value, parMin.value, reinicios.value, aTope.value, salaCaida.value, lampara.value, ...relativos.map((r) => r.input.value), tAlta.value, tBaja.value];
   const passOn = h("input", {type: "checkbox", checked: s.web_password_enabled}); passOn.dataset.campo = "web_password_enabled";
   let conClave = s.web_password_enabled === true;  // lo que el master pide ahora, no lo que dice el interruptor
   // El master devuelve la clave enmascarada ("***"): el campo empieza vacío. Vacío = no cambia; si se escribe, va con su repetición.
   const pass = h("input", {type: "password", autocomplete: "new-password", placeholder: L("Vacía = no cambia", "Empty = no change")}); pass.dataset.campo = "web_password";
   const passRepite = h("input", {type: "password", autocomplete: "new-password"}); passRepite.dataset.campo = "web_password_repite";
-  // El modo de las luces se elige en Luces › Modo; acá sólo se dice cuál es y se vuelve a mandar el guardado.
+  // El modo de las luces se elige en Luces › Modo; acá sólo se dice cuál es.
   const modoLuces = room.light_mode === "sensor" ? "sensor" : "schedule";
   const textoModoLuces = h("p", {class: "mute", "data-modo-luces": modoLuces},
     modoLuces === "sensor" ? L("Luces por sensor: las mide un sensor de luz. ", "Lights by sensor: a light sensor measures them. ") : L("Luces por horario: el master las manda. ", "Lights by schedule: the master drives them. "),
@@ -14127,6 +14366,7 @@ async function ajustes(gen = generation) {
     probarBtn.disabled = true;
     try {
       await api("settings", body);
+      Object.assign(avisosBase, body);
       vig.guardado("avisos", enviado);
       await api("telegram/test", {});
       quitarErrorJunto(probarBtn);
@@ -14183,11 +14423,12 @@ async function ajustes(gen = generation) {
     try { await api("telegram/elegir", {chat: id}); quitarErrorJunto(buscarBtn); }
     catch (e) { botones.forEach((b) => { b.disabled = false; }); errorJunto(buscarBtn, e); return; }
     // El master ya guardó el token y el chat: el campo muestra lo guardado y, si no había otros cambios, nada queda pendiente.
-    [token.value, chat.value] = tgGuardado;
+    token.value = avisosBase.telegram_token;
+    chat.value = avisosBase.telegram_chat;
     const limpio = !vig.sucio("avisos");
     token.value = "***";
     chat.value = id;
-    tgGuardado = ["***", id];
+    Object.assign(avisosBase, {telegram_token: "***", telegram_chat: id});
     if (limpio) vig.guardado("avisos");
     busqueda.hidden = true;
     resumenAvisos.textContent = textoResumenAvisos({configured: true});
@@ -14309,12 +14550,12 @@ async function ajustes(gen = generation) {
       sinClave.hidden = false;
       return;
     }
-    // Los lux no están en Ajustes: si la sala cambia, se manda lo que el master tiene ahora, no lo de la carga de la página (que pisaría lo que guardó Luces).
+    // El modo y los lux no se editan en Ajustes: si la sala cambia, se manda lo que el master tiene ahora, no lo de la carga de la página (que pisaría lo que guardó Luces).
     const cuartoSucio = vig.sucio("cuarto");
-    const luxFresco = cuartoSucio ? await api("room") : null;
+    const salaFresca = cuartoSucio ? await api("room") : null;
     if (gen !== generation) return;
     const peticiones = [
-      ["cuarto", "room", () => ({id: val(roomId), light_mode: modoLuces, on_lux: luxFresco.on_lux, off_lux: luxFresco.off_lux}),
+      ["cuarto", "room", () => ({id: val(roomId), light_mode: salaFresca.light_mode, on_lux: salaFresca.on_lux, off_lux: salaFresca.off_lux}),
         () => [val(roomId)]],
       ["avisos", "settings", avisosBody, avisosFoto],
       ...(rolesEscalon.length ? [["escalonado", "settings", cuerpoEscalon, fotoEscalon]] : []),
@@ -14353,6 +14594,7 @@ async function ajustes(gen = generation) {
       // repinta «Cambios sin guardar»: vaciar un campo por código no dispara el repintado.
       if (claveNueva && val(pass) === p.body.web_password) { pass.value = ""; passRepite.value = ""; }
       vig.guardado(p.parte, JSON.stringify(p.foto));
+      if (p.parte === "avisos") Object.assign(avisosBase, p.body);
       if (p.parte === "cuarto") anotarHito(p.body.id, {nombre: true});
       if (entrar) {
         pintarClaveFabrica(false);
@@ -14408,8 +14650,8 @@ async function ajustes(gen = generation) {
     [apariencia(st.room, resumenApariencia), resumenApariencia, "apariencia"],
     [h("div", {class: "card"}, h("h2", {}, L("Avisos", "Alerts")), vig.aviso("avisos"), h("div", {"data-ajustes-vigilancia": ""}, lineasVigilancia(alertas, true)),
       h("h3", {class: "subtitulo"}, L("Temperatura de la sala", "Room temperature")),
-      field(L("Temperatura alta, avisar desde (°C)", "High temperature, alert from (°C)"), tAlta, L("0 = no avisa (de fábrica). Mira todos los sensores de temperatura de la sala.", "0 = no alert (factory default). It watches all the room's temperature sensors.")), estadoAviso(tAlta),
-      field(L("Temperatura baja, avisar por debajo de (°C)", "Low temperature, alert below (°C)"), tBaja, L("0 = no avisa (de fábrica).", "0 = no alert (factory default).")), estadoAviso(tBaja),
+      field(L("Temperatura alta, avisar desde (°C)", "High temperature, alert from (°C)"), tAlta, L("0 = no avisa. De fábrica, 32 °C en una instalación nueva. Mira todos los sensores de temperatura de la sala.", "0 = no alert. Factory default on a new installation: 32 °C. It watches all the room's temperature sensors.")), estadoAviso(tAlta),
+      field(L("Temperatura baja, avisar por debajo de (°C)", "Low temperature, alert below (°C)"), tBaja, L("0 = no avisa. De fábrica, 15 °C en una instalación nueva.", "0 = no alert. Factory default on a new installation: 15 °C.")), estadoAviso(tBaja),
       h("h3", {class: "subtitulo"}, L("Tiempos", "Times")),
       h("div", {class: "grid2"}, field(L("Repetir el mismo aviso cada (min, 0 = una vez)", "Repeat the same alert every (min, 0 = once)"), repetir), field(L("Equipo sin señal, avisar tras (min)", "Device without signal, alert after (min)"), silencio),
         field(L("Sensor sin lectura, avisar tras (min)", "Sensor without reading, alert after (min)"), sinLectura), field(L("Puerta abierta, avisar tras (min)", "Door open, alert after (min)"), puerta, L("0 = no avisa (de fábrica): la puerta no hace nada que no pidas.", "0 = no alert (factory default): the door does nothing you do not ask for.")),
@@ -14422,6 +14664,14 @@ async function ajustes(gen = generation) {
         field(L("Principal y respaldo: avisar tras (min)", "Main and backup: alert after (min)"), parMin),
         field(L("Nodo que se reinicia: avisar con más de (por hora)", "Node that restarts: alert with more than (per hour)"), reinicios,
           L("0 = no avisa. Cada reinicio queda igual en el historial y en la ficha del equipo, con su motivo.", "0 = no alert. Each restart still goes to the history and to the device card, with its reason.")),
+        s.room_down_min === undefined ? null : field(L("Se cayó la sala: callan juntos 3 o más equipos en (min)", "Room down: 3 or more devices go quiet together within (min)"), salaCaida,
+          L("Sale un solo aviso, con cuántos y desde qué hora, y los avisos sueltos de esos equipos no van a Telegram (siguen en la lista). 0 = cada equipo avisa solo.",
+            "One single alert goes out, with how many and since when, and those devices' own alerts do not go to Telegram (they stay in the list). 0 = each device alerts on its own.")),
+        s.room_down_min === undefined ? null : estadoAviso(salaCaida),
+        s.lamp_drop_pct === undefined ? null : field(L("Lámpara caída: la luz medida bajó (%)", "Lamp down: measured light dropped by (%)"), lampara,
+          L("Avisa si, con la orden a las luces sin cambios y ya fuera de la rampa, la luz medida baja este porcentaje o más contra su valor normal en TODOS los sensores de luz por más de 10 min. Hacen falta al menos dos sensores. 0 = no avisa (15 es un buen valor).",
+            "Alerts if, with the lights' order unchanged and out of the ramp, the measured light falls by this percentage or more against its normal value in ALL light sensors for over 10 min. At least two sensors are needed. 0 = no alert (15 is a good value).")),
+        s.lamp_drop_pct === undefined ? null : estadoAviso(lampara),
         s.duty_high_pct === undefined ? null : field(L("Equipo prendido casi todo el día, avisar desde (% del día)", "Device on almost all day, alert from (% of the day)"), aTope,
           L("Al empezar el día avisa por cada deshumidificador, humidificador, extractor o calefactor que ayer estuvo prendido al menos este porcentaje del tiempo. 0 = no avisa.",
             "At the start of the day, alerts for each dehumidifier, humidifier, exhaust fan or heater that was on at least this share of yesterday. 0 = no alert.")),
@@ -14431,6 +14681,9 @@ async function ajustes(gen = generation) {
         L("toma como válvula pegada o pérdida; pasado el tope, el gas se corta hasta bajar 100 ppm.", "taken as a stuck valve or a leak; past the cap, the gas is cut until it drops 100 ppm.")),
       h("div", {class: "grid2"}, field(L("Subida con la válvula cerrada (ppm/min)", "Rise with the valve closed (ppm/min)"), co2Subida), field(L("Tope de CO2 (ppm)", "CO2 cap (ppm)"), co2Tope)),
       field(L("Puerta abierta, cortar el gas tras (min, 0 = nunca)", "Door open, cut the gas after (min, 0 = never)"), co2Puerta, L("Con la puerta abierta este tiempo, no entra gas hasta que la cierres. Una puerta que no informa (su equipo sin señal o el sensor sin lectura) también corta el gas. 0 = apagado (de fábrica).", "With the door open this long, no gas comes in until you close it. A door that does not report (its device without signal or the sensor without a reading) also cuts the gas. 0 = off (factory default).")),
+      field(L("Caudal del regulador de CO₂ (L/min)", "CO₂ regulator flow (L/min)"), co2Caudal,
+        L("Vacío = en Control › Ambiente sólo se ven segundos de válvula, sin litros. Con el caudal salen los litros, los kg y los días que quedan. No cambia ninguna orden.",
+          "Empty = Control › Climate shows only valve seconds, no liters. With the flow it shows liters, kg and days left. No command changes.")),
       h("h3", {class: "subtitulo"}, "Telegram"),
       h("ol", {class: "tg-pasos"}, h("li", {}, L("En Telegram, abrí @BotFather, mandá /newbot y copiá el token que te da.", "In Telegram, open @BotFather, send /newbot and copy the token it gives you.")),
         h("li", {}, L("Pegalo acá y escribile cualquier cosa a tu bot.", "Paste it here and send anything to your bot.")),
@@ -14820,7 +15073,7 @@ async function pantallaAire(gen) {
   const dia = num(ai.fixed_day_c ?? 24, "1"), noche = num(ai.fixed_night_c ?? 24, "1");
   const fijas = h("div", {class: "grid2"}, field(L("Luces prendidas (°C)", "Lights on (°C)"), dia), field(L("Luces apagadas (°C)", "Lights off (°C)"), noche));
   const armarCampos = (campos) => campos.map(([clave, titulo, ayuda, paso, min, max]) => {
-    const input = num(ai[clave] ?? (clave === "min_c" ? 20 : undefined), paso);
+    const input = num(ai[clave] ?? {min_c: 20, healthy_c: 1}[clave], paso);
     input.dataset.campo = clave;
     const campo = field(titulo, input);
     campo.append(h("p", {class: "mute aire-ayuda", id: input.id + "-ayuda"}, ayuda));
@@ -14839,9 +15092,16 @@ async function pantallaAire(gen) {
     ["emergency_min", L("Mirando los últimos (min)", "Over the last (min)"), L("Promedio que usan la emergencia y la alarma.", "Average used by emergency cooling and the alarm."), "1", 1, 60],
     ["alarm_c", L("Alarma si llega a (°C)", "Alarm when it reaches (°C)"), L("Temperatura a partir de la cual se genera la alarma.","Temperature that triggers the alarm."), "0.5", 25.5, 45]
   ]);
-  const controles = [...correccion, ...seguridad];
+  const [sana] = armarCampos([
+    ["healthy_c", L("Banda sana ± (°C)", "Healthy band ± (°C)"), L("Hasta acá del objetivo manda el VPD; más lejos, la temperatura.", "Within this much of the target, VPD rules; beyond it, temperature."), "0.1", 0.5, 3]
+  ]);
+  const cuidarVpd = h("input", {type: "checkbox", class: "casilla", checked: !!ai.vpd_care, "data-campo": "vpd_care"});
+  const controles = [...correccion, sana, ...seguridad];
   const grupo = (titulo, campos) => h("div", {}, h("h3", {}, titulo), h("div", {class: "grid2 aire-campos"}, ...campos.map(({campo}) => campo)));
   const comoCorrige = grupo(L("Cómo corrige", "How it adjusts"), correccion);
+  comoCorrige.append(h("label", {class: "chk"}, cuidarVpd, L("Cuidar el VPD", "Protect the VPD")),
+    h("p", {class: "mute aire-ayuda"}, L("No sube la consigna con el VPD bajo y el deshumidificador al máximo, ni la baja con el VPD alto y el deshumidificador apagado.", "It does not raise the setpoint when the VPD is low and the dehumidifier is at its limit, nor lower it when the VPD is high and the dehumidifier is off.")),
+    h("div", {class: "grid2 aire-campos"}, sana.campo));
   const porClave = Object.fromEntries(controles.map(({clave, input}) => [clave, input]));
   const puntos = [...new Set([...(st.sensors || []).filter((x) => /\/temp$/.test(x.key)).map((x) => x.key.slice(0, -5)), ...(ai.points || [])])].sort();
   const medir = puntos.map((p) => h("input", {type: "checkbox", class: "casilla", checked: (ai.points || []).includes(p), "data-punto": p}));
@@ -14852,7 +15112,8 @@ async function pantallaAire(gen) {
       h("div", {class: "row"}, ...medir.map((c) => h("label", {class: "chk"}, c, nombrePunto(c.dataset.punto, puntos))))));
   const leer = () => ({modo: modo.value,
     manual: modo.value === "manual" ? mandos.map(leerMando) : [], aire: {
-    ...Object.fromEntries((modo.value === "phase" ? controles : seguridad).map(({clave, input}) => [clave, fval(input)])),
+    ...Object.fromEntries((modo.value === "phase" ? [...correccion, ...(cuidarVpd.checked ? [sana] : []), ...seguridad] : seguridad).map(({clave, input}) => [clave, fval(input)])),
+    ...(modo.value === "phase" ? {vpd_care: cuidarVpd.checked} : {}),
     ...(modo.value === "fixed" ? {fixed_day_c: fval(dia), fixed_night_c: fval(noche)} : {}),
     points: medir.filter((c) => c.checked).map((c) => c.dataset.punto)
   }});
@@ -14864,6 +15125,7 @@ async function pantallaAire(gen) {
       (n) => clave.endsWith("_min") && n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null,
       (n) => clave === "window_min" && n > Number(porClave.step_min.value) ? L("El promedio no puede abarcar más tiempo que el intervalo entre revisiones", "The averaging window cannot exceed the check interval") : null,
       (n) => clave === "min_c" && n !== null && n > Number(porClave.max_c.value) - 1 ? L("Tiene que ser al menos 1 °C menor que la máxima", "It must be at least 1 °C below the maximum") : null,
+      (n) => clave === "healthy_c" && n !== null && n <= Number(porClave.band_c.value) ? L("Tiene que ser más ancha que el margen", "It must be wider than the margin") : null,
       (n) => clave === "alarm_c" && n !== null && n <= Number(porClave.emergency_c.value) ? L("Tiene que ser más alta que la emergencia", "It must be higher than the emergency") : null));
   }
   for (const input of [dia, noche]) validar.check(input, RULE.varias(RULE.requerido(), (n) => {
@@ -14931,10 +15193,12 @@ async function pantallaAire(gen) {
       ? L("Levantá el apagado forzado para aplicar ajustes.", "Release the forced shutdown to apply settings.")
       : L("Ajustes del nodo no disponibles.", "Node settings unavailable.");
     comoCorrige.hidden = modo.value !== "phase";
+    sana.campo.hidden = !cuidarVpd.checked;
     pintarRotulo();
     validar.refresh();
   };
   modo.addEventListener("change", modoVisible);
+  cuidarVpd.addEventListener("change", modoVisible);
   const g = (v) => Number.isFinite(v) ? fmt(v, 1) + " °C" : "—";
   const wizard = asistenteAire(gen, refrescar, ai.equipment?.device);
   let serial = 0;
@@ -14983,6 +15247,8 @@ async function pantallaAire(gen) {
       fija: L("Pide la consigna fija de la franja (modo Fijo): no mira la sala, aunque la sala esté fría.", "Asks for the fixed setpoint of the time slot (Fixed mode): it does not look at the room, even when the room is cold."),
       franja: L("Al cambiar de franja pidió la mejor consigna conocida, o corrió la que tenía lo mismo que el objetivo; desde ahí la sala la recalcula.", "On the time slot change it asked for the best known setpoint, or shifted the current one as much as the target; from there the room recalculates it."),
       limite: L("Lo que calculó la sala estaba fuera de los límites del equipo: pide el borde permitido.", "What the room calculated was outside the equipment limits: it asks for the allowed edge."),
+      vpd_bajo: L("VPD bajo con el deshumidificador al máximo: no sube la consigna.", "Low VPD with the dehumidifier at its limit: the setpoint is not raised."),
+      vpd_alto: L("VPD alto con el deshumidificador apagado: no baja la consigna.", "High VPD with the dehumidifier off: the setpoint is not lowered."),
     };
     porque.textContent = a.idle || !a.output ? "" : porqueAire[a.why] ?? "";
     porque.hidden = !porque.textContent;
@@ -15104,7 +15370,7 @@ let graficosApp = null, VARIABLES_UNIFICADO = [];
 function iniciarCanopilot(crearReloj, crearPantallaCamara, crearGraficos) {
   const reloj = crearReloj({leerAncla: () => anclaHora, ahoraMs: () => performance.now(), parsear: relojMaster});
   // fetch y los timers se buscan al llamar, no al armar: los tests (y la página) los cambian después de cargar.
-  const servicios = {L, h, hace, segs, api, field, quitarBoton, sumFlecha, reloj, document, performance, URL, AbortController,
+  const servicios = {L, h, hace, segs, api, fusionarPorId, field, quitarBoton, sumFlecha, reloj, document, performance, URL, AbortController,
     fetch: (...a) => fetchConSesion(...a), setTimeout: (...a) => setTimeout(...a), clearTimeout: (...a) => clearTimeout(...a),
     plazoMs: () => API_MS, render: (...hijos) => renderApp(generation, ...hijos),
     // Gráficos: dependencias por nombre, como las usa la factory (comun-base y comun-app).
@@ -15157,7 +15423,7 @@ export function crearReloj({ leerAncla, ahoraMs, parsear }) {
 // dejada: se corta. Galería: los 3 días más recientes con fotos, o el día elegido; config por cámara.
 // El reloj y el ciclo (`activo`, `renovar`) llegan de afuera. Conducta de la 0.9: una acción vieja no pinta.
 export async function crearPantallaCamara(servicios, ciclo) {
-  const { L, h, hace, segs, api, field, quitarBoton, sumFlecha, render, reloj, toast,
+  const { L, h, hace, segs, api, field, fusionarPorId, quitarBoton, sumFlecha, render, reloj, toast,
     plazoMs, document, fetch, performance, URL, setTimeout, clearTimeout, AbortController } = servicios;
   const REINTENTO_MS = 10000;
   let mutacionEnVuelo = false;
@@ -15301,6 +15567,9 @@ export async function crearPantallaCamara(servicios, ciclo) {
     } finally { boton.disabled = false; }
   }
 
+  const mandarLista = async (lista, mia) =>
+    api("cameras", fusionarPorId(lista.map(sinUltimaFoto), mia.map(sinUltimaFoto), (await api("cameras")).map(sinUltimaFoto)));
+
   async function guardar(boton, c, lista) {
     const accion = accionActual();
     const pantallaVigenteAlGuardar = ciclo.activo();
@@ -15312,10 +15581,9 @@ export async function crearPantallaCamara(servicios, ciclo) {
       const v = card.querySelector(`.camara-config [name="${key}"]`).value;
       nuevo[key] = attrs.type === "number" ? Number(v) : v.trim();
     }
-    const body = lista.map((x) => sinUltimaFoto(x === c ? nuevo : x));
     boton.disabled = true;
     try {
-      await api("cameras", body);
+      await mandarLista(lista, lista.map((x) => x === c ? nuevo : x));
       if (!accionVigente(accion)) return;
       Object.assign(c, nuevo);
       card.querySelector(".camara-fecha").textContent = fechaTexto(c);
@@ -15338,7 +15606,7 @@ export async function crearPantallaCamara(servicios, ciclo) {
     mutacionEnVuelo = true;
     boton.disabled = true;
     try {
-      await api("cameras", lista.filter((x) => x !== c).map((x) => sinUltimaFoto(x)));
+      await mandarLista(lista, lista.filter((x) => x !== c));
       const i = lista.indexOf(c);
       if (i >= 0) lista.splice(i, 1);
       if (accionVigente(accion)) accion.renovar();
@@ -15431,7 +15699,7 @@ export async function crearPantallaCamara(servicios, ciclo) {
       const nueva = {id, name, host, port: puerto, photos_per_day: 4, live_interval_s: 1};
       guardando = true;
       msg.textContent = L("JPEG recibido. Guardando…", "JPEG received. Saving…");
-      await api("cameras", [...lista.map(sinUltimaFoto), nueva]);
+      await mandarLista(lista, [...lista, nueva]);
       lista.push(nueva);
       if (accionVigente(accion)) {
         toast?.(L("Cámara agregada.", "Camera added."));

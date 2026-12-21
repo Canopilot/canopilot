@@ -13,6 +13,7 @@
 namespace {
 struct ModelClock {
   const std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
+  const double speed = 1.0;
   // x10: 250 ms reales modelan las esperas de 2500 ms del witness original.
   uint32_t millis() const {
     return static_cast<uint32_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -25,9 +26,10 @@ struct ModelClock {
   }
 };
 void host_ticks(cp::Master &master, ModelClock &clock, uint32_t &last, bool &first) {
-  // El bloque real marca el latido del ping y, sólo en sim/test_ping.sh, alarga el tick: acá ninguna de las dos.
+  // El bloque real marca el latido del ping y, sólo en sim/test_ping.sh y sim/test_trabado.sh, alarga el tick: acá nada de eso.
   struct { void marcar() {} } latido;
   const int tick_lento_ms = 0;
+  int trabado_s = 0;
 #include "host-tick.inc"
 }
 }

@@ -89,15 +89,18 @@ async function api(path, body) {
   } finally { clearTimeout(corte); }
 }
 
+// El 500 de un cambio que ya rige en el master pero no quedó guardado: es advertencia, no error.
+const aplicadoSinGuardar = (e) => e.status === 500 && /pero no se pudo guardar/.test(e.message);
+
 async function save(path, body, then, conRespuesta = false) {
   const gen = generation, boton = botonPulsado, listo = marcarGuardando();
   // Si el usuario cambió de pantalla durante el guardado, no se vuelve a cargar la que él eligió después.
-  // El 500 de guardado parcial ya rige en el master: es advertencia, no error, y se redibuja como un incierto.
+  // Lo aplicado sin guardar se redibuja como un incierto.
   // Un error queda junto al botón que guardó hasta que salga bien o se descarte; lo escrito no se toca.
   try { const respuesta = await api(path, body); listo(); quitarErrorJunto(boton); toast(T.guardado); if (then && gen === generation) then(conRespuesta ? respuesta : undefined); }
   catch (e) {
     listo();
-    const parcial = e.status === 500 && /pero no se pudo guardar/.test(e.message);
+    const parcial = aplicadoSinGuardar(e);
     errorJunto(boton, e, parcial);
     if ((e.uncertain || parcial) && then && gen === generation) then();
   }

@@ -299,10 +299,10 @@
     fx.data.state.irrigation = {running: false, today: [], next: []};
     await abrir("riego", true);
     const ids = () => tarjetasRiego().map((e) => e.dataset.riego).join(",");
-    assert(ids() === "ahora,hoy", "tarjetas en reposo: " + ids());
+    assert(ids() === "ahora,regue,hoy", "tarjetas en reposo: " + ids());
     fx.data.state.irrigation.running = true;
     await abrir("riego", true);
-    assert(ids() === "ahora,hoy", "tarjetas con riego en curso: " + ids());
+    assert(ids() === "ahora,regue,hoy", "tarjetas con riego en curso: " + ids());
   }));
 
   await test("riego config: Programas e Instalación tienen sus propias tarjetas", () => conRiego(async () => {

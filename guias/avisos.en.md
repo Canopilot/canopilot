@@ -46,6 +46,8 @@ Where it says **Settings → Alerts** it means **More → System → Settings �
 - A node that restarts more than 3 times per hour.
 - Device on almost all day: that yesterday it was on 90 % of the day or more.
 - CO₂ guard: cap of 2000 ppm and a rise of 30 ppm/min with the valve closed.
+- High temperature (32 °C) and low temperature (15 °C), only on a new installation: one that already existed keeps
+  them as they were (at 0 they do not alert).
 
    ![The Climate sensor buzzer sounds at 5000 ppm or more and stops below 4000; the master cuts the gas above 2000 ppm and releases it below 1900](img/histeresis-alarma-co2.en.svg)
 - No setting, whenever what they watch exists: manual for over 12 h, irrigation, fault, air conditioner, duplicate name, lost output
@@ -53,7 +55,6 @@ Where it says **Settings → Alerts** it means **More → System → Settings �
 
 **Off** (at 0; you turn them on in Settings → Alerts):
 
-- High temperature and low temperature.
 - Door open.
 - Door open that cuts the CO₂ gas.
 - The «Fuga de luz» rule comes as a template that is not activated: it does not alert until you complete it and activate it

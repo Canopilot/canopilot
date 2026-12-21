@@ -374,13 +374,13 @@ bool Master::review_output_changes_(const Device &before, const std::vector<Enti
   // con las referencias bloqueadas. En almacenes anteriores, cada sección tenía su propio guardado.
   if (rules) this->rules_.swap(plan.rules);
   if (tasks) this->tasks_.swap(plan.tasks);
-  if (rules) this->api_save_(c, "rules");
+  if (rules) this->api_save_(c, "rules", false);
   if (!c.save_error.empty()) {
     if (rules) this->rules_.swap(plan.rules);
     if (tasks) this->tasks_.swap(plan.tasks);
     return false;
   }
-  if (tasks && (!rules || !this->bundle_store_)) this->api_save_(c, "tasks");
+  if (tasks && (!rules || !this->bundle_store_)) this->api_save_(c, "tasks", false);
   if (!c.save_error.empty()) {
     this->tasks_.swap(plan.tasks);
     this->apply_room_config_();  // En el formato anterior, las reglas ya quedaron guardadas.
@@ -405,23 +405,21 @@ void Master::release_reviewed_outputs_(const OutputReview &review, uint32_t now_
     return outputs.count(command.output) || causes.count(command.cause) ||
         (command.cause.compare(0, 9, "reafirma ") == 0 && causes.count(command.cause.substr(9)));
   };
+  this->outbox_.erase(std::remove_if(this->outbox_.begin(), this->outbox_.end(), [&](const HttpRequest &request) {
+    return request.purpose == HttpRequest::Purpose::COMMAND && stale(request.command);
+  }), this->outbox_.end());
+  this->zigbee_.discard_if(stale);
   // Un borne que deja de ser de esta función y estaba prendido recibe un OFF por su link anterior (el registro
   // todavía lo tiene) antes de soltarlo; si no, quedaría prendido sin dueño. El mismo borne lo apaga set_base.
-  std::vector<HttpRequest> offs;
   for (const auto &key : outputs) {
     if (same_binding.count(key) || !this->room_.output_sent_on(key)) continue;
     Command off;
     off.output = key;
     off.on = false;
     off.cause = "función reasignada";
-    HttpRequest request;
-    if (this->gateway_.build_command(off, request)) offs.push_back(std::move(request));
+    std::string reason;
+    this->io_adapter_.send(off, reason);
   }
-  this->outbox_.erase(std::remove_if(this->outbox_.begin(), this->outbox_.end(), [&](const HttpRequest &request) {
-    return request.purpose == HttpRequest::Purpose::COMMAND && stale(request.command);
-  }), this->outbox_.end());
-  this->zigbee_.discard_if(stale);
-  for (auto &request : offs) this->outbox_.push_back(std::move(request));
   this->room_.release_reassigned_outputs(outputs, same_binding, causes, now_ms);
 }
 void Master::EquipmentConfigurationAdapter::apply() { this->master_.apply_room_config_(); }
@@ -535,6 +533,9 @@ std::optional<ApiResponse> Master::api_equipos_(ApiCtx &c) {
         const bool vigente = std::isfinite(d.co2_valve_hour_s) && now_ms - d.co2_valve_hour_ms <= 180000U;
         if (vigente) o["co2_valve_hour_s"] = d.co2_valve_hour_s;
         else o["co2_valve_hour_s"] = nullptr;
+        // Lo que queda de la dosis de la hora: el tope del nodo menos lo usado. Sin tope publicado o sin lectura vigente, no se dice.
+        float cap = NAN;
+        if (vigente && this->co2_hour_cap_(d, cap)) o["co2_valve_left_s"] = std::max(0.0f, cap - d.co2_valve_hour_s);
       }
       const std::string contact = this->device_contact_(d, now_ms);
       o["contact"] = contact;
@@ -625,6 +626,10 @@ std::optional<ApiResponse> Master::api_equipos_(ApiCtx &c) {
           number_or_null("step", s.step);
           item["config"] = s.category == 1;
           item["kind"] = s.is_select ? "select" : s.is_button ? "button" : s.is_switch ? "switch" : "number";
+          // La salida por la que una regla puede cambiar este ajuste; ausente en todos los demás.
+          if (d.status == DeviceStatus::CONFIRMED)
+            for (const auto &link : d.links)
+              if (link_present(d, link) && rule_setting_allowed(s.entity, link.entity)) item["rule_output"] = link.key;
         }
       }
       this->write_protection_updates_(o, d, now_ms);
@@ -732,8 +737,8 @@ std::optional<ApiResponse> Master::api_equipos_(ApiCtx &c) {
     if (req["value"].is<const char *>() && cached != nullptr && cached->count(entity) != 0 &&
         cached->at(entity).name == kCo2PortSelectName) {
       const std::string channel = req["value"].as<const char *>();
-      if (cached->at(entity).selected != channel && this->gateway_.contact_nc(device, channel).value_or(false))
-        return this->error_(409, valve_contact_error(channel));
+      if (cached->at(entity).selected != channel && this->gateway_.contact_refuses_valve(device, channel))
+        return this->error_(409, valve_contact_error(channel, this->gateway_.contact_nc(device, channel).has_value()));
     }
     if (req["value"].is<double>() && req["value"].as<double>() != 0.0 && entity.size() > 17 &&
         entity.compare(0, 14, "switch/Salida ") == 0 && entity.compare(entity.size() - 3, 3, " NC") == 0) {
@@ -747,6 +752,7 @@ std::optional<ApiResponse> Master::api_equipos_(ApiCtx &c) {
         is_floor_entity(entity) && cached->at(entity).value == static_cast<float>(req["value"].as<double>());
     if (!floor_already_set) {
       this->outbox_.push_back(std::move(request));
+      this->forget_rule_setting_(device, entity);  // lo elegido a mano gana sobre lo que una regla dejó pendiente
       // Quién cambió qué y de cuánto a cuánto: sin esto el ajuste sólo se ve en el nodo, no en el log.
       JsonDocument change;
       change["device"] = device;

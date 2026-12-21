@@ -144,9 +144,17 @@ void Room::step_co2_guard_(const WallTime &wall, uint32_t now_ms) {
   const std::string door_unknown = this->co2_door_unknown_(now_ms);
   in.door_unknown = !door_unknown.empty();
   this->co2_guard_.step(in);
+  this->co2_usage_.step(now_ms, in.valve_open, wall.day, wall.valid && !wall.est);
 
   // Cada bloqueo tiene su aviso mientras dura; al soltarse se anota y se avisa una vez que se desbloqueó.
-  const uint8_t blocks = this->co2_guard_.blocks();
+  uint8_t blocks = this->co2_guard_.blocks();
+  // Al arrancar, la puerta tarda un par de segundos en dar su primera lectura: el gas espera cortado, pero no se
+  // anota un bloqueo que se suelta solo. Si vencido el plazo sigue sin informar, se anota.
+  constexpr uint8_t door_unknown_bit = static_cast<uint8_t>(Co2Block::DOOR_UNKNOWN);
+  if (this->door_first_wait_)
+    this->door_first_wait_ = (blocks & door_unknown_bit) != 0 && this->boot_seen_ &&
+                             ms_since(this->boot_ms_, now_ms) < kDefaultControllerNoDataGraceMs;
+  if (this->door_first_wait_) blocks &= static_cast<uint8_t>(~door_unknown_bit);
   for (Co2Block block : kCo2Blocks) {
     const uint8_t bit = static_cast<uint8_t>(block);
     const std::string key = std::string("co2-") + to_string(block);

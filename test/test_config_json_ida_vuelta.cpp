@@ -326,6 +326,21 @@ TEST_CASE("config ida y vuelta: action notify y enable rule") {
   CHECK(r.on == false);
 }
 
+TEST_CASE("config ida y vuelta: action setting") {
+  Action a;
+  a.kind = ActionKind::SET_SETTING;
+  a.output = "aire1/aire";
+  a.entity = "select/Ventilador";
+  a.value = "Media";
+  bool ok = false;
+  const Action r = action_rt(a, ok);
+  CHECK(ok);
+  CHECK(r.kind == ActionKind::SET_SETTING);
+  CHECK(r.output == "aire1/aire");
+  CHECK(r.entity == "select/Ventilador");
+  CHECK(r.value == "Media");
+}
+
 // conducta actual: un "kind" de acción fuera de la tabla hace fallar la lectura.
 TEST_CASE("config ida y vuelta: action con kind inválido") {
   std::vector<Rule> in = {rule_with(Trigger{}, {}, {Action{}})};

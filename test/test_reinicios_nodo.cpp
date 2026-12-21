@@ -106,6 +106,17 @@ TEST_CASE("reinicios: un uptime que llega atrasado porque el master estuvo traba
   CHECK_EQ(n.reinicios_en_historial(), 0);
 }
 
+TEST_CASE("reinicios: una lectura atrasada no tapa el reinicio que viene detras") {
+  Nodo n;
+  n.uptime(1200000);
+  n.pasar(400);
+  n.uptime(1200060);  // de antes de reiniciar, leída 340 s tarde
+  n.pasar(3);
+  n.uptime(200);  // la de ahora: reinició hace 200 s
+  n.pasar(60);
+  CHECK_EQ(n.reinicios_en_historial(), 1);
+}
+
 TEST_CASE("reinicios: una WiFi que se corta y vuelve no cuenta como reinicio") {
   Nodo n;
   n.uptime(5000);

@@ -14,13 +14,16 @@ function virtualsCard(virtuals, pts, alGuardar) {
   const draw = () => { box.replaceChildren(...forms.filter((f) => !f.removed).map((f) => f.el), ...(!forms.some((f) => !f.removed) ? [empty(L("No hay virtuales. Agregá uno para combinar mediciones de varios puntos.", "No virtual sensors. Add one to combine readings from several points."))] : [])); vv.refresh(); };
   const add = () => { editor.open = true; const f = virtualForm({id: "", name: "", op: "average", points: []}, pts, vv); sinRepetir(f); forms.push(f); draw(); added(f.el); };
   draw();
+  let base = forms.map((f) => f.collect());
   // Un virtual que cambia de nombre arrastra a los virtuales, controladores y reglas que lo usan: el servidor recibe el mapa viejo -> nuevo.
   const guardar = async () => {
     const vivos = forms.filter((f) => !f.removed).map((f) => ({f, v: f.collect()}));
     const renames = Object.fromEntries(vivos.filter(({f, v}) => f.original && v.id !== f.original).map(({f, v}) => [f.original, v.id]));
     const lista = vivos.map(({v}) => v), enviado = JSON.stringify(lista);
-    await api("virtuals", Object.assign({virtuals: lista}, Object.keys(renames).length ? {renames} : {}));
+    const fusionada = fusionarPorId(base, lista, (await api("virtuals")).virtuals);
+    await api("virtuals", Object.assign({virtuals: fusionada}, Object.keys(renames).length ? {renames} : {}));
     if (gen !== generation) return;
+    base = lista;
     vivos.forEach(({f, v}) => { f.original = v.id; });
     await alGuardar(enviado);
     toast(T.guardado);

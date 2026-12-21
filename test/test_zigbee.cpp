@@ -144,6 +144,16 @@ TEST_CASE("zigbee: comando booleano, observación y duty separados, nunca HTTP n
   CHECK(m.take_outbox().empty()); DeviceGateway gateway(&m.registry()); CHECK(gateway.due(60000).empty());
 }
 
+TEST_CASE("zigbee: quitar un equipo prendido lo apaga") {
+  Master m(nullptr, nullptr, nullptr); discover(m); confirm(m);
+  post(m, "manual", R"({"output":"zig-plug/relay","on":true})"); m.tick(cptest::at(10, 0), 1000);
+  m.take_mqtt_outbox();
+  m.on_mqtt_message("zigbee2mqtt/zig-plug", R"({"state":true})", cptest::at(10, 0), 1000);
+  CHECK_EQ(post(m, "devices/remove", R"({"id":"zig-plug"})", 2000).status, 200);
+  const auto out = m.take_mqtt_outbox(); CHECK_EQ(out.size(), 1U);
+  if (!out.empty()) { CHECK_EQ(out[0].topic, "zigbee2mqtt/zig-plug/set"); CHECK_EQ(out[0].payload, R"({"state":false})"); }
+}
+
 TEST_CASE("zigbee: OFF, estado inválido, parcial y disponibilidad") {
   Master m(nullptr, nullptr, nullptr); discover(m); confirm(m);
   m.on_mqtt_message("zigbee2mqtt/zig-plug", R"({"power":12})", cptest::at(10, 0), 1000);

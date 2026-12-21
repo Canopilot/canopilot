@@ -258,7 +258,9 @@ std::map<std::string, std::vector<std::string>> detail::admitted_roles(const Dev
   return out;
 }
 
-std::string detail::valve_contact_error(const std::string &channel) {
+std::string detail::valve_contact_error(const std::string &channel, bool known) {
+  if (!known)
+    return channel + ": el nodo todavía no dijo si está en NA o en NC, y la válvula de CO₂ va en NA. Probá en unos segundos";
   return channel + " está en NC: la válvula de CO₂ va en NA. Pasalo a NA antes de poner la válvula ahí";
 }
 
@@ -473,7 +475,8 @@ ConfigurationResult detail::prepare_device_confirmation(JsonObjectConst req, con
     // escribe después de confirmar: queda el mismo aviso, y ni el master ni el nodo la mudan a un borne en NC.
     if (ya || before_device == nullptr || before_device->status != DeviceStatus::CONFIRMED) continue;
     const std::string canal = gateway.co2_valve_channel(*before_device, link);
-    if (gateway.contact_nc(id, canal).value_or(false)) return ConfigurationResult{409, valve_contact_error(canal)};
+    if (gateway.contact_refuses_valve(id, canal))
+      return ConfigurationResult{409, valve_contact_error(canal, gateway.contact_nc(id, canal).has_value())};
   }
   // La función se pide sólo cuando el rol nuevo vuelve operativo un programa o un ambiente que todavía no tiene salida.
   // Un 400 de acá no confirma ni manda órdenes. `funcion` igual al rol se acepta aunque no haga falta; si no coincide, no.

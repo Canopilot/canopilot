@@ -2,6 +2,7 @@
 #include "room_internal.h"
 
 #include <algorithm>
+#include <set>
 #include <string>
 
 namespace cp {
@@ -50,6 +51,19 @@ void Room::step_controller_(size_t i, size_t leaf_idx, int32_t climate_day, cons
     for (const auto &out : exhaust->second)
       ctx.exhaust_on = ctx.exhaust_on || this->output_on_(out);
   }
+  if (cc.cycle_ms > 0) {
+    std::set<std::string> listed;
+    for (const auto &o : cc.outputs) {
+      auto &equipment = ctx.equipment.emplace_back();
+      const auto role = this->config_.roles.find(o.role);
+      if (role == this->config_.roles.end()) continue;
+      for (const auto &out : role->second) {
+        if (!this->takes_output_(cc, o.role, out) || !toma_salida({o}, o.role, out) || !listed.insert(out).second) continue;
+        const auto minimums = this->equipment_minimums_.find(out);
+        equipment.push_back(minimums != this->equipment_minimums_.end() ? minimums->second : CycleEquipment{out});
+      }
+    }
+  }
   const ControllerStep step = ctrl.step(ctx);
   this->steps_[i] = step;
   if (i == leaf_idx)
@@ -82,7 +96,9 @@ void Room::step_controller_(size_t i, size_t leaf_idx, int32_t climate_day, cons
     if (cc.variable == Variable::TEMP)
       hint.ir_temp_c = step.target;
     for (const auto &out : role->second) {
-      if (release || !this->takes_output_(cc, d.role, out)) {
+      const bool takes = this->takes_output_(cc, d.role, out);
+      if (takes && !d.key.empty() && d.key != out) continue;  // el pedido es de otro equipo del mismo rol
+      if (release || !takes) {
         this->arbiter_.release(out, Owner::CONTROLLER, claimant);
       } else {
         this->arbiter_.claim(out, Owner::CONTROLLER, claimant, d.on, cause, now_ms);

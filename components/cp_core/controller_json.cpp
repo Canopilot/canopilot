@@ -50,6 +50,7 @@ void write_controllers(JsonObject root, const std::vector<ControllerConfig> &con
     o["wait_s"] = c.wait_ms / 1000.0f;
     if (c.variable == Variable::CO2) o["co2_night"] = c.co2_night;
     if (c.avg_ms > 0) o["avg_s"] = c.avg_ms / 1000.0f;
+    if (c.cycle_ms > 0) o["cycle_s"] = c.cycle_ms / 1000.0f;
   }
 }
 
@@ -218,6 +219,25 @@ bool read_controllers(JsonObjectConst root, std::vector<ControllerConfig> &out, 
         return false;
       }
       c.avg_ms = static_cast<uint32_t>(std::lround(f * 1000.0f));
+    }
+    // Ciclo fijo: ausente o 0 = histéresis. Con salidas que suben y otras que bajan pelearían entre ellas.
+    if (!o["cycle_s"].isUnbound()) {
+      if (!finite_number(o["cycle_s"], f) || (f != 0.0f && (f < kCycleMinS || f > kCycleMaxS))) {
+        error = "controlador " + label + ": el ciclo fijo tiene que ser 0 o de 600 a 3600 s";
+        return false;
+      }
+      if (f != 0.0f && c.variable == Variable::CO2) {
+        error = "controlador " + label + ": el CO2 no lleva ciclo fijo";
+        return false;
+      }
+      const bool mixed = std::any_of(c.outputs.begin(), c.outputs.end(), [&](const ControllerOutput &co) {
+        return co.direction != c.outputs.front().direction;
+      });
+      if (f != 0.0f && mixed) {
+        error = "controlador " + label + ": el ciclo fijo no admite salidas que suben y salidas que bajan a la vez";
+        return false;
+      }
+      c.cycle_ms = static_cast<uint32_t>(std::lround(f * 1000.0f));
     }
     if (finite_number(o["wait_s"], f) && f >= 0.0f) {
       const double wait_ms = static_cast<double>(f) * 1000.0;

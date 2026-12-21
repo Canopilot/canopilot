@@ -650,6 +650,18 @@ std::vector<std::string> rule_problems(const std::vector<Rule> &rules, const std
           }
           break;
         }
+        case ActionKind::SET_SETTING: {
+          output_problem(rule, action.output);
+          if (!catalog.outputs.count(action.output)) break;
+          const auto *options = catalog.rule_options(action.output, action.entity);
+          if (options == nullptr)
+            problems.push_back("regla " + rule_label(rule) + ": una regla no puede cambiar " + action.entity + " en " +
+                               action.output);
+          // Sin opciones el nodo todavía no las publicó: no es un error de la regla.
+          else if (!options->empty() && std::find(options->begin(), options->end(), action.value) == options->end())
+            problems.push_back("regla " + rule_label(rule) + ": " + action.output + " no tiene la opción " + action.value);
+          break;
+        }
         case ActionKind::NOTIFY:
           break;
       }
@@ -907,8 +919,8 @@ void Master::LogAdapter::append(const LogRecord &record) {
 }
 
 void Master::event_(const std::string &id, const std::string &value, const std::string &cause,
-                     const WallTime &wall, uint32_t now_ms) {
-  LogRecord r; r.time_valid = wall.valid; r.epoch_s = wall.valid ? wall.epoch_s : 0;
+                     const WallTime &wall, uint32_t now_ms, LogKind kind) {
+  LogRecord r; r.kind = kind; r.time_valid = wall.valid; r.epoch_s = wall.valid ? wall.epoch_s : 0;
   r.day = wall.day; r.sec_of_day = wall.sec_of_day; r.ms = now_ms;
   r.id = id; r.value = value; r.cause = cause; this->log_adapter_.append(r);
 }
@@ -1168,6 +1180,10 @@ void Master::NotifyAdapter::notify(const std::string &text) {
   this->master_->delivery_.notify(this->master_->settings_, text, this->master_->last_now_ms_);
 }
 
+void Master::NotifyAdapter::notify_alert(const std::string &text, const std::string &key, uint32_t occurrence) {
+  this->master_->delivery_.notify(this->master_->settings_, text, this->master_->last_now_ms_, key, occurrence);
+}
+
 bool Master::NotifyAdapter::configured() const {
   return telegram_configured(this->master_->settings_);
 }
@@ -1184,6 +1200,12 @@ void Master::begin() {
   this->load_irrigation_active_();
   this->load_aire_learning_();
   if (this->store_ != nullptr) this->store_->load("band_counts", this->band_counts_raw_);
+  if (this->store_ != nullptr) {
+    std::string usage;
+    JsonDocument usage_doc;
+    if (this->store_->load("co2_uso", usage) && !deserializeJson(usage_doc, usage))
+      this->room_.co2_usage().read(usage_doc.as<JsonObjectConst>());
+  }
   this->load_clock_();
   this->load_shortcut_();
   this->load_views_();
@@ -1195,6 +1217,10 @@ void Master::begin() {
     const auto load_config = [this, &fresh, &settings_seen](const std::string &section, std::string &data) {
       const auto status = this->store_->read_status(section, data);
       if (status != StoreRead::ABSENT) fresh = false;
+      if (status == StoreRead::READ_FAILED) {
+        this->unread_.insert(section);
+        this->report_config_(section, "no se pudo leer del disco: no se carga ni se pisa; reiniciá el master");
+      }
       if (status != StoreRead::ABSENT && (section == "settings" || section == "config")) settings_seen = true;
       return status == StoreRead::FOUND;
     };
@@ -1284,7 +1310,8 @@ void Master::factory_password_if_unread_(bool settings_seen) {
   if (!settings_seen || this->settings_read_) return;
   this->settings_.web_password_enabled = true;
   this->settings_.web_password = kFactoryWebPassword;
-  this->report_config_("settings", "ajustes sin leer; rige la contraseña de fábrica hasta guardar los ajustes");
+  this->report_config_("settings", std::string("ajustes sin leer; rige la contraseña de fábrica") +
+                                       (this->unread_.empty() ? " hasta guardar los ajustes" : ""));
 }
 
 void Master::load_section_(const std::string &section, JsonObjectConst root) {
@@ -1430,6 +1457,10 @@ bool detail::validate_room_update(JsonObjectConst request, const RoomSettings &c
   if (request["leaf_offset"].isUnbound() || request["leaf_offset"].isNull()) next.leaf_offset_c = current.leaf_offset_c;
   if (request["light_power_key"].isUnbound()) next.light_power_key = current.light_power_key;
   if (request["light_power_auto"].isUnbound()) next.light_power_auto = current.light_power_auto;
+  // La altura de la lámpara sólo cambia por POST /light/height (con su fecha y su evento), nunca por /room.
+  next.lamp_height_cm = current.lamp_height_cm;
+  next.lamp_height_at = current.lamp_height_at;
+  next.lamp_height_max_cm = current.lamp_height_max_cm;
   if (request["light_maintenance"].isUnbound()) next.light_maintenance = current.light_maintenance;
   next.light_maintenance_until = next.light_maintenance ? current.light_maintenance_until : 0;
   return true;
@@ -1482,10 +1513,13 @@ void Master::apply_room_config_() {
   this->room_.set_alert_timing(this->settings_.alert_repeat_min * 60000U, this->settings_.device_silent_min * 60000U,
                                this->settings_.sensor_no_reading_min * 60000U, this->settings_.signal_max_age_s * 1000U);
   this->room_.set_door_open_ms(this->settings_.door_open_min * 60000U);
+  this->room_.alerts().set_fall_window(this->settings_.room_down_min * 60000U);
   this->room_.set_light_night_ms(this->settings_.light_night_min * 60000U);
   this->room_.set_temp_alerts(this->settings_.temp_high_c, this->settings_.temp_low_c);
   this->room_.set_rh_alert(this->settings_.rh_high_pct);
+  this->room_.set_lamp_height_alert(this->room_settings_.lamp_height_cm, this->room_settings_.lamp_height_max_cm);
   this->room_.set_duty_high_pct(this->settings_.duty_high_pct);
+  this->room_.set_lamp_drop_pct(this->settings_.lamp_drop_pct);
   this->room_.set_relative_alerts(this->settings_.relative_temp_c, this->settings_.relative_rh_pct,
                                   this->settings_.relative_co2_ppm, this->settings_.relative_sustain_min * 60000U);
   this->room_.set_co2_rise_ppm_min(static_cast<float>(this->settings_.co2_rise_ppm_min));
@@ -1672,6 +1706,7 @@ void Master::apply_room_config_() {
   this->room_.configure(cfg);
   this->room_.set_stagger(this->settings_.stagger_on_s);
   this->review_inventory_alerts_();
+  this->review_valve_contact_();
   this->room_.set_light_maintenance(cfg.light_maintenance);
   if (this->shortcut_levels_loaded_) {
     this->room_.restore_normal_levels(this->shortcut_normal_levels_);
@@ -1685,17 +1720,28 @@ bool Master::co2_sensor_linked_(const std::string &device_id, const std::vector<
   return detail::co2_sensor_linked(this->registry_, this->gateway_, device_id, links);
 }
 
+// Lo que no se pudo leer sigue en el disco: guardar encima lo perdería. Sin saber qué dice el respaldo o el formato, nada.
+bool Master::save_blocked_(const std::string &section, bool bundle) const {
+  if (this->store_newer_) return true;  // pisaría lo que dejó un master más nuevo
+  return bundle ? !this->unread_.empty()
+                : this->unread_.count(section) != 0 || this->unread_.count("config") != 0 || this->unread_.count("formato") != 0;
+}
+
+std::string Master::save_error_(const std::string &section) const {
+  if (this->store_newer_) return std::string("la config guardada es de una versión más nueva de Canopilot") + kNoSePisa;
+  if (!this->unread_.empty()) return "la config guardada no se pudo leer al arrancar y no se pisa: reiniciá el master";
+  return "no se pudo guardar " + section;
+}
+
 bool Master::save_(const std::string &section) {
   if (this->store_ == nullptr)
     return true;
-  if (this->store_newer_)  // pisaría lo que dejó un master más nuevo
-    return false;
   return this->persist_config_(section, this->backup_json_(), this->bundle_store_);
 }
 
 bool Master::persist_config_(const std::string &section, const std::string &after, bool bundle) {
   if (this->store_ == nullptr) return true;
-  if (this->store_newer_) return false;
+  if (this->save_blocked_(section, bundle)) return false;
   const auto before = this->audit_config_;
   const int override_pct = this->room_.phase_light_override();
   // La intención temporal viaja con la fase activa en el mismo guardado local.
@@ -1858,7 +1904,10 @@ ApiResponse Master::restore_(JsonObjectConst root, bool persist, const WallTime 
   this->room_leaf_offset_read_ = next.leaf_offset_present;
   this->migrate_leaf_offset_();
   this->action_on_.clear(); this->bundle_store_ = true;
-  if (persist) this->store_newer_ = false;  // el respaldo de esta versión ya reemplazó al más nuevo
+  if (persist) {  // el respaldo de esta versión ya reemplazó al más nuevo y a lo que no se pudo leer
+    this->store_newer_ = false;
+    this->unread_.clear();
+  }
   this->apply_room_config_();
   if (persist) { this->audit_config_ = this->backup_json_(); ++this->config_saves_; }
   // Guardado no es contacto: la revisión queda pendiente para todos los navegadores hasta «Listo».
@@ -1958,6 +2007,7 @@ void Master::tick(const WallTime &wall_in, uint32_t now_ms) {
   this->apply_aire_forced_off_(now_ms);
   this->refresh_aire_modulo_();
   this->step_band_counts_(wall, now_ms);
+  this->step_co2_usage_(now_ms);
   // Actualizaciones de firmware: la vencida se olvida (así la vuelta de millis no la revive) y las vigentes callan el
   // «sin señal» de su nodo y el «sin lectura» de sus sensores.
   std::set<std::string> updating;
@@ -1966,11 +2016,14 @@ void Master::tick(const WallTime &wall_in, uint32_t now_ms) {
     if (!d.update_target.empty()) updating.insert(d.id);
   }
   this->room_.alerts().set_updating(std::move(updating));
+  this->review_rule_settings_(wall, now_ms);
   this->room_.tick(wall, now_ms);
   this->persist_irrigation_active_(now_ms);
   this->capture_analysis_context_(wall, now_ms);
   this->step_aire_(wall, now_ms);
+  this->step_rule_settings_(wall, now_ms);
   this->step_restarts_(wall, now_ms);
+  this->step_co2_hour_(now_ms);
   this->delivery_.tick(this->settings_, now_ms);
   if (this->shortcut_active_(wall, now_ms) && this->room_.normal_levels() != this->shortcut_normal_levels_)
     this->save_shortcut_();

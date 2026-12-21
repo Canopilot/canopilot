@@ -1,8 +1,9 @@
 name: master-pc
 
 # El master de PC listo para bajar, sin g++: con cada tag vX.Y.Z (docs/DESARROLLO.md#versiones) lo compila en Windows,
-# lo prueba arrancado desde el zip y sube el zip (tools/pc-master/empaquetar.sh) a la Release del tag, con la sección
-# del CHANGELOG como notas. A mano (workflow_dispatch) arma y prueba el zip sin publicar: queda como artefacto.
+# lo prueba arrancado desde el zip, hace lo mismo con el paquete de Linux (tools/linux-master/empaquetar.sh) y, con los
+# dos probados, crea la Release del tag con los dos y la sección del CHANGELOG como notas. A mano (workflow_dispatch)
+# arma y prueba los paquetes sin publicar: quedan como artefactos.
 on:
   push:
     tags: ["v*"]
@@ -17,8 +18,9 @@ on:
         required: true
         type: string
 
+# Sólo el trabajo que publica escribe en el repo; compilar y probar corre código de terceros (paquetes, imágenes).
 permissions:
-  contents: write
+  contents: read
 
 defaults:
   run:
@@ -36,6 +38,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -72,6 +75,7 @@ jobs:
         with:
           ref: ${{ needs.candidato.outputs.commit }}
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -111,35 +115,6 @@ jobs:
           path: |
             .build/release/*.zip
             .build/release/*.zip.candidate.json
-      - name: Subir a la Release
-        if: github.event_name == 'push' && github.ref_type == 'tag'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          ver=$(tr -d '[:space:]' < VERSION)
-          zip=.build/release/canopilot-master-pc-$ver.zip
-          node tools/candidato.mjs verify-manifest .build/release "${zip##*/}.candidate.json"
-          seccion() { awk -v t="## $ver " 'index($0, t) == 1 { en = 1; next } en && /^## / { exit } en' "$1"; }
-          {
-            echo "**Master en una PC con Windows:** bajá \`canopilot-master-pc.zip\`, descomprimilo y hacé doble clic en \`instalar.cmd\`."
-            echo
-            echo "**Master en Linux (Raspberry Pi):** bajá \`canopilot-master-linux.tar.gz\`, descomprimilo y corré \`sudo ./instalar.sh\` (recipes/master/README.md)."
-            seccion CHANGELOG.md
-            echo; echo '---'; echo
-            echo "**Master on a Windows PC:** download \`canopilot-master-pc.zip\`, unzip it and double-click \`instalar.cmd\`."
-            echo
-            echo "**Master on Linux (Raspberry Pi):** download \`canopilot-master-linux.tar.gz\`, unpack it and run \`sudo ./instalar.sh\` (recipes/master/README.en.md)."
-            seccion CHANGELOG.en.md
-          } > notas.md
-          node tools/candidato.mjs verify-tag "$GITHUB_REF_NAME"
-          # Una copia con nombre fijo: las guías la enlazan directo, releases/latest/download/canopilot-master-pc.zip.
-          fijo=.build/release/canopilot-master-pc.zip
-          cp "$zip" "$fijo"
-          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "$zip" "$zip.candidate.json" "$fijo" --clobber
-          else
-            gh release create "$GITHUB_REF_NAME" "$zip" "$zip.candidate.json" "$fijo" --verify-tag --target "$CANDIDATE_COMMIT" --title "Canopilot $ver" --notes-file notas.md
-          fi
 
   linux:
     needs: [candidato, comprobaciones, zip]
@@ -152,6 +127,7 @@ jobs:
         with:
           ref: ${{ needs.candidato.outputs.commit }}
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -194,16 +170,65 @@ jobs:
           path: |
             .build/release/*.tar.gz
             .build/release/*.tar.gz.candidate.json
+
+  publicar:
+    # La Release sale acá, con los dos paquetes ya probados: si se creara con el zip, releases/latest apuntaría a la
+    # versión nueva y el link del paquete de Linux daría 404 hasta que termine el otro trabajo (o para siempre, si falla).
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [candidato, zip, linux]
+    env:
+      CANDIDATE_COMMIT: ${{ needs.candidato.outputs.commit }}
+    name: Crear la Release con los dos paquetes
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.candidato.outputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          name: master-pc-${{ needs.candidato.outputs.commit }}
+          path: .build/release-pc
+      - uses: actions/download-artifact@v4
+        with:
+          name: master-linux-${{ needs.candidato.outputs.commit }}
+          path: .build/release-linux
       - name: Subir a la Release
-        if: github.event_name == 'push' && github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           ver=$(tr -d '[:space:]' < VERSION)
-          tgz=.build/release/canopilot-master-linux-$ver.tar.gz
-          node tools/candidato.mjs verify-manifest .build/release "${tgz##*/}.candidate.json"
+          zip=.build/release-pc/canopilot-master-pc-$ver.zip
+          tgz=.build/release-linux/canopilot-master-linux-$ver.tar.gz
+          node tools/candidato.mjs verify-manifest .build/release-pc "${zip##*/}.candidate.json"
+          node tools/candidato.mjs verify-manifest .build/release-linux "${tgz##*/}.candidate.json"
+          seccion() { awk -v t="## $ver " 'index($0, t) == 1 { en = 1; next } en && /^## / { exit } en' "$1"; }
+          {
+            echo "**Master en una PC con Windows:** bajá \`canopilot-master-pc.zip\`, descomprimilo y hacé doble clic en \`instalar.cmd\`."
+            echo
+            echo "**Master en Linux (Raspberry Pi):** bajá \`canopilot-master-linux.tar.gz\`, descomprimilo y corré \`sudo ./instalar.sh\` (recipes/master/README.md)."
+            seccion CHANGELOG.md
+            echo; echo '---'; echo
+            echo "**Master on a Windows PC:** download \`canopilot-master-pc.zip\`, unzip it and double-click \`instalar.cmd\`."
+            echo
+            echo "**Master on Linux (Raspberry Pi):** download \`canopilot-master-linux.tar.gz\`, unpack it and run \`sudo ./instalar.sh\` (recipes/master/README.en.md)."
+            seccion CHANGELOG.en.md
+          } > notas.md
           node tools/candidato.mjs verify-tag "$GITHUB_REF_NAME"
-          # Con nombre fijo, como el zip: releases/latest/download/canopilot-master-linux.tar.gz.
-          fijo=.build/release/canopilot-master-linux.tar.gz
-          cp "$tgz" "$fijo"
-          gh release upload "$GITHUB_REF_NAME" "$tgz" "$tgz.candidate.json" "$fijo" --clobber
+          # Una copia con nombre fijo de cada uno: las guías la enlazan directo, releases/latest/download/canopilot-master-pc.zip.
+          fijoPc=.build/release-pc/canopilot-master-pc.zip
+          fijoLinux=.build/release-linux/canopilot-master-linux.tar.gz
+          cp "$zip" "$fijoPc"
+          cp "$tgz" "$fijoLinux"
+          archivos=("$zip" "$zip.candidate.json" "$fijoPc" "$tgz" "$tgz.candidate.json" "$fijoLinux")
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${archivos[@]}" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "${archivos[@]}" --verify-tag --target "$CANDIDATE_COMMIT" --title "Canopilot $ver" --notes-file notas.md
+          fi

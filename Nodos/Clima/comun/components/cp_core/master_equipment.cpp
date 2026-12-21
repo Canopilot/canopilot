@@ -35,9 +35,7 @@ detail::ConfigurationResult Master::confirm_device_(JsonObjectConst request, Api
       next.controllers, next.virtuals, next.rules, this->factory_rules_, review.tasks_count != 0 ? review.tasks : this->tasks_,
       this->shortcuts_, next.room, this->settings_});
   if (!this->persist_config_("devices", snapshot, bundle)) {
-    if (this->store_newer_)
-      return {500, std::string("la config guardada es de una versión más nueva de Canopilot") + master_detail::kNoSePisa};
-    return {500, bundle ? "no se pudo guardar config" : "no se pudo guardar devices"};
+    return {500, this->save_error_(bundle ? "config" : "devices")};
   }
   rules_to_review = review.rules_count;
   tasks_to_review = review.tasks_count;

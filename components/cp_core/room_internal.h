@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "controller.h"
+#include "profile.h"
 #include "room.h"
 #include "signal_table.h"
 
@@ -64,14 +65,22 @@ constexpr uint32_t kResendEveryMs = 30000;
 constexpr uint32_t kLampsAfterHeartbeatMs = 10000;
 constexpr uint32_t kLampsAnswerMs = 60000;
 constexpr uint32_t kLampsRetryMaxMs = 600000;
-// Un nodo sin un latido contestado en kNodeAloneS (tres perdidos; entra en respaldo a los 180 s de fábrica) pudo apagar
-// solo sus luces. Ese OFF puede leerse hasta kNodeAloneSettleS después de que el latido volvió.
-constexpr int64_t kNodeAloneS = 90;
+// Contestado el ON, las lámparas prenden de a una (de fábrica 3 esperas de 60 s): pasado esto sin verlas, avisa.
+constexpr uint32_t kLampsSeenMs = 600000;
+// Un nodo sin un latido contestado en kNodeAloneS pudo entrar en respaldo (backup_after, de fábrica) y apagar solo sus
+// luces; antes de eso, un OFF es de alguien en el equipo. El del nodo puede leerse hasta kNodeAloneSettleS después de que
+// el latido volvió, salvo que ya se las haya visto prendidas.
+constexpr int64_t kNodeAloneS = kDefaultBackupAfterMs / 1000U;
 constexpr int64_t kNodeAloneSettleS = 180;
 // Tope de hardware de un ON a bomba, válvula o CO2: margen sobre lo que falta, y el pulso máximo de CO2 si no hay duración.
 constexpr uint32_t kHwMarginRiegoS = 30;
 constexpr uint32_t kHwMarginCo2S = 5;
 constexpr uint32_t kCo2PulseCapMs = 30000;
+
+// Clave de un turno en program_state_. El de ayer que cae en la gracia de hoy va aparte: si no, taparía el de esta noche.
+inline std::string program_state_key(int zone, uint32_t minute, uint32_t sec) {
+  return program_slot(zone, minute) + (minute * 60U > sec ? ":ayer" : "");
+}
 
 inline std::string number(float v) {
   char buf[24];

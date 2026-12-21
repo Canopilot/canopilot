@@ -180,13 +180,21 @@ By default it uses the **average** of the room's sensors.
 
 **Average the reading (optional, per controller):** instead of the last reading, the controller uses the average of the readings over the last minutes you choose (2 to 30). It helps when the equipment moves a slow variable and sensor noise makes it swing, such as a dehumidifier working against a split's cycle. The cost is delay: the average arrives a few minutes late, about half the window. If the equipment goes back and forth with a fixed period, the window should be that period. **Do not use it on fast controls**, such as the CO₂ valve: it overdoses while the average catches up. Unchecked, it follows the last reading, as before.
 
+**Fixed cycle (optional, per controller):** instead of turning on at one edge of the band and stopping at the other, the equipment runs a share of each cycle, in a single stretch. The cycle lasts 10 to 60 minutes; 15 is the suggested value. The master corrects the share on every cycle, from how far the average of the previous one was from the target. It helps when the equipment moves the variable slowly and overshoots the band, such as a dehumidifier. The cost is more starts: up to one per cycle (4 per hour with 15 minutes). A one-hour cycle is less steady than the band alone.
+
+- More than one total band away from the target, the equipment runs nonstop or not at all; it returns to the cycle at half a band.
+- Each stretch and each pause lasts at least 3 minutes, or the output's **Minimum on** and **Minimum off** if they are longer: the right value comes from the equipment's manual. Whatever falls short of the minimum is added to the next cycle.
+- Two devices with the same role run the same share, half a cycle apart.
+- It cannot be used for CO₂ or in a controller with outputs that raise and outputs that lower.
+- If another climate pushes the opposite way, such as a humidifier, leave at least one total band between the two targets: with the same one, both run at times.
+
 ### 5.5 Rules When / If / Do
 
 They are built from the phone with a form and **nothing is recompiled**. Catalog v1:
 
 **When** (a trigger):
 - at a time of day;
-- light event, with an offset (*"1 h before the lights turn on"*);
+- light event, with an offset in whole minutes (*"1 h before the lights turn on"*);
 - a sensor crosses a threshold, optionally sustained for N minutes (an on/off input, like the door, is set to "opens" or "closes");
 - a device changes state;
 - every N minutes.
@@ -210,7 +218,7 @@ They are built from the phone with a form and **nothing is recompiled**. Catalog
 - set the dim to X %, with optional ramp;
 - send an IR command (mode, temperature);
 - send a Telegram alert;
-- enable or disable another rule.
+- enable or disable another rule: it lasts until you change it or the master restarts.
 
 **How they run:**
 - The actions of a "Do" go out **in order and at the same moment**. An action with a duration does not hold up the next one; waiting between actions is "sequences", which is an upgrade.
@@ -309,7 +317,7 @@ Examples the catalog can express:
 - A **node of ours repeats what it was doing**, except for lights and CO₂: the on/off of the other outputs over the last 48 h, by time slot (factory default: 15-minute slots). This way it roughly keeps the same duty by day and by night, whether it is the dehumidifier or the irrigation.
 - **The time**: with a network it gets it synced; without one it keeps counting with its own clock.
 - **Power returns without a network** → the node goes on with the **estimated time**, behind by however long the outage lasted. The irrigation keeps its previous fallback: it follows its profile with that time and stays off if it has no time at all. CO₂ stays closed and the other outputs repeat their average duty until it syncs. An RTC is the upgrade that keeps the time through an outage.
-- **Power node without a master** (no heartbeat for 180 s): every heartbeat carries the 24 h light schedule, and the Power node counts it with its internal clock. It finishes the current period as it was: it keeps lights that were **already on** and does not turn on lights the master had off. At the end of the period, it turns them off. From the next on time it switches them on and off by itself: first the Lamps staircase, then the dimmer, with its ramp and the last brightness. It keeps doing so day after day until the master returns, drifting by seconds per day. That schedule exists only in **RAM**: a restart loses it, and the dimmer and Lamps stay **OFF** until a heartbeat with real time. The historical profile and a stored intention turn on no light. The master does not send the schedule in maintenance or without real time; an older master, with no schedule, only lets the node keep what is on until the deadline of its last heartbeat. With a **live master**, its commands take precedence; fallback does not replace them. An OFF that arrives after 90 s or more without answered heartbeats (or up to 3 min after they came back) was cut by the Power node itself: it does not enter maintenance, the history shows it as `corte del nodo`, and Lamps comes back when the light asks for it. If the schedule was on for that whole gap, the Power node keeps them: that OFF does count as a cut at the device.
+- **Power node without a master** (no heartbeat for 180 s): every heartbeat carries the 24 h light schedule, and the Power node counts it with its internal clock. It finishes the current period as it was: it keeps lights that were **already on** and does not turn on lights the master had off. At the end of the period, it turns them off. From the next on time it switches them on and off by itself: first the Lamps staircase, then the dimmer, with its ramp and the last brightness. It keeps doing so day after day until the master returns, drifting by seconds per day. That schedule exists only in **RAM**: a restart loses it, and the dimmer and Lamps stay **OFF** until a heartbeat with real time. The historical profile and a stored intention turn on no light. The master does not send the schedule in maintenance or without real time; an older master, with no schedule, only lets the node keep what is on until the deadline of its last heartbeat. With a **live master**, its commands take precedence; fallback does not replace them. An OFF that arrives after 180 s or more without answered heartbeats (or up to 3 min after they came back, if Lamps was not seen on since) was cut by the Power node itself: it does not enter maintenance, the history shows it as `corte del nodo`, and Lamps comes back when the light asks for it. If the schedule was on for that whole gap, the Power node keeps them: that OFF does count as a cut at the device.
 - **The CO₂ valve is not repeated on backup:** without the master, the node does not know whether the lights are on or whether the assigned exhaust fan is running, which are CO₂ conditions (§5.4). It stays closed until the master comes back. If the master drops **with the valve open**, the node closes it after «CO2 pulso máximo» (CO2 maximum pulse; factory 30 s, from 1 to 600 s, set like the cap). Nor does it leave it open for more than «CO2 tope por hora» (CO2 hourly cap) in any 60-minute window (factory 120 s, from 1 to 3600 s), even if the sensor reads low: it is the dose ceiling that does not depend on the sensor. Each pulse is shortened to the remaining allowance, without waiting for the check every second. It is chosen with the flow shown by the regulator's flow meter and set on the master's web page, in Devices › "Advanced" on the Power node. The cap and what was opened in the last hour survive a restart: when the node comes back, previous usage still counts for up to 61 min. If it restarts with the valve open, it adds at most one 30 s pulse and waits 15 min before opening again. It then uses only the remaining hourly allowance; if already exhausted, it waits for that usage to expire. A reserve saved by the previous firmware also keeps counting.
 - A manual touch on the node during backup lasts until the next slot, except for the Power node's lights, which follow the restriction above.
 - **Third-party devices** stay as they were. Except an **irrigation output on a Shelly or a Tasmota**: it switches itself off when the cap the master sent with the last ON expires (§4.3, §5.6). Zigbee does not.
@@ -330,7 +338,7 @@ Examples the catalog can express:
   señal", "✅ Puerta cerrada", "✅ Temperatura normal de nuevo"). What a rule's "send alert" writes goes out as is,
   without ⚠️.
 - Factory defaults: device without signal for N minutes, and pump without flow.
-- **High and low temperature** (Settings → Alerts, 0 by default: they do not alert): if any room temperature sensor
+- **High and low temperature** (Settings → Alerts; a new installation starts at 32 and 15 °C, one that already existed keeps what it had, and at 0 it does not alert): if any room temperature sensor
   goes above the high limit or below the low one, it alerts with the worst value and where. It closes with "✅ Temperatura
   normal de nuevo" ("back to normal") half a degree inside the limit. It works even if Canopilot does not run the AC: it measures anyway.
 - **High humidity** (Settings → Alerts, 85 % RH by default, 0 = no alert; otherwise between 50 and 100): if the main

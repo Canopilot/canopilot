@@ -67,6 +67,11 @@ Once you have tested it (§6), set it up for real use:
 With minutes, the rule drives that output for that time and then whoever was driving it takes over again. With 0
 («one-off») it is a single command: if a climate drives that output, the climate keeps driving it.
 
+### Another example: the air conditioner fan by light
+
+With an air conditioner added, **Do** offers «change a setting». It takes two rules: «light event», «on», with **value**
+`MID`; and «off», with `LOW`. It does not turn the air conditioner on or off.
+
 ## 6. Check that it works
 
 - **First rule:** within a minute `prueba de regla` arrives on Telegram. Then tap **Remove rule** and **Save changes**,

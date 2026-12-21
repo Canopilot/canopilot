@@ -108,7 +108,7 @@ TEST_CASE("equipment config operations: renombre de virtual encadenado conserva 
     auto before = s.data; s.writes.clear(); s.fail_at = fail;
     auto response = post(m, "virtuals", R"({"virtuals":[{"id":"nuevo","op":"average","points":["a"]},{"id":"top","op":"max","points":["v"]}],"renames":{"v":"nuevo"}})");
     CHECK_EQ(response.status, fail ? 500 : 200);
-    if (fail) CHECK_EQ(parse(response.body)["error"].as<std::string>(), "no se pudo guardar " + sections[fail - 1]);
+    if (fail) CHECK_EQ(parse(response.body)["error"].as<std::string>(), "Aplicado, pero no se pudo guardar " + sections[fail - 1] + ": rige hasta que el master reinicie");
     CHECK_EQ(s.writes.size(), sections.size());
     for (size_t i = 0; i < sections.size(); ++i) CHECK_EQ(s.writes[i], bundle ? "config" : sections[i]);
     CHECK_EQ(parse(get(m, "virtuals"))["virtuals"][1]["points"][0].as<std::string>(), "nuevo");

@@ -1,5 +1,6 @@
 #include "controller.h"
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 #include <utility>
@@ -133,9 +134,24 @@ void Controller::inherit_state(const Controller &previous) {
   this->counted_slot_ = previous.counted_slot_;
   this->missing_data_ = previous.missing_data_;
   this->no_data_since_ms_ = previous.no_data_since_ms_;
+  this->had_data_ = previous.had_data_;
   this->co2_stage_ = previous.co2_stage_;
   this->co2_stage_since_ms_ = previous.co2_stage_since_ms_;
   this->co2_pulse_len_ms_ = previous.co2_pulse_len_ms_;
+  // Ciclo fijo: siguen el integrador, los equipos y la fase. Con otro sentido el integrador no significa lo mismo; con
+  // otro largo de ciclo sólo cambia la fase, que vuelve a empezar.
+  if (this->cycling_() && previous.cycling_() &&
+      this->config_.outputs.front().direction == previous.config_.outputs.front().direction) {
+    this->units_ = previous.units_;
+    this->integral_ = previous.integral_;
+    this->duty_ = previous.duty_;
+    this->far_ = previous.far_;
+    this->cycle_running_ = previous.cycle_running_ && previous.config_.cycle_ms == this->config_.cycle_ms;
+    this->last_begin_ms_ = previous.last_begin_ms_;
+    this->error_sum_ = previous.error_sum_;
+    this->error_ms_ = previous.error_ms_;
+    this->error_at_ms_ = previous.error_at_ms_;
+  }
   // Un objetivo de regla sigue vigente tras un guardado: pisa el de la config guardada para su fase.
   this->rule_targets_ = previous.rule_targets_;
   for (const auto &pt : this->rule_targets_) put_target_(this->config_.targets, pt.phase, pt.target);
@@ -209,13 +225,22 @@ bool Controller::target_in(const Phase &phase, bool day, float &target, int32_t 
   return this->target_for_(ctx, target, why);
 }
 
-void Controller::all_off_(ControllerStep &step) {
+void Controller::all_off_(ControllerStep &step, uint32_t now_ms) {
   step.demands.clear();
   for (size_t i = 0; i < this->config_.outputs.size(); i++) {
     this->on_[i] = false;
     step.demands.push_back(OutputDemand{this->config_.outputs[i].role, false});
   }
   this->co2_stage_ = Co2Stage::IDLE;
+  for (CycleUnit &unit : this->units_) {
+    if (unit.on) unit.since_ms = now_ms;
+    unit.on = false;
+  }
+  this->far_ = 0;
+  this->cycle_running_ = false;
+  this->error_sum_ = 0.0f;
+  this->error_ms_ = 0;
+  this->error_at_ms_.reset();
 }
 
 uint32_t Controller::co2_pulse_left_ms(uint32_t now_ms) const {
@@ -281,6 +306,155 @@ float Controller::average_(float value, uint32_t now_ms) {
   return sum / static_cast<float>(this->avg_samples_.size());
 }
 
+bool Controller::cycling_() const {
+  const auto &outputs = this->config_.outputs;
+  if (this->config_.cycle_ms == 0 || this->config_.variable == Variable::CO2 || outputs.empty()) return false;
+  for (const ControllerOutput &o : outputs)
+    if (o.direction != outputs.front().direction) return false;
+  return true;
+}
+
+// Los equipos de este tick: el que sigue conserva su estado. Uno nuevo hereda lo que pedía su salida por histéresis
+// sólo si recién se prende el modo; si se sumó después, entra apagado.
+void Controller::sync_units_(const ControllerContext &ctx) {
+  const bool first = this->units_.empty();
+  std::vector<CycleUnit> next;
+  for (size_t i = 0; i < this->config_.outputs.size(); i++) {
+    const std::string &role = this->config_.outputs[i].role;
+    const std::vector<CycleEquipment> equipment =
+        i < ctx.equipment.size() ? ctx.equipment[i] : std::vector<CycleEquipment>(1);
+    for (const CycleEquipment &e : equipment) {
+      CycleUnit unit;
+      const auto known = std::find_if(this->units_.begin(), this->units_.end(),
+                                      [&](const CycleUnit &u) { return u.role == role && u.key == e.key; });
+      if (known != this->units_.end()) {
+        unit = *known;
+      } else {
+        unit.role = role;
+        unit.key = e.key;
+        unit.on = first && this->on_[i];
+        unit.since_ms = ctx.now_ms;
+        unit.anchor_ms = ctx.now_ms - this->config_.cycle_ms;  // su ciclo empieza apenas le toque
+      }
+      unit.min_run_ms = std::max(kCycleMinMs, e.min_run_ms);
+      unit.min_rest_ms = std::max(kCycleMinMs, e.min_rest_ms);
+      next.push_back(std::move(unit));
+    }
+  }
+  this->units_ = std::move(next);
+}
+
+// Un arranque espera la pausa mínima y un ciclo entero desde el arranque anterior: nunca más de 60/ciclo por hora.
+bool Controller::can_start_(const CycleUnit &unit, uint32_t now_ms) const {
+  return ms_since(unit.since_ms, now_ms) >= unit.min_rest_ms && !unit.started;
+}
+
+void Controller::switch_unit_(CycleUnit &unit, bool on, uint32_t now_ms) {
+  if (on == unit.on) return;
+  if (on ? !this->can_start_(unit, now_ms) : ms_since(unit.since_ms, now_ms) < unit.min_run_ms) return;
+  unit.on = on;
+  unit.since_ms = now_ms;
+  if (on) {
+    unit.started = true;
+    unit.start_ms = now_ms;
+  }
+}
+
+// Largo de la tanda. Menos que el mínimo se acumula para el ciclo siguiente; cerca del ciclo entero no se corta: una
+// pausa más corta que la mínima se redondea a la mínima o a ninguna, la que quede más cerca.
+uint32_t Controller::plan_run_(CycleUnit &unit) const {
+  const uint32_t cycle = this->config_.cycle_ms;
+  const uint32_t asked =
+      static_cast<uint32_t>(std::lround(this->duty_ * static_cast<float>(cycle / 1000U))) * 1000U + unit.carry_ms;
+  unit.carry_ms = 0;
+  if (asked < unit.min_run_ms) {
+    unit.carry_ms = asked;
+    return 0;
+  }
+  const uint32_t longest = std::max(cycle - std::min(cycle, unit.min_rest_ms), unit.min_run_ms);
+  if (asked <= longest) return asked;
+  return asked + unit.min_rest_ms / 2U >= cycle ? cycle : longest;
+}
+
+void Controller::update_duty_() {
+  const float gain = static_cast<float>(kCycleGainRefMs) / static_cast<float>(this->config_.cycle_ms);
+  const float error = std::clamp(this->error_sum_ * 1000.0f / static_cast<float>(this->error_ms_), -1.0f, 1.0f);
+  this->integral_ = std::clamp(this->integral_ + kCycleKi * gain * error, 0.0f, 1.0f);
+  this->duty_ = std::clamp(this->integral_ + kCycleKp * gain * error, 0.0f, 1.0f);
+  this->error_sum_ = 0.0f;
+  this->error_ms_ = 0;
+}
+
+bool Controller::step_cycle_(const ControllerContext &ctx, float error, float reading_error, ControllerStep &step) {
+  const uint32_t now = ctx.now_ms, cycle = this->config_.cycle_ms;
+  this->sync_units_(ctx);
+  if (this->units_.empty()) return false;  // ninguna salida tiene un equipo asignado
+  for (CycleUnit &unit : this->units_)
+    if (unit.started && ms_since(unit.start_ms, now) >= cycle) unit.started = false;
+
+  // El error medio se junta también lejos: si no, un equipo que entra y sale de «lejos» no corrige nunca su duty.
+  // Un hueco sin dato cuenta como mucho la espera sin dato.
+  if (this->error_at_ms_) {
+    const uint32_t dt = std::min(ms_since(*this->error_at_ms_, now), kDefaultControllerNoDataGraceMs);
+    this->error_sum_ += reading_error * static_cast<float>(dt) / 1000.0f;
+    this->error_ms_ += dt;
+  }
+  this->error_at_ms_ = now;
+
+  if (this->far_ == 0 && std::fabs(error) > kCycleFarBands) {
+    this->far_ = error > 0.0f ? 1 : -1;
+  } else if (this->far_ != 0 && error * static_cast<float>(this->far_) <= kCycleNearBands) {
+    this->far_ = 0;
+    this->cycle_running_ = false;
+  }
+
+  if (this->far_ != 0) {
+    if (this->error_ms_ >= cycle) this->update_duty_();
+    for (CycleUnit &unit : this->units_) this->switch_unit_(unit, this->far_ > 0, now);
+    step.duty = this->far_ > 0 ? 1.0f : 0.0f;
+  } else {
+    if (!this->cycle_running_) {
+      // Empieza (o retoma) con el duty que traía. Lo prendido sigue y es la tanda de este ciclo; lo apagado arranca ya
+      // si falta equipo, o hace primero la pausa si sobra.
+      this->cycle_running_ = true;
+      this->last_begin_ms_.reset();
+      this->duty_ = this->integral_;
+      for (CycleUnit &unit : this->units_) {
+        unit.carry_ms = 0;
+        const uint32_t run = this->plan_run_(unit);
+        unit.anchor_ms = unit.on ? now : now - (error >= 0.0f ? cycle : run);
+        unit.run_ms = unit.on ? run : 0;
+      }
+    }
+    for (size_t i = 0; i < this->units_.size(); i++) {
+      CycleUnit &unit = this->units_[i];
+      // Entre los comienzos de dos equipos pasa al menos ciclo/N: con dos, quedan desfasados medio ciclo.
+      if (ms_since(unit.anchor_ms, now) >= cycle && (unit.on || this->can_start_(unit, now)) &&
+          (!this->last_begin_ms_ || ms_since(*this->last_begin_ms_, now) >= cycle / this->units_.size())) {
+        // El duty se calcula una vez por ciclo, con el primero; tras retomar por la pausa, sólo si juntó casi un ciclo.
+        if (i == 0 && this->error_ms_ >= cycle / 4U * 3U) this->update_duty_();
+        unit.anchor_ms = now;
+        this->last_begin_ms_ = now;
+        unit.run_ms = this->plan_run_(unit);
+      }
+      this->switch_unit_(unit, unit.run_ms >= cycle || ms_since(unit.anchor_ms, now) < unit.run_ms, now);
+    }
+    step.duty = this->duty_;
+    const uint32_t elapsed = ms_since(this->units_.front().anchor_ms, now);
+    step.cycle_left_ms = elapsed < cycle ? cycle - elapsed : 0;
+  }
+
+  bool any_on = false;
+  for (size_t i = 0; i < this->config_.outputs.size(); i++) this->on_[i] = false;
+  for (const CycleUnit &unit : this->units_) {
+    for (size_t i = 0; i < this->config_.outputs.size(); i++)
+      if (this->config_.outputs[i].role == unit.role) this->on_[i] = this->on_[i] || unit.on;
+    any_on = any_on || unit.on;
+    step.demands.push_back(OutputDemand{unit.role, unit.on, unit.key});
+  }
+  return any_on;
+}
+
 ControllerStep Controller::step(const ControllerContext &ctx) {
   this->roll_day_(ctx);
   this->roll_slot_(ctx);
@@ -289,7 +463,7 @@ ControllerStep Controller::step(const ControllerContext &ctx) {
 
   if (!this->config_.enabled) {
     step.why = ControllerWhy::DISABLED;
-    this->all_off_(step);
+    this->all_off_(step, ctx.now_ms);
     return step;
   }
   // VPD sin recorte a 0 para el conteo de hoja mojada: no depende del objetivo ni de la banda.
@@ -300,23 +474,23 @@ ControllerStep Controller::step(const ControllerContext &ctx) {
   }
   if (co2 && ctx.light != LightState::ON && !this->config_.co2_night) {
     step.why = ControllerWhy::CO2_LIGHTS_OFF;
-    this->all_off_(step);
+    this->all_off_(step, ctx.now_ms);
     return step;
   }
   if (co2 && ctx.exhaust_on) {
     step.why = ControllerWhy::CO2_EXHAUST;
-    this->all_off_(step);
+    this->all_off_(step, ctx.now_ms);
     return step;
   }
   ControllerWhy no_target_why = ControllerWhy::NO_TARGET;
   if (!this->target_for_(ctx, step.target, no_target_why)) {
     step.why = no_target_why;
-    this->all_off_(step);
+    this->all_off_(step, ctx.now_ms);
     return step;
   }
   if (!(this->config_.band > 0.0f)) {
     step.why = ControllerWhy::BAD_BAND;
-    this->all_off_(step);
+    this->all_off_(step, ctx.now_ms);
     return step;
   }
   if (ctx.signals == nullptr ||
@@ -329,14 +503,17 @@ ControllerStep Controller::step(const ControllerContext &ctx) {
     }
     // Un corte breve no cambia las salidas, tampoco al arrancar sin lectura. El CO2 no espera: sin dato, la válvula
     // cierra en el acto.
-    if (!co2 && ms_since(this->no_data_since_ms_, ctx.now_ms) < this->no_data_grace_ms_)
+    const bool grace = ms_since(this->no_data_since_ms_, ctx.now_ms) < this->no_data_grace_ms_;
+    if (!co2 && grace)
       return step;
     step.no_data = true;
-    this->all_off_(step);
+    step.first_wait = grace && !this->had_data_;
+    this->all_off_(step, ctx.now_ms);
     return step;
   }
 
   this->missing_data_ = false;
+  this->had_data_ = true;
   step.active = true;
   // «En banda hoy» cuenta la lectura cruda (lo que vive la planta); el promedio sólo decide el mando.
   const float crudo = step.value;
@@ -392,6 +569,14 @@ ControllerStep Controller::step(const ControllerContext &ctx) {
       this->on_[i] = open && this->config_.outputs[i].direction == Direction::RAISES;
       step.demands.push_back(OutputDemand{this->config_.outputs[i].role, this->on_[i]});
     }
+    return step;
+  }
+
+  if (this->cycling_()) {
+    const float sign = this->config_.outputs.front().direction == Direction::LOWERS ? 1.0f : -1.0f;
+    const bool on = this->step_cycle_(ctx, sign * (v - target) / this->config_.band,
+                                      sign * (crudo - target) / this->config_.band, step);
+    step.why = on ? ControllerWhy::DEMAND : idle;
     return step;
   }
 

@@ -114,6 +114,62 @@
       assert(enviados[0].leaf_offset === -2, "no guardó el offset escrito: " + JSON.stringify(enviados[0]));
     }, "controladores", {devices: p6Devices(), controllers: p6Ambiente()})));
 
+  // Con el corte puesto puede haber alguien en las lámparas: guardar el offset con la pantalla abierta de antes no lo suelta.
+  await test("guardar el offset de hoja no suelta el corte de la alimentación puesto después de abrir la pantalla", async () => {
+    const antes = await get("room"), nuevo = antes.leaf_offset === -1 ? -2 : -1, f0 = window.fetch, enviados = [];
+    window.fetch = (u, o) => {
+      if (String(u).endsWith("/cp/api/room") && o?.method === "POST") enviados.push(JSON.parse(o.body));
+      return f0(u, o);
+    };
+    try {
+      await abrir("controladores");
+      const offset = campo($("[data-offset-hoja]"), "Offset de hoja °C");
+      const {id, on_lux, off_lux} = antes, r = await post("room", {id, light_mode: "sensor", on_lux, off_lux, light_maintenance: true});
+      assert(r.ok, "el otro celular no pudo cortar: " + r.error);
+      enviados.length = 0;
+      await escribir(offset, nuevo);
+      await clic(guardarPantalla());
+      await until(() => enviados.length === 1 && !pendiente?.(), "el guardado del offset");
+      const ahora = await get("room");
+      assert(ahora.light_maintenance === true, "guardar el offset repuso la alimentación cortada");
+      assert(ahora.light_mode === "sensor", "guardar el offset volvió atrás el modo de luces");
+      assert(ahora.leaf_offset === nuevo, "no guardó el offset: " + ahora.leaf_offset);
+      assert(Object.keys(enviados[0]).sort().join() === "id,leaf_offset,light_mode,off_lux,on_lux", "reenvió más que lo suyo: " + Object.keys(enviados[0]).join());
+    } finally {
+      window.fetch = f0; pendiente = null;
+      await post("room", {...antes, leaf_offset: antes.leaf_offset ?? 0});
+    }
+  });
+
+  await test("guardar un ambiente conserva a qué salidas de la función está limitado, y cambiar la función las suelta", async () => {
+    const f0 = window.fetch, enviados = [];
+    const limitado = p6Ambiente({outputs: [{role: "deshumidificador", direction: "lowers", keys: ["pot-p6/salida_2"]}]});
+    await conEstado(p6Estado(), async () => {
+      const f1 = window.fetch;
+      window.fetch = (u, o) => {
+        if (!String(u).endsWith("/cp/api/controllers") || o?.method !== "POST") return f1(u, o);
+        enviados.push(JSON.parse(o.body));
+        return Promise.resolve(new Response("{}", {status: 200, headers: {"Content-Type": "application/json"}}));
+      };
+      try {
+        const card = await until(() => $('[data-control="hr"]'), "la tarjeta del ambiente");
+        await escribir(campo(card, "Banda total (puntos)"), 7);
+        await clic(guardarPantalla());
+        await until(() => enviados.length === 1, "el guardado del ambiente");
+        const salida = enviados[0].controllers[0].outputs[0];
+        assert(salida.role === "deshumidificador" && salida.keys?.join() === "pot-p6/salida_2", "el ambiente pasó a manejar todas las del rol: " + JSON.stringify(salida));
+        await until(() => !pendiente?.(), "la pantalla guardada");
+        const otra = await until(() => $('[data-control="hr"]'), "la tarjeta del ambiente");
+        await elegir(campo(otra, "Función"), "humidificador");
+        await clic(guardarPantalla());
+        await until(() => enviados.length === 2, "el guardado con otra función");
+        const nueva = enviados[1].controllers[0].outputs[0];
+        assert(nueva.role === "humidificador" && !("keys" in nueva), "reenvió las salidas de la función anterior: " + JSON.stringify(nueva));
+      } finally { window.fetch = f1; }
+    }, "controladores", {devices: p6Devices(), controllers: limitado});
+    assert(window.fetch === f0, "el fetch quedó cambiado");
+  });
+
   // El ⚠ nombra la fuente igual que el resto de Estado: con A/B de dos Clima, «Sensor A (equipo)».
   await test("sin lectura, el ⚠ nombra el sensor con su equipo cuando hay A/B de dos Clima", () => {
     const climas = ["clima-p6", "clima-p6b"], puntos = ["sht3x_44", "sht3x_45"];

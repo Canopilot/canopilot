@@ -303,12 +303,14 @@ async function controladores(gen = generation) {
     const guardarControladores = vig.sucio("controladores"), guardarOffset = vig.sucio("offsetHoja");
     const lista = recolectar(), offset = medicion.offset.value;
     if (guardarControladores) {
-      await api("controllers", {controllers: lista});
+      await api("controllers", {controllers: fusionarPorId(vig.base("controladores"), lista, (await api("controllers")).controllers)});
       if (gen !== generation) return;
       vig.guardado("controladores", JSON.stringify(lista));
     }
     if (guardarOffset) {
-      await api("room", {...sala, leaf_offset: Number(offset)});
+      // `sala` es de cuando se abrió la pantalla: reenviarla volvería atrás lo cambiado después (el corte de las lámparas, un programa). Lo que no viaja el master lo conserva.
+      const {id, light_mode, on_lux, off_lux} = await api("room");
+      await api("room", {id, light_mode, on_lux, off_lux, leaf_offset: Number(offset)});
       if (gen !== generation) return;
       sala.leaf_offset = Number(offset);
       vig.guardado("offsetHoja", JSON.stringify(offset));
@@ -334,7 +336,7 @@ async function controladores(gen = generation) {
     // Medición va debajo de los ambientes: el primer «?» de un campo sigue siendo el del editor.
     renderApp(gen, estadoAnterior, manuales, tarjetas.length ? h("div", {class: "lista"}, ...tarjetas) : null,
       forms.some((f) => !f.removed) ? null : empty(L("No hay ambientes. Agregá uno para mantener temperatura, humedad, VPD o CO₂.", "No climates. Add one to hold temperature, humidity, VPD or CO₂.")),
-      medicion.card, alta, barra);
+      medicion.card, tarjetaGas(), alta, barra);
     for (const f of forms) f.el.addEventListener("toggle", sincronizarInterruptores, true);
     alta.addEventListener("toggle", sincronizarInterruptores);
     titular(); card._validar(); v.refresh(); pintarPendiente();
@@ -409,6 +411,9 @@ function actualizarVistaControl(s) {
       const prende = q.plural ? L(" prenden", " turn on") : L(" prende", " turns on"), para = q.plural ? L(" y paran", " and stop") : L(" y para", " and stops");
       if (variable.value === "co2") return q.texto + (q.plural ? L(" inyectan", " inject") : L(" inyecta", " injects")) + L(" un pulso si baja de ", " a pulse when it drops below ") + u(obj - b)
         + L(" y repite tras cada espera mientras siga abajo.", " and repeats after each wait while it stays below.");
+      if (s.cicloFijo()) return q.texto + (q.plural ? L(" andan", " run") : L(" anda", " runs")) + L(" una parte de cada ", " for a share of every ") + s.cicloFijo() + "\u00a0min"
+        + (vivo && Number.isFinite(vivo.duty) ? L(" (ahora, ", " (now, ") + vivo.duty + "\u00a0%)" : "") + L("; a más de ", "; more than ") + fmt(2 * b, 2) + "\u00a0" + s.unidadDif()
+        + (q.plural ? L(" del objetivo, andan sin cortes o no andan.", " away from the target, they run nonstop or not at all.") : L(" del objetivo, anda sin cortes o no anda.", " away from the target, it runs nonstop or not at all."));
       return dir === "lowers" ? q.texto + prende + L(" arriba de ", " above ") + u(obj + b) + para + L(" al bajar a ", " when it drops to ") + u(obj - b) + "."
         : q.texto + prende + L(" debajo de ", " below ") + u(obj - b) + para + L(" al llegar a ", " when it reaches ") + u(obj + b) + ".";
     };

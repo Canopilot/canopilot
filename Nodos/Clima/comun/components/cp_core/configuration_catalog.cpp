@@ -1,5 +1,6 @@
 #include "configuration_catalog.h"
 #include <algorithm>
+#include "rules.h"
 
 namespace cp { namespace detail {
 namespace {
@@ -40,6 +41,14 @@ bool ConfigurationCatalog::supports(const std::string &point, Variable variable)
   return it != points.end() && it->second.count(variable) != 0;
 }
 
+const std::vector<std::string> *ConfigurationCatalog::rule_options(const std::string &output,
+                                                                   const std::string &entity) const {
+  const auto found = rule_settings.find(output);
+  if (found == rule_settings.end()) return nullptr;
+  const auto setting = found->second.find(entity);
+  return setting == found->second.end() ? nullptr : &setting->second;
+}
+
 bool sensor_role_allowed(const Device &d, const EntityLink &l, const DeviceGateway &gateway) {
   if (l.role.empty()) return true;
   bool climate = false;
@@ -73,6 +82,11 @@ ConfigurationCatalog configuration_catalog(const DeviceRegistry &devices, const 
         if (climate) out.climate_outputs.insert(l.key);
         if (d.driver == DriverKind::ESPHOME && starts(l.entity, "light/") && l.dimmable)
           out.dimmable_outputs.insert(l.key);
+        for (const auto &allowed : kRuleSettings) {
+          if (d.driver != DriverKind::ESPHOME || l.entity != allowed.output) continue;
+          const auto *setting = gateway.setting_of(d.id, allowed.entity);
+          out.rule_settings[l.key][allowed.entity] = setting ? setting->options : std::vector<std::string>{};
+        }
       } else if (sensor(d, l, gateway)) {
         out.sensors.insert(l.key);
         std::string point; Variable variable;

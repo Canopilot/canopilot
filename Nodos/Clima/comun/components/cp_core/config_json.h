@@ -23,6 +23,9 @@ constexpr float kPulsoCo2MaxS = 600.0f;
 // Promedio de la medición (avg_s): 0 = apagado; si no, de 2 a 30 min.
 constexpr float kAvgMinS = 120.0f;
 constexpr float kAvgMaxS = 1800.0f;
+// Ciclo fijo (cycle_s): 0 = histéresis; si no, de 10 a 60 min.
+constexpr float kCycleMinS = 600.0f;
+constexpr float kCycleMaxS = 3600.0f;
 
 // Lo de la sala que no es de fases, controladores ni reglas.
 struct PointSlotAssignment {
@@ -61,7 +64,13 @@ struct RoomSettings {
   // Cortada a mano o porque la alimentación pasó de ON a OFF sola. Se persiste.
   bool light_maintenance{false};
   int64_t light_maintenance_until{0};  // Epoch UTC. Cero: mantenimiento hasta reanudar.
+  // Distancia de la lámpara a la copa en cm (0 = sin medir), cuándo se midió (epoch UTC; 0 = sin fecha) y desde cuántos
+  // cm avisar (0 = sin aviso). Es un registro: no cambia ningún control. Sólo POST /light/height los cambia.
+  float lamp_height_cm{0.0f};
+  int64_t lamp_height_at{0};
+  float lamp_height_max_cm{0.0f};
 };
+constexpr float kMaxLampHeightCm = 500.0f;
 constexpr uint32_t kMaxPrimeS = 3600;
 constexpr float kMaxLeafOffsetC = 15.0f;  // el offset de hoja va de -15 a 15 °C
 constexpr size_t kMaxPointNames = 64;
@@ -83,6 +92,7 @@ struct MasterSettings {
   uint32_t sensor_no_reading_min{10};  // sensor sin lectura: aviso tras N min (1-120)
   uint32_t door_open_min{0};           // puerta abierta: aviso tras N min seguidos (1-240); 0 = sin aviso
   uint32_t light_night_min{10};        // luz en la noche: aviso tras N min seguidos (1-240); 0 = sin aviso
+  uint32_t room_down_min{0};           // «se cayó la sala»: callan 3 o más equipos en una ventana de N min (1-10); 0 = apagado, cada uno avisa solo
   float temp_high_c{0.0f};             // temperatura: aviso si algún sensor pasa de N °C (0-50); 0 = sin aviso
   float temp_low_c{0.0f};              // temperatura: aviso si algún sensor baja de N °C (0-50); 0 = sin aviso
   // Avisos relativos al objetivo: 0 desactiva ese umbral; no cambian el control.
@@ -94,10 +104,13 @@ struct MasterSettings {
   float rh_high_pct{85.0f};
   // Equipo a tope: aviso al día siguiente si un equipo regulado estuvo prendido al menos N % (50-100) del día local; 0 = sin aviso.
   uint32_t duty_high_pct{90};
+  // Lámpara caída: aviso si la luz medida baja N % (5-90) en todos los sensores de luz con la orden a la luz sin cambios; 0 = sin aviso.
+  uint32_t lamp_drop_pct{0};
   uint32_t signal_max_age_s{180};      // edad máxima de una señal, en s (60-600)
   uint32_t co2_rise_ppm_min{30};       // CO2: subida con la válvula cerrada que bloquea el gas (5-500 ppm/min)
   uint32_t co2_max_ppm{2000};          // CO2: tope que bloquea el gas hasta bajar 100 ppm (500-2000, kCo2HardMaxPpm)
   uint32_t co2_door_min{0};            // CO2: minutos con la puerta abierta que bloquean el gas (1-60; 0 = apagado)
+  float co2_flow_l_min{0.0f};          // CO2: caudal del regulador en L/min (0-100); 0 = vacío: sólo segundos, sin litros
   // Principal con respaldo: aviso si difieren más que esto (°C 0,1-5; % HR 0,5-30) durante N min (1-240).
   float pair_diff_temp_c{0.6f};
   float pair_diff_rh{5.0f};

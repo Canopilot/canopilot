@@ -2,6 +2,7 @@
 // telegram/elegir, room (GET y POST) y settings (GET y POST).
 // api_ las prueba despues de api_control_; cada una compara metodo y path exactos.
 #include <algorithm>
+#include <cstdio>
 
 #include "master.h"
 #include "master_internal.h"
@@ -204,7 +205,7 @@ std::optional<ApiResponse> Master::api_ajustes_(ApiCtx &c) {
     const int next = pct.isNull() ? -1 : pct.as<int>();
     if (next == previous) return ok();
     this->room_.set_phase_light_override(next);
-    this->api_save_(c, "phases");
+    this->api_save_(c, "phases", false);
     if (!c.save_error.empty()) {
       this->room_.set_phase_light_override(previous);
       return ok();
@@ -215,6 +216,96 @@ std::optional<ApiResponse> Master::api_ajustes_(ApiCtx &c) {
     if (next >= 1) ev["pct"] = next; else ev["pct"] = nullptr;
     if (previous >= 1) ev["before"] = previous; else ev["before"] = nullptr;
     this->event_("nivel-temporal", to_json(ev), req["actor"] | "web", wall, now_ms);
+    return ok();
+  }
+  // Gas de CO2: segundos de válvula (hoy y desde el tubo), litros y kg sólo con el caudal cargado (co2_flow_l_min), y
+  // los días que quedan sólo con el contenido del tubo, el caudal y 3 días enteros de datos.
+  if (get && path == "/cp/api/co2/usage") {
+    const Co2Usage &usage = this->room_.co2_usage();
+    const float flow = this->settings_.co2_flow_l_min;
+    const auto liters = [&](double seconds) { return seconds * static_cast<double>(flow) / 60.0; };
+    JsonDocument doc;
+    const auto valve = this->room_.config().roles.find("co2_valvula");
+    doc["gas"] = usage.tube().active || (valve != this->room_.config().roles.end() && !valve->second.empty());
+    if (flow > 0.0f) doc["flow_l_min"] = flow; else doc["flow_l_min"] = nullptr;
+    JsonObject today = doc["today"].to<JsonObject>();
+    const double today_s = wall.valid ? usage.day_valve_s(wall.day) : 0.0;
+    today["valve_s"] = today_s;
+    if (flow > 0.0f) today["liters"] = liters(today_s); else today["liters"] = nullptr;
+    const Co2Tube &tube = usage.tube();
+    if (!tube.active) {
+      doc["tube"] = nullptr;
+    } else {
+      JsonObject t = doc["tube"].to<JsonObject>();
+      t["since"] = tube.since_epoch;
+      t["valve_s"] = tube.valve_s;
+      if (flow > 0.0f) {
+        t["liters"] = liters(tube.valve_s);
+        t["kg"] = liters(tube.valve_s) * kCo2KgPerLiter;
+      } else {
+        t["liters"] = nullptr;
+        t["kg"] = nullptr;
+      }
+      if (tube.weight_kg > 0.0f) t["weight_kg"] = tube.weight_kg; else t["weight_kg"] = nullptr;
+      if (tube.content_kg > 0.0f) t["content_kg"] = tube.content_kg; else t["content_kg"] = nullptr;
+      const double left = wall.valid ? usage.tube_days_left(wall.day, flow) : NAN;
+      if (std::isfinite(left)) t["days_left"] = left; else t["days_left"] = nullptr;
+    }
+    std::string body;
+    serializeJson(doc, body);
+    return ApiResponse{200, body};
+  }
+  // «Puse tubo nuevo»: la cuenta del tubo arranca de cero con la fecha del master. Cuerpo: {weight_kg?, content_kg?, actor?},
+  // cada uno mayor que 0 y hasta 500 kg. Sólo registro: ninguna orden a equipos cambia.
+  if (post && path == "/cp/api/co2/tube") {
+    const JsonVariantConst weight = req["weight_kg"], content = req["content_kg"];
+    const auto valid = [](const JsonVariantConst &v) {
+      return v.isNull() || (v.is<float>() && !v.is<bool>() && v.as<float>() > 0.0f && v.as<float>() <= 500.0f);
+    };
+    if (!valid(weight) || !valid(content)) return this->error_(400, "weight_kg y content_kg: mayores que 0 y hasta 500 kg");
+    if (!wall.valid || wall.est) return this->error_(409, "sin hora del master: no se puede anotar el tubo");
+    const float w = weight.isNull() ? 0.0f : weight.as<float>(), c = content.isNull() ? 0.0f : content.as<float>();
+    this->room_.co2_usage().new_tube(wall.epoch_s, wall.day, w, c);
+    const bool saved = this->save_co2_usage_();
+    std::string value = "nuevo";
+    char buf[48];
+    if (w > 0.0f) { snprintf(buf, sizeof(buf), " %.6g kg", static_cast<double>(w)); value += buf; }
+    if (c > 0.0f) { snprintf(buf, sizeof(buf), " de %.6g kg", static_cast<double>(c)); value += buf; }
+    this->event_("tubo", value, req["actor"] | "web", wall, now_ms);
+    if (!saved) return this->error_(500, "Aplicado, pero no se pudo guardar: rige hasta que el master reinicie");
+    return ok();
+  }
+  // Distancia lámpara → copa (cm): la medición lleva su fecha, que pone el master. max_cm es el aviso opcional (null = sin aviso).
+  // Cuerpo: {cm?, max_cm?, actor?}; cada campo, un número de 1 a 500 o null (cm null = sin medir).
+  if (post && path == "/cp/api/light/height") {
+    const JsonVariantConst cm = req["cm"], max_cm = req["max_cm"];
+    const auto valid = [](const JsonVariantConst &v) {
+      return v.isNull() || (v.is<float>() && !v.is<bool>() && v.as<float>() >= 1.0f && v.as<float>() <= kMaxLampHeightCm);
+    };
+    if (cm.isUnbound() && max_cm.isUnbound()) return this->error_(400, "falta cm o max_cm");
+    if (!valid(cm) || !valid(max_cm)) return this->error_(400, "cm y max_cm: un número de 1 a 500, o null");
+    RoomSettings next = this->room_settings_;
+    const bool measured = !cm.isUnbound();
+    if (measured) {
+      next.lamp_height_cm = cm.isNull() ? 0.0f : cm.as<float>();
+      // Sin hora real la medición queda sin fecha: nunca se inventa.
+      next.lamp_height_at = next.lamp_height_cm > 0.0f && wall.valid && !wall.est ? wall.epoch_s : 0;
+    }
+    if (!max_cm.isUnbound()) next.lamp_height_max_cm = max_cm.isNull() ? 0.0f : max_cm.as<float>();
+    const RoomSettings before = this->room_settings_;
+    this->room_settings_ = next;
+    this->api_save_(c, "room");
+    if (!c.save_error.empty()) {
+      this->room_settings_ = before;
+      return ok();
+    }
+    this->room_.set_lamp_height_alert(next.lamp_height_cm, next.lamp_height_max_cm);
+    if (measured) {
+      char buf[24];
+      if (next.lamp_height_cm > 0.0f) snprintf(buf, sizeof(buf), "%.6g", static_cast<double>(next.lamp_height_cm));
+      else snprintf(buf, sizeof(buf), "sin medir");
+      this->event_("altura", buf, req["actor"] | "web", wall, now_ms);
+    }
     return ok();
   }
   if (post && path == "/cp/api/light/maintenance") {

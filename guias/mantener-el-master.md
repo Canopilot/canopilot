@@ -56,6 +56,11 @@ En la PC y la Pi conserva la config y los datos. Se actualiza el master; los nod
 4. **Comprobá:** abajo de todo en Ajustes está la versión nueva, y Estado muestra las lecturas. Mientras el master se
    reinicia, los nodos siguen con lo que venían haciendo ([SISTEMA §5.8](../docs/SISTEMA.md#58-cuando-falta-el-master)).
 
+**Si la versión nueva no arranca** (el instalador dice que el master no responde): la que había quedó en la carpeta
+`anterior` (PC: dentro de `canopilot-master`; Pi: `/opt/canopilot-master/anterior`). Para volver, instalá de nuevo el
+paquete de la versión anterior, que está en [Releases](https://github.com/canopilot/canopilot/releases). Instalar otra
+vez la que no arranca no pierde esa copia. La config y los datos no se tocan.
+
 **Los nodos** siguen andando con el firmware que tienen y siguen dados de alta. Un nodo grabado desde
 [canopilot.com](https://canopilot.com) mira cada 12 h si el sitio tiene otra versión (necesita salida a internet); si
 la hay, en **Más → Equipos** (en la compu, el menú está a la izquierda) la tarjeta del nodo muestra **Actualizar a**

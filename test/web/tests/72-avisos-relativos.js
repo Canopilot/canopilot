@@ -21,7 +21,7 @@ await test("ajustes: desvíos sostenidos muestran defaults y se guardan", async 
     await clic(guardarPantalla());
     await until(() => posts.length === 1, "guardar umbrales relativos");
     assert(posts[0].relative_temp_c === 0, "no permite desactivar temperatura");
-    assert(posts[0].relative_rh_pct === 15 && posts[0].relative_co2_ppm === 500 && posts[0].relative_sustain_min === 15, "perdió umbrales al guardar");
+    assert(Object.keys(posts[0]).join() === "relative_temp_c", "mandó umbrales que no se tocaron: " + JSON.stringify(posts[0]));
   } finally { window.fetch = f0; }
 });
 await test("avisos: todos los desvíos relativos y recuperaciones tienen traducción completa", async () => {

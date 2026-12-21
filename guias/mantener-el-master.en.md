@@ -55,6 +55,11 @@ On the PC and the Pi it keeps the config and the data. The master gets updated; 
 4. **Check:** at the very bottom of Settings is the new version, and Status shows the readings. While the master
    restarts, the nodes keep doing what they were doing ([SISTEMA §5.8](../docs/SISTEMA.en.md#58-when-the-master-is-missing)).
 
+**If the new version does not start** (the installer says the master does not respond): the one you had was kept in
+the `anterior` folder (PC: inside `canopilot-master`; Pi: `/opt/canopilot-master/anterior`). To go back, install the
+package of the previous version again, from [Releases](https://github.com/canopilot/canopilot/releases). Installing
+the one that does not start again does not lose that copy. The config and the data are not touched.
+
 **The nodes** keep running with the firmware they have and stay onboarded. A node flashed from
 [canopilot.com](https://canopilot.com) checks every 12 h whether the site has another version (it needs internet
 access); if it does, in **More → Devices** (on a computer, the menu is on the left) the node's card shows **Update

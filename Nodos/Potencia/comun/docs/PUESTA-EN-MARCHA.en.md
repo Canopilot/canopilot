@@ -281,7 +281,7 @@ here: see temperature and humidity, humidity, temperature, irrigation, CO₂, li
 | Manual command | Status → Outputs: on an output with a Function, tap **ON**, then **OFF** and finally **AUTO**. The time limit is under «Change duration»: «No expiry» comes ticked except on a dimmable light; untick it and fill in Minutes (empty = 30 min; on an air conditioner, also Mode and Temperature) | it turns on, off and back to automatic; you can see who sent it and, with a time limit, when it expires |
 | Power node restart | **Reiniciar** (restart) in the node's web UI, as in 1.5, now with loads | the lamps turn off on purpose and come back staggered when the master asks for them (it never restores an ON; the WROOM also has no hot start); the dehumidifier and the valve do what they did on the bench |
 | CO₂ paused | In Status, tap the «I'm in the room» shortcut and **Start**; then restart the master | the valve (`co2_valvula`) stays inhibited after the restart too |
-| PC down | Restart the PC | the automation comes back by itself (task `Canopilot master`). If you set up the heartbeat, the external alert arrives (master README) |
+| PC down | Restart the PC | the automation comes back by itself (task `Canopilot master`). The heartbeat's external alert does not arrive on a restart: test it with the PC off for 10 minutes (Install) |
 | Configuration downloaded | More → System → Settings → Backup: **Download backup** (`http://<master-ip>:8080/cp/api/backup`) | downloads a JSON with devices, phases, climates and rules. **It has credentials: keep it private** |
 
 Zigbee is optional and comes separately, after this: Zigbee.

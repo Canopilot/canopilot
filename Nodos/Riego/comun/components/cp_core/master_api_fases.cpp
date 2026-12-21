@@ -479,6 +479,12 @@ std::optional<ApiResponse> Master::api_fases_(ApiCtx &c) {
     error = controllers_clash(controllers, table.phases());
     if (!error.empty()) return this->error_(400, error);
     if (path == "/cp/api/cycle/template/validate") return ApiResponse{200, "{\"ok\":true}"};
+    // Importar reemplaza el ciclo en curso: se archiva antes de tocar nada, como en Ciclo nuevo y Terminar ciclo.
+    const auto &running = this->room_.phases().cycle();
+    if (!running.empty()) {
+      if (!wall.valid) return this->error_(409, "falta hora válida");
+      if (!this->archive_cycle_(running, phase_date(wall.day), wall)) return this->error_(503, "no se pudo archivar el ciclo");
+    }
     // El plan queda sin inicio ni salto programado: el usuario fecha el ciclo.
     this->controllers_ = std::move(controllers);
     this->room_settings_ = std::move(settings);

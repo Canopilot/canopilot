@@ -310,7 +310,7 @@ void Master::on_esphome_event(const std::string &device_id, const SseEvent &even
       this->apply_room_config_();
     }
   }
-  this->note_light_power_(device_id, event, sse_connection, wall);
+  this->note_light_power_(device_id, event, sse_connection, wall, now_ms);
   const Device *after = this->registry_.find(device_id);
   // La familia de un Clima por IP se asigna al ver el catálogo, antes de que haya enlaces.
   if (after != nullptr && (after->links.size() != links || after->kind != kind_before)) this->save_("devices");

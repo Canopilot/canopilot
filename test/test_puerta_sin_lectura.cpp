@@ -18,7 +18,7 @@ constexpr uint32_t kMin = 60000U;
 
 struct Cuarto {
   cptest::FakeLog log;
-  Master m{nullptr, nullptr, &log};
+  Master m{nullptr, &log, nullptr};
   explicit Cuarto(int door_min) {
     m.begin();
     const std::string body = R"({"co2_door_min":)" + std::to_string(door_min) + "}";

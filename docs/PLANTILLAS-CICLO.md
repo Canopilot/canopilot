@@ -7,7 +7,7 @@ En Fases → Compartir ciclo, **Exportar ciclo** descarga el plan guardado en
 
 **Importar ciclo** valida el archivo en el master y muestra fases, duraciones y
 siguientes fases. Sólo **Confirmar reemplazo del plan** aplica el reemplazo.
-El plan queda sin fechas, historial ni transición programada. Elegí después la
+Si hay un ciclo en curso, se cierra hoy y queda en Ciclos anteriores. El plan queda sin fechas, historial ni transición programada. Elegí después la
 fecha de inicio. Las reglas que usan una fase impiden borrarla al importar.
 
 El formato v1 lleva `formato: "canopilot-ciclo"`, `version: 1`, `phases`,

@@ -373,6 +373,17 @@
 
   const sinTg = {configured: false, pending: false, last: null, test: null};
 
+  await test("reglas: los minutos antes o después de las luces son enteros", async () => {
+    await conReglas([AVISO], async () => {
+      await abrir("reglas");
+      const minutos = campo(tarjeta("avisotest"), "minutos antes (−) o después (+)");
+      await escribir(minutos, "-7.5");
+      assert(minutos.getAttribute("aria-invalid") === "true" && guardarPantalla().disabled, "deja guardar -7,5 min, que el master no acepta");
+      await escribir(minutos, "-7");
+      assert(minutos.getAttribute("aria-invalid") !== "true" && !guardarPantalla().disabled, "no deja guardar -7 min");
+    });
+  });
+
   await test("avisos: la acción se llama 'Avisar por Telegram' y su ? explica {hora}, {clave} y el anti-repetición", async () => {
     await conReglas([AVISO], async () => {
       await abrir("reglas");

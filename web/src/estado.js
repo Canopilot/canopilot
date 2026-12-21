@@ -14,7 +14,16 @@ async function pedirDatosEstado(request, tareasCargadas, ultimos, ultimosHora, s
   return {s, devices, fasesData, controlData, shortcutsData, alertasData, recibido, tareasRecibidas, caidos};
 }
 
+// Un deslizador, una casilla o un selector quedan con el foco después del toque: ahí nadie escribe y el sondeo sigue (el repintado
+// les devuelve el foco). Sí esperan el deslizador que se arrastra y el selector con la lista abierta, que repintado se cerraría.
+const editandoEstado = (raiz) => {
+  if (arrastrandoNivel) return true;
+  const el = document.activeElement;
+  if (!editandoEn(raiz) || el.matches("[type=range], [type=checkbox]")) return false;
+  try { return !el.matches("select:not(:open)"); } catch { return true; }  // navegador sin :open: el selector cuenta siempre
+};
 async function estado(gen = generation) {
+  const puedeRepintar = () => sondeoPuedeRepintar(gen, editandoEstado);
   // Cada visita arranca sin editor de tarea abierto ni borradores de tareas de la visita anterior: la lista y el editor salen del master.
   editarTareaId = null; tareaEditorAbierto = false;
   for (const k of Object.keys(drafts)) if (k.startsWith("tarea:")) delete drafts[k];
@@ -120,7 +129,7 @@ async function estado(gen = generation) {
     const activos = avisosActivos(alertasData);
     const clavesAvisos = new Set(activos.map((a) => a.key));
     const vencido = (x) => clavesAvisos.has("sin-lectura:" + x.key);
-    if (sondeo && !sondeoPuedeRepintar(gen)) {
+    if (sondeo && !puedeRepintar()) {
       const porClave = new Map(s.sensors.map((x) => [x.key, x]));
       for (const el of $("#app").querySelectorAll("[data-valor-medicion]")) {
         const x = porClave.get(el.dataset.valorMedicion);
@@ -145,7 +154,7 @@ async function estado(gen = generation) {
         if (r.point_slots && typeof r.point_slots === "object" && !Array.isArray(r.point_slots) && Object.keys(r.point_slots).length) {
           slotsPuntosGuardados = Object.assign(Object.create(null), r.point_slots);
           slotsPuntosVisibles = slotsVisiblesTempRh(paresTempRh, slotsPuntosGuardados).visible;
-          if (sondeoPuedeRepintar(gen)) draw(true);
+          if (puedeRepintar()) draw(true);
         } else reintentarSlotsPuntoDesde = Date.now() + 60000;
       }).catch((e) => { toast(L("No se pudo guardar la asignación A/B: ", "The A/B assignment could not be saved: ") + e.message); reintentarSlotsPuntoDesde = Date.now() + 60000; })
         .finally(() => { guardandoSlotsPunto = false; });
@@ -165,7 +174,7 @@ async function estado(gen = generation) {
     if (!historialTendenciaPedido) {
       historialTendenciaPedido = true;
       await cargarHistorialTendencia(s.sensors).catch(() => {});  // sin historial, la flecha se arma con los sondeos
-      if (gen !== generation || (sondeo && !sondeoPuedeRepintar(gen))) return;
+      if (gen !== generation || (sondeo && !puedeRepintar())) return;
     }
     const ahoraMs = Date.now();
     anotarTendencias(s.sensors, ahoraMs);

@@ -35,6 +35,8 @@ al otro en pocos minutos.
 2. **Promediar la medición.** En **Avanzado**, tildala y elegí los minutos, de 2 a 30. Atrasa la reacción cerca de la
    mitad de la ventana. Si el vaivén tiene un período fijo, como un deshumidificador contra el ciclo del split, usá una
    ventana igual a ese período. En la válvula de CO₂, no: se pasa de dosis.
+   Ahí mismo, **Ciclo fijo** es para lo contrario: tandas largas que se pasan de la banda por los dos lados. Empareja la
+   curva, pero suma arranques, hasta uno por ciclo.
 3. **Mínimo prendido y Mínimo apagado.** En un nodo con salidas propias, como la Potencia, cada salida tiene los suyos
    ([Tope de marcha](usar-el-master.md#tope-de-marcha-duty-máximo)). La salida queda prendida o apagada al menos ese
    tiempo, aunque el ambiente pida lo contrario; a cambio, la curva se puede pasar un poco del borde.

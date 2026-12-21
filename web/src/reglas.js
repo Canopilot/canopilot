@@ -36,7 +36,7 @@ async function reglas(gen = generation) {
   };
   const barra = barraGuardar(vig, async () => {
     const lista = forms.filter((f) => !f.removed).map((f) => f.collect()), enviado = JSON.stringify(lista);
-    await api("rules", {rules: lista});
+    await api("rules", {rules: fusionarPorId(vig.base(), lista, (await api("rules")).rules)});
     if (gen !== generation) return;
     vig.guardado("", enviado);
     if (!vig.hay()) go();

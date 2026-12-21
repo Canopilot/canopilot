@@ -163,6 +163,18 @@
     assert(envio.body[1].id === "cam3", `la cámara nueva tomó ${envio.body[1].id}; cam2 tiene fotos de otra cámara y debía saltearse`);
   }));
 
+  await test("cámara: guardar una no pisa lo que otra pantalla cambió o agregó después de abrir", () => conCamaras([camDatos("cam1"), camDatos("cam2")], async (fx) => {
+    fx.leer = async (path) => (path.endsWith("/frame") ? sinConexion() : null);
+    await abrir("camara");
+    const card = await until(() => tarjetaCam("cam1"), "tarjeta de la cámara");
+    fx.data.cameras = [camDatos("cam1"), camDatos("cam2", {photos_per_day: 12}), camDatos("cam3", {name: "Secado"})];
+    $('.camara-config input[name="name"]', card).value = "Sala nueva";
+    $(".camara-config .camara-guardar", card).click();
+    const envio = await until(() => fx.llamadas.find((l) => l.path === "cameras"), "POST de la lista");
+    assert(envio.body.map((c) => c.id + ":" + c.name + ":" + c.photos_per_day).join() === "cam1:Sala nueva:6,cam2:Carpa:12,cam3:Secado:6",
+      "mandó la lista de cuando se abrió: " + JSON.stringify(envio.body));
+  }));
+
   await test("cámara: quitar pide confirmación y manda la lista sin esa cámara", () => conCamaras([camDatos("cam1"), camDatos("cam2")], async (fx) => {
     fx.leer = async (path) => (path.endsWith("/frame") ? sinConexion() : null);
     await abrir("camara");

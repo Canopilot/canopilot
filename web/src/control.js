@@ -303,7 +303,7 @@ async function controladores(gen = generation) {
     const guardarControladores = vig.sucio("controladores"), guardarOffset = vig.sucio("offsetHoja");
     const lista = recolectar(), offset = medicion.offset.value;
     if (guardarControladores) {
-      await api("controllers", {controllers: lista});
+      await api("controllers", {controllers: fusionarPorId(vig.base("controladores"), lista, (await api("controllers")).controllers)});
       if (gen !== generation) return;
       vig.guardado("controladores", JSON.stringify(lista));
     }

@@ -380,6 +380,21 @@ function ubicarAncla(gen, ruta) {
   if (!/^(INPUT|SELECT|TEXTAREA|A)$/.test(destino.tagName) && !destino.hasAttribute("tabindex")) destino.setAttribute("tabindex", "-1");
   destino.focus?.({preventScroll: true});
 }
+// ¿Está en `suyo` todo lo de `mio`? El master devuelve campos de más y calla los vacíos.
+const contiene = (suyo, mio) => mio && typeof mio === "object"
+  ? Object.keys(mio).every((k) => contiene(suyo?.[k], mio[k])) && (!Array.isArray(mio) || (suyo?.length || 0) === mio.length)
+  : (mio || null) === (suyo || null);
+// El master reemplaza la lista entera: lo que cambié o agregué va como lo dejé, lo que no toqué como está ahora (no como
+// estaba al abrir), lo que quité no va y lo que agregó otro queda al final.
+function fusionarPorId(base, mia, ahora) {
+  const foto = new Map(base.map((x) => [x.id, JSON.stringify(x)])), actual = new Map(ahora.map((x) => [x.id, x]));
+  const mios = new Set(mia.map((x) => x.id));
+  // Los IDs se proponen solos (regla3, cam2): dos pantallas pueden dar el mismo a cosas distintas. Si es el mismo alta que ya entró, se repite.
+  const chocado = mia.find((x) => !foto.has(x.id) && actual.has(x.id) && !contiene(actual.get(x.id), x));
+  if (chocado) throw new Error(L("Otra pantalla ya usó el ID «" + chocado.id + "»: recargá antes de guardar.", "Another screen already used the ID “" + chocado.id + "”: reload before saving."));
+  return [...mia.flatMap((x) => foto.get(x.id) !== JSON.stringify(x) ? [x] : actual.has(x.id) ? [actual.get(x.id)] : []),
+    ...ahora.filter((x) => !mios.has(x.id) && !foto.has(x.id))];
+}
 // `partes` ({nombre: recolectar}) sigue varias secciones a la vez: pendiente vale si cambió cualquiera y cada aviso(parte) se enciende sólo por la suya.
 function vigilar(recolectar, partes = null) {
   const fotoDe = (r) => { try { return JSON.stringify(r()); } catch { return "?"; } };
@@ -391,7 +406,7 @@ function vigilar(recolectar, partes = null) {
   const hay = () => claves().some(hayEn);
   pendiente = hay;
   pintarPendiente = () => { const x = hay(); avisos.forEach(({el, parte}) => { el.hidden = !(parte === undefined ? x : hayEn(parte)); }); observadores.forEach((fn) => fn()); };
-  return {hay, sucio: hayEn, observar: (fn) => observadores.push(fn), aviso: (parte) => { const a = h("p", {class: "sin-guardar", role: "status", hidden: true}, L("Cambios sin guardar", "Unsaved changes")); avisos.push({el: a, parte}); return a; }, guardado: (parte, foto = fotoDe(de(parte))) => { base[parte] = foto; pintarPendiente(); },
+  return {hay, sucio: hayEn, base: (parte = "") => JSON.parse(base[parte]), observar: (fn) => observadores.push(fn), aviso: (parte) => { const a = h("p", {class: "sin-guardar", role: "status", hidden: true}, L("Cambios sin guardar", "Unsaved changes")); avisos.push({el: a, parte}); return a; }, guardado: (parte, foto = fotoDe(de(parte))) => { base[parte] = foto; pintarPendiente(); },
     // Un equipo que aparece toma como base lo que tiene ahora; uno que se va se olvida, con su aviso.
     poner: (parte, r) => { partes[parte] = r; base[parte] = fotoDe(r); },
     // Un rename conserva el colector/aviso del borrador, pero cambia su identidad confirmada y la foto A enviada.

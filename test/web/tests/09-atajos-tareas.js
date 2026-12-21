@@ -627,7 +627,7 @@
           return Promise.reject(new TypeError("respuesta perdida"));
         }
         gets++;
-        if (fallarGet && gets === 3)
+        if (fallarGet && gets === 5)
           return Promise.resolve(new Response('{"error":"sin lectura"}', {status: 503}));
         return Promise.resolve(new Response(JSON.stringify({tasks})));
       }
@@ -663,7 +663,7 @@
       set("tarea:nueva:minutos", 30);
       await cambiarSalida(salidas[1]);
       await until(() => $$(".task-row").length === 2, "la lista reconciliada");
-      assert(posts === 1 && gets === 2, "debía hacer un POST y un GET, sin reintentar");
+      assert(posts === 1 && gets === 3, "debía releer, hacer un POST y reconciliar con un GET, sin reintentar");
       assert(tasks[1].body.output === salidas[1] && read("tarea-run:otra") === "12", "perdió el estado o un borrador ajeno");
       assert(ordenes === 0, "guardar envió una orden");
 
@@ -674,7 +674,7 @@
       set("tarea:nueva:minutos", 22);
       await cambiarSalida(salidas[2]);
       const banner = await until(() => $("[data-saved-tasks] [role=status]"), "el banner del GET fallido");
-      assert(posts === 2 && gets === 3, "el GET fallido causó otro POST");
+      assert(posts === 2 && gets === 5, "el GET fallido causó otro POST");
       fallarGet = false;
       await clic($("button", banner));
       await until(() => read("tarea:nueva:nombre") === "Conservar", "el borrador tras reintentar GET");

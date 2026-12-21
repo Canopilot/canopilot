@@ -86,7 +86,25 @@ void Room::note_power_stream(uint32_t connection) {
   if (this->lighting_.note_power_stream(connection)) this->forget_light_sent_();
 }
 
-bool Room::note_power_report(bool on) {
+bool Room::node_cut_itself_(const std::string &output, const WallTime &wall) const {
+  const auto source = this->config_.output_sources.find(output);
+  if (source == this->config_.output_sources.end() || !wall.valid || wall.est) return false;
+  const auto it = this->node_contact_.find(source->second.device);
+  if (it == this->node_contact_.end()) return false;
+  const NodeContact &contact = it->second;
+  int64_t from = contact.ok_epoch;
+  if (wall.epoch_s - contact.ok_epoch < kNodeAloneS) {
+    if (contact.gap_end == 0 || wall.epoch_s - contact.gap_end >= kNodeAloneSettleS) return false;
+    from = contact.gap_from;
+  }
+  return !this->lighting_.lit_for(wall, wall.epoch_s - from);
+}
+
+bool Room::note_power_report(bool on, const WallTime &wall) {
+  if (!on && this->node_cut_itself_(this->config_.light_power_key, wall)) {
+    this->lighting_.power_cut_by_node();
+    return false;
+  }
   if (!this->lighting_.note_power_report(!this->config_.light_power_key.empty(), on)) return false;
   this->config_.light_maintenance = true;
   this->forget_light_sent_();
@@ -122,7 +140,16 @@ uint32_t Room::lamps_retry_wait_ms_() const {
   return wait < kLampsRetryMaxMs ? wait : kLampsRetryMaxMs;
 }
 
-void Room::note_node_heartbeat(const std::string &device, bool real_time, uint32_t now_ms) {
+void Room::note_node_heartbeat(const std::string &device, bool real_time, int64_t sent_epoch, const WallTime &wall,
+                               uint32_t now_ms) {
+  if (real_time && wall.valid && !wall.est) {
+    NodeContact &contact = this->node_contact_[device];
+    if (contact.ok_epoch != 0 && wall.epoch_s - contact.ok_epoch >= kNodeAloneS) {
+      contact.gap_from = contact.ok_epoch;
+      contact.gap_end = wall.epoch_s;
+    }
+    contact.ok_epoch = sent_epoch;
+  }
   // Sin hora real el nodo tampoco prende sus luces: hace falta un latido que la lleve.
   if (!real_time || this->lamps_restart_ != LampsRestart::WAITING_HEARTBEAT || !this->lamps_restart_node_(device))
     return;

@@ -93,6 +93,8 @@ class Lighting {
   // Un DIM al dimmer no sale: mantenimiento, preparando o esperando el reporte de la alimentación.
   bool dims_held() const { return this->maintenance_ || this->preparing_ || this->power_waiting_; }
   bool preparing() const { return this->preparing_; }
+  // El horario lleva prendido al menos `seconds` sin interrupción hasta `wall`.
+  bool lit_for(const WallTime &wall, int64_t seconds) const;
 
   // Mantenimiento: false si ya estaba así. Al salir pide reaplicar el nivel.
   bool set_maintenance(bool on);
@@ -101,6 +103,8 @@ class Lighting {
   bool note_power_stream(uint32_t connection);
   // true: este OFF, en la conexión que vio ON y sin pedirlo el master, corta la alimentación y entra en mantenimiento.
   bool note_power_report(bool has_power, bool on);
+  // Ese OFF lo hizo el nodo solo (sin master): no es un corte en el equipo, tampoco cuando se repita.
+  void power_cut_by_node() { this->power_seen_on_ = false; }
 
   // Una regla DIM fija el nivel hasta que su causa se libera (release_rule_level).
   void hold_rule_level(int pct, std::string cause = {}) {

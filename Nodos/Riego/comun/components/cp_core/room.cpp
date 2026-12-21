@@ -486,9 +486,17 @@ void Room::on_device_state(const std::string &output, bool on, const WallTime &w
   if (it == this->observed_.end() || it->second != on)
     this->log_(LogKind::STATE, output, on ? "on" : "off", "", wall, now_ms);
   if (output == this->config_.light_lamps_key) {
-    if (on) this->lamps_cut_ms_ = 0;
-    else if (it != this->observed_.end() && it->second && this->output_sent_on(output))
-      this->lamps_cut_ms_ = now_ms == 0 ? 1 : now_ms;  // de ON a OFF sin que el master lo apagara
+    if (on) {
+      this->lamps_cut_ms_ = 0;
+    } else if ((it == this->observed_.end() || it->second) && this->output_sent_on(output)) {
+      // De ON a OFF sin que el master lo apagara: lo cortó el nodo solo (se repone como tras un reinicio) o alguien.
+      if (this->node_cut_itself_(output, wall)) {
+        this->note_node_restart(this->output_device_(output), true, now_ms, now_ms);
+        this->log_(LogKind::EVENT, output, "corte del nodo", "sin latido del master", wall, now_ms);
+      } else if (it != this->observed_.end()) {
+        this->lamps_cut_ms_ = now_ms == 0 ? 1 : now_ms;
+      }
+    }
   }
   // Un OFF después de perder la observación cuenta desde ahora; repetir un OFF conocido no reinicia el plazo.
   if (on) this->off_since_.erase(output);

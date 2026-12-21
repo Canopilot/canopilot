@@ -109,7 +109,8 @@ Master::LightAdvance Master::light_advance_() const {
   return advance;
 }
 
-void Master::note_light_power_(const std::string &device_id, const SseEvent &event, uint32_t sse_connection) {
+void Master::note_light_power_(const std::string &device_id, const SseEvent &event, uint32_t sse_connection,
+                               const WallTime &wall) {
   const std::string &key = this->room_.config().light_power_key;
   if (key.empty() || event.event != "state") return;
   const auto source = this->room_.config().output_sources.find(key);
@@ -129,7 +130,7 @@ void Master::note_light_power_(const std::string &device_id, const SseEvent &eve
   else if (state.state == "OFF" || state.state == "off") on = false;
   else if (state.has_value) on = state.value != 0.0f;
   else return;
-  if (!this->room_.note_power_report(on)) return;
+  if (!this->room_.note_power_report(on, wall)) return;
   this->room_settings_.light_maintenance = true;
   this->save_("room");
 }

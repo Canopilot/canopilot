@@ -196,12 +196,14 @@ class Room {
   // connection 0 no se sigue (sondeo). Un id nuevo es reconexión: el primer OFF no es un corte.
   void note_power_stream(uint32_t connection);
   // true si este OFF, en la misma conexión que vio ON, corta la alimentación.
-  bool note_power_report(bool on);
+  bool note_power_report(bool on, const WallTime &wall);
   // El nodo se reinició (su uptime volvió para atrás) y arrancó con Lámparas OFF, aunque el master la dé por prendida.
   // wait_heartbeat: un nodo Canopilot descarta un ON antes del primer latido con hora real de este arranque
   // (note_node_heartbeat). boot_ms: cuándo arrancó; si antes alguien cortó Lámparas en el equipo, no se repone.
   void note_node_restart(const std::string &device, bool wait_heartbeat, uint32_t boot_ms, uint32_t now_ms);
-  void note_node_heartbeat(const std::string &device, bool real_time, uint32_t now_ms);
+  // sent_epoch: la hora que llevaba ese latido.
+  void note_node_heartbeat(const std::string &device, bool real_time, int64_t sent_epoch, const WallTime &wall,
+                           uint32_t now_ms);
   // Respuesta del equipo a una orden con confirm: sin un 200, el ON a Lámparas o el nivel tras el reinicio se repiten.
   void note_command_answer(const Command &command, bool ok, uint32_t now_ms);
   int light_level_pct() const { return this->lighting_.shown_level().pct; }
@@ -729,6 +731,17 @@ class Room {
   uint32_t lamps_restart_fails_{0};
   uint32_t lamps_cut_ms_{0};
   uint32_t lamps_retry_wait_ms_() const;
+  // Latidos que cada nodo contestó, en hora real: con el master trabado, los eventos llegan con el now_ms del último
+  // tick y el hueco no se vería. gap_*: el último hueco de kNodeAloneS o más, desde el último latido hasta que volvió.
+  struct NodeContact {
+    int64_t ok_epoch{0};
+    int64_t gap_from{0};
+    int64_t gap_end{0};
+  };
+  std::map<std::string, NodeContact> node_contact_;
+  // Un nodo sin latido (backup_after, de fábrica 180 s) apaga solo sus luces fuera del horario. Con un hueco así, un OFF
+  // de `output` no lo hizo nadie en el equipo; si el horario estuvo prendido todo el hueco, el nodo las conserva: sí.
+  bool node_cut_itself_(const std::string &output, const WallTime &wall) const;
   uint32_t next_lamps_try_() { return ++this->lamps_restart_try_ == 0 ? ++this->lamps_restart_try_ : this->lamps_restart_try_; }
   bool lamps_restart_node_(const std::string &device) const;
   // Orden de las acciones de las reglas en este tick: los switch salen según su posición y los DIM/IR se intercalan.

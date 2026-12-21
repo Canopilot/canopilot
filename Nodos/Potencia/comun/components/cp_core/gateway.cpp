@@ -547,8 +547,11 @@ void DeviceGateway::on_esphome_event(const std::string &device_id, const SseEven
       std::isfinite(st.value) && st.value >= 0.0f) {
     link_to_csv("uptime");
     if (std::isfinite(device->uptime_s)) {
-      const float expected = device->uptime_s + static_cast<float>(ms_since(device->uptime_ms, now_ms)) / 1000.0f;
-      if (st.value < expected - kRestartSlackS) {
+      const float elapsed = static_cast<float>(ms_since(device->uptime_ms, now_ms)) / 1000.0f;
+      const float expected = device->uptime_s + elapsed;
+      // Reiniciado desde el reporte anterior, no puede llevar prendido más que lo que pasó: un uptime grande que llega
+      // atrasado (el master estuvo trabado) no es un reinicio.
+      if (st.value < expected - kRestartSlackS && st.value <= elapsed + kRestartSlackS) {
         NodeRestart r;
         const uint32_t up_ms = static_cast<uint32_t>(st.value * 1000.0f);
         r.boot_ms = now_ms - up_ms;

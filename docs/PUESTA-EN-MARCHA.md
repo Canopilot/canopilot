@@ -291,7 +291,7 @@ repite acá: [ver temperatura y humedad](../guias/recorrido-clima-y-avisos.md#6-
 | Orden manual | Estado → Salidas: en una salida con Función, tocá **ON**, después **OFF** y por último **AUTO**. El plazo está en «Cambiar duración»: «Sin vencimiento» viene tildado salvo en una luz regulable; destildalo y completá Minutos (vacío = 30 min; en un aire, también Modo y Temperatura) | prende, apaga y vuelve al automático; se ve quién lo manda y, con plazo, cuándo vence |
 | Reinicio de la Potencia | **Reiniciar** en la web del nodo, como en 1.5, ahora con cargas | las lámparas se apagan a propósito y vuelven escalonadas cuando el master las pide (nunca restaura un ON; la WROOM, además, sin arranque en caliente); el deshumidificador y la válvula hacen lo del banco |
 | CO₂ pausado | En Estado, tocá el atajo «Estoy en la sala» y **Lanzar**; después reiniciá el master | la válvula (`co2_valvula`) queda inhibida también después del reinicio |
-| PC caída | Reiniciá la PC | la automatización vuelve sola (tarea `Canopilot master`). Si configuraste el latido, llega el aviso externo ([README del master](../recipes/master/README.md#sin-esp32-el-master-en-una-pc-con-windows)) |
+| PC caída | Reiniciá la PC | la automatización vuelve sola (tarea `Canopilot master`). El aviso externo del latido no llega con un reinicio: se prueba con la PC apagada 10 minutos ([Instalar](../guias/instalar.md#2-instalá-el-master-en-la-pc)) |
 | Configuración descargada | Más → Sistema → Ajustes → Respaldo: **Descargar respaldo** (`http://<ip-del-master>:8080/cp/api/backup`) | baja un JSON con equipos, fases, ambientes y reglas. **Tiene credenciales: guardalo privado** |
 
 Zigbee es opcional y va aparte, después de esto: [Zigbee](ZIGBEE.md).

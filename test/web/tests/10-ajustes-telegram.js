@@ -666,6 +666,26 @@
     }
   });
 
+  await test("ajustes avisos: vaciar un aviso que dice «Apagado» lo apaga en el master", async () => {
+    const antes = await get("settings"), claves = ["temp_high_c", "temp_low_c", "duty_high_pct"];
+    try {
+      await post("settings", {temp_high_c: 31, temp_low_c: 12, duty_high_pct: 90});
+      await abrir("ajustes");
+      const card = tarjeta("Avisos");
+      card.open = true;
+      for (const k of claves) {
+        await escribir($("[data-campo=" + k + "]", card), "");
+        assert(/Apagado: no avisa/.test($('[data-aviso-estado="' + k + '"]', card).textContent), k + " vacío no dice que queda apagado");
+      }
+      await clic(guardarPantalla());
+      await until(() => $(".barra-guardar").hidden, "que guarde los avisos");
+      const s = await get("settings");
+      assert(claves.every((k) => s[k] === 0), "el master sigue avisando: " + claves.map((k) => k + "=" + s[k]).join(" "));
+    } finally {
+      await post("settings", Object.fromEntries(claves.map((k) => [k, antes[k]])));
+    }
+  });
+
   await test("ajustes: un tiempo de Avisos fuera de rango, con decimales o vacío bloquea Guardar y Probar sin tocar el master", async () => {
     const antes = await get("settings");
     await abrir("ajustes");

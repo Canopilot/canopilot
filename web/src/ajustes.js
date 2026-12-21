@@ -445,12 +445,13 @@ async function ajustes(gen = generation) {
     return p;
   };
   const opcional = (input) => input.value.trim() === "" ? undefined : Number(input.value);
+  // Los tres últimos dicen «Apagado: no avisa» también vacíos: vacío manda 0; sin el campo el master conservaría el suyo y seguiría avisando.
   const avisosBody = () => ({telegram_token: val(token), telegram_chat: val(chat), alert_repeat_min: Number(repetir.value), device_silent_min: Number(silencio.value),
     sensor_no_reading_min: Number(sinLectura.value), door_open_min: Number(puerta.value), light_night_min: Number(luzNoche.value), signal_max_age_s: Number(edadSenal.value),
     co2_rise_ppm_min: Number(co2Subida.value), co2_max_ppm: Number(co2Tope.value), co2_door_min: Number(co2Puerta.value),
     ...Object.fromEntries(relativos.map((r) => [r.key, Number(r.input.value)])),
-    pair_diff_temp_c: opcional(parT), pair_diff_rh: opcional(parHr), pair_diff_min: opcional(parMin), node_restarts_hour: opcional(reinicios), duty_high_pct: opcional(aTope),
-    temp_high_c: opcional(tAlta), temp_low_c: opcional(tBaja)});
+    pair_diff_temp_c: opcional(parT), pair_diff_rh: opcional(parHr), pair_diff_min: opcional(parMin), node_restarts_hour: opcional(reinicios), duty_high_pct: Number(aTope.value),
+    temp_high_c: Number(tAlta.value), temp_low_c: Number(tBaja.value)});
   const avisosFoto = () => [val(token), val(chat), repetir.value, silencio.value, sinLectura.value, puerta.value, luzNoche.value, edadSenal.value, co2Subida.value, co2Tope.value, co2Puerta.value,
     parT.value, parHr.value, parMin.value, reinicios.value, aTope.value, ...relativos.map((r) => r.input.value), tAlta.value, tBaja.value];
   const passOn = h("input", {type: "checkbox", checked: s.web_password_enabled}); passOn.dataset.campo = "web_password_enabled";

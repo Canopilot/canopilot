@@ -403,7 +403,9 @@ std::vector<BackupCommand> NodeBackup::tick(const WallTime &wall, uint32_t now_m
       if (states[i] == (this->last_sent_[i] == 1)) this->reached_[i] = true;
       else if (this->reached_[i]) this->touched_[i] = true;
     }
-    if (!irrigation && this->touched_[i]) continue;
+    // Un toque frena lo que lo desharía: un ON, o el OFF mientras está prendida. Apagada, el OFF sale: si la cortó una
+    // protección propia y no una mano, el pedido sigue puesto y volvería a prender sola.
+    if (!irrigation && this->touched_[i] && (desired[i] || (i < states.size() && states[i]))) continue;
     if (new_slot || this->last_sent_[i] != desired[i] ||
         (irrigation && i < states.size() && states[i] != (desired[i] == 1))) {
       commands.push_back(BackupCommand{i, desired[i] == 1});

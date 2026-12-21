@@ -164,6 +164,37 @@ TEST_CASE("respaldo: una salida que obedece tarde no cuenta como tocada a mano")
   CHECK_EQ(prendida_s, 180);  // de los 120 a los 300 s: el OFF de la fracción sale igual
 }
 
+TEST_CASE("respaldo: un corte por protección propia no deja sin mandar el OFF de la fracción") {
+  // La salida corta sola a los 60 s y descansa con el pedido puesto: sin el OFF volvería a prender, sola, pasada la
+  // fracción (300 s). Con 200 s de descanso está prendida justo al terminar: el OFF sale cuando su tope la corta.
+  for (const int64_t descanso : {400, 200}) {
+    Node node;
+    node.run(0, 2 * D + 9 * H, true);
+    const int64_t inicio = 2 * D + 10 * H;
+    bool pedida = false;
+    int64_t prendio = 0, corto = 0;
+    int en_fraccion_s = 0, despues_s = 0;
+    for (int64_t s = 2 * D + 9 * H; s < inicio + 900; s++) {
+      for (const auto &c : node.backup.tick(at_second(s), static_cast<uint32_t>(s * 1000), node.states)) {
+        if (c.output != 0) continue;
+        pedida = c.on;
+        if (!c.on) node.states[0] = false;
+      }
+      if (node.states[0] && s - prendio >= 60) {
+        node.states[0] = false;
+        corto = s;
+      } else if (!node.states[0] && pedida && s - corto >= descanso) {
+        node.states[0] = true;
+        prendio = s;
+      }
+      if (node.states[0] && s >= inicio) (s < inicio + 300 ? en_fraccion_s : despues_s)++;
+    }
+    CHECK(!pedida);
+    CHECK_EQ(en_fraccion_s, descanso == 400 ? 60 : 100);
+    CHECK_EQ(despues_s, descanso == 400 ? 0 : 20);
+  }
+}
+
 TEST_CASE("respaldo: un toque a mano dura hasta la franja siguiente") {
   Node node;
   node.run(0, 2 * D + 10 * H, true);

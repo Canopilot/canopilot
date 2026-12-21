@@ -535,6 +535,7 @@ class Room {
   void check_rh_(const WallTime &wall, uint32_t now_ms);
   void check_light_night_(const WallTime &wall, uint32_t now_ms);
   void check_duty_high_(const WallTime &wall, uint32_t now_ms);
+  void check_lamps_restart_(const WallTime &wall, uint32_t now_ms);
   // Salidas que vigila el aviso «a tope», con su rol.
   std::vector<std::pair<std::string, std::string>> duty_high_outputs_() const;
   // Fuentes de los avisos, compartidas por el evaluador y alert_watch: así «tiene lectura» se decide en un lugar.

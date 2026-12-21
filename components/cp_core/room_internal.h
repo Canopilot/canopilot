@@ -64,6 +64,8 @@ constexpr uint32_t kResendEveryMs = 30000;
 constexpr uint32_t kLampsAfterHeartbeatMs = 10000;
 constexpr uint32_t kLampsAnswerMs = 60000;
 constexpr uint32_t kLampsRetryMaxMs = 600000;
+// Contestado el ON, las lámparas prenden de a una (de fábrica 3 esperas de 60 s): pasado esto sin verlas, avisa.
+constexpr uint32_t kLampsSeenMs = 600000;
 // Un nodo sin un latido contestado en kNodeAloneS (tres perdidos; entra en respaldo a los 180 s de fábrica) pudo apagar
 // solo sus luces. Ese OFF puede leerse hasta kNodeAloneSettleS después de que el latido volvió.
 constexpr int64_t kNodeAloneS = 90;

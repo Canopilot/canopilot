@@ -392,6 +392,11 @@ history. When they are back ONE «Volvió la sala tras N min» goes out; a devic
 still was the master's tick, the text says «El master estuvo sin atender N min» and no «back» message is sent. Out of
 range: 400 without touching anything.
 
+`lamp_drop_pct` (integer, 0 or 5-90, factory 0 = no alert) is the «Lámpara caída» (lamp down) alert (key `lampara-caida`): with the lights
+on, out of the ramp and the lights' order unchanged, it alerts if the measured light falls by that percentage or more against the median of
+its own normal value in ALL light sensors for over 10 min. At least two light sensors with a current reading are needed; a silent
+sensor or a single sensor that drops does not alert. If the lights' order changes the reference restarts. Alert only. Out of range: 400, nothing changed.
+
 `duty_high_pct` (integer, 0 or 50-100, factory 90; 0 = no alert): once a day, past local midnight, it alerts about each
 dehumidifier, humidifier, extractor or heater output that was on that share of yesterday or more (key
 `a-tope:<output>`; cleared at the next midnight). The whole day counts: what the master did not see (restart, no clock)
@@ -575,7 +580,7 @@ Additive: `watch` and `notify`. `watch` says what each alert watches now, `[{"id
 it covers every alert the master evaluates. `id` is `temp_high`, `temp_low`, `rh_high`, `light_night`, `door` or
 `fault` (these two only with a sensor of their role), `duty_high` (with an output that `duty_high_pct` watches), `temp_relative`, `rh_relative` or `co2_relative` (with an enabled
 control of that variable), and the ones without a setting: `no_reading` (with sensors), `pairs` (with a same-air point),
-`manual_long` (with outputs), `co2_no_rise` (with gas to guard), `device_silent` and `room_down` (with a confirmed device) and
+`manual_long` (with outputs), `co2_no_rise` (with gas to guard), `device_silent` and `room_down` (with a confirmed device), `lamp_drop` (`no_source` with fewer than two current light sensors) and
 `failures` (irrigation, air and command failures; always). `state` is `on` (set up and with a current reading),
 `no_source` (set up, nothing to read), `unavailable` (set up, but it cannot be evaluated now) or `off` (off in Alerts).
 With `unavailable`, `reason` says why: `no_clock` (no time), `light_mode` (lights are not on a schedule) or `no_night`

@@ -401,6 +401,9 @@ async function ajustes(gen = generation) {
   // Se cayó la sala: ventana en que callan 3 o más equipos para que salga un solo aviso. 0 = cada uno avisa solo. Opcional: un master anterior no lo manda.
   const salaCaida = num(s.room_down_min, "1");
   salaCaida.dataset.campo = "room_down_min";
+  // Lámpara caída: 0 = apagado, si no 5-90 % de caída de la luz medida. Opcional: un master anterior no lo manda.
+  const lampara = num(s.lamp_drop_pct, "1");
+  lampara.dataset.campo = "lamp_drop_pct";
   const avisosv = validator();
   const tiempoAviso = (input, falta, lo, hi, unidad) => avisosv.check(input, RULE.varias(RULE.requerido(falta), RULE.entre(lo, hi, unidad),
     (n) => n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
@@ -430,6 +433,8 @@ async function ajustes(gen = generation) {
   avisosv.check(parMin, RULE.varias(RULE.entre(1, 240, " min"), (n) => n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
   // Reinicios por hora: opcional como los de arriba (un master anterior no lo manda).
   avisosv.check(reinicios, RULE.varias(RULE.entre(0, 60, ""), (n) => n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
+  avisosv.check(lampara, RULE.varias((n) => n === null || n === 0 ? null : RULE.entre(5, 90, " %" + L(" (o 0 para apagar)", " (or 0 to turn off)"))(n),
+    (n) => n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
   avisosv.check(salaCaida, RULE.varias(RULE.entre(0, 10, " min"), (n) => n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
   avisosv.check(aTope, RULE.varias((n) => n === null || n === 0 ? null : RULE.entre(50, 100, " %" + L(" (o 0 para apagar)", " (or 0 to turn off)"))(n),
     (n) => n !== null && !Number.isInteger(n) ? L("Tiene que ser un número entero", "It must be a whole number") : null));
@@ -458,13 +463,13 @@ async function ajustes(gen = generation) {
     sensor_no_reading_min: Number(sinLectura.value), door_open_min: Number(puerta.value), light_night_min: Number(luzNoche.value), signal_max_age_s: Number(edadSenal.value),
     co2_rise_ppm_min: Number(co2Subida.value), co2_max_ppm: Number(co2Tope.value), co2_door_min: Number(co2Puerta.value), co2_flow_l_min: caudalLitros(),
     ...Object.fromEntries(relativos.map((r) => [r.key, Number(r.input.value)])),
-    pair_diff_temp_c: opcional(parT), pair_diff_rh: opcional(parHr), pair_diff_min: opcional(parMin), node_restarts_hour: opcional(reinicios), duty_high_pct: Number(aTope.value), room_down_min: Number(salaCaida.value),
+    pair_diff_temp_c: opcional(parT), pair_diff_rh: opcional(parHr), pair_diff_min: opcional(parMin), node_restarts_hour: opcional(reinicios), duty_high_pct: Number(aTope.value), room_down_min: Number(salaCaida.value), lamp_drop_pct: opcional(lampara),
     temp_high_c: Number(tAlta.value), temp_low_c: Number(tBaja.value)});
   // Sólo viaja lo que se cambió acá: la pantalla puede llevar rato abierta y lo demás ya puede ser otro en el master.
   const avisosBase = avisosTodo();
   const avisosBody = () => Object.fromEntries(Object.entries(avisosTodo()).filter(([k, v]) => v !== avisosBase[k]));
   const avisosFoto = () => [val(token), val(chat), repetir.value, silencio.value, sinLectura.value, puerta.value, luzNoche.value, edadSenal.value, co2Subida.value, co2Tope.value, co2Puerta.value, co2Caudal.value,
-    parT.value, parHr.value, parMin.value, reinicios.value, aTope.value, salaCaida.value, ...relativos.map((r) => r.input.value), tAlta.value, tBaja.value];
+    parT.value, parHr.value, parMin.value, reinicios.value, aTope.value, salaCaida.value, lampara.value, ...relativos.map((r) => r.input.value), tAlta.value, tBaja.value];
   const passOn = h("input", {type: "checkbox", checked: s.web_password_enabled}); passOn.dataset.campo = "web_password_enabled";
   let conClave = s.web_password_enabled === true;  // lo que el master pide ahora, no lo que dice el interruptor
   // El master devuelve la clave enmascarada ("***"): el campo empieza vacío. Vacío = no cambia; si se escribe, va con su repetición.
@@ -792,6 +797,10 @@ async function ajustes(gen = generation) {
           L("Sale un solo aviso, con cuántos y desde qué hora, y los avisos sueltos de esos equipos no van a Telegram (siguen en la lista). 0 = cada equipo avisa solo.",
             "One single alert goes out, with how many and since when, and those devices' own alerts do not go to Telegram (they stay in the list). 0 = each device alerts on its own.")),
         s.room_down_min === undefined ? null : estadoAviso(salaCaida),
+        s.lamp_drop_pct === undefined ? null : field(L("Lámpara caída: la luz medida bajó (%)", "Lamp down: measured light dropped by (%)"), lampara,
+          L("Avisa si, con la orden a las luces sin cambios y ya fuera de la rampa, la luz medida baja este porcentaje o más contra su valor normal en TODOS los sensores de luz por más de 10 min. Hacen falta al menos dos sensores. 0 = no avisa (15 es un buen valor).",
+            "Alerts if, with the lights' order unchanged and out of the ramp, the measured light falls by this percentage or more against its normal value in ALL light sensors for over 10 min. At least two sensors are needed. 0 = no alert (15 is a good value).")),
+        s.lamp_drop_pct === undefined ? null : estadoAviso(lampara),
         s.duty_high_pct === undefined ? null : field(L("Equipo prendido casi todo el día, avisar desde (% del día)", "Device on almost all day, alert from (% of the day)"), aTope,
           L("Al empezar el día avisa por cada deshumidificador, humidificador, extractor o calefactor que ayer estuvo prendido al menos este porcentaje del tiempo. 0 = no avisa.",
             "At the start of the day, alerts for each dehumidifier, humidifier, exhaust fan or heater that was on at least this share of yesterday. 0 = no alert.")),

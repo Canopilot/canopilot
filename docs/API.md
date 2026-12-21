@@ -380,6 +380,11 @@ historial. Al volver sale UN «Volvió la sala tras N min»; el equipo que no vu
 que estuvo parado fue el tick del master, el texto dice «El master estuvo sin atender N min» y no manda «volvió». Fuera de
 rango: 400 sin tocar nada.
 
+`lamp_drop_pct` (entero, 0 o 5-90, de fábrica 0 = sin aviso) es el aviso «Lámpara caída» (clave `lampara-caida`): con las luces
+prendidas, fuera de la rampa y con la orden a las luces sin cambios, avisa si la luz medida baja ese porcentaje o más contra la mediana
+de su propio valor normal en TODOS los sensores de luz por más de 10 min. Hacen falta al menos dos sensores de luz con lectura vigente; un sensor
+mudo o un solo sensor que baja no avisa. Si cambia la orden a las luces se reinicia la referencia. Sólo avisa. Fuera de rango: 400 sin tocar nada.
+
 `duty_high_pct` (entero, 0 o 50-100, de fábrica 90; 0 = sin aviso): una vez por día, pasada la medianoche local, avisa
 de cada salida de deshumidificador, humidificador, extractor o calefactor que estuvo prendida ayer ese porcentaje
 del día o más (clave `a-tope:<salida>`; se borra a la medianoche siguiente). El día cuenta entero: lo que el master no
@@ -563,7 +568,7 @@ Aditivos: `watch` y `notify`. `watch` dice qué vigila cada aviso ahora, `[{"id"
 están todos los avisos que evalúa el master. `id` es `temp_high`, `temp_low`, `rh_high`, `light_night`, `door` o `fault`
 (estos dos, sólo con un sensor de su rol), `duty_high` (con una salida de las que vigila `duty_high_pct`), `temp_relative`, `rh_relative` o `co2_relative` (con un control encendido de
 esa variable), y los que no tienen ajuste: `no_reading` (con sensores), `pairs` (con un punto de mismo aire),
-`manual_long` (con salidas), `co2_no_rise` (con gas que cuidar), `device_silent` y `room_down` (con un equipo confirmado) y `failures`
+`manual_long` (con salidas), `co2_no_rise` (con gas que cuidar), `device_silent` y `room_down` (con un equipo confirmado), `lamp_drop` (`no_source` con menos de dos sensores de luz vigentes) y `failures`
 (fallas de riego, aire y órdenes; siempre). `state` es `on` (configurado y con lectura vigente), `no_source`
 (configurado, sin nada que leer), `unavailable` (configurado, pero ahora no se puede evaluar) u `off` (apagado en Avisos).
 Con `unavailable`, `reason` dice por qué: `no_clock` (sin hora), `light_mode` (las luces no van por horario) o

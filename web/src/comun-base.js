@@ -20,6 +20,8 @@ const TRADUCCIONES_AVISOS = [
   {re: /^El master estuvo sin atender (\d+) min \((\d+) equipos sin señal\)$/, en: "The master was not attending for $1 min ($2 devices without signal)"},
   {re: /^Volvió la sala tras (\d+) min$/, en: "The room is back after $1 min"},
   {re: /^Volvió la sala$/, en: "The room is back"},
+  {re: /^Lámpara caída: la luz medida bajó (\d+) % o más en todos los sensores hace (\d+) min$/, en: "Lamp down: the measured light dropped $1 % or more in all sensors for $2 min"},
+  {re: /^La luz medida volvió$/, en: "The measured light is back"},
   {re: /^Controlador (.+?) sin dato válido: apagó sus salidas$/, en: "Controller $1 has no valid reading: its outputs were turned off"},
   {re: /^Controlador (.+?) sin dato válido$/, en: "Controller $1 has no valid reading"},
   {re: /^(.+?) está en manual hace más de 12 h$/, en: "$1 has been in manual mode for over 12 h"},

@@ -1519,6 +1519,7 @@ void Master::apply_room_config_() {
   this->room_.set_rh_alert(this->settings_.rh_high_pct);
   this->room_.set_lamp_height_alert(this->room_settings_.lamp_height_cm, this->room_settings_.lamp_height_max_cm);
   this->room_.set_duty_high_pct(this->settings_.duty_high_pct);
+  this->room_.set_lamp_drop_pct(this->settings_.lamp_drop_pct);
   this->room_.set_relative_alerts(this->settings_.relative_temp_c, this->settings_.relative_rh_pct,
                                   this->settings_.relative_co2_ppm, this->settings_.relative_sustain_min * 60000U);
   this->room_.set_co2_rise_ppm_min(static_cast<float>(this->settings_.co2_rise_ppm_min));

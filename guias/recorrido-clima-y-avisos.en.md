@@ -71,7 +71,7 @@ Telegram is not tried in the simulator: it needs your bot.
    Alerts, paste it in **Bot token**, send your bot any message and tap **Find the chat**: pick yours and a test alert
    goes out. If it says nobody has written to it, send it `/start` and tap **Search again**.
 3. In the same place, if you want temperature alerts: «High temperature, alert from (°C)» and «Low temperature, alert
-   below (°C)» come at 0, which means no alert.
+   below (°C)» come at 32 and 15 on a new installation; 0 means no alert.
 
 ## 6. Check that it works
 

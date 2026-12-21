@@ -133,7 +133,7 @@ Install or update, on the Pi, with the latest version (keeps the config and the 
 
 ```
 cd "$(mktemp -d)"    # an empty folder: so the cd below finds just one
-curl -LO https://github.com/canopilot/canopilot/releases/latest/download/canopilot-master-linux.tar.gz
+curl -fLO https://github.com/canopilot/canopilot/releases/latest/download/canopilot-master-linux.tar.gz
 tar xzf canopilot-master-linux.tar.gz
 cd canopilot-master-linux-*/
 sudo ./instalar.sh --datos /mnt/usb/canopilot --tailscale
@@ -164,14 +164,15 @@ systemctl status canopilot-master
 tail -f /var/lib/canopilot/master.log
 ```
 
-**The USB stick, mounted by itself at boot.** Format it as ext4 (this erases it), and add it to `/etc/fstab` by its UUID (`<el-uuid>` below); `nofail` lets the Pi boot even if the stick is missing:
+**The USB stick, mounted by itself at boot.** Format it as ext4 (this erases it), and add it to `/etc/fstab` by its label (the `mkfs` below sets it); `nofail` lets the Pi boot even if the stick is missing:
 
 ```
-lsblk -f                                   # find the stick (sda1) and note its UUID
+lsblk -f                                   # find the stick (sda1)
 sudo mkfs.ext4 -L canopilot /dev/sda1      # first time only: erases the stick
 sudo mkdir -p /mnt/usb
-echo 'UUID=<el-uuid> /mnt/usb ext4 defaults,noatime,nofail 0 2' | sudo tee -a /etc/fstab
+echo 'LABEL=canopilot /mnt/usb ext4 defaults,noatime,nofail 0 2' | sudo tee -a /etc/fstab
 sudo mount -a
+findmnt /mnt/usb                           # must show the stick; if it prints nothing, it did not mount
 ```
 
 From the repo, on Linux with Docker: `CANDIDATE_COMMIT=$(git rev-parse HEAD) bash tools/linux-master/empaquetar.sh` builds the same package in `.build/release/`.

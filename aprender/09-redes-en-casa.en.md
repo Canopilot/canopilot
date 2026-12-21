@@ -13,7 +13,7 @@ the practice looks for it too.
   The Power and Irrigation nodes with the Waveshare 8DI-8RO use WiFi or, if you prefer, a network cable
   ([Power node PINOUT](../Nodos/Potencia/PINOUT.en.md#waveshare-boards)): the 2.4 GHz part applies to them only without
   a cable; the rest always does.
-- **The master's web app lives at an IP:** `http://<master-ip>:8080/cp/`. If the IP changes, the address changes, and
+- **The master's web app lives at an IP:** `http://<master-ip>:8080/cp/` (on the ESP32-S3, without `:8080`). If the IP changes, the address changes, and
   the nodes, which ask the master for the time, look for it at `pool.ntp.org`
   ([PUESTA §0](../docs/PUESTA-EN-MARCHA.en.md#0-once-before-you-start)).
 - **Flashing over WiFi (OTA) and opening a node's web page** go to its IP ([10 · Flashing and reading logs](10-grabar-y-logs.en.md)).

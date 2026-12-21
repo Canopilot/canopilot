@@ -129,7 +129,7 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
 #### Etapa C · Ajustes y respaldo
 
 - **Qué se hace:**
-  1. Abrí `http://<ip-del-master>:8080/cp/`. Usuario `admin`, clave `canopilot`.
+  1. Abrí `http://<ip-del-master>:8080/cp/` (con el ESP32-S3, sin `:8080`). Usuario `admin`, clave `canopilot`.
   2. Si pregunta el **Nombre de la sala (opcional)**, escribilo o tocá **Ahora no**. Después se cambia en Ajustes.
   3. Tocá **Cambiar clave** (o, en el aviso «Usás contraseña de fábrica», **Cambiarla**). Se abre Ajustes → Acceso:
      poné una clave tuya y guardá. El navegador te la vuelve a pedir una vez. Si la olvidás:

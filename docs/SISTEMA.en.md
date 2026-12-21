@@ -330,7 +330,7 @@ Examples the catalog can express:
   señal", "✅ Puerta cerrada", "✅ Temperatura normal de nuevo"). What a rule's "send alert" writes goes out as is,
   without ⚠️.
 - Factory defaults: device without signal for N minutes, and pump without flow.
-- **High and low temperature** (Settings → Alerts, 0 by default: they do not alert): if any room temperature sensor
+- **High and low temperature** (Settings → Alerts; a new installation starts at 32 and 15 °C, one that already existed keeps what it had, and at 0 it does not alert): if any room temperature sensor
   goes above the high limit or below the low one, it alerts with the worst value and where. It closes with "✅ Temperatura
   normal de nuevo" ("back to normal") half a degree inside the limit. It works even if Canopilot does not run the AC: it measures anyway.
 - **High humidity** (Settings → Alerts, 85 % RH by default, 0 = no alert; otherwise between 50 and 100): if the main

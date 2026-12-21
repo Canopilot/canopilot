@@ -17,7 +17,7 @@ each alert means: [Alerts](../guias/avisos.en.md).
 
 ## Core theory
 
-**Where it is.** At `http://<master-ip>:8080/cp/`, from your phone or any PC on your network
+**Where it is.** At `http://<master-ip>:8080/cp/` (on the ESP32-S3 master, without `:8080`), from your phone or any PC on your network
 ([PUESTA §0](../docs/PUESTA-EN-MARCHA.en.md#0-once-before-you-start)). The first login and changing the password:
 [Assembling the master › Stage C](../guias/armar-el-master.en.md#stage-c--settings-and-backup).
 

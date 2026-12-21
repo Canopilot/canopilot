@@ -361,8 +361,9 @@ check "manual del Aire: extender suma plazo sin reenviar la orden (test/manual-e
 py=python3; python3 -c 1 >/dev/null 2>&1 || py=python
 check "SSE del master de PC con sockets reales (sim/e2e_sse_aba.py)" suelta sse-aba "$py" sim/e2e_sse_aba.py
 # El soak mide días simulados y sólo corre en Windows; acá va su sonda corta, para que el arnés no quede viejo.
+# A 60: el corte por no ver la válvula 180 s son 3 s reales. A 200 eran 0,9 s, y una pausa de la PC lo disparaba.
 if [ "${OS:-}" = Windows_NT ]; then
-  check "soak: la sonda corta del ensayo de días (sim/soak.sh --probe-only)" suelta soak bash sim/soak.sh --probe-only --port 41500
+  check "soak: la sonda corta del ensayo de días (sim/soak.sh --probe-only)" suelta soak bash sim/soak.sh --probe-only --speed 60 --port 41500
 fi
 
 echo "e2e: $passed/$total ok"

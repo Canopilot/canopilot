@@ -271,7 +271,7 @@ NO_UI = {
     "pill ok", "pill warn", "rotate(-90 12 ", "use strict", "var(--accent, #5b8)", "zona min abierta",
     "zona:${n}:bloque:${id}:",
     # Claves comparadas en código (como Banda/Band) y símbolos iguales en los dos idiomas.
-    "Diferencia", "Difference", "ON = ", " · CH",
+    "Diferencia", "Difference", "ON = ", " · CH", " L/min",
     # Identidades ESPHome y cabecera técnica iguales en ambos idiomas.
     "ID: ", "switch/Valvula CO2",
     "Temperatura clima_", "Humedad clima_", "Presion clima_", "Luz clima_", "CO2 clima_",

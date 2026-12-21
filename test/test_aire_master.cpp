@@ -662,7 +662,7 @@ TEST_CASE("aire vpd: el master le pasa el VPD que gobierna y si hay un deshu pre
   struct Caso { const char *nombre; const char *cuidar; const char *controlador; const char *rol; const char *deshu; bool retiene; };
   const char *vpd = R"("variable":"vpd","enabled":true,"targets":[{"phase":"vege","day":1.2,"night":1.2}],"band":0.2)";
   const char *vpd_off = R"("variable":"vpd","enabled":false,"targets":[{"phase":"vege","day":1.2,"night":1.2}],"band":0.2)";
-  const char *rh = R"("variable":"rh","enabled":true,"targets":[{"phase":"vege","day":50,"night":50}],"band":5)";
+  const char *rh = R"("variable":"rh","enabled":true,"targets":[{"phase":"vege","day":80,"night":80}],"band":5)";
   for (const Caso &c : {Caso{"retiene", "true", vpd, "deshumidificador", "ON", true},
                         Caso{"opción apagada", "false", vpd, "deshumidificador", "ON", false},
                         Caso{"deshu apagado", "true", vpd, "deshumidificador", "OFF", false},

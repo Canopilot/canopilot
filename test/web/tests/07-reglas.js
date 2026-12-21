@@ -37,6 +37,7 @@
   });
 
   await test("reglas slider: sincroniza el input original, valida y recolecta el porcentaje", async () => {
+    generation++; clearInterval(timer);  // la pantalla que dejó la prueba anterior no termina de dibujarse encima y pisa CTX
     const anterior = CTX;
     CTX = {...CTX, salidas: ["luz/dim", "luz/rele"], salidasAccion: ["luz/dim", "luz/rele"], dimmables: new Set(["luz/dim"])};
     const v = validator(), f = partEditor({kind: "dim", output: "luz/dim", percent: 40, ramp_min: 0}, DO, "", null, v, "hacer");

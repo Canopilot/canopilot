@@ -23,6 +23,9 @@ constexpr float kPulsoCo2MaxS = 600.0f;
 // Promedio de la medición (avg_s): 0 = apagado; si no, de 2 a 30 min.
 constexpr float kAvgMinS = 120.0f;
 constexpr float kAvgMaxS = 1800.0f;
+// Ciclo fijo (cycle_s): 0 = histéresis; si no, de 10 a 60 min.
+constexpr float kCycleMinS = 600.0f;
+constexpr float kCycleMaxS = 3600.0f;
 
 // Lo de la sala que no es de fases, controladores ni reglas.
 struct PointSlotAssignment {

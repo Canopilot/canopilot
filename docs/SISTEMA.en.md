@@ -180,6 +180,14 @@ By default it uses the **average** of the room's sensors.
 
 **Average the reading (optional, per controller):** instead of the last reading, the controller uses the average of the readings over the last minutes you choose (2 to 30). It helps when the equipment moves a slow variable and sensor noise makes it swing, such as a dehumidifier working against a split's cycle. The cost is delay: the average arrives a few minutes late, about half the window. If the equipment goes back and forth with a fixed period, the window should be that period. **Do not use it on fast controls**, such as the CO₂ valve: it overdoses while the average catches up. Unchecked, it follows the last reading, as before.
 
+**Fixed cycle (optional, per controller):** instead of turning on at one edge of the band and stopping at the other, the equipment runs a share of each cycle, in a single stretch. The cycle lasts 10 to 60 minutes; 15 is the suggested value. The master corrects the share on every cycle, from how far the average of the previous one was from the target. It helps when the equipment moves the variable slowly and overshoots the band, such as a dehumidifier. The cost is more starts: up to one per cycle (4 per hour with 15 minutes). A one-hour cycle is less steady than the band alone.
+
+- More than one total band away from the target, the equipment runs nonstop or not at all; it returns to the cycle at half a band.
+- Each stretch and each pause lasts at least 3 minutes, or the output's **Minimum on** and **Minimum off** if they are longer: the right value comes from the equipment's manual. Whatever falls short of the minimum is added to the next cycle.
+- Two devices with the same role run the same share, half a cycle apart.
+- It cannot be used for CO₂ or in a controller with outputs that raise and outputs that lower.
+- If another climate pushes the opposite way, such as a humidifier, leave at least one total band between the two targets: with the same one, both run at times.
+
 ### 5.5 Rules When / If / Do
 
 They are built from the phone with a form and **nothing is recompiled**. Catalog v1:

@@ -348,6 +348,7 @@ class Master {
   // Pedidos GET del piso apagado que cierran un pedido sin eco al vencer (no escriben).
   void queue_protection_reads_(uint32_t now_ms);
   void refresh_protection_blocks_();
+  void refresh_equipment_minimums_();
   // true si la orden no puede salir (atajo o protección) y hay que descartarla. Un ON frenado por la protección ya figura
   // como enviado en el árbitro: se olvida, o al confirmarse la protección no se repetiría hasta el reafirmado.
   bool drop_blocked_command_(const HttpRequest &request);

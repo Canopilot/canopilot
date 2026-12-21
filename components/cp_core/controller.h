@@ -118,6 +118,31 @@ struct ControllerConfig {
   // Promedio de la medición: 0 = la lectura cruda (como siempre). Mayor = el control usa el promedio de los últimos
   // avg_ms. Atrasa la reacción unos avg_ms/2: para ruido o un ciclo lento, no para controles rápidos.
   uint32_t avg_ms{0};
+  // Ciclo fijo: 0 = histéresis (como siempre). Mayor = cada cycle_ms las salidas andan una fracción del ciclo (duty),
+  // en una sola tanda. Todas empujan para el mismo lado; con sentidos mezclados, o en CO2, rige lo de siempre.
+  uint32_t cycle_ms{0};
+};
+
+// Ciclo fijo. Cada ciclo, el duty sale de un PI sobre el error medio del ciclo anterior, en bandas:
+//   integral += Ki * error;  duty = integral + Kp * error;  los tres con tope (error ±1, integral y duty de 0 a 1).
+// Prendido a pleno, un equipo mueve la sala s bandas/min: en un ciclo, b = s * ciclo. El lazo depende de Kp * b, así que
+// las dos ganancias van divididas por el largo del ciclo (kCycleGainRefMs / cycle_ms) y el margen es el mismo en todos.
+// Con salas de τ 10 a 90 min y 5 min de retardo es estable hasta s = 0,46 (ciclo de 15 min) y 0,37 (10 min); un
+// deshumidificador medido da 0,2. Más arriba el vaivén de cada tanda ya pasa de la banda y manda «lejos».
+constexpr float kCycleKp = 0.15f;
+constexpr float kCycleKi = 0.05f;
+constexpr uint32_t kCycleGainRefMs = 900000;
+// Lejos: a más de una banda del objetivo, prendido o apagado fijo; el PI vuelve al llegar a media banda.
+constexpr float kCycleFarBands = 1.0f;
+constexpr float kCycleNearBands = 0.5f;
+// Tanda y pausa mínimas del ciclo fijo si el equipo no publica unas mayores.
+constexpr uint32_t kCycleMinMs = 180000;
+
+// Un equipo de una salida del controlador, con sus mínimos («Salida N min prendido» y «min apagado» del nodo).
+struct CycleEquipment {
+  std::string key;
+  uint32_t min_run_ms{0};
+  uint32_t min_rest_ms{0};
 };
 
 // Piso del CO2 de una sala: el aire de afuera. Más abajo sólo se llega con un sensor mal calibrado.
@@ -144,6 +169,9 @@ struct ControllerContext {
   int32_t wall_day{-1};
   int32_t sec_of_day{-1};
   int32_t ramp_day{0};
+  // Ciclo fijo: los equipos que toma cada salida de la config, en su orden (vacía: ninguno). Sin esto, cada
+  // salida cuenta como un equipo.
+  std::vector<std::vector<CycleEquipment>> equipment;
 };
 
 // BAD_BAND: banda <= 0; sin banda dos salidas opuestas prenderían juntas y conmutarían cada tick.
@@ -170,6 +198,7 @@ const char *to_string(ControllerWhy why);
 struct OutputDemand {
   std::string role;
   bool on;
+  std::string key{};  // vacío = todas las del rol; el ciclo fijo pide por equipo, para desfasarlos
 };
 
 struct ControllerStep {
@@ -184,6 +213,10 @@ struct ControllerStep {
   float target{NAN};
   ControllerWhy why{ControllerWhy::DISABLED};
   std::vector<OutputDemand> demands;  // una por salida; vacío durante la espera sin dato (conserva el estado)
+  // Ciclo fijo: fracción del ciclo que anda (1 o 0 si está lejos) y lo que falta del ciclo en curso (0 si está lejos).
+  // duty NaN = no rige el ciclo fijo.
+  float duty{NAN};
+  uint32_t cycle_left_ms{0};
 };
 
 // Conteo del día de un controlador: minutos con dato, en banda (in) y en total. Día = luces prendidas; el resto, noche.
@@ -242,12 +275,36 @@ class Controller {
 
  private:
   bool target_for_(const ControllerContext &ctx, float &target, ControllerWhy &why) const;
-  void all_off_(ControllerStep &step);
+  void all_off_(ControllerStep &step, uint32_t now_ms);
   void roll_day_(const ControllerContext &ctx);
   void roll_slot_(const ControllerContext &ctx);
   void count_minute_(const ControllerContext &ctx, bool in_band);
   // Promedio de la medición: muestrea cada kAvgSamplePeriodMs, poda lo más viejo que avg_ms y devuelve la media.
   float average_(float value, uint32_t now_ms);
+
+  // Ciclo fijo: un equipo. `anchor_ms` es el comienzo de su ciclo; anda los primeros `run_ms`.
+  struct CycleUnit {
+    std::string role;
+    std::string key;
+    uint32_t min_run_ms{kCycleMinMs};
+    uint32_t min_rest_ms{kCycleMinMs};
+    bool on{false};
+    uint32_t since_ms{0};  // último cambio; uno recién conocido cuenta desde ahora, como si acabara de cambiar
+    bool started{false};   // arrancó hace menos de un ciclo, en start_ms
+    uint32_t start_ms{0};
+    uint32_t anchor_ms{0};
+    uint32_t run_ms{0};
+    uint32_t carry_ms{0};  // tanda pedida que no llegó al mínimo: se suma a la del ciclo siguiente
+  };
+  bool cycling_() const;  // el modo rige: ciclo > 0, no es CO2 y todas las salidas van para el mismo lado
+  void sync_units_(const ControllerContext &ctx);
+  bool can_start_(const CycleUnit &unit, uint32_t now_ms) const;
+  void switch_unit_(CycleUnit &unit, bool on, uint32_t now_ms);
+  uint32_t plan_run_(CycleUnit &unit) const;
+  void update_duty_();
+  // Un paso del ciclo fijo; llena demands, duty y lo que falta. `error` y `reading_error`: valor que decide y lectura
+  // cruda menos el objetivo, en bandas y con signo positivo cuando hace falta más equipo.
+  bool step_cycle_(const ControllerContext &ctx, float error, float reading_error, ControllerStep &step);
 
   ControllerConfig config_;
   std::vector<PhaseTarget> base_targets_;  // objetivos de la config guardada
@@ -272,6 +329,16 @@ class Controller {
     float value;
   };
   std::deque<AvgSample> avg_samples_;
+  // Ciclo fijo.
+  std::vector<CycleUnit> units_;
+  float integral_{0.5f};  // sin historia, medio ciclo
+  float duty_{0.5f};
+  int8_t far_{0};              // 1 lejos y prendido, -1 lejos y apagado, 0 manda el PI
+  bool cycle_running_{false};  // false: el próximo paso con el PI empieza ciclos nuevos
+  std::optional<uint32_t> last_begin_ms_;  // último ciclo que empezó cualquiera de los equipos
+  float error_sum_{0.0f};                  // error × segundos desde el último cálculo del duty
+  uint32_t error_ms_{0};
+  std::optional<uint32_t> error_at_ms_;
 };
 
 // Al guardar: dos controladores opuestos sobre la misma variable que se pisan, sin importar la fuente. Uno

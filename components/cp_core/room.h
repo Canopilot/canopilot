@@ -332,6 +332,10 @@ class Room {
   // La salida espera que el nodo confirme su protección (no el reposo del compresor, que es pasajero).
   bool protection_pending(const std::string &output) const { return this->protection_blocks_.count(output) != 0; }
   void set_master_guard(std::set<std::string> outputs, uint32_t hold_ms, uint32_t now_ms);
+  // Mínimos prendido y apagado que publica el nodo de cada salida: el ciclo fijo no planea tandas ni pausas más cortas.
+  void set_equipment_minimums(std::map<std::string, CycleEquipment> minimums) {
+    this->equipment_minimums_ = std::move(minimums);
+  }
   // Segundos mínimos entre arranques (ON) de salidas de la misma función. 0 o ausente = sin espera.
   // Luz, CO₂ y riego no entran: se ignoran aunque vengan en el mapa.
   void set_stagger(std::map<std::string, uint32_t> seconds_by_role);
@@ -765,6 +769,7 @@ class Room {
   std::set<std::string> protection_blocks_;
   std::set<std::string> valve_port_blocks_;
   std::set<std::string> protection_noted_;  // salidas con una orden de ON retenida por protección ya anotada en el log
+  std::map<std::string, CycleEquipment> equipment_minimums_;  // salida -> mínimos publicados; sin la clave = sin dato
   std::set<std::string> master_guard_;      // compresores sin guarda en el nodo y con la protección puesta
   std::set<std::string> master_holds_;      // los de arriba con el ON retenido ahora
   std::map<std::string, uint32_t> off_since_;  // último OFF de cada salida, mientras falte menos de master_hold_ms_

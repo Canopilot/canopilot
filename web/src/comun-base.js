@@ -44,8 +44,8 @@ const TRADUCCIONES_AVISOS = [
   // Texto anterior: sigue en el historial restaurado de un master viejo.
   {re: /^Luz prendida en la noche hace (\d+) min: (.+?) marca (.+)$/, en: "Light on at night for $1 min: $2 reads $3"},
   {re: /^Luz prendida en la noche hace (\d+) min: (.+?) prendida$/, en: "Light on at night for $1 min: $2 on"},
-  {re: /^Temperatura alta: (.+?) en (.+?) \(avisa desde (.+?), se cierra bajo (.+)\)$/, en: "High temperature: $1 in $2 (alerts from $3, clears below $4)"},
-  {re: /^Temperatura baja: (.+?) en (.+?) \(avisa por debajo de (.+?), se cierra sobre (.+)\)$/, en: "Low temperature: $1 in $2 (alerts below $3, clears above $4)"},
+  {re: /^Temperatura alta: (.+?) en (.+?) \(avisa desde (.+?), se cierra tras (\d+) min bajo (.+)\)$/, en: "High temperature: $1 in $2 (alerts from $3, clears after $4 min below $5)"},
+  {re: /^Temperatura baja: (.+?) en (.+?) \(avisa por debajo de (.+?), se cierra tras (\d+) min sobre (.+)\)$/, en: "Low temperature: $1 in $2 (alerts below $3, clears after $4 min above $5)"},
   {re: /^Temperatura alta: (.+?) en (.+?) \(avisa desde (.+)\)$/, en: "High temperature: $1 in $2 (alerts from $3)"},
   {re: /^Temperatura baja: (.+?) en (.+?) \(avisa por debajo de (.+)\)$/, en: "Low temperature: $1 in $2 (alerts below $3)"},
   {re: /^Puerta abierta hace (\d+) min$/, en: "Door open for $1 min"},

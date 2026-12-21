@@ -472,8 +472,8 @@ Ejemplos que el catálogo puede expresar:
   cerrada», «✅ Temperatura normal de nuevo»). Lo que escribe una regla con «avisar» sale tal cual, sin ⚠️.
 - De fábrica: dispositivo sin señal por N minutos, y bomba sin flujo.
 - **Temperatura alta y baja** (Ajustes → Avisos, en 0 de fábrica: no avisan): si algún sensor de temperatura de la
-  sala pasa del límite alto o baja del bajo, avisa con el peor valor y dónde. Se cierra con «✅ Temperatura normal de nuevo» medio
-  grado adentro del límite. Sirve aunque Canopilot no maneje el aire: mide igual.
+  sala pasa del límite alto o baja del bajo, avisa con el peor valor y dónde. Se cierra con «✅ Temperatura normal de nuevo» cuando
+  lleva 15 min seguidos medio grado adentro del límite: una temperatura que va y viene es un solo aviso. Sirve aunque Canopilot no maneje el aire: mide igual.
 - **Humedad alta** (Ajustes → Avisos, 85 % de HR de fábrica, 0 = no avisa; si no, entre 50 y 100): si la lectura principal
   de humedad (la fuente del primer ambiente de humedad) se queda sobre el límite el tiempo del «Desvío sostenido» (15 min
   de fábrica), avisa «Humedad alta: 88 % (límite 85 %)». Se cierra con «✅ Humedad normal de nuevo» 2 puntos adentro del

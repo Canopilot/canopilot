@@ -320,9 +320,9 @@ async function luces(gen = generation) {
   const valorAjuste = (a) => a.input.type === "checkbox" ? Number(a.input.checked) : Number(a.input.value);
   const fotoAjuste = (a) => a.input.type === "checkbox" ? a.input.checked : a.input.value;
   for (const a of ajustes) a.guardado = fotoAjuste(a);
-  const fotoCuarto = () => [modo.value, modo.value === "sensor" ? luxDe(onLux, sala.on_lux) : sala.on_lux,
-    modo.value === "sensor" ? luxDe(offLux, sala.off_lux) : sala.off_lux, alimentacion.value];
-  let eleccionAnterior = eleccionGuardada();
+  // Con horario los lux no se editan: van en null y se guardan los que haya en el master.
+  const fotoCuarto = () => [modo.value, ...(modo.value === "sensor" ? [luxDe(onLux, sala.on_lux), luxDe(offLux, sala.off_lux)] : [null, null]), alimentacion.value];
+  let eleccionAnterior = eleccionGuardada(), fotoAnterior = fotoCuarto();
   const vig = vigilar(null, {
     cuarto: fotoCuarto,
     ...Object.fromEntries(ajustes.map((a, i) => [i, () => a.input.disabled ? a.guardado : fotoAjuste(a)])),
@@ -351,15 +351,13 @@ async function luces(gen = generation) {
   }}, L("Reanudar alimentación", "Resume power"));
 
   const guardar = async () => {
-    const foto = fotoCuarto(), [modoActual, prendeLux, apagaLux, eleccion] = foto;
+    const foto = fotoCuarto(), eleccion = foto[3];
     const clave = eleccion && eleccion !== NINGUNA ? eleccion : null;
     const guardarCuarto = vig.sucio("cuarto");
     const cambiosNodo = ajustes.flatMap((a, i) => !a.input.disabled && vig.sucio(i)
       ? [{parte: i, foto: fotoAjuste(a), etiqueta: (a.d.name || a.d.id) + " · " + a.etiqueta,
         body: {device: a.d.id, entity: a.s.entity, value: valorAjuste(a)}}] : []);
     const cambiaClave = eleccion !== eleccionAnterior;
-    const cuartoActual = guardarCuarto ? await api("room") : null;
-    if (gen !== generation) return;
     let reglas = [], duplicadas = [];
     if (clave && cambiaClave) {
       reglas = (await api("rules")).rules || [];
@@ -373,6 +371,7 @@ async function luces(gen = generation) {
         }
       }
     }
+    const cuartoActual = guardarCuarto ? await api("room") : null;
     if (gen !== generation) return;
     const pedidosNodo = [], guardados = [];
     let paso = "";
@@ -407,12 +406,11 @@ async function luces(gen = generation) {
       }
       if (guardarCuarto) {
         paso = nombreCuarto;
-        const body = {...cuartoActual, light_mode: modoActual};
-        delete body.programs;
-        delete body.programs_by_phase;
-        delete body.phase_programs;
-        delete body.prime_s;
-        if (modoActual === "sensor") Object.assign(body, {on_lux: prendeLux, off_lux: apagaLux});
+        // Sólo lo de esta tarjeta (nunca el corte de las lámparas), y lo que acá no se tocó va como está ahora en el master.
+        const body = {id: cuartoActual.id};
+        ["light_mode", "on_lux", "off_lux"].forEach((campo, i) => {
+          body[campo] = foto[i] === null || foto[i] === fotoAnterior[i] ? cuartoActual[campo] : foto[i];
+        });
         if (cambiaClave) Object.assign(body, {light_power_key: clave, light_power_auto: eleccion !== NINGUNA});
         try { await api("room", body); }
         catch (e) {
@@ -430,7 +428,8 @@ async function luces(gen = generation) {
           throw e;
         }
         eleccionAnterior = eleccion;
-        Object.assign(sala, body);
+        fotoAnterior = foto;
+        Object.assign(sala, cuartoActual, body);
         if (gen === generation) vig.guardado("cuarto", JSON.stringify(foto));
       }
     } catch (e) {

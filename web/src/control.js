@@ -308,7 +308,9 @@ async function controladores(gen = generation) {
       vig.guardado("controladores", JSON.stringify(lista));
     }
     if (guardarOffset) {
-      await api("room", {...sala, leaf_offset: Number(offset)});
+      // `sala` es de cuando se abrió la pantalla: reenviarla volvería atrás lo cambiado después (el corte de las lámparas, un programa). Lo que no viaja el master lo conserva.
+      const {id, light_mode, on_lux, off_lux} = await api("room");
+      await api("room", {id, light_mode, on_lux, off_lux, leaf_offset: Number(offset)});
       if (gen !== generation) return;
       sala.leaf_offset = Number(offset);
       vig.guardado("offsetHoja", JSON.stringify(offset));

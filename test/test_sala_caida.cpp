@@ -247,6 +247,48 @@ TEST_CASE("sala caída: si después de un master parado no vuelve nadie, a los 5
   CHECK(s.notify.texts.size() == 2U && s.notify.texts[1] == "⚠️ Se cayó la sala: 5 equipos sin señal desde las 10:01");
 }
 
+TEST_CASE("sala caída: si el master se traba con la sala ya caída avisa igual, y sigue la misma caída hasta que vuelven") {
+  Repuesta s;
+  five_talk(s);
+  s.segundos(250);
+  CHECK_EQ(s.notify.texts.size(), 1U);
+  s.parado(265);
+  s.segundos(265);
+  CHECK_EQ(s.notify.texts.size(), 2U);
+  CHECK(s.notify.texts.back() == "⚠️ El master estuvo sin atender 5 min");
+  s.segundos(700);  // no vuelve nadie: ni «volvió la sala», ni otra caída, ni los sueltos
+  CHECK_EQ(s.notify.texts.size(), 2U);
+  CHECK_EQ(s.alerts.active().count("master-parado"), 0U);
+  CHECK_EQ(s.alerts.active().count("sala-caida"), 1U);
+  for (const char *id : {"d1", "d2", "d3", "d4", "d5"}) s.hear(id);
+  s.segundos(1);
+  CHECK_EQ(s.notify.texts.size(), 3U);
+  CHECK(s.notify.texts.back().find("Volvió la sala tras 20 min") != std::string::npos);
+  CHECK(s.alerts.active().empty());
+}
+
+TEST_CASE("sala caída: si el master se traba mientras la sala vuelve, los que ya habían vuelto no quedan sin señal") {
+  Repuesta s;
+  five_talk(s);
+  s.segundos(250);
+  for (const char *id : {"d1", "d2"}) s.hear(id);
+  s.segundos(100);
+  s.parado(265);
+  s.segundos(265 + 200);  // d1 y d2 llevan más de 5 min callados, por el master
+  CHECK_EQ(s.notify.texts.size(), 2U);
+  CHECK(s.notify.texts.back() == "⚠️ El master estuvo sin atender 5 min");
+  for (const char *id : {"d1", "d2", "d3", "d4"}) s.hear(id);
+  s.segundos(110);
+  size_t sueltos = 0, vueltas = 0;
+  for (const auto &t : s.notify.texts) {
+    sueltos += t.find(" sin señal") != std::string::npos && t.find("equipos") == std::string::npos;
+    vueltas += t.find("Volvió la sala") != std::string::npos;
+    if (t.find("⚠️ d") != std::string::npos) CHECK(t == "⚠️ d5 sin señal");
+  }
+  CHECK_EQ(sueltos, 1U);
+  CHECK_EQ(vueltas, 1U);
+}
+
 TEST_CASE("sala caída: un master parado menos que la ventana no avisa, y con la ventana en 0 tampoco") {
   Repuesta corto;
   five_talk(corto);

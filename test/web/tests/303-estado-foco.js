@@ -10,6 +10,9 @@ await test("estado: con el foco en el nivel o en «Sin vencimiento» las lectura
         {key: "diseno/vent", on: false, manual: false, cause: "", observed: false}];
     }, async (fx) => {
       const temp = () => $(".metric.temp").innerText, vent = () => salida("diseno/vent").innerText;
+      // «Sin vencimiento» está en el pliegue de la duración, que sobrevive al repintado.
+      abrirDuracion(salida("diseno/vent"));
+      await until(() => drafts["abierto:diseno/vent"], "abrir la duración");
       let valor = 26;
       for (const [nombre, control] of [["el nivel", () => $("[data-nivel-salida]", salida("diseno/luz"))],
         ["«Sin vencimiento»", () => $('[data-draft="forever:diseno/vent"]', salida("diseno/vent"))]]) {

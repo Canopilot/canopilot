@@ -36,6 +36,8 @@ edge of the band to the other within a few minutes.
 2. **Average the measurement.** In **Advanced**, tick it and choose the minutes, from 2 to 30. It delays the reaction by
    about half the window. If the back-and-forth has a fixed period, like a dehumidifier against the split's cycle, use a
    window equal to that period. Not on the CO₂ valve: it overdoses.
+   Next to it, **Fixed cycle** is for the opposite case: long stretches that overshoot the band on both sides. It evens
+   out the curve, but adds starts, up to one per cycle.
 3. **Minimum on and Minimum off.** On a node with its own outputs, such as the Power node, each output has its own
    ([Running cap](usar-el-master.en.md#running-cap-maximum-duty)). The output stays on or off at least that long, even
    if the climate asks for the opposite; in exchange, the curve may go a little past the edge.

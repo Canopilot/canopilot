@@ -409,6 +409,9 @@ function actualizarVistaControl(s) {
       const prende = q.plural ? L(" prenden", " turn on") : L(" prende", " turns on"), para = q.plural ? L(" y paran", " and stop") : L(" y para", " and stops");
       if (variable.value === "co2") return q.texto + (q.plural ? L(" inyectan", " inject") : L(" inyecta", " injects")) + L(" un pulso si baja de ", " a pulse when it drops below ") + u(obj - b)
         + L(" y repite tras cada espera mientras siga abajo.", " and repeats after each wait while it stays below.");
+      if (s.cicloFijo()) return q.texto + (q.plural ? L(" andan", " run") : L(" anda", " runs")) + L(" una parte de cada ", " for a share of every ") + s.cicloFijo() + "\u00a0min"
+        + (vivo && Number.isFinite(vivo.duty) ? L(" (ahora, ", " (now, ") + vivo.duty + "\u00a0%)" : "") + L("; a más de ", "; more than ") + fmt(2 * b, 2) + "\u00a0" + s.unidadDif()
+        + (q.plural ? L(" del objetivo, andan sin cortes o no andan.", " away from the target, they run nonstop or not at all.") : L(" del objetivo, anda sin cortes o no anda.", " away from the target, it runs nonstop or not at all."));
       return dir === "lowers" ? q.texto + prende + L(" arriba de ", " above ") + u(obj + b) + para + L(" al bajar a ", " when it drops to ") + u(obj - b) + "."
         : q.texto + prende + L(" debajo de ", " below ") + u(obj - b) + para + L(" al llegar a ", " when it reaches ") + u(obj + b) + ".";
     };

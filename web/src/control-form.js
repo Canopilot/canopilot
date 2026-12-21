@@ -60,6 +60,12 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
   const promedioMin = num(c.avg_s > 0 ? c.avg_s / 60 : "", "1");
   const campoPromedio = field(L("Minutos del promedio (de 2 a 30)", "Averaging minutes (2 to 30)"), promedioMin);
   campoPromedio.hidden = !promedioOn.checked;
+  // Ciclo fijo: de fábrica apagado (prende y para por la banda). El CO₂ no lo lleva: va por pulsos.
+  const cicloOn = h("input", {type: "checkbox", checked: c.cycle_s > 0}), cicloMin = num(c.cycle_s > 0 ? c.cycle_s / 60 : 15, "1");
+  const campoCiclo = field(L("Minutos del ciclo (de 10 a 60)", "Cycle minutes (10 to 60)"), cicloMin);
+  campoCiclo.hidden = !cicloOn.checked;
+  const cicloFijo = () => variable.value !== "co2" && cicloOn.checked ? Number(cicloMin.value) : 0;
+  let cicloAvanzado = null;
   // Los límites de un objetivo dependen de lo que mira el controlador.
   const objetivoOk = (n, i) => variable.value === "temp" ? RULE.entre(0, 50, "\u00a0°C")(n, i) : variable.value === "rh" ? RULE.entre(1, 100, "\u00a0%")(n, i)
     : variable.value === "vpd" ? (n !== null && !(n > 0 && n <= 5) ? L("El VPD tiene que ser mayor que 0 y hasta 5\u00a0kPa", "The VPD must be greater than 0 and up to 5 kPa") : null) : RULE.entre(0, 5000, "\u00a0ppm")(n, i);
@@ -102,13 +108,20 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
     (x) => x !== null && !Number.isInteger(x) ? L("Tiene que ser un número entero de minutos", "It must be a whole number of minutes") : null,
     RULE.entre(2, 30, " min"))(n));
   promedioOn.addEventListener("change", () => { campoPromedio.hidden = !promedioOn.checked; v.refresh(); cambio(); });
+  // Los mismos límites del master: de 600 a 3600 s, y todas las salidas para el mismo lado.
+  v.check(cicloMin, (n) => variable.value === "co2" || !cicloOn.checked ? null : RULE.varias(RULE.requerido(L("Falta cuánto dura el ciclo", "The cycle length is missing")),
+    (x) => x !== null && !Number.isInteger(x) ? L("Tiene que ser un número entero de minutos", "It must be a whole number of minutes") : null,
+    RULE.entre(10, 60, " min"),
+    () => new Set(outputs.map((o) => o.direccion())).size > 1 ? L("El ciclo fijo no admite salidas que suben y salidas que bajan a la vez", "The fixed cycle does not allow outputs that raise and outputs that lower at the same time") : null)(n));
+  cicloOn.addEventListener("change", () => { campoCiclo.hidden = !cicloOn.checked; f.actualizar(); v.refresh(); cambio(); });
+  cicloMin.addEventListener("input", () => f.actualizar());
   f.clave = () => id.value.trim();
   f.nombre = () => nombre.value.trim();
   f.collect = () => ({id: f.clave(), name: f.nombre(), variable: val(variable), source: {op: val(op), points: points.value()},
     targets: targets.filter((t) => t.day.value !== "" || t.night.value !== "").map((t) => ({phase: t.phase, day: fval(t.day), night: fval(t.night)})),
     band: Number(band.value), outputs: outputs.map((o) => ({role: o.role.value, direction: o.direccion()})), enabled: enabled.checked,
     pulse_s: Number(pulse.value), pulse_max_s: pulseMax.value.trim() === "" ? 0 : Number(pulseMax.value), wait_s: Number(wait.value), avg_s: promedioOn.checked ? Number(promedioMin.value) * 60 : 0,
-    ...(variable.value === "co2" ? {co2_night: co2Noche.checked} : {})});
+    ...(variable.value === "co2" ? {co2_night: co2Noche.checked} : {}), ...(cicloFijo() ? {cycle_s: cicloFijo() * 60} : {})});
   f.variable = () => variable.value;
   f.nuevo = !!c.nuevo;
   // Texto tal cual está escrito (un número en blanco sigue en blanco): para reconstruir el control sin convertirlo en 0.
@@ -180,6 +193,7 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
   // Con objetivo 60 y banda total 5: baja desde 62,5 hasta 57,5; sube desde 57,5 hasta 62,5.
   // Sólo entra un rol con salida asignada: sin equipo no se dice que arranca.
   const ejemploDiferencia = () => {
+    if (cicloFijo()) return "";  // no arranca ni para en los bordes: lo dice la frase
     const obj = objetivoVigente(), b = Number(band.value), u = (x) => conUnidad(x, variable.value);
     const asignados = new Set(f.salidas().map((s) => s.rol));
     const baja = outputs.find((o) => o.direccion() === "lowers" && asignados.has(o.role.value));
@@ -196,7 +210,7 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
   };
   // «Cuándo prende y para», al pie del editor: la misma frase de la tarjeta, que sigue lo que se va escribiendo.
   const fraseEditor = h("p", {class: "frase-banda-editor", role: "status"});
-  const vistaControl = {points, variable, objetivoVigente, outputs, ctx, f, c, enabled, marca, resumen, origenObjetivo, band, estadoVista, esFemenino, fraseBanda, objetivoMalo, pendienteObjetivo, ahora, objetivoTxt, objetivoConFranja, objetivoPropio, franja, bandaTxt, explicacion, verExplicacion, toca, esperaArranque, targets, objetivoDeFase, phases, anclaObjetivo, franjaAhora, celdaAhora, campoObjetivo, objetivoAhora, origen, nombreFase, fraseEditor, etiquetaDif, lblDif, ejemploDiferencia, ejemploDif};
+  const vistaControl = {points, variable, objetivoVigente, outputs, ctx, f, c, enabled, marca, resumen, origenObjetivo, band, estadoVista, esFemenino, fraseBanda, objetivoMalo, pendienteObjetivo, ahora, objetivoTxt, objetivoConFranja, objetivoPropio, franja, bandaTxt, explicacion, verExplicacion, toca, esperaArranque, targets, objetivoDeFase, phases, anclaObjetivo, franjaAhora, celdaAhora, campoObjetivo, objetivoAhora, origen, nombreFase, fraseEditor, etiquetaDif, lblDif, ejemploDiferencia, ejemploDif, cicloFijo, unidadDif};
   f.actualizar = () => actualizarVistaControl(vistaControl);
   // «En banda hoy» se repinta en su lugar con cada conteo nuevo, sin tocar el editor.
   const bandaHoy = h("div", {style: "display:contents", "data-banda-hoy-slot": ""}, barrasEnBandaHoy(c));
@@ -234,6 +248,9 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
     h("label", {class: "chk"}, promedioOn, L("Promediar la medición", "Average the measurement")), campoPromedio,
     h("p", {class: "mute"}, L("Promedia la lectura de los últimos minutos antes de decidir. Retrasa la reacción alrededor de la mitad de la ventana. Sirve cuando el equipo mueve la variable despacio y el sensor tiene ruido, por ejemplo un deshumidificador contra el ciclo del split. Para cortar un vaivén periódico, poné una ventana igual al período. No lo uses en controles rápidos, como la válvula de CO₂: se pasa de dosis mientras el promedio alcanza.",
       "Averages the reading over the last minutes before deciding. It delays the reaction by about half the window. It helps when the equipment moves the variable slowly against sensor noise, for example a dehumidifier against the split cycle. To cut a periodic back-and-forth, use a window equal to its period. Do not use it on fast controls such as the CO₂ valve: it overdoses while the average catches up.")),
+    cicloAvanzado = h("div", {class: "ciclo-fijo"}, h("label", {class: "chk"}, cicloOn, L("Ciclo fijo", "Fixed cycle")), campoCiclo,
+      h("p", {class: "mute"}, L("Anda una parte de cada ciclo, la que haga falta. Conviene cuando el equipo mueve la variable despacio y se pasa de la banda, como un deshumidificador: queda más pareja, a cambio de hasta un arranque por ciclo.",
+        "Runs a share of each cycle, as much as needed. Useful when the equipment moves the variable slowly and overshoots the band, such as a dehumidifier: it stays steadier, at the cost of up to one start per cycle."))),
     co2Avanzado = h("div", {class: "co2-avanzado"}, h("h3", {class: "subtitulo"}, "CO₂"),
       h("label", {class: "chk"}, co2Noche, L("Inyectar también de noche", "Inject at night too")),
       h("p", {class: "mute"}, L("De fábrica no inyecta con las luces apagadas: de noche las plantas no lo usan y la sala suele tener de sobra. Tildado, de noche rige el objetivo de noche y, si está vacío, el de día.",
@@ -260,6 +277,7 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
   f.el._acciones = acciones;
   const updateExtras = () => {
     co2Avanzado.hidden = variable.value !== "co2";
+    cicloAvanzado.hidden = variable.value === "co2";
     for (const {falta, t} of faltasCo2) falta.hidden = variable.value !== "co2" || t.day.value.trim() !== "";
   };
   // En un ambiente nuevo, la banda sin tocar sigue a la variable (10 % de HR no sirve como 10 kPa de VPD).

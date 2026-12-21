@@ -72,6 +72,19 @@ inline Family detect_i2c(clima::Bus &bus, uint8_t address) {
   return Family::NONE;
 }
 
+// Tras un corte de luz el sensor arranca junto con la placa y puede tardar más que ella en contestar. Lo que no
+// contesta se vuelve a sondear hasta kSettleMs desde el arranque; recién ahí se da por ausente.
+constexpr uint32_t kSettleMs = 3000;
+constexpr uint32_t kRetryMs = 250;
+// round sondea lo que falta y devuelve true si ya no falta nada; uptime da los milisegundos desde el arranque.
+template<typename Uptime, typename Round> void probe_until_settled(clima::Bus &bus, Uptime uptime, Round round) {
+  while (true) {
+    const bool last = uptime() >= kSettleMs;
+    if (round() || last) return;
+    bus.wait(kRetryMs);
+  }
+}
+
 // MH-Z19 y S8 comparten la línea UART a 9600. Primero el MH-Z19 (trama de 9 bytes, checksum); si no, el S8
 // (Modbus, 13 bytes, CRC-16). Los dos son lecturas. El 0x00 de despertar antes del S8 no es un comando: sólo lo
 // despierta (así lo hace la sonda vieja).

@@ -75,6 +75,11 @@ constexpr uint32_t kHwMarginRiegoS = 30;
 constexpr uint32_t kHwMarginCo2S = 5;
 constexpr uint32_t kCo2PulseCapMs = 30000;
 
+// Clave de un turno en program_state_. El de ayer que cae en la gracia de hoy va aparte: si no, taparía el de esta noche.
+inline std::string program_state_key(int zone, uint32_t minute, uint32_t sec) {
+  return program_slot(zone, minute) + (minute * 60U > sec ? ":ayer" : "");
+}
+
 inline std::string number(float v) {
   char buf[24];
   snprintf(buf, sizeof(buf), "%.2f", static_cast<double>(v));

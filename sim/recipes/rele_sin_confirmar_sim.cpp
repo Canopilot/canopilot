@@ -216,6 +216,25 @@ int main() {
   salida5_rele.request(false);
   const int minimo = prendida_en(40);
   check(minimo >= 27 && minimo <= 30 && !salida.prendida, "mínimo: cuenta desde que el ON se confirma");
+  // Tope 60 s, mínimo 30 s: el ON que prendió sin respuesta se confirma 2 s antes del tope, y corta igual a los 60.
+  salida5_max_prendido.state = 60;
+  prendida_en(125);
+  salida5_rele.request(true);
+  salida.error = salida.cambia = true;
+  const int en_duda = prendida_en(58);
+  salida.error = salida.cambia = false;
+  const int confirmada = prendida_en(1);
+  check(en_duda == 58 && confirmada == 1 && salida5_rele.is_on(), "tope tardío: el ON se confirma antes del tope");
+  check(prendida_en(60) == 1 && !salida.prendida, "tope tardío: confirmarse tarde no le suma otro mínimo");
+  // El tope acumulado de la marcha anterior no acorta el mínimo de la siguiente.
+  salida5_rele.request(false);
+  prendida_en(125);
+  salida5_rele.request(true);
+  prendida_en(50);
+  salida5_rele.request(false);
+  prendida_en(10);
+  salida5_rele.request(true);
+  check(prendida_en(60) == 30, "tope: con marcha acumulada igual cumple el mínimo");
   std::printf("rele sin confirmar: %d/%d passed\n", checks - fails, checks);
   return fails ? 1 : 0;
 }

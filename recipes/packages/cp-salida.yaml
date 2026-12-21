@@ -223,7 +223,14 @@ interval:
           const uint32_t min_apagado = std::max<uint32_t>(piso, tiempo(id(salida${n}_min_apagado).state, 7200.0f, ultimo_min_apagado));
           const uint32_t descanso = tiempo(id(salida${n}_descanso).state, 7200.0f, ultimo_descanso);
           uint32_t &rafaga = id(salida${n}_rafaga_ms);
-          if (id(salida${n}_prendida) || en_duda) rafaga += std::min<uint32_t>(dt, 4000000000u - rafaga);
+          // Esta marcha desde el primer intento de prender: un ON que se confirma tarde no le suma otro mínimo al tope.
+          static uint32_t marcha = 0;
+          if (id(salida${n}_prendida) || en_duda) {
+            rafaga += std::min<uint32_t>(dt, 4000000000u - rafaga);
+            marcha += std::min<uint32_t>(dt, 4000000000u - marcha);
+          } else {
+            marcha = 0;
+          }
           const bool tope = max_prendido > 0 && rafaga >= max_prendido;
           if (en_duda) {
             // cp_relay repite el ON mientras lo pidan; al llegar al tope pasa a OFF y descansa.
@@ -232,7 +239,8 @@ interval:
               [&]() -> bool { ${apagar} }();
             }
           } else if (id(salida${n}_prendida)) {
-            if (apagado_pendiente || ((!ajustes_validos || !id(salida${n}_rele).requested() || tope) && t >= min_prendido)) {
+            if (apagado_pendiente || (tope && marcha >= min_prendido) ||
+                ((!ajustes_validos || !id(salida${n}_rele).requested()) && t >= min_prendido)) {
               apagado_pendiente = true;
               // Llegó al tope: descansa aunque ya no lo pidan. Va antes de escribir: si el OFF no se confirma, puede
               // terminarlo cp_relay.

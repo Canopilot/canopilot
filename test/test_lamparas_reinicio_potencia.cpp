@@ -776,3 +776,30 @@ TEST_CASE("T122: Lamparas vista prendida despues del hueco: el OFF que sigue es 
   x.lamps(false, cptest::at(2, 6, 20, 1));
   CHECK(x.m.room().light_maintenance());
 }
+
+// La Potencia escalona sus cuatro lámparas de a 60 s: informa ON recién a los 180 s y, mientras, repite el OFF.
+void escalonado(Sala &x, const WallTime &wall) {
+  for (int i = 0; i < 2; ++i) {
+    x.run(wall, 65);
+    x.lamps(false, wall);
+    CHECK(!x.m.room().light_maintenance());
+  }
+  x.run(wall, 50);
+  x.lamps(true, wall);
+  CHECK(!x.m.room().light_maintenance());
+  CHECK(x.lamps_on > 0);
+}
+
+TEST_CASE("Reanudar tras un corte a mano: el OFF que la Potencia repite mientras escalona no vuelve a cortar") {
+  const auto day = cptest::at(10, 0);
+  Sala x;
+  equipar(x);
+  dia_prendido(x, day);
+  x.lamps(false, day);
+  CHECK(x.m.room().light_maintenance());
+  CHECK_EQ(x.api("POST", "light/maintenance", R"({"on":false})").status, 200);
+  escalonado(x, day);
+  x.run(day, 30);
+  x.lamps(false, day);
+  CHECK(x.m.room().light_maintenance());  // éste sí es otro corte a mano
+}

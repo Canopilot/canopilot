@@ -235,6 +235,20 @@ TEST_CASE("iluminación: un OFF de la alimentación es un corte sólo si lo vio 
   CHECK(!l.note_power_report(false, false));  // sin alimentación configurada
 }
 
+TEST_CASE("iluminación: apagada y prendida por el master en la misma conexión, el OFF que repite mientras escalona no corta") {
+  Lighting l;
+  CHECK(!l.note_power_stream(7));
+  CHECK(!l.note_power_report(true, true));
+  l.power_sent(false);
+  CHECK(!l.note_power_report(true, false));
+  l.power_sent(true);
+  CHECK(!l.note_power_report(true, false));  // a los 65 s
+  CHECK(!l.note_power_report(true, false));  // a los 130 s
+  CHECK(!l.maintenance());
+  CHECK(!l.note_power_report(true, true));   // a los 180 s, con las cuatro prendidas
+  CHECK(l.note_power_report(true, false));   // éste sí es un corte en el equipo
+}
+
 TEST_CASE("iluminación: nivel automático, regla sobre fase; prender o cambiar la fase suelta la regla") {
   Phase phase = vege(55);
   Lighting l = por_horario(phase);

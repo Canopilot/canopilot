@@ -174,7 +174,11 @@ bool Lighting::note_power_report(bool has_power, bool on) {
     this->power_master_off_ = false;
     return false;
   }
-  if (!this->power_seen_on_ || this->power_master_off_ || this->maintenance_) return false;
+  // Sólo un OFF que sigue a un ON informado puede ser un corte a mano. El nodo repite el OFF mientras escalona las
+  // lámparas (hasta 3 min después de la orden): ese ya se contó, y no vuelve a cortar lo que se acaba de reanudar.
+  const bool was_on = this->power_seen_on_;
+  this->power_seen_on_ = false;
+  if (!was_on || this->power_master_off_ || this->maintenance_) return false;
   this->maintenance_ = true;
   return true;
 }

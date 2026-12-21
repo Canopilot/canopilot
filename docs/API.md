@@ -626,7 +626,8 @@ El paquete común de los nodos (`recipes/packages/cp-node-base.yaml`) publica `P
 - `restarts_hour`: cuántos arrancaron en la última hora.
 
 Un reinicio se detecta cuando `Prendido` queda más de 120 s por debajo de lo esperado (la lectura anterior más el
-tiempo que pasó). Así una WiFi que se corta y vuelve no cuenta, y un reinicio que pasó con el stream caído sí. La
+tiempo que pasó) y no supera el tiempo que pasó más esos 120 s. Así una WiFi que se corta y vuelve no cuenta, tampoco
+una lectura vieja que el master procesa tarde, y un reinicio que pasó con el stream caído sí. La
 primera lectura de un nodo, al arrancar el master, no cuenta. Cada reinicio deja un evento en el registro: id = el
 equipo, valor = `reinicio`, causa = el motivo, o `sin motivo` si no llega en 1 min. No se guardan: al reiniciar el
 master la lista arranca vacía.

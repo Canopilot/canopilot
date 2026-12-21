@@ -97,6 +97,15 @@ TEST_CASE("reinicios: el uptime que sube no es un reinicio, ni la primera lectur
   CHECK(d["uptime_s"].as<uint32_t>() >= 86500U);
 }
 
+TEST_CASE("reinicios: un uptime que llega atrasado porque el master estuvo trabado no es un reinicio") {
+  Nodo n;
+  n.uptime(1200000);
+  n.pasar(400);
+  n.uptime(1200060);  // el reporte del minuto siguiente, leído 340 s tarde
+  n.pasar(120);
+  CHECK_EQ(n.reinicios_en_historial(), 0);
+}
+
 TEST_CASE("reinicios: una WiFi que se corta y vuelve no cuenta como reinicio") {
   Nodo n;
   n.uptime(5000);

@@ -635,7 +635,8 @@ The nodes' common package (`recipes/packages/cp-node-base.yaml`) publishes `Pren
 - `restarts_hour`: how many started in the last hour.
 
 A restart is detected when `Prendido` is more than 120 s below the expected value (the previous reading plus the time
-elapsed). So a WiFi that drops and comes back does not count, and a restart that happened with the stream down does.
+elapsed) and does not exceed the time elapsed plus those 120 s. So a WiFi that drops and comes back does not count, nor
+does an old reading the master processes late, and a restart that happened with the stream down does.
 A node's first reading, when the master starts, does not count. Each restart leaves an event in the log: id = the
 device, value = `reinicio`, cause = the reason, or `sin motivo` if it does not arrive within 1 min. They are not saved:
 when the master restarts the list starts empty.

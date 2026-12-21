@@ -435,7 +435,10 @@ Ejemplos que el catálogo puede expresar:
   **RAM**: un reinicio lo pierde, y dimmer y Lámparas quedan **OFF** hasta un latido con hora real. Ni el perfil
   histórico ni una intención guardada encienden ninguna luz. El master no manda el horario en mantenimiento ni sin
   hora real; un master viejo, sin horario, deja sólo mantener lo prendido hasta el plazo de su último latido. Con el
-  **master vivo**, mandan sus órdenes; este respaldo no las reemplaza.
+  **master vivo**, mandan sus órdenes; este respaldo no las reemplaza. Un OFF que llega tras 90 s o más sin latidos
+  contestados (o hasta 3 min después de que volvieron) lo cortó la Potencia sola: no entra en mantenimiento, queda en
+  el historial como `corte del nodo` y Lámparas vuelve cuando la luz la pide. Si el horario estuvo prendido todo ese
+  hueco, la Potencia las conserva: ese OFF sí cuenta como un corte en el equipo.
 - **La válvula de CO₂ no se repite en respaldo:** sin master, el nodo no sabe
   si las luces están prendidas ni si corre el extractor asignado, que son condiciones del CO₂ (§5.4).
   Queda cerrada hasta que vuelva el master. Si el master se cae **con la válvula abierta**, la cierra

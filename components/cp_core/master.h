@@ -398,7 +398,8 @@ class Master {
     bool unknown{false};
   };
   LightAdvance light_advance_() const;
-  void note_light_power_(const std::string &device_id, const SseEvent &event, uint32_t sse_connection);
+  void note_light_power_(const std::string &device_id, const SseEvent &event, uint32_t sse_connection,
+                         const WallTime &wall);
 
   Store *store_;
   DataLog *datalog_;

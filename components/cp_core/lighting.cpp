@@ -68,6 +68,13 @@ bool Lighting::power_wanted_now(const WallTime &wall, uint32_t now_ms) const {
   return until >= 0 && static_cast<double>(until) <= this->advance_s_;
 }
 
+bool Lighting::lit_for(const WallTime &wall, int64_t seconds) const {
+  if (this->setup_.mode != LightMode::SCHEDULE || this->light_.scheduled_state(wall) != LightState::ON) return false;
+  const LightSchedule &schedule = this->light_.schedule();
+  if (schedule.minutes_on >= 1440) return true;
+  return schedule.minutes_on * 60 - schedule_seconds_until_off(schedule, wall.sec_of_day) >= seconds;
+}
+
 LightPowerStep Lighting::plan_power(const LightPowerView &power, const WallTime &wall, uint32_t now_ms) {
   // Sin dimmer, la alimentación es la luz: el horario la prende.
   const bool managed = power.listed && !power.blocked && !this->maintenance_ &&

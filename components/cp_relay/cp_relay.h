@@ -105,6 +105,8 @@ class Relay : public Component {
     requested_ = false;
     lamp_requested_ = false;
     if (nc == nc_) return true;
+    // La válvula de CO2 va en NA: en NC, sin corriente en el relé queda abierta. De NC a NA sí pasa.
+    if (nc && is_valve()) return false;
     // Primero OFF con el contacto anterior; recién después cambia la polaridad.
     if (!drive(false)) return false;
     if (!write_coil_(nc)) return false;
@@ -143,10 +145,17 @@ inline bool valve_write(bool on) {
   return relay && relay->drive(on);
 }
 
+// La válvula quedó guardada en NC (un firmware anterior lo dejaba): se avisa, no se le cambia el contacto sola.
+inline bool valve_nc() {
+  auto *relay = relays[valve_port() - 1];
+  return relay && relay->is_nc();
+}
+
 inline bool select_valve(uint8_t port) {
   if (port < 1 || port > relays.size() || !relays[port - 1]) return false;
   auto *old = relays[valve_port() - 1];
   auto *next = relays[port - 1];
+  if (next != old && next->is_nc()) return false;  // La válvula va en NA.
   // No se libera el puerto anterior ni se toma el nuevo hasta confirmar ambos OFF.
   if (!old || !old->drive(false) || !next->drive(false)) return false;
   old->clear_request();

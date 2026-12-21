@@ -147,9 +147,10 @@ switch:
     lambda: return id(salida${n}_rele).is_nc();
     turn_on_action:
       - lambda: |-
-          if (id(salida${n}_rele).is_valve()) id(valvula_co2).turn_off();
-          if (id(salida${n}_rele).is_valve() && id(valvula_abierta)) return;
-          id(salida${n}_rele).set_nc(true);
+          if (id(salida${n}_rele).is_valve() && !id(salida${n}_rele).is_nc())
+            ESP_LOGW("potencia", "CH${n} es la válvula de CO2: va en NA. Pasá la válvula a otro puerto antes de ponerlo en NC");
+          else
+            id(salida${n}_rele).set_nc(true);
     turn_off_action:
       - lambda: |-
           if (id(salida${n}_rele).is_valve()) id(valvula_co2).turn_off();

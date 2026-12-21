@@ -70,6 +70,10 @@ int main() {
     assert(pins[i].events == std::vector<int>({i == 7, 2, i == 7}));
   }
   assert(valve_port() == 7);
+  // La valvula va en NA: no pasa a NC ni se muda a un borne en NC. CH8 entra recien en NA.
+  assert(!bank[6].set_nc(true) && !bank[6].is_nc());
+  assert(!select_valve(8) && valve_port() == 7 && bank[7].is_nc());
+  assert(bank[7].set_nc(false));
   // Cada canal admite CO2 y bloquea ON/OFF comunes sin tocar la valvula.
   for (int i = 0; i < 12; ++i) {
     assert(select_valve(i + 1)); assert(valve_write(true));
@@ -138,6 +142,7 @@ int main() {
   fail = true; assert(!valve_write(false)); assert(bank[1].is_on());
   assert(!select_valve(3)); assert(valve_port() == 2);
   fail = false; assert(valve_write(false)); assert(!bank[1].is_on());
+  assert(select_valve(12));
   // Fallo durante cambio NC: no anuncia ni persiste la nueva polaridad.
   int writes = 0;
   bank[1].set_writer([&](bool) { return ++writes != 2; });
@@ -155,6 +160,15 @@ int main() {
   recovery.setup(); assert(recovery_pin.events.empty());
   assert(!recovery.common_write(true));
   fail = false; recovery.loop(); assert(recovery.common_write(true));
+  // La valvula que ya estaba guardada en NC conserva contacto y puerto; de NC solo sale hacia NA.
+  port_loaded = false; selected_port = 7; flash.clear();
+  Relay saved_nc; Pin saved_nc_pin;
+  saved_nc.set_channel(7); saved_nc.set_pin(&saved_nc_pin);
+  saved_nc.set_default_nc(true); saved_nc.setup();
+  assert(saved_nc.is_valve() && saved_nc.is_nc() && saved_nc_pin.coil);
+  assert(select_valve(7) && saved_nc.is_nc());
+  assert(saved_nc.set_nc(false) && !saved_nc.is_nc() && !saved_nc_pin.coil);
+  assert(!saved_nc.set_nc(true) && !saved_nc.is_nc());
   std::cout << "Perfiles: 12 canales, NC persistente, boot OFF, reserva Lamparas/CO2 y fallos I2C OK\n";
 }
 ''', encoding='utf-8')

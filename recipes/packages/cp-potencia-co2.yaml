@@ -232,10 +232,18 @@ select:
     entity_category: config
     options: ${puertos}
     update_interval: 1s
-    lambda: return std::string("CH") + std::to_string(esphome::cp_relay::valve_port());
+    lambda: |-
+      // La válvula que ya estaba en NC conserva el contacto: lo dice una vez, y otra si vuelve a pasar.
+      static bool avisada = false;
+      const bool nc = esphome::cp_relay::valve_nc();
+      if (nc && !avisada) ESP_LOGW("potencia", "La válvula de CO2 está en NC: sin corriente en el relé queda abierta. Pasala a NA");
+      avisada = nc;
+      return std::string("CH") + std::to_string(esphome::cp_relay::valve_port());
     set_action:
       - switch.turn_off: valvula_co2
       - lambda: |-
           if (id(valvula_abierta)) return;  // I2C falló: conserva el puerto anterior.
           const uint8_t port = static_cast<uint8_t>(atoi(x.c_str() + 2));
-          esphome::cp_relay::select_valve(port);
+          if (!esphome::cp_relay::select_valve(port))
+            ESP_LOGW("potencia", "La válvula de CO2 sigue en CH%u: CH%u está en NC (va en NA) o un relé no confirmó el apagado",
+                     (unsigned) esphome::cp_relay::valve_port(), (unsigned) port);

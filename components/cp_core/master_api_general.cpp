@@ -186,6 +186,12 @@ std::optional<ApiResponse> Master::api_general_(ApiCtx &c) {
       o["occurrence"] = a.second.at_ms;
       if (a.second.device.empty()) o["device"] = nullptr; else o["device"] = a.second.device;
       o["dismissed"] = this->room_.alerts().is_dismissed(a.first);
+      // Si salió por Telegram: llegó (con la hora) o no. Mientras espera su respuesta no se dice nada.
+      if (const auto *sent = this->delivery_.delivered(a.first, a.second.at_ms); sent != nullptr && (sent->ok || sent->failed)) {
+        auto delivery = o["delivery"].to<JsonObject>();
+        delivery["ok"] = sent->ok;
+        if (sent->ok && wall.valid) delivery["epoch"] = wall.epoch_s - static_cast<int64_t>(ms_since(sent->ok_ms, now_ms) / 1000U);
+      }
     }
     if (with_history) {
       auto history = doc["history"].to<JsonArray>();
@@ -209,6 +215,9 @@ std::optional<ApiResponse> Master::api_general_(ApiCtx &c) {
       auto o = watch.add<JsonObject>();
       o["id"] = "device_silent";
       o["state"] = "on";
+      auto down = watch.add<JsonObject>();
+      down["id"] = "room_down";
+      down["state"] = this->settings_.room_down_min == 0 ? "off" : "on";
     }
     auto failures = watch.add<JsonObject>();
     failures["id"] = "failures";

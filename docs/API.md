@@ -346,6 +346,13 @@ Los ajustes van en `POST /settings`: `co2_max_ppm` (entero, 500-5000, de fábric
 `light_night_min` (entero, 0-240, de fábrica 10; 0 = sin aviso) es el tiempo seguido de luz en la noche programada antes de
 avisar de luz en la noche (clave `luz-noche`). Sale en `GET /settings` y se guarda con `POST /settings`.
 
+`room_down_min` (entero, 0-10, de fábrica 0 = sin este aviso; con 2 sale a los 2 min) es la ventana del aviso «Se cayó la sala» (clave
+`sala-caida`): si callan juntos todos los equipos que hablaban (3 o más, con su última voz dentro de la ventana) sale UN
+aviso con cuántos y desde qué hora, y los avisos sueltos de esos equipos («sin señal», «sin lectura») no van a Telegram: siguen en la lista y en el
+historial. Al volver sale UN «Volvió la sala tras N min»; el equipo que no vuelve en 5 min recupera su aviso propio. Si lo
+que estuvo parado fue el tick del master, el texto dice «El master estuvo sin atender N min» y no manda «volvió». Fuera de
+rango: 400 sin tocar nada.
+
 `duty_high_pct` (entero, 0 o 50-100, de fábrica 90; 0 = sin aviso): una vez por día, pasada la medianoche local, avisa
 de cada salida de deshumidificador, humidificador, extractor o calefactor que estuvo prendida ayer ese porcentaje
 del día o más (clave `a-tope:<salida>`; se borra a la medianoche siguiente). El día cuenta entero: lo que el master no
@@ -507,11 +514,15 @@ repetición efectiva y resolución (`active:false`). `epoch:null` si no había h
 Sin alertas: arrays vacíos. Con `?history=0` no trae `history` (Ajustes lo pide así: sólo muestra vigilancia y
 controles); cualquier otro valor lo trae. Sin errores propios.
 
+Cada aviso activo que salió por Telegram trae `delivery`: `{"ok":true,"epoch":1790700005}` si Telegram lo recibió (con la
+hora) o `{"ok":false}` si el envío falló (se reintenta solo). Mientras espera la respuesta, o si no salió por Telegram, no
+hay `delivery`.
+
 Aditivos: `watch` y `notify`. `watch` dice qué vigila cada aviso ahora, `[{"id":"temp_high","state":"on"}]`:
 están todos los avisos que evalúa el master. `id` es `temp_high`, `temp_low`, `rh_high`, `light_night`, `door` o `fault`
 (estos dos, sólo con un sensor de su rol), `duty_high` (con una salida de las que vigila `duty_high_pct`), `temp_relative`, `rh_relative` o `co2_relative` (con un control encendido de
 esa variable), y los que no tienen ajuste: `no_reading` (con sensores), `pairs` (con un punto de mismo aire),
-`manual_long` (con salidas), `co2_no_rise` (con gas que cuidar), `device_silent` (con un equipo confirmado) y `failures`
+`manual_long` (con salidas), `co2_no_rise` (con gas que cuidar), `device_silent` y `room_down` (con un equipo confirmado) y `failures`
 (fallas de riego, aire y órdenes; siempre). `state` es `on` (configurado y con lectura vigente), `no_source`
 (configurado, sin nada que leer), `unavailable` (configurado, pero ahora no se puede evaluar) u `off` (apagado en Avisos).
 Con `unavailable`, `reason` dice por qué: `no_clock` (sin hora), `light_mode` (las luces no van por horario) o

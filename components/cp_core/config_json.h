@@ -83,6 +83,7 @@ struct MasterSettings {
   uint32_t sensor_no_reading_min{10};  // sensor sin lectura: aviso tras N min (1-120)
   uint32_t door_open_min{0};           // puerta abierta: aviso tras N min seguidos (1-240); 0 = sin aviso
   uint32_t light_night_min{10};        // luz en la noche: aviso tras N min seguidos (1-240); 0 = sin aviso
+  uint32_t room_down_min{0};           // «se cayó la sala»: callan 3 o más equipos en una ventana de N min (1-10); 0 = apagado, cada uno avisa solo
   float temp_high_c{0.0f};             // temperatura: aviso si algún sensor pasa de N °C (0-50); 0 = sin aviso
   float temp_low_c{0.0f};              // temperatura: aviso si algún sensor baja de N °C (0-50); 0 = sin aviso
   // Avisos relativos al objetivo: 0 desactiva ese umbral; no cambian el control.

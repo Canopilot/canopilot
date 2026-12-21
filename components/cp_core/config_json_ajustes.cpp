@@ -244,6 +244,7 @@ void write_master_settings(JsonObject root, const MasterSettings &s, bool with_s
   root["sensor_no_reading_min"] = s.sensor_no_reading_min;
   root["door_open_min"] = s.door_open_min;
   root["light_night_min"] = s.light_night_min;
+  root["room_down_min"] = s.room_down_min;
   root["temp_high_c"] = s.temp_high_c;
   root["temp_low_c"] = s.temp_low_c;
   root["relative_temp_c"] = s.relative_temp_c;
@@ -454,6 +455,7 @@ bool read_master_settings(JsonObjectConst root, MasterSettings &out, std::string
       !minutes("sensor_no_reading_min", 1, 120, s.sensor_no_reading_min) ||
       !minutes("door_open_min", 0, 240, s.door_open_min) ||
       !minutes("light_night_min", 0, 240, s.light_night_min) ||
+      !minutes("room_down_min", 0, 10, s.room_down_min) ||
       !minutes("signal_max_age_s", 60, 600, s.signal_max_age_s) ||
       !minutes("co2_rise_ppm_min", 5, 500, s.co2_rise_ppm_min) ||
       !minutes("co2_max_ppm", 500, 5000, s.co2_max_ppm) ||

@@ -274,8 +274,16 @@ function conservarHistorialAvisos(actual, previo) {
   history.sort((a, b) => (b.epoch || 0) - (a.epoch || 0));
   return {...actual, history: history.slice(0, Number.isInteger(actual.capacity) && actual.capacity > 0 ? actual.capacity : 128)};
 }
+// Si el aviso salió por Telegram, el master dice si llegó (y cuándo) o no; mientras espera la respuesta no dice nada.
+const horaEntrega = (epoch) => new Date(epoch * 1000).toLocaleTimeString(L("es-AR", "en-US"), {hour: "2-digit", minute: "2-digit", ...HORA_24});
+function entregaAviso(a) {
+  const e = a.delivery;
+  if (!e || typeof e !== "object") return null;
+  return h("span", {class: "entrega-aviso", "data-entrega": e.ok === true ? "ok" : "falla"},
+    e.ok === true ? L("entregado", "delivered") + (Number.isFinite(e.epoch) ? " " + horaEntrega(e.epoch) : "") : L("sin entregar", "not delivered"));
+}
 function filaAviso(a, devices, historial = false, limpiar = null) {
-  const meta = [historial ? (a.epoch ? fechaAviso(a) : null) : hace(segs(a.age_s)), causaAviso(a, devices)].filter(Boolean);
+  const meta = [historial ? (a.epoch ? fechaAviso(a) : null) : hace(segs(a.age_s)), historial ? null : entregaAviso(a), causaAviso(a, devices)].filter(Boolean);
   const reasignar = a.ref?.[0] === "reasignar";
   const quitar = limpiar && !reasignar ? h("button", {class: "ghost", type: "button", onclick: () => limpiar([{key: a.key, occurrence: a.occurrence}])}, L("Limpiar aviso", "Clear alert")) : null;
   return h("li", {class: reasignar && !historial ? "aviso-reasignar" : "", "data-aviso": a.key}, h("div", {class: "fila-texto"}, h("span", {}, textoAviso(a)), meta.length ? h("small", {}, meta.flatMap((x, i) => i ? [" · ", x] : [x])) : null), quitar);
@@ -333,7 +341,7 @@ const NOMBRE_VIGILANCIA = {temp_high: L("Temperatura alta", "High temperature"),
   temp_relative: L("Temperatura lejos del objetivo", "Temperature off target"), rh_relative: L("Humedad lejos del objetivo", "Humidity off target"),
   co2_relative: L("CO₂ lejos del objetivo", "CO₂ off target"), no_reading: L("Sensor sin lectura", "Sensor without reading"),
   pairs: L("Sensores pares que no coinciden", "Paired sensors that disagree"), manual_long: L("Manual hace más de 12 h", "Manual for over 12 h"),
-  duty_high: L("Equipo prendido casi todo el día", "Device on almost all day"),
+  duty_high: L("Equipo prendido casi todo el día", "Device on almost all day"), room_down: L("Se cayó la sala", "Room down"),
   co2_no_rise: L("CO₂ que no sube", "CO₂ not rising"), device_silent: L("Equipo sin señal", "Device without signal"),
   failures: L("Fallas de riego, aire y órdenes", "Irrigation, air and command failures")};
 // unavailable: configurado pero no se puede evaluar ahora; el master dice por qué.

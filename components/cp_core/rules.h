@@ -70,11 +70,23 @@ struct Condition {
 };
 
 // ---- Hacer ----------------------------------------------------------------------------------
-enum class ActionKind : uint8_t { SWITCH, SET_TARGET, DIM, IR, NOTIFY, ENABLE_RULE };
+enum class ActionKind : uint8_t { SWITCH, SET_TARGET, DIM, IR, NOTIFY, ENABLE_RULE, SET_SETTING };
+
+// Lo único que una regla puede escribir en un equipo: un select de operación, atado a la salida que lo tiene.
+// Es la frontera de seguridad: lo que no está acá (protecciones, topes, pulsos, dimmer, CO2, puerta, tiempos,
+// calibraciones, red, OTA) se rechaza al guardar y al ejecutar. Del aire tampoco van la consigna (la maneja
+// aire_setpoint) ni el modo, el tipo y el protocolo: con otro modo la sala se queda sin frío.
+struct RuleSetting {
+  const char *output;  // entidad de la salida
+  const char *entity;  // entidad del ajuste, en el mismo equipo
+};
+inline constexpr RuleSetting kRuleSettings[] = {{"switch/Aire", "select/Ventilador"}};
+bool rule_setting_allowed(const std::string &entity);  // en alguna salida
+bool rule_setting_allowed(const std::string &entity, const std::string &output_entity);
 
 struct Action {
   ActionKind kind{ActionKind::SWITCH};
-  std::string output;       // SWITCH / DIM / IR
+  std::string output;       // SWITCH / DIM / IR / SET_SETTING
   bool on{true};            // SWITCH / ENABLE_RULE
   uint32_t duration_ms{0};  // SWITCH (0 = orden puntual)
   std::string controller;   // SET_TARGET
@@ -88,6 +100,8 @@ struct Action {
   std::string text;         // NOTIFY
   std::string rule;         // ENABLE_RULE
   std::string group;        // SWITCH: título de salidas role=otro; excluye output.
+  std::string entity;       // SET_SETTING: ajuste del equipo de `output` (kRuleSettings)
+  std::string value;        // SET_SETTING: una de las opciones que publica
 };
 
 struct Rule {
@@ -99,6 +113,9 @@ struct Rule {
   std::vector<Action> actions;
   bool review{false};
 };
+
+// La regla tiene una acción que pone ese ajuste en ese valor.
+bool asks_setting(const Rule &rule, const std::string &output, const std::string &entity, const std::string &value);
 
 // Lo que el motor mira en cada tick.
 struct RuleContext {

@@ -157,6 +157,7 @@ class DeviceGateway {
     float pending_zone_bound{NAN};
   };
   const std::map<std::string, Setting> *settings_of(const std::string &device_id) const;
+  const Setting *setting_of(const std::string &device_id, const std::string &entity) const;  // nullptr = no lo publicó
   // Límites y paso de la consigna de un climate/ (NaN sin dato: el equipo todavía no mandó su volcado inicial).
   void climate_limits(const std::string &device_id, const std::string &entity, float &min_c, float &max_c,
                       float &step_c) const;

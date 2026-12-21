@@ -52,10 +52,7 @@ void number_or_null(JsonObject out, const char *key, float value) {
 }
 
 const DeviceGateway::Setting *aire_setting(const DeviceGateway &gateway, const Device &d, const char *entity) {
-  const auto *settings = gateway.settings_of(d.id);
-  if (!settings) return nullptr;
-  const auto it = settings->find(entity);
-  return it == settings->end() ? nullptr : &it->second;
+  return gateway.setting_of(d.id, entity);
 }
 
 const DeviceGateway::Diagnostic *aire_search(const DeviceGateway &gateway, const Device &d) {
@@ -325,6 +322,15 @@ void Master::save_aire_learning_() {
   if (!saved.overflowed() && this->store_->save("aire_learn", detail::to_json(saved))) this->aire_.learning_saved();
 }
 
+AireIdle Master::aire_assistant_(const Device &device) const {
+  const auto *search = aire_search(this->gateway_, device);
+  if (aire_searching(search)) return AireIdle::SEARCHING;
+  return (search || aire_setting(this->gateway_, device, kAireTypeEntity)) &&
+                 !aire_matches(this->gateway_, device, this->settings_.aire.equipment)
+             ? AireIdle::SETUP
+             : AireIdle::NONE;
+}
+
 void Master::step_aire_(const WallTime &wall, uint32_t now_ms) {
   const bool was_emergency = this->aire_.emergency();
   const bool was_alarm = this->aire_.alarm();
@@ -401,11 +407,7 @@ void Master::step_aire_(const WallTime &wall, uint32_t now_ms) {
     idle = AireIdle::NO_CONTACT;
   } else if (via == AireVia::NODE) {
     // El asistente (búsqueda y confirmación del protocolo) es del nodo Aire.
-    const auto *search = aire_search(this->gateway_, *device);
-    if (aire_searching(search)) idle = AireIdle::SEARCHING;
-    else if ((search || aire_setting(this->gateway_, *device, kAireTypeEntity)) &&
-             !aire_matches(this->gateway_, *device, this->settings_.aire.equipment))
-      idle = AireIdle::SETUP;
+    idle = this->aire_assistant_(*device);
   }
   // Un aire ya confirmado que dejó de confirmar su protocolo no obedece: el nodo real lo graba en flash ~70 s después
   // de elegirlo, así que un corte en ese rato lo devuelve en «Sin elegir». Sin el aviso, sólo lo dice la fila de Salidas.

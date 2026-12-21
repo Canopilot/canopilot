@@ -739,6 +739,13 @@ const std::map<std::string, DeviceGateway::Setting> *DeviceGateway::settings_of(
   return it == this->settings_.end() ? nullptr : &it->second;
 }
 
+const DeviceGateway::Setting *DeviceGateway::setting_of(const std::string &device_id, const std::string &entity) const {
+  const auto *settings = this->settings_of(device_id);
+  if (settings == nullptr) return nullptr;
+  const auto it = settings->find(entity);
+  return it == settings->end() ? nullptr : &it->second;
+}
+
 namespace {
 constexpr char kZoneMin[] = "number/Zona min abierta";
 constexpr char kZoneMax[] = "number/Zona max abierta";

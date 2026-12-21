@@ -86,6 +86,9 @@ class DeviceIo {
   virtual IrrigationAdmission admit_irrigation(const std::string &, int32_t) { return IrrigationAdmission::ALLOW; }
   // Una regla de hora acaba de disparar: el master guarda las marcas de día antes de correr sus acciones.
   virtual void rule_time_fired() {}
+  // Una regla pide un ajuste del equipo de esa salida. El master valida, manda y repite hasta que el nodo lo confirma.
+  virtual void set_setting(const std::string & /*output*/, const std::string & /*entity*/,
+                           const std::string & /*value*/, const std::string & /*cause*/) {}
 };
 
 class Notifier {

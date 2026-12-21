@@ -1,6 +1,8 @@
 #include "rules.h"
 
+#include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <utility>
 
 #include "tod.h"
@@ -24,6 +26,22 @@ bool signal_value(const std::string &key, const RuleContext &ctx, float &out) {
 }
 
 }  // namespace
+
+bool rule_setting_allowed(const std::string &entity) {
+  return std::any_of(std::begin(kRuleSettings), std::end(kRuleSettings),
+                     [&](const RuleSetting &s) { return entity == s.entity; });
+}
+
+bool rule_setting_allowed(const std::string &entity, const std::string &output_entity) {
+  return std::any_of(std::begin(kRuleSettings), std::end(kRuleSettings),
+                     [&](const RuleSetting &s) { return entity == s.entity && output_entity == s.output; });
+}
+
+bool asks_setting(const Rule &rule, const std::string &output, const std::string &entity, const std::string &value) {
+  return std::any_of(rule.actions.begin(), rule.actions.end(), [&](const Action &a) {
+    return a.kind == ActionKind::SET_SETTING && a.output == output && a.entity == entity && a.value == value;
+  });
+}
 
 bool same_trigger(const Trigger &a, const Trigger &b) {
   const bool same_value = (std::isnan(a.value) && std::isnan(b.value)) || a.value == b.value;

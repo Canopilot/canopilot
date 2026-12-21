@@ -600,6 +600,10 @@ std::optional<ApiResponse> Master::api_equipos_(ApiCtx &c) {
           number_or_null("step", s.step);
           item["config"] = s.category == 1;
           item["kind"] = s.is_select ? "select" : s.is_button ? "button" : s.is_switch ? "switch" : "number";
+          // La salida por la que una regla puede cambiar este ajuste; ausente en todos los demás.
+          if (d.status == DeviceStatus::CONFIRMED)
+            for (const auto &link : d.links)
+              if (link_present(d, link) && rule_setting_allowed(s.entity, link.entity)) item["rule_output"] = link.key;
         }
       }
       this->write_protection_updates_(o, d, now_ms);
@@ -708,6 +712,7 @@ std::optional<ApiResponse> Master::api_equipos_(ApiCtx &c) {
         is_floor_entity(entity) && cached->at(entity).value == static_cast<float>(req["value"].as<double>());
     if (!floor_already_set) {
       this->outbox_.push_back(std::move(request));
+      this->forget_rule_setting_(device, entity);  // lo elegido a mano gana sobre lo que una regla dejó pendiente
       // Quién cambió qué y de cuánto a cuánto: sin esto el ajuste sólo se ve en el nodo, no en el log.
       JsonDocument change;
       change["device"] = device;

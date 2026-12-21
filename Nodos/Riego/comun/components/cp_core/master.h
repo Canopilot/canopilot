@@ -163,6 +163,8 @@ class Master {
   void step_phase_plan_(const WallTime &wall, uint32_t now_ms);
   void review_inventory_(Device &device, const WallTime &wall, uint32_t now_ms);
   void review_inventory_alerts_();
+  // La válvula de CO2 en un borne en NC: aviso hasta que el nodo informe NA. El master no le cambia el contacto solo.
+  void review_valve_contact_();
   void apply_new_irrigation_limit_(const Device &device);
   // El equipo reporta 0 y el master tiene otro máximo pedido: aviso, y al reaparecer el equipo se lo reenvía.
   void review_irrigation_limit_(const Device &device, bool reappeared);
@@ -174,6 +176,8 @@ class Master {
     OutputReport expected_report(const Command &command) const override;
     IrrigationAdmission admit_irrigation(const std::string &slot, int32_t day) override;
     void rule_time_fired() override;
+    void set_setting(const std::string &output, const std::string &entity, const std::string &value,
+                     const std::string &cause) override;
 
    private:
     Master *master_;
@@ -182,6 +186,7 @@ class Master {
    public:
     explicit NotifyAdapter(Master *m) : master_(m) {}
     void notify(const std::string &text) override;
+    void notify_alert(const std::string &text, const std::string &key, uint32_t occurrence) override;
     bool configured() const override;
 
    private:
@@ -219,6 +224,7 @@ class Master {
   void update_shortcut_(const WallTime &wall, uint32_t now_ms);
   // Consigna del aire (master_aire.cpp): junta lo que mira AireSetpoint, manda lo que pide y levanta sus avisos.
   void step_aire_(const WallTime &wall, uint32_t now_ms);
+  AireIdle aire_assistant_(const Device &device) const;  // SEARCHING o SETUP mientras se elige el protocolo del nodo Aire
   void send_aire_node_(const Device &device, const AireSetpointActions &act, bool was_emergency, const WallTime &wall,
                        uint32_t now_ms);
   void send_aire_ir_(const AireSetpointActions &act, bool manual_on, bool was_emergency, const WallTime &wall,
@@ -230,11 +236,26 @@ class Master {
   std::string band_counts_raw_;
   bool band_counts_restored_{false};
   uint32_t band_counts_saved_ms_{0};
+  // Ajustes de un equipo que pide una regla (master_regla_ajuste.cpp): uno por salida y ajuste, hasta que el nodo confirma.
+  struct RuleSettingOrder {
+    std::string value, cause;
+    uint32_t fired_ms{0};
+    std::optional<uint32_t> sent_ms;
+  };
+  using RuleSettingKey = std::pair<std::string, std::string>;  // salida, ajuste
+  bool rule_armed_(const Rule &rule);
+  void review_rule_settings_(const WallTime &wall, uint32_t now_ms);
+  void step_rule_settings_(const WallTime &wall, uint32_t now_ms);
+  bool rule_setting_done_(const RuleSettingKey &key, RuleSettingOrder &order, const WallTime &wall, uint32_t now_ms);
+  void forget_rule_setting_(const std::string &device, const std::string &entity);
+  std::map<RuleSettingKey, RuleSettingOrder> rule_settings_;
+  std::map<RuleSettingKey, std::deque<uint32_t>> rule_settings_sent_;  // envíos de la última hora, para el tope
   // Reinicios de nodos (master_reinicios.cpp): los pasa al historial con su motivo y avisa si son demasiados.
   void step_restarts_(const WallTime &wall, uint32_t now_ms);
   std::vector<std::string> aire_points_() const;
   float aire_canopy_(uint32_t now_ms);
   float aire_outlet_(const Device &device, uint32_t now_ms) const;
+  void aire_humidity_(AireSetpointInput &in);
   // El aire del módulo: el nodo Aire, si no un climate/ de ESPHome, si no el IRHVAC de un Tasmota (en ese orden, uno
   // solo). Un nodo que todavía no contestó cuenta sólo con allow_unseen; igual les gana a los otros dos.
   const Device *aire_equipment_(std::string &output, bool allow_unseen = false, AireVia *via = nullptr) const;
@@ -312,12 +333,14 @@ class Master {
   std::optional<ApiResponse> api_control_(ApiCtx &c);
   std::optional<ApiResponse> api_ajustes_(ApiCtx &c);
   std::optional<ApiResponse> api_datos_(ApiCtx &c);
-  void api_save_(ApiCtx &c, const std::string &section);
+  // rige: si no se puede guardar, el cambio igual queda en memoria y el 500 lo dice («Aplicado, pero…»). El que lo deshace manda false.
+  void api_save_(ApiCtx &c, const std::string &section, bool rige = true);
   ApiResponse api_ok_(ApiCtx &c);
   void config_event_(const std::string &before, const std::string &after, const std::string &actor,
                      const std::string &reason, const WallTime &wall, uint32_t now_ms);
   void event_(const std::string &id, const std::string &value, const std::string &cause,
-              const WallTime &wall, uint32_t now_ms);
+              const WallTime &wall, uint32_t now_ms,
+              LogKind kind = LogKind::EVENT);
   void capture_analysis_context_(const WallTime &wall, uint32_t now_ms);
   ApiResponse state_(const WallTime &wall, uint32_t now_ms);
   HistoryQueryContext history_snapshot_(const std::string &query, const WallTime &wall) const;
@@ -348,6 +371,7 @@ class Master {
   // Pedidos GET del piso apagado que cierran un pedido sin eco al vencer (no escriben).
   void queue_protection_reads_(uint32_t now_ms);
   void refresh_protection_blocks_();
+  void refresh_equipment_minimums_();
   // true si la orden no puede salir (atajo o protección) y hay que descartarla. Un ON frenado por la protección ya figura
   // como enviado en el árbitro: se olvida, o al confirmarse la protección no se repetiría hasta el reafirmado.
   bool drop_blocked_command_(const HttpRequest &request);
@@ -399,7 +423,7 @@ class Master {
   };
   LightAdvance light_advance_() const;
   void note_light_power_(const std::string &device_id, const SseEvent &event, uint32_t sse_connection,
-                         const WallTime &wall);
+                         const WallTime &wall, uint32_t now_ms);
 
   Store *store_;
   DataLog *datalog_;
@@ -498,6 +522,9 @@ class Master {
   std::map<std::string, bool> action_on_;
   bool bundle_store_{false};
   bool store_newer_{false};  // la config guardada es de un formato más nuevo: no se carga ni se pisa
+  std::set<std::string> unread_;  // secciones guardadas que no se pudieron leer al arrancar: no se pisan
+  bool save_blocked_(const std::string &section, bool bundle) const;
+  std::string save_error_(const std::string &section) const;  // por qué no se guardó
   bool settings_read_{false};  // los ajustes guardados entraron; si existen y no, rige la contraseña de fábrica
   void factory_password_if_unread_(bool settings_seen);
   bool room_leaf_offset_read_{false};    // la sala cargada traía leaf_offset (si no, se migra)

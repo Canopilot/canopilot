@@ -2,6 +2,7 @@
 // telegram/elegir, room (GET y POST) y settings (GET y POST).
 // api_ las prueba despues de api_control_; cada una compara metodo y path exactos.
 #include <algorithm>
+#include <cstdio>
 
 #include "master.h"
 #include "master_internal.h"
@@ -204,7 +205,7 @@ std::optional<ApiResponse> Master::api_ajustes_(ApiCtx &c) {
     const int next = pct.isNull() ? -1 : pct.as<int>();
     if (next == previous) return ok();
     this->room_.set_phase_light_override(next);
-    this->api_save_(c, "phases");
+    this->api_save_(c, "phases", false);
     if (!c.save_error.empty()) {
       this->room_.set_phase_light_override(previous);
       return ok();
@@ -215,6 +216,39 @@ std::optional<ApiResponse> Master::api_ajustes_(ApiCtx &c) {
     if (next >= 1) ev["pct"] = next; else ev["pct"] = nullptr;
     if (previous >= 1) ev["before"] = previous; else ev["before"] = nullptr;
     this->event_("nivel-temporal", to_json(ev), req["actor"] | "web", wall, now_ms);
+    return ok();
+  }
+  // Distancia lámpara → copa (cm): la medición lleva su fecha, que pone el master. max_cm es el aviso opcional (null = sin aviso).
+  // Cuerpo: {cm?, max_cm?, actor?}; cada campo, un número de 1 a 500 o null (cm null = sin medir).
+  if (post && path == "/cp/api/light/height") {
+    const JsonVariantConst cm = req["cm"], max_cm = req["max_cm"];
+    const auto valid = [](const JsonVariantConst &v) {
+      return v.isNull() || (v.is<float>() && !v.is<bool>() && v.as<float>() >= 1.0f && v.as<float>() <= kMaxLampHeightCm);
+    };
+    if (cm.isUnbound() && max_cm.isUnbound()) return this->error_(400, "falta cm o max_cm");
+    if (!valid(cm) || !valid(max_cm)) return this->error_(400, "cm y max_cm: un número de 1 a 500, o null");
+    RoomSettings next = this->room_settings_;
+    const bool measured = !cm.isUnbound();
+    if (measured) {
+      next.lamp_height_cm = cm.isNull() ? 0.0f : cm.as<float>();
+      // Sin hora real la medición queda sin fecha: nunca se inventa.
+      next.lamp_height_at = next.lamp_height_cm > 0.0f && wall.valid && !wall.est ? wall.epoch_s : 0;
+    }
+    if (!max_cm.isUnbound()) next.lamp_height_max_cm = max_cm.isNull() ? 0.0f : max_cm.as<float>();
+    const RoomSettings before = this->room_settings_;
+    this->room_settings_ = next;
+    this->api_save_(c, "room");
+    if (!c.save_error.empty()) {
+      this->room_settings_ = before;
+      return ok();
+    }
+    this->room_.set_lamp_height_alert(next.lamp_height_cm, next.lamp_height_max_cm);
+    if (measured) {
+      char buf[24];
+      if (next.lamp_height_cm > 0.0f) snprintf(buf, sizeof(buf), "%.6g", static_cast<double>(next.lamp_height_cm));
+      else snprintf(buf, sizeof(buf), "sin medir");
+      this->event_("altura", buf, req["actor"] | "web", wall, now_ms);
+    }
     return ok();
   }
   if (post && path == "/cp/api/light/maintenance") {

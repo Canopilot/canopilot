@@ -18,6 +18,11 @@ namespace cp {
 // Por defecto.
 constexpr uint32_t kDefaultAlertRepeatMs = 10U * 60U * 1000U;
 constexpr uint32_t kDefaultDeviceSilentMs = 5U * 60U * 1000U;
+// «Se cayó la sala»: cuántos equipos como mínimo, cuánto espera quien no vuelve antes de recuperar su aviso propio y
+// cuánto tiempo sin pasar por check_devices cuenta como un master parado.
+constexpr size_t kFallMinDevices = 3;
+constexpr uint32_t kFallStragglerMs = 5U * 60U * 1000U;
+constexpr uint32_t kTickStallMs = 30U * 1000U;
 
 class Alerts {
  public:
@@ -29,6 +34,10 @@ class Alerts {
     this->repeat_ms_ = repeat_ms;
     this->device_silent_ms_ = device_silent_ms;
   }
+
+  // «Se cayó la sala» (Ajustes): ventana en que callan todos los equipos que hablaban; 0 = sin este aviso (cada equipo
+  // avisa solo, como siempre).
+  void set_fall_window(uint32_t window_ms) { this->fall_window_ms_ = window_ms; }
 
   // Manda el aviso salvo que el mismo `key` haya salido hace menos del intervalo.
   // Devuelve true si salió. `ref` es la causa, segmentos separados por '\n'
@@ -122,7 +131,31 @@ class Alerts {
   struct Seen {
     uint32_t at_ms;
     bool silent;
+    bool heard{false};    // se lo oyó alguna vez (watch_device solo no cuenta)
+    bool offline{false};  // el transporte dijo que cayó (Zigbee): no hay «última vez oído»
   };
+  // La sala caída: los equipos que callaron juntos. Mientras dura, sus avisos sueltos no salen por Telegram.
+  struct Fall {
+    bool active{false};
+    bool master{false};         // el que se colgó fue el master, no la sala
+    std::set<std::string> members;  // los que todavía no volvieron
+    uint32_t since_ms{0};       // la última vez que se oyó a uno de ellos
+    bool back{false};
+    uint32_t back_ms{0};        // cuándo volvió el primero
+  };
+  bool muted_(const std::string &device) const { return this->fall_.active && this->fall_.members.count(device) != 0; }
+  void note_tick_(uint32_t now_ms);
+  void update_fall_(uint32_t now_ms);
+  void open_fall_(uint32_t now_ms, const std::set<std::string> &members, uint32_t since_ms);
+  void close_fall_(uint32_t now_ms);
+  std::string clock_text_(uint32_t ago_ms) const;
+  uint32_t fall_window_ms_{0};
+  Fall fall_;
+  bool ticked_{false};
+  uint32_t last_tick_ms_{0};
+  bool stalled_{false};
+  uint32_t stall_from_ms_{0};
+  uint32_t stall_to_ms_{0};
   std::function<void()> history_changed_;
   Notifier *notifier_;
   // Con 0 (una sola vez), lo que se abre y se cierra enseguida (una regla que avisa, un equipo que rebota) igual

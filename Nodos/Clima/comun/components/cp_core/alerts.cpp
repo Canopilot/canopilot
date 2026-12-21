@@ -2,6 +2,8 @@
 
 #include "clock.h"
 
+#include <cstdio>
+
 namespace cp {
 
 void Alerts::restore_history(const std::vector<Event> &older) {
@@ -60,6 +62,8 @@ bool Alerts::raise_(const std::string &key, const std::string &text, uint32_t no
     event.ref = cur.ref;
     event.device = cur.device;
   }
+  // Un equipo que calló con toda la sala: queda en la lista y el historial, pero no sale suelto por Telegram.
+  if (this->muted_(active_.at(key).device)) return false;
   if (!newly_active && this->repeat_ms_ == 0) return false;  // 0 = una sola vez mientras siga activo
   const auto it = this->sent_.find(key);
   if (it != this->sent_.end() && ms_since(it->second.at_ms, now_ms) < this->resend_window_ms_())
@@ -69,7 +73,7 @@ bool Alerts::raise_(const std::string &key, const std::string &text, uint32_t no
   if (this->notifier_ != nullptr) {
     // Repetido: ya salió antes y sigue activo (no es otra ocurrencia).
     const bool again = !newly_active && this->announced_.count(key) != 0;
-    this->notifier_->notify(!marked ? text : (again ? "⚠️ Sigue: " : "⚠️ ") + text);
+    this->notifier_->notify_alert(!marked ? text : (again ? "⚠️ Sigue: " : "⚠️ ") + text, key, active_.at(key).at_ms);
     if (this->notifier_->configured()) this->announced_.insert(key);
   }
   return true;
@@ -79,7 +83,7 @@ void Alerts::device_seen(const std::string &device, uint32_t now_ms) {
   const auto prev = this->devices_.find(device);
   // Cuánto estuvo callado: desde la última vez que se lo oyó (no desde que salió el aviso).
   const uint32_t min = prev == this->devices_.end() ? 0 : ms_since(prev->second.at_ms, now_ms) / 60000U;
-  this->devices_[device] = Seen{now_ms, false};
+  this->devices_[device] = Seen{now_ms, false, true, false};
   const std::string name = this->display_device_name(device);
   recover("sin-senal:" + device, now_ms,
           min == 0 ? name + " volvió" : name + " volvió tras " + std::to_string(min) + " min sin señal");
@@ -90,7 +94,7 @@ void Alerts::watch_device(const std::string &device, uint32_t now_ms) {
 }
 
 void Alerts::device_offline(const std::string &device, uint32_t now_ms) {
-  this->devices_[device] = Seen{now_ms, true};
+  this->devices_[device] = Seen{now_ms, true, false, true};
 }
 
 void Alerts::forget_device(const std::string &device) {
@@ -106,15 +110,108 @@ bool Alerts::device_silent(const std::string &device, uint32_t now_ms) const {
 }
 
 void Alerts::check_devices(uint32_t now_ms) {
-  for (auto &kv : this->devices_) {
+  this->note_tick_(now_ms);
+  for (auto &kv : this->devices_)
     if (!kv.second.silent && ms_since(kv.second.at_ms, now_ms) >= this->device_silent_ms_)
       kv.second.silent = true;  // queda marcado: la vuelta de millis no lo "revive"
+  this->update_fall_(now_ms);
+  for (auto &kv : this->devices_) {
     if (!kv.second.silent) continue;
     const std::string key = "sin-senal:" + kv.first;
     // Pausado o actualizándose: no hay aviso vivo ni sale.
     if (this->paused(kv.first) || this->updating(kv.first)) this->clear(key, now_ms);
     else this->raise(key, this->display_device_name(kv.first) + " sin señal", now_ms, "", kv.first);
   }
+}
+
+// Un salto grande entre dos pasadas es un master que estuvo parado: sus equipos no callaron, él no miraba.
+void Alerts::note_tick_(uint32_t now_ms) {
+  if (this->ticked_ && ms_since(this->last_tick_ms_, now_ms) >= kTickStallMs && ms_since(this->last_tick_ms_, now_ms) < 0x80000000U) {
+    this->stalled_ = true;
+    this->stall_from_ms_ = this->last_tick_ms_;
+    this->stall_to_ms_ = now_ms;
+  }
+  this->last_tick_ms_ = now_ms;
+  this->ticked_ = true;
+}
+
+std::string Alerts::clock_text_(uint32_t ago_ms) const {
+  char buf[40];
+  if (!this->wall_.valid) {
+    std::snprintf(buf, sizeof buf, "hace %u min", static_cast<unsigned>(ago_ms / 60000U));
+    return buf;
+  }
+  const int64_t day = 86400;
+  const int64_t s = ((this->wall_.sec_of_day - static_cast<int64_t>(ago_ms / 1000U)) % day + day) % day;
+  std::snprintf(buf, sizeof buf, "desde las %02d:%02d", static_cast<int>(s / 3600), static_cast<int>(s % 3600 / 60));
+  return buf;
+}
+
+// Si callan juntos todos los equipos que hablaban (al menos kFallMinDevices, con su última voz dentro de la ventana) sale
+// UN aviso y los sueltos de esos equipos no van a Telegram. Se decide con el primero que cruza el plazo de «sin señal»,
+// así ninguno sale antes. Quien habló hace menos de una ventana demuestra que la sala sigue: no hay caída.
+void Alerts::update_fall_(uint32_t now_ms) {
+  if (this->fall_.active) {
+    Fall &fall = this->fall_;
+    for (auto it = fall.members.begin(); it != fall.members.end();) {
+      const auto d = this->devices_.find(*it);
+      if (d != this->devices_.end() && d->second.silent) { ++it; continue; }
+      if (!fall.back) { fall.back = true; fall.back_ms = now_ms; }
+      it = fall.members.erase(it);
+    }
+    // Todos volvieron, o ya pasó la espera del primero: el que falta recupera su aviso propio.
+    if (fall.members.empty() || (fall.back && ms_since(fall.back_ms, now_ms) >= kFallStragglerMs) || this->fall_window_ms_ == 0)
+      this->close_fall_(now_ms);
+    return;
+  }
+  if (this->fall_window_ms_ == 0) return;
+  struct Voice {
+    const std::string *id;
+    uint32_t age;
+    bool silent;
+  };
+  std::vector<Voice> voices;
+  uint32_t newest = 0xFFFFFFFFU;
+  for (const auto &kv : this->devices_) {
+    if (!kv.second.heard || kv.second.offline || this->paused(kv.first) || this->updating(kv.first)) continue;
+    const uint32_t age = ms_since(kv.second.at_ms, now_ms);
+    voices.push_back({&kv.first, age, kv.second.silent});
+    if (age < newest) newest = age;
+  }
+  if (voices.size() < kFallMinDevices || newest < this->fall_window_ms_) return;
+  std::set<std::string> together;
+  bool any_silent = false;
+  for (const auto &v : voices)
+    if (v.age - newest <= this->fall_window_ms_) {
+      together.insert(*v.id);
+      any_silent = any_silent || v.silent;
+    }
+  if (together.size() >= kFallMinDevices && any_silent) this->open_fall_(now_ms, together, now_ms - newest);
+}
+
+void Alerts::open_fall_(uint32_t now_ms, const std::set<std::string> &members, uint32_t since_ms) {
+  this->fall_ = Fall{};
+  this->fall_.active = true;
+  this->fall_.members = members;
+  this->fall_.since_ms = since_ms;
+  const uint32_t stall_ms = ms_since(this->stall_from_ms_, this->stall_to_ms_);
+  const int32_t apart = static_cast<int32_t>(this->stall_from_ms_ - since_ms);
+  const int32_t window = static_cast<int32_t>(this->fall_window_ms_);
+  this->fall_.master = this->stalled_ && apart >= -window && apart <= window;
+  const std::string count = std::to_string(members.size()) + " equipos sin señal";
+  this->raise("sala-caida",
+              this->fall_.master ? "El master estuvo sin atender " + std::to_string((stall_ms + 59999U) / 60000U) + " min (" + count + ")"
+                                 : "Se cayó la sala: " + count + " " + this->clock_text_(ms_since(since_ms, now_ms)),
+              now_ms);
+}
+
+void Alerts::close_fall_(uint32_t now_ms) {
+  const bool master = this->fall_.master;
+  const uint32_t min = ms_since(this->fall_.since_ms, this->fall_.back ? this->fall_.back_ms : now_ms) / 60000U;
+  this->fall_ = Fall{};
+  // El master parado ya lo dijo en pasado: su vuelta no necesita otro mensaje.
+  if (master) this->clear("sala-caida", now_ms);
+  else this->recover("sala-caida", now_ms, min == 0 ? "Volvió la sala" : "Volvió la sala tras " + std::to_string(min) + " min");
 }
 
 void Alerts::set_pause(const std::string &device, int64_t until_epoch) {

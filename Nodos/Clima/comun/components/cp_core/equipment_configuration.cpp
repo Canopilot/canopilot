@@ -258,6 +258,10 @@ std::map<std::string, std::vector<std::string>> detail::admitted_roles(const Dev
   return out;
 }
 
+std::string detail::valve_contact_error(const std::string &channel) {
+  return channel + " está en NC: la válvula de CO₂ va en NA. Pasalo a NA antes de poner la válvula ahí";
+}
+
 bool detail::co2_sensor_linked(const DeviceRegistry &devices, const DeviceGateway &gateway,
                                const std::string &device_id, const std::vector<EntityLink> &links) {
   const auto sensor = [&gateway](const Device &d, const EntityLink &l) {
@@ -465,6 +469,11 @@ ConfigurationResult detail::prepare_device_confirmation(JsonObjectConst req, con
     if (!ya && !co2_sensor_linked(state.devices, gateway, id, links))
       return ConfigurationResult{400, "sin un sensor de CO2 en la sala no se puede asignar el rol " + link.role + " a " +
                                    link.key + ": dá de alta primero el sensor de CO2 (una lectura <punto>/co2)"};
+    // La válvula va en NA. A la que ya estaba en NC se le avisa (Master::review_valve_contact_). En un alta el contacto se
+    // escribe después de confirmar: queda el mismo aviso, y ni el master ni el nodo la mudan a un borne en NC.
+    if (ya || before_device == nullptr || before_device->status != DeviceStatus::CONFIRMED) continue;
+    const std::string canal = gateway.co2_valve_channel(*before_device, link);
+    if (gateway.contact_nc(id, canal).value_or(false)) return ConfigurationResult{409, valve_contact_error(canal)};
   }
   // La función se pide sólo cuando el rol nuevo vuelve operativo un programa o un ambiente que todavía no tiene salida.
   // Un 400 de acá no confirma ni manda órdenes. `funcion` igual al rol se acepta aunque no haga falta; si no coincide, no.

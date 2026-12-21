@@ -394,6 +394,33 @@ std::string DeviceGateway::co2_port_channel(const Device &device, const EntityLi
   return route.channel;
 }
 
+std::string DeviceGateway::co2_valve_channel(const Device &device, const EntityLink &link) const {
+  if (device.driver != DriverKind::ESPHOME || !is_co2_output_role(link.role)) return {};
+  if (link.entity.compare(0, 14, "switch/Salida ") == 0) return "CH" + link.entity.substr(14);
+  if (link.entity != kCo2ValveEntity) return {};
+  if (const auto *ajustes = this->settings_of(device.id))
+    for (const auto &par : *ajustes)
+      if (par.second.is_select && par.second.name == kCo2PortSelectName) return par.second.selected;
+  return {};
+}
+
+bool DeviceGateway::is_co2_valve_channel(const Device &device, const std::string &channel) const {
+  if (channel.empty()) return false;
+  if (const auto *ajustes = this->settings_of(device.id))
+    for (const auto &par : *ajustes)
+      if (par.second.is_select && par.second.name == kCo2PortSelectName && par.second.selected == channel) return true;
+  return std::any_of(device.links.begin(), device.links.end(),
+                     [&](const EntityLink &link) { return this->co2_valve_channel(device, link) == channel; });
+}
+
+std::optional<bool> DeviceGateway::contact_nc(const std::string &device_id, const std::string &channel) const {
+  const auto *ajustes = this->settings_of(device_id);
+  if (ajustes == nullptr || channel.compare(0, 2, "CH") != 0) return std::nullopt;
+  const auto it = ajustes->find("switch/Salida " + channel.substr(2) + " NC");
+  if (it == ajustes->end() || !std::isfinite(it->second.value)) return std::nullopt;
+  return it->second.value != 0.0f;
+}
+
 bool DeviceGateway::co2_shadowed_(const Device &device, const EntityLink &link) const {
   if (link.entity != kCo2ValveEntity) return false;
   Co2Route route;
@@ -741,6 +768,13 @@ void DeviceGateway::forget_setting(const std::string &device_id, const std::stri
 const std::map<std::string, DeviceGateway::Setting> *DeviceGateway::settings_of(const std::string &device_id) const {
   const auto it = this->settings_.find(device_id);
   return it == this->settings_.end() ? nullptr : &it->second;
+}
+
+const DeviceGateway::Setting *DeviceGateway::setting_of(const std::string &device_id, const std::string &entity) const {
+  const auto *settings = this->settings_of(device_id);
+  if (settings == nullptr) return nullptr;
+  const auto it = settings->find(entity);
+  return it == settings->end() ? nullptr : &it->second;
 }
 
 namespace {
@@ -1153,8 +1187,10 @@ std::vector<HttpRequest> DeviceGateway::due(uint32_t now_ms) {
       this->poll_(d, now_ms, kEsphomeOutputPollEveryMs, out);
       // La válvula de CO2 sigue al rol: si el puerto del nodo no es el canal de la salida con el rol, se lo pide.
       // El nodo cierra la válvula antes de cambiar de puerto. Mientras no coincide, se maneja la Salida N común.
+      // A un borne en NC no se la lleva: Master::review_valve_contact_ avisa que va en NA.
       Co2Route route;
-      if (this->co2_route_(d, route) && !route.active && !route.selected.empty()) {
+      if (this->co2_route_(d, route) && !route.active && !route.selected.empty() &&
+          !this->contact_nc(d.id, route.channel).value_or(false)) {
         const auto it = this->last_port_fix_ms_.find(d.id);
         if (it == this->last_port_fix_ms_.end() || ms_since(it->second, now_ms) >= kCo2PortFixEveryMs) {
           this->last_port_fix_ms_[d.id] = now_ms;

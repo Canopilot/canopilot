@@ -1,6 +1,7 @@
 // Entrega de Telegram sin red: recibe avisos, tiempo y resultados explícitos del transporte.
 #pragma once
 #include <deque>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -18,7 +19,17 @@ class NotificationDelivery {
     uint32_t at_ms{0};
   };
   static constexpr uint32_t kWaitMs = 20000;
-  void notify(const MasterSettings &settings, const std::string &text, uint32_t now_ms);
+  // `key` y `occurrence` (clave del aviso y cuál vez) anotan el aviso para decir después si Telegram lo recibió.
+  void notify(const MasterSettings &settings, const std::string &text, uint32_t now_ms,
+              const std::string &key = "", uint32_t occurrence = 0);
+  // Cómo va el envío de ese aviso: nullptr si no salió por Telegram. ok: Telegram lo recibió (ok_ms: cuándo);
+  // failed: el último intento no llegó (se reintenta solo, ver los reintentos).
+  struct Delivered {
+    bool ok{false};
+    bool failed{false};
+    uint32_t ok_ms{0};
+  };
+  const Delivered *delivered(const std::string &key, uint32_t occurrence) const;
   bool test(const MasterSettings &settings, const std::string &text, uint32_t now_ms);
   // Cierra los lotes vencidos; no ejecuta HTTP ni interviene en las decisiones de Room.
   void tick(const MasterSettings &settings, uint32_t now_ms);
@@ -61,6 +72,16 @@ class NotificationDelivery {
   std::set<uint32_t> telegram_test_tags_;  // pruebas en vuelo: no reintentan ni esperan detrás de un aviso
   uint32_t telegram_dropped_{0};           // avisos sin enviar desde el arranque (tope, reintentos agotados o rechazo)
   std::vector<std::string> telegram_lote_;  // avisos que esperan el fin de su lote (kTelegramLoteMs), en orden
+  std::vector<uint32_t> telegram_lote_ids_;  // de cada uno, su id en entregas_ (0 = sin anotar)
+  struct Entrega {
+    uint32_t id;
+    std::string key;
+    uint32_t occurrence;
+    Delivered state;
+  };
+  std::deque<Entrega> entregas_;                           // los últimos avisos mandados, con cómo salieron
+  std::map<uint32_t, std::vector<uint32_t>> tag_entregas_;  // pedido de Telegram -> avisos que lleva
+  uint32_t entrega_id_{0};
   uint32_t telegram_lote_desde_ms_{0};      // desde cuándo corre el lote abierto
 };
 }  // namespace cp

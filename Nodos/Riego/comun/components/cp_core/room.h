@@ -86,8 +86,8 @@ constexpr uint32_t kDefaultDoorOpenMs = 0U;
 // este tiempo seguido (Ajustes, Avisos). 0 = sin aviso.
 constexpr uint32_t kDefaultLightNightMs = 10U * 60U * 1000U;
 constexpr uint32_t kFaultOnMs = 60U * 1000U;
-// Temperatura de la sala: aviso si algún sensor pasa del límite alto o baja del bajo (Ajustes, Avisos). De fábrica
-// 0 = sin ese aviso. Se suelta este margen adentro del límite, para que el ruido del sensor no lo haga ir y venir.
+// Temperatura de la sala: aviso si algún sensor pasa del límite alto o baja del bajo (Ajustes, Avisos). Una
+// instalación nueva arranca en kFactoryTempHighC/LowC (master_internal.h); una vieja y un campo ausente, en 0 = sin aviso. Se suelta este margen adentro del límite, para que el ruido del sensor no lo haga ir y venir.
 constexpr float kTempAlertHysteresisC = 0.5f;
 // Humedad alta (Ajustes, Avisos): se suelta este margen de HR adentro del límite, igual que la temperatura.
 constexpr float kRhAlertHysteresisPct = 2.0f;
@@ -173,6 +173,8 @@ class Room {
     if (high_pct != this->rh_high_pct_) this->rh_high_seen_ = false;
     this->rh_high_pct_ = high_pct;
   }
+  // Altura de la lámpara y su límite en cm (0 = sin medir / sin aviso): avisa si la distancia pasa del límite.
+  void set_lamp_height_alert(float cm, float max_cm) { this->lamp_cm_ = cm; this->lamp_max_cm_ = max_cm; }
   // Ajustes (Avisos): equipo a tope, en % del día local; 0 = sin aviso. Vale desde el próximo resumen.
   void set_duty_high_pct(uint32_t pct) { this->duty_high_pct_ = pct; }
   // Ajustes (Avisos): cuánto pueden diferir el principal y el respaldo de una fuente FIRST, y por cuánto tiempo.
@@ -332,6 +334,10 @@ class Room {
   // La salida espera que el nodo confirme su protección (no el reposo del compresor, que es pasajero).
   bool protection_pending(const std::string &output) const { return this->protection_blocks_.count(output) != 0; }
   void set_master_guard(std::set<std::string> outputs, uint32_t hold_ms, uint32_t now_ms);
+  // Mínimos prendido y apagado que publica el nodo de cada salida: el ciclo fijo no planea tandas ni pausas más cortas.
+  void set_equipment_minimums(std::map<std::string, CycleEquipment> minimums) {
+    this->equipment_minimums_ = std::move(minimums);
+  }
   // Segundos mínimos entre arranques (ON) de salidas de la misma función. 0 o ausente = sin espera.
   // Luz, CO₂ y riego no entran: se ignoran aunque vengan en el mapa.
   void set_stagger(std::map<std::string, uint32_t> seconds_by_role);
@@ -533,8 +539,10 @@ class Room {
   void check_pairs_(const WallTime &wall, uint32_t now_ms);
   void check_temp_(const WallTime &wall, uint32_t now_ms);
   void check_rh_(const WallTime &wall, uint32_t now_ms);
+  void check_lamp_height_(uint32_t now_ms);
   void check_light_night_(const WallTime &wall, uint32_t now_ms);
   void check_duty_high_(const WallTime &wall, uint32_t now_ms);
+  void check_lamps_restart_(const WallTime &wall, uint32_t now_ms);
   // Salidas que vigila el aviso «a tope», con su rol.
   std::vector<std::pair<std::string, std::string>> duty_high_outputs_() const;
   // Fuentes de los avisos, compartidas por el evaluador y alert_watch: así «tiene lectura» se decide en un lugar.
@@ -647,6 +655,8 @@ class Room {
   float temp_high_c_{0.0f};
   float temp_low_c_{0.0f};
   float rh_high_pct_{0.0f};
+  float lamp_cm_{0.0f};
+  float lamp_max_cm_{0.0f};
   bool rh_high_seen_{false};
   uint32_t duty_high_pct_{0};
   int32_t duty_high_day_{0};  // día local del último resumen «a tope»
@@ -674,6 +684,7 @@ class Room {
   std::vector<ControllerStep> steps_;
   Co2Guard co2_guard_;
   uint8_t co2_prev_blocks_{0};  // bloqueos del tick anterior: para anotar y avisar los cambios
+  bool door_first_wait_{true};  // desde el arranque, la puerta todavía no dio su primera lectura
   // Última acción de cada control (interventions): la anota step_co2_guard_ en el mismo cambio que va al registro.
   struct GuardAction {
     bool set{false};
@@ -764,6 +775,7 @@ class Room {
   std::set<std::string> protection_blocks_;
   std::set<std::string> valve_port_blocks_;
   std::set<std::string> protection_noted_;  // salidas con una orden de ON retenida por protección ya anotada en el log
+  std::map<std::string, CycleEquipment> equipment_minimums_;  // salida -> mínimos publicados; sin la clave = sin dato
   std::set<std::string> master_guard_;      // compresores sin guarda en el nodo y con la protección puesta
   std::set<std::string> master_holds_;      // los de arriba con el ON retenido ahora
   std::map<std::string, uint32_t> off_since_;  // último OFF de cada salida, mientras falte menos de master_hold_ms_

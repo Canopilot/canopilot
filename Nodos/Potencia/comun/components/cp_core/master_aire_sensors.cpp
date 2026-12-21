@@ -96,4 +96,30 @@ float Master::aire_outlet_(const Device &device, uint32_t now_ms) const {
   return value;
 }
 
+// Lo que mira Cuidar el VPD: el controlador de VPD que gobierna ahora (con objetivo y dato) y el rol deshumidificador.
+void Master::aire_humidity_(AireSetpointInput &in) {
+  const auto &controllers = this->room_.controllers();
+  const auto &steps = this->room_.controller_steps();
+  for (size_t i = 0; i < controllers.size() && i < steps.size(); i++) {
+    if (controllers[i].config().variable != Variable::VPD || !steps[i].active) continue;
+    in.vpd_kpa = steps[i].reading;
+    in.vpd_target_kpa = steps[i].target;
+    in.vpd_band_kpa = controllers[i].config().band;
+    break;
+  }
+  const auto &roles = this->room_.config().roles;
+  const auto role = roles.find("deshumidificador");
+  if (role == roles.end() || role->second.empty()) return;
+  bool all_known = true;
+  for (const auto &output : role->second) {
+    bool on = false;
+    if (!this->room_.observed(output, on)) all_known = false;
+    else if (on) {
+      in.dehu = AireDehu::ON;
+      return;
+    }
+  }
+  if (all_known) in.dehu = AireDehu::OFF;
+}
+
 }  // namespace cp

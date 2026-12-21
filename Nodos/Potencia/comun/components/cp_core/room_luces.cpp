@@ -191,12 +191,12 @@ void Room::mark_sensor_program_(const WallTime &wall, uint32_t now_ms) {
     std::vector<Shot> pending;
     for (const Shot &shot : shots_of_day(p, static_cast<uint32_t>(schedule.on_minute),
                                          static_cast<uint32_t>(schedule.minutes_on)))
-      if (!this->program_state_.count(program_slot(zone, shot.minute))) pending.push_back(shot);
+      if (!this->program_state_.count(program_state_key(zone, shot.minute, sec))) pending.push_back(shot);
     for (int i = due_shot(pending, sec, this->config_.program_grace_s); i >= 0;
          i = due_shot(pending, sec, this->config_.program_grace_s)) {
       const Shot shot = pending[static_cast<size_t>(i)];
       pending.erase(pending.begin() + i);
-      this->program_state_[program_slot(zone, shot.minute)] = "salteado";
+      this->program_state_[program_state_key(zone, shot.minute, sec)] = "salteado";
       this->log_(LogKind::EVENT, "riego", "riego programado salteado: luz por sensor",
                  "programa:zona " + std::to_string(zone), wall, now_ms);
     }

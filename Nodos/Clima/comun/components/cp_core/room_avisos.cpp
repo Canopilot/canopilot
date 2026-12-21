@@ -268,6 +268,19 @@ bool Room::rh_alert_reading_(uint32_t now_ms, float &value, std::string &control
   return hay_lectura;
 }
 
+// Lámpara demasiado lejos de la copa: avisa mientras la distancia anotada pase del límite. Sin límite o sin medir, nada.
+void Room::check_lamp_height_(uint32_t now_ms) {
+  const char *alert = "altura-lampara";
+  if (this->lamp_max_cm_ <= 0.0f || this->lamp_cm_ <= this->lamp_max_cm_) {
+    this->alerts_.clear(alert, now_ms);
+    return;
+  }
+  this->alerts_.raise(alert,
+                      "La lámpara está a " + std::to_string(static_cast<long>(std::lround(this->lamp_cm_))) +
+                          " cm de la copa (límite " + std::to_string(static_cast<long>(std::lround(this->lamp_max_cm_))) + " cm)",
+                      now_ms);
+}
+
 void Room::check_rh_(const WallTime &wall, uint32_t now_ms) {
   const char *alert = "rh-alta";
   float value = NAN;
@@ -516,6 +529,30 @@ void Room::check_duty_high_(const WallTime &wall, uint32_t now_ms) {
     this->alerts_.raise("a-tope:" + output, "Ayer " + name + " estuvo prendido " + std::to_string(pct) +
                         " % del tiempo: revisá el equipo (puede no dar abasto, " + tank + "una falla o estar apagado)", now_ms, "", device);
   }
+}
+
+void Room::check_lamps_restart_(const WallTime &wall, uint32_t now_ms) {
+  const char *alert = "lamparas-no-prenden";
+  const std::string &lamps = this->config_.light_lamps_key;
+  const bool pending = this->lamps_restart_ == LampsRestart::DELIVERED && this->lighting_.power_wanted_now(wall, now_ms);
+  if (!pending) {
+    bool on = false;
+    if (this->observed(lamps, on) && on)
+      this->alerts_.recover(alert, now_ms);
+    else
+      this->alerts_.clear(alert, now_ms);
+    return;
+  }
+  // El nodo contestó 200 y las lámparas no aparecen: descartó la orden o las cortaron durante el escalonado. Sólo avisa:
+  // otro ON podría pisar un corte hecho en el equipo.
+  const uint32_t held = ms_since(this->lamps_restart_step_ms_, now_ms);
+  if (held < kLampsSeenMs) return;
+  const std::string name = this->alerts_.display_name(lamps);
+  const std::string text = name + " no prendió después de reiniciarse su nodo: aceptó la orden hace " +
+                           std::to_string(held / 60000U) + " min y sigue apagada";
+  const bool active = this->alerts_.active().count(alert) != 0;
+  const bool sent = this->alerts_.raise(alert, text, now_ms, "", "", name + " prendió");
+  if (!active || sent) this->log_(LogKind::EVENT, alert, text, alert, wall, now_ms);
 }
 
 void Room::alert_long_manual_(uint32_t now_ms) {

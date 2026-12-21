@@ -113,6 +113,8 @@ void Master::on_protection_report_(const Device &device, const EsphomeState &sta
   bool relevant = was_pending;
   for (const auto &link : device.links) {
     if (!is_switch(link)) continue;
+    if (entity == protection_number(link, "min prendido") || entity == protection_number(link, "min apagado"))
+      this->refresh_equipment_minimums_();
     if (entity == protection_number(link, "piso apagado")) {
       // El reporte del piso no reenvía el POST: sólo lo cierra su valor (arriba) o lo lee el vencimiento.
       relevant = true;
@@ -188,6 +190,27 @@ bool Master::drop_blocked_command_(const HttpRequest &request) {
   return true;
 }
 
+// Los mínimos de cada salida que publica su nodo, para el ciclo fijo de los controladores.
+void Master::refresh_equipment_minimums_() {
+  std::map<std::string, CycleEquipment> minimums;
+  for (const auto &device : this->registry_.devices()) {
+    if (device.status != DeviceStatus::CONFIRMED || device.driver != DriverKind::ESPHOME) continue;
+    const auto *settings = this->gateway_.settings_of(device.id);
+    if (settings == nullptr) continue;
+    for (const auto &link : device.links) {
+      if (!is_switch(link) || link.key.empty()) continue;
+      const auto ms = [&](const char *suffix) -> uint32_t {
+        const auto it = settings->find(protection_number(link, suffix));
+        // El mismo rango que acepta el nodo; un valor que no se entiende cuenta como sin dato.
+        return it != settings->end() && it->second.value >= 0.0f && it->second.value <= 7200.0f ?
+            static_cast<uint32_t>(it->second.value * 1000.0f) : 0U;
+      };
+      minimums[link.key] = {link.key, ms("min prendido"), ms("min apagado")};
+    }
+  }
+  this->room_.set_equipment_minimums(std::move(minimums));
+}
+
 // Un compresor con la protección puesta que el nodo no sabe proteger (otro driver, una entidad que no es switch/, o un
 // nodo que no publicó nada) lo protege el master mismo: Room retiene su ON hasta kCompressorMinOffS desde el último OFF.
 void Master::refresh_protection_blocks_() {
@@ -218,6 +241,7 @@ void Master::refresh_protection_blocks_() {
   }
   this->room_.set_valve_port_blocks(std::move(valves));
   this->room_.set_master_guard(std::move(guarded), static_cast<uint32_t>(kCompressorMinOffS * 1000.0f), this->last_now_ms_);
+  this->refresh_equipment_minimums_();
 }
 
 void Master::write_protection_updates_(ArduinoJson::JsonObject object, const Device &device, uint32_t now_ms) const {

@@ -23,6 +23,9 @@ constexpr float kPulsoCo2MaxS = 600.0f;
 // Promedio de la medición (avg_s): 0 = apagado; si no, de 2 a 30 min.
 constexpr float kAvgMinS = 120.0f;
 constexpr float kAvgMaxS = 1800.0f;
+// Ciclo fijo (cycle_s): 0 = histéresis; si no, de 10 a 60 min.
+constexpr float kCycleMinS = 600.0f;
+constexpr float kCycleMaxS = 3600.0f;
 
 // Lo de la sala que no es de fases, controladores ni reglas.
 struct PointSlotAssignment {
@@ -61,7 +64,13 @@ struct RoomSettings {
   // Cortada a mano o porque la alimentación pasó de ON a OFF sola. Se persiste.
   bool light_maintenance{false};
   int64_t light_maintenance_until{0};  // Epoch UTC. Cero: mantenimiento hasta reanudar.
+  // Distancia de la lámpara a la copa en cm (0 = sin medir), cuándo se midió (epoch UTC; 0 = sin fecha) y desde cuántos
+  // cm avisar (0 = sin aviso). Es un registro: no cambia ningún control. Sólo POST /light/height los cambia.
+  float lamp_height_cm{0.0f};
+  int64_t lamp_height_at{0};
+  float lamp_height_max_cm{0.0f};
 };
+constexpr float kMaxLampHeightCm = 500.0f;
 constexpr uint32_t kMaxPrimeS = 3600;
 constexpr float kMaxLeafOffsetC = 15.0f;  // el offset de hoja va de -15 a 15 °C
 constexpr size_t kMaxPointNames = 64;
@@ -83,6 +92,7 @@ struct MasterSettings {
   uint32_t sensor_no_reading_min{10};  // sensor sin lectura: aviso tras N min (1-120)
   uint32_t door_open_min{0};           // puerta abierta: aviso tras N min seguidos (1-240); 0 = sin aviso
   uint32_t light_night_min{10};        // luz en la noche: aviso tras N min seguidos (1-240); 0 = sin aviso
+  uint32_t room_down_min{0};           // «se cayó la sala»: callan 3 o más equipos en una ventana de N min (1-10); 0 = apagado, cada uno avisa solo
   float temp_high_c{0.0f};             // temperatura: aviso si algún sensor pasa de N °C (0-50); 0 = sin aviso
   float temp_low_c{0.0f};              // temperatura: aviso si algún sensor baja de N °C (0-50); 0 = sin aviso
   // Avisos relativos al objetivo: 0 desactiva ese umbral; no cambian el control.

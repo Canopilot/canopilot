@@ -48,6 +48,10 @@ void Room::run_actions_(const Rule &rule, const WallTime &wall, uint32_t now_ms)
         if ((!a.on || !this->config_.unavailable_rules.count(a.rule)) && this->rules_.set_enabled(a.rule, a.on))
           this->log_(LogKind::ACTION, "regla:" + a.rule, a.on ? "activada" : "desactivada", cause, wall, now_ms);
         break;
+      case ActionKind::SET_SETTING:
+        if (this->io_ != nullptr && !this->manual_blocks_(rule, a.output, wall, now_ms))
+          this->io_->set_setting(a.output, a.entity, a.value, cause);
+        break;
     }
   }
 }

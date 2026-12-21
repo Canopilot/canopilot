@@ -20,6 +20,10 @@ constexpr uint32_t kT0 = 1000000U;  // ms de arranque: lejos de cero para que el
 void quiet_timing(Room &room) {
   room.set_alert_timing(kDefaultAlertRepeatMs, kDay, kDefaultSensorNoReadingMs, kDefaultSignalMaxAgeMs);
 }
+// Sin recordatorio mientras sigue activo (0 = una sola vez): lo que se cuenta es el aviso y su vuelta.
+void una_sola_vez(Room &room) {
+  room.set_alert_timing(0, kDay, kDefaultSensorNoReadingMs, kDefaultSignalMaxAgeMs);
+}
 }  // namespace
 
 TEST_CASE("avisos-temperatura: de fábrica no avisa, por más calor que haga") {
@@ -40,7 +44,7 @@ TEST_CASE("avisos-temperatura: alta avisa con el peor sensor, no va y viene con 
   cptest::FakeNotifier notify;
   Room room(&io, &notify, nullptr);
   room.configure(RoomConfig{});
-  quiet_timing(room);
+  una_sola_vez(room);
   room.set_point_names({{"clima2", "Clima de atrás"}});
   room.set_temp_alerts(30.0f, 0.0f);
   room.on_sensor("clima1/temp", 29.0f, kT0, at(10, 0));
@@ -80,7 +84,7 @@ TEST_CASE("avisos-temperatura: una oscilación más ancha que el margen es un so
   cptest::FakeNotifier notify;
   Room room(&io, &notify, nullptr);
   room.configure(RoomConfig{});
-  quiet_timing(room);
+  una_sola_vez(room);
   room.set_temp_alerts(0.0f, 20.0f);
   const auto minuto = [&](uint32_t m, float t) {
     const int h = 3 + static_cast<int>(m / 60U), mm = static_cast<int>(m % 60U);

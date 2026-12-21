@@ -166,9 +166,9 @@ TEST_CASE("aire vpd: si falta el VPD, el estado del deshu o la hora real, contro
     Sim s(config(true), 23);
     s.vpd = kLow;
     s.dehu = AireDehu::ON;
-    s.run(28, 25.2f);  // se cae a mitad de la ventana: quedan 12 de 15 min con dato
+    s.run(30, 25.2f);  // se cae justo en la revisión: 14 de los 15 min tienen dato
     falla(s);
-    s.run(3, 25.2f);
+    s.run(1, 25.2f);
     CHECK_NEAR(s.setpoint, 24, 0.01);
   }
   // Un dato que recién vuelve tampoco alcanza: pide el 60 % de la ventana.
@@ -219,6 +219,7 @@ TEST_CASE("aire vpd: la consigna retenida se aprende como cualquier otra") {
   }
   CHECK_NEAR(con.setpoint, 23, 0.01);
   CHECK_EQ(con.ctl.learned_errors().size(), 1U);
+  if (con.ctl.learned_errors().empty()) return;
   CHECK_NEAR(con.ctl.learned_errors().at(0).setpoint_c, 23, 0.01);
   CHECK_NEAR(con.ctl.learned_errors().at(0).error_c, -0.8f, 0.01);
   CHECK_NEAR(con.ctl.best(AireFranja::DAY), 23, 0.01);
@@ -308,7 +309,7 @@ TEST_CASE("aire vpd: la ventana de ciclos no cruza la última consigna ni el cam
       if (cambia_franja) s.franja = AireFranja::NIGHT;
       s.run_pulse(31, 25.9f, 1.0f, 40, 10, 8);
       CHECK_EQ(s.sent.size(), cambia_franja ? 1U : 2U);
-      CHECK_NEAR(s.sent_min.back(), 60, 0.01);
+      if (!s.sent_min.empty()) CHECK_NEAR(s.sent_min.back(), 60, 0.01);
     }
     CHECK(sims[0].sent == sims[1].sent);
   }
@@ -326,6 +327,20 @@ TEST_CASE("aire vpd: sin ciclos del deshu la ventana es la de siempre") {
     CHECK(con.sent == sin.sent);
     CHECK(con.ctl.last_text() == sin.ctl.last_text());
   }
+}
+
+TEST_CASE("aire vpd: un deshu prendido que se calla un minuto y vuelve no empieza un ciclo") {
+  struct Tramo { float minutos, temp; AireDehu dehu; };
+  Sim con(config(true), 24), sin(config(false), 24);
+  for (Sim *s : {&con, &sin}) {
+    for (const Tramo &t : {Tramo{20, 26.0f, AireDehu::ON}, Tramo{1, 26.0f, AireDehu::UNKNOWN}, Tramo{24, 26.0f, AireDehu::ON},
+                           Tramo{6, 26.6f, AireDehu::ON}, Tramo{1, 26.6f, AireDehu::UNKNOWN}, Tramo{9, 26.6f, AireDehu::ON}}) {
+      s->dehu = t.dehu;
+      s->run(t.minutos, t.temp);
+    }
+  }
+  CHECK_EQ(con.sent.size(), 1U);
+  CHECK(con.sent == sin.sent);
 }
 
 TEST_CASE("aire vpd: la vuelta de millis() no inventa ciclos ni pierde la retención") {

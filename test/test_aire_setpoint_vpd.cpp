@@ -104,6 +104,23 @@ TEST_CASE("aire vpd: con frío y VPD bajo no sube si el deshu ya está al máxim
       }
 }
 
+TEST_CASE("aire vpd: con calor y VPD alto no baja si el deshu está apagado; lo demás, como sin la opción") {
+  for (const bool care : {false, true})
+    for (const float vpd : {kLow, kHigh, 1.25f})
+      for (const AireDehu dehu : {AireDehu::ON, AireDehu::OFF}) {
+        Sim s(config(care), 25);
+        s.vpd = vpd;
+        s.dehu = dehu;
+        s.run(31, 26.8f);
+        const bool holds = care && vpd == kHigh && dehu == AireDehu::OFF;
+        CHECK_NEAR(s.setpoint, holds ? 25 : 24, 0.01);
+        CHECK_EQ(std::string(to_string(s.ctl.why())), std::string(holds ? "vpd_alto" : "control"));
+        if (holds)
+          CHECK_EQ(s.ctl.last_text(), std::string("Canopy 26,8 °C de media en 15 min contra 26 °C: VPD alto (1,40 kPa) "
+                                                  "con el deshumidificador al 0 %, no baja de 25 °C."));
+      }
+}
+
 TEST_CASE("aire vpd: retiene desde el 90 % de la ventana, no antes") {
   // La revisión de los 30 min ve 29 muestras: 27 prendidas son el 93 %, 26 el 89,7 %.
   for (const int off_ticks : {2, 3}) {
@@ -121,7 +138,8 @@ TEST_CASE("aire vpd: retiene desde el 90 % de la ventana, no antes") {
 
 TEST_CASE("aire vpd: fuera de la banda sana manda la temperatura") {
   struct Caso { float healthy_c, temp, vpd; AireDehu dehu; float before, after; };
-  for (const Caso &c : {Caso{1.0f, 24.8f, kLow, AireDehu::ON, 23, 24}, Caso{1.5f, 24.8f, kLow, AireDehu::ON, 23, 23}}) {
+  for (const Caso &c : {Caso{1.0f, 24.8f, kLow, AireDehu::ON, 23, 24}, Caso{1.5f, 24.8f, kLow, AireDehu::ON, 23, 23},
+                        Caso{1.0f, 27.2f, kHigh, AireDehu::OFF, 25, 24}, Caso{1.5f, 27.2f, kHigh, AireDehu::OFF, 25, 25}}) {
     auto cfg = config(true);
     cfg.healthy_c = c.healthy_c;
     Sim s(cfg, c.before);
@@ -200,6 +218,10 @@ TEST_CASE("aire vpd: el salto de franja se retiene en la banda sana, y con pausa
   };
   // De día 26 con consigna 24; el objetivo nuevo corre la consigna lo mismo que cambia.
   for (const Caso &c : {
+           Caso{"baja, retiene", true, 25, 25.8f, kHigh, AireDehu::OFF, false, false, 24, "vpd_alto"},
+           Caso{"baja, sin la opción", false, 25, 25.8f, kHigh, AireDehu::OFF, false, false, 23, "franja"},
+           Caso{"baja, deshu prendido", true, 25, 25.8f, kHigh, AireDehu::ON, false, false, 23, "franja"},
+           Caso{"baja, VPD bajo", true, 25, 25.8f, kLow, AireDehu::OFF, false, false, 23, "franja"},
            Caso{"sube, retiene", true, 27, 26.2f, kLow, AireDehu::ON, false, false, 24, "vpd_bajo"},
            Caso{"sube, sin la opción", false, 27, 26.2f, kLow, AireDehu::ON, false, false, 25, "franja"},
            Caso{"sube, deshu apagado", true, 27, 26.2f, kLow, AireDehu::OFF, false, false, 25, "franja"},

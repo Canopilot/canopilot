@@ -396,7 +396,7 @@ async function pantallaAire(gen) {
   const grupo = (titulo, campos) => h("div", {}, h("h3", {}, titulo), h("div", {class: "grid2 aire-campos"}, ...campos.map(({campo}) => campo)));
   const comoCorrige = grupo(L("Cómo corrige", "How it adjusts"), correccion);
   comoCorrige.append(h("label", {class: "chk"}, cuidarVpd, L("Cuidar el VPD", "Protect the VPD")),
-    h("p", {class: "mute aire-ayuda"}, L("No sube la consigna con el VPD bajo y el deshumidificador al máximo.", "It does not raise the setpoint when the VPD is low and the dehumidifier is at its limit.")),
+    h("p", {class: "mute aire-ayuda"}, L("No sube la consigna con el VPD bajo y el deshumidificador al máximo, ni la baja con el VPD alto y el deshumidificador apagado.", "It does not raise the setpoint when the VPD is low and the dehumidifier is at its limit, nor lower it when the VPD is high and the dehumidifier is off.")),
     h("div", {class: "grid2 aire-campos"}, sana.campo));
   const porClave = Object.fromEntries(controles.map(({clave, input}) => [clave, input]));
   const puntos = [...new Set([...(st.sensors || []).filter((x) => /\/temp$/.test(x.key)).map((x) => x.key.slice(0, -5)), ...(ai.points || [])])].sort();
@@ -544,6 +544,7 @@ async function pantallaAire(gen) {
       franja: L("Al cambiar de franja pidió la mejor consigna conocida, o corrió la que tenía lo mismo que el objetivo; desde ahí la sala la recalcula.", "On the time slot change it asked for the best known setpoint, or shifted the current one as much as the target; from there the room recalculates it."),
       limite: L("Lo que calculó la sala estaba fuera de los límites del equipo: pide el borde permitido.", "What the room calculated was outside the equipment limits: it asks for the allowed edge."),
       vpd_bajo: L("VPD bajo con el deshumidificador al máximo: no sube la consigna.", "Low VPD with the dehumidifier at its limit: the setpoint is not raised."),
+      vpd_alto: L("VPD alto con el deshumidificador apagado: no baja la consigna.", "High VPD with the dehumidifier off: the setpoint is not lowered."),
     };
     porque.textContent = a.idle || !a.output ? "" : porqueAire[a.why] ?? "";
     porque.hidden = !porque.textContent;

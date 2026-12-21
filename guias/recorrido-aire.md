@@ -99,8 +99,8 @@ corriente.
 
 - **Cómo corrige** (sólo en Dinámico): **Margen ± (°C)**, **Revisa cada (min)**, **Promedia los últimos (min)**, **Consigna mínima (°C)**,
   **Consigna máxima (°C)**. **Cuidar el VPD** viene apagado: cerca del objetivo (**Banda sana ± (°C)**, 1), el master no
-  sube la consigna con el VPD bajo y el deshumidificador al máximo. Necesita un ambiente que regule el VPD y una
-  salida con la función Deshumidificador.
+  sube la consigna con el VPD bajo y el deshumidificador al máximo, ni la baja con el VPD alto y el deshumidificador
+  apagado. Necesita un ambiente que regule el VPD y una salida con la función Deshumidificador.
 - **Seguridad:** **Emergencia si la canopia llega a (°C)** (30), **Mirando los últimos (min)** (10) y **Alarma si llega
   a (°C)** (32). En emergencia, el master pide Frío con la consigna mínima del equipo y reenvía ON; al bajar medio grado
   del límite retoma: la fija, la manual de antes o, en Dinámico, la anterior menos 1 °C. La emergencia y la alarma te

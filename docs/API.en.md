@@ -402,7 +402,7 @@ cooling and the alarm. The new Air node waits for equipment confirmation and pau
 - `outlet_c`: vent temperature from the Air node's `sensor/Salida del aire`. It is present with a valid, fresh reading.
 - `why`: what left the setpoint as it is: `control`, `franja` (on a period change: the best known, or the current one shifted as much as the target changed), `fija`, `limite`,
   `emergencia`, `fin_emergencia`, `sin_respuesta` or `sin_canopy`; with `vpd_care`, also `vpd_bajo` (low VPD: it was not
-  raised). Empty until the master changes it.
+  raised) and `vpd_alto` (high VPD: it was not lowered). Empty until the master changes it.
   `text`: the latest decision or the active alert.
 - `best_day` and `best_night`: the last setpoint that left the canopy in band in each period. They are not saved: after
   a restart they are learned again, and the setpoint stays the one the node has saved.
@@ -459,10 +459,11 @@ excluded points. After 30 min without data, Dynamic uses the period's best known
 and raises `aire:sin_canopy`.
 
 **Protect the VPD.** With `vpd_care` and the canopy average no further than `healthy_c` from the target, Dynamic does
-not raise the setpoint if the average VPD is below its band and a dehumidifier was on for 90 % of the window or more.
-This also covers the jump on a day/night change. The VPD, its target and its band are those of the VPD controller in
-charge; the dehumidifiers are the outputs with the `deshumidificador` role. If any of that data or the real time is
-missing, it controls as without the option.
+not raise the setpoint if the average VPD is below its band and a dehumidifier was on for 90 % of the window or more,
+nor lower it if the average VPD is above its band and they were off for that same share. This also covers the jump on a
+day/night change. The VPD, its target and its band are those of the VPD controller in charge; the dehumidifiers are the
+outputs with the `deshumidificador` role. If any of that data or the real time is missing, it controls as without the
+option.
 
 **No response.** If Dynamic reaches its floor or the reported setpoint drops by at least 3 °C over
 `no_response_min` while the canopy average stays above target plus margin and fails to drop by at least 0.3 °C,

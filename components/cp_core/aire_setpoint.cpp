@@ -14,7 +14,7 @@ constexpr float kOutletCoolingDeltaC = 6.0f;
 constexpr float kOutletNoCoolingDeltaC = 3.0f;
 constexpr float kLearnImprovementC = 0.2f;
 constexpr float kReprobeDriftC = 0.3f;
-constexpr uint32_t kDehuSharePct = 90;  // prendido desde esta parte de la ventana, el deshu ya no da más
+constexpr uint32_t kDehuSharePct = 90;  // prendido (o apagado) desde esta parte de la ventana, el deshu ya no da más
 
 const char *no_response_text(float mean, float outlet) {
   const float delta = mean - outlet;
@@ -104,6 +104,7 @@ const char *to_string(AireWhy why) {
     case AireWhy::NO_RESPONSE: return "sin_respuesta";
     case AireWhy::NO_CANOPY: return "sin_canopy";
     case AireWhy::VPD_LOW: return "vpd_bajo";
+    case AireWhy::VPD_HIGH: return "vpd_alto";
     default: return "";
   }
 }
@@ -437,7 +438,7 @@ bool AireSetpoint::vpd_care_ready_(const AireSetpointInput &in) const {
 // como la media de temperatura.
 bool AireSetpoint::hold_for_vpd_(const AireSetpointInput &in, uint32_t minutes, float next, const std::string &head,
                                  AireWhy previous, AireSetpointActions &out) {
-  if (!std::isfinite(next) || next - in.setpoint_c < 0.01f) return false;
+  if (!std::isfinite(next) || std::fabs(next - in.setpoint_c) < 0.01f) return false;
   const uint32_t minute = in.now_ms / kMinuteMs;
   double sum = 0.0;
   uint32_t n = 0, with_vpd = 0, known = 0, on = 0, with_dehu = 0;
@@ -452,19 +453,23 @@ bool AireSetpoint::hold_for_vpd_(const AireSetpointInput &in, uint32_t minutes, 
   }
   if (std::min(with_vpd, with_dehu) * 10U < minutes * 6U) return false;
   const float vpd = static_cast<float>(sum / n);
-  if (!(vpd < in.vpd_target_kpa - in.vpd_band_kpa * 0.5f)) return false;
-  if (on * 100U < known * kDehuSharePct) return false;
+  const float half = in.vpd_band_kpa * 0.5f;
+  const bool raises = next > in.setpoint_c;
+  if (raises ? !(vpd < in.vpd_target_kpa - half) : !(vpd > in.vpd_target_kpa + half)) return false;
+  const uint32_t share = raises ? on : known - on;
+  if (share * 100U < known * kDehuSharePct) return false;
   const std::string pct = std::to_string((on * 100U + known / 2U) / known) + " %";
-  this->why_ = AireWhy::VPD_LOW;
-  this->last_text_ = head + ": VPD bajo (" + kilopascales(vpd) + ") con el deshumidificador al " + pct +
-                     ", no sube de " + grados(in.setpoint_c) + ".";
+  this->why_ = raises ? AireWhy::VPD_LOW : AireWhy::VPD_HIGH;
+  this->last_text_ = head + ": VPD " + (raises ? "bajo" : "alto") + " (" + kilopascales(vpd) +
+                     ") con el deshumidificador al " + pct + ", no " + (raises ? "sube" : "baja") + " de " +
+                     grados(in.setpoint_c) + ".";
   this->reset_reprobe_();
   if (previous != this->why_) out.text = this->last_text_;  // al historial, sólo cuando empieza
   return true;
 }
 
 AireWhy AireSetpoint::release_vpd_hold_() {
-  if (this->why_ != AireWhy::VPD_LOW) return AireWhy::NONE;
+  if (this->why_ != AireWhy::VPD_LOW && this->why_ != AireWhy::VPD_HIGH) return AireWhy::NONE;
   const AireWhy previous = this->why_;
   this->why_ = AireWhy::NONE;
   this->last_text_.clear();

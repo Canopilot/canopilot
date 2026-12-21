@@ -42,7 +42,7 @@ await test("Aire: con consigna fija explica por qué la pide sin inferir el esta
 }, "aire"));
 
 await test("Aire: cuando Cuidar el VPD retiene la consigna dice por qué", async () => {
-  for (const [why, texto] of [["vpd_bajo", /VPD bajo.*no sube/]]) await conEstado((fx) => {
+  for (const [why, texto] of [["vpd_bajo", /VPD bajo.*no sube/], ["vpd_alto", /VPD alto.*no baja/]]) await conEstado((fx) => {
     Object.assign(fx.aire, {output: "potencia/aire", mode: "phase", why, idle: "", emergency: false});
   }, async () => {
     const porque = await until(() => { const p = $("[data-aire-porque]"); return p && visible(p) ? p : null; }, "la explicación de " + why);

@@ -16,9 +16,9 @@
 //   hacia el objetivo si igual queda fuera de banda y el vecino no se probó) o, sin nada aprendido, la actual
 //   corrida lo mismo que cambia el objetivo entre franjas.
 // - Cuidar el VPD (vpd_care, apagado de fábrica): con la temperatura dentro de objetivo ± healthy_c manda el VPD.
-//   El aire es el que más seca, así que no sube la consigna con el VPD bajo y el deshu ya al 90 % o más de la ventana;
-//   tampoco en el salto de franja. Afuera de esa banda, o si falta el VPD, el estado del deshu o la hora real, controla
-//   como sin la opción.
+//   El aire es el que más seca, así que no sube la consigna con el VPD bajo y el deshu ya al 90 % o más de la ventana,
+//   ni la baja con el VPD alto y el deshu apagado ese mismo tiempo; tampoco en el salto de franja. Afuera de esa
+//   banda, o si falta el VPD, el estado del deshu o la hora real, controla como sin la opción.
 // - Emergencia: media de `emergency_min` en emergency_c o más pide Frío al mínimo del nodo y reenvía ON. Al bajar
 //   de emergency_c - kAireEmergencyReleaseC vuelve a la fija, a la consigna previa en Manual, o a la previa menos
 //   1 °C siguiendo la fase. Con la media en alarm_c o más, alarma.
@@ -107,9 +107,9 @@ const char *const *irhvac_vendors(size_t &count);
 bool irhvac_vendor_known(const std::string &vendor);
 
 // Qué dejó la consigna como está: la última orden del master.
-// VPD_LOW no es una orden: dice que Cuidar el VPD la dejó donde estaba.
+// VPD_LOW y VPD_HIGH no son órdenes: dicen que Cuidar el VPD la dejó donde estaba.
 enum class AireWhy : uint8_t { NONE, CONTROL, FRANJA, FIXED, LIMIT, EMERGENCY, EMERGENCY_EXIT, NO_RESPONSE, NO_CANOPY,
-                               VPD_LOW };
+                               VPD_LOW, VPD_HIGH };
 const char *to_string(AireWhy why);  // "", "control", "franja", "fija", "limite", "emergencia", "fin_emergencia"
 
 // Los deshumidificadores de la sala juntos: ON si alguno informa prendido, OFF si todos informan apagado.

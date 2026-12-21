@@ -27,6 +27,7 @@ const TRADUCCIONES_AVISOS = [
   {re: /^No se pudo guardar la marca del turno de riego; no se inicia\.$/, en: "The irrigation run marker could not be saved; the run will not start."},
   {re: /^La válvula de la zona (\d+) no confirmó$/, en: "The valve in zone $1 did not confirm"},
   {re: /^Riego cortado \(zona (\d+)\): el nodo no confirmó (.+?) en (\d+) s$/, en: "Irrigation stopped (zone $1): the node did not confirm $2 within $3 s"},
+  {re: /^El CO2 está (\d+) ppm bajo su objetivo hace más de 1 h con la válvula pidiendo: ¿garrafa vacía, llave cerrada, regulador chico o la sala pierde\?$/, en: "CO2 has been $1 ppm below its target for over 1 h with the valve asking: empty cylinder, closed tap, undersized regulator or a leaky room?"},
   {re: /^El CO2 no sube con los pulsos hace 1 h: ¿garrafa vacía, llave cerrada, regulador chico o la sala pierde\?$/, en: "CO2 has not risen with the pulses for 1 h: empty cylinder, closed tap, undersized regulator or room leak?"},
   {re: /^CO2 bloqueado: la lectura pasó los (.+?) ppm\. Se desbloquea solo cuando baje de (.+?) ppm\.$/, en: "CO2 blocked: the reading exceeded $1 ppm. Unblocks automatically below $2 ppm."},
   {re: /^CO2 bloqueado: sube con la válvula cerrada\. Cerrá la llave de la garrafa y revisá la válvula y el regulador\. Se desbloquea solo cuando deje de subir\.$/, en: "CO2 blocked: rising with the valve closed. Close the cylinder tap and check the valve and regulator. Unblocks automatically when it stops rising."},

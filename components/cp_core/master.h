@@ -227,6 +227,10 @@ class Master {
   void save_aire_learning_();
   // Conteo de en banda por franja: sobrevive a un reinicio o a un corte de luz.
   void step_band_counts_(const WallTime &wall, uint32_t now_ms);
+  // Cuenta del gas de CO2: se guarda cada 10 min si cambió, y al instante con un tubo nuevo.
+  void step_co2_usage_(uint32_t now_ms);
+  void save_co2_usage_();
+  uint32_t co2_usage_saved_ms_{0};
   std::string band_counts_raw_;
   bool band_counts_restored_{false};
   uint32_t band_counts_saved_ms_{0};

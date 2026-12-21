@@ -131,6 +131,8 @@ class DataLog {
   virtual bool read_day(int32_t, const ReadCallback &) { return false; }
   // false si no hay dónde guardar (sin SD): la web avisa que sólo queda el gráfico corto.
   virtual bool ready() const { return true; }
+  // true si lo anotado hasta ahora quedó guardado. El que escribe en otro hilo espera a que termine.
+  virtual bool saved() { return this->ready(); }
   // Default target: SdLog reports mount/write failure through ready(). PC overrides kind/error.
   virtual const char *storage_kind() const { return "sd"; }
   virtual std::string last_error() const { return this->ready() ? "" : "SD no disponible"; }

@@ -13,6 +13,7 @@
 //   --esperar-ntp 1  (Linux) no toma la hora del sistema hasta que NTP la sincroniza: una Pi sin pila arranca vieja.
 //   --mdns 1   descubre equipos por mDNS cada 20 s; --lan fija la interfaz (si no, pregunta por todas).
 //   --test-tick-lento-ms N  sólo para sim/test_ping.sh: cada tick tiene el mutex N ms más (un tick largo).
+//   --test-disco-lento-ms N  sólo para sim/test_disco_lento.sh: cada fila del registro tarda N ms en guardarse.
 //   --test-trabado-s N  sólo para sim/test_trabado.sh: a los 5 s un tick retiene el mutex N s, una sola vez.
 //   --version  imprime la versión y sale. --help, este uso. Un flag desconocido o sin valor sale con 2 sin arrancar.
 #include <atomic>
@@ -49,6 +50,7 @@
 #include "sse_connections.h"
 #include "host_timing.h"
 #include "pc_services.h"
+#include "log_en_hilo.h"
 #include "mqtt_client.h"
 #include "../../components/cp_master/web_index_gz.h"
 #include "../../components/cp_master/web_pwa_gz.h"
@@ -122,12 +124,14 @@ std::string read_file(const std::string &path) {
 const char *const kUso =
     "Uso: cp_master_host [--port 8080] [--bind 0.0.0.0] [--web web/index.html] [--state dir] [--speed N]\n"
     "                    [--data dir] [--sntp 1] [--mdns 1] [--lan IP] [--timing archivo.csv] [--no-time 1]\n"
-    "                    [--esperar-ntp 1] [--test-tick-lento-ms N] [--test-trabado-s N] | --version | --help\n";
+    "                    [--esperar-ntp 1] [--test-tick-lento-ms N] [--test-trabado-s N]\n"
+    "                    [--test-disco-lento-ms N] | --version | --help\n";
 
 // Todos los flags llevan valor. Un error de tipeo arrancaba un master de fábrica en 0.0.0.0:8080 al lado del de la sala.
 const char *const kFlags[] = {"--port", "--bind",   "--web",     "--state",        "--speed",
                               "--data", "--sntp",   "--mdns",    "--lan",          "--timing",
-                              "--no-time", "--esperar-ntp", "--test-tick-lento-ms", "--test-trabado-s"};
+                              "--no-time", "--esperar-ntp", "--test-tick-lento-ms", "--test-trabado-s",
+                              "--test-disco-lento-ms"};
 
 enum class Pedido { CORRER, VERSION, AYUDA, INVALIDO };
 
@@ -201,8 +205,9 @@ int main(int argc, char **argv) {
 
   FileStore store;
   store.dir = arg(argc, argv, "--state", "");
-  pc::FileLog log;
+  pc::LogEnHilo log;
   log.dir = arg(argc, argv, "--data", "");
+  log.test_slow_ms = std::stoi(arg(argc, argv, "--test-disco-lento-ms", "0"));
   HostClockSetter setter;
   setter.clock = &clock;
 
@@ -221,6 +226,7 @@ int main(int argc, char **argv) {
     master.preload_analysis_context(ahora);
     if (ahora.valid) log.prepare_day(ahora.day);
   }
+  log.start();
   // --esperar-ntp 1 (master Linux): sin la hora sincronizada del sistema el master arranca sin hora, como un ESP32
   // recién prendido, y la toma cuando el kernel la da por buena. Si mientras tanto la ponen desde la web, la del sistema la reemplaza al sincronizar.
   if (arg(argc, argv, "--esperar-ntp", "0") == "1" && !pc::system_clock_synced()) {
@@ -630,8 +636,11 @@ int main(int argc, char **argv) {
     const std::string date = req.get_param_value("date");
     std::string csv;
     if (!log.dir.empty() && std::sscanf(date.c_str(), "%4d-%2u-%2u", &y, &m, &d) == 3 && m >= 1 && m <= 12 &&
-        d >= 1 && d <= 31)
-      csv = read_file(cp::daily_file_name(cp::days_from_civil(y, m, d), log.dir));
+        d >= 1 && d <= 31) {
+      const std::string path = cp::daily_file_name(cp::days_from_civil(y, m, d), log.dir);
+      log.wait_path(path);
+      csv = read_file(path);
+    }
     if (csv.empty()) {
       res.status = 404;
       res.set_content("{\"ok\":false,\"error\":\"no hay datos de ese día\"}", "application/json");

@@ -63,7 +63,7 @@ struct FileLog : cp::DataLog {
   std::string room{cp::kFactoryRoomId};
   std::deque<std::string> lines;  // lo último, para /sim/log; acotado porque el master corre meses
   static constexpr size_t kKeep = 500;
-  bool write_failed{false};  // latcheado hasta reiniciar: no se oculta pérdida de historia
+  std::atomic<bool> write_failed{false};  // latcheado hasta reiniciar: no se oculta pérdida de historia
   std::string prepared_path;  // el archivo diario se revisa una sola vez por apertura/reinicio
   // Revisa el CSV de ese día antes de arrancar los hilos (relee el archivo entero para cerrar una fila cortada):
   // así la primera escritura del tick no lo hace con el mutex tomado.
@@ -121,20 +121,23 @@ struct FileLog : cp::DataLog {
 
   void append(const cp::LogRecord &record) override {
     const std::string line = cp::csv_line(record, this->room);
-    if (record.kind != cp::LogKind::SENSOR) {
-      if (this->dir.empty()) {  // simulador sin --data: stdout, como antes
-        std::printf("[log] %s\n", line.c_str());
-        std::fflush(stdout);
-      } else {
-        this->append_master_log(line);
-      }
-      this->lines.push_back(line);
-      if (this->lines.size() > kKeep)
-        this->lines.pop_front();
+    this->remember(record, line);
+    if (!this->dir.empty()) this->write_line(record.kind, cp::record_file_name(record, this->dir), line);
+  }
+  void remember(const cp::LogRecord &record, const std::string &line) {
+    if (record.kind == cp::LogKind::SENSOR) return;
+    if (this->dir.empty()) {  // simulador sin --data: stdout, como antes
+      std::printf("[log] %s\n", line.c_str());
+      std::fflush(stdout);
     }
-    if (this->dir.empty() || this->write_failed)
-      return;
-    const std::string path = cp::record_file_name(record, this->dir);
+    this->lines.push_back(line);
+    if (this->lines.size() > kKeep)
+      this->lines.pop_front();
+  }
+  // Lo único que toca el disco: con LogEnHilo (log_en_hilo.h) corre fuera del mutex del master.
+  void write_line(cp::LogKind kind, const std::string &path, const std::string &line) {
+    if (kind != cp::LogKind::SENSOR) this->append_master_log(line);
+    if (this->write_failed) return;
     FILE *probe = std::fopen(path.c_str(), "rb");
     const bool exists = probe != nullptr;
     if (probe)

@@ -117,6 +117,9 @@ jobs:
       - name: El master que estuvo trabado lo dice (sim/test_trabado.sh)
         if: ${{ !cancelled() && steps.sim.outcome == 'success' }}
         run: bash sim/test_trabado.sh
+      - name: Un disco lento no frena al master (sim/test_disco_lento.sh)
+        if: ${{ !cancelled() && steps.sim.outcome == 'success' }}
+        run: bash sim/test_disco_lento.sh
       - name: Limpieza y códigos de salida ante fallas deliberadas
         if: ${{ !cancelled() && steps.sim.outcome == 'success' }}
         run: bash sim/test_cleanup.sh

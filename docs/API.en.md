@@ -1048,7 +1048,7 @@ The rest of `GET /cp/api/state` adds fields without removing the existing ones:
   `false`.
 - `storage`: `{"kind":"disk","ok":true,"last_error":null}`. `kind` is `disk` for FileLog with a configured directory,
   `sd` for SdLog, `none` with no configured destination. `ok` comes from `DataLog::ready()`; `false` with no
-  destination. PC reports a missing directory or a write failure latched until restart. ESP32 inherits
+  destination. PC reports a missing directory or a write failure latched until restart; also `false`, clearing by itself, when a row has waited over 60 s for the disk. ESP32 inherits
   `SD no disponible` when `sd_log.ready()` is false: the current wrapper does not keep the detailed cause of the mount
   or write. `last_error` is a string or `null` when no error was reported. The legacy `sd` boolean is kept.
   `system_card` is `true` when the Linux master stores the data on the microSD the system boots

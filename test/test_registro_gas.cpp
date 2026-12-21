@@ -68,17 +68,26 @@ TEST_CASE("uso de CO2: días que quedan sólo con contenido, caudal y 3 días en
   uint32_t ms = 0;
   u.step(ms, false, 10, true);
   u.new_tube(1757750400, 10, 0.0f, 10.0f);
-  // Días 11, 12 y 13: 1 h de válvula cada uno (360 ticks de 10 s). Hoy es el 14.
-  for (int32_t day = 11; day <= 13; day++) {
-    u.step(ms += 1000, true, day, true);
-    for (int i = 0; i < 360; i++) u.step(ms += 10000, true, day, true);
-    u.step(ms += 1000, false, day, true);
-  }
+  // Días 11, 12 y 13: 1 h de válvula cada uno (360 ticks de 10 s) y el resto cerrada. Hoy es el 14.
+  const auto dia = [&](Co2Usage &uso, int32_t day, int ticks) {
+    for (int i = 0; i < ticks; i++) uso.step(ms += 10000, i < 360, day, true);
+  };
+  for (int32_t day = 11; day <= 13; day++) dia(u, day, 8640);
   // 3 h de válvula a 2 L/min = 360 L = 0,6624 kg; por día 0,2208 kg.
   CHECK(std::isfinite(u.tube_days_left(14, 2.0f)));
   CHECK_NEAR(u.tube_days_left(14, 2.0f), (10.0 - 0.6624) / 0.2208, 0.5);
   CHECK(std::isnan(u.tube_days_left(14, 0.0f)));  // sin caudal no hay litros
   CHECK(std::isnan(u.tube_days_left(12, 2.0f)));  // con menos de 3 días enteros
+  // Con el master apagado no se sabe cuánto gastó: ese día no entra, ni como cero ni para llegar a tres.
+  Co2Usage hueco;
+  hueco.step(ms, false, 10, true);
+  hueco.new_tube(1757750400, 10, 0.0f, 10.0f);
+  dia(hueco, 11, 8640);
+  dia(hueco, 12, 2000);  // se apagó a la mañana
+  dia(hueco, 14, 8640);
+  CHECK(std::isnan(hueco.tube_days_left(15, 2.0f)));
+  dia(hueco, 15, 8640);
+  CHECK_NEAR(hueco.tube_days_left(16, 2.0f), (10.0 - 4 * 0.2208) / 0.2208, 0.5);
   Co2Usage sin_contenido;
   sin_contenido.new_tube(1757750400, 10, 14.0f, 0.0f);
   CHECK(std::isnan(sin_contenido.tube_days_left(14, 2.0f)));

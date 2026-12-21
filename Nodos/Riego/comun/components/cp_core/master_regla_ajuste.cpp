@@ -42,10 +42,10 @@ void Master::forget_rule_setting_(const std::string &device, const std::string &
   }
 }
 
-// Puede disparar: activa en la configuración o prendida por otra regla (eso vive sólo en el motor).
+// Puede disparar. Decide el motor: ahí vive también lo que otra regla activó o desactivó.
 bool Master::rule_armed_(const Rule &rule) {
   const Rule *running = this->room_.rules().find(rule.id);
-  return !rule.review && (rule.enabled || (running != nullptr && running->enabled));
+  return !rule.review && (running != nullptr ? running->enabled : rule.enabled);
 }
 
 // Una opción que el nodo dejó de publicar no se adivina: la regla queda en revisión y avisa. Antes del tick de la sala,

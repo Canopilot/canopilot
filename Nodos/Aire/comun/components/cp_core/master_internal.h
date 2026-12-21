@@ -202,8 +202,8 @@ ConfigurationResult prepare_device_confirmation(JsonObjectConst request, const E
                                                 const DeviceGateway &gateway, EquipmentConfirmation &next);
 ConfigurationResult update_virtuals(JsonObjectConst request, EquipmentConfigurationState state,
                                     EquipmentConfigurationEffects &effects);
-// Por qué la válvula de CO2 no puede ir a ese borne: está en NC.
-std::string valve_contact_error(const std::string &channel);
+// Por qué la válvula de CO2 no puede ir a ese borne: está en NC, o el nodo no dijo cómo está (known = false).
+std::string valve_contact_error(const std::string &channel, bool known = true);
 bool co2_sensor_linked(const DeviceRegistry &devices, const DeviceGateway &gateway,
                        const std::string &device_id, const std::vector<EntityLink> &links);
 // Nombres/slots conservan su política distinta: rollback de RAM si room no se guarda.

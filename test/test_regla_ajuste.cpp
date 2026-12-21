@@ -259,6 +259,18 @@ TEST_CASE("regla ajuste: apagar o cambiar la regla retira el pedido que quedó e
   }
 }
 
+TEST_CASE("regla ajuste: la que otra regla desactiva no sigue mandando lo que tenía en espera") {
+  Banco b;
+  b.obedece = false;
+  const std::string corta = R"({"id":"corta","when":{"kind":"time","at":"06:03"},"do":[{"kind":"rule","rule":"dia","on":false}]})";
+  CHECK_EQ(b.post("rules", reglas({kDia, corta})).status, 200);
+  b.run(10.5f);
+  CHECK_EQ(b.ventilador.size(), 1U);
+  b.run(20);
+  CHECK(b.ventilador.size() < 6U);  // reintenta por minuto: sin el corte llega al tope de 6
+  for (const auto &pedido : b.ventilador) CHECK(pedido.first < 6 * 3600 + 200);
+}
+
 TEST_CASE("regla ajuste: mientras el asistente busca el protocolo no escribe") {
   Banco b;
   CHECK_EQ(b.post("rules", reglas({kDia})).status, 200);
@@ -339,14 +351,16 @@ TEST_CASE("regla ajuste: /devices marca sólo el ajuste permitido, con la salida
   b.evento(R"({"id":"number/Consigna","name":"Consigna","state":"25","value":25,"min_value":"17","max_value":"30","step":"1"})");
   auto d = b.get("devices");
   int marcados = 0, vistos = 0;
-  for (JsonObject x : d["devices"].as<JsonArray>())
-    for (JsonObject s : x["settings"].as<JsonArray>()) {
+  for (JsonObject x : d["devices"].as<JsonArray>()) {
+    const JsonArray settings = x["settings"].as<JsonArray>();
+    for (JsonObject s : settings) {
       vistos++;
       if (s["rule_output"].isUnbound()) continue;
       marcados++;
       CHECK(s["entity"] == "select/Ventilador");
       CHECK(s["rule_output"] == "aire1/aire");
     }
+  }
   CHECK_EQ(vistos, 3);
   CHECK_EQ(marcados, 1);
 }

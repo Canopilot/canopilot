@@ -78,7 +78,7 @@ it, the `altura-lampara` alert is active. Logging only: no command to any device
 time) and `tube.valve_s` (since «Puse tubo nuevo»). With the regulator flow set (`co2_flow_l_min` in `POST /settings`, a
 number from 0 to 100 L/min, factory 0 = empty) it adds `flow_l_min`, `today.liters`, `tube.liters` and `tube.kg` (1 L is
 about 1.84 g at 20 °C and 1 atm); without flow they are null and only seconds show. `tube.days_left` appears only with
-`content_kg`, the flow and 3 whole days of data since the tube; otherwise null. `gas` says whether the room has a CO₂
+`content_kg`, the flow and 3 whole days of data since the tube (master on for 90 % of the day); otherwise null. `gas` says whether the room has a CO₂
 valve. `POST /cp/api/co2/tube` with `{"weight_kg":14.2,"content_kg":10,"actor":"web"}` (all optional, each above 0 and up
 to 500) logs «new tube»: master date, tube count back to zero and a `tubo` event in the CSV. Out of range: 400. Without
 real master time: 409. It is saved every 10 min and when the tube is logged, and survives a restart. Counts only: no
@@ -501,8 +501,8 @@ lower it if the average VPD is above its band and they were off for that same sh
 day/night change. If the dehumidifier cycled in the last hour, the temperature and VPD averages span whole cycles, from
 turn-on to turn-on, until they cover `window_min` (60 min at most), without reaching past the last setpoint or the
 day/night change. The VPD, its target and its band are those of the VPD controller in charge; the dehumidifiers are the
-outputs with the `deshumidificador` role. If any of that data or the real time is missing, it controls as without the
-option.
+outputs with the `deshumidificador` role. Time with an unknown state counts against. If any of that data or the real
+time is missing, it controls as without the option.
 
 **No response.** If Dynamic reaches its floor or the reported setpoint drops by at least 3 °C over
 `no_response_min` while the canopy average stays above target plus margin and fails to drop by at least 0.3 °C,

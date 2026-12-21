@@ -184,6 +184,16 @@ TEST_CASE("aire vpd: si falta el VPD, el estado del deshu o la hora real, contro
   }
 }
 
+TEST_CASE("aire vpd: los minutos sin estado del deshu no cuentan como saturado") {
+  Sim s(config(true), 23);
+  s.vpd = kLow;
+  s.dehu = AireDehu::UNKNOWN;
+  s.run(19, 25.2f);
+  s.dehu = AireDehu::ON;  // 12 de los 15 min de la ventana, todos prendido: no alcanza al 90 %
+  s.run(12, 25.2f);
+  CHECK_NEAR(s.setpoint, 24, 0.01);
+}
+
 TEST_CASE("aire vpd: lo que mide con la puerta abierta no cuenta") {
   auto cfg = config(true);
   cfg.door_settle_min = 0;

@@ -82,6 +82,12 @@ TEST_CASE("co2 sigue al rol: no le pide al nodo un borne en NC; en NA, sí") {
   p.evento(R"({"id":"switch/Salida 11 NC","name":"Salida 11 NC","state":"ON","value":true,"entity_category":1})");
   CHECK(p.pedidos_puerto(0).empty());
   CHECK_EQ(p.ruta("pot/salida_11", true), std::string("RECHAZADA"));
+  // Lo publica y todavía no dijo cómo está: tampoco. Sin dato no es NA.
+  Potencia q(true);
+  q.puerto("CH7", true);
+  q.evento(R"({"id":"switch/Salida 11 NC","name":"Salida 11 NC","entity_category":1})");
+  CHECK(!q.gateway.contact_nc("pot", "CH11").has_value());
+  CHECK(q.pedidos_puerto(0).empty());
   p.evento(R"({"id":"switch/Salida 11 NC","name":"Salida 11 NC","state":"OFF","value":false,"entity_category":1})");
   CHECK_EQ(p.pedidos_puerto(1000).size(), 1u);
 }

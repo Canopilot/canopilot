@@ -421,6 +421,13 @@ std::optional<bool> DeviceGateway::contact_nc(const std::string &device_id, cons
   return it->second.value != 0.0f;
 }
 
+bool DeviceGateway::contact_refuses_valve(const std::string &device_id, const std::string &channel) const {
+  const auto *ajustes = this->settings_of(device_id);
+  if (ajustes == nullptr || channel.compare(0, 2, "CH") != 0) return false;
+  const auto it = ajustes->find("switch/Salida " + channel.substr(2) + " NC");
+  return it != ajustes->end() && !(it->second.value == 0.0f);  // NaN = sin dato: tampoco
+}
+
 bool DeviceGateway::co2_shadowed_(const Device &device, const EntityLink &link) const {
   if (link.entity != kCo2ValveEntity) return false;
   Co2Route route;
@@ -1187,10 +1194,10 @@ std::vector<HttpRequest> DeviceGateway::due(uint32_t now_ms) {
       this->poll_(d, now_ms, kEsphomeOutputPollEveryMs, out);
       // La válvula de CO2 sigue al rol: si el puerto del nodo no es el canal de la salida con el rol, se lo pide.
       // El nodo cierra la válvula antes de cambiar de puerto. Mientras no coincide, se maneja la Salida N común.
-      // A un borne en NC no se la lleva: Master::review_valve_contact_ avisa que va en NA.
+      // A un borne en NC, o que todavía no dijo cómo está, no se la lleva: Master::review_valve_contact_ avisa que va en NA.
       Co2Route route;
       if (this->co2_route_(d, route) && !route.active && !route.selected.empty() &&
-          !this->contact_nc(d.id, route.channel).value_or(false)) {
+          !this->contact_refuses_valve(d.id, route.channel)) {
         const auto it = this->last_port_fix_ms_.find(d.id);
         if (it == this->last_port_fix_ms_.end() || ms_since(it->second, now_ms) >= kCo2PortFixEveryMs) {
           this->last_port_fix_ms_[d.id] = now_ms;

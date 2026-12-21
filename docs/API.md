@@ -77,7 +77,7 @@ el CSV; `max_cm` solo no deja evento. `POST /room` no pisa estos campos. Con lí
 hora real) y `tube.valve_s` (desde «Puse tubo nuevo»). Con el caudal del regulador cargado (`co2_flow_l_min` en
 `POST /settings`, número de 0 a 100 L/min, de fábrica 0 = vacío) agrega `flow_l_min`, `today.liters`, `tube.liters` y
 `tube.kg` (1 L ≈ 1,84 g a 20 °C y 1 atm); sin caudal son null y sólo hay segundos. `tube.days_left` sale sólo con
-`content_kg`, caudal y 3 días enteros de datos desde el tubo; si no, null. `gas` dice si la sala tiene válvula de CO₂.
+`content_kg`, caudal y 3 días enteros de datos desde el tubo (el master prendido el 90 % del día); si no, null. `gas` dice si la sala tiene válvula de CO₂.
 `POST /cp/api/co2/tube` con `{"weight_kg":14.2,"content_kg":10,"actor":"web"}` (todo opcional, cada uno mayor que 0 y
 hasta 500) anota «puse tubo nuevo»: fecha del master, cuenta del tubo en cero y un evento `tubo` en el CSV. Fuera de
 rango: 400. Sin hora real del master: 409. Se guarda cada 10 min y al anotar el tubo, y sobrevive a un reinicio.
@@ -490,7 +490,8 @@ baja si el VPD medio está arriba de su banda y estuvieron apagados ese mismo ti
 cambiar de franja. Si el deshumidificador cicló en la última hora, la media de temperatura y VPD abarca ciclos enteros,
 de prendido a prendido, hasta cubrir `window_min` (60 min como mucho), sin pasar la última consigna ni el cambio de
 franja. El VPD, su objetivo y su banda son los del controlador de VPD que está gobernando; los deshumidificadores, las
-salidas con rol `deshumidificador`. Si falta alguno de esos datos o la hora real, controla como sin la opción.
+salidas con rol `deshumidificador`. El rato en que no se sabe su estado cuenta en contra. Si falta alguno de esos datos
+o la hora real, controla como sin la opción.
 
 **Falta de respuesta.** Si Dinámico llega al piso o la consigna reportada bajó al menos 3 °C durante
 `no_response_min` y la media del canopy sigue arriba del objetivo más margen sin bajar al menos 0,3 °C, mantiene

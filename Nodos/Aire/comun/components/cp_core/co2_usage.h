@@ -11,8 +11,9 @@ namespace cp {
 
 // 1 L de CO2 a 20 °C y 1 atm pesa ~1,84 g.
 constexpr double kCo2KgPerLiter = 0.00184;
-// Días enteros con datos que hacen falta para decir cuántos quedan.
+// Días enteros con datos que hacen falta para decir cuántos quedan, y desde qué parte del día mirada cuenta uno.
 constexpr int kTubeMinDays = 3;
+constexpr double kDayMinSeenS = 86400.0 * 0.9;
 
 struct Co2Tube {
   bool active{false};
@@ -31,16 +32,22 @@ class Co2Usage {
   void new_tube(int64_t epoch_s, int32_t day, float weight_kg, float content_kg);
   double day_valve_s(int32_t day) const;
   const Co2Tube &tube() const { return this->tube_; }
-  // Días que quedan; NaN sin contenido, sin caudal o con menos de kTubeMinDays días enteros de datos.
+  // Días que quedan; NaN sin contenido, sin caudal o con menos de kTubeMinDays días enteros de datos. Un día que el
+  // master estuvo apagado no entra al promedio: contarlo como sin gasto daría más días de los que quedan.
   double tube_days_left(int32_t today, float flow_l_min) const;
 
   bool dirty() const { return this->dirty_; }
-  void clear_dirty() { this->dirty_ = false; }
+  void clear_dirty() { this->dirty_ = false; this->seen_saved_s_ = 0.0; }
   void write(JsonObject root) const;
   bool read(JsonObjectConst root);
 
  private:
-  std::map<int32_t, double> days_;  // segundos de válvula por día
+  struct Day {
+    double valve_s{0.0};
+    double seen_s{0.0};  // segundos mirados: con el master apagado no se sabe si gastó
+  };
+  std::map<int32_t, Day> days_;
+  double seen_saved_s_{0.0};  // mirados desde el último guardado
   Co2Tube tube_;
   bool have_last_{false};
   bool last_open_{false};

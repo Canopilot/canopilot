@@ -734,8 +734,8 @@ std::optional<ApiResponse> Master::api_equipos_(ApiCtx &c) {
     if (req["value"].is<const char *>() && cached != nullptr && cached->count(entity) != 0 &&
         cached->at(entity).name == kCo2PortSelectName) {
       const std::string channel = req["value"].as<const char *>();
-      if (cached->at(entity).selected != channel && this->gateway_.contact_nc(device, channel).value_or(false))
-        return this->error_(409, valve_contact_error(channel));
+      if (cached->at(entity).selected != channel && this->gateway_.contact_refuses_valve(device, channel))
+        return this->error_(409, valve_contact_error(channel, this->gateway_.contact_nc(device, channel).has_value()));
     }
     if (req["value"].is<double>() && req["value"].as<double>() != 0.0 && entity.size() > 17 &&
         entity.compare(0, 14, "switch/Salida ") == 0 && entity.compare(entity.size() - 3, 3, " NC") == 0) {

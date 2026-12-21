@@ -457,13 +457,14 @@ uint32_t AireSetpoint::dehu_cycles_min_(uint32_t now_ms) const {
 }
 
 // Cuidar el VPD: true si la consigna se queda donde está en vez de ir a `next`. Pide dato en el 60 % de los minutos,
-// como la media de temperatura.
+// como la media de temperatura. El deshu tiene que haber estado prendido (o apagado) en el 90 % de lo medido con la
+// puerta cerrada: lo que no se sabe cuenta en contra.
 bool AireSetpoint::hold_for_vpd_(const AireSetpointInput &in, uint32_t minutes, float next, const std::string &head,
                                  AireWhy previous, AireSetpointActions &out) {
   if (!std::isfinite(next) || std::fabs(next - in.setpoint_c) < 0.01f) return false;
   const uint32_t minute = in.now_ms / kMinuteMs;
   double sum = 0.0;
-  uint32_t n = 0, with_vpd = 0, known = 0, on = 0, with_dehu = 0;
+  uint32_t n = 0, with_vpd = 0, known = 0, on = 0, with_dehu = 0, closed = 0;
   for (const auto &b : this->buckets_) {
     if (minute - b.minute >= minutes) continue;
     sum += b.sum_vpd;
@@ -472,6 +473,7 @@ bool AireSetpoint::hold_for_vpd_(const AireSetpointInput &in, uint32_t minutes, 
     known += b.n_dehu;
     on += b.n_dehu_on;
     with_dehu += b.n_dehu > 0;
+    closed += b.n_closed;
   }
   if (std::min(with_vpd, with_dehu) * 10U < minutes * 6U) return false;
   const float vpd = static_cast<float>(sum / n);
@@ -479,7 +481,7 @@ bool AireSetpoint::hold_for_vpd_(const AireSetpointInput &in, uint32_t minutes, 
   const bool raises = next > in.setpoint_c;
   if (raises ? !(vpd < in.vpd_target_kpa - half) : !(vpd > in.vpd_target_kpa + half)) return false;
   const uint32_t share = raises ? on : known - on;
-  if (share * 100U < known * kDehuSharePct) return false;
+  if (share * 100U < closed * kDehuSharePct) return false;
   const std::string pct = std::to_string((on * 100U + known / 2U) / known) + " %";
   this->why_ = raises ? AireWhy::VPD_LOW : AireWhy::VPD_HIGH;
   this->last_text_ = head + ": VPD " + (raises ? "bajo" : "alto") + " (" + kilopascales(vpd) +

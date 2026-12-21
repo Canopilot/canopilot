@@ -23,6 +23,7 @@
 //  E10 OFF sobrevive al reinicio: con "Lámparas" apagada, un reinicio y el on_boot no
 //     prenden ninguna lámpara en 5 G.
 //  E11 reinicio con intencion ON: queda apagada hasta latido real y un nuevo ON explicito.
+//  E14 sin master (CONTINUE): conserva lo prendido, cancela lo pendiente y no convierte en ON un OFF sin confirmar.
 #include <cmath>
 #include <algorithm>
 #include <cstdint>
@@ -83,6 +84,7 @@ struct Out {
   void turn_on() { relay.lamp_write(true); sync(); }
   void turn_off() { relay.lamp_write(false); sync(); }
   void tick() { relay.loop(); sync(); }
+  void conservar() { relay.lamp_write(relay.is_on()); sync(); }  // CONTINUE en el interval de cp-lamparas.yaml
   bool lamp_ready() const { return relay.lamp_ready(); }
 };
 static Out lampara1, lampara2, lampara3, lampara4;
@@ -338,6 +340,33 @@ int main() {
         "E13 recuperar I2C en respaldo no ejecuta el ON pendiente antes del tick YAML");
   advance(600000u);
   check(prendidas(false, false, false, false), "E13 Relay.loop corta por plazo sin tick YAML");
+
+  // E14: L1 y L2 prendidas, L3 con el ON pendiente de I2C; se va el master y el OFF de L2 no se confirma.
+  for (const bool por_output : {false, true}) {
+    init(); start_master(); lampara3.fail = true; advance(2 * G);
+    master_online = false;
+    advance(180000u);
+    prender_lamparas.stop();
+    auto conservar = [] { for (Out *o : {&lampara1, &lampara2, &lampara3, &lampara4}) o->conservar(); };
+    conservar();
+    lampara3.fail = false;
+    advance(1000);
+    check(cp_nodo.light_action() == cp::NodeLightAction::CONTINUE && prendidas(true, true, false, false),
+          "E14 sin master conserva lo prendido y cancela lo pendiente");
+    lampara2.fail = true; switch_off();
+    check(prendidas(false, true, false, false), "E14 el OFF de L2 queda sin confirmar");
+    // El write_action de los outputs sólo agrega otra condición al ON: si acá no prende, ahí tampoco.
+    if (por_output) lampara2.turn_on(); else conservar();
+    lampara2.fail = false;
+    advance(1000);
+    check(prendidas(false, false, false, false),
+          por_output ? "E14 un output tardio no convierte en ON el OFF sin confirmar"
+                     : "E14 conservar no convierte en ON el OFF sin confirmar");
+  }
+  init(); start_master(); advance(4 * G);
+  lampara2.fail = true; switch_off(); switch_on(); advance(2 * G);
+  lampara2.fail = false; advance(4 * G);
+  check(prendidas(true, true, true, true), "E14 con master, un ON posterior al OFF sin confirmar prende");
 
   std::printf("potencia escalonado: %d/%d\n", checks - fails, checks);
   return fails ? 1 : 0;

@@ -97,7 +97,8 @@ class Relay : public Component {
   bool lamp_write(bool on) {
     // Un output del grupo nunca toca un canal cedido a Salida N o CO2.
     if (!is_lamp()) return true;
-    if (on && lamp_permission_ && !lamp_permission_(on_)) on = false;
+    // Sin master el permiso conserva lo prendido. Con el OFF sin confirmar on_ sigue en true, y eso no se conserva.
+    if (on && lamp_permission_ && !lamp_permission_(on_ && lamp_requested_)) on = false;
     lamp_requested_ = on;
     if (confirmed_ && on_ == on) return true;
     // El loop repite lo que I2C no confirmó, incluso el OFF. Un cambio de orden no espera ese segundo.

@@ -363,7 +363,8 @@ más. Un equipo con los avisos en pausa no avisa. Fuera de rango: 400 sin tocar 
 
 Sin un sensor de CO₂ en la sala (una entidad de sensor con clave `<equipo>/<slot>/co2`), `POST /devices/confirm` no asigna el
 rol `co2_valvula` (ni `co2`) y `POST /controllers` no arma un ambiente de CO₂ con una salida que lo suba: 400 con el
-motivo. Lo que ya estaba armado se puede volver a guardar.
+motivo. Lo que ya estaba armado se puede volver a guardar. En un equipo confirmado, darle ese rol a una `switch/Salida N`
+en NC da 409: la válvula va en NA.
 
 Sensores de CO₂ del Clima: `<equipo>/<slot>/co2` sale de SCD4x (`scd4x_62`, I²C 0x62), SCD30 (`scd30_61`, I²C 0x61), MH-Z19 (`mhz19_uart`) o S8 (`s8_uart`, UART). Temperatura y presión del BMP280 (`bmp280_76` y `bmp280_77`, I²C 0x76/0x77) son slots del mismo equipo `<equipo>/`.
 
@@ -845,7 +846,7 @@ nodo ya tiene no se reescribe ni deja evento.
 |---|---|
 | 400 | Tipo de `value` incorrecto, valor fuera de rango, opción desconocida, entidad sin ajuste o equipo no ESPHome |
 | 404 | equipo o entidad desconocidos |
-| 409 | equipo no confirmado; `1` en `switch/Salida N NC` de un CH que está en Lámparas, o en `switch/Salida N en Lámparas` de un CH en NC (una lámpara va en NA) |
+| 409 | equipo no confirmado; `1` en `switch/Salida N NC` de un CH que está en Lámparas, o en `switch/Salida N en Lámparas` de un CH en NC (una lámpara va en NA); `1` en `switch/Salida N NC` del CH de la válvula de CO₂, o llevar `select/Puerto de la válvula CO2` a un CH en NC (la válvula va en NA) |
 
 Los límites cruzados entre ajustes (por ejemplo zona máximo contra mínimo abierta, o deshumidificador apagado bajo 180 s) no
 los puede expresar un `number` solo: los aplica la lambda del nodo al usarlos y, por eso, un valor cruzado no

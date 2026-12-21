@@ -283,10 +283,13 @@ function notasDeSalidas(ficha) {
     // En Salidas no se elige Lámpara: se suma desde la sección Lámparas.
     const opLampara = f.sel.querySelector(`option[value="${OPCION_LAMPARA}"]`);
     if (opLampara) opLampara.hidden = true;
-    // Una lámpara va en NA: si el nodo la tiene en NC, se dice y se ofrece pasarla.
-    if (f.sel.value === OPCION_LAMPARA && f.contacto?.() === 1) lineas.push(h("p", {class: "nota warn", "data-lampara-nc": ""},
-      "CH" + canalDe(f.e) + L(": contacto NC. Quitá la lámpara o confirmá el cambio a NA", ": NC contact. Remove the lamp or confirm the change to NO"), " ",
-      h("button", {type: "button", class: "ghost chico", "data-lampara-na": "", onclick: () => { f.nc.checked = false; f.ncTocado = true; ficha.actualizarFila(f); }},
+    // Una lámpara va en NA, y la válvula de CO₂ también: si el nodo la tiene en NC, se dice y se ofrece pasarla.
+    const enNC = f.contacto?.() === 1 ? {[OPCION_LAMPARA]: "lampara", co2_valvula: "valvula"}[f.sel.value] : null;
+    if (enNC) lineas.push(h("p", {class: "nota warn", ["data-" + enNC + "-nc"]: ""},
+      "CH" + canalDe(f.e) + (enNC === "lampara"
+        ? L(": contacto NC. Quitá la lámpara o confirmá el cambio a NA", ": NC contact. Remove the lamp or confirm the change to NO")
+        : L(": contacto NC. La válvula de CO₂ va en NA", ": NC contact. The CO₂ valve goes on NO")), " ",
+      h("button", {type: "button", class: "ghost chico", ["data-" + enNC + "-na"]: "", onclick: () => { f.nc.checked = false; f.ncTocado = true; ficha.actualizarFila(f); }},
         L("Confirmar NA", "Confirm NO"))));
     if (esTercero(d)) {
       const conTope = ROL_RIEGO.test(f.sel.value);
@@ -345,7 +348,10 @@ function filasDelEditor(ficha) {
   const ajustesDespues = () => ed.filas.flatMap((f) => f.ajustesTiempos?.().despues || []);
   const hayCambios = () => ed.filas.some(filaElegida) || ajustesPendientes().length > 0;
   const sinDestino = () => ed.filas.some((f) => f.pideDestino && !f.sel.value);
-  const actualizarRevisar = () => { ficha.botonRevisar.disabled = !ed.familia || !hayCambios() || sinDestino() || !nombresValidos.refresh(); };
+  // Una válvula de CO₂ nueva no se guarda en NC (el master la rechaza). La que ya estaba así deja guardar lo demás.
+  const valvulaEnNC = () => ed.filas.some((f) => f.sel.value === "co2_valvula" && f.contacto?.() === 1 && !["co2_valvula", "co2"].includes(enlaceBase(f.e)?.role));
+  const puedeRevisar = () => !!ed.familia && hayCambios() && !sinDestino() && !valvulaEnNC() && nombresValidos.refresh();
+  const actualizarRevisar = () => { ficha.botonRevisar.disabled = !puedeRevisar(); };
   const nombresDelEditor = (sinNombreDe = null) => {
     const enlaces = ed.filas.map((f) => enlaceDeFila(idElegido(), f));
     return nombresSalidas(enlaces, [{...d, links: enlaces.map((l) => l.entity === sinNombreDe ? {...l, label: ""} : l)}]);
@@ -385,7 +391,7 @@ function filasDelEditor(ficha) {
     ficha.refrescarLuz();
     actualizarRevisar();
   };
-  Object.assign(ficha, {cambioNombre, filaElegida, enlaceDeFila, ajustesPendientes, ajustesDespues, hayCambios, actualizarRevisar, nombresDelEditor, actualizarPlaceholders, actualizarFila, agregarFilas});
+  Object.assign(ficha, {cambioNombre, filaElegida, enlaceDeFila, ajustesPendientes, ajustesDespues, puedeRevisar, actualizarRevisar, nombresDelEditor, actualizarPlaceholders, actualizarFila, agregarFilas});
 }
 
 // Las opciones del selector de una fila: la lista del master (admitted_roles) o la local si el equipo no trae el campo.
@@ -490,6 +496,7 @@ function refrescarContacto(ficha, f) {
 }
 function pintarContacto(f) {
   const v = f.contacto();
+  if (f.nc) f.nc.disabled = f.sel.value === "co2_valvula" && v !== 1;  // La válvula de CO₂ no pasa a NC; de NC a NA, sí.
   if (f.ncRotulo) f.ncRotulo.textContent = v === null ? L("Contacto NA / NC", "NO / NC contact")
     : v === 1 ? L("Normalmente cerrado (NC)", "Normally closed (NC)") : L("Normalmente abierto (NA)", "Normally open (NO)");
   f.lineaContacto.hidden = !f.entNC || f.sel.value === OPCION_LAMPARA;
@@ -630,7 +637,7 @@ function guardadoDeSalidas(ficha) {
 
 // Paso dos: la revisión de lo que se va a guardar, con las confirmaciones de conexión que piden la válvula de CO₂ y el calefactor.
 function revisionDeSalidas(ficha) {
-  const {d, contexto, ed, nombresValidos, idElegido, enlaceActual, nombreRol, cambioNombre, filaElegida, enlaceDeFila, pasoUno, pasoDos, botonGuardarSalidas, dondeSalida, duplicadasSalidas, ajustesPendientes, hayCambios, falloAjuste} = ficha;
+  const {d, contexto, ed, nombresValidos, idElegido, enlaceActual, nombreRol, cambioNombre, filaElegida, enlaceDeFila, pasoUno, pasoDos, botonGuardarSalidas, dondeSalida, duplicadasSalidas, ajustesPendientes, falloAjuste} = ficha;
   const motivoGuardarSalidas = h("p", {class: "mute", "data-motivo-guardar": "", hidden: true});
   const actualizarGuardar = () => {
     const faltan = ed.checks.filter((cb) => !cb.checked).length;
@@ -641,7 +648,7 @@ function revisionDeSalidas(ficha) {
   };
   const volver = () => { ed.paso = 1; pasoUno.hidden = false; pasoDos.hidden = true; };
   const revisar = () => {
-    if (!ed.familia || !hayCambios() || ed.filas.some((f) => f.pideDestino && !f.sel.value) || !nombresValidos.refresh()) return;
+    if (!ficha.puedeRevisar()) return;
     ed.paso = 2; pasoUno.hidden = true; pasoDos.hidden = false;
     pintarRevision();
   };

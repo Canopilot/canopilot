@@ -372,7 +372,8 @@ counts as off, so a restart may cost that day's alert, never add an extra one. A
 
 Without a CO₂ sensor in the room (a sensor entity with key `<equipo>/<slot>/co2`), `POST /devices/confirm` does not assign the
 `co2_valvula` role (nor `co2`) and `POST /controllers` does not arm a CO₂ climate with an output that raises it: 400
-with the reason. What was already armed can be saved again.
+with the reason. What was already armed can be saved again. On a confirmed device, giving that role to a `switch/Salida N`
+in NC returns 409: the valve goes on NO.
 
 CO₂ sensors of the Climate sensor: `<equipo>/<slot>/co2` comes from SCD4x (`scd4x_62`, I²C 0x62), SCD30 (`scd30_61`, I²C 0x61), MH-Z19 (`mhz19_uart`) or S8 (`s8_uart`, UART). Temperature and pressure from the BMP280 (`bmp280_76` and `bmp280_77`, I²C 0x76/0x77) are slots of the same device `<equipo>/`.
 
@@ -852,7 +853,7 @@ node already has is not rewritten and leaves no event.
 |---|---|
 | 400 | Invalid `value` type, out-of-range value, unknown option, entity without a setting, or device other than ESPHome |
 | 404 | unknown device or entity |
-| 409 | device not confirmed; `1` on `switch/Salida N NC` for a CH in Lamps, or on `switch/Salida N en Lámparas` for a CH in NC (a lamp uses NO) |
+| 409 | device not confirmed; `1` on `switch/Salida N NC` for a CH in Lamps, or on `switch/Salida N en Lámparas` for a CH in NC (a lamp uses NO); `1` on `switch/Salida N NC` for the CO₂ valve's CH, or setting `select/Puerto de la válvula CO2` to a CH in NC (the valve uses NO) |
 
 Limits that cross between settings (for example zone maximum against minimum open time, or dehumidifier off time below
 180 s) cannot be expressed by a `number` alone: the node's lambda applies them when they are used, so a crossed value

@@ -3,6 +3,7 @@
 #pragma once
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -123,6 +124,13 @@ class DeviceGateway {
   // El CH que el master le pide al nodo para la válvula de este enlace («CH7»), o vacío si el enlace no va por el select
   // «Puerto de la válvula CO2». confirmed: el nodo ya informa ese CH. /state lo publica por salida (valve_port).
   std::string co2_port_channel(const Device &device, const EntityLink &link, bool &confirmed) const;
+  // La válvula de CO2 va en NA: en NC, un relé sin corriente la deja abierta. El borne («CH7») de un enlace con su función:
+  // el de la Salida N o, por switch/Valvula CO2, el puerto que informa el nodo. Vacío si no es la válvula o no se sabe.
+  std::string co2_valve_channel(const Device &device, const EntityLink &link) const;
+  // Ese borne es la válvula de CO2: por la función guardada o porque el nodo la tiene ahí.
+  bool is_co2_valve_channel(const Device &device, const std::string &channel) const;
+  // El contacto que informa el nodo en switch/Salida N NC: true = NC. Sin valor si todavía no lo informó.
+  std::optional<bool> contact_nc(const std::string &device_id, const std::string &channel) const;
 
   // Un evento del stream SSE de un nodo ESPHome.
   void on_esphome_event(const std::string &device_id, const SseEvent &event, Room &room, const WallTime &wall,

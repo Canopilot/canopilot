@@ -386,6 +386,9 @@ void AireSetpoint::sample_(const AireSetpointInput &in) {
     this->reset_response_();
     this->reset_reprobe_();
   }
+  // Un estado desconocido en el medio no cuenta como apagado: el prendido que sigue no abre un ciclo.
+  const bool dehu_rise = in.dehu == AireDehu::ON && this->dehu_last_ == AireDehu::OFF;
+  this->dehu_last_ = in.dehu;
   const uint32_t minute = in.now_ms / 60000U;
   while (!this->buckets_.empty() && minute - this->buckets_.front().minute > 60U) this->buckets_.pop_front();
   if (!in.have_temp || !std::isfinite(in.temp_c)) return;
@@ -397,6 +400,7 @@ void AireSetpoint::sample_(const AireSetpointInput &in) {
   Bucket &b = this->buckets_.back();
   b.sum_all += in.temp_c;
   b.n_all++;
+  if (dehu_rise) b.dehu_rise = true;
   if (this->control_sample_allowed_) {
     b.sum_closed += in.temp_c;
     b.n_closed++;
@@ -432,6 +436,24 @@ bool AireSetpoint::mean_(uint32_t now_ms, uint32_t minutes, bool closed_only, fl
 bool AireSetpoint::vpd_care_ready_(const AireSetpointInput &in) const {
   return this->config_.vpd_care && this->control_sample_allowed_ && in.epoch_s > 0 && in.dehu != AireDehu::UNKNOWN &&
          std::isfinite(in.vpd_kpa) && std::isfinite(in.vpd_target_kpa) && std::isfinite(in.vpd_band_kpa);
+}
+
+// Cuántos minutos suman los últimos ciclos enteros del deshu (de prendido a prendido, en la última hora) hasta cubrir
+// window_min; 0 si no cicló lo suficiente. La ventana de ese largo termina ahora: en una señal que se repite, la media
+// de un período entero es la misma desde cualquier fase, y así no decide con datos viejos si el deshu dejó de ciclar.
+// No puede empezar antes de la última consigna ni de la franja: mezclaría dos equilibrios y corregiría de más.
+uint32_t AireSetpoint::dehu_cycles_min_(uint32_t now_ms) const {
+  bool found = false;
+  uint32_t last = 0, minutes = 0;
+  for (auto b = this->buckets_.rbegin(); b != this->buckets_.rend() && minutes < this->config_.window_min; ++b) {
+    if (!b->dehu_rise) continue;
+    if (found) minutes = last - b->minute;
+    else last = b->minute;
+    found = true;
+  }
+  if (minutes < this->config_.window_min) return 0;
+  const uint32_t settled = std::min(now_ms - this->stable_since_ms_, now_ms - this->franja_since_ms_);
+  return (minutes - 1U) * kMinuteMs + now_ms % kMinuteMs <= settled ? minutes : 0;
 }
 
 // Cuidar el VPD: true si la consigna se queda donde está en vez de ir a `next`. Pide dato en el 60 % de los minutos,
@@ -747,7 +769,7 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
   if (this->config_.mode == AireMode::FIXED) return out;  // sin fija para esta franja: no se inventa una
   // Fijas, emergencia y retornos a una consigna ya aprendida no dependen de la media perturbada.
   if (!this->control_sample_allowed_) return out;
-  const float mean = in.have_temp ? this->window_mean(now) : NAN;
+  float mean = in.have_temp ? this->window_mean(now) : NAN;
   if (this->hold_for_response_(in, in.door_open ? NAN : mean, this->clamp_(this->config_.min_c, in))) {
     this->idle_ = AireIdle::NO_RESPONSE;
     this->why_ = AireWhy::NO_RESPONSE;
@@ -777,18 +799,29 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
     return out;
   }
   this->last_change_ms_ = now;
+  uint32_t minutes = this->config_.window_min;
+  bool vpd_care = this->vpd_care_ready_(in);
+  if (vpd_care) {
+    float cycles_mean = mean;
+    const uint32_t cycles_min = this->dehu_cycles_min_(now);
+    const bool cycles = cycles_min > 0 && this->mean_(now, cycles_min, true, 0.6f, cycles_mean);
+    vpd_care = std::fabs(cycles_mean - in.target_c) <= this->config_.healthy_c;
+    if (vpd_care && cycles) {
+      mean = cycles_mean;
+      minutes = cycles_min;
+    }
+  }
   const float err = mean - in.target_c;
-  const bool vpd_care = this->vpd_care_ready_(in) && std::fabs(err) <= this->config_.healthy_c;
   // Comparar la deriva contra el registro anterior, antes de mezclarlo con esta revisión.
   const bool stable = now - this->stable_since_ms_ >= this->config_.step_min * kMinuteMs;
   // La media entera debe empezar después de la espera, incluso si la consigna no cambió con la franja.
   // No se filtran buckets: esas muestras siguen sirviendo al control y a la emergencia.
   const bool clean_franja = this->config_.franja_settle_min == 0 ||
-      now - this->franja_since_ms_ >= (this->config_.franja_settle_min + this->config_.window_min) * kMinuteMs;
+      now - this->franja_since_ms_ >= (this->config_.franja_settle_min + minutes) * kMinuteMs;
   const bool can_learn = stable && clean_franja;
   const float previous_error = can_learn ? this->learned_error_(in.setpoint_c) : NAN;
   if (can_learn) this->learn_error_(in.setpoint_c, err, in.target_c, in.epoch_s);
-  const std::string head = "Canopy " + grados(mean) + " de media en " + std::to_string(this->config_.window_min) +
+  const std::string head = "Canopy " + grados(mean) + " de media en " + std::to_string(minutes) +
                            " min contra " + grados(in.target_c);
   if (std::fabs(err) <= this->config_.band_c) {
     this->reset_reprobe_();
@@ -803,7 +836,7 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
                        " (" + grados(in.setpoint_c) + ").";
     return out;
   }
-  if (vpd_care && this->hold_for_vpd_(in, this->config_.window_min, next, head, previous_hold, out)) return out;
+  if (vpd_care && this->hold_for_vpd_(in, minutes, next, head, previous_hold, out)) return out;
   const float neighbor_error = this->learned_error_(next);
   bool reprobe = false;
   // La tolerancia sólo cubre el redondeo de float al comparar una mejora de exactamente 0,2 °C.

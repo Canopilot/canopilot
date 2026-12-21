@@ -17,7 +17,8 @@
 //   corrida lo mismo que cambia el objetivo entre franjas.
 // - Cuidar el VPD (vpd_care, apagado de fábrica): con la temperatura dentro de objetivo ± healthy_c manda el VPD.
 //   El aire es el que más seca, así que no sube la consigna con el VPD bajo y el deshu ya al 90 % o más de la ventana,
-//   ni la baja con el VPD alto y el deshu apagado ese mismo tiempo; tampoco en el salto de franja. Afuera de esa
+//   ni la baja con el VPD alto y el deshu apagado ese mismo tiempo; tampoco en el salto de franja. Si el deshu cicla,
+//   la media abarca ciclos enteros en vez de window_min, para no caer en la punta de calor del pulso. Afuera de esa
 //   banda, o si falta el VPD, el estado del deshu o la hora real, controla como sin la opción.
 // - Emergencia: media de `emergency_min` en emergency_c o más pide Frío al mínimo del nodo y reenvía ON. Al bajar
 //   de emergency_c - kAireEmergencyReleaseC vuelve a la fija, a la consigna previa en Manual, o a la previa menos
@@ -202,11 +203,12 @@ class AireSetpoint {
     uint32_t n_all{0};
     double sum_closed{0.0};
     uint32_t n_closed{0};
-    // Cuidar el VPD, también sin la puerta abierta.
+    // Cuidar el VPD, también sin la puerta abierta. dehu_rise: en este minuto se prendió el deshu.
     double sum_vpd{0.0};
     uint32_t n_vpd{0};
     uint32_t n_dehu{0};
     uint32_t n_dehu_on{0};
+    bool dehu_rise{false};
   };
   struct ResponseSample {
     uint32_t at_ms;
@@ -216,6 +218,7 @@ class AireSetpoint {
   void sample_(const AireSetpointInput &in);
   bool mean_(uint32_t now_ms, uint32_t minutes, bool closed_only, float need, float &out) const;
   bool vpd_care_ready_(const AireSetpointInput &in) const;
+  uint32_t dehu_cycles_min_(uint32_t now_ms) const;
   bool hold_for_vpd_(const AireSetpointInput &in, uint32_t minutes, float next, const std::string &head,
                      AireWhy previous, AireSetpointActions &out);
   // Suelta la explicación de una retención por VPD que ya no corre y la devuelve (NONE si no había).
@@ -262,6 +265,7 @@ class AireSetpoint {
   bool door_settling_{false};
   uint32_t door_closed_ms_{0};
   bool control_sample_allowed_{true};
+  AireDehu dehu_last_{AireDehu::UNKNOWN};
   float reprobe_neighbor_c_{NAN};
   uint8_t reprobe_count_{0};
   float last_value_{NAN};

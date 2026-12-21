@@ -458,9 +458,11 @@ from the median of the others, then the remaining points are checked again. `air
 excluded points. After 30 min without data, Dynamic uses the period's best known setting or holds the current one
 and raises `aire:sin_canopy`.
 
-**Protect the VPD.** With `vpd_care` and the canopy average no further than `healthy_c` from the target, Dynamic does
-not raise the setpoint if the average VPD is below its band and a dehumidifier was on for 90 % of the window or more,
-nor lower it if the average VPD is above its band and they were off for that same share. This also covers the jump on a
+**Protect the VPD.** With `vpd_care` and the canopy average no further than `healthy_c` from the target, Dynamic does not
+raise the setpoint if the average VPD is below its band and a dehumidifier was on for 90 % of the window or more, nor
+lower it if the average VPD is above its band and they were off for that same share. This also covers the jump on a
+day/night change. If the dehumidifier cycled in the last hour, the temperature and VPD averages span whole cycles, from
+turn-on to turn-on, until they cover `window_min` (60 min at most), without reaching past the last setpoint or the
 day/night change. The VPD, its target and its band are those of the VPD controller in charge; the dehumidifiers are the
 outputs with the `deshumidificador` role. If any of that data or the real time is missing, it controls as without the
 option.

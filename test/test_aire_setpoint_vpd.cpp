@@ -73,6 +73,15 @@ struct Sim {
       now += 30000U;
     }
   }
+  // Deshu que cicla: `on_min` prendido de cada `cycle_min`, y mientras está prendido el canopy sube `heat`.
+  void run_pulse(float minutes, float base, float heat, int cycle_min, int on_min, int first_on_min) {
+    for (int i = 0; i < static_cast<int>(minutes * 2.0f); i++) {
+      const float in_cycle = std::fmod(minute() - first_on_min + 10.0f * cycle_min, static_cast<float>(cycle_min));
+      dehu = in_cycle < on_min ? AireDehu::ON : AireDehu::OFF;
+      tick(base + (dehu == AireDehu::ON ? heat : 0.0f));
+      now += 30000U;
+    }
+  }
 };
 
 constexpr float kLow = 1.0f, kHigh = 1.4f;
@@ -267,7 +276,49 @@ TEST_CASE("aire vpd: la retención de una franja no queda explicando la siguient
   }
 }
 
-TEST_CASE("aire vpd: la vuelta de millis() no pierde la retención") {
+TEST_CASE("aire vpd: si el deshu cicla, promedia ciclos enteros y no la punta del pulso") {
+  for (const bool care : {false, true}) {
+    auto cfg = config(care);
+    cfg.step_min = 60;
+    Sim s(cfg, 24);
+    // Ciclo de 20 min con 10 prendido que suma 1,5 °C: la media real es 26,3 (en banda), pero los últimos 15 min de la
+    // revisión de los 60 agarran los 10 prendidos y dan 26,5.
+    s.run_pulse(61, 25.55f, 1.5f, 20, 10, 8);
+    CHECK_NEAR(s.setpoint, care ? 24 : 23, 0.01);
+    if (care) CHECK(s.ctl.last_text().find("Canopy 26,3 °C de media en 20 min") == 0);
+  }
+}
+
+TEST_CASE("aire vpd: la ventana de ciclos no cruza la última consigna ni el cambio de franja") {
+  // Ciclo de 40 min: a los 60 hay uno entero, pero la consigna o la franja cambiaron a los 30.
+  for (const bool cambia_franja : {false, true}) {
+    std::vector<Sim> sims{Sim(config(false), 24), Sim(config(true), 24)};
+    for (auto &s : sims) {
+      s.run_pulse(30, cambia_franja ? 25.9f : 25.2f, 0.0f, 40, 10, 8);
+      if (cambia_franja) s.franja = AireFranja::NIGHT;
+      s.run_pulse(31, 25.9f, 1.0f, 40, 10, 8);
+      CHECK_EQ(s.sent.size(), cambia_franja ? 1U : 2U);
+      CHECK_NEAR(s.sent_min.back(), 60, 0.01);
+    }
+    CHECK(sims[0].sent == sims[1].sent);
+  }
+}
+
+TEST_CASE("aire vpd: sin ciclos del deshu la ventana es la de siempre") {
+  for (const AireDehu dehu : {AireDehu::ON, AireDehu::OFF}) {
+    Sim con(config(true), 24), sin(config(false), 24);
+    for (Sim *s : {&con, &sin}) {
+      s->dehu = dehu;
+      s->run(45, 26.0f);
+      s->run(16, 26.6f);
+    }
+    CHECK_EQ(con.sent.size(), 1U);
+    CHECK(con.sent == sin.sent);
+    CHECK(con.ctl.last_text() == sin.ctl.last_text());
+  }
+}
+
+TEST_CASE("aire vpd: la vuelta de millis() no inventa ciclos ni pierde la retención") {
   const uint32_t antes = 0U - 20U * kMin;  // la vuelta cae a los 20 min; la revisión, a los 30
   Sim hold(config(true), 23);
   hold.start = hold.now = antes;
@@ -277,6 +328,14 @@ TEST_CASE("aire vpd: la vuelta de millis() no pierde la retención") {
   CHECK(hold.now < antes);
   CHECK(hold.ctl.why() == AireWhy::VPD_LOW);
   CHECK_NEAR(hold.setpoint, 23, 0.01);
+
+  std::vector<Sim> sims{Sim(config(false), 24), Sim(config(true), 24)};
+  for (auto &s : sims) {
+    s.start = s.now = antes;
+    s.run_pulse(31, 25.55f, 1.5f, 20, 10, 8);
+  }
+  CHECK(sims[0].sent == sims[1].sent);
+  CHECK(sims[0].ctl.last_text() == sims[1].ctl.last_text());
 }
 
 TEST_CASE("aire vpd: la emergencia, la fija y el tope no cambian con la opción") {

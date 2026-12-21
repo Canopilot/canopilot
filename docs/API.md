@@ -452,9 +452,10 @@ conserva la actual y activa `aire:sin_canopy`.
 **Cuidar el VPD.** Con `vpd_care` y la media del canopy a no más de `healthy_c` del objetivo, Dinámico no sube la
 consigna si el VPD medio está debajo de su banda y hubo un deshumidificador prendido el 90 % de la ventana o más, ni la
 baja si el VPD medio está arriba de su banda y estuvieron apagados ese mismo tiempo. Vale también para el salto al
-cambiar de franja. El VPD, su objetivo y su banda son los del controlador de VPD que está gobernando; los
-deshumidificadores, las salidas con rol `deshumidificador`. Si falta alguno de esos datos o la hora real, controla como
-sin la opción.
+cambiar de franja. Si el deshumidificador cicló en la última hora, la media de temperatura y VPD abarca ciclos enteros,
+de prendido a prendido, hasta cubrir `window_min` (60 min como mucho), sin pasar la última consigna ni el cambio de
+franja. El VPD, su objetivo y su banda son los del controlador de VPD que está gobernando; los deshumidificadores, las
+salidas con rol `deshumidificador`. Si falta alguno de esos datos o la hora real, controla como sin la opción.
 
 **Falta de respuesta.** Si Dinámico llega al piso o la consigna reportada bajó al menos 3 °C durante
 `no_response_min` y la media del canopy sigue arriba del objetivo más margen sin bajar al menos 0,3 °C, mantiene

@@ -364,3 +364,18 @@ TEST_CASE("aire vpd: la emergencia, la fija y el tope no cambian con la opción"
     CHECK(tope.ctl.last_text().find("ya está en el tope") != std::string::npos);
   }
 }
+
+TEST_CASE("aire T44: con 1,1 °C por paso, ± 0,4 va y viene entre 25 y 26 y ± 0,7 queda quieto") {
+  // Ningún escalón cae en ± 0,4: 25 deja el canopy 0,55 abajo y 26, 0,55 arriba. Sin hora real no hay memoria de cada
+  // consigna; con ella el control se queda en una de las dos.
+  struct Caso { float band_c; bool clock; size_t orders; };
+  for (const Caso &c : {Caso{0.4f, false, 8}, Caso{0.7f, false, 0}, Caso{0.7f, true, 0}, Caso{0.4f, true, 2}}) {
+    auto cfg = config(false);
+    cfg.band_c = c.band_c;
+    Sim s(cfg, 25);
+    s.clock = c.clock;
+    for (int i = 0; i < 4 * 120 + 2; i++) s.run(0.5f, 25.45f + 1.1f * (s.setpoint - 25.0f));
+    CHECK_EQ(s.sent.size(), c.orders);
+    for (size_t i = 0; i < s.sent.size(); i++) CHECK_NEAR(s.sent[i], i % 2 == 0 ? 26 : 25, 0.01);
+  }
+}

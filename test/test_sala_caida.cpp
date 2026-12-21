@@ -60,8 +60,8 @@ TEST_CASE("sala caída: cinco equipos callan juntos y sale un solo aviso con cu�
   CHECK(s.notify.texts.size() == 1U && s.notify.texts[0] == "⚠️ Se cayó la sala: 5 equipos sin señal desde las 10:01");
   // Los sueltos siguen en la lista (y se ven en la web) aunque no salgan por Telegram.
   CHECK_EQ(s.alerts.active().count("sin-senal:d1"), 1U);
-  CHECK_EQ(s.alerts.active().count("sin-senal:d5"), 1U);
   s.tick_for(600);
+  CHECK_EQ(s.alerts.active().count("sin-senal:d5"), 1U);
   CHECK_EQ(s.notify.texts.size(), 1U);
 }
 

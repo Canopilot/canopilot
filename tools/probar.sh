@@ -40,7 +40,7 @@ suites_de() {
   case "$1" in
     *.md | docs/* | LICENSE) echo "" ;;
     test/web/* | web/*) echo "artefactos build web e2e latencia" ;;
-    test/instalar_pc_test.ps1) echo "artefactos" ;;
+    test/instalar_*_test.* | test/correr_pc_test.ps1) echo "artefactos" ;;
     test/*) echo "cpp" ;;
     components/cp_master/web_index_gz.h | components/cp_master/web_pwa_gz.h) echo "artefactos" ;;
     components/cp_core/*) echo "cpp build web e2e latencia" ;;
@@ -134,9 +134,11 @@ suite_artefactos() {
   "$PY" tools/docs_en.py check || rc=$?
   for t in test/check-docs-*.sh; do [ -e "$t" ] || continue; bash "$t" || rc=$?; done
   "$PY" test/informe_prueba_test.py || rc=$?
+  sh test/instalar_linux_test.sh || rc=$?
   # El instalador de la PC necesita PowerShell de Windows; en Linux no corre.
   if command -v powershell.exe >/dev/null 2>&1; then
     powershell.exe -NoProfile -ExecutionPolicy Bypass -File test/instalar_pc_test.ps1 || rc=$?
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File test/correr_pc_test.ps1 || rc=$?
   fi
   return "$rc"
 }

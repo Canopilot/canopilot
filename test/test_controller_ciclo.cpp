@@ -440,7 +440,10 @@ struct Banco {
       for (const auto &r : m.take_outbox())
         for (const char *n : {"1", "2"}) {
           const std::string salida = std::string("/switch/Salida%20") + n + "/turn_";
-          if (r.path.rfind(salida, 0) == 0) ordenes[n] = r.path.rfind(salida + "on", 0) == 0;
+          if (r.path.rfind(salida, 0) != 0) continue;
+          const bool on = ordenes[n] = r.path.rfind(salida + "on", 0) == 0;
+          m.on_esphome_event("pot1", {"state", std::string(R"({"id":"switch/Salida )") + n + R"(","name":"Salida )" + n +
+              (on ? R"(","state":"ON","value":true})" : R"(","state":"OFF","value":false})"), ""}, this->pared(), ms);
         }
     }
     JsonDocument d;
@@ -495,6 +498,32 @@ TEST_CASE("ciclo fijo en el master: los dos equipos de un rol se piden por separ
   CHECK_EQ(b.post("controllers", hr(kCiclo15, R"([{"role":"deshumidificador","direction":"lowers","keys":["pot1/s1"]}])")).status, 200);
   b.estado(5, 50.0f);
   CHECK(!b.pedida("2"));
+}
+
+TEST_CASE("ciclo fijo en el master: Manual manda sobre el ciclo, y al vencer se respeta la pausa del equipo") {
+  Banco b;
+  CHECK_EQ(b.post("controllers", hr(kCiclo15, R"([{"role":"deshumidificador","direction":"lowers","keys":["pot1/s1"]}])")).status, 200);
+  const auto hasta = [&b](bool prendida) {
+    const uint32_t desde = b.ms;
+    while (b.pedida("1") != prendida && b.ms - desde < kHora) b.estado(5, 50.0f);
+    CHECK_EQ(b.pedida("1"), prendida);
+    return (b.ms - desde) / 1000;
+  };
+  hasta(true);
+  for (bool on : {false, true}) {  // 40 min cubren más de dos ciclos: sin Manual habría cambiado
+    CHECK_EQ(b.post("manual", std::string(R"({"output":"pot1/s1","minutes":40,"on":)") + (on ? "true}" : "false}")).status, 200);
+    b.estado(60, 50.0f);
+    for (int i = 0; i < 225; ++i) {
+      b.estado(10, 50.0f);
+      CHECK_EQ(b.pedida("1"), on);
+    }
+    hasta(!on);  // venció: el ciclo vuelve a mandar
+  }
+  hasta(true);
+  CHECK_EQ(b.post("manual", R"({"output":"pot1/s1","minutes":1,"on":false})").status, 200);
+  b.estado(5, 50.0f);
+  CHECK(!b.pedida("1"));
+  CHECK(hasta(true) >= 170);  // de fábrica, 180 s apagado
 }
 
 TEST_CASE("ciclo fijo en el master: usa «min prendido» y «min apagado» que publica el nodo") {

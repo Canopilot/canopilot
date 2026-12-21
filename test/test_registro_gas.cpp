@@ -7,6 +7,7 @@
 #include <ArduinoJson.h>
 
 #include "co2_usage.h"
+#include "configured_store.h"
 #include "fakes.h"
 #include "harness.h"
 #include "master.h"
@@ -24,7 +25,7 @@ struct MemLog : DataLog {
     return n;
   }
 };
-struct MemStore : Store {
+struct MemStore : cptest::ConfiguredStore {
   std::map<std::string, std::string> data;
   bool load(const std::string &k, std::string &v) override {
     const auto it = data.find(k);

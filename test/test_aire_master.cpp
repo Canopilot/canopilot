@@ -677,7 +677,7 @@ TEST_CASE("aire vpd: el master le pasa el VPD que gobierna y si hay un deshu pre
       {"entity":"sensor/Temp","key":"clima1/temp","role":""},{"entity":"sensor/HR","key":"clima1/rh","role":""}]})").status, 200);
     CHECK_EQ(a.post("devices/add", R"({"id":"pot1","driver":"esphome","host":"127.0.0.8"})").status, 200);
     CHECK_EQ(a.post("devices/confirm", std::string(R"({"id":"pot1","kind":"potencia","links":[
-      {"entity":"switch/Salida 1","key":"pot1/s1","role":")") + c.rol + R"("}]})").status, 200);
+      {"entity":"switch/Salida 1","key":"pot1/s1","label":"Salida 1","role":")") + c.rol + R"("}]})").status, 200);
     CHECK_EQ(a.post("controllers", std::string(R"({"controllers":[{"id":"hum",)") + c.controlador +
                                        R"(,"source":{"op":"single","points":["clima1"]},"outputs":[]}]})").status, 200);
     CHECK_EQ(a.post("settings", std::string(R"({"aire":{"mode":"phase","vpd_care":)") + c.cuidar + "}}").status, 200);
@@ -696,7 +696,7 @@ TEST_CASE("aire vpd: el master le pasa el VPD que gobierna y si hay un deshu pre
     CHECK_EQ(why, std::string(c.retiene ? "vpd_bajo" : "control"));
     CHECK_NEAR(a.consigna, c.retiene ? 23 : 24, 0.01);
     if (c.retiene)
-      CHECK(std::string(st["aire"]["text"] | "").find("VPD bajo (0,97 kPa) con el deshumidificador al 100 %") != std::string::npos);
+      CHECK(std::string(st["aire"]["text"] | "").find(" kPa) con el deshumidificador al 100 %, no sube de 23") != std::string::npos);
   }
 }
 

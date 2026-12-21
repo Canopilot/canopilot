@@ -63,13 +63,16 @@ bool Alerts::raise_(const std::string &key, const std::string &text, uint32_t no
     event.device = cur.device;
   }
   // Un equipo que calló con toda la sala: queda en la lista y el historial, pero no sale suelto por Telegram.
-  if (this->muted_(active_.at(key).device)) return false;
-  if (!newly_active && this->repeat_ms_ == 0) return false;  // 0 = una sola vez mientras siga activo
+  bool &held = active_.at(key).held;
+  if (this->muted_(active_.at(key).device)) { held = true; return false; }
+  const bool first = newly_active || held;  // retenido por la caída y sigue: su primer mensaje sale ahora
+  held = false;
+  if (!first && this->repeat_ms_ == 0) return false;  // 0 = una sola vez mientras siga activo
   const auto it = this->sent_.find(key);
   if (it != this->sent_.end() && ms_since(it->second.at_ms, now_ms) < this->resend_window_ms_())
     return false;
   this->sent_[key] = Sent{now_ms};
-  if (!newly_active) record_(event);
+  if (!first) record_(event);
   if (this->notifier_ != nullptr) {
     // Repetido: ya salió antes y sigue activo (no es otra ocurrencia).
     const bool again = !newly_active && this->announced_.count(key) != 0;
@@ -155,7 +158,8 @@ void Alerts::update_fall_(uint32_t now_ms) {
     Fall &fall = this->fall_;
     for (auto it = fall.members.begin(); it != fall.members.end();) {
       const auto d = this->devices_.find(*it);
-      if (d != this->devices_.end() && d->second.silent) { ++it; continue; }
+      // Volvió el que habló después de la caída: los que todavía no cumplen el plazo de «sin señal» siguen adentro.
+      if (d != this->devices_.end() && static_cast<int32_t>(d->second.at_ms - fall.since_ms) <= 0) { ++it; continue; }
       if (!fall.back) { fall.back = true; fall.back_ms = now_ms; }
       it = fall.members.erase(it);
     }

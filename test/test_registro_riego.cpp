@@ -17,6 +17,11 @@ struct MemLog : DataLog {
   bool ok{true};
   void append(const LogRecord &record) override { records.push_back(record); }
   bool ready() const override { return ok; }
+  LogRecord last(const std::string &id) const {
+    for (auto r = records.rbegin(); r != records.rend(); ++r)
+      if (r->kind == LogKind::EVENT && r->id == id) return *r;
+    return {};
+  }
   size_t count(LogKind kind, const std::string &id) const {
     size_t n = 0;
     for (const auto &r : records) n += (r.kind == kind && r.id == id) ? 1 : 0;
@@ -32,11 +37,11 @@ TEST_CASE("registro de riego a mano: anota el evento riego con litros y hora, si
   const WallTime now = at(12, 0, 0, 5);
   CHECK_EQ(m.api("POST", "/cp/api/irrigation/hand", "", R"({})", now, 0).status, 200);
   CHECK_EQ(log.count(LogKind::EVENT, "riego"), 1U);
-  CHECK_EQ(log.records.back().value, std::string("a mano"));
-  CHECK_EQ(log.records.back().epoch_s, now.epoch_s);
+  CHECK_EQ(log.last("riego").value, std::string("a mano"));
+  CHECK_EQ(log.last("riego").epoch_s, now.epoch_s);
   // Con litros y una hora de hace 90 min: la marca de tiempo es la de esa hora, no la de ahora.
   CHECK_EQ(m.api("POST", "/cp/api/irrigation/hand", "", R"({"liters":2.5,"ago_min":90})", now, 0).status, 200);
-  const LogRecord &r = log.records.back();
+  const LogRecord r = log.last("riego");
   CHECK_EQ(r.value, std::string("a mano 2.5 L"));
   CHECK_EQ(r.epoch_s, now.epoch_s - 90 * 60);
   CHECK_EQ(r.sec_of_day, 10 * 3600 + 30 * 60);

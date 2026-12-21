@@ -6,6 +6,7 @@
 
 #include <ArduinoJson.h>
 
+#include "configured_store.h"
 #include "fakes.h"
 #include "harness.h"
 #include "master.h"
@@ -17,13 +18,18 @@ namespace {
 struct MemLog : DataLog {
   std::vector<LogRecord> records;
   void append(const LogRecord &record) override { records.push_back(record); }
+  LogRecord last(const std::string &id) const {
+    for (auto r = records.rbegin(); r != records.rend(); ++r)
+      if (r->kind == LogKind::EVENT && r->id == id) return *r;
+    return {};
+  }
   size_t count(const std::string &id) const {
     size_t n = 0;
     for (const auto &r : records) n += (r.kind == LogKind::EVENT && r.id == id) ? 1 : 0;
     return n;
   }
 };
-struct MemStore : Store {
+struct MemStore : cptest::ConfiguredStore {
   std::map<std::string, std::string> data;
   bool load(const std::string &k, std::string &v) override {
     const auto it = data.find(k);
@@ -54,7 +60,7 @@ TEST_CASE("altura de la lámpara: la medición pone su fecha, deja el evento alt
     CHECK_EQ(doc["lamp_height_cm"].as<float>(), 130.0f);
     CHECK_EQ(doc["lamp_height_at"].as<int64_t>(), now.epoch_s);
     CHECK_EQ(log.count("altura"), 1U);
-    CHECK_EQ(log.records.back().value, std::string("130"));
+    CHECK_EQ(log.last("altura").value, std::string("130"));
     // Sólo cambiar el límite no es una medición: la fecha y el evento quedan.
     CHECK_EQ(m.api("POST", "/cp/api/light/height", "", R"({"max_cm":60})", at(13, 0, 0, 5), 0).status, 200);
     doc = room_of(m, now);
@@ -62,7 +68,7 @@ TEST_CASE("altura de la lámpara: la medición pone su fecha, deja el evento alt
     CHECK_EQ(doc["lamp_height_max_cm"].as<float>(), 60.0f);
     CHECK_EQ(log.count("altura"), 1U);
     // Otra sección de la sala, por /room, no la toca ni la pisa.
-    CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"leaf_offset":1,"lamp_height_cm":5})", now, 0).status, 200);
+    CHECK_EQ(m.api("POST", "/cp/api/room", "", R"({"id":"Sala","light_mode":"schedule","on_lux":1000,"off_lux":100,"leaf_offset":1,"lamp_height_cm":5})", now, 0).status, 200);
     CHECK_EQ(room_of(m, now)["lamp_height_cm"].as<float>(), 130.0f);
   }
   Master again(&store, &log, nullptr); again.begin();
@@ -87,7 +93,7 @@ TEST_CASE("altura de la lámpara: valores inválidos dan 400 y sin hora la medic
   CHECK(room_of(m, now)["lamp_height_at"].isNull());
   CHECK_EQ(post(R"({"cm":null})", now), 200);
   CHECK(room_of(m, now)["lamp_height_cm"].isNull());
-  CHECK_EQ(log.records.back().value, std::string("sin medir"));
+  CHECK_EQ(log.last("altura").value, std::string("sin medir"));
 }
 
 TEST_CASE("altura de la lámpara: avisa sólo con límite puesto y distancia mayor, y se calla al corregir") {

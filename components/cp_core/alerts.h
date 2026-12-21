@@ -67,6 +67,8 @@ class Alerts {
     std::string device;
     // Texto de la vuelta (ver raise).
     std::string back;
+    // Calló con toda la sala y todavía no salió por Telegram.
+    bool held{false};
   };
   void set_time(const WallTime &wall) { wall_ = wall; }
   void clear(const std::string &key, uint32_t now_ms);

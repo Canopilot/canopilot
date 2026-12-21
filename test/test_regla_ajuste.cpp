@@ -57,7 +57,7 @@ struct Banco {
     CHECK_EQ(post("devices/add", R"({"id":"aire1","driver":"esphome","host":"127.0.0.7"})").status, 200);
     CHECK_EQ(post("devices/confirm", R"({"id":"aire1","kind":"aire","links":[
       {"entity":"switch/Aire","key":"aire1/aire","role":"aire"},
-      {"entity":"switch/Otro","key":"aire1/otro","role":"otro"}]})").status, 200);
+      {"entity":"switch/Otro","key":"aire1/otro","role":"otro","label":"Otro"}]})").status, 200);
     evento(R"({"id":"switch/Aire","name":"Aire","state":"ON","value":true})");
     if (publica) this->publicar("Auto");
     m.take_outbox();
@@ -273,6 +273,7 @@ TEST_CASE("regla ajuste: la que otra regla desactiva no sigue mandando lo que te
 
 TEST_CASE("regla ajuste: mientras el asistente busca el protocolo no escribe") {
   Banco b;
+  b.evento(R"({"id":"number/Consigna","name":"Consigna","state":"24 °C","value":24,"min_value":"17","max_value":"30","step":"1","mode":1,"uom":"°C"})");
   CHECK_EQ(b.post("rules", reglas({kDia})).status, 200);
   b.evento(R"({"id":"text_sensor/Candidatos","name":"Candidatos","entity_category":2,"state":"{\"estado\":\"running\"}"})");
   b.run(20);
@@ -336,7 +337,7 @@ TEST_CASE("regla ajuste: una opción que el nodo ya no tiene deja la regla en re
   int avisos = 0;
   JsonDocument alertas = b.get("alerts");
   for (JsonObject x : alertas["history"].as<JsonArray>())
-    if (std::string(x["text"] | "").find("ya no tiene la opción «Media»") != std::string::npos) avisos++;
+    if (x["active"] == true && std::string(x["text"] | "").find("ya no tiene la opción «Media»") != std::string::npos) avisos++;
   CHECK_EQ(avisos, 1);
   // Se arregla eligiendo otra opción y confirmando la revisión.
   CHECK_EQ(b.post("rules", reglas({regla("dia", "on", "select/Ventilador", "Media", R"("review":false,)"), kNoche})).status, 400);

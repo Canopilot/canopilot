@@ -31,7 +31,7 @@ await test("ajustes: humedad alta (85, 0 = apagado) junto al desvío de humedad;
     await clic(guardarPantalla());
     await until(() => posts.length === 1, "guardar humedad alta en 90");
     assert(posts[0].rh_high_pct === 90, "no mandó 90: " + JSON.stringify(posts[0]));
-    assert(posts[0].relative_rh_pct === (base.relative_rh_pct ?? 15),"tocó el desvío de humedad: " + JSON.stringify(posts[0]));
+    assert(JSON.stringify(posts[0]) === '{"rh_high_pct":90}', "mandó algo más que lo que cambió: " + JSON.stringify(posts[0]));
 
     await abrir("ajustes"); abrirEditores();
     input = $('[data-campo="rh_high_pct"]');

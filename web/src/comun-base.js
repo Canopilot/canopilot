@@ -17,7 +17,7 @@ const TRADUCCIONES_AVISOS = [
   {re: /^Regla «(.+?)» en revisión: (.+?) ya no tiene la opción «(.+?)»$/, en: "Rule «$1» needs review: $2 no longer has the option «$3»"},
   {re: /^Se cayó la sala: (\d+) equipos sin señal desde las (\d\d:\d\d)$/, en: "Room down: $1 devices without signal since $2"},
   {re: /^Se cayó la sala: (\d+) equipos sin señal hace (\d+) min$/, en: "Room down: $1 devices without signal for $2 min"},
-  {re: /^El master estuvo sin atender (\d+) min \((\d+) equipos sin señal\)$/, en: "The master was not attending for $1 min ($2 devices without signal)"},
+  {re: /^El master estuvo sin atender (\d+) min$/, en: "The master was not attending for $1 min"},
   {re: /^Volvió la sala tras (\d+) min$/, en: "The room is back after $1 min"},
   {re: /^Volvió la sala$/, en: "The room is back"},
   {re: /^Lámpara caída: la luz medida bajó (\d+) % o más en todos los sensores hace (\d+) min$/, en: "Lamp down: the measured light dropped $1 % or more in all sensors for $2 min"},

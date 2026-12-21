@@ -1334,7 +1334,7 @@ const avisoEnIdioma = (texto, key) => {
   if (IDIOMA !== "en" || typeof texto !== "string") return texto;
   // Sin key se trata de texto del guardia del sistema. Una regla, tarea o atajo puede tener una frase
   // idéntica a una plantilla: su identidad, y no el contenido, decide que se conserva como fue escrita.
-  if (key !== undefined && !/^(?:sin-senal:|sin-dato:|sin-lectura:|discrepan:|manual-largo:|a-tope:|nombre-repetido:|puerta:|co2-|riego-|inventario-|temp-alta$|temp-baja$|rh-alta$|luz-noche$|lamparas-no-prenden$|luz-mantenimiento$|sala-caida$|lampara-caida$)/.test(key)) return texto;
+  if (key !== undefined && !/^(?:sin-senal:|sin-dato:|sin-lectura:|discrepan:|manual-largo:|a-tope:|nombre-repetido:|puerta:|co2-|riego-|inventario-|temp-alta$|temp-baja$|rh-alta$|luz-noche$|lamparas-no-prenden$|luz-mantenimiento$|sala-caida$|master-parado$|lampara-caida$)/.test(key)) return texto;
   for (const {re, en} of TRADUCCIONES_AVISOS) if (re.test(texto)) return texto.replace(re, en);
   return texto;
 };
@@ -2435,7 +2435,7 @@ const TRADUCCIONES_AVISOS = [
   {re: /^Regla «(.+?)» en revisión: (.+?) ya no tiene la opción «(.+?)»$/, en: "Rule «$1» needs review: $2 no longer has the option «$3»"},
   {re: /^Se cayó la sala: (\d+) equipos sin señal desde las (\d\d:\d\d)$/, en: "Room down: $1 devices without signal since $2"},
   {re: /^Se cayó la sala: (\d+) equipos sin señal hace (\d+) min$/, en: "Room down: $1 devices without signal for $2 min"},
-  {re: /^El master estuvo sin atender (\d+) min \((\d+) equipos sin señal\)$/, en: "The master was not attending for $1 min ($2 devices without signal)"},
+  {re: /^El master estuvo sin atender (\d+) min$/, en: "The master was not attending for $1 min"},
   {re: /^Volvió la sala tras (\d+) min$/, en: "The room is back after $1 min"},
   {re: /^Volvió la sala$/, en: "The room is back"},
   {re: /^Lámpara caída: la luz medida bajó (\d+) % o más en todos los sensores hace (\d+) min$/, en: "Lamp down: the measured light dropped $1 % or more in all sensors for $2 min"},
@@ -10113,7 +10113,7 @@ function guardadoDeSalidas(ficha) {
 
 // Paso dos: la revisión de lo que se va a guardar, con las confirmaciones de conexión que piden la válvula de CO₂ y el calefactor.
 function revisionDeSalidas(ficha) {
-  const {d, contexto, ed, nombresValidos, idElegido, enlaceActual, nombreRol, cambioNombre, filaElegida, enlaceDeFila, pasoUno, pasoDos, botonGuardarSalidas, dondeSalida, duplicadasSalidas, ajustesPendientes, falloAjuste} = ficha;
+  const {d, contexto, ed, idElegido, enlaceActual, nombreRol, cambioNombre, filaElegida, enlaceDeFila, pasoUno, pasoDos, botonGuardarSalidas, dondeSalida, duplicadasSalidas, ajustesPendientes, falloAjuste} = ficha;
   const motivoGuardarSalidas = h("p", {class: "mute", "data-motivo-guardar": "", hidden: true});
   const actualizarGuardar = () => {
     const faltan = ed.checks.filter((cb) => !cb.checked).length;
@@ -14682,8 +14682,8 @@ async function ajustes(gen = generation) {
       h("div", {class: "grid2"}, field(L("Subida con la válvula cerrada (ppm/min)", "Rise with the valve closed (ppm/min)"), co2Subida), field(L("Tope de CO2 (ppm)", "CO2 cap (ppm)"), co2Tope)),
       field(L("Puerta abierta, cortar el gas tras (min, 0 = nunca)", "Door open, cut the gas after (min, 0 = never)"), co2Puerta, L("Con la puerta abierta este tiempo, no entra gas hasta que la cierres. Una puerta que no informa (su equipo sin señal o el sensor sin lectura) también corta el gas. 0 = apagado (de fábrica).", "With the door open this long, no gas comes in until you close it. A door that does not report (its device without signal or the sensor without a reading) also cuts the gas. 0 = off (factory default).")),
       field(L("Caudal del regulador de CO₂ (L/min)", "CO₂ regulator flow (L/min)"), co2Caudal,
-        L("Vacío = en Control › Gas de CO₂ sólo se ven segundos de válvula, sin litros. Con el caudal salen los litros, los kg y los días que quedan. No cambia ninguna orden.",
-          "Empty = Control › CO₂ gas shows only valve seconds, no liters. With the flow it shows liters, kg and days left. No command changes.")),
+        L("Vacío = en Control › Ambiente sólo se ven segundos de válvula, sin litros. Con el caudal salen los litros, los kg y los días que quedan. No cambia ninguna orden.",
+          "Empty = Control › Climate shows only valve seconds, no liters. With the flow it shows liters, kg and days left. No command changes.")),
       h("h3", {class: "subtitulo"}, "Telegram"),
       h("ol", {class: "tg-pasos"}, h("li", {}, L("En Telegram, abrí @BotFather, mandá /newbot y copiá el token que te da.", "In Telegram, open @BotFather, send /newbot and copy the token it gives you.")),
         h("li", {}, L("Pegalo acá y escribile cualquier cosa a tu bot.", "Paste it here and send anything to your bot.")),

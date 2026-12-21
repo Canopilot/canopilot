@@ -380,8 +380,8 @@ avisar de luz en la noche (clave `luz-noche`). Sale en `GET /settings` y se guar
 `sala-caida`): si callan juntos todos los equipos que hablaban (3 o más, con su última voz dentro de la ventana) sale UN
 aviso con cuántos y desde qué hora, y los avisos sueltos de esos equipos («sin señal», «sin lectura») no van a Telegram: siguen en la lista y en el
 historial. Al volver sale UN «Volvió la sala tras N min»; el equipo que no vuelve en 5 min recupera su aviso propio. Si lo
-que estuvo parado fue el tick del master, el texto dice «El master estuvo sin atender N min» y no manda «volvió». Fuera de
-rango: 400 sin tocar nada.
+que estuvo parado fue el tick del master, por esa ventana o más, sale «El master estuvo sin atender N min» (clave `master-parado`)
+sin «volvió», y los equipos tienen 5 min para volver a hablar antes de avisar. Fuera de rango: 400 sin tocar nada.
 
 `lamp_drop_pct` (entero, 0 o 5-90, de fábrica 0 = sin aviso) es el aviso «Lámpara caída» (clave `lampara-caida`): con las luces
 prendidas, fuera de la rampa y con la orden a las luces sin cambios, avisa si la luz medida baja ese porcentaje o más contra la mediana

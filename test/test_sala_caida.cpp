@@ -180,12 +180,83 @@ TEST_CASE("sala caída: si el master estuvo parado, el aviso lo dice y no habla 
   s.alerts.set_time(s.wall());
   s.alerts.check_devices(s.ms);
   CHECK_EQ(s.notify.texts.size(), 1U);
-  CHECK(s.notify.texts.size() == 1U && s.notify.texts[0] == "⚠️ El master estuvo sin atender 10 min (5 equipos sin señal)");
+  CHECK(s.notify.texts.size() == 1U && s.notify.texts[0] == "⚠️ El master estuvo sin atender 10 min");
   // Al volver los equipos no hace falta otro mensaje: el aviso ya estaba en pasado.
   for (const char *id : {"d1", "d2", "d3", "d4", "d5"}) s.hear(id);
   s.tick();
   CHECK_EQ(s.notify.texts.size(), 1U);
   CHECK(s.alerts.active().empty());
+}
+
+// El master de PC repone de a uno los segundos que estuvo parado (sim/master_host/main.cpp), con las respuestas de los
+// equipos entrando en el medio.
+namespace {
+struct Repuesta : Sala {
+  using Sala::Sala;
+  void parado(uint32_t seconds) { this->alerts.note_stall(this->ms, this->ms + seconds * 1000U); }
+  void segundos(uint32_t n) {
+    for (uint32_t i = 0; i < n; ++i) {
+      this->ms += 1000U;
+      this->alerts.set_time(this->wall());
+      this->alerts.check_devices(this->ms);
+    }
+  }
+};
+}  // namespace
+
+TEST_CASE("sala caída: el master de PC trabado 4 min 25 s que repone los segundos avisa él, y ningún equipo") {
+  Repuesta s;
+  five_talk(s);
+  s.segundos(40);  // d1 cruza los 5 min de silencio a mitad de la reposición
+  s.parado(265);
+  s.segundos(100);
+  s.hear("d3");  // una respuesta que entra con la hora atrasada
+  s.segundos(164);
+  CHECK(s.notify.texts.empty());
+  s.segundos(1);
+  CHECK_EQ(s.notify.texts.size(), 1U);
+  CHECK(s.notify.texts.size() == 1U && s.notify.texts[0] == "⚠️ El master estuvo sin atender 5 min");
+  s.segundos(60);
+  for (const char *id : {"d1", "d2", "d3", "d4", "d5"}) s.hear(id);
+  s.segundos(200);
+  CHECK_EQ(s.notify.texts.size(), 1U);
+  CHECK(s.alerts.active().empty());
+}
+
+TEST_CASE("sala caída: después de un master parado, el que no vuelve en 5 min recupera su aviso") {
+  Repuesta s;
+  five_talk(s);
+  s.parado(265);
+  s.segundos(265);
+  for (const char *id : {"d1", "d2", "d3", "d4"}) s.hear(id);
+  s.segundos(290);
+  for (const char *id : {"d1", "d2", "d3", "d4"}) s.hear(id);
+  CHECK_EQ(s.notify.texts.size(), 1U);
+  s.segundos(20);
+  CHECK_EQ(s.notify.texts.size(), 2U);
+  CHECK(s.notify.texts.size() == 2U && s.notify.texts[1] == "⚠️ d5 sin señal");
+}
+
+TEST_CASE("sala caída: si después de un master parado no vuelve nadie, a los 5 min la caída es de la sala") {
+  Repuesta s;
+  five_talk(s);
+  s.parado(265);
+  s.segundos(265 + 310);
+  CHECK_EQ(s.notify.texts.size(), 2U);
+  CHECK(s.notify.texts.size() == 2U && s.notify.texts[1] == "⚠️ Se cayó la sala: 5 equipos sin señal desde las 10:01");
+}
+
+TEST_CASE("sala caída: un master parado menos que la ventana no avisa, y con la ventana en 0 tampoco") {
+  Repuesta corto;
+  five_talk(corto);
+  corto.parado(100);
+  corto.segundos(100);
+  CHECK(corto.notify.texts.empty());
+  Repuesta apagado(0);
+  five_talk(apagado);
+  apagado.parado(265);
+  apagado.segundos(265);
+  for (const auto &text : apagado.notify.texts) CHECK(text.find("El master") == std::string::npos);
 }
 
 // ---- Entrega: Telegram dice si recibió cada aviso ----

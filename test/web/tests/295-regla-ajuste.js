@@ -34,7 +34,8 @@
       assert(/poner «.*Velocidad del ventilador» en MID/.test(ra295Card("ra295a").textContent), "el resumen no la dice: " + ra295Card("ra295a").textContent.slice(0, 300));
       await guardar();
       const hecho = posts[0]?.rules.find((r) => r.id === "ra295a")?.do[0];
-      assert(JSON.stringify(hecho) === JSON.stringify({kind: "setting", output: "frio295/aire", entity: "select/Ventilador", value: "Media"}), "guardó otra cosa: " + JSON.stringify(hecho));
+      assert(JSON.stringify(Object.entries(hecho || {}).sort()) === JSON.stringify([["entity", "select/Ventilador"], ["kind", "setting"], ["output", "frio295/aire"], ["value", "Media"]]),
+        "guardó otra cosa: " + JSON.stringify(hecho));
     });
   });
 

@@ -114,6 +114,8 @@ bool Alerts::device_silent(const std::string &device, uint32_t now_ms) const {
 
 void Alerts::check_devices(uint32_t now_ms) {
   this->note_tick_(now_ms);
+  // Poniéndose al día, el silencio es del master: se juzga al alcanzar la hora.
+  if (this->fall_window_ms_ != 0 && this->stall_.open && static_cast<int32_t>(this->stall_.to_ms - now_ms) > 0) return;
   for (auto &kv : this->devices_)
     if (!kv.second.silent && ms_since(kv.second.at_ms, now_ms) >= this->device_silent_ms_)
       kv.second.silent = true;  // queda marcado: la vuelta de millis no lo "revive"
@@ -129,13 +131,15 @@ void Alerts::check_devices(uint32_t now_ms) {
 
 // Un salto grande entre dos pasadas es un master que estuvo parado: sus equipos no callaron, él no miraba.
 void Alerts::note_tick_(uint32_t now_ms) {
-  if (this->ticked_ && ms_since(this->last_tick_ms_, now_ms) >= kTickStallMs && ms_since(this->last_tick_ms_, now_ms) < 0x80000000U) {
-    this->stalled_ = true;
-    this->stall_from_ms_ = this->last_tick_ms_;
-    this->stall_to_ms_ = now_ms;
-  }
+  if (this->ticked_) this->note_stall(this->last_tick_ms_, now_ms);
   this->last_tick_ms_ = now_ms;
   this->ticked_ = true;
+}
+
+void Alerts::note_stall(uint32_t from_ms, uint32_t to_ms) {
+  // Con un hueco abierto, lo que falta reponer es ese mismo hueco.
+  if (this->stall_.open || ms_since(from_ms, to_ms) < kTickStallMs || ms_since(from_ms, to_ms) >= 0x80000000U) return;
+  this->stall_ = Stall{true, from_ms, to_ms};
 }
 
 std::string Alerts::clock_text_(uint32_t ago_ms) const {
@@ -153,7 +157,10 @@ std::string Alerts::clock_text_(uint32_t ago_ms) const {
 // Si callan juntos todos los equipos que hablaban (al menos kFallMinDevices, con su última voz dentro de la ventana) sale
 // UN aviso y los sueltos de esos equipos no van a Telegram. Se decide con el primero que cruza el plazo de «sin señal»,
 // así ninguno sale antes. Quien habló hace menos de una ventana demuestra que la sala sigue: no hay caída.
+// Si el que se paró fue el master, por una ventana o más, el aviso es ése y todos tienen kFallStragglerMs para hablar.
 void Alerts::update_fall_(uint32_t now_ms) {
+  const Stall stall = this->stall_;
+  this->stall_.open = false;
   if (this->fall_.active) {
     Fall &fall = this->fall_;
     for (auto it = fall.members.begin(); it != fall.members.end();) {
@@ -166,7 +173,7 @@ void Alerts::update_fall_(uint32_t now_ms) {
     // Todos volvieron, o ya pasó la espera del primero: el que falta recupera su aviso propio.
     if (fall.members.empty() || (fall.back && ms_since(fall.back_ms, now_ms) >= kFallStragglerMs) || this->fall_window_ms_ == 0)
       this->close_fall_(now_ms);
-    return;
+    else return;
   }
   if (this->fall_window_ms_ == 0) return;
   struct Voice {
@@ -182,8 +189,15 @@ void Alerts::update_fall_(uint32_t now_ms) {
     voices.push_back({&kv.first, age, kv.second.silent});
     if (age < newest) newest = age;
   }
-  if (voices.size() < kFallMinDevices || newest < this->fall_window_ms_) return;
   std::set<std::string> together;
+  if (stall.open && ms_since(stall.from_ms, stall.to_ms) >= this->fall_window_ms_) {
+    for (const auto &v : voices) together.insert(*v.id);
+    this->fall_ = Fall{true, true, together, now_ms, true, now_ms};
+    this->raise("master-parado", "El master estuvo sin atender " +
+                                     std::to_string((ms_since(stall.from_ms, stall.to_ms) + 59999U) / 60000U) + " min", now_ms);
+    return;
+  }
+  if (voices.size() < kFallMinDevices || newest < this->fall_window_ms_) return;
   bool any_silent = false;
   for (const auto &v : voices)
     if (v.age - newest <= this->fall_window_ms_) {
@@ -198,14 +212,9 @@ void Alerts::open_fall_(uint32_t now_ms, const std::set<std::string> &members, u
   this->fall_.active = true;
   this->fall_.members = members;
   this->fall_.since_ms = since_ms;
-  const uint32_t stall_ms = ms_since(this->stall_from_ms_, this->stall_to_ms_);
-  const int32_t apart = static_cast<int32_t>(this->stall_from_ms_ - since_ms);
-  const int32_t window = static_cast<int32_t>(this->fall_window_ms_);
-  this->fall_.master = this->stalled_ && apart >= -window && apart <= window;
-  const std::string count = std::to_string(members.size()) + " equipos sin señal";
   this->raise("sala-caida",
-              this->fall_.master ? "El master estuvo sin atender " + std::to_string((stall_ms + 59999U) / 60000U) + " min (" + count + ")"
-                                 : "Se cayó la sala: " + count + " " + this->clock_text_(ms_since(since_ms, now_ms)),
+              "Se cayó la sala: " + std::to_string(members.size()) + " equipos sin señal " +
+                  this->clock_text_(ms_since(since_ms, now_ms)),
               now_ms);
 }
 
@@ -214,7 +223,7 @@ void Alerts::close_fall_(uint32_t now_ms) {
   const uint32_t min = ms_since(this->fall_.since_ms, this->fall_.back ? this->fall_.back_ms : now_ms) / 60000U;
   this->fall_ = Fall{};
   // El master parado ya lo dijo en pasado: su vuelta no necesita otro mensaje.
-  if (master) this->clear("sala-caida", now_ms);
+  if (master) this->clear("master-parado", now_ms);
   else this->recover("sala-caida", now_ms, min == 0 ? "Volvió la sala" : "Volvió la sala tras " + std::to_string(min) + " min");
 }
 

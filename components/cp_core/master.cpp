@@ -1195,6 +1195,10 @@ void Master::begin() {
     const auto load_config = [this, &fresh, &settings_seen](const std::string &section, std::string &data) {
       const auto status = this->store_->read_status(section, data);
       if (status != StoreRead::ABSENT) fresh = false;
+      if (status == StoreRead::READ_FAILED) {
+        this->unread_.insert(section);
+        this->report_config_(section, "no se pudo leer del disco: no se carga ni se pisa; reiniciá el master");
+      }
       if (status != StoreRead::ABSENT && (section == "settings" || section == "config")) settings_seen = true;
       return status == StoreRead::FOUND;
     };
@@ -1284,7 +1288,8 @@ void Master::factory_password_if_unread_(bool settings_seen) {
   if (!settings_seen || this->settings_read_) return;
   this->settings_.web_password_enabled = true;
   this->settings_.web_password = kFactoryWebPassword;
-  this->report_config_("settings", "ajustes sin leer; rige la contraseña de fábrica hasta guardar los ajustes");
+  this->report_config_("settings", std::string("ajustes sin leer; rige la contraseña de fábrica") +
+                                       (this->unread_.empty() ? " hasta guardar los ajustes" : ""));
 }
 
 void Master::load_section_(const std::string &section, JsonObjectConst root) {
@@ -1685,17 +1690,28 @@ bool Master::co2_sensor_linked_(const std::string &device_id, const std::vector<
   return detail::co2_sensor_linked(this->registry_, this->gateway_, device_id, links);
 }
 
+// Lo que no se pudo leer sigue en el disco: guardar encima lo perdería. Sin saber qué dice el respaldo o el formato, nada.
+bool Master::save_blocked_(const std::string &section, bool bundle) const {
+  if (this->store_newer_) return true;  // pisaría lo que dejó un master más nuevo
+  return bundle ? !this->unread_.empty()
+                : this->unread_.count(section) != 0 || this->unread_.count("config") != 0 || this->unread_.count("formato") != 0;
+}
+
+std::string Master::save_error_(const std::string &section) const {
+  if (this->store_newer_) return std::string("la config guardada es de una versión más nueva de Canopilot") + kNoSePisa;
+  if (!this->unread_.empty()) return "la config guardada no se pudo leer al arrancar y no se pisa: reiniciá el master";
+  return "no se pudo guardar " + section;
+}
+
 bool Master::save_(const std::string &section) {
   if (this->store_ == nullptr)
     return true;
-  if (this->store_newer_)  // pisaría lo que dejó un master más nuevo
-    return false;
   return this->persist_config_(section, this->backup_json_(), this->bundle_store_);
 }
 
 bool Master::persist_config_(const std::string &section, const std::string &after, bool bundle) {
   if (this->store_ == nullptr) return true;
-  if (this->store_newer_) return false;
+  if (this->save_blocked_(section, bundle)) return false;
   const auto before = this->audit_config_;
   const int override_pct = this->room_.phase_light_override();
   // La intención temporal viaja con la fase activa en el mismo guardado local.
@@ -1858,7 +1874,10 @@ ApiResponse Master::restore_(JsonObjectConst root, bool persist, const WallTime 
   this->room_leaf_offset_read_ = next.leaf_offset_present;
   this->migrate_leaf_offset_();
   this->action_on_.clear(); this->bundle_store_ = true;
-  if (persist) this->store_newer_ = false;  // el respaldo de esta versión ya reemplazó al más nuevo
+  if (persist) {  // el respaldo de esta versión ya reemplazó al más nuevo y a lo que no se pudo leer
+    this->store_newer_ = false;
+    this->unread_.clear();
+  }
   this->apply_room_config_();
   if (persist) { this->audit_config_ = this->backup_json_(); ++this->config_saves_; }
   // Guardado no es contacto: la revisión queda pendiente para todos los navegadores hasta «Listo».

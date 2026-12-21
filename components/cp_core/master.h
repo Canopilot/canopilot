@@ -498,6 +498,9 @@ class Master {
   std::map<std::string, bool> action_on_;
   bool bundle_store_{false};
   bool store_newer_{false};  // la config guardada es de un formato más nuevo: no se carga ni se pisa
+  std::set<std::string> unread_;  // secciones guardadas que no se pudieron leer al arrancar: no se pisan
+  bool save_blocked_(const std::string &section, bool bundle) const;
+  std::string save_error_(const std::string &section) const;  // por qué no se guardó
   bool settings_read_{false};  // los ajustes guardados entraron; si existen y no, rige la contraseña de fábrica
   void factory_password_if_unread_(bool settings_seen);
   bool room_leaf_offset_read_{false};    // la sala cargada traía leaf_offset (si no, se migra)

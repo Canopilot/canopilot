@@ -273,6 +273,21 @@ TEST_CASE("ciclo fijo: una tanda de menos del mínimo se acumula para el ciclo s
   CHECK(std::fabs(r.media) < 0.15f);
 }
 
+TEST_CASE("ciclo fijo: con el duty quieto por debajo del mínimo, prende cada tanto y en total anda lo pedido") {
+  Sala s;
+  Controller c = armar(kCiclo15);
+  for (uint32_t t = 0; t < 9 * 15 * kMin; t += kPasoMs) s.error(c, -0.9f);  // baja a un 10 %: menos de 3 min por ciclo
+  for (uint32_t t = 0; t < 2 * 15 * kMin; t += kPasoMs) s.error(c, 0.0f);
+  const float duty = s.ultimo.duty;
+  CHECK(duty > 0.03f);
+  CHECK(duty * 15.0f < 3.0f);
+  float prendido = 0, pasos = 0;
+  for (uint32_t t = 0; t < 12 * kHora; t += kPasoMs, pasos += 1) prendido += s.error(c, 0.0f).demands.at(0).on ? 1.0f : 0.0f;
+  CHECK_EQ(s.ultimo.duty, duty);
+  CHECK_NEAR(prendido / pasos, duty, 0.015);
+  CHECK(s.hechos.at("").tanda_min >= 180000u);
+}
+
 TEST_CASE("ciclo fijo: cerca de 100 % queda prendido sin cortes, y a plena carga no para nunca") {
   Sala s(30, 5, 0.2f);
   Controller c = armar(kCiclo15);
@@ -312,6 +327,16 @@ TEST_CASE("ciclo fijo: a más de una banda queda fijo, y al volver retoma el PI 
   CHECK(!s.error(c, -1.5f).demands.at(0).on);
   CHECK_EQ(s.ultimo.duty, 0.0f);
   for (int i = 0; i < 180; i++) CHECK(!s.error(c, -1.5f).demands.at(0).on);
+}
+
+TEST_CASE("ciclo fijo: ciclos enteros lejos del objetivo también corrigen el duty") {
+  Sala s;
+  Controller c = armar(kCiclo15);
+  medir(s, c, 0.5f);
+  const float antes = s.ultimo.duty;
+  for (uint32_t t = 0; t < kHora; t += kPasoMs) s.error(c, 1.5f);
+  s.error(c, 0.4f);
+  CHECK(s.ultimo.duty > antes + 0.1f);
 }
 
 // ---- Sin dato ----

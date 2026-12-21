@@ -17,7 +17,7 @@ significa cada aviso: [Avisos](../guias/avisos.md).
 
 ## Teoría mínima
 
-**Dónde está.** En `http://<ip-del-master>:8080/cp/`, desde el celular o cualquier PC de tu red
+**Dónde está.** En `http://<ip-del-master>:8080/cp/` (en el master ESP32-S3, sin `:8080`), desde el celular o cualquier PC de tu red
 ([PUESTA §0](../docs/PUESTA-EN-MARCHA.md#0-una-sola-vez-antes-de-empezar)). La primera entrada y el cambio de clave:
 [Armar el master › Etapa C](../guias/armar-el-master.md#etapa-c--ajustes-y-respaldo).
 

@@ -24,7 +24,7 @@ que dice «Bien si», pará ahí** y seguí con [12 · Diagnosticar](../aprender
 
 | ☐ | Paso | Bien si |
 |---|---|---|
-| ☐ | Web del master | abre `http://<ip-del-master>:8080/cp/` desde la PC y el celular |
+| ☐ | Web del master | abre `http://<ip-del-master>:8080/cp/` (ESP32-S3: sin `:8080`) desde la PC y el celular |
 | ☐ | IP fija de la PC reservada en el router | IP: ____________________ |
 | ☐ | Sólo con ESPHome: `recipes/secrets.yaml` completo (WiFi de 2,4 GHz) | `flash.ps1` no dice «sigue con un valor de ejemplo» |
 | ☐ | Sólo con ESPHome: puerto COM de cada placa anotado | COM: ______ ______ ______ ______ |

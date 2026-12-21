@@ -77,8 +77,10 @@ void PCA9554Component::digital_write_hw(uint8_t pin, bool value) {
 bool PCA9554Component::write_output_mask(uint16_t mask, uint16_t value) {
   if (!this->adopt_state_() || !this->prepare_cold_outputs_()) return false;
   const uint16_t next = (this->output_mask_ & ~mask) | (value & mask);
-  if (next == this->output_mask_) return true;
-  if (!this->write_register_(OUTPUT_REG, next)) return false;
+  if (next == this->output_mask_ && !this->output_dirty_) return true;
+  // Con error el byte puede haber entrado igual: la próxima se escribe aunque repita lo último confirmado.
+  this->output_dirty_ = !this->write_register_(OUTPUT_REG, next);
+  if (this->output_dirty_) return false;
   this->output_mask_ = next;
   return true;
 }

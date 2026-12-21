@@ -299,10 +299,11 @@ switch:
               return;
             }
             id(bomba_arranque_pendiente) = false;
-            // Sin confirmación de la escritura sigue apagada y el pedido no queda pendiente: falla hacia apagado.
+            // Una escritura sin confirmar puede haber prendido igual: el pedido no queda pendiente y el tick la apaga.
             auto escribir = [](bool energized) -> bool { ${escritura_bomba} };
             if (!escribir(true)) {
-              ESP_LOGW("riego", "bomba: no se confirmó el encendido, sigue apagada");
+              id(bomba_apagado_pendiente) = true;
+              ESP_LOGW("riego", "bomba: no se confirmó el encendido, se apaga");
               return;
             }
             // Un prendido confirmado deja atrás un apagado pendiente.

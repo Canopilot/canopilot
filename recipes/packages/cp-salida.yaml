@@ -13,8 +13,9 @@
 # Lo que desgasta un compresor son los arranques: al llegar al tope de marcha se descansa "descanso".
 # La marcha se acumula entre encendidos y se borra sólo tras "descanso" seguido apagada: un OFF/ON no lo saltea.
 # GPIO no devuelve confirmación; en un PCA9554, escritura se reemplaza por una escritura con resultado
-# (write_output_mask): si la escritura falla, el estado no cambia, la orden queda pendiente y se reintenta en el
-# próximo tick. Un OFF sin confirmar figura prendido. La confirmación del bus no prueba el estado mecánico del contacto.
+# (write_output_mask): si la escritura falla, el estado no cambia y se repite cada segundo: el OFF hasta confirmarlo, el
+# ON mientras lo sigan pidiendo (si no, se escribe OFF: puede haber prendido igual). Un OFF sin confirmar figura
+# prendido. La confirmación del bus no prueba el estado mecánico del contacto.
 defaults:
   nc: "false"
   lampara: "false"
@@ -224,11 +225,13 @@ interval:
             const bool tope = max_prendido > 0 && rafaga >= max_prendido;
             if (apagado_pendiente || ((!ajustes_validos || !id(salida${n}_rele).requested() || tope) && t >= min_prendido)) {
               apagado_pendiente = true;
+              // Llegó al tope: descansa aunque ya no lo pidan. Va antes de escribir: si el OFF no se confirma, puede
+              // terminarlo cp_relay.
+              id(salida${n}_descansando) = tope;
               const bool apagada = [&]() -> bool { ${apagar} }();
               if (!apagada) return;  // conserva ON y reintenta aunque llegue otro pedido ON
               apagado_pendiente = false;
               id(salida${n}_prendida) = false;
-              id(salida${n}_descansando) = tope;  // llegó al tope: descansa aunque ya no lo pidan
               t = 0;
             }
           } else {

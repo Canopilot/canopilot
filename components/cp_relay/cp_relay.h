@@ -5,6 +5,7 @@
 #include <functional>
 #include "esphome/core/component.h"
 #include "esphome/core/gpio.h"
+#include "esphome/core/hal.h"
 #include "esphome/core/preferences.h"
 
 namespace esphome::cp_relay {
@@ -53,21 +54,27 @@ class Relay : public Component {
     // Precarga OFF con la polaridad restaurada ANTES de habilitar el pin.
     const bool preloaded = write_coil_(nc_);
     if (preloaded) pin_->setup();
-    ready_ = preloaded && write_coil_(nc_);
+    ready_ = confirmed_ = preloaded && write_coil_(nc_);
   }
   void loop() override {
     // Un fallo al arrancar mantiene bloqueado ON y reintenta OFF.
     if (!ready_) {
       if (!write_coil_(nc_)) return;
       pin_->setup();
-      ready_ = write_coil_(nc_);
+      ready_ = confirmed_ = write_coil_(nc_);
     }
-    if (is_lamp()) lamp_write(lamp_requested_);  // Revalida el plazo también al reintentar I2C.
+    if (is_lamp()) {
+      lamp_write(lamp_requested_);  // Revalida el plazo también al reintentar I2C.
+    } else if (!confirmed_ && millis() - failed_ms_ >= 1000) {
+      // Una escritura con error puede haber entrado igual: se repite hasta confirmarla. Un ON, sólo si lo siguen
+      // pidiendo; el de la válvula es un pulso, así que se cierra.
+      drive(target_ && requested());
+    }
   }
   bool is_nc() const { return nc_; }
   bool is_on() const { return on_; }
-  // Falso mientras no se confirmó el OFF del arranque: el relé puede haber quedado prendido de antes.
-  bool confirmed() const { return ready_; }
+  // Falso si la última escritura no se confirmó, desde el OFF del arranque: el relé puede no estar como dice is_on().
+  bool confirmed() const { return confirmed_; }
   // Un apagado que no se pudo confirmar figura prendido. Con un ON pedido no: ahí lo que falta es el ON, y tiene
   // que figurar apagado para que el master avise que no obedece.
   bool off_pending() const { return !confirmed() && !lamp_requested_ && !requested(); }
@@ -87,9 +94,9 @@ class Relay : public Component {
     if (!is_lamp()) return true;
     if (on && lamp_permission_ && !lamp_permission_(on_)) on = false;
     lamp_requested_ = on;
-    return on_ == on || drive(on);  // El loop reintenta si falla I2C, incluso el OFF.
+    return (confirmed_ && on_ == on) || drive(on);  // El loop reintenta si falla I2C, incluso el OFF.
   }
-  bool lamp_ready() const { return !is_lamp() || on_; }
+  bool lamp_ready() const { return !is_lamp() || (on_ && confirmed_); }
   bool set_lamp_member(bool member) {
     if (!lamp_capable_ || (member && is_valve())) return false;
     if (member == lamp_member_) return true;
@@ -102,7 +109,12 @@ class Relay : public Component {
   }
   bool drive(bool on) {
     if (on && !ready_) return false;
-    if (!write_coil_(on != nc_)) return false;
+    target_ = on;
+    confirmed_ = write_coil_(on != nc_);
+    if (!confirmed_) {
+      failed_ms_ = millis();
+      return false;
+    }
     on_ = on;
     return true;
   }
@@ -114,7 +126,11 @@ class Relay : public Component {
     if (nc && is_valve()) return false;
     // Primero OFF con el contacto anterior; recién después cambia la polaridad.
     if (!drive(false)) return false;
-    if (!write_coil_(nc)) return false;
+    if (!write_coil_(nc)) {
+      confirmed_ = false;  // Pudo entrar: con el contacto de antes eso es ON. El loop reescribe el OFF.
+      failed_ms_ = millis();
+      return false;
+    }
     nc_ = nc;
     ++revision_;
     preference_.save(&nc_);
@@ -139,6 +155,9 @@ class Relay : public Component {
   bool on_{false};
   bool requested_{false};
   bool ready_{false};
+  bool confirmed_{false};
+  bool target_{false};  // Lo último que se intentó escribir.
+  uint32_t failed_ms_{0};
   bool lamp_capable_{false};
   bool lamp_member_{false};
   bool lamp_requested_{false};

@@ -19,13 +19,17 @@ std::vector<int> off_order;
 struct Relay {
   int index;
   bool on = false;
-  bool falla = false;  // la escritura no se confirma (bus I2C caído) y el relé queda como estaba
+  bool falla = false;   // la escritura no se confirma (bus I2C caído) y el relé queda como estaba
+  bool cambia = false;  // con falla: no se confirma, pero el relé cambió igual (se perdió la respuesta)
   void turn_on() { on = true; }
   void turn_off() { off_order.push_back(index); on = false; }
 };
 // La escritura de la placa (escritura y escritura_bomba): extract-recipes.sh la reemplaza por ésta.
 bool rele_escribir(Relay &r, bool energized) {
-  if (r.falla) return false;
+  if (r.falla) {
+    if (r.cambia) r.on = energized;
+    return false;
+  }
   if (energized) r.turn_on();
   else r.turn_off();
   return true;
@@ -161,9 +165,9 @@ void reset() {
   zona_min_abierta.state = 30.0f;
   bomba_max.state = 600.0f;
   bomba_descanso.state = 1440.0f;
-  bomba_rele.on = bomba_rele.falla = bomba_prendida = false;
+  bomba_rele.on = bomba_rele.falla = bomba_rele.cambia = bomba_prendida = false;
   for (unsigned i = 0; i < 6; ++i) {
-    zones[i]->on = zones[i]->falla = zona_pedida[i] = zona_abierta[i] = zona_bloqueada[i] = false;
+    zones[i]->on = zones[i]->falla = zones[i]->cambia = zona_pedida[i] = zona_abierta[i] = zona_bloqueada[i] = false;
     zona_cierre_pendiente[i] = zona_sin_confirmar[i] = false;
     zona_desde_ms[i] = 0;
   }
@@ -472,6 +476,27 @@ TEST_CASE("control seguridad riego un prendido sin confirmar queda apagado y no 
   mi_tick();
   CHECK(!zona_abierta[0]);
   CHECK(!bomba_prendida);
+}
+
+TEST_CASE("control seguridad riego un prendido que no se confirmó pero prendió se apaga solo") {
+  reset();
+  bomba_rele.falla = bomba_rele.cambia = true;
+  mi_pump_alone();
+  CHECK(bomba_rele.on);
+  CHECK(!bomba_prendida);
+  CHECK(bomba_apagado_pendiente);
+  bomba_rele.falla = false;
+  node_now = 1000u;
+  mi_tick();
+  CHECK(!bomba_rele.on);
+  CHECK(!bomba_apagado_pendiente);
+  zona1_rele.falla = zona1_rele.cambia = true;
+  mi_on1();
+  CHECK(zona1_rele.on);
+  zona1_rele.falla = false;
+  node_now = 2000u;
+  mi_tick();
+  CHECK(!zona1_rele.on);
 }
 
 TEST_CASE("control seguridad riego un prendido confirmado deja atrás un apagado pendiente") {

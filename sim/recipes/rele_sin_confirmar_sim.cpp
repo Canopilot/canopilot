@@ -42,10 +42,10 @@ static bool figura_lamparas() {
 static bool figura_valvula() {
 #include "estado_valvula.inc"
 }
-[[maybe_unused]] static void abrir() {
+static void abrir() {
 #include "co2_abre.inc"
 }
-[[maybe_unused]] static void cerrar() {
+static void cerrar() {
 #include "co2_cierra.inc"
 }
 #undef id
@@ -89,6 +89,66 @@ int main() {
   segundo();
   check(!lampara.prendida && !salida.prendida && !valvula.prendida, "al volver el bus, el OFF del arranque sale solo");
   check(!figura_salida() && !figura_lamparas() && !figura_valvula(), "confirmado el OFF, figuran apagadas");
+
+  // Se pierde la respuesta de un ON: prendió, y al retirar el pedido el OFF se escribe aunque is_on() diga apagado.
+  salida5_rele.request(true);
+  salida.error = salida.cambia = true;
+  check(!salida5_rele.common_write(true) && salida.prendida, "ON sin confirmar que prendió igual");
+  check(!figura_salida(), "ON sin confirmar no figura cumplido");
+  salida5_rele.request(false);
+  check(figura_salida(), "retirado el pedido figura prendida hasta confirmar el OFF");
+  salida.error = salida.cambia = false;
+  segundo();
+  check(!salida.prendida && !figura_salida(), "el OFF se escribe y se confirma");
+  // Si lo siguen pidiendo, se confirma sin pasar por OFF: un compresor no hace un corte corto.
+  salida5_rele.request(true);
+  salida.error = salida.cambia = true;
+  salida5_rele.common_write(true);
+  salida.error = salida.cambia = false;
+  salida.escritas.clear();
+  segundo();
+  check(salida.escritas == std::vector<bool>({true}) && figura_salida(), "ON todavía pedido: se confirma sin cortar");
+  // Un OFF por protección local (tope de marcha) con el pedido vigente se reintenta como OFF.
+  salida.error = true;
+  check(!salida5_rele.common_write(false) && salida.prendida, "OFF por tope sin confirmar");
+  salida.error = false;
+  segundo();
+  check(!salida.prendida && salida5_rele.requested() && !figura_salida(), "se reintenta el OFF, no el pedido");
+  segundo();
+  check(!salida.prendida, "confirmado el OFF, cp_relay no vuelve a prender solo");
+  salida5_rele.request(false);
+
+  // Lámpara: el ON perdido no termina la escalera y el OFF siempre se escribe.
+  lampara.error = lampara.cambia = true;
+  check(!salida1_rele.lamp_write(true) && !salida1_rele.lamp_ready() && lampara.prendida, "lámpara: ON sin confirmar");
+  check(!salida1_rele.lamp_write(false) && figura_lamparas(), "lámpara: OFF sin confirmar figura prendida");
+  lampara.prendida = true;
+  lampara.error = lampara.cambia = false;
+  segundo();
+  check(!lampara.prendida && !figura_lamparas(), "lámpara: el OFF se escribe y se confirma");
+
+  // Válvula: una apertura sin confirmar que abrió igual cuenta como pulso y se cierra sola.
+  valvula.error = valvula.cambia = true;
+  abrir();
+  check(valvula.prendida && figura_valvula() && co2_cierre_pendiente, "válvula: apertura sin confirmar figura abierta");
+  valvula.cambia = false;
+  segundo();
+  check(figura_valvula(), "válvula: sin confirmar el cierre sigue figurando abierta");
+  valvula.error = false;
+  segundo();
+  check(!valvula.prendida && !figura_valvula() && !co2_cierre_pendiente, "válvula: se cierra sola");
+  check(co2_cerrada_ms == 2000, "válvula: el tiempo abierto va al tope de la hora");
+  // Con el cierre anterior sin confirmar no se vuelve a abrir.
+  valvula.error = true;
+  valvula.escritas.clear();
+  esphome::cp_relay::valve_write(false);
+  valvula.error = false;
+  abrir();
+  check(valvula.escritas.empty() && !valvula_abierta && figura_valvula(), "válvula: no abre sin el cierre confirmado");
+  segundo();
+  check(!figura_valvula(), "válvula: cp_relay confirma el cierre");
+  abrir();
+  check(valvula.prendida && valvula_abierta && !co2_cierre_pendiente, "válvula: confirmado, abre normal");
   std::printf("rele sin confirmar: %d/%d passed\n", checks - fails, checks);
   return fails ? 1 : 0;
 }

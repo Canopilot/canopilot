@@ -116,6 +116,13 @@ int main() {
   chip.fail_write_reg = -1;
   check(chip.write_output_mask(0x1e, 0) && chip.registers[1] == 0 && !chip.status_has_warning(),
         "next group write recovers and clears warning");
+  // An ON that landed but was reported as an error: the cache still says OFF, so OFF must be written anyway.
+  chip.lost_ack = true;
+  check(!chip.write_output_mask(0x01, 0x01) && chip.registers[1] == 0x01, "lost ACK: unconfirmed ON is physically on");
+  chip.lost_ack = false;
+  check(chip.write_output_mask(0x01, 0) && chip.registers[1] == 0, "OFF after a lost ACK is really written");
+  const size_t settled = chip.writes.size();
+  check(chip.write_output_mask(0x01, 0) && chip.writes.size() == settled, "a confirmed state is not rewritten");
   chip.fail_write_reg = 3;
   chip.pin_mode(1, esphome::gpio::FLAG_INPUT);
   check(!chip.is_failed() && chip.status_has_warning() && chip.get_config_mask() == 0xff &&

@@ -14,8 +14,10 @@ no se leen en 3 intentos, no se escribe nada y toda escritura devuelve que no se
 confirmó; se reintenta una vez por segundo y, cuando el chip contesta, se adopta
 su estado y el OFF pendiente sale. INPUT no decide nada: no habla de los relés.
 Un error de escritura deja
-warning y conserva el cache anterior: la próxima escritura reintenta el registro
-entero (la receta reconcilia la válvula de CO₂ cada segundo). Un `pin_mode` que
+warning y conserva el cache anterior, pero el relé puede haber cambiado igual:
+la próxima escritura manda el registro entero aunque pida lo mismo que el cache,
+y `cp_relay` reescribe cada segundo la salida que quedó sin confirmar. Un
+`pin_mode` que
 falla deja ese pin como entrada hasta la próxima escritura de la receta, que lo
 repite. Esto no prueba el estado físico tras un error I²C.
 

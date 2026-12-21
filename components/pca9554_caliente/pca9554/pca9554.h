@@ -60,6 +60,7 @@ class PCA9554Component final : public Component,
   bool warm_boot_{false};
   bool state_known_{false};  // CONFIG and OUTPUT were read: the masks are the chip's
   uint32_t adopt_tried_ms_{0};
+  bool output_dirty_{false};  // the last OUTPUT write failed: the relays may not match output_mask_
   bool cold_preload_pending_{false};
   /// Storage for last I2C error seen
   esphome::i2c::ErrorCode last_error_;

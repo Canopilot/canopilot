@@ -135,9 +135,9 @@
       entity: (role === "luz" && opciones.brillo !== false ? "light/" : "switch/") + role}))}];
     state.outputs = devices.flatMap((d) => d.links.map((l) => ({key: l.key, on: false, observed: false, manual: false,
       manual_remaining_s: null, owner: "", cause: "", dimmable: l.role === "luz" && opciones.brillo !== false})));
-    const ctx = {state, config: clonar(opciones.shortcuts || atajosDePrueba()), posts: [], errorOrden: null, errorGuardar: null, errorPersistir: null, retenerOrden: false};
+    const ctx = {state, config: clonar(opciones.shortcuts || atajosDePrueba()), posts: [], errorOrden: null, errorGuardar: null, errorPersistir: null, retenerOrden: false, contestadas: 0};
     const f0 = window.fetch;
-    window.fetch = (u, o = {}) => {
+    window.fetch = async (u, o = {}) => {
       const path = String(u).split("/cp/api/")[1], body = o.body ? JSON.parse(o.body) : null;
       const respuesta = (x, status = 200) => Promise.resolve(new Response(JSON.stringify(x), {status}));
       if (path === "state") return respuesta(state);
@@ -153,6 +153,10 @@
       }
       if (path === "shortcut" || path === "shortcut/stop") {
         ctx.posts.push({path, body});
+        // Más que la espera fija de clic(): un test que no espere la respuesta (ordenAtajo) falla siempre, no sólo con la
+        // PC cargada.
+        await sleep(150);
+        ctx.contestadas++;
         if (ctx.errorOrden) return respuesta({error: ctx.errorOrden}, 409);
         if (path === "shortcut/stop") state.shortcut = {active: false, actions: [], remaining_s: 0};
         else {
@@ -168,6 +172,12 @@
     try { await fn(ctx); } finally { clearInterval(timer); timer = null; window.fetch = f0; pendiente = null; }
   };
   const botonAtajo = (id) => $('[data-shortcut="' + id + '"]');
+  // Un clic que lanza o para un atajo: sigue cuando la orden tuvo respuesta y la fila se redibujó.
+  const ordenAtajo = async (ctx, el) => {
+    const n = ctx.contestadas;
+    el.click();
+    await until(() => ctx.contestadas > n && $$(".atajos > button").every((b) => !b.disabled), "que termine la orden del atajo");
+  };
   const editorAtajo = (id) => $('[data-shortcut-editor="' + id + '"]');
   const cambiarAtajo = async (el, value) => { await escribir(el, value); el.dispatchEvent(new Event("change", {bubbles: true})); await sleep(30); };
 

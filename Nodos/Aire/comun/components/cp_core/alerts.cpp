@@ -65,12 +65,12 @@ bool Alerts::raise_(const std::string &key, const std::string &text, uint32_t no
   // Un equipo que calló con toda la sala: queda en la lista y el historial, pero no sale suelto por Telegram.
   bool &held = active_.at(key).held;
   if (this->muted_(active_.at(key).device)) { held = true; return false; }
-  const bool first = newly_active || held;  // retenido por la caída y sigue: su primer mensaje sale ahora
-  held = false;
+  const bool first = newly_active || held;  // retenido (por la caída o por la ventana) y sigue: falta su primer mensaje
   if (!first && this->repeat_ms_ == 0) return false;  // 0 = una sola vez mientras siga activo
   const auto it = this->sent_.find(key);
-  if (it != this->sent_.end() && ms_since(it->second.at_ms, now_ms) < this->resend_window_ms_())
-    return false;
+  const bool soon = it != this->sent_.end() && ms_since(it->second.at_ms, now_ms) < this->resend_window_ms_();
+  held = first && soon;  // volvió a pasar enseguida: si sigue activo, sale al cumplirse la ventana
+  if (soon) return false;
   this->sent_[key] = Sent{now_ms};
   if (!first) record_(event);
   if (this->notifier_ != nullptr) {

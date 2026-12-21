@@ -94,6 +94,35 @@ TEST_CASE("sala caída: el que no vuelve en 5 min recupera su aviso propio") {
   CHECK(s.notify.texts.size() == 3U && s.notify.texts[2] == "⚠️ d5 sin señal");
 }
 
+TEST_CASE("avisos: si vuelve a pasar dentro de los 10 min y sigue, sale al cumplirlos y una sola vez") {
+  cptest::FakeNotifier notify;
+  Alerts alerts(&notify, 0, 5 * kMin);
+  uint32_t ms = kT0;
+  alerts.raise("x", "algo", ms);
+  alerts.clear("x", ms += kMin);
+  for (int i = 0; i < 8; ++i) alerts.raise("x", "algo", ms += kMin);
+  CHECK_EQ(notify.texts.size(), 1U);
+  for (int i = 0; i < 30; ++i) alerts.raise("x", "algo", ms += kMin);
+  CHECK_EQ(notify.texts.size(), 2U);
+}
+
+TEST_CASE("sala caída: el que no vuelve avisa aunque haya avisado poco antes de la caída") {
+  Sala s;
+  five_talk(s);
+  const auto otros = [&] { for (const char *id : {"d1", "d2", "d3", "d4"}) s.hear(id); };
+  while (s.notify.texts.empty() && s.ms < kT0 + 60 * kMin) { otros(); s.tick(); }
+  CHECK(s.notify.texts.size() == 1U && s.notify.texts[0] == "⚠️ d5 sin señal");
+  s.hear("d5");
+  s.tick();
+  const size_t antes = s.notify.texts.size();
+  s.tick_for(330);  // callan los cinco
+  CHECK(s.notify.texts.size() == antes + 1 && s.notify.texts.back().find("Se cayó la sala") != std::string::npos);
+  for (int i = 0; i < 90; ++i) { otros(); s.tick(); }
+  size_t sueltos = 0;
+  for (const auto &t : s.notify.texts) sueltos += t == "⚠️ d5 sin señal";
+  CHECK_EQ(sueltos, 2U);
+}
+
 TEST_CASE("sala caída: un equipo solo que calla avisa solo, como siempre") {
   Sala s;
   five_talk(s);

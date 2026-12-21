@@ -89,6 +89,13 @@ TEST_CASE("uso de CO2: días que quedan sólo con contenido, caudal y 3 días en
   CHECK(std::isnan(hueco.tube_days_left(15, 2.0f)));
   dia(hueco, 15, 8640);
   CHECK_NEAR(hueco.tube_days_left(16, 2.0f), (10.0 - 4 * 0.2208) / 0.2208, 0.5);
+  // Tres días enteros mirados con la válvula siempre cerrada: no hay gasto del que estimar.
+  Co2Usage cerrada;
+  cerrada.step(ms, false, 10, true);
+  cerrada.new_tube(1757750400, 10, 0.0f, 10.0f);
+  for (int32_t day = 11; day <= 13; day++)
+    for (int i = 0; i < 8640; i++) cerrada.step(ms += 10000, false, day, true);
+  CHECK(std::isnan(cerrada.tube_days_left(14, 2.0f)));
   Co2Usage sin_contenido;
   sin_contenido.new_tube(1757750400, 10, 14.0f, 0.0f);
   CHECK(std::isnan(sin_contenido.tube_days_left(14, 2.0f)));

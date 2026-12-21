@@ -92,6 +92,23 @@ TEST_CASE("co2 sigue al rol: no le pide al nodo un borne en NC; en NA, sí") {
   CHECK_EQ(p.pedidos_puerto(1000).size(), 1u);
 }
 
+TEST_CASE("co2 sigue al rol: al reconectar, el puerto llega antes que el contacto y no se mueve hasta saberlo") {
+  Potencia p(true);
+  p.gateway.begin_inventory("pot", 7, 0);
+  p.puerto("CH7", true);
+  CHECK(p.pedidos_puerto(0).empty());
+  p.evento(R"({"id":"switch/Salida 11 NC","name":"Salida 11 NC","state":"ON","value":true,"entity_category":1})");
+  p.devices.find("pot")->inventory_collecting = false;
+  CHECK(p.pedidos_puerto(3000).empty());
+  // Un nodo que no publica contactos sigue como siempre cuando termina el volcado.
+  Potencia q(true);
+  q.gateway.begin_inventory("pot", 7, 0);
+  q.puerto("CH7", true);
+  CHECK(q.pedidos_puerto(0).empty());
+  q.devices.find("pot")->inventory_collecting = false;
+  CHECK_EQ(q.pedidos_puerto(3000).size(), 1u);
+}
+
 TEST_CASE("co2 sigue al rol: con el puerto en CHN manda y lee por Valvula CO2") {
   Potencia p(true);
   p.puerto("CH7", true);

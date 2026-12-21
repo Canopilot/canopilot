@@ -425,7 +425,10 @@ bool DeviceGateway::contact_refuses_valve(const std::string &device_id, const st
   const auto *ajustes = this->settings_of(device_id);
   if (ajustes == nullptr || channel.compare(0, 2, "CH") != 0) return false;
   const auto it = ajustes->find("switch/Salida " + channel.substr(2) + " NC");
-  return it != ajustes->end() && !(it->second.value == 0.0f);  // NaN = sin dato: tampoco
+  if (it != ajustes->end()) return !(it->second.value == 0.0f);  // NaN = sin dato: tampoco
+  // Al reconectar los ajustes llegan de a uno: hasta que termina el volcado, que falte no dice que el nodo no lo publique.
+  const Device *device = this->registry_ != nullptr ? this->registry_->find(device_id) : nullptr;
+  return device != nullptr && device->inventory_collecting;
 }
 
 bool DeviceGateway::co2_shadowed_(const Device &device, const EntityLink &link) const {

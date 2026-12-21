@@ -650,6 +650,18 @@ std::vector<std::string> rule_problems(const std::vector<Rule> &rules, const std
           }
           break;
         }
+        case ActionKind::SET_SETTING: {
+          output_problem(rule, action.output);
+          if (!catalog.outputs.count(action.output)) break;
+          const auto *options = catalog.rule_options(action.output, action.entity);
+          if (options == nullptr)
+            problems.push_back("regla " + rule_label(rule) + ": una regla no puede cambiar " + action.entity + " en " +
+                               action.output);
+          // Sin opciones el nodo todavía no las publicó: no es un error de la regla.
+          else if (!options->empty() && std::find(options->begin(), options->end(), action.value) == options->end())
+            problems.push_back("regla " + rule_label(rule) + ": " + action.output + " no tiene la opción " + action.value);
+          break;
+        }
         case ActionKind::NOTIFY:
           break;
       }
@@ -907,8 +919,8 @@ void Master::LogAdapter::append(const LogRecord &record) {
 }
 
 void Master::event_(const std::string &id, const std::string &value, const std::string &cause,
-                     const WallTime &wall, uint32_t now_ms) {
-  LogRecord r; r.time_valid = wall.valid; r.epoch_s = wall.valid ? wall.epoch_s : 0;
+                     const WallTime &wall, uint32_t now_ms, LogKind kind) {
+  LogRecord r; r.kind = kind; r.time_valid = wall.valid; r.epoch_s = wall.valid ? wall.epoch_s : 0;
   r.day = wall.day; r.sec_of_day = wall.sec_of_day; r.ms = now_ms;
   r.id = id; r.value = value; r.cause = cause; this->log_adapter_.append(r);
 }
@@ -1991,10 +2003,12 @@ void Master::tick(const WallTime &wall_in, uint32_t now_ms) {
     if (!d.update_target.empty()) updating.insert(d.id);
   }
   this->room_.alerts().set_updating(std::move(updating));
+  this->review_rule_settings_(wall, now_ms);
   this->room_.tick(wall, now_ms);
   this->persist_irrigation_active_(now_ms);
   this->capture_analysis_context_(wall, now_ms);
   this->step_aire_(wall, now_ms);
+  this->step_rule_settings_(wall, now_ms);
   this->step_restarts_(wall, now_ms);
   this->delivery_.tick(this->settings_, now_ms);
   if (this->shortcut_active_(wall, now_ms) && this->room_.normal_levels() != this->shortcut_normal_levels_)

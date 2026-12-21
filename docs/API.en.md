@@ -840,6 +840,13 @@ even if the master or WiFi goes down, and survive a restart (`restore_value`).
 the device's initial dump and are kept when a later state does not include them; null if the device did not provide
 them. `config` is true if the category is configuration. `kind` identifies `number`, `select`, `switch`, or `button`.
 A `select` carries its text `value` and the node's `options`.
+`rule_output` is only sent on a setting a rule may change, on a confirmed device: it is the output targeted by the
+`/rules` action `{"kind":"setting","output":"aire1/aire","entity":"select/Ventilador","value":"Media"}`. The allowed list
+is fixed (today, the air conditioner fan). `POST /rules` returns 400 for any other setting, for an option the node does
+not publish, or if the node has not published it yet. When it fires it sends one request, only if the value differs, and
+repeats it every 60 s until the node confirms it: 6 per hour per setting at most, and it gives up after an hour. It waits
+while the air conditioner assistant runs; with the output in manual it is dropped. If the node stops publishing the
+option, the rule goes to `review`.
 
 `POST /devices/setting`: `{"device":"riego1","entity":"number/Bomba max","value":900}`. A `number` uses a JSON
 number, a `select` a text option published by the node, and a config `switch` 0 or 1. For a config `button` send 1.

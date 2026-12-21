@@ -66,6 +66,11 @@ Cuando la probaste (§6), dejala para el uso real:
 Con minutos, la regla manda sobre esa salida durante ese tiempo y después vuelve a mandar quien la manejaba. Con 0
 («puntual») es una sola orden: si un ambiente maneja esa salida, el ambiente sigue mandando.
 
+### Otro ejemplo: el ventilador del aire según la luz
+
+Con un aire dado de alta, **Hacer** ofrece «cambiar un ajuste». Son dos reglas: «evento de luz», «se prenden», con
+**valor** `MID`; y «se apagan», con `LOW`. No prende ni apaga el aire.
+
 ## 6. Comprobar que anda
 
 - **Primera regla:** al minuto llega `prueba de regla` a Telegram. Después tocá **Quitar regla** y **Guardar cambios**,

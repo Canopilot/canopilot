@@ -223,6 +223,18 @@ ConfigurationResult detail::update_rules(JsonObjectConst req, std::vector<Rule> 
   const auto problems = rule_problems(list, controllers, phases, catalog);
   if (!problems.empty())
     return ConfigurationResult{400, problems.front()};
+  // Con el nodo callado o recién reconectado no hay opciones contra qué validar: lo ya guardado sigue, lo nuevo no entra.
+  for (const auto &rule : list) {
+    if (!rule.enabled) continue;
+    const auto previous = std::find_if(rules.begin(), rules.end(), [&](const Rule &r) { return r.id == rule.id; });
+    for (const auto &a : rule.actions) {
+      if (a.kind != ActionKind::SET_SETTING) continue;
+      const auto *options = catalog.rule_options(a.output, a.entity);
+      if (options != nullptr && !options->empty()) continue;
+      if (previous != rules.end() && asks_setting(*previous, a.output, a.entity, a.value)) continue;
+      return ConfigurationResult{400, a.output + " todavía no informó ese ajuste"};
+    }
+  }
   // Las plantillas ocultas no llegaron en el pedido: siguen en la sala hasta que existan sus salidas.
   std::vector<Rule> hidden;
   for (const auto &old : rules)

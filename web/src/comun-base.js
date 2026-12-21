@@ -14,6 +14,7 @@ const TRADUCCIONES_AVISOS = [
   {re: /^CO2 sobre el objetivo: (.+?) en (.+?) \(objetivo (.+?)\) durante (\d+) min$/, en: "CO2 above target: $1 in $2 (target $3) for $4 min"},
   {re: /^Desvío respecto del objetivo resuelto en (.+)$/, en: "Deviation from target resolved in $1"},
   {re: /^(.+?) sin señal$/, en: "$1 has no signal"},
+  {re: /^Regla «(.+?)» en revisión: (.+?) ya no tiene la opción «(.+?)»$/, en: "Rule «$1» needs review: $2 no longer has the option «$3»"},
   {re: /^Controlador (.+?) sin dato válido: apagó sus salidas$/, en: "Controller $1 has no valid reading: its outputs were turned off"},
   {re: /^Controlador (.+?) sin dato válido$/, en: "Controller $1 has no valid reading"},
   {re: /^(.+?) está en manual hace más de 12 h$/, en: "$1 has been in manual mode for over 12 h"},

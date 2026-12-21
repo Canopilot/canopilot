@@ -176,6 +176,8 @@ class Master {
     OutputReport expected_report(const Command &command) const override;
     IrrigationAdmission admit_irrigation(const std::string &slot, int32_t day) override;
     void rule_time_fired() override;
+    void set_setting(const std::string &output, const std::string &entity, const std::string &value,
+                     const std::string &cause) override;
 
    private:
     Master *master_;
@@ -221,6 +223,7 @@ class Master {
   void update_shortcut_(const WallTime &wall, uint32_t now_ms);
   // Consigna del aire (master_aire.cpp): junta lo que mira AireSetpoint, manda lo que pide y levanta sus avisos.
   void step_aire_(const WallTime &wall, uint32_t now_ms);
+  AireIdle aire_assistant_(const Device &device) const;  // SEARCHING o SETUP mientras se elige el protocolo del nodo Aire
   void send_aire_node_(const Device &device, const AireSetpointActions &act, bool was_emergency, const WallTime &wall,
                        uint32_t now_ms);
   void send_aire_ir_(const AireSetpointActions &act, bool manual_on, bool was_emergency, const WallTime &wall,
@@ -232,6 +235,20 @@ class Master {
   std::string band_counts_raw_;
   bool band_counts_restored_{false};
   uint32_t band_counts_saved_ms_{0};
+  // Ajustes de un equipo que pide una regla (master_regla_ajuste.cpp): uno por salida y ajuste, hasta que el nodo confirma.
+  struct RuleSettingOrder {
+    std::string value, cause;
+    uint32_t fired_ms{0};
+    std::optional<uint32_t> sent_ms;
+  };
+  using RuleSettingKey = std::pair<std::string, std::string>;  // salida, ajuste
+  bool rule_armed_(const Rule &rule);
+  void review_rule_settings_(const WallTime &wall, uint32_t now_ms);
+  void step_rule_settings_(const WallTime &wall, uint32_t now_ms);
+  bool rule_setting_done_(const RuleSettingKey &key, RuleSettingOrder &order, const WallTime &wall, uint32_t now_ms);
+  void forget_rule_setting_(const std::string &device, const std::string &entity);
+  std::map<RuleSettingKey, RuleSettingOrder> rule_settings_;
+  std::map<RuleSettingKey, std::deque<uint32_t>> rule_settings_sent_;  // envíos de la última hora, para el tope
   // Reinicios de nodos (master_reinicios.cpp): los pasa al historial con su motivo y avisa si son demasiados.
   void step_restarts_(const WallTime &wall, uint32_t now_ms);
   std::vector<std::string> aire_points_() const;
@@ -320,7 +337,8 @@ class Master {
   void config_event_(const std::string &before, const std::string &after, const std::string &actor,
                      const std::string &reason, const WallTime &wall, uint32_t now_ms);
   void event_(const std::string &id, const std::string &value, const std::string &cause,
-              const WallTime &wall, uint32_t now_ms);
+              const WallTime &wall, uint32_t now_ms,
+              LogKind kind = LogKind::EVENT);
   void capture_analysis_context_(const WallTime &wall, uint32_t now_ms);
   ApiResponse state_(const WallTime &wall, uint32_t now_ms);
   HistoryQueryContext history_snapshot_(const std::string &query, const WallTime &wall) const;

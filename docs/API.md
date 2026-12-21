@@ -833,6 +833,12 @@ el master o la WiFi se caigan, y sobreviven al reinicio (`restore_value`).
 volcado inicial del equipo y se conservan cuando un estado posterior no los trae; null si el equipo no los dio.
 `config` es true si la categoría es configuración. `kind` identifica `number`, `select`, `switch` o `button`.
 Un `select` incluye su `value` de texto y las `options` del nodo.
+`rule_output` sólo viaja en un ajuste que una regla puede cambiar, en un equipo confirmado: es la salida a la que apunta
+la acción `{"kind":"setting","output":"aire1/aire","entity":"select/Ventilador","value":"Media"}` de `/rules`. La lista
+permitida es fija (hoy, el ventilador del aire). `POST /rules` da 400 con otro ajuste, con una opción que el nodo no
+publica o si el nodo todavía no lo publicó. Al disparar manda un pedido, sólo si el valor es otro, y lo repite cada 60 s
+hasta que el nodo lo confirma: 6 por hora por ajuste como máximo, y a la hora lo abandona. Espera mientras corre el
+asistente del aire; con la salida en manual lo descarta. Si el nodo deja de publicar la opción, la regla queda en `review`.
 
 `POST /devices/setting`: `{"device":"riego1","entity":"number/Bomba max","value":900}`. Un `number` usa un
 número JSON, un `select` una opción de texto publicada por el nodo, y un `switch` de configuración 0 o 1.

@@ -28,9 +28,9 @@ const BLOQUEOS_SONDEO = [
 // Se está escribiendo en `raiz` si el foco está en un control editable. Un botón o un summary enfocado no cuenta: el
 // repintado le devuelve el foco (conservarVistaApp).
 const editandoEn = (raiz) => raiz.contains(document.activeElement) && document.activeElement.matches("input, select, textarea, [contenteditable=true]");
-function sondeoPuedeRepintar(gen = generation) {
+function sondeoPuedeRepintar(gen = generation, editando = editandoEn) {
   const app = $("#app");
-  if (gen !== generation || editandoEn(app)) return false;
+  if (gen !== generation || editando(app)) return false;
   return ![...app.querySelectorAll(BLOQUEOS_SONDEO)].some((el) => el.getClientRects().length);
 }
 

@@ -186,7 +186,7 @@ They are built from the phone with a form and **nothing is recompiled**. Catalog
 
 **When** (a trigger):
 - at a time of day;
-- light event, with an offset (*"1 h before the lights turn on"*);
+- light event, with an offset in whole minutes (*"1 h before the lights turn on"*);
 - a sensor crosses a threshold, optionally sustained for N minutes (an on/off input, like the door, is set to "opens" or "closes");
 - a device changes state;
 - every N minutes.

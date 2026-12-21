@@ -152,7 +152,12 @@ bool read_trigger(JsonObjectConst o, Trigger &t, std::string &error) {
       return true;
     case TriggerKind::LIGHT:
       t.light_on = str(o["light"], "on") != "off";
-      t.offset_min = o["offset_min"].is<int>() ? o["offset_min"].as<int>() : 0;
+      // Lo que no es entero no se redondea ni se toma como 0: la regla dispararía justo en el cambio de luces.
+      if (!o["offset_min"].isNull() && !o["offset_min"].is<int>()) {
+        error = "\"Cuando\" de luz: el offset tiene que ser un número entero de minutos";
+        return false;
+      }
+      t.offset_min = o["offset_min"].as<int>();
       if (t.offset_min < -12 * 60 || t.offset_min > 12 * 60) {
         error = "\"Cuando\" de luz: el offset tiene que estar entre -720 y 720 min";
         return false;

@@ -1072,6 +1072,25 @@ TEST_CASE("sin dueño: la valvula de CO2 con apagar_sin_dueno=false se apaga igu
   }
 }
 
+TEST_CASE("reglas: un offset de luz que no es entero da 400 y no cambia nada; ausente o null es 0") {
+  Banco p;
+  const auto regla = [](const std::string &offset) {
+    return R"({"rules":[{"id":"luz","when":{"kind":"light","light":"on")" + offset + R"(},"do":[{"kind":"notify","text":"a"}]}]})";
+  };
+  CHECK_EQ(p.post("rules", regla(R"(,"offset_min":-60)")).status, 200);
+  const auto antes = p.get("rules").body;
+  for (const char *malo : {"-7.5", "\"-60\"", "true"}) {
+    const auto r = p.post("rules", regla(std::string(",\"offset_min\":") + malo));
+    CHECK_EQ(r.status, 400);
+    CHECK(r.body.find("entero") != std::string::npos);
+    CHECK_EQ(p.get("rules").body, antes);
+  }
+  for (const char *vacio : {"", ",\"offset_min\":null"}) {
+    CHECK_EQ(p.post("rules", regla(vacio)).status, 200);
+    CHECK_EQ(json(p.get("rules").body)["rules"][0]["when"]["offset_min"].as<int>(), 0);
+  }
+}
+
 // Tilde Regulable: sin ella se admite SWITCH pero se rechaza guardar una regla DIM.
 TEST_CASE("Regulable: conserva la tilde, rechaza DIM sin capacidad y lo admite al restaurarla") {
   Banco p;

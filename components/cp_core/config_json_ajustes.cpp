@@ -307,6 +307,8 @@ void write_master_settings(JsonObject root, const MasterSettings &s, bool with_s
   else aire["fixed_day_c"] = nullptr;
   if (std::isfinite(a.fixed_night_c)) aire["fixed_night_c"] = a.fixed_night_c;
   else aire["fixed_night_c"] = nullptr;
+  aire["vpd_care"] = a.vpd_care;
+  aire["healthy_c"] = a.healthy_c;
   aire["emergency_c"] = a.emergency_c;
   aire["emergency_min"] = a.emergency_min;
   aire["alarm_c"] = a.alarm_c;
@@ -333,6 +335,10 @@ bool read_aire_settings(JsonObjectConst obj, AireSetpointConfig &out, std::strin
   if (present.count("forced_off")) {
     if (!obj["forced_off"].is<bool>()) return fail("forced_off");
     a.forced_off = obj["forced_off"].as<bool>();
+  }
+  if (present.count("vpd_care")) {
+    if (!obj["vpd_care"].is<bool>()) return fail("vpd_care");
+    a.vpd_care = obj["vpd_care"].as<bool>();
   }
   if (present.count("mode")) {
     const std::string mode = str(obj["mode"], "");
@@ -380,7 +386,7 @@ bool read_aire_settings(JsonObjectConst obj, AireSetpointConfig &out, std::strin
   if (!real("band_c", 0.1f, 2.0f, a.band_c) || !whole("step_min", 5, 240, a.step_min) ||
       !whole("window_min", 2, 60, a.window_min) || !real("step_max_c", 1.0f, 5.0f, a.step_max_c) ||
       !whole("door_settle_min", 0, 240, a.door_settle_min) || !whole("learn_max_age_h", 1, 8760, a.learn_max_age_h) ||
-      !whole("franja_settle_min", 0, 240, a.franja_settle_min) ||
+      !whole("franja_settle_min", 0, 240, a.franja_settle_min) || !real("healthy_c", 0.5f, 3.0f, a.healthy_c) ||
       !real("min_c", kAireFloorC, kAireMaxC, a.min_c) || !real("max_c", 18.0f, kAireMaxC, a.max_c) ||
       !whole("no_response_min", 1, kAireNoResponseMaxMin, a.no_response_min) || !fixed("fixed_day_c", a.fixed_day_c) ||
       !fixed("fixed_night_c", a.fixed_night_c) || !real("emergency_c", 25.0f, 40.0f, a.emergency_c) ||
@@ -404,6 +410,10 @@ bool read_aire_settings(JsonObjectConst obj, AireSetpointConfig &out, std::strin
   }
   if (a.window_min > a.step_min) {
     error = "aire: la ventana de la media no puede ser más larga que el paso";
+    return false;
+  }
+  if (a.vpd_care && a.healthy_c <= a.band_c) {
+    error = "aire: la banda sana tiene que ser más ancha que el margen";
     return false;
   }
   if (a.alarm_c <= a.emergency_c) {

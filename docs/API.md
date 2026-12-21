@@ -403,7 +403,8 @@ El Aire nuevo espera la confirmación del equipo antes de aplicar el control y l
 - `outlet_c`: temperatura de rejilla del `sensor/Salida del aire` del nodo Aire. La clave se omite si el sensor no
   reporta un valor válido y vigente.
 - `why`: qué dejó la consigna como está: `control`, `franja` (al cambiar de franja: la mejor conocida, o la actual corrida lo que cambió el objetivo), `fija`,
-  `limite`, `emergencia`, `fin_emergencia`, `sin_respuesta` o `sin_canopy`. Vacío si el master todavía no la tocó.
+  `limite`, `emergencia`, `fin_emergencia`, `sin_respuesta` o `sin_canopy`; con `vpd_care`, también `vpd_bajo` (no la
+  subió) y `vpd_alto` (no la bajó). Vacío si el master todavía no la tocó.
   `text`: la última decisión o el aviso activo.
 - `best_day` y `best_night`: la última consigna que dejó el canopy en banda en cada franja. No se guardan: tras un
   reinicio se vuelven a aprender, y la consigna sigue siendo la que el nodo tiene guardada.
@@ -441,18 +442,29 @@ Los ajustes van en `POST /settings`, en el objeto `aire`. Cada campo presente pi
 | `max_c` | 18-30 | 27 | Tope de rutina en Dinámico. Si un respaldo anterior tenía un tope menor de 21 y carece de `min_c`, se carga un piso 1 °C debajo del tope. |
 | `no_response_min` | 1-240, entero | 90 | Ventana que usa Dinámico para verificar si baja el canopy. |
 | `fixed_day_c`, `fixed_night_c` | Rango y paso de `number/Consigna` en Fijo | `null` | Fijo requiere ambas. Sin datos del nodo usa 18-28 °C de a 1. La configuración anterior admite 17-30 y `null` para dejar esa franja al control. |
+| `vpd_care` | bool | `false` | Cuidar el VPD, en Dinámico. Ver abajo. |
+| `healthy_c` | 0.5-3, más que `band_c` con `vpd_care` | 1 | Banda sana ± alrededor del objetivo donde manda el VPD. |
 | `emergency_c` | 25-40 | 30 | Emergencia: la media sostenida en esto o más… |
 | `emergency_min` | 1-60, entero | 10 | …durante estos minutos, con dato en el 80 % de ellos. |
 | `alarm_c` | más que `emergency_c`, hasta 45 | 32 | Alarma. |
 | `points` | hasta 16 puntos | `[]` | Puntos del canopy; vacío = los de temperatura de los nodos Clima (`cp-clima*`). |
 
-Fuera de rango, con la ventana más larga que el paso o con la alarma no más alta que la emergencia: 400 sin tocar nada.
+Fuera de rango, con la ventana más larga que el paso, con la alarma no más alta que la emergencia o, con `vpd_care`,
+con la banda sana no más ancha que `band_c`: 400 sin tocar nada.
 
 **Canopy.** Los tres modos descartan lecturas fuera de 5-45 °C y saltos mayores de 3 °C respecto de la última
 lectura aceptada del punto en hasta un minuto. Con tres puntos válidos o más, se quita el mayor desvío si supera
 3 °C respecto de la mediana de los otros y se vuelve a evaluar. Se avisa qué puntos quedaron afuera con
 `aire:canopy_atipico`. Si Dinámico pasa 30 min sin dato, vuelve a la mejor consigna conocida de la franja o
 conserva la actual y activa `aire:sin_canopy`.
+
+**Cuidar el VPD.** Con `vpd_care` y la media del canopy a no más de `healthy_c` del objetivo, Dinámico no sube la
+consigna si el VPD medio está debajo de su banda y hubo un deshumidificador prendido el 90 % de la ventana o más, ni la
+baja si el VPD medio está arriba de su banda y estuvieron apagados ese mismo tiempo. Vale también para el salto al
+cambiar de franja. Si el deshumidificador cicló en la última hora, la media de temperatura y VPD abarca ciclos enteros,
+de prendido a prendido, hasta cubrir `window_min` (60 min como mucho), sin pasar la última consigna ni el cambio de
+franja. El VPD, su objetivo y su banda son los del controlador de VPD que está gobernando; los deshumidificadores, las
+salidas con rol `deshumidificador`. Si falta alguno de esos datos o la hora real, controla como sin la opción.
 
 **Falta de respuesta.** Si Dinámico llega al piso o la consigna reportada bajó al menos 3 °C durante
 `no_response_min` y la media del canopy sigue arriba del objetivo más margen sin bajar al menos 0,3 °C, mantiene
@@ -472,7 +484,8 @@ pausa el control y la emergencia. `POST /auto` con esa salida borra el flag y su
 `aire.forced_off` (`false` de fábrica). Para cambiarlo se usan `/manual` y `/auto`. `/devices/setting` responde 409 a
 Buscar y a las pruebas que encienden mientras el flag está activo.
 
-Cada orden deja un evento `aire-consigna` en el registro: valor = la consigna mandada, causa = `<why>: <text>`. Un manual
+Cada orden deja un evento `aire-consigna` en el registro: valor = la consigna mandada, causa = `<why>: <text>`. También
+cuando `vpd_care` empieza a retenerla. Un manual
 o una regla que tiene el aire apagado no recibe el ON.
 
 ## Historial de acciones

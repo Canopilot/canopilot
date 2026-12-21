@@ -385,6 +385,7 @@ void Master::step_aire_(const WallTime &wall, uint32_t now_ms) {
   const float target = in.franja == AireFranja::DAY ? day_target
                      : in.franja == AireFranja::NIGHT ? night_target : NAN;
   in.target_c = std::isfinite(target) && target > 0.0f ? target : NAN;
+  this->aire_humidity_(in);
   // Forzar apagado = una orden manual OFF en la salida del aire (botón de la página Aire). Es la única forma de que
   // quede apagado: el master no le manda nada más, ni consigna ni ON, ni siquiera en una emergencia.
   // Gana sobre todo lo demás, también sobre Manual, para que la página muestre Soltar.

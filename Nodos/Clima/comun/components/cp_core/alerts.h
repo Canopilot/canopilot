@@ -145,8 +145,9 @@ class Alerts {
     bool master{false};         // el que se paró fue el master, no la sala
     std::set<std::string> members;  // los que todavía no volvieron
     uint32_t since_ms{0};       // la última vez que se oyó a uno de ellos
+    uint32_t after_ms{0};       // volvió el que habló después de esto
     bool back{false};
-    uint32_t back_ms{0};        // cuándo volvió el primero
+    uint32_t back_ms{0};        // desde cuándo se espera a los que faltan: volvió el primero, o el master
   };
   bool muted_(const std::string &device) const { return this->fall_.active && this->fall_.members.count(device) != 0; }
   void note_tick_(uint32_t now_ms);

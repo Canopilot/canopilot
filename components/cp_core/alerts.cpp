@@ -158,22 +158,34 @@ std::string Alerts::clock_text_(uint32_t ago_ms) const {
 // UN aviso y los sueltos de esos equipos no van a Telegram. Se decide con el primero que cruza el plazo de «sin señal»,
 // así ninguno sale antes. Quien habló hace menos de una ventana demuestra que la sala sigue: no hay caída.
 // Si el que se paró fue el master, por una ventana o más, el aviso es ése y todos tienen kFallStragglerMs para hablar.
+// Con una caída de la sala abierta también: si después no vuelve nadie, sigue la misma.
 void Alerts::update_fall_(uint32_t now_ms) {
   const Stall stall = this->stall_;
   this->stall_.open = false;
+  const bool stalled =
+      stall.open && this->fall_window_ms_ != 0 && ms_since(stall.from_ms, stall.to_ms) >= this->fall_window_ms_;
   if (this->fall_.active) {
     Fall &fall = this->fall_;
     for (auto it = fall.members.begin(); it != fall.members.end();) {
       const auto d = this->devices_.find(*it);
       // Volvió el que habló después de la caída: los que todavía no cumplen el plazo de «sin señal» siguen adentro.
-      if (d != this->devices_.end() && static_cast<int32_t>(d->second.at_ms - fall.since_ms) <= 0) { ++it; continue; }
-      if (!fall.back) { fall.back = true; fall.back_ms = now_ms; }
+      if (d != this->devices_.end() && static_cast<int32_t>(d->second.at_ms - fall.after_ms) <= 0) { ++it; continue; }
+      if (!fall.back && !fall.master) fall.back_ms = now_ms;
+      fall.back = true;
       it = fall.members.erase(it);
     }
-    // Todos volvieron, o ya pasó la espera del primero: el que falta recupera su aviso propio.
-    if (fall.members.empty() || (fall.back && ms_since(fall.back_ms, now_ms) >= kFallStragglerMs) || this->fall_window_ms_ == 0)
+    // El tiempo que el master estuvo parado no cuenta como espera.
+    const bool waited = !stalled && (fall.back || fall.master) && ms_since(fall.back_ms, now_ms) >= kFallStragglerMs;
+    // Todos volvieron, o ya pasó la espera: el que falta recupera su aviso propio.
+    if (fall.members.empty() || this->fall_window_ms_ == 0 || (waited && (fall.back || !this->active_.count("sala-caida")))) {
       this->close_fall_(now_ms);
-    else return;
+    } else if (!stalled) {
+      if (waited) {  // el master volvió y la sala sigue caída
+        this->clear("master-parado", now_ms);
+        fall.master = false;
+      }
+      return;
+    }
   }
   if (this->fall_window_ms_ == 0) return;
   struct Voice {
@@ -190,9 +202,10 @@ void Alerts::update_fall_(uint32_t now_ms) {
     if (age < newest) newest = age;
   }
   std::set<std::string> together;
-  if (stall.open && ms_since(stall.from_ms, stall.to_ms) >= this->fall_window_ms_) {
-    for (const auto &v : voices) together.insert(*v.id);
-    this->fall_ = Fall{true, true, together, now_ms, true, now_ms};
+  if (stalled) {
+    this->fall_.active = this->fall_.master = true;
+    for (const auto &v : voices) this->fall_.members.insert(*v.id);
+    this->fall_.after_ms = this->fall_.back_ms = now_ms;
     this->raise("master-parado", "El master estuvo sin atender " +
                                      std::to_string((ms_since(stall.from_ms, stall.to_ms) + 59999U) / 60000U) + " min", now_ms);
     return;
@@ -211,7 +224,7 @@ void Alerts::open_fall_(uint32_t now_ms, const std::set<std::string> &members, u
   this->fall_ = Fall{};
   this->fall_.active = true;
   this->fall_.members = members;
-  this->fall_.since_ms = since_ms;
+  this->fall_.since_ms = this->fall_.after_ms = since_ms;
   this->raise("sala-caida",
               "Se cayó la sala: " + std::to_string(members.size()) + " equipos sin señal " +
                   this->clock_text_(ms_since(since_ms, now_ms)),
@@ -224,7 +237,7 @@ void Alerts::close_fall_(uint32_t now_ms) {
   this->fall_ = Fall{};
   // El master parado ya lo dijo en pasado: su vuelta no necesita otro mensaje.
   if (master) this->clear("master-parado", now_ms);
-  else this->recover("sala-caida", now_ms, min == 0 ? "Volvió la sala" : "Volvió la sala tras " + std::to_string(min) + " min");
+  this->recover("sala-caida", now_ms, min == 0 ? "Volvió la sala" : "Volvió la sala tras " + std::to_string(min) + " min");
 }
 
 void Alerts::set_pause(const std::string &device, int64_t until_epoch) {

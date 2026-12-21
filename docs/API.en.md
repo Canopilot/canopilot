@@ -783,6 +783,12 @@ or 409. `/state` publishes those stages; `remaining_s` stays stopped during the 
 the current job and the queue.
 The priming `prime_s` is added once when a job is accepted; resuming does not add it again.
 
+`POST /cp/api/irrigation/hand` with `{"liters":2.5,"ago_min":90,"actor":"web"}` (everything optional) logs a hand
+watering («I watered»): a `riego` event with value `a mano` or `a mano 2.5 L` in the CSV (and in `/history`), stamped
+`ago_min` minutes ago (integer 0 to 2880, 48 h; now by default). `liters` greater than 0 and up to 10000. It only logs: it
+opens no valves and touches no pumps, programs or queue. Out of range: 400. No master time: 409. No data storage: 503.
+Automatic irrigation does not write this event when it runs, so nothing is duplicated.
+
 During an active or paused sequence, `/manual`, `/manual/extend` and `/auto` reject with 409 the commands to its pump
 and to all its valves; other controls remain available.
 «Parar» (Stop) empties the queue and halts the sequence, releasing its claims. A previous ON claim from another source

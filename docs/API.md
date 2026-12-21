@@ -776,6 +776,12 @@ con `stage:"resume_requested"` sólo desde `paused`, o 409. `/state` publica esa
 `remaining_s` queda detenido durante la pausa y `total_remaining_s` incluye actual y cola.
 El cebado `prime_s` se suma una vez al aceptar un trabajo; reanudar no vuelve a sumarlo.
 
+`POST /cp/api/irrigation/hand` con `{"liters":2.5,"ago_min":90,"actor":"web"}` (todo opcional) anota un riego hecho a
+mano («Regué»): un evento `riego` con valor `a mano` o `a mano 2.5 L` en el CSV (y en `/history`), con la hora de hace
+`ago_min` minutos (entero de 0 a 2880, 48 h; por defecto ahora). `liters` mayor que 0 y hasta 10000. Sólo registra: no abre
+válvulas, no toca bombas, programas ni cola. Fuera de rango: 400. Sin hora del master: 409. Sin almacenamiento de datos: 503.
+El riego automático no escribe este evento al correr, así que no se duplica.
+
 Durante una secuencia activa o pausada, `/manual`, `/manual/extend` y `/auto` rechazan con
 409 las órdenes a su bomba y a todas sus válvulas; otros controles siguen disponibles.
 Parar vacía la cola y detiene la secuencia, liberando sus reclamos. Un reclamo ON anterior

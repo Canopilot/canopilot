@@ -5,12 +5,16 @@
 #include "master_internal.h"
 
 #include <cmath>
+#include <cstdio>
 
 namespace cp {
 
 using namespace detail;
 
 namespace {
+
+// «Regué» admite una hora de hasta 48 h atrás.
+constexpr int kHandWateredMaxAgoMin = 2880;
 
 // El ajuste pertenece al equipo de la válvula efectiva, no al de la bomba.
 std::string zone_limit_error(const IrrigationConfig &config, const DeviceRegistry &registry, const DeviceGateway &gateway,
@@ -116,6 +120,33 @@ std::optional<ApiResponse> Master::api_riego_(ApiCtx &c) {
     if (!accepted)
       return this->error_(400, "zona inexistente o sin duración");
     this->last_irrigation_zone_ = zone; this->last_irrigation_seconds_ = seconds;
+    return ok();
+  }
+  // «Regué»: anota un riego hecho a mano (manguera, regadera). Sólo registro: no abre válvulas, no toca programas ni cola.
+  // Cuerpo: {liters?, ago_min?, actor?}. ago_min = minutos atrás (0 a 48 h); el evento lleva la hora de entonces.
+  if (post && path == "/cp/api/irrigation/hand") {
+    const JsonVariantConst liters = req["liters"], ago = req["ago_min"];
+    if (!liters.isNull() && !(liters.is<float>() && !liters.is<bool>() && liters.as<float>() > 0.0f && liters.as<float>() <= 10000.0f))
+      return this->error_(400, "liters debe ser mayor que 0 y hasta 10000");
+    if (!ago.isNull() && !(ago.is<int>() && !ago.is<bool>() && ago.as<int>() >= 0 && ago.as<int>() <= kHandWateredMaxAgoMin))
+      return this->error_(400, "ago_min debe ser un entero de 0 a 2880 (48 h)");
+    if (!wall.valid) return this->error_(409, "sin hora del master: no se puede anotar el riego");
+    if (this->datalog_ == nullptr || !this->datalog_->ready()) return this->error_(503, "almacenamiento no disponible");
+    // La hora local retrocede lo mismo que la UTC: el desfase de zona de ese día no cambia.
+    const int64_t back = static_cast<int64_t>(ago.isNull() ? 0 : ago.as<int>()) * 60;
+    const int64_t local = static_cast<int64_t>(wall.day) * kSecondsPerDay + wall.sec_of_day - back;
+    WallTime when = wall;
+    when.epoch_s = wall.epoch_s - back;
+    when.day = static_cast<int32_t>(local >= 0 ? local / kSecondsPerDay : -((-local + kSecondsPerDay - 1) / kSecondsPerDay));
+    when.sec_of_day = static_cast<int32_t>(local - static_cast<int64_t>(when.day) * kSecondsPerDay);
+    std::string value = "a mano";
+    if (!liters.isNull()) {
+      char buf[24];
+      snprintf(buf, sizeof(buf), " %.6g L", static_cast<double>(liters.as<float>()));
+      value += buf;
+    }
+    this->event_("riego", value, req["actor"] | "web", when, now_ms);
+    if (!this->datalog_->ready()) return this->error_(503, "no se pudo guardar el riego");
     return ok();
   }
   if (get && path == "/cp/api/irrigation/zones") return ApiResponse{200, this->irrigation_zones_json_(now_ms)};

@@ -86,8 +86,8 @@ constexpr uint32_t kDefaultDoorOpenMs = 0U;
 // este tiempo seguido (Ajustes, Avisos). 0 = sin aviso.
 constexpr uint32_t kDefaultLightNightMs = 10U * 60U * 1000U;
 constexpr uint32_t kFaultOnMs = 60U * 1000U;
-// Temperatura de la sala: aviso si algún sensor pasa del límite alto o baja del bajo (Ajustes, Avisos). De fábrica
-// 0 = sin ese aviso. Se suelta este margen adentro del límite, para que el ruido del sensor no lo haga ir y venir.
+// Temperatura de la sala: aviso si algún sensor pasa del límite alto o baja del bajo (Ajustes, Avisos). Una
+// instalación nueva arranca en kFactoryTempHighC/LowC (master_internal.h); una vieja y un campo ausente, en 0 = sin aviso. Se suelta este margen adentro del límite, para que el ruido del sensor no lo haga ir y venir.
 constexpr float kTempAlertHysteresisC = 0.5f;
 // Humedad alta (Ajustes, Avisos): se suelta este margen de HR adentro del límite, igual que la temperatura.
 constexpr float kRhAlertHysteresisPct = 2.0f;

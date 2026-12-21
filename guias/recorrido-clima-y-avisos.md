@@ -71,7 +71,7 @@ Telegram no se prueba en el simulador: necesita tu bot.
    pegalo en **Token del bot**, escribile cualquier cosa a tu bot y tocá **Buscar el chat**: elegí el tuyo y sale un
    aviso de prueba. Si dice que nadie le escribió, mandale `/start` y tocá **Buscar de nuevo**.
 3. En el mismo lugar, si querés aviso por temperatura: «Temperatura alta, avisar desde (°C)» y «Temperatura baja,
-   avisar por debajo de (°C)» vienen en 0, que es no avisar.
+   avisar por debajo de (°C)» vienen en 32 y 15 en una instalación nueva; 0 es no avisar.
 
 ## 6. Comprobar que anda
 

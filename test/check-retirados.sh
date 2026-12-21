@@ -60,6 +60,17 @@ if [ -n "$hits" ]; then
 fi
 echo "retirados: el pendrive no se monta por un UUID anotado antes de formatear"
 
+# Los avisos de temperatura alta y baja vienen en 32 y 15 °C en una instalación nueva (kFactoryTempHighC/LowC): un texto
+# que dice «de fábrica» junto a ellos tiene que decir esos valores, no «0 = no avisa».
+hits=$(git grep --untracked -n -i -E 'temperatura (alta|baja)|(high|low)( and low)? temperature' -- '*.md' 'web/src/*.js' ':!CHANGELOG*' |
+  grep -i -E 'de fábrica|factory default|by default' | grep -v -E '32|15')
+if [ -n "$hits" ]; then
+  echo "$hits" | cut -c1-200
+  echo "retirados: los avisos de temperatura vienen en 32 y 15 °C de fábrica, no apagados"
+  exit 1
+fi
+echo "retirados: los avisos de temperatura de fábrica dicen 32 y 15 °C"
+
 # Los pines de los nodos son fijos y están probados en placa (2026-12-07): ningún doc los presenta como provisionales.
 PINES='pines provisionales|provisional pins|pins are provisional|pines son provisionales|sin medir en placa|not yet measured on the board|not measured on a board|nunca energizad|never energized'
 hits=$(git grep --untracked -n -i -E "$PINES" -- . ':!CHANGELOG*' ':!test/check-retirados.sh')

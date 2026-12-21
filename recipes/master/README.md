@@ -42,7 +42,7 @@ Sin SD, borrá el bloque `sd:` de `cp_master` en la receta.
 
 ## Cómo grabar
 
-1. Instalá Python, el código y ESPHome 2026.8.2 como en
+1. Instalá Python, el código y ESPHome 2026.11.3 como en
    [Instalar › Sin navegador](../../guias/instalar.md#sin-navegador-grabar-con-esphome), pasos 1 a 3.
 2. Copiá `recipes/secrets.example.yaml` como `recipes/secrets.yaml`. Poné tu red WiFi y cambiá
    `fallback_password`: es la clave de la red de rescate del master (mínimo 8 caracteres).

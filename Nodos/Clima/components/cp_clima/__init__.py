@@ -1,6 +1,6 @@
 """Fixed Clima catalog. Drivers are selected at boot, entities at first valid sample.
 
-ESPHome 2026.8.2: reserve entity capacity via CORE but defer App registration.
+ESPHome 2026.11.3: reserve entity capacity via CORE but defer App registration.
 This is intentionally separate from sensor.register_sensor (which exposes absent
 entities). Covered by the generated-code check and target compilation.
 """
@@ -186,7 +186,6 @@ async def to_code(config):
             if kind == "bh1750": continue
             setter = f"set_{channel}_sensor"
             if kind == "sht4x" and channel == "temperature": setter = "set_temp_sensor"
-            if kind == "ht21": setter = f"set_{channel}"
             cg.add(getattr(driver,setter)(entity))
             if channel == "co2":
                 cg.add(manager.add_co2_sensor(entity))

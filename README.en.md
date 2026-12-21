@@ -56,7 +56,7 @@ Each node comes with the recipe ready to flash, the pin-by-pin pinout, the elect
 
 - **Beta (0.11).**
 - **Software:** tested on the PC and in CI with more than a thousand C++ tests, web tests in a real browser, simulation of the recipes' safety barriers and validation of all recipes with ESPHome.
-- **Pinned version:** ESPHome 2026.8.2.
+- **Pinned version:** ESPHome 2026.11.3.
 
 ## Try it without hardware
 

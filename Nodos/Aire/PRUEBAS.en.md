@@ -4,7 +4,7 @@
 
 ## Checks on the PC
 
-Firmware on ESPHome **2026.8.2**. From the repo folder, in PowerShell:
+Firmware on ESPHome **2026.11.3**. From the repo folder, in PowerShell:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/compile_all.ps1 Nodos/Aire/aire.yaml Nodos/Aire/aire-c3.yaml

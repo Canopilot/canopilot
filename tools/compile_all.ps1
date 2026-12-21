@@ -1,4 +1,4 @@
-# Compila recetas con el ESPHome del venv (2026.8.2).
+# Compila recetas con el ESPHome del venv (2026.11.3).
 # Uso: powershell -NoProfile -ExecutionPolicy Bypass -File tools/compile_all.ps1 [-MasterIp <ip>] [recipes/x.yaml ...]
 #      (sin argumentos: todas las de recipes/)
 # -MasterIp pasa la IP como sustitución explícita, sin default. Ejemplo de compilación: -MasterIp 192.0.2.1.

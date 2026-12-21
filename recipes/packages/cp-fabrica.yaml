@@ -3,7 +3,7 @@
 # instalación.
 
 # Sin red WiFi compilada. ESPHome guarda la red que se carga por Improv o por el portal bajo una clave fija sólo si la
-# receta no trae redes (wifi_component.cpp, WiFiComponent::start); si trae, la clave sale del hash de la config y la
+# receta no trae redes (wifi_component.cpp, WiFiComponent::setup); si trae, la clave sale del hash de la config y la
 # próxima actualización con otra receta u otra versión de ESPHome la pierde.
 wifi:
   ssid: !remove

@@ -85,7 +85,7 @@ will not get.
 
 - **It does not sell hardware,** and it does not compete with Home Assistant, but **it does not integrate with it
   yet**: it is planned ([SISTEMA §4.3](../docs/SISTEMA.en.md#43-third-party-devices)).
-- **Only one ESPHome version:** 2026.8.2 ([README](../README.en.md)).
+- **Only one ESPHome version:** 2026.11.3 ([README](../README.en.md)).
 
 ## Keep reading
 

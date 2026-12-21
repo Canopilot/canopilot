@@ -42,7 +42,7 @@ Without an SD card, delete the `sd:` block of `cp_master` in the recipe.
 
 ## How to flash
 
-1. Install Python, the code and ESPHome 2026.8.2 as in
+1. Install Python, the code and ESPHome 2026.11.3 as in
    [Installing › No browser](../../guias/instalar.en.md#no-browser-flashing-with-esphome), steps 1 to 3.
 2. Copy `recipes/secrets.example.yaml` to `recipes/secrets.yaml`. Set your WiFi network and change
    `fallback_password`: it is the password of the master's rescue network (at least 8 characters).

@@ -25,7 +25,7 @@ los instales.
 - **Web del nodo:** [web.html](web.html), pinout interactivo, cableado, grabado y banco. Se abre sola, sin internet.
 - Receta: [`riego.yaml`](riego.yaml) (esta carpeta).
 - Placas Waveshare con los relés incluidos, el mismo firmware: ESP32-S3-ETH-8DI-8RO o ESP32-S3-POE-ETH-8DI-8RO en `riego-s3.yaml` (bomba y seis zonas, por WiFi o cable de red) y ESP32-S3-Relay-6CH en `riego-s3-6ch.yaml` (bomba y cinco zonas, WiFi). Cableado: [PINOUT.md](PINOUT.md#placas-waveshare).
-- Compilar: las claves van en el `secrets.yaml` de esta carpeta: copiar `secrets.example.yaml` con ese nombre y completar WiFi, clave OTA y la IP del master. En el repo completo ya existe como enlace a `recipes/secrets.yaml` (lo genera `tools/sincronizar_nodos.py`): se completa ése, sin copiarlo a mano. Después, correr `esphome run riego.yaml` (ESPHome 2026.8.2). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
+- Compilar: las claves van en el `secrets.yaml` de esta carpeta: copiar `secrets.example.yaml` con ese nombre y completar WiFi, clave OTA y la IP del master. En el repo completo ya existe como enlace a `recipes/secrets.yaml` (lo genera `tools/sincronizar_nodos.py`): se completa ése, sin copiarlo a mano. Después, correr `esphome run riego.yaml` (ESPHome 2026.11.3). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
 - Cableado pin por pin: [PINOUT.md](PINOUT.md). Esquema: [diagramas/esquema.png](diagramas/esquema.png).
 - Banco y puesta en marcha: [`comun/docs/PUESTA-EN-MARCHA.md`](comun/docs/PUESTA-EN-MARCHA.md) §2 (grabar), §3 (alta en Equipos y avisos) y §4 (primeras comprobaciones).
 - Por qué está así cada salida: [`comun/docs/HARDWARE.md`](comun/docs/HARDWARE.md) §2 (fila «Riego») y §3 (alimentación).

@@ -62,7 +62,7 @@ Cada nodo trae la receta lista para grabar, el pinout pin por pin, el esquema el
 - **Beta (0.11).**
 - **Software:** probado en la PC y en CI con más de mil tests de C++, tests de la web en un navegador real,
   simulación de las barreras de seguridad de las recetas y validación de todas las recetas con ESPHome.
-- **Versión fijada:** ESPHome 2026.8.2.
+- **Versión fijada:** ESPHome 2026.11.3.
 
 ## Probalo sin hardware
 

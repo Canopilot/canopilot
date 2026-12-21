@@ -3,7 +3,7 @@
 # PCA9554 con arranque en caliente
 
 Copia de los tres archivos del componente instalado en
-`esphome/components/pca9554` de ESPHome 2026.8.2, con el arranque en caliente agregado. Se conserva el dominio y namespace
+`esphome/components/pca9554` de ESPHome 2026.8.2, con el arranque en caliente agregado; comparada con la 2026.11.3, compila y sigue haciendo falta. Se conserva el dominio y namespace
 `pca9554`; la fuente local apunta a esta carpeta, que contiene `pca9554/`.
 
 En 8 bits, CONFIG distinto de 0xFF significa caliente: adopta CONFIG y OUTPUT,

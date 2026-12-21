@@ -186,6 +186,7 @@ class Master {
    public:
     explicit NotifyAdapter(Master *m) : master_(m) {}
     void notify(const std::string &text) override;
+    void notify_alert(const std::string &text, const std::string &key, uint32_t occurrence) override;
     bool configured() const override;
 
    private:

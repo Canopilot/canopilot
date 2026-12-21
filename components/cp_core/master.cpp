@@ -1180,6 +1180,10 @@ void Master::NotifyAdapter::notify(const std::string &text) {
   this->master_->delivery_.notify(this->master_->settings_, text, this->master_->last_now_ms_);
 }
 
+void Master::NotifyAdapter::notify_alert(const std::string &text, const std::string &key, uint32_t occurrence) {
+  this->master_->delivery_.notify(this->master_->settings_, text, this->master_->last_now_ms_, key, occurrence);
+}
+
 bool Master::NotifyAdapter::configured() const {
   return telegram_configured(this->master_->settings_);
 }
@@ -1503,6 +1507,7 @@ void Master::apply_room_config_() {
   this->room_.set_alert_timing(this->settings_.alert_repeat_min * 60000U, this->settings_.device_silent_min * 60000U,
                                this->settings_.sensor_no_reading_min * 60000U, this->settings_.signal_max_age_s * 1000U);
   this->room_.set_door_open_ms(this->settings_.door_open_min * 60000U);
+  this->room_.alerts().set_fall_window(this->settings_.room_down_min * 60000U);
   this->room_.set_light_night_ms(this->settings_.light_night_min * 60000U);
   this->room_.set_temp_alerts(this->settings_.temp_high_c, this->settings_.temp_low_c);
   this->room_.set_rh_alert(this->settings_.rh_high_pct);

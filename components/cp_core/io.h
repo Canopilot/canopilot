@@ -95,6 +95,8 @@ class Notifier {
  public:
   virtual ~Notifier() = default;
   virtual void notify(const std::string &text) = 0;
+  // Un aviso de la lista (su clave y cuál vez, Alerts::Event::at_ms): quien lleva la entrega puede decir si llegó.
+  virtual void notify_alert(const std::string &text, const std::string &, uint32_t) { this->notify(text); }
   // false si notify descarta los avisos (Telegram sin token o sin chat); el aviso se marca, no se reintenta.
   virtual bool configured() const { return true; }
 };

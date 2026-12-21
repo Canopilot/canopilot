@@ -365,6 +365,13 @@ from 2001 to 5000 stays at 2000, which is the hard injection cap.
 `light_night_min` (integer, 0-240, factory 10; 0 = no alert) is how long light must last in a row during the scheduled night
 before the light-at-night alert (key `luz-noche`). It comes in `GET /settings` and is saved with `POST /settings`.
 
+`room_down_min` (integer, 0-10, factory 0 = no such alert; with 2 it goes out after 2 min) is the window of the «Se cayó la sala» (room down) alert (key
+`sala-caida`): if every device that was talking goes quiet together (3 or more, with their last voice within the window) ONE
+alert goes out with how many and since when, and those devices' own alerts («sin señal», «sin lectura») do not go to Telegram: they stay in the list and in the
+history. When they are back ONE «Volvió la sala tras N min» goes out; a device that is not back within 5 min gets its own alert again. If what stood
+still was the master's tick, the text says «El master estuvo sin atender N min» and no «back» message is sent. Out of
+range: 400 without touching anything.
+
 `duty_high_pct` (integer, 0 or 50-100, factory 90; 0 = no alert): once a day, past local midnight, it alerts about each
 dehumidifier, humidifier, extractor or heater output that was on that share of yesterday or more (key
 `a-tope:<output>`; cleared at the next midnight). The whole day counts: what the master did not see (restart, no clock)
@@ -540,11 +547,15 @@ History newest first, 128 events in RAM since this boot; includes activation, ef
 With `?history=0` it omits `history` (Settings asks that way: it only shows watching and controls); any other value
 includes it. No own errors.
 
+Each active alert that went out by Telegram carries `delivery`: `{"ok":true,"epoch":1790700005}` if Telegram received it (with
+the time) or `{"ok":false}` if the send failed (it retries by itself). While it waits for the reply, or if it did not go by Telegram, there is
+no `delivery`.
+
 Additive: `watch` and `notify`. `watch` says what each alert watches now, `[{"id":"temp_high","state":"on"}]`:
 it covers every alert the master evaluates. `id` is `temp_high`, `temp_low`, `rh_high`, `light_night`, `door` or
 `fault` (these two only with a sensor of their role), `duty_high` (with an output that `duty_high_pct` watches), `temp_relative`, `rh_relative` or `co2_relative` (with an enabled
 control of that variable), and the ones without a setting: `no_reading` (with sensors), `pairs` (with a same-air point),
-`manual_long` (with outputs), `co2_no_rise` (with gas to guard), `device_silent` (with a confirmed device) and
+`manual_long` (with outputs), `co2_no_rise` (with gas to guard), `device_silent` and `room_down` (with a confirmed device) and
 `failures` (irrigation, air and command failures; always). `state` is `on` (set up and with a current reading),
 `no_source` (set up, nothing to read), `unavailable` (set up, but it cannot be evaluated now) or `off` (off in Alerts).
 With `unavailable`, `reason` says why: `no_clock` (no time), `light_mode` (lights are not on a schedule) or `no_night`

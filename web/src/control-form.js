@@ -27,7 +27,9 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
   const refrescarSalidas = () => { sinSalidas.hidden = outputs.length > 0; };
   const pintarSalida = (r, rol = r.role.value) => pintarSalidaControl(r, rol, {efectos, efectoDe, sujeto});
   const nuevaSalida = (o) => {
-    const r = {role: select({[o.role]: nombreClave(o.role)}, o.role), dir: select({[o.direction]: ""}, o.direction), fijo: h("p", {class: "mute salida-sentido"}), keys: o.keys};
+    const r = {role: select({[o.role]: nombreClave(o.role)}, o.role), dir: select({[o.direction]: ""}, o.direction), fijo: h("p", {class: "mute salida-sentido"})};
+    // `keys` limita el rol a algunas de sus salidas: acá no se edita, pero sin reenviarlo el ambiente pasaría a manejarlas todas.
+    r.collect = () => ({role: r.role.value, direction: r.direccion(), ...(o.keys && r.role.value === o.role ? {keys: o.keys} : {})});
     r.campoDir = field(L("Sentido", "Direction"), r.dir);
     r.direccion = () => { const e = efectoDe(r.role.value); return e === "lowers" || e === "raises" ? e : r.dir.value; };
     r.quitar = quitarBoton(L("Quitar salida", "Remove output"), () => { outputs.splice(outputs.indexOf(r), 1); r.el.remove(); refrescarSalidas(); f.actualizar(); v.refresh(); cambio(); }, {compacto: true});
@@ -106,7 +108,7 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
   f.nombre = () => nombre.value.trim();
   f.collect = () => ({id: f.clave(), name: f.nombre(), variable: val(variable), source: {op: val(op), points: points.value()},
     targets: targets.filter((t) => t.day.value !== "" || t.night.value !== "").map((t) => ({phase: t.phase, day: fval(t.day), night: fval(t.night)})),
-    band: Number(band.value), outputs: outputs.map((o) => ({role: o.role.value, direction: o.direccion()})), enabled: enabled.checked,
+    band: Number(band.value), outputs: outputs.map((o) => o.collect()), enabled: enabled.checked,
     pulse_s: Number(pulse.value), pulse_max_s: pulseMax.value.trim() === "" ? 0 : Number(pulseMax.value), wait_s: Number(wait.value), avg_s: promedioOn.checked ? Number(promedioMin.value) * 60 : 0,
     ...(variable.value === "co2" ? {co2_night: co2Noche.checked} : {})});
   f.variable = () => variable.value;

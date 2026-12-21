@@ -141,6 +141,35 @@
     }
   });
 
+  await test("guardar un ambiente conserva a qué salidas de la función está limitado, y cambiar la función las suelta", async () => {
+    const f0 = window.fetch, enviados = [];
+    const limitado = p6Ambiente({outputs: [{role: "deshumidificador", direction: "lowers", keys: ["pot-p6/salida_2"]}]});
+    await conEstado(p6Estado(), async () => {
+      const f1 = window.fetch;
+      window.fetch = (u, o) => {
+        if (!String(u).endsWith("/cp/api/controllers") || o?.method !== "POST") return f1(u, o);
+        enviados.push(JSON.parse(o.body));
+        return Promise.resolve(new Response("{}", {status: 200, headers: {"Content-Type": "application/json"}}));
+      };
+      try {
+        const card = await until(() => $('[data-control="hr"]'), "la tarjeta del ambiente");
+        await escribir(campo(card, "Banda total (puntos)"), 7);
+        await clic(guardarPantalla());
+        await until(() => enviados.length === 1, "el guardado del ambiente");
+        const salida = enviados[0].controllers[0].outputs[0];
+        assert(salida.role === "deshumidificador" && salida.keys?.join() === "pot-p6/salida_2", "el ambiente pasó a manejar todas las del rol: " + JSON.stringify(salida));
+        await until(() => !pendiente?.(), "la pantalla guardada");
+        const otra = await until(() => $('[data-control="hr"]'), "la tarjeta del ambiente");
+        await elegir(campo(otra, "Función"), "humidificador");
+        await clic(guardarPantalla());
+        await until(() => enviados.length === 2, "el guardado con otra función");
+        const nueva = enviados[1].controllers[0].outputs[0];
+        assert(nueva.role === "humidificador" && !("keys" in nueva), "reenvió las salidas de la función anterior: " + JSON.stringify(nueva));
+      } finally { window.fetch = f1; }
+    }, "controladores", {devices: p6Devices(), controllers: limitado});
+    assert(window.fetch === f0, "el fetch quedó cambiado");
+  });
+
   // El ⚠ nombra la fuente igual que el resto de Estado: con A/B de dos Clima, «Sensor A (equipo)».
   await test("sin lectura, el ⚠ nombra el sensor con su equipo cuando hay A/B de dos Clima", () => {
     const climas = ["clima-p6", "clima-p6b"], puntos = ["sht3x_44", "sht3x_45"];

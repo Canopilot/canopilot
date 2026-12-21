@@ -3143,7 +3143,7 @@ function fusionarPorId(base, mia, ahora) {
   const mios = new Set(mia.map((x) => x.id));
   // Los IDs se proponen solos (regla3, cam2): dos pantallas pueden dar el mismo a cosas distintas. Si es el mismo alta que ya entró, se repite.
   const chocado = mia.find((x) => !foto.has(x.id) && actual.has(x.id) && !contiene(actual.get(x.id), x));
-  if (chocado) throw new Error(L("Otra pantalla ya usó el ID «" + chocado.id + "»: recargá antes de guardar.", "Another screen already used the ID “" + chocado.id + "”: reload before saving."));
+  if (chocado) throw new Error(L("Otra pantalla ya usó el ID «", "Another screen already used the ID «") + chocado.id + L("»: recargá antes de guardar.", "»: reload before saving."));
   return [...mia.flatMap((x) => foto.get(x.id) !== JSON.stringify(x) ? [x] : actual.has(x.id) ? [actual.get(x.id)] : []),
     ...ahora.filter((x) => !mios.has(x.id) && !foto.has(x.id))];
 }

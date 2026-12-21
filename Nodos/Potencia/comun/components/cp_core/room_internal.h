@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "controller.h"
+#include "profile.h"
 #include "room.h"
 #include "signal_table.h"
 
@@ -64,9 +65,10 @@ constexpr uint32_t kResendEveryMs = 30000;
 constexpr uint32_t kLampsAfterHeartbeatMs = 10000;
 constexpr uint32_t kLampsAnswerMs = 60000;
 constexpr uint32_t kLampsRetryMaxMs = 600000;
-// Un nodo sin un latido contestado en kNodeAloneS (tres perdidos; entra en respaldo a los 180 s de fábrica) pudo apagar
-// solo sus luces. Ese OFF puede leerse hasta kNodeAloneSettleS después de que el latido volvió.
-constexpr int64_t kNodeAloneS = 90;
+// Un nodo sin un latido contestado en kNodeAloneS pudo entrar en respaldo (backup_after, de fábrica) y apagar solo sus
+// luces; antes de eso, un OFF es de alguien en el equipo. El del nodo puede leerse hasta kNodeAloneSettleS después de que
+// el latido volvió, salvo que ya se las haya visto prendidas.
+constexpr int64_t kNodeAloneS = kDefaultBackupAfterMs / 1000U;
 constexpr int64_t kNodeAloneSettleS = 180;
 // Tope de hardware de un ON a bomba, válvula o CO2: margen sobre lo que falta, y el pulso máximo de CO2 si no hay duración.
 constexpr uint32_t kHwMarginRiegoS = 30;

@@ -546,6 +546,7 @@ void DeviceGateway::on_esphome_event(const std::string &device_id, const SseEven
   if (st.domain == "sensor" && (st.name == "Prendido" || st.name == "Uptime") && st.has_value &&
       std::isfinite(st.value) && st.value >= 0.0f) {
     link_to_csv("uptime");
+    uint32_t read_ms = now_ms;
     if (std::isfinite(device->uptime_s)) {
       const float elapsed = static_cast<float>(ms_since(device->uptime_ms, now_ms)) / 1000.0f;
       const float expected = device->uptime_s + elapsed;
@@ -563,10 +564,13 @@ void DeviceGateway::on_esphome_event(const std::string &device_id, const SseEven
         device->restarts.push_back(r);
         while (device->restarts.size() > kMaxRestartsKept) device->restarts.pop_front();
         if (device->status == DeviceStatus::CONFIRMED) room.note_node_restart(device->id, device->cp_node, r.boot_ms, now_ms);
+      } else if (st.value >= device->uptime_s && st.value < expected - kRestartSlackS) {
+        // La lectura atrasada vale para su hora, no para ahora: si no, taparía un reinicio que venga detrás.
+        read_ms = device->uptime_ms + static_cast<uint32_t>((st.value - device->uptime_s) * 1000.0f);
       }
     }
     device->uptime_s = st.value;
-    device->uptime_ms = now_ms;
+    device->uptime_ms = read_ms;
   }
   if (st.domain == "sensor" && st.name == "Temperatura chip") {
     device->chip_temp_c = st.has_value && std::isfinite(st.value) ? st.value : NAN;

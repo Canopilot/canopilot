@@ -485,6 +485,11 @@ void Room::on_device_state(const std::string &output, bool on, const WallTime &w
   const auto it = this->observed_.find(output);
   if (it == this->observed_.end() || it->second != on)
     this->log_(LogKind::STATE, output, on ? "on" : "off", "", wall, now_ms);
+  if (on && (output == this->config_.light_lamps_key || output == this->config_.light_power_key)) {
+    // Prendida después del hueco: el nodo no la apagó, y un OFF que venga ahora es de alguien.
+    const auto contact = this->node_contact_.find(this->output_device_(output));
+    if (contact != this->node_contact_.end()) contact->second.gap_end = 0;
+  }
   if (output == this->config_.light_lamps_key) {
     if (on) {
       this->lamps_cut_ms_ = 0;
@@ -495,6 +500,8 @@ void Room::on_device_state(const std::string &output, bool on, const WallTime &w
         this->log_(LogKind::EVENT, output, "corte del nodo", "sin latido del master", wall, now_ms);
       } else if (it != this->observed_.end()) {
         this->lamps_cut_ms_ = now_ms == 0 ? 1 : now_ms;
+        // El ON de la recuperación ya las había prendido: no se insiste.
+        if (this->lamps_restart_sent_ms_ != 0) this->lamps_restart_ = LampsRestart::NONE;
       }
     }
   }

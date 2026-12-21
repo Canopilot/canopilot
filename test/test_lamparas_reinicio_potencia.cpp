@@ -512,6 +512,30 @@ TEST_CASE("V34: alimentacion Ninguna con la regla: un corte en el equipo y despu
   CHECK_EQ(x.lamps_on, 0);
 }
 
+TEST_CASE("V34: sin clave, Lamparas prende y la cortan en el equipo antes de la respuesta: el ON no se repite") {
+  Sala x;
+  equipar(x);
+  auto room = parse(x.api("GET", "room").body);
+  room["light_power_key"] = nullptr;
+  room["light_power_auto"] = false;
+  CHECK_EQ(x.api("POST", "room", dump(room)).status, 200);
+  activar_regla_fabrica(x);
+  regla_y_reinicio(x, "Lamparas", false);
+  int s = 1320;
+  x.lamps(true, cptest::at(5, 50, s));
+  for (; s < 1400; ++s) x.tick(cptest::at(5, 50, s));
+  // Otro reinicio; al ON no le llega respuesta y los dos cambios entran en el mismo segundo.
+  x.lamps_on = 0;
+  x.answer = 0;
+  reconecta(x, cptest::at(5, 50, s), 12);
+  for (; s < 1430; ++s) x.tick(cptest::at(5, 50, s));
+  CHECK_EQ(x.lamps_on, 1);
+  x.lamps(true, cptest::at(5, 50, s));
+  x.lamps(false, cptest::at(5, 50, s));
+  for (; s < 2000; ++s) x.tick(cptest::at(5, 50, s));
+  CHECK_EQ(x.lamps_on, 1);
+}
+
 TEST_CASE("V34: reinicio durante el escalonado de la manana (Lamparas todavia sin verse ON): se repone") {
   Sala x;
   equipar(x);
@@ -723,9 +747,32 @@ TEST_CASE("T122: un hueco viejo ya no explica un OFF: es un corte a mano") {
   Sala x;
   prendido_hasta(x, 1, 55, 1);
   x.ack = false;
-  correr(x, 2, 0, 0, 120, 1);
+  correr(x, 2, 0, 0, 300, 1);
+  x.pending_hb.clear();
   x.ack = true;
-  correr(x, 2, 2, 0, 300, 1);
-  x.lamps(false, cptest::at(2, 7, 0, 1));
+  correr(x, 2, 5, 0, 300, 1);
+  x.lamps(false, cptest::at(2, 10, 0, 1));
+  CHECK(x.m.room().light_maintenance());
+}
+
+TEST_CASE("T122: antes de los 180 s sin latido la Potencia todavia no corta sola: un OFF es un corte a mano") {
+  Sala x;
+  prendido_hasta(x, 1, 55, 1);
+  x.ack = false;
+  correr(x, 2, 0, 0, 140, 1);
+  x.lamps(false, cptest::at(2, 2, 20, 1));
+  CHECK(x.m.room().light_maintenance());
+}
+
+TEST_CASE("T122: Lamparas vista prendida despues del hueco: el OFF que sigue es un corte a mano") {
+  Sala x;
+  prendido_hasta(x, 1, 55, 1);
+  x.ack = false;
+  correr(x, 2, 0, 0, 300, 1);  // los latidos llegaban y se perdía la respuesta: la Potencia no cortó
+  x.pending_hb.clear();
+  x.ack = true;
+  correr(x, 2, 5, 0, 60, 1);
+  x.lamps(true, cptest::at(2, 6, 0, 1));
+  x.lamps(false, cptest::at(2, 6, 20, 1));
   CHECK(x.m.room().light_maintenance());
 }

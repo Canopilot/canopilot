@@ -2023,6 +2023,7 @@ void Master::tick(const WallTime &wall_in, uint32_t now_ms) {
   this->step_aire_(wall, now_ms);
   this->step_rule_settings_(wall, now_ms);
   this->step_restarts_(wall, now_ms);
+  this->step_co2_hour_(now_ms);
   this->delivery_.tick(this->settings_, now_ms);
   if (this->shortcut_active_(wall, now_ms) && this->room_.normal_levels() != this->shortcut_normal_levels_)
     this->save_shortcut_();

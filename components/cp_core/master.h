@@ -256,6 +256,10 @@ class Master {
   std::map<RuleSettingKey, std::deque<uint32_t>> rule_settings_sent_;  // envíos de la última hora, para el tope
   // Reinicios de nodos (master_reinicios.cpp): los pasa al historial con su motivo y avisa si son demasiados.
   void step_restarts_(const WallTime &wall, uint32_t now_ms);
+  // Tope de CO2 por hora del nodo (sólo avisa): el tope que publica el equipo y lo usado en la última hora.
+  bool co2_hour_cap_(const Device &d, float &cap) const;
+  bool co2_hour_used_(const Device &d, uint32_t now_ms, float &used) const;
+  void step_co2_hour_(uint32_t now_ms);
   std::vector<std::string> aire_points_() const;
   float aire_canopy_(uint32_t now_ms);
   float aire_outlet_(const Device &device, uint32_t now_ms) const;

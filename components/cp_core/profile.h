@@ -16,6 +16,8 @@ namespace cp {
 
 constexpr int32_t kSlotSeconds = 15 * 60;                     // por defecto
 constexpr int32_t kSlotsPerDay = kSecondsPerDay / kSlotSeconds;  // 96
+// Desde acá una franja vale (95 %): exigir los 900 s justos la perdía entera por un solo segundo sin mirar.
+constexpr int32_t kSlotMinCoveredS = kSlotSeconds * 95 / 100;
 constexpr int32_t kProfileDays = 3;  // hoy + los 2 días que se repiten
 constexpr int32_t kProfileSlots = kSlotsPerDay * kProfileDays;
 constexpr uint32_t kDefaultBackupAfterMs = 180000;  // por defecto
@@ -37,12 +39,12 @@ class Profile {
   void record(const WallTime &wall, const std::vector<bool> &states, uint32_t seconds = 1);
 
   // Fracción [0, 1] de la franja `slot` que la salida estuvo prendida en los 2 días anteriores
-  // (mismo horario, 24 h y 48 h antes). Exige cobertura completa (900 s) por día usado y
-  // normaliza contra la franja completa. -1 si no hay días con esa cobertura.
+  // (mismo horario, 24 h y 48 h antes). Cada día usado tiene que tener kSlotMinCoveredS observados; la
+  // fracción es sobre lo observado. -1 si no hay días con esa cobertura.
   float fraction(size_t output, int32_t slot) const;
 
-  // Duty promedio [0, 1] de la salida en las últimas 48 h del perfil: las 192 franjas completas que
-  // terminan en la más reciente grabada. No usa el reloj. -1 si no hay franjas completas.
+  // Duty promedio [0, 1] de la salida en las últimas 48 h del perfil: de las 192 franjas que terminan en
+  // la más reciente grabada, las que tienen esa cobertura. No usa el reloj. -1 si no hay ninguna.
   float average_duty(size_t output) const;
 
   // Formato versionado para NVS. deserialize ignora salidas que ya no existen y deja en cero
@@ -121,6 +123,8 @@ class NodeBackup {
   NodeMode mode_{NodeMode::NORMAL};
   bool grace_until_active_{false};  // recién salió del respaldo: todavía no graba
   uint32_t grace_since_ms_{0};
+  bool tick_known_{false};
+  uint32_t tick_ms_{0};  // hasta dónde se contó el tiempo observado
   int32_t last_slot_{-1};
   std::vector<int8_t> last_sent_;  // -1 sin mandar, 0 apagada, 1 prendida
   std::vector<bool> touched_;      // cambio observado ajeno al respaldo, hasta la próxima franja

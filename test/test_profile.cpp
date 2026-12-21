@@ -95,6 +95,56 @@ TEST_CASE("perfil: lo que figura prendido sin confirmar no se graba") {
   }
 }
 
+TEST_CASE("perfil: con el tick real, cada poco más de un segundo, las franjas valen y se repiten") {
+  // El loop del nodo no cae justo en cada segundo: el tick llega cada 1008 ms.
+  constexpr int64_t kPaso = 1008;
+  Node node;
+  int64_t ms = 0;
+  for (; ms < 2 * D * 1000; ms += kPaso) {
+    node.backup.heartbeat(static_cast<uint32_t>(ms));
+    node.states = Node::master_says(ms / 1000);
+    node.backup.tick(at_second(ms / 1000), static_cast<uint32_t>(ms), node.states);
+  }
+  CHECK_NEAR(node.profile.fraction(0, absolute_slot(at_second(2 * D + 10 * H))), 1.0 / 3.0, 5e-3);
+  CHECK_NEAR(node.profile.fraction(1, absolute_slot(at_second(2 * D + 6 * H))), 1.0, 1e-6);
+  CHECK_NEAR(node.profile.average_duty(1), 1.0 / 96.0, 1e-4);
+  // Sin master desde la medianoche: a las 06:00 la bomba repite su franja entera, y nada más.
+  int64_t en_franja = 0, fuera = 0;
+  for (; ms < (2 * D + 8 * H) * 1000; ms += kPaso) {
+    for (const auto &c : node.backup.tick(at_second(ms / 1000), static_cast<uint32_t>(ms), node.states))
+      node.states[c.output] = c.on;
+    const int64_t sod = ms / 1000 - 2 * D;
+    if (node.states[1])
+      (sod >= 6 * H && sod < 6 * H + 900 ? en_franja : fuera) += kPaso;
+  }
+  CHECK_NEAR(static_cast<double>(en_franja) / 1000.0, 900.0, 3.0);
+  CHECK_EQ(fuera, 0);
+}
+
+TEST_CASE("perfil: una franja vale desde 855 s observados y se normaliza por lo observado") {
+  Profile p({"bomba"});
+  const int32_t manana = absolute_slot(at_second(D));
+  for (int64_t s = 0; s < 854; s++)
+    p.record(at_second(s), {s < 427}, 1);
+  CHECK(p.fraction(0, manana) < 0.0f);
+  CHECK(p.average_duty(0) < 0.0f);
+  p.record(at_second(854), {true}, 1);
+  CHECK_NEAR(p.fraction(0, manana), 428.0 / 855.0, 1e-6);
+  CHECK_NEAR(p.average_duty(0), 428.0 / 855.0, 1e-6);
+}
+
+TEST_CASE("perfil: un hueco largo entre ticks no se da por observado") {
+  Node node;
+  const auto tick = [&](int64_t s) {
+    node.backup.heartbeat(static_cast<uint32_t>(s * 1000));
+    node.backup.tick(at_second(s), static_cast<uint32_t>(s * 1000), {true, true});
+  };
+  for (int64_t s = 0; s <= 600; s++)
+    tick(s);
+  tick(899);  // 299 s sin mirar
+  CHECK(node.profile.fraction(0, absolute_slot(at_second(D))) < 0.0f);
+}
+
 TEST_CASE("respaldo: sin ninguna hora, luz y riego quedan apagadas") {
   Node node;
   node.run(0, 2 * D + 10 * H, true);

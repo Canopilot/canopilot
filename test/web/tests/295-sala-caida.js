@@ -44,7 +44,7 @@
     for (const [texto, esperado] of [
       ["Se cayó la sala: 5 equipos sin señal desde las 10:01", "Room down: 5 devices without signal since 10:01"],
       ["Se cayó la sala: 4 equipos sin señal hace 7 min", "Room down: 4 devices without signal for 7 min"],
-      ["El master estuvo sin atender 10 min (5 equipos sin señal)", "The master was not attending for 10 min (5 devices without signal)"],
+      ["El master estuvo sin atender 10 min", "The master was not attending for 10 min"],
       ["Volvió la sala tras 4 min", "The room is back after 4 min"]]) {
       const t = TRADUCCIONES_AVISOS.find(({re}) => re.test(texto));
       assert(t && texto.replace(t.re, t.en) === esperado, "sin traducción: " + texto + " → " + (t ? texto.replace(t.re, t.en) : "nada"));

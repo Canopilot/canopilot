@@ -19,7 +19,7 @@ namespace cp {
 constexpr uint32_t kDefaultAlertRepeatMs = 10U * 60U * 1000U;
 constexpr uint32_t kDefaultDeviceSilentMs = 5U * 60U * 1000U;
 // «Se cayó la sala»: cuántos equipos como mínimo, cuánto espera quien no vuelve antes de recuperar su aviso propio y
-// cuánto tiempo sin pasar por check_devices cuenta como un master parado.
+// cuánto atraso del tick cuenta como un master parado.
 constexpr size_t kFallMinDevices = 3;
 constexpr uint32_t kFallStragglerMs = 5U * 60U * 1000U;
 constexpr uint32_t kTickStallMs = 30U * 1000U;
@@ -98,6 +98,9 @@ class Alerts {
   // Deja de vigilar un dispositivo (eliminado, o con otro id en el alta).
   void forget_device(const std::string &device);
   void check_devices(uint32_t now_ms);
+  // El master estuvo parado entre esos dos ticks. El del ESP32 salta el hueco y check_devices lo ve solo; el de PC repone
+  // los segundos de a uno y lo avisa antes de empezar.
+  void note_stall(uint32_t from_ms, uint32_t to_ms);
   // Presentación actual por id/clave exactos. Nunca se usa para indexar avisos ni fuentes.
   void set_names(const std::map<std::string, std::string> &devices, const std::map<std::string, std::string> &links = {}) {
     this->names_.clear();
@@ -139,7 +142,7 @@ class Alerts {
   // La sala caída: los equipos que callaron juntos. Mientras dura, sus avisos sueltos no salen por Telegram.
   struct Fall {
     bool active{false};
-    bool master{false};         // el que se colgó fue el master, no la sala
+    bool master{false};         // el que se paró fue el master, no la sala
     std::set<std::string> members;  // los que todavía no volvieron
     uint32_t since_ms{0};       // la última vez que se oyó a uno de ellos
     bool back{false};
@@ -155,9 +158,12 @@ class Alerts {
   Fall fall_;
   bool ticked_{false};
   uint32_t last_tick_ms_{0};
-  bool stalled_{false};
-  uint32_t stall_from_ms_{0};
-  uint32_t stall_to_ms_{0};
+  // Hueco del master que todavía no se alcanzó.
+  struct Stall {
+    bool open{false};
+    uint32_t from_ms{0};
+    uint32_t to_ms{0};
+  } stall_;
   std::function<void()> history_changed_;
   Notifier *notifier_;
   // Con 0 (una sola vez), lo que se abre y se cierra enseguida (una regla que avisa, un equipo que rebota) igual

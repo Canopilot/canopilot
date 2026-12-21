@@ -98,6 +98,8 @@ class Master {
   void set_wifi_saver(WifiSaver *saver) { this->wifi_saver_ = saver; }
 
   void tick(const WallTime &wall, uint32_t now_ms);
+  // Antes de reponer de a uno los segundos que pasaron sin tick (ver Alerts::note_stall).
+  void note_stall(uint32_t from_ms, uint32_t to_ms) { this->room_.alerts().note_stall(from_ms, to_ms); }
 
   // ---- entradas de la red ----
   void on_discovered(DriverKind driver, const std::string &host, const std::string &name, bool cp_node,

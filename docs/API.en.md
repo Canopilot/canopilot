@@ -392,8 +392,8 @@ before the light-at-night alert (key `luz-noche`). It comes in `GET /settings` a
 `sala-caida`): if every device that was talking goes quiet together (3 or more, with their last voice within the window) ONE
 alert goes out with how many and since when, and those devices' own alerts («sin señal», «sin lectura») do not go to Telegram: they stay in the list and in the
 history. When they are back ONE «Volvió la sala tras N min» goes out; a device that is not back within 5 min gets its own alert again. If what stood
-still was the master's tick, the text says «El master estuvo sin atender N min» and no «back» message is sent. Out of
-range: 400 without touching anything.
+still was the master's tick, for that window or longer, «El master estuvo sin atender N min» goes out (key `master-parado`) with
+no «back» message, and the devices have 5 min to talk again before alerting. Out of range: 400 without touching anything.
 
 `lamp_drop_pct` (integer, 0 or 5-90, factory 0 = no alert) is the «Lámpara caída» (lamp down) alert (key `lampara-caida`): with the lights
 on, out of the ramp and the lights' order unchanged, it alerts if the measured light falls by that percentage or more against the median of

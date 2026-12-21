@@ -13,6 +13,7 @@
 //   --esperar-ntp 1  (Linux) no toma la hora del sistema hasta que NTP la sincroniza: una Pi sin pila arranca vieja.
 //   --mdns 1   descubre equipos por mDNS cada 20 s; --lan fija la interfaz (si no, pregunta por todas).
 //   --test-tick-lento-ms N  sólo para sim/test_ping.sh: cada tick tiene el mutex N ms más (un tick largo).
+//   --test-trabado-s N  sólo para sim/test_trabado.sh: a los 5 s un tick retiene el mutex N s, una sola vez.
 //   --version  imprime la versión y sale. --help, este uso. Un flag desconocido o sin valor sale con 2 sin arrancar.
 #include <atomic>
 #include <chrono>
@@ -121,12 +122,12 @@ std::string read_file(const std::string &path) {
 const char *const kUso =
     "Uso: cp_master_host [--port 8080] [--bind 0.0.0.0] [--web web/index.html] [--state dir] [--speed N]\n"
     "                    [--data dir] [--sntp 1] [--mdns 1] [--lan IP] [--timing archivo.csv] [--no-time 1]\n"
-    "                    [--esperar-ntp 1] [--test-tick-lento-ms N] | --version | --help\n";
+    "                    [--esperar-ntp 1] [--test-tick-lento-ms N] [--test-trabado-s N] | --version | --help\n";
 
 // Todos los flags llevan valor. Un error de tipeo arrancaba un master de fábrica en 0.0.0.0:8080 al lado del de la sala.
 const char *const kFlags[] = {"--port", "--bind",   "--web",     "--state",        "--speed",
                               "--data", "--sntp",   "--mdns",    "--lan",          "--timing",
-                              "--no-time", "--esperar-ntp", "--test-tick-lento-ms"};
+                              "--no-time", "--esperar-ntp", "--test-tick-lento-ms", "--test-trabado-s"};
 
 enum class Pedido { CORRER, VERSION, AYUDA, INVALIDO };
 
@@ -237,6 +238,7 @@ int main(int argc, char **argv) {
   }
   pc::Latido latido;
   const int tick_lento_ms = std::stoi(arg(argc, argv, "--test-tick-lento-ms", "0"));
+  int trabado_s = std::stoi(arg(argc, argv, "--test-trabado-s", "0"));
 
   // Hora para los nodos: su primer servidor es master_ip (receta). Si el puerto está tomado, usan el segundo.
   if (arg(argc, argv, "--sntp", "0") == "1") {
@@ -470,12 +472,18 @@ int main(int argc, char **argv) {
         // pasa ese tiempo (siempre corre uno), entran la API y las órdenes, y sigue en la vuelta siguiente sin la
         // pausa. No se saltea ningún segundo: el simulador acelerado ve los mismos ticks.
         const auto suelta = std::chrono::steady_clock::now() + std::chrono::milliseconds(100);
+        // Con el reloj a x1, un atraso grande es el master que estuvo parado.
+        if (!first && clock.speed == 1.0) master.note_stall(last, now - (now - last) % 1000U);
         while (first || now - last >= 1000) {
           last = first ? now : last + 1000;
           first = false;
           const int64_t tick_start_us = timing.now_us();  // host-timing
           master.tick(clock.at_tick(last, now, sampled_epoch), last);
           if (tick_lento_ms > 0) std::this_thread::sleep_for(std::chrono::milliseconds(tick_lento_ms));
+          if (trabado_s > 0 && last >= 5000) {
+            std::this_thread::sleep_for(std::chrono::seconds(trabado_s));
+            trabado_s = 0;
+          }
           latido.marcar();
           if (timing.enabled()) tick_samples.push_back({"tick", tick_start_us, tick_start_us, timing.now_us(), previous_tick_us ? tick_start_us - previous_tick_us : 0, last});  // host-timing
           previous_tick_us = tick_start_us;  // host-timing

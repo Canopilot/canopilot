@@ -13,6 +13,7 @@ bool zona_pedida[6] = {};
 bool zona_abierta[6] = {};
 bool zona_bloqueada[6] = {};
 bool zona_cierre_pendiente[6] = {};
+bool zona_sin_confirmar[6] = {};
 uint32_t zona_desde_ms[6] = {};
 std::vector<int> off_order;
 struct Relay {
@@ -136,6 +137,12 @@ void mi_long_tick() {
 void Pump::turn_off() {
 #include "riego-pump-off.inc"
 }
+bool figura_bomba() {
+#include "riego-pump-state.inc"
+}
+bool figura_zona1() {
+#include "riego-state1.inc"
+}
 #undef ESP_LOGW
 #undef id
 
@@ -157,7 +164,7 @@ void reset() {
   bomba_rele.on = bomba_rele.falla = bomba_prendida = false;
   for (unsigned i = 0; i < 6; ++i) {
     zones[i]->on = zones[i]->falla = zona_pedida[i] = zona_abierta[i] = zona_bloqueada[i] = false;
-    zona_cierre_pendiente[i] = false;
+    zona_cierre_pendiente[i] = zona_sin_confirmar[i] = false;
     zona_desde_ms[i] = 0;
   }
   bomba_en_tope = false;
@@ -403,6 +410,29 @@ TEST_CASE("control seguridad riego un tope de zona sin confirmar queda bloqueado
   CHECK(zona_bloqueada[0]);
   mi_on1();  // bloqueada hasta el próximo OFF
   CHECK(!zona1_rele.on);
+}
+
+TEST_CASE("control seguridad riego lo que no se pudo apagar no figura apagado") {
+  reset();
+  // Arranque en caliente con el bus caído: la bomba y la zona quedaron como estaban.
+  zona_cierre_pendiente[0] = true;
+  CHECK(!figura_zona1());  // todavía no se intentó: no inventa una apertura en cada arranque
+  bomba_rele.on = bomba_rele.falla = zona1_rele.on = zona1_rele.falla = true;
+  bomba.turn_off();
+  mi_tick();
+  CHECK(figura_bomba());
+  CHECK(figura_zona1());
+  bomba_rele.falla = zona1_rele.falla = false;
+  node_now = 1000u;
+  mi_tick();
+  CHECK(!bomba_rele.on);
+  CHECK(!zona1_rele.on);
+  CHECK(!figura_bomba());
+  CHECK(!figura_zona1());
+  zona1_rele.falla = true;
+  mi_on1();
+  CHECK(!zona_abierta[0]);
+  CHECK(figura_zona1());
 }
 
 TEST_CASE("control seguridad riego un apagado de bomba sin confirmar se reintenta cada segundo") {

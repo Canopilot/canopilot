@@ -83,6 +83,18 @@ TEST_CASE("respaldo: sin latido 180 s repite la fracción de la franja") {
   CHECK(node.states[1]);
 }
 
+TEST_CASE("perfil: lo que figura prendido sin confirmar no se graba") {
+  for (const bool confirmed : {true, false}) {
+    Node node;
+    for (int64_t s = 0; s < 900; s++) {
+      node.backup.heartbeat(static_cast<uint32_t>(s * 1000));
+      node.backup.tick(at_second(s), static_cast<uint32_t>(s * 1000), {true, true}, confirmed);
+    }
+    const float ayer = node.profile.fraction(0, absolute_slot(at_second(D)));
+    CHECK(confirmed ? ayer == 1.0f : ayer < 0.0f);
+  }
+}
+
 TEST_CASE("respaldo: sin ninguna hora, luz y riego quedan apagadas") {
   Node node;
   node.run(0, 2 * D + 10 * H, true);

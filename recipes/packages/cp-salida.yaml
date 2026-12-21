@@ -14,7 +14,7 @@
 # La marcha se acumula entre encendidos y se borra sólo tras "descanso" seguido apagada: un OFF/ON no lo saltea.
 # GPIO no devuelve confirmación; en un PCA9554, escritura se reemplaza por una escritura con resultado
 # (write_output_mask): si la escritura falla, el estado no cambia, la orden queda pendiente y se reintenta en el
-# próximo tick. La confirmación del bus no prueba el estado mecánico del contacto.
+# próximo tick. Un OFF sin confirmar figura prendido. La confirmación del bus no prueba el estado mecánico del contacto.
 defaults:
   nc: "false"
   lampara: "false"
@@ -162,7 +162,7 @@ switch:
     id: salida${n}
     name: Salida ${n}
     restore_mode: DISABLED
-    lambda: return !id(salida${n}_rele).is_reserved() && id(salida${n}_rele).is_on();
+    lambda: return !id(salida${n}_rele).is_reserved() && (id(salida${n}_rele).is_on() || id(salida${n}_rele).off_pending());
     turn_on_action:
       - lambda: id(salida${n}_rele).request(true);
     turn_off_action:

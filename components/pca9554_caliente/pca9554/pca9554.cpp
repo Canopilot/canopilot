@@ -10,41 +10,15 @@ const uint8_t INVERT_REG = 2;
 const uint8_t CONFIG_REG = 3;
 
 static const char *const TAG = "pca9554";
+static const uint32_t ADOPT_RETRY_MS = 1000;
 
 void PCA9554Component::setup() {
   this->reg_width_ = (this->pin_count_ + 7) / 8;
-  // Test to see if device exists
-  if (!this->read_inputs_()) {
-    ESP_LOGE(TAG, "PCA95xx not detected at 0x%02X", this->address_);
-    this->mark_failed();
-    return;
-  }
-
-  uint16_t config, output;
-  // Retry each state read at most three times; unknown hardware state is fatal.
-  auto read_state = [this](uint8_t reg, uint16_t &value) {
-    for (uint8_t attempt = 0; attempt < 3; ++attempt)
-      if (this->read_register_(reg, value)) return true;
-    return false;
-  };
-  if (!read_state(CONFIG_REG, config) || !read_state(OUTPUT_REG, output)) {
-    this->mark_failed();
-    return;  // Unknown hardware state: never guess a cold boot and clear the lamps.
-  }
-  const uint16_t valid_mask = (1u << this->pin_count_) - 1u;
-  this->warm_boot_ = (config & valid_mask) != valid_mask;
-  if (this->warm_boot_) {
-    // Adopt actual OUTPUT/CONFIG, including mixed directions. No register writes.
-    this->config_mask_ = ~config & valid_mask;
-    this->output_mask_ = output;
-  } else {
-    // All pins are still inputs. Preload LOW before any relay becomes an output.
-    this->config_mask_ = 0;
-    this->output_mask_ = 0;
-    this->cold_preload_pending_ = true;
-    if (!this->prepare_cold_outputs_()) return;
-  }
-  // Read the inputs
+  // Los relés pueden venir prendidos de antes de un reinicio: un tropiezo del bus acá no da el chip por fallado,
+  // porque ningún OFF le llegaría hasta el próximo. Lo que no se pudo leer se reintenta en la primera escritura.
+  if (!this->adopt_state_(3))
+    ESP_LOGE(TAG, "PCA95xx at 0x%02X: state unknown, outputs unconfirmed until it answers", this->address_);
+  // Read the inputs: say nothing about the outputs, so an error only leaves the warning
   this->read_inputs_();
   ESP_LOGD(TAG, "Initialization complete. Warning: %d, Error: %d", this->status_has_warning(),
            this->status_has_error());
@@ -79,7 +53,7 @@ void PCA9554Component::dump_config() {
                 this->pin_count_);
   LOG_PIN("  Interrupt Pin: ", this->interrupt_pin_);
   LOG_I2C_DEVICE(this)
-  if (this->is_failed()) {
+  if (!this->state_known_) {
     ESP_LOGE(TAG, ESP_LOG_MSG_COMM_FAIL);
   }
 }
@@ -101,8 +75,7 @@ void PCA9554Component::digital_write_hw(uint8_t pin, bool value) {
 }
 
 bool PCA9554Component::write_output_mask(uint16_t mask, uint16_t value) {
-  if (this->is_failed()) return false;
-  if (!this->prepare_cold_outputs_()) return false;
+  if (!this->adopt_state_() || !this->prepare_cold_outputs_()) return false;
   const uint16_t next = (this->output_mask_ & ~mask) | (value & mask);
   if (next == this->output_mask_) return true;
   if (!this->write_register_(OUTPUT_REG, next)) return false;
@@ -111,8 +84,7 @@ bool PCA9554Component::write_output_mask(uint16_t mask, uint16_t value) {
 }
 
 void PCA9554Component::pin_mode(uint8_t pin, gpio::Flags flags) {
-  if (this->is_failed()) return;
-  if (!this->prepare_cold_outputs_()) return;
+  if (!this->adopt_state_() || !this->prepare_cold_outputs_()) return;
   const uint16_t previous = this->config_mask_;
   if (flags == gpio::FLAG_INPUT) {
     // Clear mode mask bit
@@ -129,6 +101,37 @@ void PCA9554Component::pin_mode(uint8_t pin, gpio::Flags flags) {
   if (previous != this->config_mask_ && !this->write_register_(CONFIG_REG, ~this->config_mask_)) {
     this->config_mask_ = previous;
   }
+}
+
+// Adopta CONFIG y OUTPUT una sola vez, cuando los dos se pudieron leer. Hasta entonces no se escribe nada: suponer un
+// arranque en frío apagaría las demás salidas. Fuera del arranque, un intento por segundo como mucho.
+bool PCA9554Component::adopt_state_(uint8_t attempts) {
+  if (this->state_known_) return true;
+  const uint32_t now = millis();
+  if (attempts == 1 && now - this->adopt_tried_ms_ < ADOPT_RETRY_MS) return false;
+  this->adopt_tried_ms_ = now;
+  auto read_state = [this, attempts](uint8_t reg, uint16_t &value) {
+    for (uint8_t attempt = 0; attempt < attempts; ++attempt)
+      if (this->read_register_(reg, value)) return true;
+    return false;
+  };
+  uint16_t config, output;
+  if (!read_state(CONFIG_REG, config) || !read_state(OUTPUT_REG, output)) return false;
+  this->state_known_ = true;
+  const uint16_t valid_mask = (1u << this->pin_count_) - 1u;
+  this->warm_boot_ = (config & valid_mask) != valid_mask;
+  if (this->warm_boot_) {
+    // Adopt actual OUTPUT/CONFIG, including mixed directions. No register writes.
+    this->config_mask_ = ~config & valid_mask;
+    this->output_mask_ = output;
+  } else {
+    // All pins are still inputs. Preload LOW before any relay becomes an output.
+    this->config_mask_ = 0;
+    this->output_mask_ = 0;
+    this->cold_preload_pending_ = true;
+    this->prepare_cold_outputs_();
+  }
+  return true;
 }
 
 bool PCA9554Component::prepare_cold_outputs_() {

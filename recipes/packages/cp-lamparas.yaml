@@ -11,6 +11,8 @@ esphome:
           id(salida${l3}_rele).set_lamp_permission([](bool on) { return id(cp_nodo).light_keep_on(on); });
           id(salida${l4}_rele).set_lamp_permission([](bool on) { return id(cp_nodo).light_keep_on(on); });
           id(lamparas).turn_off();  // El reinicio pierde el plazo: nunca restaura un ON.
+      # Lo que muestra un relé sin confirmar es una duda: esos segundos no van al perfil del respaldo.
+      - lambda: id(cp_nodo).set_confirmed([]() { return esphome::cp_relay::all_confirmed(); });
 
 globals:
   - id: lamparas_prendidas
@@ -57,7 +59,7 @@ switch:
     id: lamparas
     name: Lámparas
     restore_mode: DISABLED
-    lambda: return id(lamparas_prendidas);
+    lambda: return id(lamparas_prendidas) || esphome::cp_relay::lamps_off_pending();
     turn_on_action:
       - lambda: |-
           // Permiso del latido de este arranque, nunca de la intención guardada.

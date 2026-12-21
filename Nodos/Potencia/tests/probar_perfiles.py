@@ -22,6 +22,10 @@ virtual float get_setup_priority() const { return 0; } };
 namespace esphome { class GPIOPin { public: virtual ~GPIOPin() = default;
 virtual void setup() = 0; virtual void digital_write(bool) = 0; }; }
 ''')
+(CORE / 'hal.h').write_text('''#pragma once
+#include <cstdint>
+namespace esphome { inline uint32_t fake_ms = 0; inline uint32_t millis() { return fake_ms; } }
+''')
 (CORE / 'preferences.h').write_text('''#pragma once
 #include <cstdint>
 #include <cstring>
@@ -194,6 +198,25 @@ def extract(recipe, marker, substitutions=None):
     return re.sub(r'\$\{(\w+)\}', lambda m: str(values[m[1]]), '\n'.join(block)) + '\n'
 
 
+def state_lambda(recipe, ident):
+    """La lambda de estado, de una línea, del switch `ident`."""
+    block = recipe.read_text(encoding='utf-8').split(f'    id: {ident}\n', 1)[1]
+    return re.search(r'^    lambda: (.*)$', block, re.M)[1] + '\n'
+
+
+def whole_lambda(recipe, marker):
+    """La lambda entera que contiene `marker`, aunque no sea su primera línea."""
+    lines = recipe.read_text(encoding='utf-8').splitlines()
+    start = next(i for i, line in enumerate(lines) if marker in line)
+    while not lines[start - 1].strip().endswith('lambda: |-'):
+        start -= 1
+    indent = len(lines[start]) - len(lines[start].lstrip())
+    end = start
+    while not lines[end].strip() or len(lines[end]) - len(lines[end].lstrip()) >= indent:
+        end += 1
+    return '\n'.join(line[indent:] for line in lines[start:end]) + '\n'
+
+
 def compile_sim(name, src, directory, extra=()):
     binary = directory / (name + '.exe')
     subprocess.run([cxx, '-std=c++17', '-Wall', '-Wextra', '-Werror', '-O2',
@@ -250,6 +273,22 @@ def lamp_steps(block, channels):
     assert steps
     return '\n'.join(steps) + '\n'
 
+
+# Relés sin confirmar: estado que ve el master, apertura y cierre de las recetas con cp_relay real.
+directory = BUILD / 'rele-sin-confirmar'
+directory.mkdir(exist_ok=True)
+packages = ROOT / 'recipes/packages'
+for target, body in {
+    'estado_salida': state_lambda(packages / 'cp-salida.yaml', 'salida${n}').replace('${n}', '5'),
+    'estado_lamparas': state_lambda(packages / 'cp-lamparas.yaml', 'lamparas'),
+    'estado_valvula': state_lambda(packages / 'cp-potencia-co2.yaml', 'valvula_co2'),
+    'co2_abre': whole_lambda(packages / 'cp-potencia-co2.yaml', 'cp_relay::valve_write(true)'),
+    'co2_cierra': whole_lambda(packages / 'cp-potencia-co2.yaml', 'cp_relay::valve_write(false)'),
+}.items():
+    (directory / (target + '.inc')).write_text(body, encoding='utf-8')
+run_sim(compile_sim('rele_sin_confirmar', 'sim/recipes/rele_sin_confirmar_sim.cpp', directory,
+                    ['-I', str(BUILD), '-I', str(ROOT)]))
+print('Relés sin confirmar: un apagado no figura hecho y se reescribe hasta confirmar OK')
 
 # Identidad REST, wiring, restore y acciones se toman de los YAML que se distribuyen.
 lamp_package = ROOT / 'recipes/packages/cp-lamparas.yaml'

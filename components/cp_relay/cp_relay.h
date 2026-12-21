@@ -66,6 +66,11 @@ class Relay : public Component {
   }
   bool is_nc() const { return nc_; }
   bool is_on() const { return on_; }
+  // Falso mientras no se confirmó el OFF del arranque: el relé puede haber quedado prendido de antes.
+  bool confirmed() const { return ready_; }
+  // Un apagado que no se pudo confirmar figura prendido. Con un ON pedido no: ahí lo que falta es el ON, y tiene
+  // que figurar apagado para que el master avise que no obedece.
+  bool off_pending() const { return !confirmed() && !lamp_requested_ && !requested(); }
   uint32_t revision() const { return revision_; }
   bool is_valve() const { return channel_ == selected_port; }
   bool is_lamp_member() const { return lamp_capable_ && lamp_member_; }
@@ -149,6 +154,21 @@ inline bool valve_write(bool on) {
 inline bool valve_nc() {
   auto *relay = relays[valve_port() - 1];
   return relay && relay->is_nc();
+}
+
+inline bool valve_off_pending() {
+  auto *relay = relays[valve_port() - 1];
+  return relay && relay->off_pending();
+}
+inline bool lamps_off_pending() {
+  for (auto *relay : relays)
+    if (relay && relay->is_lamp() && relay->off_pending()) return true;
+  return false;
+}
+inline bool all_confirmed() {
+  for (auto *relay : relays)
+    if (relay && !relay->confirmed()) return false;
+  return true;
 }
 
 inline bool select_valve(uint8_t port) {

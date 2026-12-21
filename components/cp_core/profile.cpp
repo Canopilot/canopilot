@@ -276,7 +276,8 @@ static uint32_t silence_ms(uint32_t last_ms, uint32_t now_ms) {
   return ms_since(last_ms, now_ms);
 }
 
-std::vector<BackupCommand> NodeBackup::tick(const WallTime &wall, uint32_t now_ms, const std::vector<bool> &states) {
+std::vector<BackupCommand> NodeBackup::tick(const WallTime &wall, uint32_t now_ms, const std::vector<bool> &states,
+                                            bool confirmed) {
   std::vector<BackupCommand> commands;
   const size_t n = this->profile_->outputs().size();
   const NodeLightAction light_action = this->light_.action(now_ms);
@@ -296,7 +297,7 @@ std::vector<BackupCommand> NodeBackup::tick(const WallTime &wall, uint32_t now_m
     if (silent < this->backup_after_ms_) {
       if (this->grace_until_active_ && silence_ms(this->grace_since_ms_, now_ms) >= kRecordGraceMs)
         this->grace_until_active_ = false;
-      if (!this->grace_until_active_)
+      if (!this->grace_until_active_ && confirmed)
         this->profile_->record(wall, states, 1);
       return commands;
     }

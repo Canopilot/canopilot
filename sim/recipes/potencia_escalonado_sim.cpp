@@ -41,6 +41,7 @@ static struct {
   cp::NodeLightAction light_action() { return policy.action(now_ms); }
   bool light_can_start() { return light_action() == cp::NodeLightAction::MASTER; }
   bool light_keep_on(bool actual) { return policy.keep_on(actual, now_ms); }
+  template<class F> void set_confirmed(F) {}
 } cp_nodo;
 static bool master_online = false;
 static void heartbeat() {

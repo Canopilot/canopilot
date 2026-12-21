@@ -39,12 +39,12 @@ globals:
 switch:
   # Lo que ve el master. No va en el respaldo. No abre con la puerta abierta si «Puerta corta CO2» está
   # tildado, ni con el tope por hora cumplido, y un ON con la válvula abierta no estira el pulso: el tope corre desde
-  # que abrió.
+  # que abrió. Mientras un cierre no se confirma, figura abierta.
   - platform: template
     id: valvula_co2
     name: Valvula CO2
     restore_mode: DISABLED
-    lambda: return id(valvula_abierta);
+    lambda: return id(valvula_abierta) || esphome::cp_relay::valve_off_pending();
     turn_on_action:
       - if:
           condition:

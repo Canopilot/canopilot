@@ -110,7 +110,7 @@ Master::LightAdvance Master::light_advance_() const {
 }
 
 void Master::note_light_power_(const std::string &device_id, const SseEvent &event, uint32_t sse_connection,
-                               const WallTime &wall) {
+                               const WallTime &wall, uint32_t now_ms) {
   const std::string &key = this->room_.config().light_power_key;
   if (key.empty() || event.event != "state") return;
   const auto source = this->room_.config().output_sources.find(key);
@@ -133,6 +133,11 @@ void Master::note_light_power_(const std::string &device_id, const SseEvent &eve
   if (!this->room_.note_power_report(on, wall)) return;
   this->room_settings_.light_maintenance = true;
   this->save_("room");
+  // Desde acá el horario no prende la luz hasta Reanudar: que no se descubra al otro día.
+  auto &alerts = this->room_.alerts();
+  alerts.raise("luz-mantenimiento",
+               alerts.display_name(key) + " se apagó en el equipo: la luz queda en mantenimiento hasta «Reanudar alimentación»",
+               now_ms, "", device_id, "Alimentación de la luz reanudada");
 }
 
 }  // namespace cp

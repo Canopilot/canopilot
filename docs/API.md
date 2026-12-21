@@ -529,7 +529,8 @@ sobrevive a un reinicio.
 
 Claves: `sin-senal:<equipo>`, `sin-dato:<controlador>`, `sin-flujo:<salida>`,
 `no-enviada:<salida>`, `manual-largo:<salida>`, `lamparas-no-prenden` (su nodo se reinició, contestó 200 al ON y
-a los 10 min siguen apagadas; no se reenvía). La condición resuelta quita el aviso activo;
+a los 10 min siguen apagadas; no se reenvía), `luz-mantenimiento` (la alimentación se cortó en el equipo y la luz
+espera a «Reanudar alimentación»). La condición resuelta quita el aviso activo;
 un fallo de envío se resuelve cuando otra orden a esa salida puede enviarse.
 Manual largo: más de 12 h, prendido o apagado, se limpia al soltar o vencer el manual.
 Los avisos de reglas son puntuales (activación y resolución inmediata en el historial).

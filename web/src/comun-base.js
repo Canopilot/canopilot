@@ -57,6 +57,8 @@ const TRADUCCIONES_AVISOS = [
   {re: /^Ya no hay luz en la noche$/, en: "No more light at night"},
   {re: /^(.+) no prendió después de reiniciarse su nodo: aceptó la orden hace (\d+) min y sigue apagada$/, en: "$1 did not turn on after its node restarted: it accepted the command $2 min ago and is still off"},
   {re: /^(.+) prendió$/, en: "$1 turned on"},
+  {re: /^(.+) se apagó en el equipo: la luz queda en mantenimiento hasta «Reanudar alimentación»$/, en: "$1 was turned off at the device: the light stays in maintenance until “Resume power”"},
+  {re: /^Alimentación de la luz reanudada$/, en: "Light power resumed"},
   {re: /^CO2 desbloqueado: dejó de subir con la válvula cerrada\.$/, en: "CO2 unblocked: it stopped rising with the valve closed."},
   {re: /^CO2 desbloqueado: el sensor de CO2 volvió a moverse\.$/, en: "CO2 unblocked: the CO2 sensor moved again."},
   {re: /^CO2 desbloqueado: el sensor de CO2 da lecturas normales\.$/, en: "CO2 unblocked: the CO2 sensor reads normally."},

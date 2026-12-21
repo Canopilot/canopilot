@@ -766,3 +766,20 @@ TEST_CASE("Lamparas que prende tras el reinicio no deja aviso") {
   x.run(day, 900);
   CHECK_EQ(x.m.room().alerts().active().count("lamparas-no-prenden"), 0U);
 }
+
+TEST_CASE("Un corte de Lamparas en el equipo avisa que la luz queda en mantenimiento, y se resuelve al reanudar") {
+  Sala x;
+  equipar(x);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  const auto &avisos = x.m.room().alerts().active();
+  CHECK_EQ(avisos.count("luz-mantenimiento"), 0U);
+  x.lamps(false, day);
+  CHECK(x.m.room().light_maintenance());
+  CHECK_EQ(avisos.count("luz-mantenimiento"), 1U);
+  x.run(day, 30);
+  CHECK_EQ(avisos.count("luz-mantenimiento"), 1U);
+  CHECK_EQ(x.api("POST", "light/maintenance", R"({"on":false})").status, 200);
+  x.run(day, 2);
+  CHECK_EQ(avisos.count("luz-mantenimiento"), 0U);
+}

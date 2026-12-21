@@ -352,6 +352,7 @@ check "contraseña: sin clave la API da 401 y desde otra página 403 (test/api-c
 # Pruebas con su propio master en loopback: cada una arranca y apaga lo suyo.
 suelta() { local n=$1; shift; "$@" >"$STATE/$n.log" 2>&1 || { tail -20 "$STATE/$n.log"; return 1; }; }
 check "/sim/log pide la clave web (test/sim-log-clave.sh)" suelta sim-log-clave bash test/sim-log-clave.sh
+check "master de PC: un flag desconocido sale con error y --version no arranca nada (test/host-argumentos.sh)" suelta host-argumentos bash test/host-argumentos.sh "$BIN/cp_master_host.exe"
 check "PWA: manifiesto e íconos por HTTP, mismo origen (sim/pwa-http.mjs)" suelta pwa-http node sim/pwa-http.mjs
 check "cuarto: un puerto ocupado corta antes de arrancar (sim/test_cuarto.sh)" suelta test-cuarto bash sim/test_cuarto.sh
 check "banco: roles, reglas, historial y respaldo en loopback (sim/banco.sh)" suelta banco bash sim/banco.sh

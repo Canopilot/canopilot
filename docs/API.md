@@ -640,7 +640,9 @@ Escribe un evento `note` en el CSV del día (el registro completo) y suma la not
 `GET /ping` es público en PC y ESP32 y contesta `{"ok":true}`. En el master de PC no toma el mutex del tick: dice que el
 proceso está vivo y agrega `tick_age_ms`, los milisegundos desde que terminó el último tick. Un tick que tarda (el
 disco, la PC compilando) no demora el ping; el supervisor (`tools/pc-master/correr.ps1`) mata el master sólo si
-`tick_age_ms` pasa de `-TickMaxS` (de fábrica 120 s) o si el ping no contesta 1 min. En ESP32 el ping pasa por
+`tick_age_ms` pasa de `-TickMaxS` (de fábrica 120 s) o si el ping no contesta 1 min. `atraso_ms` dice cuánto va
+detrás de la hora el master: con ticks lentos `tick_age_ms` vuelve a cero en cada uno y `atraso_ms` sigue subiendo;
+lo normal es menos de 2 s, y el supervisor no lo usa. En ESP32 el ping pasa por
 la cola de la API. Si los ticks se atrasan, el master de PC se pone al día soltando el
 mutex cada 100 ms, así que el resto de la API también contesta, más lento. `sim/test_ping.sh` lo prueba con ticks de 3 s.
 

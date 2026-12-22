@@ -652,7 +652,9 @@ It writes a `note` event to the day's CSV (the full record) and adds the note to
 `GET /ping` is public on PC and ESP32 and answers `{"ok":true}`. On the PC master it bypasses the tick's mutex
 and adds `tick_age_ms`, the milliseconds since the last tick finished. A slow
 tick (the disk, the PC building) does not delay the ping; the supervisor (`tools/pc-master/correr.ps1`) kills the
-master only if `tick_age_ms` goes over `-TickMaxS` (factory 120 s) or if the ping does not answer for 1 min. On the
+master only if `tick_age_ms` goes over `-TickMaxS` (factory 120 s) or if the ping does not answer for 1 min.
+`atraso_ms` is how far the master is behind the clock: with slow ticks `tick_age_ms` goes back to zero on each one
+while `atraso_ms` keeps growing; under 2 s is normal, and the supervisor does not use it. On the
 ESP32 master the ping goes through the API queue. If the ticks fall behind, the PC master catches
 up releasing the mutex every 100 ms, so the rest of the API answers too, more slowly. `sim/test_ping.sh` tests it with 3 s ticks.
 

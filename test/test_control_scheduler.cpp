@@ -27,7 +27,7 @@ struct ModelClock {
 };
 void host_ticks(cp::Master &master, ModelClock &clock, uint32_t &last, bool &first) {
   // El bloque real marca el latido del ping y, sólo en sim/test_ping.sh y sim/test_trabado.sh, alarga el tick: acá nada de eso.
-  struct { void marcar() {} } latido;
+  struct { void marcar(int64_t) {} } latido;
   const int tick_lento_ms = 0;
   int trabado_s = 0;
 #include "host-tick.inc"

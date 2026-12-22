@@ -45,11 +45,16 @@ t0=$(date +%s%N)
 curl -s -f -m 15 "http://$H:$P/cp/api/state" >/dev/null || state_ok=0
 tarde_ms=$(( ($(date +%s%N) - t0) / 1000000 ))
 echo "state, 10 s después: ${tarde_ms} ms"
+# tick_age_ms vuelve a cero en cada tick lento: el atraso acumulado lo dice atraso_ms (acá, unos 2 s más cada 3 s).
+out=$(curl -s -m 1 "http://$H:$P/cp/api/ping")
+atraso=$(sed -n 's/.*"atraso_ms":\([0-9]*\).*/\1/p' <<<"$out")
+echo "ping con atraso: $out"
 
 ok=1
 [ $fallas -eq 0 ] || { echo "FALLA: $fallas pings no contestaron con el tick largo"; ok=0; }
 [ $viejo -eq 1 ] || { echo "FALLA: tick_age_ms nunca pasó de 2 s con ticks de 3 s"; ok=0; }
 [ $lento_ms -ge 500 ] || { echo "FALLA: /cp/api/state contestó en ${lento_ms} ms: el tick largo no se reprodujo"; ok=0; }
 [ $state_ok -eq 1 ] || { echo "FALLA: /cp/api/state no contestó en 15 s: el ticker atrasado no suelta el mutex"; ok=0; }
+[ "${atraso:-0}" -ge 5000 ] || { echo "FALLA: atraso_ms dijo «${atraso:-nada}» con más de 5 s de atraso acumulado"; ok=0; }
 if [ $ok -eq 1 ]; then echo "ping: ok ($rapidos/8 rápidos con ticks de 3 s)"; exit 0; fi
 exit 1

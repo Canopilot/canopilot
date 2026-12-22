@@ -490,7 +490,8 @@ int main(int argc, char **argv) {
             std::this_thread::sleep_for(std::chrono::seconds(trabado_s));
             trabado_s = 0;
           }
-          latido.marcar();
+          // Con el reloj acelerado (--speed) el atraso no está en milisegundos reales: no se informa.
+          latido.marcar(clock.speed == 1.0 ? static_cast<int64_t>(clock.millis() - last) : 0);
           if (timing.enabled()) tick_samples.push_back({"tick", tick_start_us, tick_start_us, timing.now_us(), previous_tick_us ? tick_start_us - previous_tick_us : 0, last});  // host-timing
           previous_tick_us = tick_start_us;  // host-timing
           if (std::chrono::steady_clock::now() >= suelta) break;

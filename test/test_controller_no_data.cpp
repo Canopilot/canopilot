@@ -56,6 +56,7 @@ struct Relay {
   bool on{false}, demand{false};
   bool is_reserved() const { return false; }
   bool is_on() const { return on; }
+  bool may_be_on() const { return on; }  // este relé simulado siempre confirma
   bool requested() const { return demand; }
   uint32_t revision() const { return 0; }
   bool common_write(bool value) { on = value; return true; }

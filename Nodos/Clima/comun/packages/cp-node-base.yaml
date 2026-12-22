@@ -61,6 +61,19 @@ text_sensor:
       name: Motivo reinicio
       entity_category: diagnostic
 
+# Si el último reinicio fue una falla del programa (exception/panic), ESPHome guarda dónde cayó, pero lo muestra sólo
+# por USB al arrancar. Acá se repite en el registro de la página del nodo, para leerlo sin sacarlo de la sala.
+# Las direcciones se traducen con el firmware.elf de esa misma compilación.
+interval:
+  - interval: 10min
+    startup_delay: 60s
+    then:
+      - lambda: |-
+          if (esphome::esp32::crash_handler_has_data()) {
+            esphome::esp32::crash_handler_log();
+            esphome::esp32::crash_handler_clear();  // se sigue mostrando hasta el próximo reinicio, no después
+          }
+
 # Actualizar por WiFi (OTA). Con clave: sin ella, cualquiera en la red flashea el equipo.
 ota:
   - platform: esphome

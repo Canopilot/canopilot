@@ -136,7 +136,7 @@ void AireSetpoint::idle(AireIdle why, uint32_t now_ms) {
     this->paused_since_ms_ = now_ms;
     this->resume_c_ = std::isfinite(this->stable_setpoint_c_) ? this->stable_setpoint_c_ : this->last_value_;
     this->resume_franja_ = this->franja_;
-    this->resume_ok_ = true;
+    this->resume_ok_ = !this->emergency_;  // la consigna de una emergencia es el piso: no hay qué retomar
   }
   // Sólo un corte del nodo se retoma; un apagado forzado, una búsqueda de protocolo o un cambio de equipo, no.
   if (why != AireIdle::NO_CONTACT && why != AireIdle::SETUP) this->resume_ok_ = false;
@@ -662,7 +662,9 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
     this->emergency_ = true;
     this->reset_response_();
     if (in.have_setpoint && (manual || in.setpoint_c > floor_c + 0.01f)) this->before_emergency_c_ = in.setpoint_c;
-    this->before_emergency_franja_ = this->franja_;
+    // Si saltó en el mismo tick del cambio de franja, la consigna que informa el nodo es la de la anterior.
+    this->before_emergency_franja_ =
+        franja_changed && previous_franja != AireFranja::UNKNOWN ? previous_franja : this->franja_;
     const std::string text = "Emergencia: el canopy promedió " + grados(hot) + " en " +
                              std::to_string(this->config_.emergency_min) + " min. Pedí Frío con consigna de " +
                              grados(floor_c) + (in.can_send_on ? " y le reenvié ON." : ".");
@@ -683,8 +685,6 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
       // La consigna de entrada sólo sirve de referencia en su franja: la de día no dice nada de la noche.
       const bool crossed = this->before_emergency_franja_ != AireFranja::UNKNOWN &&
                            this->before_emergency_franja_ != this->franja_;
-      const float moved = crossed ? std::round(this->target_(this->franja_) - this->target_(this->before_emergency_franja_))
-                                  : NAN;
       float next = NAN;
       std::string text = "Pasó la emergencia (canopy " + grados(hot) + "): ";
       if (manual) {
@@ -703,9 +703,12 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
       } else if (std::isfinite(this->best(this->franja_))) {
         next = this->clamp_(this->best(this->franja_), in);
         text += "consigna " + grados(next) + ", la mejor conocida " + franja_phrase(this->franja_) + ".";
-      } else if (std::isfinite(this->before_emergency_c_) && std::isfinite(moved)) {
-        next = this->clamp_(std::min(this->before_emergency_c_, this->config_.max_c) - 1.0f + moved, in);
-        text += "consigna " + grados(next) + ", un grado menos que al entrar y corrida lo que cambió el objetivo.";
+      } else if (std::isfinite(this->before_emergency_c_)) {
+        // Sin nada aprendido en esta franja: acompaña al objetivo sólo hacia abajo, que viene de una emergencia.
+        const float moved = std::round(this->target_(this->franja_) - this->target_(this->before_emergency_franja_));
+        next = this->clamp_(std::min(this->before_emergency_c_, this->config_.max_c) - 1.0f +
+                                (std::isfinite(moved) ? std::min(moved, 0.0f) : 0.0f), in);
+        text += "consigna " + grados(next) + ", desde la que tenía al entrar.";
       } else {
         text += "la consigna sigue en " + grados(floor_c) + " y el control la sube de a poco.";
       }

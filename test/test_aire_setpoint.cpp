@@ -578,6 +578,57 @@ TEST_CASE("aire vigia V46: sin nada aprendido, la emergencia que cruza de franja
   CHECK(!std::isfinite(s.ctl.best(AireFranja::DAY)));
 }
 
+TEST_CASE("aire vigia V46: sin nada aprendido, al cruzar a un objetivo más alto no sale más caliente que al entrar") {
+  Sim s;
+  s.franja = AireFranja::NIGHT;
+  s.target = 24.0f;
+  s.run(5, 24.0f);
+  s.run(12, 31.0f);
+  CHECK(s.ctl.emergency());
+  s.franja = AireFranja::DAY;
+  s.target = 28.0f;
+  s.run(12, 29.0f);
+  CHECK(!s.ctl.emergency());
+  CHECK_NEAR(s.setpoint, 24.0f, 0.01);
+}
+
+TEST_CASE("aire vigia V46: sin objetivo en la franja nueva, sale con un grado menos y no queda en el piso") {
+  Sim s;
+  s.run(5, 27.0f);
+  s.run(12, 31.0f);
+  s.franja = AireFranja::NIGHT;
+  s.target = NAN;
+  s.run(12, 27.0f);
+  CHECK(!s.ctl.emergency());
+  CHECK_NEAR(s.setpoint, 24.0f, 0.01);
+}
+
+TEST_CASE("aire vigia V46: la emergencia que salta en el mismo tick del cambio de franja cuenta como de la anterior") {
+  Sim s;
+  s.franja = AireFranja::NIGHT;
+  s.target = 22.0f;
+  s.setpoint = 21.0f;
+  s.run(120, 22.0f);
+  s.franja = AireFranja::DAY;
+  s.target = 28.0f;
+  s.tick(28.0f);
+  s.setpoint = 25.0f;
+  s.run(15, 28.0f);
+  while (!(s.ctl.emergency_mean(s.now) >= 29.8f)) {
+    s.tick(31.0f);
+    s.now += 30000U;
+  }
+  CHECK(!s.ctl.emergency());
+  s.franja = AireFranja::NIGHT;
+  s.target = 22.0f;
+  s.tick(60.0f);
+  CHECK(s.ctl.emergency());
+  s.run(14, 27.0f);
+  CHECK(!s.ctl.emergency());
+  CHECK_NEAR(s.setpoint, 21.0f, 0.01);
+  CHECK_NEAR(s.ctl.best(AireFranja::NIGHT), 21.0f, 0.01);
+}
+
 TEST_CASE("aire: la emergencia sale con la fija si la franja tiene una") {
   AireSetpointConfig c = base_config();
   c.fixed_night_c = 24.0f;

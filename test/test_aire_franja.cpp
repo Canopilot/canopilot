@@ -252,6 +252,22 @@ TEST_CASE("vigia V29: tras una pausa corta en la misma franja retoma la consigna
   CHECK_EQ(sim.sets, sets);  // el nodo ya tiene 21: no hace falta orden
 }
 
+TEST_CASE("vigia V46: un corte del nodo en plena emergencia no retoma el piso") {
+  FranjaSim sim = paused_at_21();
+  for (int i = 0; i < 26; ++i) {
+    sim.tick(31.0f);
+    sim.now_ms += 30000U;
+  }
+  CHECK(sim.ctl.emergency());
+  for (int i = 0; i < 50; ++i) {  // 25 min sin contacto
+    sim.ctl.idle(AireIdle::NO_CONTACT, sim.now_ms);
+    sim.now_ms += 30000U;
+  }
+  sim.tick(27.0f);
+  CHECK(!sim.ctl.emergency());
+  CHECK_NEAR(sim.setpoint_c, 25.0f, 0.01f);
+}
+
 TEST_CASE("vigia V29: con más de 30 min de pausa vuelve a la de la franja") {
   FranjaSim sim = paused_at_21();
   for (int i = 0; i < 62; ++i) {

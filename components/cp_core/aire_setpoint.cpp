@@ -662,6 +662,7 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
     this->emergency_ = true;
     this->reset_response_();
     if (in.have_setpoint && (manual || in.setpoint_c > floor_c + 0.01f)) this->before_emergency_c_ = in.setpoint_c;
+    this->before_emergency_franja_ = this->franja_;
     const std::string text = "Emergencia: el canopy promedió " + grados(hot) + " en " +
                              std::to_string(this->config_.emergency_min) + " min. Pedí Frío con consigna de " +
                              grados(floor_c) + (in.can_send_on ? " y le reenvié ON." : ".");
@@ -679,6 +680,11 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
       this->emergency_ = false;
       this->last_change_ms_ = now;
       const float fixed = this->fixed(this->franja_);
+      // La consigna de entrada sólo sirve de referencia en su franja: la de día no dice nada de la noche.
+      const bool crossed = this->before_emergency_franja_ != AireFranja::UNKNOWN &&
+                           this->before_emergency_franja_ != this->franja_;
+      const float moved = crossed ? std::round(this->target_(this->franja_) - this->target_(this->before_emergency_franja_))
+                                  : NAN;
       float next = NAN;
       std::string text = "Pasó la emergencia (canopy " + grados(hot) + "): ";
       if (manual) {
@@ -688,7 +694,7 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
       } else if (std::isfinite(fixed)) {
         next = this->clamp_(fixed, in);
         text += "consigna " + grados(next) + ", la fija " + franja_phrase(this->franja_) + ".";
-      } else if (std::isfinite(this->before_emergency_c_)) {
+      } else if (!crossed && std::isfinite(this->before_emergency_c_)) {
         next = this->clamp_(std::min(this->before_emergency_c_, this->config_.max_c) - 1.0f, in);
         if (this->franja_ == AireFranja::DAY) this->best_day_c_ = next;
         if (this->franja_ == AireFranja::NIGHT) this->best_night_c_ = next;
@@ -697,6 +703,9 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
       } else if (std::isfinite(this->best(this->franja_))) {
         next = this->clamp_(this->best(this->franja_), in);
         text += "consigna " + grados(next) + ", la mejor conocida " + franja_phrase(this->franja_) + ".";
+      } else if (std::isfinite(this->before_emergency_c_) && std::isfinite(moved)) {
+        next = this->clamp_(std::min(this->before_emergency_c_, this->config_.max_c) - 1.0f + moved, in);
+        text += "consigna " + grados(next) + ", un grado menos que al entrar y corrida lo que cambió el objetivo.";
       } else {
         text += "la consigna sigue en " + grados(floor_c) + " y el control la sube de a poco.";
       }

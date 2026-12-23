@@ -541,6 +541,43 @@ TEST_CASE("aire: emergencia a 30 sostenidos 10 min baja a 17, reenvía ON y vuel
   CHECK(s.ctl.why() == AireWhy::EMERGENCY_EXIT);
 }
 
+TEST_CASE("aire vigia V46: la emergencia que cruza a la noche sale con la mejor de la noche y no la pisa") {
+  Sim s;
+  s.franja = AireFranja::NIGHT;
+  s.target = 22.0f;
+  s.setpoint = 21.0f;
+  s.run(120, 22.0f);  // aprende 21 de noche
+  CHECK_NEAR(s.ctl.best(AireFranja::NIGHT), 21.0f, 0.01);
+  s.franja = AireFranja::DAY;
+  s.target = 28.0f;
+  s.tick(28.0f);
+  s.setpoint = 25.0f;
+  s.run(5, 28.0f);
+  s.run(12, 31.0f);
+  CHECK(s.ctl.emergency());
+  s.franja = AireFranja::NIGHT;
+  s.target = 22.0f;
+  s.run(12, 27.0f);
+  CHECK(!s.ctl.emergency());
+  CHECK(s.ctl.why() == AireWhy::EMERGENCY_EXIT);
+  CHECK_NEAR(s.setpoint, 21.0f, 0.01);
+  CHECK_NEAR(s.ctl.best(AireFranja::NIGHT), 21.0f, 0.01);
+}
+
+TEST_CASE("aire vigia V46: sin nada aprendido, la emergencia que cruza de franja corre lo que cambia el objetivo") {
+  Sim s;
+  s.run(5, 27.0f);
+  s.run(12, 31.0f);
+  CHECK(s.ctl.emergency());
+  s.franja = AireFranja::NIGHT;
+  s.target = 24.0f;
+  s.run(12, 27.0f);
+  CHECK(!s.ctl.emergency());
+  CHECK_NEAR(s.setpoint, 21.0f, 0.01);  // 25 de entrada, menos 1, menos los 3 del objetivo (27 → 24)
+  CHECK(!std::isfinite(s.ctl.best(AireFranja::NIGHT)));
+  CHECK(!std::isfinite(s.ctl.best(AireFranja::DAY)));
+}
+
 TEST_CASE("aire: la emergencia sale con la fija si la franja tiene una") {
   AireSetpointConfig c = base_config();
   c.fixed_night_c = 24.0f;

@@ -146,7 +146,7 @@ std::optional<ApiResponse> Master::api_riego_(ApiCtx &c) {
       value += buf;
     }
     this->event_("riego", value, req["actor"] | "web", when, now_ms);
-    if (!this->datalog_->ready()) return this->error_(503, "no se pudo guardar el riego");
+    if (!this->datalog_->saved()) return this->error_(503, "no se pudo guardar el riego");
     return ok();
   }
   if (get && path == "/cp/api/irrigation/zones") return ApiResponse{200, this->irrigation_zones_json_(now_ms)};

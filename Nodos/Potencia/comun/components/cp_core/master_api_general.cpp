@@ -139,7 +139,7 @@ std::optional<ApiResponse> Master::api_general_(ApiCtx &c) {
     if (this->datalog_ == nullptr || !this->datalog_->ready()) return this->error_(503, "almacenamiento no disponible");
     const std::string actor = req["actor"] | "web";
     this->event_("note", text, actor, wall, now_ms);
-    if (!this->datalog_->ready()) return this->error_(503, "no se pudo guardar la nota");
+    if (!this->datalog_->saved()) return this->error_(503, "no se pudo guardar la nota");
     // La vista corta: con la fase y los días de ese momento, que después cambian.
     SavedNote n;
     n.text = text; n.actor = actor;

@@ -52,7 +52,8 @@ void Room::manual_release(const std::string &output) {
   this->arbiter_.release(output, Owner::MANUAL, kManualClaimant);
   this->manual_hints_.erase(output);
   this->manual_levels_pending_.erase(output);
-  this->lighting_.reapply_level();
+  // Sólo una salida de luz cambia el nivel: soltar otra no lo vuelve a mandar.
+  if (this->config_.dimmable_outputs.count(output) != 0 || this->light_blocked_(output)) this->lighting_.reapply_level();
 }
 
 }  // namespace cp

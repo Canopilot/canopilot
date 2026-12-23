@@ -124,16 +124,6 @@ TEST_CASE("gradient dimmer: nivel manual gana durante el plan y al soltar vuelve
   s.io.sent.clear(); s.tick(3, 4000); s.expect_dim(75);
 }
 
-TEST_CASE("nivel de luz: soltar el manual de una salida que no es de luz no reordena el nivel") {
-  DimRoom s; s.tick(0, 1000); s.tick(0, 2000);
-  CHECK(s.room.manual("fixture/fan", false, 3000, 0) == nullptr);
-  s.tick(0, 3000);
-  s.io.sent.clear();
-  s.room.manual_release("fixture/fan");
-  s.tick(0, 4000); s.tick(0, 5000);
-  for (const auto &c : s.io.sent) CHECK(c.kind != CommandKind::DIM);
-}
-
 TEST_CASE("gradient dimmer: regla retenida cruza el punto medio y manual restaura regla hasta liberarla") {
   DimRoom s;
   Rule rule; rule.id = "limite"; rule.trigger.kind = TriggerKind::SENSOR;

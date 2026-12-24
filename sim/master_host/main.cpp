@@ -76,9 +76,33 @@ using pc::SimClock;
 struct FileStore : cp::Store {
   std::string dir;
   bool load(const std::string &section, std::string &data) override {
-    return this->read_status(section, data) == cp::StoreRead::FOUND;
+    return this->read_(section, data) == cp::StoreRead::FOUND;
   }
+  // Así se lee la config al arrancar. Una que no es un objeto JSON no se carga y el próximo guardado la pisa:
+  // queda una copia al lado, en <sección>.json.ilegible.
   cp::StoreRead read_status(const std::string &section, std::string &data) override {
+    const auto status = this->read_(section, data);
+    if (status != cp::StoreRead::FOUND || data.empty())
+      return status;
+    JsonDocument doc;
+    if (!deserializeJson(doc, data) && doc.is<JsonObjectConst>())
+      return status;
+    const std::string path = this->dir + "/" + section + ".json";
+    std::error_code error;
+    std::filesystem::copy_file(std::filesystem::u8path(path), std::filesystem::u8path(path + ".ilegible"),
+                               std::filesystem::copy_options::overwrite_existing, error);
+    printf("[estado] %s.json no se puede leer; %s\n", section.c_str(),
+           error ? "no se pudo guardar una copia" : "queda una copia en .ilegible");
+    return status;
+  }
+  bool save(const std::string &section, const std::string &data) override {
+    if (this->dir.empty())
+      return true;
+    return archivo_atomico::escribir(std::filesystem::u8path(this->dir + "/" + section + ".json"), data);
+  }
+
+ private:
+  cp::StoreRead read_(const std::string &section, std::string &data) {
     if (this->dir.empty())
       return cp::StoreRead::ABSENT;  // Modo deliberado sin disco; save ya conserva ese contrato.
     const auto file = std::filesystem::u8path(this->dir + "/" + section + ".json");
@@ -97,11 +121,6 @@ struct FileStore : cp::Store {
       return cp::StoreRead::READ_FAILED;
     data = ss.str();
     return cp::StoreRead::FOUND;
-  }
-  bool save(const std::string &section, const std::string &data) override {
-    if (this->dir.empty())
-      return true;
-    return archivo_atomico::escribir(std::filesystem::u8path(this->dir + "/" + section + ".json"), data);
   }
 };
 

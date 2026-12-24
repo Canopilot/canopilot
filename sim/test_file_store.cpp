@@ -25,6 +25,7 @@ struct Fixture {
   ~Fixture() {
     // Solo estos archivos de fixture, dentro del repo.
     fs::remove(dir / "devices.json.tmp");
+    fs::remove(dir / "devices.json.ilegible");
     fs::remove(dir / "devices.json");
     fs::remove(dir);
   }
@@ -50,6 +51,34 @@ TEST_CASE("FileStore: successful replacement consumes an incomplete temporary") 
   CHECK(f.store.save("devices", complete));
   CHECK_EQ(f.content(), complete);
   CHECK(!fs::exists(f.dir / "devices.json.tmp"));
+}
+
+TEST_CASE("FileStore: una config ilegible queda copiada antes de que un guardado la pise") {
+  Fixture f;
+  const fs::path copia = f.dir / "devices.json.ilegible";
+  const std::string sana = "{\"devices\":[]}";
+  std::string data;
+  const auto contenido = [](const fs::path &p) {
+    std::ifstream in(p, std::ios::binary);
+    std::stringstream ss;
+    ss << in.rdbuf();
+    return ss.str();
+  };
+  CHECK(f.store.save("devices", sana));
+  CHECK(f.store.read_status("devices", data) == cp::StoreRead::FOUND);
+  CHECK(!fs::exists(copia));  // sana: sin copia
+  // Cortada a la mitad, en ceros y un JSON que no es objeto.
+  for (const std::string &rota : {std::string("{\"devices\":[{\"id\":"), std::string(64, '\0'), std::string("[]")}) {
+    std::ofstream(f.dir / "devices.json", std::ios::binary | std::ios::trunc) << rota;
+    CHECK(f.store.read_status("devices", data) == cp::StoreRead::FOUND);  // el master la informa como siempre
+    CHECK(f.store.save("devices", sana));
+    CHECK_EQ(contenido(copia), rota);
+  }
+  // Una lectura suelta (load) no copia.
+  fs::remove(copia);
+  std::ofstream(f.dir / "devices.json", std::ios::binary | std::ios::trunc) << "rota";
+  CHECK(f.store.load("devices", data));
+  CHECK(!fs::exists(copia));
 }
 
 #ifdef _WIN32

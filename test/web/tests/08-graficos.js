@@ -920,6 +920,10 @@
       assert(!bandas("temp").length, "la temperatura no tiene control: no hay banda");
       assert(!$("svg.grafico-u .objetivo, svg.grafico-u .gu-objetivo"), "dibujó la línea del objetivo");
       assert(/Banda del ambiente/.test($(".leyenda-u").textContent), "falta la leyenda: " + $(".leyenda-u").textContent);
+      // La muestra de la leyenda se ve igual que el borde que explica.
+      const opacidadMuestra = Number(getComputedStyle($(".muestra-u.banda")).borderTopColor.match(/[/,]\s*([\d.]+)\)$/)?.[1] ?? 1);
+      const opacidadBorde = Number(getComputedStyle($(".gu-histeresis-borde")).strokeOpacity);
+      assert(Math.abs(opacidadMuestra - opacidadBorde) < 0.01, "la muestra de la banda va a " + opacidadMuestra + " y su borde en el gráfico a " + opacidadBorde);
       assert(!/NaN/.test($("#app").innerHTML), "NaN en el gráfico");
     });
   });

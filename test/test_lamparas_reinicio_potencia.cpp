@@ -348,6 +348,22 @@ TEST_CASE("V34: sin latido no se gasta el ON; sale apenas llega, aunque tarde ma
   CHECK_EQ(x.lamps_on, 1);
 }
 
+TEST_CASE("Lamparas: la Potencia se corta dos veces en menos de dos minutos y vuelven tambien tras el segundo corte") {
+  Sala x;
+  equipar(x);
+  const WallTime day = cptest::at(10, 0);
+  dia_prendido(x, day);
+  reconecta(x, day, 3);
+  x.run(day, 55);
+  CHECK_EQ(x.lamps_on, 1);
+  x.lamps(true, day);
+  x.run(day, 5);
+  x.lamps_on = 0;
+  reconecta(x, day, 2);  // esperado ~63 s: dentro del margen de 120
+  x.run(day, 55);
+  CHECK_EQ(x.lamps_on, 1);
+}
+
 TEST_CASE("V34: el latido llega antes que el uptime: el ON sale con el latido siguiente") {
   Sala x;
   equipar(x);

@@ -155,6 +155,24 @@ TEST_CASE("reinicios: el motivo que llega antes que el uptime en el mismo volcad
   CHECK_EQ(n.reinicios_en_historial("Task Watchdog Reset"), 1);
 }
 
+TEST_CASE("reinicios: dos cortes en menos de dos minutos son dos reinicios") {
+  Nodo n;
+  n.uptime(28502.7f);
+  n.pasar(120);
+  n.uptime(3);
+  n.motivo("power-on event");
+  n.pasar(54);
+  n.uptime(2);  // el tiempo encendido bajó: volvió a arrancar, aunque quede cerca de lo esperado
+  n.motivo("power-on event");
+  CHECK_EQ(n.reinicios_en_historial("power-on event"), 2);
+  n.pasar(60);
+  n.uptime(62);
+  n.pasar(5);
+  n.uptime(62);  // el mismo valor repetido al reconectar el stream no es otro
+  n.pasar(120);
+  CHECK_EQ(n.reinicios_en_historial(), 2);
+}
+
 TEST_CASE("reinicios: sin motivo en un minuto, entra al historial «sin motivo»") {
   Nodo n;
   n.uptime(3000);

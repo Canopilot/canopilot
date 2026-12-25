@@ -252,6 +252,7 @@ class AireSetpoint {
   uint32_t last_resend_ms_{0};
   bool emergency_{false};
   float before_emergency_c_{NAN};
+  AireFranja before_emergency_franja_{AireFranja::UNKNOWN};
   bool alarm_{false};
   float best_day_c_{NAN};
   float best_night_c_{NAN};

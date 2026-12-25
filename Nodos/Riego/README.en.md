@@ -112,8 +112,8 @@ They live on the node, not on the master: they keep running if the master or the
 - **Reboot or OTA:** before starting, the OTA turns off the pump and the zone 1 to 6 relays, without waiting for the valves' minimum time ("Corte de emergencia" (emergency stop)). Zones do not recover their state after a reboot
   (`restore_mode: DISABLED`). `zona_bloqueada` and `bomba_en_tope` do persist (`restore_value: true`).
 - **Node without 5 V or hung at boot:** the relays release; with the loads on NO, everything is off and the valves are closed.
-- **Unconfirmed relay write (8DI-8RO):** an unconfirmed turn-off or close is retried every second; an unconfirmed
-  turn-on or open stays off. At boot, each zone is closed until the close is confirmed: the expander can keep the
+- **Unconfirmed relay write (8DI-8RO):** an unconfirmed turn-off or close is retried every second, and
+  until it goes through the output shows as on; an unconfirmed turn-on or open is turned off. At boot, each zone is closed until the close is confirmed: the expander can keep the
   relays from the previous boot. The OTA makes three attempts.
 
 ## Flashing

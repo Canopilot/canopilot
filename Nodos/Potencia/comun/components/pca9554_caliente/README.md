@@ -8,13 +8,18 @@ Copia de los tres archivos del componente instalado en
 
 En 8 bits, CONFIG distinto de 0xFF significa caliente: adopta CONFIG y OUTPUT,
 sin escribir registros durante setup. En frío precarga OUTPUT=0 mientras los
-pines siguen siendo entradas. Un error de lectura aborta sin inferir frío.
-Las escrituras por máscara conservan el resto de canales. Un error de lectura en
-setup se reintenta 3 veces antes de marcar fallado. Un error de escritura deja
-warning y conserva el cache anterior: la próxima escritura reintenta el registro
-entero (la receta reconcilia la válvula de CO₂ cada segundo). Un `pin_mode` que
-falla en setup deja ese pin como entrada hasta reiniciar: el relé no prende
-(falla hacia apagado). Esto no prueba el estado físico tras un error I²C.
+pines siguen siendo entradas. Un error de lectura nunca infiere frío. Las
+escrituras por máscara conservan el resto de canales. Si en setup CONFIG u OUTPUT
+no se leen en 3 intentos, no se escribe nada y toda escritura devuelve que no se
+confirmó; se reintenta una vez por segundo y, cuando el chip contesta, se adopta
+su estado y el OFF pendiente sale. INPUT no decide nada: no habla de los relés.
+Un error de escritura deja
+warning y conserva el cache anterior, pero el relé puede haber cambiado igual:
+la próxima escritura, de cualquier canal, manda el registro entero con lo último
+pedido de cada uno, aunque coincida con el cache, y `cp_relay` reescribe cada
+segundo la salida que quedó sin confirmar. Un `pin_mode` que falla deja ese pin
+como entrada hasta la próxima escritura de la receta, que lo repite. Esto no
+prueba el estado físico tras un error I²C.
 
 La receta no usa el estado adoptado para conservar las lámparas: `cp_relay`
 precarga OFF en su setup y el arranque corre `lamparas.turn_off()`, en frío y en

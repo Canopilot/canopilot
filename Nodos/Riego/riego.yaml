@@ -76,6 +76,13 @@ esphome:
           gpio_set_pull_mode(p, GPIO_PULLUP_ONLY);
           gpio_set_direction(p, GPIO_MODE_INPUT);
         }
+    - lambda: |-
+        // Lo que muestra un relé sin confirmar es una duda: esos segundos no van al perfil del respaldo.
+        id(cp_nodo).set_confirmed([]() {
+          bool confirmado = !id(bomba_apagado_pendiente);
+          for (int z = 0; z < 6; z++) confirmado = confirmado && !id(zona_sin_confirmar)[z];
+          return confirmado;
+        });
 
 esp32:
   board: esp32dev
@@ -122,6 +129,9 @@ globals:
   - id: zona_cierre_pendiente  # cierre sin confirmar con la zona cerrada; al arrancar, todas (zonas/zona.yaml)
     type: bool[6]
     initial_value: "{true, true, true, true, true, true}"
+  - id: zona_sin_confirmar   # el último intento de cerrarla o abrirla no se confirmó: figura abierta
+    type: bool[6]
+    initial_value: "{false, false, false, false, false, false}"
   - id: zona_desde_ms
     type: uint32_t[6]
     initial_value: "{0, 0, 0, 0, 0, 0}"
@@ -251,12 +261,12 @@ switch:
       - lambda: global_preferences->sync();
     on_turn_off:
       - lambda: global_preferences->sync();
-  # Lo que ve el master: el estado real del relé. Un ON con la bomba prendida no estira el tope, y
-  # un ON durante el descanso no la prende.
+  # Lo que ve el master: el estado real del relé, y prendida mientras un apagado no se confirma. Un ON con la bomba
+  # prendida no estira el tope, y un ON durante el descanso no la prende.
   - platform: template
     id: bomba
     name: Bomba
-    lambda: return id(bomba_prendida);
+    lambda: return id(bomba_prendida) || id(bomba_apagado_pendiente);
     turn_on_action:
       - lambda: |-
           // Tope local: permiso de bomba.
@@ -289,10 +299,11 @@ switch:
               return;
             }
             id(bomba_arranque_pendiente) = false;
-            // Sin confirmación de la escritura sigue apagada y el pedido no queda pendiente: falla hacia apagado.
+            // Una escritura sin confirmar puede haber prendido igual: el pedido no queda pendiente y el tick la apaga.
             auto escribir = [](bool energized) -> bool { ${escritura_bomba} };
             if (!escribir(true)) {
-              ESP_LOGW("riego", "bomba: no se confirmó el encendido, sigue apagada");
+              id(bomba_apagado_pendiente) = true;
+              ESP_LOGW("riego", "bomba: no se confirmó el encendido, se apaga");
               return;
             }
             // Un prendido confirmado deja atrás un apagado pendiente.
@@ -394,6 +405,7 @@ binary_sensor:
       return id(sol_incoherentes);
 
 cp_node:
+  id: cp_nodo
   time_id: sntp_time
   # Las zonas se suman desde zonas/zona.yaml.
   outputs: [{id: bomba, tipo: riego}]

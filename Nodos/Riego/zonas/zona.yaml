@@ -3,8 +3,9 @@
 # del relé: GPIO o expansor) y, si el relé no es un GPIO, escritura. El estado vive en los arreglos zona_pedida,
 # zona_abierta, zona_desde_ms y zona_bloqueada de riego.yaml, en la posición n - 1.
 # escritura recibe energized (bobina) y devuelve si la escritura se confirmó: un GPIO no tiene confirmación; en un
-# PCA9554 es la escritura con resultado de las salidas de la potencia (cp-salida.yaml). Sin confirmación el estado no cambia: una
-# apertura queda cerrada y un cierre se reintenta cada segundo. La confirmación del bus no prueba el contacto.
+# PCA9554 es la escritura con resultado de las salidas de la potencia (cp-salida.yaml). Sin confirmación, un cierre se
+# reintenta cada segundo y la zona figura abierta hasta que sale (zona_sin_confirmar). La confirmación del bus no prueba
+# el contacto.
 # Con la zona cerrada también se reintenta un cierre pendiente (zona_cierre_pendiente): al arrancar, porque un expansor
 # que arranca en caliente conserva los relés como estaban, y tras una apertura sin confirmar.
 defaults:
@@ -24,7 +25,7 @@ switch:
     name: Zona ${n}
     # Con ALWAYS_OFF (el default) ESPHome corre el turn_off_action al arrancar y borra zona_bloqueada.
     restore_mode: DISABLED
-    lambda: return id(zona_abierta)[${n} - 1];
+    lambda: return id(zona_abierta)[${n} - 1] || id(zona_sin_confirmar)[${n} - 1];
     turn_on_action:
       - lambda: |-
           // Tope local: apertura de zona.
@@ -34,11 +35,11 @@ switch:
             auto escribir = [](bool energized) -> bool { ${escritura} };
             if (escribir(true)) {
               id(zona_abierta)[z] = true;
-              id(zona_cierre_pendiente)[z] = false;
+              id(zona_cierre_pendiente)[z] = id(zona_sin_confirmar)[z] = false;
               id(zona_desde_ms)[z] = millis();
             } else {
-              id(zona_cierre_pendiente)[z] = true;
-              ESP_LOGW("riego", "zona ${n}: no se confirmó la apertura, sigue cerrada");
+              id(zona_cierre_pendiente)[z] = id(zona_sin_confirmar)[z] = true;
+              ESP_LOGW("riego", "zona ${n}: no se confirmó la apertura, se cierra");
             }
           }
     turn_off_action:
@@ -67,7 +68,7 @@ interval:
           if (!id(zona_abierta)[z]) {
             if (id(zona_cierre_pendiente)[z]) {
               auto escribir = [](bool energized) -> bool { ${escritura} };
-              id(zona_cierre_pendiente)[z] = !escribir(false);
+              id(zona_cierre_pendiente)[z] = id(zona_sin_confirmar)[z] = !escribir(false);
             }
             return;
           }
@@ -95,7 +96,7 @@ script:
           auto escribir = [](bool energized) -> bool { ${escritura} };
           bool cerrada = false;
           for (int i = 0; i < 3 && !cerrada; i++) cerrada = escribir(false);
-          id(zona_cierre_pendiente)[${n} - 1] = !cerrada;
+          id(zona_cierre_pendiente)[${n} - 1] = id(zona_sin_confirmar)[${n} - 1] = !cerrada;
           if (cerrada) id(zona_abierta)[${n} - 1] = false;
           else ESP_LOGE("ota", "zona ${n}: no se pudo confirmar el cierre");
 

@@ -125,7 +125,8 @@ void CpNode::loop() {
     states.push_back(output->state);
 
   const cp::WallTime wall = this->wall_now_(now);
-  for (const auto &cmd : this->backup_->tick(wall, now, states)) {
+  const bool confirmed = !this->confirmed_ || this->confirmed_();
+  for (const auto &cmd : this->backup_->tick(wall, now, states, confirmed)) {
     auto *output = this->outputs_[cmd.output];
     if (cmd.on) {
       output->turn_on();

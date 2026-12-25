@@ -22,6 +22,10 @@ virtual float get_setup_priority() const { return 0; } };
 namespace esphome { class GPIOPin { public: virtual ~GPIOPin() = default;
 virtual void setup() = 0; virtual void digital_write(bool) = 0; }; }
 ''')
+(CORE / 'hal.h').write_text('''#pragma once
+#include <cstdint>
+namespace esphome { inline uint32_t fake_ms = 0; inline uint32_t millis() { return fake_ms; } }
+''')
 (CORE / 'preferences.h').write_text('''#pragma once
 #include <cstdint>
 #include <cstring>
@@ -70,6 +74,10 @@ int main() {
     assert(pins[i].events == std::vector<int>({i == 7, 2, i == 7}));
   }
   assert(valve_port() == 7);
+  // La valvula va en NA: no pasa a NC ni se muda a un borne en NC. CH8 entra recien en NA.
+  assert(!bank[6].set_nc(true) && !bank[6].is_nc());
+  assert(!select_valve(8) && valve_port() == 7 && bank[7].is_nc());
+  assert(bank[7].set_nc(false));
   // Cada canal admite CO2 y bloquea ON/OFF comunes sin tocar la valvula.
   for (int i = 0; i < 12; ++i) {
     assert(select_valve(i + 1)); assert(valve_write(true));
@@ -106,11 +114,11 @@ int main() {
   bool lamp_fail = true;
   bank[3].set_writer([&](bool) { return !lamp_fail; });
   assert(!bank[3].lamp_write(true) && !bank[3].lamp_ready());
-  bank[3].loop(); assert(!bank[3].is_on());
-  lamp_fail = false; bank[3].loop(); assert(bank[3].lamp_ready());
+  fake_ms += 1000; bank[3].loop(); assert(!bank[3].is_on());
+  lamp_fail = false; fake_ms += 1000; bank[3].loop(); assert(bank[3].lamp_ready());
   lamp_fail = true; assert(!bank[3].lamp_write(false));
   assert(bank[3].is_on());
-  lamp_fail = false; bank[3].loop(); assert(!bank[3].is_on());
+  lamp_fail = false; fake_ms += 1000; bank[3].loop(); assert(!bank[3].is_on());
   assert(bank[3].set_lamp_member(false));
   assert(bank[0].common_write(true));
   bank[0].request(true);
@@ -138,6 +146,7 @@ int main() {
   fail = true; assert(!valve_write(false)); assert(bank[1].is_on());
   assert(!select_valve(3)); assert(valve_port() == 2);
   fail = false; assert(valve_write(false)); assert(!bank[1].is_on());
+  assert(select_valve(12));
   // Fallo durante cambio NC: no anuncia ni persiste la nueva polaridad.
   int writes = 0;
   bank[1].set_writer([&](bool) { return ++writes != 2; });
@@ -155,6 +164,15 @@ int main() {
   recovery.setup(); assert(recovery_pin.events.empty());
   assert(!recovery.common_write(true));
   fail = false; recovery.loop(); assert(recovery.common_write(true));
+  // La valvula que ya estaba guardada en NC conserva contacto y puerto; de NC solo sale hacia NA.
+  port_loaded = false; selected_port = 7; flash.clear();
+  Relay saved_nc; Pin saved_nc_pin;
+  saved_nc.set_channel(7); saved_nc.set_pin(&saved_nc_pin);
+  saved_nc.set_default_nc(true); saved_nc.setup();
+  assert(saved_nc.is_valve() && saved_nc.is_nc() && saved_nc_pin.coil);
+  assert(select_valve(7) && saved_nc.is_nc());
+  assert(saved_nc.set_nc(false) && !saved_nc.is_nc() && !saved_nc_pin.coil);
+  assert(!saved_nc.set_nc(true) && !saved_nc.is_nc());
   std::cout << "Perfiles: 12 canales, NC persistente, boot OFF, reserva Lamparas/CO2 y fallos I2C OK\n";
 }
 ''', encoding='utf-8')
@@ -178,6 +196,25 @@ def extract(recipe, marker, substitutions=None):
     pulse = re.search(r'^  co2_pulso_max_ms: "(\d+)"', '\n'.join(lines), re.M)
     values = ({'co2_pulso_max_ms': pulse[1]} if pulse else {}) | (substitutions or {})
     return re.sub(r'\$\{(\w+)\}', lambda m: str(values[m[1]]), '\n'.join(block)) + '\n'
+
+
+def state_lambda(recipe, ident):
+    """La lambda de estado, de una línea, del switch `ident`."""
+    block = recipe.read_text(encoding='utf-8').split(f'    id: {ident}\n', 1)[1]
+    return re.search(r'^    lambda: (.*)$', block, re.M)[1] + '\n'
+
+
+def whole_lambda(recipe, marker):
+    """La lambda entera que contiene `marker`, aunque no sea su primera línea."""
+    lines = recipe.read_text(encoding='utf-8').splitlines()
+    start = next(i for i, line in enumerate(lines) if marker in line)
+    while not lines[start - 1].strip().endswith('lambda: |-'):
+        start -= 1
+    indent = len(lines[start]) - len(lines[start].lstrip())
+    end = start
+    while not lines[end].strip() or len(lines[end]) - len(lines[end].lstrip()) >= indent:
+        end += 1
+    return '\n'.join(line[indent:] for line in lines[start:end]) + '\n'
 
 
 def compile_sim(name, src, directory, extra=()):
@@ -236,6 +273,26 @@ def lamp_steps(block, channels):
     assert steps
     return '\n'.join(steps) + '\n'
 
+
+# Relés sin confirmar: estado que ve el master, protecciones, apertura y cierre de las recetas con cp_relay real.
+directory = BUILD / 'rele-sin-confirmar'
+directory.mkdir(exist_ok=True)
+packages = ROOT / 'recipes/packages'
+for target, body in {
+    'estado_salida': state_lambda(packages / 'cp-salida.yaml', 'salida${n}').replace('${n}', '5'),
+    'salida_protecciones': extract(packages / 'cp-salida.yaml', '// Tiempo real, no ticks', dict(
+        n=5, piso=0, min_prendido=0, min_apagado=0, max_prendido=0, descanso=0,
+        apagar='return id(salida5_rele).common_write(false);',
+        prender='return id(salida5_rele).common_write(true);')),
+    'estado_lamparas': state_lambda(packages / 'cp-lamparas.yaml', 'lamparas'),
+    'estado_valvula': state_lambda(packages / 'cp-potencia-co2.yaml', 'valvula_co2'),
+    'co2_abre': whole_lambda(packages / 'cp-potencia-co2.yaml', 'cp_relay::valve_write(true)'),
+    'co2_cierra': whole_lambda(packages / 'cp-potencia-co2.yaml', 'cp_relay::valve_write(false)'),
+}.items():
+    (directory / (target + '.inc')).write_text(body, encoding='utf-8')
+run_sim(compile_sim('rele_sin_confirmar', 'sim/recipes/rele_sin_confirmar_sim.cpp', directory,
+                    ['-I', str(BUILD), '-I', str(ROOT)]))
+print('Relés sin confirmar: un apagado no figura hecho y se reescribe hasta confirmar OK')
 
 # Identidad REST, wiring, restore y acciones se toman de los YAML que se distribuyen.
 lamp_package = ROOT / 'recipes/packages/cp-lamparas.yaml'

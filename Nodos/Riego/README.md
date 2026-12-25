@@ -116,8 +116,8 @@ Viven en el nodo, no en el master: siguen andando si el master o la WiFi se caen
   mínimo de las válvulas («Corte de emergencia»). Las zonas no recuperan su estado tras un reinicio
   (`restore_mode: DISABLED`). `zona_bloqueada` y `bomba_en_tope` sí persisten (`restore_value: true`).
 - **Nodo sin 5 V o colgado al arrancar:** los relés sueltan; con las cargas en NA, todo apagado y las válvulas cerradas.
-- **Escritura de relé sin confirmar (8DI-8RO):** un apagado o un cierre sin confirmar se reintenta cada segundo; un
-  prendido o una apertura sin confirmar queda apagado. Al arrancar, cada zona se cierra hasta que se confirma: el
+- **Escritura de relé sin confirmar (8DI-8RO):** un apagado o un cierre sin confirmar se reintenta cada segundo, y
+  hasta que sale la salida figura prendida; un prendido o una apertura sin confirmar se apaga. Al arrancar, cada zona se cierra hasta que se confirma: el
   expansor puede conservar los relés del arranque anterior. El OTA hace tres intentos.
 
 ## Grabar

@@ -59,7 +59,7 @@ Examples of keys on the master: `clima1/sht3x_45/temp`, `clima1/sht3x_45/rh`, `c
 - **On startup** it probes the I²C catalog and enables whatever answers. An SHT is validated by its responses and CRC, not just because an address replies. The BH1750 has no identifier: a compatible transaction is checked. AHT and HTU21D are published as a family.
 - **Publishes** each channel only after its first finite reading. It does not average or replace values between sensors.
 - **Reads** the I²C every 2 s (the BMP280, every 10 s), the CO₂ sensors and the DHTs every 5 s; DHT11 or DHT22 is determined from the frame and its checksum.
-- **I²C is detected only at startup:** to add or change a sensor, power off, connect and restart. There is no hot-plugging. A sensor already detected that is unplugged and comes back resumes the same entity (see What happens on failures).
+- **I²C is detected only at startup:** to add or change a sensor, power off, connect and restart. There is no hot-plugging. The CO₂ one is searched for during the first 3 s, because after a power cut it can take a while to answer. A sensor already detected that is unplugged and comes back resumes the same entity (see What happens on failures).
 - **CO₂ and buzzer:** compiled. Each CO₂ sensor gives its entity («CO2 clima_scd4x_62», «CO2 clima_scd30_61», «CO2 clima_mhz19_uart» or «CO2 clima_s8_uart»; SCD4x and SCD30 can coexist) and «Alarma CO2» (ON at ≥5000 ppm on any, OFF with all <4000), which sounds the buzzer. «Calibrar CO2» and «Calibracion CO2» come with the CO₂ sensor. The entities appear only if a CO₂ sensor is detected.
 
 ## What happens on failures

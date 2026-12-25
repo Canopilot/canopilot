@@ -85,7 +85,7 @@ comprar, qué no vas a tener.
 
 - **No vende hardware,** y no compite con Home Assistant, pero **todavía no se integra con él**: está planeado
   ([SISTEMA §4.3](../docs/SISTEMA.md#43-equipos-ajenos)).
-- **Una sola versión de ESPHome:** 2026.8.2 ([README](../README.md)).
+- **Una sola versión de ESPHome:** 2026.11.3 ([README](../README.md)).
 
 ## Seguí en
 

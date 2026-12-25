@@ -27,7 +27,7 @@ publica y se da de alta solo en el master.
 
 - **Web del nodo:** [web.html](web.html), pinout interactivo, cableado, grabado y banco. Se abre sola, sin internet.
 - Receta: [`clima.yaml`](clima.yaml) (esta carpeta), la misma para los tres. No copiarla por nodo.
-- Compilar: las claves van en `recipes/secrets.yaml`: copiar `recipes/secrets.example.yaml` y completar WiFi, clave OTA y la IP del master. `Nodos/Clima/secrets.yaml` es un enlace que genera `tools/sincronizar_nodos.py`; no copiarlo a mano. Después, compilar y grabar como en [Grabar](#grabar) (ESPHome 2026.8.2). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
+- Compilar: las claves van en `recipes/secrets.yaml`: copiar `recipes/secrets.example.yaml` y completar WiFi, clave OTA y la IP del master. `Nodos/Clima/secrets.yaml` es un enlace que genera `tools/sincronizar_nodos.py`; no copiarlo a mano. Después, compilar y grabar como en [Grabar](#grabar) (ESPHome 2026.11.3). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
 - Cableado pin por pin, tubo, consumo y cable: [PINOUT.md](PINOUT.md). Esquema:
   [diagramas/esquema.png](diagramas/esquema.png).
 - Pruebas en PC y primer chequeo en banco: [PRUEBAS.md](PRUEBAS.md).
@@ -100,7 +100,7 @@ si dos coinciden dentro de ±0,3 °C, confiar.
 con Chrome o Edge en una compu y la placa sola por USB; al final te pide la WiFi. Lo que sigue es para
 cambiar la receta o grabar sin navegador.
 
-Requiere el `.venv` del repo con **ESPHome 2026.8.2**
+Requiere el `.venv` del repo con **ESPHome 2026.11.3**
 ([cómo se instala](https://canopilot.com/guias/instalar.html#sin-navegador-grabar-con-esphome)): el componente usa una interfaz
 interna de ESPHome, y cambiar de versión obliga a repetir las pruebas.
 

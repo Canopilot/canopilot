@@ -50,7 +50,7 @@ class EspClockSetter : public cp::ClockSetter {
 };
 
 // Red WiFi nueva desde ajustes: save_wifi_sta la guarda y el loop reinicia 2 s después (después de que
-// la respuesta salió), porque save_wifi_sta no reconecta si ya hay conexión (wifi_component.cpp @2026.8.2).
+// la respuesta salió), porque save_wifi_sta no reconecta si ya hay conexión (wifi_component.cpp @2026.11.3).
 class EspWifiSaver : public cp::WifiSaver {
  public:
   void save_wifi(const std::string &ssid, const std::string &password) override;

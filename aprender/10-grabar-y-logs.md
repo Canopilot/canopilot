@@ -12,7 +12,7 @@ Antes, [03 · 5 V y 3,3 V](03-5v-y-3v3.md): para grabar por USB, la fuente de 5 
 - **Las placas de referencia traen un chip CP2102** y no entran solas en modo descarga: hay que **mantener BOOT
   apretado** mientras esptool conecta ([HARDWARE §1](../docs/HARDWARE.md#1-decisiones-de-hardware)).
 - **El log** dice si el nodo arrancó, con qué IP y qué sensores encontró.
-- **Versión fijada:** ESPHome 2026.8.2. Cambiar de versión obliga a repetir las pruebas
+- **Versión fijada:** ESPHome 2026.11.3. Cambiar de versión obliga a repetir las pruebas
   ([Clima › Grabar](../Nodos/Clima/README.md#grabar)).
 
 ## Teoría mínima

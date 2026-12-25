@@ -22,7 +22,7 @@ master (extracción, deshumidificador, ventilación, la válvula de CO₂, calef
 
 - **Web del nodo:** [web.html](web.html), pinout interactivo, cableado, grabado y banco. Se abre sola, sin internet.
 - Receta: [`potencia.yaml`](potencia.yaml) (esta carpeta). Sus `!include` apuntan a `comun/packages/`.
-- Compilar: las claves van en el `secrets.yaml` de esta carpeta (copiá `secrets.example.yaml` con ese nombre y completalo; en el repo completo ese archivo es un enlace a `recipes/secrets.yaml`, que genera `tools/sincronizar_nodos.py`) y se corre `esphome run potencia.yaml` (ESPHome 2026.8.2). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
+- Compilar: las claves van en el `secrets.yaml` de esta carpeta (copiá `secrets.example.yaml` con ese nombre y completalo; en el repo completo ese archivo es un enlace a `recipes/secrets.yaml`, que genera `tools/sincronizar_nodos.py`) y se corre `esphome run potencia.yaml` (ESPHome 2026.11.3). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
 - Cableado pin por pin: [PINOUT.md](PINOUT.md). Esquemas: [relés](diagramas/esquema-reles.png) y
   [dim y puerta](diagramas/esquema-dim-puerta.png).
 - Banco y puesta en marcha paso a paso: [`comun/docs/PUESTA-EN-MARCHA.md`](comun/docs/PUESTA-EN-MARCHA.md) §1; con una placa Waveshare, el banco es el de [Armar el tablero §5](https://canopilot.com/guias/armar-el-tablero.html#5-con-una-placa-waveshare).

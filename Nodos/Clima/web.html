@@ -674,7 +674,7 @@ font:12.5px/1.6 var(--fm);white-space:pre-wrap;max-height:220px;overflow:auto}
   <p class="bajada"><span lang="es">Un mismo firmware para todos los Clima: conectás sensores del catálogo, encendés el nodo y publica cada lectura por separado. No lleva relés: sólo mide y, si le ponés buzzer, avisa. Va adentro de un tubo de PVC aspirado por un cooler.</span><span lang="en">One firmware for all the Climate sensors: you connect sensors from the catalog, power the node and it publishes each reading separately. It has no relays: it only measures and, if you add a buzzer, it alerts. It goes inside a PVC tube with a cooler pulling air through.</span></p>
   <div class="chips">
     <span class="chip ok"><span lang="es">Una receta para todos los Clima</span><span lang="en">One recipe for all the Climate sensors</span></span>
-    <span class="chip"><span lang="es">ESPHome 2026.8.2</span><span lang="en">ESPHome 2026.8.2</span></span>
+    <span class="chip"><span lang="es">ESPHome 2026.11.3</span><span lang="en">ESPHome 2026.11.3</span></span>
   </div>
   <dl class="hechos">
     <div><dt><span lang="es">Placa</span><span lang="en">Board</span></dt><dd>{{@placa}}</dd></div>
@@ -764,7 +764,7 @@ font:12.5px/1.6 var(--fm);white-space:pre-wrap;max-height:220px;overflow:auto}
 
 <section id="grabar">
   <h2><span lang="es">Grabar</span><span lang="en">Flash</span></h2>
-  <p class="lead"><span lang="es">Un solo binario sirve para todas las placas WROOM (el C3 tiene el suyo): el nombre de red, <code>cp-clima-&lt;sufijo MAC&gt;</code>, lo calcula el ESP32. Hace falta el <code>.venv</code> del repo con ESPHome 2026.8.2. Los comandos se corren en PowerShell, desde la carpeta del repo.</span><span lang="en">A single binary works for all WROOM boards (the C3 has its own): the network name, <code>cp-clima-&lt;MAC suffix&gt;</code>, is worked out by the ESP32. You need the repo <code>.venv</code> with ESPHome 2026.8.2. The commands run in PowerShell, from the repo folder.</span></p>
+  <p class="lead"><span lang="es">Un solo binario sirve para todas las placas WROOM (el C3 tiene el suyo): el nombre de red, <code>cp-clima-&lt;sufijo MAC&gt;</code>, lo calcula el ESP32. Hace falta el <code>.venv</code> del repo con ESPHome 2026.11.3. Los comandos se corren en PowerShell, desde la carpeta del repo.</span><span lang="en">A single binary works for all WROOM boards (the C3 has its own): the network name, <code>cp-clima-&lt;MAC suffix&gt;</code>, is worked out by the ESP32. You need the repo <code>.venv</code> with ESPHome 2026.11.3. The commands run in PowerShell, from the repo folder.</span></p>
   <div data-render="grabar"></div>
   <div class="aviso peligro"><span class="ico">!</span><div><p><span lang="es"><b>Los binarios llevan las credenciales de tu WiFi:</b> no los publiques ni los subas a Git. WiFi, OTA y AP de rescate salen de <code>recipes/secrets.yaml</code>; el <code>secrets.yaml</code> de la carpeta del nodo es un enlace generado, sin copia de las claves.</span><span lang="en"><b>The binaries carry your WiFi credentials:</b> do not publish them or push them to Git. WiFi, OTA and rescue AP come from <code>recipes/secrets.yaml</code>; the <code>secrets.yaml</code> in the node folder is a generated link, with no copy of the passwords.</span></p></div></div>
 </section>

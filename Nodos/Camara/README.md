@@ -19,7 +19,7 @@ ninguna placa ni se probó con una cámara real.
 
 - **Web del nodo:** [web.html](web.html), pinout interactivo, cableado, grabado y banco. Se abre sola, sin internet.
 - Receta: [`camara.yaml`](camara.yaml) (esta carpeta).
-- Compilar: las claves van en `recipes/secrets.yaml`: copiar `recipes/secrets.example.yaml` y completar WiFi, clave de rescate y clave OTA (la `master_ip` no la usa la cámara). `Nodos/Camara/secrets.yaml` es un enlace que genera `tools/sincronizar_nodos.py`; no copiarlo a mano. Después, grabar como en [Grabar](#grabar) (ESPHome 2026.8.2).
+- Compilar: las claves van en `recipes/secrets.yaml`: copiar `recipes/secrets.example.yaml` y completar WiFi, clave de rescate y clave OTA (la `master_ip` no la usa la cámara). `Nodos/Camara/secrets.yaml` es un enlace que genera `tools/sincronizar_nodos.py`; no copiarlo a mano. Después, grabar como en [Grabar](#grabar) (ESPHome 2026.11.3).
 
 ## Placa
 

@@ -4,7 +4,7 @@
 
 ## Checks on the PC
 
-Recipe on ESPHome **2026.8.2**. From the repo folder:
+Recipe on ESPHome **2026.11.3**. From the repo folder:
 
 ```bash
 bash tools/validar_recetas.sh Nodos/Camara/camara.yaml

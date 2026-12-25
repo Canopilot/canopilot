@@ -208,8 +208,7 @@ void Co2Guard::step(const Co2GuardInput &in) {
     this->calm_count_ = 0;
     this->have_fast_ref_ = false;
     this->fast_count_ = 0;
-    this->weak_on_ = false;
-    this->weak_ = false;
+    this->weak_ = this->low_ = Stall();
     return;
   }
 
@@ -280,30 +279,36 @@ void Co2Guard::step(const Co2GuardInput &in) {
   }
 
   // Con la puerta abierta (o sin saber si lo está) el CO2 se va por ahí: no dice nada de la garrafa.
-  if (in.demand && !in.exhaust_on && in.door_open_ms == 0 && !in.door_unknown) {
-    if (!this->weak_on_) {
-      this->weak_on_ = true;
-      this->weak_since_ms_ = in.now_ms;
-      this->weak_min_ppm_ = in.ppm;
-      this->weak_pulses_ = opened ? 1 : 0;
-    } else {
-      // La subida se mide desde el mínimo de la ventana: tras una caída (la puerta, el extractor) los pulsos que lo
-      // levantan sí suben, aunque no lleguen a donde estaba al empezar.
-      this->weak_min_ppm_ = std::min(this->weak_min_ppm_, in.ppm);
-      if (opened && this->weak_pulses_ < 255) this->weak_pulses_++;
-      if (in.ppm - this->weak_min_ppm_ >= c.weak_min_rise_ppm) {
-        this->weak_ = false;
-        this->weak_since_ms_ = in.now_ms;
-        this->weak_min_ppm_ = in.ppm;
-        this->weak_pulses_ = 0;
-      } else if (ms_since(this->weak_since_ms_, in.now_ms) >= c.weak_window_ms &&
-                 this->weak_pulses_ >= c.weak_min_pulses) {
-        this->weak_ = true;
-      }
-    }
-  } else {
-    this->weak_on_ = false;
-    this->weak_ = false;
+  const bool asking = in.demand && !in.exhaust_on && in.door_open_ms == 0 && !in.door_unknown;
+  this->low_by_ppm_ = in.target_ppm - in.ppm;
+  this->weak_.step(asking, opened, in.ppm, c.weak_min_rise_ppm, in.now_ms, c);
+  this->low_.step(asking && this->low_by_ppm_ > c.low_deficit_ppm, opened, in.ppm, c.low_min_rise_ppm, in.now_ms, c);
+}
+
+void Co2Guard::Stall::step(bool asking, bool opened, float ppm, float min_rise_ppm, uint32_t now_ms,
+                           const Co2GuardConfig &c) {
+  if (!asking) {
+    *this = Stall();
+    return;
+  }
+  if (!this->on) {
+    this->on = true;
+    this->since_ms = now_ms;
+    this->min_ppm = ppm;
+    this->pulses = opened ? 1 : 0;
+    return;
+  }
+  // La subida se mide desde el mínimo de la ventana: tras una caída (la puerta, el extractor) los pulsos que lo
+  // levantan sí suben, aunque no lleguen a donde estaba al empezar.
+  this->min_ppm = std::min(this->min_ppm, ppm);
+  if (opened && this->pulses < 255) this->pulses++;
+  if (ppm - this->min_ppm >= min_rise_ppm) {
+    this->stalled = false;
+    this->since_ms = now_ms;
+    this->min_ppm = ppm;
+    this->pulses = 0;
+  } else if (ms_since(this->since_ms, now_ms) >= c.weak_window_ms && this->pulses >= c.weak_min_pulses) {
+    this->stalled = true;
   }
 }
 

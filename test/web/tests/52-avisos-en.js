@@ -8,6 +8,8 @@
       {key: "temp-alta", text: "Temperatura alta: 31,5 °C en Canopy (avisa desde 30 °C)", age_s: 30, active: true},
       {key: "lamparas-no-prenden", text: "Lámparas no prendió después de reiniciarse su nodo: aceptó la orden hace 10 min y sigue apagada", age_s: 20, active: true},
       {key: "luz-mantenimiento", text: "Lámparas se apagó en el equipo: la luz queda en mantenimiento hasta «Reanudar alimentación»", age_s: 20, active: true},
+      {key: "temp-baja", text: "Temperatura baja: 20,3 °C en Canopy (avisa por debajo de 20 °C, se cierra tras 15 min sobre 20,5 °C)", age_s: 30, active: true},
+      {key: "co2-no-sube", text: "El CO2 está 320 ppm bajo su objetivo hace más de 1 h con la válvula pidiendo: ¿garrafa vacía, llave cerrada, regulador chico o la sala pierde?", age_s: 30, active: true},
       {key: "raro/x", text: "Cosa rara del tablero: 3 de 7", age_s: 5, active: true},
     ];
     const stub = () => {
@@ -48,6 +50,8 @@
       assert(textoEn.includes("High temperature: 31,5 °C in Canopy (alerts from 30 °C)"), "falta la traducción de temperatura alta");
       assert(textoEn.includes("did not turn on after its node restarted: it accepted the command 10 min ago and is still off"), "falta la traducción de lámparas que no prenden");
       assert(textoEn.includes("was turned off at the device: the light stays in maintenance until “Resume power”"), "falta la traducción de luz en mantenimiento");
+      assert(textoEn.includes("Low temperature: 20,3 °C in Canopy (alerts below 20 °C, clears after 15 min above 20,5 °C)"), "falta la traducción de temperatura baja en espera");
+      assert(textoEn.includes("CO2 has been 320 ppm below its target for over 1 h with the valve asking"), "falta la traducción del CO2 lejos del objetivo");
       assert(textoEn.includes("Cosa rara del tablero: 3 de 7"), "el aviso desconocido cambió: " + textoEn);
       assert(!textoEn.includes("Luz detectada en la noche") && !textoEn.includes("sin lectura hace"), "quedó castellano en inglés");
 

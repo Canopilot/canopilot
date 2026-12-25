@@ -205,16 +205,28 @@ void Room::check_temp_(const WallTime &wall, uint32_t now_ms) {
   float hottest, coldest;
   std::string hot_key, cold_key;
   this->temp_extremes_(now_ms, hottest, hot_key, coldest, cold_key);
-  const auto check = [&](const char *alert, float limit, bool high, float value, const std::string &key) {
+  const auto check = [&](const char *alert, float limit, bool high, float value, const std::string &key,
+                         TempSettle &settle) {
     if (limit <= 0.0f || key.empty()) {
+      settle.on = false;
       this->alerts_.clear(alert, now_ms);
       return;
     }
     const bool active = this->alerts_.active().count(alert) != 0;
     const float edge = active ? (high ? limit - kTempAlertHysteresisC : limit + kTempAlertHysteresisC) : limit;
     if (high ? value <= edge : value >= edge) {
-      this->alerts_.recover(alert, now_ms);
-      return;
+      if (!active) return;
+      if (!settle.on) {
+        settle.on = true;
+        settle.since_ms = now_ms;
+      }
+      if (ms_since(settle.since_ms, now_ms) >= kTempAlertSettleMs) {
+        settle.on = false;
+        this->alerts_.recover(alert, now_ms);
+        return;
+      }
+    } else {
+      settle.on = false;
     }
     std::string point;
     Variable variable;
@@ -225,14 +237,15 @@ void Room::check_temp_(const WallTime &wall, uint32_t now_ms) {
                              reading_text("temp", limit) +
                              // Dentro del margen (activo pero ya del lado bueno del límite): dice hasta dónde sigue.
                              (active && (high ? value < limit : value > limit)
-                                  ? (high ? ", se cierra bajo " : ", se cierra sobre ") + reading_text("temp", edge)
+                                  ? ", se cierra tras " + std::to_string(kTempAlertSettleMs / 60000U) + " min " +
+                                        (high ? "bajo " : "sobre ") + reading_text("temp", edge)
                                   : std::string()) +
                              ")";
     const bool sent = this->alerts_.raise(alert, text, now_ms, "senal\n" + key, "", "Temperatura normal de nuevo");
     if (!active || sent) this->log_(LogKind::EVENT, alert, text, alert, wall, now_ms);
   };
-  check("temp-alta", this->temp_high_c_, true, hottest, hot_key);
-  check("temp-baja", this->temp_low_c_, false, coldest, cold_key);
+  check("temp-alta", this->temp_high_c_, true, hottest, hot_key, this->temp_high_settle_);
+  check("temp-baja", this->temp_low_c_, false, coldest, cold_key, this->temp_low_settle_);
 }
 
 // Humedad alta absoluta: contra la lectura principal de HR (la fuente del primer ambiente de HR activo), sostenida

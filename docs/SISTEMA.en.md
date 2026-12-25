@@ -340,7 +340,7 @@ Examples the catalog can express:
 - Factory defaults: device without signal for N minutes, and pump without flow.
 - **High and low temperature** (Settings → Alerts; a new installation starts at 32 and 15 °C, one that already existed keeps what it had, and at 0 it does not alert): if any room temperature sensor
   goes above the high limit or below the low one, it alerts with the worst value and where. It closes with "✅ Temperatura
-  normal de nuevo" ("back to normal") half a degree inside the limit. It works even if Canopilot does not run the AC: it measures anyway.
+  normal de nuevo" ("back to normal") after 15 min in a row half a degree inside the limit: a temperature that swings is a single alert. It works even if Canopilot does not run the AC: it measures anyway.
 - **High humidity** (Settings → Alerts, 85 % RH by default, 0 = no alert; otherwise between 50 and 100): if the main
   humidity reading (the source of the first humidity climate) stays above the limit for the "Sustained deviation" time
   (15 min by default), it alerts "High humidity: 88 % (limit 85 %)". It closes with "✅ Humedad normal de nuevo"

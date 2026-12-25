@@ -310,6 +310,8 @@ TEST_CASE("guardián CO2: un sensor roto que alterna dos números seguidos no se
 TEST_CASE("guardián CO2: con la garrafa vacía avisa que no sube y sigue pudiendo dosificar") {
   GuardSim g;
   g.air.empty = true;
+  g.air.ppm = 1120.0;  // cerca del objetivo: avisa sólo porque los pulsos no lo suben
+  g.air.leak = 0.0;
   g.air.noise = 3.0;  // un sensor vivo se mueve aunque no entre gas
   g.run(11 * H + 15 * M);
   CHECK(!g.guard().blocked());
@@ -319,6 +321,39 @@ TEST_CASE("guardián CO2: con la garrafa vacía avisa que no sube y sigue pudien
   g.air.empty = false;  // cambiaron la garrafa: avisa y vuelve solo
   g.run(11 * H + 40 * M);
   CHECK(!g.guard().weak());
+}
+
+// Sala real, 18-12: con la garrafa vacía el CO2 cayó de 1200 a 390 en dos horas y no hubo aviso, porque el ruido del
+// sensor sube 20 ppm sobre el mínimo y reiniciaba la ventana.
+TEST_CASE("guardián CO2: con la garrafa vacía avisa aunque el ruido del sensor suba más que el umbral") {
+  GuardSim g;
+  g.air.empty = true;
+  g.air.ppm = 700.0;
+  g.air.noise = 18.0;  // 36 ppm de punta a punta
+  g.run(10 * H + 50 * M);
+  CHECK(!g.guard().weak());
+  g.run(11 * H + 15 * M);
+  CHECK(g.guard().weak());
+  CHECK(g.notified("ppm bajo su objetivo hace más de 1 h con la válvula pidiendo"));
+  CHECK(!g.guard().blocked());  // sólo avisa
+  // Garrafa nueva: sube y se cierra.
+  g.air.empty = false;
+  g.run(12 * H + 15 * M);
+  CHECK(!g.guard().weak());
+}
+
+TEST_CASE("guardián CO2: lejos del objetivo pero subiendo con los pulsos no avisa") {
+  Co2Guard guard;
+  Co2GuardInput in;
+  in.have_ppm = in.demand = in.lights_on = true;
+  in.target_ppm = 1200.0f;
+  for (int s = 0; s < 3 * 3600; s++) {  // 110 ppm por hora: una sala grande con un regulador chico
+    in.now_ms = 1000U + static_cast<uint32_t>(s) * 1000U;
+    in.ppm = 500.0f + 110.0f * static_cast<float>(s) / 3600.0f;
+    in.valve_open = s % 180 < 20;
+    guard.step(in);
+    CHECK(!guard.weak());
+  }
 }
 
 TEST_CASE("guardián CO2: tras una caída por la puerta, la subida con los pulsos no avisa que no sube") {

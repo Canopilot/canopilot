@@ -59,6 +59,10 @@ struct Co2GuardConfig {
   uint32_t weak_window_ms{3600000};  // pidiendo CO2 1 h con pulsos...
   uint8_t weak_min_pulses{3};
   float weak_min_rise_ppm{20.0f};  // ...y no subió esto: aviso
+  // El ruido de un sensor alcanza para subir weak_min_rise_ppm con la garrafa vacía. Lejos del objetivo se pide una
+  // subida que el ruido no da: pidiendo el mismo tiempo, a más de low_deficit_ppm, sin haber subido low_min_rise_ppm.
+  float low_deficit_ppm{150.0f};
+  float low_min_rise_ppm{100.0f};
   uint32_t door_min_ms{0};  // puerta abierta este tiempo corta el gas; 0 = nunca (Ajustes: co2_door_min)
 };
 
@@ -71,6 +75,7 @@ struct Co2GuardInput {
   bool lights_on{false};  // sólo de día se distingue una pérdida de la respiración nocturna
   uint32_t mix_wait_ms{0};  // espera de mezcla del controlador de CO2
   bool demand{false};  // el controlador está pidiendo CO2
+  float target_ppm{0.0f};  // su objetivo; 0 = sin objetivo
   bool exhaust_on{false};  // con el extractor andando, que el CO2 no suba no acusa a nadie
   uint32_t door_open_ms{0};  // cuánto lleva abierta la puerta más tiempo; 0 = cerrada o sin puerta
   bool door_unknown{false};  // alguna puerta sin lectura vigente (equipo callado, unknown o nunca informó)
@@ -101,8 +106,13 @@ class Co2Guard {
   uint8_t blocks() const {
     return this->blocks_;
   }
+  // Pide hace weak_window_ms y el CO2 no sube.
   bool weak() const {
-    return this->weak_;
+    return this->weak_.stalled || this->low_.stalled;
+  }
+  // Cuánto le falta para el objetivo, si además está lejos; 0 si no.
+  float low_by_ppm() const {
+    return this->low_.stalled ? this->low_by_ppm_ : 0.0f;
   }
   // El texto del aviso de un bloqueo, y el de cuando se suelta.
   std::string text(Co2Block block) const;
@@ -134,7 +144,6 @@ class Co2Guard {
 
   Co2GuardConfig config_;
   uint8_t blocks_{0};
-  bool weak_{false};
   std::map<std::string, Track> tracks_;
 
   bool started_{false};
@@ -154,11 +163,17 @@ class Co2Guard {
   uint32_t fast_ref_ms_{0};
   float fast_ref_ppm_{0.0f};
   uint8_t fast_count_{0};
-  // Débil: pidiendo CO2 con la puerta cerrada, desde weak_since_ms_, mínimo de la ventana y pulsos.
-  bool weak_on_{false};
-  uint32_t weak_since_ms_{0};
-  float weak_min_ppm_{0.0f};
-  uint8_t weak_pulses_{0};
+  // Ventana de «pide y no sube»: desde cuándo, su mínimo y los pulsos que lleva.
+  struct Stall {
+    bool on{false};
+    bool stalled{false};
+    uint32_t since_ms{0};
+    float min_ppm{0.0f};
+    uint8_t pulses{0};
+    void step(bool asking, bool opened, float ppm, float min_rise_ppm, uint32_t now_ms, const Co2GuardConfig &c);
+  };
+  Stall weak_, low_;  // low_: además, lejos del objetivo
+  float low_by_ppm_{0.0f};
 };
 
 }  // namespace cp

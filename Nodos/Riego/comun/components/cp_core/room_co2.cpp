@@ -132,6 +132,7 @@ void Room::step_co2_guard_(const WallTime &wall, uint32_t now_ms) {
     const ControllerStep &step = this->steps_[idx];
     in.mix_wait_ms = this->controllers_[idx].config().wait_ms;
     in.demand = step.why == ControllerWhy::DEMAND || step.why == ControllerWhy::CO2_WAIT;
+    if (std::isfinite(step.target)) in.target_ppm = step.target;
   }
   in.exhaust_on = !this->exhaust_safe_(now_ms);
   for (const auto &out : gas_outputs(*this)) {
@@ -191,9 +192,12 @@ void Room::step_co2_guard_(const WallTime &wall, uint32_t now_ms) {
   if (this->co2_guard_.weak()) {
     const auto valves = this->config_.roles.find("co2_valvula");
     const std::string ref = valves != this->config_.roles.end() && valves->second.size() == 1 ? "salida\n" + valves->second[0] : "";
+    const long low = std::lround(this->co2_guard_.low_by_ppm());
     this->alerts_.raise("co2-no-sube",
-                        "El CO2 no sube con los pulsos hace 1 h: ¿garrafa vacía, llave cerrada, regulador chico o la "
-                        "sala pierde?",
+                        (low > 0 ? "El CO2 está " + std::to_string(low) + " ppm bajo su objetivo hace más de 1 h con la "
+                                   "válvula pidiendo"
+                                 : std::string("El CO2 no sube con los pulsos hace 1 h")) +
+                            ": ¿garrafa vacía, llave cerrada, regulador chico o la sala pierde?",
                         now_ms, ref);
   }
   else

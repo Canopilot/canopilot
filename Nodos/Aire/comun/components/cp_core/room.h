@@ -88,8 +88,11 @@ constexpr uint32_t kDefaultDoorOpenMs = 0U;
 constexpr uint32_t kDefaultLightNightMs = 10U * 60U * 1000U;
 constexpr uint32_t kFaultOnMs = 60U * 1000U;
 // Temperatura de la sala: aviso si algún sensor pasa del límite alto o baja del bajo (Ajustes, Avisos). Una
-// instalación nueva arranca en kFactoryTempHighC/LowC (master_internal.h); una vieja y un campo ausente, en 0 = sin aviso. Se suelta este margen adentro del límite, para que el ruido del sensor no lo haga ir y venir.
+// instalación nueva arranca en kFactoryTempHighC/LowC (master_internal.h); una vieja y un campo ausente, en 0 = sin
+// aviso. Se suelta este margen adentro del límite, sostenido este tiempo: la temperatura de la sala oscila más que el
+// margen con cada ciclo de un equipo, y sin la espera un solo episodio avisa una vez por ciclo.
 constexpr float kTempAlertHysteresisC = 0.5f;
+constexpr uint32_t kTempAlertSettleMs = 15U * 60U * 1000U;
 // Humedad alta (Ajustes, Avisos): se suelta este margen de HR adentro del límite, igual que la temperatura.
 constexpr float kRhAlertHysteresisPct = 2.0f;
 // Principal con respaldo: el par discrepa si difiere más que esto, sostenido este tiempo (Ajustes, Avisos). Base:
@@ -663,6 +666,12 @@ class Room {
   std::string controller_label_(const ControllerConfig &cc) const;
   float temp_high_c_{0.0f};
   float temp_low_c_{0.0f};
+  // Aviso de temperatura abierto: desde cuándo está sin cortes del lado bueno (kTempAlertSettleMs lo cierra).
+  struct TempSettle {
+    bool on{false};
+    uint32_t since_ms{0};
+  };
+  TempSettle temp_high_settle_, temp_low_settle_;
   float rh_high_pct_{0.0f};
   float lamp_cm_{0.0f};
   float lamp_max_cm_{0.0f};

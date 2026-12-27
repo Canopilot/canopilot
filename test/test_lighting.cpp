@@ -352,6 +352,14 @@ TEST_CASE("iluminación: un OFF del master, otro horario o un reinicio explican 
   Lighting reiniciado = tras_hueco(phase, nada);
   reiniciado.power_node_restarted();
   CHECK(!corte(reiniciado));
+  // Otra caída sin decidir a las 10:10: el hueco sigue empezando a las 10:00, y el nodo que arrancó 10:05 se reinició.
+  for (const float up_s : {320.0f, 50000.0f}) {
+    Lighting otra = tras_hueco(phase, nada);
+    CHECK(!otra.note_power_report(true, false));
+    CHECK(!otra.note_power_stream(9, at(10, 10, 20), 621000));
+    CHECK(!otra.note_power_report(true, false));
+    CHECK_EQ(otra.note_power_uptime(up_s), up_s > 1000.0f);
+  }
 }
 
 TEST_CASE("iluminación: nivel automático, regla sobre fase; prender o cambiar la fase suelta la regla") {

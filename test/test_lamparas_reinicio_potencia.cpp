@@ -1122,7 +1122,7 @@ TEST_CASE("Hueco de dia: un OFF perdido deja de contar cuando el nodo informa ON
   CHECK_EQ(x.lamps_on, 0);
 }
 
-TEST_CASE("Hueco de dia: se decide una vez por conexion; un ON u otra caida en el medio lo descartan") {
+TEST_CASE("Hueco de dia: se decide una vez por conexion y un ON en el medio lo descarta") {
   const auto off = [](Sala &x, const WallTime &wall) {
     x.conn++;
     x.escalonar(wall);
@@ -1140,16 +1140,6 @@ TEST_CASE("Hueco de dia: se decide una vez por conexion; un ON u otra caida en e
     CHECK(!x.m.room().light_maintenance());
   }
   {
-    Sala x;  // otra caída antes de que llegue Prendido
-    oida_1015(x);
-    sin_wifi(x, 10, 15, 0, 900);
-    off(x, cptest::at(10, 30));
-    sin_wifi(x, 10, 30, 0, 20);
-    reconecta(x, cptest::at(10, 30, 20), prendida_s(x));
-    correr(x, 10, 30, 20, 30);
-    CHECK(!x.m.room().light_maintenance());
-  }
-  {
     // Arrancó 150 s antes del hueco. La primera lectura es de hace 60 s y cae en el margen; la siguiente ya no, pero
     // no reabre el caso.
     Sala x;
@@ -1162,6 +1152,66 @@ TEST_CASE("Hueco de dia: se decide una vez por conexion; un ON u otra caida en e
     reconecta(x, cptest::at(10, 18, 50), 190);
     correr(x, 10, 18, 50, 20);
     x.uptime(270, cptest::at(10, 19, 10));
+    CHECK(!x.m.room().light_maintenance());
+  }
+}
+
+// La WiFi vuelve, se cae otra vez antes de decidir y vuelve: el hueco es el mismo, desde lo último que se oyó antes.
+TEST_CASE("Hueco de dia: otra caida antes de decidir sigue el mismo hueco") {
+  const auto vuelve_y_cae = [](Sala &x, bool off, bool prendido) {
+    oida_1015(x);
+    sin_wifi(x, 10, 15, 0, 900);
+    const WallTime wall = cptest::at(10, 30);
+    x.conn++;
+    x.escalonar(wall);
+    if (off) x.lamps(false, wall);
+    if (prendido) x.uptime(prendida_s(x), wall);
+    CHECK(!x.m.room().light_maintenance());
+    sin_wifi(x, 10, 30, 0, 20);
+  };
+  const WallTime otra = cptest::at(10, 30, 20);
+  for (const bool off : {false, true}) {
+    for (const bool prendido : {false, true}) {
+      if (off && prendido) continue;  // ése ya se decidió
+      Sala x;
+      vuelve_y_cae(x, off, prendido);
+      x.conn++;
+      x.escalonar(otra);
+      CHECK(!x.m.room().light_maintenance());
+      x.lamps(false, otra);
+      CHECK(!x.m.room().light_maintenance());  // con lo de la conexión anterior no alcanza
+      x.uptime(prendida_s(x), otra);
+      CHECK(x.m.room().light_maintenance());
+      CHECK_EQ(avisos_corte(x), 1U);
+      correr(x, 10, 30, 20, 300);
+      CHECK_EQ(x.lamps_on, 0);
+    }
+  }
+  {
+    Sala x;  // arrancó 10:20: adentro del hueco, aunque antes de la primera vuelta
+    vuelve_y_cae(x, true, false);
+    x.conn++;
+    x.lamps(false, otra);
+    x.uptime(620, otra);
+    correr(x, 10, 30, 20, 60);
+    CHECK(!x.m.room().light_maintenance());
+  }
+  {
+    Sala x;  // la primera vuelta la vio prendida: el hueco es el segundo
+    vuelve_y_cae(x, false, false);
+    x.conn++;
+    x.lamps(true, otra);
+    x.uptime(prendida_s(x), otra);
+    correr(x, 10, 30, 20, 40);
+    sin_wifi(x, 10, 31, 0, 60);
+    reconecta(x, cptest::at(10, 32), prendida_s(x));
+    CHECK(x.m.room().light_maintenance());
+  }
+  {
+    Sala x;  // vuelve pasado el tope de la primera conexión: ya no se sabe
+    vuelve_y_cae(x, true, false);
+    sin_wifi(x, 10, 30, 20, 100);
+    reconecta(x, cptest::at(10, 32), prendida_s(x));
     CHECK(!x.m.room().light_maintenance());
   }
 }

@@ -192,7 +192,7 @@ class Lighting {
     bool open{false};      // sin decidir
     bool off{false};       // ya informó OFF
     uint32_t since_ms{0};  // la conexión nueva
-    int64_t from{0};       // el último evento de la anterior
+    int64_t from{0};       // el último evento antes del hueco
     int64_t boot{0};       // cuándo arrancó el nodo, por su uptime; 0 = todavía no llegó
   };
   PowerGap power_gap_;

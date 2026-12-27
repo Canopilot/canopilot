@@ -481,9 +481,9 @@ Ejemplos que el catálogo puede expresar:
   prendida, no pidió ese OFF y el «Prendido» del nodo prueba que no se reinició, es un corte en el equipo: la luz queda
   en mantenimiento, con su aviso, hasta «Reanudar alimentación». Si en un hueco de 3 min o más hubo horas de noche, o si
   se reinició la Potencia o el master, la prende. Si no puede saberlo, no la prende ni entra en mantenimiento: prendela
-  a mano. Pasa cuando el nodo no informa «Prendido» en 90 s, arrancó menos de 2 min antes del hueco o volvió a perder
-  la conexión antes de decidir; cuando en el hueco saltó la hora o cambió el horario; y cuando un hueco de menos de
-  3 min cruzó el amanecer.
+  a mano. Pasa cuando el nodo no informa «Prendido» en 90 s o arrancó menos de 2 min antes del hueco; cuando en el
+  hueco saltó la hora o cambió el horario; y cuando un hueco de menos de 3 min cruzó el amanecer. Si la conexión se
+  vuelve a perder antes de decidir, sigue siendo el mismo hueco.
 - Los **equipos ajenos** quedan como estaban. Salvo una salida de **riego en un Shelly o un
   Tasmota**: se apaga sola al vencer el tope que el master le mandó con el último ON (§4.3, §5.6). Zigbee no.
 - Cuando el master vuelve, retoma el control y el nodo deja de repetir.

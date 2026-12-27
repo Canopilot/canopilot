@@ -673,6 +673,40 @@ void Room::check_lamps_restart_(const WallTime &wall, uint32_t now_ms) {
   if (!active || sent) this->log_(LogKind::EVENT, alert, text, alert, wall, now_ms);
 }
 
+void Room::check_light_off_(const WallTime &wall, uint32_t now_ms) {
+  const char *alert = "luz-apagada";
+  // Con la regla «Lámparas antes del día» puede no haber clave de alimentación: alimenta la salida de la regla.
+  const std::string &power = this->config_.light_power_key.empty() ? this->config_.light_lamps_key
+                                                                   : this->config_.light_power_key;
+  const std::string device = this->output_device_(power);
+  const Light &light = this->light();
+  // Un estado viejo se olvida: apagada es que el nodo lo está diciendo («Preparando luces» incluido).
+  bool on = false;
+  const bool known = this->observed(power, on);
+  const Resolution wanted = this->arbiter_.resolve(power);
+  const bool asked = (wanted.known && !wanted.on) || this->output_paused(power);
+  // De ese reinicio avisa lamparas-no-prenden.
+  const bool restarted = this->lamps_restart_ == LampsRestart::DELIVERED && power == this->config_.light_lamps_key;
+  const bool missing = !device.empty() && light.mode() == LightMode::SCHEDULE && light.state() == LightState::ON &&
+                       !this->lighting_.maintenance() && known && !on && !asked && !restarted &&
+                       !this->alerts_.device_silent(device, now_ms);
+  if (!missing) {
+    this->light_off_ms_.reset();
+    if (on)
+      this->alerts_.recover(alert, now_ms);
+    else
+      this->alerts_.clear(alert, now_ms);
+    return;
+  }
+  if (!this->light_off_ms_) this->light_off_ms_ = now_ms;
+  if (ms_since(*this->light_off_ms_, now_ms) < kLampsSeenMs) return;
+  const std::string name = this->alerts_.display_name(power);
+  const std::string text = name + " lleva más de 10 min sin prender en horario de luz";
+  const bool active = this->alerts_.active().count(alert) != 0;
+  const bool sent = this->alerts_.raise(alert, text, now_ms, "", device, name + " prendió");
+  if (!active || sent) this->log_(LogKind::EVENT, alert, text, alert, wall, now_ms);
+}
+
 void Room::alert_long_manual_(uint32_t now_ms) {
   std::set<std::string> manual_long;
   for (const auto &v : this->output_views(now_ms)) {

@@ -51,7 +51,8 @@ Where it says **Settings → Alerts** it means **More → System → Settings �
 
    ![The Climate sensor buzzer sounds at 5000 ppm or more and stops below 4000; the master cuts the gas above 2000 ppm and releases it below 1900](img/histeresis-alarma-co2.en.svg)
 - No setting, whenever what they watch exists: manual for over 12 h, irrigation, fault, air conditioner, duplicate name, lost output
-  or sensor, finished phase, discarded reading, command not sent and CO₂ that does not rise.
+  or sensor, finished phase, discarded reading, command not sent, CO₂ that does not rise and lamps that are still off
+  after 10 min of their light hours.
 
 **Off** (at 0; you turn them on in Settings → Alerts):
 
@@ -93,6 +94,7 @@ Where it says **Settings → Alerts** it means **More → System → Settings �
 |---|---|---|
 | `Light output on at night for 10 min: Lámparas`, or `Light detected at night for 10 min: Clima 1 reads 340 lx`. Closes with `No more light at night` | During the phase's night, a light reports on or the light sensor reads above «Off with lux». Almost always a forgotten manual or a light leak. It only alerts. | Light at night, alert after (min): 0 to 240, 0 turns it off |
 | `Not evaluated: Light at night (no clock)`, `(lights are not on a schedule)` or `(the phase has no night)` | It is configured but cannot be watched: the time is missing, the lights go by sensor or the phase has light 24 h or none. | Lights (the mode); Phases |
+| `Lámparas has not turned on for more than 10 min during light hours`. Closes with `Lámparas turned on` | The node says the lamps are off and nobody asked for it. Turn them on from the node's web page; if they do not turn on, check the Power node and its supply. It only alerts. | No setting |
 | `Fuga de luz: corté las lámparas` | The «Fuga de luz» rule cut the lamps because the light sensor went past 1000 lx. Look for where light comes in. It only goes out if you completed and activated the rule. | Control → Rules |
 | `Lights not responding` | The device reports a state different from the one the master asked for. Check the device and its power. | No setting |
 | `Lights unconfirmed` | The master does not know how the lights are. Check that the device has signal. | No setting |

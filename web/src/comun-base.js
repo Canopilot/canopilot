@@ -67,6 +67,7 @@ const TRADUCCIONES_AVISOS = [
   {re: /^Humedad normal de nuevo$/, en: "Humidity back to normal"},
   {re: /^Ya no hay luz en la noche$/, en: "No more light at night"},
   {re: /^(.+) no prendió después de reiniciarse su nodo: aceptó la orden hace (\d+) min y sigue apagada$/, en: "$1 did not turn on after its node restarted: it accepted the command $2 min ago and is still off"},
+  {re: /^(.+) lleva más de 10 min sin prender en horario de luz$/, en: "$1 has not turned on for more than 10 min during light hours"},
   {re: /^(.+) prendió$/, en: "$1 turned on"},
   {re: /^(.+) se apagó en el equipo: la luz queda en mantenimiento hasta «Reanudar alimentación»$/, en: "$1 was turned off at the device: the light stays in maintenance until “Resume power”"},
   {re: /^Alimentación de la luz reanudada$/, en: "Light power resumed"},

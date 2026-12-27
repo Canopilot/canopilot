@@ -1125,7 +1125,7 @@ TEST_CASE("Hueco de dia: un OFF perdido deja de contar cuando el nodo informa ON
 }
 
 // Una «Salida N» común también la apaga el respaldo del nodo, por su perfil: el OFF no dice quién fue.
-TEST_CASE("Hueco de dia: con una salida comun como alimentacion no es un corte a mano") {
+TEST_CASE("Hueco de dia: con una salida comun como alimentacion no es un corte a mano, y avisa si sigue apagada") {
   Sala x;
   equipar(x, true, true, "Salida 3");
   const WallTime day = cptest::at(10, 0);
@@ -1146,6 +1146,7 @@ TEST_CASE("Hueco de dia: con una salida comun como alimentacion no es un corte a
   CHECK(!x.m.room().light_maintenance());
   CHECK_EQ(avisos_corte(x), 0U);
   CHECK_EQ(x.salida_on, 0);  // no sabe quién la apagó: no la prende sola
+  CHECK_EQ(x.m.room().alerts().active().count("luz-apagada"), 1U);
   // En la misma conexión sigue siendo un corte.
   x.lamps(true, cptest::at(10, 41), "Salida 3");
   correr(x, 10, 41, 0, 30);
@@ -1319,4 +1320,221 @@ TEST_CASE("Hueco de dia con el master reiniciado: no sabe como estaba y prende")
   correr(y, 10, 30, 0, 300);
   CHECK(!y.m.room().light_maintenance());
   CHECK_EQ(y.lamps_on, 1);
+}
+
+// En horario de luz y sin que nadie lo haya pedido, la alimentación apagada avisa a los 10 min. Sólo avisa.
+namespace {
+size_t avisos_luz(Sala &x) { return x.m.room().alerts().active().count("luz-apagada"); }
+
+// n segundos con el nodo informando Lámparas OFF cada 10 s.
+void apagada(Sala &x, int h, int m, int s0, int n, int day = 0) {
+  for (int i = 0; i < n; i += 10) {
+    x.lamps(false, cptest::at(h, m, s0 + i, day));
+    correr(x, h, m, s0 + i, std::min(10, n - i), day);
+  }
+}
+// Sala sin nada que explique el OFF: el nodo lo informa desde la primera conexión.
+void apagada_desde_1000(Sala &x, bool dimmer) {
+  equipar(x, dimmer, dimmer);
+  x.escalonar(cptest::at(10, 0));
+  x.uptime(3600, cptest::at(10, 0));
+  apagada(x, 10, 0, 0, 590);
+  CHECK_EQ(avisos_luz(x), 0U);
+}
+}  // namespace
+
+TEST_CASE("Luz apagada: en Preparando luces o sin dimmer avisa a los 10 min, una vez, y se resuelve al prender") {
+  for (const bool dimmer : {true, false}) {
+    Sala x;
+    apagada_desde_1000(x, dimmer);
+    CHECK_EQ(x.m.room().light_preparing(), dimmer);
+    const int pedidos = x.lamps_on;
+    apagada(x, 10, 9, 50, 30);
+    CHECK_EQ(avisos_luz(x), 1U);
+    if (avisos_luz(x) == 0U) continue;
+    CHECK_EQ(x.m.room().alerts().active().at("luz-apagada").text,
+             std::string("Lámparas lleva más de 10 min sin prender en horario de luz"));
+    apagada(x, 10, 10, 20, 600);
+    CHECK_EQ(avisos_luz(x), 1U);
+    CHECK_EQ(x.lamps_on, pedidos);  // no reenvía nada
+    CHECK(!x.m.room().light_maintenance());
+    x.lamps(true, cptest::at(10, 20, 20));
+    correr(x, 10, 20, 20, 5);
+    CHECK_EQ(avisos_luz(x), 0U);
+  }
+}
+
+TEST_CASE("Luz apagada: tras un hueco que no se pudo decidir, avisa") {
+  Sala x;
+  oida_1015(x);
+  sin_wifi(x, 10, 15, 0, 900);
+  x.conn++;
+  apagada(x, 10, 30, 0, 590);
+  CHECK_EQ(avisos_luz(x), 0U);
+  CHECK(!x.m.room().light_maintenance());
+  apagada(x, 10, 39, 50, 30);
+  CHECK_EQ(avisos_luz(x), 1U);
+}
+
+TEST_CASE("Luz apagada: el anticipo no cuenta, los 10 min van desde el amanecer y de noche no hay aviso") {
+  Sala x;
+  equipar(x);
+  x.escalonar(cptest::at(5, 40));
+  x.uptime(3600, cptest::at(5, 40));
+  apagada(x, 5, 40, 0, 1200 + 590);
+  CHECK(x.m.room().light_preparing());
+  CHECK_EQ(avisos_luz(x), 0U);
+  apagada(x, 6, 9, 50, 30);
+  CHECK_EQ(avisos_luz(x), 1U);
+  apagada(x, 0, 0, 0, 5, 1);
+  CHECK_EQ(avisos_luz(x), 0U);
+  apagada(x, 0, 0, 5, 900, 1);
+  CHECK_EQ(avisos_luz(x), 0U);
+}
+
+TEST_CASE("Luz apagada: despues de un reinicio avisa sólo lamparas-no-prenden") {
+  Sala x;
+  equipar(x);
+  dia_prendido(x, cptest::at(10, 0));
+  reconecta(x, cptest::at(10, 2), 20);
+  for (int m = 2; m < 40; ++m) {
+    apagada(x, 10, m, 0, 60);
+    CHECK_EQ(avisos_luz(x), 0U);
+  }
+  CHECK_EQ(x.m.room().alerts().active().count("lamparas-no-prenden"), 1U);
+}
+
+TEST_CASE("Luz apagada: si el nodo reiniciado no contesta la orden, lamparas-no-prenden no sale y avisa ésta") {
+  Sala x;
+  equipar(x);
+  dia_prendido(x, cptest::at(10, 0));
+  x.answer = 500;
+  reconecta(x, cptest::at(10, 2), 20);
+  apagada(x, 10, 2, 0, 620);
+  CHECK_EQ(x.m.room().alerts().active().count("lamparas-no-prenden"), 0U);
+  CHECK_EQ(avisos_luz(x), 1U);
+}
+
+TEST_CASE("Luz apagada: en mantenimiento, por una regla o a mano no avisa; los 10 min cuentan desde que la sueltan") {
+  {
+    Sala x;
+    equipar(x);
+    dia_prendido(x, cptest::at(10, 0));
+    CHECK_EQ(x.api("POST", "light/maintenance", R"({"on":true})").status, 200);
+    apagada(x, 10, 2, 0, 1500);
+    CHECK_EQ(avisos_luz(x), 0U);
+    CHECK_EQ(x.api("POST", "light/maintenance", R"({"on":false})").status, 200);
+    apagada(x, 10, 27, 0, 590);
+    CHECK_EQ(avisos_luz(x), 0U);
+    apagada(x, 10, 36, 50, 30);
+    CHECK_EQ(avisos_luz(x), 1U);
+  }
+  {
+    Sala x;
+    equipar(x);
+    dia_prendido(x, cptest::at(10, 0));
+    CHECK_EQ(x.api("POST", "rules",
+                   R"({"rules":[{"id":"corte","when":{"kind":"time","at":"10:16"},"do":[{"kind":"switch","output":"pot/lamparas","on":false}]}]})")
+                 .status, 200);
+    correr(x, 10, 15, 0, 62);
+    CHECK_EQ(x.lamps_off, 1);
+    apagada(x, 10, 16, 2, 1500);
+    CHECK(!x.m.room().light_maintenance());
+    CHECK_EQ(avisos_luz(x), 0U);
+  }
+  {
+    Sala x;
+    equipar(x);
+    dia_prendido(x, cptest::at(10, 0));
+    x.m.room().manual("pot/lamparas", false, x.ms);
+    apagada(x, 10, 2, 0, 1500);
+    CHECK_EQ(avisos_luz(x), 0U);
+  }
+  {
+    Sala x;  // 8 min apagada, mantenimiento y «Reanudar»: los 10 min empiezan de nuevo
+    equipar(x);
+    x.escalonar(cptest::at(10, 0));
+    apagada(x, 10, 0, 0, 480);
+    CHECK_EQ(x.api("POST", "light/maintenance", R"({"on":true})").status, 200);
+    apagada(x, 10, 8, 0, 60);
+    CHECK_EQ(x.api("POST", "light/maintenance", R"({"on":false})").status, 200);
+    apagada(x, 10, 9, 0, 580);
+    CHECK_EQ(avisos_luz(x), 0U);
+    apagada(x, 10, 18, 40, 40);
+    CHECK_EQ(avisos_luz(x), 1U);
+  }
+}
+
+TEST_CASE("Luz apagada: por un atajo, sin hora o con la luz por sensor no avisa") {
+  {
+    Sala x;  // una salida con Función Luz alimenta las lámparas, y un atajo la apaga 30 min
+    x.m.begin();
+    x.m.on_discovered(DriverKind::ESPHOME, "192.0.2.40", "pot", true, 1000);
+    CHECK_EQ(x.api("POST", "devices/confirm", R"({"id":"pot","links":[{"entity":"switch/Salida 3","key":"pot/s3","role":"luz"}]})").status, 200);
+    auto room = parse(x.api("GET", "room").body);
+    room["light_power_key"] = "pot/s3";
+    CHECK_EQ(x.api("POST", "room", dump(room)).status, 200);
+    CHECK_EQ(x.api("POST", "shortcuts", R"({"shortcuts":[{"id":"a","name":"A","minutes":30,"actions":[{"target":"luz","do":"off"}]}]})").status, 200);
+    CHECK_EQ(x.api("POST", "shortcut", R"({"id":"a"})").status, 200);
+    for (int i = 0; i < 150; ++i) {
+      x.lamps(false, cptest::at(10, 0, i * 10), "Salida 3");
+      correr(x, 10, 0, i * 10, 10);
+    }
+    CHECK(x.m.room().output_paused("pot/s3"));
+    CHECK_EQ(avisos_luz(x), 0U);
+  }
+  {
+    Sala x;  // sin hora termina la franja, pero no prende nada
+    equipar(x);
+    dia_prendido(x, cptest::at(10, 0));
+    correr(x, 10, 2, 0, 5);
+    for (int i = 0; i < 150; ++i) {
+      x.lamps(false, cptest::no_time());
+      x.run(cptest::no_time(), 10);
+    }
+    CHECK(x.m.room().light().state() == LightState::ON);
+    CHECK_EQ(avisos_luz(x), 0U);
+  }
+  {
+    Sala x;
+    x.m.begin();
+    x.m.on_discovered(DriverKind::ESPHOME, "192.0.2.40", "pot", true, 1000);
+    CHECK_EQ(x.api("POST", "devices/confirm", R"({"id":"pot","links":[{"entity":"switch/Lámparas","key":"pot/lamparas"},{"entity":"sensor/Luz BH1750","key":"pot/bh1750_23/lux","role":"luz_sensor"}]})").status, 200);
+    auto room = parse(x.api("GET", "room").body);
+    room["light_mode"] = "sensor";
+    room["light_power_key"] = "pot/lamparas";
+    CHECK_EQ(x.api("POST", "room", dump(room)).status, 200);
+    for (int i = 0; i < 150; ++i) {
+      const WallTime wall = cptest::at(10, 0, i * 10);
+      x.sse(R"({"id":"sensor/Luz BH1750","name":"Luz BH1750","state":"30000 lx","value":30000})", wall);
+      x.lamps(false, wall);
+      correr(x, 10, 0, i * 10, 10);
+    }
+    CHECK(x.m.room().light().state() == LightState::ON);
+    CHECK_EQ(avisos_luz(x), 0U);
+  }
+}
+
+TEST_CASE("Luz apagada: con el nodo sin señal no avisa, tampoco con el plazo de sin señal en una hora") {
+  for (const uint32_t plazo_min : {1U, 5U, 60U}) {
+    Sala x;
+    equipar(x);
+    x.m.room().set_alert_timing(3600000U, plazo_min * 60000U, 600000U, 180000U);
+    x.escalonar(cptest::at(10, 0));
+    apagada(x, 10, 0, 0, 300);
+    for (int m = 5; m < 50; ++m) {
+      sin_wifi(x, 10, m, 0, 60);
+      CHECK_EQ(avisos_luz(x), 0U);
+    }
+    CHECK_EQ(x.m.room().alerts().active().count("sin-senal:pot"), plazo_min == 60U ? 0U : 1U);
+  }
+  Sala x;  // se calla a los 8 min 40 s, con «sin señal» en 1 min: al cumplirse los 10 ya no se sabe
+  equipar(x);
+  x.m.room().set_alert_timing(3600000U, 60000U, 600000U, 180000U);
+  x.escalonar(cptest::at(10, 0));
+  apagada(x, 10, 0, 0, 520);
+  for (int s = 520; s < 900; s += 20) {
+    sin_wifi(x, 10, 0, s, 20);
+    CHECK_EQ(avisos_luz(x), 0U);
+  }
 }

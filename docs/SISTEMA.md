@@ -480,11 +480,11 @@ Ejemplos que el catálogo puede expresar:
 - **Lámparas apagada cuando vuelve el master:** si el horario estuvo prendido todo el hueco, el master la había visto
   prendida, no pidió ese OFF y el «Prendido» del nodo prueba que no se reinició, es un corte en el equipo: la luz queda
   en mantenimiento, con su aviso, hasta «Reanudar alimentación». Si en un hueco de 3 min o más hubo horas de noche, o si
-  se reinició la Potencia o el master, la prende. Si no puede saberlo, no la prende ni entra en mantenimiento: prendela
-  a mano. Pasa cuando el nodo no informa «Prendido» en 90 s o arrancó menos de 2 min antes del hueco; cuando en el
-  hueco saltó la hora o cambió el horario; cuando un hueco de menos de 3 min cruzó el amanecer; y cuando la
-  alimentación es una «Salida N» común, que el respaldo del nodo también puede apagar. Si la conexión se vuelve a
-  perder antes de decidir, sigue siendo el mismo hueco.
+  se reinició la Potencia o el master, la prende. Si no puede saberlo, no la prende ni entra en mantenimiento: a los
+  10 min avisa (§5.10), y la prendés a mano. Pasa cuando el nodo no informa «Prendido» en 90 s o arrancó menos de 2 min
+  antes del hueco; cuando en el hueco saltó la hora o cambió el horario; cuando un hueco de menos de 3 min cruzó el
+  amanecer; y cuando la alimentación es una «Salida N» común, que el respaldo del nodo también puede apagar. Si la
+  conexión se vuelve a perder antes de decidir, sigue siendo el mismo hueco.
 - Los **equipos ajenos** quedan como estaban. Salvo una salida de **riego en un Shelly o un
   Tasmota**: se apaga sola al vencer el tope que el master le mandó con el último ON (§4.3, §5.6). Zigbee no.
 - Cuando el master vuelve, retoma el control y el nodo deja de repetir.
@@ -524,6 +524,12 @@ Ejemplos que el catálogo puede expresar:
   Si una salida no tiene dato fresco, eso no equivale a apagada: si otra fuente fresca indica luz, la cuenta sigue.
   La cuenta se pausa sólo si no hay evidencia fresca de luz y alguna salida o sensor está desconocido; la cuenta y la
   alerta activa se conservan hasta que vuelva a haber evidencia fresca.
+- **Luz apagada en su horario** (10 min, fijo): con las luces por horario y fuera de mantenimiento, la alimentación de
+  las lámparas informa apagada 10 min seguidos y nadie lo pidió: «Lámparas lleva más de 10 min sin prender en horario de
+  luz». Incluye «Preparando luces». Los 10 min cuentan desde que empieza el horario, no desde el anticipo. Una regla o un
+  manual que la apagan no avisan, tampoco un nodo sin señal. Si su nodo se reinició y aceptó la orden, el aviso es el de
+  ese caso: «Lámparas no prendió después de reiniciarse su nodo…». Se cierra con «✅ Lámparas prendió». Sólo avisa: no
+  vuelve a mandar la orden.
 - **Reinicios de un nodo** (Ajustes → Avisos, más de 3 por hora de fábrica, 0 = no avisa): cada nodo dice cuánto lleva
   prendido y el motivo de su último arranque. Un reinicio queda en el historial y en la ficha del equipo, con su
   motivo, pero no avisa; muchos en una hora sí. Sirve para saber si un nodo que se corta se reinicia (alimentación,

@@ -558,6 +558,7 @@ class Room {
   size_t lamp_sensors_(uint32_t now_ms, std::map<std::string, float> &out, bool &stale) const;
   void check_duty_high_(const WallTime &wall, uint32_t now_ms);
   void check_lamps_restart_(const WallTime &wall, uint32_t now_ms);
+  void check_light_off_(const WallTime &wall, uint32_t now_ms);
   // Salidas que vigila el aviso «a tope», con su rol.
   std::vector<std::pair<std::string, std::string>> duty_high_outputs_() const;
   // Fuentes de los avisos, compartidas por el evaluador y alert_watch: así «tiene lectura» se decide en un lugar.
@@ -777,6 +778,7 @@ class Room {
   uint32_t lamps_restart_fails_{0};
   uint32_t lamps_cut_ms_{0};
   uint32_t lamps_retry_wait_ms_() const;
+  std::optional<uint32_t> light_off_ms_;  // desde cuándo falta la alimentación en horario de luz sin que nadie lo pidiera
   // Latidos que cada nodo contestó, en hora real: con el master trabado, los eventos llegan con el now_ms del último
   // tick y el hueco no se vería. gap_*: el último hueco de kNodeAloneS o más, desde el último latido hasta que volvió.
   struct NodeContact {

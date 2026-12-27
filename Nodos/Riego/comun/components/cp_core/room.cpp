@@ -780,6 +780,7 @@ void Room::tick(const WallTime &wall, uint32_t now_ms) {
   this->check_lamp_drop_(now_ms);
   this->check_duty_high_(wall, now_ms);
   this->check_lamps_restart_(wall, now_ms);
+  this->check_light_off_(wall, now_ms);
   if (!this->lighting_.maintenance()) this->alerts_.recover("luz-mantenimiento", now_ms);
   this->alert_long_manual_(now_ms);
 }

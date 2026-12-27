@@ -13,9 +13,10 @@ it comes that way.
 ![Without the master, Power and Irrigation repeat yesterday and the day before, the lights keep their schedule, the CO₂ valve closes, the Climate sensor measures without delivering, the Camera brings up its recovery network and the WiFi plug stays as it was](img/sin-master.en.svg)
 
 - **Power and Irrigation:** after 3 minutes without the master, they repeat each output's on/off from the last 48
-  hours, in 15-minute time slots: in each slot, what it did yesterday and the day before at that time. A slot with no
-  history on those two days (a freshly flashed node, or one with less than a day on the master) leaves the output
-  off. A manual tap on the node lasts until the next time slot.
+  hours, in 15-minute time slots: in each slot, what it did yesterday and the day before at that time. From the third
+  day without the master they repeat the last recorded day, with no limit of days. A slot with nothing recorded (a
+  freshly flashed node, or one with less than a day on the master) leaves the output off. A manual tap on the node
+  lasts until the next time slot.
 - **Lights:** the Power node finishes the current light period and then follows the schedule by itself, counting with
   its internal clock, until the master returns. If the Power node restarts without the master, the lights stay off.
 - **CO₂:** the valve stays closed in backup because the node cannot tell whether lights and exhaust are safe. If the

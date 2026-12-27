@@ -55,8 +55,11 @@ TEST_CASE("perfil: graba por franja de 15 min, 2 días") {
   const int32_t slot_day2_0600 = absolute_slot(at_second(2 * D + 6 * H));
   CHECK_NEAR(node.profile.fraction(1, slot_day2_0600), 1.0, 1e-3);
   CHECK_NEAR(node.profile.fraction(0, absolute_slot(at_second(2 * D + 13 * H))), 0.0, 1e-9);
-  // Tres días después de lo grabado ya no hay nada para esa franja.
-  CHECK(node.profile.fraction(0, absolute_slot(at_second(5 * D + 10 * H))) < 0.0f);
+  // Sin nada en los dos días anteriores vale el último día grabado, sin límite.
+  CHECK_NEAR(node.profile.fraction(0, absolute_slot(at_second(5 * D + 10 * H))), 1.0 / 3.0, 1e-3);
+  CHECK_NEAR(node.profile.fraction(1, absolute_slot(at_second(400 * D + 6 * H))), 1.0, 1e-3);
+  // Lo grabado después de esa franja no es su historia: al día 0 no lo antecede ninguno.
+  CHECK(node.profile.fraction(0, absolute_slot(at_second(10 * H))) < 0.0f);
 }
 
 TEST_CASE("respaldo: sin latido 180 s repite la fracción de la franja") {
@@ -249,6 +252,69 @@ TEST_CASE("respaldo: vuelve el latido y sale del respaldo") {
   node.run(2 * D + 10 * H + 61, 2 * D + 10 * H + 120, true);
   CHECK(node.backup.mode() == NodeMode::NORMAL);
   CHECK(node.last.empty());  // en normal el nodo no manda nada: manda el master
+}
+
+namespace {
+
+// Segundos prendida de cada salida entre dos segundos, sin master.
+std::vector<int> prendida_s(Node &node, int64_t from, int64_t to) {
+  std::vector<int> on(node.states.size(), 0);
+  for (int64_t s = from; s < to; s++) {
+    node.run(s, s + 1, false);
+    for (size_t i = 0; i < on.size(); i++)
+      on[i] += node.states[i] ? 1 : 0;
+  }
+  return on;
+}
+
+// Reinicio del nodo: queda sólo lo guardado en NVS, con las salidas apagadas.
+void reiniciar(Node &node) {
+  const std::vector<uint8_t> nvs = node.profile.serialize();
+  node.profile = Profile({"deshumidificador", "bomba"});
+  CHECK(node.profile.deserialize(nvs.data(), nvs.size()));
+  node.backup = NodeBackup(&node.profile);
+  node.states = {false, false};
+}
+
+}  // namespace
+
+TEST_CASE("respaldo: desde el tercer día sin master sigue repitiendo el último día grabado") {
+  Node node;
+  node.run(0, 2 * D + 9 * H, true);
+  // El master se cae a las 09:00 del día 2. El 5 y el 6 ya no tienen nada grabado 24 ni 48 h antes.
+  node.run(2 * D + 9 * H, 5 * D, false);
+  for (int64_t dia = 5; dia < 7; dia++) {
+    const auto on = prendida_s(node, dia * D, (dia + 1) * D);
+    CHECK_NEAR(on[0], 8 * 300, 8);  // 10:00-12:00, un tercio de cada franja
+    CHECK_EQ(on[1], 900);           // 06:00-06:15
+  }
+}
+
+TEST_CASE("respaldo: reiniciar sin master no pisa la historia ni la da por apagada") {
+  Node node;
+  node.run(0, 2 * D + 9 * H, true);
+  const std::vector<uint8_t> antes = node.profile.serialize();
+  // Con hora por SNTP: seis arranques seguidos de 170 s cubren una franja entera apagada, sin haber visto al master.
+  int64_t s = 4 * D + 10 * H;
+  for (int k = 0; k < 6; k++, s += 170) {
+    reiniciar(node);
+    node.run(s, s + 170, false);
+    CHECK(node.backup.mode() == NodeMode::NORMAL);
+  }
+  CHECK(node.profile.serialize() == antes);
+  reiniciar(node);
+  node.run(4 * D + 11 * H, 5 * D + 10 * H, false);
+  const auto on = prendida_s(node, 5 * D + 10 * H, 5 * D + 12 * H);
+  CHECK_NEAR(on[0], 8 * 300, 8);
+}
+
+TEST_CASE("perfil: el duty promedio no se pierde si el master volvió un rato y se cayó de nuevo") {
+  Node node;
+  node.run(0, 2 * D, true);
+  const float antes = node.profile.average_duty(0);
+  CHECK_NEAR(antes, 8.0 * 300 / D, 1e-4);
+  node.run(9 * D + 15 * H, 9 * D + 15 * H + 600, true);
+  CHECK_NEAR(node.profile.average_duty(0), antes, 1e-4);
 }
 
 TEST_CASE("respaldo: no graba su propia repetición") {
@@ -478,6 +544,28 @@ TEST_CASE("respaldo tipo: con hora estimada luz apagada; riego sigue el perfil; 
   CHECK_EQ(on[1], 0);    // riego: fuera de su franja
   CHECK_EQ(on[2], 0);    // co2: cerrada sin hora válida
   CHECK_EQ(on[3], 300);  // otra: repite su duty promedio (1/3 de la franja)
+}
+
+TEST_CASE("respaldo tipo: con hora estimada, riego y otra siguen después del tercer día") {
+  Profile p = dos_dias_por_tipo();
+  NodeBackup b(&p);  // recién reiniciado: nunca vio al master
+  b.set_tipos({Tipo::LUZ, Tipo::RIEGO, Tipo::CO2, Tipo::OTRA});
+  std::vector<bool> states{false, false, false, false};
+  const int64_t inicio = 9 * D + 6 * H;
+  int64_t on[4] = {0, 0, 0, 0};
+  for (int64_t s = inicio - 200; s < inicio + 900; s++) {
+    const uint32_t ms = static_cast<uint32_t>((s - (inicio - 200)) * 1000);
+    for (const auto &c : b.tick(estimada(at_second(s)), ms, states))
+      states[c.output] = c.on;
+    if (s >= inicio)
+      for (size_t k = 0; k < 4; k++)
+        on[k] += states[k] ? 1 : 0;
+  }
+  CHECK(b.mode() == NodeMode::BACKUP_NO_TIME);
+  CHECK_EQ(on[0], 0);
+  CHECK_EQ(on[1], 900);  // riego: 06:00-06:15 del último día grabado
+  CHECK_EQ(on[2], 0);
+  CHECK_EQ(on[3], 300);
 }
 
 TEST_CASE("respaldo tipo: sin ninguna hora, luz y riego apagadas; co2 cerrada; otra repite su duty por uptime") {

@@ -435,11 +435,15 @@ Ejemplos que el catálogo puede expresar:
 
 - Un **nodo nuestro repite lo que venía haciendo**, salvo las luces y el CO₂: el prendido/apagado de las demás salidas en las
   últimas 48 h, por franja horaria (de fábrica, franjas de 15 min). Así sostiene, más o menos, el
-  mismo duty de día y de noche, sea deshumidificador o riego.
+  mismo duty de día y de noche, sea deshumidificador o riego. Desde el tercer día sin master repite el **último día
+  grabado**, sin límite de días y también si el nodo se reinicia: la historia está guardada y sólo la escribe con el
+  master vivo.
 - La **hora**: con red la toma sincronizada; sin red sigue contando con su reloj.
 - **Vuelve la tensión sin red** → el nodo sigue con la **hora estimada**, corrida en lo que duró el corte. El
   riego conserva su respaldo previo: sigue su perfil con esa hora y queda apagado si no tiene ninguna hora.
-  El CO₂ queda cerrado y las demás salidas repiten su duty promedio hasta sincronizar. Un RTC es el upgrade
+  El CO₂ queda cerrado y las demás salidas repiten su duty promedio hasta sincronizar. Las dos cosas siguen sin
+  límite de días. La hora estimada no se guarda: cada reinicio sin red vuelve a contar desde la última hora real, así
+  que reinicios seguidos repiten la misma franja. Un RTC es el upgrade
   para que conserve la hora durante el corte.
 - **Potencia sin master** (sin latido durante 180 s): cada latido trae el horario de luces de 24 h, y la Potencia
   lo cuenta con su reloj interno. La franja en curso la termina como estaba: mantiene las luces que

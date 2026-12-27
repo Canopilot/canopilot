@@ -12,9 +12,9 @@ un Tasmota, que se apagan solas al vencer el tope que el master les mandó con e
 ![Sin master, Potencia y Riego repiten ayer y anteayer, las luces siguen su horario, la válvula de CO₂ cierra, el Clima mide sin entregar, la Cámara levanta su red de rescate y el enchufe WiFi queda como estaba](img/sin-master.svg)
 
 - **Potencia y Riego:** con 3 minutos sin el master, repiten el prendido/apagado de cada salida en las últimas 48
-  horas, por franjas de 15 minutos: en cada franja, lo que hizo ayer y anteayer a esa hora. Una franja sin historia
-  en esos dos días (un nodo recién grabado, o con menos de un día con el master) deja la salida apagada. Un toque
-  manual en el nodo dura hasta la franja siguiente.
+  horas, por franjas de 15 minutos: en cada franja, lo que hizo ayer y anteayer a esa hora. Desde el tercer día sin
+  master repiten el último día grabado, sin límite de días. Una franja sin nada grabado (un nodo recién grabado, o con
+  menos de un día con el master) deja la salida apagada. Un toque manual en el nodo dura hasta la franja siguiente.
 - **Luces:** la Potencia termina la franja de luz en curso y después sigue el horario sola, contando con su reloj
   interno, hasta que vuelva el master. Si la Potencia se reinicia sin el master, las luces quedan apagadas.
 - **CO₂:** la válvula queda cerrada en respaldo, porque el nodo no sabe si hay luces y extracción seguras. Si se corta

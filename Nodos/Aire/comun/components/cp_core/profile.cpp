@@ -109,20 +109,38 @@ void Profile::record(const WallTime &wall, const std::vector<bool> &states, uint
   }
 }
 
+void Profile::add_history_(size_t output, int32_t slot, uint32_t &on, uint32_t &covered) const {
+  // Los lugares del mismo horario: uno por cada día guardado. Sin master no se graba, así que siguen ahí.
+  int32_t last = INT32_MIN;
+  size_t last_idx = 0;
+  bool recent = false;
+  for (int32_t day = 0; day < kProfileDays; day++) {
+    const size_t idx = static_cast<size_t>(wrap_index(wrap_index(slot) + day * kSlotsPerDay));
+    const int32_t past = this->slot_id_[idx];
+    // Una franja observada a medias no se extrapola a la franja entera.
+    if (past == INT32_MIN || past >= slot || this->covered_s_[idx] < kSlotMinCoveredS)
+      continue;
+    if (past >= slot - 2 * kSlotsPerDay) {
+      on += this->on_s_[output][idx];
+      covered += this->covered_s_[idx];
+      recent = true;
+    } else if (past > last) {
+      last = past;
+      last_idx = idx;
+    }
+  }
+  if (!recent && last != INT32_MIN) {
+    on += this->on_s_[output][last_idx];
+    covered += this->covered_s_[last_idx];
+  }
+}
+
 float Profile::fraction(size_t output, int32_t slot) const {
   if (output >= this->on_s_.size())
     return -1.0f;
   uint32_t on = 0;
   uint32_t covered = 0;
-  for (int32_t days_back = 1; days_back <= 2; days_back++) {
-    const int32_t past = slot - days_back * kSlotsPerDay;
-    const size_t idx = static_cast<size_t>(wrap_index(past));
-    // Una franja observada a medias no se extrapola a la franja entera.
-    if (this->slot_id_[idx] != past || this->covered_s_[idx] < kSlotMinCoveredS)
-      continue;
-    on += this->on_s_[output][idx];
-    covered += this->covered_s_[idx];
-  }
+  this->add_history_(output, slot, on, covered);
   return covered == 0 ? -1.0f : static_cast<float>(on) / static_cast<float>(covered);
 }
 
@@ -231,14 +249,9 @@ float Profile::average_duty(size_t output) const {
     return -1.0f;
   uint32_t on = 0;
   uint32_t covered = 0;
-  for (int32_t slot = ultima - 2 * kSlotsPerDay + 1; slot <= ultima; slot++) {
-    const size_t idx = static_cast<size_t>(wrap_index(slot));
-    // Como en fraction(): sólo franjas con cobertura suficiente.
-    if (this->slot_id_[idx] != slot || this->covered_s_[idx] < kSlotMinCoveredS)
-      continue;
-    on += this->on_s_[output][idx];
-    covered += this->covered_s_[idx];
-  }
+  // Lo que fraction() repetiría en el día siguiente: las últimas 48 h y, donde falten, el último día grabado.
+  for (int32_t slot = ultima + 1; slot <= ultima + kSlotsPerDay; slot++)
+    this->add_history_(output, slot, on, covered);
   return covered == 0 ? -1.0f : static_cast<float>(on) / static_cast<float>(covered);
 }
 
@@ -308,7 +321,9 @@ std::vector<BackupCommand> NodeBackup::tick(const WallTime &wall, uint32_t now_m
     if (silent < this->backup_after_ms_) {
       if (this->grace_until_active_ && silence_ms(this->grace_since_ms_, now_ms) >= kRecordGraceMs)
         this->grace_until_active_ = false;
-      if (!this->grace_until_active_ && confirmed)
+      // Tras un reinicio sin master las salidas están apagadas porque nadie las maneja: eso no es historia, y pisaría
+      // el último día grabado.
+      if (this->heartbeat_seen_ && !this->grace_until_active_ && confirmed)
         this->profile_->record(wall, states, observed_s);
       return commands;
     }

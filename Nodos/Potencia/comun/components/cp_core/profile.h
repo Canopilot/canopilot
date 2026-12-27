@@ -1,7 +1,7 @@
 // Respaldo aprendido del nodo.
 // Mientras el master está vivo, el nodo graba cuánto estuvo prendida cada salida por franja de
 // 15 min. Si el master falta 180 s, repite en cada franja la fracción que tuvo esa misma franja
-// ayer y anteayer. Sin hora válida no puede ubicarse en el día: deja todo apagado.
+// ayer y anteayer; desde el tercer día, la del último día grabado, sin límite. Sin hora válida, ver Tipo.
 #pragma once
 #include "node_light.h"
 #include <cstddef>
@@ -39,12 +39,12 @@ class Profile {
   void record(const WallTime &wall, const std::vector<bool> &states, uint32_t seconds = 1);
 
   // Fracción [0, 1] de la franja `slot` que la salida estuvo prendida en los 2 días anteriores
-  // (mismo horario, 24 h y 48 h antes). Cada día usado tiene que tener kSlotMinCoveredS observados; la
-  // fracción es sobre lo observado. -1 si no hay días con esa cobertura.
+  // (mismo horario, 24 h y 48 h antes) o, sin ninguno de los dos, en el último día grabado antes de `slot`. Cada
+  // día usado tiene que tener kSlotMinCoveredS observados; la fracción es sobre lo observado. -1 si no hay ninguno.
   float fraction(size_t output, int32_t slot) const;
 
-  // Duty promedio [0, 1] de la salida en las últimas 48 h del perfil: de las 192 franjas que terminan en
-  // la más reciente grabada, las que tienen esa cobertura. No usa el reloj. -1 si no hay ninguna.
+  // Duty promedio [0, 1] de la salida en las últimas 48 h del perfil, contadas desde la franja más reciente grabada:
+  // lo que fraction() daría en las 24 h siguientes a ella. No usa el reloj. -1 si no hay ninguna con esa cobertura.
   float average_duty(size_t output) const;
 
   // Formato versionado para NVS. deserialize ignora salidas que ya no existen y deja en cero
@@ -55,6 +55,8 @@ class Profile {
   bool operator==(const Profile &other) const;
 
  private:
+  // Suma lo que se repite en `slot`: los dos días anteriores o, sin ellos, el último grabado.
+  void add_history_(size_t output, int32_t slot, uint32_t &on, uint32_t &covered) const;
   std::vector<std::string> outputs_;
   std::vector<int32_t> slot_id_;             // kProfileSlots: franja absoluta guardada en cada lugar
   std::vector<uint16_t> covered_s_;          // kProfileSlots: segundos observados

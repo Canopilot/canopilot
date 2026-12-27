@@ -369,12 +369,14 @@ Pruebas: `test/test_zigbee.cpp`, mini broker + plug/power, temperatura/HR y suel
   equipo por su tipo). Un firmware anterior no trae `project`.
 - **Grabador:** `add_on_state_callback` sobre cada salida listada (G5.9). Mientras el master está
   vivo, graba el tiempo prendido por **franja de 15 min** (96 por día) de los **últimos 2 días**.
-  - No graba lo que él mismo repite en respaldo: usa un flag de origen.
+  - No graba lo que él mismo repite en respaldo: usa un flag de origen. Tras un reinicio no graba hasta el primer
+    latido: esas salidas apagadas no son historia.
   - Persiste **cada hora** en NVS propio, con clave versionada. El desgaste es despreciable (G5.18).
 - **Respaldo:**
   - **Entra:** sin latido por **180 s** (de fábrica), con o sin hora.
   - **Qué hace:** en cada franja prende la salida por su fracción de la franja, al inicio de la
-    franja. Usa el promedio de los 2 días.
+    franja. Usa el promedio de los 2 días anteriores; si no hay ninguno (desde el tercer día sin master), el
+    último día grabado de esa franja, sin límite.
   - **Con hora estimada tras reiniciar:** las salidas listadas como luz y riego siguen el perfil. Si
     tampoco hay hora estimada, quedan apagadas. En ambos casos las salidas de CO₂ quedan cerradas y
     las de tipo `otra` repiten su fracción media de encendido.

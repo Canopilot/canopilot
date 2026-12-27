@@ -363,12 +363,14 @@ Tests: `test/test_zigbee.cpp`, mini broker + plug/power, temperature/RH and soil
   after its type). Older firmware has no `project`.
 - **Recorder:** `add_on_state_callback` on each listed output (G5.9). While the master is
   alive, it records the on-time per **15 min slot** (96 per day) for the **last 2 days**.
-  - It does not record what it itself replays in fallback: it uses an origin flag.
+  - It does not record what it itself replays in fallback: it uses an origin flag. After a restart it records
+    nothing until the first heartbeat: those switched-off outputs are not history.
   - Persists **every hour** to its own NVS, with a versioned key. Wear is negligible (G5.18).
 - **Fallback:**
   - **Entry:** no heartbeat for **180 s** (factory default), with or without time.
   - **What it does:** in each slot it turns the output on for its fraction of the slot, at the start of the
-    slot. It uses the average of the 2 days.
+    slot. It uses the average of the 2 previous days; with neither (from the third day without a master), the last
+    recorded day for that slot, with no limit.
   - **With estimated time after a restart:** listed light and irrigation outputs follow the profile.
     Without even an estimate, they stay off. In both cases CO₂ outputs stay closed and outputs of
     type `otra` replay their average duty cycle.

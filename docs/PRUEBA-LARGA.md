@@ -188,7 +188,7 @@ Lo que vale es el CSV.
 - **Qué tiene que hacer:**
   - Ningún nodo llega al master.
   - Con 180 s sin latido y con hora válida, cada nodo entra en **respaldo**: repite lo que hizo cada salida en los
-    últimos 2 días, franja por franja ([ARQUITECTURA §5.2](ARQUITECTURA.md), [SISTEMA §5.8](SISTEMA.md)).
+    últimos 2 días o, desde el tercero, en el último grabado, franja por franja ([ARQUITECTURA §5.2](ARQUITECTURA.md), [SISTEMA §5.8](SISTEMA.md)).
   - El dim, el IR y los números no se repiten.
   - La válvula de CO₂ no se repite: queda cerrada.
   - A los 5 min, los avisos de sin señal. Telegram no sale: el master reintenta a los 30, 60, 120 y 300 s (unos 8 min

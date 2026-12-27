@@ -1970,6 +1970,31 @@ void Master::step_phase_plan_(const WallTime &wall, uint32_t now_ms) {
     alerts.clear(key, now_ms);
 }
 
+// Las filas que el disco o la SD no aceptan esperan en memoria. Avisa al minuto: un CSV abierto un rato en otro
+// programa no es una falla.
+void Master::step_log_unsaved_(uint32_t now_ms) {
+  if (this->datalog_ == nullptr) return;
+  constexpr const char *key = "historial-sin-guardar";
+  Alerts &alerts = this->room_.alerts();
+  const DataLog::Unsaved unsaved = this->datalog_->unsaved();
+  const size_t lost = unsaved.lost - this->log_lost_before_;
+  const auto rows = [](size_t n) { return std::to_string(n) + (n == 1 ? " fila" : " filas"); };
+  const std::string lost_text = lost == 0 ? "" : "; se " + std::string(lost == 1 ? "perdió " : "perdieron ") + rows(lost);
+  if (unsaved.pending == 0) {
+    if (this->log_unsaved_ms_) alerts.recover(key, now_ms, "El historial se volvió a guardar" + lost_text);
+    this->log_unsaved_ms_.reset();
+    this->log_lost_before_ = unsaved.lost;
+    return;
+  }
+  if (!this->log_unsaved_ms_) this->log_unsaved_ms_ = now_ms;
+  if (ms_since(*this->log_unsaved_ms_, now_ms) < 60000U) return;
+  alerts.raise(key,
+               std::string("El historial no se puede guardar en ") +
+                   (std::string(this->datalog_->storage_kind()) == "sd" ? "la tarjeta SD" : "el disco") + ": " +
+                   rows(unsaved.pending) + " en memoria" + lost_text,
+               now_ms, "ajustes\nhistorial");
+}
+
 void Master::tick(const WallTime &wall_in, uint32_t now_ms) {
   const WallTime wall = this->effective_wall_(wall_in, now_ms);
   this->last_wall_ = wall; this->last_now_ms_ = now_ms;
@@ -2039,6 +2064,7 @@ void Master::tick(const WallTime &wall_in, uint32_t now_ms) {
   this->step_aire_(wall, now_ms);
   this->step_rule_settings_(wall, now_ms);
   this->step_restarts_(wall, now_ms);
+  this->step_log_unsaved_(now_ms);
   this->step_co2_hour_(now_ms);
   this->delivery_.tick(this->settings_, now_ms);
   if (this->shortcut_active_(wall, now_ms) && this->room_.normal_levels() != this->shortcut_normal_levels_)

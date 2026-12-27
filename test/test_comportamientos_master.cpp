@@ -25,9 +25,9 @@ class SdLog : public cp::DataLog {
   std::string dir;
   bool mounted_{true};
   std::string room_{"Sala"};
-  std::string prepared_path_;
+  cp::CsvWriter csv_{{32 * 1024, 30000, 8}};
   void set_room(const std::string &room) { room_ = room; }
-  bool ready() const override { return mounted_; }
+  bool ready() const override { return mounted_ && csv_.pending() == 0; }
   void append(const cp::LogRecord &) override;
 };
 #include "audit-sdlog.inc"
@@ -121,13 +121,30 @@ TEST_CASE("primera luz entre umbrales arranca apagada, sin evento") {
   CHECK(light.update(at(10,0,1),1000,1200)==LightEvent::TURNED_ON);
 }
 
-TEST_CASE("fallo fopen deshabilita almacenamiento PC y SD") {
+TEST_CASE("con filas sin guardar el almacenamiento PC y SD no figura listo") {
   const std::string dir=".build/test/audit-missing/subdir";
   CHECK(!std::filesystem::exists(dir));
   audit_pc::FileLog pc; pc.dir=dir; pc.append(record_a()); CHECK(!pc.ready());
   audit_sd::SdLog sd; sd.dir=dir; sd.append(record_a()); CHECK(!sd.ready());
   Master m(nullptr,&pc,nullptr); m.begin();
   CHECK(m.api("GET","/cp/api/state","","",at(10,0),0).body.find("\"sd\":false")!=std::string::npos);
+}
+
+TEST_CASE("historial sin guardar: la SD que vuelve a escribir recibe las filas que faltaban, en orden") {
+  const std::string dir=".build/test/audit-sd-vuelve"; std::filesystem::remove_all(dir);
+  audit_sd::SdLog sd; sd.dir=dir;
+  auto r=record_a(); r.value="uno"; r.ms=1000; sd.append(r);
+  r.value="dos"; r.ms=2000; sd.append(r); CHECK(!sd.ready());
+  std::filesystem::create_directories(dir);
+  r.value="tres"; r.ms=3000; sd.append(r);
+  CHECK(!std::filesystem::exists(daily_file_name(r.day,dir)));  // una tarjeta que falla no se prueba en cada fila: el loop espera
+  r.value="cuatro"; r.ms=62000; sd.append(r);
+  const auto saved=contents(daily_file_name(r.day,dir));
+  size_t last=0;
+  for (const char *v:{",uno,",",dos,",",tres,",",cuatro,"}) {
+    const size_t at=saved.find(v); CHECK(at!=std::string::npos); CHECK(at>last); CHECK(saved.find(v,at+1)==std::string::npos); last=at;
+  }
+  CHECK(sd.ready()); std::filesystem::remove_all(dir);
 }
 
 TEST_CASE("toque deshumidificador en respaldo dura hasta franja siguiente") {

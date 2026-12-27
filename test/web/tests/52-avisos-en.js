@@ -12,6 +12,9 @@
       {key: "co2-no-sube", text: "El CO2 está 320 ppm bajo su objetivo hace más de 1 h con la válvula pidiendo: ¿garrafa vacía, llave cerrada, regulador chico o la sala pierde?", age_s: 30, active: true},
       {key: "manual-perdido:vent", text: "Ventilador no volvió a manual (prendido) al reiniciar el master: no existe esa salida", age_s: 30, active: true},
       {key: "manual-sin-guardar", text: "No se pudieron guardar los manuales: si el master reinicia, puede faltar uno o volver uno ya soltado", age_s: 30, active: true},
+      {key: "co2-no-sube", text: "El CO2 está en 380 ppm con la válvula pulsando: ¿garrafa vacía o llave cerrada?", age_s: 30, active: true},
+      {key: "historial-sin-guardar", text: "El historial no se puede guardar en el disco: 35 filas en memoria; se perdió 1 fila", age_s: 30, active: true},
+      {key: "aire:sin_respuesta", text: "El aire está en su mínima, 20 °C, y el canopy sigue en 22,7 °C; objetivo 22 °C", age_s: 30, active: true},
       {key: "raro/x", text: "Cosa rara del tablero: 3 de 7", age_s: 5, active: true},
     ];
     const stub = () => {
@@ -56,6 +59,9 @@
       assert(textoEn.includes("CO2 has been 320 ppm below its target for over 1 h with the valve asking"), "falta la traducción del CO2 lejos del objetivo");
       assert(textoEn.includes("did not return to manual (on) after the master restarted"), "falta la traducción del manual que no volvió");
       assert(textoEn.includes("Manual orders could not be saved"), "falta la traducción de los manuales sin guardar");
+      assert(textoEn.includes("CO2 is at 380 ppm with the valve pulsing: empty cylinder or closed tap?"), "falta la traducción de la garrafa vacía");
+      assert(textoEn.includes("The history cannot be saved to the disk: 35 rows in memory; 1 row lost"), "falta la traducción del historial sin guardar");
+      assert(textoEn.includes("The air conditioner is at its minimum, 20 °C, and the canopy is still at 22,7 °C; target 22 °C"), "falta la traducción del aire en su mínima");
       assert(textoEn.includes("Cosa rara del tablero: 3 de 7"), "el aviso desconocido cambió: " + textoEn);
       assert(!textoEn.includes("Luz detectada en la noche") && !textoEn.includes("sin lectura hace"), "quedó castellano en inglés");
 

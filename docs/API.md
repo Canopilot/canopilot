@@ -364,7 +364,8 @@ con listas de roles en el orden del catálogo. La web ofrece «Sólo manual y re
 
 - `blocks`: los bloqueos vigentes (`alto`, `sube_cerrada`, `congelado`, `erratico`, `puerta`, `puerta_sin_lectura`), con el texto que muestra la web.
   Vacío si el gas está libre. Se sueltan solos; no hay ruta para soltarlos a mano.
-- `weak`: el CO₂ no sube con los pulsos hace 1 h: ni 20 ppm, o ni 100 si está a más de 150 ppm bajo su objetivo. Sólo avisa: no bloquea.
+- `weak`: el CO₂ no sube con los pulsos hace 1 h: ni 20 ppm, o ni 100 si está a más de 150 ppm bajo su objetivo; o, sin
+  esperar la hora, está bajo 400 ppm con luz, la puerta cerrada y un pulso en los últimos 20 min. Sólo avisa: no bloquea.
 - `max_ppm` y `rise_ppm_min`: los ajustes vigentes.
 - `ppm`: la lectura de CO2 con la que se decide el gas (`null` sin lectura). Sale de la fuente del primer ambiente de
   CO₂, esté habilitado o no, o, sin ambiente de CO₂, del sensor `<equipo>/<slot>/co2` que más marca.
@@ -506,7 +507,8 @@ o la hora real, controla como sin la opción.
 **Falta de respuesta.** Si Dinámico llega al piso o la consigna reportada bajó al menos 3 °C durante
 `no_response_min` y la media del canopy sigue arriba del objetivo más margen sin bajar al menos 0,3 °C, mantiene
 la consigna y activa `aire:sin_respuesta`. Retoma cuando la media baja al menos 0,3 °C desde que se activó el aviso
-o cambia la franja. Si hay lectura de rejilla, 6 °C o más por debajo del canopy indica enfriamiento insuficiente y
+o cambia la franja. Con la consigna ya en el piso, el aviso da la consigna, la media y el objetivo. Tras una baja de
+3 °C o más dice la causa: si hay lectura de rejilla, 6 °C o más por debajo del canopy indica enfriamiento insuficiente y
 menos de 3 °C indica falta de enfriamiento. Entre ambos márgenes o sin lectura, el aviso plantea las dos causas.
 
 **Emergencia.** Con la media de `emergency_min` en `emergency_c` o más, el master pide `select/Modo` = `Frío` si el
@@ -1060,8 +1062,10 @@ El resto de `GET /cp/api/state` agrega campos sin retirar los existentes:
   incierto vale `false`.
 - `storage`: `{"kind":"disk","ok":true,"last_error":null}`. `kind` vale `disk` para
   FileLog con directorio configurado, `sd` para SdLog, `none` sin destino configurado.
-  `ok` viene de `DataLog::ready()`; `false` sin destino. PC informa directorio ausente o fallo
-  de escritura latcheado hasta reiniciar; también `false`, y vuelve solo, si una fila lleva más de 60 s esperando al disco. ESP32 hereda `SD no disponible` cuando `sd_log.ready()`
+  `ok` viene de `DataLog::ready()`; `false` sin destino, con el directorio ausente, con filas que el disco no aceptó o
+  si una fila lleva más de 60 s esperando al disco. Esas filas esperan en memoria (16 MB en la PC, 32 KB en el ESP32;
+  pasado el tope se pierde la más vieja), entran en orden cuando el disco vuelve a escribir y `ok` vuelve solo. Al
+  minuto sale el aviso `historial-sin-guardar`. ESP32 hereda `SD no disponible` cuando `sd_log.ready()`
   es falso: el wrapper actual no conserva la causa detallada de montaje/escritura.
   `last_error` es string o `null` sin error informado. El booleano legado `sd` se conserva.
   `system_card` es `true` cuando el master Linux guarda los datos en la microSD donde arranca

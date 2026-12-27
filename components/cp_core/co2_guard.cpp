@@ -209,6 +209,7 @@ void Co2Guard::step(const Co2GuardInput &in) {
     this->have_fast_ref_ = false;
     this->fast_count_ = 0;
     this->weak_ = this->low_ = Stall();
+    this->empty_ = this->pulsed_ = false;
     return;
   }
 
@@ -283,6 +284,18 @@ void Co2Guard::step(const Co2GuardInput &in) {
   this->low_by_ppm_ = in.target_ppm - in.ppm;
   this->weak_.step(asking, opened, in.ppm, c.weak_min_rise_ppm, in.now_ms, c);
   this->low_.step(asking && this->low_by_ppm_ > c.low_deficit_ppm, opened, in.ppm, c.low_min_rise_ppm, in.now_ms, c);
+
+  if (in.exhaust_on || in.door_open_ms > 0 || in.door_unknown) {
+    this->pulsed_ = false;
+  } else if (in.valve_open) {
+    if (!this->pulsed_) this->first_pulse_ms_ = in.now_ms;
+    this->pulsed_ = true;
+    this->last_pulse_ms_ = in.now_ms;
+  }
+  if (this->pulsed_ && ms_since(this->last_pulse_ms_, in.now_ms) > c.empty_pulse_ms) this->pulsed_ = false;
+  // El primer pulso tiene su espera de mezcla para llegar al sensor.
+  this->empty_ = this->pulsed_ && in.lights_on && ms_since(this->first_pulse_ms_, in.now_ms) >= in.mix_wait_ms &&
+                 in.ppm < c.empty_ppm + (this->empty_ ? c.weak_min_rise_ppm : 0.0f);
 }
 
 void Co2Guard::Stall::step(bool asking, bool opened, float ppm, float min_rise_ppm, uint32_t now_ms,

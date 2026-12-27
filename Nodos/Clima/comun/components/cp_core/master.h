@@ -270,6 +270,7 @@ class Master {
   std::map<RuleSettingKey, std::deque<uint32_t>> rule_settings_sent_;  // envíos de la última hora, para el tope
   // Reinicios de nodos (master_reinicios.cpp): los pasa al historial con su motivo y avisa si son demasiados.
   void step_restarts_(const WallTime &wall, uint32_t now_ms);
+  void step_log_unsaved_(uint32_t now_ms);
   // Tope de CO2 por hora del nodo (sólo avisa): el tope que publica el equipo y lo usado en la última hora.
   bool co2_hour_cap_(const Device &d, float &cap) const;
   bool co2_hour_used_(const Device &d, uint32_t now_ms, float &used) const;
@@ -452,6 +453,8 @@ class Master {
 
   Store *store_;
   DataLog *datalog_;
+  std::optional<uint32_t> log_unsaved_ms_;  // desde cuándo hay filas del historial sin guardar
+  size_t log_lost_before_{0};  // las perdidas en fallas anteriores, ya avisadas
   ClockSetter *clock_setter_;
   WifiSaver *wifi_saver_{nullptr};
   NotificationDelivery delivery_;

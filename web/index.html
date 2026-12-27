@@ -1334,7 +1334,7 @@ const avisoEnIdioma = (texto, key) => {
   if (IDIOMA !== "en" || typeof texto !== "string") return texto;
   // Sin key se trata de texto del guardia del sistema. Una regla, tarea o atajo puede tener una frase
   // idéntica a una plantilla: su identidad, y no el contenido, decide que se conserva como fue escrita.
-  if (key !== undefined && !/^(?:sin-senal:|sin-dato:|sin-lectura:|discrepan:|manual-largo:|manual-perdido:|manual-sin-guardar$|a-tope:|nombre-repetido:|puerta:|co2-|riego-|inventario-|temp-alta$|temp-baja$|rh-alta$|luz-noche$|lamparas-no-prenden$|luz-mantenimiento$|sala-caida$|master-parado$|lampara-caida$)/.test(key)) return texto;
+  if (key !== undefined && !/^(?:sin-senal:|sin-dato:|sin-lectura:|discrepan:|manual-largo:|manual-perdido:|manual-sin-guardar$|a-tope:|nombre-repetido:|puerta:|co2-|riego-|inventario-|temp-alta$|temp-baja$|rh-alta$|luz-noche$|lamparas-no-prenden$|luz-mantenimiento$|sala-caida$|master-parado$|lampara-caida$|aire:sin_respuesta$|historial-sin-guardar$)/.test(key)) return texto;
   for (const {re, en} of TRADUCCIONES_AVISOS) if (re.test(texto)) return texto.replace(re, en);
   return texto;
 };
@@ -2229,6 +2229,8 @@ function motivoAire(a) {
   if (a.idle === "apagado_forzado") return L("Apagado forzado. Tocá Retomar control para reanudar el control y la emergencia.", "Forced off. Tap Resume control to resume control and emergency cooling.");
   if (a.emergency) return L("Emergencia: el master pide Frío con la consigna mínima del equipo. Revisá que esté prendido y enfriando.", "Emergency: the master requests Cool at the equipment’s minimum setpoint. Check that it is on and cooling.");
   if (a.idle === "sin_respuesta") {
+    // En la mínima el master da los datos; la señal sólo se nombra tras una baja de la consigna.
+    if (/^El aire está en su mínima, /.test(a.text)) return avisoEnIdioma(a.text);
     if (Number.isFinite(a.outlet_c) && Number.isFinite(a.mean)) {
       const enfriamiento = a.mean - a.outlet_c;
       if (enfriamiento >= AIRE_SALIDA_ENFRIANDO_C) return L("El aire está enfriando pero no le da la potencia", "The air conditioner is cooling, but it does not have enough capacity");
@@ -2439,7 +2441,11 @@ const TRADUCCIONES_AVISOS = [
   {re: /^Volvió la sala tras (\d+) min$/, en: "The room is back after $1 min"},
   {re: /^Volvió la sala$/, en: "The room is back"},
   {re: /^Lámpara caída: la luz medida bajó (\d+) % o más en todos los sensores hace (\d+) min$/, en: "Lamp down: the measured light dropped $1 % or more in all sensors for $2 min"},
+  {re: /^El historial no se puede guardar en (el disco|la tarjeta SD): (\d+) filas? en memoria(?:; se perdi(?:ó|eron) (\d+) filas?)?$/,
+    en: (m, destino, filas, perdidas) => "The history cannot be saved to the " + (destino === "el disco" ? "disk" : "SD card") + ": " + filas + (filas === "1" ? " row" : " rows")
+      + " in memory" + (perdidas ? "; " + perdidas + (perdidas === "1" ? " row" : " rows") + " lost" : "")},
   {re: /^La luz medida volvió$/, en: "The measured light is back"},
+  {re: /^El aire está en su mínima, (.+?), y el canopy sigue en (.+?); objetivo (.+)$/, en: "The air conditioner is at its minimum, $1, and the canopy is still at $2; target $3"},
   {re: /^Tope de CO₂ por hora alcanzado \((\d+) s\)$/, en: "Hourly CO₂ cap reached ($1 s)"},
   {re: /^Hay saldo de CO₂ por hora de nuevo$/, en: "There is hourly CO₂ allowance again"},
   {re: /^Controlador (.+?) sin dato válido: apagó sus salidas$/, en: "Controller $1 has no valid reading: its outputs were turned off"},
@@ -2459,6 +2465,7 @@ const TRADUCCIONES_AVISOS = [
   {re: /^La válvula de la zona (\d+) no confirmó$/, en: "The valve in zone $1 did not confirm"},
   {re: /^Riego cortado \(zona (\d+)\): el nodo no confirmó (.+?) en (\d+) s$/, en: "Irrigation stopped (zone $1): the node did not confirm $2 within $3 s"},
   {re: /^El CO2 está (\d+) ppm bajo su objetivo hace más de 1 h con la válvula pidiendo: ¿garrafa vacía, llave cerrada, regulador chico o la sala pierde\?$/, en: "CO2 has been $1 ppm below its target for over 1 h with the valve asking: empty cylinder, closed tap, undersized regulator or a leaky room?"},
+  {re: /^El CO2 está en (\d+) ppm con la válvula pulsando: ¿garrafa vacía o llave cerrada\?$/, en: "CO2 is at $1 ppm with the valve pulsing: empty cylinder or closed tap?"},
   {re: /^El CO2 no sube con los pulsos hace 1 h: ¿garrafa vacía, llave cerrada, regulador chico o la sala pierde\?$/, en: "CO2 has not risen with the pulses for 1 h: empty cylinder, closed tap, undersized regulator or room leak?"},
   {re: /^CO2 bloqueado: la lectura pasó los (.+?) ppm\. Se desbloquea solo cuando baje de (.+?) ppm\.$/, en: "CO2 blocked: the reading exceeded $1 ppm. Unblocks automatically below $2 ppm."},
   {re: /^CO2 bloqueado: sube con la válvula cerrada\. Cerrá la llave de la garrafa y revisá la válvula y el regulador\. Se desbloquea solo cuando deje de subir\.$/, en: "CO2 blocked: rising with the valve closed. Close the cylinder tap and check the valve and regulator. Unblocks automatically when it stops rising."},
@@ -5900,7 +5907,7 @@ async function estado(gen = generation) {
       // Bloqueos del CO2: se sueltan solos cuando la falla pasa. El kind elige el campo; el texto no.
       // La puerta es un corte buscado, no una falla: amarillo, con su causa igual.
       ...guardia.blocks.map((b) => conCausa(b.kind === "puerta" ? "warning" : "error", avisoEnIdioma(b.text),{key: "co2-" + (b.kind || "")})),
-      guardia.weak ? conCausa("warning", L("El CO2 no sube con los pulsos hace 1 h: ¿garrafa vacía, llave cerrada, regulador chico o la sala pierde? Sigue dosificando.", "CO2 has not risen with the pulses for 1 h: empty cylinder, closed valve, undersized regulator or a leaky room? It keeps dosing."), {key: "co2-no-sube"}) : null,
+      guardia.weak ? conCausa("warning", L("El CO2 no sube con los pulsos: ¿garrafa vacía, llave cerrada, regulador chico o la sala pierde? Sigue dosificando.", "CO2 is not rising with the pulses: empty cylinder, closed valve, undersized regulator or a leaky room? It keeps dosing."), {key: "co2-no-sube"}) : null,
       !s.time.valid ? aviso("warning", T.sinHora) : null,
       s.time.est ? aviso("warning", T.horaEstimada) : null,
       // El texto es el enlace: un botón aparte le suma un renglón y, en un celular, saca el VPD de la primera pantalla.

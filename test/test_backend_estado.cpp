@@ -18,8 +18,8 @@ class SdLog : public cp::DataLog {
   std::string dir;
   bool mounted_{true};
   std::string room_{"Sala"};
-  std::string prepared_path_;
-  bool ready() const override { return mounted_; }
+  cp::CsvWriter csv_{{32 * 1024, 30000, 8}};
+  bool ready() const override { return mounted_ && csv_.pending() == 0; }
   void append(const cp::LogRecord &) override;
 };
 #include "audit-sdlog.inc"
@@ -214,7 +214,7 @@ TEST_CASE("history commands explicitly have unknown observation") {
   CHECK(history["events"][0][5].isNull());
 }
 
-TEST_CASE("disk status and latched write failure from real PC wrapper") {
+TEST_CASE("disk status and pending write failure from real PC wrapper") {
   f2_pc::FileLog log;
   Master m(nullptr, &log, nullptr); m.begin();
   CHECK(get(m, "state", 0)["storage"]["kind"] == "none");
@@ -226,7 +226,7 @@ TEST_CASE("disk status and latched write failure from real PC wrapper") {
   CHECK(state["storage"]["last_error"].isNull());
   std::filesystem::remove_all(log.dir);
   log.append(LogRecord{});
-  CHECK(log.write_failed);
+  CHECK_EQ(log.unsaved().pending, 1U);
   std::filesystem::create_directories(log.dir);
   state = get(m, "state", 0);
   CHECK(!state["storage"]["ok"].as<bool>());

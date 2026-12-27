@@ -154,6 +154,12 @@
         const salida = $('[data-aire-salida]');
         assert(outlet === undefined ? !visible(salida) : visible(salida) && salida.textContent.includes("Salida del aire " + outlet), "salida opcional incorrecta");
       }, "aire");
+      const enMinima = "El aire está en su mínima, 20 °C, y el canopy sigue en 22,7 °C; objetivo 22 °C";
+      await conEstado((fx) => {
+        Object.assign(fx.aire, {enabled: true, mode: "phase", idle: "sin_respuesta", emergency: false, mean: 22.7, temp: 22.7, outlet_c: 21, text: enMinima});
+      }, async () => {
+        assert($('[data-aire-motivo]').textContent === enMinima, "en la mínima no da los datos: " + $('[data-aire-motivo]').textContent);
+      }, "aire");
       await conEstado((fx) => {
         Object.assign(fx.aire, {idle: "sin_canopy", emergency: false, setpoint: 23});
         delete fx.aire.outlet_c;

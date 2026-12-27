@@ -76,6 +76,8 @@ function motivoAire(a) {
   if (a.idle === "apagado_forzado") return L("Apagado forzado. Tocá Retomar control para reanudar el control y la emergencia.", "Forced off. Tap Resume control to resume control and emergency cooling.");
   if (a.emergency) return L("Emergencia: el master pide Frío con la consigna mínima del equipo. Revisá que esté prendido y enfriando.", "Emergency: the master requests Cool at the equipment’s minimum setpoint. Check that it is on and cooling.");
   if (a.idle === "sin_respuesta") {
+    // En la mínima el master da los datos; la señal sólo se nombra tras una baja de la consigna.
+    if (/^El aire está en su mínima, /.test(a.text)) return avisoEnIdioma(a.text);
     if (Number.isFinite(a.outlet_c) && Number.isFinite(a.mean)) {
       const enfriamiento = a.mean - a.outlet_c;
       if (enfriamiento >= AIRE_SALIDA_ENFRIANDO_C) return L("El aire está enfriando pero no le da la potencia", "The air conditioner is cooling, but it does not have enough capacity");

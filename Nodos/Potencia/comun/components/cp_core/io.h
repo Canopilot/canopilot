@@ -136,6 +136,13 @@ class DataLog {
   // Default target: SdLog reports mount/write failure through ready(). PC overrides kind/error.
   virtual const char *storage_kind() const { return "sd"; }
   virtual std::string last_error() const { return this->ready() ? "" : "SD no disponible"; }
+  // Filas que el disco no aceptó: las que esperan en memoria y las que ya no entraron, desde el arranque. No toca el
+  // disco: lo mira el tick.
+  struct Unsaved {
+    size_t pending{0};
+    size_t lost{0};
+  };
+  virtual Unsaved unsaved() const { return {}; }
   // true si los datos van a la misma microSD donde arranca el sistema (master Linux en una Pi): un corte de luz
   // puede dañarla y dejar el master sin arrancar. El ESP32 no tiene sistema en la SD: siempre false.
   virtual bool on_system_card() const { return false; }

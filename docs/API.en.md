@@ -377,7 +377,8 @@ The value is an object of role lists in catalog order. The web offers "Manual an
 
 - `blocks`: the active blocks (`alto`, `sube_cerrada`, `congelado`, `erratico`, `puerta`, `puerta_sin_lectura`), with the text the web shows.
   Empty when the gas is clear. They release on their own; there is no route to release them by hand.
-- `weak`: the CO₂ has not risen with the pulses for 1 h: not even 20 ppm, or not even 100 if it is more than 150 ppm below its target. It only warns: it does not block.
+- `weak`: the CO₂ has not risen with the pulses for 1 h: not even 20 ppm, or not even 100 if it is more than 150 ppm below its target; or, without
+  waiting the hour, it is under 400 ppm with the lights on, the door closed and a pulse in the last 20 min. It only warns: it does not block.
 - `max_ppm` and `rise_ppm_min`: the current settings.
 - `ppm`: the CO2 reading the gas is decided with (`null` without a reading). It comes from the source of the first CO2
   climate, enabled or not, or, without a CO₂ climate, from the `<equipo>/<slot>/co2` sensor that reads highest.
@@ -518,8 +519,10 @@ time is missing, it controls as without the option.
 **No response.** If Dynamic reaches its floor or the reported setpoint drops by at least 3 °C over
 `no_response_min` while the canopy average stays above target plus margin and fails to drop by at least 0.3 °C,
 it holds the setpoint and raises `aire:sin_respuesta`. It resumes after the average drops at least 0.3 °C from the
-alert baseline or the period changes. With a vent reading, a difference of 6 °C or more below the canopy indicates
-insufficient cooling, and less than 3 °C indicates no cooling. In between, or without a reading, the alert gives both possibilities.
+alert baseline or the period changes. With the setpoint already at the floor, the alert gives the setpoint, the average
+and the target. After a drop of 3 °C or more it states the cause: with a vent reading, a difference of 6 °C or more
+below the canopy indicates insufficient cooling, and less than 3 °C indicates no cooling. In between, or without a
+reading, the alert gives both possibilities.
 
 **Emergency.** With the `emergency_min` average at `emergency_c` or above, the master requests `select/Modo` = `Frío`
 (Cool) if available, sends the minimum setpoint and resends ON. The `aire:emergencia` alert goes out. During emergency
@@ -1067,7 +1070,10 @@ The rest of `GET /cp/api/state` adds fields without removing the existing ones:
   `false`.
 - `storage`: `{"kind":"disk","ok":true,"last_error":null}`. `kind` is `disk` for FileLog with a configured directory,
   `sd` for SdLog, `none` with no configured destination. `ok` comes from `DataLog::ready()`; `false` with no
-  destination. PC reports a missing directory or a write failure latched until restart; also `false`, clearing by itself, when a row has waited over 60 s for the disk. ESP32 inherits
+  destination, with a missing directory, with rows the disk did not accept, or when a row has waited over 60 s for the
+  disk. Those rows wait in memory (16 MB on the PC, 32 KB on the ESP32; past the cap the oldest one is lost), go in in
+  order once the disk writes again, and `ok` comes back by itself. After a minute the `historial-sin-guardar` alert goes
+  out. ESP32 inherits
   `SD no disponible` when `sd_log.ready()` is false: the current wrapper does not keep the detailed cause of the mount
   or write. `last_error` is a string or `null` when no error was reported. The legacy `sd` boolean is kept.
   `system_card` is `true` when the Linux master stores the data on the microSD the system boots

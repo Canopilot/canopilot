@@ -43,7 +43,7 @@ TEST_CASE("host history: lectura tiene fin fijo mientras append y rotacion avanz
   auto writer = std::async(std::launch::async, [&] {
     f.log.append(f.record(f.day));
     f.log.append(f.record(f.day + 1)); // cambio de archivo diario
-    return !f.log.write_failed;
+    return f.log.unsaved().pending == 0;
   });
   const bool advanced = writer.wait_for(std::chrono::seconds(3)) == std::future_status::ready;
   release.set_value(); // liberar siempre, incluso si un candado regresa y falla el oraculo
@@ -91,7 +91,7 @@ TEST_CASE("host history: ausente cola incompleta y error real de lectura") {
   CHECK(!f.log.read_day(f.day, [&](const std::string &) {
     if (++count == 1) std::filesystem::resize_file(f.path(), 0);
   }));
-  CHECK(!f.log.write_failed);
+  CHECK_EQ(f.log.unsaved().pending, 0U);
   CHECK(f.log.last_error().empty());
 }
 

@@ -193,12 +193,15 @@ void Room::step_co2_guard_(const WallTime &wall, uint32_t now_ms) {
     const auto valves = this->config_.roles.find("co2_valvula");
     const std::string ref = valves != this->config_.roles.end() && valves->second.size() == 1 ? "salida\n" + valves->second[0] : "";
     const long low = std::lround(this->co2_guard_.low_by_ppm());
-    this->alerts_.raise("co2-no-sube",
-                        (low > 0 ? "El CO2 está " + std::to_string(low) + " ppm bajo su objetivo hace más de 1 h con la "
-                                   "válvula pidiendo"
-                                 : std::string("El CO2 no sube con los pulsos hace 1 h")) +
-                            ": ¿garrafa vacía, llave cerrada, regulador chico o la sala pierde?",
-                        now_ms, ref);
+    const std::string text =
+        this->co2_guard_.empty()
+            ? "El CO2 está en " + std::to_string(std::lround(in.ppm)) +
+                  " ppm con la válvula pulsando: ¿garrafa vacía o llave cerrada?"
+            : (low > 0 ? "El CO2 está " + std::to_string(low) + " ppm bajo su objetivo hace más de 1 h con la "
+                         "válvula pidiendo"
+                       : std::string("El CO2 no sube con los pulsos hace 1 h")) +
+                  ": ¿garrafa vacía, llave cerrada, regulador chico o la sala pierde?";
+    this->alerts_.raise("co2-no-sube", text, now_ms, ref);
   }
   else
     this->alerts_.clear("co2-no-sube", now_ms);

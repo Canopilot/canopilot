@@ -50,7 +50,8 @@ Donde dice **Ajustes → Avisos** es **Más → Sistema → Ajustes → Avisos**
 
    ![El buzzer del Clima suena con 5000 ppm o más y calla bajo 4000; el master corta el gas al pasar 2000 ppm y lo suelta bajo 1900](img/histeresis-alarma-co2.svg)
 - Sin ajuste, siempre que exista lo que vigilan: manual hace más de 12 h, riego, falla, aire, nombre repetido, salida o
-  sensor perdido, fase terminada, lectura descartada, orden no enviada y CO₂ que no sube.
+  sensor perdido, fase terminada, lectura descartada, orden no enviada, historial sin guardar y CO₂ que no
+  sube.
 
 **Apagados** (en 0; los prendés en Ajustes → Avisos):
 
@@ -81,6 +82,7 @@ Donde dice **Ajustes → Avisos** es **Más → Sistema → Ajustes → Avisos**
 | `CO2 bloqueado: el sensor de CO2 repite exactamente el mismo número hace 5 min; puede estar trabado. Se desbloquea solo cuando la lectura se mueva.` | El sensor está congelado y no se sabe cuánto CO₂ hay: corta el gas. Revisá el sensor (cable y alimentación); si sigue igual, cambialo. | Sin ajuste |
 | `CO2 bloqueado: el sensor de CO2 da lecturas que saltan sin sentido (¿mojado o dañado?). Se desbloquea solo después de 10 min de lecturas normales.` | El sensor da saltos imposibles. Revisalo (humedad, cable) antes de dejar que vuelva el gas. | Sin ajuste |
 | `CO2 desbloqueado: …` (una frase por cada bloqueo de arriba) | El bloqueo terminó y el gas vuelve a estar permitido. Sólo informa. | Sin ajuste |
+| `El CO2 está en 380 ppm con la válvula pulsando: ¿garrafa vacía o llave cerrada?` | Con luz y la puerta cerrada, hay menos CO₂ que afuera y la válvula pulsó en los últimos 20 min: no está entrando gas. Revisá la garrafa y la llave; si las dos están bien, calibrá el sensor. | Sin ajuste |
 | `El CO2 no sube con los pulsos hace 1 h: ¿garrafa vacía, llave cerrada, regulador chico o la sala pierde?` | El gas se manda y el CO₂ no sube. Revisá la garrafa, la llave, el regulador y que la sala no pierda. | Sin ajuste |
 | «Puerta abierta» que corta el gas | Con la puerta abierta o sin informar, el master corta el gas pero no manda aviso: lo ves en la válvula, que dice «No abre: CO2 bloqueado: la puerta lleva N min abierta, así que no entra gas…». | Puerta abierta, cortar el gas tras (min, 0 = nunca): 0 a 60, 0 apaga |
 | `Sensor de CO₂ sin calibrar: Avanzado del equipo → Calibrar CO2`, o `La última calibración no tomó: la lectura no fue a ~400 ppm` | Calibrá al aire libre: [Armar el Clima](armar-el-clima.md). | Sin ajuste |
@@ -131,6 +133,7 @@ Donde dice **Ajustes → Avisos** es **Más → Sistema → Ajustes → Avisos**
 | `Ayer el deshumidificador estuvo prendido 94 % del tiempo: revisá el equipo (puede no dar abasto, tener el tanque lleno, una falla o estar apagado)` | Sale una vez, al empezar el día. Revisá el tanque y que el equipo alcance. Vale para deshumidificador, humidificador, extractor y calefactor. | Equipo prendido casi todo el día, avisar desde (% del día): 50 a 100, 0 apaga |
 | `Puerta abierta hace 15 min`. Se cierra con `Puerta cerrada` | La puerta lleva abierta más del tiempo. | Puerta abierta, avisar tras (min): 0 a 240, 0 apaga |
 | El nombre del sensor, por ejemplo `Tanque de riego bajo` | Un sensor con la Función **Falla** se activó y siguió así 60 s. Se cierra con `…: normal de nuevo`. | La Función, en Más → Equipos |
+| `El historial no se puede guardar en el disco: 35 filas en memoria` (o `en la tarjeta SD`). Se cierra con `El historial se volvió a guardar` | El master sigue controlando y guarda las filas en memoria hasta que el disco las acepte; si se reinicia antes, se pierden. Cerrá el CSV si lo tenés abierto en Excel, y mirá que el disco no esté lleno o la tarjeta floja. | Sin ajuste |
 | `El master arrancó a las 14:32; último registro ayer a las 23:10` | El master se reinició. Sólo informa y queda en el historial. | Sin ajuste |
 
 ## 8. Aire
@@ -142,7 +145,8 @@ español.
 |---|---|---|
 | `Emergencia: el canopy promedió 31 °C en 10 min. Pedí Frío con consigna de 18 °C y le reenvié ON. Revisá que el aire esté prendido y enfriando.` | La canopia llegó a la temperatura de emergencia y el master le pide frío con la consigna mínima del equipo. Fijate que el aire esté prendido y enfriando. | Aire → Ajustes del control → Seguridad → Emergencia si la canopia llega a (°C), Mirando los últimos (min) |
 | `Alarma de temperatura: el canopy promedia 33 °C. Revisá el aire ya: que esté prendido, en frío y que el equipo enfríe.` | La canopia pasó la alarma. Andá a la sala. | Alarma si llega a (°C) |
-| `El aire está enfriando pero no le da la potencia`, `El aire no está enfriando: revisá que reciba la señal (prendido, en Frío, LED)` o `El aire no logra bajar la temperatura. Puede que no reciba la señal (…) o que no le dé la potencia` | En Dinámico, la canopia no bajó en unos 90 min aunque el master bajó la consigna (o ya está en el piso). El primero dice que el equipo enfría pero no alcanza; el segundo, que no está enfriando; el tercero es cuando no se puede saber (sin la sonda de la rejilla, o con una diferencia intermedia). | Sin ajuste |
+| `El aire está en su mínima, 20 °C, y el canopy sigue en 22,7 °C; objetivo 22 °C` | En Dinámico, la consigna ya está en la mínima y la canopia no bajó en unos 90 min. El master no la puede bajar más: la mínima se cambia en Aire. | Consigna mínima (°C) |
+| `El aire está enfriando pero no le da la potencia`, `El aire no está enfriando: revisá que reciba la señal (prendido, en Frío, LED)` o `El aire no logra bajar la temperatura. Puede que no reciba la señal (…) o que no le dé la potencia` | En Dinámico, la canopia no bajó en unos 90 min aunque el master bajó la consigna 3 °C o más. El primero dice que el equipo enfría pero no alcanza; el segundo, que no está enfriando; el tercero es cuando no se puede saber (sin la sonda de la rejilla, o con una diferencia intermedia). | Sin ajuste |
 | `Sin dato del canopy: el aire quedó en 24 °C`, o `…el nodo no informó la consigna` | No hay temperatura de la canopia y el aire sigue en la última consigna. Revisá los sensores. | Aire → Ajustes del control → Sensores de la canopia |
 | `El aire no obedece: el equipo perdió el protocolo «…» (pasa si se corta la luz poco después de configurarlo). Abrí Aire, tocá «Cambiar protocolo» y repetí la prueba.`, o `…tiene otro protocolo o tipo que el confirmado…` | Después de 2 min, el master ve que el nodo no tiene el protocolo que confirmaste. En Aire, **Cambiar protocolo**, elegilo de nuevo y repetí la prueba. | Sin ajuste |
 | `El aire quedó sin control: el equipo no informa su protocolo hace 10 min. Revisá su WiFi y reinicialo.` | El nodo responde, pero el master no recibió su protocolo o su tipo. Mientras tanto no le manda consigna. Revisá la señal WiFi del nodo y reinicialo. | Sin ajuste |

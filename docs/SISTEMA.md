@@ -236,7 +236,8 @@ bloquea, ninguna orden abre la válvula (ni el controlador, ni un manual, ni una
   No manda aviso propio: ya avisan «Sin señal» del equipo o «Sin lectura» del sensor.
 
 Que los pulsos no suban el CO₂ en una hora (garrafa vacía, llave cerrada, regulador chico, sala que pierde) **no
-bloquea**: es dirección segura, así que sólo avisa y sigue dosificando. El guardián no reemplaza la alarma de CO₂
+bloquea**: es dirección segura, así que sólo avisa y sigue dosificando. Con luz y la puerta cerrada, bajo 400 ppm y con
+un pulso en los últimos 20 min avisa sin esperar la hora: hay menos CO₂ que afuera y no está entrando gas. El guardián no reemplaza la alarma de CO₂
 independiente: un sensor que lee de menos pero se mueve no se distingue de uno sano (§8).
 
 La precisión no es crítica: acercarse al objetivo alcanza.

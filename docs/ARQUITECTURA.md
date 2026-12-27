@@ -247,7 +247,8 @@ Pruebas: `test/test_zigbee.cpp`, mini broker + plug/power, temperatura/HR y suel
   `ts,room,kind,id,value,cause,min,max,n` (`kind` = sensor|state|event|action). `ts` va con el offset de la hora
   local.
 - **Muestreo:** cada sensor, una fila por minuto con la media en `value` y `min`, `max` y `n` (las recepciones);
-  estados, eventos y acciones al ocurrir. Un binario (`binary_sensor`) publica sólo al cambiar: deja fila nada más
+  estados, eventos y acciones al ocurrir. Una fila que la SD o el disco no acepta espera en memoria y se reintenta en
+  orden; en el ESP32, cada 30 s y de a 8 filas, para no frenar el loop. Un reinicio pierde las que esperaban. Un binario (`binary_sensor`) publica sólo al cambiar: deja fila nada más
   en los minutos con cambios, con causa `binary`, y su silencio no es hueco.
 - **Huecos y arranques:** si un sensor deja de llegar o manda NaN queda el evento `sensor:<clave>,gap` (causa
   `expired`, `nan` o `unavailable`), y `recovered` cuando vuelve. Con la primera hora válida de cada arranque, `master,arranque`
@@ -577,8 +578,8 @@ El contrato completo está en [API.md](API.md).
 su proyección epoch cuando hay hora (`manual_until_s`) y de dónde vino (`manual_by`, hoy
 `"web"`). Publica la etapa de Irrigation, tiempo restante de etapa (`null` en esperas
 sin plazo), presupuesto de riego actual más FIFO y cola con zona/minutos efectivos.
-`storage.kind/ok/last_error` usa DataLog: FileLog distingue disco/sin destino y su error
-latcheado; en ESP32 se deriva de `sd_log.ready()` con motivo genérico si no está disponible.
+`storage.kind/ok/last_error` usa DataLog: FileLog distingue disco/sin destino y si hay
+filas sin guardar; en ESP32 se deriva de `sd_log.ready()` con motivo genérico si no está disponible.
 No modifica decisiones ni secuencias de control. Contrato completo y unidades en
 [API.md](API.md).
 

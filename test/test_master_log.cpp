@@ -5,7 +5,9 @@
 #include <iterator>
 #include <string>
 #include "datalog.h"
+#include "fakes.h"
 #include "harness.h"
+#include "profile.h"
 #include "../sim/master_host/pc_services.h"
 #include "../sim/master_host/log_en_hilo.h"
 
@@ -75,6 +77,152 @@ TEST_CASE("master log: al pasar 10 MB rota y conserva master.log.1 a .3") {
   CHECK(MasterLogFixture::size_of(base + ".1") + 2048 > kCap);
   // La última escritura quedó en el archivo vigente.
   CHECK(MasterLogFixture::read(base).find(big + "44999") != std::string::npos);
+}
+
+namespace {
+// Un directorio con el nombre del CSV: el disco anda, pero ese archivo no se deja abrir (como un CSV abierto en Excel).
+struct CsvTrabado {
+  std::string path;
+  explicit CsvTrabado(const std::string &p) : path(p) { std::filesystem::create_directories(p); }
+  ~CsvTrabado() { this->soltar(); }
+  void soltar() {
+    std::error_code ec;
+    if (std::filesystem::is_directory(this->path, ec)) std::filesystem::remove(this->path, ec);
+  }
+};
+LogRecord fila(int32_t day, const std::string &value) {
+  LogRecord r = MasterLogFixture::record(LogKind::EVENT, value);
+  r.time_valid = true;
+  r.day = day;
+  r.sec_of_day = 36000;
+  r.epoch_s = static_cast<int64_t>(day) * 86400 + 36000 + 10800;
+  return r;
+}
+// Los valores del CSV, en orden de archivo.
+std::string valores(const std::string &path) {
+  std::string out;
+  stream_csv_file(path, [&](const std::string &line) {
+    LogRecord r;
+    if (read_csv_record(line, -10800, r)) out += r.value + " ";
+  });
+  return out;
+}
+}  // namespace
+
+TEST_CASE("historial sin guardar: las filas que el disco no aceptó entran después, en orden y sin repetirse") {
+  MasterLogFixture f;
+  const int32_t day = days_from_civil(2026, 12, 27);
+  const std::string path = daily_file_name(day, f.dir);
+  f.log.append(fila(day, "a"));
+  std::filesystem::rename(path, path + ".aparte");
+  CsvTrabado trabado(path);
+  f.log.append(fila(day, "b"));
+  // El archivo del día ya preparado: la falla llega al abrir para agregar.
+  f.log.append(fila(day, "c"));
+  CHECK(!f.log.ready());
+  CHECK(!f.log.last_error().empty());
+  trabado.soltar();
+  std::filesystem::rename(path + ".aparte", path);
+  f.log.append(fila(day, "d"));
+  CHECK_EQ(valores(path), std::string("a b c d "));
+  CHECK(f.log.ready());
+  CHECK(f.log.last_error().empty());
+  f.log.append(fila(day, "e"));
+  CHECK_EQ(valores(path), std::string("a b c d e "));
+}
+
+TEST_CASE("historial sin guardar: el archivo de un día que no se deja escribir no frena el del día siguiente") {
+  MasterLogFixture f;
+  const int32_t day = days_from_civil(2026, 12, 27);
+  const std::string ayer = daily_file_name(day, f.dir), hoy = daily_file_name(day + 1, f.dir);
+  CsvTrabado trabado(ayer);
+  f.log.append(fila(day, "a"));
+  f.log.append(fila(day + 1, "b"));
+  f.log.append(fila(day + 1, "c"));
+  CHECK_EQ(valores(hoy), std::string("b c "));
+  CHECK(!f.log.ready());
+  trabado.soltar();
+  f.log.append(fila(day + 1, "d"));
+  CHECK_EQ(valores(ayer), std::string("a "));
+  CHECK_EQ(valores(hoy), std::string("b c d "));
+  CHECK(f.log.ready());
+}
+
+TEST_CASE("historial sin guardar: en su hilo, append no espera al disco y la nota no se da por guardada") {
+  MasterLogFixture f;
+  const int32_t day = days_from_civil(2026, 12, 27);
+  const std::string path = daily_file_name(day, f.dir);
+  CsvTrabado trabado(path);
+  pc::LogEnHilo log;
+  log.dir = f.dir;
+  log.start();
+  const auto t0 = std::chrono::steady_clock::now();
+  std::string esperado;
+  for (int i = 0; i < 50; ++i) {
+    log.append(fila(day, std::to_string(i)));
+    esperado += std::to_string(i) + " ";
+  }
+  CHECK(std::chrono::steady_clock::now() - t0 < std::chrono::milliseconds(500));
+  CHECK(!log.saved());
+  CHECK(!log.ready());
+  trabado.soltar();
+  log.append(fila(day, "50"));
+  CHECK(log.saved());
+  CHECK_EQ(valores(path), esperado + "50 ");
+}
+
+TEST_CASE("historial sin guardar: con el disco colgado y la cola llena se pierde la más vieja, sin frenar el tick") {
+  MasterLogFixture f;
+  const int32_t day = days_from_civil(2026, 12, 27);
+  const auto sensor = [&](int i) {
+    LogRecord r = fila(day, std::to_string(i));
+    r.kind = LogKind::SENSOR;  // no va a master.log: la prueba escribe la mitad
+    return r;
+  };
+  pc::LogEnHilo log;
+  log.dir = f.dir;
+  log.test_slow_ms = 1500;
+  log.saved_wait = std::chrono::milliseconds(60000);
+  log.start();
+  log.append(sensor(0));
+  std::this_thread::sleep_for(std::chrono::milliseconds(200));  // la 0 ya se está escribiendo
+  const int total = static_cast<int>(pc::LogEnHilo::kMaxQueued) + 3;
+  const auto t0 = std::chrono::steady_clock::now();
+  for (int i = 1; i < total; ++i) log.append(sensor(i));
+  CHECK(std::chrono::steady_clock::now() - t0 < std::chrono::milliseconds(1000));
+  CHECK_EQ(log.unsaved().lost, 3U);
+  log.test_slow_ms = 0;
+  CHECK(log.saved());
+  std::string esperado = "0 ";
+  for (int i = 4; i < total; ++i) esperado += std::to_string(i) + " ";
+  CHECK(valores(daily_file_name(day, f.dir)) == esperado);
+}
+TEST_CASE("historial sin guardar: el master avisa al minuto y cierra el aviso cuando se guardó") {
+  MasterLogFixture f;
+  Master m(nullptr, &f.log, nullptr);
+  m.begin();
+  WallTime w = cptest::at(10, 0);
+  uint32_t ms = 1000;
+  const auto correr = [&](int s) {
+    for (int i = 0; i < s; ++i, ++w.sec_of_day, ++w.epoch_s, ms += 1000) m.tick(w, ms);
+  };
+  const std::string key = "historial-sin-guardar";
+  correr(5);
+  CHECK(m.room().alerts().active().count(key) == 0);
+  std::filesystem::remove(daily_file_name(w.day, f.dir));
+  CsvTrabado trabado(daily_file_name(w.day, f.dir));
+  f.log.append(fila(w.day, "a"));
+  correr(30);
+  CHECK(m.room().alerts().active().count(key) == 0);  // un archivo abierto un rato no es un aviso
+  correr(40);
+  const auto &active = m.room().alerts().active();
+  CHECK(active.count(key) == 1);
+  if (active.count(key) == 1)
+    CHECK(active.at(key).text.find("El historial no se puede guardar en el disco: ") == 0);
+  trabado.soltar();
+  f.log.append(fila(w.day, "b"));
+  correr(2);
+  CHECK(m.room().alerts().active().count(key) == 0);
 }
 
 TEST_CASE("log en hilo: con el disco trabado una nota no se da por guardada y el estado lo dice") {

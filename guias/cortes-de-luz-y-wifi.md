@@ -13,8 +13,9 @@ un Tasmota, que se apagan solas al vencer el tope que el master les mandó con e
 
 - **Potencia y Riego:** con 3 minutos sin el master, repiten el prendido/apagado de cada salida en las últimas 48
   horas, por franjas de 15 minutos: en cada franja, lo que hizo ayer y anteayer a esa hora. Desde el tercer día sin
-  master repiten el último día grabado, sin límite de días. Una franja sin nada grabado (un nodo recién grabado, o con
-  menos de un día con el master) deja la salida apagada. Un toque manual en el nodo dura hasta la franja siguiente.
+  master repiten el último día grabado, sin límite de días. Si el master vuelve unos minutos y se cae otra vez, esa
+  franja a medias no borra lo grabado. Una franja sin nada grabado (un nodo recién grabado, o con menos de un día con el
+  master) deja la salida apagada. Un toque manual en el nodo dura hasta la franja siguiente.
 - **Luces:** la Potencia termina la franja de luz en curso y después sigue el horario sola, contando con su reloj
   interno, hasta que vuelva el master. Si la Potencia se reinicia sin el master, las luces quedan apagadas. Si apagás
   «Lámparas» desde la web del nodo en horario de luz, queda apagada hasta que vuelva el master o la prendas ahí. Cuando

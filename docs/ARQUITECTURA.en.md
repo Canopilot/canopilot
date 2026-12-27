@@ -375,7 +375,8 @@ Tests: `test/test_zigbee.cpp`, mini broker + plug/power, temperature/RH and soil
   - **Entry:** no heartbeat for **180 s** (factory default), with or without time.
   - **What it does:** in each slot it turns the output on for its fraction of the slot, at the start of the
     slot. It uses the average of the 2 previous days; with neither (from the third day without a master), the last
-    recorded day for that slot, with no limit. An output named in `calef` always stays off.
+    recorded day for that slot, with no limit. A slot seen only in part (less than 95 %) does not count, and never
+    overwrites the last complete one. An output named in `calef` always stays off.
   - **With estimated time after a restart:** listed light and irrigation outputs follow the profile.
     Without even an estimate, they stay off. In both cases CO₂ outputs stay closed and outputs of
     type `otra` replay their average duty cycle.

@@ -437,7 +437,7 @@ Ejemplos que el catálogo puede expresar:
   últimas 48 h, por franja horaria (de fábrica, franjas de 15 min). Así sostiene, más o menos, el
   mismo duty de día y de noche, sea deshumidificador o riego. Desde el tercer día sin master repite el **último día
   grabado**, sin límite de días y también si el nodo se reinicia: la historia está guardada y sólo la escribe con el
-  master vivo.
+  master vivo. Si el master vuelve unos minutos, esa franja a medias no cuenta ni borra la última completa.
 - **Un calefactor nunca:** la salida que en el master tiene la Función Calefactor queda **apagada** en respaldo, con
   hora o sin ella y también si el nodo se reinicia. El nodo no sabe qué hay en cada salida: se lo dice el master en el
   latido, y lo guarda. Por eso vale recién **después del primer latido con el master y el nodo actualizados**, y sólo

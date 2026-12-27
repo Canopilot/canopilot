@@ -57,6 +57,9 @@ class Profile {
  private:
   // Suma lo que se repite en `slot`: los dos días anteriores o, sin ellos, el último grabado.
   void add_history_(size_t output, int32_t slot, uint32_t &on, uint32_t &covered) const;
+  // El lugar de `slot`: el que ya tiene o, de los kProfileDays de su horario, el que menos sirve. Así una vuelta corta del
+  // master no pisa la última franja completa.
+  size_t place_(int32_t slot) const;
   std::vector<std::string> outputs_;
   std::vector<int32_t> slot_id_;             // kProfileSlots: franja absoluta guardada en cada lugar
   std::vector<uint16_t> covered_s_;          // kProfileSlots: segundos observados

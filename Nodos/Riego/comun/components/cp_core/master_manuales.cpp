@@ -54,6 +54,7 @@ std::string Master::manuals_json_() const {
     item["device"] = device->id;
     item["entity"] = link->entity;
     item["output"] = entry.first;
+    item["role"] = link->role;
     item["on"] = command.on;
     if (command.has_mode) item["mode"] = command.mode;
     if (std::isfinite(command.temp)) item["temp"] = command.temp;
@@ -99,6 +100,8 @@ void Master::restore_manuals_(const WallTime &wall, uint32_t now_ms) {
       if (first) why = "no existe esa salida";  // después del primer intento, la quitaron mientras esperaba la hora
     } else if (device->id != (saved["device"] | "") || link->entity != (saved["entity"] | "")) {
       why = "la salida ahora es de otro equipo";
+    } else if (link->role != (saved["role"] | "")) {
+      why = "la salida cambió de función";
     } else if (on && (this->room_.light_order_waits_time(output, wall) ||
                       (link_present(*device, *link) && !link_available(*device, *link)))) {
       ++it;  // falta la hora o el inventario del nodo

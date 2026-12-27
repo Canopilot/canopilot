@@ -940,6 +940,7 @@ backup takes it off the disk. The forced air conditioner off stays in the settin
 
 - An ON for CO₂, the irrigation pump or an irrigation valve never comes back.
 - An ON for a light on a schedule waits for a trusted clock; if the light is in maintenance, it does not resume it.
+- It holds for the function the output had: if its device or function changed, also with the master off, it does not come back.
 - One that cannot come back is not retried and leaves the alert `manual-perdido:<salida>` with the reason. It closes with
   the next `/manual` or `/auto` for that output.
 - If the file is damaged, the master still starts, loads what it can read and says so in `config_errors` (`manuales`).

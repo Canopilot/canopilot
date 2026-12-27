@@ -928,6 +928,7 @@ lo sacan del disco. El apagado forzado del aire sigue en los ajustes (`aire.forc
 
 - Nunca vuelve un ON de CO₂, bomba o válvula de riego.
 - Un ON de luz por horario espera la hora confiable; si la luz está en mantenimiento, no la reanuda.
+- Vale para la función que tenía la salida: si cambió de equipo o de función, también con el master apagado, no vuelve.
 - El que no puede volver no se reintenta y deja el aviso `manual-perdido:<salida>` con el motivo. Se cierra con el próximo
   `/manual` o `/auto` de esa salida.
 - Si el archivo está dañado, el master arranca igual, carga lo que se lee y lo dice en `config_errors` (`manuales`).

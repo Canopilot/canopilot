@@ -59,10 +59,10 @@ struct Vida {
     m.begin();
     if (nueva) confirmar();
   }
-  void confirmar() {
+  void confirmar(const char *equipo = kEquipo) {
     m.on_discovered(DriverKind::ESPHOME, "192.0.2.40", "p", false, ms);
     m.on_esphome_event("p", SseEvent{"state", R"({"id":"number/CO2 tope por hora","name":"CO2 tope por hora","state":"300","value":300,"entity_category":1})", ""}, wall, ms, 1);
-    CHECK_EQ(post("devices/confirm", kEquipo).body, std::string(R"({"ok":true})"));
+    CHECK_EQ(post("devices/confirm", equipo).body, std::string(R"({"ok":true})"));
   }
   ApiResponse post(const char *path, const std::string &body) {
     const auto r = m.api("POST", std::string("/cp/api/") + path, "", body, wall, ms);
@@ -195,11 +195,12 @@ TEST_CASE("manual reinicio: un equipo quitado y vuelto a confirmar no trae su ma
 TEST_CASE("manual reinicio: nunca vuelve un ON de CO2, bomba ni zona, ni uno sin salida; cada uno deja su aviso") {
   Disco disco;
   { Vida v(disco, kDia, true); }
-  const auto item = [](const char *entidad, const char *key, bool on) {
-    return std::string(R"({"device":"p","entity":")") + entidad + R"(","output":")" + key + R"(","on":)" + (on ? "true}" : "false}");
+  const auto item = [](const char *entidad, const char *key, bool on, const char *rol = "") {
+    return std::string(R"({"device":"p","entity":")") + entidad + R"(","output":")" + key + R"(","role":")" + rol +
+           R"(","on":)" + (on ? "true}" : "false}");
   };
-  disco.data["manuales"] = std::string(R"({"v":1,"manuals":[)") + item("switch/Valvula CO2", "p/gas", true) + "," +
-      item("switch/Bomba", "p/bomba", true) + "," + item("switch/Zona", "p/zona", true) + "," +
+  disco.data["manuales"] = std::string(R"({"v":1,"manuals":[)") + item("switch/Valvula CO2", "p/gas", true, "co2_valvula") + "," +
+      item("switch/Bomba", "p/bomba", true, "bomba") + "," + item("switch/Zona", "p/zona", true, "zona1") + "," +
       item("switch/Reserva", "p/reserva", true) + "," + item("switch/Otra", "p/deshu", true) + "," +
       item("switch/Ida", "p/ida", true) + "," + item("switch/Vent", "p/vent", true) + "]}";
   Vida v(disco, kDia);
@@ -382,4 +383,35 @@ TEST_CASE("manual reinicio: el apagado forzado del aire sigue en los ajustes, no
   CHECK_EQ(v.post("auto", R"({"output":"aire/ac"})").status, 200);
   v.pasar(1);
   CHECK(!v.manual("aire/ac"));
+}
+
+TEST_CASE("manual reinicio: no vuelve si la salida cambió de función, esperando la hora o con el master apagado") {
+  const std::string lampara = R"({"id":"p","links":[{"entity":"switch/Lampara","key":"p/lampara","role":"luz"},{"entity":"sensor/T","key":"p/temp"}]})";
+  const auto como_deshu = [](std::string texto) {
+    const auto donde = texto.find(R"("role":"luz")");
+    CHECK(donde != std::string::npos);
+    return donde == std::string::npos ? texto : texto.replace(donde, 12, R"("role":"deshumidificador")");
+  };
+  for (const bool apagado : {false, true}) {
+    Disco disco;
+    {
+      Vida v(disco, kDia);
+      v.confirmar(lampara.c_str());
+      CHECK_EQ(v.post("manual", R"({"output":"p/lampara","on":true})").status, 200);
+    }
+    if (apagado) disco.data["devices"] = como_deshu(disco.data["devices"]);
+    Vida v(disco, cptest::no_time());
+    v.pasar(2);
+    if (!apagado) {
+      CHECK(v.perdido("p/lampara").empty());  // sigue siendo la luz: espera la hora
+      CHECK_EQ(v.post("devices/confirm", como_deshu(lampara)).status, 200);
+      v.pasar(2);
+    }
+    CHECK(!v.manual("p/lampara"));
+    CHECK(v.perdido("p/lampara").find("función") != std::string::npos);
+    CHECK(disco.data["manuales"].find("p/lampara") == std::string::npos);
+    v.wall = kDia;
+    v.pasar(200);
+    CHECK_EQ(v.mandadas("/Lampara/turn_on"), 0U);
+  }
 }

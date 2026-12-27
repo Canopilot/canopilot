@@ -269,6 +269,7 @@ const char *to_string(NodeMode mode) {
 
 void NodeBackup::heartbeat(uint32_t now_ms, const Latido &latido) {
   this->light_.heartbeat(latido, now_ms);
+  if (latido.hay_calefactores) this->calefactores_ = latido.calefactores;
   this->heartbeat_seen_ = true;
   this->last_heartbeat_ms_ = now_ms;
   if (this->mode_ != NodeMode::NORMAL) {
@@ -354,6 +355,7 @@ std::vector<BackupCommand> NodeBackup::tick(const WallTime &wall, uint32_t now_m
   for (size_t i = 0; i < n; i++) {
     const Tipo tipo = this->tipo_de(i);
     if (tipo == Tipo::LUZ) continue;  // La luz nunca se reconstruye del perfil.
+    if (i < this->claves_.size() && this->calefactores_.tiene(this->claves_[i])) continue;  // Un calefactor, tampoco.
     if (hora_real || (hora_estimada && tipo == Tipo::RIEGO))
       on_for[i] = segundos_de_fraccion(this->profile_->fraction(i, slot));
     else if (tipo == Tipo::OTRA)

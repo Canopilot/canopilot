@@ -112,11 +112,23 @@ class NodeBackup {
   // Tipo de cada salida, en el mismo orden que el perfil. Sin declarar, OTRA.
   void set_tipos(std::vector<Tipo> tipos) { this->tipos_ = std::move(tipos); }
 
+  // Clave de cada salida (clave_salida), en el mismo orden: con ellas reconoce los calefactores que nombra el latido.
+  // El respaldo nunca prende un calefactor.
+  void set_claves(std::vector<uint32_t> claves) { this->claves_ = std::move(claves); }
+  // Los que quedaron guardados antes del reinicio.
+  void cargar_calefactores(const Calefactores &guardados) { this->calefactores_ = this->guardados_ = guardados; }
+  const Calefactores &calefactores() const { return this->calefactores_; }
+  // Se escribe sólo si la lista cambió.
+  bool calefactores_sin_guardar() const { return !(this->calefactores_ == this->guardados_); }
+  void calefactores_guardados() { this->guardados_ = this->calefactores_; }
+
  private:
   Tipo tipo_de(size_t output) const { return output < this->tipos_.size() ? this->tipos_[output] : Tipo::OTRA; }
 
   Profile *profile_;
   std::vector<Tipo> tipos_;
+  std::vector<uint32_t> claves_;
+  Calefactores calefactores_, guardados_;
   uint32_t backup_after_ms_;
   NodeLight light_;
   bool heartbeat_seen_{false};

@@ -30,7 +30,7 @@ hardware: cada pieza se compra suelta y cada nodo trae su guía.
 - **Alertas** por Telegram.
 - **Lo que ya tenés:** cualquier ESPHome, Shelly o Tasmota de la red. Con el master de PC, también Zigbee por
   Zigbee2MQTT.
-- **Si el master se cae:** cada nodo propio repite lo que venía haciendo en las últimas 48 h, salvo las luces y el CO₂
+- **Si el master se cae:** cada nodo propio repite lo que venía haciendo en las últimas 48 h, salvo las luces, el CO₂ y los calefactores
   ([¿Qué pasa si se corta la luz o la WiFi?](guias/cortes-de-luz-y-wifi.md#1-qué-hace-cada-cosa)).
 
 ## Cómo está armado

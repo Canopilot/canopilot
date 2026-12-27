@@ -28,7 +28,7 @@ El master, el que decide por la sala, es una PC con Windows o una Raspberry Pi s
 ([Portada › Un nodo para cada cosa](https://canopilot.com/#nodos)).
 
 **¿Qué pasa si se cae el master o se corta la luz?**
-Cada nodo propio repite lo que venía haciendo en las últimas 48 horas, salvo las luces y el CO₂; los equipos de otras
+Cada nodo propio repite lo que venía haciendo en las últimas 48 horas, salvo las luces, el CO₂ y los calefactores; los equipos de otras
 marcas quedan como estaban. Qué hace cada nodo, también si vuelve la luz sin red, en
 [¿Qué pasa si se corta la luz o la WiFi?](guias/cortes-de-luz-y-wifi.md#1-qué-hace-cada-cosa).
 

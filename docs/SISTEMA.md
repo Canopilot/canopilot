@@ -433,11 +433,16 @@ Ejemplos que el catálogo puede expresar:
 
 ### 5.8 Cuando falta el master
 
-- Un **nodo nuestro repite lo que venía haciendo**, salvo las luces y el CO₂: el prendido/apagado de las demás salidas en las
+- Un **nodo nuestro repite lo que venía haciendo**, salvo las luces, el CO₂ y los calefactores: el prendido/apagado de las demás salidas en las
   últimas 48 h, por franja horaria (de fábrica, franjas de 15 min). Así sostiene, más o menos, el
   mismo duty de día y de noche, sea deshumidificador o riego. Desde el tercer día sin master repite el **último día
   grabado**, sin límite de días y también si el nodo se reinicia: la historia está guardada y sólo la escribe con el
   master vivo.
+- **Un calefactor nunca:** la salida que en el master tiene la Función Calefactor queda **apagada** en respaldo, con
+  hora o sin ella y también si el nodo se reinicia. El nodo no sabe qué hay en cada salida: se lo dice el master en el
+  latido, y lo guarda. Por eso vale recién **después del primer latido con el master y el nodo actualizados**, y sólo
+  para la salida con esa Función: un calefactor puesto como «Otro» se repite. Si volvés a un master anterior, su
+  latido no los nombra: el nodo borra lo guardado y repite el calefactor como cualquier salida.
 - La **hora**: con red la toma sincronizada; sin red sigue contando con su reloj.
 - **Vuelve la tensión sin red** → el nodo sigue con la **hora estimada**, corrida en lo que duró el corte. El
   riego conserva su respaldo previo: sigue su perfil con esa hora y queda apagado si no tiene ninguna hora.

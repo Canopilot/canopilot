@@ -2,11 +2,15 @@
 // {"epoch": uint32 segundos UTC, "epoch_est": bool, "light_off_in_s": segundos o null,
 //  "light_on_in_s": segundos hasta el próximo encendido [0, 86400), "light_on_s": duración del ON [1, 86400]}.
 // light_on_in_s y light_on_s van juntos (el horario de 24 h para contarlo sin master) o no van.
+// "calef": las salidas con función Calefactor, seis letras hexadecimales por cada una (clave_salida); va sólo si hay
+// alguna. Un latido con hora y sin "calef" dice que no hay ninguna; uno ilegible o sin hora no dice nada de esto.
 // Sin latido con hora, el SNTP propio del nodo; sin
 // SNTP, la última hora guardada en NVS. Cada hora ajena se envejece con el uptime desde que llegó.
 #pragma once
+#include <array>
 #include <cstddef>
 #include <cstdint>
+#include <string>
 
 #include "clock.h"
 
@@ -14,6 +18,29 @@ namespace cp {
 
 constexpr int32_t kMaxLightOffInS = 86400;
 constexpr int32_t kDaySeconds = 86400;
+
+struct Device;
+
+// Clave de una salida: 24 bits del hash de su nombre visible, igual en el master y en el nodo.
+uint32_t clave_salida(const std::string &nombre);
+
+// Las salidas con función Calefactor de un nodo.
+struct Calefactores {
+  // Con el latido más largo (102 B) entran en los 192 B que lee un nodo viejo: si no entraran, perdería también la hora.
+  static constexpr size_t kMax = 13;
+  std::array<uint32_t, kMax> claves{};
+  size_t n{0};
+  bool tiene(uint32_t clave) const;
+  bool operator==(const Calefactores &otros) const;
+};
+std::string texto_calefactores(const Calefactores &lista);
+// Todo o nada: con una sola letra mal, o de más, devuelve false y no toca `out`.
+bool parse_calefactores(const char *texto, size_t len, Calefactores &out);
+
+// Lado del master (master_reloj.cpp): el cuerpo del latido con "calef"; sin calefactores vuelve igual.
+std::string con_calefactores(std::string body, const Device &device);
+// Lo que el respaldo de este nodo no va a hacer bien (calefactores que no entran, claves repetidas); "" si nada.
+std::string aviso_calefactores(const Device &device);
 
 // Lo que trae un latido. Sin "epoch_est" se asume estimada: ante la duda, la hora no es válida.
 struct Latido {
@@ -23,6 +50,8 @@ struct Latido {
   int32_t light_off_in_s{-1};  // -1 = null, ausente o inválido; nunca se persiste
   int32_t light_on_in_s{-1};   // horario: -1 los dos si falta o es inválido alguno; nunca se persiste
   int32_t light_on_s{-1};
+  bool hay_calefactores{false};  // el latido dice cuáles son: `calefactores`, o ninguna
+  Calefactores calefactores{};
 };
 
 // false si el body no es JSON. Un JSON sin "epoch" es un latido válido sin hora.

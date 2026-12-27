@@ -44,6 +44,9 @@ class CpNode {
   std::atomic<int32_t> heartbeat_light_off_in_s_{-1};
   std::atomic<int32_t> heartbeat_light_on_in_s_{-1};
   std::atomic<int32_t> heartbeat_light_on_s_{-1};
+  std::mutex calefactores_mutex_;
+  bool llegaron_calefactores_{false};
+  cp::Calefactores latido_calefactores_;
   std::atomic<uint8_t> mode_for_web_{0};
   // Diario de riego del nodo: el handler lo lee bajo este mutex.
   std::mutex journal_mutex_;
@@ -74,6 +77,37 @@ TEST_CASE("cp_node: un POST vacío tras body abortado sólo registra vida") {
   CHECK_EQ(node.heartbeat_count_.load(), 1U);
   CHECK_EQ(empty.status_, 200);
   CHECK_EQ(empty.body_, node.heartbeat_reply_);  // el latido contesta con el firmware armado en setup()
+}
+
+TEST_CASE("calefactor respaldo: el handler entrega la lista y un cuerpo que no entra no la toca, pero cuenta") {
+  esphome::cp_node::CpNode node;
+  const auto post = [&node](const std::string &json) {
+    AsyncWebServerRequest request(HTTP_POST, json.size());
+    // En dos partes, como puede llegar por la red.
+    const size_t mitad = json.size() / 2;
+    auto *data = reinterpret_cast<uint8_t *>(const_cast<char *>(json.data()));
+    node.handleBody(&request, data, mitad, 0, json.size());
+    node.handleBody(&request, data + mitad, json.size() - mitad, mitad, json.size());
+    node.handleRequest(&request);
+    CHECK_EQ(request.status_, 200);
+  };
+  const std::string base = R"({"epoch":1790000000,"epoch_est":false,"light_off_in_s":600)";
+  post(base + R"(,"calef":"0000ffabcdef"})");
+  CHECK(node.llegaron_calefactores_);
+  CHECK_EQ(node.latido_calefactores_.n, 2U);
+  CHECK(node.latido_calefactores_.tiene(0x0000FF) && node.latido_calefactores_.tiene(0xABCDEF));
+  // Dañada: la lista no se toca y la hora y la luz valen.
+  post(base + R"(,"calef":"0000f"})");
+  CHECK_EQ(node.latido_calefactores_.n, 2U);
+  CHECK_EQ(node.heartbeat_epoch_.load(), 1790000000U);
+  CHECK_EQ(node.heartbeat_light_off_in_s_.load(), 600);
+  // No entra en el búfer: el cuerpo se ignora entero y el latido cuenta.
+  post(base + ",\"calef\":\"" + std::string(180, 'a') + "\"}");
+  CHECK_EQ(node.latido_calefactores_.n, 2U);
+  CHECK_EQ(node.heartbeat_count_.load(), 3U);
+  // Con hora y sin el campo: ninguno.
+  post(base + "}");
+  CHECK_EQ(node.latido_calefactores_.n, 0U);
 }
 
 TEST_CASE("potencia luz: handler entrega plazo al loop y campo ausente lo revoca") {

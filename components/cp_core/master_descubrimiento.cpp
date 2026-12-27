@@ -1,6 +1,7 @@
 // Descubrimiento y sondeo de equipos: mDNS, nombres repetidos y eventos de ESPHome.
 
 #include "master.h"
+#include "hora_nodo.h"
 #include "master_internal.h"
 #include "proto_esphome.h"
 #include "signal_table.h"
@@ -288,7 +289,7 @@ void Master::on_esphome_event(const std::string &device_id, const SseEvent &even
     }
     if (before->status == DeviceStatus::CONFIRMED && before->cp_node) {
       this->gateway_.heartbeat(*before, now_ms, this->outbox_);
-      this->outbox_.back().body = this->heartbeat_body_(wall, now_ms);
+      this->outbox_.back().body = con_calefactores(this->heartbeat_body_(wall, now_ms), *before);
     }
   }
   this->gateway_.on_esphome_event(device_id, event, this->room_, wall, now_ms);

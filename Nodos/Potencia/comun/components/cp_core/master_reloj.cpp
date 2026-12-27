@@ -11,6 +11,27 @@ namespace {
 // La hora real se guarda en el primer tick y después cada 15 min (para estimarla si SNTP falla al arrancar).
 constexpr uint32_t kClockSaveEveryMs = 15U * 60U * 1000U;
 
+constexpr const char *kCalefactor = "calefactor";
+
+// Nombre con que el nodo conoce la salida: «switch/Salida 3» es «Salida 3». "" si no es un switch.
+std::string nombre_salida(const EntityLink &link) {
+  return link.entity.compare(0, 7, "switch/") == 0 ? link.entity.substr(link.entity.rfind('/') + 1) : "";
+}
+
+// Los calefactores del equipo que lleva el latido; los que no entran van a `fuera`.
+Calefactores calefactores_de(const Device &device, std::string *fuera = nullptr) {
+  Calefactores lista;
+  for (const auto &link : device.links) {
+    const std::string nombre = nombre_salida(link);
+    if (nombre.empty() || link.role != kCalefactor) continue;
+    const uint32_t clave = clave_salida(nombre);
+    if (lista.tiene(clave)) continue;
+    if (lista.n < Calefactores::kMax) lista.claves[lista.n++] = clave;
+    else if (fuera != nullptr) *fuera += (fuera->empty() ? "" : ", ") + nombre;
+  }
+  return lista;
+}
+
 }  // namespace
 
 // Hora real, o la estimada si el master arrancó sin SNTP y no vio hora real en este arranque: la última
@@ -124,6 +145,28 @@ std::string Master::heartbeat_body_(const WallTime &wall, uint32_t now_ms) const
     doc["light_on_s"] = always ? kDaySeconds : schedule.minutes_on * 60;
   }
   return to_json(doc);
+}
+
+std::string con_calefactores(std::string body, const Device &device) {
+  const Calefactores lista = calefactores_de(device);
+  if (lista.n != 0) body.insert(body.size() - 1, ",\"calef\":\"" + texto_calefactores(lista) + "\"");
+  return body;
+}
+
+std::string aviso_calefactores(const Device &device) {
+  if (!device.cp_node) return "";
+  std::string fuera, aviso;
+  const Calefactores lista = calefactores_de(device, &fuera);
+  if (!fuera.empty())
+    aviso = "sin master, el respaldo puede prender estos calefactores: " + fuera + " (el latido lleva hasta " +
+            std::to_string(Calefactores::kMax) + ")";
+  for (const auto &link : device.links) {
+    const std::string nombre = nombre_salida(link);
+    if (nombre.empty() || link.role == kCalefactor || !lista.tiene(clave_salida(nombre))) continue;
+    aviso += (aviso.empty() ? "" : "; ") + ("sin master, el respaldo apaga también " + nombre) +
+             ": el nodo la confunde con un calefactor; cambiale el nombre";
+  }
+  return aviso;
 }
 
 }  // namespace cp

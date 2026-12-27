@@ -3,7 +3,7 @@
 # ¿Qué pasa si se corta la luz o la WiFi?
 
 Si el master deja de estar disponible, los nodos Canopilot con salidas repiten su actividad reciente como respaldo,
-salvo las luces y el CO₂. Los equipos ajenos quedan como estaban, salvo la bomba y la válvula de riego en un Shelly o
+salvo las luces, el CO₂ y los calefactores. Los equipos ajenos quedan como estaban, salvo la bomba y la válvula de riego en un Shelly o
 un Tasmota, que se apagan solas al vencer el tope que el master les mandó con el ON
 ([Enchufes WiFi](enchufes-wifi.md#3-qué-pasa-si-se-cae-el-master-o-la-wifi)). No hay nada para activar: viene así.
 
@@ -19,6 +19,8 @@ un Tasmota, que se apagan solas al vencer el tope que el master les mandó con e
   interno, hasta que vuelva el master. Si la Potencia se reinicia sin el master, las luces quedan apagadas. Si apagás
   «Lámparas» desde la web del nodo en horario de luz, queda apagada hasta que vuelva el master o la prendas ahí. Cuando
   vuelva, fijate en Estado: si el corte fue todo de día, el master no la prende solo.
+- **Calefactor:** queda apagado. Sólo si en el master esa salida tiene la Función Calefactor, y desde el primer latido
+  con el master y el nodo actualizados: hasta entonces, se repite como las demás. Con un master anterior, también.
 - **CO₂:** la válvula queda cerrada en respaldo, porque el nodo no sabe si hay luces y extracción seguras. Si se corta
   el master con la válvula abierta, el nodo la cierra al vencer el pulso máximo configurado (30 s de fábrica).
 - **Clima:** sigue midiendo, pero sin el master no puede entregarle las lecturas. La Cámara no toma fotos sin pedidos

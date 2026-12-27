@@ -2,6 +2,8 @@
 
 #include <ArduinoJson.h>
 
+#include <algorithm>
+
 namespace cp {
 
 namespace {
@@ -12,6 +14,7 @@ constexpr int64_t kEpochMinimo = 1700000000;
 constexpr int64_t kEpochMaximo = 4294967295LL;
 // Un latido hasta 1 s por delante del reloj cuenta como uptime 0 (igual que el silencio).
 constexpr uint32_t kMaxAdelantoMs = 1000;
+constexpr size_t kLetrasPorClave = 6;
 
 bool en_rango(int64_t epoch_s) { return epoch_s >= kEpochMinimo && epoch_s <= kEpochMaximo; }
 
@@ -23,6 +26,42 @@ int64_t envejecida(uint32_t base_ms, int64_t base_epoch_s, uint32_t now_ms) {
 }
 
 }  // namespace
+
+uint32_t clave_salida(const std::string &nombre) {
+  uint32_t hash = 2166136261U;  // FNV-1a
+  for (const char c : nombre) hash = (hash ^ static_cast<uint8_t>(c)) * 16777619U;
+  return (hash ^ (hash >> 24)) & 0xFFFFFFU;
+}
+
+bool Calefactores::tiene(uint32_t clave) const {
+  return std::find(this->claves.begin(), this->claves.begin() + this->n, clave) != this->claves.begin() + this->n;
+}
+
+bool Calefactores::operator==(const Calefactores &otros) const {
+  return this->n == otros.n && std::equal(this->claves.begin(), this->claves.begin() + this->n, otros.claves.begin());
+}
+
+std::string texto_calefactores(const Calefactores &lista) {
+  std::string texto;
+  for (size_t i = 0; i < lista.n; ++i)
+    for (int bits = 20; bits >= 0; bits -= 4) texto += "0123456789abcdef"[(lista.claves[i] >> bits) & 0xF];
+  return texto;
+}
+
+bool parse_calefactores(const char *texto, size_t len, Calefactores &out) {
+  if (len % kLetrasPorClave != 0 || len / kLetrasPorClave > Calefactores::kMax) return false;
+  Calefactores leidos;
+  for (size_t i = 0; i < len; ++i) {
+    const char c = texto[i];
+    const bool cifra = c >= '0' && c <= '9';
+    if (!cifra && (c < 'a' || c > 'f')) return false;
+    uint32_t &clave = leidos.claves[i / kLetrasPorClave];
+    clave = (clave << 4) | static_cast<uint32_t>(cifra ? c - '0' : c - 'a' + 10);
+  }
+  leidos.n = len / kLetrasPorClave;
+  out = leidos;
+  return true;
+}
 
 bool parse_latido(const char *body, size_t len, Latido &out) {
   JsonDocument doc;
@@ -45,6 +84,13 @@ bool parse_latido(const char *body, size_t len, Latido &out) {
       out.light_on_in_s = in_s;
       out.light_on_s = on_s;
     }
+  }
+  const JsonVariantConst calef = doc.as<JsonObjectConst>()["calef"];
+  if (calef.isUnbound()) {
+    out.hay_calefactores = out.hay_epoch;
+  } else if (calef.is<const char *>()) {
+    const JsonString texto = calef.as<JsonString>();
+    out.hay_calefactores = parse_calefactores(texto.c_str(), texto.size(), out.calefactores);
   }
   return true;
 }

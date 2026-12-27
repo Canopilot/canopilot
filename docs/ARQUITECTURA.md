@@ -158,7 +158,9 @@ Interfaz `DeviceIo` en `cp_core`; ESPHome, Shelly y Tasmota en ambos masters; Zi
   - **IR (`IRHVAC`) de Tasmota:** con firmware tasmota-ir (`Status 2` dice «(ir)»), el master suma la entidad `IRHVAC`
     al inventario. Admite el rol Aire; la orden lleva marca (elegida en la página Aire), encendido, modo, consigna y
     `FanSpeed` Auto. No informa estado: vale la última orden con su 200 (estado asumido).
-- **Latido a nodos `cp_node`:** `POST /cp/hb` cada **30 s** (de fábrica).
+- **Latido a nodos `cp_node`:** `POST /cp/hb` cada **30 s** (de fábrica). Si el nodo tiene salidas con Función
+  Calefactor, suma `calef`: 6 letras hexadecimales por salida, el hash de su nombre. Hasta 13: el cuerpo tiene que
+  entrar en los 192 B que lee un nodo ya grabado. Los que no entran, y otra salida con el mismo hash, van al historial.
 
 #### Zigbee2MQTT nativo (master host)
 
@@ -364,7 +366,9 @@ Pruebas: `test/test_zigbee.cpp`, mini broker + plug/power, temperatura/HR y suel
 
 ### 5.2 `cp_node`
 
-- **Latido:** handler `POST /cp/hb` sobre `web_server_base`. Guarda `millis()` del último latido.
+- **Latido:** handler `POST /cp/hb` sobre `web_server_base`. Guarda `millis()` del último latido. `calef` va a NVS
+  sólo si cambió. Un latido con hora y sin `calef` (también el de un master viejo) borra lo guardado; un `calef`
+  dañado, un cuerpo ilegible o uno sin hora no lo tocan.
 - **Estado:** `GET /cp/node` devuelve `mode`, `outputs` y `project` (el proyecto del firmware: el alta por IP nombra al
   equipo por su tipo). Un firmware anterior no trae `project`.
 - **Grabador:** `add_on_state_callback` sobre cada salida listada (G5.9). Mientras el master está
@@ -376,7 +380,7 @@ Pruebas: `test/test_zigbee.cpp`, mini broker + plug/power, temperatura/HR y suel
   - **Entra:** sin latido por **180 s** (de fábrica), con o sin hora.
   - **Qué hace:** en cada franja prende la salida por su fracción de la franja, al inicio de la
     franja. Usa el promedio de los 2 días anteriores; si no hay ninguno (desde el tercer día sin master), el
-    último día grabado de esa franja, sin límite.
+    último día grabado de esa franja, sin límite. Una salida nombrada en `calef` queda apagada siempre.
   - **Con hora estimada tras reiniciar:** las salidas listadas como luz y riego siguen el perfil. Si
     tampoco hay hora estimada, quedan apagadas. En ambos casos las salidas de CO₂ quedan cerradas y
     las de tipo `otra` repiten su fracción media de encendido.

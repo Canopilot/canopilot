@@ -58,6 +58,8 @@ class CpNode : public Component, public AsyncWebHandler {
   void save_profile_();
   void load_hora_();
   void save_hora_(int64_t epoch_s);
+  void load_calefactores_();
+  void save_calefactores_();
   void setup_journal_();
   void drain_journal_(bool coverage = false);
   void save_journal_();
@@ -98,6 +100,10 @@ class CpNode : public Component, public AsyncWebHandler {
   std::atomic<int32_t> heartbeat_light_on_in_s_{-1};
   std::atomic<int32_t> heartbeat_light_on_s_{-1};
   uint32_t heartbeat_seen_count_{0};
+  // Los calefactores que nombró el último latido que dijo cuáles son.
+  std::mutex calefactores_mutex_;
+  bool llegaron_calefactores_{false};
+  cp::Calefactores latido_calefactores_;
   std::atomic<uint8_t> mode_for_web_{0};
   // Body del latido, sólo en la tarea httpd.
   char body_[192]{};

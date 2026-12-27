@@ -51,7 +51,7 @@ Where it says **Settings → Alerts** it means **More → System → Settings �
 
    ![The Climate sensor buzzer sounds at 5000 ppm or more and stops below 4000; the master cuts the gas above 2000 ppm and releases it below 1900](img/histeresis-alarma-co2.en.svg)
 - No setting, whenever what they watch exists: manual for over 12 h, irrigation, fault, air conditioner, duplicate name, lost output
-  or sensor, finished phase, discarded reading, command not sent and CO₂ that does not rise.
+  or sensor, finished phase, discarded reading, command not sent, unsaved history and CO₂ that does not rise.
 
 **Off** (at 0; you turn them on in Settings → Alerts):
 
@@ -133,6 +133,7 @@ Where it says **Settings → Alerts** it means **More → System → Settings �
 | `Yesterday the dehumidifier was on 94 % of the time: check the device (it may be undersized, have a full tank, a fault or be switched off)` | It goes out once, at the start of the day. Check the tank and that the device is enough. It applies to dehumidifier, humidifier, extractor and heater. | Device on almost all day, alert from (% of the day): 50 to 100, 0 turns it off |
 | `Door open for 15 min`. Closes with `Door closed` | The door has been open longer than the time. | Door open, alert after (min): 0 to 240, 0 turns it off |
 | The sensor's name, for example `Tanque de riego bajo` | A sensor with the **Fault** Function triggered and stayed that way for 60 s. It closes with `…: normal de nuevo`. | The Function, in More → Devices |
+| `The history cannot be saved to the disk: 35 rows in memory` (or `to the SD card`). Closes with `El historial se volvió a guardar` | The master keeps controlling and holds the rows in memory until the disk accepts them; if it restarts before that, they are lost. Close the CSV if you have it open in Excel, and check that the disk is not full or the card loose. | No setting |
 | `The master started at 14:32; last record yesterday at 23:10` | The master restarted. It only informs and stays in the history. | No setting |
 
 ## 8. Air

@@ -242,7 +242,9 @@ Tests: `test/test_zigbee.cpp`, mini broker + plug/power, temperature/RH and soil
   `ts,room,kind,id,value,cause,min,max,n` (`kind` = sensor|state|event|action). `ts` carries the local time
   offset.
 - **Sampling:** each sensor, one row per minute with the mean in `value` and `min`, `max` and `n` (the readings
-  received); states, events and actions as they occur. A binary (`binary_sensor`) publishes only on change: it
+  received); states, events and actions as they occur. A row the SD card or the disk does not accept waits in memory
+  and is retried in order; on the ESP32, every 30 s and 8 rows at a time, so the loop is not held up. A restart loses the
+  waiting ones. A binary (`binary_sensor`) publishes only on change: it
   leaves a row only in the minutes with changes, with cause `binary`, and its silence is not a gap.
 - **Gaps and boots:** if a sensor stops arriving or sends NaN, the event `sensor:<key>,gap` is written (cause
   `expired`, `nan` or `unavailable`), and `recovered` when it comes back. With the first valid time of each boot,
@@ -570,8 +572,8 @@ The full contract is in [API.md](API.en.md).
 its epoch projection when there is a time (`manual_until_s`) and where it came from (`manual_by`,
 `"web"` today). It publishes the Irrigation stage, remaining stage time (`null` in waits
 without a deadline), current irrigation budget plus FIFO and queue with effective zone/minutes.
-`storage.kind/ok/last_error` uses DataLog: FileLog distinguishes disk / no destination and its latched
-error; on ESP32 it is derived from `sd_log.ready()` with a generic reason if it is not available.
+`storage.kind/ok/last_error` uses DataLog: FileLog distinguishes disk / no destination and whether
+rows are unsaved; on ESP32 it is derived from `sd_log.ready()` with a generic reason if it is not available.
 It does not modify control decisions or sequences. Full contract and units in
 [API.md](API.en.md).
 

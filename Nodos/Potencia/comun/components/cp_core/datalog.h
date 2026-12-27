@@ -1,9 +1,11 @@
 // Datos del master: una línea CSV por registro, un archivo
 // por día, y un ring chico en RAM para el gráfico corto de la web.
 #pragma once
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <cmath>
+#include <cstdio>
 #include <deque>
 #include <map>
 #include <string>
@@ -45,6 +47,49 @@ constexpr size_t kCsvRecordMaxBytes = 256 * 1024;
 bool stream_csv_file(const std::string &path, const DataLog::ReadCallback &callback);
 // Antes del primer append al archivo: invalida y separa una cola sin terminar; no modifica filas completas.
 bool prepare_csv_append(const std::string &path);
+// Escribe el CSV. La fila que el disco no acepta espera en memoria y se reintenta, en orden y sin repetirla; cada
+// archivo tiene su cola, así el de un día que no se deja escribir no frena al siguiente. Lo usa un solo hilo.
+class CsvWriter {
+ public:
+  struct Limits {
+    size_t max_bytes;   // lo que puede esperar en memoria; pasado el tope se pierde la fila más vieja
+    uint32_t retry_ms;  // espera antes de volver a probar un archivo que falló
+    size_t burst;       // filas atrasadas que entran por llamada
+  };
+  explicit CsvWriter(const Limits &limits) : limits_(limits) {}
+  virtual ~CsvWriter() = default;
+  // Revisa el archivo antes del primer append, para no hacerlo al escribir. Si falla, lo repite write().
+  void prepare(const std::string &path);
+  void write(const std::string &path, const std::string &line, uint32_t now_ms);
+  void retry(uint32_t now_ms);
+  // Se pueden leer desde otro hilo.
+  size_t pending() const { return this->pending_; }
+  size_t lost() const { return this->lost_; }
+
+ protected:
+  // Aparte para que una prueba la corte por la mitad.
+  virtual bool put_(std::FILE *file, const std::string &data);
+
+ private:
+  struct Waiting {
+    std::deque<std::string> rows;
+    bool failed{false};
+    uint32_t failed_ms{0};
+    // Dónde empieza en el archivo la primera fila, si un intento falló escribiéndola; -1 si no. Pudo entrar entera o
+    // cortada: se completa lo que falte.
+    long before{-1};
+  };
+  bool append_(const std::string &path, const std::string &line, Waiting &w);
+  bool make_room_(size_t bytes);
+  void pop_(Waiting &w, size_t index);
+
+  Limits limits_;
+  std::map<std::string, Waiting> waiting_;  // por archivo: el nombre lleva la fecha, el primero es el más viejo
+  std::string prepared_;
+  size_t bytes_{0};
+  std::atomic<size_t> pending_{0};
+  std::atomic<size_t> lost_{0};
+};
 // Se leen 6 columnas viejas o 9 nuevas. utc_offset_s sólo se aplica al timestamp viejo sin zona.
 // false para header, ts vacío, fecha inválida o CSV corrupto.
 bool read_csv_record(const std::string &line, int64_t utc_offset_s, LogRecord &record);

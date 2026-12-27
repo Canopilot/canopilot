@@ -63,15 +63,12 @@ struct FileLog : cp::DataLog {
   std::string room{cp::kFactoryRoomId};
   std::deque<std::string> lines;  // lo último, para /sim/log; acotado porque el master corre meses
   static constexpr size_t kKeep = 500;
-  std::atomic<bool> write_failed{false};  // latcheado hasta reiniciar: no se oculta pérdida de historia
-  std::string prepared_path;  // el archivo diario se revisa una sola vez por apertura/reinicio
+  // Reintenta con cada fila y vacía todo de una: con LogEnHilo corre en su hilo. El tope son un par de días de filas.
+  cp::CsvWriter csv{{16 * 1024 * 1024, 0, SIZE_MAX}};
   // Revisa el CSV de ese día antes de arrancar los hilos (relee el archivo entero para cerrar una fila cortada):
   // así la primera escritura del tick no lo hace con el mutex tomado.
   void prepare_day(int32_t day) {
-    if (this->dir.empty() || this->write_failed) return;
-    const std::string path = cp::daily_file_name(day, this->dir);
-    if (!cp::prepare_csv_append(path)) { this->write_failed = true; return; }
-    this->prepared_path = path;
+    if (!this->dir.empty()) this->csv.prepare(cp::daily_file_name(day, this->dir));
   }
   // Log de eventos (estado, evento, acción) en <dir>/log/master.log; al llegar al tope rota a .1..N.
   static constexpr std::uintmax_t kMasterLogMaxBytes = 10 * 1024 * 1024;
@@ -137,33 +134,17 @@ struct FileLog : cp::DataLog {
   // Lo único que toca el disco: con LogEnHilo (log_en_hilo.h) corre fuera del mutex del master.
   void write_line(cp::LogKind kind, const std::string &path, const std::string &line) {
     if (kind != cp::LogKind::SENSOR) this->append_master_log(line);
-    if (this->write_failed) return;
-    FILE *probe = std::fopen(path.c_str(), "rb");
-    const bool exists = probe != nullptr;
-    if (probe)
-      std::fclose(probe);
-    if (this->prepared_path != path) {
-      if (!cp::prepare_csv_append(path)) { this->write_failed = true; return; }
-      this->prepared_path = path;
-    }
-    FILE *f = std::fopen(path.c_str(), "ab");
-    if (f == nullptr) {
-      this->write_failed = true;
-      return;
-    }
-    bool ok = exists || std::fprintf(f, "%s\n", cp::kCsvHeader) >= 0;
-    if (std::fprintf(f, "%s\n", line.c_str()) < 0) ok = false;
-    if (std::fclose(f) != 0) ok = false;
-    if (!ok) this->write_failed = true;
+    this->csv.write(path, line, 0);
   }
+  Unsaved unsaved() const override { return {this->csv.pending(), this->csv.lost()}; }
   const char *storage_kind() const override { return this->dir.empty() ? "none" : "disk"; }
   std::string last_error() const override {
-    if (this->write_failed) return "Error al escribir el historial en disco";
+    if (this->csv.pending() > 0) return "Error al escribir el historial en disco";
     return this->dir.empty() || this->ready() ? "" : "Directorio de historial no disponible";
   }
   bool ready() const override {
     struct stat st{};
-    return !this->write_failed && !this->dir.empty() && stat(this->dir.c_str(), &st) == 0 &&
+    return this->csv.pending() == 0 && !this->dir.empty() && stat(this->dir.c_str(), &st) == 0 &&
            (st.st_mode & S_IFDIR) != 0;
   }
   bool on_system_card() const override { return pc::dir_on_mmc(this->dir); }

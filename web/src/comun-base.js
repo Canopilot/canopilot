@@ -21,6 +21,9 @@ const TRADUCCIONES_AVISOS = [
   {re: /^Volvió la sala tras (\d+) min$/, en: "The room is back after $1 min"},
   {re: /^Volvió la sala$/, en: "The room is back"},
   {re: /^Lámpara caída: la luz medida bajó (\d+) % o más en todos los sensores hace (\d+) min$/, en: "Lamp down: the measured light dropped $1 % or more in all sensors for $2 min"},
+  {re: /^El historial no se puede guardar en (el disco|la tarjeta SD): (\d+) filas? en memoria(?:; se perdi(?:ó|eron) (\d+) filas?)?$/,
+    en: (m, destino, filas, perdidas) => "The history cannot be saved to the " + (destino === "el disco" ? "disk" : "SD card") + ": " + filas + (filas === "1" ? " row" : " rows")
+      + " in memory" + (perdidas ? "; " + perdidas + (perdidas === "1" ? " row" : " rows") + " lost" : "")},
   {re: /^La luz medida volvió$/, en: "The measured light is back"},
   {re: /^El aire está en su mínima, (.+?), y el canopy sigue en (.+?); objetivo (.+)$/, en: "The air conditioner is at its minimum, $1, and the canopy is still at $2; target $3"},
   {re: /^Tope de CO₂ por hora alcanzado \((\d+) s\)$/, en: "Hourly CO₂ cap reached ($1 s)"},

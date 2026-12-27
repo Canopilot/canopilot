@@ -1,10 +1,13 @@
 #include "datalog.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cerrno>
 #include <cmath>
 #include <cstdlib>
+#include <iterator>
 #include <limits>
+#include <utility>
 
 #include "profile.h"
 
@@ -113,6 +116,134 @@ bool prepare_csv_append(const std::string &path) {
   ok = std::fprintf(file, "%s,,,,,,,,,,\n", quoted && !oversized ? "\"" : "") >= 0;
   if (std::fclose(file) != 0) ok = false;
   return ok;
+}
+
+namespace {
+size_t row_bytes(const std::string &line) { return line.size() + sizeof(std::string); }
+// Lo que se agrega a un archivo que mide `size`: el primero lleva el encabezado.
+std::string csv_chunk(long size, const std::string &line) {
+  return (size == 0 ? std::string(kCsvHeader) + "\n" : std::string()) + line + "\n";
+}
+}  // namespace
+
+void CsvWriter::prepare(const std::string &path) {
+  if (prepare_csv_append(path)) this->prepared_ = path;
+}
+
+bool CsvWriter::put_(std::FILE *file, const std::string &data) {
+  return std::fwrite(data.data(), 1, data.size(), file) == data.size();
+}
+
+bool CsvWriter::append_(const std::string &path, const std::string &line, Waiting &w) {
+  std::string data;
+  if (w.before >= 0) {
+    // Mira sólo desde esa fila: releer el archivo del día en cada intento frenaría el loop.
+    data = csv_chunk(w.before, line);
+    std::string found;
+    long size = 0;
+    std::FILE *file = std::fopen(path.c_str(), "rb");
+    if (file == nullptr && errno != ENOENT) return false;
+    if (file != nullptr) {
+      bool ok = std::fseek(file, 0, SEEK_END) == 0 && (size = std::ftell(file)) >= 0;
+      if (ok && size > w.before) {
+        found.resize(data.size() + 1);
+        ok = std::fseek(file, w.before, SEEK_SET) == 0;
+        if (ok) found.resize(std::fread(&found[0], 1, found.size(), file));
+        ok = ok && !std::ferror(file);
+      }
+      std::fclose(file);
+      if (!ok) return false;
+    }
+    if (size >= w.before && data.compare(0, found.size(), found) == 0) {
+      data.erase(0, found.size());
+      if (data.empty()) {
+        w.before = -1;
+        return true;
+      }
+    } else {  // no es el archivo que era: otra tarjeta, o lo editaron
+      w.before = -1;
+      this->prepared_.clear();
+    }
+  }
+  if (w.before < 0 && this->prepared_ != path) {
+    if (!prepare_csv_append(path)) return false;
+    this->prepared_ = path;
+  }
+  std::FILE *file = std::fopen(path.c_str(), "ab");
+  if (file == nullptr) return false;
+  if (w.before < 0) {
+    w.before = std::fseek(file, 0, SEEK_END) == 0 ? std::ftell(file) : -1;
+    if (w.before < 0) {
+      std::fclose(file);
+      return false;
+    }
+    data = csv_chunk(w.before, line);
+  }
+  const bool put = this->put_(file, data);
+  if (std::fclose(file) != 0 || !put) return false;
+  w.before = -1;
+  return true;
+}
+
+void CsvWriter::pop_(Waiting &w, size_t index) {
+  this->bytes_ -= row_bytes(w.rows[index]);
+  w.rows.erase(w.rows.begin() + static_cast<std::ptrdiff_t>(index));
+  this->pending_--;
+}
+
+// Pierde las más viejas, salvo la que pudo quedar cortada en el archivo: ésa se completa.
+bool CsvWriter::make_room_(size_t bytes) {
+  if (bytes > this->limits_.max_bytes) return false;
+  while (this->bytes_ + bytes > this->limits_.max_bytes) {
+    const auto first = [](const Waiting &w) { return static_cast<size_t>(w.before >= 0 ? 1 : 0); };
+    const auto oldest = std::find_if(this->waiting_.begin(), this->waiting_.end(),
+                                     [&](const auto &entry) { return entry.second.rows.size() > first(entry.second); });
+    if (oldest == this->waiting_.end()) return false;
+    this->pop_(oldest->second, first(oldest->second));
+    this->lost_++;
+  }
+  return true;
+}
+
+void CsvWriter::retry(uint32_t now_ms) {
+  size_t left = this->limits_.burst;
+  for (auto it = this->waiting_.begin(); it != this->waiting_.end() && left > 0;) {
+    Waiting &w = it->second;
+    if (w.failed && ms_since(w.failed_ms, now_ms) < this->limits_.retry_ms) {
+      ++it;
+      continue;
+    }
+    w.failed = false;
+    while (!w.rows.empty() && left > 0 && !w.failed) {
+      if (this->append_(it->first, w.rows.front(), w)) {
+        this->pop_(w, 0);
+        left--;
+      } else {
+        w.failed = true;
+        w.failed_ms = now_ms;
+      }
+    }
+    it = w.rows.empty() ? this->waiting_.erase(it) : std::next(it);
+  }
+}
+
+void CsvWriter::write(const std::string &path, const std::string &line, uint32_t now_ms) {
+  this->retry(now_ms);
+  Waiting fresh;
+  if (this->waiting_.count(path) == 0) {
+    if (this->append_(path, line, fresh)) return;
+    fresh.failed = true;
+    fresh.failed_ms = now_ms;
+  }
+  if (!this->make_room_(row_bytes(line))) {
+    this->lost_++;
+    if (fresh.before >= 0) this->prepared_.clear();  // pudo quedar cortada: se cierra antes de la próxima
+    return;
+  }
+  Waiting &w = this->waiting_.emplace(path, std::move(fresh)).first->second;
+  w.rows.push_back(line);
+  this->bytes_ += row_bytes(line);
+  this->pending_++;
 }
 
 bool stream_csv_file(const std::string &path, const DataLog::ReadCallback &callback) {

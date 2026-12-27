@@ -130,29 +130,13 @@ bool SdLog::mount(int cs, int mosi, int miso, int clk) {
   }
   mkdir("/sd/cp", 0775);
   this->mounted_ = true;
-  this->prepared_path_.clear();
   return true;
 }
 
 void SdLog::append(const cp::LogRecord &record) {
   if (!this->mounted_)
     return;
-  const std::string path = cp::record_file_name(record);
-  struct stat st;
-  const bool exists = stat(path.c_str(), &st) == 0;
-  if (this->prepared_path_ != path) {
-    if (!cp::prepare_csv_append(path)) { this->mounted_ = false; return; }
-    this->prepared_path_ = path;
-  }
-  FILE *f = fopen(path.c_str(), "a");
-  if (f == nullptr) {
-    this->mounted_ = false;
-    return;
-  }
-  bool ok = exists || fprintf(f, "%s\n", cp::kCsvHeader) >= 0;
-  if (fprintf(f, "%s\n", cp::csv_line(record, this->room_).c_str()) < 0) ok = false;
-  if (fclose(f) != 0) ok = false;
-  if (!ok) this->mounted_ = false;
+  this->csv_.write(cp::record_file_name(record), cp::csv_line(record, this->room_), record.ms);
 }
 #else
 bool SdLog::mount(int, int, int, int) { return false; }

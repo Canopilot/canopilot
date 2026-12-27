@@ -50,7 +50,8 @@ Donde dice **Ajustes → Avisos** es **Más → Sistema → Ajustes → Avisos**
 
    ![El buzzer del Clima suena con 5000 ppm o más y calla bajo 4000; el master corta el gas al pasar 2000 ppm y lo suelta bajo 1900](img/histeresis-alarma-co2.svg)
 - Sin ajuste, siempre que exista lo que vigilan: manual hace más de 12 h, riego, falla, aire, nombre repetido, salida o
-  sensor perdido, fase terminada, lectura descartada, orden no enviada y CO₂ que no sube.
+  sensor perdido, fase terminada, lectura descartada, orden no enviada, historial sin guardar y CO₂ que no
+  sube.
 
 **Apagados** (en 0; los prendés en Ajustes → Avisos):
 
@@ -132,6 +133,7 @@ Donde dice **Ajustes → Avisos** es **Más → Sistema → Ajustes → Avisos**
 | `Ayer el deshumidificador estuvo prendido 94 % del tiempo: revisá el equipo (puede no dar abasto, tener el tanque lleno, una falla o estar apagado)` | Sale una vez, al empezar el día. Revisá el tanque y que el equipo alcance. Vale para deshumidificador, humidificador, extractor y calefactor. | Equipo prendido casi todo el día, avisar desde (% del día): 50 a 100, 0 apaga |
 | `Puerta abierta hace 15 min`. Se cierra con `Puerta cerrada` | La puerta lleva abierta más del tiempo. | Puerta abierta, avisar tras (min): 0 a 240, 0 apaga |
 | El nombre del sensor, por ejemplo `Tanque de riego bajo` | Un sensor con la Función **Falla** se activó y siguió así 60 s. Se cierra con `…: normal de nuevo`. | La Función, en Más → Equipos |
+| `El historial no se puede guardar en el disco: 35 filas en memoria` (o `en la tarjeta SD`). Se cierra con `El historial se volvió a guardar` | El master sigue controlando y guarda las filas en memoria hasta que el disco las acepte; si se reinicia antes, se pierden. Cerrá el CSV si lo tenés abierto en Excel, y mirá que el disco no esté lleno o la tarjeta floja. | Sin ajuste |
 | `El master arrancó a las 14:32; último registro ayer a las 23:10` | El master se reinició. Sólo informa y queda en el historial. | Sin ajuste |
 
 ## 8. Aire

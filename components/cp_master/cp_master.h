@@ -35,12 +35,14 @@ class SdLog : public cp::DataLog {
   bool mounted() const { return this->mounted_; }
   void append(const cp::LogRecord &record) override;
   bool read_day(int32_t day, const ReadCallback &callback) override;
-  bool ready() const override { return this->mounted_; }
+  bool ready() const override { return this->mounted_ && this->csv_.pending() == 0; }
+  Unsaved unsaved() const override { return {this->csv_.pending(), this->csv_.lost()}; }
 
  private:
   bool mounted_{false};
   std::string room_{cp::kFactoryRoomId};
-  std::string prepared_path_;
+  // Escribe el loop: con una tarjeta que falla prueba cada 30 s, y lo atrasado entra de a pocas filas.
+  cp::CsvWriter csv_{{32 * 1024, 30000, 8}};
 };
 
 // Hora del celular cuando no hay SNTP (§4.8).

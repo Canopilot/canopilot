@@ -3,6 +3,7 @@
 // lo que estaba en la cola: con el disco sano está vacía.
 #pragma once
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <condition_variable>
 #include <cstdint>
@@ -17,7 +18,8 @@ namespace pc {
 
 struct LogEnHilo : FileLog {
   using Clock = std::chrono::steady_clock;
-  // Cerca de una hora de filas. Con la cola llena append() espera lugar, como sin hilo: no descarta filas.
+  // Cerca de una hora de filas. Con el disco colgado y la cola llena se pierde la más vieja: append() corre en el tick
+  // y no puede esperar.
   static constexpr size_t kMaxQueued = 2000;
   std::chrono::milliseconds saved_wait{5000};   // lo que espera una nota: corre con el mutex del master
   std::chrono::milliseconds late_after{60000};  // una fila esperando más que esto se informa como falla del disco
@@ -43,6 +45,7 @@ struct LogEnHilo : FileLog {
     }
     this->changed_.notify_all();
     this->writer_.join();
+    this->csv.retry(0);  // último intento de lo que el disco no aceptó
   }
 
   void append(const cp::LogRecord &record) override {
@@ -53,8 +56,12 @@ struct LogEnHilo : FileLog {
     Row row{record.kind, cp::record_file_name(record, this->dir), cp::csv_line(record, this->room), Clock::now()};
     this->remember(record, row.line);
     {
-      std::unique_lock<std::mutex> lock(this->queue_mutex_);
-      this->changed_.wait(lock, [this]() { return this->queue_.size() < kMaxQueued; });
+      std::lock_guard<std::mutex> lock(this->queue_mutex_);
+      if (this->queue_.size() >= kMaxQueued) {
+        this->queue_.erase(this->queue_.begin() + 1);  // la primera se está escribiendo
+        this->written_++;  // las posiciones que esperan saved() y wait_path() se corren una
+        this->dropped_++;
+      }
       this->queue_.push_back(std::move(row));
     }
     this->changed_.notify_all();
@@ -84,6 +91,10 @@ struct LogEnHilo : FileLog {
   std::string last_error() const override {
     const size_t n = this->late_();
     return n > 0 ? "El disco no responde: " + std::to_string(n) + " filas del historial sin guardar" : FileLog::last_error();
+  }
+  Unsaved unsaved() const override {
+    const Unsaved csv = FileLog::unsaved();
+    return {csv.pending + this->late_(), csv.lost + this->dropped_};
   }
 
  private:
@@ -122,6 +133,7 @@ struct LogEnHilo : FileLog {
   std::condition_variable changed_;
   std::deque<Row> queue_;
   uint64_t written_{0};
+  std::atomic<size_t> dropped_{0};
   bool stopping_{false};
   std::thread writer_;
 };

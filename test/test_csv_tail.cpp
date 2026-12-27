@@ -29,7 +29,7 @@ struct Fixture {
 TEST_CASE("CSV: siguiente append tras reboot no se pega a cola incompleta") {
   Fixture f;f.first.append(f.record("antes"));const auto prefix=f.bytes();
   const auto broken=csv_line(f.record("incompleto"),"Sala");f.raw(broken.substr(0,broken.size()/2));
-  csv_tail_pc::FileLog reboot;reboot.dir=f.first.dir;reboot.append(f.record("despues"));CHECK(!reboot.write_failed);
+  csv_tail_pc::FileLog reboot;reboot.dir=f.first.dir;reboot.append(f.record("despues"));CHECK(reboot.ready());
   const auto rows=f.read();CHECK_EQ(rows.size(),2U);if(rows.size()==2){CHECK_EQ(rows[0].value,std::string("antes"));CHECK_EQ(rows[1].value,std::string("despues"));}
   CHECK(f.bytes().find(prefix)==0);
 }

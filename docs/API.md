@@ -1046,8 +1046,10 @@ El resto de `GET /cp/api/state` agrega campos sin retirar los existentes:
   incierto vale `false`.
 - `storage`: `{"kind":"disk","ok":true,"last_error":null}`. `kind` vale `disk` para
   FileLog con directorio configurado, `sd` para SdLog, `none` sin destino configurado.
-  `ok` viene de `DataLog::ready()`; `false` sin destino. PC informa directorio ausente o fallo
-  de escritura latcheado hasta reiniciar; también `false`, y vuelve solo, si una fila lleva más de 60 s esperando al disco. ESP32 hereda `SD no disponible` cuando `sd_log.ready()`
+  `ok` viene de `DataLog::ready()`; `false` sin destino, con el directorio ausente, con filas que el disco no aceptó o
+  si una fila lleva más de 60 s esperando al disco. Esas filas esperan en memoria (16 MB en la PC, 32 KB en el ESP32;
+  pasado el tope se pierde la más vieja), entran en orden cuando el disco vuelve a escribir y `ok` vuelve solo. Al
+  minuto sale el aviso `historial-sin-guardar`. ESP32 hereda `SD no disponible` cuando `sd_log.ready()`
   es falso: el wrapper actual no conserva la causa detallada de montaje/escritura.
   `last_error` es string o `null` sin error informado. El booleano legado `sd` se conserva.
   `system_card` es `true` cuando el master Linux guarda los datos en la microSD donde arranca

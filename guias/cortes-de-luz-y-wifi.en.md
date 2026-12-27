@@ -14,7 +14,8 @@ it comes that way.
 
 - **Power and Irrigation:** after 3 minutes without the master, they repeat each output's on/off from the last 48
   hours, in 15-minute time slots: in each slot, what it did yesterday and the day before at that time. From the third
-  day without the master they repeat the last recorded day, with no limit of days. A slot with nothing recorded (a
+  day without the master they repeat the last recorded day, with no limit of days. If the master returns for a few
+  minutes and goes down again, that partial slot does not erase what was recorded. A slot with nothing recorded (a
   freshly flashed node, or one with less than a day on the master) leaves the output off. A manual tap on the node
   lasts until the next time slot.
 - **Lights:** the Power node finishes the current light period and then follows the schedule by itself, counting with

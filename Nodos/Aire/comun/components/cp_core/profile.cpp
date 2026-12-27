@@ -88,12 +88,30 @@ Profile::Profile(std::vector<std::string> outputs)
       covered_s_(kProfileSlots, 0),
       on_s_(outputs_.size(), std::vector<uint16_t>(kProfileSlots, 0)) {}
 
+size_t Profile::place_(int32_t slot) const {
+  size_t place = 0;
+  int32_t least = INT32_MAX;
+  for (int32_t day = 0; day < kProfileDays; day++) {
+    const size_t idx = static_cast<size_t>(wrap_index(wrap_index(slot) + day * kSlotsPerDay));
+    const int32_t past = this->slot_id_[idx];
+    if (past == slot)
+      return idx;
+    // Vacía, a medias o de una hora futura (el reloj retrocedió) no sirve; entre las completas, la más vieja.
+    const int32_t worth = past < slot && this->covered_s_[idx] >= kSlotMinCoveredS ? past : INT32_MIN;
+    if (worth < least) {
+      least = worth;
+      place = idx;
+    }
+  }
+  return place;
+}
+
 void Profile::record(const WallTime &wall, const std::vector<bool> &states, uint32_t seconds) {
   // Con hora estimada no se graba: la hora no es confiable (como en el master).
   if (!wall.valid || wall.est || seconds == 0)
     return;
   const int32_t slot = absolute_slot(wall);
-  const size_t idx = static_cast<size_t>(wrap_index(slot));
+  const size_t idx = this->place_(slot);
   if (this->slot_id_[idx] != slot) {
     this->slot_id_[idx] = slot;
     this->covered_s_[idx] = 0;

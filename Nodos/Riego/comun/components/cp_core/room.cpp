@@ -89,11 +89,14 @@ void Room::configure(const RoomConfig &config) {
 }
 
 void Room::drop_reassigned_outputs_(const RoomConfig &config) {
+  // El aviso de luz apagada cuenta para una salida: si cambia, empieza de cero.
+  if (light_feed(config) != light_feed(this->config_)) this->light_off_ms_.reset();
   // La observación detallada y las órdenes no se trasladan a otra entidad que reutilice la clave.
   for (const auto &old : this->config_.output_sources) {
     const auto next = config.output_sources.find(old.first);
     if (next == config.output_sources.end() || old.second.device != next->second.device ||
         old.second.entity != next->second.entity) {
+      if (old.first == light_feed(config)) this->light_off_ms_.reset();
       this->output_status_.erase(old.first);
       this->normal_levels_.erase(old.first);
       this->shortcut_level_applied_.erase(old.first);

@@ -317,6 +317,103 @@ TEST_CASE("perfil: el duty promedio no se pierde si el master volvió un rato y 
   CHECK_NEAR(node.profile.average_duty(0), antes, 1e-4);
 }
 
+// El riego de las 06:00 del día 0; la WiFi se cae, y el master vuelve dos minutos en plena franja. Lo que se ve en ese
+// rato (el riego apagado) no alcanza para una franja.
+TEST_CASE("respaldo: una vuelta corta del master en la franja del riego no borra el último riego grabado") {
+  Node node;
+  node.run(0, 12 * H, true);
+  int64_t s = 12 * H;
+  for (int64_t dia = 1; dia <= 8; dia++) {
+    node.run(s, dia * D + 6 * H + 240, false);
+    s = dia * D + 6 * H + 240;
+    for (const int64_t fin = s + 120; s < fin; s++) {
+      if (s % 30 == 0) node.backup.heartbeat(static_cast<uint32_t>(s * 1000));
+      node.states = {false, false};
+      node.last = node.backup.tick(at_second(s), static_cast<uint32_t>(s * 1000), node.states);
+    }
+  }
+  reiniciar(node);
+  node.run(s, 9 * D, false);
+  CHECK_EQ(prendida_s(node, 9 * D, 10 * D)[1], 900);
+}
+
+namespace {
+
+// Graba en la franja de las 06:00 del día `dia` `s` segundos, los primeros `on` prendida.
+void graba(Profile &perfil, int64_t dia, uint32_t s, uint32_t on) {
+  if (on > 0) perfil.record(at_second(dia * D + 6 * H), {true}, on);
+  if (s > on) perfil.record(at_second(dia * D + 6 * H), {false}, s - on);
+}
+float a_las_seis(const Profile &perfil, int64_t dia) {
+  return perfil.fraction(0, absolute_slot(at_second(dia * D + 6 * H)));
+}
+
+}  // namespace
+
+TEST_CASE("perfil: una franja a medias no pisa las completas que se repiten, y una completa nueva sí manda") {
+  Profile perfil({"bomba"});
+  graba(perfil, 0, 900, 900);
+  graba(perfil, 1, 900, 450);
+  graba(perfil, 2, 900, 225);
+  graba(perfil, 3, 100, 0);
+  CHECK_NEAR(a_las_seis(perfil, 3), 0.375, 1e-4);  // el promedio de ayer y anteayer
+  for (int64_t dia = 4; dia < 40; dia++) {
+    CHECK_NEAR(a_las_seis(perfil, dia), 0.25, 1e-4);
+    graba(perfil, dia, 854, 0);
+  }
+  // En dos ratos completa la franja.
+  graba(perfil, 40, 400, 400);
+  CHECK_NEAR(a_las_seis(perfil, 41), 0.25, 1e-4);
+  graba(perfil, 40, 500, 275);
+  CHECK_NEAR(a_las_seis(perfil, 41), 0.75, 1e-4);
+  CHECK_NEAR(a_las_seis(perfil, 90), 0.75, 1e-4);
+}
+
+TEST_CASE("perfil: lo grabado con una hora futura se pisa antes que lo de ayer") {
+  Profile perfil({"bomba"});
+  for (int64_t dia = 1000; dia < 1003; dia++) graba(perfil, dia, 900, 0);
+  graba(perfil, 10, 900, 900);
+  graba(perfil, 11, 900, 450);
+  CHECK_NEAR(a_las_seis(perfil, 12), 0.75, 1e-4);
+}
+
+TEST_CASE("perfil: si el reloj retrocede a un día ya grabado, sigue en su lugar y no pisa otro") {
+  Profile perfil({"bomba"});
+  for (int64_t dia = 3; dia < 6; dia++) graba(perfil, dia, 900, 0);
+  graba(perfil, 6, 100, 0);  // a medias: desde acá los días no caen en día % 3
+  graba(perfil, 7, 900, 0);
+  graba(perfil, 8, 900, 900);
+  graba(perfil, 9, 900, 0);
+  graba(perfil, 8, 100, 100);
+  CHECK_NEAR(a_las_seis(perfil, 10), 0.5, 1e-4);
+}
+
+// Los bytes que guarda un nodo grabado antes: cada día en su lugar fijo (día % 3).
+TEST_CASE("perfil: lee el de un nodo ya grabado, lo vuelve a guardar igual y sigue desde ahí") {
+  constexpr int kFranja = 24;  // 06:00
+  std::vector<uint8_t> blob{'G', 'M', 'P', 1, 900 & 0xFF, 900 >> 8, 288 & 0xFF, 288 >> 8, 1};
+  const auto pone = [&blob](uint32_t v, int bytes) {
+    for (int i = 0; i < bytes; i++) blob.push_back(static_cast<uint8_t>(v >> (8 * i)));
+  };
+  const int dias[3] = {102, 100, 101};  // en los lugares 0, 1 y 2
+  for (int i = 0; i < 288; i++) pone(static_cast<uint32_t>(dias[i / 96] * 96 + i % 96), 4);
+  for (int i = 0; i < 288; i++) pone(900, 2);
+  uint32_t hash = 2166136261U;
+  for (const char c : std::string("bomba")) hash = (hash ^ static_cast<uint8_t>(c)) * 16777619U;
+  pone(hash, 4);
+  for (int i = 0; i < 288; i++) pone(i % 96 != kFranja ? 0 : i / 96 == 0 ? 900 : i / 96 == 1 ? 90 : 450, 2);
+  CHECK_EQ(blob.size(), 2317U);
+
+  Profile perfil({"bomba"});
+  CHECK(perfil.deserialize(blob.data(), blob.size()));
+  CHECK_NEAR(a_las_seis(perfil, 103), 0.75, 1e-4);  // los días 101 y 102
+  CHECK_NEAR(a_las_seis(perfil, 200), 1.0, 1e-4);   // el último
+  CHECK(perfil.serialize() == blob);
+  for (int64_t dia = 103; dia < 110; dia++) graba(perfil, dia, 120, 0);
+  CHECK_NEAR(a_las_seis(perfil, 110), 1.0, 1e-4);
+  CHECK_EQ(perfil.serialize().size(), blob.size());
+}
+
 TEST_CASE("respaldo: no graba su propia repetición") {
   Node node;
   node.run(0, 2 * D, true);

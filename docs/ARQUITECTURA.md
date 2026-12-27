@@ -382,7 +382,8 @@ Pruebas: `test/test_zigbee.cpp`, mini broker + plug/power, temperatura/HR y suel
   - **Entra:** sin latido por **180 s** (de fábrica), con o sin hora.
   - **Qué hace:** en cada franja prende la salida por su fracción de la franja, al inicio de la
     franja. Usa el promedio de los 2 días anteriores; si no hay ninguno (desde el tercer día sin master), el
-    último día grabado de esa franja, sin límite. Una salida nombrada en `calef` queda apagada siempre.
+    último día grabado de esa franja, sin límite. Una franja vista a medias (menos del 95 %) no cuenta, y nunca pisa la
+    última completa. Una salida nombrada en `calef` queda apagada siempre.
   - **Con hora estimada tras reiniciar:** las salidas listadas como luz y riego siguen el perfil. Si
     tampoco hay hora estimada, quedan apagadas. En ambos casos las salidas de CO₂ quedan cerradas y
     las de tipo `otra` repiten su fracción media de encendido.

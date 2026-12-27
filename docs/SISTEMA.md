@@ -438,7 +438,7 @@ Ejemplos que el catálogo puede expresar:
   últimas 48 h, por franja horaria (de fábrica, franjas de 15 min). Así sostiene, más o menos, el
   mismo duty de día y de noche, sea deshumidificador o riego. Desde el tercer día sin master repite el **último día
   grabado**, sin límite de días y también si el nodo se reinicia: la historia está guardada y sólo la escribe con el
-  master vivo.
+  master vivo. Si el master vuelve unos minutos, esa franja a medias no cuenta ni borra la última completa.
 - **Un calefactor nunca:** la salida que en el master tiene la Función Calefactor queda **apagada** en respaldo, con
   hora o sin ella y también si el nodo se reinicia. El nodo no sabe qué hay en cada salida: se lo dice el master en el
   latido, y lo guarda. Por eso vale recién **después del primer latido con el master y el nodo actualizados**, y sólo
@@ -529,8 +529,8 @@ Ejemplos que el catálogo puede expresar:
   las lámparas informa apagada 10 min seguidos y nadie lo pidió: «Lámparas lleva más de 10 min sin prender en horario de
   luz». Incluye «Preparando luces». Los 10 min cuentan desde que empieza el horario, no desde el anticipo. Una regla o un
   manual que la apagan no avisan, tampoco un nodo sin señal. Si su nodo se reinició y aceptó la orden, el aviso es el de
-  ese caso: «Lámparas no prendió después de reiniciarse su nodo…». Se cierra con «✅ Lámparas prendió». Sólo avisa: no
-  vuelve a mandar la orden.
+  ese caso: «Lámparas no prendió después de reiniciarse su nodo…». Si cambiás la salida de alimentación, los 10 min
+  empiezan de nuevo. Se cierra con «✅ Lámparas prendió». Sólo avisa: no vuelve a mandar la orden.
 - **Reinicios de un nodo** (Ajustes → Avisos, más de 3 por hora de fábrica, 0 = no avisa): cada nodo dice cuánto lleva
   prendido y el motivo de su último arranque. Un reinicio queda en el historial y en la ficha del equipo, con su
   motivo, pero no avisa; muchos en una hora sí. Sirve para saber si un nodo que se corta se reinicia (alimentación,

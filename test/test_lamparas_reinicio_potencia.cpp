@@ -48,6 +48,7 @@ struct Sala {
   int lamps_on{0};     // ON a Lámparas desde el último reset
   int lamps_off{0};    // OFF a Lámparas
   int salida_on{0};    // ON a una «Salida N»
+  std::string telegram;  // lo que salió a Telegram
   int levels{0};       // ON con brillo a Luces
   std::string last_level;  // la última orden con brillo
   int levels_confirm{0};   // de esas, las que piden respuesta
@@ -85,6 +86,10 @@ struct Sala {
       if (r.purpose == HttpRequest::Purpose::HEARTBEAT) {
         pending_hb.push_back(r);
         continue;
+      }
+      if (r.purpose == HttpRequest::Purpose::TELEGRAM) {
+        telegram += r.body;
+        m.on_response(r, 200, R"({"ok":true})", wall, ms);
       }
       if (r.purpose != HttpRequest::Purpose::COMMAND) continue;
       if (wants_response(r)) (hold ? held : pending_cmd).push_back(r);
@@ -1512,6 +1517,109 @@ TEST_CASE("Luz apagada: por un atajo, sin hora o con la luz por sensor no avisa"
     }
     CHECK(x.m.room().light().state() == LightState::ON);
     CHECK_EQ(avisos_luz(x), 0U);
+  }
+}
+
+// n segundos con Lámparas y Salida 3 apagadas.
+namespace {
+void apagadas(Sala &x, int m, int s0, int n) {
+  for (int i = 0; i < n; i += 10) {
+    x.lamps(false, cptest::at(10, m, s0 + i));
+    x.lamps(false, cptest::at(10, m, s0 + i), "Salida 3");
+    correr(x, 10, m, s0 + i, std::min(10, n - i));
+  }
+}
+std::string texto_luz(Sala &x) {
+  const auto it = x.m.room().alerts().active().find("luz-apagada");
+  return it == x.m.room().alerts().active().end() ? "" : it->second.text;
+}
+}  // namespace
+
+TEST_CASE("Luz apagada: al cambiar la salida de alimentación los 10 min empiezan de nuevo") {
+  for (const bool misma_clave : {false, true}) {
+    for (const int antes_s : {480, 720}) {  // sin aviso todavía, y con el de Lámparas activo
+      Sala x;
+      x.m.begin();
+      x.m.on_discovered(DriverKind::ESPHOME, "192.0.2.40", "pot", true, 1000);
+      CHECK_EQ(x.api("POST", "devices/confirm", R"({"id":"pot","links":[{"entity":"switch/Lámparas","key":"pot/lamparas"},{"entity":"switch/Salida 3","key":"pot/s3"}]})").status, 200);
+      auto room = parse(x.api("GET", "room").body);
+      room["light_power_key"] = "pot/lamparas";
+      CHECK_EQ(x.api("POST", "room", dump(room)).status, 200);
+      x.escalonar(cptest::at(10, 0));
+      apagadas(x, 0, 0, antes_s);
+      CHECK_EQ(avisos_luz(x), antes_s > 600 ? 1U : 0U);
+      if (misma_clave) {  // la misma clave, ahora en otra salida del equipo
+        CHECK_EQ(x.api("POST", "devices/confirm", R"({"id":"pot","links":[{"entity":"switch/Salida 3","key":"pot/lamparas"}]})").status, 200);
+      } else {
+        room = parse(x.api("GET", "room").body);
+        room["light_power_key"] = "pot/s3";
+        CHECK_EQ(x.api("POST", "room", dump(room)).status, 200);
+      }
+      apagadas(x, 0, antes_s, 590);
+      CHECK_EQ(avisos_luz(x), 0U);
+      apagadas(x, 0, antes_s + 590, 40);
+      CHECK_EQ(avisos_luz(x), 1U);
+      CHECK(texto_luz(x).find("Salida 3") != std::string::npos);
+    }
+  }
+}
+
+TEST_CASE("Luz apagada: cambiar a una salida ya prendida cierra el aviso sin decir que la otra prendió") {
+  for (const bool cambia : {false, true}) {
+    Sala x;
+    x.m.begin();
+    x.m.on_discovered(DriverKind::ESPHOME, "192.0.2.40", "pot", true, 1000);
+    CHECK_EQ(x.api("POST", "settings", R"({"telegram_token":"fake:no-network","telegram_chat":"-1"})").status, 200);
+    CHECK_EQ(x.api("POST", "devices/confirm", R"({"id":"pot","links":[{"entity":"switch/Lámparas","key":"pot/lamparas"},{"entity":"switch/Salida 3","key":"pot/s3"}]})").status, 200);
+    auto room = parse(x.api("GET", "room").body);
+    room["light_power_key"] = "pot/lamparas";
+    CHECK_EQ(x.api("POST", "room", dump(room)).status, 200);
+    x.escalonar(cptest::at(10, 0));
+    for (int i = 0; i < 720; i += 10) {
+      x.lamps(false, cptest::at(10, 0, i));
+      x.lamps(true, cptest::at(10, 0, i), "Salida 3");
+      correr(x, 10, 0, i, 10);
+    }
+    CHECK_EQ(avisos_luz(x), 1U);
+    CHECK(x.telegram.find("Lámparas lleva más de 10 min sin prender") != std::string::npos);
+    if (cambia) {
+      room = parse(x.api("GET", "room").body);
+      room["light_power_key"] = "pot/s3";
+      CHECK_EQ(x.api("POST", "room", dump(room)).status, 200);
+    } else {
+      x.lamps(true, cptest::at(10, 12));
+    }
+    correr(x, 10, 12, 0, 30);
+    CHECK_EQ(avisos_luz(x), 0U);
+    CHECK_EQ(x.telegram.find("Lámparas prendió") == std::string::npos, cambia);
+  }
+}
+
+// Apagada a mano en un corte de día. La WiFi vuelve con el OFF y sin «Prendido», se cae más de 90 s y vuelve con los dos:
+// ya no se sabe quién la apagó.
+TEST_CASE("Luz apagada: a mano en un corte de dia, con otra caida larga antes de decidir, no sale un ON y avisa") {
+  for (const int primera_s : {20, 80, 120}) {
+    for (const int caida_s : {100, 400}) {
+      Sala x;
+      oida_1015(x);
+      x.lamps_on = 0;
+      sin_wifi(x, 10, 15, 0, 900);
+      x.conn++;
+      x.escalonar(cptest::at(10, 30));
+      apagada(x, 10, 30, 0, primera_s);
+      sin_wifi(x, 10, 30, primera_s, caida_s);
+      const int vuelve_s = primera_s + caida_s;
+      reconecta(x, cptest::at(10, 30, vuelve_s), prendida_s(x));
+      apagada(x, 10, 30, vuelve_s, 580);
+      CHECK_EQ(x.lamps_on, 0);
+      apagada(x, 10, 30, vuelve_s + 580, 40);
+      CHECK_EQ(avisos_luz(x), 1U);
+      apagada(x, 10, 30, vuelve_s + 620, 1800);
+      CHECK_EQ(x.lamps_on, 0);
+      CHECK_EQ(avisos_luz(x), 1U);
+      CHECK_EQ(avisos_corte(x), 0U);
+      CHECK(!x.m.room().light_maintenance());
+    }
   }
 }
 

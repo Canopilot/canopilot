@@ -314,7 +314,7 @@ Examples the catalog can express:
 
 ### 5.8 When the master is missing
 
-- A **node of ours repeats what it was doing**, except for lights, CO₂ and heaters: the on/off of the other outputs over the last 48 h, by time slot (factory default: 15-minute slots). This way it roughly keeps the same duty by day and by night, whether it is the dehumidifier or the irrigation. From the third day without a master it repeats the **last recorded day**, with no limit of days and also if the node restarts: the history is saved, and the node only writes it while the master is alive.
+- A **node of ours repeats what it was doing**, except for lights, CO₂ and heaters: the on/off of the other outputs over the last 48 h, by time slot (factory default: 15-minute slots). This way it roughly keeps the same duty by day and by night, whether it is the dehumidifier or the irrigation. From the third day without a master it repeats the **last recorded day**, with no limit of days and also if the node restarts: the history is saved, and the node only writes it while the master is alive. If the master returns for a few minutes, that partial slot does not count and does not erase the last complete one.
 - **The time**: with a network it gets it synced; without one it keeps counting with its own clock.
 - **Never a heater:** the output that has the Heater Function on the master stays **off** on backup, with or without the time and also if the node restarts. The node does not know what is on each output: the master tells it in the heartbeat, and the node saves it. So this holds only **after the first heartbeat with both the master and the node updated**, and only for the output with that Function: a heater set as “Other” is repeated. If you go back to an earlier master, its heartbeat does not name them: the node keeps the last list it received, and it does not find out if you change a Function there.
 - **Power returns without a network** → the node goes on with the **estimated time**, behind by however long the outage lasted. The irrigation keeps its previous fallback: it follows its profile with that time and stays off if it has no time at all. CO₂ stays closed and the other outputs repeat their average duty until it syncs. Both go on with no limit of days. The estimated time is not saved: every restart without a network counts again from the last real time, so restarts in a row repeat the same slot. An RTC is the upgrade that keeps the time through an outage.
@@ -364,8 +364,9 @@ Examples the catalog can express:
   reports off for 10 min in a row and nobody asked for it: “Lámparas has not turned on for more than 10 min during light
   hours”. It includes “Preparing lights”. The 10 min count from the start of the schedule, not from the lead time. A rule
   or a manual that turns it off does not alert, and neither does a node without signal. If its node restarted and
-  accepted the command, the alert is the one for that case: “Lámparas did not turn on after its node restarted…”. It
-  closes with “✅ Lámparas turned on”. It only alerts: it does not send the command again.
+  accepted the command, the alert is the one for that case: “Lámparas did not turn on after its node restarted…”. If you
+  change the power output, the 10 min start again. It closes with “✅ Lámparas turned on”. It only alerts: it does not
+  send the command again.
 - **A node's restarts** (Settings → Alerts, more than 3 per hour from the factory, 0 = no alert): each node says how
   long it has been on and the reason for its last start. A restart goes to the history and to the device card, with
   its reason, but does not alert; many in an hour do. It tells whether a node that drops out restarts (power,

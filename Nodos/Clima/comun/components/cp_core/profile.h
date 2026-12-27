@@ -99,6 +99,7 @@ class NodeBackup {
   void heartbeat(uint32_t now_ms, const Latido &latido = {});
   NodeLightAction light_action(uint32_t now_ms) { return this->light_.action(now_ms); }
   bool light_keep_on(bool currently_on, uint32_t now_ms) { return this->light_.keep_on(currently_on, now_ms); }
+  NodeLight &light() { return this->light_; }  // Lámparas y su mano
 
   // Un tick (una vez por segundo). `states` = estado actual de cada salida. Devuelve las órdenes
   // que hay que aplicar; las del respaldo no se graban (el perfil sólo aprende del master). Con `confirmed` falso

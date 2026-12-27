@@ -91,6 +91,20 @@ bool CpNode::light_keep_on(bool currently_on) {
   return this->backup_ && this->backup_->light_keep_on(currently_on, millis());
 }
 
+cp::NodeLightAction CpNode::lamp_action() {
+  return this->backup_ ? this->backup_->light().lamp_action(millis()) : cp::NodeLightAction::OFF;
+}
+
+bool CpNode::lamp_keep_on(bool currently_on) {
+  return this->backup_ && this->backup_->light().lamp_keep_on(currently_on, millis());
+}
+
+void CpNode::lamp_hand_off() {
+  if (this->backup_) this->backup_->light().lamp_hand_off();
+}
+
+bool CpNode::lamp_hand_on() { return this->backup_ && this->backup_->light().lamp_hand_on(millis()); }
+
 void CpNode::loop() {
   // Orden: contador y latido ANTES que millis(). El handler (otro hilo) guarda heartbeat_ms_ = millis() y
   // despues incrementa el contador (seq_cst). Si el loop ve el incremento, el latido ya fue tomado; y como

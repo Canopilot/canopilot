@@ -28,6 +28,11 @@ class CpNode : public Component, public AsyncWebHandler {
   cp::NodeLightAction light_action();
   bool light_can_start() { return this->light_action() == cp::NodeLightAction::MASTER; }
   bool light_keep_on(bool currently_on);
+  // Lámparas (ver NodeLight): la decisión con la mano puesta, y las órdenes que llegan a su switch.
+  cp::NodeLightAction lamp_action();
+  bool lamp_keep_on(bool currently_on);
+  void lamp_hand_off();
+  bool lamp_hand_on();
   // Si la receta puede tener relés sin confirmar (expansor I2C): falso = algún estado es una duda y no se graba.
   void set_confirmed(std::function<bool()> confirmed) { this->confirmed_ = std::move(confirmed); }
   void add_output(switch_::Switch *output, const std::string &key, const std::string &tipo) {

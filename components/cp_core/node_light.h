@@ -11,6 +11,8 @@ enum class NodeLightAction : uint8_t { MASTER, CONTINUE, OFF, ON };
 // horario, el nodo lo cuenta con su uptime: termina la franja que encontró prendida (no prende una que el master tenía
 // apagada) y desde el siguiente encendido prende y apaga solo. Un reinicio pierde la cuenta: sin latido real no prende.
 // Sin horario (master viejo), sólo se conservan los canales ya ON hasta el plazo. No aprende ni guarda intención.
+// Lámparas suma la mano: apagada desde la web del nodo sin master y en horario, queda OFF hasta el próximo latido o
+// hasta que la prendan a mano.
 class NodeLight {
  public:
   explicit NodeLight(uint32_t silence_ms) : silence_ms_(silence_ms) {}
@@ -18,8 +20,21 @@ class NodeLight {
   NodeLightAction action(uint32_t now_ms);
   bool keep_on(bool currently_on, uint32_t now_ms);
 
+  // Lo mismo para Lámparas, con la mano puesta.
+  NodeLightAction lamp_action(uint32_t now_ms);
+  bool lamp_keep_on(bool currently_on, uint32_t now_ms);
+  // Llegó un OFF a Lámparas. El que da el propio nodo por horario sale siempre de una decisión OFF: no cuenta.
+  void lamp_hand_off();
+  // Llegó un ON a Lámparas; true: puede prender. Sin master sólo deshace un OFF a mano; de noche lo suelta sin prender.
+  bool lamp_hand_on(uint32_t now_ms);
+
  private:
+  enum class Hand : uint8_t { NONE, OFF, ON };
   void age_(uint32_t now_ms);
+  NodeLightAction decide_(uint32_t now_ms);
+  static bool permits_(NodeLightAction action, bool currently_on);
+  Hand hand_{Hand::NONE};
+  NodeLightAction last_{NodeLightAction::OFF};
   uint32_t silence_ms_;
   uint32_t last_ms_{0}, master_left_ms_{0}, light_left_ms_{0};
   bool started_{false}, real_seen_{false}, deadline_known_{false}, continuation_valid_{false};

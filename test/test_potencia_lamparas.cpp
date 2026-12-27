@@ -14,6 +14,10 @@ struct Node {
   cp::NodeLightAction light_action() { return policy.action(now_ms); }
   bool light_can_start() { return light_action() == cp::NodeLightAction::MASTER; }
   bool light_keep_on(bool actual) { return policy.keep_on(actual, now_ms); }
+  cp::NodeLightAction lamp_action() { return policy.lamp_action(now_ms); }
+  bool lamp_keep_on(bool actual) { return policy.lamp_keep_on(actual, now_ms); }
+  void lamp_hand_off() { policy.lamp_hand_off(); }
+  bool lamp_hand_on() { return policy.lamp_hand_on(now_ms); }
 } cp_nodo;
 
 bool bus_ok = true;
@@ -359,6 +363,126 @@ TEST_CASE("potencia horario contado YAML: sin master prende la escalera, despué
   check_off();
   CHECK(!luces_dim.on);
   CHECK_EQ(dim_pwm_raw.level, 0.0f);
+}
+
+namespace {
+constexpr uint32_t kHora = 3600000u;
+// La escalera llega al final: las cuatro pedidas y «Lámparas» prendida, si el permiso las deja.
+void completar_escalera() {
+  CHECK(prender_lamparas.running);
+  for (auto write : writes) write(true);
+  prender_lamparas.running = false;
+  lamparas_prendidas = true;
+}
+// Avanza sin master, con el interval de 1 s, hasta `hasta` ms.
+void sin_master(uint32_t hasta) {
+  while (now_ms < hasta) {
+    now_ms += 1000u;
+    tick();
+    pwm_tick();
+  }
+}
+void check_prendidas() {
+  for (auto *relay : relays) CHECK(relay->on);
+}
+// Último latido con la luz apagada: prende en 1 h, dura 2 h. Sin master, la escalera llega al final.
+void prendida_por_horario() {
+  reset();
+  boot();
+  heartbeat(-1, true, 3600, 7200);
+  sin_master(kHora);
+  completar_escalera();
+  sin_master(kHora + 60000u);
+  check_prendidas();
+  CHECK_EQ(prender_lamparas.executions, 1u);
+}
+}
+
+TEST_CASE("potencia lamparas a mano: el OFF en horario sin master queda, también al día siguiente, hasta el latido") {
+  prendida_por_horario();
+  lamparas.turn_off();  // POST /switch/Lámparas/turn_off
+  check_off();
+  sin_master(2 * kHora);
+  check_off();
+  CHECK_EQ(prender_lamparas.executions, 1u);
+  sin_master(26 * kHora);  // la noche y el encendido del día siguiente
+  CHECK(cp_nodo.light_action() == cp::NodeLightAction::ON);
+  check_off();
+  CHECK(!lamparas_prendidas);
+  CHECK_EQ(prender_lamparas.executions, 1u);
+  // Vuelve el master: manda él, y si se cae de nuevo el horario contado prende como siempre.
+  heartbeat(-1, true, 3600, 7200);
+  tick();
+  check_off();
+  lamps_on();
+  CHECK_EQ(prender_lamparas.executions, 2u);
+  lamparas.turn_off();  // esta orden la da el master: no queda como mano
+  sin_master(27 * kHora + 1000u);
+  CHECK(cp_nodo.light_action() == cp::NodeLightAction::ON);
+  CHECK_EQ(prender_lamparas.executions, 3u);
+}
+
+TEST_CASE("potencia lamparas a mano: un ON a mano sin master deshace el OFF a mano") {
+  prendida_por_horario();
+  lamparas.turn_off();
+  sin_master(2 * kHora);
+  check_off();
+  lamps_on();
+  completar_escalera();
+  check_prendidas();
+  sin_master(3 * kHora - 1000u);
+  check_prendidas();
+  sin_master(3 * kHora);  // el fin del horario apaga igual
+  check_off();
+  sin_master(25 * kHora);  // y el horario vuelve a mandar
+  CHECK_EQ(prender_lamparas.executions, 3u);
+}
+
+TEST_CASE("potencia lamparas a mano: en la franja que dejó prendida el master, OFF y ON a mano valen") {
+  reset();
+  boot();
+  heartbeat(7199, true, 86399, 7200);  // prendió hace 1 s: 2 h de luz
+  lamps_on();
+  completar_escalera();
+  dim_on();
+  pwm_write(0.5f);
+  sin_master(kHora / 2);
+  CHECK(cp_nodo.light_action() == cp::NodeLightAction::CONTINUE);
+  check_prendidas();
+  lamparas.turn_off();
+  sin_master(kHora);
+  check_off();
+  lamps_on();
+  tick();  // el interval no corta la escalera que pidió la mano
+  completar_escalera();
+  sin_master(kHora + 60000u);
+  check_prendidas();
+  CHECK_EQ(dim_pwm_raw.level, 0.5f);  // el dimmer sigue la franja como estaba
+  CHECK_EQ(prender_lamparas.executions, 2u);
+  lamparas.turn_off();
+  sin_master(24 * kHora + 60000u);  // el encendido del día siguiente
+  CHECK(cp_nodo.light_action() == cp::NodeLightAction::ON);
+  check_off();
+  CHECK_EQ(prender_lamparas.executions, 2u);
+}
+
+TEST_CASE("potencia lamparas a mano: el OFF del propio nodo no cuenta y el ON de noche suelta sin prender") {
+  prendida_por_horario();
+  sin_master(3 * kHora);  // el nodo apaga por horario y lo repite cada segundo
+  check_off();
+  lamparas.turn_off();  // y un OFF a mano fuera del horario tampoco cuenta
+  sin_master(25 * kHora);
+  CHECK_EQ(prender_lamparas.executions, 2u);
+  completar_escalera();
+  check_prendidas();
+  lamparas.turn_off();
+  sin_master(28 * kHora);  // de noche, con la mano puesta
+  lamps_on();
+  sin_master(29 * kHora);
+  check_off();
+  CHECK_EQ(prender_lamparas.executions, 2u);
+  sin_master(49 * kHora);
+  CHECK_EQ(prender_lamparas.executions, 3u);
 }
 
 // Oraculo: lambdas + acciones simples de OFF extraidas del YAML y NodeLight real. Script, relay y

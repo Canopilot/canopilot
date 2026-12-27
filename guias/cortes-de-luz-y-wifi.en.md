@@ -19,6 +19,9 @@ it comes that way.
   lasts until the next time slot.
 - **Lights:** the Power node finishes the current light period and then follows the schedule by itself, counting with
   its internal clock, until the master returns. If the Power node restarts without the master, the lights stay off.
+  If you turn «Lámparas» (Lamps) off on the node's web page during light hours, it stays off until the master returns
+  or you turn it on there. When it returns, check Status: if the outage was all in daytime, the master does not turn it
+  on by itself.
 - **CO₂:** the valve stays closed in backup because the node cannot tell whether lights and exhaust are safe. If the
   master goes down while the valve is open, the node closes it when the maximum pulse ends (30 s by default).
 - **Climate sensor:** it keeps measuring, but without the master it cannot deliver the readings to it. The Camera

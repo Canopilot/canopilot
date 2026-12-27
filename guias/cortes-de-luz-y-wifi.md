@@ -16,7 +16,9 @@ un Tasmota, que se apagan solas al vencer el tope que el master les mandó con e
   master repiten el último día grabado, sin límite de días. Una franja sin nada grabado (un nodo recién grabado, o con
   menos de un día con el master) deja la salida apagada. Un toque manual en el nodo dura hasta la franja siguiente.
 - **Luces:** la Potencia termina la franja de luz en curso y después sigue el horario sola, contando con su reloj
-  interno, hasta que vuelva el master. Si la Potencia se reinicia sin el master, las luces quedan apagadas.
+  interno, hasta que vuelva el master. Si la Potencia se reinicia sin el master, las luces quedan apagadas. Si apagás
+  «Lámparas» desde la web del nodo en horario de luz, queda apagada hasta que vuelva el master o la prendas ahí. Cuando
+  vuelva, fijate en Estado: si el corte fue todo de día, el master no la prende solo.
 - **CO₂:** la válvula queda cerrada en respaldo, porque el nodo no sabe si hay luces y extracción seguras. Si se corta
   el master con la válvula abierta, el nodo la cierra al vencer el pulso máximo configurado (30 s de fábrica).
 - **Clima:** sigue midiendo, pero sin el master no puede entregarle las lecturas. La Cámara no toma fotos sin pedidos

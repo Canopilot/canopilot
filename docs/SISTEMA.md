@@ -468,8 +468,11 @@ Ejemplos que el catálogo puede expresar:
   al volver, el consumo previo sigue contando hasta 61 min. Si reinicia con la válvula abierta, suma como máximo
   un pulso de 30 s y espera 15 min antes de volver a abrir. Después usa sólo el saldo del tope por hora; si ya lo
   agotó, espera a que venza ese consumo. Una reserva guardada por el firmware anterior también sigue contando.
-- Un toque a mano en el nodo durante el respaldo dura hasta la franja siguiente, salvo las luces de Potencia,
-  que siguen la restricción anterior.
+- Un toque a mano en el nodo durante el respaldo dura hasta la franja siguiente, salvo las luces de Potencia:
+  «Lámparas» apagada a mano dentro del horario de luz queda **apagada**, también los días siguientes, hasta que vuelva
+  el master o la prendas a mano. Prenderla a mano sólo deshace ese apagado: de noche no prende, y vuelve con el
+  horario. «Luces dim» sigue el horario. Al volver, el master prende Lámparas si en el hueco hubo horas de noche o si
+  el que se reinició fue él; si no, queda apagada hasta que la prendas.
 - Los **equipos ajenos** quedan como estaban. Salvo una salida de **riego en un Shelly o un
   Tasmota**: se apaga sola al vencer el tope que el master le mandó con el último ON (§4.3, §5.6). Zigbee no.
 - Cuando el master vuelve, retoma el control y el nodo deja de repetir.

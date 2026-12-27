@@ -24,6 +24,8 @@
 //     prenden ninguna lámpara en 5 G.
 //  E11 reinicio con intencion ON: queda apagada hasta latido real y un nuevo ON explicito.
 //  E14 sin master (CONTINUE): conserva lo prendido, cancela lo pendiente y no convierte en ON un OFF sin confirmar.
+//  E15 sin master y en horario, OFF a mano con el OFF de L2 sin confirmar: L2 no vuelve a pedirse y las cuatro quedan
+//     apagadas, y ningún output las prende; un ON a mano rehace la escalera.
 #include <cmath>
 #include <algorithm>
 #include <cstdint>
@@ -42,6 +44,10 @@ static struct {
   cp::NodeLightAction light_action() { return policy.action(now_ms); }
   bool light_can_start() { return light_action() == cp::NodeLightAction::MASTER; }
   bool light_keep_on(bool actual) { return policy.keep_on(actual, now_ms); }
+  cp::NodeLightAction lamp_action() { return policy.lamp_action(now_ms); }
+  bool lamp_keep_on(bool actual) { return policy.lamp_keep_on(actual, now_ms); }
+  void lamp_hand_off() { policy.lamp_hand_off(); }
+  bool lamp_hand_on() { return policy.lamp_hand_on(now_ms); }
   template<class F> void set_confirmed(F) {}
 } cp_nodo;
 static bool master_online = false;
@@ -367,6 +373,28 @@ int main() {
   lampara2.fail = true; switch_off(); switch_on(); advance(2 * G);
   lampara2.fail = false; advance(4 * G);
   check(prendidas(true, true, true, true), "E14 con master, un ON posterior al OFF sin confirmar prende");
+
+  // E15: el último latido fue de noche; prende a los 200 s, por 1 h. La escalera la lanza el interval de la receta.
+  init(); boot();
+  cp::Latido noche;
+  noche.hay_epoch = true; noche.epoch_s = 1790000000; noche.est = false;
+  noche.light_on_in_s = 200; noche.light_on_s = 3600;
+  cp_nodo.policy.heartbeat(noche, now_ms);
+  advance(190000u);
+  check(cp_nodo.lamp_action() == cp::NodeLightAction::OFF, "E15 sin master y de noche, OFF");
+  advance(10000u);
+  check(cp_nodo.lamp_action() == cp::NodeLightAction::ON, "E15 el horario contado prende");
+  prender_lamparas.execute(); advance(3 * G + 1000);
+  check(prendidas(true, true, true, true), "E15 escalera completa sin master");
+  lampara2.fail = true; switch_off();
+  check(prendidas(false, true, false, false) && cp_nodo.light_action() == cp::NodeLightAction::ON &&
+        cp_nodo.lamp_action() == cp::NodeLightAction::OFF, "E15 OFF a mano: las lámparas quedan OFF en pleno horario");
+  lampara1.turn_on(); lampara2.turn_on();
+  lampara2.fail = false;
+  advance(60000u);
+  check(prendidas(false, false, false, false), "E15 nada las vuelve a prender, tampoco el OFF sin confirmar");
+  switch_on(); advance(3 * G + 1000);
+  check(prendidas(true, true, true, true) && lamparas_prendidas, "E15 un ON a mano rehace la escalera");
 
   std::printf("potencia escalonado: %d/%d\n", checks - fails, checks);
   return fails ? 1 : 0;

@@ -93,7 +93,7 @@ awk '
     if ($0 ~ /^      - lambda: /) { sub(/^      - lambda: /, ""); print; count++; next; }
     exit 2;
   }
-  END { if (count != 7) exit 2; }
+  END { if (count != 8) exit 2; }
 ' "$lamparas" > "$out/lamparas-off.inc"
 test -s "$out/lamparas-off.inc"
 

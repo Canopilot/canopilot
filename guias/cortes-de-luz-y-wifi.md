@@ -21,7 +21,7 @@ un Tasmota, que se apagan solas al vencer el tope que el master les mandó con e
   vuelva, fijate en Estado: si el corte fue todo de día, el master no la prende solo. Si te avisa que la luz quedó en
   mantenimiento, tocá «Reanudar alimentación»; si no, prendela desde la web del nodo.
 - **Calefactor:** queda apagado. Sólo si en el master esa salida tiene la Función Calefactor, y desde el primer latido
-  con el master y el nodo actualizados: hasta entonces, se repite como las demás. Con un master anterior, también.
+  con el master y el nodo actualizados: hasta entonces, se repite como las demás.
 - **CO₂:** la válvula queda cerrada en respaldo, porque el nodo no sabe si hay luces y extracción seguras. Si se corta
   el master con la válvula abierta, el nodo la cierra al vencer el pulso máximo configurado (30 s de fábrica).
 - **Clima:** sigue midiendo, pero sin el master no puede entregarle las lecturas. La Cámara no toma fotos sin pedidos

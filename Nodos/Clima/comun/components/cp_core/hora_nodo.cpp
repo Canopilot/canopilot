@@ -81,11 +81,8 @@ bool parse_latido(const char *body, size_t len, Latido &out) {
       out.light_on_s = on_s;
     }
   }
-  const JsonVariantConst calef = doc.as<JsonObjectConst>()["calef"];
-  if (calef.isUnbound()) {
-    out.hay_calefactores = out.hay_epoch;
-  } else if (calef.is<const char *>()) {
-    const JsonString texto = calef.as<JsonString>();
+  if (doc["calef"].is<const char *>()) {
+    const JsonString texto = doc["calef"].as<JsonString>();
     out.hay_calefactores = parse_calefactores(texto.c_str(), texto.size(), out.calefactores);
   }
   return true;

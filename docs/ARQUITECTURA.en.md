@@ -154,10 +154,10 @@ canopilot/
   - **Tasmota IR (`IRHVAC`):** with tasmota-ir firmware (`Status 2` says «(ir)»), the master adds the `IRHVAC` entity
     to the inventory. It takes the Air role; the command carries the brand (chosen on the Air page), power, mode,
     setpoint and `FanSpeed` Auto. It reports no state: the last command with its 200 counts (assumed state).
-- **Heartbeat to `cp_node` nodes:** `POST /cp/hb` every **30 s** (factory default). If the node has outputs with the
-  Heater Function, it adds `calef`: 6 hexadecimal letters per output, the hash of its name. Up to 13: the body has to
-  fit in the 192 B an already flashed node reads. Those that do not fit, and another output with the same hash, go to
-  the history.
+- **Heartbeat to `cp_node` nodes:** `POST /cp/hb` every **30 s** (factory default). `calef` names the outputs with the
+  Heater Function: 6 hexadecimal letters per output, the hash of its name, and it is empty when there are none. Up to 13:
+  the body has to fit in the 192 B an already flashed node reads. Those that do not fit, and another output with the same
+  hash, go to the history.
 
 #### Native Zigbee2MQTT (master host)
 
@@ -362,8 +362,8 @@ Tests: `test/test_zigbee.cpp`, mini broker + plug/power, temperature/RH and soil
 ### 5.2 `cp_node`
 
 - **Heartbeat:** `POST /cp/hb` handler on `web_server_base`. Stores `millis()` of the last heartbeat. `calef` goes to
-  NVS only if it changed. A heartbeat with time and without `calef` (an old master's too) erases what was saved; a
-  damaged `calef`, an unreadable body or one without time leaves it alone.
+  NVS only if it changed, and an empty one erases what was saved. A heartbeat without `calef` (an earlier master's), with
+  a damaged one or with an unreadable body leaves it alone.
 - **State:** `GET /cp/node` returns `mode`, `outputs` and `project` (the firmware project: adding by IP names the device
   after its type). Older firmware has no `project`.
 - **Recorder:** `add_on_state_callback` on each listed output (G5.9). While the master is

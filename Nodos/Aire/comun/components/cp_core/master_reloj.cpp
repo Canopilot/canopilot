@@ -148,9 +148,7 @@ std::string Master::heartbeat_body_(const WallTime &wall, uint32_t now_ms) const
 }
 
 std::string con_calefactores(std::string body, const Device &device) {
-  const Calefactores lista = calefactores_de(device);
-  if (lista.n != 0) body.insert(body.size() - 1, ",\"calef\":\"" + texto_calefactores(lista) + "\"");
-  return body;
+  return body.insert(body.size() - 1, ",\"calef\":\"" + texto_calefactores(calefactores_de(device)) + "\"");
 }
 
 std::string aviso_calefactores(const Device &device) {

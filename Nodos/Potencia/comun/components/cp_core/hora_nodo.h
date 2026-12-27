@@ -2,8 +2,8 @@
 // {"epoch": uint32 segundos UTC, "epoch_est": bool, "light_off_in_s": segundos o null,
 //  "light_on_in_s": segundos hasta el próximo encendido [0, 86400), "light_on_s": duración del ON [1, 86400]}.
 // light_on_in_s y light_on_s van juntos (el horario de 24 h para contarlo sin master) o no van.
-// "calef": las salidas con función Calefactor, seis letras hexadecimales por cada una (clave_salida); va sólo si hay
-// alguna. Un latido con hora y sin "calef" dice que no hay ninguna; uno ilegible o sin hora no dice nada de esto.
+// "calef": las salidas con función Calefactor, seis letras hexadecimales por cada una (clave_salida); "" si no hay
+// ninguna. Un latido sin "calef" (un master anterior) o con uno ilegible no dice nada: el nodo sigue con la que tenía.
 // Sin latido con hora, el SNTP propio del nodo; sin
 // SNTP, la última hora guardada en NVS. Cada hora ajena se envejece con el uptime desde que llegó.
 #pragma once
@@ -42,7 +42,7 @@ std::string texto_calefactores(const Calefactores &lista);
 // Todo o nada: con una sola letra mal, o de más, devuelve false y no toca `out`.
 bool parse_calefactores(const char *texto, size_t len, Calefactores &out);
 
-// Lado del master (master_reloj.cpp): el cuerpo del latido con "calef"; sin calefactores vuelve igual.
+// Lado del master (master_reloj.cpp): el cuerpo del latido con "calef", también vacío.
 std::string con_calefactores(std::string body, const Device &device);
 // Lo que el respaldo de este nodo no va a hacer bien (calefactores que no entran, claves repetidas); "" si nada.
 std::string aviso_calefactores(const Device &device);
@@ -55,7 +55,7 @@ struct Latido {
   int32_t light_off_in_s{-1};  // -1 = null, ausente o inválido; nunca se persiste
   int32_t light_on_in_s{-1};   // horario: -1 los dos si falta o es inválido alguno; nunca se persiste
   int32_t light_on_s{-1};
-  bool hay_calefactores{false};  // el latido dice cuáles son: `calefactores`, o ninguna
+  bool hay_calefactores{false};  // el latido dice cuáles son: `calefactores`, que puede estar vacía
   Calefactores calefactores{};
 };
 

@@ -158,9 +158,10 @@ Interfaz `DeviceIo` en `cp_core`; ESPHome, Shelly y Tasmota en ambos masters; Zi
   - **IR (`IRHVAC`) de Tasmota:** con firmware tasmota-ir (`Status 2` dice «(ir)»), el master suma la entidad `IRHVAC`
     al inventario. Admite el rol Aire; la orden lleva marca (elegida en la página Aire), encendido, modo, consigna y
     `FanSpeed` Auto. No informa estado: vale la última orden con su 200 (estado asumido).
-- **Latido a nodos `cp_node`:** `POST /cp/hb` cada **30 s** (de fábrica). Si el nodo tiene salidas con Función
-  Calefactor, suma `calef`: 6 letras hexadecimales por salida, el hash de su nombre. Hasta 13: el cuerpo tiene que
-  entrar en los 192 B que lee un nodo ya grabado. Los que no entran, y otra salida con el mismo hash, van al historial.
+- **Latido a nodos `cp_node`:** `POST /cp/hb` cada **30 s** (de fábrica). `calef` nombra las salidas con Función
+  Calefactor: 6 letras hexadecimales por salida, el hash de su nombre, y va vacío si no hay ninguna. Hasta 13: el cuerpo
+  tiene que entrar en los 192 B que lee un nodo ya grabado. Los que no entran, y otra salida con el mismo hash, van al
+  historial.
 
 #### Zigbee2MQTT nativo (master host)
 
@@ -367,8 +368,8 @@ Pruebas: `test/test_zigbee.cpp`, mini broker + plug/power, temperatura/HR y suel
 ### 5.2 `cp_node`
 
 - **Latido:** handler `POST /cp/hb` sobre `web_server_base`. Guarda `millis()` del último latido. `calef` va a NVS
-  sólo si cambió. Un latido con hora y sin `calef` (también el de un master viejo) borra lo guardado; un `calef`
-  dañado, un cuerpo ilegible o uno sin hora no lo tocan.
+  sólo si cambió, y vacío borra lo guardado. Un latido sin `calef` (el de un master anterior), con uno dañado o con el
+  cuerpo ilegible no lo toca.
 - **Estado:** `GET /cp/node` devuelve `mode`, `outputs` y `project` (el proyecto del firmware: el alta por IP nombra al
   equipo por su tipo). Un firmware anterior no trae `project`.
 - **Grabador:** `add_on_state_callback` sobre cada salida listada (G5.9). Mientras el master está

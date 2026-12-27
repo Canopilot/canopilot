@@ -105,8 +105,14 @@ TEST_CASE("calefactor respaldo: el handler entrega la lista y un cuerpo que no e
   post(base + ",\"calef\":\"" + std::string(180, 'a') + "\"}");
   CHECK_EQ(node.latido_calefactores_.n, 2U);
   CHECK_EQ(node.heartbeat_count_.load(), 3U);
-  // Con hora y sin el campo: ninguno.
+  // Sin el campo (un master anterior): tampoco se toca.
+  node.llegaron_calefactores_ = false;
   post(base + "}");
+  CHECK(!node.llegaron_calefactores_);
+  CHECK_EQ(node.latido_calefactores_.n, 2U);
+  // Vacía: ninguno.
+  post(base + R"(,"calef":""})");
+  CHECK(node.llegaron_calefactores_);
   CHECK_EQ(node.latido_calefactores_.n, 0U);
 }
 

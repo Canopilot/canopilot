@@ -208,24 +208,32 @@ TEST_CASE("calefactor respaldo: la función cambia en los dos sentidos y sólo s
   CHECK(nodo.sin_master(D + 4 * H, D + 6 * H)[1] > H);
 }
 
-TEST_CASE("calefactor respaldo: sin calefactores el latido queda idéntico al de hoy") {
+TEST_CASE("calefactor respaldo: sin calefactores el latido lo dice con la lista vacía") {
   Disco disco;
   Sala sala{disco};
   sala.alta(kSinCalefactor);
-  const std::string sin = sala.latido();
-  CHECK(sin.find("calef") == std::string::npos);
+  const auto sin_campo = [](std::string cuerpo, const std::string &lista) {
+    const std::string campo = ",\"calef\":\"" + lista + "\"";
+    const size_t donde = cuerpo.find(campo);
+    CHECK(donde != std::string::npos);
+    return donde == std::string::npos ? cuerpo : cuerpo.erase(donde, campo.size());
+  };
+  for (const auto &cuerpo : sala.latidos()) {
+    sin_campo(cuerpo, "");
+    Latido latido;
+    CHECK(parse_latido(cuerpo.data(), cuerpo.size(), latido));
+    CHECK(latido.hay_calefactores);
+    CHECK_EQ(latido.calefactores.n, 0U);
+  }
+  const std::string sin = sin_campo(sala.latido(), "");
   sala.funciones(kConCalefactor);
-  std::string con = sala.latido();
-  const std::string campo = ",\"calef\":\"" + texto_calefactores({{clave_salida("Salida 2")}, 1}) + "\"";
-  const size_t donde = con.find(campo);
-  CHECK(donde != std::string::npos);
-  if (donde != std::string::npos) con.erase(donde, campo.size());
+  const std::string con = sin_campo(sala.latido(), texto_calefactores({{clave_salida("Salida 2")}, 1}));
   // Lo demás no cambia: salvo los segundos del horario, los mismos campos en el mismo orden.
   CHECK_EQ(con.substr(0, con.find("light_off_in_s")), sin.substr(0, sin.find("light_off_in_s")));
   CHECK_EQ(con.back(), '}');
 }
 
-TEST_CASE("calefactor respaldo: un master viejo deja al nodo como hoy y borra lo guardado") {
+TEST_CASE("calefactor respaldo: el latido de un master viejo no toca la lista guardada") {
   Nodo nodo;
   const std::string viejo = R"({"epoch":1790000000,"epoch_est":false,"light_off_in_s":600})";
   CHECK(nodo.recibir(viejo, D));
@@ -237,9 +245,18 @@ TEST_CASE("calefactor respaldo: un master viejo deja al nodo como hoy y borra lo
   nodo.recibir(sala.latido(), D + 3 * H);
   nodo.estados = {false, false, false};  // el master las deja apagadas: hasta los 180 s de silencio siguen como estaban
   CHECK_EQ(nodo.sin_master(D + 3 * H, D + 5 * H)[1], 0);
+  const std::string antes = nodo.flash;
   nodo.recibir(viejo, D + 6 * H);
+  CHECK_EQ(nodo.flash, antes);
+  CHECK_EQ(nodo.escrituras, 1);
+  CHECK_EQ(nodo.sin_master(D + 6 * H, D + 8 * H)[1], 0);
+  nodo.reiniciar();
+  CHECK_EQ(nodo.sin_master(D + 9 * H, D + 11 * H)[1], 0);
+  // La vacía, en cambio, la borra: el master nuevo dice que ya no hay ninguno.
+  sala.funciones(kSinCalefactor);
+  nodo.recibir(sala.latido(), D + 12 * H);
   CHECK(nodo.flash.empty());
-  CHECK(nodo.sin_master(D + 6 * H, D + 8 * H)[1] > H);
+  CHECK(nodo.sin_master(D + 12 * H, D + 14 * H)[1] > H);
 }
 
 TEST_CASE("calefactor respaldo: una lista dañada, un cuerpo ilegible, largo o sin hora no borran ni cambian nada") {

@@ -24,7 +24,7 @@ it comes that way.
   on by itself. If it warns that the light is in maintenance, press “Resume power”; otherwise, turn it on from the
   node's web page.
 - **Heater:** it stays off. Only if that output has the Heater Function on the master, and from the first heartbeat with
-  both the master and the node updated: until then it is repeated like the others. With an earlier master, too.
+  both the master and the node updated: until then it is repeated like the others.
 - **CO₂:** the valve stays closed in backup because the node cannot tell whether lights and exhaust are safe. If the
   master goes down while the valve is open, the node closes it when the maximum pulse ends (30 s by default).
 - **Climate sensor:** it keeps measuring, but without the master it cannot deliver the readings to it. The Camera

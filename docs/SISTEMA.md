@@ -442,7 +442,7 @@ Ejemplos que el catálogo puede expresar:
   hora o sin ella y también si el nodo se reinicia. El nodo no sabe qué hay en cada salida: se lo dice el master en el
   latido, y lo guarda. Por eso vale recién **después del primer latido con el master y el nodo actualizados**, y sólo
   para la salida con esa Función: un calefactor puesto como «Otro» se repite. Si volvés a un master anterior, su
-  latido no los nombra: el nodo borra lo guardado y repite el calefactor como cualquier salida.
+  latido no los nombra: el nodo sigue con la última lista que recibió, y no se entera si ahí cambiás una Función.
 - La **hora**: con red la toma sincronizada; sin red sigue contando con su reloj.
 - **Vuelve la tensión sin red** → el nodo sigue con la **hora estimada**, corrida en lo que duró el corte. El
   riego conserva su respaldo previo: sigue su perfil con esa hora y queda apagado si no tiene ninguna hora.

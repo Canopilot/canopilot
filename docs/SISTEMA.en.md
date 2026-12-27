@@ -364,8 +364,9 @@ Examples the catalog can express:
   reports off for 10 min in a row and nobody asked for it: “Lámparas has not turned on for more than 10 min during light
   hours”. It includes “Preparing lights”. The 10 min count from the start of the schedule, not from the lead time. A rule
   or a manual that turns it off does not alert, and neither does a node without signal. If its node restarted and
-  accepted the command, the alert is the one for that case: “Lámparas did not turn on after its node restarted…”. It
-  closes with “✅ Lámparas turned on”. It only alerts: it does not send the command again.
+  accepted the command, the alert is the one for that case: “Lámparas did not turn on after its node restarted…”. If you
+  change the power output, the 10 min start again. It closes with “✅ Lámparas turned on”. It only alerts: it does not
+  send the command again.
 - **A node's restarts** (Settings → Alerts, more than 3 per hour from the factory, 0 = no alert): each node says how
   long it has been on and the reason for its last start. A restart goes to the history and to the device card, with
   its reason, but does not alert; many in an hour do. It tells whether a node that drops out restarts (power,

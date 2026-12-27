@@ -528,8 +528,8 @@ Ejemplos que el catálogo puede expresar:
   las lámparas informa apagada 10 min seguidos y nadie lo pidió: «Lámparas lleva más de 10 min sin prender en horario de
   luz». Incluye «Preparando luces». Los 10 min cuentan desde que empieza el horario, no desde el anticipo. Una regla o un
   manual que la apagan no avisan, tampoco un nodo sin señal. Si su nodo se reinició y aceptó la orden, el aviso es el de
-  ese caso: «Lámparas no prendió después de reiniciarse su nodo…». Se cierra con «✅ Lámparas prendió». Sólo avisa: no
-  vuelve a mandar la orden.
+  ese caso: «Lámparas no prendió después de reiniciarse su nodo…». Si cambiás la salida de alimentación, los 10 min
+  empiezan de nuevo. Se cierra con «✅ Lámparas prendió». Sólo avisa: no vuelve a mandar la orden.
 - **Reinicios de un nodo** (Ajustes → Avisos, más de 3 por hora de fábrica, 0 = no avisa): cada nodo dice cuánto lleva
   prendido y el motivo de su último arranque. Un reinicio queda en el historial y en la ficha del equipo, con su
   motivo, pero no avisa; muchos en una hora sí. Sirve para saber si un nodo que se corta se reinicia (alimentación,

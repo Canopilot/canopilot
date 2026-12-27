@@ -38,6 +38,12 @@ inline bool same_label(const std::string &a, const std::string &b) {
   return norm(a) == norm(b);
 }
 
+// La salida que alimenta las lámparas. Con la regla «Lámparas antes del día» puede no haber clave de alimentación:
+// alimenta la salida de la regla.
+inline const std::string &light_feed(const RoomConfig &config) {
+  return config.light_power_key.empty() ? config.light_lamps_key : config.light_power_key;
+}
+
 // Rol de aviso ("puerta" o "falla") de una clave de binary_sensor; vacío si no tiene ninguno.
 inline std::string binary_role_of(const RoomConfig &config, const std::string &key) {
   for (const char *role : {"puerta", "falla"}) {

@@ -675,9 +675,7 @@ void Room::check_lamps_restart_(const WallTime &wall, uint32_t now_ms) {
 
 void Room::check_light_off_(const WallTime &wall, uint32_t now_ms) {
   const char *alert = "luz-apagada";
-  // Con la regla «Lámparas antes del día» puede no haber clave de alimentación: alimenta la salida de la regla.
-  const std::string &power = this->config_.light_power_key.empty() ? this->config_.light_lamps_key
-                                                                   : this->config_.light_power_key;
+  const std::string &power = light_feed(this->config_);
   const std::string device = this->output_device_(power);
   const Light &light = this->light();
   // Un estado viejo se olvida: apagada es que el nodo lo está diciendo («Preparando luces» incluido).
@@ -690,15 +688,20 @@ void Room::check_light_off_(const WallTime &wall, uint32_t now_ms) {
   const bool missing = !device.empty() && light.mode() == LightMode::SCHEDULE && light.state() == LightState::ON &&
                        !this->lighting_.maintenance() && known && !on && !asked && !restarted &&
                        !this->alerts_.device_silent(device, now_ms);
+  // Sin cuenta, un aviso que siga activo es de la salida anterior: que ésta esté prendida no lo resuelve.
+  const bool counting = this->light_off_ms_.has_value();
   if (!missing) {
     this->light_off_ms_.reset();
-    if (on)
+    if (on && counting)
       this->alerts_.recover(alert, now_ms);
     else
       this->alerts_.clear(alert, now_ms);
     return;
   }
-  if (!this->light_off_ms_) this->light_off_ms_ = now_ms;
+  if (!counting) {
+    this->light_off_ms_ = now_ms;
+    this->alerts_.clear(alert, now_ms);
+  }
   if (ms_since(*this->light_off_ms_, now_ms) < kLampsSeenMs) return;
   const std::string name = this->alerts_.display_name(power);
   const std::string text = name + " lleva más de 10 min sin prender en horario de luz";

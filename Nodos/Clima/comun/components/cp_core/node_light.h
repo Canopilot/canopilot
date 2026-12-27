@@ -23,8 +23,9 @@ class NodeLight {
   // Lo mismo para Lámparas, con la mano puesta.
   NodeLightAction lamp_action(uint32_t now_ms);
   bool lamp_keep_on(bool currently_on, uint32_t now_ms);
-  // Llegó un OFF a Lámparas. El que da el propio nodo por horario sale siempre de una decisión OFF: no cuenta.
-  void lamp_hand_off();
+  // Llegó un OFF a Lámparas. El que da el propio nodo por horario sigue siempre a una decisión OFF: no cuenta, aunque el
+  // horario empiece en ese mismo instante.
+  void lamp_hand_off(uint32_t now_ms);
   // Llegó un ON a Lámparas; true: puede prender. Sin master sólo deshace un OFF a mano; de noche lo suelta sin prender.
   bool lamp_hand_on(uint32_t now_ms);
 

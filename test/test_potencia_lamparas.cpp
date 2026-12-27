@@ -16,7 +16,7 @@ struct Node {
   bool light_keep_on(bool actual) { return policy.keep_on(actual, now_ms); }
   cp::NodeLightAction lamp_action() { return policy.lamp_action(now_ms); }
   bool lamp_keep_on(bool actual) { return policy.lamp_keep_on(actual, now_ms); }
-  void lamp_hand_off() { policy.lamp_hand_off(); }
+  void lamp_hand_off() { policy.lamp_hand_off(now_ms); }
   bool lamp_hand_on() { return policy.lamp_hand_on(now_ms); }
 } cp_nodo;
 
@@ -483,6 +483,48 @@ TEST_CASE("potencia lamparas a mano: el OFF del propio nodo no cuenta y el ON de
   CHECK_EQ(prender_lamparas.executions, 2u);
   sin_master(49 * kHora);
   CHECK_EQ(prender_lamparas.executions, 3u);
+}
+
+TEST_CASE("potencia lamparas a mano: un OFF justo al vencer el silencio, antes del segundo siguiente, tambien queda") {
+  reset();
+  boot();
+  heartbeat(7199, true, 86399, 7200);
+  lamps_on();
+  completar_escalera();
+  sin_master(179000u);
+  now_ms = 179950u;
+  tick();  // la última evaluación: todavía mandaba el master
+  now_ms = 180300u;
+  lamparas.turn_off();
+  check_off();
+  sin_master(24 * kHora);  // el encendido del día siguiente, con la mano puesta
+  CHECK(cp_nodo.light_action() == cp::NodeLightAction::ON);
+  check_off();
+  CHECK_EQ(prender_lamparas.executions, 1u);
+  // Medio segundo antes manda el master: ese OFF es suyo y no queda como mano.
+  reset();
+  boot();
+  heartbeat(7199, true, 86399, 7200);
+  lamps_on();
+  completar_escalera();
+  sin_master(179000u);
+  now_ms = 179950u;
+  lamparas.turn_off();
+  sin_master(24 * kHora);
+  CHECK_EQ(prender_lamparas.executions, 2u);
+}
+
+TEST_CASE("potencia lamparas a mano: el OFF que el nodo repite de noche no cuenta aunque caiga en el amanecer") {
+  reset();
+  boot();
+  heartbeat(-1, true, 3600, 7200);
+  sin_master(kHora - 1000u);
+  now_ms = kHora - 1u;
+  CHECK(cp_nodo.lamp_action() == cp::NodeLightAction::OFF);  // el interval decide a un milisegundo del encendido
+  now_ms = kHora;
+  lamparas.turn_off();  // y lo aplica cuando ya empezó
+  sin_master(kHora + 5000u);
+  CHECK_EQ(prender_lamparas.executions, 1u);
 }
 
 // Oraculo: lambdas + acciones simples de OFF extraidas del YAML y NodeLight real. Script, relay y

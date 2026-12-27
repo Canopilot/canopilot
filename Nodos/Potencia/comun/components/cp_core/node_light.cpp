@@ -92,8 +92,10 @@ bool NodeLight::lamp_keep_on(bool currently_on, uint32_t now_ms) {
   return permits_(this->lamp_action(now_ms), currently_on);
 }
 
-void NodeLight::lamp_hand_off() {
-  if (this->last_ == NodeLightAction::CONTINUE || this->last_ == NodeLightAction::ON) this->hand_ = Hand::OFF;
+void NodeLight::lamp_hand_off(uint32_t now_ms) {
+  const bool own = this->last_ == NodeLightAction::OFF;
+  const auto action = this->action(now_ms);
+  if (!own && (action == NodeLightAction::CONTINUE || action == NodeLightAction::ON)) this->hand_ = Hand::OFF;
 }
 
 bool NodeLight::lamp_hand_on(uint32_t now_ms) {

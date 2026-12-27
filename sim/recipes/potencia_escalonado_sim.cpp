@@ -46,7 +46,7 @@ static struct {
   bool light_keep_on(bool actual) { return policy.keep_on(actual, now_ms); }
   cp::NodeLightAction lamp_action() { return policy.lamp_action(now_ms); }
   bool lamp_keep_on(bool actual) { return policy.lamp_keep_on(actual, now_ms); }
-  void lamp_hand_off() { policy.lamp_hand_off(); }
+  void lamp_hand_off() { policy.lamp_hand_off(now_ms); }
   bool lamp_hand_on() { return policy.lamp_hand_on(now_ms); }
   template<class F> void set_confirmed(F) {}
 } cp_nodo;

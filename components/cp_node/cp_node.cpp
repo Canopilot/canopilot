@@ -105,7 +105,7 @@ bool CpNode::lamp_keep_on(bool currently_on) {
 }
 
 void CpNode::lamp_hand_off() {
-  if (this->backup_) this->backup_->light().lamp_hand_off();
+  if (this->backup_) this->backup_->light().lamp_hand_off(millis());
 }
 
 bool CpNode::lamp_hand_on() { return this->backup_ && this->backup_->light().lamp_hand_on(millis()); }

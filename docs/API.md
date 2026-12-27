@@ -591,7 +591,7 @@ o con un sensor de puerta). `armed`: configurado y con lectura vigente. `outputs
 sobrevive a un reinicio.
 
 Claves: `sin-senal:<equipo>`, `sin-dato:<controlador>`, `sin-flujo:<salida>`,
-`no-enviada:<salida>`, `manual-largo:<salida>`, `lamparas-no-prenden` (su nodo se reinició, contestó 200 al ON y
+`no-enviada:<salida>`, `manual-largo:<salida>`, `manual-perdido:<salida>`, `manual-sin-guardar`, `lamparas-no-prenden` (su nodo se reinició, contestó 200 al ON y
 a los 10 min siguen apagadas; no se reenvía), `luz-mantenimiento` (la alimentación se cortó en el equipo y la luz
 espera a «Reanudar alimentación»). La condición resuelta quita el aviso activo;
 un fallo de envío se resuelve cuando otra orden a esa salida puede enviarse.
@@ -917,6 +917,20 @@ contesta: sin noticias en `signal_max_age_s`), `max_unknown` o `max_zero`. `read
 
 ## Manuales, riego, almacenamiento e historia
 
+### Manuales y reinicio del master
+
+Un `POST /manual` sin `minutes` sobrevive al reinicio del master: se guarda al contestar en `estado/manuales.json` y vuelve
+al arrancar por las mismas validaciones, con el descanso del compresor incluido. Con plazo no se guarda. Lo guardado
+son sólo los vigentes: `/auto`, un manual con plazo, un atajo que toma la salida, quitar el equipo o restaurar un respaldo
+lo sacan del disco. El apagado forzado del aire sigue en los ajustes (`aire.forced_off`).
+
+- Nunca vuelve un ON de CO₂, bomba o válvula de riego.
+- Un ON de luz por horario espera la hora confiable; si la luz está en mantenimiento, no la reanuda.
+- El que no puede volver no se reintenta y deja el aviso `manual-perdido:<salida>` con el motivo. Se cierra con el próximo
+  `/manual` o `/auto` de esa salida.
+- Si el archivo está dañado, el master arranca igual, carga lo que se lee y lo dice en `config_errors` (`manuales`).
+- Si no se puede guardar, `manual-sin-guardar` queda activo y se reintenta cada minuto.
+
 ### Ejecutar una tarea guardada
 
 `GET /cp/api/tasks` devuelve `{"tasks":[{"id":"r","name":"Regar","path":"irrigate","body":{"zone":1,"seconds":30}}]}`.
@@ -955,7 +969,7 @@ Los tiempos tienen el mismo cálculo que `/state`: segundos restantes redondeado
 con reloj monotónico; `manual_until_s` es el epoch actual más esos segundos, o `null` sin hora.
 La respuesta y `/state` reflejan el nuevo plazo inmediatamente. No cambia `on`, modo, temperatura,
 nivel, causa, dueño ni inicio del manual; no genera un reenvío al equipo ni otra acción en el
-historial. Los campos extra del pedido se ignoran. No persiste los manuales entre arranques.
+historial. Los campos extra del pedido se ignoran. Un manual con plazo no sobrevive al reinicio del master.
 
 La fuerza de un atajo no puede revivir un manual ON que borró. Un manual OFF aceptado durante
 la pausa puede extenderse y conserva su orden y tiempos en `/state` (el dueño efectivo sigue

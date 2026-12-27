@@ -39,7 +39,8 @@ target, the outputs and who is driving each one, the shortcuts, the alerts, irri
 
 1. **Find the output** in **Outputs**. At the top are the ones on manual, the ones with a problem and the ones you
    chose to see; the rest are folded into **More outputs (N)**.
-2. **Tap ON or OFF.** Just like that it has no expiry: until you tap **AUTO**. OFF also holds the automatic control.
+2. **Tap ON or OFF.** Just like that it has no expiry: until you tap **AUTO**, even if the master
+   restarts. OFF also holds the automatic control.
 3. **To have it go back on its own:** open **Change duration**, untick **No expiry**, enter the **Minutes** (from 1 to
    10080) and only then tap **ON** or **OFF**. On an air conditioner it is **Change duration and mode**, with
    **Temperature °C** and **Mode**.

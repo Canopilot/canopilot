@@ -217,6 +217,18 @@ class Master {
   void restore_time_rules_();
   void load_shortcut_();
   bool save_shortcut_();
+  // Manuales sin plazo que sobreviven al reinicio (master_manuales.cpp).
+  void load_manuals_();
+  std::string manuals_json_() const;
+  void persist_manuals_(uint32_t now_ms);
+  void restore_manuals_(const WallTime &wall, uint32_t now_ms);
+  void forget_saved_manual_(const std::string &output, uint32_t now_ms);
+  // Valida y reclama una orden manual con el cuerpo de POST /manual.
+  ApiResponse order_manual_(JsonObjectConst req, const WallTime &wall, uint32_t now_ms);
+  std::map<std::string, JsonDocument> pending_manuals_;  // leídos del disco, todavía sin aplicar
+  std::optional<std::string> manuals_saved_;  // lo que hay en el disco
+  std::optional<uint32_t> manuals_failed_ms_;
+  bool manuals_tried_{false};
   void load_views_();
   void load_notes_();
   // newest_first: la API las da de nueva a vieja; el almacén las guarda en orden de llegada.

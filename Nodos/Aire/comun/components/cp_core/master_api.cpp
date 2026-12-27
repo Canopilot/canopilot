@@ -46,6 +46,7 @@ ApiResponse Master::api(const std::string &method, const std::string &path, cons
   this->api_saving_ = false;
   if (this->shortcut_active_(wall, now_ms) && this->room_.normal_levels() != this->shortcut_normal_levels_)
     this->save_shortcut_();
+  if (method == "POST") this->persist_manuals_(now_ms);  // al contestar ya está en el disco
   if (saves != this->config_saves_) this->config_event_(before, this->audit_config_, actor, reason, wall, now_ms);
   this->capture_analysis_context_(wall, now_ms);
   return response;

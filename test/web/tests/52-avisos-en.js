@@ -10,6 +10,8 @@
       {key: "luz-mantenimiento", text: "Lámparas se apagó en el equipo: la luz queda en mantenimiento hasta «Reanudar alimentación»", age_s: 20, active: true},
       {key: "temp-baja", text: "Temperatura baja: 20,3 °C en Canopy (avisa por debajo de 20 °C, se cierra tras 15 min sobre 20,5 °C)", age_s: 30, active: true},
       {key: "co2-no-sube", text: "El CO2 está 320 ppm bajo su objetivo hace más de 1 h con la válvula pidiendo: ¿garrafa vacía, llave cerrada, regulador chico o la sala pierde?", age_s: 30, active: true},
+      {key: "manual-perdido:vent", text: "Ventilador no volvió a manual (prendido) al reiniciar el master: no existe esa salida", age_s: 30, active: true},
+      {key: "manual-sin-guardar", text: "No se pudieron guardar los manuales: si el master reinicia, puede faltar uno o volver uno ya soltado", age_s: 30, active: true},
       {key: "raro/x", text: "Cosa rara del tablero: 3 de 7", age_s: 5, active: true},
     ];
     const stub = () => {
@@ -52,6 +54,8 @@
       assert(textoEn.includes("was turned off at the device: the light stays in maintenance until “Resume power”"), "falta la traducción de luz en mantenimiento");
       assert(textoEn.includes("Low temperature: 20,3 °C in Canopy (alerts below 20 °C, clears after 15 min above 20,5 °C)"), "falta la traducción de temperatura baja en espera");
       assert(textoEn.includes("CO2 has been 320 ppm below its target for over 1 h with the valve asking"), "falta la traducción del CO2 lejos del objetivo");
+      assert(textoEn.includes("did not return to manual (on) after the master restarted"), "falta la traducción del manual que no volvió");
+      assert(textoEn.includes("Manual orders could not be saved"), "falta la traducción de los manuales sin guardar");
       assert(textoEn.includes("Cosa rara del tablero: 3 de 7"), "el aviso desconocido cambió: " + textoEn);
       assert(!textoEn.includes("Luz detectada en la noche") && !textoEn.includes("sin lectura hace"), "quedó castellano en inglés");
 

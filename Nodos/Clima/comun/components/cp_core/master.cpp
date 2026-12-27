@@ -1208,6 +1208,7 @@ void Master::begin() {
   }
   this->load_clock_();
   this->load_shortcut_();
+  this->load_manuals_();
   this->load_views_();
   this->load_notes_();
   if (this->store_ != nullptr) {
@@ -1840,6 +1841,7 @@ ApiResponse Master::restore_(JsonObjectConst root, bool persist, const WallTime 
     this->outbox_.clear();
     this->delivery_.discard_queued();
     this->zigbee_.clear_outbox();
+    this->pending_manuals_.clear();
     for (const auto &d : this->registry_.devices()) for (const auto &l : d.links) {
       bool climate = false;
       if (!this->gateway_.output_link(d, l, climate)) continue;
@@ -1988,6 +1990,7 @@ void Master::tick(const WallTime &wall_in, uint32_t now_ms) {
   // Z2M publica availability cuando cambia, no cada tick. Mantiene vida, nunca frescura de lecturas.
   this->zigbee_.refresh_presence(now_ms);
   this->update_shortcut_(wall, now_ms);
+  this->restore_manuals_(wall, now_ms);
   int32_t scheduled_day = 0;
   auto &phases = this->room_.phases();
   // Llega el día programado a su minuto (o al encendido de la fase nueva si no tiene hora); un día más tarde, ya.
@@ -2030,6 +2033,7 @@ void Master::tick(const WallTime &wall_in, uint32_t now_ms) {
   this->review_rule_settings_(wall, now_ms);
   this->room_.tick(wall, now_ms);
   this->persist_light_level_(wall, now_ms);
+  this->persist_manuals_(now_ms);
   this->persist_irrigation_active_(now_ms);
   this->capture_analysis_context_(wall, now_ms);
   this->step_aire_(wall, now_ms);

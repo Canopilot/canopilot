@@ -285,6 +285,10 @@ class Room {
                      const WallTime *wall = nullptr, const char *by = "web");
   ManualExtend manual_extend(const std::string &output, uint32_t now_ms, uint32_t extra_ms);
   void manual_release(const std::string &output);
+  // Los manuales vigentes sin plazo, por salida.
+  std::map<std::string, ManualCommand> untimed_manuals() const;
+  // Un ON de luz por horario espera la hora confiable.
+  bool light_order_waits_time(const std::string &output, const std::optional<WallTime> &wall) const;
   void release_reassigned_outputs(const std::set<std::string> &outputs, const std::set<std::string> &same_binding,
                                   const std::set<std::string> &causes, uint32_t now_ms);
   bool irrigate_manual(int zone, uint32_t duration_ms);

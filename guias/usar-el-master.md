@@ -39,7 +39,8 @@ salidas con quién las maneja, los atajos, los avisos, el riego y las notas.
 
 1. **Buscá la salida** en **Salidas**. Arriba quedan las que están en manual, las que tienen un problema y las que
    elegiste ver; las demás, plegadas en **Más salidas (N)**.
-2. **Tocá ON u OFF.** Así nomás queda sin vencimiento: hasta que toques **AUTO**. OFF también frena al automático.
+2. **Tocá ON u OFF.** Así nomás queda sin vencimiento: hasta que toques **AUTO**, aunque el master se
+   reinicie. OFF también frena al automático.
 3. **Para que vuelva sola:** abrí **Cambiar duración**, destildá **Sin vencimiento**, poné los **Minutos** (de 1 a
    10080) y recién ahí tocá **ON** u **OFF**. En un aire es **Cambiar duración y modo**, con **Temperatura °C** y
    **Modo**.

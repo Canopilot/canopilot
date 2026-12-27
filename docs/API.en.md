@@ -602,7 +602,7 @@ action since the master started, `{"action":"block"|"release","cause":"alto","ag
 a restart.
 
 Keys (`<equipo>` = device, `<controlador>` = controller, `<salida>` = output): `sin-senal:<equipo>`, `sin-dato:<controlador>`, `sin-flujo:<salida>`,
-`no-enviada:<salida>`, `manual-largo:<salida>`, `lamparas-no-prenden` (the lamps' node restarted, answered 200 to the
+`no-enviada:<salida>`, `manual-largo:<salida>`, `manual-perdido:<salida>`, `manual-sin-guardar`, `lamparas-no-prenden` (the lamps' node restarted, answered 200 to the
 ON and they are still off 10 min later; not sent again), `luz-mantenimiento` (the power was cut at the device and the
 light waits for “Resume power”). The resolved condition removes the active alert; a send failure is
 resolved when another order to that output can be sent.
@@ -928,6 +928,20 @@ valve's device does not answer: no news within `signal_max_age_s`), `max_unknown
 
 ## Manuals, irrigation, storage and history
 
+### Manuals and a master restart
+
+A `POST /manual` without `minutes` survives a master restart: it is saved in `estado/manuales.json` before the reply and
+comes back at startup through the same validation, compressor rest included. One with a deadline is not saved. Only the
+manuals in effect are kept: `/auto`, a manual with a deadline, a shortcut that takes the output, removing the device or restoring a
+backup takes it off the disk. The forced air conditioner off stays in the settings (`aire.forced_off`).
+
+- An ON for CO₂, the irrigation pump or an irrigation valve never comes back.
+- An ON for a light on a schedule waits for a trusted clock; if the light is in maintenance, it does not resume it.
+- One that cannot come back is not retried and leaves the alert `manual-perdido:<salida>` with the reason. It closes with
+  the next `/manual` or `/auto` for that output.
+- If the file is damaged, the master still starts, loads what it can read and says so in `config_errors` (`manuales`).
+- If it cannot be saved, `manual-sin-guardar` stays active and saving is retried every minute.
+
 ### Run a saved task
 
 `GET /cp/api/tasks` returns `{"tasks":[{"id":"r","name":"Water","path":"irrigate","body":{"zone":1,"seconds":30}}]}`.
@@ -963,8 +977,8 @@ Success 200 (example: 44 minutes left):
 Times use the same calculation as `/state`: seconds remaining, rounded up, on the monotonic clock; `manual_until_s` is
 the current epoch plus those seconds, or `null` without a time. The response and `/state` reflect the new deadline
 immediately. It does not change `on`, mode, temperature, level, cause, owner or start of the manual; it does not
-generate a resend to the device or another action in the history. Extra fields in the request are ignored. Manuals are
-not persisted across restarts.
+generate a resend to the device or another action in the history. Extra fields in the request are ignored. A manual
+with a deadline does not survive a master restart.
 
 A shortcut's force cannot revive an ON manual that it removed. An OFF manual accepted during the pause can be extended
 and keeps its command and times in `/state` (the effective owner remains `atajo`). The CO₂ interlocks still apply on

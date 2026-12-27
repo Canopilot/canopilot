@@ -172,6 +172,14 @@ bool Arbiter::has_claim(const std::string &output, Owner owner) const {
   return false;
 }
 
+bool Arbiter::has_untimed_claim(const std::string &output, Owner owner, const std::string &claimant) const {
+  const auto entry = this->entries_.find(output);
+  if (entry == this->entries_.end()) return false;
+  for (const auto &claim : entry->second.claims)
+    if (claim.owner == owner && claim.claimant == claimant) return claim.duration_ms == 0;
+  return false;
+}
+
 std::vector<std::string> Arbiter::outputs() const {
   std::vector<std::string> ids;
   ids.reserve(this->entries_.size());

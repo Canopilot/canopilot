@@ -30,6 +30,71 @@ ConfigurationResult detail::update_shortcuts(JsonObjectConst req, std::vector<Sa
 
 void Master::ShortcutsConfigurationAdapter::persist_shortcuts() { this->master_.api_save_(this->context_, "shortcuts"); }
 
+ApiResponse Master::order_manual_(JsonObjectConst req, const WallTime &wall, uint32_t now_ms) {
+  const std::string output = req["output"].is<const char *>() ? req["output"].as<const char *>() : "";
+  if (output.empty() || !req["on"].is<bool>())
+    return this->error_(400, "faltan output y on");
+  if ((req["on"].as<bool>() && this->room_.output_paused(output)) ||
+      (!req["on"].as<bool>() && this->room_.output_forced_on(output))) return this->error_(409, "salida pausada por atajo");
+  // Una salida sin equipo confirmado no existe para el manual: no queda registrada como fantasma.
+  const Device *device = nullptr;
+  const EntityLink *link = nullptr;
+  if (!this->registry_.link_for_key(output, device, link)) return this->error_(404, "no existe esa salida");
+  bool climate = false;
+  if (!this->gateway_.output_link(*device, *link, climate)) return this->error_(404, "no existe esa salida");
+  if (req["on"].as<bool>() && !link_available(*device, *link))
+    return this->error_(409, "salida ausente o marcada No la uso");
+  // minutes ausente = sin plazo. Presente y que no sea número (texto, bool, null) = 400; antes quedaba en 0, o sea sin plazo.
+  const bool minutes_ok = req["minutes"].isUnbound() || (req["minutes"].is<float>() && !req["minutes"].is<bool>());
+  const float minutes = req["minutes"].is<float>() ? req["minutes"].as<float>() : 0.0f;
+  if (!minutes_ok || !std::isfinite(minutes) || minutes < 0.0f || minutes > 10080.0f)
+    return this->error_(400, "minutos no válidos");
+  const uint32_t duration_ms = static_cast<uint32_t>(std::lround(minutes * 60000.0f));
+  if (minutes > 0.0f && duration_ms == 0)
+    return this->error_(400, "duración menor que 1 ms");
+  const bool on = req["on"].as<bool>();
+  // CO2 ON sólo con plazo: 0 < minutes <= 5. OFF no tiene plazo.
+  if (on && this->room_.is_co2_output(output) && (duration_ms == 0 || duration_ms > kGasMaxOnMs))
+    return this->error_(400, "CO2: sólo con plazo, hasta 5 min");
+  const std::string mode = req["mode"].is<const char *>() ? req["mode"].as<const char *>() : "";
+  const float temp = req["temp"].is<float>() ? req["temp"].as<float>() : NAN;
+  // Rango plausible de cp_core (signal_table.h): una temperatura fuera de ahí es un error de entrada.
+  if (std::isfinite(temp) && (temp < kTempMinC || temp > kTempMaxC))
+    return this->error_(400, "temperatura fuera de rango");
+  if (climate && on && ((mode != "cool" && mode != "heat") || !std::isfinite(temp)))
+    return this->error_(400, "un aire se prende en frío o calor, con temperatura");
+  if (this->room_.irrigation_controls_output(output))
+    return this->error_(409, "la secuencia de riego controla esta salida; usá Parar riego");
+  // Fuera de la secuencia, bomba y válvulas igual exigen plazo: sin él quedan prendidas hasta un OFF.
+  if (on && duration_ms == 0 && this->room_.is_irrigation_output(output))
+    return this->error_(400, "riego: sólo con plazo");
+  if (!req["level"].isNull() && (!req["level"].is<float>() || req["level"].is<bool>() ||
+      !std::isfinite(req["level"].as<float>()) || req["level"].as<float>() < 0 || req["level"].as<float>() > 100))
+    return this->error_(400, "level debe ser un número entre 0 y 100");
+  std::string aire_output;
+  if (this->aire_equipment_(aire_output, true) && output == aire_output) {
+    if (!on && duration_ms == 0) {
+      if (!this->set_aire_forced_off_(true, now_ms)) return this->error_(500, "no se pudo guardar el apagado forzado");
+      return ApiResponse{200, R"({"ok":true})"};
+    }
+    if (this->settings_.aire.forced_off) return this->error_(409, "soltá el apagado forzado en Aire");
+  }
+  const float level = req["level"].is<float>() ? req["level"].as<float>() : NAN;
+  if (const char *blocked = this->room_.manual(output, on, now_ms, duration_ms, mode, temp, level,
+                                              req["mode"].is<const char *>(), &wall))
+    return this->error_(409, blocked);
+  {
+    // El reclamo manual queda en el log aunque no salga orden (la salida ya estaba así): sin esto no hay rastro.
+    JsonDocument ev; ev["output"] = output; ev["op"] = on ? "on" : "off";
+    if (duration_ms > 0) ev["minutes"] = minutes; else ev["minutes"] = nullptr;
+    if (std::isfinite(level)) ev["level"] = level;
+    if (!mode.empty()) ev["mode"] = mode;
+    if (std::isfinite(temp)) ev["temp"] = temp;
+    this->event_("manual", to_json(ev), req["actor"] | "web", wall, now_ms);
+  }
+  return ApiResponse{200, R"({"ok":true})"};
+}
+
 std::optional<ApiResponse> Master::api_manual_(ApiCtx &c) {
   [[maybe_unused]] const bool get = c.get;
   [[maybe_unused]] const bool post = c.post;
@@ -115,67 +180,11 @@ std::optional<ApiResponse> Master::api_manual_(ApiCtx &c) {
     return ApiResponse{200, to_json(doc)};
   }
   if (post && path == "/cp/api/manual") {
-    const std::string output = req["output"].is<const char *>() ? req["output"].as<const char *>() : "";
-    if (output.empty() || !req["on"].is<bool>())
-      return this->error_(400, "faltan output y on");
-    if ((req["on"].as<bool>() && this->room_.output_paused(output)) ||
-        (!req["on"].as<bool>() && this->room_.output_forced_on(output))) return this->error_(409, "salida pausada por atajo");
-    // Una salida sin equipo confirmado no existe para el manual: no queda registrada como fantasma.
-    const Device *device = nullptr;
-    const EntityLink *link = nullptr;
-    if (!this->registry_.link_for_key(output, device, link)) return this->error_(404, "no existe esa salida");
-    bool climate = false;
-    if (!this->gateway_.output_link(*device, *link, climate)) return this->error_(404, "no existe esa salida");
-    if (req["on"].as<bool>() && !link_available(*device, *link))
-      return this->error_(409, "salida ausente o marcada No la uso");
-    // minutes ausente = sin plazo. Presente y que no sea número (texto, bool, null) = 400; antes quedaba en 0, o sea sin plazo.
-    const bool minutes_ok = req["minutes"].isUnbound() || (req["minutes"].is<float>() && !req["minutes"].is<bool>());
-    const float minutes = req["minutes"].is<float>() ? req["minutes"].as<float>() : 0.0f;
-    if (!minutes_ok || !std::isfinite(minutes) || minutes < 0.0f || minutes > 10080.0f)
-      return this->error_(400, "minutos no válidos");
-    const uint32_t duration_ms = static_cast<uint32_t>(std::lround(minutes * 60000.0f));
-    if (minutes > 0.0f && duration_ms == 0)
-      return this->error_(400, "duración menor que 1 ms");
+    const ApiResponse result = this->order_manual_(req, wall, now_ms);
+    if (result.status != 200) return result;
+    const std::string output = req["output"].as<std::string>();
     const bool on = req["on"].as<bool>();
-    // CO2 ON sólo con plazo: 0 < minutes <= 5. OFF no tiene plazo.
-    if (on && this->room_.is_co2_output(output) && (duration_ms == 0 || duration_ms > kGasMaxOnMs))
-      return this->error_(400, "CO2: sólo con plazo, hasta 5 min");
-    const std::string mode = req["mode"].is<const char *>() ? req["mode"].as<const char *>() : "";
-    const float temp = req["temp"].is<float>() ? req["temp"].as<float>() : NAN;
-    // Rango plausible de cp_core (signal_table.h): una temperatura fuera de ahí es un error de entrada.
-    if (std::isfinite(temp) && (temp < kTempMinC || temp > kTempMaxC))
-      return this->error_(400, "temperatura fuera de rango");
-    if (climate && on && ((mode != "cool" && mode != "heat") || !std::isfinite(temp)))
-      return this->error_(400, "un aire se prende en frío o calor, con temperatura");
-    if (this->room_.irrigation_controls_output(output))
-      return this->error_(409, "la secuencia de riego controla esta salida; usá Parar riego");
-    // Fuera de la secuencia, bomba y válvulas igual exigen plazo: sin él quedan prendidas hasta un OFF.
-    if (on && duration_ms == 0 && this->room_.is_irrigation_output(output))
-      return this->error_(400, "riego: sólo con plazo");
-    if (!req["level"].isNull() && (!req["level"].is<float>() || req["level"].is<bool>() ||
-        !std::isfinite(req["level"].as<float>()) || req["level"].as<float>() < 0 || req["level"].as<float>() > 100))
-      return this->error_(400, "level debe ser un número entre 0 y 100");
-    std::string aire_output;
-    if (this->aire_equipment_(aire_output, true) && output == aire_output) {
-      if (!on && duration_ms == 0) {
-        if (!this->set_aire_forced_off_(true, now_ms)) return this->error_(500, "no se pudo guardar el apagado forzado");
-        return ok();
-      }
-      if (this->settings_.aire.forced_off) return this->error_(409, "soltá el apagado forzado en Aire");
-    }
-    const float level = req["level"].is<float>() ? req["level"].as<float>() : NAN;
-    if (const char *blocked = this->room_.manual(output, on, now_ms, duration_ms, mode, temp, level,
-                                                req["mode"].is<const char *>(), &wall))
-      return this->error_(409, blocked);
-    {
-      // El reclamo manual queda en el log aunque no salga orden (la salida ya estaba así): sin esto no hay rastro.
-      JsonDocument ev; ev["output"] = output; ev["op"] = on ? "on" : "off";
-      if (duration_ms > 0) ev["minutes"] = minutes; else ev["minutes"] = nullptr;
-      if (std::isfinite(level)) ev["level"] = level;
-      if (!mode.empty()) ev["mode"] = mode;
-      if (std::isfinite(temp)) ev["temp"] = temp;
-      this->event_("manual", to_json(ev), req["actor"] | "web", wall, now_ms);
-    }
+    this->forget_saved_manual_(output, now_ms);
     if (this->light_cut_output_(output)) {
       if (!on) this->latch_light_maintenance_();
       else this->clear_light_maintenance_();
@@ -193,6 +202,7 @@ std::optional<ApiResponse> Master::api_manual_(ApiCtx &c) {
         !this->set_aire_forced_off_(false, now_ms))
       return this->error_(500, "no se pudo guardar el fin del apagado forzado");
     this->room_.manual_release(output);
+    this->forget_saved_manual_(output, now_ms);
     {
       JsonDocument ev; ev["output"] = output; ev["op"] = "auto";
       this->event_("manual", to_json(ev), req["actor"] | "web", wall, now_ms);

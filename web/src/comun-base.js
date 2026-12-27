@@ -27,6 +27,9 @@ const TRADUCCIONES_AVISOS = [
   {re: /^Controlador (.+?) sin dato válido: apagó sus salidas$/, en: "Controller $1 has no valid reading: its outputs were turned off"},
   {re: /^Controlador (.+?) sin dato válido$/, en: "Controller $1 has no valid reading"},
   {re: /^(.+?) está en manual hace más de 12 h$/, en: "$1 has been in manual mode for over 12 h"},
+  {re: /^(.+?) no volvió a manual \(prendido\) al reiniciar el master: (.+)$/, en: "$1 did not return to manual (on) after the master restarted: $2"},
+  {re: /^(.+?) no volvió a manual \(apagado\) al reiniciar el master: (.+)$/, en: "$1 did not return to manual (off) after the master restarted: $2"},
+  {re: /^No se pudieron guardar los manuales: si el master reinicia, puede faltar uno o volver uno ya soltado$/, en: "Manual orders could not be saved: if the master restarts, one may be missing or one already released may come back"},
   // «a tope»: sin rótulo la salida se nombra por su rol («el deshumidificador»), que también se traduce.
   ...[["el tanque lleno, ", "a full tank, "], ["el tanque vacío, ", "an empty tank, "], ["", ""]].map(([tanque, tank]) => ({
     re: new RegExp("^Ayer (.+?) estuvo prendido (\\d+) % del tiempo: revisá el equipo \\(puede no dar abasto, tener " + tanque + "una falla o estar apagado\\)$"),
@@ -237,7 +240,7 @@ function destinoDeClave(key, devices) {
     const hit = punto ? enlacesDe(devices).find((l) => lugarDe(l.key) === punto && variableDe(l.key) === "temp") : null;
     return hit ? hashAncla("dispositivos", hit.id, hit.entity) : hashAncla("ajustes", "avisos", "pair_diff_temp_c");
   }
-  for (const pref of ["no-enviada:", "sin-flujo:", "manual-largo:"]) {
+  for (const pref of ["no-enviada:", "sin-flujo:", "manual-largo:", "manual-perdido:"]) {
     const salida = restoClave(key, pref);
     if (salida !== null) return salida ? hashSalida(salida) : null;
   }

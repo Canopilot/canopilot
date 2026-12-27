@@ -49,6 +49,8 @@ class Arbiter {
   Resolution resolve(const std::string &output) const;
   bool has_claim(const std::string &output, Owner owner) const;
   bool has_claim(const std::string &output, Owner owner, const std::string &claimant) const;
+  // Como has_claim, pero sólo si ese reclamo no tiene plazo.
+  bool has_untimed_claim(const std::string &output, Owner owner, const std::string &claimant) const;
   std::vector<std::string> outputs() const;
 
  private:

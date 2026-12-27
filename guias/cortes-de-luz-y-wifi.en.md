@@ -21,7 +21,8 @@ it comes that way.
   its internal clock, until the master returns. If the Power node restarts without the master, the lights stay off.
   If you turn «Lámparas» (Lamps) off on the node's web page during light hours, it stays off until the master returns
   or you turn it on there. When it returns, check Status: if the outage was all in daytime, the master does not turn it
-  on by itself.
+  on by itself. If it warns that the light is in maintenance, press “Resume power”; otherwise, turn it on from the
+  node's web page.
 - **Heater:** it stays off. Only if that output has the Heater Function on the master, and from the first heartbeat with
   both the master and the node updated: until then it is repeated like the others. With an earlier master, too.
 - **CO₂:** the valve stays closed in backup because the node cannot tell whether lights and exhaust are safe. If the

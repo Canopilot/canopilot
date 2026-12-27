@@ -1,6 +1,8 @@
 #include "lighting.h"
 
 #include <algorithm>
+#include <cmath>
+#include <cstdlib>
 
 namespace cp {
 
@@ -9,9 +11,17 @@ void Lighting::configure(const LightingSetup &setup) {
     this->last_lux_state_ = LightState::UNKNOWN;
     this->last_lux_on_day_.reset();
   }
+  if (setup.mode != this->setup_.mode) this->drop_power_gap_();
   this->setup_ = setup;
   this->light_.set_mode(setup.mode);
   this->light_.set_thresholds(setup.thresholds);
+}
+
+void Lighting::set_schedule(const LightSchedule &schedule) {
+  const LightSchedule &prior = this->light_.schedule();
+  // Un nodo sin master sigue con el horario anterior: puede apagar cuando éste pide luz.
+  if (schedule.on_minute != prior.on_minute || schedule.minutes_on != prior.minutes_on) this->drop_power_gap_();
+  this->light_.set_schedule(schedule);
 }
 
 LightEvent Lighting::sense(const WallTime &wall, uint32_t now_ms, float lux, const Phase &active) {
@@ -76,6 +86,7 @@ bool Lighting::lit_for(const WallTime &wall, int64_t seconds) const {
 }
 
 LightPowerStep Lighting::plan_power(const LightPowerView &power, const WallTime &wall, uint32_t now_ms) {
+  this->track_power_gap_(wall, now_ms);
   // Sin dimmer, la alimentación es la luz: el horario la prende.
   const bool managed = power.listed && !power.blocked && !this->maintenance_ &&
                        this->setup_.mode == LightMode::SCHEDULE && !this->light_.waiting_for_time();
@@ -149,22 +160,62 @@ bool Lighting::shape(const LightOutput &output, bool pending_off, Resolution &r)
     else if (this->power_night_off_ && !r.known) impose(false, "luz:horario");  // un manual o una regla mandan más
     else if (!r.known) return false;  // con dimmer y sensor, de noche la alimentación queda como está
   }
-  return true;
+  // Mientras no se sepa quién la apagó en el hueco, un ON pisaría un corte hecho en el equipo.
+  return !(output.power && r.on && this->power_gap_.open && !pending_off);
 }
 
 bool Lighting::set_maintenance(bool on) {
   if (on == this->maintenance_) return false;
   this->maintenance_ = on;
+  this->power_gap_.open = false;
   if (!on) this->level_reapply_ = true;
   return true;
 }
 
-bool Lighting::note_power_stream(uint32_t connection) {
-  if (connection == 0 || connection == this->power_conn_) return false;
-  this->power_conn_ = connection;
-  this->power_seen_on_ = false;
-  this->power_master_off_ = false;
-  return this->maintenance_;
+void Lighting::track_power_gap_(const WallTime &wall, uint32_t now_ms) {
+  const int64_t ran = ms_since(this->power_event_ms_, now_ms) / 1000U;
+  const int64_t utc = wall.epoch_s - this->power_event_.epoch_s;
+  const int64_t local = (static_cast<int64_t>(wall.day) - this->power_event_.day) * 86400 + wall.sec_of_day -
+                        this->power_event_.sec_of_day;
+  if (!wall.valid || wall.est || std::llabs(utc - ran) > kPowerGapClockSlackS ||
+      std::llabs(local - ran) > kPowerGapClockSlackS)
+    this->drop_power_gap_();
+  if (ms_since(this->power_gap_.since_ms, now_ms) >= kPowerGapWaitMs) this->power_gap_.open = false;
+}
+
+bool Lighting::note_power_stream(uint32_t connection, const WallTime &wall, uint32_t now_ms) {
+  if (connection == 0) return false;
+  const bool fresh = connection != this->power_conn_;
+  this->track_power_gap_(wall, now_ms);
+  if (fresh) {
+    this->power_gap_ = PowerGap{};
+    this->power_gap_.since_ms = now_ms;
+    this->power_gap_.from = this->power_event_.epoch_s;
+    this->power_gap_.open = this->power_seen_on_ && !this->power_off_unseen_ && !this->maintenance_ &&
+                            this->power_steady_ && this->lit_for(wall, wall.epoch_s - this->power_gap_.from);
+    this->power_conn_ = connection;
+    this->power_seen_on_ = false;
+    this->power_master_off_ = false;
+  }
+  this->power_event_ = wall;
+  this->power_event_ms_ = now_ms;
+  this->power_steady_ = wall.valid && !wall.est;
+  return fresh && this->maintenance_;
+}
+
+bool Lighting::decide_power_gap_() {
+  PowerGap &gap = this->power_gap_;
+  if (!gap.open || !gap.off || gap.boot == 0) return false;
+  gap.open = false;  // una sola vez por conexión
+  if (gap.boot + kPowerGapBootMarginS > gap.from) return false;
+  this->maintenance_ = true;
+  return true;
+}
+
+bool Lighting::note_power_uptime(float up_s) {
+  if (!this->power_gap_.open || this->power_gap_.boot != 0 || !std::isfinite(up_s) || up_s < 0.0f) return false;
+  this->power_gap_.boot = this->power_event_.epoch_s - static_cast<int64_t>(up_s);
+  return this->decide_power_gap_();
 }
 
 bool Lighting::note_power_report(bool has_power, bool on) {
@@ -172,6 +223,7 @@ bool Lighting::note_power_report(bool has_power, bool on) {
   if (on) {
     // Con un OFF del master en camino, es el estado de antes.
     if (!this->power_master_off_) this->power_seen_on_ = true;
+    this->power_gap_.open = false;
     return false;
   }
   // Sólo un OFF que sigue a un ON informado puede ser un corte a mano. El nodo repite el OFF mientras escalona las
@@ -179,6 +231,11 @@ bool Lighting::note_power_report(bool has_power, bool on) {
   const bool was_on = this->power_seen_on_;
   this->power_seen_on_ = false;
   this->power_master_off_ = false;  // el OFF pedido ya llegó
+  this->power_off_unseen_ = false;
+  if (this->power_gap_.open) {
+    this->power_gap_.off = true;
+    return this->decide_power_gap_();
+  }
   if (!was_on || this->maintenance_) return false;
   this->maintenance_ = true;
   return true;

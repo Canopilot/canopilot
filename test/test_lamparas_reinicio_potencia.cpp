@@ -46,6 +46,7 @@ struct Sala {
   uint32_t conn{1};
   bool ack{true};      // contestar los latidos de la conexión actual
   int lamps_on{0};     // ON a Lámparas desde el último reset
+  int lamps_off{0};    // OFF a Lámparas
   int levels{0};       // ON con brillo a Luces
   std::string last_level;  // la última orden con brillo
   int levels_confirm{0};   // de esas, las que piden respuesta
@@ -87,6 +88,7 @@ struct Sala {
       if (r.purpose != HttpRequest::Purpose::COMMAND) continue;
       if (wants_response(r)) (hold ? held : pending_cmd).push_back(r);
       if (r.path.find("mparas") != std::string::npos && r.path.find("turn_on") != std::string::npos) ++lamps_on;
+      if (r.path.find("mparas") != std::string::npos && r.path.find("turn_off") != std::string::npos) ++lamps_off;
       if (r.path.find("Luces") != std::string::npos && r.path.find("brightness") != std::string::npos) {
         ++levels;
         if (r.command.confirm != 0) ++levels_confirm;
@@ -872,4 +874,349 @@ TEST_CASE("Un corte de Lamparas en el equipo avisa que la luz queda en mantenimi
   CHECK_EQ(x.api("POST", "light/maintenance", R"({"on":false})").status, 200);
   x.run(day, 2);
   CHECK_EQ(avisos.count("luz-mantenimiento"), 0U);
+}
+
+// Hueco todo de día, sin reinicio, y Lámparas apagada a mano mientras tanto: la conexión nueva la encuentra OFF. Es un
+// corte en el equipo, como si se lo hubiera visto en la misma conexión. Ante cualquier duda, sigue como sin esto.
+namespace {
+uint32_t prendida_s(const Sala &x) { return 3600 + x.ms / 1000; }
+
+// 10:15, Lámparas vista ON y el nodo recién oído.
+void oida_1015(Sala &x) {
+  prendido_hasta(x, 10, 10, 0);
+  x.uptime(prendida_s(x), cptest::at(10, 15));
+}
+
+// Sin eventos ni respuestas durante n segundos.
+void sin_wifi(Sala &x, int h, int m, int s0, int n, int day = 0) {
+  x.ack = false;
+  correr(x, h, m, s0, n, day);
+  x.pending_hb.clear();
+  x.ack = true;
+}
+
+size_t avisos_corte(Sala &x) { return x.m.room().alerts().active().count("luz-mantenimiento"); }
+
+// De 10:15 a 10:30 sin WiFi; vuelve con Lámparas OFF y el uptime dado.
+void hueco_de_dia(Sala &x, uint32_t up_s) {
+  sin_wifi(x, 10, 15, 0, 900);
+  reconecta(x, cptest::at(10, 30), up_s);
+}
+}  // namespace
+
+TEST_CASE("Hueco de dia: Lamparas apagada a mano sin WiFi queda en mantenimiento, avisa y Reanudar la prende") {
+  for (const bool uptime_antes : {false, true}) {
+    Sala x;
+    oida_1015(x);
+    sin_wifi(x, 10, 15, 0, 900);
+    const WallTime vuelve = cptest::at(10, 30);
+    if (uptime_antes) {
+      x.conn++;
+      x.uptime(prendida_s(x) - 55, vuelve);  // el volcado trae la última lectura, de hasta 60 s antes
+      CHECK(!x.m.room().light_maintenance());
+      x.escalonar(vuelve);
+      x.lamps(false, vuelve);
+      x.sse(R"({"id":"light/Luces","name":"Luces","state":"OFF"})", vuelve);
+    } else {
+      reconecta(x, vuelve, prendida_s(x) - 55);
+    }
+    CHECK(x.m.room().light_maintenance());
+    CHECK_EQ(avisos_corte(x), 1U);
+    CHECK(x.s.data["room"].find("\"light_maintenance\":true") != std::string::npos);
+    correr(x, 10, 30, 0, 600);
+    CHECK_EQ(x.lamps_on, 0);
+    CHECK(!x.m.room().light_preparing());
+    correr(x, 5, 50, 0, 900, 1);  // al otro día tampoco prende sola: espera «Reanudar»
+    CHECK_EQ(x.lamps_on, 0);
+
+    CHECK_EQ(x.api("POST", "light/maintenance", R"({"on":false})").status, 200);
+    correr(x, 10, 0, 0, 30, 1);
+    CHECK_EQ(x.lamps_on, 1);
+    CHECK_EQ(avisos_corte(x), 0U);
+    x.lamps(true, cptest::at(10, 3, 0, 1));
+    correr(x, 10, 3, 0, 30, 1);
+    CHECK(!x.m.room().light_preparing());
+    CHECK(x.levels >= 1);
+  }
+}
+
+TEST_CASE("Hueco de dia: tambien en un corte de WiFi de segundos, si vuelve apagada") {
+  Sala x;
+  oida_1015(x);
+  sin_wifi(x, 10, 15, 0, 20);
+  reconecta(x, cptest::at(10, 15, 20), prendida_s(x));
+  CHECK(x.m.room().light_maintenance());
+  correr(x, 10, 15, 20, 300);
+  CHECK_EQ(x.lamps_on, 0);
+}
+
+TEST_CASE("Hueco de dia: un corte de WiFi de segundos con las lamparas prendidas no hace nada") {
+  Sala x;
+  oida_1015(x);
+  sin_wifi(x, 10, 15, 0, 20);
+  const WallTime vuelve = cptest::at(10, 15, 20);
+  x.conn++;
+  x.escalonar(vuelve);
+  x.lamps(true, vuelve);
+  x.sse(R"({"id":"light/Luces","name":"Luces","state":"ON","brightness":140})", vuelve);
+  x.uptime(prendida_s(x), vuelve);
+  correr(x, 10, 15, 20, 300);
+  CHECK(!x.m.room().light_maintenance());
+  CHECK_EQ(avisos_corte(x), 0U);
+  CHECK_EQ(x.lamps_on, 0);
+  CHECK_EQ(x.levels, 0);
+}
+
+TEST_CASE("Hueco con horas de noche: no es un corte a mano y prende") {
+  {
+    Sala x;  // toda la noche, de 23:50 a 6:10
+    prendido_hasta(x, 23, 45, 0);
+    x.uptime(prendida_s(x), cptest::at(23, 50));
+    sin_wifi(x, 23, 50, 0, 600);
+    sin_wifi(x, 0, 0, 0, 22200, 1);
+    x.lamps_on = 0;
+    reconecta(x, cptest::at(6, 10, 0, 1), prendida_s(x));
+    correr(x, 6, 10, 0, 300, 1);
+    CHECK(!x.m.room().light_maintenance());
+    CHECK_EQ(x.lamps_on, 1);
+  }
+  {
+    Sala x;  // sólo los últimos minutos, de 5:55 a 6:10
+    prendido_hasta(x, 5, 50, 1);
+    x.uptime(prendida_s(x), cptest::at(5, 55, 0, 1));
+    sin_wifi(x, 5, 55, 0, 900, 1);
+    x.lamps_on = 0;
+    reconecta(x, cptest::at(6, 10, 0, 1), prendida_s(x));
+    correr(x, 6, 10, 0, 300, 1);
+    CHECK(!x.m.room().light_maintenance());
+    CHECK_EQ(x.lamps_on, 1);
+  }
+  {
+    Sala x;  // menos de 3 min sobre el amanecer: la Potencia no llega a cortar sola, pero tampoco es todo de día
+    prendido_hasta(x, 5, 50, 1);
+    correr(x, 5, 55, 0, 240, 1);
+    x.uptime(prendida_s(x), cptest::at(5, 59, 0, 1));
+    sin_wifi(x, 5, 59, 0, 100, 1);
+    reconecta(x, cptest::at(6, 0, 40, 1), prendida_s(x));
+    correr(x, 6, 0, 40, 60, 1);
+    CHECK(!x.m.room().light_maintenance());
+  }
+}
+
+TEST_CASE("Hueco de dia con la Potencia reiniciada adentro: prende, y una segunda caida a medio escalonar no corta") {
+  Sala x;
+  oida_1015(x);
+  hueco_de_dia(x, 300);
+  CHECK(!x.m.room().light_maintenance());
+  correr(x, 10, 30, 0, 60);
+  CHECK_EQ(x.lamps_on, 1);
+  x.lamps(false, cptest::at(10, 31));  // escalona: todavía informa OFF
+  x.uptime(360, cptest::at(10, 31));
+  sin_wifi(x, 10, 31, 0, 40);
+  reconecta(x, cptest::at(10, 31, 40), 400);
+  CHECK(!x.m.room().light_maintenance());
+  correr(x, 10, 31, 40, 100);
+  x.lamps(true, cptest::at(10, 33, 20));
+  correr(x, 10, 33, 20, 90);
+  CHECK(!x.m.room().light_maintenance());
+  CHECK(!x.m.room().light_preparing());
+  CHECK(x.levels >= 1);
+}
+
+TEST_CASE("Hueco de dia: con el uptime en el margen no se sabe si reinicio y no es un corte a mano") {
+  // Arrancó 30 s antes del hueco (130) o adentro (90, que el gateway todavía no distingue de una lectura vieja).
+  for (const uint32_t up_s : {130U, 90U}) {
+    Sala x;
+    prendido_hasta(x, 10, 10, 0);
+    reconecta(x, cptest::at(10, 15), 20);
+    x.lamps(true, cptest::at(10, 15));
+    x.uptime(30, cptest::at(10, 15, 10));
+    sin_wifi(x, 10, 15, 10, 100);
+    reconecta(x, cptest::at(10, 16, 50), up_s);
+    correr(x, 10, 16, 50, 60);
+    CHECK(!x.m.room().light_maintenance());
+  }
+}
+
+TEST_CASE("Hueco de dia: si el gateway vio el reinicio manda eso, aunque los ultimos eventos se leyeran tarde") {
+  Sala x;
+  oida_1015(x);
+  correr(x, 10, 15, 0, 600);
+  x.escalonar(cptest::at(10, 25));  // salieron antes del reinicio y recién ahora se leen
+  sin_wifi(x, 10, 25, 0, 10);
+  reconecta(x, cptest::at(10, 25, 10), 500);
+  CHECK(!x.m.room().light_maintenance());
+  correr(x, 10, 25, 10, 60);
+  CHECK_EQ(x.lamps_on, 1);
+}
+
+TEST_CASE("Hueco de dia: una escalera a medio prender al cortarse la WiFi no es un corte a mano") {
+  Sala x;
+  oida_1015(x);
+  x.lamps(false, cptest::at(10, 15));
+  CHECK(x.m.room().light_maintenance());
+  correr(x, 10, 15, 0, 10);
+  CHECK_EQ(x.api("POST", "light/maintenance", R"({"on":false})").status, 200);
+  correr(x, 10, 15, 10, 65);
+  CHECK_EQ(x.lamps_on, 1);
+  x.lamps(false, cptest::at(10, 16, 15));  // van dos de cuatro
+  x.uptime(prendida_s(x), cptest::at(10, 16, 15));
+  sin_wifi(x, 10, 16, 15, 20);
+  reconecta(x, cptest::at(10, 16, 35), prendida_s(x));
+  CHECK(!x.m.room().light_maintenance());
+  correr(x, 10, 16, 35, 100);
+  x.lamps(true, cptest::at(10, 18, 15));
+  correr(x, 10, 18, 15, 30);
+  CHECK(!x.m.room().light_maintenance());
+  CHECK(!x.m.room().light_preparing());
+}
+
+TEST_CASE("Hueco de dia: un OFF que el master ya habia encolado no es un corte a mano") {
+  {
+    // Mantenimiento y «Reanudar» seguidos: el ON que se lee es el de antes del OFF, y la WiFi se cae sin su eco.
+    Sala x;
+    oida_1015(x);
+    CHECK_EQ(x.api("POST", "light/maintenance", R"({"on":true})").status, 200);
+    correr(x, 10, 15, 0, 2);
+    CHECK_EQ(x.lamps_off, 1);
+    CHECK_EQ(x.api("POST", "light/maintenance", R"({"on":false})").status, 200);
+    correr(x, 10, 15, 2, 2);
+    x.lamps(true, cptest::at(10, 15, 4));
+    x.uptime(prendida_s(x), cptest::at(10, 15, 4));
+    sin_wifi(x, 10, 15, 4, 60);
+    reconecta(x, cptest::at(10, 16, 4), prendida_s(x));
+    CHECK(!x.m.room().light_maintenance());
+  }
+  {
+    // Una regla la apaga a las 10:16 y la WiFi se cae antes del eco.
+    Sala x;
+    oida_1015(x);
+    CHECK_EQ(x.api("POST", "rules",
+                   R"({"rules":[{"id":"corte","when":{"kind":"time","at":"10:16"},"do":[{"kind":"switch","output":"pot/lamparas","on":false}]}]})")
+                 .status, 200);
+    correr(x, 10, 15, 0, 62);
+    CHECK_EQ(x.lamps_off, 1);
+    x.uptime(prendida_s(x), cptest::at(10, 16, 2));
+    sin_wifi(x, 10, 16, 2, 60);
+    reconecta(x, cptest::at(10, 17, 2), prendida_s(x));
+    CHECK(!x.m.room().light_maintenance());
+  }
+}
+
+TEST_CASE("Hueco de dia: se decide una vez por conexion; un ON u otra caida en el medio lo descartan") {
+  const auto off = [](Sala &x, const WallTime &wall) {
+    x.conn++;
+    x.escalonar(wall);
+    x.lamps(false, wall);
+  };
+  {
+    Sala x;  // prendida en el equipo antes de que llegue Prendido
+    oida_1015(x);
+    sin_wifi(x, 10, 15, 0, 900);
+    off(x, cptest::at(10, 30));
+    correr(x, 10, 30, 0, 10);
+    x.lamps(true, cptest::at(10, 30, 10));
+    x.uptime(prendida_s(x), cptest::at(10, 30, 10));
+    correr(x, 10, 30, 10, 30);
+    CHECK(!x.m.room().light_maintenance());
+  }
+  {
+    Sala x;  // otra caída antes de que llegue Prendido
+    oida_1015(x);
+    sin_wifi(x, 10, 15, 0, 900);
+    off(x, cptest::at(10, 30));
+    sin_wifi(x, 10, 30, 0, 20);
+    reconecta(x, cptest::at(10, 30, 20), prendida_s(x));
+    correr(x, 10, 30, 20, 30);
+    CHECK(!x.m.room().light_maintenance());
+  }
+  {
+    // Arrancó 150 s antes del hueco. La primera lectura es de hace 60 s y cae en el margen; la siguiente ya no, pero
+    // no reabre el caso.
+    Sala x;
+    prendido_hasta(x, 10, 10, 0);
+    reconecta(x, cptest::at(10, 15), 20);
+    x.lamps(true, cptest::at(10, 15));
+    correr(x, 10, 15, 0, 130);
+    x.uptime(150, cptest::at(10, 17, 10));
+    sin_wifi(x, 10, 17, 10, 100);
+    reconecta(x, cptest::at(10, 18, 50), 190);
+    correr(x, 10, 18, 50, 20);
+    x.uptime(270, cptest::at(10, 19, 10));
+    CHECK(!x.m.room().light_maintenance());
+  }
+}
+
+TEST_CASE("Hueco de dia: sin Prendido o con uno sin numero no se decide, y pasado el tope ya no cuenta") {
+  for (const bool sin_numero : {false, true}) {
+    Sala x;
+    oida_1015(x);
+    sin_wifi(x, 10, 15, 0, 900);
+    const WallTime vuelve = cptest::at(10, 30);
+    x.conn++;
+    x.lamps(false, vuelve);
+    if (sin_numero) x.sse(R"({"id":"sensor/Prendido","name":"Prendido","state":"NA","value":null})", vuelve);
+    correr(x, 10, 30, 0, 120);
+    CHECK(!x.m.room().light_maintenance());
+    x.uptime(prendida_s(x), cptest::at(10, 32));
+    correr(x, 10, 32, 0, 10);
+    CHECK(!x.m.room().light_maintenance());
+  }
+}
+
+TEST_CASE("Hueco de dia: con un salto del reloj, hora estimada o sin hora en el medio no es un corte a mano") {
+  {
+    Sala x;  // el reloj saltó 5 min
+    oida_1015(x);
+    sin_wifi(x, 10, 15, 0, 900);
+    reconecta(x, cptest::at(10, 35), prendida_s(x));
+    CHECK(!x.m.room().light_maintenance());
+  }
+  {
+    Sala x;  // saltó y volvió
+    oida_1015(x);
+    sin_wifi(x, 10, 15, 0, 300);
+    sin_wifi(x, 12, 0, 0, 1);
+    sin_wifi(x, 10, 20, 1, 599);
+    reconecta(x, cptest::at(10, 30), prendida_s(x));
+    CHECK(!x.m.room().light_maintenance());
+  }
+  for (const bool estimada : {false, true}) {
+    Sala x;
+    oida_1015(x);
+    sin_wifi(x, 10, 15, 0, 300);
+    x.ack = false;
+    for (int i = 0; i < 60; ++i) {
+      WallTime w = estimada ? cptest::at(10, 20, i) : cptest::no_time();
+      w.est = estimada;
+      x.tick(w);
+    }
+    sin_wifi(x, 10, 21, 0, 540);
+    reconecta(x, cptest::at(10, 30), prendida_s(x));
+    CHECK(!x.m.room().light_maintenance());
+  }
+}
+
+TEST_CASE("Hueco de dia: con el horario cambiado en el medio la Potencia seguia el viejo y no es un corte a mano") {
+  Sala x;
+  oida_1015(x);
+  sin_wifi(x, 10, 15, 0, 300);
+  auto phases = parse(x.api("GET", "phases").body);
+  phases["phases"][0]["light_minutes"] = 17 * 60;
+  CHECK_EQ(x.api("POST", "phases", dump(phases)).status, 200);
+  sin_wifi(x, 10, 20, 0, 600);
+  reconecta(x, cptest::at(10, 30), prendida_s(x));
+  CHECK(!x.m.room().light_maintenance());
+}
+
+TEST_CASE("Hueco de dia con el master reiniciado: no sabe como estaba y prende") {
+  Sala x;
+  oida_1015(x);
+  Sala y;
+  y.s.data = x.s.data;
+  y.m.begin();
+  reconecta(y, cptest::at(10, 30), 90000);
+  correr(y, 10, 30, 0, 300);
+  CHECK(!y.m.room().light_maintenance());
+  CHECK_EQ(y.lamps_on, 1);
 }

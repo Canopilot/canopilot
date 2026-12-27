@@ -19,6 +19,12 @@ constexpr uint32_t kLightPowerObservationWaitMs = 60000;
 // Corte nocturno de la alimentación: la rampa del dimmer (la de fábrica si el nodo no la mostró) y un margen.
 constexpr uint32_t kLightRampDefaultS = 60;
 constexpr uint32_t kLightPowerCutMarginMs = 10000;
+// Hueco entre dos conexiones con el nodo de la alimentación. Se decide dentro de kPowerGapWaitMs desde la conexión
+// nueva (el nodo publica su uptime cada 60 s). Para dar por seguro que no se reinició, tiene que haber arrancado
+// kPowerGapBootMarginS antes del hueco: cubre el salto de reloj que se tolera, kPowerGapClockSlackS.
+constexpr uint32_t kPowerGapWaitMs = 90000;
+constexpr int64_t kPowerGapBootMarginS = 120;
+constexpr int64_t kPowerGapClockSlackS = 60;
 
 struct LightingSetup {
   LightMode mode{LightMode::SCHEDULE};
@@ -61,7 +67,7 @@ class Lighting {
  public:
   // Modo, umbrales y sensor. Cambiar de modo o de sensor olvida el último lux.
   void configure(const LightingSetup &setup);
-  void set_schedule(const LightSchedule &schedule) { this->light_.set_schedule(schedule); }
+  void set_schedule(const LightSchedule &schedule);
   void set_ramp_s(uint32_t ramp_s) { this->ramp_s_ = ramp_s; }
   uint32_t ramp_s() const { return this->ramp_s_; }
   void set_advance(bool known, double seconds) {
@@ -88,8 +94,10 @@ class Lighting {
   bool shape(const LightOutput &output, bool pending_off, Resolution &r) const;
   // Con un OFF pedido, el ON que se había visto deja de contar: su aviso puede llegar después de «Reanudar».
   void power_sent(bool on) {
+    if (!on && !this->power_cmd_off_ && this->power_last_on_) this->power_off_unseen_ = true;
+    this->power_cmd_off_ = !on;
     this->power_master_off_ = !on;
-    if (!on) this->power_seen_on_ = false;
+    if (!on) this->power_cut_by_node();
   }
   // La luz pide energía ahora: horario con hora, sin mantenimiento, y de día o dentro del anticipo. Es lo que adelanta la
   // alimentación y lo que deja volver a mandarla tras un reinicio de su nodo (no un ON viejo de regla, de noche).
@@ -103,12 +111,21 @@ class Lighting {
   // Mantenimiento: false si ya estaba así. Al salir pide reaplicar el nivel.
   bool set_maintenance(bool on);
   bool maintenance() const { return this->maintenance_; }
+  // Un evento cualquiera del nodo de la alimentación, antes de mirar qué trae.
   // true: una conexión nueva con mantenimiento; olvidar lo mandado a las luces.
-  bool note_power_stream(uint32_t connection);
-  // true: este OFF, en la conexión que vio ON y sin pedirlo el master, corta la alimentación y entra en mantenimiento.
+  bool note_power_stream(uint32_t connection, const WallTime &wall = {}, uint32_t now_ms = 0);
+  // true: este OFF corta la alimentación y entra en mantenimiento. Es el que sigue a un ON de la misma conexión sin
+  // pedirlo el master, o el que se encuentra al volver de un hueco que sólo se explica con un corte en el equipo.
   bool note_power_report(bool has_power, bool on);
+  // Uptime del nodo de la alimentación, en segundos. true: con él, el OFF ya informado al volver del hueco es un corte.
+  bool note_power_uptime(float up_s);
+  // El nodo se reinició: lo que se encuentre al volver del hueco no lo hizo nadie en el equipo.
+  void power_node_restarted() { this->power_gap_.open = false; }
   // Ese OFF lo hizo el nodo solo (sin master): no es un corte en el equipo, tampoco cuando se repita.
-  void power_cut_by_node() { this->power_seen_on_ = false; }
+  void power_cut_by_node() {
+    this->power_seen_on_ = false;
+    this->power_gap_.open = false;
+  }
 
   // Una regla DIM fija el nivel hasta que su causa se libera (release_rule_level).
   void hold_rule_level(int pct, std::string cause = {}) {
@@ -167,6 +184,27 @@ class Lighting {
   uint32_t power_conn_{0};
   bool power_seen_on_{false};
   bool power_master_off_{false};
+  bool power_cmd_off_{false};     // la última orden fue OFF
+  bool power_off_unseen_{false};  // un OFF pedido con la alimentación prendida, sin su reporte: puede explicar otro después
+  WallTime power_event_;          // último evento de su nodo
+  uint32_t power_event_ms_{0};
+  bool power_steady_{false};      // desde ese evento: hora confiable y sin saltos, y el mismo modo y horario
+  // Conexión nueva tras ver la alimentación prendida: si vuelve OFF, falta saber quién la apagó.
+  struct PowerGap {
+    bool open{false};      // sin decidir
+    bool off{false};       // ya informó OFF
+    uint32_t since_ms{0};  // la conexión nueva
+    int64_t from{0};       // el último evento de la anterior
+    int64_t boot{0};       // cuándo arrancó el nodo, por su uptime; 0 = todavía no llegó
+  };
+  PowerGap power_gap_;
+  void track_power_gap_(const WallTime &wall, uint32_t now_ms);
+  // Pasó algo que puede explicar otro estado al volver: este hueco no se decide.
+  void drop_power_gap_() {
+    this->power_steady_ = false;
+    this->power_gap_.open = false;
+  }
+  bool decide_power_gap_();
 
   // Nivel
   bool rule_level_hold_{false};

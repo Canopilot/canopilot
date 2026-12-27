@@ -82,8 +82,15 @@ void Room::set_light_maintenance(bool on) {
   }
 }
 
-void Room::note_power_stream(uint32_t connection) {
-  if (this->lighting_.note_power_stream(connection)) this->forget_light_sent_();
+void Room::note_power_stream(uint32_t connection, const WallTime &wall, uint32_t now_ms) {
+  if (this->lighting_.note_power_stream(connection, wall, now_ms)) this->forget_light_sent_();
+}
+
+bool Room::note_power_uptime(float up_s) {
+  if (!this->lighting_.note_power_uptime(up_s)) return false;
+  this->config_.light_maintenance = true;
+  this->forget_light_sent_();
+  return true;
 }
 
 bool Room::node_cut_itself_(const std::string &output, const WallTime &wall) const {
@@ -118,6 +125,7 @@ bool Room::lamps_restart_node_(const std::string &device) const {
 }
 
 void Room::note_node_restart(const std::string &device, bool wait_heartbeat, uint32_t boot_ms, uint32_t now_ms) {
+  if (this->output_device_(this->config_.light_power_key) == device) this->lighting_.power_node_restarted();
   if (!this->lamps_restart_node_(device)) return;
   // Cortada en el equipo antes del arranque: el reinicio no apagó nada que haya que reponer.
   const bool cut_before = this->lamps_cut_ms_ != 0 && ms_since(this->lamps_cut_ms_, now_ms) > ms_since(boot_ms, now_ms);

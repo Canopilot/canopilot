@@ -200,10 +200,13 @@ class Room {
   void set_light_advance(bool known, double seconds) { this->lighting_.set_advance(known, seconds); }
   void set_light_maintenance(bool on);
   bool light_maintenance() const { return this->lighting_.maintenance(); }
-  // connection 0 no se sigue (sondeo). Un id nuevo es reconexión: el primer OFF no es un corte.
-  void note_power_stream(uint32_t connection);
-  // true si este OFF, en la misma conexión que vio ON, corta la alimentación.
+  // connection 0 no se sigue (sondeo). Un id nuevo es reconexión: el primer OFF no es un corte, salvo
+  // que note_power_uptime pruebe que nadie más pudo hacerlo.
+  void note_power_stream(uint32_t connection, const WallTime &wall, uint32_t now_ms);
+  // true si este OFF corta la alimentación: en la conexión que vio ON, o al volver de un hueco con el uptime ya visto.
   bool note_power_report(bool on, const WallTime &wall);
+  // Uptime de su nodo. true: con él, el OFF encontrado al volver de un hueco es un corte en el equipo.
+  bool note_power_uptime(float up_s);
   // El nodo se reinició (su uptime volvió para atrás) y arrancó con Lámparas OFF, aunque el master la dé por prendida.
   // wait_heartbeat: un nodo Canopilot descarta un ON antes del primer latido con hora real de este arranque
   // (note_node_heartbeat). boot_ms: cuándo arrancó; si antes alguien cortó Lámparas en el equipo, no se repone.

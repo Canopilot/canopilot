@@ -44,6 +44,21 @@ Resolution prendida_por(Owner owner, const char *cause) {
 const LightOutput kDimmer{false, true, true};
 const LightOutput kPower{true, false, true};
 
+// Vista ON a las 10:00 y diez minutos sin oír al nodo; `antes` corre justo después de verla ON. La conexión nueva entra
+// a las 10:10 (601 s).
+template <typename F> Lighting tras_hueco(const Phase &phase, F antes) {
+  Lighting l = por_horario(phase);
+  l.sense(at(10, 0), 1000, NAN, phase);
+  l.plan_power(alimentacion(true, true), at(10, 0), 1000);
+  CHECK(!l.note_power_stream(7, at(10, 0), 1000));
+  CHECK(!l.note_power_report(true, true));
+  antes(l);
+  for (int s = 1; s <= 600; ++s) l.plan_power(alimentacion(true, true), at(10, 0, s), 1000 + s * 1000);
+  CHECK(!l.note_power_stream(8, at(10, 10), 601000));
+  return l;
+}
+void nada(Lighting &) {}
+
 }  // namespace
 
 TEST_CASE("iluminación: con la luz prendida y la alimentación apagada prepara; al prender pide el nivel") {
@@ -267,6 +282,67 @@ TEST_CASE("iluminación: el OFF que pidió el master no corta aunque llegue desp
   CHECK(!cruzado.note_power_report(true, true));  // el estado que repite salió antes de recibir la orden
   CHECK(!cruzado.note_power_report(true, false));
   CHECK(!cruzado.maintenance());
+}
+
+TEST_CASE("iluminación: apagada al volver de un hueco de día, no sale un ON hasta saber si el nodo se reinició") {
+  const Phase phase = vege(55);
+  Lighting l = tras_hueco(phase, nada);
+  CHECK(!l.note_power_report(true, false));
+  l.plan_power(alimentacion(true, false), at(10, 10, 1), 602000);
+  Resolution power;
+  CHECK(!l.shape(kPower, false, power));
+  Resolution regla = prendida_por(Owner::RULE, "regla:fuga");
+  regla.on = false;
+  CHECK(l.shape(kPower, false, regla));  // un corte de regla sale igual
+  CHECK(!regla.on);
+  CHECK(l.note_power_uptime(50000));
+  CHECK(l.maintenance());
+  l.plan_power(alimentacion(true, false), at(10, 10, 2), 603000);
+  power = Resolution{};
+  CHECK(l.shape(kPower, false, power));
+  CHECK(!power.on);
+}
+
+TEST_CASE("iluminación: sin uptime la espera termina a los 90 s de la conexión nueva y el ON vuelve a salir") {
+  const Phase phase = vege(55);
+  Lighting l = tras_hueco(phase, nada);
+  CHECK(!l.note_power_report(true, false));
+  CHECK(!l.note_power_uptime(NAN));
+  for (int s = 1; s <= 90; ++s) {
+    l.plan_power(alimentacion(true, false), at(10, 10, s), 601000 + s * 1000);
+    Resolution power;
+    CHECK_EQ(l.shape(kPower, false, power), s >= 90);
+  }
+  CHECK(!l.note_power_uptime(50000));
+  CHECK(!l.maintenance());
+}
+
+TEST_CASE("iluminación: un OFF del master, otro horario o un reinicio explican el OFF que se encuentra tras el hueco") {
+  const Phase phase = vege(55);
+  const auto corte = [](Lighting l) {
+    const bool off = l.note_power_report(true, false);
+    return l.note_power_uptime(50000) || off;
+  };
+  CHECK(corte(tras_hueco(phase, nada)));
+  CHECK(!corte(tras_hueco(phase, [](Lighting &l) { l.power_sent(false); })));
+  CHECK(!corte(tras_hueco(phase, [](Lighting &l) {
+    l.power_sent(false);
+    l.power_sent(true);
+    l.note_power_report(true, true);  // el estado de antes del OFF, leído tarde
+  })));
+  CHECK(!corte(tras_hueco(phase, [](Lighting &l) { l.set_schedule(LightSchedule{7 * 60, 17 * 60}); })));
+  CHECK(!corte(tras_hueco(phase, [](Lighting &l) {
+    LightingSetup sensor;
+    sensor.mode = LightMode::SENSOR;
+    l.configure(sensor);  // por sensor, el nodo no recibe horario
+    l.configure(LightingSetup{});
+  })));
+  Lighting apagada = tras_hueco(phase, nada);
+  apagada.power_sent(false);
+  CHECK(!corte(apagada));
+  Lighting reiniciado = tras_hueco(phase, nada);
+  reiniciado.power_node_restarted();
+  CHECK(!corte(reiniciado));
 }
 
 TEST_CASE("iluminación: nivel automático, regla sobre fase; prender o cambiar la fase suelta la regla") {

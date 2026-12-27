@@ -476,8 +476,14 @@ Ejemplos que el catálogo puede expresar:
 - Un toque a mano en el nodo durante el respaldo dura hasta la franja siguiente, salvo las luces de Potencia:
   «Lámparas» apagada a mano dentro del horario de luz queda **apagada**, también los días siguientes, hasta que vuelva
   el master o la prendas a mano. Prenderla a mano sólo deshace ese apagado: de noche no prende, y vuelve con el
-  horario. «Luces dim» sigue el horario. Al volver, el master prende Lámparas si en el hueco hubo horas de noche o si
-  el que se reinició fue él; si no, queda apagada hasta que la prendas.
+  horario. «Luces dim» sigue el horario.
+- **Lámparas apagada cuando vuelve el master:** si el horario estuvo prendido todo el hueco, el master la había visto
+  prendida, no pidió ese OFF y el «Prendido» del nodo prueba que no se reinició, es un corte en el equipo: la luz queda
+  en mantenimiento, con su aviso, hasta «Reanudar alimentación». Si en un hueco de 3 min o más hubo horas de noche, o si
+  se reinició la Potencia o el master, la prende. Si no puede saberlo, no la prende ni entra en mantenimiento: prendela
+  a mano. Pasa cuando el nodo no informa «Prendido» en 90 s, arrancó menos de 2 min antes del hueco o volvió a perder
+  la conexión antes de decidir; cuando en el hueco saltó la hora o cambió el horario; y cuando un hueco de menos de
+  3 min cruzó el amanecer.
 - Los **equipos ajenos** quedan como estaban. Salvo una salida de **riego en un Shelly o un
   Tasmota**: se apaga sola al vencer el tope que el master le mandó con el último ON (§4.3, §5.6). Zigbee no.
 - Cuando el master vuelve, retoma el control y el nodo deja de repetir.

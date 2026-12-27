@@ -1080,7 +1080,7 @@ The rest of `GET /cp/api/state` adds fields without removing the existing ones:
   destination, with a missing directory, with rows the disk did not accept, or when a row has waited over 60 s for the
   disk. Those rows wait in memory (16 MB on the PC, 32 KB on the ESP32; past the cap the oldest one is lost), go in in
   order once the disk writes again, and `ok` comes back by itself. After a minute the `historial-sin-guardar` alert goes
-  out. ESP32 inherits
+  out; if a row is lost with none left waiting, it goes out right away and closes after an hour. ESP32 inherits
   `SD no disponible` when `sd_log.ready()` is false: the current wrapper does not keep the detailed cause of the mount
   or write. `last_error` is a string or `null` when no error was reported. The legacy `sd` boolean is kept.
   `system_card` is `true` when the Linux master stores the data on the microSD the system boots

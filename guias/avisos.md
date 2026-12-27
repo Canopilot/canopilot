@@ -134,6 +134,7 @@ Donde dice **Ajustes → Avisos** es **Más → Sistema → Ajustes → Avisos**
 | `Puerta abierta hace 15 min`. Se cierra con `Puerta cerrada` | La puerta lleva abierta más del tiempo. | Puerta abierta, avisar tras (min): 0 a 240, 0 apaga |
 | El nombre del sensor, por ejemplo `Tanque de riego bajo` | Un sensor con la Función **Falla** se activó y siguió así 60 s. Se cierra con `…: normal de nuevo`. | La Función, en Más → Equipos |
 | `El historial no se puede guardar en el disco: 35 filas en memoria` (o `en la tarjeta SD`). Se cierra con `El historial se volvió a guardar` | El master sigue controlando y guarda las filas en memoria hasta que el disco las acepte; si se reinicia antes, se pierden. Cerrá el CSV si lo tenés abierto en Excel, y mirá que el disco no esté lleno o la tarjeta floja. | Sin ajuste |
+| `Se perdió 1 fila del historial: la tarjeta SD no la aceptó y no entró en la memoria` (o `el disco`) | Ese dato no queda en el CSV. El control sigue igual y el aviso se cierra solo a la hora. Mirá que el disco no esté lleno o la tarjeta floja. | Sin ajuste |
 | `El master arrancó a las 14:32; último registro ayer a las 23:10` | El master se reinició. Sólo informa y queda en el historial. | Sin ajuste |
 
 ## 8. Aire

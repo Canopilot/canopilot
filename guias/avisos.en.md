@@ -134,6 +134,7 @@ Where it says **Settings → Alerts** it means **More → System → Settings �
 | `Door open for 15 min`. Closes with `Door closed` | The door has been open longer than the time. | Door open, alert after (min): 0 to 240, 0 turns it off |
 | The sensor's name, for example `Tanque de riego bajo` | A sensor with the **Fault** Function triggered and stayed that way for 60 s. It closes with `…: normal de nuevo`. | The Function, in More → Devices |
 | `The history cannot be saved to the disk: 35 rows in memory` (or `to the SD card`). Closes with `El historial se volvió a guardar` | The master keeps controlling and holds the rows in memory until the disk accepts them; if it restarts before that, they are lost. Close the CSV if you have it open in Excel, and check that the disk is not full or the card loose. | No setting |
+| `1 history row was lost: the SD card did not accept it and it did not fit in memory` (or `the disk`) | That record is not in the CSV. Control goes on as usual and the alert closes by itself after an hour. Check that the disk is not full or the card loose. | No setting |
 | `The master started at 14:32; last record yesterday at 23:10` | The master restarted. It only informs and stays in the history. | No setting |
 
 ## 8. Air

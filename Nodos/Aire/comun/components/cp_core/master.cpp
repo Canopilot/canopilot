@@ -1971,27 +1971,41 @@ void Master::step_phase_plan_(const WallTime &wall, uint32_t now_ms) {
 }
 
 // Las filas que el disco o la SD no aceptan esperan en memoria. Avisa al minuto: un CSV abierto un rato en otro
-// programa no es una falla.
+// programa no es una falla. Una fila perdida no espera: con la cola vacía el aviso queda una hora.
 void Master::step_log_unsaved_(uint32_t now_ms) {
   if (this->datalog_ == nullptr) return;
   constexpr const char *key = "historial-sin-guardar";
+  constexpr uint32_t kLostShowMs = 3600000;
   Alerts &alerts = this->room_.alerts();
   const DataLog::Unsaved unsaved = this->datalog_->unsaved();
   const size_t lost = unsaved.lost - this->log_lost_before_;
   const auto rows = [](size_t n) { return std::to_string(n) + (n == 1 ? " fila" : " filas"); };
+  const std::string where = std::string(this->datalog_->storage_kind()) == "sd" ? "la tarjeta SD" : "el disco";
   const std::string lost_text = lost == 0 ? "" : "; se " + std::string(lost == 1 ? "perdió " : "perdieron ") + rows(lost);
   if (unsaved.pending == 0) {
-    if (this->log_unsaved_ms_) alerts.recover(key, now_ms, "El historial se volvió a guardar" + lost_text);
+    const bool emptied = this->log_unsaved_ms_ && alerts.active().count(key) != 0;
     this->log_unsaved_ms_.reset();
+    if (emptied) {
+      alerts.recover(key, now_ms, "El historial se volvió a guardar" + lost_text);
+    } else if (lost > 0) {
+      if (!this->log_lost_ms_) this->log_lost_ms_ = now_ms;
+      if (ms_since(*this->log_lost_ms_, now_ms) < kLostShowMs) {
+        alerts.raise(key,
+                     (lost == 1 ? "Se perdió " : "Se perdieron ") + rows(lost) + " del historial: " + where +
+                         (lost == 1 ? " no la aceptó y no entró en la memoria" : " no las aceptó y no entraron en la memoria"),
+                     now_ms, "ajustes\nhistorial");
+        return;
+      }
+      alerts.clear(key, now_ms);
+    }
+    this->log_lost_ms_.reset();
     this->log_lost_before_ = unsaved.lost;
     return;
   }
   if (!this->log_unsaved_ms_) this->log_unsaved_ms_ = now_ms;
   if (ms_since(*this->log_unsaved_ms_, now_ms) < 60000U) return;
   alerts.raise(key,
-               std::string("El historial no se puede guardar en ") +
-                   (std::string(this->datalog_->storage_kind()) == "sd" ? "la tarjeta SD" : "el disco") + ": " +
-                   rows(unsaved.pending) + " en memoria" + lost_text,
+               "El historial no se puede guardar en " + where + ": " + rows(unsaved.pending) + " en memoria" + lost_text,
                now_ms, "ajustes\nhistorial");
 }
 

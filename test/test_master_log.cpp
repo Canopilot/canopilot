@@ -279,6 +279,47 @@ TEST_CASE("historial sin guardar: un riego a mano o una nota que se perdió cont
   CHECK_EQ(valores(log.path), "poda ");
 }
 
+TEST_CASE("historial sin guardar: una fila perdida con la cola vacía también avisa") {
+  struct Cuenta : cptest::FakeLog {
+    Unsaved filas;
+    Unsaved unsaved() const override { return this->filas; }
+  } log;
+  Master m(nullptr, &log, nullptr);
+  m.begin();
+  WallTime w = cptest::at(10, 0);
+  uint32_t ms = 1000;
+  const auto correr = [&](int s) {
+    for (int i = 0; i < s; ++i, ++w.sec_of_day, ++w.epoch_s, ms += 1000) m.tick(w, ms);
+  };
+  const auto aviso = [&]() -> std::string {
+    const auto &activos = m.room().alerts().active();
+    const auto it = activos.find("historial-sin-guardar");
+    return it == activos.end() ? "" : it->second.text;
+  };
+  correr(2);
+  CHECK_EQ(aviso(), "");
+  log.filas = {0, 1};  // más grande que la memoria: se pierde sin pasar por la cola
+  correr(2);
+  CHECK_EQ(aviso(), "Se perdió 1 fila del historial: la tarjeta SD no la aceptó y no entró en la memoria");
+  correr(3590);
+  CHECK(!aviso().empty());
+  correr(20);
+  CHECK_EQ(aviso(), "");
+  log.filas = {2, 2};  // la cola llena un rato corto, que se vacía antes del minuto
+  correr(20);
+  CHECK_EQ(aviso(), "");
+  log.filas = {0, 3};
+  correr(2);
+  CHECK_EQ(aviso(), "Se perdieron 2 filas del historial: la tarjeta SD no las aceptó y no entraron en la memoria");
+  // Con ese aviso abierto vuelve a fallar: es el mismo aviso y se cierra cuando se vació la cola.
+  log.filas = {5, 3};
+  correr(70);
+  CHECK(aviso().find("5 filas en memoria; se perdieron 2 filas") != std::string::npos);
+  log.filas = {0, 3};
+  correr(2);
+  CHECK_EQ(aviso(), "");
+}
+
 TEST_CASE("log en hilo: con el disco trabado una nota espera en la cola y el estado lo dice") {
   MasterLogFixture f;
   pc::LogEnHilo log;

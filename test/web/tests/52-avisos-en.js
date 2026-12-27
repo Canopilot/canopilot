@@ -15,6 +15,7 @@
       {key: "co2-no-sube", text: "El CO2 está en 380 ppm con la válvula pulsando: ¿garrafa vacía o llave cerrada?", age_s: 30, active: true},
       {key: "historial-sin-guardar", text: "El historial no se puede guardar en el disco: 35 filas en memoria; se perdió 1 fila", age_s: 30, active: true},
       {key: "aire:sin_respuesta", text: "El aire está en su mínima, 20 °C, y el canopy sigue en 22,7 °C; objetivo 22 °C", age_s: 30, active: true},
+      {key: "historial-sin-guardar", text: "Se perdieron 2 filas del historial: la tarjeta SD no las aceptó y no entraron en la memoria", age_s: 30, active: true},
       {key: "raro/x", text: "Cosa rara del tablero: 3 de 7", age_s: 5, active: true},
     ];
     const stub = () => {
@@ -62,6 +63,7 @@
       assert(textoEn.includes("CO2 is at 380 ppm with the valve pulsing: empty cylinder or closed tap?"), "falta la traducción de la garrafa vacía");
       assert(textoEn.includes("The history cannot be saved to the disk: 35 rows in memory; 1 row lost"), "falta la traducción del historial sin guardar");
       assert(textoEn.includes("The air conditioner is at its minimum, 20 °C, and the canopy is still at 22,7 °C; target 22 °C"), "falta la traducción del aire en su mínima");
+      assert(textoEn.includes("2 history rows were lost: the SD card did not accept them and they did not fit in memory"), "falta la traducción de las filas perdidas");
       assert(textoEn.includes("Cosa rara del tablero: 3 de 7"), "el aviso desconocido cambió: " + textoEn);
       assert(!textoEn.includes("Luz detectada en la noche") && !textoEn.includes("sin lectura hace"), "quedó castellano en inglés");
 

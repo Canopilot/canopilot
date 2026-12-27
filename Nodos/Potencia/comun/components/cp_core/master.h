@@ -458,6 +458,7 @@ class Master {
   Store *store_;
   DataLog *datalog_;
   std::optional<uint32_t> log_unsaved_ms_;  // desde cuándo hay filas del historial sin guardar
+  std::optional<uint32_t> log_lost_ms_;  // desde cuándo avisa filas perdidas con la cola vacía
   size_t log_lost_before_{0};  // las perdidas en fallas anteriores, ya avisadas
   ClockSetter *clock_setter_;
   WifiSaver *wifi_saver_{nullptr};

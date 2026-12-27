@@ -136,6 +136,7 @@ struct FileLog : cp::DataLog {
     if (kind != cp::LogKind::SENSOR) this->append_master_log(line);
     this->csv.write(path, line, 0);
   }
+  bool saved() override { return !this->dir.empty() && this->csv.kept(); }
   Unsaved unsaved() const override { return {this->csv.pending(), this->csv.lost()}; }
   const char *storage_kind() const override { return this->dir.empty() ? "none" : "disk"; }
   std::string last_error() const override {

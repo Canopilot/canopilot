@@ -628,7 +628,8 @@ Los errores de validación pueden traer `"campo"`, la clave del dato que falló 
 
 `POST /cp/api/note` con `{"text":"...","actor":"web"}` (texto de 1 a 512 bytes; `actor` opcional, por defecto `web`).
 Escribe un evento `note` en el CSV del día (el registro completo) y suma la nota a la lista corta del almacén
-(sección `notas`, las últimas 50). Sin almacenamiento de datos responde 503 y no guarda nada.
+(sección `notas`, las últimas 50). Sin almacenamiento de datos, o con filas que todavía esperan al disco, responde 503 y
+no guarda nada. Si el disco falla justo con ésta, espera en memoria y responde 200.
 
 `GET /cp/api/notes`: esa lista, más nueva primero.
 
@@ -849,7 +850,8 @@ El cebado `prime_s` se suma una vez al aceptar un trabajo; reanudar no vuelve a 
 `POST /cp/api/irrigation/hand` con `{"liters":2.5,"ago_min":90,"actor":"web"}` (todo opcional) anota un riego hecho a
 mano («Regué»): un evento `riego` con valor `a mano` o `a mano 2.5 L` en el CSV (y en `/history`), con la hora de hace
 `ago_min` minutos (entero de 0 a 2880, 48 h; por defecto ahora). `liters` mayor que 0 y hasta 10000. Sólo registra: no abre
-válvulas, no toca bombas, programas ni cola. Fuera de rango: 400. Sin hora del master: 409. Sin almacenamiento de datos: 503.
+válvulas, no toca bombas, programas ni cola. Fuera de rango: 400. Sin hora del master: 409. Sin almacenamiento de datos, o
+con filas que todavía esperan al disco: 503, y no se anota. Si el disco falla justo con ésta, espera en memoria: 200.
 El riego automático no escribe este evento al correr, así que no se duplica.
 
 Durante una secuencia activa o pausada, `/manual`, `/manual/extend` y `/auto` rechazan con

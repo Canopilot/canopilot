@@ -36,6 +36,7 @@ class SdLog : public cp::DataLog {
   void append(const cp::LogRecord &record) override;
   bool read_day(int32_t day, const ReadCallback &callback) override;
   bool ready() const override { return this->mounted_ && this->csv_.pending() == 0; }
+  bool saved() override { return this->mounted_ && this->csv_.kept(); }
   Unsaved unsaved() const override { return {this->csv_.pending(), this->csv_.lost()}; }
 
  private:

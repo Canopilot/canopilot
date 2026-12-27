@@ -642,7 +642,8 @@ Validation errors may carry `"campo"`, the key of the value that failed (for exa
 
 `POST /cp/api/note` with `{"text":"...","actor":"web"}` (text of 1 to 512 bytes; `actor` optional, `web` by default).
 It writes a `note` event to the day's CSV (the full record) and adds the note to the short list in the store
-(section `notas`, the last 50). Without data storage it answers 503 and saves nothing.
+(section `notas`, the last 50). Without data storage, or with rows still waiting for the disk, it answers 503 and
+saves nothing. If the disk fails right on this one, it waits in memory and answers 200.
 
 `GET /cp/api/notes`: that list, newest first.
 
@@ -859,7 +860,8 @@ The priming `prime_s` is added once when a job is accepted; resuming does not ad
 `POST /cp/api/irrigation/hand` with `{"liters":2.5,"ago_min":90,"actor":"web"}` (everything optional) logs a hand
 watering («I watered»): a `riego` event with value `a mano` or `a mano 2.5 L` in the CSV (and in `/history`), stamped
 `ago_min` minutes ago (integer 0 to 2880, 48 h; now by default). `liters` greater than 0 and up to 10000. It only logs: it
-opens no valves and touches no pumps, programs or queue. Out of range: 400. No master time: 409. No data storage: 503.
+opens no valves and touches no pumps, programs or queue. Out of range: 400. No master time: 409. No data storage, or
+rows still waiting for the disk: 503, and it is not logged. If the disk fails right on this one, it waits in memory: 200.
 Automatic irrigation does not write this event when it runs, so nothing is duplicated.
 
 During an active or paused sequence, `/manual`, `/manual/extend` and `/auto` reject with 409 the commands to its pump

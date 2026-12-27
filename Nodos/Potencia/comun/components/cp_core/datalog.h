@@ -65,6 +65,8 @@ class CsvWriter {
   // Se pueden leer desde otro hilo.
   size_t pending() const { return this->pending_; }
   size_t lost() const { return this->lost_; }
+  // false si la fila del último write() se perdió: ni en el archivo ni esperando.
+  bool kept() const { return this->kept_; }
 
  protected:
   // Aparte para que una prueba la corte por la mitad.
@@ -89,6 +91,7 @@ class CsvWriter {
   size_t bytes_{0};
   std::atomic<size_t> pending_{0};
   std::atomic<size_t> lost_{0};
+  std::atomic<bool> kept_{true};
 };
 // Se leen 6 columnas viejas o 9 nuevas. utc_offset_s sólo se aplica al timestamp viejo sin zona.
 // false para header, ts vacío, fecha inválida o CSV corrupto.

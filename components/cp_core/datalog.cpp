@@ -229,6 +229,7 @@ void CsvWriter::retry(uint32_t now_ms) {
 
 void CsvWriter::write(const std::string &path, const std::string &line, uint32_t now_ms) {
   this->retry(now_ms);
+  this->kept_ = true;
   Waiting fresh;
   if (this->waiting_.count(path) == 0) {
     if (this->append_(path, line, fresh)) return;
@@ -237,6 +238,7 @@ void CsvWriter::write(const std::string &path, const std::string &line, uint32_t
   }
   if (!this->make_room_(row_bytes(line))) {
     this->lost_++;
+    this->kept_ = false;
     if (fresh.before >= 0) this->prepared_.clear();  // pudo quedar cortada: se cierra antes de la próxima
     return;
   }

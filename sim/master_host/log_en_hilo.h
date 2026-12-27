@@ -66,13 +66,13 @@ struct LogEnHilo : FileLog {
     }
     this->changed_.notify_all();
   }
-  // Una nota o un riego a mano contestan ok recién cuando están en el disco.
+  // Una nota o un riego a mano esperan a que el disco conteste. Si no llega a tiempo, la fila sigue en la cola.
   bool saved() override {
     std::unique_lock<std::mutex> lock(this->queue_mutex_);
     const uint64_t target = this->written_ + this->queue_.size();  // lo encolado hasta ahora, no lo que entre después
     const bool done = this->changed_.wait_for(lock, this->saved_wait, [&]() { return this->written_ >= target; });
     lock.unlock();
-    return done && this->ready();
+    return !done || FileLog::saved();
   }
   // Lo recién anotado se tiene que leer. Con el disco trabado, a los 2 s se lee lo que haya; un archivo sin filas
   // pendientes no espera.

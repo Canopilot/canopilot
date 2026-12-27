@@ -148,7 +148,7 @@ TEST_CASE("historial sin guardar: el archivo de un día que no se deja escribir 
   CHECK(f.log.ready());
 }
 
-TEST_CASE("historial sin guardar: en su hilo, append no espera al disco y la nota no se da por guardada") {
+TEST_CASE("historial sin guardar: en su hilo, append no espera al disco y la nota queda esperando") {
   MasterLogFixture f;
   const int32_t day = days_from_civil(2026, 12, 27);
   const std::string path = daily_file_name(day, f.dir);
@@ -163,7 +163,7 @@ TEST_CASE("historial sin guardar: en su hilo, append no espera al disco y la not
     esperado += std::to_string(i) + " ";
   }
   CHECK(std::chrono::steady_clock::now() - t0 < std::chrono::milliseconds(500));
-  CHECK(!log.saved());
+  CHECK(log.saved());
   CHECK(!log.ready());
   trabado.soltar();
   log.append(fila(day, "50"));
@@ -225,7 +225,61 @@ TEST_CASE("historial sin guardar: el master avisa al minuto y cierra el aviso cu
   CHECK(m.room().alerts().active().count(key) == 0);
 }
 
-TEST_CASE("log en hilo: con el disco trabado una nota no se da por guardada y el estado lo dice") {
+TEST_CASE("historial sin guardar: un riego a mano o una nota que espera el disco contesta 200 y entra una sola vez") {
+  struct Caso { const char *path, *body, *valor; };
+  for (const bool en_hilo : {false, true}) {
+    for (const Caso &caso : {Caso{"irrigation/hand", R"({"liters":2.5})", "a mano 2.5 L"}, Caso{"note", R"({"text":"poda"})", "poda"}}) {
+      MasterLogFixture f;
+      pc::LogEnHilo log;
+      log.dir = f.dir;
+      if (en_hilo) log.start();
+      Master m(nullptr, &log, nullptr);
+      m.begin();
+      WallTime w = cptest::at(10, 0, 0, 20700);
+      w.epoch_s = fila(w.day, "").epoch_s;
+      const std::string csv = daily_file_name(w.day, f.dir);
+      const auto pedir = [&](const std::string &body) {
+        return m.api("POST", std::string("/cp/api/") + caso.path, "", body, w, 1000).status;
+      };
+      CsvTrabado trabado(csv);
+      CHECK_EQ(pedir(caso.body), 200);
+      CHECK_EQ(pedir(caso.body), 503);  // con una esperando no se acepta otra, ni queda anotada
+      trabado.soltar();
+      log.append(fila(w.day, "despues"));
+      CHECK(log.saved());
+      const std::string todo = valores(csv);
+      CHECK(todo.find(caso.valor) != std::string::npos);
+      CHECK_EQ(todo.find(caso.valor), todo.rfind(caso.valor));
+    }
+  }
+}
+
+TEST_CASE("historial sin guardar: un riego a mano o una nota que se perdió contesta 503") {
+  MasterLogFixture f;
+  struct Chica : cptest::FakeLog {
+    std::string path;
+    CsvWriter csv{CsvWriter::Limits{40, 0, 8}};
+    void append(const LogRecord &r) override { this->csv.write(this->path, csv_line(r, "Sala"), 0); }
+    bool saved() override { return this->csv.kept(); }
+  } log;
+  log.path = f.dir + "/dia.csv";
+  Master m(nullptr, &log, nullptr);
+  m.begin();
+  WallTime w = cptest::at(10, 0, 0, 20700);
+  w.epoch_s = fila(w.day, "").epoch_s;
+  const auto pedir = [&](const char *path, const char *body) {
+    return m.api("POST", std::string("/cp/api/") + path, "", body, w, 1000).status;
+  };
+  CsvTrabado trabado(log.path);
+  CHECK_EQ(pedir("irrigation/hand", "{}"), 503);
+  CHECK_EQ(pedir("note", R"({"text":"poda"})"), 503);
+  CHECK_EQ(log.csv.pending(), 0U);
+  trabado.soltar();
+  CHECK_EQ(pedir("note", R"({"text":"poda"})"), 200);
+  CHECK_EQ(valores(log.path), "poda ");
+}
+
+TEST_CASE("log en hilo: con el disco trabado una nota espera en la cola y el estado lo dice") {
   MasterLogFixture f;
   pc::LogEnHilo log;
   log.dir = f.dir;
@@ -235,7 +289,7 @@ TEST_CASE("log en hilo: con el disco trabado una nota no se da por guardada y el
   log.start();
   log.append(MasterLogFixture::record(LogKind::EVENT, "nota"));
   CHECK(log.ready());
-  CHECK(!log.saved());
+  CHECK(log.saved());  // no se perdió
   std::this_thread::sleep_for(std::chrono::milliseconds(250));
   CHECK(!log.ready());
   CHECK(log.last_error().find("1 ") != std::string::npos);

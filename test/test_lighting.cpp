@@ -327,8 +327,17 @@ TEST_CASE("iluminación: un OFF del master, otro horario o un reinicio explican 
   CHECK(!corte(tras_hueco(phase, [](Lighting &l) { l.power_sent(false); })));
   CHECK(!corte(tras_hueco(phase, [](Lighting &l) {
     l.power_sent(false);
+    l.power_sent(true);  // «Reanudar», y el hueco empieza antes de volver a verla
+  })));
+  CHECK(!corte(tras_hueco(phase, [](Lighting &l) {
+    l.power_sent(false);  // no llegó, y una conexión nueva la muestra prendida: el master la sigue queriendo apagada
+    l.note_power_stream(9, at(10, 0), 1000);
+    l.note_power_report(true, true);
+  })));
+  CHECK(corte(tras_hueco(phase, [](Lighting &l) {
+    l.power_sent(false);  // no llegó
     l.power_sent(true);
-    l.note_power_report(true, true);  // el estado de antes del OFF, leído tarde
+    l.note_power_report(true, true);
   })));
   CHECK(!corte(tras_hueco(phase, [](Lighting &l) { l.set_schedule(LightSchedule{7 * 60, 17 * 60}); })));
   CHECK(!corte(tras_hueco(phase, [](Lighting &l) {

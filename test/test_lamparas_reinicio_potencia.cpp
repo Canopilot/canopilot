@@ -1073,7 +1073,7 @@ TEST_CASE("Hueco de dia: una escalera a medio prender al cortarse la WiFi no es 
 
 TEST_CASE("Hueco de dia: un OFF que el master ya habia encolado no es un corte a mano") {
   {
-    // Mantenimiento y «Reanudar» seguidos: el ON que se lee es el de antes del OFF, y la WiFi se cae sin su eco.
+    // Mantenimiento y «Reanudar» seguidos, y la WiFi se cae sin el eco del OFF.
     Sala x;
     oida_1015(x);
     CHECK_EQ(x.api("POST", "light/maintenance", R"({"on":true})").status, 200);
@@ -1081,7 +1081,6 @@ TEST_CASE("Hueco de dia: un OFF que el master ya habia encolado no es un corte a
     CHECK_EQ(x.lamps_off, 1);
     CHECK_EQ(x.api("POST", "light/maintenance", R"({"on":false})").status, 200);
     correr(x, 10, 15, 2, 2);
-    x.lamps(true, cptest::at(10, 15, 4));
     x.uptime(prendida_s(x), cptest::at(10, 15, 4));
     sin_wifi(x, 10, 15, 4, 60);
     reconecta(x, cptest::at(10, 16, 4), prendida_s(x));
@@ -1101,6 +1100,26 @@ TEST_CASE("Hueco de dia: un OFF que el master ya habia encolado no es un corte a
     reconecta(x, cptest::at(10, 17, 2), prendida_s(x));
     CHECK(!x.m.room().light_maintenance());
   }
+}
+
+TEST_CASE("Hueco de dia: un OFF perdido deja de contar cuando el nodo informa ON despues de Reanudar") {
+  Sala x;
+  oida_1015(x);
+  CHECK_EQ(x.api("POST", "light/maintenance", R"({"on":true})").status, 200);
+  correr(x, 10, 15, 0, 2);
+  CHECK_EQ(x.lamps_off, 1);  // no llega
+  CHECK_EQ(x.api("POST", "light/maintenance", R"({"on":false})").status, 200);
+  correr(x, 10, 15, 2, 60);
+  x.lamps(true, cptest::at(10, 16, 2));
+  x.sse(R"({"id":"light/Luces","name":"Luces","state":"ON","brightness":140})", cptest::at(10, 16, 2));
+  correr(x, 10, 16, 2, 58);
+  x.uptime(prendida_s(x), cptest::at(10, 17));
+  x.lamps_on = 0;
+  sin_wifi(x, 10, 17, 0, 780);
+  reconecta(x, cptest::at(10, 30), prendida_s(x));
+  CHECK(x.m.room().light_maintenance());
+  correr(x, 10, 30, 0, 300);
+  CHECK_EQ(x.lamps_on, 0);
 }
 
 TEST_CASE("Hueco de dia: se decide una vez por conexion; un ON u otra caida en el medio lo descartan") {

@@ -191,7 +191,7 @@ bool Lighting::note_power_stream(uint32_t connection, const WallTime &wall, uint
     this->power_gap_ = PowerGap{};
     this->power_gap_.since_ms = now_ms;
     this->power_gap_.from = this->power_event_.epoch_s;
-    this->power_gap_.open = this->power_seen_on_ && !this->power_off_unseen_ && !this->maintenance_ &&
+    this->power_gap_.open = this->power_seen_on_ && !this->power_cmd_off_ && !this->maintenance_ &&
                             this->power_steady_ && this->lit_for(wall, wall.epoch_s - this->power_gap_.from);
     this->power_conn_ = connection;
     this->power_seen_on_ = false;
@@ -231,7 +231,6 @@ bool Lighting::note_power_report(bool has_power, bool on) {
   const bool was_on = this->power_seen_on_;
   this->power_seen_on_ = false;
   this->power_master_off_ = false;  // el OFF pedido ya llegó
-  this->power_off_unseen_ = false;
   if (this->power_gap_.open) {
     this->power_gap_.off = true;
     return this->decide_power_gap_();

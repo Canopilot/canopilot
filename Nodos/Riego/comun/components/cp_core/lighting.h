@@ -94,7 +94,6 @@ class Lighting {
   bool shape(const LightOutput &output, bool pending_off, Resolution &r) const;
   // Con un OFF pedido, el ON que se había visto deja de contar: su aviso puede llegar después de «Reanudar».
   void power_sent(bool on) {
-    if (!on && !this->power_cmd_off_ && this->power_last_on_) this->power_off_unseen_ = true;
     this->power_cmd_off_ = !on;
     this->power_master_off_ = !on;
     if (!on) this->power_cut_by_node();
@@ -184,8 +183,7 @@ class Lighting {
   uint32_t power_conn_{0};
   bool power_seen_on_{false};
   bool power_master_off_{false};
-  bool power_cmd_off_{false};     // la última orden fue OFF
-  bool power_off_unseen_{false};  // un OFF pedido con la alimentación prendida, sin su reporte: puede explicar otro después
+  bool power_cmd_off_{false};     // la última orden fue OFF: explica encontrarla apagada tras un hueco
   WallTime power_event_;          // último evento de su nodo
   uint32_t power_event_ms_{0};
   bool power_steady_{false};      // desde ese evento: hora confiable y sin saltos, y el mismo modo y horario

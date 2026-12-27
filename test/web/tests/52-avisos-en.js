@@ -61,9 +61,9 @@
       assert(textoEn.includes("did not return to manual (on) after the master restarted"), "falta la traducción del manual que no volvió");
       assert(textoEn.includes("Manual orders could not be saved"), "falta la traducción de los manuales sin guardar");
       assert(textoEn.includes("CO2 is at 380 ppm with the valve pulsing: empty cylinder or closed tap?"), "falta la traducción de la garrafa vacía");
-      assert(textoEn.includes("The history cannot be saved to the disk: 35 rows in memory; 1 row lost"), "falta la traducción del historial sin guardar");
+      assert(textoEn.includes("The history cannot be saved to the disk; rows in memory: 35; rows lost: 1"), "falta la traducción del historial sin guardar");
       assert(textoEn.includes("The air conditioner is at its minimum, 20 °C, and the canopy is still at 22,7 °C; target 22 °C"), "falta la traducción del aire en su mínima");
-      assert(textoEn.includes("2 history rows were lost: the SD card did not accept them and they did not fit in memory"), "falta la traducción de las filas perdidas");
+      assert(textoEn.includes("History rows lost: 2; the SD card did not take them and there was no room in memory"), "falta la traducción de las filas perdidas");
       assert(textoEn.includes("Cosa rara del tablero: 3 de 7"), "el aviso desconocido cambió: " + textoEn);
       assert(!textoEn.includes("Luz detectada en la noche") && !textoEn.includes("sin lectura hace"), "quedó castellano en inglés");
 

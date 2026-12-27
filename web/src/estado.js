@@ -199,7 +199,7 @@ async function estado(gen = generation) {
       // Bloqueos del CO2: se sueltan solos cuando la falla pasa. El kind elige el campo; el texto no.
       // La puerta es un corte buscado, no una falla: amarillo, con su causa igual.
       ...guardia.blocks.map((b) => conCausa(b.kind === "puerta" ? "warning" : "error", avisoEnIdioma(b.text),{key: "co2-" + (b.kind || "")})),
-      guardia.weak ? conCausa("warning", L("El CO2 no sube con los pulsos hace 1 h: ¿garrafa vacía, llave cerrada, regulador chico o la sala pierde? Sigue dosificando.", "CO2 has not risen with the pulses for 1 h: empty cylinder, closed valve, undersized regulator or a leaky room? It keeps dosing."), {key: "co2-no-sube"}) : null,
+      guardia.weak ? conCausa("warning", L("El CO2 no sube con los pulsos: ¿garrafa vacía, llave cerrada, regulador chico o la sala pierde? Sigue dosificando.", "CO2 is not rising with the pulses: empty cylinder, closed valve, undersized regulator or a leaky room? It keeps dosing."), {key: "co2-no-sube"}) : null,
       !s.time.valid ? aviso("warning", T.sinHora) : null,
       s.time.est ? aviso("warning", T.horaEstimada) : null,
       // El texto es el enlace: un botón aparte le suma un renglón y, en un celular, saca el VPD de la primera pantalla.

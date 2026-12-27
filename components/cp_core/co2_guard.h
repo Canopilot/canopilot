@@ -14,7 +14,7 @@
 //   unknown o sin ninguna lectura desde el arranque) cuenta como abierta: no se sabe si alguien entró. Se suelta
 //   cuando la puerta vuelve a informar.
 // Que los pulsos no suban el CO2 (garrafa vacía, llave cerrada, regulador chico, sala que pierde) no bloquea:
-// es dirección segura y sólo se avisa (weak).
+// es dirección segura y sólo se avisa (weak). Bajo empty_ppm con la válvula pulsando avisa sin esperar la hora.
 #pragma once
 #include <cstdint>
 #include <functional>
@@ -63,6 +63,9 @@ struct Co2GuardConfig {
   // subida que el ruido no da: pidiendo el mismo tiempo, a más de low_deficit_ppm, sin haber subido low_min_rise_ppm.
   float low_deficit_ppm{150.0f};
   float low_min_rise_ppm{100.0f};
+  // Con luz y la puerta cerrada, menos CO2 que afuera y un pulso en los últimos empty_pulse_ms: no está entrando gas.
+  float empty_ppm{400.0f};  // se suelta weak_min_rise_ppm más arriba
+  uint32_t empty_pulse_ms{1200000};
   uint32_t door_min_ms{0};  // puerta abierta este tiempo corta el gas; 0 = nunca (Ajustes: co2_door_min)
 };
 
@@ -106,9 +109,12 @@ class Co2Guard {
   uint8_t blocks() const {
     return this->blocks_;
   }
-  // Pide hace weak_window_ms y el CO2 no sube.
+  // Pide hace weak_window_ms y el CO2 no sube, o está bajo empty_ppm con la válvula pulsando.
   bool weak() const {
-    return this->weak_.stalled || this->low_.stalled;
+    return this->weak_.stalled || this->low_.stalled || this->empty_;
+  }
+  bool empty() const {
+    return this->empty_;
   }
   // Cuánto le falta para el objetivo, si además está lejos; 0 si no.
   float low_by_ppm() const {
@@ -174,6 +180,11 @@ class Co2Guard {
   };
   Stall weak_, low_;  // low_: además, lejos del objetivo
   float low_by_ppm_{0.0f};
+  // Pulsos con la puerta cerrada y sin extractor: los demás se van afuera y no dicen nada de la garrafa.
+  bool empty_{false};
+  bool pulsed_{false};
+  uint32_t first_pulse_ms_{0};
+  uint32_t last_pulse_ms_{0};
 };
 
 }  // namespace cp

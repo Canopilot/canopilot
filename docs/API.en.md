@@ -374,7 +374,8 @@ The value is an object of role lists in catalog order. The web offers "Manual an
 
 - `blocks`: the active blocks (`alto`, `sube_cerrada`, `congelado`, `erratico`, `puerta`, `puerta_sin_lectura`), with the text the web shows.
   Empty when the gas is clear. They release on their own; there is no route to release them by hand.
-- `weak`: the CO₂ has not risen with the pulses for 1 h: not even 20 ppm, or not even 100 if it is more than 150 ppm below its target. It only warns: it does not block.
+- `weak`: the CO₂ has not risen with the pulses for 1 h: not even 20 ppm, or not even 100 if it is more than 150 ppm below its target; or, without
+  waiting the hour, it is under 400 ppm with the lights on, the door closed and a pulse in the last 20 min. It only warns: it does not block.
 - `max_ppm` and `rise_ppm_min`: the current settings.
 - `ppm`: the CO2 reading the gas is decided with (`null` without a reading). It comes from the source of the first CO2
   climate, enabled or not, or, without a CO₂ climate, from the `<equipo>/<slot>/co2` sensor that reads highest.

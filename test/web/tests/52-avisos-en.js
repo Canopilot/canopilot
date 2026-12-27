@@ -10,6 +10,7 @@
       {key: "luz-mantenimiento", text: "Lámparas se apagó en el equipo: la luz queda en mantenimiento hasta «Reanudar alimentación»", age_s: 20, active: true},
       {key: "temp-baja", text: "Temperatura baja: 20,3 °C en Canopy (avisa por debajo de 20 °C, se cierra tras 15 min sobre 20,5 °C)", age_s: 30, active: true},
       {key: "co2-no-sube", text: "El CO2 está 320 ppm bajo su objetivo hace más de 1 h con la válvula pidiendo: ¿garrafa vacía, llave cerrada, regulador chico o la sala pierde?", age_s: 30, active: true},
+      {key: "co2-no-sube", text: "El CO2 está en 380 ppm con la válvula pulsando: ¿garrafa vacía o llave cerrada?", age_s: 30, active: true},
       {key: "aire:sin_respuesta", text: "El aire está en su mínima, 20 °C, y el canopy sigue en 22,7 °C; objetivo 22 °C", age_s: 30, active: true},
       {key: "raro/x", text: "Cosa rara del tablero: 3 de 7", age_s: 5, active: true},
     ];
@@ -53,6 +54,7 @@
       assert(textoEn.includes("was turned off at the device: the light stays in maintenance until “Resume power”"), "falta la traducción de luz en mantenimiento");
       assert(textoEn.includes("Low temperature: 20,3 °C in Canopy (alerts below 20 °C, clears after 15 min above 20,5 °C)"), "falta la traducción de temperatura baja en espera");
       assert(textoEn.includes("CO2 has been 320 ppm below its target for over 1 h with the valve asking"), "falta la traducción del CO2 lejos del objetivo");
+      assert(textoEn.includes("CO2 is at 380 ppm with the valve pulsing: empty cylinder or closed tap?"), "falta la traducción de la garrafa vacía");
       assert(textoEn.includes("The air conditioner is at its minimum, 20 °C, and the canopy is still at 22,7 °C; target 22 °C"), "falta la traducción del aire en su mínima");
       assert(textoEn.includes("Cosa rara del tablero: 3 de 7"), "el aviso desconocido cambió: " + textoEn);
       assert(!textoEn.includes("Luz detectada en la noche") && !textoEn.includes("sin lectura hace"), "quedó castellano en inglés");

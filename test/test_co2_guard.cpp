@@ -342,6 +342,74 @@ TEST_CASE("guardián CO2: con la garrafa vacía avisa aunque el ruido del sensor
   CHECK(!g.guard().weak());
 }
 
+// Las plantas bajan el CO2 por debajo del aire de afuera: con la válvula pulsando, no hace falta esperar la hora.
+TEST_CASE("guardián CO2: garrafa vacía, bajo 400 ppm con la válvula pulsando avisa sin esperar la hora") {
+  GuardSim g;
+  g.air.empty = true;
+  g.air.ppm = 420.0;
+  g.air.leak = 0.0;
+  g.air.person = -0.03;  // lo que consumen las plantas: 1,8 ppm/min
+  g.air.noise = 3.0;
+  g.run(10 * H + 5 * M);
+  CHECK(!g.guard().weak());  // todavía arriba de 400
+  g.run(10 * H + 20 * M);
+  CHECK(g.air.ppm < 395.0);
+  CHECK(g.guard().weak());
+  CHECK(g.notified(" ppm con la válvula pulsando: ¿garrafa vacía o llave cerrada?"));
+  CHECK(!g.guard().blocked());  // sólo avisa
+  CHECK(g.valve_ons_between(10 * H + 15 * M, g.sim.s) > 0);
+  // Pasada la hora también se cumple «bajo su objetivo»: sigue siendo el mismo aviso.
+  g.air.person = -0.001;
+  g.run(11 * H + 15 * M);
+  int avisos = 0;
+  for (const auto &t : g.sim.notifier.texts)
+    avisos += t.find("garrafa") != std::string::npos && t.find("Sigue") == std::string::npos ? 1 : 0;
+  CHECK_EQ(avisos, 1);
+  // Garrafa nueva: sube y se cierra.
+  g.air.empty = false;
+  g.run(12 * H + 15 * M);
+  CHECK(!g.guard().weak());
+}
+
+namespace {
+// 30 min a 380 ppm con pulsos de 20 s cada 140 s; `cambio` toca la entrada de cada segundo.
+bool avisa_garrafa(const std::function<void(Co2GuardInput &, int)> &cambio) {
+  Co2Guard guard;
+  Co2GuardInput in;
+  in.have_ppm = in.demand = in.lights_on = true;
+  in.target_ppm = 1200.0f;
+  in.mix_wait_ms = 120000;
+  for (int s = 0; s < 30 * 60; s++) {
+    in.now_ms = 1000U + static_cast<uint32_t>(s) * 1000U;
+    in.ppm = 380.0f;
+    in.valve_open = s % 140 < 20;
+    cambio(in, s);
+    guard.step(in);
+  }
+  return guard.weak();
+}
+}  // namespace
+
+TEST_CASE("guardián CO2: garrafa vacía sólo con luz, la puerta cerrada, menos de 400 ppm y pulsos en 20 min") {
+  CHECK(avisa_garrafa([](Co2GuardInput &, int) {}));
+  CHECK(!avisa_garrafa([](Co2GuardInput &in, int) { in.ppm = 400.0f; }));
+  CHECK(!avisa_garrafa([](Co2GuardInput &in, int) { in.lights_on = false; }));
+  CHECK(!avisa_garrafa([](Co2GuardInput &in, int s) { in.door_open_ms = static_cast<uint32_t>(s) * 1000U + 1U; }));
+  CHECK(!avisa_garrafa([](Co2GuardInput &in, int) { in.door_unknown = true; }));
+  CHECK(!avisa_garrafa([](Co2GuardInput &in, int) { in.exhaust_on = true; }));
+  CHECK(!avisa_garrafa([](Co2GuardInput &in, int) { in.have_ppm = false; }));
+  CHECK(!avisa_garrafa([](Co2GuardInput &in, int) { in.valve_open = false; }));
+  // El último pulso hace 25 min no dice nada; hace 15, sí.
+  CHECK(!avisa_garrafa([](Co2GuardInput &in, int s) { in.valve_open = in.valve_open && s < 5 * 60; }));
+  CHECK(avisa_garrafa([](Co2GuardInput &in, int s) { in.valve_open = in.valve_open && s < 15 * 60; }));
+  // Los pulsos con la puerta abierta se fueron por la puerta: recién cerrada, todavía no se sabe.
+  CHECK(!avisa_garrafa([](Co2GuardInput &in, int s) {
+    in.door_open_ms = s < 29 * 60 ? static_cast<uint32_t>(s) * 1000U + 1U : 0;
+  }));
+  // Una lectura que baila alrededor de 400 no abre y cierra el aviso.
+  CHECK(avisa_garrafa([](Co2GuardInput &in, int s) { in.ppm = s < 20 * 60 ? 398.0f : 405.0f; }));
+}
+
 TEST_CASE("guardián CO2: lejos del objetivo pero subiendo con los pulsos no avisa") {
   Co2Guard guard;
   Co2GuardInput in;

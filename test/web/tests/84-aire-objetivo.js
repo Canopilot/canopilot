@@ -50,6 +50,23 @@ await test("Aire: cuando Cuidar el VPD retiene la consigna dice por qué", async
   }, "aire");
 });
 
+await test("Aire: Cuidar el VPD avisa cuando ningún ambiente regula el VPD", async () => {
+  for (const [controllers, avisa] of [
+    [[{id: "hr", variable: "rh", active: true}], true],
+    [[{id: "v", variable: "vpd", active: false}], true],
+    [[{id: "v", variable: "vpd", active: true}], false]
+  ]) await conEstado((fx) => {
+    Object.assign(fx.aire, {output: "potencia/aire", mode: "phase", idle: "", emergency: false});
+    fx.controllers = controllers;
+  }, async () => {
+    const cuidar = await until(() => $("[data-campo=vpd_care]"), "la opción"), aviso = $("[data-aire-vpd-sin-control]");
+    cuidar.closest("details").open = true;
+    assert(!cuidar.checked && aviso && !visible(aviso), "avisa con la opción apagada");
+    await clic(cuidar);
+    assert(visible(aviso) === avisa, "aviso " + visible(aviso) + " con " + JSON.stringify(controllers));
+  }, "aire");
+});
+
 await test("Aire: con el equipo sin respuesta no repite la explicación ni el estado", () => conEstado((fx) => {
   Object.assign(fx.aire, {output: "potencia/aire", why: "fija", idle: "sin_respuesta", emergency: false});
 }, async () => {

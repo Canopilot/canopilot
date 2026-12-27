@@ -392,12 +392,15 @@ async function pantallaAire(gen) {
     ["healthy_c", L("Banda sana ± (°C)", "Healthy band ± (°C)"), L("Hasta acá del objetivo manda el VPD; más lejos, la temperatura.", "Within this much of the target, VPD rules; beyond it, temperature."), "0.1", 0.5, 3]
   ]);
   const cuidarVpd = h("input", {type: "checkbox", class: "casilla", checked: !!ai.vpd_care, "data-campo": "vpd_care"});
+  // Sin un ambiente que regule el VPD ahora, el master ignora la opción (aire_humidity_ en master_aire_sensors.cpp).
+  const vpdSinControl = h("p", {class: "notice warning", hidden: true, "data-aire-vpd-sin-control": ""},
+    L("Ahora no actúa: ningún ambiente está regulando el VPD.", "Not acting now: no environment is controlling the VPD."));
   const controles = [...correccion, sana, ...seguridad];
   const grupo = (titulo, campos) => h("div", {}, h("h3", {}, titulo), h("div", {class: "grid2 aire-campos"}, ...campos.map(({campo}) => campo)));
   const comoCorrige = grupo(L("Cómo corrige", "How it adjusts"), correccion);
   comoCorrige.append(h("label", {class: "chk"}, cuidarVpd, L("Cuidar el VPD", "Protect the VPD")),
     h("p", {class: "mute aire-ayuda"}, L("No sube la consigna con el VPD bajo y el deshumidificador al máximo, ni la baja con el VPD alto y el deshumidificador apagado.", "It does not raise the setpoint when the VPD is low and the dehumidifier is at its limit, nor lower it when the VPD is high and the dehumidifier is off.")),
-    h("div", {class: "grid2 aire-campos"}, sana.campo));
+    vpdSinControl, h("div", {class: "grid2 aire-campos"}, sana.campo));
   const porClave = Object.fromEntries(controles.map(({clave, input}) => [clave, input]));
   const puntos = [...new Set([...(st.sensors || []).filter((x) => /\/temp$/.test(x.key)).map((x) => x.key.slice(0, -5)), ...(ai.points || [])])].sort();
   const medir = puntos.map((p) => h("input", {type: "checkbox", class: "casilla", checked: (ai.points || []).includes(p), "data-punto": p}));
@@ -490,6 +493,7 @@ async function pantallaAire(gen) {
       : L("Ajustes del nodo no disponibles.", "Node settings unavailable.");
     comoCorrige.hidden = modo.value !== "phase";
     sana.campo.hidden = !cuidarVpd.checked;
+    vpdSinControl.hidden = !cuidarVpd.checked || ambientes.some((c) => c.variable === "vpd" && c.active);
     pintarRotulo();
     validar.refresh();
   };
@@ -514,7 +518,7 @@ async function pantallaAire(gen) {
     } catch (e) { toast(e.message); }
   }}));
   // Sin guardar un cambio de modo, la consigna todavía no se le pidió al aire; sin lectura del canopy, en Dinámico el aire no sabe la temperatura.
-  let ultimoAire = null, ultimasSalidas = st.outputs || [];
+  let ultimoAire = null, ultimasSalidas = st.outputs || [], ambientes = st.controllers || [];
   const pintarRotulo = () => {
     const a = ultimoAire;
     if (!a) return;
@@ -602,7 +606,9 @@ async function pantallaAire(gen) {
   async function refrescar() {
     const n = ++serial;
     const [nuevo, equipos] = await Promise.all([api("state"), api("devices")]);
-    if (gen === generation && n === serial && nuevo.aire) pintar(nuevo.aire, equipos.devices || [], nuevo.outputs);
+    if (gen !== generation || n !== serial || !nuevo.aire) return;
+    ambientes = nuevo.controllers || [];
+    pintar(nuevo.aire, equipos.devices || [], nuevo.outputs);
   }
   // «Forzar apagado» es una salida de emergencia, no un ajuste: va al pie, explicado, lejos del modo.
   const pieForzar = h("div", {class: "aire-forzar"}, h("p", {class: "mute"}, L("Apaga el aire y el master deja de mandarle órdenes, también en una emergencia.", "Turns the air conditioner off and the master stops sending it commands, even in an emergency.")),

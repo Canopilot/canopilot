@@ -210,12 +210,15 @@ Dates and the schedule are stored in the persisted `phases` section.
 `POST /light/level {"phase":"flora","pct":38}` replaces the phase level while the schedule
 keeps the lights on. A dimmer in schedule mode is required. `pct` accepts an integer from
 1 to 100 or `null` to restore the phase level. The request returns 409 if its phase is no
-longer active. It stays day after day, also after a master restart, until the phase changes or
-`null` is sent; in sensor mode it is on hold.
+longer active. It ends when the schedule turns the lights off (the next day the phase rules), when the phase
+changes or when `null` is sent. Set while the lights are off, it applies to the next time they turn on. Restarting the
+master with the lights on keeps it; if they turned off while the master was down, it is already over when it comes back.
+Without a trusted clock it waits for the time to decide. A maintenance cut does not end it. With 24 h light there is no
+turn-off: it stays until the phase changes or `null` is sent. In sensor mode it is on hold.
 `GET /state` exposes it as `light.phase_override_pct` (`null` with no temporary level), and
 `light.level_source` is `"temporal"` while that setting is in effect.
-Each saved change leaves a `nivel-temporal` event in the log: cause = the request's `actor` (`web` if absent), value =
-`{"phase","pct","before"}`, with `null` where there is no temporary level.
+Each saved change leaves a `nivel-temporal` event in the log: cause = the request's `actor` (`web` if absent) or
+`horario` when the turn-off ended it; value = `{"phase","pct","before"}`, with `null` where there is no temporary level.
 
 ## Climate degradé and Phases mode
 

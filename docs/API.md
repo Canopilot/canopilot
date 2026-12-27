@@ -201,11 +201,13 @@ Las fechas y la programación van a la sección persistida `phases`.
 `POST /light/level {"phase":"flora","pct":38}` reemplaza la consigna de la fase mientras el
 horario mantiene la luz encendida. Requiere un dimmer en modo por horario. `pct` acepta un
 entero de 1 a 100 o `null` para volver al nivel de la fase. Si la fase del pedido ya no
-está activa, devuelve 409. El valor sigue día tras día, también tras
-reiniciar el máster, hasta cambiar de fase o mandar `null`; en modo sensor queda en pausa. `GET /state` lo publica en `light.phase_override_pct` (`null`
-sin nivel temporal), y `light.level_source` vale `"temporal"` cuando esa consigna gobierna.
-Cada cambio guardado deja un evento `nivel-temporal` en el registro: causa = el `actor` del pedido (`web` si no trae),
-valor = `{"phase","pct","before"}`, con `null` donde no hay nivel temporal.
+está activa, devuelve 409. El valor termina cuando las luces se apagan por horario (al día siguiente manda la fase), al
+cambiar de fase o al mandar `null`. Puesto con las luces apagadas, vale para el próximo encendido. Reiniciar el máster con luz lo
+conserva; si el apagado pasó con el máster caído, al volver ya terminó. Sin hora confiable espera la hora para decidirlo. El corte por
+mantenimiento no lo termina. Con luz las 24 h no hay apagado: sigue hasta cambiar de fase o mandar `null`. En modo sensor queda en
+pausa. `GET /state` lo publica en `light.phase_override_pct` (`null` sin nivel temporal), y `light.level_source` vale `"temporal"` cuando esa consigna gobierna.
+Cada cambio guardado deja un evento `nivel-temporal` en el registro: causa = el `actor` del pedido (`web` si no trae) o
+`horario` cuando lo terminó el apagado; valor = `{"phase","pct","before"}`, con `null` donde no hay nivel temporal.
 
 ## Degradé de clima y modo de Fases
 

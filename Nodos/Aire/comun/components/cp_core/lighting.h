@@ -128,12 +128,18 @@ class Lighting {
   void level_done() { this->level_reapply_ = false; }
   // Un nivel manual que deja de valer pide reaplicar el automático.
   void track_manual_level(bool any);
-  void set_phase_override(int pct);
+  // `until_s`: epoch del apagado por horario que lo termina; 0 = no se sabe (luz 24 h, sin hora).
+  void set_phase_override(int pct, int64_t until_s = 0);
   // Renombrar la fase activa no es cambiar de fase: no reaplica el nivel ni suelta el de una regla.
   void rename_phase(const std::string &from, const std::string &to) {
     if (this->level_phase_ == from) this->level_phase_ = to;
   }
   int phase_override() const { return this->phase_override_pct_; }
+  int64_t phase_override_until() const { return this->phase_override_until_s_; }
+  // Epoch del próximo apagado por horario; 0 si no hay (24 h, sin luz, modo sensor) o falta hora confiable.
+  int64_t next_schedule_off(const WallTime &wall) const;
+  // Nivel temporal que terminó el horario desde la última consulta; -1 = ninguno.
+  int take_ended_override() { return std::exchange(this->ended_override_pct_, -1); }
   LightLevel automatic_level(const Phase &active) const;
 
   void show_level(const LightLevel &level) { this->shown_ = level; }
@@ -177,6 +183,9 @@ class Lighting {
   std::string level_phase_;
   int level_pct_seen_{-2};
   int phase_override_pct_{-1};  // Intención temporal de la fase, -1 = usar el nivel programado.
+  int64_t phase_override_until_s_{0};
+  int ended_override_pct_{-1};
+  void step_phase_override_(LightEvent event, const WallTime &wall);
   LightLevel shown_;
 };
 

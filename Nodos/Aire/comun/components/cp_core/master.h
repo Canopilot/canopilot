@@ -424,6 +424,9 @@ class Master {
   void latch_light_maintenance_();
   void clear_light_maintenance_();
   bool set_light_maintenance_(bool on, int64_t until);
+  // Guarda el fin del nivel temporal de luz cuando pasa o cambia su fecha.
+  void persist_light_level_(const WallTime &wall, uint32_t now_ms);
+  int64_t light_level_until_saved_{0};
   const char *device_contact_(const Device &device, uint32_t now_ms) const;
   bool light_cut_output_(const std::string &output) const;
   struct LightAdvance {

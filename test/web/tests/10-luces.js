@@ -57,6 +57,7 @@ await test("luces Ahora: aplica el nivel temporal de noche sin abrir fases ni gu
     await escribir(nivel, 38);
     await clic($("[data-nivel-temporal] button"));
     await until(() => posts.length === 1 && $("[data-nivel-temporal] [role=status]").textContent.startsWith("38"), "confirmación del nivel");
+    assert(/Hasta que se apaguen las luces/.test($("[data-nivel-temporal] [role=status]").textContent), "no dice hasta cuándo vale");
     assert(posts[0].path === "light/level" && posts[0].body.phase === "vege" && posts[0].body.pct === 38, JSON.stringify(posts));
     assert(plano(fases[0].textContent).includes("75 %") && $(".barra-guardar").hidden, "cambió el ajuste guardado");
     assert(plano($("[data-nivel-temporal] button.ghost").textContent) === "Volver al 48 % de Vegetativo", "el botón no muestra la consigna efectiva de la fase");
@@ -64,6 +65,18 @@ await test("luces Ahora: aplica el nivel temporal de noche sin abrir fases ni gu
     await until(() => posts.length === 2 && $("[data-nivel-temporal] button.ghost").hidden, "vuelta a la fase");
     assert(posts[1].path === "light/level" && posts[1].body.pct === null, JSON.stringify(posts));
   }, (path, body) => { if (path === "light/level") gets.state.light.phase_override_pct = body.pct; });
+});
+
+await test("luces Ahora: con luz continua el nivel temporal vale hasta cambiar de fase", async () => {
+  const gets = getsLuces({
+    phases: {active: "vege", phases: [faseVege({light_pct: 75, light_minutes: 1440})]},
+    light: {state: "on", mode: "schedule", level_pct: 38, phase_level_pct: 75, phase_override_pct: 38},
+    devices: [dimmer()],
+  });
+  await conMock(gets, async () => {
+    await abrir("luces", true);
+    assert(/Hasta cambiar de fase/.test($("[data-nivel-temporal] [role=status]").textContent), "luz continua: promete un apagado que no hay");
+  });
 });
 
 await test("fases luz: el slider sincroniza en ambos sentidos, valida y marca cambios", async () => {

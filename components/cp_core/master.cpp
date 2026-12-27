@@ -1192,7 +1192,7 @@ static void restore_light_level(Room &room, JsonObjectConst phases) {
   const auto pct = phases["phase_override_pct"];
   if (phases["active"].as<std::string>() == room.phases().active().name &&
       pct.is<int>() && pct.as<int>() >= 1 && pct.as<int>() <= 100)
-    room.set_phase_light_override(pct.as<int>());
+    room.set_phase_light_override(pct.as<int>(), std::max<int64_t>(0, phases["phase_override_until"] | int64_t{0}));
 }
 
 void Master::begin() {
@@ -1243,6 +1243,7 @@ void Master::begin() {
           this->check_controller_clashes_();  // restore_ no revisa pares: el arranque sí
           this->check_rule_references_();
           restore_light_level(this->room_, root["config"]["phases"].as<JsonObjectConst>());
+          this->light_level_until_saved_ = this->room_.phase_light_override_until();
           this->restore_time_rules_();
           return;
         }
@@ -1341,6 +1342,7 @@ void Master::load_section_(const std::string &section, JsonObjectConst root) {
     if (loaded) {
       this->room_.set_phases(phases);
       restore_light_level(this->room_, root);
+      this->light_level_until_saved_ = this->room_.phase_light_override_until();
     }
   } else if (section == "controllers") {
     // Un pulso de CO2 mayor que kPulsoCo2MaxS se recorta a ése en la copia que se carga, y el aviso va a
@@ -1744,6 +1746,11 @@ bool Master::persist_config_(const std::string &section, const std::string &afte
   if (this->save_blocked_(section, bundle)) return false;
   const auto before = this->audit_config_;
   const int override_pct = this->room_.phase_light_override();
+  const int64_t override_until = this->room_.phase_light_override_until();
+  const auto put_override = [&](JsonObject phases) {
+    phases["phase_override_pct"] = override_pct;
+    if (override_until > 0) phases["phase_override_until"] = override_until;
+  };
   // La intención temporal viaja con la fase activa en el mismo guardado local.
   // Queda fuera de los respaldos descargables y del historial de ajustes.
   if (bundle) {
@@ -1751,7 +1758,7 @@ bool Master::persist_config_(const std::string &section, const std::string &afte
     if (override_pct >= 1) {
       JsonDocument local;
       if (deserializeJson(local, after)) return false;
-      local["config"]["phases"]["phase_override_pct"] = override_pct;
+      put_override(local["config"]["phases"].as<JsonObject>());
       stored = to_json(local);
     }
     if (!this->store_->save("config", stored)) return false;
@@ -1761,11 +1768,12 @@ bool Master::persist_config_(const std::string &section, const std::string &afte
     JsonDocument saved, current, section_doc;
     deserializeJson(saved, before); deserializeJson(current, after);
     section_doc.set(current["config"][section]);
-    if (section == "phases" && override_pct >= 1) section_doc["phase_override_pct"] = override_pct;
+    if (section == "phases" && override_pct >= 1) put_override(section_doc.as<JsonObject>());
     if (!this->store_->save(section, to_json(section_doc))) return false;
     saved["config"][section] = current["config"][section];
     this->audit_config_ = to_json(saved);
   }
+  if (bundle || section == "phases") this->light_level_until_saved_ = override_until;
   ++this->config_saves_;
   if (!this->api_saving_) this->config_event_(before, this->audit_config_, "master", "", this->last_wall_, this->last_now_ms_);
   return true;
@@ -1815,12 +1823,14 @@ ApiResponse Master::restore_(JsonObjectConst root, bool persist, const WallTime 
   if (prepared.status != 200) return this->error_(prepared.status, prepared.error);
   if (persist) {
     std::string stored;
-    if (root["config"]["phases"]["phase_override_pct"].isUnbound()) {
+    if (root["config"]["phases"]["phase_override_pct"].isUnbound() &&
+        root["config"]["phases"]["phase_override_until"].isUnbound()) {
       stored = to_json(root);
     } else {
       JsonDocument imported;
       imported.set(root);
       imported["config"]["phases"].as<JsonObject>().remove("phase_override_pct");
+      imported["config"]["phases"].as<JsonObject>().remove("phase_override_until");
       stored = to_json(imported);
     }
     if (this->store_ == nullptr || !this->store_->save("config", stored))
@@ -1880,6 +1890,7 @@ ApiResponse Master::restore_(JsonObjectConst root, bool persist, const WallTime 
   const std::deque<Alerts::Event> &old_history = this->room_.alerts().history();
   const std::vector<Alerts::Event> history(old_history.begin(), old_history.end());
   this->room_ = Room(&this->io_adapter_, &this->notify_adapter_, &this->log_adapter_);
+  this->light_level_until_saved_ = 0;
   this->room_.alerts().restore_history(history);
   this->bind_alert_history_();
   this->room_.restore_normal_levels(normal_levels);
@@ -2018,6 +2029,7 @@ void Master::tick(const WallTime &wall_in, uint32_t now_ms) {
   this->room_.alerts().set_updating(std::move(updating));
   this->review_rule_settings_(wall, now_ms);
   this->room_.tick(wall, now_ms);
+  this->persist_light_level_(wall, now_ms);
   this->persist_irrigation_active_(now_ms);
   this->capture_analysis_context_(wall, now_ms);
   this->step_aire_(wall, now_ms);

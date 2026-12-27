@@ -46,6 +46,21 @@ void Master::clear_light_maintenance_() {
   this->save_("room");
 }
 
+// Si no se pudo guardar no se reintenta en cada tick: la fecha que ya está en el disco lo termina igual al volver.
+void Master::persist_light_level_(const WallTime &wall, uint32_t now_ms) {
+  const int ended = this->room_.take_ended_light_override();
+  const int64_t until = this->room_.phase_light_override_until();
+  if (ended < 1 && until == this->light_level_until_saved_) return;
+  this->save_("phases");
+  this->light_level_until_saved_ = until;
+  if (ended < 1) return;
+  JsonDocument ev;
+  ev["phase"] = this->room_.phases().active().name;
+  ev["pct"] = nullptr;
+  ev["before"] = ended;
+  this->event_("nivel-temporal", detail::to_json(ev), "horario", wall, now_ms);
+}
+
 bool Master::set_light_maintenance_(bool on, int64_t until) {
   const bool previous_on = this->room_settings_.light_maintenance;
   const int64_t previous_until = this->room_settings_.light_maintenance_until;

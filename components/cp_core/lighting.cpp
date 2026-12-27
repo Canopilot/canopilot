@@ -46,7 +46,28 @@ LightEvent Lighting::sense(const WallTime &wall, uint32_t now_ms, float lux, con
     this->level_pct_seen_ = active.light_pct;
     this->level_reapply_ = true;
   }
+  this->step_phase_override_(event, wall);
   return event;
+}
+
+int64_t Lighting::next_schedule_off(const WallTime &wall) const {
+  if (this->setup_.mode != LightMode::SCHEDULE || !wall.valid || wall.est) return 0;
+  const int32_t left = schedule_seconds_until_off(this->light_.schedule(), wall.sec_of_day);
+  if (left < 0) return 0;
+  return wall.epoch_s + (left == 0 ? kSecondsPerDay : left);
+}
+
+// El nivel temporal termina con el apagado por horario, corte o no el mantenimiento la luz. El flanco no alcanza: si pasó
+// con el master caído, suspendido o sin hora, lo dice la fecha guardada. Mover el horario mueve la fecha.
+void Lighting::step_phase_override_(LightEvent event, const WallTime &wall) {
+  if (this->phase_override_pct_ < 1 || this->setup_.mode != LightMode::SCHEDULE || !wall.valid || wall.est) return;
+  if (event == LightEvent::TURNED_OFF ||
+      (this->phase_override_until_s_ > 0 && wall.epoch_s >= this->phase_override_until_s_)) {
+    this->ended_override_pct_ = this->phase_override_pct_;
+    this->set_phase_override(-1);
+    return;
+  }
+  this->phase_override_until_s_ = this->next_schedule_off(wall);
 }
 
 int32_t Lighting::ramp_day(const Phase &phase, const WallTime &wall) {
@@ -189,7 +210,8 @@ void Lighting::track_manual_level(bool any) {
   this->manual_level_was_ = any;
 }
 
-void Lighting::set_phase_override(int pct) {
+void Lighting::set_phase_override(int pct, int64_t until_s) {
+  this->phase_override_until_s_ = pct >= 1 ? until_s : 0;
   if (pct == this->phase_override_pct_) return;
   this->phase_override_pct_ = pct;
   this->level_reapply_ = true;

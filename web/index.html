@@ -12005,6 +12005,7 @@ function nivelTemporalLuces({st, sala, data, gen, regulable, refrescarEstado}) {
   let estado = st, ocupado = false, nivelLeido = "";
   const guardado = () => estado.light?.phase_override_pct ?? null;
   const fase = () => estado.phase ?? data.active;
+  const luzContinua = () => data.phases?.find((p) => p.name === fase())?.light_minutes === 1440;
   const nivelFase = () => Object.hasOwn(estado.light || {}, "phase_level_pct") ? estado.light.phase_level_pct
     : data.today?.name === fase() ? data.today.light_pct : data.phases?.find((p) => p.name === fase())?.light_pct;
   const aceptar = requiereMaster(h("button", {type: "button", onclick: () => ordenar(Number(nivel.value))}, L("Aplicar nivel", "Apply level")));
@@ -12029,7 +12030,7 @@ function nivelTemporalLuces({st, sala, data, gen, regulable, refrescarEstado}) {
       : L("Volver al nivel de la fase", "Return to phase level");
     etiqueta.textContent = [
       guardado() !== null ? guardado() + "\u00a0%" : null,
-      L("Hasta cambiar de fase", "Until the phase changes"),
+      luzContinua() ? L("Hasta cambiar de fase", "Until the phase changes") : L("Hasta que se apaguen las luces", "Until the lights turn off"),
       estado.light?.state === "off" ? L("Se aplica al prender", "Applies when lights turn on") : null
     ].filter(Boolean).join(" · ");
   };

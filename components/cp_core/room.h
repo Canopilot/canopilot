@@ -216,8 +216,11 @@ class Room {
   int light_level_pct() const { return this->lighting_.shown_level().pct; }
   const char *light_level_source() const { return this->lighting_.shown_level().source; }
   bool light_preparing() const { return this->lighting_.preparing(); }
-  void set_phase_light_override(int pct) { this->lighting_.set_phase_override(pct); }
+  void set_phase_light_override(int pct, int64_t until_s = 0) { this->lighting_.set_phase_override(pct, until_s); }
   int phase_light_override() const { return this->lighting_.phase_override(); }
+  int64_t phase_light_override_until() const { return this->lighting_.phase_override_until(); }
+  int64_t next_light_schedule_off(const WallTime &wall) const { return this->lighting_.next_schedule_off(wall); }
+  int take_ended_light_override() { return this->lighting_.take_ended_override(); }
   void configure(const RoomConfig &config);
   const RoomConfig &config() const { return this->config_; }
 

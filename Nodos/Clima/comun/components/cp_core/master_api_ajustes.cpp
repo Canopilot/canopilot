@@ -202,12 +202,13 @@ std::optional<ApiResponse> Master::api_ajustes_(ApiCtx &c) {
     if (!pct.isNull() && (this->room_.light().mode() != LightMode::SCHEDULE || this->room_.config().dimmable_outputs.empty()))
       return this->error_(409, "el nivel temporal requiere una luz regulable por horario");
     const int previous = this->room_.phase_light_override();
+    const int64_t previous_until = this->room_.phase_light_override_until();
     const int next = pct.isNull() ? -1 : pct.as<int>();
     if (next == previous) return ok();
-    this->room_.set_phase_light_override(next);
+    this->room_.set_phase_light_override(next, this->room_.next_light_schedule_off(wall));
     this->api_save_(c, "phases", false);
     if (!c.save_error.empty()) {
-      this->room_.set_phase_light_override(previous);
+      this->room_.set_phase_light_override(previous, previous_until);
       return ok();
     }
     // Queda fuera del historial de ajustes (persist_config_): sin este evento no habría rastro de quién lo puso o sacó.

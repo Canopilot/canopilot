@@ -357,23 +357,51 @@ TEST_CASE("aire 1c: Dinámico congela la consigna por falta de respuesta y retom
   CHECK(a.consigna < retenida);
 }
 
-TEST_CASE("aire 1c: sin respuesta en el piso usa el sensor de salida y retoma al cambiar de franja") {
+TEST_CASE("aire 1c: sin respuesta a una baja de 3 °C usa el sensor de salida y retoma al cambiar de franja") {
   for (const auto &caso : {std::make_pair(21.0f, "está enfriando pero no le da la potencia"),
                            std::make_pair(25.0f, "no está enfriando: revisá que reciba la señal"),
                            std::make_pair(23.0f, "Puede que no reciba la señal"),
                            std::make_pair(NAN, "Puede que no reciba la señal")}) {
     Aire a;
-    a.consigna = 20.0f;
     a.outlet = caso.first;
+    a.volcado();
+    CHECK_EQ(a.post("settings", R"({"aire":{"mode":"phase","min_c":17,"step_min":5,"step_max_c":1,"window_min":2,"no_response_min":20}})").status, 200);
+    a.run(25, 27.4f);
+    CHECK(a.alert_active("aire:sin_respuesta"));
+    CHECK(a.consigna > 17.0f);
+    CHECK(a.state()["aire"]["text"].as<std::string>().find(caso.second) != std::string::npos);
+    CHECK(a.get("alerts").body.find(caso.second) != std::string::npos);
+    CHECK(a.get("alerts").body.find("en su mínima") == std::string::npos);
+    a.second += 16 * 3600;
+    a.run(1, 27.4f);
+    CHECK(!a.alert_active("aire:sin_respuesta"));
+    CHECK(a.state()["aire"]["idle"] == "");
+  }
+}
+
+// Con la consigna quieta en la mínima el aviso mandaba a revisar la señal, sin nada que lo probara.
+TEST_CASE("aire 1c: con la consigna ya en la mínima el aviso da los datos y no habla de la señal") {
+  for (const float salida : {21.0f, 25.0f, 23.0f, NAN}) {
+    Aire a;
+    a.consigna = 20.0f;
+    a.outlet = salida;
     a.volcado();
     CHECK_EQ(a.post("settings", R"({"aire":{"mode":"phase","step_min":5,"window_min":2,"no_response_min":5}})").status, 200);
     a.run(9, 27.5f);
     CHECK(a.alert_active("aire:sin_respuesta"));
-    CHECK(a.state()["aire"]["text"].as<std::string>().find(caso.second) != std::string::npos);
-    CHECK(a.get("alerts").body.find(caso.second) != std::string::npos);
+    CHECK_EQ(a.state()["aire"]["text"].as<std::string>(),
+             std::string("El aire está en su mínima, 20 °C, y el canopy sigue en 27,5 °C; objetivo 25 °C"));
+    CHECK(a.get("alerts").body.find("El aire está en su mínima, 20 °C, y el canopy sigue en 27,5 °C; objetivo 25 °C") !=
+          std::string::npos);
+    CHECK(a.get("alerts").body.find("señal") == std::string::npos);
+    CHECK_NEAR(a.consigna, 20.0f, 0.01);
+    // El dato del aviso activo es el de ahora, no el de cuando saltó.
+    a.run(4, 28.0f);
+    CHECK_EQ(a.state()["aire"]["text"].as<std::string>(),
+             std::string("El aire está en su mínima, 20 °C, y el canopy sigue en 28 °C; objetivo 25 °C"));
     CHECK_NEAR(a.consigna, 20.0f, 0.01);
     a.second += 16 * 3600;
-    a.run(1, 27.5f);
+    a.run(1, 28.0f);
     CHECK(!a.alert_active("aire:sin_respuesta"));
     CHECK(a.state()["aire"]["idle"] == "");
   }

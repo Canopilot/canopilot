@@ -515,8 +515,10 @@ time is missing, it controls as without the option.
 **No response.** If Dynamic reaches its floor or the reported setpoint drops by at least 3 °C over
 `no_response_min` while the canopy average stays above target plus margin and fails to drop by at least 0.3 °C,
 it holds the setpoint and raises `aire:sin_respuesta`. It resumes after the average drops at least 0.3 °C from the
-alert baseline or the period changes. With a vent reading, a difference of 6 °C or more below the canopy indicates
-insufficient cooling, and less than 3 °C indicates no cooling. In between, or without a reading, the alert gives both possibilities.
+alert baseline or the period changes. With the setpoint already at the floor, the alert gives the setpoint, the average
+and the target. After a drop of 3 °C or more it states the cause: with a vent reading, a difference of 6 °C or more
+below the canopy indicates insufficient cooling, and less than 3 °C indicates no cooling. In between, or without a
+reading, the alert gives both possibilities.
 
 **Emergency.** With the `emergency_min` average at `emergency_c` or above, the master requests `select/Modo` = `Frío`
 (Cool) if available, sends the minimum setpoint and resends ON. The `aire:emergencia` alert goes out. During emergency

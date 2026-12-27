@@ -504,7 +504,8 @@ o la hora real, controla como sin la opción.
 **Falta de respuesta.** Si Dinámico llega al piso o la consigna reportada bajó al menos 3 °C durante
 `no_response_min` y la media del canopy sigue arriba del objetivo más margen sin bajar al menos 0,3 °C, mantiene
 la consigna y activa `aire:sin_respuesta`. Retoma cuando la media baja al menos 0,3 °C desde que se activó el aviso
-o cambia la franja. Si hay lectura de rejilla, 6 °C o más por debajo del canopy indica enfriamiento insuficiente y
+o cambia la franja. Con la consigna ya en el piso, el aviso da la consigna, la media y el objetivo. Tras una baja de
+3 °C o más dice la causa: si hay lectura de rejilla, 6 °C o más por debajo del canopy indica enfriamiento insuficiente y
 menos de 3 °C indica falta de enfriamiento. Entre ambos márgenes o sin lectura, el aviso plantea las dos causas.
 
 **Emergencia.** Con la media de `emergency_min` en `emergency_c` o más, el master pide `select/Modo` = `Frío` si el

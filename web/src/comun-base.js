@@ -22,6 +22,7 @@ const TRADUCCIONES_AVISOS = [
   {re: /^Volvió la sala$/, en: "The room is back"},
   {re: /^Lámpara caída: la luz medida bajó (\d+) % o más en todos los sensores hace (\d+) min$/, en: "Lamp down: the measured light dropped $1 % or more in all sensors for $2 min"},
   {re: /^La luz medida volvió$/, en: "The measured light is back"},
+  {re: /^El aire está en su mínima, (.+?), y el canopy sigue en (.+?); objetivo (.+)$/, en: "The air conditioner is at its minimum, $1, and the canopy is still at $2; target $3"},
   {re: /^Tope de CO₂ por hora alcanzado \((\d+) s\)$/, en: "Hourly CO₂ cap reached ($1 s)"},
   {re: /^Hay saldo de CO₂ por hora de nuevo$/, en: "There is hourly CO₂ allowance again"},
   {re: /^Controlador (.+?) sin dato válido: apagó sus salidas$/, en: "Controller $1 has no valid reading: its outputs were turned off"},

@@ -34,6 +34,11 @@ std::string grados(float value) {
     if (c == '.') c = ',';
   return s + " °C";
 }
+// Con la consigna quieta en la mínima nada prueba que la señal no llegue: sólo los datos.
+std::string at_floor_text(float setpoint, float mean, float target) {
+  return "El aire está en su mínima, " + grados(setpoint) + ", y el canopy sigue en " + grados(mean) + "; objetivo " +
+         grados(target);
+}
 std::string kilopascales(float value) {
   char buf[16];
   snprintf(buf, sizeof(buf), "%.2f", static_cast<double>(value));
@@ -327,6 +332,7 @@ float AireSetpoint::clamp_(float value, const AireSetpointInput &in) const {
 void AireSetpoint::reset_response_() {
   this->response_samples_.clear();
   this->response_hold_c_ = NAN;
+  this->response_lowered_ = false;
 }
 
 bool AireSetpoint::hold_for_response_(const AireSetpointInput &in, float mean, float floor_c) {
@@ -353,6 +359,7 @@ bool AireSetpoint::hold_for_response_(const AireSetpointInput &in, float mean, f
       mean <= start.canopy_c - kResponseCanopyDropC)
     return false;
   this->response_hold_c_ = mean;
+  this->response_lowered_ = lowered;
   return true;
 }
 
@@ -784,10 +791,14 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
   // Fijas, emergencia y retornos a una consigna ya aprendida no dependen de la media perturbada.
   if (!this->control_sample_allowed_) return out;
   float mean = in.have_temp ? this->window_mean(now) : NAN;
-  if (this->hold_for_response_(in, in.door_open ? NAN : mean, this->clamp_(this->config_.min_c, in))) {
+  const float routine_floor_c = this->clamp_(this->config_.min_c, in);
+  if (this->hold_for_response_(in, in.door_open ? NAN : mean, routine_floor_c)) {
     this->idle_ = AireIdle::NO_RESPONSE;
     this->why_ = AireWhy::NO_RESPONSE;
-    this->last_text_ = no_response_text(std::isfinite(mean) ? mean : this->response_hold_c_, in.outlet_c);
+    const float canopy = std::isfinite(mean) ? mean : this->response_hold_c_;
+    const bool at_floor = !this->response_lowered_ && std::fabs(in.setpoint_c - routine_floor_c) < 0.01f;
+    this->last_text_ =
+        at_floor ? at_floor_text(in.setpoint_c, canopy, in.target_c) : no_response_text(canopy, in.outlet_c);
     if (previous_idle != this->idle_) out.text = this->last_text_;
     return out;
   }

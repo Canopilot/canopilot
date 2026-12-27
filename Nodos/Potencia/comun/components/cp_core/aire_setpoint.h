@@ -280,6 +280,7 @@ class AireSetpoint {
   std::deque<Bucket> buckets_;
   std::deque<ResponseSample> response_samples_;
   float response_hold_c_{NAN};
+  bool response_lowered_{false};  // el aviso salió tras una baja de la consigna, no por estar en la mínima
 };
 
 }  // namespace cp

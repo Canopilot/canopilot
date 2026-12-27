@@ -33,10 +33,6 @@ uint32_t clave_salida(const std::string &nombre) {
   return (hash ^ (hash >> 24)) & 0xFFFFFFU;
 }
 
-bool Calefactores::tiene(uint32_t clave) const {
-  return std::find(this->claves.begin(), this->claves.begin() + this->n, clave) != this->claves.begin() + this->n;
-}
-
 bool Calefactores::operator==(const Calefactores &otros) const {
   return this->n == otros.n && std::equal(this->claves.begin(), this->claves.begin() + this->n, otros.claves.begin());
 }

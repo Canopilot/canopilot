@@ -30,7 +30,12 @@ struct Calefactores {
   static constexpr size_t kMax = 13;
   std::array<uint32_t, kMax> claves{};
   size_t n{0};
-  bool tiene(uint32_t clave) const;
+  // Acá y no en el .cpp: lo usa profile.cpp, que el simulador enlaza sin hora_nodo.cpp.
+  bool tiene(uint32_t clave) const {
+    for (size_t i = 0; i < this->n; ++i)
+      if (this->claves[i] == clave) return true;
+    return false;
+  }
   bool operator==(const Calefactores &otros) const;
 };
 std::string texto_calefactores(const Calefactores &lista);

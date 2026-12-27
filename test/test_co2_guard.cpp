@@ -415,10 +415,35 @@ TEST_CASE("guardián CO2: bajo 400 ppm pero subiendo con los pulsos no es garraf
   // Garrafa nueva, y una sala grande con un regulador chico: 110 ppm por hora.
   CHECK(!avisa_garrafa([&](Co2GuardInput &in, int s) { in.ppm = std::min(395.0f, subiendo(s, 2.0f)); }));
   CHECK(!avisa_garrafa([&](Co2GuardInput &in, int s) { in.ppm = subiendo(s, 110.0f / 60.0f); }));
-  // Avisó, cambiaron la garrafa a los 15 min y ya está subiendo.
-  CHECK(!avisa_garrafa([&](Co2GuardInput &in, int s) { in.ppm = s < 15 * 60 ? 330.0f : subiendo(s - 15 * 60, 4.0f); }));
+  // Avisó y cambiaron la garrafa a los 15 min: subiendo, sigue hasta pasar los 420.
+  CHECK(avisa_garrafa([&](Co2GuardInput &in, int s) { in.ppm = s < 15 * 60 ? 330.0f : subiendo(s - 15 * 60, 4.0f); }));
   // Dejó de subir a los 12 min, todavía bajo 400.
   CHECK(avisa_garrafa([&](Co2GuardInput &in, int s) { in.ppm = subiendo(std::min(s, 12 * 60), 4.0f); }));
+}
+
+TEST_CASE("guardián CO2: garrafa vacía con el sensor ruidoso durante horas es un solo aviso") {
+  GuardSim g;
+  g.air.empty = true;
+  g.air.ppm = 385.0;
+  g.air.leak = 0.0;
+  // ±10 ppm lentos: el promedio de 5 min también los sigue.
+  g.air.override_reading = [](int64_t s, bool, double &r) {
+    r = std::round(385.0 + 10.0 * std::sin(static_cast<double>(s) * 2.0 * 3.14159265 / 1200.0));
+    return true;
+  };
+  int entradas = 0;
+  bool antes = false;
+  for (int64_t t = 10 * H + M; t <= 15 * H; t += M) {
+    g.run(t);
+    entradas += g.guard().empty() && !antes ? 1 : 0;
+    antes = g.guard().empty();
+  }
+  CHECK(antes);
+  CHECK_EQ(entradas, 1);
+  int avisos = 0;
+  for (const auto &t : g.sim.notifier.texts)
+    avisos += t.find("garrafa") != std::string::npos && t.find("Sigue") == std::string::npos ? 1 : 0;
+  CHECK_EQ(avisos, 1);
 }
 
 TEST_CASE("guardián CO2: garrafa nueva desde 330 ppm no avisa al subir; vacía horas después, avisa") {

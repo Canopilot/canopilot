@@ -301,8 +301,10 @@ void Co2Guard::step(const Co2GuardInput &in) {
   if (this->pulsed_)
     this->trend_.step(in.ppm, in.now_ms, window_ms,
                       c.low_min_rise_ppm * static_cast<float>(window_ms) / static_cast<float>(c.weak_window_ms));
-  this->empty_ = this->pulsed_ && in.lights_on && this->trend_.rising && !*this->trend_.rising &&
-                 in.ppm < c.empty_ppm + (this->empty_ ? c.weak_min_rise_ppm : 0.0f);
+  // «Sin subir» sólo decide la entrada: con el ruido del sensor una ventana sube y la otra no, y el aviso parpadeaba.
+  this->empty_ = this->pulsed_ && in.lights_on &&
+                 (this->empty_ ? in.ppm < c.empty_ppm + c.weak_min_rise_ppm
+                               : in.ppm < c.empty_ppm && this->trend_.rising && !*this->trend_.rising);
 }
 
 void Co2Guard::Trend::step(float ppm, uint32_t now_ms, uint32_t window_ms, float min_rise_ppm) {

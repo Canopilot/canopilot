@@ -441,6 +441,26 @@ TEST_CASE("manual reinicio: un archivo que no se deja leer no se pisa, y sus man
   CHECK(!v.error_de_config("manuales"));
 }
 
+TEST_CASE("manual reinicio: restaurar un respaldo mientras el archivo no se lee tampoco lo deja para revivir") {
+  Disco disco;
+  std::string respaldo;
+  {
+    Vida v(disco, kDia, true);
+    respaldo = v.m.api("GET", "/cp/api/backup", "", "", v.wall, v.ms).body;
+    CHECK_EQ(v.post("manual", R"({"output":"p/vent","on":true})").status, 200);
+  }
+  disco.ilegible = true;
+  {
+    Vida v(disco, kDia);
+    v.pasar(2);
+    CHECK_EQ(v.post("backup", respaldo).status, 200);
+  }
+  disco.ilegible = false;
+  Vida otra(disco, kDia);
+  otra.pasar(2);
+  CHECK(!otra.manual("p/vent"));
+}
+
 TEST_CASE("manual reinicio: soltar uno mientras el archivo no se lee no lo deja para revivir") {
   for (const bool se_lee : {true, false}) {
     Disco disco;

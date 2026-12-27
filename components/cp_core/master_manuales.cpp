@@ -150,6 +150,7 @@ void Master::forget_saved_manual_(const std::string &output, uint32_t now_ms) {
 
 void Master::discard_saved_manuals_() {
   this->pending_manuals_.clear();
+  if (!this->manuals_unread_) return;
   this->manuals_unread_ = false;
   this->manuals_saved_ = "";
 }

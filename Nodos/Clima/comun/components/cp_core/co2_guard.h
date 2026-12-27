@@ -14,11 +14,12 @@
 //   unknown o sin ninguna lectura desde el arranque) cuenta como abierta: no se sabe si alguien entró. Se suelta
 //   cuando la puerta vuelve a informar.
 // Que los pulsos no suban el CO2 (garrafa vacía, llave cerrada, regulador chico, sala que pierde) no bloquea:
-// es dirección segura y sólo se avisa (weak). Bajo empty_ppm con la válvula pulsando avisa sin esperar la hora.
+// es dirección segura y sólo se avisa (weak). Bajo empty_ppm con la válvula pulsando y sin subir avisa sin esperar la hora.
 #pragma once
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -63,9 +64,11 @@ struct Co2GuardConfig {
   // subida que el ruido no da: pidiendo el mismo tiempo, a más de low_deficit_ppm, sin haber subido low_min_rise_ppm.
   float low_deficit_ppm{150.0f};
   float low_min_rise_ppm{100.0f};
-  // Con luz y la puerta cerrada, menos CO2 que afuera y un pulso en los últimos empty_pulse_ms: no está entrando gas.
+  // Con luz y la puerta cerrada, menos CO2 que afuera, un pulso en los últimos empty_pulse_ms y sin subir al ritmo que
+  // pide low_min_rise_ppm: no está entrando gas.
   float empty_ppm{400.0f};  // se suelta weak_min_rise_ppm más arriba
   uint32_t empty_pulse_ms{1200000};
+  uint32_t empty_window_ms{300000};  // la subida se mide entre los promedios de dos ventanas seguidas
   uint32_t door_min_ms{0};  // puerta abierta este tiempo corta el gas; 0 = nunca (Ajustes: co2_door_min)
 };
 
@@ -183,8 +186,18 @@ class Co2Guard {
   // Pulsos con la puerta cerrada y sin extractor: los demás se van afuera y no dicen nada de la garrafa.
   bool empty_{false};
   bool pulsed_{false};
-  uint32_t first_pulse_ms_{0};
   uint32_t last_pulse_ms_{0};
+  // Promedio del CO2 por ventana desde el primer pulso: el ruido del sensor no cuenta como subida, y una garrafa que se
+  // vacía después deja de subir en la ventana que sigue.
+  struct Trend {
+    uint32_t since_ms{0};
+    double sum{0.0};
+    uint32_t n{0};
+    std::optional<float> last;  // promedio de la ventana anterior
+    std::optional<bool> rising;  // sin dos ventanas todavía no se sabe
+    void step(float ppm, uint32_t now_ms, uint32_t window_ms, float min_rise_ppm);
+  };
+  Trend trend_;
 };
 
 }  // namespace cp

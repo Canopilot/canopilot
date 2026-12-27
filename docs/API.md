@@ -365,7 +365,8 @@ con listas de roles en el orden del catálogo. La web ofrece «Sólo manual y re
 - `blocks`: los bloqueos vigentes (`alto`, `sube_cerrada`, `congelado`, `erratico`, `puerta`, `puerta_sin_lectura`), con el texto que muestra la web.
   Vacío si el gas está libre. Se sueltan solos; no hay ruta para soltarlos a mano.
 - `weak`: el CO₂ no sube con los pulsos hace 1 h: ni 20 ppm, o ni 100 si está a más de 150 ppm bajo su objetivo; o, sin
-  esperar la hora, está bajo 400 ppm con luz, la puerta cerrada y un pulso en los últimos 20 min. Sólo avisa: no bloquea.
+  esperar la hora, está bajo 400 ppm con luz, la puerta cerrada, un pulso en los últimos 20 min y sin subir entre dos ventanas de 5 min
+  (o de dos esperas de mezcla, si son más largas): menos que el ritmo de 100 ppm por hora. Sólo avisa: no bloquea.
 - `max_ppm` y `rise_ppm_min`: los ajustes vigentes.
 - `ppm`: la lectura de CO2 con la que se decide el gas (`null` sin lectura). Sale de la fuente del primer ambiente de
   CO₂, esté habilitado o no, o, sin ambiente de CO₂, del sensor `<equipo>/<slot>/co2` que más marca.

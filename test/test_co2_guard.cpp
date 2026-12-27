@@ -410,6 +410,36 @@ TEST_CASE("guardián CO2: garrafa vacía sólo con luz, la puerta cerrada, menos
   CHECK(avisa_garrafa([](Co2GuardInput &in, int s) { in.ppm = s < 20 * 60 ? 398.0f : 405.0f; }));
 }
 
+TEST_CASE("guardián CO2: bajo 400 ppm pero subiendo con los pulsos no es garrafa vacía") {
+  const auto subiendo = [](int s, float ppm_min) { return 330.0f + ppm_min * static_cast<float>(s) / 60.0f; };
+  // Garrafa nueva, y una sala grande con un regulador chico: 110 ppm por hora.
+  CHECK(!avisa_garrafa([&](Co2GuardInput &in, int s) { in.ppm = std::min(395.0f, subiendo(s, 2.0f)); }));
+  CHECK(!avisa_garrafa([&](Co2GuardInput &in, int s) { in.ppm = subiendo(s, 110.0f / 60.0f); }));
+  // Avisó, cambiaron la garrafa a los 15 min y ya está subiendo.
+  CHECK(!avisa_garrafa([&](Co2GuardInput &in, int s) { in.ppm = s < 15 * 60 ? 330.0f : subiendo(s - 15 * 60, 4.0f); }));
+  // Dejó de subir a los 12 min, todavía bajo 400.
+  CHECK(avisa_garrafa([&](Co2GuardInput &in, int s) { in.ppm = subiendo(std::min(s, 12 * 60), 4.0f); }));
+}
+
+TEST_CASE("guardián CO2: garrafa nueva desde 330 ppm no avisa al subir; vacía horas después, avisa") {
+  GuardSim g;
+  g.air.ppm = 330.0;
+  g.air.leak = 0.0;
+  g.air.person = -0.03;
+  g.air.noise = 3.0;
+  for (int64_t t = 10 * H + M; t <= 12 * H; t += M) {
+    g.run(t);
+    CHECK(!g.guard().empty());
+  }
+  CHECK(g.air.ppm > 700.0);
+  g.air.empty = true;
+  g.air.person = -0.2;
+  while (g.air.ppm > 415.0) g.run(g.sim.s + M);
+  CHECK(!g.guard().empty());
+  g.run(g.sim.s + 3 * M);
+  CHECK(g.guard().empty());
+}
+
 TEST_CASE("guardián CO2: lejos del objetivo pero subiendo con los pulsos no avisa") {
   Co2Guard guard;
   Co2GuardInput in;

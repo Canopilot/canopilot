@@ -288,14 +288,33 @@ void Co2Guard::step(const Co2GuardInput &in) {
   if (in.exhaust_on || in.door_open_ms > 0 || in.door_unknown) {
     this->pulsed_ = false;
   } else if (in.valve_open) {
-    if (!this->pulsed_) this->first_pulse_ms_ = in.now_ms;
+    if (!this->pulsed_) {
+      this->trend_ = Trend();
+      this->trend_.since_ms = in.now_ms;
+    }
     this->pulsed_ = true;
     this->last_pulse_ms_ = in.now_ms;
   }
   if (this->pulsed_ && ms_since(this->last_pulse_ms_, in.now_ms) > c.empty_pulse_ms) this->pulsed_ = false;
-  // El primer pulso tiene su espera de mezcla para llegar al sensor.
-  this->empty_ = this->pulsed_ && in.lights_on && ms_since(this->first_pulse_ms_, in.now_ms) >= in.mix_wait_ms &&
+  // Con pulsos espaciados la ventana abarca al menos uno: si no, el promedio subiría en una y no en la otra.
+  const uint32_t window_ms = std::max(c.empty_window_ms, 2 * in.mix_wait_ms);
+  if (this->pulsed_)
+    this->trend_.step(in.ppm, in.now_ms, window_ms,
+                      c.low_min_rise_ppm * static_cast<float>(window_ms) / static_cast<float>(c.weak_window_ms));
+  this->empty_ = this->pulsed_ && in.lights_on && this->trend_.rising && !*this->trend_.rising &&
                  in.ppm < c.empty_ppm + (this->empty_ ? c.weak_min_rise_ppm : 0.0f);
+}
+
+void Co2Guard::Trend::step(float ppm, uint32_t now_ms, uint32_t window_ms, float min_rise_ppm) {
+  this->sum += ppm;
+  this->n++;
+  if (ms_since(this->since_ms, now_ms) < window_ms) return;
+  const float mean = static_cast<float>(this->sum / this->n);
+  if (this->last) this->rising = mean - *this->last >= min_rise_ppm;
+  this->last = mean;
+  this->since_ms = now_ms;
+  this->sum = 0.0;
+  this->n = 0;
 }
 
 void Co2Guard::Stall::step(bool asking, bool opened, float ppm, float min_rise_ppm, uint32_t now_ms,

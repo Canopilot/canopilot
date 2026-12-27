@@ -164,7 +164,7 @@ pass through. Losing time later does not restart the grace.
   yet to report counts as an open door. The block releases when it reports again. Device and sensor alerts tell you
   which reading is missing.
 
-If the pulses do not raise CO₂ within an hour (empty cylinder, closed valve, undersized regulator, a room that leaks), it **does not block**: that direction is safe, so it only alerts and keeps dosing. With the lights on and the door closed, under 400 ppm and with a pulse in the last 20 min, it alerts without waiting the hour: there is less CO₂ than outside and no gas is coming in. The guard does not replace the independent CO₂ alarm: a sensor that reads low but still moves cannot be told apart from a healthy one (§8).
+If the pulses do not raise CO₂ within an hour (empty cylinder, closed valve, undersized regulator, a room that leaks), it **does not block**: that direction is safe, so it only alerts and keeps dosing. With the lights on and the door closed, under 400 ppm and with a pulse in the last 20 min, if the pulses have not been raising it, it alerts without waiting the hour: there is less CO₂ than outside and no gas is coming in. The guard does not replace the independent CO₂ alarm: a sensor that reads low but still moves cannot be told apart from a healthy one (§8).
 
 Precision is not critical: getting close to the target is enough.
 

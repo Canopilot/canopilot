@@ -83,7 +83,9 @@ void Room::set_light_maintenance(bool on) {
 }
 
 void Room::note_power_stream(uint32_t connection, const WallTime &wall, uint32_t now_ms) {
-  if (this->lighting_.note_power_stream(connection, wall, now_ms)) this->forget_light_sent_();
+  const auto source = this->config_.output_sources.find(this->config_.light_power_key);
+  const bool lamps = source != this->config_.output_sources.end() && source->second.entity == "switch/Lámparas";
+  if (this->lighting_.note_power_stream(connection, wall, now_ms, lamps)) this->forget_light_sent_();
 }
 
 bool Room::note_power_uptime(float up_s) {

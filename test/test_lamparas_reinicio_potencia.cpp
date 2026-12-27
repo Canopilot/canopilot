@@ -47,6 +47,7 @@ struct Sala {
   bool ack{true};      // contestar los latidos de la conexión actual
   int lamps_on{0};     // ON a Lámparas desde el último reset
   int lamps_off{0};    // OFF a Lámparas
+  int salida_on{0};    // ON a una «Salida N»
   int levels{0};       // ON con brillo a Luces
   std::string last_level;  // la última orden con brillo
   int levels_confirm{0};   // de esas, las que piden respuesta
@@ -62,7 +63,7 @@ struct Sala {
   void sse(const std::string &json, const WallTime &wall) {
     m.on_esphome_event("pot", SseEvent{"state", json, ""}, wall, ms, conn);
   }
-  void lamps(bool on, const WallTime &wall, const char *name = "Lamparas") {
+  void lamps(bool on, const WallTime &wall, const char *name = "Lámparas") {
     sse(std::string("{\"id\":\"switch/") + name + "\",\"name\":\"" + name + "\",\"state\":\"" + (on ? "ON" : "OFF") +
             "\",\"value\":" + (on ? "true" : "false") + "}",
         wall);
@@ -89,6 +90,7 @@ struct Sala {
       if (wants_response(r)) (hold ? held : pending_cmd).push_back(r);
       if (r.path.find("mparas") != std::string::npos && r.path.find("turn_on") != std::string::npos) ++lamps_on;
       if (r.path.find("mparas") != std::string::npos && r.path.find("turn_off") != std::string::npos) ++lamps_off;
+      if (r.path.find("Salida") != std::string::npos && r.path.find("turn_on") != std::string::npos) ++salida_on;
       if (r.path.find("Luces") != std::string::npos && r.path.find("brightness") != std::string::npos) {
         ++levels;
         if (r.command.confirm != 0) ++levels_confirm;
@@ -112,10 +114,10 @@ struct Sala {
 };
 
 // Clave elegida a mano, dimmer y sensor de luz (la sala de Agustín).
-void equipar(Sala &x, bool dimmer = true, bool lux = true) {
+void equipar(Sala &x, bool dimmer = true, bool lux = true, const char *name = "Lámparas") {
   x.m.begin();
   x.m.on_discovered(DriverKind::ESPHOME, "192.0.2.40", "pot", true, 1000);
-  std::string links = R"([{"entity":"switch/Lamparas","key":"pot/lamparas"})";
+  std::string links = std::string(R"([{"entity":"switch/)") + name + R"(","key":"pot/lamparas"})";
   if (dimmer) links += R"(,{"entity":"light/Luces","key":"pot/luces","role":"luz"})";
   if (lux) links += R"(,{"entity":"sensor/Luz BH1750","key":"pot/bh1750_23/lux"})";
   links += "]";
@@ -142,7 +144,7 @@ void dia_prendido(Sala &x, const WallTime &day) {
 }
 
 // Conexión nueva: el relé y el dimmer arrancan apagados. up_s: el uptime que trae (chico = se reinició).
-void reconecta(Sala &x, const WallTime &wall, uint32_t up_s, bool dimmer = true, const char *name = "Lamparas") {
+void reconecta(Sala &x, const WallTime &wall, uint32_t up_s, bool dimmer = true, const char *name = "Lámparas") {
   x.conn++;
   x.escalonar(wall);
   x.lamps(false, wall, name);
@@ -482,7 +484,7 @@ TEST_CASE("V34: alimentacion Ninguna con la regla de fabrica activa: reinicio de
   CHECK(x.m.room().config().light_lamps_key.empty());
   activar_regla_fabrica(x);
   CHECK_EQ(x.m.room().config().light_lamps_key, std::string("pot/lamparas"));
-  regla_y_reinicio(x, "Lamparas", false);
+  regla_y_reinicio(x, "Lámparas", false);
 }
 
 // La sala de Agustín: clave elegida a mano y la regla de fábrica activa a la vez (estado guardado antes de que
@@ -493,7 +495,7 @@ TEST_CASE("V34: clave elegida y regla de fabrica activa (la sala): reinicio de d
   activar_regla_fabrica(x);
   CHECK(x.m.room().config().light_power_blocked);
   CHECK_EQ(x.m.room().config().light_power_key, std::string("pot/lamparas"));
-  regla_y_reinicio(x, "Lamparas", true);
+  regla_y_reinicio(x, "Lámparas", true);
   int s = 1320;
   x.lamps(true, cptest::at(5, 50, s));
   // El dimmer prende con el brillo que recordaba (no el de la fase): el master le vuelve a mandar el nivel.
@@ -514,7 +516,7 @@ TEST_CASE("V34: alimentacion Ninguna con la regla: un corte en el equipo y despu
   CHECK_EQ(x.api("POST", "room", dump(room)).status, 200);
   activar_regla_fabrica(x);
   CHECK(x.m.room().config().light_power_key.empty());
-  regla_y_reinicio(x, "Lamparas", false);  // el reinicio de las 06:10, con Lámparas prendida: un ON
+  regla_y_reinicio(x, "Lámparas", false);  // el reinicio de las 06:10, con Lámparas prendida: un ON
   int s = 1320;
   x.lamps(true, cptest::at(5, 50, s));
   for (; s < 1400; ++s) x.tick(cptest::at(5, 50, s));
@@ -538,7 +540,7 @@ TEST_CASE("V34: sin clave, Lamparas prende y la cortan en el equipo antes de la 
   room["light_power_auto"] = false;
   CHECK_EQ(x.api("POST", "room", dump(room)).status, 200);
   activar_regla_fabrica(x);
-  regla_y_reinicio(x, "Lamparas", false);
+  regla_y_reinicio(x, "Lámparas", false);
   int s = 1320;
   x.lamps(true, cptest::at(5, 50, s));
   for (; s < 1400; ++s) x.tick(cptest::at(5, 50, s));
@@ -898,9 +900,9 @@ void sin_wifi(Sala &x, int h, int m, int s0, int n, int day = 0) {
 size_t avisos_corte(Sala &x) { return x.m.room().alerts().active().count("luz-mantenimiento"); }
 
 // De 10:15 a 10:30 sin WiFi; vuelve con Lámparas OFF y el uptime dado.
-void hueco_de_dia(Sala &x, uint32_t up_s) {
+void hueco_de_dia(Sala &x, uint32_t up_s, const char *name = "Lámparas") {
   sin_wifi(x, 10, 15, 0, 900);
-  reconecta(x, cptest::at(10, 30), up_s);
+  reconecta(x, cptest::at(10, 30), up_s, true, name);
 }
 }  // namespace
 
@@ -1120,6 +1122,35 @@ TEST_CASE("Hueco de dia: un OFF perdido deja de contar cuando el nodo informa ON
   CHECK(x.m.room().light_maintenance());
   correr(x, 10, 30, 0, 300);
   CHECK_EQ(x.lamps_on, 0);
+}
+
+// Una «Salida N» común también la apaga el respaldo del nodo, por su perfil: el OFF no dice quién fue.
+TEST_CASE("Hueco de dia: con una salida comun como alimentacion no es un corte a mano") {
+  Sala x;
+  equipar(x, true, true, "Salida 3");
+  const WallTime day = cptest::at(10, 0);
+  x.uptime(3600, day);
+  x.lamps(true, day, "Salida 3");
+  x.sse(R"({"id":"light/Luces","name":"Luces","state":"ON","brightness":140})", day);
+  correr(x, 10, 0, 0, 900);
+  CHECK(!x.m.room().light_preparing());
+  x.lamps(true, cptest::at(10, 15), "Salida 3");
+  x.uptime(prendida_s(x), cptest::at(10, 15));
+  x.salida_on = 0;
+  hueco_de_dia(x, prendida_s(x) + 900, "Salida 3");
+  CHECK(!x.m.room().light_maintenance());
+  for (int i = 0; i < 62; ++i) {
+    x.lamps(false, cptest::at(10, 30, i * 10), "Salida 3");
+    correr(x, 10, 30, i * 10, 10);
+  }
+  CHECK(!x.m.room().light_maintenance());
+  CHECK_EQ(avisos_corte(x), 0U);
+  CHECK_EQ(x.salida_on, 0);  // no sabe quién la apagó: no la prende sola
+  // En la misma conexión sigue siendo un corte.
+  x.lamps(true, cptest::at(10, 41), "Salida 3");
+  correr(x, 10, 41, 0, 30);
+  x.lamps(false, cptest::at(10, 41, 30), "Salida 3");
+  CHECK(x.m.room().light_maintenance());
 }
 
 TEST_CASE("Hueco de dia: se decide una vez por conexion y un ON en el medio lo descarta") {

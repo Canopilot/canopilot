@@ -110,9 +110,10 @@ class Lighting {
   // Mantenimiento: false si ya estaba así. Al salir pide reaplicar el nivel.
   bool set_maintenance(bool on);
   bool maintenance() const { return this->maintenance_; }
-  // Un evento cualquiera del nodo de la alimentación, antes de mirar qué trae.
+  // Un evento cualquiera del nodo de la alimentación, antes de mirar qué trae. lamps: la alimentación es «Lámparas», que
+  // sin master sigue el horario; una salida común la puede apagar el respaldo por su perfil, y su hueco no se decide.
   // true: una conexión nueva con mantenimiento; olvidar lo mandado a las luces.
-  bool note_power_stream(uint32_t connection, const WallTime &wall = {}, uint32_t now_ms = 0);
+  bool note_power_stream(uint32_t connection, const WallTime &wall = {}, uint32_t now_ms = 0, bool lamps = true);
   // true: este OFF corta la alimentación y entra en mantenimiento. Es el que sigue a un ON de la misma conexión sin
   // pedirlo el master, o el que se encuentra al volver de un hueco que sólo se explica con un corte en el equipo.
   bool note_power_report(bool has_power, bool on);
@@ -187,7 +188,7 @@ class Lighting {
   WallTime power_event_;          // último evento de su nodo
   uint32_t power_event_ms_{0};
   bool power_steady_{false};      // desde ese evento: hora confiable y sin saltos, y el mismo modo y horario
-  // Conexión nueva tras ver la alimentación prendida: si vuelve OFF, falta saber quién la apagó.
+  // Conexión nueva tras ver prendida la alimentación «Lámparas»: si vuelve OFF, falta saber quién la apagó.
   struct PowerGap {
     bool open{false};      // sin decidir
     bool off{false};       // ya informó OFF

@@ -183,7 +183,7 @@ void Lighting::track_power_gap_(const WallTime &wall, uint32_t now_ms) {
   if (ms_since(this->power_gap_.since_ms, now_ms) >= kPowerGapWaitMs) this->power_gap_.open = false;
 }
 
-bool Lighting::note_power_stream(uint32_t connection, const WallTime &wall, uint32_t now_ms) {
+bool Lighting::note_power_stream(uint32_t connection, const WallTime &wall, uint32_t now_ms, bool lamps) {
   if (connection == 0) return false;
   const bool fresh = connection != this->power_conn_;
   this->track_power_gap_(wall, now_ms);
@@ -194,7 +194,7 @@ bool Lighting::note_power_stream(uint32_t connection, const WallTime &wall, uint
     this->power_gap_ = PowerGap{};
     this->power_gap_.since_ms = now_ms;
     this->power_gap_.from = from;
-    this->power_gap_.open = (same || this->power_seen_on_) && !this->power_cmd_off_ && !this->maintenance_ &&
+    this->power_gap_.open = lamps && (same || this->power_seen_on_) && !this->power_cmd_off_ && !this->maintenance_ &&
                             this->power_steady_ && this->lit_for(wall, wall.epoch_s - from);
     this->power_conn_ = connection;
     this->power_seen_on_ = false;

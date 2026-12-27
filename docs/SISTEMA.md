@@ -434,13 +434,22 @@ Ejemplos que el catálogo puede expresar:
 
 ### 5.8 Cuando falta el master
 
-- Un **nodo nuestro repite lo que venía haciendo**, salvo las luces y el CO₂: el prendido/apagado de las demás salidas en las
+- Un **nodo nuestro repite lo que venía haciendo**, salvo las luces, el CO₂ y los calefactores: el prendido/apagado de las demás salidas en las
   últimas 48 h, por franja horaria (de fábrica, franjas de 15 min). Así sostiene, más o menos, el
-  mismo duty de día y de noche, sea deshumidificador o riego.
+  mismo duty de día y de noche, sea deshumidificador o riego. Desde el tercer día sin master repite el **último día
+  grabado**, sin límite de días y también si el nodo se reinicia: la historia está guardada y sólo la escribe con el
+  master vivo.
+- **Un calefactor nunca:** la salida que en el master tiene la Función Calefactor queda **apagada** en respaldo, con
+  hora o sin ella y también si el nodo se reinicia. El nodo no sabe qué hay en cada salida: se lo dice el master en el
+  latido, y lo guarda. Por eso vale recién **después del primer latido con el master y el nodo actualizados**, y sólo
+  para la salida con esa Función: un calefactor puesto como «Otro» se repite. Si volvés a un master anterior, su
+  latido no los nombra: el nodo sigue con la última lista que recibió, y no se entera si ahí cambiás una Función.
 - La **hora**: con red la toma sincronizada; sin red sigue contando con su reloj.
 - **Vuelve la tensión sin red** → el nodo sigue con la **hora estimada**, corrida en lo que duró el corte. El
   riego conserva su respaldo previo: sigue su perfil con esa hora y queda apagado si no tiene ninguna hora.
-  El CO₂ queda cerrado y las demás salidas repiten su duty promedio hasta sincronizar. Un RTC es el upgrade
+  El CO₂ queda cerrado y las demás salidas repiten su duty promedio hasta sincronizar. Las dos cosas siguen sin
+  límite de días. La hora estimada no se guarda: cada reinicio sin red vuelve a contar desde la última hora real, así
+  que reinicios seguidos repiten la misma franja. Un RTC es el upgrade
   para que conserve la hora durante el corte.
 - **Potencia sin master** (sin latido durante 180 s): cada latido trae el horario de luces de 24 h, y la Potencia
   lo cuenta con su reloj interno. La franja en curso la termina como estaba: mantiene las luces que
@@ -465,8 +474,18 @@ Ejemplos que el catálogo puede expresar:
   al volver, el consumo previo sigue contando hasta 61 min. Si reinicia con la válvula abierta, suma como máximo
   un pulso de 30 s y espera 15 min antes de volver a abrir. Después usa sólo el saldo del tope por hora; si ya lo
   agotó, espera a que venza ese consumo. Una reserva guardada por el firmware anterior también sigue contando.
-- Un toque a mano en el nodo durante el respaldo dura hasta la franja siguiente, salvo las luces de Potencia,
-  que siguen la restricción anterior.
+- Un toque a mano en el nodo durante el respaldo dura hasta la franja siguiente, salvo las luces de Potencia:
+  «Lámparas» apagada a mano dentro del horario de luz queda **apagada**, también los días siguientes, hasta que vuelva
+  el master o la prendas a mano. Prenderla a mano sólo deshace ese apagado: de noche no prende, y vuelve con el
+  horario. «Luces dim» sigue el horario.
+- **Lámparas apagada cuando vuelve el master:** si el horario estuvo prendido todo el hueco, el master la había visto
+  prendida, no pidió ese OFF y el «Prendido» del nodo prueba que no se reinició, es un corte en el equipo: la luz queda
+  en mantenimiento, con su aviso, hasta «Reanudar alimentación». Si en un hueco de 3 min o más hubo horas de noche, o si
+  se reinició la Potencia o el master, la prende. Si no puede saberlo, no la prende ni entra en mantenimiento: a los
+  10 min avisa (§5.10), y la prendés a mano. Pasa cuando el nodo no informa «Prendido» en 90 s o arrancó menos de 2 min
+  antes del hueco; cuando en el hueco saltó la hora o cambió el horario; cuando un hueco de menos de 3 min cruzó el
+  amanecer; y cuando la alimentación es una «Salida N» común, que el respaldo del nodo también puede apagar. Si la
+  conexión se vuelve a perder antes de decidir, sigue siendo el mismo hueco.
 - Los **equipos ajenos** quedan como estaban. Salvo una salida de **riego en un Shelly o un
   Tasmota**: se apaga sola al vencer el tope que el master le mandó con el último ON (§4.3, §5.6). Zigbee no.
 - Cuando el master vuelve, retoma el control y el nodo deja de repetir.
@@ -506,6 +525,12 @@ Ejemplos que el catálogo puede expresar:
   Si una salida no tiene dato fresco, eso no equivale a apagada: si otra fuente fresca indica luz, la cuenta sigue.
   La cuenta se pausa sólo si no hay evidencia fresca de luz y alguna salida o sensor está desconocido; la cuenta y la
   alerta activa se conservan hasta que vuelva a haber evidencia fresca.
+- **Luz apagada en su horario** (10 min, fijo): con las luces por horario y fuera de mantenimiento, la alimentación de
+  las lámparas informa apagada 10 min seguidos y nadie lo pidió: «Lámparas lleva más de 10 min sin prender en horario de
+  luz». Incluye «Preparando luces». Los 10 min cuentan desde que empieza el horario, no desde el anticipo. Una regla o un
+  manual que la apagan no avisan, tampoco un nodo sin señal. Si su nodo se reinició y aceptó la orden, el aviso es el de
+  ese caso: «Lámparas no prendió después de reiniciarse su nodo…». Se cierra con «✅ Lámparas prendió». Sólo avisa: no
+  vuelve a mandar la orden.
 - **Reinicios de un nodo** (Ajustes → Avisos, más de 3 por hora de fábrica, 0 = no avisa): cada nodo dice cuánto lleva
   prendido y el motivo de su último arranque. Un reinicio queda en el historial y en la ficha del equipo, con su
   motivo, pero no avisa; muchos en una hora sí. Sirve para saber si un nodo que se corta se reinicia (alimentación,

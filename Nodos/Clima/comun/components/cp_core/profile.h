@@ -1,7 +1,7 @@
 // Respaldo aprendido del nodo.
 // Mientras el master está vivo, el nodo graba cuánto estuvo prendida cada salida por franja de
 // 15 min. Si el master falta 180 s, repite en cada franja la fracción que tuvo esa misma franja
-// ayer y anteayer. Sin hora válida no puede ubicarse en el día: deja todo apagado.
+// ayer y anteayer; desde el tercer día, la del último día grabado, sin límite. Sin hora válida, ver Tipo.
 #pragma once
 #include "node_light.h"
 #include <cstddef>
@@ -16,6 +16,8 @@ namespace cp {
 
 constexpr int32_t kSlotSeconds = 15 * 60;                     // por defecto
 constexpr int32_t kSlotsPerDay = kSecondsPerDay / kSlotSeconds;  // 96
+// Desde acá una franja vale (95 %): exigir los 900 s justos la perdía entera por un solo segundo sin mirar.
+constexpr int32_t kSlotMinCoveredS = kSlotSeconds * 95 / 100;
 constexpr int32_t kProfileDays = 3;  // hoy + los 2 días que se repiten
 constexpr int32_t kProfileSlots = kSlotsPerDay * kProfileDays;
 constexpr uint32_t kDefaultBackupAfterMs = 180000;  // por defecto
@@ -37,12 +39,12 @@ class Profile {
   void record(const WallTime &wall, const std::vector<bool> &states, uint32_t seconds = 1);
 
   // Fracción [0, 1] de la franja `slot` que la salida estuvo prendida en los 2 días anteriores
-  // (mismo horario, 24 h y 48 h antes). Exige cobertura completa (900 s) por día usado y
-  // normaliza contra la franja completa. -1 si no hay días con esa cobertura.
+  // (mismo horario, 24 h y 48 h antes) o, sin ninguno de los dos, en el último día grabado antes de `slot`. Cada
+  // día usado tiene que tener kSlotMinCoveredS observados; la fracción es sobre lo observado. -1 si no hay ninguno.
   float fraction(size_t output, int32_t slot) const;
 
-  // Duty promedio [0, 1] de la salida en las últimas 48 h del perfil: las 192 franjas completas que
-  // terminan en la más reciente grabada. No usa el reloj. -1 si no hay franjas completas.
+  // Duty promedio [0, 1] de la salida en las últimas 48 h del perfil, contadas desde la franja más reciente grabada:
+  // lo que fraction() daría en las 24 h siguientes a ella. No usa el reloj. -1 si no hay ninguna con esa cobertura.
   float average_duty(size_t output) const;
 
   // Formato versionado para NVS. deserialize ignora salidas que ya no existen y deja en cero
@@ -53,6 +55,8 @@ class Profile {
   bool operator==(const Profile &other) const;
 
  private:
+  // Suma lo que se repite en `slot`: los dos días anteriores o, sin ellos, el último grabado.
+  void add_history_(size_t output, int32_t slot, uint32_t &on, uint32_t &covered) const;
   std::vector<std::string> outputs_;
   std::vector<int32_t> slot_id_;             // kProfileSlots: franja absoluta guardada en cada lugar
   std::vector<uint16_t> covered_s_;          // kProfileSlots: segundos observados
@@ -95,21 +99,36 @@ class NodeBackup {
   void heartbeat(uint32_t now_ms, const Latido &latido = {});
   NodeLightAction light_action(uint32_t now_ms) { return this->light_.action(now_ms); }
   bool light_keep_on(bool currently_on, uint32_t now_ms) { return this->light_.keep_on(currently_on, now_ms); }
+  NodeLight &light() { return this->light_; }  // Lámparas y su mano
 
   // Un tick (una vez por segundo). `states` = estado actual de cada salida. Devuelve las órdenes
-  // que hay que aplicar; las del respaldo no se graban (el perfil sólo aprende del master).
-  std::vector<BackupCommand> tick(const WallTime &wall, uint32_t now_ms, const std::vector<bool> &states);
+  // que hay que aplicar; las del respaldo no se graban (el perfil sólo aprende del master). Con `confirmed` falso
+  // algún estado es una duda (figura prendido porque no se pudo apagar): tampoco se graba.
+  std::vector<BackupCommand> tick(const WallTime &wall, uint32_t now_ms, const std::vector<bool> &states,
+                                  bool confirmed = true);
 
   NodeMode mode() const { return this->mode_; }
 
   // Tipo de cada salida, en el mismo orden que el perfil. Sin declarar, OTRA.
   void set_tipos(std::vector<Tipo> tipos) { this->tipos_ = std::move(tipos); }
 
+  // Clave de cada salida (clave_salida), en el mismo orden: con ellas reconoce los calefactores que nombra el latido.
+  // El respaldo nunca prende un calefactor.
+  void set_claves(std::vector<uint32_t> claves) { this->claves_ = std::move(claves); }
+  // Los que quedaron guardados antes del reinicio.
+  void cargar_calefactores(const Calefactores &guardados) { this->calefactores_ = this->guardados_ = guardados; }
+  const Calefactores &calefactores() const { return this->calefactores_; }
+  // Se escribe sólo si la lista cambió.
+  bool calefactores_sin_guardar() const { return !(this->calefactores_ == this->guardados_); }
+  void calefactores_guardados() { this->guardados_ = this->calefactores_; }
+
  private:
   Tipo tipo_de(size_t output) const { return output < this->tipos_.size() ? this->tipos_[output] : Tipo::OTRA; }
 
   Profile *profile_;
   std::vector<Tipo> tipos_;
+  std::vector<uint32_t> claves_;
+  Calefactores calefactores_, guardados_;
   uint32_t backup_after_ms_;
   NodeLight light_;
   bool heartbeat_seen_{false};
@@ -119,8 +138,11 @@ class NodeBackup {
   NodeMode mode_{NodeMode::NORMAL};
   bool grace_until_active_{false};  // recién salió del respaldo: todavía no graba
   uint32_t grace_since_ms_{0};
+  bool tick_known_{false};
+  uint32_t tick_ms_{0};  // hasta dónde se contó el tiempo observado
   int32_t last_slot_{-1};
   std::vector<int8_t> last_sent_;  // -1 sin mandar, 0 apagada, 1 prendida
+  std::vector<bool> reached_;      // la salida llegó a estar como el último comando
   std::vector<bool> touched_;      // cambio observado ajeno al respaldo, hasta la próxima franja
 };
 

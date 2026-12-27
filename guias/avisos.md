@@ -50,8 +50,8 @@ Donde dice **Ajustes → Avisos** es **Más → Sistema → Ajustes → Avisos**
 
    ![El buzzer del Clima suena con 5000 ppm o más y calla bajo 4000; el master corta el gas al pasar 2000 ppm y lo suelta bajo 1900](img/histeresis-alarma-co2.svg)
 - Sin ajuste, siempre que exista lo que vigilan: manual hace más de 12 h, riego, falla, aire, nombre repetido, salida o
-  sensor perdido, fase terminada, lectura descartada, orden no enviada, historial sin guardar y CO₂ que no
-  sube.
+  sensor perdido, fase terminada, lectura descartada, orden no enviada, historial sin guardar, CO₂ que no sube y lámparas que siguen sin prender
+  a los 10 min en su horario.
 
 **Apagados** (en 0; los prendés en Ajustes → Avisos):
 
@@ -94,6 +94,7 @@ Donde dice **Ajustes → Avisos** es **Más → Sistema → Ajustes → Avisos**
 |---|---|---|
 | `Salida de luz prendida en la noche hace 10 min: Lámparas`, o `Luz detectada en la noche hace 10 min: Clima 1 marca 340 lx`. Se cierra con `Ya no hay luz en la noche` | En la noche de la fase, una luz informa prendida o el sensor de luz marca más que «Apaga con lux». Casi siempre es un manual olvidado o una fuga de luz. Sólo avisa. | Luz en la noche, avisar tras (min): 0 a 240, 0 apaga |
 | `No se evalúa: Luz en la noche (sin hora)`, `(las luces no van por horario)` o `(la fase no tiene noche)` | Está configurado pero no se puede mirar: falta la hora, las luces van por sensor o la fase tiene luz las 24 h o ninguna. | Luces (el modo); Fases |
+| `Lámparas lleva más de 10 min sin prender en horario de luz`. Se cierra con `Lámparas prendió` | El nodo dice que las lámparas están apagadas y nadie lo pidió. Prendelas desde la web del nodo; si no prenden, revisá la Potencia y su alimentación. Sólo avisa. | Sin ajuste |
 | `Fuga de luz: corté las lámparas` | La regla «Fuga de luz» cortó las lámparas porque el sensor de luz pasó de 1000 lx. Buscá por dónde entra luz. Sólo sale si completaste y activaste la regla. | Control → Reglas |
 | `Luces sin respuesta` | El equipo informa un estado distinto del que el master pidió. Revisá el equipo y su alimentación. | Sin ajuste |
 | `Luces sin confirmar` | El master no sabe cómo están las luces. Mirá que el equipo tenga señal. | Sin ajuste |

@@ -28,7 +28,7 @@ not sell hardware: each part is bought separately and each node comes with its o
 - **Data:** one CSV per day, charts with the target and band, and the history of each action with its cause.
 - **Alerts** via Telegram.
 - **What you already have:** any ESPHome, Shelly or Tasmota device on the network. With the PC master, also Zigbee through Zigbee2MQTT.
-- **If the master goes down:** each of your own nodes keeps repeating what it was doing in the last 48 h, except the lights and the CO₂ ([What happens if the power or WiFi goes out?](guias/cortes-de-luz-y-wifi.en.md#1-what-each-thing-does)).
+- **If the master goes down:** each of your own nodes keeps repeating what it was doing in the last 48 h, except the lights, the CO₂ and heaters ([What happens if the power or WiFi goes out?](guias/cortes-de-luz-y-wifi.en.md#1-what-each-thing-does)).
 
 ## How it is built
 
@@ -56,7 +56,7 @@ Each node comes with the recipe ready to flash, the pin-by-pin pinout, the elect
 
 - **Beta (0.11).**
 - **Software:** tested on the PC and in CI with more than a thousand C++ tests, web tests in a real browser, simulation of the recipes' safety barriers and validation of all recipes with ESPHome.
-- **Pinned version:** ESPHome 2026.8.2.
+- **Pinned version:** ESPHome 2026.11.3.
 
 ## Try it without hardware
 

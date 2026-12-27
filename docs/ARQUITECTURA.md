@@ -8,7 +8,7 @@ Cómo está construido lo que describe [SISTEMA.md](SISTEMA.md).
 [referencias/verificacion-esphome-2026-09-13.md](referencias/verificacion-esphome-2026-09-13.md) (grupos G1-G5,
 contra código y docs oficiales); las referencias `Gx.y` de este archivo apuntan ahí.
 
-**Versión fijada: ESPHome 2026.8.2**, framework ESP-IDF. Actualizar exige re-verificar §9.
+**Versión fijada: ESPHome 2026.11.3**, framework ESP-IDF. Actualizar exige re-verificar §9.
 
 ---
 
@@ -158,7 +158,10 @@ Interfaz `DeviceIo` en `cp_core`; ESPHome, Shelly y Tasmota en ambos masters; Zi
   - **IR (`IRHVAC`) de Tasmota:** con firmware tasmota-ir (`Status 2` dice «(ir)»), el master suma la entidad `IRHVAC`
     al inventario. Admite el rol Aire; la orden lleva marca (elegida en la página Aire), encendido, modo, consigna y
     `FanSpeed` Auto. No informa estado: vale la última orden con su 200 (estado asumido).
-- **Latido a nodos `cp_node`:** `POST /cp/hb` cada **30 s** (de fábrica).
+- **Latido a nodos `cp_node`:** `POST /cp/hb` cada **30 s** (de fábrica). `calef` nombra las salidas con Función
+  Calefactor: 6 letras hexadecimales por salida, el hash de su nombre, y va vacío si no hay ninguna. Hasta 13: el cuerpo
+  tiene que entrar en los 192 B que lee un nodo ya grabado. Los que no entran, y otra salida con el mismo hash, van al
+  historial.
 
 #### Zigbee2MQTT nativo (master host)
 
@@ -338,7 +341,7 @@ Pruebas: `test/test_zigbee.cpp`, mini broker + plug/power, temperatura/HR y suel
 - **Contraseña:** en una instalación nueva (sin configuración guardada) `cp_core` activa el usuario `admin` y la
   contraseña `canopilot`, y la guarda. El master ESP32 registra la web con `add_handler` y la cola httpd → loop
   le pasa el header `Authorization` a la API.
-- **WiFi desde la web:** `save_wifi_sta` no reconecta si ya hay conexión (`wifi_component.cpp:1093-1116`).
+- **WiFi desde la web:** `save_wifi_sta` no reconecta si ya hay conexión (`wifi_component.cpp:1275-1288`).
   Guardar responde «el master se reinicia en la red nueva» y reinicia desde el loop 2 s después
   (`App.safe_reboot`). `master.yaml` lleva `wifi: ap:` con contraseña desde `secrets` + `captive_portal:`:
   si la red nueva no conecta, levanta su propia red para corregir la clave.
@@ -365,17 +368,21 @@ Pruebas: `test/test_zigbee.cpp`, mini broker + plug/power, temperatura/HR y suel
 
 ### 5.2 `cp_node`
 
-- **Latido:** handler `POST /cp/hb` sobre `web_server_base`. Guarda `millis()` del último latido.
+- **Latido:** handler `POST /cp/hb` sobre `web_server_base`. Guarda `millis()` del último latido. `calef` va a NVS
+  sólo si cambió, y vacío borra lo guardado. Un latido sin `calef` (el de un master anterior), con uno dañado o con el
+  cuerpo ilegible no lo toca.
 - **Estado:** `GET /cp/node` devuelve `mode`, `outputs` y `project` (el proyecto del firmware: el alta por IP nombra al
   equipo por su tipo). Un firmware anterior no trae `project`.
 - **Grabador:** `add_on_state_callback` sobre cada salida listada (G5.9). Mientras el master está
   vivo, graba el tiempo prendido por **franja de 15 min** (96 por día) de los **últimos 2 días**.
-  - No graba lo que él mismo repite en respaldo: usa un flag de origen.
+  - No graba lo que él mismo repite en respaldo: usa un flag de origen. Tras un reinicio no graba hasta el primer
+    latido: esas salidas apagadas no son historia.
   - Persiste **cada hora** en NVS propio, con clave versionada. El desgaste es despreciable (G5.18).
 - **Respaldo:**
   - **Entra:** sin latido por **180 s** (de fábrica), con o sin hora.
   - **Qué hace:** en cada franja prende la salida por su fracción de la franja, al inicio de la
-    franja. Usa el promedio de los 2 días.
+    franja. Usa el promedio de los 2 días anteriores; si no hay ninguno (desde el tercer día sin master), el
+    último día grabado de esa franja, sin límite. Una salida nombrada en `calef` queda apagada siempre.
   - **Con hora estimada tras reiniciar:** las salidas listadas como luz y riego siguen el perfil. Si
     tampoco hay hora estimada, quedan apagadas. En ambos casos las salidas de CO₂ quedan cerradas y
     las de tipo `otra` repiten su fracción media de encendido.
@@ -419,7 +426,7 @@ y el rol lo asigna el master. Las lámparas de fábrica son CH1-CH4 en el devkit
   lámparas» (0,5-120 s, de fábrica 60 s), guardados en flash: sobreviven a un reinicio. Rige en
   cada paso de apagadas a prendidas, no sólo en el arranque. Sin tildar, prenden todas juntas. En la web van en
   el Avanzado de la Potencia (Equipos).
-- **Trampa (ESPHome 2026.8.2, `pca9554.cpp` `setup()`):** cada arranque pone el expansor como entrada con salida
+- **Trampa (ESPHome 2026.11.3, `pca9554.cpp` `setup()`):** cada arranque pone el expansor como entrada con salida
   0, así que en la S3 un OTA o un reinicio cortan las lámparas. `components/pca9554_caliente` es una copia que, en
   arranque en caliente (CONFIG_REG ≠ 0xFF), adopta OUTPUT y CONFIG en vez de escribir 0. En frío el TCA9554
   arranca con la salida en 0xFF. Eso no conserva las lámparas: `cp_relay` precarga OFF en su setup y el arranque corre
@@ -473,7 +480,7 @@ y el rol lo asigna el master. Las lámparas de fábrica son CH1-CH4 en el devkit
 | `sntp_*` | armar y parsear el paquete de 48 bytes |
 | `proto_*` | parsers puros: eventos SSE de ESPHome, JSON de Shelly y Tasmota, armado de URLs con escape |
 
-**JSON:** ArduinoJson **7.4.3**, la misma versión que fija ESPHome 2026.8.2 (`components/json/__init__.py:18-20`).
+**JSON:** ArduinoJson **7.4.3**, la misma versión que fija ESPHome 2026.11.3 (`components/json/__init__.py:20-22`).
 En target entra por `AUTO_LOAD: json`; en host, por el single header oficial (MIT) en `third_party/`,
 sólo para tests y simulador. No se mantiene un parser propio.
 
@@ -493,7 +500,7 @@ ciegas.
 |---|---|
 | lógica de `cp_core` | `bash tools/test.sh`: tests host con g++ o MinGW, `-std=c++17 -Wall -Wextra -Werror` |
 | que las recetas validan | `bash tools/validar_recetas.sh` (`esphome config`, segundos por receta) |
-| que componentes y recetas compilan | `tools/compile_all.ps1`, con ESPHome 2026.8.2 y, en Windows, `ESPHOME_ESP_IDF_PREFIX` corto (T18) |
+| que componentes y recetas compilan | `tools/compile_all.ps1`, con ESPHome 2026.11.3 y, en Windows, `ESPHOME_ESP_IDF_PREFIX` corto (T18) |
 | web + API + lógica de punta a punta | simulador (`sim/`): dispositivos falsos más el master compilado para la PC |
 
 **No se prueba sin placa:**
@@ -531,16 +538,16 @@ Queda listado para el bring-up. **`platform: host` no corre en Windows** (G4.8):
 | T12 | zona horaria: fijarla o toma la de la PC que compila; `on_time` se saltea saltos >900 s | G3.31-32 |
 | T13 | sensores que fallan no publican NaN: `filter: timeout` | G3.12, G3.27-28 |
 | T14 | CO₂: ASC/ABC apagado con CO₂ enriquecido | G3.23-25 |
-| T15 | `climate_ir` restaura el modo guardado al arrancar **sin transmitirlo**: el estado publicado coincide con lo mandado y el aire real está apagado → el master reenvía al abrirse el stream (§4.4), no alcanza la reafirmación por diferencia. `transmit_raw` sin 38 kHz no anda | G3.16-17; `climate_ir.cpp:52-56` @2026.8.2 |
+| T15 | `climate_ir` restaura el modo guardado al arrancar **sin transmitirlo**: el estado publicado coincide con lo mandado y el aire real está apagado → el master reenvía al abrirse el stream (§4.4), no alcanza la reafirmación por diferencia. `transmit_raw` sin 38 kHz no anda | G3.16-17; `climate_ir.cpp:27-67` @2026.11.3 |
 | T16 | `pulse_meter`: 2 flancos después del timeout | G3.1 |
 | T17 | PSRAM sólo por caps; S3 octal toma GPIO26-37 | G1.20-21 |
 | T18 | En Windows, `ESPHOME_ESP_IDF_PREFIX` a una ruta corta (p. ej. `C:\ESPHome\idf`) es **obligatorio** por dos causas: MAX_PATH (`LongPathsEnabled=0`) y las apps empaquetadas (MSIX) que redirigen `AppData\Local`. Sin prefijo, `idf-env.json` guarda la ruta redirigida, la búsqueda usa la sin redirigir, cae a `targets=all` y falla con "riscv32-esp-elf has no installed versions" | G4.7; medido |
-| T24 | **`esphome compile` desde Git Bash/MSYS no compila y dice `Successfully compiled program.` con exit 0.** Con `MSYSTEM=MINGW64`, idf.py no construye y el resumen de RAM/flash sale del `esp_idf_size.json` del build anterior; en un build nuevo falta el `.bin`. `env -u MSYSTEM` no alcanza. Compilar desde PowerShell (`tools/compile_all.ps1`). Un compile sólo cuenta si además hay 0 líneas `MSys/Mingw` o `Firmware not found` y existe el `.bin` nuevo | medido (`esphome/espidf/toolchain.py:440-445`) |
+| T24 | **`esphome compile` desde Git Bash/MSYS no compila y dice `Successfully compiled program.` con exit 0.** Con `MSYSTEM=MINGW64`, idf.py no construye y el resumen de RAM/flash sale del `esp_idf_size.json` del build anterior; en un build nuevo falta el `.bin`. `env -u MSYSTEM` no alcanza. Compilar desde PowerShell (`tools/compile_all.ps1`). Un compile sólo cuenta si además hay 0 líneas `MSys/Mingw` o `Firmware not found` y existe el `.bin` nuevo | medido (`esphome/espidf/toolchain.py:440-445` @2026.8.2; en 2026.11.3 ESPHome llama a cmake y ninja sin idf.py: sin volver a medir) |
 | T26 | El SSE de ESPHome va con **chunked transfer**: cada evento sale envuelto en `%08x
 …
-` (`web_server_idf.cpp:1063-1070` @2026.8.2). `esp_http_client` lo des-chunkea al leer; quien lea el socket crudo tiene que des-chunkear antes | medido |
+` (`sse_chunk.cpp:38-62` @2026.11.3). `esp_http_client` lo des-chunkea al leer; quien lea el socket crudo tiene que des-chunkear antes | medido |
 | T25 | `esphome clean` borra también `~/.platformio/.cache`, la cache **global** de descargas de PlatformIO que usan otros proyectos. Se re-descarga sola, pero no usarlo: para limpiar un build, borrar su carpeta `.esphome/build/<nombre>` | medido |
-| T23 | ESPHome 2026.8.2 saca `esp_http_client` del build por defecto: `cp_master` llama `esp32.include_builtin_idf_component("esp_http_client")` en `to_code`, como `http_request` | `esp32/__init__.py:223` (2026.8.2) |
+| T23 | ESPHome 2026.11.3 saca `esp_http_client` del build por defecto: `cp_master` llama `esp32.include_builtin_idf_component("esp_http_client")` en `to_code`, como `http_request` | `esp32/__init__.py:271` (2026.11.3) |
 | T19 | componentes externos: sólo fuentes planos en la raíz; tests fuera de `components/` | G4.11 |
 | T20 | doc de `ezo` con métodos inexistentes | G3.4 |
 | T21 | reinicio por software conserva la hora; `on_time_sync` salta al boot sin red: no es señal de master vivo | G5.2 |

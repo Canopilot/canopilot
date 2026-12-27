@@ -40,7 +40,7 @@ cambiar la receta o grabar sin navegador.
 
 Las claves van en `recipes/secrets.yaml`: copiá `recipes/secrets.example.yaml` y completá WiFi, clave OTA y la IP del master. `Nodos/Aire/secrets.yaml` es un enlace que genera `tools/sincronizar_nodos.py`; no lo copies a mano. No publiques `secrets.yaml`.
 
-Desde la carpeta del repo, con ESPHome **2026.8.2** (cambiá `COMn` por el puerto de la placa):
+Desde la carpeta del repo, con ESPHome **2026.11.3** (cambiá `COMn` por el puerto de la placa):
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/flash.ps1 Nodos/Aire/aire.yaml COMn
@@ -76,7 +76,7 @@ Si ninguno responde, revisá alimentación, orientación y cableado del LED, y r
 
 ## Catálogo
 
-**82 candidatos** de ESPHome 2026.8.2: 27 nativos y 55 de HeatpumpIR. Fuente: [IR Remote Climate de ESPHome](https://esphome.io/components/climate/climate_ir/).
+**82 candidatos** de ESPHome 2026.11.3: 27 nativos y 55 de HeatpumpIR. Fuente: [IR Remote Climate de ESPHome](https://esphome.io/components/climate/climate_ir/).
 
 Orden de prueba: **BGH AUD, Philco PHS32, Carrier MCA/NQV/Qlima 1/Qlima 2, Midea IR, Coolix, Noblex, Hisense AUD, Samsung AQV/FJM/AQV12MSAN y LG IR**; después, el resto de nativos, siete modelos Gree y el resto de HeatpumpIR. Ninguna marca confirma un modelo concreto. Nativos y alternativas HeatpumpIR son candidatos separados, aunque compartan fabricante.
 

@@ -73,7 +73,7 @@ Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
   - las salidas en NA quedan con COM–NA abierto. Una con «Salida N NC» prendido en la web del nodo es NC: mirá cuáles hay antes de cablear (se cambia en el master: Equipos › Configurar CHN › Contacto);
   - una salida en NC tiene COM–NC cerrado con el ESP32 sin energía y **abierto** apenas arranca la receta (relé prendido = carga
     parada), hasta que el master la mande. Con la receta andando su COM–NA está **cerrado** (pita).
-- [ ] <a id="paso-1-3"></a>**1.3 Válvula de CO₂.** Sin tensión la válvula es NC y queda cerrada.
+- [ ] <a id="paso-1-3"></a>**1.3 Válvula de CO₂.** La válvula es NC (sin tensión queda cerrada) y su CH va en NA: con «Salida N NC» tildado quedaría abierta sin energía.
   - Prendé «Valvula CO2» en la web del nodo: su CH (el puerto que elegiste en «Puerto de la válvula CO2», en la web del nodo) cierra COM–NA y, sin tocar nada, **abre sola a los 30 s**.
   - Prendela y tocá **Reiniciar** en la web del nodo: queda suelto (abierto) y no vuelve a cerrar solo; «Valvula CO2» no vuelve a abrir hasta 15 min después.
   - Con la válvula en el regulador y sin energía, no pasa gas (es NC).

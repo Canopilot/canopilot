@@ -17,10 +17,12 @@ struct FakeBus : clima::Bus {
   std::vector<std::pair<uint8_t, Frame>> writes;  // todas las escrituras, para la auditoría
   bool ack{true};
   int waits{0};
+  uint32_t now{0};       // reloj: avanza con cada espera
+  uint32_t ready_at{0};  // antes de esto el sensor todavía arranca y no contesta
   bool write(uint8_t address, const uint8_t *data, size_t size) override {
     last.assign(data, data + size);
     writes.push_back({address, last});
-    return ack;
+    return ack && now >= ready_at;
   }
   bool read(uint8_t address, uint8_t *data, size_t size) override {
     auto it = replies.find({address, last, size});
@@ -28,7 +30,7 @@ struct FakeBus : clima::Bus {
     std::copy(it->second.begin(), it->second.end(), data);
     return true;
   }
-  void wait(uint32_t) override { ++waits; }
+  void wait(uint32_t ms) override { ++waits; now += ms; }
 };
 
 // Puerto UART scripteado: la respuesta sale de la trama de comando pedida. El 0x00 de despertar no es comando.
@@ -154,6 +156,36 @@ int main() {
   FakeBus scd30_bad = scd30;
   scd30_bad.replies[{0x61, {0xD1, 0x00}, 9}][2] ^= 0x01;
   check(co2::detect_i2c(scd30_bad, 0x61) == Family::NONE, "SCD30 con CRC malo se rechaza");
+
+  // Vuelve la luz: el sensor no contesta durante los primeros 1500 ms.
+  const auto boot = [](FakeBus &bus, uint8_t address) {
+    Family found = Family::NONE;
+    co2::probe_until_settled(bus, [&]() { return bus.now; }, [&]() {
+      found = co2::detect_i2c(bus, address);
+      return found != Family::NONE;
+    });
+    return found;
+  };
+  FakeBus slow_scd4x = scd4x;
+  slow_scd4x.now = 100;
+  slow_scd4x.ready_at = 1500;
+  check(boot(slow_scd4x, 0x62) == Family::SCD4X, "SCD4x que tarda 1500 ms en arrancar: aparece igual");
+  FakeBus slow_scd30 = scd30;
+  slow_scd30.now = 100;
+  slow_scd30.ready_at = 1500;
+  check(boot(slow_scd30, 0x61) == Family::SCD30, "SCD30 que tarda 1500 ms en arrancar: aparece igual");
+  FakeBus ready = scd30;
+  ready.now = 100;
+  check(boot(ready, 0x61) == Family::SCD30 && ready.now < 200, "sensor ya arrancado: no espera");
+  FakeBus absent;
+  absent.ack = false;
+  absent.now = 100;
+  check(boot(absent, 0x62) == Family::NONE && absent.now >= 3000 && absent.now < 3500,
+        "sin sensor: se descarta a los 3 s");
+  FakeBus late;
+  late.ack = false;
+  late.now = 5000;
+  check(boot(late, 0x62) == Family::NONE && late.writes.size() == 1, "arranque ya lento: un solo sondeo");
 
   // UART: MH-Z19 con trama y checksum válidos.
   FakeSerial mhz;

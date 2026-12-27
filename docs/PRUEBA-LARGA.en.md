@@ -190,7 +190,7 @@ counts is the CSV.
 - **What it must do:**
   - No node reaches the master.
   - After 180 s without a heartbeat, and with valid time, each node enters **backup**: it repeats what each output did
-    over the last 2 days, slot by slot ([ARQUITECTURA §5.2](ARQUITECTURA.en.md), [SISTEMA §5.8](SISTEMA.en.md)).
+    over the last 2 days or, from the third one, on the last recorded one, slot by slot ([ARQUITECTURA §5.2](ARQUITECTURA.en.md), [SISTEMA §5.8](SISTEMA.en.md)).
   - The dim, IR and numbers are not repeated.
   - The CO₂ valve is not repeated: it stays closed.
   - At 5 min, the no-signal alerts. Telegram does not go out: the master retries at 30, 60, 120 and 300 s (about 8 min

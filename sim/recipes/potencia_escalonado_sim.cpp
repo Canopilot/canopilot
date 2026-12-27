@@ -23,6 +23,9 @@
 //  E10 OFF sobrevive al reinicio: con "Lámparas" apagada, un reinicio y el on_boot no
 //     prenden ninguna lámpara en 5 G.
 //  E11 reinicio con intencion ON: queda apagada hasta latido real y un nuevo ON explicito.
+//  E14 sin master (CONTINUE): conserva lo prendido, cancela lo pendiente y no convierte en ON un OFF sin confirmar.
+//  E15 sin master y en horario, OFF a mano con el OFF de L2 sin confirmar: L2 no vuelve a pedirse y las cuatro quedan
+//     apagadas, y ningún output las prende; un ON a mano rehace la escalera.
 #include <cmath>
 #include <algorithm>
 #include <cstdint>
@@ -32,7 +35,7 @@
 #include "components/cp_relay/cp_relay.h"
 #include "components/cp_core/node_light.h"
 
-static uint32_t now_ms = 0;
+static uint32_t &now_ms = esphome::fake_ms;  // el mismo reloj que cp_relay
 [[maybe_unused]] static uint32_t millis() { return now_ms; }
 #define id(x) (x)
 
@@ -41,6 +44,11 @@ static struct {
   cp::NodeLightAction light_action() { return policy.action(now_ms); }
   bool light_can_start() { return light_action() == cp::NodeLightAction::MASTER; }
   bool light_keep_on(bool actual) { return policy.keep_on(actual, now_ms); }
+  cp::NodeLightAction lamp_action() { return policy.lamp_action(now_ms); }
+  bool lamp_keep_on(bool actual) { return policy.lamp_keep_on(actual, now_ms); }
+  void lamp_hand_off() { policy.lamp_hand_off(now_ms); }
+  bool lamp_hand_on() { return policy.lamp_hand_on(now_ms); }
+  template<class F> void set_confirmed(F) {}
 } cp_nodo;
 static bool master_online = false;
 static void heartbeat() {
@@ -82,6 +90,7 @@ struct Out {
   void turn_on() { relay.lamp_write(true); sync(); }
   void turn_off() { relay.lamp_write(false); sync(); }
   void tick() { relay.loop(); sync(); }
+  void conservar() { relay.lamp_write(relay.is_on()); sync(); }  // CONTINUE en el interval de cp-lamparas.yaml
   bool lamp_ready() const { return relay.lamp_ready(); }
 };
 static Out lampara1, lampara2, lampara3, lampara4;
@@ -314,15 +323,16 @@ int main() {
   // E12: tras un fallo I2C, la espera arranca desde el encendido confirmado.
   init(); lampara1.fail = true; start_master(); advance(4 * G);
   check(prendidas(false, false, false, false), "E12 fallo ON frena toda la escalera");
-  lampara1.fail = false; advance(1);
-  check(prendidas(true, false, false, false), "E12 reintento ON en el loop");
+  lampara1.fail = false;
+  for (const uint32_t t_12 = now_ms; !lampara1.on && now_ms - t_12 < 1000;) advance(1);
+  check(prendidas(true, false, false, false), "E12 reintento ON en el loop, dentro del segundo");
   advance(G - 1);
   check(!lampara2.on, "E12 no junta arranques al recuperar I2C");
   advance(1);
   check(lampara2.on && lampara2.on_ms - lampara1.on_ms == G, "E12 espera completa tras recuperar");
   lampara1.fail = true; switch_off();
   check(lampara1.on && !lamparas_prendidas, "E12 OFF fallido queda pendiente");
-  lampara1.fail = false; advance(1);
+  lampara1.fail = false; advance(1000);
   check(prendidas(false, false, false, false), "E12 OFF reintenta aun con script cancelado");
 
   // E13: el Relay real revalida el permiso en loop, aun sin ejecutar el interval del YAML.
@@ -331,11 +341,60 @@ int main() {
   master_online = false;
   advance(180000u);
   lampara2.fail = false;
-  advance(1);
+  advance(1000);
   check(prendidas(true, false, false, false) && lampara2.ons == 0,
         "E13 recuperar I2C en respaldo no ejecuta el ON pendiente antes del tick YAML");
   advance(600000u);
   check(prendidas(false, false, false, false), "E13 Relay.loop corta por plazo sin tick YAML");
+
+  // E14: L1 y L2 prendidas, L3 con el ON pendiente de I2C; se va el master y el OFF de L2 no se confirma.
+  for (const bool por_output : {false, true}) {
+    init(); start_master(); lampara3.fail = true; advance(2 * G);
+    master_online = false;
+    advance(180000u);
+    prender_lamparas.stop();
+    auto conservar = [] { for (Out *o : {&lampara1, &lampara2, &lampara3, &lampara4}) o->conservar(); };
+    conservar();
+    lampara3.fail = false;
+    advance(1000);
+    check(cp_nodo.light_action() == cp::NodeLightAction::CONTINUE && prendidas(true, true, false, false),
+          "E14 sin master conserva lo prendido y cancela lo pendiente");
+    lampara2.fail = true; switch_off();
+    check(prendidas(false, true, false, false), "E14 el OFF de L2 queda sin confirmar");
+    // El write_action de los outputs sólo agrega otra condición al ON: si acá no prende, ahí tampoco.
+    if (por_output) lampara2.turn_on(); else conservar();
+    lampara2.fail = false;
+    advance(1000);
+    check(prendidas(false, false, false, false),
+          por_output ? "E14 un output tardio no convierte en ON el OFF sin confirmar"
+                     : "E14 conservar no convierte en ON el OFF sin confirmar");
+  }
+  init(); start_master(); advance(4 * G);
+  lampara2.fail = true; switch_off(); switch_on(); advance(2 * G);
+  lampara2.fail = false; advance(4 * G);
+  check(prendidas(true, true, true, true), "E14 con master, un ON posterior al OFF sin confirmar prende");
+
+  // E15: el último latido fue de noche; prende a los 200 s, por 1 h. La escalera la lanza el interval de la receta.
+  init(); boot();
+  cp::Latido noche;
+  noche.hay_epoch = true; noche.epoch_s = 1790000000; noche.est = false;
+  noche.light_on_in_s = 200; noche.light_on_s = 3600;
+  cp_nodo.policy.heartbeat(noche, now_ms);
+  advance(190000u);
+  check(cp_nodo.lamp_action() == cp::NodeLightAction::OFF, "E15 sin master y de noche, OFF");
+  advance(10000u);
+  check(cp_nodo.lamp_action() == cp::NodeLightAction::ON, "E15 el horario contado prende");
+  prender_lamparas.execute(); advance(3 * G + 1000);
+  check(prendidas(true, true, true, true), "E15 escalera completa sin master");
+  lampara2.fail = true; switch_off();
+  check(prendidas(false, true, false, false) && cp_nodo.light_action() == cp::NodeLightAction::ON &&
+        cp_nodo.lamp_action() == cp::NodeLightAction::OFF, "E15 OFF a mano: las lámparas quedan OFF en pleno horario");
+  lampara1.turn_on(); lampara2.turn_on();
+  lampara2.fail = false;
+  advance(60000u);
+  check(prendidas(false, false, false, false), "E15 nada las vuelve a prender, tampoco el OFF sin confirmar");
+  switch_on(); advance(3 * G + 1000);
+  check(prendidas(true, true, true, true) && lamparas_prendidas, "E15 un ON a mano rehace la escalera");
 
   std::printf("potencia escalonado: %d/%d\n", checks - fails, checks);
   return fails ? 1 : 0;

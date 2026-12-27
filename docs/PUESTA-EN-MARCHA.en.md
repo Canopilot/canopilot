@@ -68,7 +68,7 @@ Use a continuity tester (beep) between COM and NO of the channel indicated.
   - the NO outputs stay with COM–NO open. One with «Salida N NC» on in the node's web UI is NC: check which ones before wiring (it is changed in the master: Devices › Configure CHN › Contact);
   - an NC output has COM–NC closed with the ESP32 unpowered and **opens** as soon as the recipe starts (relay energized = load
     stopped), until the master commands it. With the recipe running its COM–NO is **closed** (it beeps).
-- [ ] <a id="paso-1-3"></a>**1.3 CO₂ valve.** Without power the valve is NC and stays closed.
+- [ ] <a id="paso-1-3"></a>**1.3 CO₂ valve.** The valve is NC (it stays closed without power) and its CH goes on NO: with «Salida N NC» ticked it would stay open without power.
   - Turn on "Valvula CO2" in the node's web UI: its CH (the port you chose in «Puerto de la válvula CO2», the CO₂ valve port, in the node's web UI) closes COM–NO and, without touching anything, **opens by itself after 30 s**.
   - Turn it on again and tap **Reiniciar** (restart) in the node's web UI: it is left released (open) and does not close again by itself; "Valvula CO2" does not open again until 15 min later.
   - With the valve on the regulator and unpowered, no gas flows (it is NC).

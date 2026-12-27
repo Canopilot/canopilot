@@ -245,7 +245,7 @@ placa y el módulo que usó. No es una prueba del usuario: lo que hace quien ins
   clic antes. *(sin medir)*
 - **Nivel de los pines de relé antes del setup,** con osciloscopio. ESPHome toca el pin recién en el setup de su
   componente GPIO, prioridad 800 (`esphome/core/component.h:43`,
-  `esphome/components/gpio/output/gpio_binary_output.h:13-17`, ESPHome 2026.8.2); antes manda el chip. Si un IN baja,
+  `esphome/components/gpio/output/gpio_binary_output.h:13-20`, ESPHome 2026.11.3); antes manda el chip. Si un IN baja,
   pull-up de 10 kΩ de IN a 3,3 V, sólo en módulos de disparo en bajo revisados. *(sin medir)*
 - **Reinicio por OTA (PUESTA 1.5):** las lámparas se apagan a propósito (nunca restaura un ON) y, sin arranque en
   caliente, los 12 relés se sueltan unos segundos; cuando el master las pide, CH1 vuelve primero y las otras tres de
@@ -285,28 +285,26 @@ placa y el módulo que usó. No es una prueba del usuario: lo que hace quien ins
 ### El rescate WiFi (PUESTA §2)
 
 - La red de rescate se llama como el nodo: si `wifi: ap:` no trae `ssid`, ESPHome usa `App.get_name()`
-  (`wifi/wifi_component.cpp:969-984`, ESPHome 2026.8.2), que en Clima lleva el sufijo de la MAC
+  (`wifi/wifi_component.cpp:1108-1121`, ESPHome 2026.11.3), que en Clima lleva el sufijo de la MAC
   (`name_add_mac_suffix`).
 - `recipes/packages/cp-node-base.yaml` tiene `wifi: ap:` con `password: !secret fallback_password` y
-  `ap_timeout: 10min`, y `captive_portal:` arriba de todo. El default de `ap_timeout` es `90s` (`wifi/__init__.py:169`):
+  `ap_timeout: 10min`, y `captive_portal:` arriba de todo. El default de `ap_timeout` es `90s` (`wifi/__init__.py:181`):
   es el de la Cámara, que no lleva la base. `ap_timeout` va sólo en `wifi: ap:`: `captive_portal:` no lo acepta
   (`captive_portal/__init__.py:41-52`).
-- `fallback_password` es la WPA de esa red: de 8 a 64 caracteres (`wifi/__init__.py:216-223`). A `ota_password`
-  ESPHome no le fija largo mínimo (`components/esphome/ota/__init__.py:136`): 8 o más es recomendación.
-- ¿Se apaga sola la red cuando vuelve la WiFi? Según el código de ESPHome (leído, sin compilar ni grabar): sí, la
-  primera vez. Al conectar la STA, `wifi/wifi_component.cpp:1620-1627` cierra el portal y apaga el AP
-  (`wifi_mode_({}, false)`). Mientras el AP está arriba, el nodo sigue reintentando la STA. *(sin verificar en la
-  placa)*
-- `ap_setup_` sólo se escribe en `wifi_component.cpp:990`, con lo que devuelve `wifi_start_ap_`; se lee en 859 y 959,
-  y ningún otro punto lo pone en `false`. Si el AP ya subió en este arranque, un corte posterior no lo levanta de
-  nuevo hasta reiniciar. No se arregla acá.
-- Prueba en banco: clave mala → red de rescate → portal → WiFi corregida → ¿se apaga la red? Predicción por el código:
-  se apaga al conectar; lo que hay que mirar es el segundo corte. *(sin probar)*
+- `fallback_password` es la WPA de esa red: de 8 a 64 caracteres (`wifi/__init__.py:271-278`). A `ota_password`
+  ESPHome no le fija largo mínimo (`components/esphome/ota/__init__.py:329`): 8 o más es recomendación.
+- ¿Se apaga sola la red cuando vuelve la WiFi? Según el código de ESPHome (leído, sin probar en la placa): sí. Al
+  conectar la STA, `wifi/wifi_component.cpp:1833-1840` cierra el portal y apaga el AP (`disable_ap_()`). Mientras el AP
+  está arriba, el nodo sigue reintentando la STA. *(sin verificar en la placa)*
+- En un corte posterior vuelve a aparecer: al apagarse, `ap_setup_` queda en `false` (`wifi_component.cpp:1181-1190`) y
+  el loop la levanta otra vez pasado `ap_timeout` (`947-975`). Con ESPHome 2026.8.2 no volvía hasta reiniciar.
+- Prueba en banco: clave mala → red de rescate → portal → WiFi corregida → ¿se apaga la red? → otro corte → ¿vuelve?
+  Predicción por el código: sí a las dos. *(sin probar)*
 
 ### Citas al código de las docs de usuario
 
 - **Equipos (PUESTA 1.4b):** el id de un equipo que encontró mDNS sale de su nombre
-  (`components/cp_core/devices.cpp:120`), que es el `name:` de la receta (`components/mdns/mdns_esp32.cpp:28` de
+  (`components/cp_core/devices.cpp:120`), que es el `name:` de la receta (`components/mdns/mdns_esp32.cpp:46` de
   ESPHome), y la tarjeta lo muestra con la primera letra en mayúscula (`inicial()` en `web/src/comun-base.js`):
   `Cp-potencia`. Que con un Nombre vacío la web muestre el rol lo citaba PUESTA en `web/index.html:1197-1198`, que hoy
   es otra cosa. *(sin ubicar)*

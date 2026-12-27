@@ -55,8 +55,11 @@ TEST_CASE("perfil: graba por franja de 15 min, 2 días") {
   const int32_t slot_day2_0600 = absolute_slot(at_second(2 * D + 6 * H));
   CHECK_NEAR(node.profile.fraction(1, slot_day2_0600), 1.0, 1e-3);
   CHECK_NEAR(node.profile.fraction(0, absolute_slot(at_second(2 * D + 13 * H))), 0.0, 1e-9);
-  // Tres días después de lo grabado ya no hay nada para esa franja.
-  CHECK(node.profile.fraction(0, absolute_slot(at_second(5 * D + 10 * H))) < 0.0f);
+  // Sin nada en los dos días anteriores vale el último día grabado, sin límite.
+  CHECK_NEAR(node.profile.fraction(0, absolute_slot(at_second(5 * D + 10 * H))), 1.0 / 3.0, 1e-3);
+  CHECK_NEAR(node.profile.fraction(1, absolute_slot(at_second(400 * D + 6 * H))), 1.0, 1e-3);
+  // Lo grabado después de esa franja no es su historia: al día 0 no lo antecede ninguno.
+  CHECK(node.profile.fraction(0, absolute_slot(at_second(10 * H))) < 0.0f);
 }
 
 TEST_CASE("respaldo: sin latido 180 s repite la fracción de la franja") {
@@ -81,6 +84,136 @@ TEST_CASE("respaldo: sin latido 180 s repite la fracción de la franja") {
   // 06:00 del día siguiente, sin master: la bomba repite su franja entera.
   node.run(2 * D + 10 * H + 900, 3 * D + 6 * H + 60, false);
   CHECK(node.states[1]);
+}
+
+TEST_CASE("perfil: lo que figura prendido sin confirmar no se graba") {
+  for (const bool confirmed : {true, false}) {
+    Node node;
+    for (int64_t s = 0; s < 900; s++) {
+      node.backup.heartbeat(static_cast<uint32_t>(s * 1000));
+      node.backup.tick(at_second(s), static_cast<uint32_t>(s * 1000), {true, true}, confirmed);
+    }
+    const float ayer = node.profile.fraction(0, absolute_slot(at_second(D)));
+    CHECK(confirmed ? ayer == 1.0f : ayer < 0.0f);
+  }
+}
+
+TEST_CASE("perfil: con el tick real, cada poco más de un segundo, las franjas valen y se repiten") {
+  // El loop del nodo no cae justo en cada segundo: el tick llega cada 1008 ms.
+  constexpr int64_t kPaso = 1008;
+  Node node;
+  int64_t ms = 0;
+  for (; ms < 2 * D * 1000; ms += kPaso) {
+    node.backup.heartbeat(static_cast<uint32_t>(ms));
+    node.states = Node::master_says(ms / 1000);
+    node.backup.tick(at_second(ms / 1000), static_cast<uint32_t>(ms), node.states);
+  }
+  CHECK_NEAR(node.profile.fraction(0, absolute_slot(at_second(2 * D + 10 * H))), 1.0 / 3.0, 5e-3);
+  CHECK_NEAR(node.profile.fraction(1, absolute_slot(at_second(2 * D + 6 * H))), 1.0, 1e-6);
+  CHECK_NEAR(node.profile.average_duty(1), 1.0 / 96.0, 1e-4);
+  // Sin master desde la medianoche: a las 06:00 la bomba repite su franja entera, y nada más.
+  int64_t en_franja = 0, fuera = 0;
+  for (; ms < (2 * D + 8 * H) * 1000; ms += kPaso) {
+    for (const auto &c : node.backup.tick(at_second(ms / 1000), static_cast<uint32_t>(ms), node.states))
+      node.states[c.output] = c.on;
+    const int64_t sod = ms / 1000 - 2 * D;
+    if (node.states[1])
+      (sod >= 6 * H && sod < 6 * H + 900 ? en_franja : fuera) += kPaso;
+  }
+  CHECK_NEAR(static_cast<double>(en_franja) / 1000.0, 900.0, 3.0);
+  CHECK_EQ(fuera, 0);
+}
+
+TEST_CASE("perfil: una franja vale desde 855 s observados y se normaliza por lo observado") {
+  Profile p({"bomba"});
+  const int32_t manana = absolute_slot(at_second(D));
+  for (int64_t s = 0; s < 854; s++)
+    p.record(at_second(s), {s < 427}, 1);
+  CHECK(p.fraction(0, manana) < 0.0f);
+  CHECK(p.average_duty(0) < 0.0f);
+  p.record(at_second(854), {true}, 1);
+  CHECK_NEAR(p.fraction(0, manana), 428.0 / 855.0, 1e-6);
+  CHECK_NEAR(p.average_duty(0), 428.0 / 855.0, 1e-6);
+}
+
+TEST_CASE("perfil: un hueco largo entre ticks no se da por observado") {
+  Node node;
+  const auto tick = [&](int64_t s) {
+    node.backup.heartbeat(static_cast<uint32_t>(s * 1000));
+    node.backup.tick(at_second(s), static_cast<uint32_t>(s * 1000), {true, true});
+  };
+  for (int64_t s = 0; s <= 600; s++)
+    tick(s);
+  tick(899);  // 299 s sin mirar
+  CHECK(node.profile.fraction(0, absolute_slot(at_second(D))) < 0.0f);
+}
+
+TEST_CASE("respaldo: una salida que obedece tarde no cuenta como tocada a mano") {
+  // El compresor espera su mínimo apagado: prende 120 s después de la orden y apaga enseguida.
+  Node node;
+  node.run(0, 2 * D + 9 * H, true);
+  const int64_t inicio = 2 * D + 10 * H;
+  int64_t pedida = -1;
+  int prendida_s = 0;
+  for (int64_t s = 2 * D + 9 * H; s < inicio + 900; s++) {
+    for (const auto &c : node.backup.tick(at_second(s), static_cast<uint32_t>(s * 1000), node.states)) {
+      if (c.output != 0) continue;
+      if (c.on && pedida < 0) pedida = s;
+      if (!c.on) { pedida = -1; node.states[0] = false; }
+    }
+    if (pedida >= 0 && s - pedida >= 120) node.states[0] = true;
+    if (s >= inicio) prendida_s += node.states[0] ? 1 : 0;
+  }
+  CHECK_EQ(prendida_s, 180);  // de los 120 a los 300 s: el OFF de la fracción sale igual
+}
+
+TEST_CASE("respaldo: un corte por protección propia no deja sin mandar el OFF de la fracción") {
+  // La salida corta sola a los 60 s y descansa con el pedido puesto: sin el OFF volvería a prender, sola, pasada la
+  // fracción (300 s). Con 200 s de descanso está prendida justo al terminar: el OFF sale cuando su tope la corta.
+  for (const int64_t descanso : {400, 200}) {
+    Node node;
+    node.run(0, 2 * D + 9 * H, true);
+    const int64_t inicio = 2 * D + 10 * H;
+    bool pedida = false;
+    int64_t prendio = 0, corto = 0;
+    int en_fraccion_s = 0, despues_s = 0;
+    for (int64_t s = 2 * D + 9 * H; s < inicio + 900; s++) {
+      for (const auto &c : node.backup.tick(at_second(s), static_cast<uint32_t>(s * 1000), node.states)) {
+        if (c.output != 0) continue;
+        pedida = c.on;
+        if (!c.on) node.states[0] = false;
+      }
+      if (node.states[0] && s - prendio >= 60) {
+        node.states[0] = false;
+        corto = s;
+      } else if (!node.states[0] && pedida && s - corto >= descanso) {
+        node.states[0] = true;
+        prendio = s;
+      }
+      if (node.states[0] && s >= inicio) (s < inicio + 300 ? en_fraccion_s : despues_s)++;
+    }
+    CHECK(!pedida);
+    CHECK_EQ(en_fraccion_s, descanso == 400 ? 60 : 100);
+    CHECK_EQ(despues_s, descanso == 400 ? 0 : 20);
+  }
+}
+
+TEST_CASE("respaldo: un toque a mano dura hasta la franja siguiente") {
+  Node node;
+  node.run(0, 2 * D + 10 * H, true);
+  const int64_t inicio = 2 * D + 11 * H;
+  node.run(2 * D + 10 * H, inicio + 60, false);
+  CHECK(node.states[0]);
+  node.states[0] = false;  // alguien la apaga en el nodo
+  node.run(inicio + 60, inicio + 900, false);
+  CHECK(!node.states[0]);
+  node.states[0] = true;  // y no se la apaga la fracción si la vuelve a prender
+  node.run(inicio + 899, inicio + 900, false);
+  CHECK(node.states[0]);
+  node.run(inicio + 900, inicio + 901, false);
+  CHECK(node.states[0]);
+  node.run(inicio + 901, inicio + 1201, false);
+  CHECK(!node.states[0]);
 }
 
 TEST_CASE("respaldo: sin ninguna hora, luz y riego quedan apagadas") {
@@ -119,6 +252,69 @@ TEST_CASE("respaldo: vuelve el latido y sale del respaldo") {
   node.run(2 * D + 10 * H + 61, 2 * D + 10 * H + 120, true);
   CHECK(node.backup.mode() == NodeMode::NORMAL);
   CHECK(node.last.empty());  // en normal el nodo no manda nada: manda el master
+}
+
+namespace {
+
+// Segundos prendida de cada salida entre dos segundos, sin master.
+std::vector<int> prendida_s(Node &node, int64_t from, int64_t to) {
+  std::vector<int> on(node.states.size(), 0);
+  for (int64_t s = from; s < to; s++) {
+    node.run(s, s + 1, false);
+    for (size_t i = 0; i < on.size(); i++)
+      on[i] += node.states[i] ? 1 : 0;
+  }
+  return on;
+}
+
+// Reinicio del nodo: queda sólo lo guardado en NVS, con las salidas apagadas.
+void reiniciar(Node &node) {
+  const std::vector<uint8_t> nvs = node.profile.serialize();
+  node.profile = Profile({"deshumidificador", "bomba"});
+  CHECK(node.profile.deserialize(nvs.data(), nvs.size()));
+  node.backup = NodeBackup(&node.profile);
+  node.states = {false, false};
+}
+
+}  // namespace
+
+TEST_CASE("respaldo: desde el tercer día sin master sigue repitiendo el último día grabado") {
+  Node node;
+  node.run(0, 2 * D + 9 * H, true);
+  // El master se cae a las 09:00 del día 2. El 5 y el 6 ya no tienen nada grabado 24 ni 48 h antes.
+  node.run(2 * D + 9 * H, 5 * D, false);
+  for (int64_t dia = 5; dia < 7; dia++) {
+    const auto on = prendida_s(node, dia * D, (dia + 1) * D);
+    CHECK_NEAR(on[0], 8 * 300, 8);  // 10:00-12:00, un tercio de cada franja
+    CHECK_EQ(on[1], 900);           // 06:00-06:15
+  }
+}
+
+TEST_CASE("respaldo: reiniciar sin master no pisa la historia ni la da por apagada") {
+  Node node;
+  node.run(0, 2 * D + 9 * H, true);
+  const std::vector<uint8_t> antes = node.profile.serialize();
+  // Con hora por SNTP: seis arranques seguidos de 170 s cubren una franja entera apagada, sin haber visto al master.
+  int64_t s = 4 * D + 10 * H;
+  for (int k = 0; k < 6; k++, s += 170) {
+    reiniciar(node);
+    node.run(s, s + 170, false);
+    CHECK(node.backup.mode() == NodeMode::NORMAL);
+  }
+  CHECK(node.profile.serialize() == antes);
+  reiniciar(node);
+  node.run(4 * D + 11 * H, 5 * D + 10 * H, false);
+  const auto on = prendida_s(node, 5 * D + 10 * H, 5 * D + 12 * H);
+  CHECK_NEAR(on[0], 8 * 300, 8);
+}
+
+TEST_CASE("perfil: el duty promedio no se pierde si el master volvió un rato y se cayó de nuevo") {
+  Node node;
+  node.run(0, 2 * D, true);
+  const float antes = node.profile.average_duty(0);
+  CHECK_NEAR(antes, 8.0 * 300 / D, 1e-4);
+  node.run(9 * D + 15 * H, 9 * D + 15 * H + 600, true);
+  CHECK_NEAR(node.profile.average_duty(0), antes, 1e-4);
 }
 
 TEST_CASE("respaldo: no graba su propia repetición") {
@@ -348,6 +544,28 @@ TEST_CASE("respaldo tipo: con hora estimada luz apagada; riego sigue el perfil; 
   CHECK_EQ(on[1], 0);    // riego: fuera de su franja
   CHECK_EQ(on[2], 0);    // co2: cerrada sin hora válida
   CHECK_EQ(on[3], 300);  // otra: repite su duty promedio (1/3 de la franja)
+}
+
+TEST_CASE("respaldo tipo: con hora estimada, riego y otra siguen después del tercer día") {
+  Profile p = dos_dias_por_tipo();
+  NodeBackup b(&p);  // recién reiniciado: nunca vio al master
+  b.set_tipos({Tipo::LUZ, Tipo::RIEGO, Tipo::CO2, Tipo::OTRA});
+  std::vector<bool> states{false, false, false, false};
+  const int64_t inicio = 9 * D + 6 * H;
+  int64_t on[4] = {0, 0, 0, 0};
+  for (int64_t s = inicio - 200; s < inicio + 900; s++) {
+    const uint32_t ms = static_cast<uint32_t>((s - (inicio - 200)) * 1000);
+    for (const auto &c : b.tick(estimada(at_second(s)), ms, states))
+      states[c.output] = c.on;
+    if (s >= inicio)
+      for (size_t k = 0; k < 4; k++)
+        on[k] += states[k] ? 1 : 0;
+  }
+  CHECK(b.mode() == NodeMode::BACKUP_NO_TIME);
+  CHECK_EQ(on[0], 0);
+  CHECK_EQ(on[1], 900);  // riego: 06:00-06:15 del último día grabado
+  CHECK_EQ(on[2], 0);
+  CHECK_EQ(on[3], 300);
 }
 
 TEST_CASE("respaldo tipo: sin ninguna hora, luz y riego apagadas; co2 cerrada; otra repite su duty por uptime") {

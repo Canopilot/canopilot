@@ -109,8 +109,8 @@ async def to_code(config):
 
     # T23: ESPHome saca esp_http_client del build salvo que alguien lo pida.
     esp32.include_builtin_idf_component("esp_http_client")
-    # Telegram por HTTPS con el bundle de certificados de IDF (G1.15).
-    esp32.add_idf_sdkconfig_option("CONFIG_MBEDTLS_CERTIFICATE_BUNDLE", True)
+    # Telegram por HTTPS con el bundle de certificados de IDF (G1.15): las raíces comunes, no la lista completa.
+    esp32.require_certificate_bundle()
     # Shelly con auth pide digest (G2.13); IDF lo trae apagado y add_auth devuelve NOT_SUPPORTED.
     esp32.add_idf_sdkconfig_option("CONFIG_ESP_HTTP_CLIENT_ENABLE_DIGEST_AUTH", True)
     # consume_sockets sólo sube LWIP_MAX_SOCKETS; los PCBs TCP (16 por defecto) también tienen que alcanzar

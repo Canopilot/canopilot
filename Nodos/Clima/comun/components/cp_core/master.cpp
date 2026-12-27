@@ -1,4 +1,5 @@
 #include "master.h"
+#include "hora_nodo.h"
 #include "proto_zigbee2mqtt.h"
 #include "proto_shelly_tasmota.h"
 
@@ -1535,6 +1536,13 @@ void Master::apply_room_config_() {
   // Pausas de avisos: el Device guarda la pausa; Alerts la copia en cada aplicación (también al arrancar).
   for (const auto &device : this->registry_.devices())
     this->room_.alerts().set_pause(device.id, device.watch_pause_until);
+  // Calefactores que el respaldo de un nodo no va a tratar bien: al historial, una vez por cambio.
+  for (const auto &device : this->registry_.devices()) {
+    const std::string aviso = aviso_calefactores(device);
+    if (!aviso.empty() && std::none_of(this->recent_events_.begin(), this->recent_events_.end(),
+                                       [&](const LogRecord &r) { return r.id == device.id && r.value == aviso; }))
+      this->event_(device.id, aviso, "respaldo", this->last_wall_, this->last_now_ms_);
+  }
   RoomConfig cfg;
   std::map<std::string, SensorSource> sensors;
   cfg.id = this->room_settings_.id;
@@ -2132,7 +2140,9 @@ void Master::tick(const WallTime &wall_in, uint32_t now_ms) {
 
   this->queue_protection_reads_(now_ms);
   for (auto &request : this->gateway_.due(now_ms)) {
-    if (request.purpose == HttpRequest::Purpose::HEARTBEAT) request.body = this->heartbeat_body_(wall, now_ms);
+    if (request.purpose == HttpRequest::Purpose::HEARTBEAT)
+      if (const Device *device = this->registry_.find(request.device))
+        request.body = con_calefactores(this->heartbeat_body_(wall, now_ms), *device);
     this->outbox_.push_back(std::move(request));
   }
 }

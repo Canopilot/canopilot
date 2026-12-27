@@ -3,7 +3,7 @@
 # ¿Qué pasa si se corta la luz o la WiFi?
 
 Si el master deja de estar disponible, los nodos Canopilot con salidas repiten su actividad reciente como respaldo,
-salvo las luces y el CO₂. Los equipos ajenos quedan como estaban, salvo la bomba y la válvula de riego en un Shelly o
+salvo las luces, el CO₂ y los calefactores. Los equipos ajenos quedan como estaban, salvo la bomba y la válvula de riego en un Shelly o
 un Tasmota, que se apagan solas al vencer el tope que el master les mandó con el ON
 ([Enchufes WiFi](enchufes-wifi.md#3-qué-pasa-si-se-cae-el-master-o-la-wifi)). No hay nada para activar: viene así.
 
@@ -12,11 +12,17 @@ un Tasmota, que se apagan solas al vencer el tope que el master les mandó con e
 ![Sin master, Potencia y Riego repiten ayer y anteayer, las luces siguen su horario, la válvula de CO₂ cierra, el Clima mide sin entregar, la Cámara levanta su red de rescate y el enchufe WiFi queda como estaba](img/sin-master.svg)
 
 - **Potencia y Riego:** con 3 minutos sin el master, repiten el prendido/apagado de cada salida en las últimas 48
-  horas, por franjas de 15 minutos: en cada franja, lo que hizo ayer y anteayer a esa hora. Una franja sin historia
-  en esos dos días (un nodo recién grabado, o con menos de un día con el master) deja la salida apagada. Un toque
-  manual en el nodo dura hasta la franja siguiente.
+  horas, por franjas de 15 minutos: en cada franja, lo que hizo ayer y anteayer a esa hora. Desde el tercer día sin
+  master repiten el último día grabado, sin límite de días. Una franja sin nada grabado (un nodo recién grabado, o con
+  menos de un día con el master) deja la salida apagada. Un toque manual en el nodo dura hasta la franja siguiente.
 - **Luces:** la Potencia termina la franja de luz en curso y después sigue el horario sola, contando con su reloj
-  interno, hasta que vuelva el master. Si la Potencia se reinicia sin el master, las luces quedan apagadas.
+  interno, hasta que vuelva el master. Si la Potencia se reinicia sin el master, las luces quedan apagadas. Si apagás
+  «Lámparas» desde la web del nodo en horario de luz, queda apagada hasta que vuelva el master o la prendas ahí. Cuando
+  vuelva, fijate en Estado: si el corte fue todo de día, el master no la prende solo. Si te avisa que la luz quedó en
+  mantenimiento, tocá «Reanudar alimentación»; si a los 10 min avisa que sigue sin prender, prendela desde la web del
+  nodo.
+- **Calefactor:** queda apagado. Sólo si en el master esa salida tiene la Función Calefactor, y desde el primer latido
+  con el master y el nodo actualizados: hasta entonces, se repite como las demás.
 - **CO₂:** la válvula queda cerrada en respaldo, porque el nodo no sabe si hay luces y extracción seguras. Si se corta
   el master con la válvula abierta, el nodo la cierra al vencer el pulso máximo configurado (30 s de fábrica).
 - **Clima:** sigue midiendo, pero sin el master no puede entregarle las lecturas. La Cámara no toma fotos sin pedidos

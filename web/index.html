@@ -1334,7 +1334,7 @@ const avisoEnIdioma = (texto, key) => {
   if (IDIOMA !== "en" || typeof texto !== "string") return texto;
   // Sin key se trata de texto del guardia del sistema. Una regla, tarea o atajo puede tener una frase
   // idéntica a una plantilla: su identidad, y no el contenido, decide que se conserva como fue escrita.
-  if (key !== undefined && !/^(?:sin-senal:|sin-dato:|sin-lectura:|discrepan:|manual-largo:|manual-perdido:|manual-sin-guardar$|a-tope:|nombre-repetido:|puerta:|co2-|riego-|inventario-|temp-alta$|temp-baja$|rh-alta$|luz-noche$|lamparas-no-prenden$|luz-mantenimiento$|sala-caida$|master-parado$|lampara-caida$|aire:sin_respuesta$|historial-sin-guardar$)/.test(key)) return texto;
+  if (key !== undefined && !/^(?:sin-senal:|sin-dato:|sin-lectura:|discrepan:|manual-largo:|manual-perdido:|manual-sin-guardar$|a-tope:|nombre-repetido:|puerta:|co2-|riego-|inventario-|temp-alta$|temp-baja$|rh-alta$|luz-noche$|lamparas-no-prenden$|luz-apagada$|luz-mantenimiento$|sala-caida$|master-parado$|lampara-caida$|aire:sin_respuesta$|historial-sin-guardar$)/.test(key)) return texto;
   for (const {re, en} of TRADUCCIONES_AVISOS) if (re.test(texto)) return texto.replace(re, en);
   return texto;
 };
@@ -2498,6 +2498,7 @@ const TRADUCCIONES_AVISOS = [
   {re: /^Humedad normal de nuevo$/, en: "Humidity back to normal"},
   {re: /^Ya no hay luz en la noche$/, en: "No more light at night"},
   {re: /^(.+) no prendió después de reiniciarse su nodo: aceptó la orden hace (\d+) min y sigue apagada$/, en: "$1 did not turn on after its node restarted: it accepted the command $2 min ago and is still off"},
+  {re: /^(.+) lleva más de 10 min sin prender en horario de luz$/, en: "$1 has not turned on for more than 10 min during light hours"},
   {re: /^(.+) prendió$/, en: "$1 turned on"},
   {re: /^(.+) se apagó en el equipo: la luz queda en mantenimiento hasta «Reanudar alimentación»$/, en: "$1 was turned off at the device: the light stays in maintenance until “Resume power”"},
   {re: /^Alimentación de la luz reanudada$/, en: "Light power resumed"},

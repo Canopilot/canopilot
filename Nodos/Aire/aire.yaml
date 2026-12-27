@@ -1,5 +1,5 @@
 # Public node: external IR LED with transistor. No receiver in this release.
-# Catalog: native ESPHome + HeatpumpIR protocols from ESPHome 2026.8.2.
+# Catalog: native ESPHome + HeatpumpIR protocols from ESPHome 2026.11.3.
 substitutions:
   name: cp-aire
   friendly_name: Canopilot aire

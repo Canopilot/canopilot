@@ -3,7 +3,7 @@
 # What happens if the power or WiFi goes out?
 
 If the master becomes unavailable, Canopilot nodes with outputs repeat recent activity as a backup, except the
-lights and CO₂. Third-party devices stay as they were, except a pump or irrigation valve on a Shelly or a Tasmota,
+lights, CO₂ and heaters. Third-party devices stay as they were, except a pump or irrigation valve on a Shelly or a Tasmota,
 which switch themselves off when the limit the master sent with the ON runs out
 ([WiFi plugs](enchufes-wifi.en.md#3-what-happens-if-the-master-or-the-wifi-goes-down)). There is nothing to turn on:
 it comes that way.
@@ -13,11 +13,18 @@ it comes that way.
 ![Without the master, Power and Irrigation repeat yesterday and the day before, the lights keep their schedule, the CO₂ valve closes, the Climate sensor measures without delivering, the Camera brings up its recovery network and the WiFi plug stays as it was](img/sin-master.en.svg)
 
 - **Power and Irrigation:** after 3 minutes without the master, they repeat each output's on/off from the last 48
-  hours, in 15-minute time slots: in each slot, what it did yesterday and the day before at that time. A slot with no
-  history on those two days (a freshly flashed node, or one with less than a day on the master) leaves the output
-  off. A manual tap on the node lasts until the next time slot.
+  hours, in 15-minute time slots: in each slot, what it did yesterday and the day before at that time. From the third
+  day without the master they repeat the last recorded day, with no limit of days. A slot with nothing recorded (a
+  freshly flashed node, or one with less than a day on the master) leaves the output off. A manual tap on the node
+  lasts until the next time slot.
 - **Lights:** the Power node finishes the current light period and then follows the schedule by itself, counting with
   its internal clock, until the master returns. If the Power node restarts without the master, the lights stay off.
+  If you turn «Lámparas» (Lamps) off on the node's web page during light hours, it stays off until the master returns
+  or you turn it on there. When it returns, check Status: if the outage was all in daytime, the master does not turn it
+  on by itself. If it warns that the light is in maintenance, press “Resume power”; if after 10 min it warns that it has
+  not turned on, turn it on from the node's web page.
+- **Heater:** it stays off. Only if that output has the Heater Function on the master, and from the first heartbeat with
+  both the master and the node updated: until then it is repeated like the others.
 - **CO₂:** the valve stays closed in backup because the node cannot tell whether lights and exhaust are safe. If the
   master goes down while the valve is open, the node closes it when the maximum pulse ends (30 s by default).
 - **Climate sensor:** it keeps measuring, but without the master it cannot deliver the readings to it. The Camera

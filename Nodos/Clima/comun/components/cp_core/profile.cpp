@@ -14,6 +14,7 @@ namespace {
 // Después de salir del respaldo no se graba un rato: el master tarda unos segundos en reafirmar lo
 // suyo y mientras tanto las salidas siguen como las dejó el respaldo.
 constexpr uint32_t kRecordGraceMs = 60000;
+constexpr uint32_t kMaxTickGapS = 5;  // más que esto entre dos ticks no se observó
 constexpr char kMagic[3] = {'G', 'M', 'P'};
 
 int32_t wrap_index(int32_t slot) {
@@ -108,20 +109,38 @@ void Profile::record(const WallTime &wall, const std::vector<bool> &states, uint
   }
 }
 
+void Profile::add_history_(size_t output, int32_t slot, uint32_t &on, uint32_t &covered) const {
+  // Los lugares del mismo horario: uno por cada día guardado. Sin master no se graba, así que siguen ahí.
+  int32_t last = INT32_MIN;
+  size_t last_idx = 0;
+  bool recent = false;
+  for (int32_t day = 0; day < kProfileDays; day++) {
+    const size_t idx = static_cast<size_t>(wrap_index(wrap_index(slot) + day * kSlotsPerDay));
+    const int32_t past = this->slot_id_[idx];
+    // Una franja observada a medias no se extrapola a la franja entera.
+    if (past == INT32_MIN || past >= slot || this->covered_s_[idx] < kSlotMinCoveredS)
+      continue;
+    if (past >= slot - 2 * kSlotsPerDay) {
+      on += this->on_s_[output][idx];
+      covered += this->covered_s_[idx];
+      recent = true;
+    } else if (past > last) {
+      last = past;
+      last_idx = idx;
+    }
+  }
+  if (!recent && last != INT32_MIN) {
+    on += this->on_s_[output][last_idx];
+    covered += this->covered_s_[last_idx];
+  }
+}
+
 float Profile::fraction(size_t output, int32_t slot) const {
   if (output >= this->on_s_.size())
     return -1.0f;
   uint32_t on = 0;
   uint32_t covered = 0;
-  for (int32_t days_back = 1; days_back <= 2; days_back++) {
-    const int32_t past = slot - days_back * kSlotsPerDay;
-    const size_t idx = static_cast<size_t>(wrap_index(past));
-    // Sin cobertura completa no se extrapola el tiempo observado al resto de la franja.
-    if (this->slot_id_[idx] != past || this->covered_s_[idx] < kSlotSeconds)
-      continue;
-    on += this->on_s_[output][idx];
-    covered += kSlotSeconds;
-  }
+  this->add_history_(output, slot, on, covered);
   return covered == 0 ? -1.0f : static_cast<float>(on) / static_cast<float>(covered);
 }
 
@@ -230,14 +249,9 @@ float Profile::average_duty(size_t output) const {
     return -1.0f;
   uint32_t on = 0;
   uint32_t covered = 0;
-  for (int32_t slot = ultima - 2 * kSlotsPerDay + 1; slot <= ultima; slot++) {
-    const size_t idx = static_cast<size_t>(wrap_index(slot));
-    // Como en fraction(): sólo franjas con cobertura completa.
-    if (this->slot_id_[idx] != slot || this->covered_s_[idx] < kSlotSeconds)
-      continue;
-    on += this->on_s_[output][idx];
-    covered += kSlotSeconds;
-  }
+  // Lo que fraction() repetiría en el día siguiente: las últimas 48 h y, donde falten, el último día grabado.
+  for (int32_t slot = ultima + 1; slot <= ultima + kSlotsPerDay; slot++)
+    this->add_history_(output, slot, on, covered);
   return covered == 0 ? -1.0f : static_cast<float>(on) / static_cast<float>(covered);
 }
 
@@ -255,6 +269,7 @@ const char *to_string(NodeMode mode) {
 
 void NodeBackup::heartbeat(uint32_t now_ms, const Latido &latido) {
   this->light_.heartbeat(latido, now_ms);
+  if (latido.hay_calefactores) this->calefactores_ = latido.calefactores;
   this->heartbeat_seen_ = true;
   this->last_heartbeat_ms_ = now_ms;
   if (this->mode_ != NodeMode::NORMAL) {
@@ -276,7 +291,8 @@ static uint32_t silence_ms(uint32_t last_ms, uint32_t now_ms) {
   return ms_since(last_ms, now_ms);
 }
 
-std::vector<BackupCommand> NodeBackup::tick(const WallTime &wall, uint32_t now_ms, const std::vector<bool> &states) {
+std::vector<BackupCommand> NodeBackup::tick(const WallTime &wall, uint32_t now_ms, const std::vector<bool> &states,
+                                            bool confirmed) {
   std::vector<BackupCommand> commands;
   const size_t n = this->profile_->outputs().size();
   const NodeLightAction light_action = this->light_.action(now_ms);
@@ -290,14 +306,26 @@ std::vector<BackupCommand> NodeBackup::tick(const WallTime &wall, uint32_t now_m
   }
   if (this->last_sent_.size() != n)
     this->last_sent_.assign(n, -1);
+  // El loop llama cada poco más de un segundo: contar uno por tick dejaba todas las franjas cortas. Se suman los
+  // segundos enteros que pasaron y el resto queda para el próximo tick.
+  uint32_t observed_s = this->tick_known_ ? ms_since(this->tick_ms_, now_ms) / 1000 : 1;
+  if (this->tick_known_ && observed_s <= kMaxTickGapS) {
+    this->tick_ms_ += observed_s * 1000;
+  } else {
+    this->tick_known_ = true;
+    this->tick_ms_ = now_ms;
+    observed_s = 1;
+  }
 
   if (this->mode_ == NodeMode::NORMAL) {
     const uint32_t silent = silence_ms(this->heartbeat_seen_ ? this->last_heartbeat_ms_ : this->boot_ms_, now_ms);
     if (silent < this->backup_after_ms_) {
       if (this->grace_until_active_ && silence_ms(this->grace_since_ms_, now_ms) >= kRecordGraceMs)
         this->grace_until_active_ = false;
-      if (!this->grace_until_active_)
-        this->profile_->record(wall, states, 1);
+      // Tras un reinicio sin master las salidas están apagadas porque nadie las maneja: eso no es historia, y pisaría
+      // el último día grabado.
+      if (this->heartbeat_seen_ && !this->grace_until_active_ && confirmed)
+        this->profile_->record(wall, states, observed_s);
       return commands;
     }
     // Sin latido: entra en respaldo y se queda hasta que vuelva un latido (no depende de millis,
@@ -318,12 +346,16 @@ std::vector<BackupCommand> NodeBackup::tick(const WallTime &wall, uint32_t now_m
   const int32_t into = con_reloj ? wall.sec_of_day % kSlotSeconds : static_cast<int32_t>(segundos % kSlotSeconds);
   const bool new_slot = slot != this->last_slot_;
   this->last_slot_ = slot;
-  if (new_slot || this->touched_.size() != n) this->touched_.assign(n, false);
+  if (new_slot || this->touched_.size() != n) {
+    this->touched_.assign(n, false);
+    this->reached_.assign(n, false);
+  }
   // Segundos prendida en la franja. Las luces quedan fuera del perfil de respaldo.
   std::vector<int32_t> on_for(n, 0);
   for (size_t i = 0; i < n; i++) {
     const Tipo tipo = this->tipo_de(i);
     if (tipo == Tipo::LUZ) continue;  // La luz nunca se reconstruye del perfil.
+    if (i < this->claves_.size() && this->calefactores_.tiene(this->claves_[i])) continue;  // Un calefactor, tampoco.
     if (hora_real || (hora_estimada && tipo == Tipo::RIEGO))
       on_for[i] = segundos_de_fraccion(this->profile_->fraction(i, slot));
     else if (tipo == Tipo::OTRA)
@@ -381,15 +413,21 @@ std::vector<BackupCommand> NodeBackup::tick(const WallTime &wall, uint32_t now_m
     // Al empezar cada franja se reafirma; adentro de la franja sólo se manda el cambio, así un
     // toque a mano en el nodo dura hasta la franja siguiente.
     const bool irrigation = i == pump || std::find(zones.begin(), zones.end(), i) != zones.end();
-    // Una discrepancia entre el último comando y el estado observado detecta intervención local.
+    // Si llegó a estar como el último comando y después cambió, la tocaron en el nodo. Sin haber llegado no: un
+    // compresor espera su mínimo apagado y prende minutos más tarde.
     // Riego conserva sus cortes/interlocks; el permiso manual no puede puentear seguridad.
-    if (!irrigation && !new_slot && i < states.size() && this->last_sent_[i] >= 0 &&
-        states[i] != (this->last_sent_[i] == 1)) this->touched_[i] = true;
-    if (!irrigation && this->touched_[i]) continue;
+    if (!irrigation && !new_slot && i < states.size() && this->last_sent_[i] >= 0) {
+      if (states[i] == (this->last_sent_[i] == 1)) this->reached_[i] = true;
+      else if (this->reached_[i]) this->touched_[i] = true;
+    }
+    // Un toque frena lo que lo desharía: un ON, o el OFF mientras está prendida. Apagada, el OFF sale: si la cortó una
+    // protección propia y no una mano, el pedido sigue puesto y volvería a prender sola.
+    if (!irrigation && this->touched_[i] && (desired[i] || (i < states.size() && states[i]))) continue;
     if (new_slot || this->last_sent_[i] != desired[i] ||
         (irrigation && i < states.size() && states[i] != (desired[i] == 1))) {
       commands.push_back(BackupCommand{i, desired[i] == 1});
       this->last_sent_[i] = desired[i];
+      this->reached_[i] = false;
     }
   }
   return commands;

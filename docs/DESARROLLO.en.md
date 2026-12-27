@@ -189,7 +189,7 @@ with the board and module used. It is not a user test: what the installer does i
   before. *(not measured)*
 - **Relay pin level before setup,** with an oscilloscope. ESPHome touches the pin only in the setup of its GPIO
   component, priority 800 (`esphome/core/component.h:43`,
-  `esphome/components/gpio/output/gpio_binary_output.h:13-17`, ESPHome 2026.8.2); before that, the chip decides. If an
+  `esphome/components/gpio/output/gpio_binary_output.h:13-20`, ESPHome 2026.11.3); before that, the chip decides. If an
   IN goes low, a 10 kΩ pull-up from IN to 3.3 V, only on reviewed low-trigger modules. *(not measured)*
 - **Restart over OTA (PUESTA 1.5):** the lamps turn off on purpose (it never restores an ON) and, with no hot start,
   the 12 relays release for a few seconds; when the master asks for them, CH1 comes back first and the other three
@@ -231,28 +231,26 @@ with the board and module used. It is not a user test: what the installer does i
 ### The WiFi rescue (PUESTA §2)
 
 - The rescue network is named like the node: if `wifi: ap:` has no `ssid`, ESPHome uses `App.get_name()`
-  (`wifi/wifi_component.cpp:969-984`, ESPHome 2026.8.2), which on Climate sensor carries the MAC suffix
+  (`wifi/wifi_component.cpp:1108-1121`, ESPHome 2026.11.3), which on Climate sensor carries the MAC suffix
   (`name_add_mac_suffix`).
 - `recipes/packages/cp-node-base.yaml` has `wifi: ap:` with `password: !secret fallback_password` and
   `ap_timeout: 10min`, and `captive_portal:` at the top level. The default `ap_timeout` is `90s`
-  (`wifi/__init__.py:169`): it is the Camera's, which does not use the base. `ap_timeout` goes only under `wifi: ap:`:
+  (`wifi/__init__.py:181`): it is the Camera's, which does not use the base. `ap_timeout` goes only under `wifi: ap:`:
   `captive_portal:` does not accept it (`captive_portal/__init__.py:41-52`).
-- `fallback_password` is that network's WPA key: 8 to 64 characters (`wifi/__init__.py:216-223`). ESPHome sets no
-  minimum length for `ota_password` (`components/esphome/ota/__init__.py:136`): 8 or more is a recommendation.
-- Does the network turn off by itself when the WiFi comes back? According to ESPHome's code (read, not compiled or
-  flashed): yes, the first time. When the STA connects, `wifi/wifi_component.cpp:1620-1627` closes the portal and turns
-  off the AP (`wifi_mode_({}, false)`). While the AP is up, the node keeps retrying the STA. *(not verified on the
-  board)*
-- `ap_setup_` is only written at `wifi_component.cpp:990`, with what `wifi_start_ap_` returns; it is read at 859 and
-  959, and no other point sets it to `false`. If the AP already came up in this boot, a later outage does not bring it
-  back until restart. Not fixed here.
-- Bench test: wrong password → rescue network → portal → corrected WiFi → does the network turn off? Prediction from
-  the code: it turns off on connect; what to watch is the second outage. *(untested)*
+- `fallback_password` is that network's WPA key: 8 to 64 characters (`wifi/__init__.py:271-278`). ESPHome sets no
+  minimum length for `ota_password` (`components/esphome/ota/__init__.py:329`): 8 or more is a recommendation.
+- Does the network turn off by itself when the WiFi comes back? According to ESPHome's code (read, not tested on the
+  board): yes. When the STA connects, `wifi/wifi_component.cpp:1833-1840` closes the portal and turns off the AP
+  (`disable_ap_()`). While the AP is up, the node keeps retrying the STA. *(not verified on the board)*
+- In a later outage it comes back: when it turns off, `ap_setup_` is set to `false` (`wifi_component.cpp:1181-1190`) and
+  the loop brings it up again after `ap_timeout` (`947-975`). With ESPHome 2026.8.2 it did not come back until restart.
+- Bench test: wrong password → rescue network → portal → corrected WiFi → does the network turn off? → another outage →
+  does it come back? Prediction from the code: yes to both. *(untested)*
 
 ### Code citations from the user docs
 
 - **Devices (PUESTA 1.4b):** the id of a device found by mDNS comes from its name
-  (`components/cp_core/devices.cpp:120`), which is the recipe's `name:` (ESPHome's `components/mdns/mdns_esp32.cpp:28`),
+  (`components/cp_core/devices.cpp:120`), which is the recipe's `name:` (ESPHome's `components/mdns/mdns_esp32.cpp:46`),
   and the card shows it with the first letter capitalized (`inicial()` in `web/src/comun-base.js`): `Cp-potencia`. That
   the web shows the role when a Name is empty was cited by PUESTA at `web/index.html:1197-1198`, which today is
   something else. *(not located)*

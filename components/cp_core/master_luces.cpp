@@ -130,22 +130,27 @@ void Master::note_light_power_(const std::string &device_id, const SseEvent &eve
   if (key.empty() || event.event != "state") return;
   const auto source = this->room_.config().output_sources.find(key);
   if (source == this->room_.config().output_sources.end() || source->second.device != device_id) return;
-  this->room_.note_power_stream(sse_connection);
+  this->room_.note_power_stream(sse_connection, wall, now_ms);
   const EsphomeState state = parse_esphome_state(event.data);
   if (!state.ok) return;
-  std::string entity = state.legacy_id;
-  if (!state.name.empty())
-    entity = state.domain + "/" + (state.device.empty() ? state.name : state.device + "/" + state.name);
-  const Device *device = nullptr;
-  const EntityLink *link = nullptr;
-  if (!this->registry_.link_for_key(key, device, link) || entity != link->entity) return;
-  if (state.domain != "switch" && state.domain != "light" && state.domain != "fan") return;
-  bool on = false;
-  if (state.state == "ON" || state.state == "on") on = true;
-  else if (state.state == "OFF" || state.state == "off") on = false;
-  else if (state.has_value) on = state.value != 0.0f;
-  else return;
-  if (!this->room_.note_power_report(on, wall)) return;
+  if (state.domain == "sensor" && (state.name == "Prendido" || state.name == "Uptime")) {
+    // Al volver de un hueco llega antes o después que el OFF: el corte puede decidirse con cualquiera de los dos.
+    if (!state.has_value || !this->room_.note_power_uptime(state.value)) return;
+  } else {
+    std::string entity = state.legacy_id;
+    if (!state.name.empty())
+      entity = state.domain + "/" + (state.device.empty() ? state.name : state.device + "/" + state.name);
+    const Device *device = nullptr;
+    const EntityLink *link = nullptr;
+    if (!this->registry_.link_for_key(key, device, link) || entity != link->entity) return;
+    if (state.domain != "switch" && state.domain != "light" && state.domain != "fan") return;
+    bool on = false;
+    if (state.state == "ON" || state.state == "on") on = true;
+    else if (state.state == "OFF" || state.state == "off") on = false;
+    else if (state.has_value) on = state.value != 0.0f;
+    else return;
+    if (!this->room_.note_power_report(on, wall)) return;
+  }
   this->room_settings_.light_maintenance = true;
   this->save_("room");
   // Desde acá el horario no prende la luz hasta Reanudar: que no se descubra al otro día.

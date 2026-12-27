@@ -136,3 +136,50 @@ TEST_CASE("latido: sin epoch no trae hora, y un body que no es JSON falla") {
   CHECK(!parse_latido(roto, sizeof(roto) - 1, l));
   CHECK(!parse_latido("", 0, l));
 }
+
+TEST_CASE("hora: pasados los 49,7 días sin latido la hora sigue, y no retrocede") {
+  constexpr uint32_t kArranque = 123456u;
+  constexpr int64_t kDias = 160;  // más de tres vueltas de millis()
+  HoraNodo latido, guardada;
+  latido.latido(kEpoch, false, kArranque);
+  guardada.cargar_guardada(kEpoch, kArranque);
+  for (int64_t s = 0; s <= kDias * 86400; s += 600) {
+    const uint32_t now = kArranque + static_cast<uint32_t>(s * 1000 + 7);
+    const HoraNodo::Hora h = latido.ahora(now, true, kEpoch + 5);
+    const HoraNodo::Hora g = guardada.ahora(now, false, 0);
+    if (h.epoch_s == kEpoch + s && h.valid && g.epoch_s == kEpoch + s && !g.valid) continue;
+    CHECK_EQ(h.epoch_s, kEpoch + s);
+    CHECK_EQ(g.epoch_s, kEpoch + s);
+    break;
+  }
+}
+
+TEST_CASE("hora: lo que el SNTP tapó más de 49,7 días sigue en hora si el SNTP deja de valer") {
+  HoraNodo latido, guardada;
+  latido.latido(kEpoch, true, 0);
+  guardada.cargar_guardada(kEpoch, 0);
+  for (int64_t s = 0; s < 60 * 86400; s += 600) {
+    const uint32_t now = static_cast<uint32_t>(s * 1000);
+    CHECK_EQ(latido.ahora(now, true, kEpoch + 5).epoch_s, kEpoch + 5);
+    CHECK_EQ(guardada.ahora(now, true, kEpoch + 5).epoch_s, kEpoch + 5);
+  }
+  const uint32_t fin = static_cast<uint32_t>(60LL * 86400 * 1000);
+  CHECK_EQ(latido.ahora(fin, false, 0).epoch_s, kEpoch + 60 * 86400);
+  CHECK_EQ(guardada.ahora(fin, false, 0).epoch_s, kEpoch + 60 * 86400);
+}
+
+TEST_CASE("hora: leerla con un millis() anterior al de la lectura previa no la mueve") {
+  HoraNodo hora;
+  hora.latido(kEpoch, false, 0);
+  for (int64_t s = 0; s <= 60 * 86400; s += 60) {
+    const uint32_t now = static_cast<uint32_t>(s * 1000);
+    const int64_t despues = hora.ahora(now + 900, false, 0).epoch_s;
+    const int64_t antes = hora.ahora(now, false, 0).epoch_s;
+    const int64_t atras = s > 60 ? hora.ahora(now - 5000, false, 0).epoch_s : kEpoch + s - 5;
+    if (antes == kEpoch + s && despues == kEpoch + s && atras == kEpoch + s - 5) continue;
+    CHECK_EQ(antes, kEpoch + s);
+    CHECK_EQ(despues, kEpoch + s);
+    CHECK_EQ(atras, kEpoch + s - 5);
+    break;
+  }
+}

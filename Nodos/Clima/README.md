@@ -27,7 +27,7 @@ publica y se da de alta solo en el master.
 
 - **Web del nodo:** [web.html](web.html), pinout interactivo, cableado, grabado y banco. Se abre sola, sin internet.
 - Receta: [`clima.yaml`](clima.yaml) (esta carpeta), la misma para los tres. No copiarla por nodo.
-- Compilar: las claves van en `recipes/secrets.yaml`: copiar `recipes/secrets.example.yaml` y completar WiFi, clave OTA y la IP del master. `Nodos/Clima/secrets.yaml` es un enlace que genera `tools/sincronizar_nodos.py`; no copiarlo a mano. Después, compilar y grabar como en [Grabar](#grabar) (ESPHome 2026.8.2). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
+- Compilar: las claves van en `recipes/secrets.yaml`: copiar `recipes/secrets.example.yaml` y completar WiFi, clave OTA y la IP del master. `Nodos/Clima/secrets.yaml` es un enlace que genera `tools/sincronizar_nodos.py`; no copiarlo a mano. Después, compilar y grabar como en [Grabar](#grabar) (ESPHome 2026.11.3). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
 - Cableado pin por pin, tubo, consumo y cable: [PINOUT.md](PINOUT.md). Esquema:
   [diagramas/esquema.png](diagramas/esquema.png).
 - Pruebas en PC y primer chequeo en banco: [PRUEBAS.md](PRUEBAS.md).
@@ -71,7 +71,7 @@ Ejemplos de claves en el master: `clima1/sht3x_45/temp`, `clima1/sht3x_45/rh`, `
 - **Publica** cada canal recién después de su primera lectura finita. No promedia ni reemplaza valores entre sensores.
 - **Lee** el I²C cada 2 s (el BMP280, cada 10 s), los sensores de CO₂ y los DHT cada 5 s; DHT11 o DHT22 se decide por la trama y su checksum.
 - **I²C se detecta sólo al iniciar:** para agregar o cambiar un sensor, apagar, conectar y reiniciar. No hay
-  conexión en caliente. Un sensor ya detectado que se desconecta y vuelve retoma la misma entidad (ver Qué pasa ante fallas).
+  conexión en caliente. El de CO₂ se busca durante los primeros 3 s, porque tras un corte de luz puede tardar en contestar. Un sensor ya detectado que se desconecta y vuelve retoma la misma entidad (ver Qué pasa ante fallas).
 - **CO₂ y buzzer:** compilados. Cada sensor de CO₂ da su entidad («CO2 clima_scd4x_62», «CO2 clima_scd30_61», «CO2 clima_mhz19_uart» o «CO2 clima_s8_uart»; SCD4x y SCD30 pueden convivir) y «Alarma CO2» (ON con ≥5000 ppm en cualquiera, OFF con todas <4000), que hace sonar el buzzer. «Calibrar CO2» y «Calibracion CO2» acompañan al sensor de CO₂. Las entidades aparecen sólo si se detecta un CO₂.
 
 ## Qué pasa ante fallas
@@ -100,7 +100,7 @@ si dos coinciden dentro de ±0,3 °C, confiar.
 con Chrome o Edge en una compu y la placa sola por USB; al final te pide la WiFi. Lo que sigue es para
 cambiar la receta o grabar sin navegador.
 
-Requiere el `.venv` del repo con **ESPHome 2026.8.2**
+Requiere el `.venv` del repo con **ESPHome 2026.11.3**
 ([cómo se instala](https://canopilot.com/guias/instalar.html#sin-navegador-grabar-con-esphome)): el componente usa una interfaz
 interna de ESPHome, y cambiar de versión obliga a repetir las pruebas.
 

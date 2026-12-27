@@ -13,8 +13,10 @@
 # Lo que desgasta un compresor son los arranques: al llegar al tope de marcha se descansa "descanso".
 # La marcha se acumula entre encendidos y se borra sólo tras "descanso" seguido apagada: un OFF/ON no lo saltea.
 # GPIO no devuelve confirmación; en un PCA9554, escritura se reemplaza por una escritura con resultado
-# (write_output_mask): si la escritura falla, el estado no cambia, la orden queda pendiente y se reintenta en el
-# próximo tick. La confirmación del bus no prueba el estado mecánico del contacto.
+# (write_output_mask): si la escritura falla, el estado no cambia y se repite cada segundo: el OFF hasta confirmarlo, el
+# ON mientras lo sigan pidiendo (si no, se escribe OFF: puede haber prendido igual). Un OFF sin confirmar figura
+# prendido. Un ON sin confirmar puede haber prendido: el tope de marcha corre desde el primer intento, y el mínimo
+# apagado y el descanso, desde el OFF confirmado. La confirmación del bus no prueba el estado mecánico del contacto.
 defaults:
   nc: "false"
   lampara: "false"
@@ -147,9 +149,10 @@ switch:
     lambda: return id(salida${n}_rele).is_nc();
     turn_on_action:
       - lambda: |-
-          if (id(salida${n}_rele).is_valve()) id(valvula_co2).turn_off();
-          if (id(salida${n}_rele).is_valve() && id(valvula_abierta)) return;
-          id(salida${n}_rele).set_nc(true);
+          if (id(salida${n}_rele).is_valve() && !id(salida${n}_rele).is_nc())
+            ESP_LOGW("potencia", "CH${n} es la válvula de CO2: va en NA. Pasá la válvula a otro puerto antes de ponerlo en NC");
+          else
+            id(salida${n}_rele).set_nc(true);
     turn_off_action:
       - lambda: |-
           if (id(salida${n}_rele).is_valve()) id(valvula_co2).turn_off();
@@ -161,7 +164,7 @@ switch:
     id: salida${n}
     name: Salida ${n}
     restore_mode: DISABLED
-    lambda: return !id(salida${n}_rele).is_reserved() && id(salida${n}_rele).is_on();
+    lambda: return !id(salida${n}_rele).is_reserved() && (id(salida${n}_rele).is_on() || id(salida${n}_rele).off_pending());
     turn_on_action:
       - lambda: id(salida${n}_rele).request(true);
     turn_off_action:
@@ -192,7 +195,9 @@ interval:
             id(salida${n}_en_estado_ms) = 0;
           }
           uint32_t &t = id(salida${n}_en_estado_ms);
-          if (!cambio) t += std::min<uint32_t>(dt, 4000000000u - t);  // no acorta el mínimo tras reconfigurar
+          const bool en_duda = !id(salida${n}_prendida) && id(salida${n}_rele).may_be_on();
+          if (en_duda) t = 0;
+          else if (!cambio) t += std::min<uint32_t>(dt, 4000000000u - t);  // no acorta el mínimo tras reconfigurar
           // Un valor cruzado no rompe la salida: el piso guardado sigue al rol, no al canal.
           // NumberCall no impone step; restaurar un number tampoco valida su rango.
           // No convertir NaN/inf/negativos a entero. Ante una falla se conserva el último valor válido
@@ -218,16 +223,32 @@ interval:
           const uint32_t min_apagado = std::max<uint32_t>(piso, tiempo(id(salida${n}_min_apagado).state, 7200.0f, ultimo_min_apagado));
           const uint32_t descanso = tiempo(id(salida${n}_descanso).state, 7200.0f, ultimo_descanso);
           uint32_t &rafaga = id(salida${n}_rafaga_ms);
-          if (id(salida${n}_prendida)) {
+          // Esta marcha desde el primer intento de prender: un ON que se confirma tarde no le suma otro mínimo al tope.
+          static uint32_t marcha = 0;
+          if (id(salida${n}_prendida) || en_duda) {
             rafaga += std::min<uint32_t>(dt, 4000000000u - rafaga);
-            const bool tope = max_prendido > 0 && rafaga >= max_prendido;
-            if (apagado_pendiente || ((!ajustes_validos || !id(salida${n}_rele).requested() || tope) && t >= min_prendido)) {
+            marcha += std::min<uint32_t>(dt, 4000000000u - marcha);
+          } else {
+            marcha = 0;
+          }
+          const bool tope = max_prendido > 0 && rafaga >= max_prendido;
+          if (en_duda) {
+            // cp_relay repite el ON mientras lo pidan; al llegar al tope pasa a OFF y descansa.
+            if (tope) {
+              id(salida${n}_descansando) = true;
+              [&]() -> bool { ${apagar} }();
+            }
+          } else if (id(salida${n}_prendida)) {
+            if (apagado_pendiente || (tope && marcha >= min_prendido) ||
+                ((!ajustes_validos || !id(salida${n}_rele).requested()) && t >= min_prendido)) {
               apagado_pendiente = true;
+              // Llegó al tope: descansa aunque ya no lo pidan. Va antes de escribir: si el OFF no se confirma, puede
+              // terminarlo cp_relay.
+              id(salida${n}_descansando) = tope;
               const bool apagada = [&]() -> bool { ${apagar} }();
               if (!apagada) return;  // conserva ON y reintenta aunque llegue otro pedido ON
               apagado_pendiente = false;
               id(salida${n}_prendida) = false;
-              id(salida${n}_descansando) = tope;  // llegó al tope: descansa aunque ya no lo pidan
               t = 0;
             }
           } else {
@@ -238,10 +259,10 @@ interval:
             uint32_t espera = min_apagado;
             if (id(salida${n}_descansando) && descanso > espera) espera = descanso;
             if (ajustes_validos && id(salida${n}_rele).requested() && t >= espera) {
-              const bool prendida = [&]() -> bool { ${prender} }();
-              if (!prendida) return;  // conserva OFF y reintenta en el próximo tick mientras siga pedida
-              id(salida${n}_prendida) = true;
               id(salida${n}_descansando) = false;
+              const bool prendida = [&]() -> bool { ${prender} }();
+              if (!prendida) return;  // sin confirmar queda en duda, y cp_relay la repite mientras siga pedida
+              id(salida${n}_prendida) = true;
               t = 0;
             }
           }

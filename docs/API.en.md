@@ -608,7 +608,8 @@ a restart.
 
 Keys (`<equipo>` = device, `<controlador>` = controller, `<salida>` = output): `sin-senal:<equipo>`, `sin-dato:<controlador>`, `sin-flujo:<salida>`,
 `no-enviada:<salida>`, `manual-largo:<salida>`, `manual-perdido:<salida>`, `manual-sin-guardar`, `lamparas-no-prenden` (the lamps' node restarted, answered 200 to the
-ON and they are still off 10 min later; not sent again), `luz-mantenimiento` (the power was cut at the device and the
+ON and they are still off 10 min later; not sent again), `luz-apagada` (the power has been off for 10 min during light
+hours and nobody asked for it; not sent again), `luz-mantenimiento` (the power was cut at the device and the
 light waits for “Resume power”). The resolved condition removes the active alert; a send failure is
 resolved when another order to that output can be sent.
 Long manual (`manual-largo`): more than 12 h, on or off, is cleared when the manual is released or expires.

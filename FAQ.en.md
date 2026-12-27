@@ -23,7 +23,7 @@ not show up.
 The master, the one that decides for the room, is an always-on Windows PC or Raspberry Pi, or an ESP32-S3 (not yet tested on a board) ([Front page › A node for each job](https://canopilot.com/#nodos)).
 
 **What happens if the master goes down or the power goes out?**
-Each Canopilot node repeats what it was doing over the last 48 hours, except the lights and the CO₂; other brands' devices stay as they were. What each node does, also if power returns without network, in [What happens if the power or WiFi goes out?](guias/cortes-de-luz-y-wifi.en.md#1-what-each-thing-does).
+Each Canopilot node repeats what it was doing over the last 48 hours, except the lights, the CO₂ and heaters; other brands' devices stay as they were. What each node does, also if power returns without network, in [What happens if the power or WiFi goes out?](guias/cortes-de-luz-y-wifi.en.md#1-what-each-thing-does).
 
 **Does it tell me when something fails?**
 Yes, via Telegram: a device with no signal, a sensor with no reading, and whatever you build with rules ([SISTEMA §5.10](docs/SISTEMA.en.md#510-alerts)). If the master itself goes down, it cannot report that itself; with the master on a PC, an outside check alerts you, if you set it up ([master README](recipes/master/README.en.md#no-esp32-the-master-on-a-windows-pc)).

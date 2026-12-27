@@ -26,7 +26,7 @@ class PCA9554Component final : public Component,
   void set_pin_count(size_t pin_count) { this->pin_count_ = pin_count; }
   void set_interrupt_pin(InternalGPIOPin *pin) { this->interrupt_pin_ = pin; }
 
-  // Warm means CONFIG had at least one output at setup, not an ESP reset reason.
+  // Warm means CONFIG had at least one output when its state was adopted, not an ESP reset reason.
   bool is_warm_boot() const { return this->warm_boot_; }
   uint16_t get_output_mask() const { return this->output_mask_; }
   uint16_t get_config_mask() const { return this->config_mask_; }  // 1 = output
@@ -37,6 +37,7 @@ class PCA9554Component final : public Component,
   static void IRAM_ATTR gpio_intr(PCA9554Component *arg);
 
   bool read_inputs_();
+  bool adopt_state_(uint8_t attempts = 1);
   bool prepare_cold_outputs_();
   bool read_register_(uint8_t reg, uint16_t &value);
   bool write_register_(uint8_t reg, uint16_t value);
@@ -54,9 +55,14 @@ class PCA9554Component final : public Component,
   uint16_t config_mask_{0x00};
   /// The mask to write as output state - 1 means HIGH, 0 means LOW
   uint16_t output_mask_{0x00};
+  /// Last value asked for each output, confirmed or not
+  uint16_t wanted_mask_{0x00};
   /// The state of the actual input pin states - 1 means HIGH, 0 means LOW
   uint16_t input_mask_{0x00};
   bool warm_boot_{false};
+  bool state_known_{false};  // CONFIG and OUTPUT were read: the masks are the chip's
+  uint32_t adopt_tried_ms_{0};
+  bool output_dirty_{false};  // the last OUTPUT write failed: the relays may not match output_mask_
   bool cold_preload_pending_{false};
   /// Storage for last I2C error seen
   esphome::i2c::ErrorCode last_error_;

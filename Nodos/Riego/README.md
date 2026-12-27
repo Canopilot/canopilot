@@ -25,7 +25,7 @@ los instales.
 - **Web del nodo:** [web.html](web.html), pinout interactivo, cableado, grabado y banco. Se abre sola, sin internet.
 - Receta: [`riego.yaml`](riego.yaml) (esta carpeta).
 - Placas Waveshare con los relés incluidos, el mismo firmware: ESP32-S3-ETH-8DI-8RO o ESP32-S3-POE-ETH-8DI-8RO en `riego-s3.yaml` (bomba y seis zonas, por WiFi o cable de red) y ESP32-S3-Relay-6CH en `riego-s3-6ch.yaml` (bomba y cinco zonas, WiFi). Cableado: [PINOUT.md](PINOUT.md#placas-waveshare).
-- Compilar: las claves van en el `secrets.yaml` de esta carpeta: copiar `secrets.example.yaml` con ese nombre y completar WiFi, clave OTA y la IP del master. En el repo completo ya existe como enlace a `recipes/secrets.yaml` (lo genera `tools/sincronizar_nodos.py`): se completa ése, sin copiarlo a mano. Después, correr `esphome run riego.yaml` (ESPHome 2026.8.2). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
+- Compilar: las claves van en el `secrets.yaml` de esta carpeta: copiar `secrets.example.yaml` con ese nombre y completar WiFi, clave OTA y la IP del master. En el repo completo ya existe como enlace a `recipes/secrets.yaml` (lo genera `tools/sincronizar_nodos.py`): se completa ése, sin copiarlo a mano. Después, correr `esphome run riego.yaml` (ESPHome 2026.11.3). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
 - Cableado pin por pin: [PINOUT.md](PINOUT.md). Esquema: [diagramas/esquema.png](diagramas/esquema.png).
 - Banco y puesta en marcha: [`comun/docs/PUESTA-EN-MARCHA.md`](comun/docs/PUESTA-EN-MARCHA.md) §2 (grabar), §3 (alta en Equipos y avisos) y §4 (primeras comprobaciones).
 - Por qué está así cada salida: [`comun/docs/HARDWARE.md`](comun/docs/HARDWARE.md) §2 (fila «Riego») y §3 (alimentación).
@@ -116,8 +116,8 @@ Viven en el nodo, no en el master: siguen andando si el master o la WiFi se caen
   mínimo de las válvulas («Corte de emergencia»). Las zonas no recuperan su estado tras un reinicio
   (`restore_mode: DISABLED`). `zona_bloqueada` y `bomba_en_tope` sí persisten (`restore_value: true`).
 - **Nodo sin 5 V o colgado al arrancar:** los relés sueltan; con las cargas en NA, todo apagado y las válvulas cerradas.
-- **Escritura de relé sin confirmar (8DI-8RO):** un apagado o un cierre sin confirmar se reintenta cada segundo; un
-  prendido o una apertura sin confirmar queda apagado. Al arrancar, cada zona se cierra hasta que se confirma: el
+- **Escritura de relé sin confirmar (8DI-8RO):** un apagado o un cierre sin confirmar se reintenta cada segundo, y
+  hasta que sale la salida figura prendida; un prendido o una apertura sin confirmar se apaga. Al arrancar, cada zona se cierra hasta que se confirma: el
   expansor puede conservar los relés del arranque anterior. El OTA hace tres intentos.
 
 ## Grabar

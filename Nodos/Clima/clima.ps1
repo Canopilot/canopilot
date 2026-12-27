@@ -12,10 +12,10 @@ $config=Join-Path $PSScriptRoot $(if ($C3) { 'clima-c3.yaml' } else { 'clima.yam
 $privateDir=Join-Path $repoRoot $(if ($C3) { '.build\clima-c3' } else { '.build\clima' })
 # Build fuera de la carpeta del nodo (se publica tal cual y el binario lleva la WiFi); mismo lugar que compile_all.ps1.
 $dataDir=Join-Path $repoRoot ('.build\esphome\'+[IO.Path]::GetFileNameWithoutExtension($config))
-if (-not (Test-Path -LiteralPath $python)) { throw 'Falta .venv con ESPHome 2026.8.2 en el repositorio.' }
+if (-not (Test-Path -LiteralPath $python)) { throw 'Falta .venv con ESPHome 2026.11.3 en el repositorio.' }
 if ($Accion -in @('flashear','logs') -and [string]::IsNullOrWhiteSpace($Dispositivo)) { throw 'Indicá -Dispositivo COMn, una IP o un nombre .local.' }
 $version=(& $python -c "import importlib.metadata; print(importlib.metadata.version('esphome'))").Trim()
-if ($LASTEXITCODE -ne 0 -or $version -ne '2026.8.2') { throw 'Este Clima requiere ESPHome 2026.8.2; validar una versión nueva antes de cambiarla.' }
+if ($LASTEXITCODE -ne 0 -or $version -ne '2026.11.3') { throw 'Este Clima requiere ESPHome 2026.11.3; validar una versión nueva antes de cambiarla.' }
 $secretPath=Join-Path $repoRoot 'recipes\secrets.yaml'
 if (-not (Test-Path -LiteralPath $secretPath)) { throw 'Falta recipes/secrets.yaml con los datos de la instalación.' }
 $example=Get-Content -LiteralPath (Join-Path $repoRoot 'recipes\secrets.example.yaml')
@@ -62,7 +62,7 @@ try {
   & $python (Join-Path $repoRoot 'tools\sincronizar_nodos.py') | Out-Null
   if ($LASTEXITCODE -ne 0) { throw 'Falló tools/sincronizar_nodos.py.' }
   switch ($Accion) {
-    'validar' { $null=Invoke-Checked 'config'; Write-Output 'CLIMA_CONFIG OK (ESPHome 2026.8.2)' }
+    'validar' { $null=Invoke-Checked 'config'; Write-Output 'CLIMA_CONFIG OK (ESPHome 2026.11.3)' }
     'compilar' {
       $started=[DateTime]::UtcNow
       $stamp=Get-SourceStamp
@@ -76,7 +76,7 @@ try {
         [pscustomobject]@{path=$path;bytes=$item.Length;sha256=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash}
       }
       if ((Get-SourceStamp) -ne $stamp) { throw 'Los fuentes cambiaron durante la compilación; repetir compilar.' }
-      @{version='2026.8.2';built_utc=[DateTime]::UtcNow.ToString('o');sources=$stamp;artifacts=@($artifacts)} |
+      @{version='2026.11.3';built_utc=[DateTime]::UtcNow.ToString('o');sources=$stamp;artifacts=@($artifacts)} |
         ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $manifestPath -Encoding UTF8
       Write-Output 'CLIMA_BUILD OK. Binarios privados de esta instalación:'
       $artifacts | ForEach-Object { Write-Output ($_.path+' | '+$_.bytes+' bytes | SHA256 '+$_.sha256) }

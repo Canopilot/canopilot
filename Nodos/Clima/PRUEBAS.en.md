@@ -4,7 +4,7 @@
 
 ## PC verification
 
-Firmware on ESPHome **2026.8.2**, `esp32dev`, ESP-IDF. The local evidence is in `.build/clima/` and does not include a physical test.
+Firmware on ESPHome **2026.11.3**, `esp32dev`, ESP-IDF. The local evidence is in `.build/clima/` and does not include a physical test.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File Nodos\Clima\clima.ps1 validar
@@ -46,7 +46,7 @@ Confirmed on the board: detection of SHT31 at 0x44, SHT30 at 0x45 and BH1750 at 
 ## Known limitations
 
 - The real readings verified on the bench are those of SHT31, SHT30, BH1750 and the DHTs through the BSS138.
-- The skip of the setup for absent drivers relies on ESPHome 2026.8.2 code: `disable_loop()` moves to `COMPONENT_STATE_LOOP_DONE`, and `Component::call()` only invokes setup in `COMPONENT_STATE_CONSTRUCTION`. Confirmed on the board: absent drivers do not run their setup. The configuration dump still lists the disabled SHT4x with `Get serial number failed`, and that is not a failure.
+- The skip of the setup for absent drivers relies on ESPHome 2026.11.3 code: `disable_loop()` moves to `COMPONENT_STATE_LOOP_DONE`, and `Component::call()` only invokes setup in `COMPONENT_STATE_CONSTRUCTION`. Confirmed on the board: absent drivers do not run their setup. The configuration dump still lists the disabled SHT4x with `Get serial number failed`, and that is not a failure.
 - Deferred registration reserves capacity in `CORE` and adds the entity with `App.register_sensor()` when its first reading arrives. The SSE in this version uses names with `/` that the master already parses. This delivery includes tests of the parser/gateway, but arrival with the stream open requires test 6.
 - The master keeps its persistent links as the expected inventory. No other NVS inventory or erase button was added to the node. A loss since startup is reflected by the master's expiry, not by a new fictitious entity.
 - Names and hostname are those of this version. The migration is explicit in the README; automatic compatibility of old links is not promised.

@@ -22,11 +22,16 @@ static const char *const NVS_KEY = "profile_v1";  // versión en la clave: un fo
 // Clave aparte del perfil: guardar la hora no cambia el formato del blob ni pierde los 48 h aprendidos.
 static const char *const NVS_HORA_KEY = "hora_v1";
 static const char *const NVS_JOURNAL_KEY = "journal_v1";
+static const char *const NVS_CALEFACTORES_KEY = "calef_v1";  // el texto de «calef» del latido; sin clave, ninguno
 
 void CpNode::setup() {
   this->profile_ = std::make_unique<cp::Profile>(this->keys_);
   this->backup_ = std::make_unique<cp::NodeBackup>(this->profile_.get(), this->backup_after_ms_);
   this->backup_->set_tipos(this->tipos_);
+  std::vector<uint32_t> claves;
+  for (auto *output : this->outputs_) claves.push_back(cp::clave_salida(std::string(output->get_name())));
+  this->backup_->set_claves(std::move(claves));
+  this->load_calefactores_();
   this->load_profile_();
   this->load_hora_();
   this->setup_journal_();
@@ -55,7 +60,7 @@ void CpNode::on_shutdown() {
   this->save_profile_();
 }
 
-cp::WallTime CpNode::wall_now_(uint32_t now_ms, cp::HoraNodo::Source *source) const {
+cp::WallTime CpNode::wall_now_(uint32_t now_ms, cp::HoraNodo::Source *source) {
   // La hora la elige HoraNodo (latido del master > SNTP propio > guardada + uptime). Los campos locales
   // salen de la zona horaria del YAML, con o sin hora válida.
   bool rtc_valid = false;
@@ -91,6 +96,20 @@ bool CpNode::light_keep_on(bool currently_on) {
   return this->backup_ && this->backup_->light_keep_on(currently_on, millis());
 }
 
+cp::NodeLightAction CpNode::lamp_action() {
+  return this->backup_ ? this->backup_->light().lamp_action(millis()) : cp::NodeLightAction::OFF;
+}
+
+bool CpNode::lamp_keep_on(bool currently_on) {
+  return this->backup_ && this->backup_->light().lamp_keep_on(currently_on, millis());
+}
+
+void CpNode::lamp_hand_off() {
+  if (this->backup_) this->backup_->light().lamp_hand_off(millis());
+}
+
+bool CpNode::lamp_hand_on() { return this->backup_ && this->backup_->light().lamp_hand_on(millis()); }
+
 void CpNode::loop() {
   // Orden: contador y latido ANTES que millis(). El handler (otro hilo) guarda heartbeat_ms_ = millis() y
   // despues incrementa el contador (seq_cst). Si el loop ve el incremento, el latido ya fue tomado; y como
@@ -108,7 +127,14 @@ void CpNode::loop() {
     latido.light_off_in_s = this->heartbeat_light_off_in_s_.load();
     latido.light_on_in_s = this->heartbeat_light_on_in_s_.load();
     latido.light_on_s = this->heartbeat_light_on_s_.load();
+    {
+      std::lock_guard<std::mutex> lock(this->calefactores_mutex_);
+      latido.hay_calefactores = this->llegaron_calefactores_;
+      latido.calefactores = this->latido_calefactores_;
+      this->llegaron_calefactores_ = false;
+    }
     this->backup_->heartbeat(latido_ms, latido);
+    if (this->backup_->calefactores_sin_guardar()) this->save_calefactores_();
     if (epoch != 0)
       this->hora_.latido(static_cast<int64_t>(epoch), latido.est, latido_ms);
   }
@@ -125,7 +151,8 @@ void CpNode::loop() {
     states.push_back(output->state);
 
   const cp::WallTime wall = this->wall_now_(now);
-  for (const auto &cmd : this->backup_->tick(wall, now, states)) {
+  const bool confirmed = !this->confirmed_ || this->confirmed_();
+  for (const auto &cmd : this->backup_->tick(wall, now, states, confirmed)) {
     auto *output = this->outputs_[cmd.output];
     if (cmd.on) {
       output->turn_on();
@@ -299,6 +326,40 @@ void CpNode::load_hora_() {
   nvs_close(handle);
 }
 
+void CpNode::load_calefactores_() {
+  nvs_handle_t handle;
+  if (nvs_open(NVS_NAMESPACE, NVS_READONLY, &handle) != ESP_OK)
+    return;
+  char texto[cp::Calefactores::kMax * 6];
+  size_t len = sizeof(texto);
+  const esp_err_t err = nvs_get_blob(handle, NVS_CALEFACTORES_KEY, texto, &len);
+  nvs_close(handle);
+  cp::Calefactores lista;
+  if (err == ESP_OK && cp::parse_calefactores(texto, len, lista)) {
+    this->backup_->cargar_calefactores(lista);
+  } else if (err != ESP_ERR_NVS_NOT_FOUND) {
+    ESP_LOGW(TAG, "La lista de calefactores guardada no se puede leer: vuelve con el próximo latido");
+  }
+}
+
+void CpNode::save_calefactores_() {
+  const std::string texto = cp::texto_calefactores(this->backup_->calefactores());
+  nvs_handle_t handle;
+  esp_err_t err = nvs_open(NVS_NAMESPACE, NVS_READWRITE, &handle);
+  if (err == ESP_OK) {
+    err = texto.empty() ? nvs_erase_key(handle, NVS_CALEFACTORES_KEY)
+                        : nvs_set_blob(handle, NVS_CALEFACTORES_KEY, texto.data(), texto.size());
+    if (err == ESP_ERR_NVS_NOT_FOUND) err = ESP_OK;  // no había nada que borrar
+    if (err == ESP_OK) err = nvs_commit(handle);
+    nvs_close(handle);
+  }
+  if (err == ESP_OK) {
+    this->backup_->calefactores_guardados();
+  } else {  // el próximo latido lo reintenta
+    ESP_LOGW(TAG, "No se pudo guardar la lista de calefactores: %s", esp_err_to_name(err));
+  }
+}
+
 void CpNode::save_profile_() {
   if (!this->profile_)
     return;
@@ -339,7 +400,8 @@ void CpNode::handleBody(AsyncWebServerRequest *, uint8_t *data, size_t len, size
     this->body_len_ = 0;
     this->body_overflow_ = false;
   }
-  // El latido pesa unos 120 bytes, con el horario. Si no entra en el búfer no se lee su hora, pero el latido igual cuenta.
+  // El latido más largo pesa 191 bytes, con el horario y los calefactores. Si no entra en el búfer no se lee nada, pero
+  // el latido igual cuenta.
   if (index + len > sizeof(this->body_)) {
     this->body_overflow_ = true;
     return;
@@ -361,6 +423,11 @@ void CpNode::handleRequest(AsyncWebServerRequest *request) {
     this->heartbeat_light_off_in_s_.store(leido ? latido.light_off_in_s : -1);
     this->heartbeat_light_on_in_s_.store(leido ? latido.light_on_in_s : -1);
     this->heartbeat_light_on_s_.store(leido ? latido.light_on_s : -1);
+    if (leido && latido.hay_calefactores) {
+      std::lock_guard<std::mutex> lock(this->calefactores_mutex_);
+      this->latido_calefactores_ = latido.calefactores;
+      this->llegaron_calefactores_ = true;
+    }
     this->body_len_ = 0;
     this->body_overflow_ = false;
     this->heartbeat_ms_.store(millis());

@@ -22,7 +22,7 @@ master (extracción, deshumidificador, ventilación, la válvula de CO₂, calef
 
 - **Web del nodo:** [web.html](web.html), pinout interactivo, cableado, grabado y banco. Se abre sola, sin internet.
 - Receta: [`potencia.yaml`](potencia.yaml) (esta carpeta). Sus `!include` apuntan a `comun/packages/`.
-- Compilar: las claves van en el `secrets.yaml` de esta carpeta (copiá `secrets.example.yaml` con ese nombre y completalo; en el repo completo ese archivo es un enlace a `recipes/secrets.yaml`, que genera `tools/sincronizar_nodos.py`) y se corre `esphome run potencia.yaml` (ESPHome 2026.8.2). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
+- Compilar: las claves van en el `secrets.yaml` de esta carpeta (copiá `secrets.example.yaml` con ese nombre y completalo; en el repo completo ese archivo es un enlace a `recipes/secrets.yaml`, que genera `tools/sincronizar_nodos.py`) y se corre `esphome run potencia.yaml` (ESPHome 2026.11.3). Lo común que usa (componentes, paquetes y docs generales) viene en `comun/`.
 - Cableado pin por pin: [PINOUT.md](PINOUT.md). Esquemas: [relés](diagramas/esquema-reles.png) y
   [dim y puerta](diagramas/esquema-dim-puerta.png).
 - Banco y puesta en marcha paso a paso: [`comun/docs/PUESTA-EN-MARCHA.md`](comun/docs/PUESTA-EN-MARCHA.md) §1; con una placa Waveshare, el banco es el de [Armar el tablero §5](https://canopilot.com/guias/armar-el-tablero.html#5-con-una-placa-waveshare).
@@ -39,7 +39,9 @@ Todos los relés tienen «Salida N»: CH1-CH12 en WROOM, CH1-CH8 en la 8DI-8RO y
 
 - «Salida N NC» es un switch de configuración persistente por canal. Debe coincidir con el borne COM–NC o COM–NA cableado. En el master se elige en Equipos › Configurar CHN › Contacto. No reemplaza `reles_invertidos`, que describe el disparo eléctrico del módulo.
 - Al iniciar el firmware restaura el contacto y precarga OFF antes de habilitar el pin. No restaura pedidos individuales ON ni el de «Lámparas»: éstas arrancan apagadas y vuelven, escalonadas, cuando se las pide. Cambiar NC fuerza primero OFF, sin esperar el mínimo prendido; después cambia la polaridad y la guarda.
+- La válvula de CO₂ va en NA: el nodo y el master rechazan poner su CH en NC y llevarla a un CH en NC. Si ya estaba guardada así, avisan y no le cambian el contacto: pasala a NA en «Configurar CHN» y cableala a COM–NA.
 - En NC, OFF energiza la bobina; en NA, OFF la suelta. Sin alimentación del relé, una carga NC queda conectada. Durante el reset del ESP32 el firmware no controla el contacto: ese intervalo se mide en banco.
+- En la 8DI-8RO los relés van por I²C: un apagado que el bus no confirma se reintenta y figura prendido hasta que sale.
 - Los mínimos prendido/apagado, tope de marcha y descanso son ajustes persistentes del perfil, sin protección fija por canal. En el master están en Equipos › Configurar salidas › Configurar CHN con cualquier Función, también «Otro» y «Sólo manual y reglas»; no en «Nada conectado», Lámpara ni Válvula de CO₂, donde el nodo no los usa. «Salida N piso apagado» (0 o 180 s) es para un compresor: escribirlo reemplaza los cuatro tiempos (180 → 300, 300, 0 y 900 s; 0 → 0). Con la Función Deshumidificador o Aire lo pone la «Protección del compresor»; cambiar la Función lo reinicia. Los perfiles de fábrica son salidas libres; elegí la Función antes de usarlas.
 - Un calefactor es carga continua y el relé está en una caja cerrada: se usa hasta el 80 %, con margen para cuando la red sube. En uno de 10 A, hasta ~1500 W; más, [contactor](https://canopilot.com/aprender/16-cargas-grandes-contactor.html).
 - Las lámparas, mejor por un contactor o un SSR que prende el relé del canal; directo al relé, sólo si el pico de arranque (inrush) de sus drivers entra ([16 · Cargas grandes](https://canopilot.com/aprender/16-cargas-grandes-contactor.html)).
@@ -129,7 +131,7 @@ de la receta ya se come los rebotes del contacto.
 ## Qué pasa ante fallas
 
 - **Reinicio u OTA:** al iniciar precarga OFF según los contactos guardados y deja «Lámparas» apagada hasta que se la pide, y entonces vuelve escalonada; el OTA cierra primero la válvula. Sin alimentación del relé, las cargas NC quedan conectadas.
-- **Master caído:** CO₂ cierra al vencer su pulso; el respaldo maneja las salidas comunes, nunca el puerto reservado a la válvula.
+- **Master caído:** CO₂ cierra al vencer su pulso; el respaldo maneja las salidas comunes, nunca el puerto reservado a la válvula ni una salida con la Función Calefactor, que queda apagada ([SISTEMA §5.8](../../docs/SISTEMA.md#58-cuando-falta-el-master)).
 - **Transistor del dim o su cable abiertos de noche:** lámparas al 100 %. Lo corta la regla de fuga de luz del master
   (PUESTA-EN-MARCHA §3).
 

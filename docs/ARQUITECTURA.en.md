@@ -8,7 +8,7 @@ How what [SISTEMA.md](SISTEMA.en.md) describes is built.
 [referencias/verificacion-esphome-2026-09-13.md](referencias/verificacion-esphome-2026-09-13.en.md) (groups G1-G5,
 checked against code and official docs); the `Gx.y` references in this file point there.
 
-**Pinned version: ESPHome 2026.8.2**, ESP-IDF framework. Updating requires re-verifying §9.
+**Pinned version: ESPHome 2026.11.3**, ESP-IDF framework. Updating requires re-verifying §9.
 
 ---
 
@@ -154,7 +154,10 @@ canopilot/
   - **Tasmota IR (`IRHVAC`):** with tasmota-ir firmware (`Status 2` says «(ir)»), the master adds the `IRHVAC` entity
     to the inventory. It takes the Air role; the command carries the brand (chosen on the Air page), power, mode,
     setpoint and `FanSpeed` Auto. It reports no state: the last command with its 200 counts (assumed state).
-- **Heartbeat to `cp_node` nodes:** `POST /cp/hb` every **30 s** (factory default).
+- **Heartbeat to `cp_node` nodes:** `POST /cp/hb` every **30 s** (factory default). `calef` names the outputs with the
+  Heater Function: 6 hexadecimal letters per output, the hash of its name, and it is empty when there are none. Up to 13:
+  the body has to fit in the 192 B an already flashed node reads. Those that do not fit, and another output with the same
+  hash, go to the history.
 
 #### Native Zigbee2MQTT (master host)
 
@@ -333,7 +336,7 @@ Tests: `test/test_zigbee.cpp`, mini broker + plug/power, temperature/RH and soil
 - **Password:** on a new installation (no saved configuration) `cp_core` enables user `admin` and password
   `canopilot`, and saves them. The ESP32 master registers the web UI with `add_handler`, and the httpd → loop
   queue passes the `Authorization` header to the API.
-- **WiFi from the web:** `save_wifi_sta` does not reconnect if there is already a connection (`wifi_component.cpp:1093-1116`).
+- **WiFi from the web:** `save_wifi_sta` does not reconnect if there is already a connection (`wifi_component.cpp:1275-1288`).
   Saving answers "el master se reinicia en la red nueva" ("the master restarts on the new network") and reboots from the loop 2 s later
   (`App.safe_reboot`). `master.yaml` has `wifi: ap:` with password from `secrets` + `captive_portal:`:
   if the new network does not connect, it brings up its own network to fix the password.
@@ -360,17 +363,21 @@ Tests: `test/test_zigbee.cpp`, mini broker + plug/power, temperature/RH and soil
 
 ### 5.2 `cp_node`
 
-- **Heartbeat:** `POST /cp/hb` handler on `web_server_base`. Stores `millis()` of the last heartbeat.
+- **Heartbeat:** `POST /cp/hb` handler on `web_server_base`. Stores `millis()` of the last heartbeat. `calef` goes to
+  NVS only if it changed, and an empty one erases what was saved. A heartbeat without `calef` (an earlier master's), with
+  a damaged one or with an unreadable body leaves it alone.
 - **State:** `GET /cp/node` returns `mode`, `outputs` and `project` (the firmware project: adding by IP names the device
   after its type). Older firmware has no `project`.
 - **Recorder:** `add_on_state_callback` on each listed output (G5.9). While the master is
   alive, it records the on-time per **15 min slot** (96 per day) for the **last 2 days**.
-  - It does not record what it itself replays in fallback: it uses an origin flag.
+  - It does not record what it itself replays in fallback: it uses an origin flag. After a restart it records
+    nothing until the first heartbeat: those switched-off outputs are not history.
   - Persists **every hour** to its own NVS, with a versioned key. Wear is negligible (G5.18).
 - **Fallback:**
   - **Entry:** no heartbeat for **180 s** (factory default), with or without time.
   - **What it does:** in each slot it turns the output on for its fraction of the slot, at the start of the
-    slot. It uses the average of the 2 days.
+    slot. It uses the average of the 2 previous days; with neither (from the third day without a master), the last
+    recorded day for that slot, with no limit. An output named in `calef` always stays off.
   - **With estimated time after a restart:** listed light and irrigation outputs follow the profile.
     Without even an estimate, they stay off. In both cases CO₂ outputs stay closed and outputs of
     type `otra` replay their average duty cycle.
@@ -414,7 +421,7 @@ and the master assigns the role. The factory lamps are CH1-CH4 on the devkit and
   lámparas" (0.5-120 s, factory default 60 s), saved to flash: they survive a reboot. It applies
   at each step from off to on, not only at startup. If unticked, they all turn on together. In the web they go in
   the Advanced section of the Power node (Devices).
-- **Pitfall (ESPHome 2026.8.2, `pca9554.cpp` `setup()`):** every boot sets the expander as input with output
+- **Pitfall (ESPHome 2026.11.3, `pca9554.cpp` `setup()`):** every boot sets the expander as input with output
   0, so on the S3 an OTA or a reboot cuts the lamps. `components/pca9554_caliente` is a copy that, on
   hot start (CONFIG_REG ≠ 0xFF), adopts OUTPUT and CONFIG instead of writing 0. On cold start the TCA9554
   starts with output at 0xFF. That does not keep the lamps: `cp_relay` preloads OFF in its setup and boot runs
@@ -467,7 +474,7 @@ and the master assigns the role. The factory lamps are CH1-CH4 on the devkit and
 | `sntp_*` | build and parse the 48-byte packet |
 | `proto_*` | pure parsers: ESPHome SSE events, Shelly and Tasmota JSON, URL building with escaping |
 
-**JSON:** ArduinoJson **7.4.3**, the same version pinned by ESPHome 2026.8.2 (`components/json/__init__.py:18-20`).
+**JSON:** ArduinoJson **7.4.3**, the same version pinned by ESPHome 2026.11.3 (`components/json/__init__.py:20-22`).
 On the target it comes in through `AUTO_LOAD: json`; on the host, through the official single header (MIT) in `third_party/`,
 only for tests and the simulator. We do not maintain our own parser.
 
@@ -487,7 +494,7 @@ blind.
 |---|---|
 | `cp_core` logic | `bash tools/test.sh`: host tests with g++ or MinGW, `-std=c++17 -Wall -Wextra -Werror` |
 | that the recipes validate | `bash tools/validar_recetas.sh` (`esphome config`, seconds per recipe) |
-| that components and recipes compile | `tools/compile_all.ps1`, with ESPHome 2026.8.2 and, on Windows, a short `ESPHOME_ESP_IDF_PREFIX` (T18) |
+| that components and recipes compile | `tools/compile_all.ps1`, with ESPHome 2026.11.3 and, on Windows, a short `ESPHOME_ESP_IDF_PREFIX` (T18) |
 | web + API + logic end to end | simulator (`sim/`): fake devices plus the master compiled for the PC |
 
 **Not testable without a board:**
@@ -525,16 +532,16 @@ This is listed for bring-up. **`platform: host` does not run on Windows** (G4.8)
 | T12 | time zone: set it or it takes the one of the PC that compiles; `on_time` skips jumps >900 s | G3.31-32 |
 | T13 | sensors that fail do not publish NaN: `filter: timeout` | G3.12, G3.27-28 |
 | T14 | CO₂: ASC/ABC off with enriched CO₂ | G3.23-25 |
-| T15 | `climate_ir` restores the saved mode at boot **without transmitting it**: the published state matches what was sent and the real air conditioner is off → the master resends when the stream opens (§4.4); the difference-based reassertion does not reach it. `transmit_raw` without 38 kHz does not work | G3.16-17; `climate_ir.cpp:52-56` @2026.8.2 |
+| T15 | `climate_ir` restores the saved mode at boot **without transmitting it**: the published state matches what was sent and the real air conditioner is off → the master resends when the stream opens (§4.4); the difference-based reassertion does not reach it. `transmit_raw` without 38 kHz does not work | G3.16-17; `climate_ir.cpp:27-67` @2026.11.3 |
 | T16 | `pulse_meter`: 2 edges after the timeout | G3.1 |
 | T17 | PSRAM only through caps; S3 octal takes GPIO26-37 | G1.20-21 |
 | T18 | On Windows, `ESPHOME_ESP_IDF_PREFIX` set to a short path (e.g. `C:\ESPHome\idf`) is **mandatory** for two reasons: MAX_PATH (`LongPathsEnabled=0`) and packaged apps (MSIX) that redirect `AppData\Local`. Without the prefix, `idf-env.json` stores the redirected path, the search uses the non-redirected one, it falls back to `targets=all` and fails with "riscv32-esp-elf has no installed versions" | G4.7; measured |
-| T24 | **`esphome compile` from Git Bash/MSYS does not compile and prints `Successfully compiled program.` with exit 0.** With `MSYSTEM=MINGW64`, idf.py does not build and the RAM/flash summary comes from the `esp_idf_size.json` of the previous build; in a new build the `.bin` is missing. `env -u MSYSTEM` is not enough. Compile from PowerShell (`tools/compile_all.ps1`). A compile only counts if there are also 0 lines matching `MSys/Mingw` or `Firmware not found` and the new `.bin` exists | measured (`esphome/espidf/toolchain.py:440-445`) |
+| T24 | **`esphome compile` from Git Bash/MSYS does not compile and prints `Successfully compiled program.` with exit 0.** With `MSYSTEM=MINGW64`, idf.py does not build and the RAM/flash summary comes from the `esp_idf_size.json` of the previous build; in a new build the `.bin` is missing. `env -u MSYSTEM` is not enough. Compile from PowerShell (`tools/compile_all.ps1`). A compile only counts if there are also 0 lines matching `MSys/Mingw` or `Firmware not found` and the new `.bin` exists | measured (`esphome/espidf/toolchain.py:440-445` @2026.8.2; in 2026.11.3 ESPHome calls cmake and ninja without idf.py: not measured again) |
 | T26 | ESPHome's SSE uses **chunked transfer**: each event is sent wrapped in `%08x
 …
-` (`web_server_idf.cpp:1063-1070` @2026.8.2). `esp_http_client` de-chunks it when reading; whoever reads the raw socket must de-chunk first | measured |
+` (`sse_chunk.cpp:38-62` @2026.11.3). `esp_http_client` de-chunks it when reading; whoever reads the raw socket must de-chunk first | measured |
 | T25 | `esphome clean` also deletes `~/.platformio/.cache`, PlatformIO's **global** download cache that other projects use. It re-downloads on its own, but do not use it: to clean a build, delete its folder `.esphome/build/<nombre>` | measured |
-| T23 | ESPHome 2026.8.2 drops `esp_http_client` from the default build: `cp_master` calls `esp32.include_builtin_idf_component("esp_http_client")` in `to_code`, like `http_request` | `esp32/__init__.py:223` (2026.8.2) |
+| T23 | ESPHome 2026.11.3 drops `esp_http_client` from the default build: `cp_master` calls `esp32.include_builtin_idf_component("esp_http_client")` in `to_code`, like `http_request` | `esp32/__init__.py:271` (2026.11.3) |
 | T19 | external components: flat sources only at the root; tests outside `components/` | G4.11 |
 | T20 | `ezo` docs with methods that do not exist | G3.4 |
 | T21 | software reboot keeps the time; `on_time_sync` fires at boot without network: it is not a sign of a live master | G5.2 |

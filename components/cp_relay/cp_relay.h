@@ -5,6 +5,7 @@
 #include <functional>
 #include "esphome/core/component.h"
 #include "esphome/core/gpio.h"
+#include "esphome/core/hal.h"
 #include "esphome/core/preferences.h"
 
 namespace esphome::cp_relay {
@@ -53,19 +54,35 @@ class Relay : public Component {
     // Precarga OFF con la polaridad restaurada ANTES de habilitar el pin.
     const bool preloaded = write_coil_(nc_);
     if (preloaded) pin_->setup();
-    ready_ = preloaded && write_coil_(nc_);
+    ready_ = confirmed_ = preloaded && write_coil_(nc_);
+    if (!ready_) failed_ms_ = millis() - RETRY_MS;  // Ese OFF se repite ya en la primera vuelta del loop.
   }
   void loop() override {
     // Un fallo al arrancar mantiene bloqueado ON y reintenta OFF.
     if (!ready_) {
+      if (!retry_due_()) return;
+      failed_ms_ = millis();
       if (!write_coil_(nc_)) return;
       pin_->setup();
-      ready_ = write_coil_(nc_);
+      ready_ = confirmed_ = write_coil_(nc_);
     }
-    if (is_lamp()) lamp_write(lamp_requested_);  // Revalida el plazo también al reintentar I2C.
+    if (is_lamp()) {
+      lamp_write(lamp_requested_);  // Revalida el plazo también al reintentar I2C.
+    } else if (!confirmed_ && retry_due_()) {
+      // Una escritura con error puede haber entrado igual: se repite hasta confirmarla. Un ON, sólo si lo siguen
+      // pidiendo; el de la válvula es un pulso, así que se cierra.
+      drive(target_ && requested());
+    }
   }
   bool is_nc() const { return nc_; }
   bool is_on() const { return on_; }
+  // Falso si la última escritura no se confirmó, desde el OFF del arranque: el relé puede no estar como dice is_on().
+  bool confirmed() const { return confirmed_; }
+  // Prendido, o en duda: para lo que cuenta marcha y descanso.
+  bool may_be_on() const { return on_ || !confirmed_; }
+  // Un apagado que no se pudo confirmar figura prendido. Con un ON pedido no: ahí lo que falta es el ON, y tiene
+  // que figurar apagado para que el master avise que no obedece.
+  bool off_pending() const { return !confirmed() && !lamp_requested_ && !requested(); }
   uint32_t revision() const { return revision_; }
   bool is_valve() const { return channel_ == selected_port; }
   bool is_lamp_member() const { return lamp_capable_ && lamp_member_; }
@@ -80,11 +97,15 @@ class Relay : public Component {
   bool lamp_write(bool on) {
     // Un output del grupo nunca toca un canal cedido a Salida N o CO2.
     if (!is_lamp()) return true;
-    if (on && lamp_permission_ && !lamp_permission_(on_)) on = false;
+    // Sin master el permiso conserva lo prendido. Con el OFF sin confirmar on_ sigue en true, y eso no se conserva.
+    if (on && lamp_permission_ && !lamp_permission_(on_ && lamp_requested_)) on = false;
     lamp_requested_ = on;
-    return on_ == on || drive(on);  // El loop reintenta si falla I2C, incluso el OFF.
+    if (confirmed_ && on_ == on) return true;
+    // El loop repite lo que I2C no confirmó, incluso el OFF. Un cambio de orden no espera ese segundo.
+    if (!confirmed_ && target_ == on && !retry_due_()) return false;
+    return drive(on);
   }
-  bool lamp_ready() const { return !is_lamp() || on_; }
+  bool lamp_ready() const { return !is_lamp() || (on_ && confirmed_); }
   bool set_lamp_member(bool member) {
     if (!lamp_capable_ || (member && is_valve())) return false;
     if (member == lamp_member_) return true;
@@ -97,7 +118,12 @@ class Relay : public Component {
   }
   bool drive(bool on) {
     if (on && !ready_) return false;
-    if (!write_coil_(on != nc_)) return false;
+    target_ = on;
+    confirmed_ = write_coil_(on != nc_);
+    if (!confirmed_) {
+      failed_ms_ = millis();
+      return false;
+    }
     on_ = on;
     return true;
   }
@@ -105,9 +131,15 @@ class Relay : public Component {
     requested_ = false;
     lamp_requested_ = false;
     if (nc == nc_) return true;
+    // La válvula de CO2 va en NA: en NC, sin corriente en el relé queda abierta. De NC a NA sí pasa.
+    if (nc && is_valve()) return false;
     // Primero OFF con el contacto anterior; recién después cambia la polaridad.
     if (!drive(false)) return false;
-    if (!write_coil_(nc)) return false;
+    if (!write_coil_(nc)) {
+      confirmed_ = false;  // Pudo entrar: con el contacto de antes eso es ON. El loop reescribe el OFF.
+      failed_ms_ = millis();
+      return false;
+    }
     nc_ = nc;
     ++revision_;
     preference_.save(&nc_);
@@ -117,6 +149,8 @@ class Relay : public Component {
   void clear_request() { requested_ = lamp_requested_ = false; ++revision_; }
 
  protected:
+  static constexpr uint32_t RETRY_MS = 1000;  // Con el bus caído, un intento por segundo y no uno por vuelta.
+  bool retry_due_() const { return millis() - failed_ms_ >= RETRY_MS; }
   bool write_coil_(bool energized) {
     if (writer_) return writer_(energized);
     pin_->digital_write(energized);
@@ -132,6 +166,9 @@ class Relay : public Component {
   bool on_{false};
   bool requested_{false};
   bool ready_{false};
+  bool confirmed_{false};
+  bool target_{false};  // Lo último que se intentó escribir.
+  uint32_t failed_ms_{0};
   bool lamp_capable_{false};
   bool lamp_member_{false};
   bool lamp_requested_{false};
@@ -143,10 +180,32 @@ inline bool valve_write(bool on) {
   return relay && relay->drive(on);
 }
 
+// La válvula quedó guardada en NC (un firmware anterior lo dejaba): se avisa, no se le cambia el contacto sola.
+inline bool valve_nc() {
+  auto *relay = relays[valve_port() - 1];
+  return relay && relay->is_nc();
+}
+
+inline bool valve_off_pending() {
+  auto *relay = relays[valve_port() - 1];
+  return relay && relay->off_pending();
+}
+inline bool lamps_off_pending() {
+  for (auto *relay : relays)
+    if (relay && relay->is_lamp() && relay->off_pending()) return true;
+  return false;
+}
+inline bool all_confirmed() {
+  for (auto *relay : relays)
+    if (relay && !relay->confirmed()) return false;
+  return true;
+}
+
 inline bool select_valve(uint8_t port) {
   if (port < 1 || port > relays.size() || !relays[port - 1]) return false;
   auto *old = relays[valve_port() - 1];
   auto *next = relays[port - 1];
+  if (next != old && next->is_nc()) return false;  // La válvula va en NA.
   // No se libera el puerto anterior ni se toma el nuevo hasta confirmar ambos OFF.
   if (!old || !old->drive(false) || !next->drive(false)) return false;
   old->clear_request();

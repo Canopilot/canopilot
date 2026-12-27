@@ -932,6 +932,8 @@ lo sacan del disco. El apagado forzado del aire sigue en los ajustes (`aire.forc
 - El que no puede volver no se reintenta y deja el aviso `manual-perdido:<salida>` con el motivo. Se cierra con el próximo
   `/manual` o `/auto` de esa salida.
 - Si el archivo está dañado, el master arranca igual, carga lo que se lee y lo dice en `config_errors` (`manuales`).
+- Si el disco no lo deja leer, también lo dice, no lo pisa y prueba cada minuto: los manuales vuelven cuando se puede. Un
+  `/manual` o `/auto` antes de eso manda sobre lo guardado; si sigue sin poder leerse, se reescribe con lo vigente.
 - Si no se puede guardar, `manual-sin-guardar` queda activo y se reintenta cada minuto.
 
 ### Ejecutar una tarea guardada

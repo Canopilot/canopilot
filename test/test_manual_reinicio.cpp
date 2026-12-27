@@ -225,10 +225,10 @@ TEST_CASE("manual reinicio: nunca vuelve un ON de CO2, bomba ni zona, ni uno sin
 
 TEST_CASE("manual reinicio: un archivo dañado no frena el arranque ni deja uno viejo esperando") {
   for (const char *roto : {"", "{", "[]", "null", R"({"manuals":5})", R"({"manuals":[3,{},{"output":7,"on":true}]})",
-                           R"({"manuals":[{"device":"p","entity":"switch/Vent","output":"p/vent"}]})", "ilegible"}) {
+                           R"({"manuals":[{"device":"p","entity":"switch/Vent","output":"p/vent"}]})"}) {
     Disco disco;
     { Vida v(disco, kDia, true); CHECK_EQ(v.post("manual", R"({"output":"p/vent","on":true})").status, 200); }
-    if (std::string(roto) == "ilegible") disco.ilegible = true; else disco.data["manuales"] = roto;
+    disco.data["manuales"] = roto;
     {
       Vida v(disco, kDia);
       v.pasar(2);
@@ -236,7 +236,6 @@ TEST_CASE("manual reinicio: un archivo dañado no frena el arranque ni deja uno 
       CHECK(v.error_de_config("manuales"));
       CHECK_EQ(v.get("devices")["devices"].size(), 1U);
     }
-    disco.ilegible = false;
     Vida v(disco, kDia);  // lo que no volvió una vez no revive más tarde
     v.pasar(2);
     CHECK(!v.manual("p/vent"));
@@ -413,5 +412,57 @@ TEST_CASE("manual reinicio: no vuelve si la salida cambió de función, esperand
     v.wall = kDia;
     v.pasar(200);
     CHECK_EQ(v.mandadas("/Lampara/turn_on"), 0U);
+  }
+}
+
+TEST_CASE("manual reinicio: un archivo que no se deja leer no se pisa, y sus manuales vuelven cuando se lee") {
+  Disco disco;
+  {
+    Vida v(disco, kDia, true);
+    CHECK_EQ(v.post("manual", R"({"output":"p/vent","on":true})").status, 200);
+    CHECK_EQ(v.post("manual", R"({"output":"p/deshu","on":false})").status, 200);
+  }
+  const std::string antes = disco.data["manuales"];
+  disco.ilegible = true;
+  Vida v(disco, kDia);
+  v.pasar(70);
+  CHECK(!v.manual("p/vent"));
+  CHECK(v.error_de_config("manuales"));
+  CHECK_EQ(disco.data["manuales"], antes);
+  disco.ilegible = false;
+  {
+    Vida otra(disco, kDia);
+    otra.pasar(2);
+    CHECK(otra.manual("p/vent"));
+  }
+  v.pasar(61);
+  CHECK(v.manual("p/vent"));
+  CHECK(v.manual("p/deshu"));
+  CHECK(!v.error_de_config("manuales"));
+}
+
+TEST_CASE("manual reinicio: soltar uno mientras el archivo no se lee no lo deja para revivir") {
+  for (const bool se_lee : {true, false}) {
+    Disco disco;
+    {
+      Vida v(disco, kDia, true);
+      CHECK_EQ(v.post("manual", R"({"output":"p/vent","on":true})").status, 200);
+      CHECK_EQ(v.post("manual", R"({"output":"p/deshu","on":false})").status, 200);
+    }
+    disco.ilegible = true;
+    {
+      Vida v(disco, kDia);
+      v.pasar(2);
+      disco.ilegible = !se_lee;
+      CHECK_EQ(v.post("auto", R"({"output":"p/vent"})").status, 200);
+      v.pasar(2);
+      CHECK(!v.manual("p/vent"));
+      CHECK_EQ(v.manual("p/deshu"), se_lee);  // si se pudo leer, el otro vuelve
+    }
+    disco.ilegible = false;
+    Vida otra(disco, kDia);
+    otra.pasar(2);
+    CHECK(!otra.manual("p/vent"));
+    CHECK_EQ(otra.manual("p/deshu"), se_lee);
   }
 }

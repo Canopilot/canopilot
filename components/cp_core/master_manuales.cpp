@@ -3,6 +3,7 @@
 #include "master.h"
 #include "master_internal.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace cp {
@@ -15,17 +16,28 @@ constexpr const char *kManualsSection = "manuales";
 constexpr const char *kManualsUnsaved = "manual-sin-guardar";
 constexpr const char *kManualLost = "manual-perdido:";
 constexpr uint32_t kManualsRetryMs = 60000;
+constexpr const char *kManualsUnread = "no se pudieron leer los manuales guardados; se vuelve a probar cada minuto";
 
 }  // namespace
 
 void Master::load_manuals_() {
   if (this->store_ == nullptr) return;
   this->manuals_saved_ = this->manuals_json_();
+  if (!this->read_manuals_()) this->report_config_(kManualsSection, kManualsUnread);
+}
+
+// false si el disco no lo deja leer: no se sabe qué hay, así que tampoco se pisa.
+bool Master::read_manuals_() {
   std::string raw;
   const StoreRead status = this->store_->read_status(kManualsSection, raw);
-  if (status == StoreRead::ABSENT) return;
+  this->manuals_unread_ = status == StoreRead::READ_FAILED;
+  if (this->manuals_unread_) return false;
+  this->manuals_tried_ = false;
+  auto &errors = this->config_errors_;
+  errors.erase(std::remove(errors.begin(), errors.end(), std::string(kManualsSection) + ": " + kManualsUnread), errors.end());
+  if (status == StoreRead::ABSENT) return true;
   JsonDocument doc;
-  bool damaged = status == StoreRead::READ_FAILED || deserializeJson(doc, raw) || !doc["manuals"].is<JsonArrayConst>();
+  bool damaged = deserializeJson(doc, raw) || !doc["manuals"].is<JsonArrayConst>();
   if (!damaged) {
     for (JsonVariantConst item : doc["manuals"].as<JsonArrayConst>()) {
       const std::string output = item["output"].is<const char *>() ? item["output"].as<const char *>() : "";
@@ -37,6 +49,7 @@ void Master::load_manuals_() {
   this->manuals_saved_ = damaged ? "" : raw;
   if (damaged)
     this->report_config_(kManualsSection, "no se pudieron leer todos los manuales guardados; las salidas que faltan siguen en automático");
+  return true;
 }
 
 std::string Master::manuals_json_() const {
@@ -66,7 +79,7 @@ std::string Master::manuals_json_() const {
 }
 
 void Master::persist_manuals_(uint32_t now_ms) {
-  if (this->store_ == nullptr || !this->manuals_saved_) return;
+  if (this->store_ == nullptr || !this->manuals_saved_ || this->manuals_unread_) return;
   const std::string current = this->manuals_json_();
   if (current != *this->manuals_saved_) {
     if (this->manuals_failed_ms_ && ms_since(*this->manuals_failed_ms_, now_ms) < kManualsRetryMs) return;
@@ -85,6 +98,10 @@ void Master::persist_manuals_(uint32_t now_ms) {
 // Antes del primer tick de la sala, así nada se apaga por «sin dueño», y después del atajo en curso, que suelta los
 // reclamos de sus salidas al activarse. Una luz espera la hora confiable; lo que se rechaza no se reintenta.
 void Master::restore_manuals_(const WallTime &wall, uint32_t now_ms) {
+  if (this->manuals_unread_ && ms_since(this->manuals_read_ms_, now_ms) >= kManualsRetryMs) {
+    this->manuals_read_ms_ = now_ms;
+    this->read_manuals_();
+  }
   const bool first = !this->manuals_tried_;
   this->manuals_tried_ = true;
   if (this->pending_manuals_.empty()) return;
@@ -125,8 +142,16 @@ void Master::restore_manuals_(const WallTime &wall, uint32_t now_ms) {
 }
 
 void Master::forget_saved_manual_(const std::string &output, uint32_t now_ms) {
+  // Con el archivo sin leer, esta orden manda sobre lo guardado: si sigue sin leerse, se reescribe con lo vigente.
+  if (this->manuals_unread_ && !this->read_manuals_()) this->discard_saved_manuals_();
   this->pending_manuals_.erase(output);
   this->room_.alerts().clear(kManualLost + output, now_ms);
+}
+
+void Master::discard_saved_manuals_() {
+  this->pending_manuals_.clear();
+  this->manuals_unread_ = false;
+  this->manuals_saved_ = "";
 }
 
 }  // namespace cp

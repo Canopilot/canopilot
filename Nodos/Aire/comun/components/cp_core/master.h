@@ -219,6 +219,8 @@ class Master {
   bool save_shortcut_();
   // Manuales sin plazo que sobreviven al reinicio (master_manuales.cpp).
   void load_manuals_();
+  bool read_manuals_();
+  void discard_saved_manuals_();
   std::string manuals_json_() const;
   void persist_manuals_(uint32_t now_ms);
   void restore_manuals_(const WallTime &wall, uint32_t now_ms);
@@ -229,6 +231,8 @@ class Master {
   std::optional<std::string> manuals_saved_;  // lo que hay en el disco
   std::optional<uint32_t> manuals_failed_ms_;
   bool manuals_tried_{false};
+  bool manuals_unread_{false};   // el disco no dejó leer el archivo
+  uint32_t manuals_read_ms_{0};
   void load_views_();
   void load_notes_();
   // newest_first: la API las da de nueva a vieja; el almacén las guarda en orden de llegada.

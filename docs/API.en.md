@@ -944,6 +944,9 @@ backup takes it off the disk. The forced air conditioner off stays in the settin
 - One that cannot come back is not retried and leaves the alert `manual-perdido:<salida>` with the reason. It closes with
   the next `/manual` or `/auto` for that output.
 - If the file is damaged, the master still starts, loads what it can read and says so in `config_errors` (`manuales`).
+- If the disk does not let it be read, it says so too, does not overwrite it and tries every minute: the manuals come back
+  when it can. A `/manual` or `/auto` before that prevails over what was saved; if it still cannot be read, it is rewritten
+  with the ones in effect.
 - If it cannot be saved, `manual-sin-guardar` stays active and saving is retried every minute.
 
 ### Run a saved task

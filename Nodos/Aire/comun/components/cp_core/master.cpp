@@ -1841,7 +1841,7 @@ ApiResponse Master::restore_(JsonObjectConst root, bool persist, const WallTime 
     this->outbox_.clear();
     this->delivery_.discard_queued();
     this->zigbee_.clear_outbox();
-    this->pending_manuals_.clear();
+    this->discard_saved_manuals_();
     for (const auto &d : this->registry_.devices()) for (const auto &l : d.links) {
       bool climate = false;
       if (!this->gateway_.output_link(d, l, climate)) continue;

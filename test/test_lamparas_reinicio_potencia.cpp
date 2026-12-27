@@ -1595,6 +1595,34 @@ TEST_CASE("Luz apagada: cambiar a una salida ya prendida cierra el aviso sin dec
   }
 }
 
+// Apagada a mano en un corte de día. La WiFi vuelve con el OFF y sin «Prendido», se cae más de 90 s y vuelve con los dos:
+// ya no se sabe quién la apagó.
+TEST_CASE("Luz apagada: a mano en un corte de dia, con otra caida larga antes de decidir, no sale un ON y avisa") {
+  for (const int primera_s : {20, 80, 120}) {
+    for (const int caida_s : {100, 400}) {
+      Sala x;
+      oida_1015(x);
+      x.lamps_on = 0;
+      sin_wifi(x, 10, 15, 0, 900);
+      x.conn++;
+      x.escalonar(cptest::at(10, 30));
+      apagada(x, 10, 30, 0, primera_s);
+      sin_wifi(x, 10, 30, primera_s, caida_s);
+      const int vuelve_s = primera_s + caida_s;
+      reconecta(x, cptest::at(10, 30, vuelve_s), prendida_s(x));
+      apagada(x, 10, 30, vuelve_s, 580);
+      CHECK_EQ(x.lamps_on, 0);
+      apagada(x, 10, 30, vuelve_s + 580, 40);
+      CHECK_EQ(avisos_luz(x), 1U);
+      apagada(x, 10, 30, vuelve_s + 620, 1800);
+      CHECK_EQ(x.lamps_on, 0);
+      CHECK_EQ(avisos_luz(x), 1U);
+      CHECK_EQ(avisos_corte(x), 0U);
+      CHECK(!x.m.room().light_maintenance());
+    }
+  }
+}
+
 TEST_CASE("Luz apagada: con el nodo sin señal no avisa, tampoco con el plazo de sin señal en una hora") {
   for (const uint32_t plazo_min : {1U, 5U, 60U}) {
     Sala x;

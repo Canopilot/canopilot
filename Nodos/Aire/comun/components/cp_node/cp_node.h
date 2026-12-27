@@ -53,7 +53,7 @@ class CpNode : public Component, public AsyncWebHandler {
   void handleRequest(AsyncWebServerRequest *request) override;
 
  protected:
-  cp::WallTime wall_now_(uint32_t now_ms, cp::HoraNodo::Source *source = nullptr) const;
+  cp::WallTime wall_now_(uint32_t now_ms, cp::HoraNodo::Source *source = nullptr);
   void load_profile_();
   void save_profile_();
   void load_hora_();

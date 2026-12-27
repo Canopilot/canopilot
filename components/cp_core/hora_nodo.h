@@ -79,16 +79,18 @@ class HoraNodo {
   };
 
   // Prioridad: latido con hora válida > SNTP propio válido > latido con hora estimada > guardada.
-  // Sólo la hora válida graba el perfil; las demás son estimadas.
-  Hora ahora(uint32_t now_ms, bool rtc_valid, int64_t rtc_epoch_s) const;
+  // Sólo la hora válida graba el perfil; las demás son estimadas. Hay que leerla al menos una vez cada 49 días (el loop
+  // lo hace cada segundo): cada lectura corre las bases para que la cuenta no dé la vuelta con millis().
+  Hora ahora(uint32_t now_ms, bool rtc_valid, int64_t rtc_epoch_s);
 
  private:
   struct Base {
     bool hay{false};
     bool est{true};
     int64_t epoch_s{0};
-    uint32_t ms{0};  // uptime en el que se recibió
+    uint32_t ms{0};  // uptime que le corresponde a epoch_s
   };
+  static int64_t envejecer_(Base &base, uint32_t now_ms);
   Base latido_;
   Base guardada_;
 };

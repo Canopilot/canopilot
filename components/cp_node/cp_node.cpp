@@ -60,7 +60,7 @@ void CpNode::on_shutdown() {
   this->save_profile_();
 }
 
-cp::WallTime CpNode::wall_now_(uint32_t now_ms, cp::HoraNodo::Source *source) const {
+cp::WallTime CpNode::wall_now_(uint32_t now_ms, cp::HoraNodo::Source *source) {
   // La hora la elige HoraNodo (latido del master > SNTP propio > guardada + uptime). Los campos locales
   // salen de la zona horaria del YAML, con o sin hora válida.
   bool rtc_valid = false;

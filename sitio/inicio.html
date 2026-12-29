@@ -288,6 +288,16 @@ dl.preguntas dd{margin:4px 0 0;color:var(--suave)}
 .nodo h3{display:flex;align-items:baseline;gap:12px}
 .nodo h3 .precio{margin-left:auto;font:400 15px var(--f);font-variant-numeric:tabular-nums;color:var(--suave);letter-spacing:0;white-space:nowrap}
 .nodo p{color:var(--suave);font-size:17px;margin-top:8px}
+/* Los nodos juntos, como en la imagen del repo (artifacts/redes/portada.html): los mismos dibujos del estante en un cuadro de 700×640. */
+.sec .intro.con-juntos{align-items:center}
+.sec .intro.con-juntos p{margin-top:24px}
+.juntos{position:relative;aspect-ratio:700/640;border-radius:18px;background:linear-gradient(115deg,#EAF0EA,#D3E7DA)}
+.juntos img{position:absolute;height:auto}
+.juntos .clima{left:3.14%;top:3.9%;width:48.57%}
+.juntos .aire{left:55.29%;top:3.9%;width:41.43%}
+.juntos .potencia{left:55.29%;top:62.03%;width:41.43%}
+.juntos .riego{left:3.14%;top:62.03%;width:41.43%}
+.juntos .master{left:30%;top:33.9%;width:40%}
 .nodo .acciones{margin-top:auto;padding-top:18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .estado{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;margin-top:14px;padding:4px 11px 4px 9px;border-radius:999px}
 .estado::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
@@ -461,8 +471,8 @@ dialog.grabar details.otra .opciones{margin-top:8px}
 :root[data-theme="dark"] .telefono{background:#070C16;box-shadow:0 40px 80px -30px #00000099,0 0 0 1px var(--linea) inset}
 :root[data-theme="dark"] .telefono iframe{background:var(--noche)}
 /* Los dibujos de los nodos son claros: atenuados quedan grises sobre la noche, con el verde en su lugar. */
-:root[data-theme="dark"] .nodo .dibujo{background:linear-gradient(180deg,var(--noche3),var(--noche2))}
-:root[data-theme="dark"] :is(.nodo .dibujo,.raro .grande) img{filter:brightness(.7) saturate(.9)}
+:root[data-theme="dark"] :is(.nodo .dibujo,.juntos){background:linear-gradient(180deg,var(--noche3),var(--noche2))}
+:root[data-theme="dark"] :is(.nodo .dibujo,.raro .grande,.juntos) img{filter:brightness(.7) saturate(.9)}
 :root[data-theme="dark"] .raro .grande{border-color:#2C5A4A}
 :root[data-theme="dark"] .paso::before{color:#33456A}
 :root[data-theme="dark"] :is(.estado.pendiente,dialog.grabar .todavia){background:#3A2F17}
@@ -719,9 +729,18 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
 
 <section class="sec" id="nodos" aria-labelledby="nodos-t">
   <div class="envase">
-    <div class="intro">
+    <div class="intro con-juntos">
+      <div>
       <h2 id="nodos-t"><span lang="es">Un nodo para cada cosa.</span><span lang="en">A node for each job.</span></h2>
       <p><span lang="es">Cada nodo es una placa ESP32 chica que mide o acciona. Los de Clima, Potencia, Riego y Aire se graban desde el navegador y aparecen solos en el master. Sumás de a uno, cuando lo necesitás.</span><span lang="en">Each node is a small ESP32 board that measures or switches. Climate, Power, Irrigation and Air are flashed from the browser and show up on the master by themselves. Add them one at a time, when you need them.</span></p>
+      </div>
+      <div class="juntos" role="img" aria-label="Los nodos juntos: Clima, Aire, el master, Riego y Potencia." data-aria-en="The nodes together: Climate, Air, the master, Irrigation and Power.">
+        <img class="clima" src="figuras/clima.svg" alt="" width="400" height="300" loading="lazy">
+        <img class="aire" src="figuras/aire.svg" alt="" width="400" height="300" loading="lazy">
+        <img class="potencia" src="figuras/potencia.svg" alt="" width="400" height="300" loading="lazy">
+        <img class="riego" src="figuras/riego.svg" alt="" width="400" height="300" loading="lazy">
+        <img class="master" src="figuras/master.svg" alt="" width="400" height="300" loading="lazy">
+      </div>
     </div>
     <div class="estante" id="estante">
       <article class="nodo" data-nodo="clima">

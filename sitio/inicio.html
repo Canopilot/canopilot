@@ -372,12 +372,9 @@ dl.preguntas dd{margin:4px 0 0;color:var(--suave)}
 .lista .n{font:500 16px/1.6 var(--f-num);color:var(--suave)}
 .lista b{font-size:18px;font-weight:700;display:block;line-height:1.35}
 .lista small{display:block;font-size:15px;color:var(--suave);margin-top:2px}
-.aprender .sub,.guias .sub{margin-bottom:14px}
-.guias .temas{columns:3;column-gap:56px}
-.guias .tema{break-inside:avoid;margin-bottom:44px}
-.guias .lista a{grid-template-columns:minmax(0,1fr)}
+.aprender .sub{margin-bottom:14px}
 .aprender .mas-aprender{margin-top:56px}
-.atajos{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:28px}
+.atajos{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;margin-top:28px}
 
 /* pie */
 .pie{background:var(--noche);color:var(--s-noche);padding:72px 0 56px}
@@ -450,10 +447,8 @@ dialog.grabar details.otra .opciones{margin-top:8px}
   .registro li{grid-template-columns:72px 1fr;font-size:17px}
   .pie .envase{grid-template-columns:1fr 1fr}
   .pie .envase>div:first-child{grid-column:1/-1}
-  .guias .temas{columns:1}
-  .guias .tema{margin-bottom:36px}
 }
-@media (min-width:901px) and (max-width:1100px){.estante,.raro .rarezas{grid-template-columns:repeat(2,minmax(0,1fr))}.casa .columnas{grid-template-columns:1fr 1fr}.guias .temas{columns:2}.barra .envase{gap:24px}.barra nav{gap:18px}}
+@media (min-width:901px) and (max-width:1100px){.estante,.raro .rarezas{grid-template-columns:repeat(2,minmax(0,1fr))}.casa .columnas{grid-template-columns:1fr 1fr}.barra .envase{gap:24px}.barra nav{gap:18px}}
 /* tema oscuro: lo que no sale de las variables */
 :root[data-theme="dark"] .saltar{color:#1C2126}
 :root[data-theme="dark"] :is(.noche,.pie){border-top:1px solid var(--noche3)}
@@ -508,7 +503,7 @@ dialog.grabar details.otra .opciones{margin-top:8px}
       <a href="#nodos"><span lang="es">Nodos</span><span lang="en">Nodes</span></a>
       <a href="#primero"><span lang="es">Empezar</span><span lang="en">Start</span></a>
       <a href="#aprender"><span lang="es">Aprender</span><span lang="en">Learn</span></a>
-      <a href="#guias"><span lang="es">Guías</span><span lang="en">Guides</span></a>
+      <a data-sitio="guias/README.html"><span lang="es">Guías</span><span lang="en">Guides</span></a>
       <a data-sitio="indice.html"><span lang="es">Índice</span><span lang="en">Index</span></a>
     </nav>
     <div class="der">
@@ -888,24 +883,12 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
       </div>
     </div>
     <p class="atajos mas-aprender">
-      <a class="mas" data-sitio="guias/README.html"><span lang="es">Todas las guías</span><span lang="en">All guides</span></a>
+      <a class="boton chico borde" data-sitio="guias/README.html"><span lang="es">Todas las guías</span><span lang="en">All guides</span></a>
       <a class="mas" data-sitio="guias/que-comprar.html"><span lang="es">Qué comprar y qué evitar</span><span lang="en">What to buy and what to avoid</span></a>
       <a class="mas" data-sitio="guias/que-pedirle-al-electricista.html"><span lang="es">Qué pedirle al electricista</span><span lang="en">What to ask the electrician for</span></a>
       <a class="mas" data-sitio="aprender/glosario.html"><span lang="es">Glosario</span><span lang="en">Glossary</span></a>
       <a class="mas" data-sitio="FAQ.html"><span lang="es">Preguntas frecuentes</span><span lang="en">FAQ</span></a>
     </p>
-  </div>
-</section>
-
-<section class="sec guias" id="guias" aria-labelledby="guias-t" style="padding-top:0">
-  <div class="envase">
-    <div class="intro apilada">
-      <h2 id="guias-t"><span lang="es">Las guías, por tema.</span><span lang="en">The guides, by topic.</span></h2>
-      <p><span lang="es">De la compra a la sala, y después el día a día.</span><span lang="en">From buying the parts to the room, and then day to day.</span> <a class="mas" data-sitio="indice.html"><span lang="es">Todo, de un vistazo</span><span lang="en">Everything at a glance</span></a></p>
-    </div>
-    <div class="temas">
-<!--GUIAS-->
-    </div>
   </div>
 </section>
 </main>

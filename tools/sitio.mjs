@@ -52,7 +52,7 @@ const plano = (s) => s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/<[^>]*
 
 const css = leer('web', 'sistema.css').trimEnd() + '\n' + leer('artifacts', '_base', 'base.css').trimEnd();
 const inicio = leer('sitio', 'inicio.html');
-for (const m of ['<!--CUARTO-->', '/*CUARTO_CSS*/', '/*CUARTO_JS*/', '<!--RECORRIDOS-->', '<!--LECCIONES-->', '<!--GUIAS-->']) if (inicio.split(m).length !== 2) falla(`${m} tiene que estar una vez en sitio/inicio.html`);
+for (const m of ['<!--CUARTO-->', '/*CUARTO_CSS*/', '/*CUARTO_JS*/', '<!--RECORRIDOS-->', '<!--LECCIONES-->']) if (inicio.split(m).length !== 2) falla(`${m} tiene que estar una vez en sitio/inicio.html`);
 // los dibujos del estante de nodos: cada figuras/x.svg que nombra la portada tiene que estar en sitio/figuras
 const figuras = [...new Set([...inicio.matchAll(/src="figuras\/([^"]+)"/g)].map((m) => m[1]))];
 for (const f of figuras) if (!existsSync(join(root, 'sitio', 'figuras', f))) falla(`sitio/inicio.html muestra figuras/${f}, que no está en sitio/figuras`);
@@ -178,31 +178,22 @@ const recorridosHtml = aLaVista(IG[0].recorridos.guias.map((g, i) => itemGuia(g,
 // La frase de cada lección es la columna «Te sirve para» de aprender/README.
 const leccionesHtml = aLaVista(IL[0].map((l, i) => itemPortada('aprender', l, IL[1][i], l.archivo.slice(0, 2), [`Para ${l.ultima}`, `For ${IL[1][i].ultima}`])),
   '', ['Una lección', 'lecciones'], ['lesson', 'lessons']);
-const guiasHtml = IG[0].temas.map((t, i) => `<div class="tema"><h3 class="sub">${dos(t.titulo, IG[1].temas[i].titulo)}</h3>\n<ul class="lista">\n` +
-  t.guias.map((g, j) => itemGuia(g, IG[1].temas[i].guias[j])).join('\n') + '\n</ul></div>').join('\n');
 const datos = JSON.stringify({ objetivos: O, manifests: [...manifests.keys()] }).replace(/</g, '\\u003c');
 // los rangos de «Cuánto sale» salen de objetivos.json y quedan escritos en la página, para que se lean también sin JS
 const usd = (r) => (cinco(r).some(Boolean) ? '~' : '') + 'US$ ' + cinco(r).join('–');
 const costo = (k) => O.costos.nodos[k] ?? O.costos.piezas?.[k] ?? O.costos[k] ?? falla(`sitio/inicio.html: data-costo="${k}" no está en los costos de objetivos.json`);
 const portada = inicio.replace('/*DATOS*/null', () => datos)
-  .replace('<!--RECORRIDOS-->', () => recorridosHtml).replace('<!--LECCIONES-->', () => leccionesHtml).replace('<!--GUIAS-->', () => guiasHtml)
+  .replace('<!--RECORRIDOS-->', () => recorridosHtml).replace('<!--LECCIONES-->', () => leccionesHtml)
   .replace('<!--CUARTO-->', () => cuarto.figura).replace('/*CUARTO_CSS*/', () => cuarto.css).replace('/*CUARTO_JS*/', () => cuarto.js)
   .replace(/\{\{sitio\}\}/g, () => escapar(SITIO)).replace(/\{\{version\}\}/g, () => escapar(version)).replace(/\{\{repo\}\}/g, () => REPO)
   .replace(/<span data-costo="([^"]+)"><\/span>/g, (m, k) => `<span data-costo="${k}">${usd(costo(k))}</span>`);
-// Cada guía de guias/ figura en los dos índices: el de GitHub (guias/README.md y su .en.md) y el de la portada (los
-// recorridos de #aprender y los temas de #guias), en los dos idiomas.
+// Cada guía de guias/ figura en el índice de GitHub (guias/README.md y su .en.md), en los dos idiomas: de ahí sale indice.html.
 {
   const guias = readdirSync(join(root, 'guias')).filter((f) => f.endsWith('.md') && !/^README(\.en)?\.md$/.test(f));
   const enlazadas = (md) => new Set([...md.matchAll(/\]\(([^)#\s]+\.md)(?:#[^)]*)?\)/g)].map((m) => m[1]));
-  const seccion = (id) => portada.match(new RegExp(`<section[^>]*\\sid="${id}"[\\s\\S]*?</section>`))?.[0] ?? '';
-  const enPortada = new Set([...['aprender', 'guias'].map(seccion).join('').matchAll(/<a\s[^>]*>/g)].flatMap(([a]) => {
-    const es = a.match(/\sdata-sitio="guias\/([^"#]+)\.html/)?.[1];
-    return es ? [es + '.md', (a.match(/\sdata-sitio-en="guias\/([^"#]+)\.html/)?.[1] ?? es + '.en') + '.md'] : [];
-  }));
   for (const [indice, tiene, cuales] of [
     ['guias/README.md', enlazadas(leer('guias', 'README.md')), guias.filter((g) => !g.endsWith('.en.md'))],
     ['guias/README.en.md', enlazadas(leer('guias', 'README.en.md')), guias.filter((g) => g.endsWith('.en.md'))],
-    ['la portada (#aprender y #guias)', enPortada, guias],
   ]) {
     const faltan = cuales.filter((g) => !tiene.has(g));
     if (faltan.length) falla(`${indice} no lista ${faltan.length} guías de guias/: ${faltan.join(' ')}`);

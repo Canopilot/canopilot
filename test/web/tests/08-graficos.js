@@ -525,8 +525,10 @@
   await test("gráficos: el fotoperíodo queda de fondo y las salidas de luz no vuelven desde el historial ni desde enlaces", async () => {
     const oculta = ["luz", "pot/dimmer", "pot/rele", "pot/linea", "viejo/lamparas", "viejo/luces_dim"];
     const otra = "potencia/deshumidificador";
+    let corte = 0;
     await conHistoria((p) => {
       const r = completa(p);
+      corte = p.from + 180 * 60;
       const inicio = new Date(p.from * 1000).toISOString().slice(11, 16);
       r.body.contexts = [{at: p.from, utc_offset_s: 0, controllers: [],
         phase: {name: "flora", lights_on: inicio, light_minutes: 180, day: {}, night: {}}}];
@@ -541,6 +543,10 @@
       assert(carril(otra) && !$(".gu-proyectada"), "un carril elegido no debe pintar el fondo sin pedirlo");
       assert(franjas().every((g) => $(".fondo-ciclo-dia", g) && $(".fondo-ciclo-noche", g) && $(".cambio-ciclo", g)),
         "el fondo debe mostrar la transición del fotoperíodo aunque los eventos de luz queden ocultos");
+      // La barra de arriba es la de Estado: mismo alto y la hora de cada corte.
+      const horaCorte = graficosApp.utilidades.horaDe(corte, graficosApp.utilidades.desfaseLocal((await get("state")).time));
+      assert(corte && $$(".gu-corte").some((x) => x.textContent === horaCorte), "la barra de luz no dice la hora del corte " + horaCorte + ": " + $$(".gu-corte").map((x) => x.textContent));
+      assert($(".gu-luz").getAttribute("height") === "10" && $(".gu-luces .gu-pista").getAttribute("height") === "10", "la barra de luz no mide lo mismo que en Estado");
       const dia = $(".fondo-ciclo-dia", franja("temp")), noche = $(".fondo-ciclo-noche", franja("temp"));
       assert(getComputedStyle(dia).fill !== getComputedStyle(noche).fill, "día y noche se pintan distinto");
     }, "graficos?salida=pot/rele", {
@@ -637,7 +643,7 @@
       for (const p of ["p1", "p2", "p3"]) await clic(chipSenal(p + "/temp"));
       assert(sel().puntos.length === 4, "no quedaron 4 puntos: " + sel().puntos);
       await clic(chipSenal("p4/temp"));
-      assert(!elegido(chipSenal("p4/temp")) && !sel().puntos.includes("p4") && /Hasta 4 puntos/.test($("[data-selector-status]").textContent), "el quinto punto entró o no se avisó");
+      assert(!elegido(chipSenal("p4/temp")) && !sel().puntos.includes("p4") && /Hasta 4 sensores/.test($("[data-selector-status]").textContent), "el quinto punto entró o no se avisó");
       // Prender todas las curvas de los 4 puntos (más de 16) se frena en el tope del master y lo avisa.
       const libres = () => $$("button.chip-u[data-senal]").filter((b) => sel().puntos.includes(b.dataset.punto) && !elegido(b));
       for (let i = 0; i < 30 && libres().length && !/hasta 16 señales/.test($("[data-selector-status]").textContent); i++) await clic(libres()[0]);
@@ -1413,7 +1419,7 @@
     const ms0 = STATE_MS, f0 = window.fetch, fx = await get("state");
     STATE_MS = 60000;
     fx.controllers = [];
-    sinCo2(fx);  // el CO₂ de otro punto lleva su propia edad en la métrica: acá se mira sólo la cabecera del punto
+    sinCo2(fx);  // el CO₂ de otro punto lleva su propia edad en la métrica: aquí se mira sólo la cabecera del punto
     fx.sensors.forEach((x) => { x.age_s = 3; });
     try {
       await conRelojCliente(async (avanzar) => {
@@ -1843,7 +1849,7 @@
         assert($("[data-range-status]").textContent.includes("sin respuesta confirmada"),
           "el estado presentó como aceptado un rango rechazado");
         assert($("[data-range-status]").textContent.includes("se conservaron los límites") &&
-          $("[data-range-status]").textContent.includes("Aplicá para reintentar"),
+          $("[data-range-status]").textContent.includes("Aplicar para reintentar"),
           "el rechazo no explicó que conserva bounds y permite reintentar");
         assert(!$("svg.grafico-u") && $("[data-fixed-range-badge]").hidden &&
           !$("[data-fixed-range-badge]").dataset.from && $("[data-history-export]").disabled,

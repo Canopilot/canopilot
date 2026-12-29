@@ -424,7 +424,7 @@ bool read_aire_settings(JsonObjectConst obj, AireSetpointConfig &out, std::strin
     return false;
   }
   if (a.mode == AireMode::FIXED && (!std::isfinite(a.fixed_day_c) || !std::isfinite(a.fixed_night_c))) {
-    error = "aire: cargá la consigna fija de día y de noche";
+    error = "aire: cargar la consigna fija de día y de noche";
     return false;
   }
   out = a;

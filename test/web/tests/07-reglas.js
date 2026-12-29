@@ -428,17 +428,17 @@
         await escribir(mensaje, "");
         await clic(probarAviso());
         assert(llamadas.prueba === 0, "mandó una prueba sin texto");
-        assert(/Escribí el mensaje/.test(c.innerText), "no pide el mensaje: " + c.innerText);
+        assert(/Escribir el mensaje/.test(c.innerText), "no pide el mensaje: " + c.innerText);
         await escribir(mensaje, "Hace calor: {clima/temp}");
         await clic(probarAviso());
         await until(() => /llegó/.test(c.innerText), "que diga que llegó");
         assert(llamadas.prueba === 1 && JSON.parse(llamadas.cuerpo).text === "Hace calor: {clima/temp}", "mandó otra cosa: " + llamadas.cuerpo);
         assert(!probarAviso().disabled, "Probar quedó bloqueado");
       }, "reglas");
-      await conTelegram([sinTg], {status: 400, body: {error: "cargá el token del bot y el chat de Telegram"}}, async () => {
+      await conTelegram([sinTg], {status: 400, body: {error: "cargar el token del bot y el chat de Telegram"}}, async () => {
         const c = tarjeta("avisotest");
         await clic($$("button", c).find((b) => b.textContent === "Probar"));
-        await until(() => /cargá el token/.test(c.innerText), "el motivo de que no salió");
+        await until(() => /cargar el token/.test(c.innerText), "el motivo de que no salió");
       }, "reglas");
     });
   });

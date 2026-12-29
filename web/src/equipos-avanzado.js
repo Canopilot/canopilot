@@ -24,13 +24,13 @@ function reglaDominio(nombre, hermano, compresor) {
   return (n) => {
     if (n === null) return null;
     if (campo === "zona max abierta") {
-      if (n === 0) return L("0 bloquea la zona: no abre nunca. Poné el máximo de segundos que puede estar abierta.", "0 blocks the zone: it never opens. Enter the maximum seconds it can stay open.");
+      if (n === 0) return L("0 bloquea la zona: no abre nunca. Ingresar el máximo de segundos que puede estar abierta.", "0 blocks the zone: it never opens. Enter the maximum seconds it can stay open.");
       const min = Math.max(30, hermano("zona min abierta") ?? 0);
       if (n < min) return L("Tiene que ser al menos el mínimo abierta (", "It must be at least the minimum open (") + min + "\u00a0s).";
     }
     if (campo === "zona min abierta") {
       const max = hermano(campo.replace("min", "max"));
-      if (max === 0) return L("Primero configurá el máximo de la zona.", "Set the zone maximum first.");
+      if (max === 0) return L("Primero configurar el máximo de la zona.", "Set the zone maximum first.");
       if (max !== null && n > max) return L("No puede superar el máximo de la zona (", "It cannot exceed the zone maximum (") + max + "\u00a0s).";
     }
     if (salida && campo === "min apagado" && compresor() && n < COMPRESOR_PISO_S)
@@ -41,7 +41,7 @@ function reglaDominio(nombre, hermano, compresor) {
     }
     if (salida && campo === "descanso") {
       const min = hermano("salida " + salida + " min apagado");
-      if (min !== null && n < min) return L("El descanso no puede ser menor que el mínimo apagado (", "The rest cannot be less than the minimum off (") + min + L("\u00a0s): poné ", " s): enter ") + min + L(" o más.", " or more.");
+      if (min !== null && n < min) return L("El descanso no puede ser menor que el mínimo apagado (", "The rest cannot be less than the minimum off (") + min + L("\u00a0s): ingresar ", " s): enter ") + min + L(" o más.", " or more.");
     }
     return null;
   };
@@ -75,9 +75,9 @@ const ETIQUETAS_SALIDA = {"min prendido": L("Mínimo prendido", "Minimum on"), "
 const AYUDAS_AJUSTES_EQUIPO = {
   "CO2 tope por hora": L("Segundos totales de válvula abierta en cualquier período de 60 minutos; no es la duración de cada pulso.", "Total seconds with the valve open in any 60-minute period; this is not the length of each pulse."),
   "CO2 pulso máximo": L("Lo más que queda abierta la válvula en cada apertura, aunque el master no la cierre. El pulso del ambiente de CO₂ no puede pasar de esto.", "The longest the valve stays open on each opening, even if the master does not close it. The CO₂ climate pulse cannot exceed this."),
-  "Puerta corta CO2": L("Con la tilde, abrir la puerta cierra la válvula y bloquea nuevas aperturas hasta cerrarla. Sin lectura de puerta tampoco permite abrir.", "When ticked, opening the door closes the valve and blocks further openings until the door is closed. No door reading also blocks opening."),
-  "Invertir puerta": L("Invierte la lectura para adaptarla al contacto de puerta. En Potencia WROOM, con pull-up externo, al invertirla un cable cortado puede leerse como puerta cerrada. Verificá la lectura con la puerta abierta y cerrada.", "Reverses the reading to match the door contact. On Potencia WROOM, with its external pull-up, reversing it can make a broken wire read as a closed door. Check the reading with the door open and closed."),
-  "Escalonar lámparas": L("Enciende el grupo Lámparas de a una, con la espera configurada entre lámparas. Sin la tilde se elimina esa espera.", "Turns on the Lamps group one lamp at a time, with the configured delay between lamps. Unticking removes that delay."),
+  "Puerta corta CO2": L("Marcada, abrir la puerta cierra la válvula y bloquea nuevas aperturas hasta cerrarla. Sin lectura de puerta tampoco permite abrir.", "When ticked, opening the door closes the valve and blocks further openings until the door is closed. No door reading also blocks opening."),
+  "Invertir puerta": L("Invierte la lectura para adaptarla al contacto de puerta. En Potencia WROOM, con pull-up externo, al invertirla un cable cortado puede leerse como puerta cerrada. Verificar la lectura con la puerta abierta y cerrada.", "Reverses the reading to match the door contact. On Potencia WROOM, with its external pull-up, reversing it can make a broken wire read as a closed door. Check the reading with the door open and closed."),
+  "Escalonar lámparas": L("Enciende el grupo Lámparas de a una, con la espera configurada entre lámparas. Sin marcar no hay espera.", "Turns on the Lamps group one lamp at a time, with the configured delay between lamps. Unticking removes that delay."),
   "Salida N en Lámparas": L("Incluye o excluye este canal del grupo de alimentación Lámparas. No equivale a la función Luz.", "Includes or excludes this channel from the Lamps power supply group. This is separate from the Light function."),
   "Rampa luces": L("Duración de las transiciones de brillo al encender y apagar. También se usa para órdenes de brillo del master que no indiquen su propia transición.", "Length of brightness transitions when turning on and off. Also used for brightness commands from the master that do not specify their own transition.")
 };
@@ -224,7 +224,7 @@ function avanzado(d, room, conexion, claves, soloGrupos = false) {
       });
       no.addEventListener("click", () => {
         cerrar();
-        mostrar(L("Sacalo afuera o ventilá la sala a fondo, esperá que la lectura se quede quieta y volvé a apretar.", "Take it outside or air the room out thoroughly, wait for the reading to settle and press again."));
+        mostrar(L("Llevarlo al exterior o ventilar bien la sala, esperar a que la lectura se estabilice y volver a tocar.", "Take it outside or air the room out thoroughly, wait for the reading to settle and press again."));
       });
       pregunta = h("div", {}, h("p", {class: "mute"}, L("¿El sensor está al aire libre?", "Is the sensor in the open air?")), h("div", {class: "row"}, si, no));
       boton.after(pregunta);
@@ -252,7 +252,7 @@ function avanzado(d, room, conexion, claves, soloGrupos = false) {
     // El puerto de la válvula se elige con la función «Válvula de CO₂» en el CH (Configurar salidas).
     if (s.kind === "select" && s.name === "Puerto de la válvula CO2") continue;
     if (s.kind === "select") {
-      const input = h("select", {}, h("option", {value: "", disabled: true}, L("Elegí una opción", "Choose an option")),
+      const input = h("select", {}, h("option", {value: "", disabled: true}, L("Elegir una opción", "Choose an option")),
         ...(s.options || []).map((o) => h("option", {value: o}, o)));
       input.value = s.value ?? "";
       if (input.selectedIndex < 0) input.value = "";
@@ -273,7 +273,7 @@ function avanzado(d, room, conexion, claves, soloGrupos = false) {
     if (s.max !== null && s.max !== undefined) input.max = s.max;
     filas.set(s.name.toLowerCase(), input);
     const {salida} = campoAjuste(s.name);
-    const regla = RULE.varias(RULE.requerido(L("Poné un número", "Enter a number")), limitesDelNodo(s),
+    const regla = RULE.varias(RULE.requerido(L("Ingresar un número", "Enter a number")), limitesDelNodo(s),
       reglaDominio(s.name, hermano, () => ROLES_COMPRESOR.includes(rolDe(salida))));
     if (salida) {
       if (!salidas.has(salida)) salidas.set(salida, {});
@@ -330,20 +330,20 @@ function avanzado(d, room, conexion, claves, soloGrupos = false) {
         const r = enDuty() ? derivados() : null;
         if (r) { tope.input.value = String(r.max); descanso.input.value = String(r.descanso); }
       });
-      const reglaPct = RULE.varias(RULE.requerido(L("Poné el porcentaje", "Enter the percentage")), RULE.entre(1, 99, "\u00a0%"),
+      const reglaPct = RULE.varias(RULE.requerido(L("Ingresar el porcentaje", "Enter the percentage")), RULE.entre(1, 99, "\u00a0%"),
         () => {
           const r = derivados();
           const minP = hermano("salida " + n + " min prendido");
           return r && minP !== null && r.max < minP
-            ? L("El tiempo prendido que sale (", "The resulting on time (") + r.max + L("\u00a0s) es menor que el mínimo prendido (", " s) is less than the minimum on (") + minP + L("\u00a0s): subí el % o la ventana.", " s): raise the % or the window.") : null;
+            ? L("El tiempo prendido que sale (", "The resulting on time (") + r.max + L("\u00a0s) es menor que el mínimo prendido (", " s) is less than the minimum on (") + minP + L("\u00a0s): subir el % o la ventana.", " s): raise the % or the window.") : null;
         },
         RULE.avisar((x) => x > DUTY_ALTO, L("Más de ", "More than ") + DUTY_ALTO + L("\u00a0%: la salida casi no descansa", " %: the output hardly rests")));
-      const reglaVentana = RULE.varias(RULE.requerido(L("Poné la ventana en minutos", "Enter the window in minutes")), RULE.mayorQue(0, L("La ventana tiene que ser mayor que 0", "The window must be greater than 0")),
+      const reglaVentana = RULE.varias(RULE.requerido(L("Ingresar la ventana en minutos", "Enter the window in minutes")), RULE.mayorQue(0, L("La ventana tiene que ser mayor que 0", "The window must be greater than 0")),
         () => {
           const r = derivados();
           if (!r) return null;
-          if (tope.s.max !== null && tope.s.max !== undefined && r.max > tope.s.max) return L("Con esa ventana el tiempo prendido (", "With that window, the on time (") + r.max + L("\u00a0s) pasa del límite del nodo (", " s) goes over the node's limit (") + tope.s.max + L("\u00a0s): achicala.", " s): make it smaller.");
-          if (descanso.s.max !== null && descanso.s.max !== undefined && r.descanso > descanso.s.max) return L("Con esa ventana el descanso (", "With that window, the rest (") + r.descanso + L("\u00a0s) pasa del límite del nodo (", " s) goes over the node's limit (") + descanso.s.max + L("\u00a0s): achicala.", " s): make it smaller.");
+          if (tope.s.max !== null && tope.s.max !== undefined && r.max > tope.s.max) return L("Con esa ventana el tiempo prendido (", "With that window, the on time (") + r.max + L("\u00a0s) pasa del límite del nodo (", " s) goes over the node's limit (") + tope.s.max + L("\u00a0s): reducirla.", " s): make it smaller.");
+          if (descanso.s.max !== null && descanso.s.max !== undefined && r.descanso > descanso.s.max) return L("Con esa ventana el descanso (", "With that window, the rest (") + r.descanso + L("\u00a0s) pasa del límite del nodo (", " s) goes over the node's limit (") + descanso.s.max + L("\u00a0s): reducirla.", " s): make it smaller.");
           return null;
         });
       g.v.check(pct, reglaPct);

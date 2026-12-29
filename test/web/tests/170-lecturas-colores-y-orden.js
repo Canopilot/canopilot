@@ -123,7 +123,7 @@ await test("un DD/MM que cae en otro año muestra el año al salir del campo", (
   assert(on.value === esperado, "al salir del campo dice «" + on.value + "», esperado «" + esperado + "» (mínimo " + manana + ")");
 }));
 
-await test("el orden de Fases es automático, historial, Compartir ciclo y el plan con su CO₂", () => conDiseno(async ({data}) => {
+await test("el orden de Fases es automático, el plan con su CO₂, historial y Compartir ciclo", () => conDiseno(async ({data}) => {
   data.phases.automatic = true;
   // El selector de ambiente de CO₂ sólo aparece con dos o más ambientes de CO₂ (para elegir cuál).
   data.controllers.controllers = data.controllers.controllers.filter((c) => c.variable !== "co2")
@@ -134,10 +134,10 @@ await test("el orden de Fases es automático, historial, Compartir ciclo y el pl
   const orden = [
     // El interruptor de Fases se rotula «Cambio automático por fecha»; antes «Cambiar de fase automáticamente».
     ["Cambio automático por fecha", $$("label", app).find((e) => /Cambio automático por fecha/.test(texto(e)))],
-    ["historial del ciclo", $("details[data-ciclo-historial] > summary", app)],
-    ["Compartir ciclo", $("details[data-plantilla-ciclo] > summary", app)],
     ["Agregar fase", $("[data-abrir-alta-fase]", app)],
     ["Ambiente de CO₂", $("[data-ambiente-co2]", app)],
+    ["historial del ciclo", $("details[data-ciclo-historial] > summary", app)],
+    ["Compartir ciclo", $("details[data-plantilla-ciclo] > summary", app)],
   ];
   for (const [nombre, el] of orden) assert(el, "falta «" + nombre + "» en Fases");
   for (let i = 1; i < orden.length; i++) {

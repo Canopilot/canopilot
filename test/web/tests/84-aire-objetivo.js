@@ -25,7 +25,7 @@ await test("Aire: sin salida, el rótulo dice «Le pediría» y la nota «sin en
   Object.assign(fx.aire, {output: null, idle: "", emergency: false, why: "fija"});
 }, async () => {
   const rotulo = await until(() => $("[data-aire-consigna-rotulo]"), "el rótulo de la consigna");
-  assert(rotulo.textContent.trim() === "Le pediría" && $("[data-aire-consigna-nota]")?.textContent.trim() === "sin enviar", "rótulo incorrecto: " + rotulo.textContent + " / " + ($("[data-aire-consigna-nota]")?.textContent || "sin nota"));
+  assert(rotulo.textContent.trim() === "temperatura calculada" && $("[data-aire-consigna-nota]")?.textContent.trim() === "sin enviar", "rótulo incorrecto: " + rotulo.textContent + " / " + ($("[data-aire-consigna-nota]")?.textContent || "sin nota"));
   const metricas = $(".aire-metricas");
   assert(metricas && (metricas.textContent.match(/objetivo/g) || []).length === 1, "no hay un solo objetivo: " + (metricas && metricas.innerText));
   const porque = $("[data-aire-porque]"), estado = $("[data-aire-estado]");
@@ -37,7 +37,7 @@ await test("Aire: con consigna fija explica por qué la pide sin inferir el esta
   Object.assign(fx.aire, {output: "potencia/aire", why: "fija", idle: "", emergency: false});
 }, async () => {
   const porque = await until(() => { const p = $("[data-aire-porque]"); return p && visible(p) ? p : null; }, "la explicación de la consigna");
-  assert(/no mira la sala/.test(porque.textContent), "la explicación no dice por qué: " + porque.textContent);
+  assert(/sin tener en cuenta la sala/.test(porque.textContent), "la explicación no dice por qué: " + porque.textContent);
   assert(!$("[data-aire-estado]"), "la página infiere el estado del aire");
 }, "aire"));
 

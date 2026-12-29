@@ -85,7 +85,7 @@ ConfigurationResult prepare_restore(JsonObjectConst root, PreparedRestore &out) 
   if (root["format"] != "canopilot-config" || !root["version"].is<int>() || root["version"].as<int>() < 1)
     return ConfigurationResult{400, "formato o versión de respaldo inválido"};
   if (root["version"].as<int>() > kConfigFormat)
-    return ConfigurationResult{400, formato_mas_nuevo("el respaldo", root["version"].as<int>()) + ": actualizá el master"};
+    return ConfigurationResult{400, formato_mas_nuevo("el respaldo", root["version"].as<int>()) + ": actualizar el master"};
   const auto cfg = root["config"].as<JsonObjectConst>();
   for (const auto *section : kSections)
     if (std::string(section) != "tasks" && std::string(section) != "shortcuts" && !cfg[section].is<JsonObjectConst>())

@@ -251,36 +251,36 @@ ApiResponse Master::confirm_aire_equipment_(JsonObjectConst req, const WallTime 
   if (device && device->id == id && via == AireVia::IRHVAC) return this->save_irhvac_vendor_(id, protocol, wall);
   if (id.empty() || protocol.empty() || protocol == "Sin elegir" || protocol.size() > 96 ||
       (type != "Frío" && type != "Frío y calor") || !req["tested"].is<bool>() || !req["tested"].as<bool>())
-    return this->error_(400, "elegí un protocolo y confirmá que el aire respondió a la prueba");
+    return this->error_(400, "elegir un protocolo y confirmar que el aire respondió a la prueba");
   if (!device || device->id != id || via != AireVia::NODE)
-    return this->error_(409, "asigná el rol Aire a la salida del nodo en Equipos");
+    return this->error_(409, "asignar el rol Aire a la salida del nodo en Equipos");
   const auto *search = aire_search(this->gateway_, *device);
   if (!search || this->room_.alerts().device_silent(id, now_ms))
-    return this->error_(409, "el asistente del nodo no está disponible: revisá su conexión");
-  if (aire_searching(search)) return this->error_(409, "frená la búsqueda antes de guardar");
+    return this->error_(409, "el asistente del nodo no está disponible: revisar su conexión");
+  if (aire_searching(search)) return this->error_(409, "detener la búsqueda antes de guardar");
   AireEquipment saved{id, protocol, type, wall.valid ? wall.epoch_s : 0};
   if (!aire_matches(this->gateway_, *device, saved))
-    return this->error_(409, "el nodo todavía no confirma ese protocolo y tipo: revisalos y volvé a probar");
+    return this->error_(409, "el nodo todavía no confirma ese protocolo y tipo: revisarlos y volver a probar");
   auto &equipment = this->settings_.aire.equipment;
   AireEquipment previous = std::move(equipment);
   equipment = std::move(saved);
   if (!this->save_("settings")) {
     equipment = std::move(previous);
-    return this->error_(500, "no se pudo guardar el equipo: volvé a intentar");
+    return this->error_(500, "no se pudo guardar el equipo: volver a intentar");
   }
   return ApiResponse{200, R"({"ok":true})"};
 }
 
 // La marca de un Tasmota IR: sin asistente ni prueba (el emisor no informa nada); sólo una de IRremoteESP8266.
 ApiResponse Master::save_irhvac_vendor_(const std::string &id, const std::string &vendor, const WallTime &wall) {
-  if (!irhvac_vendor_known(vendor)) return this->error_(400, "elegí la marca del aire de la lista");
+  if (!irhvac_vendor_known(vendor)) return this->error_(400, "elegir la marca del aire de la lista");
   auto &equipment = this->settings_.aire.equipment;
   AireEquipment previous = equipment;
   // El tipo no cambia nada en un IRHVAC (prende siempre en frío): queda «Frío», el que valida lo guardado.
   equipment = AireEquipment{id, vendor, "Frío", wall.valid ? wall.epoch_s : 0};
   if (!this->save_("settings")) {
     equipment = std::move(previous);
-    return this->error_(500, "no se pudo guardar el equipo: volvé a intentar");
+    return this->error_(500, "no se pudo guardar el equipo: volver a intentar");
   }
   this->gateway_.set_irhvac_vendor(id, vendor);
   return ApiResponse{200, R"({"ok":true})"};
@@ -446,14 +446,14 @@ void Master::step_aire_(const WallTime &wall, uint32_t now_ms) {
   this->save_aire_learning_();
   Alerts &alerts = this->room_.alerts();
   if (this->aire_.emergency() && !was_emergency)
-    alerts.raise(kAireEmergencyAlert, this->aire_.last_text() + " Revisá que el aire esté prendido y enfriando.",
+    alerts.raise(kAireEmergencyAlert, this->aire_.last_text() + " Revisar que el aire esté prendido y enfriando.",
                  now_ms, "aire\ncontrol\nemergency_c", this->aire_device_);
   else if (!this->aire_.emergency() && was_emergency)
     alerts.clear(kAireEmergencyAlert, now_ms);
   if (this->aire_.alarm() && !was_alarm) {
     const float hot = this->aire_.emergency_mean(now_ms);
     alerts.raise(kAireAlarmAlert,
-                 "Alarma de temperatura: el canopy promedia " + grados(hot) + ". Revisá el aire ya: que esté prendido, "
+                 "Alarma de temperatura: el canopy promedia " + grados(hot) + ". Revisar el aire ahora: que esté prendido, "
                  "en frío y que el equipo enfríe.", now_ms, "aire\ncontrol\nalarm_c", this->aire_device_);
   } else if (!this->aire_.alarm() && was_alarm) {
     alerts.clear(kAireAlarmAlert, now_ms);
@@ -472,12 +472,12 @@ void Master::step_aire_(const WallTime &wall, uint32_t now_ms) {
   if (this->aire_lost_ms_ && ms_since(*this->aire_lost_ms_, now_ms) >=
                                  (this->aire_lost_unreported_ ? kAireUnreportedGraceMs : kAireLostGraceMs)) {
     const std::string text = this->aire_lost_unreported_ ?
-        "El aire quedó sin control: el equipo no informa su protocolo hace 10 min. Revisá su WiFi y reinicialo." :
+        "El aire quedó sin control: el equipo no informa su protocolo hace 10 min. Revisar su WiFi y reiniciarlo." :
         "El aire no obedece: " +
         (this->aire_lost_forgot_ ? "el equipo perdió el protocolo «" + saved.protocol +
                                        "» (pasa si se corta la luz poco después de configurarlo)"
                                  : "el equipo tiene otro protocolo o tipo que el confirmado («" + saved.protocol + "»)") +
-        ". Abrí Aire, tocá «Cambiar protocolo» y repetí la prueba.";
+        ". Abrir Aire, tocar «Cambiar protocolo» y repetir la prueba.";
     const auto active = alerts.active().find(kAireLostAlert);
     if (active == alerts.active().end() || active->second.text != text)
       alerts.raise(kAireLostAlert, text, now_ms, "aire\ncontrol", this->aire_device_);

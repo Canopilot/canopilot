@@ -2,7 +2,7 @@
 // como aviso con el camino al asistente, y Aire muestra la consigna como «Le pediría · sin enviar» mientras el master no le manda nada.
 await test("aire sin protocolo: aviso en Estado y sin consigna mientras no le manda", async () => {
   const f0 = window.fetch;
-  const aviso = {key: "aire:no_obedece", text: "El aire no obedece: el equipo perdió el protocolo «BGH» (pasa si se corta la luz poco después de configurarlo). Abrí Aire, tocá «Cambiar protocolo» y repetí la prueba.",
+  const aviso = {key: "aire:no_obedece", text: "El aire no obedece: el equipo perdió el protocolo «BGH» (pasa si se corta la luz poco después de configurarlo). Abrir Aire, tocar «Cambiar protocolo» y repetí la prueba.",
     epoch: 1795616063, active: true, ref: ["aire", "control"], device: "aire"};
   window.fetch = (u, o) => String(u).endsWith("/cp/api/alerts")
     ? Promise.resolve(new Response(JSON.stringify({active: [aviso], history: [], capacity: 128}))) : f0(u, o);
@@ -20,12 +20,12 @@ await test("aire sin protocolo: aviso en Estado y sin consigna mientras no le ma
       assert(causa && causa.getAttribute("href") === "#aire/control", "el aviso no lleva a Aire: " + (causa ? causa.getAttribute("href") : "sin enlace"));
     });
     await conEstado(aire("sin_configurar"), async () => {
-      await until(() => $("[data-aire-consigna-rotulo]")?.textContent === "Le pediría", "la consigna de Aire como «Le pediría»");
+      await until(() => $("[data-aire-consigna-rotulo]")?.textContent === "temperatura calculada", "la consigna de Aire como «Le pediría»");
       assert($("[data-aire-consigna-nota]")?.textContent === "sin enviar", "parado no dice que la consigna no se envió: " + ($("[data-aire-consigna-nota]")?.textContent || "sin nota"));
       assert(/objetivo 25([.,]0)?\s°C/.test($("[data-aire-canopy]")?.textContent || ""), "la pantalla perdió el objetivo: " + ($("[data-aire-canopy]")?.textContent || "sin canopy"));
     }, "aire");
     await conEstado(aire(""), async () => {
-      await until(() => $("[data-aire-consigna-rotulo]")?.textContent === "Le pide", "la consigna de Aire como «Le pide»");
+      await until(() => $("[data-aire-consigna-rotulo]")?.textContent === "temperatura pedida", "la consigna de Aire como «Le pide»");
       assert(/^24([.,]0)?\s°C$/.test($("[data-aire-consigna]")?.textContent || ""), "manejándolo no dice la consigna: " + ($("[data-aire-consigna]")?.textContent || "sin consigna"));
     }, "aire");
   } finally { window.fetch = f0; }

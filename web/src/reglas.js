@@ -55,7 +55,7 @@ async function reglas(gen = generation) {
   const draw = () => {
     const filas = forms.filter((f) => !f.removed && !alta.contains(f.el)).map((f) => f.el);
     renderApp(gen,
-      filas.length ? h("div", {class: "lista"}, ...filas) : null, forms.some((f) => !f.removed) ? null : empty(L("No hay reglas. Agregá una para reaccionar a una lectura, un horario o un cambio de la sala. Por ejemplo: mandar un aviso cuando sube la temperatura.", "No rules. Add one to react to a reading, a schedule or a change in the room. For example: send an alert when the temperature rises.")),
+      filas.length ? h("div", {class: "lista"}, ...filas) : null, forms.some((f) => !f.removed) ? null : empty(L("No hay reglas. Agregar una para reaccionar a una lectura, un horario o un cambio de la sala. Por ejemplo: enviar un aviso cuando sube la temperatura.", "No rules. Add one to react to a reading, a schedule or a change in the room. For example: send an alert when the temperature rises.")),
       alta, barra);
     for (const f of forms) f.el.addEventListener("toggle", sincronizarInterruptores, true);
     alta.addEventListener("toggle", sincronizarInterruptores);
@@ -88,9 +88,9 @@ const FIELDS = {
 // Qué es cada tipo de evento, condición y acción, y los campos que no se explican solos ("tipo.campo").
 const AYUDA_TIPO = {
   cuando: {
-    time: L("Dispara la regla todos los días a la hora que pongas (la de la sala).", "Fires the rule every day at the time you set (the room's time)."),
+    time: L("Dispara la regla todos los días a la hora indicada (la de la sala).", "Fires the rule every day at the time you set (the room's time)."),
     light: L("Dispara la regla cuando las luces se prenden o se apagan; el desplazamiento la adelanta o la atrasa respecto del cambio. En luz continua de 24 horas, el encendido usa la referencia diaria de la fase; no hay apagado.", "Fires the rule when the lights turn on or off; the offset moves it earlier or later than the change. With 24-hour continuous light, turning on uses the phase's daily reference; there is no turning off."),
-    sensor: L("Dispara la regla cuando un sensor cruza un valor y se queda de ese lado el tiempo que pongas.", "Fires the rule when a sensor crosses a value and stays on that side for the time you set."),
+    sensor: L("Dispara la regla cuando un sensor cruza un valor y se queda de ese lado el tiempo indicado.", "Fires the rule when a sensor crosses a value and stays on that side for the time you set."),
     device: L("Dispara la regla cuando un equipo (una salida) pasa a prendido o apagado, lo haya cambiado quien lo haya cambiado.", "Fires the rule when a device (an output) turns on or off, whoever changed it."),
     every: L("Dispara la regla una y otra vez, cada tantos minutos.", "Fires the rule again and again, every so many minutes.")
   },
@@ -100,15 +100,15 @@ const AYUDA_TIPO = {
     between: L("Sólo sigue si la hora del evento cae dentro de ese rango.", "It only goes on if the time of the event falls within that range."),
     sensor: L("Sólo sigue si un sensor está por encima o por debajo de un valor cuando ocurre el evento.", "It only goes on if a sensor is above or below a value when the event happens."),
     device: L("Sólo sigue si un equipo está prendido o apagado cuando ocurre el evento.", "It only goes on if a device is on or off when the event happens."),
-    day: L("Sólo sigue si el día del ciclo o de la fase activa cae dentro del rango que pongas. El día 1 es el día de inicio. Si no hay ciclo registrado, o la fase activa no tiene fecha de inicio, no se cumple.", "It only goes on if the day of the cycle or of the active phase falls within the range you set. Day 1 is the start day. If there is no recorded cycle, or the active phase has no start date, it does not hold.")
+    day: L("Sólo sigue si el día del ciclo o de la fase activa cae dentro del rango indicado. El día 1 es el día de inicio. Si no hay ciclo registrado, o la fase activa no tiene fecha de inicio, no se cumple.", "It only goes on if the day of the cycle or of the active phase falls within the range you set. Day 1 is the start day. If there is no recorded cycle, or the active phase has no start date, it does not hold.")
   },
   hacer: {
-    switch: L("Prende o apaga un equipo. Con minutos mantiene la orden ese tiempo; sin minutos manda una orden puntual. Para apagar un ventilador, indicá una duración: después vuelve a prenderse solo.", "Turns a device on or off. With minutes, it keeps the command for that time; without minutes, it sends a one-off command. To turn a fan off, give a duration: afterwards it turns back on by itself."),
+    switch: L("Prende o apaga un equipo. Con minutos mantiene la orden ese tiempo; sin minutos envía una orden puntual. Para apagar un ventilador, indicar una duración: después vuelve a prenderse solo.", "Turns a device on or off. With minutes, it keeps the command for that time; without minutes, it sends a one-off command. To turn a fan off, give a duration: afterwards it turns back on by itself."),
     target: L("Cambia el objetivo de día y de noche de un ambiente, para una fase o para la que esté activa.", "Changes a climate's day and night target, for one phase or for whichever is active."),
-    dim: L("Lleva un equipo regulable a un porcentaje, de golpe o con una rampa.", "Takes a dimmable device to a percentage, at once or with a ramp."),
-    ir: L("Manda una orden por infrarrojo al aire acondicionado: modo y temperatura.", "Sends an infrared command to the air conditioner: mode and temperature."),
-    notify: L("Manda un mensaje por Telegram cuando se dispara la regla. Podés incluir valores de la sala en el texto. Se configura en Ajustes.", "Sends a Telegram message when the rule fires. You can include room values in the text. It is set up in Settings."),
-    rule: L("Activa o desactiva otra regla: una regla desactivada no se dispara. Dura hasta que la cambies vos o el master reinicie.", "Enables or disables another rule: a disabled rule does not fire. It lasts until you change it or the master restarts."),
+    dim: L("Lleva un equipo regulable a un porcentaje, de una vez o con una rampa.", "Takes a dimmable device to a percentage, at once or with a ramp."),
+    ir: L("Envía una orden por infrarrojo al aire acondicionado: modo y temperatura.", "Sends an infrared command to the air conditioner: mode and temperature."),
+    notify: L("Envía un mensaje por Telegram cuando se dispara la regla. Se pueden incluir valores de la sala en el texto. Se configura en Ajustes.", "Sends a Telegram message when the rule fires. You can include room values in the text. It is set up in Settings."),
+    rule: L("Activa o desactiva otra regla: una regla desactivada no se dispara. Dura hasta que se cambie a mano o el master reinicie.", "Enables or disables another rule: a disabled rule does not fire. It lasts until you change it or the master restarts."),
     setting: L("Cambia un ajuste de un equipo. Lo repite hasta que el equipo lo confirma, 6 veces por hora como máximo. En manual no lo cambia.", "Changes a device setting. It repeats it until the device confirms it, 6 times per hour at most. In manual mode it does not change it.")
   }
 };
@@ -120,16 +120,16 @@ const AYUDA_CAMPOS = {
   "between.from": L("Hora desde la que se cumple la condición.", "Time from which the condition holds."),
   "between.to": L("Hora hasta la que se cumple la condición.", "Time until which the condition holds."),
   "day.of": L("Ciclo: cuenta desde el inicio del ciclo. Fase activa: cuenta desde que empezó la fase que está activa.", "Cycle: counts from the start of the cycle. Active phase: counts from when the phase that is active began."),
-  "day.from": L("Primer día del rango, de 1 a 999. El día 1 es el día de inicio. Dejalo vacío si el rango no tiene inicio.", "First day of the range, from 1 to 999. Day 1 is the start day. Leave it empty if the range has no start."),
-  "day.to": L("Último día del rango, incluido, de 1 a 999. Dejalo vacío si el rango no tiene fin.", "Last day of the range, included, from 1 to 999. Leave it empty if the range has no end."),
+  "day.from": L("Primer día del rango, de 1 a 999. El día 1 es el día de inicio. Dejar vacío si el rango no tiene inicio.", "First day of the range, from 1 to 999. Day 1 is the start day. Leave it empty if the range has no start."),
+  "day.to": L("Último día del rango, incluido, de 1 a 999. Dejar vacío si el rango no tiene fin.", "Last day of the range, included, from 1 to 999. Leave it empty if the range has no end."),
   "target.controller": L("Ambiente cuyo objetivo se cambia.", "Climate whose target is changed."),
   "target.phase": L("Fase a la que se le cambia el objetivo. Sin elegir, la fase activa en ese momento.", "Phase whose target is changed. If none is picked, the phase active at that moment."),
   "target.day": L("Nuevo objetivo de día, en la unidad de lo que mira el ambiente (°C, % o kPa).", "New day target, in the unit of what the climate watches (°C, % or kPa)."),
   "target.night": L("Nuevo objetivo de noche, en la unidad de lo que mira el ambiente (°C, % o kPa).", "New night target, in the unit of what the climate watches (°C, % or kPa)."),
   "dim.percent": L("Nivel al que se lleva el equipo, un entero de 1 a 100\u00a0%.", "Level the device is taken to, an integer from 1 to 100 %."),
-  "dim.ramp_min": L("Minutos que tarda en llegar al nivel nuevo. Con 0 cambia de golpe.", "Minutes it takes to reach the new level. With 0, it changes at once."),
-  "ir.mode": L("Modo con el que se manda el aire: frío, calor, seco, ventilar, auto o apagado.", "Mode the air conditioner is sent with: cool, heat, dry, fan, auto or off."),
-  "ir.temp": L("Temperatura que se le pide al aire, de 5 a 40\u00a0°C.", "Temperature asked of the air conditioner, from 5 to 40 °C."),
+  "dim.ramp_min": L("Minutos que tarda en llegar al nivel nuevo. Con 0 cambia de inmediato.", "Minutes it takes to reach the new level. With 0, it changes at once."),
+  "ir.mode": L("Modo que se envía al aire: frío, calor, seco, ventilar, auto o apagado.", "Mode the air conditioner is sent with: cool, heat, dry, fan, auto or off."),
+  "ir.temp": L("Temperatura pedida al aire, de 5 a 40\u00a0°C.", "Temperature asked of the air conditioner, from 5 to 40 °C."),
   "notify.text": L("Lo que llega por Telegram. {hora} pone la hora (HH:MM) y {punto/variable}, una lectura, por ejemplo {clima/temp}: sale con coma y unidad (24,5\u00a0°C), o — si no hay dato. El mismo texto no se repite dentro de 10\u00a0min: el segundo queda «(silenciado)» aunque el valor haya cambiado.", "What arrives by Telegram. {hora} puts the time (HH:MM) and {punto/variable}, a reading, for example {clima/temp}: it comes out with a decimal comma and the unit (24,5 °C), or — if there is no data. The same text is not repeated within 10 min: the second one shows «(silenciado)» even if the value changed."),
   "rule.rule": L("Regla que se activa o se desactiva.", "Rule that is enabled or disabled.")
 };
@@ -139,18 +139,18 @@ const AYUDA_CAMPOS = {
 const AVISO_MAX = 512;
 const VALIDAR = {
   "notify.text": (text, input) => !text ? L('"Hacer" avisar: falta el texto', '"Do" notify: the text is missing') : new TextEncoder().encode(input.value).length > AVISO_MAX ? L("El aviso supera ", "The alert goes over ") + AVISO_MAX + " bytes" : null,
-  "light.offset_min": RULE.varias(RULE.entre(-720, 720, "\u00a0min"), (n) => n === null || Number.isInteger(n) ? null : L("Usá minutos enteros", "Use whole minutes")),
+  "light.offset_min": RULE.varias(RULE.entre(-720, 720, "\u00a0min"), (n) => n === null || Number.isInteger(n) ? null : L("Usar minutos enteros", "Use whole minutes")),
   "sensor.value": RULE.requerido(L("Falta el valor", "The value is missing")), "if-sensor.value": RULE.requerido(L("Falta el valor", "The value is missing")),
   "sensor.sustain_min": RULE.noNegativo(L("Los minutos no pueden ser negativos", "The minutes cannot be negative")),
   "every.minutes": RULE.varias(RULE.requerido(L("Falta cada cuántos minutos", "The interval in minutes is missing")), RULE.mayorQue(0, L("Tiene que ser al menos 1 minuto", "It must be at least 1 minute"))),
   "switch.minutes": RULE.noNegativo(L("Los minutos no pueden ser negativos", "The minutes cannot be negative")),
-  "switch.minutes.co2": RULE.varias(RULE.requerido(L("Poné cuántos minutos para CO₂", "Enter how many minutes for CO₂")), RULE.mayorQue(0, L("Los minutos tienen que ser mayores que 0", "The minutes must be greater than 0")), RULE.entre(0, 5, " min")),
-  "dim.percent": RULE.varias(RULE.entre(1, 100, "\u00a0%"), (n) => n !== null && !Number.isInteger(n) ? L("Usá un porcentaje entero", "Use a whole percentage") : null), "dim.ramp_min": RULE.noNegativo(L("La rampa no puede ser negativa", "The ramp cannot be negative")),
+  "switch.minutes.co2": RULE.varias(RULE.requerido(L("Ingresar cuántos minutos para CO₂", "Enter how many minutes for CO₂")), RULE.mayorQue(0, L("Los minutos tienen que ser mayores que 0", "The minutes must be greater than 0")), RULE.entre(0, 5, " min")),
+  "dim.percent": RULE.varias(RULE.entre(1, 100, "\u00a0%"), (n) => n !== null && !Number.isInteger(n) ? L("Usar un porcentaje entero", "Use a whole percentage") : null), "dim.ramp_min": RULE.noNegativo(L("La rampa no puede ser negativa", "The ramp cannot be negative")),
   "ir.temp": RULE.entre(5, 40, " °C"),
-  "setting.output": (clave) => clave ? null : L("Elegí el ajuste", "Choose the setting"),
-  "setting.value": (valor) => valor ? null : L("Elegí el valor", "Choose the value"),
-  "day.from": RULE.varias(RULE.entre(1, 999), (n) => n === null || Number.isInteger(n) ? null : L("Usá un día entero", "Use a whole day")),
-  "day.to": RULE.varias(RULE.entre(1, 999), (n) => n === null || Number.isInteger(n) ? null : L("Usá un día entero", "Use a whole day"))
+  "setting.output": (clave) => clave ? null : L("Elegir el ajuste", "Choose the setting"),
+  "setting.value": (valor) => valor ? null : L("Elegir el valor", "Choose the value"),
+  "day.from": RULE.varias(RULE.entre(1, 999), (n) => n === null || Number.isInteger(n) ? null : L("Usar un día entero", "Use a whole day")),
+  "day.to": RULE.varias(RULE.entre(1, 999), (n) => n === null || Number.isInteger(n) ? null : L("Usar un día entero", "Use a whole day"))
 };
 
 // Lo que hay en la sala para elegir en las reglas: se carga al abrir la pantalla. Un valor guardado que ya no
@@ -312,7 +312,7 @@ function avisoTelegram(textoInput) {
   const boton = h("button", {class: "ghost chico", type: "button"}, L("Probar", "Test"));
   boton.addEventListener("click", async () => {
     const texto = textoInput() ? textoInput().value.trim() : "";
-    if (!texto) { estado.textContent = L("Escribí el mensaje para probarlo.", "Write the message to test it."); return; }
+    if (!texto) { estado.textContent = L("Escribir el mensaje para probarlo.", "Write the message to test it."); return; }
     const t0 = Date.now(), gen = generation;
     boton.disabled = true;
     estado.textContent = L("Probando…", "Testing…");
@@ -358,7 +358,7 @@ function partEditor(obj, kinds, prefix, onRemove, v, rol, mover) {
       if (v && VALIDAR[nombre + "." + k]) {
         const regla = nombre === "switch" && k === "minutes" ? RULE.varias(VALIDAR["switch.minutes"],
           (n) => inputs.on[0].value === "false" && CTX.ventiladores.has(inputs.output[0].value) && !(n > 0)
-            ? L("Para apagar un ventilador, indicá una duración mayor que 0; después vuelve a prenderse solo", "To turn a fan off, give a duration greater than 0; afterwards it turns back on by itself") : null,
+            ? L("Para apagar un ventilador, indicar una duración mayor que 0; después vuelve a prenderse solo", "To turn a fan off, give a duration greater than 0; afterwards it turns back on by itself") : null,
           (n) => inputs.on[0].value !== "false" && CTX.co2.has(inputs.output[0].value) ? VALIDAR["switch.minutes.co2"](n) : null) : VALIDAR[nombre + "." + k];
         v.check(input, regla, {text: type !== "number"});
       }
@@ -406,7 +406,7 @@ function partEditor(obj, kinds, prefix, onRemove, v, rol, mover) {
     if (obj.kind === "between") {
       const from = inputs.from[0], to = inputs.to[0], full = inputs.all_day[0];
       const showFull = () => { if (full.checked) from.value = to.value = "00:00"; from.disabled = to.disabled = full.checked; if (v && box.isConnected) v.refresh(); };
-      if (v) for (const input of [from, to]) v.check(input, (text) => !text ? L("Falta la hora", "The time is missing") : !full.checked && from.value === to.value ? L("Elegí todo el día o poné dos horas distintas", "Pick all day or enter two different times") : null, {text: true});
+      if (v) for (const input of [from, to]) v.check(input, (text) => !text ? L("Falta la hora", "The time is missing") : !full.checked && from.value === to.value ? L("Elegir todo el día o ingresar dos horas distintas", "Pick all day or enter two different times") : null, {text: true});
       full.addEventListener("change", showFull);
       showFull();
     }
@@ -434,7 +434,7 @@ function partEditor(obj, kinds, prefix, onRemove, v, rol, mover) {
     if (obj.kind === "day" && v) {
       // Desde o hasta: al menos uno, y desde no mayor que hasta.
       const desde = inputs.from[0], hasta = inputs.to[0];
-      const falta = (otro) => (n) => n === null && otro.value.trim() === "" ? L("Poné desde o hasta el día", "Enter the from day or the to day") : null;
+      const falta = (otro) => (n) => n === null && otro.value.trim() === "" ? L("Ingresar desde o hasta el día", "Enter the from day or the to day") : null;
       v.check(desde, RULE.varias(falta(hasta), (n) => n !== null && hasta.value.trim() !== "" && n > Number(hasta.value) ? L("Desde tiene que ser menor o igual que hasta", "From must be less than or equal to To") : null));
       v.check(hasta, falta(desde));
     }

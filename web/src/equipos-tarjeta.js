@@ -16,7 +16,7 @@ function tildaProteccion(marcada, nombreDe) {
     // Todavía no cambió nada: la tilde vuelve y el evento no llega a quien vigila los cambios de la tarjeta.
     ev.stopImmediatePropagation();
     tilde.checked = true;
-    texto.textContent = L("¿Seguro que querés sacarle la protección al ", "Are you sure you want to remove the protection from the ") + nombreDe() + "?";
+    texto.textContent = L("¿Quitarle la protección al ", "Are you sure you want to remove the protection from the ") + nombreDe() + "?";
     if (!pregunta.isConnected) tilde.after(pregunta);
     pregunta.hidden = false;
   });
@@ -128,7 +128,7 @@ function camposDeRol(ficha, {e, tipo, l, label, mag, key}) {
     const salida = esSalidaEntidad(e, d.driver);
     const sinDueno = salida ? h("input", {type: "checkbox", checked: l.apagar_sin_dueno !== false, "data-sin-dueno": ""}) : null;
     const campoSinDueno = sinDueno ? field(L("Apagar si queda prendida sin dueño", "Turn off if left on with no owner"), sinDueno,
-      L("Destildada, si el master la encuentra prendida y nadie la pide (por ejemplo después de un reinicio), la deja como está. Sirve para la salida que prende las lámparas.", "Unticked, if the master finds it on and nobody is asking for it (for example after a restart), it leaves it as it is. Useful for the output that powers the lamps.")) : null;
+      L("Desmarcada, si el master la encuentra prendida y nadie la pide (por ejemplo después de un reinicio), la deja como está. Sirve para la salida que prende las lámparas.", "Unticked, if the master finds it on and nobody is asking for it (for example after a restart), it leaves it as it is. Useful for the output that powers the lamps.")) : null;
     const verSinDueno = () => { if (campoSinDueno) campoSinDueno.hidden = ["co2_valvula", "co2", "bomba"].includes(role.value) || /^zona\d+$/.test(role.value); };
     // Protección del compresor: sólo una salida con rol de compresor la muestra, prendida de fábrica (config sin el campo = true).
     const proteccion = salida ? tildaProteccion(l.protection !== false, () => (val(label).trim() || nombreClave(role.value)).toLowerCase()) : null;
@@ -317,7 +317,7 @@ function resumenDeCapacidades(ficha) {
       r.cap = h("li", {"data-capacidad": r.e},
         h("span", {class: "cap-nombre"}, r.nombreCap), " ", h("b", {class: "cap-valor", "data-valor": ""}, valorVivo(r)), " ", codigo, " ", marca, " ",
         h("label", {class: "chk"}, r.usar, r.textoUsar),
-        r.humedad ? h("p", {class: "mute"}, L("No se dio de alta: un % suelto no sé si es humedad de este sensor. Tildá «Usar» si lo es.",
+        r.humedad ? h("p", {class: "mute"}, L("No se dio de alta: un % sin más datos puede no ser humedad de este sensor. Marcar «Usar» si lo es.",
           "Not added: a percentage on its own doesn't tell me if it is this sensor's humidity. Tick «Use» if it is.")) : null);
     }
   }
@@ -550,7 +550,7 @@ function repuestoDelEquipo(ficha) {
     // Al primer pintado el traslado viene elegido; después se respeta lo que eligió (también «No trasladar»).
     elegirRepuesto.value = primera ? (candidatas[0] ? candidatas[0].id : "") : (candidatas.some((a) => a.id === elegido) ? elegido : "");
     ofertaRepuesto.hidden = d.status !== "new" || !candidatas.length;
-    ofertaRepuesto.replaceChildren(h("p", {}, L("Hay un equipo quitado en esta dirección. Podés trasladar las señales coincidentes en reglas, ambientes y sensores virtuales. Los gráficos y el historial conservan las claves anteriores.", "A removed device used this address. You can transfer matching signals in rules, climates and virtual sensors. Charts and history retain their old keys.")), elegirRepuesto);
+    ofertaRepuesto.replaceChildren(h("p", {}, L("Hay un equipo quitado en esta dirección. Se pueden trasladar las señales coincidentes en reglas, ambientes y sensores virtuales. Los gráficos y el historial conservan las claves anteriores.", "A removed device used this address. You can transfer matching signals in rules, climates and virtual sensors. Charts and history retain their old keys.")), elegirRepuesto);
   }
   pintarRepuesto();
   Object.assign(ficha, {elegirRepuesto, ofertaRepuesto, pintarRepuesto});
@@ -626,7 +626,7 @@ function actualizacionDelEquipo(ficha) {
         } catch (err) { boton.disabled = false; toast(err.message); }
       }}, L("Actualizar a ", "Update to ") + up.available);
       fila.replaceChildren(...(up.failed ? [h("span", {class: "nota warn", role: "status", "data-actualizacion-fallo": ""},
-        L("No se pudo actualizar. Probá de nuevo.", "The update failed. Try again."))] : []), boton);
+        L("No se pudo actualizar. Probar de nuevo.", "The update failed. Try again."))] : []), boton);
     } else fila.replaceChildren();
     fila.hidden = !fila.childElementCount;
   };

@@ -35,11 +35,11 @@
     }, "estado", {alerts: alertas});
     // Sin rótulo va el rol («el deshumidificador»), que se traduce; un rótulo queda como está.
     for (const [texto, esperado] of [
-      ["Ayer el deshumidificador estuvo prendido 94 % del tiempo: revisá el equipo (puede no dar abasto, tener el tanque lleno, una falla o estar apagado)",
+      ["Ayer el deshumidificador estuvo prendido 94 % del tiempo: revisar el equipo (puede no dar abasto, tener el tanque lleno, una falla o estar apagado)",
         "Yesterday the dehumidifier was on 94 % of the time: check the device (it may be undersized, have a full tank, a fault or be switched off)"],
-      ["Ayer Humi chico estuvo prendido 92 % del tiempo: revisá el equipo (puede no dar abasto, tener el tanque vacío, una falla o estar apagado)",
+      ["Ayer Humi chico estuvo prendido 92 % del tiempo: revisar el equipo (puede no dar abasto, tener el tanque vacío, una falla o estar apagado)",
         "Yesterday Humi chico was on 92 % of the time: check the device (it may be undersized, have an empty tank, a fault or be switched off)"],
-      ["Ayer el extractor · Salida 2 estuvo prendido 91 % del tiempo: revisá el equipo (puede no dar abasto, tener una falla o estar apagado)",
+      ["Ayer el extractor · Salida 2 estuvo prendido 91 % del tiempo: revisar el equipo (puede no dar abasto, tener una falla o estar apagado)",
         "Yesterday the extractor · Salida 2 was on 91 % of the time: check the device (it may be undersized, have a fault or be switched off)"]]) {
       const t = TRADUCCIONES_AVISOS.find(({re}) => re.test(texto));
       assert(t && texto.replace(t.re, t.en) === esperado, "sin traducción: " + texto + " → " + (t ? texto.replace(t.re, t.en) : "nada"));

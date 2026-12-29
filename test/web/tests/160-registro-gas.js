@@ -1,4 +1,4 @@
-// T92 litros y tubo: Control › Ambiente › Gas de CO₂ muestra segundos y, con caudal, litros y kg; «Puse tubo nuevo» sólo anota.
+// T92 litros y tubo: Control › Ambiente › Gas de CO₂ muestra segundos y, con caudal, litros y kg; «Registrar tubo nuevo» sólo anota.
 await test("Gas de CO₂: con caudal muestra litros, kg y días que quedan; el botón manda los pesos a co2/tube", () => conDiseno(async (fx) => {
   fx.data["co2/usage"] = {gas: true, flow_l_min: 2, today: {valve_s: 600, liters: 20}, tube: {since: Math.floor(Date.now() / 1000) - 5 * 86400,
     valve_s: 3600, liters: 120, kg: 0.2208, weight_kg: 14, content_kg: 10, days_left: 36.4}};
@@ -10,7 +10,7 @@ await test("Gas de CO₂: con caudal muestra litros, kg y días que quedan; el b
   assert(/36/.test($("[data-gas-quedan]", tarjeta).textContent), "faltan los días que quedan");
   await escribir(campo(tarjeta, "Peso del tubo (kg, opcional)"), 15);
   await escribir(campo(tarjeta, "Contenido (kg, opcional)"), 10);
-  await clic($$("button", tarjeta).find((b) => b.textContent === "Puse tubo nuevo"));
+  await clic($$("button", tarjeta).find((b) => b.textContent === "Registrar tubo nuevo"));
   const pedido = await until(() => fx.llamadas.find((l) => l.path === "co2/tube"), "el POST co2/tube");
   assert(pedido.body.weight_kg === 15 && pedido.body.content_kg === 10, "cuerpo inesperado: " + JSON.stringify(pedido.body));
 }));

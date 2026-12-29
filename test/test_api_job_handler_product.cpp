@@ -137,7 +137,7 @@ TEST_CASE("API handler exacto: timeout en RUNNING es incierto y el loop conserva
   CHECK(!master.timeout_api_job_(&request, job));
   CHECK_EQ(request.status, 503);
   CHECK(request.body.find("resultado incierto") != std::string::npos);
-  CHECK(request.body.find("consultá el estado") != std::string::npos);
+  CHECK(request.body.find("consultar el estado") != std::string::npos);
   CHECK_EQ(job->references.load(), 1U);
   CHECK_EQ(tracker->destroyed.load(), 0U);
   {

@@ -16,7 +16,7 @@
     await escribir(campo(alta, "Nombre"), "clima3");
     ALTA_ESPERA_MS = 0;
     await a80Agregar(alta);
-    await until(() => /No responde en 127\.0\.0\.9:6053: revisá IP y puerto/.test($("[data-alta-estado]", a80Alta())?.textContent || "") && /¿está prendido\?/.test($("[data-alta-estado]", a80Alta())?.textContent || ""), "el aviso de sin contacto con la pregunta");
+    await until(() => /No responde en 127\.0\.0\.9:6053: revisar IP y puerto/.test($("[data-alta-estado]", a80Alta())?.textContent || "") && /¿está prendido\?/.test($("[data-alta-estado]", a80Alta())?.textContent || ""), "el aviso de sin contacto con la pregunta");
     await sleep(50);
     assert(!tarjeta("clima3") && !lista.length, "quedó una ficha del equipo que no contestó");
     assert(!envios.some(([op]) => op === "add" || op === "remove"), "el alta normal agregó o quitó fichas: " + JSON.stringify(envios));

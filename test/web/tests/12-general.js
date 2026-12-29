@@ -129,14 +129,14 @@
       assert(fn(segundos) === esperado, fn.name + ": " + fn(segundos));
   });
 
-  await test("POST sin respuesta: error incierto con 'Sin respuesta: no sé si se aplicó' y toast", async () => {
+  await test("POST sin respuesta: error incierto con 'Sin respuesta: no se sabe si se aplicó' y toast", async () => {
     const f0 = window.fetch;
     window.fetch = (u, o) => o && o.method === "POST" ? Promise.reject(new TypeError("Failed to fetch")) : f0(u, o);
     try {
       let err = null;
       await api("irrigation/pump", {pressure_switch: true}).catch((e) => { err = e; });
-      assert(err && err.message === "Sin respuesta: no sé si se aplicó" && err.uncertain === true, "el POST sin respuesta no dice que no se sabe si se aplicó: " + (err && err.message));
+      assert(err && err.message === "Sin respuesta: no se sabe si se aplicó" && err.uncertain === true, "el POST sin respuesta no dice que no se sabe si se aplicó: " + (err && err.message));
       await save("irrigation/pump", {pressure_switch: true});
-      assert(/Sin respuesta: no sé si se aplicó/.test($$(".toast").at(-1)?.textContent || ""), "sin toast 'Sin respuesta'");
+      assert(/Sin respuesta: no se sabe si se aplicó/.test($$(".toast").at(-1)?.textContent || ""), "sin toast 'Sin respuesta'");
     } finally { window.fetch = f0; }
   });

@@ -74,7 +74,8 @@
 .fases-columnas .ajustes-seccion[open]{padding-bottom:var(--s4)}
 .fases-columnas .ajustes-seccion>summary{font-size:var(--t-texto);font-weight:600}
 @media(min-width:1200px){
-  .fases-columnas{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 var(--s4);align-items:start}
+  .fases-columnas{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto 1fr;gap:0 var(--s4);align-items:start}
+  .fases-columnas>.fase-ajustes{grid-column:2;grid-row:1/3}
 }
 /* Los editores de Día y Noche comparten fila y altura desde 900 px. */
 @media (min-width:900px){.fase-dianoche{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}}

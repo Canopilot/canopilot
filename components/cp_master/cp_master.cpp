@@ -346,13 +346,13 @@ bool CpMaster::timeout_api_job_(AsyncWebServerRequest *request, ApiJob *job) {
   expected = API_JOB_RUNNING;
   if (job->state.compare_exchange_strong(expected, API_JOB_ABANDONED)) {
     request->send(503, "application/json",
-                  "{\"ok\":false,\"error\":\"resultado incierto: el pedido ya había empezado; consultá el estado antes de repetirlo\"}");
+                  "{\"ok\":false,\"error\":\"resultado incierto: el pedido ya había empezado; consultar el estado antes de repetirlo\"}");
     release_api_job_(job);
     return false;
   }
   if (expected != API_JOB_RESOLVED) {
     request->send(503, "application/json",
-                  "{\"ok\":false,\"error\":\"resultado incierto; consultá el estado antes de repetirlo\"}");
+                  "{\"ok\":false,\"error\":\"resultado incierto; consultar el estado antes de repetirlo\"}");
     release_api_job_(job);
     return false;
   }

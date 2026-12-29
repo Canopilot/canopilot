@@ -64,7 +64,7 @@ ApiResponse Master::order_manual_(JsonObjectConst req, const WallTime &wall, uin
   if (climate && on && ((mode != "cool" && mode != "heat") || !std::isfinite(temp)))
     return this->error_(400, "un aire se prende en frío o calor, con temperatura");
   if (this->room_.irrigation_controls_output(output))
-    return this->error_(409, "la secuencia de riego controla esta salida; usá Parar riego");
+    return this->error_(409, "la secuencia de riego controla esta salida; usar Parar riego");
   // Fuera de la secuencia, bomba y válvulas igual exigen plazo: sin él quedan prendidas hasta un OFF.
   if (on && duration_ms == 0 && this->room_.is_irrigation_output(output))
     return this->error_(400, "riego: sólo con plazo");
@@ -77,7 +77,7 @@ ApiResponse Master::order_manual_(JsonObjectConst req, const WallTime &wall, uin
       if (!this->set_aire_forced_off_(true, now_ms)) return this->error_(500, "no se pudo guardar el apagado forzado");
       return ApiResponse{200, R"({"ok":true})"};
     }
-    if (this->settings_.aire.forced_off) return this->error_(409, "soltá el apagado forzado en Aire");
+    if (this->settings_.aire.forced_off) return this->error_(409, "quitar el apagado forzado en Aire");
   }
   const float level = req["level"].is<float>() ? req["level"].as<float>() : NAN;
   if (const char *blocked = this->room_.manual(output, on, now_ms, duration_ms, mode, temp, level,
@@ -133,7 +133,7 @@ std::optional<ApiResponse> Master::api_manual_(ApiCtx &c) {
     const std::string problema = this->room_.shortcut_problem(found->actions);
     if (!problema.empty()) return this->error_(400, "atajo no activable: " + problema);
     if (this->shortcut_until_ == std::numeric_limits<int64_t>::max())
-      return this->error_(409, "registro de atajo ilegible; usá Stop primero");
+      return this->error_(409, "registro de atajo ilegible; usar Stop primero");
     if (!wall.valid || wall.est || wall.epoch_s < 0 || wall.epoch_s > std::numeric_limits<int64_t>::max() - 86400)
       return this->error_(409, "falta hora válida");
     // Pasar por vacío suelta también los reclamos si se vuelve a arrancar el mismo id.
@@ -154,7 +154,7 @@ std::optional<ApiResponse> Master::api_manual_(ApiCtx &c) {
     const std::string key = req["key"].is<const char *>() ? req["key"].as<const char *>() : "";
     if (key.empty()) return this->error_(400, "falta key");
     if (this->room_.irrigation_controls_output(key))
-      return this->error_(409, "la secuencia de riego controla esta salida; usá Parar riego");
+      return this->error_(409, "la secuencia de riego controla esta salida; usar Parar riego");
     const float minutes = req["minutes"].is<float>() ? req["minutes"].as<float>() : NAN;
     if (!std::isfinite(minutes) || minutes < 0.0f || minutes > 10080.0f || req["minutes"].is<bool>())
       return this->error_(400, "minutos no válidos");
@@ -196,7 +196,7 @@ std::optional<ApiResponse> Master::api_manual_(ApiCtx &c) {
     if (output.empty())
       return this->error_(400, "falta output");
     if (this->room_.irrigation_controls_output(output))
-      return this->error_(409, "la secuencia de riego controla esta salida; usá Parar riego");
+      return this->error_(409, "la secuencia de riego controla esta salida; usar Parar riego");
     std::string aire_output;
     if (this->settings_.aire.forced_off && this->aire_equipment_(aire_output, true) && output == aire_output &&
         !this->set_aire_forced_off_(false, now_ms))

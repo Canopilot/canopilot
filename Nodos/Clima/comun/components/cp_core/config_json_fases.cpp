@@ -40,7 +40,7 @@ bool read_setpoint(JsonVariantConst v, const std::string &phase, const char *fra
   const bool has_vpd = !v["vpd"].isNull();
   const bool has_rh = !v["rh"].isNull();
   if (has_vpd == has_rh) {
-    error = where + (has_vpd ? "fijá la humedad por VPD o por HR, no las dos" : "falta la humedad: VPD o HR");
+    error = where + (has_vpd ? "fijar la humedad por VPD o por HR, no las dos" : "falta la humedad: VPD o HR");
     return false;
   }
   float value = 0.0f;

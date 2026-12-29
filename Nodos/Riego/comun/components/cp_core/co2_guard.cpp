@@ -43,7 +43,7 @@ std::string Co2Guard::text(Co2Block block) const {
       return "CO2 bloqueado: la lectura pasó los " + ppm_text(c.max_ppm) + " ppm. Se desbloquea solo cuando baje de " +
              ppm_text(c.max_ppm - c.max_hysteresis_ppm) + " ppm.";
     case Co2Block::RISES_CLOSED:
-      return "CO2 bloqueado: sube con la válvula cerrada. Cerrá la llave de la garrafa y revisá la válvula y el "
+      return "CO2 bloqueado: sube con la válvula cerrada. Cerrar la llave de la garrafa y revisar la válvula y el "
              "regulador. Se desbloquea solo cuando deje de subir.";
     case Co2Block::FROZEN:
       return "CO2 bloqueado: el sensor de CO2 repite exactamente el mismo número hace " + min_text(c.frozen_ms) +

@@ -102,10 +102,10 @@ std::vector<ConfirmedTempRhGroup> confirmed_temp_rh_groups(const DeviceRegistry 
 std::string virtual_clash(const DeviceRegistry &devices, const VirtualSensor &v) {
   for (const auto &d : devices.devices()) {
     if (v.id == d.id || v.id.compare(0, d.id.size() + 1, d.id + "/") == 0)
-      return "el virtual " + v.id + " choca con el equipo " + d.id + ": elegí otro id";
+      return "el virtual " + v.id + " choca con el equipo " + d.id + ": elegir otro id";
     for (const auto &l : d.links) {
       if (l.key.compare(0, v.id.size() + 1, v.id + "/") == 0)
-        return "el virtual " + v.id + " choca con la clave " + l.key + " del equipo " + d.id + ": elegí otro id";
+        return "el virtual " + v.id + " choca con la clave " + l.key + " del equipo " + d.id + ": elegir otro id";
     }
   }
   return "";
@@ -115,7 +115,7 @@ std::string device_clash(const std::vector<VirtualSensor> &virtuals, const std::
                          const std::vector<EntityLink> &links) {
   for (const auto &v : virtuals) {
     if (v.id == device_id || v.id.compare(0, device_id.size() + 1, device_id + "/") == 0)
-      return "el nombre " + device_id + " choca con el sensor virtual " + v.id + ": elegí otro nombre";
+      return "el nombre " + device_id + " choca con el sensor virtual " + v.id + ": elegir otro nombre";
     for (const auto &l : links) {
       if (l.key.compare(0, v.id.size() + 1, v.id + "/") == 0)
         return "la clave " + l.key + " choca con el sensor virtual " + v.id + ": ese nombre es del virtual";
@@ -260,8 +260,8 @@ std::map<std::string, std::vector<std::string>> detail::admitted_roles(const Dev
 
 std::string detail::valve_contact_error(const std::string &channel, bool known) {
   if (!known)
-    return channel + ": el nodo todavía no dijo si está en NA o en NC, y la válvula de CO₂ va en NA. Probá en unos segundos";
-  return channel + " está en NC: la válvula de CO₂ va en NA. Pasalo a NA antes de poner la válvula ahí";
+    return channel + ": el nodo todavía no dijo si está en NA o en NC, y la válvula de CO₂ va en NA. Probar en unos segundos";
+  return channel + " está en NC: la válvula de CO₂ va en NA. Pasarlo a NA antes de poner la válvula ahí";
 }
 
 bool detail::co2_sensor_linked(const DeviceRegistry &devices, const DeviceGateway &gateway,
@@ -298,7 +298,7 @@ ConfigurationResult detail::add_device(JsonObjectConst req, DeviceRegistry &devi
   uint16_t port = port_present ? req["port"].as<uint16_t>() : 80;
   if (host.empty()) return ConfigurationResult{400, "Falta la IP del equipo"};
   if (!driver_from_string(req["driver"].is<const char *>() ? req["driver"].as<const char *>() : "", driver))
-    return ConfigurationResult{400, "No se reconoce el tipo de equipo: elegí Tasmota, Shelly o ESPHome"};
+    return ConfigurationResult{400, "No se reconoce el tipo de equipo: elegir Tasmota, Shelly o ESPHome"};
   // «ip:puerto» en el campo de la IP se parte acá: el host nunca lleva «:» (IPv6 tampoco se guarda).
   const size_t colon = host.find(':');
   if (colon != std::string::npos) {
@@ -306,7 +306,7 @@ ConfigurationResult detail::add_device(JsonObjectConst req, DeviceRegistry &devi
     const bool digits = !tail.empty() && tail.size() <= 5 && tail.find_first_not_of("0123456789") == std::string::npos;
     const unsigned long typed = digits ? std::stoul(tail) : 0;
     if (colon == 0 || tail.find(':') != std::string::npos || !digits || typed == 0 || typed > 65535)
-      return ConfigurationResult{400, "La IP no es válida: escribila como 192.168.1.50 y el puerto en su campo"};
+      return ConfigurationResult{400, "La IP no es válida: escribirla como 192.168.1.50 y el puerto en su campo"};
     if (port_present && port != typed)
       return ConfigurationResult{400, "La IP trae el puerto " + tail + " y el campo Puerto dice " + std::to_string(port)};
     port = static_cast<uint16_t>(typed);
@@ -470,7 +470,7 @@ ConfigurationResult detail::prepare_device_confirmation(JsonObjectConst req, con
       for (const auto &old : before->links) ya = ya || (old.entity == link.entity && old.role == link.role);
     if (!ya && !co2_sensor_linked(state.devices, gateway, id, links))
       return ConfigurationResult{400, "sin un sensor de CO2 en la sala no se puede asignar el rol " + link.role + " a " +
-                                   link.key + ": dá de alta primero el sensor de CO2 (una lectura <punto>/co2)"};
+                                   link.key + ": dar de alta primero el sensor de CO2 (una lectura <punto>/co2)"};
     // La válvula va en NA. A la que ya estaba en NC se le avisa (Master::review_valve_contact_). En un alta el contacto se
     // escribe después de confirmar: queda el mismo aviso, y ni el master ni el nodo la mudan a un borne en NC.
     if (ya || before_device == nullptr || before_device->status != DeviceStatus::CONFIRMED) continue;
@@ -498,7 +498,7 @@ ConfigurationResult detail::prepare_device_confirmation(JsonObjectConst req, con
       if (i) texto += " y ";
       texto += efectos[i];
     }
-    return ConfigurationResult{400, "elegí la función de " + link.entity + ": asignarla vuelve operativo " + texto};
+    return ConfigurationResult{400, "elegir la función de " + link.entity + ": asignarla vuelve operativo " + texto};
   }
   // Host y puerto son opcionales: sin ellos el equipo conserva su endpoint. Un cambio se valida antes de tocar nada.
   const bool host_given = !req["host"].isUnbound();

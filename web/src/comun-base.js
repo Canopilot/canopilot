@@ -39,7 +39,7 @@ const TRADUCCIONES_AVISOS = [
   {re: /^No se pudieron guardar los manuales: si el master reinicia, puede faltar uno o volver uno ya soltado$/, en: "Manual orders could not be saved: if the master restarts, one may be missing or one already released may come back"},
   // «a tope»: sin rótulo la salida se nombra por su rol («el deshumidificador»), que también se traduce.
   ...[["el tanque lleno, ", "a full tank, "], ["el tanque vacío, ", "an empty tank, "], ["", ""]].map(([tanque, tank]) => ({
-    re: new RegExp("^Ayer (.+?) estuvo prendido (\\d+) % del tiempo: revisá el equipo \\(puede no dar abasto, tener " + tanque + "una falla o estar apagado\\)$"),
+    re: new RegExp("^Ayer (.+?) estuvo prendido (\\d+) % del tiempo: revis(?:á|ar) el equipo \\(puede no dar abasto, tener " + tanque + "una falla o estar apagado\\)$"),
     en: (m, nombre, pct) => "Yesterday " + nombre.replace(/^el (deshumidificador|humidificador|extractor|aire|calefactor)/, (x, rol) => "the " + ROL_A_TOPE_EN[rol])
       + " was on " + pct + " % of the time: check the device (it may be undersized, have " + tank + "a fault or be switched off)"})),
   {re: /^(.+?) y (.+?) no coinciden: (.+?) °C y (.+?) % HR de diferencia$/, en: "$1 and $2 disagree: $3 °C and $4 % RH difference"},
@@ -51,7 +51,7 @@ const TRADUCCIONES_AVISOS = [
   {re: /^El CO2 está en (\d+) ppm con la válvula pulsando: ¿garrafa vacía o llave cerrada\?$/, en: "CO2 is at $1 ppm with the valve pulsing: empty cylinder or closed tap?"},
   {re: /^El CO2 no sube con los pulsos hace 1 h: ¿garrafa vacía, llave cerrada, regulador chico o la sala pierde\?$/, en: "CO2 has not risen with the pulses for 1 h: empty cylinder, closed tap, undersized regulator or room leak?"},
   {re: /^CO2 bloqueado: la lectura pasó los (.+?) ppm\. Se desbloquea solo cuando baje de (.+?) ppm\.$/, en: "CO2 blocked: the reading exceeded $1 ppm. Unblocks automatically below $2 ppm."},
-  {re: /^CO2 bloqueado: sube con la válvula cerrada\. Cerrá la llave de la garrafa y revisá la válvula y el regulador\. Se desbloquea solo cuando deje de subir\.$/, en: "CO2 blocked: rising with the valve closed. Close the cylinder tap and check the valve and regulator. Unblocks automatically when it stops rising."},
+  {re: /^CO2 bloqueado: sube con la válvula cerrada\. Cerr(?:á|ar) la llave de la garrafa y revis(?:á|ar) la válvula y el regulador\. Se desbloquea solo cuando deje de subir\.$/, en: "CO2 blocked: rising with the valve closed. Close the cylinder tap and check the valve and regulator. Unblocks automatically when it stops rising."},
   {re: /^CO2 bloqueado: el sensor de CO2 repite exactamente el mismo número hace (.+?) min; puede estar trabado\. Se desbloquea solo cuando la lectura se mueva\.$/, en: "CO2 blocked: the CO2 sensor has repeated exactly the same number for $1 min; it may be stuck. Unblocks automatically when the reading changes."},
   {re: /^CO2 bloqueado: el sensor de CO2 da lecturas que saltan sin sentido \(¿mojado o dañado\?\)\. Se desbloquea solo después de (.+?) min de lecturas normales\.$/, en: "CO2 blocked: the CO2 sensor readings jump erratically (wet or damaged?). Unblocks automatically after $1 min of normal readings."},
   {re: /^CO2 bloqueado: la puerta lleva (.+?) min abierta, así que no entra gas\. Se desbloquea solo cuando se cierre la puerta\.$/, en: "CO2 blocked: the door has been open for $1 min, so no gas is injected. Unblocks automatically when the door closes."},
@@ -89,7 +89,7 @@ const TRADUCCIONES_AVISOS = [
   {re: /^CO2 desbloqueado: la puerta volvió a informar\.$/, en: "CO2 unblocked: the door reports again."},
   {re: /^(.+) perdió la salida asignada: (.+)$/, en: "$1 lost its assigned output: $2"},
   {re: /^(.+) perdió el sensor configurado: (.+)$/, en: "$1 lost its configured sensor: $2"},
-  {re: /^(.+): la válvula de CO₂ \((.+)\) está en NC y sin corriente en el relé queda abierta\. Pasala a NA$/, en: "$1: the CO₂ valve ($2) is on NC and stays open when the relay has no power. Set it to NO"},
+  {re: /^(.+): la válvula de CO₂ \((.+)\) está en NC y sin corriente en el relé queda abierta\. Pasar?la a NA$/, en: "$1: the CO₂ valve ($2) is on NC and stays open when the relay has no power. Set it to NO"},
   {re: /^La válvula de CO₂ ya no está en NC$/, en: "The CO₂ valve is no longer on NC"},
   {re: /^Lectura descartada fuera de rango: (.+)$/, en: "Out-of-range reading discarded: $1"},
   {re: /^La lectura volvió al rango válido: (.+)$/, en: "Reading back in the valid range: $1"},

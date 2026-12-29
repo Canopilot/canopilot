@@ -37,7 +37,7 @@ function pintarEstadoEditorLuces({st, sala, corteTxt, quien, preparando, devices
   const contrato = luz && ("level_pct" in luz || "level_source" in luz || (power && ("preparing" in power || "maintenance" in power || "advance_s" in power || "advance_unknown" in power)));
   const mant = mantenimientoDeLuces(st, sala);
   corteTxt.hidden = !mant;
-  corteTxt.textContent = mant ? L("Alimentación cortada (mantenimiento): tocá «Reanudar alimentación» para volver.", "Power cut (maintenance): tap «Resume power» to go back.") : "";
+  corteTxt.textContent = mant ? L("Alimentación cortada (mantenimiento): tocar «Reanudar alimentación» para volver.", "Power cut (maintenance): tap «Resume power» to go back.") : "";
   if (!contrato) { quien.hidden = true; preparando.hidden = true; return; }
   const prep = !!(power && power.preparing);
   preparando.hidden = !prep;
@@ -241,7 +241,7 @@ async function luces(gen = generation) {
   const corteTxt = h("p", {"data-corte": "", hidden: true});
   const avisoReg = h("p", {class: "nota warn", "data-aviso-regulable": "", hidden: regulable},
     // el campo está deshabilitado, no pendiente: se dice qué falta y dónde se hace.
-    L("Sin luces regulables el nivel no se usa. En Equipos, «Configurar salidas», marcá «Regulable» en la luz. ", "Without dimmable lights the level is not used. In Devices, «Configure outputs», tick «Dimmable» on the light. "),
+    L("Sin luces regulables el nivel no se usa. En Equipos, «Configurar salidas», marcar «Regulable» en la luz. ", "Without dimmable lights the level is not used. In Devices, «Configure outputs», tick «Dimmable» on the light. "),
     h("a", {class: "btn ghost chico", href: "#dispositivos"}, L("Ir a Equipos", "Go to Devices")));
 
   const claves = [];
@@ -284,7 +284,7 @@ async function luces(gen = generation) {
         if (s.max !== null && s.max !== undefined) input.max = s.max;
         const lo = s.min !== null && s.min !== undefined ? Number(s.min) : -1e9;
         const hi = s.max !== null && s.max !== undefined ? Number(s.max) : 1e9;
-        v.check(input, RULE.varias(RULE.requerido(L("Poné un número", "Enter a number")), RULE.entre(lo, hi, s.unit ? " " + s.unit : "")));
+        v.check(input, RULE.varias(RULE.requerido(L("Ingresar un número", "Enter a number")), RULE.entre(lo, hi, s.unit ? " " + s.unit : "")));
       }
       const lamparasDelNodo = miembro ? ajustes.filter((x) => x.cual === "miembro" && x.d.id === d.id).length : 0;
       const unidad = (cual === "rampa" || cual === "esp") && s.unit ? " (" + s.unit + ")" : "";
@@ -369,7 +369,7 @@ async function luces(gen = generation) {
     } finally { cambiandoAlimentacion = false; }
   };
   const cortar = h("button", {type: "button", class: "danger peligro", "data-cortar": "", disabled: !keyGuardada(), onclick: async () => {
-    if (!(await confirmarAqui(cortar, L("¿Cortar la alimentación hasta que toques «Reanudar alimentación»?", "Cut the power until you tap «Resume power»?"), L("Cortar", "Cut")))) return;
+    if (!(await confirmarAqui(cortar, L("¿Cortar la alimentación hasta tocar «Reanudar alimentación»?", "Cut the power until you tap «Resume power»?"), L("Cortar", "Cut")))) return;
     await cambiarAlimentacion(true);
   }}, L("Cortar alimentación", "Cut power"));
   const reanudar = h("button", {type: "button", class: "ghost", "data-reanudar": "", disabled: !keyGuardada(), onclick: async () => {
@@ -392,7 +392,7 @@ async function luces(gen = generation) {
       if (duplicadas.length) {
         const nombres = duplicadas.map((r) => "«" + nombreFabrica(r.name || r.id) + "»").join(", ");
         if (!await confirmarAqui(alimentacion, L("La regla ", "The rule ") + nombres + L(" también prende esta alimentación. ¿La deshabilito?", " also turns this power on. Disable it?"), L("Deshabilitar regla", "Disable rule"))) {
-          toast(L("No guardé: la regla sigue activa.", "Not saved: the rule stays enabled."));
+          toast(L("No se guardó: la regla sigue activa.", "Not saved: the rule stays enabled."));
           return;
         }
       }
@@ -464,7 +464,7 @@ async function luces(gen = generation) {
       const resultado = e.status >= 400 && e.status < 500 ? L("Rechazado: ", "Rejected: ")
         : L("Guardado sin confirmar: ", "Save unconfirmed: ");
       const aviso = reglaRestaurada
-        ? L("No guardé la alimentación. La regla volvió a su estado anterior. ", "The power reference was not saved. The rule was restored. ")
+        ? L("No se guardó la alimentación. La regla volvió a su estado anterior. ", "The power reference was not saved. The rule was restored. ")
         : cuartoEnMemoria ? "" : resultado + paso + ". ";
       throw Object.assign(new Error(estado + aviso + e.message), {campo: e.campo, status: e.status});
     }
@@ -528,11 +528,11 @@ async function luces(gen = generation) {
         filaPlegable(L("Modo", "Mode"), valorModo, {}, modo, notaSensor, luxes),
         tarjetaAlturaLampara(sala),
         filaPlegable(L("Alimentación y dimmer", "Power and dimmer"), valorAlimentacion, {"data-alimentacion-dimmer": ""}, avisoReg,
-          field(L("Alimentación", "Power"), alimentacion, L("La salida que le da corriente a las lámparas: la fuente, el driver o el grupo «Lámparas» de la Potencia. «Automática» usa el grupo «Lámparas», salvo con la regla «Lámparas antes del día» activa o con dos grupos. El master la prende con el horario (con dimmer, antes que las lámparas) y te deja cortarla para mantenimiento. De noche la corta, salvo que haya dimmer y un sensor de luz en la sala. En modo sensor o con «Ninguna» no la maneja.", "The output that powers the lamps: the power supply, the driver or the Power node's «Lamps» group. «Automatic» uses the «Lamps» group, except with the «Lamps before day» rule enabled or with two groups. The master turns it on with the schedule (with a dimmer, before the lamps) and lets you cut it for maintenance. At night it cuts it, unless there is a dimmer and a light sensor in the room. In sensor mode or with «None» it does not drive it.")),
+          field(L("Alimentación", "Power"), alimentacion, L("La salida que le da corriente a las lámparas: la fuente, el driver o el grupo «Lámparas» de la Potencia. «Automática» usa el grupo «Lámparas», salvo con la regla «Lámparas antes del día» activa o con dos grupos. El master la prende con el horario (con dimmer, antes que las lámparas) y permite cortarla para mantenimiento. De noche la corta, salvo que haya dimmer y un sensor de luz en la sala. En modo sensor o con «Ninguna» no la maneja.", "The output that powers the lamps: the power supply, the driver or the Power node's «Lamps» group. «Automatic» uses the «Lamps» group, except with the «Lamps before day» rule enabled or with two groups. The master turns it on with the schedule (with a dimmer, before the lamps) and lets you cut it for maintenance. At night it cuts it, unless there is a dimmer and a light sensor in the room. In sensor mode or with «None» it does not drive it.")),
           adelanto, desconocido,
           ...ajustes.filter((a) => a.cual !== "miembro").map((a) => a.campo), cortar),
         deLaLampara.length ? filaPlegable(L("Lámparas una por una", "Lamps one by one"), valorLamparas, {"data-lamparas-una": ""},
-      h("p", {class: "mute"}, L("Destildada, esa lámpara queda apagada y fuera de Lámparas (horario, escalonado y cortes) hasta que la vuelvas a tildar. El dimmer sigue siendo uno para todas.",
+      h("p", {class: "mute"}, L("Desmarcada, esa lámpara queda apagada y fuera de Lámparas (horario, escalonado y cortes) hasta volver a marcarla. El dimmer sigue siendo uno para todas.",
         "Unticked, that lamp stays off and out of Lamps (schedule, staggering and cuts) until you tick it again. The dimmer is still one for all.")),
       notaNodo(deLaLampara),
           ...deLaLampara.map((a) => a.campo)) : null))),

@@ -248,7 +248,7 @@ TEST_CASE("vigia V29: tras una pausa corta en la misma franja retoma la consigna
   CHECK(!(back.set && std::fabs(back.value - 25.0f) < 0.01f));
   CHECK(back.text.find("Pasó a día") == std::string::npos);
   CHECK_NEAR(sim.setpoint_c, 21.0f, 0.01f);
-  CHECK(sim.ctl.last_text().find("Retomo") != std::string::npos);  // sin orden, el motivo igual cambia
+  CHECK(sim.ctl.last_text().find("Retoma") != std::string::npos);  // sin orden, el motivo igual cambia
   CHECK_EQ(sim.sets, sets);  // el nodo ya tiene 21: no hace falta orden
 }
 
@@ -288,7 +288,7 @@ TEST_CASE("vigia V29: si la franja cambió durante la pausa manda la de la franj
   sim.franja = AireFranja::NIGHT;
   sim.target_c = 23.0f;
   const auto back = sim.tick(27.0f);
-  CHECK(back.text.find("Retomo") == std::string::npos);
+  CHECK(back.text.find("Retoma") == std::string::npos);
   // Sin nada aprendido de noche, corre la consigna lo que bajó el objetivo, como sin pausa.
   CHECK(back.set);
   CHECK(back.value < 21.0f - 0.5f);

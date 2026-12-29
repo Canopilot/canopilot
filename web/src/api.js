@@ -62,9 +62,9 @@ async function api(path, body) {
     if (!r.ok) {
       const crudo = j.error || (T.error + " " + r.status);
       const frases = {
-        origen: L("Abrí Canopilot en la dirección del master. Desde otra página el alta queda bloqueada.", "Open Canopilot at the master's address. Adding a device from another page is blocked."),
-        demasiado_grande: L("El pedido es demasiado grande: achicalo y probá de nuevo.", "The request is too large: make it smaller and try again."),
-        ocupado: L("El master está ocupado: esperá un momento y probá de nuevo.", "The master is busy: wait a moment and try again."),
+        origen: L("Abrir Canopilot en la dirección del master. Desde otra página el alta queda bloqueada.", "Open Canopilot at the master's address. Adding a device from another page is blocked."),
+        demasiado_grande: L("El pedido es demasiado grande: reducirlo y probar de nuevo.", "The request is too large: make it smaller and try again."),
+        ocupado: L("El master está ocupado: esperar un momento y probar de nuevo.", "The master is busy: wait a moment and try again."),
       };
       const error = frases[crudo] || crudo;
       throw Object.assign(new Error(error), {status: r.status, campo: typeof j.campo === "string" ? j.campo : undefined, uncertain: r.status === 503 && /resultado incierto/i.test(error)});
@@ -82,7 +82,7 @@ async function api(path, body) {
   } catch (e) {
     if (stateRequest > stateAppliedSerial && e.status === undefined) actualizarConexionMaster(true);
     // Un POST sin respuesta (timeout o red) puede haberse aplicado: se dice así y queda incierto, para redibujar.
-    if (body !== undefined && (e.name === "AbortError" || e.status === undefined)) throw Object.assign(new Error(L("Sin respuesta: no sé si se aplicó", "No response: it is unknown whether it was applied")), {status: 0, timeout: e.name === "AbortError", uncertain: true});
+    if (body !== undefined && (e.name === "AbortError" || e.status === undefined)) throw Object.assign(new Error(L("Sin respuesta: no se sabe si se aplicó", "No response: it is unknown whether it was applied")), {status: 0, timeout: e.name === "AbortError", uncertain: true});
     if (path === "state" && e.status === undefined) throw Object.assign(new Error(textoSinConexionMaster()), {status: 0, timeout: e.name === "AbortError"});
     if (e.name === "AbortError") throw Object.assign(new Error(L("El master no respondió en ", "The master did not respond within ") + Math.round(API_MS / 1000) + "\u00a0s"), {status: 0, timeout: true});
     throw e;

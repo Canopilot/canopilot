@@ -188,10 +188,10 @@
     let d = conNC(1, 1), m = p12Mock(d), card = await p12Abrir(d);
     try {
       const f1 = p12Fila(card, "switch/Salida 1"), f2 = p12Fila(card, "switch/Salida 2");
-      assert(p12Texto($("[data-lampara-nc]", f1)).startsWith("CH1: contacto NC. Quitá la lámpara o confirmá el cambio a NA"), "la lámpara en NC no lo dice: " + p12Texto(f1));
+      assert(p12Texto($("[data-lampara-nc]", f1)).startsWith("CH1: contacto NC. Quitar la lámpara o confirmar el cambio a NA"), "la lámpara en NC no lo dice: " + p12Texto(f1));
       assert($("[data-contacto-nc]", f2)?.checked && p12Texto($("label", $("[data-contacto-nc]", f2).parentElement.parentElement)) === "Normalmente cerrado (NC)", "CH2 no tiene el toggle NC prendido");
       await elegir($("[data-agregar-lampara]", card), "switch/Salida 2");
-      assert(!f2.closest("[data-lamparas-filas]") && p12Texto($("[data-motivo-agregar]", card)) === "Pasá CH2 a NA antes de agregarlo", "sumó un CH en NC: " + p12Texto($("[data-motivo-agregar]", card)));
+      assert(!f2.closest("[data-lamparas-filas]") && p12Texto($("[data-motivo-agregar]", card)) === "Pasar CH2 a NA antes de agregarlo", "sumó un CH en NC: " + p12Texto($("[data-motivo-agregar]", card)));
       await clic($("[data-lampara-na]", f1));
       assert(!$("[data-lampara-nc]", f1), "confirmar NA no sacó el aviso");
       await clic($("[data-revisar]", card));
@@ -289,9 +289,9 @@
       const fila = (e) => $$("[data-entidad]", card).find((x) => x.dataset.entidad === e);
       for (const e of ["sensor/Prendido", "sensor/Temperatura chip", "sensor/CO2 valvula ultima hora"]) assert(!fila(e), "se ve " + e);
       const ayudaDe = (e) => p12Texto($(".tooltip", $("[data-offset]", fila(e))?.parentElement));
-      assert(ayudaDe("sensor/Temperatura") === "Si marca 25 °C y tu referencia es 24 °C, poné −1.", "°C: " + ayudaDe("sensor/Temperatura"));
-      assert(ayudaDe("sensor/Humedad") === "Si marca 60 % y tu referencia es 57 %, poné −3.", "%: " + ayudaDe("sensor/Humedad"));
-      assert(ayudaDe("sensor/CO2") === "Si marca 650 ppm y tu referencia es 700 ppm, poné +50.", "ppm: " + ayudaDe("sensor/CO2"));
+      assert(ayudaDe("sensor/Temperatura") === "Si marca 25 °C y la referencia es 24 °C, ingresar −1.", "°C: " + ayudaDe("sensor/Temperatura"));
+      assert(ayudaDe("sensor/Humedad") === "Si marca 60 % y la referencia es 57 %, ingresar −3.", "%: " + ayudaDe("sensor/Humedad"));
+      assert(ayudaDe("sensor/CO2") === "Si marca 650 ppm y la referencia es 700 ppm, ingresar +50.", "ppm: " + ayudaDe("sensor/CO2"));
       assert(!$("[data-offset]", fila("sensor/WiFi senal")) && !$("[data-offset]", fila("sensor/Cuenta")), "un diagnóstico o una señal sin unidad tiene Corrección");
     } finally { card.remove(); }
     const enlazada = deviceCard(p12Pot({seen: ["sensor/Prendido"], units: {"sensor/Prendido": "s"}, links: [{entity: "sensor/Prendido", key: "pot12/arranque", role: "", label: ""}]}), {id: "Sala", prime_s: []}, () => {}, p12Ctx());

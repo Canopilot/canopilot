@@ -44,7 +44,7 @@ function tarjetaRegue(draw) {
   }, "");
   vr.guard(enviar);
   vr.refresh();
-  return h("details", {class: "card", "data-riego": "regue"}, sumFlecha(h("h2", {}, L("Regué", "I watered"))),
+  return h("details", {class: "card", "data-riego": "regue"}, sumFlecha(h("h2", {}, L("Anotar riego", "Log watering"))),
     h("p", {class: "mute"}, L("Anota un riego a mano. No abre válvulas.", "Logs a hand watering. It opens no valves.")),
     h("div", {class: "grid2"}, h("div", {}, field(L("Litros", "Liters"), litros)), h("div", {}, field(L("Hora (vacío: ahora)", "Time (empty: now)"), cuando))),
     h("div", {class: "action"}, enviar));
@@ -55,7 +55,7 @@ function tarjetaRiego({s, sensores, recibido, co2, nombres, salidasRiego, draw, 
   const instaladas = [...new Set(zonas)].filter((n) => Number.isInteger(n) && n >= 1).sort((a, b) => a - b);
   const pre = instaladas.length === 1 ? String(instaladas[0]) : "";
   const opciones = {};
-  if (instaladas.length !== 1) opciones[""] = instaladas.length ? L("Elegí una zona", "Pick a zone") : L("Sin zonas instaladas", "No installed zones");
+  if (instaladas.length !== 1) opciones[""] = instaladas.length ? L("Elegir una zona", "Pick a zone") : L("Sin zonas instaladas", "No installed zones");
   for (const n of instaladas) opciones[String(n)] = nombreZona(n);
   const zone = kept("riego:zona", select(opciones, pre));
   zone.dataset.zonaRiego = "";
@@ -93,11 +93,11 @@ function tarjetaRiego({s, sensores, recibido, co2, nombres, salidasRiego, draw, 
   zone.addEventListener("change", pintarMl);
   const vrZona = validator(), vr = validator();
   validadores.push(vrZona, vr);
-  const reglaZona = (z) => !instaladas.length ? L("No hay zonas con salida instalada", "There are no zones with an installed output") : zonaValida(z) ? null : L("Elegí una zona", "Pick a zone");
+  const reglaZona = (z) => !instaladas.length ? L("No hay zonas con salida instalada", "There are no zones with an installed output") : zonaValida(z) ? null : L("Elegir una zona", "Pick a zone");
   vrZona.check(zone, reglaZona, {text: true});
   vr.check(zone, reglaZona, {text: true});
-  vr.check(unidad, (u) => u === "ml" && sinCaudal() ? L("Esta zona no tiene caudal: medilo en Calibración para regar en ml", "This zone has no flow rate: measure it in Calibration to irrigate in ml") : null, {text: true});
-  vr.check(cant, RULE.varias(RULE.requerido(L("Poné cuánto regar", "Enter how much to irrigate")), RULE.mayorQue(0, L("Tiene que ser mayor que 0", "It must be greater than 0")),
+  vr.check(unidad, (u) => u === "ml" && sinCaudal() ? L("Esta zona no tiene caudal: medirlo en Calibración para regar en ml", "This zone has no flow rate: measure it in Calibration to irrigate in ml") : null, {text: true});
+  vr.check(cant, RULE.varias(RULE.requerido(L("Ingresar cuánto regar", "Enter how much to irrigate")), RULE.mayorQue(0, L("Tiene que ser mayor que 0", "It must be greater than 0")),
     (n) => pasaMaximo(n) ? L("La cantidad con cebado supera el máximo de la zona", "Amount with priming exceeds the zone maximum") : null,
     RULE.avisar((n) => unidad.value !== "ml" && aSegundos(n) > 7200, L("Más de 2 horas de riego seguidas", "More than 2 hours of irrigation in a row"))));
   const ir = s.irrigation;
@@ -173,7 +173,7 @@ function tarjetaRiego({s, sensores, recibido, co2, nombres, salidasRiego, draw, 
       flujo ? h("p", {class: "mute"}, L("Flujo: ", "Flow: ") + (flujo.value === 0 ? L("Sin flujo", "No flow") : fmt(flujo.value, 1))) : null,
       cola.length ? h("p", {class: "mute"}, L("En cola: ", "Queued: ") + cola.map((j) => L("zona ", "zone ") + j.zone + " (" + fmt(j.minutes, 1) + " min)").join(", ")) : null,
       cola.length || ir.total_remaining_s > 0 ? h("p", {class: "mute"}, L("Tiempo de riego pendiente: ", "Irrigation time pending: ") + dur(ir.total_remaining_s)) : null)
-      : h("p", {class: "mute", "data-etapa-riego": ""}, (estadoRiego(ir, regando) === L("Detenido", "Stopped") ? L("Riego detenido", "Irrigation stopped") : estadoRiego(ir, regando)) + ". " + L("Elegí una zona instalada y poné cuánto regar.", "Pick an installed zone and set how much to irrigate.")),
+      : h("p", {class: "mute", "data-etapa-riego": ""}, (estadoRiego(ir, regando) === L("Detenido", "Stopped") ? L("Riego detenido", "Irrigation stopped") : estadoRiego(ir, regando)) + ". " + L("Elegir una zona instalada e ingresar cuánto regar.", "Pick an installed zone and set how much to irrigate.")),
     h("div", {"data-hueco-ultimo": ""}, lineaUltimoRiego(ir)),
     field(T.zona, zone),
     prepAhora,

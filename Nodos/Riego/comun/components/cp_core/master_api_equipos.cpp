@@ -241,7 +241,7 @@ void Master::review_valve_contact_() {
       keep.insert(key);
       if (!nc || alerts.active().count(key) != 0) continue;
       alerts.raise(key, alerts.display_device_name(d.id) + ": la válvula de CO₂ (" + channel +
-          ") está en NC y sin corriente en el relé queda abierta. Pasala a NA", this->last_now_ms_,
+          ") está en NC y sin corriente en el relé queda abierta. Pasarla a NA", this->last_now_ms_,
           "dispositivos\n" + d.id + "\n" + l.entity, d.id, "La válvula de CO₂ ya no está en NC");
     }
   }
@@ -698,7 +698,7 @@ std::optional<ApiResponse> Master::api_equipos_(ApiCtx &c) {
         entity == "button/Prender" || entity == "button/Mínima" || entity == "button/Máxima" || entity == "button/Calor")) {
       std::string output;
       const Device *aire = this->aire_equipment_(output, true);
-      if (aire && aire->id == device) return this->error_(409, "Soltá el apagado forzado para probar");
+      if (aire && aire->id == device) return this->error_(409, "Quitar el apagado forzado para probar");
     }
     HttpRequest request;
     std::string reason;
@@ -728,9 +728,9 @@ std::optional<ApiResponse> Master::api_equipos_(ApiCtx &c) {
       };
       const std::string nc = canal(" NC"), grupo = canal(" en Lámparas");
       if (!nc.empty() && vale_uno(salida + nc + " en Lámparas"))
-        return this->error_(409, "CH" + nc + " es una lámpara: va en NA. Sacala de Lámparas antes de pasarla a NC");
+        return this->error_(409, "CH" + nc + " es una lámpara: va en NA. Quitarla de Lámparas antes de pasarla a NC");
       if (!grupo.empty() && vale_uno(salida + grupo + " NC"))
-        return this->error_(409, "CH" + grupo + " está en NC: pasala a NA antes de sumarla a Lámparas");
+        return this->error_(409, "CH" + grupo + " está en NC: pasarla a NA antes de sumarla a Lámparas");
     }
     const auto *cached = this->gateway_.settings_of(device);
     // La válvula de CO2 también va en NA: su borne no pasa a NC, y a uno en NC no se la lleva.
@@ -745,7 +745,7 @@ std::optional<ApiResponse> Master::api_equipos_(ApiCtx &c) {
       const std::string channel = "CH" + entity.substr(14, entity.size() - 17);
       const Device *target = this->registry_.find(device);
       if (target != nullptr && this->gateway_.is_co2_valve_channel(*target, channel))
-        return this->error_(409, channel + " es la válvula de CO₂: va en NA. Pasá la válvula a otro borne antes de ponerlo en NC");
+        return this->error_(409, channel + " es la válvula de CO₂: va en NA. Pasar la válvula a otro borne antes de ponerlo en NC");
     }
     // Un piso que el nodo ya tiene en caché no se vuelve a escribir (el mismo criterio que la conciliación de protección).
     const bool floor_already_set = req["value"].is<double>() && cached != nullptr && cached->count(entity) != 0 &&
@@ -811,7 +811,7 @@ std::optional<ApiResponse> Master::api_equipos_(ApiCtx &c) {
     if (!integer || hours < -1 || hours > 720)
       return this->error_(400, "hours tiene que ser -1, 0 o un entero de 1 a 720");
     if (hours > 0 && !wall.valid)
-      return this->error_(400, "sin hora real no se puede pausar por horas; usá -1");
+      return this->error_(400, "sin hora real no se puede pausar por horas; usar -1");
     int64_t until = 0;
     if (hours == -1) until = -1;
     else if (hours > 0) until = wall.epoch_s + static_cast<int64_t>(hours) * 3600;
@@ -899,7 +899,7 @@ std::optional<ApiResponse> Master::api_equipos_(ApiCtx &c) {
     Device *device = this->registry_.find(id);
     if (device == nullptr) return this->error_(404, "no existe ese dispositivo");
     if (!device->inventory_known || device->inventory_collecting)
-      return this->error_(409, "esperá el inventario completo del equipo antes de limpiar");
+      return this->error_(409, "esperar el inventario completo del equipo antes de limpiar");
     std::set<std::string> selected;
     const bool explicit_selection = !req["entities"].isUnbound();
     if (explicit_selection) {

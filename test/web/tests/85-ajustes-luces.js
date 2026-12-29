@@ -28,7 +28,7 @@ await test("ajustes acceso: clave nueva con repetición, no manda si no coincide
     await guardar();
     const guardado = await until(() => claves()[0], "el POST de settings con la clave nueva");
     assert(guardado.web_password === "clave-nueva-1", "la clave que se manda no es la nueva");
-    await until(() => $$(".toast").some((t) => t.textContent.includes("Listo. El navegador te va a pedir la clave nueva")), "el aviso de clave guardada");
+    await until(() => $$(".toast").some((t) => t.textContent.includes("Listo. El navegador va a pedir la clave nueva")), "el aviso de clave guardada");
     assert(pass.value === "" && repite.value === "", "los campos de clave no quedaron vacíos tras guardar");
     assert($("#clave-fabrica").hidden, "el banner de clave de fábrica sigue visible tras guardar");
     // Visto en la VM: los campos se vaciaban después de repintar el aviso y Acceso seguía con «Cambios sin guardar».

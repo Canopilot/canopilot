@@ -31,8 +31,8 @@ function virtualsCard(virtuals, pts, alGuardar) {
   const encabezado = h("h2", {}, titulo);
   const card = h("div", {class: "lista virtuales", "data-virtuales": ""}, encabezado,
     !virtuals.length ? h("p", {class: "mute"}, pts.length
-      ? L("Combiná lecturas, por ejemplo el promedio de dos sensores de la canopia.", "Combine readings, for example the average of two canopy sensors.")
-      : [L("Conectá sensores para combinar sus lecturas. ", "Connect sensors to combine their readings. "),
+      ? L("Combinar lecturas, por ejemplo el promedio de dos sensores de la canopia.", "Combine readings, for example the average of two canopy sensors.")
+      : [L("Conectar sensores para combinar sus lecturas. ", "Connect sensors to combine their readings. "),
         h("a", {href: "#dispositivos?alta=clima", "data-virtual-primer-paso": ""}, L("Conectar sensores", "Connect sensors"))]) : null,
     ...forms.map((f) => f.el), agregar);
   card._refresh = () => vv.refresh();
@@ -54,14 +54,14 @@ function virtualForm(v, pts, vv) {
   const mismoAire = h("input", {type: "checkbox", checked: v.same_air === true});
   const filaMismoAire = h("label", {class: "chk"}, mismoAire, L("Miden el mismo aire: avisar si no coinciden", "They measure the same air: warn if they disagree"));
   // Principal y respaldo son dos campos, no el orden de las casillas. Con otra cuenta siguen las casillas.
-  const opcionesPunto = {"": L("Elegí un sensor", "Pick a sensor")};
+  const opcionesPunto = {"": L("Elegir un sensor", "Pick a sensor")};
   const enPantalla = [...new Set([...pts.map((x) => x.point), ...(v.points || [])])];
   const rotulo = (p) => nombrePunto(p, enPantalla) + (ausentes.has(p) ? L(" (ausente)", " (missing)") : "");
   for (const p of enPantalla) opcionesPunto[p] = rotulo(p);
   const [primeroPto, segundoPto] = v.points || [];
   const principal = select(opcionesPunto, primeroPto ?? ""), respaldo = select(opcionesPunto, segundoPto ?? "");
-  vv.check(principal, (s) => s ? null : L("Elegí el principal", "Pick the primary"), {text: true});
-  vv.check(respaldo, (s) => !s ? L("Elegí el respaldo", "Pick the backup") : s === principal.value ? L("El respaldo tiene que ser otro sensor", "The backup has to be another sensor") : null, {text: true});
+  vv.check(principal, (s) => s ? null : L("Elegir el principal", "Pick the primary"), {text: true});
+  vv.check(respaldo, (s) => !s ? L("Elegir el respaldo", "Pick the backup") : s === principal.value ? L("El respaldo tiene que ser otro sensor", "The backup has to be another sensor") : null, {text: true});
   const dosPuntos = h("div", {class: "grid2"}, field(L("Principal", "Primary"), principal), field(L("Respaldo", "Backup"), respaldo));
   const campoPuntos = field(L("Puntos (en diferencia: el primero que marques menos el segundo)", "Points (for a difference: the first one you tick minus the second)"), picker.el);
   const puntosElegidos = () => val(op) === "first" ? [val(principal), val(respaldo)].filter(Boolean) : picker.value();

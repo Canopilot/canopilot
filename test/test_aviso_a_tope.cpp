@@ -84,7 +84,7 @@ TEST_CASE("a tope: el deshumidificador prendido 94 % de ayer avisa una vez al em
   CHECK(!t.active("a-tope:dh/rele"));
   t.midnight(1);
   CHECK_EQ(t.text("a-tope:dh/rele"),
-           "Ayer el deshumidificador estuvo prendido 94 % del tiempo: revisá el equipo (puede no dar abasto, tener el tanque lleno, una falla o estar apagado)");
+           "Ayer el deshumidificador estuvo prendido 94 % del tiempo: revisar el equipo (puede no dar abasto, tener el tanque lleno, una falla o estar apagado)");
   CHECK(!t.active("a-tope:ex/rele"));
   CHECK(!t.active("a-tope:luz/rele"));  // la luz no es un equipo regulado
   const auto ayer = [&] {
@@ -105,7 +105,7 @@ TEST_CASE("a tope: debajo del umbral no avisa; el umbral se cambia y 0 lo apaga"
   t.midnight(1);
   CHECK(!t.active("a-tope:dh/rele"));
   CHECK_EQ(t.text("a-tope:ex/rele"),
-           "Ayer el extractor estuvo prendido 90 % del tiempo: revisá el equipo (puede no dar abasto, tener una falla o estar apagado)");
+           "Ayer el extractor estuvo prendido 90 % del tiempo: revisar el equipo (puede no dar abasto, tener una falla o estar apagado)");
   TopeRoom bajo(80);
   bajo.day(0, 1200, 0);
   bajo.midnight(1);
@@ -129,9 +129,9 @@ TEST_CASE("a tope: el humidificador dice tanque vacío; con rótulo va el rótul
   t.day(0, 1354, 1354);
   t.midnight(1);
   CHECK_EQ(t.text("a-tope:dh/rele"),
-           "Ayer Humi chico estuvo prendido 94 % del tiempo: revisá el equipo (puede no dar abasto, tener el tanque vacío, una falla o estar apagado)");
+           "Ayer Humi chico estuvo prendido 94 % del tiempo: revisar el equipo (puede no dar abasto, tener el tanque vacío, una falla o estar apagado)");
   CHECK_EQ(t.text("a-tope:ex/rele"),
-           "Ayer el extractor · Salida 2 estuvo prendido 94 % del tiempo: revisá el equipo (puede no dar abasto, tener una falla o estar apagado)");
+           "Ayer el extractor · Salida 2 estuvo prendido 94 % del tiempo: revisar el equipo (puede no dar abasto, tener una falla o estar apagado)");
 }
 
 TEST_CASE("a tope: el aire prendido todo el día no avisa ni se vigila") {

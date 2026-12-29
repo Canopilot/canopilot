@@ -84,7 +84,9 @@ export function crearGraficos(servicios) {
   const guardarPlegadas = (id, plegada) => {
     try { localStorage.setItem(CLAVE_PLEGADAS, JSON.stringify([...plegadas().filter((x) => x !== id), ...(plegada ? [id] : [])])); } catch { /* sin almacenamiento: queda abierto */ }
   };
-  const seleccionValida = (...args) => seleccionValidaGrafico(...args, {puntoDeClave, variableGrafico, topeSenales}, MAX_PUNTOS_GRAFICO, VARIABLES_UNIFICADO);
+  // Con qué se compara un punto: los de clima entre sí, los de CO₂ entre sí, los de luz entre sí. El tope de sensores va por familia.
+  const familiaPunto = (p, claves) => { const v = VARIABLES_UNIFICADO.find((x) => claveSenal(p, x, claves)); return VARIABLES_INICIALES.includes(v) ? "clima" : v; };
+  const seleccionValida = (...args) => seleccionValidaGrafico(...args, {puntoDeClave, variableGrafico, topeSenales, familiaPunto}, MAX_PUNTOS_GRAFICO, VARIABLES_UNIFICADO);
   const seleccionDeVista = (v, eventosActuales) => seleccionDeVistaGrafico(v, eventosActuales, puntoDeClave);
   async function graficos(gen = generation) {
     const [catalogoEquipos, catalogoDatos, estado, vistasMaster, virtualesMaster, ctrlMaster] = await Promise.all([
@@ -103,7 +105,7 @@ export function crearGraficos(servicios) {
     const clavesGrafico = [...new Set([...claves, ...(indiceDatos.keys || []), ...graficoCatalogoMeta.map((e) => e.key)])].filter((k) => !k.endsWith("_duty")).sort();
     const lugares = [...new Set(clavesGrafico.filter((k) => VARIABLES_UNIFICADO.includes(variableGrafico(k))).map(puntoDeClave))].sort();
     const variablesDePunto = (p) => VARIABLES_UNIFICADO.filter((v) => claveSenal(p, v, clavesGrafico));
-    const esClima = (p) => variablesDePunto(p).some((v) => VARIABLES_INICIALES.includes(v));
+    const familiaDe = (p) => familiaPunto(p, clavesGrafico), esClima = (p) => familiaDe(p) === "clima";
     const conTempRh = lugares.filter((p) => ["temp", "rh"].every((v) => claveSenal(p, v, clavesGrafico)));
     const general = puntoGeneral(conTempRh.length ? conTempRh : lugares.filter(esClima), virtuales) || lugares[0];
     const variablesIniciales = (p) => { const v = variablesDePunto(p), base = v.filter((x) => VARIABLES_INICIALES.includes(x)); return base.length ? base : v; };
@@ -182,13 +184,20 @@ export function crearGraficos(servicios) {
     // Comparar pone juntos el punto general y los que promedia; sin punto general, cada equipo que mide temperatura y humedad.
     const promediados = (virtuales.find((v) => v.id === general && v.op === "average")?.points || []).filter((p) => conTempRh.includes(p));
     const paraComparar = promediados.length ? [general, ...promediados] : puntosComparables(clavesGrafico, equipos).filter((p) => conTempRh.includes(p));
+    // El que representa a su familia va primero y sólido: el punto general en clima; en las otras, el calculado que junta varios.
+    const generalDe = (f) => { const ps = lugares.filter((p) => familiaDe(p) === f); return f === "clima" ? general : virtuales.find((v) => ps.includes(v.id) && (v.points || []).length > 1)?.id || ps[0]; };
+    // Primero el general, después los que junta y al final el resto.
+    const sensoresDe = (f) => {
+      const g = generalDe(f), primeros = [g, ...(virtuales.find((v) => v.id === g)?.points || [])], puesto = (p) => primeros.includes(p) ? primeros.indexOf(p) : primeros.length;
+      return lugares.filter((p) => familiaDe(p) === f).sort((a, b) => puesto(a) - puesto(b));
+    };
     // «#graficos?comparar» abre temperatura y humedad de cada uno, un trazo por fuente. Es una vista de paso: no pisa la selección guardada.
     // Pasa por seleccionValida como cualquier otra: con más fuentes que el tope quedan las primeras y se dice.
     const avisoComparar = h("p", {class: "mute", role: "status", "data-comparar-tope": "", hidden: true});
     const avisarTopeComparar = () => {
       avisoComparar.hidden = paraComparar.length <= MAX_PUNTOS_GRAFICO;
       avisoComparar.textContent = avisoComparar.hidden ? "" : L("Se comparan ", "Comparing ") + MAX_PUNTOS_GRAFICO + L(" de ", " of ") + paraComparar.length
-        + L(" fuentes (hasta ", " sources (up to ") + MAX_PUNTOS_GRAFICO + L(" a la vez): elegí cuáles en «Elegir equipos y sensores».", " at a time): choose which in «Choose devices and sensors».");
+        + L(" fuentes (hasta ", " sources (up to ") + MAX_PUNTOS_GRAFICO + L(" a la vez): elegir cuáles en «Elegir equipos y sensores».", " at a time): choose which in «Choose devices and sensors».");
     };
     if (consulta.has("comparar") && paraComparar.length >= 2) {
       temporal = true;
@@ -236,7 +245,7 @@ export function crearGraficos(servicios) {
     const aplicarIntervalo = () => {
       if (!st.time || !st.time.valid || !Number.isFinite(st.time.epoch)) { estadoExploracion.textContent = L("El master no tiene hora válida para fijar el intervalo.", "The master has no valid time to fix the interval."); return; }
       const from = epochInputMaster(desdeInput.value, offsetCampos), to = epochInputMaster(hastaInput.value, offsetCampos);
-      if (!Number.isFinite(from) || !Number.isFinite(to)) { estadoExploracion.textContent = L("Completá desde y hasta con fecha y hora.", "Fill in From and To with date and time."); return; }
+      if (!Number.isFinite(from) || !Number.isFinite(to)) { estadoExploracion.textContent = L("Completar desde y hasta con fecha y hora.", "Fill in From and To with date and time."); return; }
       if (to <= from) { estadoExploracion.textContent = L("El fin debe ser posterior al inicio.", "The end must be after the start."); return; }
       if (to > st.time.epoch) { estadoExploracion.textContent = L("Hasta no puede ser posterior a la hora actual de la sala.", "To cannot be later than the room's current time."); return; }
       if (to - from > 604800) { estadoExploracion.textContent = L("El intervalo no puede superar siete días.", "The interval cannot be longer than seven days."); return; }
@@ -299,19 +308,21 @@ export function crearGraficos(servicios) {
         if (!s.keys.some((x) => puntoDeClave(x) === p)) s.puntos = s.puntos.filter((x) => x !== p);
         cambiar(); return;
       }
-      if (!s.puntos.includes(p) && s.puntos.length >= MAX_PUNTOS_GRAFICO) { estadoSelector.textContent = L("Hasta ", "Up to ") + MAX_PUNTOS_GRAFICO + L(" puntos a la vez: sacá uno para agregar otro.", " points at a time: remove one to add another."); return; }
+      if (!s.puntos.includes(p) && s.puntos.filter((x) => familiaDe(x) === familiaDe(p)).length >= MAX_PUNTOS_GRAFICO) { avisarTopePuntos(); return; }
       const [keys, aviso] = conTope([...s.keys, k]);
       if (!s.puntos.includes(p)) s.puntos = [...s.puntos, p];
       s.keys = keys; cambiar(aviso);
     };
-    // El punto de arriba: las mismas mediciones de clima, de ese punto (o de varios). Lo que mide otro punto (CO₂, luz) queda como está.
-    const elegirPuntos = (nuevos) => {
-      const s = seleccion, otros = s.puntos.filter((p) => !esClima(p)), puntos = [...new Set([...nuevos, ...otros])];
-      const vistas = VARIABLES_INICIALES.filter((v) => s.keys.some((k) => variableGrafico(k) === v));
-      const deClima = nuevos.flatMap((p) => { const v = variablesIniciales(p).filter((x) => vistas.includes(x)); return (v.length ? v : variablesIniciales(p)).map((x) => claveSenal(p, x, clavesGrafico)); });
-      const [keys, aviso] = conTope([...deClima, ...s.keys.filter((k) => puntos.includes(puntoDeClave(k)) && !VARIABLES_INICIALES.includes(variableGrafico(k)))]);
-      seleccion = {...s, puntos, keys}; cambiar(aviso);
+    const avisarTopePuntos = () => { estadoSelector.textContent = L("Hasta ", "Up to ") + MAX_PUNTOS_GRAFICO + L(" sensores a la vez: quitar uno para agregar otro.", " sensors at a time: remove one to add another."); };
+    // Los sensores de una familia: las mismas mediciones que ya se ven, de ese punto o de varios. Las otras familias quedan como están.
+    const conSensores = (s, nuevos, f) => {
+      const puntos = [...new Set([...nuevos, ...s.puntos.filter((p) => familiaDe(p) !== f)])];
+      const propias = f === "clima" ? VARIABLES_INICIALES : [f], vistas = propias.filter((v) => s.keys.some((k) => variableGrafico(k) === v));
+      const deFamilia = nuevos.flatMap((p) => { const v = variablesDePunto(p).filter((x) => propias.includes(x)), ve = v.filter((x) => vistas.includes(x)); return (ve.length ? ve : v).map((x) => claveSenal(p, x, clavesGrafico)); });
+      return {...s, puntos, keys: [...deFamilia, ...s.keys.filter((k) => puntos.includes(puntoDeClave(k)) && !propias.includes(variableGrafico(k)))]};
     };
+    const elegirSensores = (nueva) => { const [keys, aviso] = conTope(nueva.keys); seleccion = {...nueva, keys}; cambiar(aviso); };
+    const elegirPuntos = (nuevos, f = "clima") => elegirSensores(conSensores(seleccion, nuevos, f));
     // Una medición se prende en los puntos elegidos que la miden; si ninguno la mide, en el que mejor la da.
     const alternarMedida = (v) => {
       const s = seleccion, prendidas = s.keys.filter((k) => variableGrafico(k) === v);
@@ -323,7 +334,7 @@ export function crearGraficos(servicios) {
       const miden = lugares.filter((p) => variablesDePunto(p).includes(v)), elegidos = s.puntos.filter((p) => miden.includes(p));
       const mejor = miden.includes(general) ? general : miden.find((p) => virtuales.some((x) => x.id === p)) || miden[0];
       const [keys, aviso] = conTope([...s.keys, ...(elegidos.length ? elegidos : [mejor]).map((p) => claveSenal(p, v, clavesGrafico))]);
-      if (!elegidos.length && !s.puntos.includes(mejor)) s.puntos = [...s.puntos, mejor].slice(-MAX_PUNTOS_GRAFICO);
+      if (!elegidos.length && !s.puntos.includes(mejor)) s.puntos = [...s.puntos, mejor];
       s.keys = keys; cambiar(aviso);
     };
     const alternarEvento = (id) => {
@@ -333,26 +344,59 @@ export function crearGraficos(servicios) {
       cambiar();
     };
     const eventosVivos = () => eventosDisponibles.filter(([id]) => !salidasRetiradas.has(id) && salidas.some((o) => o.key === id));
-    const elegirPunto = h("select", {class: "elige-punto", "aria-label": L("Sensor", "Sensor"), "data-punto-grafico": "", onchange: () => { if (lugares.includes(elegirPunto.value)) elegirPuntos([elegirPunto.value]); }});
+    const elegirPunto = h("select", {class: "elige-punto", "aria-label": L("Sensor", "Sensor"), "data-punto-grafico": "", onchange: () => { if (lugares.includes(elegirPunto.value)) { comparando = false; elegirPuntos([elegirPunto.value]); } }});
     const chipsMedidas = h("div", {class: "medidas-u", role: "group", "aria-label": L("Mediciones", "Measurements")});
     const chipsEquipos = h("div", {class: "medidas-u equipos-u", role: "group", "aria-label": L("Equipos", "Devices")});
-    const botonComparar = h("button", {type: "button", class: "ghost", "data-comparar": "", onclick: () => {
-      const uno = seleccion.puntos.filter(esClima).length > 1;
-      elegirPuntos(uno ? [general] : paraComparar.slice(0, MAX_PUNTOS_GRAFICO));
-      if (!uno) avisarTopeComparar();
-    }});
+    // Comparar es una opción más, al final de las mediciones. Prendida, debajo van los sensores para sumar o sacar: los de cada
+    // medición que se ve. Apagada, cada familia vuelve a su sensor general.
+    let comparando = false;
+    const elegidosDe = (f) => seleccion.puntos.filter((p) => familiaDe(p) === f);
+    const comparables = () => ["clima", "co2", "lux"].filter((f) => elegidosDe(f).length && sensoresDe(f).length > 1);
+    const enComparacion = () => comparando || comparables().some((f) => elegidosDe(f).length > 1);
+    const chipsSensores = h("div", {class: "medidas-u sensores-u", role: "group", "aria-label": L("Sensores para comparar", "Sensors to compare"), "data-comparar-sensores": ""});
+    const alternarComparar = () => {
+      const prender = !enComparacion(), familias = comparables();
+      comparando = prender;
+      // Uno retirado que sólo tiene historial se puede sumar, pero no ocupa de entrada el lugar de uno que mide.
+      const midiendo = new Set(st.sensors.map((x) => puntoDeClave(x.key)));
+      const deEntrada = (f) => {
+        const todos = f === "clima" && paraComparar.length > 1 ? paraComparar : sensoresDe(f), vivos = todos.filter((p) => midiendo.has(p));
+        return (vivos.length > 1 ? vivos : todos).slice(0, MAX_PUNTOS_GRAFICO);
+      };
+      elegirSensores(familias.reduce((s, f) => conSensores(s, prender ? deEntrada(f) : [generalDe(f)], f), seleccion));
+      if (prender && familias.includes("clima")) avisarTopeComparar();
+    };
+    const alternarSensor = (p) => {
+      const f = familiaDe(p), actuales = elegidosDe(f);
+      if (actuales.includes(p) && actuales.length === 1) { estadoSelector.textContent = L("Tiene que quedar al menos un sensor.", "At least one sensor has to stay."); return; }
+      if (!actuales.includes(p) && actuales.length >= MAX_PUNTOS_GRAFICO) { avisarTopePuntos(); return; }
+      comparando = true;
+      elegirPuntos(sensoresDe(f).filter((x) => actuales.includes(x) !== (x === p)), f);
+    };
     const pintarControles = () => {
-      const s = seleccion, deClima = s.puntos.filter(esClima), opciones = lugares.filter(esClima).sort((a, b) => (b === general) - (a === general));
+      const s = seleccion, deClima = s.puntos.filter(esClima), opciones = sensoresDe("clima");
       const rotulo = deClima.length > 1 ? deClima.length + L(" sensores", " sensors") : deClima.length ? null : L("Elegir sensor", "Pick a sensor");
       elegirPunto.replaceChildren(...(rotulo ? [h("option", {value: ""}, rotulo)] : []), ...opciones.map((p) => h("option", {value: p}, nombreChip(p, lugares))));
       elegirPunto.value = rotulo ? "" : deClima[0];
       elegirPunto.hidden = opciones.length < 2;
       const chip = (attrs, nombre, on, accion) => h("button", {type: "button", class: "medida-u", "aria-pressed": String(on), ...attrs, onclick: accion}, h("i", {"aria-hidden": "true"}), nombre);
+      const familias = comparables(), abierta = familias.length > 0 && enComparacion(), trazos = trazosDe(s.puntos);
+      // Los chips se rehacen: la fila de sensores queda donde estaba y el foco vuelve al que se tocó.
+      const corrida = chipsSensores.scrollLeft, marca = (el) => el && ["medida", "equipo", "sensor", "comparar"].filter((x) => x in el.dataset).map((x) => x + el.dataset[x]).join();
+      const conFoco = document.activeElement?.closest(".medidas-u") ? marca(document.activeElement) : "";
       chipsMedidas.replaceChildren(...VARIABLES_UNIFICADO.filter((v) => lugares.some((p) => variablesDePunto(p).includes(v)))
-        .map((v) => chip({"data-medida": v}, inicial(VARS[v].nombre), s.keys.some((k) => variableGrafico(k) === v), () => alternarMedida(v))));
+        .map((v) => chip({"data-medida": v}, inicial(VARS[v].nombre), s.keys.some((k) => variableGrafico(k) === v), () => alternarMedida(v))),
+      ...(familias.length ? [h("button", {type: "button", class: "comparar-u", "data-comparar": "", "aria-pressed": String(abierta), "aria-label": L("Comparar sensores", "Compare sensors"), onclick: alternarComparar},
+        icono("comparar", "small"), L("Comparar", "Compare"))] : []));
+      chipsSensores.hidden = !abierta;
+      chipsSensores.replaceChildren(...(abierta ? familias.flatMap((f) => sensoresDe(f).map((p) => {
+        const on = s.puntos.includes(p);
+        return h("button", {type: "button", class: "medida-u", "aria-pressed": String(on), "data-sensor": p, onclick: () => alternarSensor(p)},
+          h("i", {class: "muestra-u linea" + (on ? " s" + trazos.get(p) : " fuera"), "aria-hidden": "true"}), nombreChip(p, lugares));
+      })) : []));
       chipsEquipos.replaceChildren(...eventosVivos().sort(([a], [b]) => ordenCarril(a) - ordenCarril(b)).map(([id, nombre]) => chip({"data-equipo": id}, nombre, s.eventos.includes(id), () => alternarEvento(id))));
-      botonComparar.hidden = paraComparar.length < 2;
-      botonComparar.replaceChildren(icono("comparar"), deClima.length > 1 ? L("Un solo sensor", "A single sensor") : L("Comparar sensores", "Compare sensors"));
+      chipsSensores.scrollLeft = corrida;
+      if (conFoco) [chipsMedidas, chipsSensores, chipsEquipos].flatMap((c) => [...c.children]).find((el) => marca(el) === conFoco)?.focus({preventScroll: true});
     };
     const pintarSelector = () => {
       const s = seleccion;
@@ -389,7 +433,7 @@ export function crearGraficos(servicios) {
       const cuenta = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
       contSelector.replaceChildren(
         seccion("curvas", L("Mediciones", "Measurements"), cuenta(s.keys.length, L("elegida", "selected"), L("elegidas", "selected")),
-          curvas.length || falloCatalogo ? curvas : [h("p", {class: "mute"}, L("Esta sala no publica señales de clima. Podés consultar los sensores históricos acá abajo.", "This room publishes no climate signals. You can query the historical sensors below."))]),
+          curvas.length || falloCatalogo ? curvas : [h("p", {class: "mute"}, L("Esta sala no publica señales de clima. Los sensores históricos se pueden consultar aquí abajo.", "This room publishes no climate signals. You can query the historical sensors below."))]),
         seccion("eventos", L("Equipos", "Devices"), cuenta(s.eventos.length, L("elegido", "selected"), L("elegidos", "selected")), [
           ...grupos,
           ...(pasados.length ? [h("details", {class: "historicas-sel"}, h("summary", {}, L("Históricas", "Past") + " (" + pasados.length + ")"), h("div", {class: "grilla-sel"}, pasados.map(chipEvento)))] : [])]),
@@ -445,6 +489,7 @@ export function crearGraficos(servicios) {
         .filter(([x]) => x !== null).map(([x, cuando]) => x + "\u00a0%" + cuando);
       return partes.length ? L("En objetivo ", "On target ") + partes.join(", ") : "";
     };
+    const trazosDe = (puntos) => new Map([...new Set(puntos.map(familiaDe))].flatMap((f) => [...trazosPuntosGrafico(puntos.filter((p) => familiaDe(p) === f), lugares, generalDe(f))]));
     const actualizarCursorEnSitio = () => render?.fijarCursor(graficoCursorEpoch);
     actualizarCursorGrafico = actualizarCursorEnSitio;
     const tarjetaResumenRango = (fijo) => tarjetaResumenRangoGrafico(formatoGrafico, {variableGrafico, nombreChip, puntoDeClave}, datos, seleccion, lugares, equiposRotulos, fijo);
@@ -454,8 +499,8 @@ export function crearGraficos(servicios) {
       const fijo = fijoActual(), s = seleccion;
       off = fijo ? offsetContextoEn(datos.contexts, fijo.from, fijo.offset_s).offset : desfaseLocal(st.time);
       const rango = rangoActual(), ciclo = cicloDeContextos(datos.contexts, rango);
-      const W = Math.max(280, Math.floor(cont.clientWidth) || 340), trazos = trazosPuntosGrafico(s.puntos.filter((p) => s.keys.some((k) => puntoDeClave(k) === p)), lugares, general);
-      const puntos = [...trazos.keys()], varios = puntos.filter(esClima).length > 1;
+      const W = Math.max(280, Math.floor(cont.clientWidth) || 340), trazos = trazosDe(s.puntos.filter((p) => s.keys.some((k) => puntoDeClave(k) === p)));
+      const puntos = [...trazos.keys()], enCompania = puntos.filter((p) => puntos.some((x) => x !== p && familiaDe(x) === familiaDe(p)));
       const paneles = VARIABLES_UNIFICADO.map((v) => {
         const series = puntos.filter((p) => { const k = claveSenal(p, v, s.keys); return k && s.keys.includes(k); }).map((p) => {
           const key = claveSenal(p, v, s.keys), serie = (datos.series || {})[key] || [];
@@ -473,7 +518,7 @@ export function crearGraficos(servicios) {
       const proyectada = s.eventos.includes(s.proyectada) ? s.proyectada : null;
       if (!paneles.length && !carriles.length) { firmaSvg = firmaAnalisis = null; !lugares.length && !eventosIds.length
         ? mensaje(L("Todavía no hay sensores ni salidas.", "There are no sensors or outputs yet."), false, "sin-sensores", h("a", {class: "btn ghost chico", href: "#dispositivos?alta=clima"}, L("Conectar un Clima", "Connect a Climate node")))
-        : mensaje(L("Elegí al menos un sensor o un evento.", "Pick at least one sensor or one event.")); contExtra.replaceChildren(); analisisEl = null; return; }
+        : mensaje(L("Elegir al menos un sensor o un evento.", "Pick at least one sensor or one event.")); contExtra.replaceChildren(); analisisEl = null; return; }
       const enRango = (q) => q[0] >= rango.from && q[0] <= rango.to;
       const series = paneles.flatMap((p) => p.series), conHistorial = (x) => ((datos.series || {})[x.key] || []).some(enRango);
       const guardadas = series.some(conHistorial) || carriles.some((c) => c.tramos.length || c.marcas.length);
@@ -518,7 +563,7 @@ export function crearGraficos(servicios) {
         cont.replaceChildren(
           render.svg, h("p", {class: "leyenda-u"},
           // Con varios sensores, primero quién es cada trazo: es lo que se busca al compararlos.
-          ...(varios ? puntos.filter(esClima).map((p) => h("span", {"data-trazo": p}, trazo("linea s" + trazos.get(p)), nombreChip(p, lugares))) : []),
+          ...enCompania.map((p) => h("span", {"data-trazo": p}, trazo("linea s" + trazos.get(p)), nombreChip(p, lugares))),
           ciclo.segmentos.some((x) => x.dia) ? muestra("dia", L("Luces prendidas", "Lights on")) : null,
           hayIncierto ? muestra("incierto", L("Sin fase registrada", "No recorded phase")) : null,
           paneles.some((p) => p.objetivos.length) ? muestra("objetivo", L("Objetivo", "Target")) : null,
@@ -591,9 +636,9 @@ export function crearGraficos(servicios) {
         actualizarBadgeRangoFijo(); actualizarExportacion();
         if (fijo) marcarRango();
         const causaFalla = e.rangeMismatch ? e.message : e.status === 409
-          ? (fijo ? L("El master todavía no tiene la hora. Volvé a probar en un rato.", "The master does not have the time yet. Try again in a while.") : L("El master todavía no tiene la hora, y sin hora no puede armar el historial. Volvé a probar en un rato.", "The master does not have the time yet, and without the time it cannot build the history. Try again in a while."))
+          ? (fijo ? L("El master todavía no tiene la hora. Volver a probar en unos minutos.", "The master does not have the time yet. Try again in a while.") : L("El master todavía no tiene la hora, y sin hora no puede armar el historial. Volver a probar en unos minutos.", "The master does not have the time yet, and without the time it cannot build the history. Try again in a while."))
           : L("No se pudo leer el historial: ", "The history could not be read: ") + e.message;
-        const msg = fijo ? L("Intervalo sin respuesta confirmada; se conservaron los límites. Aplicá para reintentar o volvé al rango relativo. ", "Interval without a confirmed response; the limits were kept. Apply to retry or go back to the relative range. ") + causaFalla : causaFalla;
+        const msg = fijo ? L("Intervalo sin respuesta confirmada; se conservaron los límites. Aplicar para reintentar o volver al rango relativo. ", "Interval without a confirmed response; the limits were kept. Apply to retry or go back to the relative range. ") + causaFalla : causaFalla;
         estadoExploracion.textContent = msg;
         if (guardarVistaAlConfirmar) { guardarVistaAlConfirmar = false; estadoPreferencias.textContent = L("No se guardó la vista porque el historial no recibió una respuesta aceptada.", "The view was not saved because the history did not receive an accepted response."); }
         contExtra.replaceChildren();
@@ -602,7 +647,7 @@ export function crearGraficos(servicios) {
     };
     montarGrafico();
     if (st.time.valid) await cargar(true);
-    else mensaje(L("El master todavía no tiene la hora, y sin hora no puede armar el historial. Volvé a probar en un rato.", "The master does not have the time yet, and without the time it cannot build the history. Try again in a while."));
+    else mensaje(L("El master todavía no tiene la hora, y sin hora no puede armar el historial. Volver a probar en unos minutos.", "The master does not have the time yet, and without the time it cannot build the history. Try again in a while."));
     if (gen !== generation) return;
     timerGrafico = servicios.timer = setInterval(refrescarEstadoGrafico, STATE_MS);
 
@@ -627,7 +672,7 @@ export function crearGraficos(servicios) {
         if (historialPendiente || !datos) { guardarVistaAlConfirmar = true; estadoPreferencias.textContent = L("Esperando la respuesta aceptada antes de guardar la vista.", "Waiting for the accepted response before saving the view."); return; }
         guardarVistaAlConfirmar = false;
         const nombre = nombreVista.value.trim(), s = seleccion;
-        if (!nombre || (!s.keys.length && !s.eventos.length)) { estadoPreferencias.textContent = L("Poné un nombre y elegí al menos una señal o un evento para guardar la vista.", "Enter a name and pick at least one signal or event to save the view."); return; }
+        if (!nombre || (!s.keys.length && !s.eventos.length)) { estadoPreferencias.textContent = L("Ingresar un nombre y elegir al menos una señal o un evento para guardar la vista.", "Enter a name and pick at least one signal or event to save the view."); return; }
         const fijo = fijoActual();
         const vista = {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
           nombre, puntos: [...s.puntos], keys: [...s.keys], eventos: [...s.eventos], proyectada: s.proyectada, hours: graficoHoras,
@@ -642,12 +687,12 @@ export function crearGraficos(servicios) {
             return i < 0 ? [...actuales, vista] : actuales.map((v, j) => j === i ? vista : v);
           });
         } catch (e) { estadoPreferencias.textContent = L("No se pudo guardar la vista en el master: ", "The view could not be saved in the master: ") + e.message; return; }
-        if (llena) { estadoPreferencias.textContent = L("Hay diez vistas guardadas. Quitá una antes de agregar otra.", "There are ten saved views. Remove one before adding another."); return; }
+        if (llena) { estadoPreferencias.textContent = L("Hay diez vistas guardadas. Quitar una antes de agregar otra.", "There are ten saved views. Remove one before adding another."); return; }
         vistaId = vista.id; refrescarVistas(); estadoPreferencias.textContent = (reemplazada ? L("Vista «", "View «") + nombre + L("» reemplazada", "» replaced") : L("Vista guardada", "View saved")) + L(" en el master: se ve desde cualquier dispositivo.", " in the master: it can be seen from any device.");
       }}, L("Guardar vista", "Save view"));
       const cargarVista = h("button", {type: "button", class: "ghost", onclick: () => {
         const vista = vistas.find((v) => v.id === vistasSelect.value);
-        if (!vista) { estadoPreferencias.textContent = L("Elegí una vista guardada.", "Pick a saved view."); return; }
+        if (!vista) { estadoPreferencias.textContent = L("Elegir una vista guardada.", "Pick a saved view."); return; }
         const rangoFijo = vista.range && vista.range.mode === "fixed";
         if (rangoFijo && (!Number.isInteger(vista.range.from) || !Number.isInteger(vista.range.to) || vista.range.to <= vista.range.from)) {
           estadoPreferencias.textContent = L("Esa vista guardada tiene fechas inválidas; no se cargó.", "That saved view has invalid dates; it was not loaded."); return;
@@ -667,7 +712,7 @@ export function crearGraficos(servicios) {
       }}, L("Cargar vista", "Load view"));
       const borrarVista = h("button", {type: "button", class: "danger", onclick: async () => {
         const id = vistasSelect.value;
-        if (!id) { estadoPreferencias.textContent = L("Elegí una vista guardada para quitarla.", "Pick a saved view to remove it."); return; }
+        if (!id) { estadoPreferencias.textContent = L("Elegir una vista guardada para quitarla.", "Pick a saved view to remove it."); return; }
         try { await cambiarVistas((actuales) => actuales.filter((v) => v.id !== id)); }
         catch (e) { estadoPreferencias.textContent = L("No se pudo quitar la vista del master: ", "The view could not be removed from the master: ") + e.message; return; }
         vistaId = ""; refrescarVistas(); estadoPreferencias.textContent = L("Vista quitada del master.", "View removed from the master.");
@@ -715,13 +760,13 @@ export function crearGraficos(servicios) {
       redibujarGrafico = dibujar;
       renderApp(gen, h("div", {class: "pantalla-graficos"},
         h("div", {class: "grafico-controles", "data-graph-controls": ""}, elegirPunto,
-          h("div", {class: "rangos pestanas-vista", role: "group", "aria-label": L("Rango", "Range")}, botones, botonFechas), chipsMedidas, chipsEquipos),
+          h("div", {class: "rangos pestanas-vista", role: "group", "aria-label": L("Rango", "Range")}, botones, botonFechas), chipsMedidas, chipsSensores, chipsEquipos),
         h("div", {class: "grafico-cuerpo"}, h("div", {id: "grafico-card", class: "card grafico-card"},
           falloCatalogo ? h("div", {class: "notice warning", "data-error-catalogo-grafico": ""},
             h("span", {role: "status"}, L("No se pudo cargar el catálogo de Gráficos.", "Could not load the Charts catalog.")),
             h("button", {type: "button", class: "ghost", onclick: () => go()}, L("Reintentar", "Retry"))) : null,
           explorar, badgeRangoFijo, avisoComparar, avisoDatos, estadoSelector, cont, detalle, seleccionPlegada),
-        contExtra, h("div", {class: "grafico-acciones"}, botonComparar, tarjetaVistas, controlesExportacion))));
+        contExtra, h("div", {class: "grafico-acciones"}, tarjetaVistas, controlesExportacion))));
     }
 
     async function refrescarEstadoGrafico() {

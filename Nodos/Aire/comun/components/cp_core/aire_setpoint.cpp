@@ -18,11 +18,11 @@ constexpr uint32_t kDehuSharePct = 90;  // prendido (o apagado) desde esta parte
 
 const char *no_response_text(float mean, float outlet) {
   const float delta = mean - outlet;
-  if (delta >= kOutletCoolingDeltaC) return "El aire está enfriando pero no le da la potencia";
+  if (delta >= kOutletCoolingDeltaC) return "El aire está enfriando pero no le alcanza la potencia";
   if (delta < kOutletNoCoolingDeltaC)
-    return "El aire no está enfriando: revisá que reciba la señal (prendido, en Frío, LED)";
-  return "El aire no logra bajar la temperatura. Puede que no reciba la señal (revisá que esté prendido, en Frío, "
-         "y la posición del LED) o que no le dé la potencia";
+    return "El aire no está enfriando: revisar que reciba la señal (prendido, en Frío, LED)";
+  return "El aire no logra bajar la temperatura. Puede que no reciba la señal (revisar que esté prendido, en Frío, "
+         "y la posición del LED) o que no le alcance la potencia";
 }
 // "25", "24,5": la coma decimal de la web, sin ",0".
 std::string grados(float value) {
@@ -673,8 +673,8 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
     this->before_emergency_franja_ =
         franja_changed && previous_franja != AireFranja::UNKNOWN ? previous_franja : this->franja_;
     const std::string text = "Emergencia: el canopy promedió " + grados(hot) + " en " +
-                             std::to_string(this->config_.emergency_min) + " min. Pedí Frío con consigna de " +
-                             grados(floor_c) + (in.can_send_on ? " y le reenvié ON." : ".");
+                             std::to_string(this->config_.emergency_min) + " min. Se pidió Frío con consigna de " +
+                             grados(floor_c) + (in.can_send_on ? " y se reenvió ON." : ".");
     this->why_ = AireWhy::EMERGENCY;
     this->last_text_ = text;
     this->want_(floor_c, AireWhy::EMERGENCY, text, in, out);
@@ -717,7 +717,7 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
                                 (std::isfinite(moved) ? std::min(moved, 0.0f) : 0.0f), in);
         text += "consigna " + grados(next) + ", desde la que tenía al entrar.";
       } else {
-        text += "la consigna sigue en " + grados(floor_c) + " y el control la sube de a poco.";
+        text += "la consigna sigue en " + grados(floor_c) + " y el control la sube gradualmente.";
       }
       this->before_emergency_c_ = NAN;
       this->why_ = AireWhy::EMERGENCY_EXIT;
@@ -754,8 +754,8 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
     if (in.epoch_s > 0 && this->franja_ != AireFranja::UNKNOWN) this->restore_pending_ = false;
     const bool day = this->franja_ == AireFranja::DAY;
     const bool same_franja = pause_done && paused_franja == this->franja_;
-    const std::string pasa = restoring     ? "Retomo tras el reinicio"
-                             : same_franja ? "Vuelvo tras " + std::to_string(paused_min) + " min sin manejar el aire"
+    const std::string pasa = restoring     ? "Retoma tras el reinicio"
+                             : same_franja ? "Vuelve tras " + std::to_string(paused_min) + " min sin manejar el aire"
                              : day         ? "Pasó a día"
                                            : "Pasó a noche";
     if (std::isfinite(fixed)) {
@@ -767,7 +767,7 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
     } else if (resume && !restoring) {
       const float next = this->clamp_(this->resume_c_, in);
       this->want_(next, AireWhy::FRANJA,
-                  "Retomo tras " + std::to_string(paused_min) + " min sin manejar el aire: consigna " +
+                  "Retoma tras " + std::to_string(paused_min) + " min sin manejar el aire: consigna " +
                       grados(next) + ", la que tenía.",
                   in, out);
     } else {
@@ -889,7 +889,7 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
     reprobe = true;
   }
   this->reset_reprobe_();
-  this->want_(next, AireWhy::CONTROL, head + (reprobe ? ": vuelvo a probar; consigna de " : ": consigna de ") +
+  this->want_(next, AireWhy::CONTROL, head + (reprobe ? ": nueva prueba; consigna de " : ": consigna de ") +
                                         grados(in.setpoint_c) + " a " + grados(next) + ".",
               in, out);
   return out;

@@ -10,7 +10,8 @@
       // (asegurado abajo) y el otro Clima queda listado dentro de Más mediciones.
       const masMed = $$("summary.con-flecha").find((s) => /Más mediciones/.test(s.textContent))?.parentElement;
       assert(masMed && $$("h3", masMed).some((h3) => /entrada/i.test(h3.textContent)), "el otro Clima no aparece en Más mediciones: " + r2Texto(masMed));
-      assert(/canopia/i.test(r2Texto($(".point-head strong"))), "la cabecera no nombra al primero: " + r2Texto($(".point-head")));
+      const elegido = $("[data-sensor-estado]").selectedOptions[0]?.textContent;
+      assert(/canopia/i.test(elegido), "la cabecera no nombra al primero: " + elegido);
     }, "estado", {devices: p13Dos});
     await conEstado((fx) => { fx.sensors = p13Sensores().slice(0, 2); fx.controllers = []; }, async () => {
       await until(() => $(".metric"), "las mediciones");

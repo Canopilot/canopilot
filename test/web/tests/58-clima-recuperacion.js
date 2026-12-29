@@ -47,7 +47,7 @@ await test("estado: primera lectura queda reservada al Clima que nunca leyó", a
   const s = {room: "test-clima-nuevo", devices: {silent: []},
     sensors: [{key: "clima-nuevo/temp", value: null, last_value: null, age_s: 600}]};
   const paso = pasoArranque(s, [equipo], [], () => false, () => {}, () => {});
-  assert(paso[1] === "Esperá la primera lectura", "inventa una lectura previa por la edad de una señal ausente");
+  assert(paso[1] === "Esperar la primera lectura", "inventa una lectura previa por la edad de una señal ausente");
   equipo.silent = true;
   const caido = pasoArranque(s, [equipo], [], () => true, () => {}, () => {});
   assert(caido[1].includes("sin contacto") && caido[2].includes("Todavía no hay lecturas"), "el equipo caído sin lecturas inventa un valor anterior");

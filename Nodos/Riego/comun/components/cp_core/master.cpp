@@ -25,7 +25,7 @@ using namespace master_detail;
 
 namespace master_detail {
 
-const char *const kNoSePisa = ": no se carga ni se pisa; actualizá el master o restaurá un respaldo de esta versión";
+const char *const kNoSePisa = ": no se carga ni se pisa; actualizar el master o restaurar un respaldo de esta versión";
 
 }  // namespace master_detail
 
@@ -63,7 +63,7 @@ std::vector<Rule> default_rules() {
   lamps.on = false;
   Action notice;
   notice.kind = ActionKind::NOTIFY;
-  notice.text = "Fuga de luz: corté las lámparas";
+  notice.text = "Fuga de luz: lámparas apagadas";
   leak.actions = {lamps, notice};
 
   Rule before_day;
@@ -675,7 +675,7 @@ std::string rule_using_controller(const std::vector<Rule> &rules, const std::str
   for (const auto &rule : rules) {
     for (const auto &action : rule.actions) {
       if (action.kind == ActionKind::SET_TARGET && action.controller == controller)
-        return "regla " + rule_label(rule) + ": usa el controlador " + controller + "; quitalo de la regla antes";
+        return "regla " + rule_label(rule) + ": usa el controlador " + controller + "; quitarlo de la regla antes";
     }
   }
   return "";
@@ -686,11 +686,11 @@ std::string rule_using_phase(const std::vector<Rule> &rules, const std::string &
   for (const auto &rule : rules) {
     for (const auto &condition : rule.conditions) {
       if (condition.kind == ConditionKind::PHASE && condition.phase == phase)
-        return "regla " + rule_label(rule) + ": usa la fase " + phase + "; quitala de la regla antes";
+        return "regla " + rule_label(rule) + ": usa la fase " + phase + "; quitarla de la regla antes";
     }
     for (const auto &action : rule.actions) {
       if (action.kind == ActionKind::SET_TARGET && action.phase == phase)
-        return "regla " + rule_label(rule) + ": usa la fase " + phase + "; quitala de la regla antes";
+        return "regla " + rule_label(rule) + ": usa la fase " + phase + "; quitarla de la regla antes";
     }
   }
   return "";
@@ -1221,7 +1221,7 @@ void Master::begin() {
       if (status != StoreRead::ABSENT) fresh = false;
       if (status == StoreRead::READ_FAILED) {
         this->unread_.insert(section);
-        this->report_config_(section, "no se pudo leer del disco: no se carga ni se pisa; reiniciá el master");
+        this->report_config_(section, "no se pudo leer del disco: no se carga ni se pisa; reiniciar el master");
       }
       if (status != StoreRead::ABSENT && (section == "settings" || section == "config")) settings_seen = true;
       return status == StoreRead::FOUND;
@@ -1412,7 +1412,7 @@ void Master::check_controller_clashes_() {
   if (!clash.empty()) this->report_config_("controllers", clash);
   for (const auto &c : this->controllers_) {
     if (c.enabled && c.source.points.empty())
-      this->report_config_("controllers", "controlador " + c.id + ": elegí una fuente de medición; sin fuente no controla");
+      this->report_config_("controllers", "controlador " + c.id + ": elegir una fuente de medición; sin fuente no controla");
   }
 }
 
@@ -1740,7 +1740,7 @@ bool Master::save_blocked_(const std::string &section, bool bundle) const {
 
 std::string Master::save_error_(const std::string &section) const {
   if (this->store_newer_) return std::string("la config guardada es de una versión más nueva de Canopilot") + kNoSePisa;
-  if (!this->unread_.empty()) return "la config guardada no se pudo leer al arrancar y no se pisa: reiniciá el master";
+  if (!this->unread_.empty()) return "la config guardada no se pudo leer al arrancar y no se pisa: reiniciar el master";
   return "no se pudo guardar " + section;
 }
 

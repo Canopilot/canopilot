@@ -50,7 +50,7 @@ await test("safety: tras recuperar el estado pinta plazo, espera de reloj o rean
     assert(/cuando el master recupere la hora y venza el plazo/.test(n.textContent), "no explica la espera del reloj: " + n.textContent);
 
     n = pintar({maintenance: true});
-    assert(n.textContent.includes("Alimentación cortada (mantenimiento) · Tocá Reanudar"), "no explica cómo reanudar: " + n.textContent);
+    assert(n.textContent.includes("Alimentación cortada (mantenimiento) · Tocar Reanudar"), "no explica cómo reanudar: " + n.textContent);
     assert($$("button", n).length === 1 && $$("button", n)[0].textContent === "Reanudar",
       "el mantenimiento indefinido ofrece acciones ambiguas: " + n.textContent);
   } finally {

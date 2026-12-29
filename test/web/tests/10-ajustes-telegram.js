@@ -9,13 +9,13 @@
   });
 
   await test("ajustes: sin configurar lo dice, y Probar avisa qué falta", async () => {
-    await conTelegram([{configured: false, pending: false, last: null, test: null}], {status: 400, body: {error: "cargá el token del bot y el chat de Telegram"}}, async () => {
+    await conTelegram([{configured: false, pending: false, last: null, test: null}], {status: 400, body: {error: "cargar el token del bot y el chat de Telegram"}}, async () => {
       assert(/Sin configurar/.test(tarjeta("Avisos").innerText), "no dice que está sin configurar: " + tarjeta("Avisos").innerText);
       assert(probar(), "no hay botón Probar");
       await clic(probar());
-      await until(() => /cargá el token/.test($$(".toast").map((t) => t.textContent).join(" ")), "el aviso de que falta el token");
+      await until(() => /cargar el token/.test($$(".toast").map((t) => t.textContent).join(" ")), "el aviso de que falta el token");
       // Además queda junto al botón hasta que se resuelve o se descarta.
-      assert(/cargá el token/.test($(".error-guardar", tarjeta("Avisos"))?.textContent || ""), "el error no quedó junto al botón");
+      assert(/cargar el token/.test($(".error-guardar", tarjeta("Avisos"))?.textContent || ""), "el error no quedó junto al botón");
     });
   });
 
@@ -266,11 +266,11 @@
     for (const p of PANTALLAS) {
       await abrir(p);
       for (const b of $$("#app button")) {
-        // chip-u y medida-u son los botones de alternar de Gráficos (medida-u: el chip de una medición); s0…s3, e0…e3 y luz sólo le dan su color.
+        // chip-u, medida-u y comparar-u son los botones de alternar de Gráficos (medida-u: el chip de una medición; comparar-u: la opción «Comparar»); s0…s3, e0…e3 y luz sólo le dan su color.
         const t = b.textContent.trim(), c = [...b.classList].filter((x) => x !== "added" && !/^[se]\d$|^luz$|^chico$|^icono-orden$|^quitar-bloque$|^atajo-(icono|solo-nombre|tarea|pulsando|agregar)$/.test(x)).join(" ");
         // co2-cal: el ⚠ tocable dentro del rótulo de una tarjeta (abre el motivo); va en línea, como el «?» de ayuda.
         const alerta = /^co2-cal( |$)/.test(c);
-        assert(alerta || ["", "ghost", "danger", "agregar", "enlace", "help", "flecha", "chip-u", "medida-u", "icon-btn"].includes(c), p + ": el botón «" + t + "» tiene la clase «" + c + "», fuera del sistema");
+        assert(alerta || ["", "ghost", "danger", "agregar", "enlace", "help", "flecha", "chip-u", "medida-u", "comparar-u", "icon-btn"].includes(c), p + ": el botón «" + t + "» tiene la clase «" + c + "», fuera del sistema");
         if (!visible(b)) continue;
         if (c !== "help" && c !== "enlace" && !alerta) assert(Math.round(b.getBoundingClientRect().height) >= 44, p + ": «" + t + "» mide " + b.getBoundingClientRect().height + " px");
         assert(!(t === "Agregar" && p !== "dispositivos") && t !== "Quitar", p + ": el botón dice sólo «" + t + "»: tiene que decir qué agrega o quita");
@@ -1093,7 +1093,7 @@
   // Con la clave A guardada, la página se recarga para entrar con ella; B sigue sin guardar, así que salir pregunta antes.
   await test("ajustes-flight-acceso: Guardar A deja la contraseña B dirty después del ACK", async () => {
     const passA = valorSintetico("auth-A"), passB = valorSintetico("auth-B"), recargas = window.__recargasParaEntrar;
-    await runAjusteFlight({cardName: "Acceso", endpoint: "settings", toastOk: "Listo. El navegador te va a pedir la clave nueva",
+    await runAjusteFlight({cardName: "Acceso", endpoint: "settings", toastOk: "Listo. El navegador va a pedir la clave nueva",
       prepare: async (card) => { const enabled = $("input[type=checkbox]", card); assert(enabled, "no se encontró el toggle de Acceso"); if (!enabled.checked) enabled.click(); },
       fields: [{label: "Contraseña", a: passA, b: passB, original: "***"}, {label: "Repetir contraseña", a: passA, b: passB, original: ""}],
       checkA: (b) => b?.web_password_enabled === true && b?.web_password === passA});

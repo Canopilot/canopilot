@@ -394,7 +394,7 @@ function fusionarPorId(base, mia, ahora) {
   const mios = new Set(mia.map((x) => x.id));
   // Los IDs se proponen solos (regla3, cam2): dos pantallas pueden dar el mismo a cosas distintas. Si es el mismo alta que ya entró, se repite.
   const chocado = mia.find((x) => !foto.has(x.id) && actual.has(x.id) && !contiene(actual.get(x.id), x));
-  if (chocado) throw new Error(L("Otra pantalla ya usó el ID «", "Another screen already used the ID «") + chocado.id + L("»: recargá antes de guardar.", "»: reload before saving."));
+  if (chocado) throw new Error(L("Otra pantalla ya usó el ID «", "Another screen already used the ID «") + chocado.id + L("»: recargar antes de guardar.", "»: reload before saving."));
   return [...mia.flatMap((x) => foto.get(x.id) !== JSON.stringify(x) ? [x] : actual.has(x.id) ? [actual.get(x.id)] : []),
     ...ahora.filter((x) => !mios.has(x.id) && !foto.has(x.id))];
 }
@@ -455,7 +455,7 @@ function barraGuardar(vig, guardar, valido = () => true, validador = null, rotul
 function confirmarSalida(hash) {
   document.querySelector(".aviso-salida")?.remove();
   const barra = h("div", {class: "aviso-salida", role: "alertdialog", "aria-label": L("Cambios sin guardar", "Unsaved changes")},
-    h("b", {}, L("Hay cambios sin guardar en ", "There are unsaved changes in ") + T[rutaActual.startsWith("control/") ? rutaActual.split("/")[1] : rutaActual.split("/")[0]] + "."), h("p", {class: "mute"}, L("Si salís ahora se pierden.", "If you leave now, they are lost.")),
+    h("b", {}, L("Hay cambios sin guardar en ", "There are unsaved changes in ") + T[rutaActual.startsWith("control/") ? rutaActual.split("/")[1] : rutaActual.split("/")[0]] + "."), h("p", {class: "mute"}, L("Al salir ahora se pierden.", "If you leave now, they are lost.")),
     h("div", {class: "row"}, h("button", {class: "ghost", onclick: () => barra.remove()}, L("Seguir editando", "Keep editing")),
       h("button", {class: "danger", onclick: () => { barra.remove(); pendiente = null; location.hash = hash; }}, L("Descartar y salir", "Discard and leave"))));
   document.body.append(barra);
@@ -589,6 +589,7 @@ function pintarCuentas() {
 }
 const aviso = (clase, contenido) => h("div", {class: "notice " + clase}, icono("alerta", "small"), h("div", {}, contenido));
 let medicionesAbiertas = false, salidasNormalesAbiertas = false;
+let sensorEstado = null;  // el sensor elegido arriba en Estado
 // Parámetros de presentación: no alteran los objetivos ni las decisiones del master.
 // CO₂: fuera de este rango la lectura es roja; dentro es verde sin objetivo o decide la banda del objetivo.
 const CO2_LECTURA_MIN = 400;

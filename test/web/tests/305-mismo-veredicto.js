@@ -1,10 +1,10 @@
-// La misma lectura da el mismo veredicto y el mismo color en Estado y en Control › Ambiente. Se juzga el número que se ve.
+// La misma lectura da el mismo veredicto y el mismo color en Estado y en Control › Ambiente. Se juzga el promedio que usa el control; el número que se ve es la lectura.
 {
   const fases = {active: "prueba", today: {name: "prueba", day: {}, night: {}}, phases: [{name: "prueba", day: {}, night: {}}]};
   const casos = [
     {caso: "VPD que se lee 1,4 con banda 1,2 a 1,4", variable: "vpd", band: 0.2, target: 1.3, value: 1.36, reading: 1.404, why: "demand", clase: "ok", texto: "En objetivo"},
-    {caso: "VPD pasado con el promedio adentro", variable: "vpd", band: 0.2, target: 1.3, value: 1.36, reading: 1.42, why: "in_band", clase: "warn", texto: "0,12 kPa sobre el objetivo"},
-    {caso: "VPD adentro con el promedio afuera", variable: "vpd", band: 0.2, target: 1.3, value: 1.45, reading: 1.35, why: "demand", clase: "ok", texto: "En objetivo"},
+    {caso: "VPD pasado con el promedio adentro", variable: "vpd", band: 0.2, target: 1.3, value: 1.36, reading: 1.42, why: "in_band", clase: "ok", texto: "En objetivo"},
+    {caso: "VPD adentro con el promedio afuera", variable: "vpd", band: 0.2, target: 1.3, value: 1.45, reading: 1.35, why: "demand", clase: "warn", texto: "En promedio, 0,15 kPa sobre el objetivo"},
     {caso: "VPD muy lejos", variable: "vpd", band: 0.2, target: 1.3, value: 1.7, reading: 1.72, why: "demand", clase: "bad", texto: "0,42 kPa sobre el objetivo"},
     {caso: "CO₂ pasado", variable: "co2", band: 100, target: 1200, value: 1274, why: "out_of_band", clase: "warn", texto: "74 ppm sobre el objetivo"},
     {caso: "CO₂ bajo mientras mezcla", variable: "co2", band: 100, target: 1200, value: 1100, why: "co2_wait", clase: "warn", control: "Mezclando"},
@@ -38,7 +38,7 @@
     assert(control.clase === estado.clase, "Control " + JSON.stringify(control) + " y Estado " + JSON.stringify(estado));
     if (c.texto) assert(estado.texto === c.texto && control.texto === c.texto, "palabras distintas: Estado «" + estado.texto + "», Control «" + control.texto + "»");
     if (c.control) assert(control.texto === c.control, "Control no nombra la pausa: " + control.texto);
-    if (c.value !== null) assert(estado.numero.startsWith(control.numero) && control.numero, "números distintos: «" + estado.numero + "» y «" + control.numero + "»");
+    if (c.value !== null) assert(estado.numero && control.numero.endsWith(estado.numero), "números distintos: «" + estado.numero + "» y «" + control.numero + "»");
     if (c.clase !== "neutral" && estado.color) assert(control.color === estado.color && control.punto === estado.color, "colores distintos: " + estado.color + ", " + control.color + " y el punto " + control.punto);
   });
 

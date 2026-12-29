@@ -130,7 +130,7 @@ std::optional<ApiResponse> Master::api_ajustes_(ApiCtx &c) {
       return this->error_(400, "el texto del aviso es demasiado largo");
     if (!mandar_prueba(custom.empty() ? "Canopilot: aviso de prueba (" + this->room_.config().id + ")"
                                       : this->room_.expand_text(custom, wall, now_ms)))
-      return this->error_(400, "cargá el token del bot y el chat de Telegram");
+      return this->error_(400, "cargar el token del bot y el chat de Telegram");
     return ok();
   }
   // Telegram sin el JSON: pegás el token, le escribís al bot y el master busca el chat (getUpdates). Sin token busca con
@@ -141,7 +141,7 @@ std::optional<ApiResponse> Master::api_ajustes_(ApiCtx &c) {
     std::string token = req["token"].is<const char *>() ? sin_espacios(req["token"].as<std::string>()) : "";
     if (token.empty() || token == "***") token = this->settings_.telegram_token;
     if (token.empty())
-      return this->error_(400, "pegá el token que te dio @BotFather", "telegram_token");
+      return this->error_(400, "pegar el token de @BotFather", "telegram_token");
     if (!forma_de_token(token))
       return this->error_(400, "ese token no tiene la forma de los de @BotFather: números, dos puntos y unas 35 letras", "telegram_token");
     this->tg_busqueda_token_ = token;
@@ -151,7 +151,7 @@ std::optional<ApiResponse> Master::api_ajustes_(ApiCtx &c) {
   // Con un webhook configurado getUpdates no anda: se borra sólo a pedido (la web avisa que otra app puede usarlo).
   if (post && path == "/cp/api/telegram/webhook") {
     if (this->tg_busqueda_token_.empty())
-      return this->error_(400, "primero buscá el chat con el token");
+      return this->error_(400, "primero buscar el chat con el token");
     this->telegram_buscar_("deleteWebhook", now_ms);
     return ok();
   }
@@ -162,7 +162,7 @@ std::optional<ApiResponse> Master::api_ajustes_(ApiCtx &c) {
     if (this->tg_busqueda_ != TgBusqueda::LISTO || this->tg_busqueda_token_.empty() ||
         std::none_of(this->tg_busqueda_chats_.begin(), this->tg_busqueda_chats_.end(),
                      [&](const TelegramChat &c) { return c.id == chat; }))
-      return this->error_(400, "ese chat no salió en la búsqueda: buscá de nuevo", "telegram_chat");
+      return this->error_(400, "ese chat no salió en la búsqueda: buscar de nuevo", "telegram_chat");
     this->settings_.telegram_token = this->tg_busqueda_token_;
     this->settings_.telegram_chat = chat;
     const bool saved = this->save_("settings");
@@ -350,10 +350,10 @@ std::optional<ApiResponse> Master::api_ajustes_(ApiCtx &c) {
   }
   if (post && path == "/cp/api/settings") {
     if (!req["aire"]["equipment"].isUnbound())
-      return this->error_(400, "guardá el equipo con el asistente de Aire");
+      return this->error_(400, "guardar el equipo con el asistente de Aire");
     const auto forced_off = req["aire"]["forced_off"];
     if (!forced_off.isUnbound() && (!forced_off.is<bool>() || forced_off.as<bool>() != this->settings_.aire.forced_off))
-      return this->error_(400, "usá Forzar apagado o Soltar en Aire");
+      return this->error_(400, "usar Forzar apagado o Soltar en Aire");
     MasterSettings next;
     if (!validate_settings_update(req, this->settings_, next, error)) {
       const size_t rango = error.find(" fuera de rango");

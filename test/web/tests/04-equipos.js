@@ -449,7 +449,7 @@
       assert(no, "falta el No de la pregunta");
       await clic(no); await sleep(60);
       assert(enviados.length === 0, "No no manda nada: " + JSON.stringify(enviados));
-      const consejo = "Sacalo afuera o ventilá la sala a fondo, esperá que la lectura se quede quieta y volvé a apretar.";
+      const consejo = "Llevarlo al exterior o ventilar bien la sala, esperar a que la lectura se estabilice y volver a tocar.";
       assert($$("p", av).some((p) => p.textContent === consejo), "falta el consejo para el No");
       assert(!preguntaAire(av), "la pregunta sigue después de contestar");
     }, [calibrar]);
@@ -599,7 +599,7 @@
     const opciones = $$("option", campo(sensor, "Función")).map((o) => o.textContent);
     assert(opciones.includes("Sin función") && !opciones.includes("sin función"), "opciones: " + opciones);
     const opcionesSalida = $$("option", $("[data-salida='light/Luces dim']", card)).map((o) => o.textContent);
-    assert(opcionesSalida.includes("Elegí…") && !opcionesSalida.some((t) => /^[a-záéíóúñ]/.test(t)), "opciones de salida: " + opcionesSalida);
+    assert(opcionesSalida.includes("Elegir…") && !opcionesSalida.some((t) => /^[a-záéíóúñ]/.test(t)), "opciones de salida: " + opcionesSalida);
   });
 
   await test("equipos: ningún placeholder queda cortado y el ? de la ayuda no pisa su etiqueta", async () => {
@@ -1083,7 +1083,7 @@
       await abrir("dispositivos");
       const tarjetaDe = (id) => $(`details[data-device-id="${id}"]`);
       const fila = (id) => $("[data-actualizacion]", tarjetaDe(id));
-      assert($("[data-actualizacion-fallo]", fila("fallo"))?.textContent === "No se pudo actualizar. Probá de nuevo." &&
+      assert($("[data-actualizacion-fallo]", fila("fallo"))?.textContent === "No se pudo actualizar. Probar de nuevo." &&
         $("[data-actualizar-firmware]", fila("fallo"))?.textContent === "Actualizar a 0.11.0", "fallo: " + fila("fallo").textContent);
       assert(!$("[data-actualizacion-fallo]", fila("riego")), "riego dice que falló");
       const confirmacion = async (id) => {
@@ -2023,7 +2023,7 @@
       await escribir(campo(alta, "IP"), "127.0.0.8");
       await escribir(campo(alta, "Puerto"), "9418");
       await agregar(alta);
-      await until(() => /No responde en 127\.0\.0\.8:9418: revisá IP y puerto/.test($("[data-alta-estado]", alta).textContent), "el aviso No responde: " + $("[data-alta-estado]", alta).textContent, 9000);
+      await until(() => /No responde en 127\.0\.0\.8:9418: revisar IP y puerto/.test($("[data-alta-estado]", alta).textContent), "el aviso No responde: " + $("[data-alta-estado]", alta).textContent, 9000);
       const texto = $("[data-alta-estado]", alta).textContent;
       assert(/prendido/.test(texto) && /puerto/.test(texto) && !/driver o host/.test(texto), "la causa no se entiende: " + texto);
       assert(campo(alta, "Tipo").value === "esphome", "el tipo volvió a Tasmota");
@@ -2066,7 +2066,7 @@
       seen: ["switch/Salida 1"], links: [], settings: []}, {prime_s: []}, () => {}, null);
     await clic($("[data-configurar-salidas]", card));
     const pregunta = $("[data-pregunta-familia]", card);
-    assert(!pregunta.hidden && /Para qué usás/.test(pregunta.textContent) && /Enchufe o relé/.test($("[data-familia=potencia]", pregunta).textContent), "la pregunta: " + pregunta.textContent);
+    assert(!pregunta.hidden && /Para qué se usa/.test(pregunta.textContent) && /Enchufe o relé/.test($("[data-familia=potencia]", pregunta).textContent), "la pregunta: " + pregunta.textContent);
     await clic($("[data-familia=potencia]", pregunta));
     const sel = $("[data-salida='switch/Salida 1']", card);
     sel.value = "deshumidificador"; sel.dispatchEvent(new Event("change", {bubbles: true}));
@@ -2077,7 +2077,7 @@
 
   await test("aire: con la salida asignada pero el nodo sin contestar, el cartel dice que no contesta (no el camino)", async () => {
     const motivo = motivoAire({idle: "sin_contacto"});
-    assert(/no contesta/.test(motivo) && /reinicialo/.test(motivo) && !/Configurar salidas/.test(motivo), "el cartel: " + motivo);
+    assert(/no responde/.test(motivo) && /reiniciarlo/.test(motivo) && !/Configurar salidas/.test(motivo), "el cartel: " + motivo);
   });
 
   await test("aire: sin nodo asignado el cartel y el texto de Equipo dicen el camino (Configurar salidas → Aire)", async () => {
@@ -2087,7 +2087,7 @@
     w.actualizar(null, [], false);
     assert(/Configurar salidas/.test(w.equipo.textContent), "Equipo no dice el camino: " + w.equipo.textContent);
     const buscar = $("[data-aire-ayuda=buscar]", w.equipo).textContent, probar = $("[data-aire-ayuda=probar]", w.equipo).textContent;
-    for (const acc of ["Buscar", "¡Ese!", "Cancelar"]) assert(buscar.includes(acc), "falta explicar " + acc);
+    for (const acc of ["Buscar", "Respondió", "Cancelar"]) assert(buscar.includes(acc), "falta explicar " + acc);
     for (const acc of ["Prender", "Apagar", "Mínima", "Máxima", "Calor"]) assert(probar.includes(acc), "falta explicar " + acc);
   });
 
@@ -2424,7 +2424,7 @@
     try {
       await abrir("dispositivos");
       assert(!$("#app").textContent.includes(T.sinEquipos), "dijo que no hay equipos aunque hay configuración retenida");
-      assert($("#app").textContent.includes("Hay configuraciones de equipos no reconocidos que podés quitar"), "falta la explicación de la configuración retenida");
+      assert($("#app").textContent.includes("Hay configuraciones de equipos no reconocidos que se pueden quitar"), "falta la explicación de la configuración retenida");
       assert($$("#app [data-retained-id]").some((x) => x.dataset.retainedId === heldId), "no dibujó la configuración no reconocida");
     } finally { window.fetch = f0; pendiente = null; }
   });
@@ -2633,7 +2633,7 @@
     try {
       await abrir("dispositivos");
       const vacio = $("#app [data-equipos-vacio]");
-      assert(vacio && vacio.textContent.includes(T.sinEquipos) && T.sinEquipos === "Conectá tu equipo; va a aparecer acá.", "no invita a conectar el nodo");
+      assert(vacio && vacio.textContent.includes(T.sinEquipos) && T.sinEquipos === "Conectar un equipo: aparece aquí.", "no invita a conectar el nodo");
       assert(!$$("button", vacio).some((b) => b.textContent === "Buscar de nuevo"), "el vacío sigue ofreciendo Buscar de nuevo");
       assert($("[data-actualizar-lista]"), "falta «Actualizar lista» en #acciones, fuera de #app (regla H: el botón existe siempre)");
       assert(timer, "el refresco de Equipos vacío no queda cancelable al salir");
@@ -3428,7 +3428,7 @@
         "switch/Salida 10", "switch/Salida 11", "switch/Salida 12", "switch/Valvula CO2"];
       const listaW = v10Filas(w.editor).map((f) => f.dataset.editorFila);
       assert(v10Iguales(listaW, esperadasW), "filas del WROOM: " + listaW.length + " → " + listaW.join(", "));
-      assert(v10Filas(w.editor).every((f) => f.querySelector("select").value === ""), "alguna fila del WROOM no arranca en Elegí…");
+      assert(v10Filas(w.editor).every((f) => f.querySelector("select").value === ""), "alguna fila del WROOM no arranca en Elegir…");
       const ops = (card, e) => v10Opciones(v10Sel(card, e));
       assert(v10Iguales(ops(w.card, "switch/Valvula CO2"), ["", "co2_valvula", "@no_uso"]), "Valvula CO2 ofrece " + ops(w.card, "switch/Valvula CO2").join(","));
       assert(v10Iguales(ops(w.card, "switch/Luces"), ["", "luz", "otro", "@no_uso", "@sin_funcion"]), "switch/Luces ofrece " + ops(w.card, "switch/Luces").join(","));
@@ -3478,7 +3478,7 @@
       // Salida tardía: aparece en Elegí…; las demás conservan nodo y valor.
       n.card._capacidades({seen: [...v10SeenWroom, "switch/Salida 7"], settings: v10SettingsWroom});
       const sel7 = v10Sel(n.card, "switch/Salida 7");
-      assert(sel7 && sel7.value === "", "la salida tardía no apareció en Elegí…");
+      assert(sel7 && sel7.value === "", "la salida tardía no apareció en Elegir…");
       assert(v10Sel(n.card, "switch/Salida 5") === sel5 && sel5.value === "extractor", "la salida tardía tocó Salida 5");
       assert(v10Sel(n.card, "switch/Valvula CO2") === valvula, "la salida tardía reconstruyó la válvula");
     } finally {
@@ -3836,7 +3836,7 @@
     }
   });
 
-  await test("alta: nombre de salida cuenta como cambio con Elegí… y conserva el enlace previo", async () => {
+  await test("alta: nombre de salida cuenta como cambio con Elegir… y conserva el enlace previo", async () => {
     const espia = w4Espiar(), tarjetas = [];
     try {
       for (const previo of [null, {entity: "switch/Salida 6", key: "ajeno/canal6", role: "bomba", label: "Anterior", apagar_sin_dueno: false, dimmable: false}]) {
@@ -3844,7 +3844,7 @@
         const d = w4Pot(["switch/Salida 6"], previo ? [previo] : []);
         const {card, editor} = await v10Abrir(d, v10Contexto());
         tarjetas.push(card);
-        assert(v10Sel(card, "switch/Salida 6").value === "", "la fila no arranca en Elegí…");
+        assert(v10Sel(card, "switch/Salida 6").value === "", "la fila no arranca en Elegir…");
         const revisar = $("[data-revisar]", editor);
         assert(revisar.disabled, "Revisar se habilita sin cambios");
         const nombre = $('[data-editor-fila="switch/Salida 6"] [data-salida-label]', editor);
@@ -3864,7 +3864,7 @@
     }
   });
 
-  await test("alta: elegir sólo Salida 5 permite guardar diez salidas y Elegí… conserva cada enlace o su ausencia", async () => {
+  await test("alta: elegir sólo Salida 5 permite guardar diez salidas y Elegir… conserva cada enlace o su ausencia", async () => {
     const espia = w4Espiar(), tarjetas = [];
     try {
       for (const status of ["confirmed", "new"]) {
@@ -4013,7 +4013,7 @@
     }
   });
 
-  await test("alta: reabrir un rol que la fila no admite deja Elegí… con «Antes tenía» y Revisar apagado; el gas con sin función muestra el motivo y no ofrece Sin función", async () => {
+  await test("alta: reabrir un rol que la fila no admite deja Elegir… con «Antes tenía» y Revisar apagado; el gas con sin función muestra el motivo y no ofrece Sin función", async () => {
     const espia = w4Espiar(), tarjetas = [];
     try {
       const bomba = await v10Abrir(w4Pot(["switch/Salida 6"], [{entity: "switch/Salida 6", key: "potencia1/salida_6", role: "bomba", label: "", apagar_sin_dueno: true}]), v10Contexto());
@@ -4311,7 +4311,7 @@
         admitted_roles: {"switch/Salida 7": {potencia: ["extractor", "co2_valvula"]}},
       });
       const sel = v10Sel(card, "switch/Salida 7");
-      assert(sel && sel.value === "", "la salida tardía no arranca en Elegí…");
+      assert(sel && sel.value === "", "la salida tardía no arranca en Elegir…");
       const valores = v10Opciones(sel);
       assert(valores.includes("co2_valvula") && valores.includes("extractor") && !valores.includes("luz"), "la fila tardía no usó la lista del master: " + valores.join(","));
     } finally {
@@ -4550,7 +4550,7 @@
       const pregunta = () => $('[data-editor-fila="switch/Salida 1"] [data-proteccion-pregunta]', editor);
       const visible = () => pregunta() && !pregunta().hidden && pregunta().getClientRects().length > 0;
       await clic(tilde("switch/Salida 1"));
-      assert(visible() && /sacarle la protección al deshumidificador\?/.test(pregunta().textContent), "la pregunta no sale o no nombra la salida: " + pregunta()?.textContent);
+      assert(visible() && /¿Quitarle la protección al deshumidificador\?/.test(pregunta().textContent), "la pregunta no sale o no nombra la salida: " + pregunta()?.textContent);
       assert(tilde("switch/Salida 1").checked, "con la pregunta abierta la protección ya salió");
       // Cancelar: la pregunta se va y la tilde sigue puesta.
       await clic($("[data-proteccion-cancelar]", pregunta()));

@@ -860,7 +860,7 @@ the current job and the queue.
 The priming `prime_s` is added once when a job is accepted; resuming does not add it again.
 
 `POST /cp/api/irrigation/hand` with `{"liters":2.5,"ago_min":90,"actor":"web"}` (everything optional) logs a hand
-watering («I watered»): a `riego` event with value `a mano` or `a mano 2.5 L` in the CSV (and in `/history`), stamped
+watering («Log watering»): a `riego` event with value `a mano` or `a mano 2.5 L` in the CSV (and in `/history`), stamped
 `ago_min` minutes ago (integer 0 to 2880, 48 h; now by default). `liters` greater than 0 and up to 10000. It only logs: it
 opens no valves and touches no pumps, programs or queue. Out of range: 400. No master time: 409. No data storage, or
 rows still waiting for the disk: 503, and it is not logged. If the disk fails right on this one, it waits in memory: 200.

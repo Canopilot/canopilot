@@ -41,7 +41,7 @@ await test("luces: si la sala falla, la regla de la alimentacion vuelve a como e
       assert(deReglas[1].body.rules.find((r) => r.id === idRegla).enabled === true, "no restituyo la regla");
       assert(pedidos.some((p) => p.path === "room"), "no intento guardar la sala");
       assert(pedidos[0].path === "rules", "un cambio de clave sola no empieza por la regla");
-      await until(() => $$(".toast").some((t) => t.textContent.includes("No guardé la alimentación")), "no aviso que la alimentacion no se guardo");
+      await until(() => $$(".toast").some((t) => t.textContent.includes("No se guardó la alimentación")), "no aviso que la alimentacion no se guardo");
       assert(!$$(".toast").some((t) => t.textContent === "Guardado"), "dijo guardado igual");
     } finally {
       window.fetch = f0;

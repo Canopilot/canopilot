@@ -127,7 +127,7 @@ function inventarioEquipo(d, refrescar) {
     h("h3", {}, L("Cambios de señales del equipo", "Device signal changes")),
     nuevas.length ? h("p", {"data-inventory-added": ""}, L("Aparecieron: ", "Appeared: ") + nuevas.map(borneDe).join(", ")) : null,
     ausentes.length ? h("p", {"data-inventory-missing": ""}, L("Ausentes: ", "Absent: ") + ausentes.map((e) => borneDe(e) + L(" (no existe)", " (does not exist)")).join(", ")) : null,
-    inv.collecting ? h("p", {class: "mute"}, L("Consultando las señales actuales; esperá a que termine para limpiar.", "Checking the current signals; wait for completion before cleanup.")) : null,
+    inv.collecting ? h("p", {class: "mute"}, L("Consultando las señales actuales; esperar a que termine para limpiar.", "Checking the current signals; wait for completion before cleanup.")) : null,
     ausentes.length ? h("p", {class: "mute"}, L("Puede pasar después de cambiar el firmware o reemplazar el equipo en la misma IP. Limpiar quita sólo los enlaces ausentes y conserva el historial y sus referencias.", "This can happen after changing firmware or replacing the device at the same IP. Cleanup removes only absent links and keeps history and references.")) : null,
     limpiar);
 }
@@ -320,7 +320,7 @@ async function dispositivos(gen = generation) {
       const encabezado = lista.length
         ? nuevos.length ? intro(L("Da de alta los equipos nuevos para poder usarlos.", "Add the new devices to be able to use them.")) : null
         : retenidos.length
-          ? intro(L("Hay configuraciones de equipos no reconocidos que podés quitar.", "There are configurations of unrecognized devices that you can remove."))
+          ? intro(L("Hay configuraciones de equipos no reconocidos que se pueden quitar.", "There are configurations of unrecognized devices that you can remove."))
           : h("div", {class: "card", "data-equipos-vacio": ""}, empty(T.sinEquipos));
       conservarHijos(listaEquipos, cuerpo);
       if (idVista !== null) return [h("div", {class: "row"}, h("a", {class: "btn ghost chico", href: "#dispositivos", "data-volver-equipos": ""}, "← " + T.dispositivos)),

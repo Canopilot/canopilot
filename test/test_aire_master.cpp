@@ -358,8 +358,8 @@ TEST_CASE("aire 1c: Dinámico congela la consigna por falta de respuesta y retom
 }
 
 TEST_CASE("aire 1c: sin respuesta a una baja de 3 °C usa el sensor de salida y retoma al cambiar de franja") {
-  for (const auto &caso : {std::make_pair(21.0f, "está enfriando pero no le da la potencia"),
-                           std::make_pair(25.0f, "no está enfriando: revisá que reciba la señal"),
+  for (const auto &caso : {std::make_pair(21.0f, "está enfriando pero no le alcanza la potencia"),
+                           std::make_pair(25.0f, "no está enfriando: revisar que reciba la señal"),
                            std::make_pair(23.0f, "Puede que no reciba la señal"),
                            std::make_pair(NAN, "Puede que no reciba la señal")}) {
     Aire a;
@@ -964,7 +964,7 @@ TEST_CASE("aire master: si el nodo pierde el protocolo confirmado avisa que el a
     if (x["key"] == "aire:no_obedece") text = x["text"].as<std::string>();
   CHECK(text.find("El aire no obedece") == 0);
   CHECK(text.find("Midea IR") != std::string::npos);
-  CHECK(text.find("repetí la prueba") != std::string::npos);
+  CHECK(text.find("repetir la prueba") != std::string::npos);
   a.evento_aire(R"({"id":"select/Protocolo","name":"Protocolo","state":"Midea IR"})");
   a.run(0.5f, 30.0f);
   CHECK(!a.alert_active("aire:no_obedece"));

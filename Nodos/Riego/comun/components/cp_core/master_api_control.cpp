@@ -129,7 +129,7 @@ ConfigurationResult detail::update_controllers(JsonObjectConst req, std::vector<
   }
   for (const auto &c : list) {
     if (c.enabled && c.source.points.empty())
-      return ConfigurationResult{400, "controlador " + c.id + ": elegí una fuente de medición"};
+      return ConfigurationResult{400, "controlador " + c.id + ": elegir una fuente de medición"};
     for (const auto &point : c.source.points) {
       if (point.empty() || point.size() > 64)
         return ConfigurationResult{400, "controlador " + c.id + ": punto de medición no válido"};
@@ -156,7 +156,7 @@ ConfigurationResult detail::update_controllers(JsonObjectConst req, std::vector<
         [&](const ControllerConfig &old) { return old.id == c.id && sube(old); });
     if (!ya && !co2_sensor_linked)
       return ConfigurationResult{400, "controlador " + c.id + ": sin un sensor de CO2 en la sala no se arma un ambiente "
-                               "de CO2 que lo suba: dá de alta primero el sensor de CO2"};
+                               "de CO2 que lo suba: dar de alta primero el sensor de CO2"};
   }
   // Una fuente se rechaza sólo si es nueva o cambió. El mismo id, la misma variable y un punto que
   // ya estaba se conservan aunque haya dejado de publicar: si no, no se puede guardar ningún ambiente.
@@ -258,7 +258,7 @@ ConfigurationResult detail::enable_rule(JsonObjectConst req, std::vector<Rule> &
   if (found == rules.end()) return ConfigurationResult{404, "no existe esa regla"};
   const bool on = req["on"].as<bool>();
   if (on) {
-    if (found->review) return ConfigurationResult{409, "revisá la regla antes de activarla"};
+    if (found->review) return ConfigurationResult{409, "revisar la regla antes de activarla"};
     const auto problems = rule_problems(rules, controllers, phases, catalog, id);
     if (!problems.empty()) return ConfigurationResult{400, problems.front()};
   }

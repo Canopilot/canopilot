@@ -241,7 +241,7 @@ function avisoMaximo(z, s, incluirLectura = false) {
   if (!z?.l || !(incluirLectura || z.maxCero || z.sinDato)) return null;
   const problema = z.maxCero || z.sinDato;
   const texto = z.maxCero
-    ? textoMaxCero() + " " + L("Subí el máximo para poder regar.", "Raise the maximum to be able to irrigate.")
+    ? textoMaxCero() + " " + L("Subir el máximo para poder regar.", "Raise the maximum to be able to irrigate.")
     : z.sinDato ? L("Máximo sin dato", "Maximum: no data") + (mudoEn(z, s) ? L(": aparece cuando el equipo responda", ": shows up once the device responds") : "") + "."
       : textoTopeZona(z);
   return h("div", {class: "acciones", "data-aviso-max": ""}, avisoLimitePerdido(z),

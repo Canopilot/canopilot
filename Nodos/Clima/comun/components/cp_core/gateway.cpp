@@ -279,7 +279,7 @@ bool DeviceGateway::build_command(const Command &command, HttpRequest &out, std:
         // lo esperado queda asumido con el 200. FanSpeed siempre Auto.
         const auto vendor = this->irhvac_vendor_.find(device->id);
         if (vendor == this->irhvac_vendor_.end() || vendor->second.empty())
-          return fail("(elegí la marca del aire en la página Aire)");
+          return fail("(elegir la marca del aire en la página Aire)");
         const bool on = command.kind == CommandKind::SWITCH ? command.on : command.ir_mode != "off";
         if (command.kind != CommandKind::SWITCH && command.kind != CommandKind::IR)
           return fail("(la entidad no acepta esa orden)");

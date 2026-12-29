@@ -256,7 +256,7 @@ No hace falta tocar **Dar de alta**, el desplegable de abajo de la tarjeta: es p
      `cp-potencia/lamparas`: activala. Si tu BH1750 es `_5c` o está en otro Clima, no aparece: tocá **Agregar regla**
      y armala con tu sensor: cuando el sensor de luz está por encima de 1000 lx, con la casilla «sostenido = rampa de
      luces + 1 min», y si Luces dim está apagado (condición «un equipo»): Apagar Lámparas (sin duración) y avisar
-     «Fuga de luz: corté las lámparas».
+     «Fuga de luz: lámparas apagadas».
      Bien: queda activa en Control › Reglas. Si venís de una versión anterior y no está, agregala con estos valores. Sin master no corre.
 
   Los CH del grupo son alimentación: el master no los apaga por quedar prendidos sin dueño, sólo con el horario

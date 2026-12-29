@@ -77,6 +77,6 @@ await test("el banner de contraseña de fábrica ocupa una sola línea en 390 px
   const enlace = el.querySelector('a[href="#ajustes"]');
   pintarClaveFabrica(false);
   assert(alto <= lh * 1.6, "el banner ocupa " + Math.round(alto) + " px (una línea ≈ " + Math.round(lh) + " px)");
-  assert(texto.includes("contraseña de fábrica") && !texto.includes("canopilot"), "cambió el texto: " + texto);
+  assert(texto.includes("Contraseña de fábrica") && !texto.includes("canopilot"), "cambió el texto: " + texto);
   assert(enlace && enlace.textContent === "Cambiarla", "se perdió el enlace a Ajustes");
 });

@@ -75,7 +75,7 @@ std::optional<ApiResponse> Master::api_general_(ApiCtx &c) {
       return saved.id == id;
     });
     if (task == this->tasks_.end()) return this->error_(409, "la tarea ya no está", "task");
-    if (task->review) return this->error_(409, "revisá la tarea antes de ejecutarla", "task");
+    if (task->review) return this->error_(409, "revisar la tarea antes de ejecutarla", "task");
     JsonDocument body;
     if (deserializeJson(body, task->body_json) || !body.is<JsonObjectConst>())
       return this->error_(500, "no se pudo leer el cuerpo guardado de la tarea");

@@ -172,7 +172,7 @@
       const fila = $('[data-capacidad="sensor/Humedad"]');
       const omitir = $("[data-usar]", fila);
       assert(!omitir.checked && !fila.dataset.clave, "el porcentaje ambiguo se vinculó por defecto");
-      assert(/% suelto.*Tildá «Usar»/.test(fila.textContent), "falta explicar cómo vincular el porcentaje ambiguo");
+      assert(/un % sin más datos.*Marcar «Usar»/.test(fila.textContent), "falta explicar cómo vincular el porcentaje ambiguo");
       await clic(omitir);
       assert(fila.dataset.clave === "clima-amigo/rh" && !enviados.length, "destildar no propuso HR o escribió antes de confirmar");
       await clic(omitir);

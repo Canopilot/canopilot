@@ -30,31 +30,39 @@ function agruparMuestras(trazo, bucket, porGrupo) {
 // carriles: [{id, nombre, clase, orden, tramos, marcas}]. Devuelve el SVG y fijarCursor(epoch) para mover el cursor sin rehacerlo.
 function dibujarGraficoUnificado({L, VARS, inicial, conUnidad, prendidoApagado, variableDe, p2, nombreClave, nombrePunto, segs}, {paneles, carriles, rango, W, off, ciclo, cursor, proyectada, onCursor, onTramo, alSoltarPuntero, AMPLITUD_MINIMA, dibujarFondoCiclo, leerCursor}) {
   const amplio = W >= 560, n = paneles.length;
-  const ML = paneles.some((p) => p.variable === "lux") ? 46 : 36, MR = 6, LUZ = 8, CAB = 28, RENGLON = 19, GAP = 16, CABL = 22, LANE = 14, GAPL = 12, EJE = 24, pw = W - ML - MR;
+  const ML = paneles.some((p) => p.variable === "lux") ? 46 : 36, MR = 6, LUZ = 10, CAB = 28, RENGLON = 19, GAP = 16, CABL = 22, LANE = 14, GAPL = 12, EJE = 24, pw = W - ML - MR;
   const PH = amplio ? (n <= 2 ? 210 : n === 3 ? 160 : 130) : n <= 1 ? 210 : n === 2 ? 128 : 104;
-  const hayLuces = ciclo.segmentos.some((s) => s.dia !== null), ARRIBA = hayLuces ? LUZ + 14 : 4;
+  const x = (t) => ML + pw * (t - rango.from) / Math.max(1, rango.to - rango.from);
+  // La barra de luz es la misma de Estado y Luces: los cortes llevan su hora mientras entren (en varios días no entran) y la marca clara es ahora.
+  const hayLuces = ciclo.segmentos.some((s) => s.dia !== null), YLUZ = 5, cortes = [];
+  if (rango.to - rango.from <= 3 * 86400) ciclo.segmentos.forEach((s, i, todos) => {
+    const antes = todos[i - 1], cx = Math.min(W - MR - 17, Math.max(ML + 17, x(s.desde)));
+    if (antes && s.dia !== null && antes.dia !== null && s.dia !== antes.dia && !(cx - cortes.at(-1)?.x < 44)) cortes.push({x: cx, t: s.desde});
+  });
+  const ARRIBA = hayLuces ? YLUZ + LUZ + (cortes.length ? 21 : 0) + 12 : 4;
   const valoresAbajo = (p) => p.series.length > 2 && !amplio;
   const cabeza = (p) => CAB + (valoresAbajo(p) ? RENGLON + 3 : 0) + (p.enObjetivo ? RENGLON : 0);
   const H = ARRIBA + paneles.reduce((s, p) => s + cabeza(p) + PH + GAP, 0) + carriles.length * (CABL + LANE + GAPL) - (carriles.length ? GAPL : GAP) + EJE;
-  const x = (t) => ML + pw * (t - rango.from) / Math.max(1, rango.to - rango.from);
   const bucket = Math.max(60, rango.bucket_s || 60);
   const porBalde = pw * bucket / Math.max(1, rango.to - rango.from), porGrupo = porBalde < 2 ? Math.ceil(2 / porBalde) : 1;
   const svg = svgEl("svg", {class: "grafico-u", width: W, height: H, viewBox: "0 0 " + W + " " + H, tabindex: 0, role: "img",
     "aria-label": L("Gráfico de la sala: ", "Room chart: ") + paneles.map((p) => VARS[p.variable].nombre).concat(carriles.map((c) => c.nombre)).join(", ") +
-      L(". Tocá o arrastrá para mover el cursor; con el teclado, flechas.", ". Tap or drag to move the cursor; with the keyboard, the arrows.")});
+      L(". Tocar o arrastrar para mover el cursor; con el teclado, flechas.", ". Tap or drag to move the cursor; with the keyboard, the arrows.")});
   const proy = carriles.find((c) => c.id === proyectada);
   const horas = marcasTiempo(rango, off).filter((t) => x(t) >= ML + 12 && x(t) <= W - MR - 12);
   const refs = [], tramosCursor = [];  // el cursor cruza las áreas de dibujo, no los títulos
   if (hayLuces) {
-    const g = svgEl("g", {class: "gu-luces"}, svgEl("rect", {class: "gu-pista", x: ML, y: 0, width: pw, height: LUZ, rx: 4}));
+    const g = svgEl("g", {class: "gu-luces"}, svgEl("rect", {class: "gu-pista", x: ML, y: YLUZ, width: pw, height: LUZ, rx: 5}));
     // Un cambio de contexto o un reinicio parten el día en tramos: si entre uno y otro no hay nada que ver, es una sola barra.
     const luces = [];
     for (const s of ciclo.segmentos) if (s.dia) {
       const u = luces.at(-1);
       if (u && x(s.desde) - x(u.hasta) < 3) u.hasta = s.hasta; else luces.push({desde: s.desde, hasta: s.hasta});
     }
-    for (const s of luces) g.append(svgEl("rect", {class: "gu-luz", x: x(s.desde).toFixed(1), y: 0, width: Math.max(0, x(s.hasta) - x(s.desde)).toFixed(1), height: LUZ, rx: 4,
+    for (const s of luces) g.append(svgEl("rect", {class: "gu-luz", x: x(s.desde).toFixed(1), y: YLUZ, width: Math.max(0, x(s.hasta) - x(s.desde)).toFixed(1), height: LUZ, rx: 5,
       "data-desde": s.desde, "data-hasta": s.hasta}, svgEl("title", {}, L("Luces prendidas, ", "Lights on, ") + horaDeGrafico(s.desde, off, p2) + L(" a ", " to ") + horaDeGrafico(s.hasta, off, p2))));
+    if (paneles.some((p) => p.series.some((s) => s.samples.at(-1)?.[2] === "vivo"))) g.append(svgEl("rect", {class: "gu-ahora", x: ML + pw - 2, y: YLUZ - 5, width: 3, height: 20, rx: 1.5}));
+    for (const c of cortes) g.append(svgEl("text", {class: "gu-corte", x: c.x.toFixed(1), y: YLUZ + LUZ + 18, "text-anchor": "middle"}, horaDeGrafico(c.t, off, p2)));
     svg.append(g);
   }
   let y0 = ARRIBA;

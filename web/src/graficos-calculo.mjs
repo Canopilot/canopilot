@@ -149,7 +149,7 @@ function muestraEn(samples, epoch, bucket) {
 function deltaHistoryExactoGrafico({L, variableDe}, series, keyA, unitA, keyB, unitB) {
   if (!unitA || !unitB) return {ok: false, reason: L("unidad desconocida", "unknown unit")};
   if (unitA !== unitB) return {ok: false, reason: L("unidades distintas", "different units")};
-  if (keyA === keyB) return {ok: false, reason: L("elegí dos puntos distintos", "pick two different points")};
+  if (keyA === keyB) return {ok: false, reason: L("elegir dos puntos distintos", "pick two different points")};
   if (variableDe(keyA) !== variableDe(keyB)) return {ok: false, reason: L("variables distintas", "different variables")};
   const indexar = (key) => new Map(((series || {})[key] || []).filter((r) => Array.isArray(r) &&
     Number.isFinite(r[0])).map((r) => [r[0], Number.isFinite(r[1]) ? r[1] : null]));
@@ -280,9 +280,15 @@ function claveSenalGrafico(p, v, claves, catalogo) {
   return !claves || claves.includes(sufijo) ? sufijo : null;
 }
 
-function seleccionValidaGrafico(sel, lugares, claves, eventos, {puntoDeClave, variableGrafico, topeSenales}, MAX_PUNTOS_GRAFICO, VARIABLES_UNIFICADO) {
+function seleccionValidaGrafico(sel, lugares, claves, eventos, {puntoDeClave, variableGrafico, topeSenales, familiaPunto}, MAX_PUNTOS_GRAFICO, VARIABLES_UNIFICADO) {
   const lista = (x) => sel && Array.isArray(sel[x]) ? sel[x].filter((v) => typeof v === "string") : [];
-  const puntos = [...new Set(lista("puntos").filter((p) => lugares.includes(p)))].slice(0, MAX_PUNTOS_GRAFICO);
+  // El tope es por familia: comparar varios Clima no saca del gráfico al CO₂ ni a la luz.
+  const porFamilia = {};
+  const puntos = [...new Set(lista("puntos").filter((p) => lugares.includes(p)))].filter((p) => {
+    const f = familiaPunto(p, claves);
+    porFamilia[f] = (porFamilia[f] || 0) + 1;
+    return porFamilia[f] <= MAX_PUNTOS_GRAFICO;
+  });
   const keys = [...new Set(lista("keys").filter((k) => puntos.includes(puntoDeClave(k)) && VARIABLES_UNIFICADO.includes(variableGrafico(k)) && claves.includes(k)))].slice(0, topeSenales());
   const ev = [...new Set(lista("eventos").filter((e) => eventos.includes(e)))];
   return {puntos, keys, eventos: ev, proyectada: sel && ev.includes(sel.proyectada) && sel.proyectada !== "luz" ? sel.proyectada : null};

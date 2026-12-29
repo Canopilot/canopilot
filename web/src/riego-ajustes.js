@@ -26,7 +26,7 @@ function bloqueAvanzadoRiego(s, draw, validadores) {
   ];
   const campos = CAMPOS.map((c) => {
     const input = kept("riego:avanzado:" + c.key, num(ir[c.key], c.paso));
-    vr.check(input, RULE.varias(RULE.requerido(L("Poné un número", "Enter a number")), RULE.entre(c.min, c.max, c.unidad)));
+    vr.check(input, RULE.varias(RULE.requerido(L("Ingresar un número", "Enter a number")), RULE.entre(c.min, c.max, c.unidad)));
     return {c, input};
   });
   const guardar = vr.guard(h("button", {type: "button", class: "guardar", onclick: async () => {
@@ -72,7 +72,7 @@ function tarjetaPruebas({s, zonas, draw, validadores, sinSalida = () => false}) 
     const seg = kept("probar:" + id, num(defecto, 1));
     const vf = validator();
     validadores.push(vf);
-    vf.check(seg, RULE.varias(RULE.requerido(L("Poné cuántos segundos", "Enter how many seconds")), entreLim(1, max, " s")));
+    vf.check(seg, RULE.varias(RULE.requerido(L("Ingresar cuántos segundos", "Enter how many seconds")), entreLim(1, max, " s")));
     const b = orderButton("riego", boton, () => riegoOrder("irrigation/test", enviar(Number(seg.value)), draw, mensaje), estilo);
     b.dataset.bloqueoBase = bloqueoBase ? "1" : "0";
     b._bloqueo = bloqueo;

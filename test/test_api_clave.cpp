@@ -302,17 +302,17 @@ TEST_CASE("login: la página de entrada dice cómo entrar y nombra la clave de f
   const std::string auth = "Basic " + base64_encode("admin:canopilot");
   exige_fabrica(m, auth);
   const std::string de_fabrica = m.login_page();
-  CHECK(de_fabrica.find("El navegador te va a pedir usuario y contraseña.") != std::string::npos);
+  CHECK(de_fabrica.find("El navegador va a pedir usuario y contraseña.") != std::string::npos);
   CHECK(de_fabrica.find("La primera vez: <b>admin</b> / <b>canopilot</b>") != std::string::npos);
   CHECK(de_fabrica.find("First time: <b>admin</b> / <b>canopilot</b>") != std::string::npos);
-  CHECK(de_fabrica.find("recargá") == std::string::npos);
+  CHECK(de_fabrica.find("recargar") == std::string::npos);
 
   CHECK_EQ(m.api("POST", "/cp/api/settings", "", R"({"web_password_enabled":true,"web_password":"clave1234"})",
                  cptest::at(10, 0), 0, auth)
                .status,
            200);
   const std::string cambiada = m.login_page();
-  CHECK(cambiada.find("El navegador te va a pedir usuario y contraseña.") != std::string::npos);
+  CHECK(cambiada.find("El navegador va a pedir usuario y contraseña.") != std::string::npos);
   CHECK(cambiada.find("<b>admin</b>") != std::string::npos);
   CHECK(cambiada.find("canopilot") == std::string::npos);
   CHECK(cambiada.find("La primera vez") == std::string::npos);
@@ -321,6 +321,6 @@ TEST_CASE("login: la página de entrada dice cómo entrar y nombra la clave de f
   const std::string mala = m.login_page(true);
   CHECK(mala.find("Usuario o contraseña incorrectos.") != std::string::npos);
   CHECK(mala.find("Wrong user name or password.") != std::string::npos);
-  CHECK(mala.find("El navegador te va a pedir") == std::string::npos);
+  CHECK(mala.find("El navegador va a pedir") == std::string::npos);
   CHECK(mala.find("canopilot") == std::string::npos);
 }

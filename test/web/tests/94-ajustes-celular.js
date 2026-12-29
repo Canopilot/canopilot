@@ -73,8 +73,8 @@ await test("ajustes: cambiar la contraseña confirma que el navegador la va a pe
     : fetchPrevio(u, o);
   try {
     await clic($$("button", $(".barra-guardar")).find((b) => b.textContent === "Guardar cambios"));
-    await until(() => $$(".toast").some((t) => t.textContent.includes("Listo. El navegador te va a pedir la clave nueva")), "no confirma el cambio de contraseña");
-    assert($$(".toast").some((t) => t.textContent.includes("El navegador te va a pedir la clave nueva")), "el toast no avisa que el navegador la va a pedir");
+    await until(() => $$(".toast").some((t) => t.textContent.includes("Listo. El navegador va a pedir la clave nueva")), "no confirma el cambio de contraseña");
+    assert($$(".toast").some((t) => t.textContent.includes("El navegador va a pedir la clave nueva")), "el toast no avisa que el navegador la va a pedir");
   } finally { window.fetch = fetchPrevio; }
 });
 

@@ -4,10 +4,10 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
   const id = text(c.id), nombre = text(c.name, L("Ej.: Humedad del clima", "E.g.: Climate sensor humidity")), variable = select(VARIABLES, c.variable), op = select(FUENTES, c.source.op);
   const points = pointPicker(pts, c.source.points);
   const sourceCheck = h("input", {type: "hidden", value: "source"});
-  const band = num(c.band), enabled = h("input", {type: "checkbox", checked: c.enabled, "aria-label": L("Habilitar ambiente", "Enable climate")});
+  const band = num(c.band), enabled = h("input", {type: "checkbox", checked: c.enabled, "aria-label": L("Control automático", "Automatic control")});
   f.bloquearInterruptor = (bloqueado) => { enabled.disabled = bloqueado; };
   // Una fuente guardada de otra magnitud se marca y sigue en el guardado: no traba el resto del ambiente.
-  v.check(sourceCheck, () => enabled.checked && !points.value().length ? L("Elegí una fuente de medición", "Pick a measurement source") : null, {text: true});
+  v.check(sourceCheck, () => enabled.checked && !points.value().length ? L("Elegir una fuente de medición", "Pick a measurement source") : null, {text: true});
   points.el.addEventListener("change", () => v.refresh());
   enabled.addEventListener("change", () => v.refresh());
   const targets = phases.map((p) => {
@@ -36,7 +36,7 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
     r.el = h("div", {class: "sub"},
       h("div", {class: "bloque-cabecera"}, field(L("Función", "Function"), r.role), r.quitar),
       h("div", {}, r.campoDir, r.fijo));
-    v.check(r.role, (s) => !s ? L("Elegí una función", "Pick a function") : efectoDe(s) === undefined ? inicial(nombreClave(s)) + L(" no regula ", " does not regulate ") + sujeto() : null, {text: true});
+    v.check(r.role, (s) => !s ? L("Elegir una función", "Pick a function") : efectoDe(s) === undefined ? inicial(nombreClave(s)) + L(" no regula ", " does not regulate ") + sujeto() : null, {text: true});
     r.role.addEventListener("change", () => { pintarSalida(r); f.actualizar(); cambio(); });
     r.dir.addEventListener("change", () => { f.actualizar(); cambio(); });
     pintarSalida(r);
@@ -99,7 +99,7 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
     return xs.length ? Math.min(...xs) : null;
   };
   const cortaEquipo = (n) => { const p = pulsoEquipo(); return variable.value === "co2" && n !== null && p !== null && n > p
-    ? L("El equipo corta cada apertura a los ", "The device cuts each opening at ") + p + L("\u00a0s: subí «Pulso máximo del equipo»", "\u00a0s: raise «Device maximum pulse»") : null; };
+    ? L("El equipo corta cada apertura a los ", "The device cuts each opening at ") + p + L("\u00a0s: subir «Pulso máximo del equipo»", "\u00a0s: raise «Device maximum pulse»") : null; };
   v.check(pulse, RULE.varias(RULE.requerido(L("Falta el pulso", "The pulse is missing")), RULE.mayorQue(0, L("El pulso tiene que ser mayor que 0", "The pulse must be greater than 0")),
     (n) => variable.value !== "co2" || n === null ? null : !LIM ? SIN_LIMITES : n > LIM.pulso_co2_max_s ? L("El pulso del CO2 no puede pasar de ", "The CO2 pulse cannot go over ") + LIM.pulso_co2_max_s + "\u00a0s" : null, cortaEquipo));
   v.check(pulseMax, (n) => variable.value !== "co2" || n === null || n === 0 ? null : !LIM ? SIN_LIMITES : n > LIM.pulso_co2_max_s ? L("El pulso máximo no puede pasar de ", "The maximum pulse cannot go over ") + LIM.pulso_co2_max_s + "\u00a0s"
@@ -221,16 +221,16 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
   const acciones = h("div", {class: "acciones-ambiente"}, quitarBoton(L("Quitar ambiente", "Remove climate"), () => { f.removed = true; f.el.remove(); f.el._trasQuitar?.(); v.refresh(); cambio(); }, {chico: true}));
   f.el = h("div", {class: "card", "data-control": c.id},
     h("div", {class: "control-cabecera"}, h("div", {class: "control-titulo"}, f.titulo, marca, f.borrador),
-      h("label", {class: "chk control-interruptor"}, enabled)),
+      h("label", {class: "chk control-interruptor"}, h("span", {}, L("Automático", "Automatic")), enabled)),
     h("div", {class: "control-principal"}, ahora, f.chip),
     regla,
     h("div", {class: "control-pie"}, objetivoTxt, toca, bandaTxt, bandaHoy, aviso), esperaArranque, explicacion,
     // El orden del editor: qué mantiene, a cuánto, de dónde mide, qué equipo actúa y cuándo prende y para.
     h("details", {class: "editor", open: !!c.nuevo}, sumFlecha(L("Editar", "Edit")),
-    field(L("Nombre (opcional)", "Name (optional)"), nombre, L("Cómo se llama este ambiente en la web, en los gráficos y en los avisos. Si lo dejás vacío se llama por lo que controla (por ejemplo «Ambiente de humedad»). Hasta 40 caracteres.", "What this climate is called in the web, in the charts and in the alerts. If you leave it empty, it is named after what it controls (for example «Humidity climate»). Up to 40 characters.")),
+    field(L("Nombre (opcional)", "Name (optional)"), nombre, L("Cómo se llama este ambiente en la web, en los gráficos y en los avisos. Vacío, se llama por lo que controla (por ejemplo «Ambiente de humedad»). Hasta 40 caracteres.", "What this climate is called in the web, in the charts and in the alerts. If you leave it empty, it is named after what it controls (for example «Humidity climate»). Up to 40 characters.")),
     field(L("Mira", "Watches"), variable),
     h("div", {class: "grid2 objetivo-banda"}, campoObjetivo, campoDif),
-    field(L("Fuente de medición: elegí los puntos físicos o virtuales", "Measurement source: pick the physical or virtual points"), h("div", {}, points.el, sourceCheck)),
+    field(L("Fuente de medición: elegir los puntos físicos o virtuales", "Measurement source: pick the physical or virtual points"), h("div", {}, points.el, sourceCheck)),
     combinar,
     h("h3", {class: "subtitulo"}, L("Salidas", "Outputs")), salidasBox, sinSalidas,
     h("button", {class: "ghost", type: "button", onclick: () => { added(nuevaSalida({role: "", direction: "lowers"}).el); f.actualizar(); v.refresh(); cambio(); }}, L("Agregar salida", "Add output")),
@@ -248,14 +248,14 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
         return h("div", {class: "targets-fila"}, h("span", {class: "targets-fase"}, nombreFase(t.phase), falta), celda(t.day, L("Día", "Day"), t.phase), celda(t.night, L("Noche", "Night"), t.phase));
       })),
     h("label", {class: "chk"}, promedioOn, L("Promediar la medición", "Average the measurement")), campoPromedio,
-    h("p", {class: "mute"}, L("Promedia la lectura de los últimos minutos antes de decidir. Retrasa la reacción alrededor de la mitad de la ventana. Sirve cuando el equipo mueve la variable despacio y el sensor tiene ruido, por ejemplo un deshumidificador contra el ciclo del split. Para cortar un vaivén periódico, poné una ventana igual al período. No lo uses en controles rápidos, como la válvula de CO₂: se pasa de dosis mientras el promedio alcanza.",
+    h("p", {class: "mute"}, L("Promedia la lectura de los últimos minutos antes de decidir. Retrasa la reacción alrededor de la mitad de la ventana. Sirve cuando el equipo mueve la variable despacio y el sensor tiene ruido, por ejemplo un deshumidificador contra el ciclo del split. Para cortar un vaivén periódico, ingresar una ventana igual al período. No conviene en controles rápidos, como la válvula de CO₂: se pasa de dosis mientras el promedio alcanza.",
       "Averages the reading over the last minutes before deciding. It delays the reaction by about half the window. It helps when the equipment moves the variable slowly against sensor noise, for example a dehumidifier against the split cycle. To cut a periodic back-and-forth, use a window equal to its period. Do not use it on fast controls such as the CO₂ valve: it overdoses while the average catches up.")),
     cicloAvanzado = h("div", {class: "ciclo-fijo"}, h("label", {class: "chk"}, cicloOn, L("Ciclo fijo", "Fixed cycle")), campoCiclo,
-      h("p", {class: "mute"}, L("Anda una parte de cada ciclo, la que haga falta. Conviene cuando el equipo mueve la variable despacio y se pasa de la banda, como un deshumidificador: queda más pareja, a cambio de hasta un arranque por ciclo.",
+      h("p", {class: "mute"}, L("Funciona una parte de cada ciclo, la necesaria. Conviene cuando el equipo mueve la variable despacio y se pasa de la banda, como un deshumidificador: queda más pareja, a cambio de hasta un arranque por ciclo.",
         "Runs a share of each cycle, as much as needed. Useful when the equipment moves the variable slowly and overshoots the band, such as a dehumidifier: it stays steadier, at the cost of up to one start per cycle."))),
     co2Avanzado = h("div", {class: "co2-avanzado"}, h("h3", {class: "subtitulo"}, "CO₂"),
       h("label", {class: "chk"}, co2Noche, L("Inyectar también de noche", "Inject at night too")),
-      h("p", {class: "mute"}, L("De fábrica no inyecta con las luces apagadas: de noche las plantas no lo usan y la sala suele tener de sobra. Tildado, de noche rige el objetivo de noche y, si está vacío, el de día.",
+      h("p", {class: "mute"}, L("De fábrica no inyecta con las luces apagadas: de noche las plantas no lo usan y la sala suele tener de sobra. Marcado, de noche rige el objetivo de noche y, si está vacío, el de día.",
         "By default it does not inject with the lights off: at night the plants do not use it and the room usually has plenty. Ticked, at night the night target applies and, if empty, the day one.")),
       h("p", {class: "mute"}, L("El pulso crece con la distancia al objetivo: el mínimo cerca del objetivo, el máximo en 400\u00a0ppm o menos, y en el medio, proporcional.",
         "The pulse grows with the distance to the target: the minimum close to the target, the maximum at 400\u00a0ppm or lower, and proportional in between.")),

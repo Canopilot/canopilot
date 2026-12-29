@@ -5,7 +5,7 @@ await test("reglas: una salida que no existe muestra el enlace y lo lleva al sel
     await abrir("reglas");
     const enlace = await until(() => $('[data-regla="regla-sin-salida"] [data-regla-salida="potencia/inexistente"]'), "el enlace para elegir la salida que no existe");
     assert(visible(enlace), "el enlace existe pero no se ve");
-    assert(/^Elegí qué salida es «.+» →$/.test(enlace.textContent.trim()), "el texto del enlace no es el esperado: " + enlace.textContent);
+    assert(/^Elegir qué salida es «.+» →$/.test(enlace.textContent.trim()), "el texto del enlace no es el esperado: " + enlace.textContent);
     await clic(enlace);
     const fila = $('[data-regla="regla-sin-salida"]');
     const select = $$("select", fila).find((s) => s.value === "potencia/inexistente");

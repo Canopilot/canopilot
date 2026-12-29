@@ -30,7 +30,7 @@ async function order(key, path, body, undo, draw, message = L("Orden pedida", "C
     // Una nueva orden vuelve obsoleto el Deshacer anterior sobre la misma salida.
     document.querySelectorAll(".toast[data-order]").forEach((t) => { if (t.dataset.order === key) t.remove(); });
     toast(typeof message === "function" ? message(res) : message, undo ? async () => {
-      if (pendingOrders.has(key)) throw new Error(L("Esperá a que termine la orden en vuelo", "Wait for the command in flight to finish"));
+      if (pendingOrders.has(key)) throw new Error(L("Esperar a que termine la orden en vuelo", "Wait for the command in flight to finish"));
       lockOrder(key, true);
       try { await undo(); } finally { lockOrder(key, false); }
       await draw();
@@ -109,7 +109,7 @@ function estadoCorteLuz(power) {
   if (Number.isFinite(power.resume_at_s))
     return L("Alimentación cortada · Vuelve al horario cuando el master recupere la hora y venza el plazo",
       "Power cut · Schedule resumes when the master clock returns and the timer expires");
-  return L("Alimentación cortada (mantenimiento) · Tocá Reanudar", "Power cut (maintenance) · Tap Resume");
+  return L("Alimentación cortada (mantenimiento) · Tocar Reanudar", "Power cut (maintenance) · Tap Resume");
 }
 
 function controlesCorteLuz(o, draw, power, esAlimentacion) {
@@ -172,7 +172,7 @@ function manualControls(o, draw, validadores, corto = false, nombreEnBoton = "",
     // CO₂ no tiene campo Minutos: su OFF no lleva plazo (queda hasta AUTO). El ON va por el paso de segundos.
     const minutes = o.co2 ? 0 : forever.checked ? 0 : mins.value.trim() === "" ? 30 : Number(mins.value);
     if (minutes !== 0 && (!Number.isFinite(minutes) || minutes <= 0 || minutes > 10080) || minutes === 0 && !forever.checked && !o.co2) {
-      toast(L("Indicá minutos mayores que 0, hasta 10080", "Enter minutes greater than 0, up to 10080")); return;
+      toast(L("Indicar minutos mayores que 0, hasta 10080", "Enter minutes greater than 0, up to 10080")); return;
     }
     const prev = manualPrevio(o);
     const request = {output: o.key, minutes, on, ...(o.climate && on ? {mode: modo.value, temp: Number(temp.value)} : {}), ...(on && Number.isFinite(level) ? {level} : {})};
@@ -184,7 +184,7 @@ function manualControls(o, draw, validadores, corto = false, nombreEnBoton = "",
   const vPlazo = validator();
   if (validadores) validadores.push(vPlazo);
   const seg = o.co2 ? kept("seg:" + o.key, h("input", {type: "number", min: 1, max: 300, step: 1, value: 60})) : null;
-  if (seg) vPlazo.check(seg, RULE.varias(RULE.requerido(L("Poné cuántos segundos", "Enter how many seconds")), RULE.entre(1, 300, " s")));
+  if (seg) vPlazo.check(seg, RULE.varias(RULE.requerido(L("Ingresar cuántos segundos", "Enter how many seconds")), RULE.entre(1, 300, " s")));
   const enviarPlazo = () => {
     if (o.gasBloqueo || !vPlazo.refresh()) return;
     const segundos = Number(seg.value);
@@ -212,7 +212,7 @@ function manualControls(o, draw, validadores, corto = false, nombreEnBoton = "",
     const plazo = forever.checked ? L("sin plazo", "with no limit") : dur((Number(mins.value) > 0 ? Number(mins.value) : 30) * 60);
     plazoSum.textContent = " · " + plazo;
     nota.textContent = (o.climate ? "ON = " + modo.selectedOptions[0]?.textContent + L(" a ", " at ") + temp.value + "\u00a0°C. " : "") +
-      (forever.checked ? L("ON y OFF, sin plazo: OFF también frena al automático hasta que toques AUTO.", "ON and OFF, with no limit: OFF also holds the automatic until you tap AUTO.")
+      (forever.checked ? L("ON y OFF, sin plazo: OFF también detiene el automático hasta tocar AUTO.", "ON and OFF, with no limit: OFF also holds the automatic until you tap AUTO.")
         : L("ON y OFF por ", "ON and OFF for ") + plazo + L(": OFF también frena al automático durante ese plazo.", ": OFF also holds the automatic for that time."));
   };
   // Una luz regulable lleva su nivel: soltar el slider manda ON a ese nivel, con el mismo plazo que el botón ON.

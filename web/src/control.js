@@ -11,9 +11,9 @@ const SIN_VEREDICTO = ["disabled", "no_target", "bad_band", "phase_by_vpd", "pha
 function estadoControl(c, variable, objetivo, band, dia) {
   const pausa = {co2_wait: L("Mezclando", "Mixing"), co2_lights_off: L("Pausado sin luz", "Paused, no light"), co2_exhaust: inicial(WHY.co2_exhaust)}[c.why];
   if (SIN_VEREDICTO.includes(c.why)) return {clase: "neutral", texto: inicial(WHY[c.why])};
-  const valor = c.no_data || c.why === "no_data" ? undefined : lecturaDe(c), contra = Number.isFinite(c.target) ? c.target : objetivo;
-  const {clase, texto} = veredictoLectura(variable, valor, contra, {band}, dia, c.why);
-  return {clase, texto: (clase !== "bad" && pausa) || texto || colorLectura(variable, valor, contra, {band}).texto || inicial(WHY[c.why] || c.why)};
+  const falta = c.no_data || c.why === "no_data", visto = falta ? undefined : lecturaDe(c), contra = Number.isFinite(c.target) ? c.target : objetivo;
+  const {clase, texto} = veredictoLectura(variable, falta ? undefined : c.value, contra, {band}, dia, c.why, visto);
+  return {clase, texto: (clase !== "bad" && pausa) || texto || colorLectura(variable, visto, contra, {band}).texto || inicial(WHY[c.why] || c.why)};
 }
 const VARIABLES = {temp: L("Temperatura", "Temperature"), rh: L("Humedad", "Humidity"), vpd: "VPD", co2: "CO₂"};
 // Un punto es el prefijo de la clave de un sensor: clima/temp y clima/rh son el punto "clima".
@@ -195,7 +195,7 @@ function tarjetaMedicion(sala, v) {
   pintar();
   const card = filaPlegable(L("Medición", "Measurement"), valor, {"data-medicion": "", "data-offset-hoja": ""},
     field(L("Offset de hoja °C", "Leaf offset °C"), offset,
-      L("Temperatura de la hoja menos la del aire. Si no la mediste, dejá 0.", "Leaf temperature minus air temperature. Leave it at 0 if you did not measure it.")),
+      L("Temperatura de la hoja menos la del aire. Sin medir, dejar 0.", "Leaf temperature minus air temperature. Leave it at 0 if you did not measure it.")),
     h("p", {class: "mute", "data-efecto-hoja": ""}, L("De noche no se aplica.", "Does not apply at night.")));
   return {card, offset};
 }
@@ -332,7 +332,7 @@ async function controladores(gen = generation) {
     const tarjetas = forms.filter((f) => !f.removed && !alta.contains(f.el)).map((f) => f.el);
     // Medición va debajo de los ambientes: el primer «?» de un campo sigue siendo el del editor.
     renderApp(gen, estadoAnterior, manuales, tarjetas.length ? h("div", {class: "ambientes"}, ...tarjetas) : null,
-      forms.some((f) => !f.removed) ? null : empty(L("No hay ambientes. Agregá uno para mantener temperatura, humedad, VPD o CO₂.", "No climates. Add one to hold temperature, humidity, VPD or CO₂.")),
+      forms.some((f) => !f.removed) ? null : empty(L("No hay ambientes. Agregar uno para mantener temperatura, humedad, VPD o CO₂.", "No climates. Add one to hold temperature, humidity, VPD or CO₂.")),
       alta, h("div", {class: "lista"}, medicion.card, gas, quien), barra);
     for (const f of forms) f.el.addEventListener("toggle", sincronizarInterruptores, true);
     alta.addEventListener("toggle", sincronizarInterruptores);
@@ -367,7 +367,7 @@ function pintarSalidaControl(r, rol, deps) {
   // El aire no es función de un ambiente: lo maneja la página Aire.
   const ef = efectos(), roles = (ef ? Object.keys(ef) : ROLES).filter((r) => r && r !== "otro" && r !== "aire");
   const dir = r.dir.value || "lowers";
-  r.role.replaceChildren(...(rol ? [] : [h("option", {value: "", selected: true}, L("Elegí…", "Choose…"))]), ...[...roles, ...(roles.includes(rol) || !rol ? [] : [rol])].map((x) => h("option", {value: x, selected: x === rol}, nombreClave(x))));
+  r.role.replaceChildren(...(rol ? [] : [h("option", {value: "", selected: true}, L("Elegir…", "Choose…"))]), ...[...roles, ...(roles.includes(rol) || !rol ? [] : [rol])].map((x) => h("option", {value: x, selected: x === rol}, nombreClave(x))));
   r.dir.replaceChildren(...Object.entries({lowers: L("Baja ", "Lowers ") + sujeto(), raises: L("Sube ", "Raises ") + sujeto()}).map(([k, l]) => h("option", {value: k, selected: k === dir}, l)));
   const efecto = efectoDe(rol);
   r.campoDir.hidden = efecto !== "elegir" || !rol;
@@ -426,9 +426,9 @@ function actualizarVistaControl(s) {
       const prende = q.plural ? L(" prenden", " turn on") : L(" prende", " turns on"), para = q.plural ? L(" y paran", " and stop") : L(" y para", " and stops");
       if (variable.value === "co2") return q.texto + (q.plural ? L(" inyectan", " inject") : L(" inyecta", " injects")) + L(" un pulso si baja de ", " a pulse when it drops below ") + u(obj - b)
         + L(" y repite tras cada espera mientras siga abajo.", " and repeats after each wait while it stays below.");
-      if (s.cicloFijo()) return q.texto + (q.plural ? L(" andan", " run") : L(" anda", " runs")) + L(" una parte de cada ", " for a share of every ") + s.cicloFijo() + "\u00a0min"
+      if (s.cicloFijo()) return q.texto + (q.plural ? L(" funcionan", " run") : L(" funciona", " runs")) + L(" una parte de cada ", " for a share of every ") + s.cicloFijo() + "\u00a0min"
         + (vivo && Number.isFinite(vivo.duty) ? L(" (ahora, ", " (now, ") + vivo.duty + "\u00a0%)" : "") + L("; a más de ", "; more than ") + fmt(2 * b, 2) + "\u00a0" + s.unidadDif()
-        + (q.plural ? L(" del objetivo, andan sin cortes o no andan.", " away from the target, they run nonstop or not at all.") : L(" del objetivo, anda sin cortes o no anda.", " away from the target, it runs nonstop or not at all."));
+        + (q.plural ? L(" del objetivo, funcionan sin cortes o no funcionan.", " away from the target, they run nonstop or not at all.") : L(" del objetivo, funciona sin cortes o no funciona.", " away from the target, it runs nonstop or not at all."));
       return dir === "lowers" ? q.texto + prende + L(" arriba de ", " above ") + u(obj + b) + para + L(" al bajar a ", " when it drops to ") + u(obj - b) + "."
         : q.texto + prende + L(" debajo de ", " below ") + u(obj - b) + para + L(" al llegar a ", " when it reaches ") + u(obj + b) + ".";
     };
@@ -468,7 +468,13 @@ function actualizarVistaControl(s) {
     const magnitud = VARS[variable.value];
     ahora.hidden = leido === null;
     if (leido === null) ahora.replaceChildren();
-    else ahora.replaceChildren(h("b", {}, fmt(leido, magnitud ? magnitud.dec : 1)), h("small", {}, magnitud ? "\u00a0" + magnitud.unidad : ""));
+    else {
+      // Qué mide, si el nombre del ambiente no lo dice ya.
+      const plano = (t) => t.toLowerCase().replace("₂", "2"), medicion = magnitud ? inicial(magnitud.nombre) : "";
+      ahora.replaceChildren(...[medicion && !plano(f.titulo.textContent).includes(plano(medicion)) ? h("small", {class: "control-mide"}, medicion + "\u00a0") : null,
+        h("b", {}, fmt(leido, magnitud ? magnitud.dec : 1)), h("small", {}, magnitud ? "\u00a0" + magnitud.unidad : ""),
+        variable.value === "co2" && co2SinCalibrar(ctx.devices, puntos) ? h("small", {class: "control-nota"}, L("sin calibrar", "not calibrated")) : null].filter(Boolean));
+    }
     // Sin «de la fase»: es lo de siempre. Sólo un objetivo propio dice «fijo».
     // El CO₂ de noche sigue mostrando su objetivo de día (la pausa la dice el estado).
     objetivoTxt.replaceChildren(...(obj === undefined ? [L("Objetivo de la fase", "Phase target")]
@@ -494,9 +500,9 @@ function actualizarVistaControl(s) {
     if (celda0 && !ancla) objetivoAhora.value = celda0.value;
     objetivoAhora.placeholder = celda0 ? celda0.placeholder : "";
     origen.textContent = !celda0 ? "" : (objetivoAhora.value !== "" ? L("Propio de este ambiente", "Own to this climate") : deFase === undefined
-      ? L("La fase no trae objetivo: escribí uno", "The phase has no target: enter one") : L("De la fase", "From the phase")) + " · " + nombreFase(faseRotulo) + ", " + (franjaRotulo === "day" ? L("día", "day") : L("noche", "night"));
+      ? L("La fase no trae objetivo: escribir uno", "The phase has no target: enter one") : L("De la fase", "From the phase")) + " · " + nombreFase(faseRotulo) + ", " + (franjaRotulo === "day" ? L("día", "day") : L("noche", "night"));
     const copia = nodos.map((n) => typeof n === "string" ? n : n.cloneNode(true));
-    fraseEditor.replaceChildren(...(copia.length ? copia : [outputs.length ? L("Con el objetivo y la banda total, acá dice cuándo prende y cuándo para.", "With the target and the total band, this says when it turns on and when it stops.") : ""]));
+    fraseEditor.replaceChildren(...(copia.length ? copia : [outputs.length ? L("Con el objetivo y la banda total, aquí dice cuándo prende y cuándo para.", "With the target and the total band, this says when it turns on and when it stops.") : ""]));
     lblDif.firstChild.nodeValue = etiquetaDif();
     const ej = ejemploDiferencia();
     ejemploDif.textContent = ej;

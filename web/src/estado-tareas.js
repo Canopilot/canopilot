@@ -26,7 +26,7 @@ async function persistirTareas(mias) {
   } catch (postError) {
     try {
       if (mismasTareas(await leerTareas(), tasks)) return true;
-      toast(L("La lista leída del master no coincide; revisá el borrador antes de reintentar.", "The list read from the master does not match; check the draft before retrying."));
+      toast(L("La lista leída del master no coincide; revisar el borrador antes de reintentar.", "The list read from the master does not match; check the draft before retrying."));
       return false;
     } catch (getError) {
       tasksError = getError; tasksLoaded = true;
@@ -61,7 +61,7 @@ function textoTarea(task) {
 async function confirmarPlazoLargo(ancla, path, body) {
   const larga = path === "irrigate" ? Number(body?.seconds) > 86400 || Number(body?.minutes) > 1440 : Number(body?.minutes) > 1440;
   if (!larga) return true;
-  return confirmarAqui(ancla, L("Esta tarea dura más de un día. ¿La ejecutás igual?", "This task lasts more than a day. Run it anyway?"),
+  return confirmarAqui(ancla, L("Esta tarea dura más de un día. ¿Ejecutarla de todos modos?", "This task lasts more than a day. Run it anyway?"),
     L("Ejecutar igual", "Run anyway"), ancla.closest(".atajos") || ancla);
 }
 const faltaSalidaTarea = (task, outputs) => task.path === "manual" && !!task.body?.output && !outputs.some((o) => o.key === task.body.output);
@@ -79,7 +79,7 @@ function botonEjecutarTarea(outputs, task, label, draw, override) {
     try { await ejecutarTareaGuardada(outputs, task, override?.value || "", draw, boton); }
     finally { lockOrder(key, false); }
   });
-  if (task.review === true) { boton._bloqueo = true; boton.disabled = true; boton.title = L("Cambió la función de su salida. Editá y guardá la tarea para revisarla.", "Its output changed role. Edit and save the task to review it."); }
+  if (task.review === true) { boton._bloqueo = true; boton.disabled = true; boton.title = L("Cambió la función de su salida. Editar y guardar la tarea para revisarla.", "Its output changed role. Edit and save the task to review it."); }
   return boton;
 }
 // El master publica el manual de una salida, pero no el id de la tarea que lo pidió.
@@ -116,17 +116,17 @@ async function deshacerTarea(id, curso, draw, verificar = false) {
 async function ejecutarTareaGuardada(outputs, task, override, draw, ancla) {
   const revisar = async () => {
     try { return (await leerTareas()).find((t) => t?.id === task.id) ?? null; }
-    catch { toast(L("No pude revalidar la tarea: no la corrí.", "I could not revalidate the task: I did not run it.")); }
+    catch { toast(L("No se pudo revalidar la tarea: no se ejecutó.", "I could not revalidate the task: I did not run it.")); }
   };
   const refrescar = async (vigente) => {
     delete drafts[borradorDuracionTarea(task)];
-    toast(vigente ? L("La tarea cambió. Volvé a tocar Ejecutar para usar la versión actual.", "The task changed. Tap Run again to use the current version.")
-      : L("Esa tarea ya no está: no la corrí.", "That task is no longer there: I did not run it."));
+    toast(vigente ? L("La tarea cambió. Volver a tocar Ejecutar para usar la versión actual.", "The task changed. Tap Run again to use the current version.")
+      : L("Esa tarea ya no está: no se ejecutó.", "That task is no longer there: I did not run it."));
     await draw();
   };
   const vigente = await revisar();
   if (vigente === undefined) return;
-  if (vigente?.review === true) { toast(L("Revisá y guardá esta tarea antes de ejecutarla: cambió la función de su salida.", "Review and save this task before running it: its output changed role.")); await draw(); return; }
+  if (vigente?.review === true) { toast(L("Revisar y guardar esta tarea antes de ejecutarla: cambió la función de su salida.", "Review and save this task before running it: its output changed role.")); await draw(); return; }
   if (!mismasTareas(task, vigente)) return refrescar(vigente);
   // También puede cambiar después de esta lectura. El master compara al admitir el pedido.
   const onError = async (e) => {
@@ -143,7 +143,7 @@ async function ejecutarTareaGuardada(outputs, task, override, draw, ancla) {
   }
   const mins = override.trim() === "" ? Number(body.minutes) : Number(override);
   if (!Number.isFinite(mins) || !Number.isInteger(mins) || mins < 1 || mins > 10080) {
-    toast(L("Para ejecutar, indicá una duración entera entre 1 y 10080 minutos.", "To run it, enter a whole duration between 1 and 10080 minutes.")); return;
+    toast(L("Para ejecutar, indicar una duración entera entre 1 y 10080 minutos.", "To run it, enter a whole duration between 1 and 10080 minutes.")); return;
   }
   if (task.path !== "manual" || typeof body.output !== "string" || !body.output || typeof body.on !== "boolean") {
     toast(L("La tarea manual guardada no tiene una salida y acción válidas.", "The saved manual task does not have a valid output and action.")); return;
@@ -189,7 +189,7 @@ function tareasGuardadasCard(s, tasks, error, saving, draw, reloadTasks, devices
   const nombresDeSalidas = nombresDeSalidasPorRol(outputs, devices);
   const opcionesSalidas = Object.fromEntries(outputs.map((o) => [o.key, nombresDeSalidas.get(o.key) || o.key]));
   const salida = kept(inicial("salida", salidaInicial), select(salidaPerdida
-    ? {"": L("Elegí una salida sustituta…", "Choose a replacement output…"), ...opcionesSalidas} : opcionesSalidas, salidaInicial));
+    ? {"": L("Elegir una salida sustituta…", "Choose a replacement output…"), ...opcionesSalidas} : opcionesSalidas, salidaInicial));
   if (salidaPerdida) salida.dataset.taskReplacement = "";
   const output = outputs.find((o) => o.key === salida.value);
   const accionInicial = existente?.body?.on === false ? "off" : existente?.body?.mode || (output?.climate ? "cool" : "on");
@@ -218,12 +218,12 @@ function tareasGuardadasCard(s, tasks, error, saving, draw, reloadTasks, devices
   const guardar = async () => {
     if (savingTasks) return;
     const name = nombre.value.trim();
-    if (!name) { toast(L("Poné un nombre para la tarea.", "Enter a name for the task.")); return; }
+    if (!name) { toast(L("Ingresar un nombre para la tarea.", "Enter a name for the task.")); return; }
     let path, body;
     if (esRiego) {
       const zone = Number(zona.value), unidad = medida.value === "ml" ? "ml" : "seconds", cant = Number(cantidad.value);
-      if (!Number.isInteger(zone) || zone < 1 || zone > 8) { toast(L("No hay zonas conectadas: asigná una a la salida de una válvula en Equipos.", "No zones connected: assign one to a valve output in Devices.")); return; }
-      if (!Number.isFinite(cant) || cant <= 0 || (unidad === "seconds" && cant > 86400)) { toast(L("Indicá cuánto regar: segundos de 1 a 86400 o mililitros mayores que 0.", "Enter how much to irrigate: seconds from 1 to 86400 or milliliters greater than 0.")); return; }
+      if (!Number.isInteger(zone) || zone < 1 || zone > 8) { toast(L("No hay zonas conectadas: asignar una a la salida de una válvula en Equipos.", "No zones connected: assign one to a valve output in Devices.")); return; }
+      if (!Number.isFinite(cant) || cant <= 0 || (unidad === "seconds" && cant > 86400)) { toast(L("Indicar cuánto regar: segundos de 1 a 86400 o mililitros mayores que 0.", "Enter how much to irrigate: seconds from 1 to 86400 or milliliters greater than 0.")); return; }
       path = "irrigate"; body = {zone, [unidad]: cant};
     } else {
       const minutes = Number(minutos.value);
@@ -282,9 +282,9 @@ function tareasGuardadasCard(s, tasks, error, saving, draw, reloadTasks, devices
   const botones = h("div", {class: "row"}, botonGuardar,
     h("button", {type: "button", class: "ghost", onclick: cancelar}, L("Cancelar", "Cancel")));
   const editor = h("div", {class: "tareas-editor", hidden: !tareaEditorAbierto && !existente}, h("h3", {}, existente ? L("Editar tarea", "Edit task") : L("Nueva tarea", "New task")),
-    salidaPerdida ? h("p", {class: "notice", "data-task-review": ""}, L("La salida anterior ya no está disponible. Elegí su sustituta y revisá la acción y la duración.", "The previous output is unavailable. Choose its replacement and check the action and duration."))
-      : existente?.review === true ? h("p", {class: "notice", "data-task-review": ""}, L("Cambió la función de la salida. Revisá la salida, la acción y la duración antes de guardar.", "The output changed role. Check the output, action and duration before saving.")) : null,
-    h("p", {class: "mute"}, L("Guardar sólo conserva estos datos en el master; no manda ninguna orden.", "Save only keeps this data in the master; it does not send any command.")),
+    salidaPerdida ? h("p", {class: "notice", "data-task-review": ""}, L("La salida anterior ya no está disponible. Elegir su sustituta y revisar la acción y la duración.", "The previous output is unavailable. Choose its replacement and check the action and duration."))
+      : existente?.review === true ? h("p", {class: "notice", "data-task-review": ""}, L("Cambió la función de la salida. Revisar la salida, la acción y la duración antes de guardar.", "The output changed role. Check the output, action and duration before saving.")) : null,
+    h("p", {class: "mute"}, L("Guardar sólo conserva estos datos en el master; no envía ninguna orden.", "Save only keeps this data in the master; it does not send any command.")),
     h("div", {class: "grid2"}, field(L("Nombre de tarea", "Task name"), nombre), field(L("Tipo", "Type"), tipo),
       ...(esRiego ? [field(L("Zona", "Zone"), zona), ...(Object.keys(opcionesZona).length ? [] : [h("p", {class: "mute"}, L("Todavía no hay zonas: se dan de alta en Equipos", "No zones yet: they are added in Devices"))]), field(L("Medida", "Measure"), medida), field(L("Cantidad", "Amount"), cantidad)]
         : [field(L("Salida", "Output"), salida), field(L("Estado", "Status"), accion), field(L("Minutos", "Minutes"), minutos), output?.climate && accion.value !== "off" ? field(L("Temperatura °C", "Temperature °C"), temperatura) : null])), glifo.el, botones);
@@ -336,7 +336,7 @@ function tareasGuardadasCard(s, tasks, error, saving, draw, reloadTasks, devices
   return h("div", {class: "card", "data-saved-tasks": ""}, h("h2", {}, L("Tareas guardadas", "Saved tasks")),
     error ? h("div", {role: "status"}, h("p", {class: "mute"}, L("No se pudo cargar la lista de tareas del master: ", "The master's task list could not be loaded: ") + error.message), h("button", {type: "button", onclick: reloadTasks}, L("Reintentar", "Retry")))
       : null,
-    error ? null : h("div", {class: "list"}, lista.length ? lista : h("p", {class: "mute"}, L("Todavía no hay tareas guardadas. Por ejemplo: guardar un riego puntual de una zona para repetirlo cuando lo necesites.", "No saved tasks yet. For example: save a one-off irrigation for a zone to repeat whenever you need it."))),
+    error ? null : h("div", {class: "list"}, lista.length ? lista : h("p", {class: "mute"}, L("Todavía no hay tareas guardadas. Por ejemplo: guardar un riego puntual de una zona para repetirlo cuando haga falta.", "No saved tasks yet. For example: save a one-off irrigation for a zone to repeat whenever you need it."))),
     error || tareaEditorAbierto || existente ? null : h("button", {class: "agregar", type: "button", onclick: async () => { editarTareaId = null; tareaEditorAbierto = true; await draw(); }}, L("Nueva tarea", "New task")),
     editor);
 }

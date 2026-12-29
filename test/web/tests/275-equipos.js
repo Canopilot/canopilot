@@ -49,9 +49,9 @@
     const sin = (r, tipo) => textoSinRespuesta(r, "10.0.0.1:80", tipo);
     assert(!/Shelly/.test(sin("no_response", "shelly")) && /Tasmota/.test(sin("no_response", "shelly")), "shelly: " + sin("no_response", "shelly"));
     assert(!/Tasmota\./.test(sin("no_response", "tasmota").replace("SetOption128", "")) && /Shelly/.test(sin("no_response", "tasmota")), "tasmota: " + sin("no_response", "tasmota"));
-    assert(!/Probá con/.test(sin("no_response", "esphome")), "esphome sin respuesta: " + sin("no_response", "esphome"));
-    assert(/Probá con Shelly o Tasmota\./.test(sin("other", "esphome")), "esphome otro: " + sin("other", "esphome"));
-    assert(/Probá con Tasmota\./.test(sin("other", "shelly")), "shelly otro: " + sin("other", "shelly"));
+    assert(!/Probar con/.test(sin("no_response", "esphome")), "esphome sin respuesta: " + sin("no_response", "esphome"));
+    assert(/Probar con Shelly o Tasmota\./.test(sin("other", "esphome")), "esphome otro: " + sin("other", "esphome"));
+    assert(/Probar con Tasmota\./.test(sin("other", "shelly")), "shelly otro: " + sin("other", "shelly"));
   });
 
   await test("equipos: el bloqueo de una orden sale de command.block, no de buscar palabras en la causa", () => {

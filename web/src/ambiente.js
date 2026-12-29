@@ -73,26 +73,26 @@ function slotsVisiblesTempRh(groups, saved) {
   return {visible, needsSave};
 }
 function motivoAire(a) {
-  if (a.idle === "apagado_forzado") return L("Apagado forzado. Tocá Retomar control para reanudar el control y la emergencia.", "Forced off. Tap Resume control to resume control and emergency cooling.");
-  if (a.emergency) return L("Emergencia: el master pide Frío con la consigna mínima del equipo. Revisá que esté prendido y enfriando.", "Emergency: the master requests Cool at the equipment’s minimum setpoint. Check that it is on and cooling.");
+  if (a.idle === "apagado_forzado") return L("Apagado forzado. Tocar Retomar control para reanudar el control y la emergencia.", "Forced off. Tap Resume control to resume control and emergency cooling.");
+  if (a.emergency) return L("Emergencia: el master pide Frío con la consigna mínima del equipo. Revisar que esté prendido y enfriando.", "Emergency: the master requests Cool at the equipment’s minimum setpoint. Check that it is on and cooling.");
   if (a.idle === "sin_respuesta") {
     // En la mínima el master da los datos; la señal sólo se nombra tras una baja de la consigna.
     if (/^El aire está en su mínima, /.test(a.text)) return avisoEnIdioma(a.text);
     if (Number.isFinite(a.outlet_c) && Number.isFinite(a.mean)) {
       const enfriamiento = a.mean - a.outlet_c;
-      if (enfriamiento >= AIRE_SALIDA_ENFRIANDO_C) return L("El aire está enfriando pero no le da la potencia", "The air conditioner is cooling, but it does not have enough capacity");
-      if (enfriamiento < AIRE_SALIDA_SIN_FRIO_C) return L("El aire no está enfriando: revisá que reciba la señal (prendido, en Frío, LED)", "The air conditioner is not cooling: check that it receives the signal (on, in Cool mode, LED)");
+      if (enfriamiento >= AIRE_SALIDA_ENFRIANDO_C) return L("El aire está enfriando pero no le alcanza la potencia", "The air conditioner is cooling, but it does not have enough capacity");
+      if (enfriamiento < AIRE_SALIDA_SIN_FRIO_C) return L("El aire no está enfriando: revisar que reciba la señal (prendido, en Frío, LED)", "The air conditioner is not cooling: check that it receives the signal (on, in Cool mode, LED)");
     }
-    return L("El aire no logra bajar la temperatura. Puede que no reciba la señal (revisá que esté prendido, en Frío, y la posición del LED) o que no le dé la potencia", "The air conditioner cannot lower the temperature. It may not be receiving the signal (check that it is on, in Cool mode, and the LED position), or it may not have enough capacity");
+    return L("El aire no logra bajar la temperatura. Puede que no reciba la señal (revisar que esté prendido, en Frío, y la posición del LED) o que no le alcance la potencia", "The air conditioner cannot lower the temperature. It may not be receiving the signal (check that it is on, in Cool mode, and the LED position), or it may not have enough capacity");
   }
   if (a.idle === "sin_canopy") return L("Sin dato de la canopia: el aire quedó en ", "No canopy data: the air conditioner stayed at ") +
     (Number.isFinite(a.setpoint) ? fmt(a.setpoint, 1) + " °C" : "—");
   const parado = {
     apagado: L("El control del aire está apagado.", "Air conditioner control is off."),
-    sin_configurar: L("Falta confirmar el protocolo. Completá el asistente.", "The protocol needs confirmation. Complete the setup assistant."),
-    buscando: L("El nodo está buscando el protocolo. Frená la búsqueda para seguir.", "The node is searching for the protocol. Stop the search to continue."),
-    sin_aire: L("No hay un aire para manejar: en Equipos abrí el equipo Aire, tocá «Configurar salidas» y elegí «Aire» como función de su salida.", "There is no air conditioner to drive: in Devices open the Air device, tap “Configure outputs” and choose “Air” as the function of its output."),
-    sin_contacto: L("El aire no contesta: el master no llega a su nodo (señal floja o colgado). No le manda nada hasta que vuelva; si no vuelve solo, reinicialo.", "The air conditioner is not answering: the master cannot reach its node (weak signal or hung). It sends nothing until it comes back; if it does not come back on its own, restart it.")};
+    sin_configurar: L("Falta confirmar el protocolo. Completar el asistente.", "The protocol needs confirmation. Complete the setup assistant."),
+    buscando: L("El nodo está buscando el protocolo. Detener la búsqueda para seguir.", "The node is searching for the protocol. Stop the search to continue."),
+    sin_aire: L("No hay un aire para manejar: en Equipos abrir el equipo Aire, tocar «Configurar salidas» y elegir «Aire» como función de su salida.", "There is no air conditioner to drive: in Devices open the Air device, tap “Configure outputs” and choose “Air” as the function of its output."),
+    sin_contacto: L("El aire no responde: el master no llega a su nodo (señal débil o nodo bloqueado). No le envía nada hasta que vuelva; si no vuelve solo, reiniciarlo.", "The air conditioner is not answering: the master cannot reach its node (weak signal or hung). It sends nothing until it comes back; if it does not come back on its own, restart it.")};
   if (a.idle) return parado[a.idle] || a.idle;
   return a.door_open ? L("Puerta abierta: no cuenta para la media de control.", "Door open: excluded from the control average.") : "";
 }

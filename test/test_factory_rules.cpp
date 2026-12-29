@@ -228,7 +228,7 @@ TEST_CASE("reglas de fabrica: activas, canales y valores de puesta en marcha") {
   CHECK(!leak.actions[0].on);
   CHECK_EQ(leak.actions[0].duration_ms, 0U);
   CHECK(leak.actions[1].kind == ActionKind::NOTIFY);
-  CHECK_EQ(leak.actions[1].text, std::string("Fuga de luz: corté las lámparas"));
+  CHECK_EQ(leak.actions[1].text, std::string("Fuga de luz: lámparas apagadas"));
   const auto &before = rules.at(1);
   CHECK_EQ(before.name, std::string("Lámparas antes del día"));
   CHECK(!before.enabled);
@@ -314,7 +314,7 @@ TEST_CASE("reglas de fabrica: fuga corta y avisa tras la rampa, sin cortar dim p
       CHECK_EQ(sim.notifier.texts.size(), dim_on ? 0U : 1U);
       if (!dim_on && !commands.empty() && !sim.notifier.texts.empty()) {
         CHECK(!commands.at(0).on);
-        CHECK_EQ(sim.notifier.texts.at(0), std::string("Fuga de luz: corté las lámparas"));
+        CHECK_EQ(sim.notifier.texts.at(0), std::string("Fuga de luz: lámparas apagadas"));
       }
     }
   }

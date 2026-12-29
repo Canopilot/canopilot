@@ -8,7 +8,7 @@
       assert(!$('[data-portada="avisos"] [data-avisos-cobertura]'), "la web deduce la cobertura: " + c230Texto($('[data-portada="avisos"] [data-avisos-cobertura]')));
     }, "estado", {alerts: {active: [], history: []}});
   });
-  await test("Estado dice qué vigila, qué no tiene lectura y que sin Telegram los avisos quedan acá", async () => {
+  await test("Estado dice qué vigila, qué no tiene lectura y que sin Telegram los avisos quedan aquí", async () => {
     const alertas = {active: [], history: [], watch: [{id: "temp_high", state: "on"}, {id: "temp_low", state: "off"}, {id: "rh_high", state: "on"},
       {id: "door", state: "no_source"}], notify: {telegram: false, failed: false}};
     await conEstado(() => {}, async () => {

@@ -33,7 +33,7 @@
       };
       try {
         await abrir("aire");
-        assert($("#app").textContent.includes("asumida"), "la consigna no dice asumida");
+        assert($("#app").textContent.includes("Sin confirmar"), "la consigna no dice que está sin confirmar");
         const modo = $("[data-aire-modo]");
         modo.value = "manual";
         modo.dispatchEvent(new Event("change", {bubbles: true}));

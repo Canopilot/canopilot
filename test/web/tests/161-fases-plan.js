@@ -29,8 +29,8 @@
     assert(visible(campoPlan("vege", "Dura (días)")) && visible(campoPlan("vege", "Siguiente fase")), "faltan los campos al desplegar el plan");
     assert(campoPlan("vege", "Siguiente fase").value === "flora", "no leyó next");
     assert(/Sigue Floración el 11\/11 a las 08:30\. .*El 08\/12 avisa que vence y sigue en Secado\./.test(aviso()), "el aviso no explica el próximo cambio y el vencimiento: " + aviso());
-    // Terminar ciclo va en la primera columna; los Plan (ajustes) van después, en la segunda.
-    assert($("[data-ciclo-terminar]").compareDocumentPosition(planCard("vege")) & Node.DOCUMENT_POSITION_FOLLOWING, "el plan no va después de Terminar ciclo");
+    // El plan se lee antes que lo que se hace una vez por ciclo: historial, Terminar ciclo y Compartir ciclo van al final.
+    assert(planCard("vege").compareDocumentPosition($("[data-ciclo-terminar]")) & Node.DOCUMENT_POSITION_FOLLOWING, "Terminar ciclo no va después del plan");
     assert(planFecha("vege").value === "01/11" && planFecha("vege").disabled, "no usó started_on de la fase activa");
     assert(planFecha("flora").value === "11/11" && planFecha("secado").value === "01/12", "fechas de la cadena incorrectas");
   }, true));

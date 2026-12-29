@@ -39,9 +39,9 @@ const T = {
   guardado: L("Guardado", "Saved"), guardando: L("Guardando…", "Saving…"), error: L("Error", "Error"), nuevo: L("Nuevo", "New"), confirmar: L("Dar de alta", "Add"),
   activar: L("Activar", "Activate"), activa: L("Activa", "Active"), cancelar: L("Cancelar", "Cancel"), minutos: L("Minutos", "Minutes"),
   zona: L("Zona", "Zone"), regar: L("Regar", "Irrigate"), parar: L("Parar riego", "Stop irrigation"),
-  sinEquipos: L("Conectá tu equipo; va a aparecer acá.", "Connect your device; it will show up here."),
+  sinEquipos: L("Conectar un equipo: aparece aquí.", "Connect your device; it will show up here."),
   uso24: L("uso 24\u00a0h", "24\u00a0h use"), arranquesHoy: L("arranques hoy", "starts today"), descargar: L("Descargar CSV", "Download CSV"),
-  sinDatos: L("Todavía no hay datos. Revisá que los equipos estén conectados y tengan sus sensores asignados.", "No data yet. Check that the devices are connected and have their sensors assigned."),
+  sinDatos: L("Todavía no hay datos. Revisar que los equipos estén conectados y tengan sus sensores asignados.", "No data yet. Check that the devices are connected and have their sensors assigned."),
   noResponde: L("No responde el master.", "The master does not respond.")
 };
 

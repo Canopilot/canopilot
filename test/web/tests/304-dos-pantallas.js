@@ -47,12 +47,12 @@
   const tarjetaRegla = (id) => $$("#app .card").find((x) => campo(x, "ID")?.value === id);
   await test("dos pantallas: guardar una regla no reactiva la que la otra pausó", async () => {
     const r = await dosPantallas("rules", ["dos_a", "dos_b", "dos_c", "dos_e"].map((id) => regla(id)), "reglas", async (laOtra) => {
-      await escribir(campo(tarjetaRegla("dos_a"), "mensaje"), "cambiado acá");
+      await escribir(campo(tarjetaRegla("dos_a"), "mensaje"), "cambiado aquí");
       await quitarCon(tarjetaRegla("dos_e"), "Quitar regla");
       await laOtra();
       await guardar();
     }, (x) => ({...x, enabled: false}));
-    assert(r.uno("dos_a").do[0].text === "cambiado acá" && r.ids === "dos_a,dos_b,dos_d", "no quedó lo mío: " + r.ids);
+    assert(r.uno("dos_a").do[0].text === "cambiado aquí" && r.ids === "dos_a,dos_b,dos_d", "no quedó lo mío: " + r.ids);
     reconocido(r);
   });
 

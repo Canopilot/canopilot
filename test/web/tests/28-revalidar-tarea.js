@@ -41,7 +41,7 @@ await test("tareas: si se borro al ejecutar, no corre la que habia en pantalla",
 });
 await test("tareas: si no puede revalidar, no corre la copia vieja", async () => {
   await conTareas("falla", async (posts) => {
-    const aviso = await until(() => $$(".toast").find((t) => t.textContent.includes("No pude revalidar")), "el aviso de revalidacion");
+    const aviso = await until(() => $$(".toast").find((t) => t.textContent.includes("No se pudo revalidar")), "el aviso de revalidacion");
     assert(aviso, "no aviso que no pudo revalidar");
     await sleep(150);
     assert(posts.length === 0, "corrio sin revalidar: " + JSON.stringify(posts));

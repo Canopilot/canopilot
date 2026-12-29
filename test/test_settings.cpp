@@ -647,7 +647,7 @@ TEST_CASE("ajustes: cambiar un tilde manda POST switch/<nombre>/turn_on o turn_o
   }
 }
 
-TEST_CASE("ajustes: un tilde rechaza lo que no es 0 o 1, y un switch común no se cambia por acá") {
+TEST_CASE("ajustes: un tilde rechaza lo que no es 0 o 1, y un switch común no se cambia por aquí") {
   Riego r; r.confirmar();
   tilde(r, "Escalonar l\xC3\xA1mparas", true);
   tilde(r, "Zona 2", false, false);

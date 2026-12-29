@@ -48,7 +48,7 @@ await test("canopy sin lectura: la planta dice que el aire no sabe la temperatur
   }, "aire", aire143());
   await conEstado(mod143(""), async () => {
     const r = await until(() => $("[data-aire-consigna-rotulo]")?.textContent ? $("[data-aire-consigna-rotulo]") : null, "el rótulo de la consigna");
-    assert(r.textContent === "Le pide", "con lectura cambió el rótulo: " + r.textContent);
+    assert(r.textContent === "temperatura pedida", "con lectura cambió el rótulo: " + r.textContent);
     assert(!/Sin lectura/.test($("[data-aire-canopy]").textContent), "con lectura la planta dice que no hay lectura: " + $("[data-aire-canopy]").textContent);
   }, "aire", aire143());
 });
@@ -60,12 +60,12 @@ await test("Dinámico sin guardar: el rótulo dice «Le pediría» y la nota «s
     modo.dispatchEvent(new Event("change", {bubbles: true}));
     await sleep(60);
     const r = $("[data-aire-consigna-rotulo]");
-    assert(r.textContent === "Le pediría", "rótulo sin guardar: " + r.textContent);
+    assert(r.textContent === "temperatura calculada", "rótulo sin guardar: " + r.textContent);
     assert($("[data-aire-consigna-nota]")?.textContent.trim() === "sin enviar", "falta la nota «sin enviar»: " + $("[data-aire-consigna-nota]")?.textContent);
   }, "aire", aire143());
 });
 
-await test("tras un corte con protocolo conocido: «Volver a mandar BGH» reenvía el protocolo sin marcar la prueba", async () => {
+await test("tras un corte con protocolo conocido: «Volver a enviar BGH» reenvía el protocolo sin marcar la prueba", async () => {
   const f0 = window.fetch;
   const mandados = [];
   window.fetch = (u, o) => {
@@ -78,7 +78,7 @@ await test("tras un corte con protocolo conocido: «Volver a mandar BGH» reenv�
   };
   try {
     await conEstado(mod143("sin_respuesta", {configured: true, protocol: "BGH", type: "Frío"}), async () => {
-      await clic(await until(() => boton143("Volver a mandar BGH"), "el botón «Volver a mandar BGH»"));
+      await clic(await until(() => boton143("Volver a enviar BGH"), "el botón «Volver a enviar BGH»"));
       await until(() => mandados.some((m) => m.entity === "select/Protocolo"), "el reenvío del protocolo al nodo");
       const prot = mandados.find((m) => m.entity === "select/Protocolo");
       assert(prot.device === "aire" && prot.value === "BGH", JSON.stringify(prot));

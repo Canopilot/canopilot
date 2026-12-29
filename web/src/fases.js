@@ -121,7 +121,7 @@ function efectoDeIniciar(plan, nombre, hoy) {
 }
 const ddmm = (f) => String(f.getUTCDate()).padStart(2, "0") + "/" + String(f.getUTCMonth() + 1).padStart(2, "0");
 const sumarDia = (iso) => iso === "9999-12-31" ? "" : new Date(cicloDia(iso).getTime() + 864e5).toISOString().slice(0, 10);
-const errorDiaMes = () => L("Ingresá un día y mes válidos (DD/MM).", "Enter a valid day and month (DD/MM).");
+const errorDiaMes = () => L("Ingresar un día y mes válidos (DD/MM).", "Enter a valid day and month (DD/MM).");
 const resolverDiaMes = (texto, minimo) => {
   const conAnio = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(texto.trim());
   if (conAnio && minimo) {
@@ -336,7 +336,7 @@ function crearTarjetaEditorFase(p, ctx) {
     return null;
   }, {text: true});
   v.check(duration, (n) => n === null || (Number.isInteger(n) && n > 0 && n <= 2147483647) ? null
-    : L("Ingresá una cantidad entera de días mayor que cero", "Enter a positive whole number of days"));
+    : L("Ingresar una cantidad entera de días mayor que cero", "Enter a positive whole number of days"));
   // Nivel de luces: sólo con salida dimmeable. Oculto, no entra en _collect, así el PATCH no lo toca.
   const nivel = num(p.light_pct ?? "", "1");
   nivel.placeholder = L("sin consigna", "no setting");
@@ -369,7 +369,7 @@ function crearTarjetaEditorFase(p, ctx) {
   // Las dos franjas tienen la misma estructura: en escritorio a la par, en celular apiladas.
   // Fase que ya está en el ciclo: antes de reactivarla, pregunta si arranca un ciclo nuevo o sigue el mismo.
   const confirmar = esActiva ? null : h("div", {class: "nota warn", "data-ciclo-confirmar": "", hidden: true},
-    h("p", {}, nombreFase(p.name) + L(" ya estuvo en este ciclo. ¿Arrancás uno nuevo?", " was already in this cycle. Start a new one?")),
+    h("p", {}, nombreFase(p.name) + L(" ya estuvo en este ciclo. ¿Empezar uno nuevo?", " was already in this cycle. Start a new one?")),
     h("div", {class: "row"},
       h("button", {type: "button", onclick: (e) => ctx.cerrarCiclo(e.currentTarget, "phases/activate", {name: p.name, new_cycle: true})}, L("Ciclo nuevo", "New cycle")),
       h("button", {class: "ghost", type: "button", onclick: () => save("phases/activate", {name: p.name}, go)}, L("Mismo ciclo", "Same cycle")),
@@ -392,7 +392,7 @@ function crearTarjetaEditorFase(p, ctx) {
   const pedirActivar = (lugar) => { lugar.append(confirmacion); confirmar.hidden = true; mostrarResumenActivar(); resumenActivar.hidden = false; };
   const lugarActivar = h("div", {});
   const activar = esActiva ? null : h("button", {class: "ghost", type: "button", onclick: () => pedirActivar(lugarActivar)}, T.activar);
-  const falta = esActiva ? null : h("p", {class: "nota warn", hidden: true}, L("Guardá los cambios antes de activar esta fase: activarla ahora los descartaría.", "Save the changes before activating this phase: activating it now would discard them."));
+  const falta = esActiva ? null : h("p", {class: "nota warn", hidden: true}, L("Guardar los cambios antes de activar esta fase: activarla ahora los descartaría.", "Save the changes before activating this phase: activating it now would discard them."));
   const flecha = flechaMarca();
   // Orden y nombre los guarda el master (phases/order y phases/rename); con cambios sin guardar esperan, como Activar.
   const pos = data.phases.indexOf(p), nombres = data.phases.map((f) => f.name);
@@ -411,7 +411,7 @@ function crearTarjetaEditorFase(p, ctx) {
   const renombrar = h("button", {class: "ghost", type: "button", "data-fase-renombrar": "", disabled: true,
     onclick: () => save("phases/rename", {from: p.name, to: nombreNuevo.value}, go)}, L("Renombrar", "Rename"));
   nombreNuevo.addEventListener("input", () => ctx.pintar());
-  const faltaNombre = h("p", {class: "nota warn", hidden: true}, L("Guardá los cambios antes de renombrar o mover la fase.", "Save the changes before renaming or moving the phase."));
+  const faltaNombre = h("p", {class: "nota warn", hidden: true}, L("Guardar los cambios antes de renombrar o mover la fase.", "Save the changes before renaming or moving the phase."));
   const filaNombre = h("div", {class: "plan-alta-campos", "data-fase-nombre": ""},
     field(L("Nombre", "Name"), nombreNuevo), renombrar, faltaNombre);
   const cuando = h("span", {class: "mute fase-cuando", "data-plan-resumen": ""});
@@ -537,7 +537,7 @@ async function fases(gen = generation) {
   }];
   const enCiclo = (n) => entradasCiclo.some((e) => e.phase === n);
   // Ciclo nuevo y Guardar mandan POST cycle, que recarga la pantalla: con cambios sin guardar en las fases esperan, como Activar.
-  const cicloNota = h("div", {class: "nota warn", hidden: true}, L("Guardá los cambios de las fases antes de tocar el ciclo: recargar la pantalla los descartaría.", "Save the phase changes before touching the cycle: reloading the screen would discard them."));
+  const cicloNota = h("div", {class: "nota warn", hidden: true}, L("Guardar los cambios de las fases antes de modificar el ciclo: recargar la pantalla los descartaría.", "Save the phase changes before touching the cycle: reloading the screen would discard them."));
   let cierreEnCurso = false;
   const cerrarCiclo = async (ancla, path, body, pregunta, aceptar) => {
     if (cierreEnCurso || cambios) return;
@@ -605,12 +605,12 @@ async function fases(gen = generation) {
   const cicloGuardar = h("button", {type: "button", "data-ciclo-guardar": "", onclick: () => {
     const entries = cicloFilas.map((f) => ({phase: f.sel.value, started_on: f.dia.value}));
     const faltaFase = cicloFilas.find((f) => !f.sel.value), faltaFecha = cicloFilas.find((f) => !f.dia.value);
-    if (faltaFase) { toast(L("Elegí la fase anterior", "Pick the previous phase")); faltaFase.sel.focus(); return; }
+    if (faltaFase) { toast(L("Elegir la fase anterior", "Pick the previous phase")); faltaFase.sel.focus(); return; }
     if (faltaFecha) { toast(L("Falta una fecha en el historial", "A date is missing in the history")); faltaFecha.dia.focus(); return; }
     const futura = cicloFilas.find((f) => f.dia.validity.rangeOverflow);
-    if (futura) { toast(L("Elegí una fecha de hoy o anterior", "Pick today or an earlier date")); futura.dia.focus(); return; }
+    if (futura) { toast(L("Elegir una fecha de hoy o anterior", "Pick today or an earlier date")); futura.dia.focus(); return; }
     const desorden = entries.findIndex((e, i) => i > 0 && e.started_on < entries[i - 1].started_on);
-    if (desorden >= 0) { toast(L("Ordená las fechas de la más antigua a la más reciente", "Put the dates in order from oldest to newest")); cicloFilas[desorden].dia.focus(); return; }
+    if (desorden >= 0) { toast(L("Ordenar las fechas de la más antigua a la más reciente", "Put the dates in order from oldest to newest")); cicloFilas[desorden].dia.focus(); return; }
     save("cycle", {entries}, go);
   }}, L("Guardar historial", "Save history"));
   const cicloEditor = h("div", {"data-ciclo-editor": "", hidden: true}, cicloLista,
@@ -647,7 +647,7 @@ async function fases(gen = generation) {
   const calendarioNota = h("p", {class: "mute", "data-calendario-nota": "", "aria-live": "polite", hidden: true}, L("Vista previa con cambios sin guardar.", "Preview with unsaved changes."));
   // Qué sigue, en una frase: el próximo cambio con su fecha, o qué falta para que lo haya.
   const notaAutomatica = h("p", {class: "mute", id: "fases-automatic-nota", "data-transicion": ""});
-  const rotuloDegrade = L("Pasar de a poco entre fases", "Blend between phases");
+  const rotuloDegrade = L("Degradé entre fases", "Gradient between phases");
   const ayudaDegrade = ayuda(L("Clima y nivel de luz van cambiando durante la fase hasta llegar a los de la siguiente. El nivel de luz cambia sólo si las dos fases lo tienen cargado. La rampa de clima de una fase tiene prioridad. Las horas de luz y el CO₂ cambian de una vez, al pasar de fase.", "Climate and light level change during the phase until they reach the next phase's. Light level blends only if both phases set it. A phase's climate ramp takes priority. Light hours and CO₂ switch at once, when the phase changes."), rotuloDegrade);
   ayudaDegrade.id = "fases-gradient-nota";
   degrade.setAttribute("aria-describedby", ayudaDegrade.querySelector("[role=tooltip]").id);
@@ -662,7 +662,7 @@ async function fases(gen = generation) {
     lugarCambio.replaceChildren();
     cards.find((c) => c._info.p.name === cambiarA.value)?._info.pedirActivar(lugarCambio);
   }}, T.activar);
-  const cambioNota = h("p", {class: "nota warn", hidden: true}, L("Guardá los cambios de las fases antes de activar otra.", "Save the phase changes before activating another one."));
+  const cambioNota = h("p", {class: "nota warn", hidden: true}, L("Guardar los cambios de las fases antes de activar otra.", "Save the phase changes before activating another one."));
   const pintarCambio = () => { verCambio.disabled = cambios || !cambiarA.value; if (cambios) lugarCambio.replaceChildren(); };
   cambiarA.addEventListener("change", () => { lugarCambio.replaceChildren(); pintarCambio(); });
   const panelCambio = h("div", {class: "cambio-panel", id: "fases-cambio", hidden: true},
@@ -786,7 +786,7 @@ async function fases(gen = generation) {
   };
   // Agregar fase guarda las otras fases en el master: con cambios sin guardar espera, como Ciclo nuevo y Activar.
   let agregarBtn = null, vig = null;
-  const agregarNota = h("div", {class: "nota warn", hidden: true}, L("Guardá los cambios de las fases antes de agregar una fase: agregarla ahora los guardaría.", "Save the phase changes before adding a phase: adding it now would save them."));
+  const agregarNota = h("div", {class: "nota warn", hidden: true}, L("Guardar los cambios de las fases antes de agregar una fase: agregarla ahora los guardaría.", "Save the phase changes before adding a phase: adding it now would save them."));
   const fotoCo2 = () => co2s.flatMap((c) => [...co2Inputs.keys()].map((fase) => [c.id, fase, valorCo2(c.id, fase)]));
   const co2DeFase = (nombre) => { const input = co2Inputs.get(nombre); return !!input && input.value !== diaCo2(co2Id, nombre); };
   const pintarFases = () => {
@@ -812,7 +812,7 @@ async function fases(gen = generation) {
       !activa?.started_on ? L("fecha de inicio", "start date") : null,
       !(borradorActivo?.duration_days > 0) ? L("duración", "duration") : null,
     ].filter(Boolean);
-    notaAutomatica.textContent = !automatico.checked ? L("La fase cambia sólo cuando la cambiás.", "The phase changes only when you change it.")
+    notaAutomatica.textContent = !automatico.checked ? L("La fase cambia sólo a mano.", "The phase changes only when you change it.")
       : faltantes.length ? L("Sin cambio automático. Falta ", "No automatic change. Missing ") + faltantes.join(L(" y ", " and ")) + "."
       : !st.time.valid ? L("En espera de hora válida en el master.", "Waiting for a valid master time.")
       : fraseDelPlan();
@@ -946,7 +946,7 @@ async function fases(gen = generation) {
   const plantilla = plantillaCiclo();
   plantilla.classList.add("ajustes-seccion");
   renderApp(gen, h("div", {class: "fases-columnas"},
-    h("div", {}, tarjetaCiclo, interruptores, h("div", {class: "lista"}, historialCiclo, seccionAnteriores, cierreCiclo, plantilla)), ajustes),
+    h("div", {}, tarjetaCiclo, interruptores), ajustes, h("div", {class: "lista"}, historialCiclo, seccionAnteriores, cierreCiclo, plantilla)),
     barraGuardar(vig, saveAll, () => v.refresh(), v, L("Guardar fases", "Save phases"), () => go()));
   v.refresh();
   pintarPendiente();
@@ -959,11 +959,11 @@ function plantillaCiclo() {
   let candidato = null;
   let lectura = 0;
   const confirmar = h("button", {hidden: true, "data-confirmar-plantilla": "", onclick: async () => {
-    if (pendiente && pendiente()) { toast(L("Guardá o descartá los cambios antes de importar.", "Save or discard changes before importing.")); return; }
+    if (pendiente && pendiente()) { toast(L("Guardar o descartar los cambios antes de importar.", "Save or discard changes before importing.")); return; }
     confirmar.disabled = true;
     try {
       await api("cycle/template", candidato);
-      toast(L("Plan importado. Elegí la fecha de inicio del ciclo.", "Plan imported. Choose the cycle start date."));
+      toast(L("Plan importado. Elegir la fecha de inicio del ciclo.", "Plan imported. Choose the cycle start date."));
       go();
     } catch (e) { error.textContent = e.message; }
     finally { confirmar.disabled = false; }
@@ -994,7 +994,7 @@ function plantillaCiclo() {
     } catch (e) { error.textContent = e.message; }
   }}, L("Exportar ciclo", "Export cycle"));
   return h("details", {class: "card", "data-plantilla-ciclo": ""}, sumFlecha(L("Compartir ciclo", "Share cycle")),
-    h("p", {class: "mute"}, L("Exporta el plan guardado. Guardá los cambios antes de compartir.", "Exports the saved plan. Save changes before sharing.")),
+    h("p", {class: "mute"}, L("Exporta el plan guardado. Guardar los cambios antes de compartir.", "Exports the saved plan. Save changes before sharing.")),
     exportar, field(L("Importar ciclo", "Import cycle"), archivo), resumen, confirmar, error);
 }
 

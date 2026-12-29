@@ -48,7 +48,7 @@ function tiemposDeFila(ficha, f) {
     x.regla = (v) => {
       const s = ajusteDeEquipo(d, `number/Salida ${n} ${x.campo}`);
       if (!s || !entradas.some((y) => y.tocado)) return null;
-      return RULE.varias(RULE.requerido(L("Poné un número", "Enter a number")), limitesDelNodo(s), dominio)(v, x.input);
+      return RULE.varias(RULE.requerido(L("Ingresar un número", "Enter a number")), limitesDelNodo(s), dominio)(v, x.input);
     };
   }
   tilde.addEventListener("change", () => { pisoTocado = true; refrescar(); ficha.actualizarRevisar(); });

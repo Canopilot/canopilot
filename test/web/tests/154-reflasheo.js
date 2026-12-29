@@ -23,7 +23,7 @@ await test("Estado avisa en rojo «<nombre> ahora es <tipo>» con Reasignar como
     assert(boton && boton.textContent === "Reasignar" && boton.classList.contains("ghost"), "falta el botón Reasignar (ghost) en el aviso");
     assert(!$("a", aviso), "el aviso tiene un enlace de texto: la acción tiene que ser un botón");
     assert(!$('[data-reflasheo="clima3"]') && !$('[data-reflasheo="clima4"]'), "avisó de un equipo que no cambió de tipo (o que no tiene tipo conocido)");
-    assert(!$('[data-firmware-outputs]'), "el aviso viejo de salidas no debía aparecer: acá sólo faltan sensores");
+    assert(!$('[data-firmware-outputs]'), "el aviso viejo de salidas no debía aparecer: aquí sólo faltan sensores");
   }, "estado", {devices: {devices: equipos}});
 });
 

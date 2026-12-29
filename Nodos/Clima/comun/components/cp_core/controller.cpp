@@ -661,7 +661,7 @@ std::string pisan_(const Controller &sube, const Controller &baja, const std::ve
       return "controladores que se pisan: \"" + etiqueta_(sube.config()) + "\" sube " +
              variable_phrase(sube.config().variable) + " y \"" + etiqueta_(baja.config()) +
              "\" la baja. En la fase \"" + phase.name + "\" (" + periodos +
-             ") los dos quedan prendidos a la vez. Ajustá los objetivos o las bandas.";
+             ") los dos quedan prendidos a la vez. Ajustar los objetivos o las bandas.";
   }
   return "";
 }

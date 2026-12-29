@@ -908,7 +908,7 @@
       assert(!save.disabled, "no habilitó guardar tras elegir SHT B");
       assert(form.collect().source.points.join(",") === "sht-b", "mezcló SHT A implícitamente");
       cb.click();
-      const activo = box.querySelector('input[aria-label="Habilitar ambiente"]');
+      const activo = box.querySelector('input[aria-label="Control automático"]');
       activo.click(); v.refresh(); assert(!save.disabled, "no conservó borrador apagado sin fuente");
       activo.click(); v.refresh(); assert(save.disabled, "activó sin elegir fuente");
     } finally { box.remove(); }
@@ -1215,7 +1215,7 @@
     await abrir("controladores");
     const c = control("hr");
     const orden = [campo(c, "Nombre (opcional)"), campo(c, "Mira"), campo(c, "Objetivo"), campo(c, "Banda total (puntos)"),
-      campo(c, "Fuente de medición: elegí los puntos físicos o virtuales"), $(".combinar-puntos", c),
+      campo(c, "Fuente de medición: elegir los puntos físicos o virtuales"), $(".combinar-puntos", c),
       $$("h3", c).find((x) => x.textContent === "Salidas"), $(".frase-banda-editor", c)];
     assert(orden.every(Boolean), "falta una parte del editor: " + orden.map((x) => !!x).join(","));
     assert(orden.every((x, i) => i === 0 || orden[i - 1].compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING), "el editor no va en orden");

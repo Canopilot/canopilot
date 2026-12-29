@@ -249,7 +249,8 @@ svg.icon.small{width:18px;height:18px}
 .brand-name{min-width:0;overflow-wrap:anywhere}
 .brand-room{display:inline-flex;align-items:center;gap:10px;font-family:var(--f)}
 .brand-room::after{content:"";width:1px;height:22px;background:var(--line)}
-@media(max-width:480px){.brand-room{display:none}}  /* a lo angosto el logo ya dice Canopilot: el lugar queda para la sala */
+@media(max-width:480px){.brand-room{color:var(--ink);font-size:14px;font-weight:600}.brand-room::after{height:16px}
+  .brand-name{overflow:hidden;font-size:14px;font-weight:400;letter-spacing:0;text-overflow:ellipsis;white-space:nowrap}}
 .top-tools{display:flex;align-items:center;gap:var(--s2);flex:0 1 auto;min-width:0;max-width:50%}
 #frescura{white-space:normal}
 #frescura.solo-punto{padding:8px;gap:0}
@@ -408,6 +409,7 @@ details[open]>summary>.chevron{transform:rotate(90deg)}
 .cycle-times>.cycle-punta.borde-izq{transform:none}
 .cycle-times>.cycle-punta.borde-der{transform:translateX(-100%)}
 .point-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);margin:var(--s4) 0 var(--s2);font:650 14px/1.3 var(--f);color:var(--ink)}
+.point-head select{field-sizing:content;width:auto;min-width:0;max-width:60%;min-height:44px;margin:-13px 0;padding:0 24px 0 0!important;border:0;background-color:transparent;background-position:calc(100% - 9px) 52%,calc(100% - 4px) 52%;font:inherit;color:inherit;text-overflow:ellipsis}
 .point-head span{font-size:13px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
 .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 var(--s4)}
 .metric{min-width:0;padding:var(--s3) var(--s4);position:relative;display:flex;flex-direction:column}
@@ -438,6 +440,7 @@ details[open]>summary>.chevron{transform:rotate(90deg)}
 .pie-metrica:not(:empty){margin-top:auto;padding-top:var(--s1)}
 /* El nombre de una medición se lee de lejos: letra de texto, no versalitas. */
 .metric-label{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s2);font:600 var(--t-etiqueta)/1.3 var(--f);font-variant-caps:normal;letter-spacing:normal}
+.metric-label>small{font-size:var(--t-ayuda);font-weight:500}
 .metric .big{color:var(--ink);margin:2px 0 0;font-size:var(--t-metrica);font-weight:700;line-height:1.15;letter-spacing:-.04em;white-space:nowrap}
 .metric .unit{margin-left:-2px;font-size:19px;font-weight:550;letter-spacing:-.02em}
 .metric[data-estado=neutral] .valor{color:var(--ink)}
@@ -504,7 +507,7 @@ details.secundario{margin-top:var(--s4);border-top:1px solid var(--line)}
 details.secundario>summary{display:flex;align-items:center;min-height:48px;padding:0;font-size:var(--t-etiqueta)}
 .riego-activo p{margin:0 0 6px}
 .zona-programa>.action,.prueba>.action,.presostato>.action{margin-top:var(--s3)}
-@media(max-width:359px){.metric .big{font-size:28px}.metric{padding:var(--s3)}}
+@media(max-width:359px){.metric .big{font-size:28px}.metric-label:has(>small)>.marca-estado{display:none}.metric{padding:var(--s3)}}
 @media(max-width:480px){.metric{padding-left:var(--s3);padding-right:var(--s3)}}
 @media(min-width:960px){
   .contenido:has(>#app[data-pantalla=estado]){--ancho-panel:1440px}

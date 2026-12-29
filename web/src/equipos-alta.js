@@ -12,7 +12,7 @@ function ipValida(valor) {
 }
 // Host vacío: el mismo texto que devuelve el master (equipment_configuration.cpp).
 function avisoIpMala(ip) {
-  toast(String(ip).trim() ? L("Ingresá una dirección IPv4.", "Enter an IPv4 address.") : L("Falta la IP del equipo", "The device IP is missing"));
+  toast(String(ip).trim() ? L("Ingresar una dirección IPv4.", "Enter an IPv4 address.") : L("Falta la IP del equipo", "The device IP is missing"));
 }
 function puertoValido(valor) {
   const numero = Number(valor);
@@ -79,7 +79,7 @@ function textoDescubrimiento(mdns, nuevos) {
     : estado === "done" ? L("última pasada hace ", "last pass ") + segs(edad ?? 0) + L(", ", " ago, ")
       + (nuevos ? L("encontró equipos nuevos (abajo)", "found new devices (below)") : L("sin candidatos nuevos", "no new candidates"))
     : L("sin información", "no information");
-  return L("Búsqueda automática (mDNS): ", "Automatic search (mDNS): ") + texto + L(". Agregá un equipo por IP. Los Zigbee llegan por MQTT.", ". Add a device by IP. Zigbee devices arrive over MQTT.");
+  return L("Búsqueda automática (mDNS): ", "Automatic search (mDNS): ") + texto + L(". Agregar un equipo por IP. Los Zigbee llegan por MQTT.", ". Add a device by IP. Zigbee devices arrive over MQTT.");
 }
 // Lo que no contestó: dónde, con qué protocolo y qué probar. El texto va en el aviso del alta; Diagnóstico, al lado.
 // La sugerencia nunca nombra el tipo que ya se probó.
@@ -89,9 +89,9 @@ function textoSinRespuesta(resultado, donde, driver) {
   const otros = driver === "esphome" && resultado !== "other" ? [] : ["shelly", "tasmota"].filter((t) => t !== driver).map((t) => TIPOS_ALTA[t]);
   return (resultado === "other"
     ? L("En ", "At ") + donde + L(" contesta algo que no es un ", " something answers that is not a ") + tipo + "."
-    : L("No responde en ", "No response at ") + donde + L(": revisá IP y puerto (¿está prendido?).", ": check the IP and port (is it on?)."))
-    + (otros.length ? L(" ¿Es otro tipo de equipo? Probá con ", " Is it another type of device? Try ") + otros.join(L(" o ", " or ")) + "." : "")
-    + (driver === "tasmota" ? L(" En Tasmota, además, ejecutá SetOption128 1.", " On Tasmota, also run SetOption128 1.") : "");
+    : L("No responde en ", "No response at ") + donde + L(": revisar IP y puerto (¿está prendido?).", ": check the IP and port (is it on?)."))
+    + (otros.length ? L(" ¿Es otro tipo de equipo? Probar con ", " Is it another type of device? Try ") + otros.join(L(" o ", " or ")) + "." : "")
+    + (driver === "tasmota" ? L(" En Tasmota, además, ejecutar SetOption128 1.", " On Tasmota, also run SetOption128 1.") : "");
 }
 // Cambiar la dirección de un equipo ya dado de alta: una sonda con replace (devices/probe) en la dirección nueva. Si contesta,
 // el master muda el mismo equipo de una vez, con su ID, nombre y enlaces; si no, todo queda como estaba.
@@ -110,7 +110,7 @@ async function probarDireccionNueva(c, ip, pto, tipo, estado, gen) {
   return {fin: "no", texto: (resultado.state === "other" ? textoSinRespuesta("other", donde, tipo)
     : resultado.state === "different" ? L("En ", "At ") + donde + L(" contesta un nodo de otro tipo: no es este equipo.", " a node of another type answers: it is not this device.")
     : resultado.state === "error" ? L("Contestó, pero el master no pudo guardar el cambio.", "It answered, but the master could not save the change.")
-    : L("No responde en ", "No response at ") + donde + L(": revisá IP y puerto.", ": check the IP and port.")) + sigue};
+    : L("No responde en ", "No response at ") + donde + L(": revisar IP y puerto.", ": check the IP and port.")) + sigue};
 }
 // pedido: lo que pidió Estado («clima», «potencia», «riego»). ids: los que ya existen, para nombrar sin chocar.
 // mdns: lo que el master informa del descubrimiento (GET devices); nuevos: cuántos equipos nuevos hay en la lista.
@@ -129,7 +129,7 @@ function manualAdd(alAgregar = () => go(), {pedido = null, ids = () => [], alCon
   const id = text("", nombreLibre());
   const estado = h("div", {role: "status", class: "mute", "data-alta-estado": "", id: idUnico("alta-estado"), hidden: true});
   // La nota de Tasmota sólo importa cuando se elige Tasmota.
-  const notaTasmota = h("p", {class: "mute nota-tasmota"}, L("Tasmota no se anuncia solo. En Tasmota 15.5 o más nuevo, ejecutá SetOption128 1 en su consola para que acepte órdenes.", "Tasmota does not announce itself. On Tasmota 15.5 or newer, run SetOption128 1 in its console so it accepts commands."));
+  const notaTasmota = h("p", {class: "mute nota-tasmota"}, L("Tasmota no se anuncia solo. En Tasmota 15.5 o más nuevo, ejecutar SetOption128 1 en su consola para que acepte órdenes.", "Tasmota does not announce itself. On Tasmota 15.5 or newer, run SetOption128 1 in its console so it accepts commands."));
   // Cambiar el tipo cambia el puerto de fábrica, salvo que el usuario ya haya escrito otro.
   let tipoAntes = tipoInicial;
   notaTasmota.hidden = tipoInicial !== "tasmota";
@@ -143,7 +143,7 @@ function manualAdd(alAgregar = () => go(), {pedido = null, ids = () => [], alCon
   host.addEventListener("change", partir);
   // Un dato inválido o una dirección que no contestó: el campo queda marcado, con su mensaje asociado y el foco.
   // Volver a escribir lo desmarca. El aviso de IP también lo usa «Corregir dirección».
-  const avisoIp = h("p", {class: "warning", "data-alta-ip-aviso": "", id: idUnico("alta-ip"), hidden: true}, L("Ingresá una dirección IPv4.", "Enter an IPv4 address."));
+  const avisoIp = h("p", {class: "warning", "data-alta-ip-aviso": "", id: idUnico("alta-ip"), hidden: true}, L("Ingresar una dirección IPv4.", "Enter an IPv4 address."));
   const avisoPuerto = h("p", {class: "warning", "data-alta-puerto-aviso": "", id: idUnico("alta-puerto"), hidden: true});
   const campoIp = field("IP", host);
   campoIp.append(avisoIp);
@@ -163,7 +163,7 @@ function manualAdd(alAgregar = () => go(), {pedido = null, ids = () => [], alCon
   const direccionValida = () => {
     partir();
     const ip = val(host).trim(), puertoEscrito = val(puerto);
-    if (!ipValida(ip)) { avisoIpMala(ip); marcar(host, avisoIp, ip ? L("Ingresá una dirección IPv4.", "Enter an IPv4 address.") : L("Falta la IP del equipo", "The device IP is missing")); return null; }
+    if (!ipValida(ip)) { avisoIpMala(ip); marcar(host, avisoIp, ip ? L("Ingresar una dirección IPv4.", "Enter an IPv4 address.") : L("Falta la IP del equipo", "The device IP is missing")); return null; }
     if (!puertoValido(puertoEscrito)) {
       const texto = L("El puerto tiene que ser un entero entre 1 y 65535.", "The port must be a whole number between 1 and 65535.");
       toast(texto); marcar(puerto, avisoPuerto, texto); return null;
@@ -230,7 +230,7 @@ function manualAdd(alAgregar = () => go(), {pedido = null, ids = () => [], alCon
     avisoIp.hidden = !ipMal;
     if (ipMal) { avisoIpMala(ip); return; }
     if (!puertoValido(puertoEscrito)) { toast(L("El puerto tiene que ser un entero entre 1 y 65535.", "The port must be a whole number between 1 and 65535.")); return; }
-    if (ip === c.host && pto === c.port && tipo === c.driver) { toast(L("Es la dirección que ya tiene: cambiá la IP o el puerto.", "That is the address it already has: change the IP or the port.")); return; }
+    if (ip === c.host && pto === c.port && tipo === c.driver) { toast(L("Es la dirección que ya tiene: cambiar la IP o el puerto.", "That is the address it already has: change the IP or the port.")); return; }
     const ocupado = (si) => { botonAgregar.disabled = si; cancelarCorreccion.disabled = si; };
     ocupado(true);
     estado.hidden = false; estado.className = "mute";

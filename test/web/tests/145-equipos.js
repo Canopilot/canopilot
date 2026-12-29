@@ -31,7 +31,7 @@ await test("Corregir dirección no quita el equipo ni su nombre, y si la nueva n
   await escribir(campo(alta, "IP"), "127.0.0.7");
   ALTA_ESPERA_MS = 0;
   await clic($$("button", alta).find((b) => b.textContent === "Probar y cambiar dirección"));
-  await until(() => /No responde en 127\.0\.0\.7:6053: revisá IP y puerto/.test($("[data-alta-estado]", a80Alta()).textContent) && /sigue como estaba, en 127\.0\.0\.9:6053/.test($("[data-alta-estado]", a80Alta()).textContent),
+  await until(() => /No responde en 127\.0\.0\.7:6053: revisar IP y puerto/.test($("[data-alta-estado]", a80Alta()).textContent) && /sigue como estaba, en 127\.0\.0\.9:6053/.test($("[data-alta-estado]", a80Alta()).textContent),
     "el aviso con la dirección que probó y la que quedó: " + $("[data-alta-estado]", a80Alta()).textContent);
   assert(!envios.some(([op, c]) => op === "remove" && c.id === "clima3"), "quitó el equipo aunque la dirección nueva no respondió: " + JSON.stringify(envios));
   assert(lista.length === 1 && lista[0].id === "clima3" && lista[0].host === "127.0.0.9" && lista[0].port === 6053,
@@ -82,7 +82,7 @@ await test("un alta a una IP muerta espera 15 s, deshabilita el alta mientras pr
   assert(agregar.disabled, "«Agregar equipo» sigue habilitado mientras prueba");
   // Mientras prueba no hay ficha (ni «Dar de alta» que habilitar): sólo entra si contesta.
   assert(!tarjeta("clima4") && !lista.length, "apareció la ficha del equipo antes de que conteste");
-  await until(() => /No responde en 127\.0\.0\.9:6053: revisá IP y puerto/.test($("[data-alta-estado]", a80Alta()).textContent), "el aviso No responde en IP:puerto: " + $("[data-alta-estado]", a80Alta()).textContent, 6000);
+  await until(() => /No responde en 127\.0\.0\.9:6053: revisar IP y puerto/.test($("[data-alta-estado]", a80Alta()).textContent), "el aviso No responde en IP:puerto: " + $("[data-alta-estado]", a80Alta()).textContent, 6000);
   assert(!agregar.disabled, "«Agregar equipo» quedó deshabilitado tras el aviso");
   assert(!/Probando la conexión/.test($("[data-alta-estado]", a80Alta()).textContent), "sigue diciendo «Probando la conexión…»");
 }));

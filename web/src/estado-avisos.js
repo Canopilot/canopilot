@@ -116,7 +116,8 @@ function edadLectura(s, recibido = performance.now()) {
   if (!Number.isFinite(s) || s < 0) return null;
   return h("span", {class: "edad-lectura", "data-edad": s, "data-recibido": recibido}, textoEdadLectura(s));
 }
-// El control trae value (lo que decide el mando, promediado si tiene avg_s) y reading (la lectura cruda): se muestra y se juzga la cruda.
+// El control trae value (lo que decide el mando, promediado si tiene avg_s) y reading (la lectura cruda, si difiere): se muestra la
+// cruda y el color sale de value, así cambia cuando cambia lo que hace el control y no con cada vaivén.
 const lecturaDe = (c) => Number.isFinite(c?.reading) ? c.reading : c?.value;
 function colorLectura(variable, valor, objetivo, control) {
   if (variable === "co2" && Number.isFinite(valor) && (valor < CO2_LECTURA_MIN || valor > CO2_LECTURA_MAX))
@@ -140,16 +141,23 @@ function colorLectura(variable, valor, objetivo, control) {
   const desvio = conUnidad(Math.abs(diferencia), variable) + (diferencia < 0 ? L(" bajo", " below") : L(" sobre", " above")) + L(" el objetivo", " the target");
   return {clase, desvio: clase !== "ok", texto: clase === "ok" ? L("En objetivo", "On target") : desvio};
 }
-// El color de una lectura en Estado y en Control. Con las luces apagadas no se inyecta: el CO₂ va en neutro, salvo fuera de los límites absolutos.
-function veredictoLectura(variable, valor, objetivo, control, dia, why) {
-  const e = colorLectura(variable, valor, objetivo, control);
-  return variable === "co2" && (!dia || why === "co2_lights_off") && Number.isFinite(valor) && e.clase !== "bad" ? {clase: "neutral", texto: null} : e;
+// El color de una lectura en Estado y en Control: decide es el valor que usa el control y visto, el número que se muestra. Con las
+// luces apagadas no se inyecta: el CO₂ va en neutro, salvo fuera de los límites absolutos, que tampoco esperan al promedio.
+function veredictoLectura(variable, decide, objetivo, control, dia, why, visto = decide) {
+  const ahora = colorLectura(variable, visto, objetivo, control);
+  const e = variable === "co2" && ahora.clase === "bad" ? ahora : colorLectura(variable, decide, objetivo, control);
+  if (variable === "co2" && (!dia || why === "co2_lights_off") && Number.isFinite(decide) && e.clase !== "bad") return {clase: "neutral", texto: null};
+  // Si el número que se ve daría otro color, el desvío aclara que es el del promedio.
+  return ahora.clase === e.clase ? ahora : e.desvio ? {...e, texto: L("En promedio, ", "On average, ") + e.texto} : e;
 }
 // Un sensor de CO₂ sin calibrar es un aviso más, cerrable, y no un triángulo fijo en la tarjeta: con varios, uno por equipo.
 function avisosCalibracionCo2(equipos) {
   const avisos = (equipos || []).flatMap((d) => (d.diagnostics || []).filter((x) => x.name === "Calibracion CO2" && x.value !== "ok").map((x) => ({id: d.id, nombre: nombreEquipo(d), texto: TEXTO_CALIBRACION_CO2[x.value] || L("Calibración de CO₂: ", "CO₂ calibration: ") + x.value})));
   return avisos.map((a) => avisos.length === 1 ? a : {...a, texto: a.nombre + ": " + a.texto});
 }
+// Lo mismo en dos palabras junto al número: sigue ahí aunque el aviso se cierre. Sólo si el sensor sin calibrar es el que se muestra.
+const co2SinCalibrar = (equipos, puntos) => (equipos || []).some((d) => (d.diagnostics || []).some((x) => x.name === "Calibracion CO2" && TEXTO_CALIBRACION_CO2[x.value])
+  && (d.links || []).some((l) => variableDe(l.key) === "co2" && puntos.includes(lugarDe(l.key))));
 const salidasDeLuz = (s, devices) => {
   const claves = new Set(devices.flatMap((d) => d.links.filter((l) => l.role === "luz").map((l) => l.key)));
   return s.outputs.filter((o) => claves.has(o.key) || variableDe(o.key) === "luz");
@@ -390,7 +398,7 @@ function lineasVigilancia(datos, conApagados = false) {
     sinEvaluar ? h("p", {class: "mute", "data-avisos-sin-evaluar": ""}, L("No se evalúa: ", "Not evaluated: ") + sinEvaluar + ".") : null,
     conApagados ? linea("off", L("Apagados: ", "Off: "), "data-avisos-apagados") : null,
     !tg || conApagados ? null : tg.telegram === false
-      ? h("p", {class: "mute", "data-avisos-destino": "sin"}, L("Sin Telegram: los avisos quedan sólo acá. ", "No Telegram: alerts stay only here. "), h("a", {href: "#ajustes"}, L("Configurarlo", "Set it up")))
+      ? h("p", {class: "mute", "data-avisos-destino": "sin"}, L("Sin Telegram: los avisos quedan sólo aquí. ", "No Telegram: alerts stay only here. "), h("a", {href: "#ajustes"}, L("Configurarlo", "Set it up")))
       : tg.failed === true ? h("p", {class: "mute", "data-avisos-destino": "fallo"}, L("Falló el último envío a Telegram. ", "The last Telegram send failed. "), h("a", {href: "#ajustes"}, L("Revisar", "Check")))
         : h("p", {class: "mute", "data-avisos-destino": "telegram"}, locales ? L("Salen por Telegram, salvo ", "Sent by Telegram, except ") + locales + "." : L("Salen por Telegram.", "Sent by Telegram.")), ...controles];
 }
@@ -590,27 +598,27 @@ function pasoArranque(s, devices, salidas, sinSenal, verSalida) {
     const clima = devices.find((d) => d.status === "new" && !filasSalida(d) &&
       (d.kind === "clima" || (d.seen || []).some((e) => canalClima(e, d.units?.[e])?.key) ||
         clasificarAlta(d).proposals.some((p) => variableDeClima(p.variable))));
-    if (clima && !climas.length) return ["confirmar", L("Confirmá tu primer Clima", "Confirm your first Climate node"),
+    if (clima && !climas.length) return ["confirmar", L("Confirmar el primer Clima", "Confirm your first Climate node"),
       L("El master detectó ", "The master detected ") + nombreEquipo(clima) +
-        L(". Revisá las señales propuestas y tocá «Registrar las marcadas».", ". Review the suggested signals and tap «Register the ticked ones»."),
+        L(". Revisar las señales propuestas y tocar «Registrar las marcadas».", ". Review the suggested signals and tap «Register the ticked ones»."),
       linkEquipo(L("Revisar Clima", "Check Climate node"), clima)];
-    if (climas.length) return ["lectura", L("Esperá la primera lectura", "Wait for the first reading"),
-      L("La lectura aparece en Estado cuando el Clima publica un dato vigente. Si no llega, revisá que el equipo responda y tenga señales vinculadas.",
+    if (climas.length) return ["lectura", L("Esperar la primera lectura", "Wait for the first reading"),
+      L("La lectura aparece en Estado cuando el Clima publica un dato vigente. Si no llega, revisar que el equipo responda y tenga señales vinculadas.",
         "The reading appears in Status when the Climate node publishes a current value. If it does not arrive, check that the device is responding and has linked signals."),
       linkEquipo(L("Revisar Clima", "Check Climate node"), climas[0])];
-    return ["detectar", L("Conectá tu primer Clima", "Connect your first Climate node"),
-      L("Conectalo a la misma red que el master. Si no aparece en Equipos, usá «Agregar equipo» para agregarlo por IP.",
+    return ["detectar", L("Conectar el primer Clima", "Connect your first Climate node"),
+      L("Conectarlo a la misma red que el master. Si no aparece en Equipos, usar «Agregar equipo» para agregarlo por IP.",
         "Connect it to the same network as the master. If it does not appear in Devices, use «Add device» to add it by IP."),
       h("a", {class: "btn", href: "#dispositivos?alta=clima"}, L("Abrir Equipos", "Open Devices"))];
   }
   if (!asignadas.length) {
     const potencia = devices.find((d) => filasSalida(d) && (!d.kind || d.kind === "potencia"));
     const fuente = climas.find((d) => enlacesClima(d).some((l) => l.key === lectura.key));
-    return ["asignar", L("Asigná un equipo a una salida", "Assign a device to an output"),
+    return ["asignar", L("Asignar un equipo a una salida", "Assign a device to an output"),
       [L("Primera lectura", "First reading") + (fuente ? L(" de ", " from ") + nombreEquipo(fuente) : L(" de Clima", " from Climate")), " · ",
         conUnidad(lectura.value, variableDe(lectura.key)), Number.isFinite(lectura.age_s) ? " · " + hace(segs(lectura.age_s)) : "", ". ",
-        potencia ? L("En ", "In ") + nombreEquipo(potencia) + L(", abrí «Configurar salidas», elegí una función y revisá antes de guardar.", ", open «Configure outputs», choose a function and review before saving.")
-          : L("Conectá un nodo Potencia y elegí la función de una salida en «Configurar salidas».", "Connect a Power node and choose an output function in «Configure outputs».")],
+        potencia ? L("En ", "In ") + nombreEquipo(potencia) + L(", abrir «Configurar salidas», elegir una función y revisar antes de guardar.", ", open «Configure outputs», choose a function and review before saving.")
+          : L("Conectar un nodo Potencia y elegir la función de una salida en «Configurar salidas».", "Connect a Power node and choose an output function in «Configure outputs».")],
       potencia ? linkEquipo(L("Seguir con la instalación", "Continue the installation"), potencia)
         : h("a", {class: "btn", href: "#dispositivos?alta=potencia"}, L("Agregar el Potencia", "Add the Power node"))];
   }
@@ -618,8 +626,8 @@ function pasoArranque(s, devices, salidas, sinSenal, verSalida) {
   const nombre = nombreSalidaVisible(o.key, devices);
   const estadoOrden = sinSenal(o) ? NODO_SIN_RESPUESTA
     : o.command ? chipEvidenciaSalida(o) : L("Todavía no hay una orden registrada.", "There is no recorded command yet.");
-  return ["verificar", L("Verificá una orden", "Verify a command"),
-    [nombre, " · ", estadoOrden, " ", L("Abrí la salida, usá su control y compará la orden con el estado reportado.",
+  return ["verificar", L("Verificar una orden", "Verify a command"),
+    [nombre, " · ", estadoOrden, " ", L("Abrir la salida, usar su control y comparar la orden con el estado reportado.",
       "Open the output, use its control and compare the command with the reported state.")],
     h("button", {type: "button", onclick: () => verSalida(o.key)}, L("Ver salida", "See output"))];
 }

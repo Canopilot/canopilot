@@ -24,26 +24,26 @@ let TG_MS = 1000;  // cada cuánto se consulta si Telegram contestó (los tests 
 // Espera a que Telegram conteste la prueba que se mandó en t0 y dice cómo salió (null si se cambió de pantalla).
 async function tgResultado(gen, t0) {
   // La espera la pone el master (telegram_espera_s); la web suma sólo un margen de red. Sin límites no sabe cuánto esperar.
-  if (!LIM) return "Telegram: " + SIN_LIMITES + L(", no sé si contestó.", ", it is unknown whether it answered.");
+  if (!LIM) return "Telegram: " + SIN_LIMITES + L(", sin confirmar si contestó.", ", it is unknown whether it answered.");
   const esperaMs = (LIM.telegram_espera_s + 2) * 1000;
   let t;
   do { await new Promise((r) => setTimeout(r, TG_MS)); if (gen !== generation) return null; t = await api("telegram"); } while (t.pending && Date.now() - t0 < esperaMs);
   return t.pending || !t.test ? L("Telegram no contestó todavía.", "Telegram has not answered yet.") : t.test.ok ? L("Prueba: llegó.", "Test: it arrived.") : L("Prueba: no salió (", "Test: it did not go out (") + [t.test.status > 0 ? t.test.status : "", t.test.detail].filter(Boolean).join(" ") + ").";
 }
-const tgTexto = (t) => !t.configured ? L("Sin configurar: pegá el token del bot y tocá «Buscar el chat».", "Not set up: paste the bot token and tap «Find the chat».")
-  : (!t.last ? L("Todavía no se mandó ningún aviso. Probá con el botón.", "No alert has been sent yet. Try it with the button.")
+const tgTexto = (t) => !t.configured ? L("Sin configurar: pegar el token del bot y tocar «Buscar el chat».", "Not set up: paste the bot token and tap «Find the chat».")
+  : (!t.last ? L("Todavía no se envió ningún aviso. Se puede probar con el botón.", "No alert has been sent yet. Try it with the button.")
   : t.last.ok ? L("Último aviso: llegó, ", "Last alert: it arrived ") + hace(segs(t.last.age_s))
   : L("Último aviso: no salió (", "Last alert: it did not go out (") + [t.last.status > 0 ? t.last.status : "", t.last.detail].filter(Boolean).join(" ") + "), " + hace(segs(t.last.age_s)))
     + (t.sin_enviar > 0 ? ". " + (t.sin_enviar === 1 ? L("1 aviso sin enviar", "1 alert not sent") : t.sin_enviar + L(" avisos sin enviar", " alerts not sent")) + L(" desde el arranque", " since startup") : "");
 const textoResumenAvisos = (t) => t.configured ? L("Telegram activo", "Telegram on") : L("Sin Telegram", "No Telegram");
 // Buscar el chat de Telegram: qué dice cada error y qué hacer. El token mal escrito, sin mensajes y el webhook, aparte.
 const TG_ERROR = {
-  token_vacio: L("Falta el token del bot. Pegalo de @BotFather y tocá «Buscar el chat».", "The bot token is missing. Paste it from @BotFather and tap «Find the chat»."),
-  token: L("Telegram no reconoce ese token. Copialo de nuevo de @BotFather, entero, y tocá «Buscar el chat».", "Telegram does not recognize that token. Copy it again from @BotFather, whole, and tap «Find the chat»."),
-  sin_mensajes: L("Todavía nadie le escribió al bot. Abrilo en Telegram, mandale cualquier cosa (por ejemplo /start) y tocá «Buscar de nuevo».", "Nobody has written to the bot yet. Open it in Telegram, send it anything (for example /start) and tap «Search again»."),
-  webhook: L("Este bot tiene un webhook, y con eso Canopilot no ve sus mensajes. Si ninguna otra app usa este bot, quitalo: la que lo use deja de recibir mensajes.", "This bot has a webhook, and with it Canopilot cannot see its messages. If no other app uses this bot, remove it: the one using it stops receiving messages."),
-  sin_conexion: L("El master no llegó a Telegram. Revisá que tenga internet y tocá «Buscar de nuevo».", "The master did not reach Telegram. Check that it has internet and tap «Search again»."),
-  telegram: L("Telegram no aceptó la búsqueda. Revisá el token y tocá «Buscar de nuevo».", "Telegram did not accept the search. Check the token and tap «Search again»."),
+  token_vacio: L("Falta el token del bot. Copiarlo de @BotFather y tocar «Buscar el chat».", "The bot token is missing. Paste it from @BotFather and tap «Find the chat»."),
+  token: L("Telegram no reconoce ese token. Copiarlo de nuevo de @BotFather, entero, y tocar «Buscar el chat».", "Telegram does not recognize that token. Copy it again from @BotFather, whole, and tap «Find the chat»."),
+  sin_mensajes: L("Todavía nadie le escribió al bot. Abrirlo en Telegram, enviarle cualquier mensaje (por ejemplo /start) y tocar «Buscar de nuevo».", "Nobody has written to the bot yet. Open it in Telegram, send it anything (for example /start) and tap «Search again»."),
+  webhook: L("Este bot tiene un webhook, y con eso Canopilot no ve sus mensajes. Si ninguna otra app usa este bot, quitarlo: la que lo use deja de recibir mensajes.", "This bot has a webhook, and with it Canopilot cannot see its messages. If no other app uses this bot, remove it: the one using it stops receiving messages."),
+  sin_conexion: L("El master no llegó a Telegram. Revisar que tenga internet y tocar «Buscar de nuevo».", "The master did not reach Telegram. Check that it has internet and tap «Search again»."),
+  telegram: L("Telegram no aceptó la búsqueda. Revisar el token y tocar «Buscar de nuevo».", "Telegram did not accept the search. Check the token and tap «Search again»."),
 };
 const TIPO_CHAT = {private: L("chat privado", "private chat"), group: L("grupo", "group"), supergroup: L("grupo", "group"), channel: L("canal", "channel")};
 // Diagnóstico para pedir ayuda: sólo lo de esta lista, aunque el master mande más. Nada de claves, tokens, chats ni datos
@@ -131,7 +131,7 @@ function editorPortada(room) {
   dibujar();
   return h("section", {class: "portada-editor", "data-portada-editor": ""},
     h("h3", {class: "subtitulo"}, L("Portada", "Home layout")),
-    h("p", {class: "mute"}, L("Elegí y ordená las tarjetas de Estado. Se guardan en el master para todos los dispositivos.", "Pick and order the Status cards. They are saved in the master for all devices.")),
+    h("p", {class: "mute"}, L("Elegir y ordenar las tarjetas de Estado. Se guardan en el master para todos los dispositivos.", "Pick and order the Status cards. They are saved in the master for all devices.")),
     filas,
     h("div", {class: "row"}, h("button", {type: "button", "data-portada-save": "", onclick: () => {
       estado.textContent = guardarPortada(room, {visibles: [...visibles], orden})
@@ -350,13 +350,13 @@ function construirSeccionRespaldoAjustes({api, toast, go, quitarErrorJunto, erro
     restaurar.disabled = false;
     resumen.replaceChildren(h("p", {}, L("Esto se va a cargar, en lugar de lo que hay ahora:", "This is what will be loaded, instead of what is there now:")),
       h("ul", {class: "lista-respaldo"}, ...filas.map(([que, n, detalle]) => h("li", {}, h("b", {}, que + (n === null ? "" : " (" + n + ")")), detalle ? ": " + detalle : ""))),
-      h("p", {}, L("Antes, bajá la configuración actual por si querés volver: ", "First, download the current configuration in case you want to go back: "),
+      h("p", {}, L("Antes conviene descargar la configuración actual, por si hace falta volver: ", "First, download the current configuration in case you want to go back: "),
         h("a", {class: "btn ghost chico", href: "/cp/api/backup", download: "canopilot-config.json", onclick: (ev) => { ev.preventDefault(); descargarRespaldoAjustes(ev.currentTarget, errorJunto); }}, L("Descargar…", "Download…"))));
   });
   const seccion = h("details", {class: "restaurar-respaldo"}, sumFlecha(etiquetaRestaurar), archivo, h("div", {class: "row"}, elegirArchivo, nombreArchivo), resumen, restaurar);
   seccion.addEventListener("toggle", () => { if (!seccion.open) cerrarConfirmacion(); });
   return h("div", {class: "card"}, h("h2", {}, L("Respaldo", "Backup")),
-    h("p", {class: "mute"}, L("Un archivo con fases, equipos, ambientes, sensores virtuales, reglas y ajustes. Incluye claves y contraseñas: guardalo en un lugar privado. Al restaurar se sueltan los manuales y la cola de riego. Al restaurar, el master envía órdenes de apagado a las salidas de la configuración actual antes de cargar la nueva. La confirmación del estado de las salidas depende de los equipos.", "A file with phases, devices, climates, virtual sensors, rules and settings. It includes keys and passwords: keep it in a private place. Restoring releases the manuals and the irrigation queue. On restoring, the master sends shutdown commands to the outputs of the current configuration before loading the new one. Confirmation of output status depends on the devices.")),
+    h("p", {class: "mute"}, L("Un archivo con fases, equipos, ambientes, sensores virtuales, reglas y ajustes. Incluye claves y contraseñas: guardarlo en un lugar privado. Al restaurar se sueltan los manuales y la cola de riego. Al restaurar, el master envía órdenes de apagado a las salidas de la configuración actual antes de cargar la nueva. La confirmación del estado de las salidas depende de los equipos.", "A file with phases, devices, climates, virtual sensors, rules and settings. It includes keys and passwords: keep it in a private place. Restoring releases the manuals and the irrigation queue. On restoring, the master sends shutdown commands to the outputs of the current configuration before loading the new one. Confirmation of output status depends on the devices.")),
     h("button", {class: "ghost", onclick: (ev) => descargarRespaldoAjustes(ev.currentTarget, errorJunto)}, L("Descargar respaldo", "Download backup")),
     seccion);
 }
@@ -478,7 +478,7 @@ async function ajustes(gen = generation) {
   // El modo de las luces se elige en Luces › Modo; acá sólo se dice cuál es.
   const modoLuces = room.light_mode === "sensor" ? "sensor" : "schedule";
   const textoModoLuces = h("p", {class: "mute", "data-modo-luces": modoLuces},
-    modoLuces === "sensor" ? L("Luces por sensor: las mide un sensor de luz. ", "Lights by sensor: a light sensor measures them. ") : L("Luces por horario: el master las manda. ", "Lights by schedule: the master drives them. "),
+    modoLuces === "sensor" ? L("Luces por sensor: las mide un sensor de luz. ", "Lights by sensor: a light sensor measures them. ") : L("Luces por horario: las maneja el master. ", "Lights by schedule: the master drives them. "),
     L("El modo se cambia en Luces.", "The mode is changed in Lights."), " ", h("a", {class: "btn ghost chico", href: "#luces"}, L("Ir a Luces", "Go to Lights")));
   const roomId = text(room.id);
   roomId.dataset.campo = "id";
@@ -516,9 +516,9 @@ async function ajustes(gen = generation) {
   const pintarBusqueda = (b) => {
     busqueda.hidden = !b || b.estado === "nada";
     if (busqueda.hidden) return;
-    if (b.estado === "buscando") { busqueda.replaceChildren(h("p", {class: "mute"}, L("Buscando los mensajes a tu bot…", "Looking for the messages to your bot…"))); return; }
+    if (b.estado === "buscando") { busqueda.replaceChildren(h("p", {class: "mute"}, L("Buscando los mensajes al bot…", "Looking for the messages to your bot…"))); return; }
     if (b.estado === "listo") {
-      busqueda.replaceChildren(h("p", {}, L("Elegí tu chat: se guarda y sale un aviso de prueba.", "Pick your chat: it is saved and a test alert goes out.")),
+      busqueda.replaceChildren(h("p", {}, L("Elegir el chat: se guarda y sale un aviso de prueba.", "Pick your chat: it is saved and a test alert goes out.")),
         h("div", {class: "row tg-chats"}, ...(b.chats || []).map((c) => h("button", {type: "button", "data-chat": c.id, onclick: () => elegirChat(c.id)},
           c.nombre || c.id, h("span", {class: "mute"}, " · " + (TIPO_CHAT[c.tipo] || c.tipo || "chat"))))));
       return;
@@ -662,13 +662,13 @@ async function ajustes(gen = generation) {
       diagTexto.textContent = texto;
       verDiag.hidden = false;
       quitarErrorJunto(diagBtn);
-      toast(await copiarTexto(texto) ? L("Diagnóstico copiado: pegalo donde pidas ayuda", "Diagnostics copied: paste it where you ask for help")
-        : L("No se pudo copiar: abrí «Lo que se copió» y copialo a mano", "It could not be copied: open «What was copied» and copy it by hand"));
+      toast(await copiarTexto(texto) ? L("Diagnóstico copiado, listo para pegar", "Diagnostics copied: paste it where you ask for help")
+        : L("No se pudo copiar: abrir «Lo que se copió» y copiarlo a mano", "It could not be copied: open «What was copied» and copy it by hand"));
     } catch (e) { errorJunto(diagBtn, e); }
     finally { diagBtn.disabled = false; }
   }}, L("Copiar diagnóstico", "Copy diagnostics"));
   const diagnostico = h("div", {class: "card"}, h("h2", {}, L("Diagnóstico", "Diagnostics")),
-    h("p", {class: "mute"}, L("Para pedir ayuda: copia la versión, los equipos y su conexión, los sensores y los avisos activos. No lleva claves, tokens, chats ni datos de tu red (IP, nombres en la red, WiFi), y no es el respaldo.",
+    h("p", {class: "mute"}, L("Para pedir ayuda: copia la versión, los equipos y su conexión, los sensores y los avisos activos. No lleva claves, tokens, chats ni datos de la red (IP, nombres en la red, WiFi), y no es el respaldo.",
       "To ask for help: it copies the version, the devices and their connection, the sensors and the active alerts. It carries no passwords, tokens, chats or data about your network (IP, network names, WiFi), and it is not the backup.")),
     h("div", {class: "row"}, diagBtn), verDiag);
   const guardarCambios = async (sinClaveOk = false) => {
@@ -727,8 +727,8 @@ async function ajustes(gen = generation) {
       if (p.parte === "cuarto") anotarHito(p.body.id, {nombre: true});
       if (entrar) {
         pintarClaveFabrica(false);
-        toast(p.body.web_password !== "***" ? L("Listo. El navegador te va a pedir la clave nueva", "Done. The browser will ask you for the new password.")
-          : L("Listo. El navegador te va a pedir la clave", "Done. The browser will ask you for the password."));
+        toast(p.body.web_password !== "***" ? L("Listo. El navegador va a pedir la clave nueva", "Done. The browser will ask you for the new password.")
+          : L("Listo. El navegador va a pedir la clave", "Done. The browser will ask you for the password."));
         recargarParaEntrar();
         return;
       }
@@ -742,7 +742,7 @@ async function ajustes(gen = generation) {
           resumenAvisos.textContent = textoResumenAvisos(t);
         } catch (e) {
           if (gen !== generation) return;
-          estadoTg.textContent = L("No pude leer Telegram. Lo demás se guarda igual.", "Could not read Telegram. The rest is still saved.") + (e.message ? " " + e.message : "");
+          estadoTg.textContent = L("No se pudo leer Telegram. Lo demás se guarda igual.", "Could not read Telegram. The rest is still saved.") + (e.message ? " " + e.message : "");
         }
       }
       if (p.parte === "wifi") toast(r.message || T.guardado);
@@ -783,7 +783,7 @@ async function ajustes(gen = generation) {
       field(L("Temperatura baja, avisar por debajo de (°C)", "Low temperature, alert below (°C)"), tBaja, L("0 = no avisa. De fábrica, 15 °C en una instalación nueva.", "0 = no alert. Factory default on a new installation: 15 °C.")), estadoAviso(tBaja),
       h("h3", {class: "subtitulo"}, L("Tiempos", "Times")),
       h("div", {class: "grid2"}, field(L("Repetir el mismo aviso cada (min, 0 = una vez)", "Repeat the same alert every (min, 0 = once)"), repetir), field(L("Equipo sin señal, avisar tras (min)", "Device without signal, alert after (min)"), silencio),
-        field(L("Sensor sin lectura, avisar tras (min)", "Sensor without reading, alert after (min)"), sinLectura), field(L("Puerta abierta, avisar tras (min)", "Door open, alert after (min)"), puerta, L("0 = no avisa (de fábrica): la puerta no hace nada que no pidas.", "0 = no alert (factory default): the door does nothing you do not ask for.")),
+        field(L("Sensor sin lectura, avisar tras (min)", "Sensor without reading, alert after (min)"), sinLectura), field(L("Puerta abierta, avisar tras (min)", "Door open, alert after (min)"), puerta, L("0 = no avisa (de fábrica): sin configurar, la puerta no hace nada.", "0 = no alert (factory default): the door does nothing you do not ask for.")),
         field(L("Luz en la noche, avisar tras (min)", "Light at night, alert after (min)"), luzNoche, L("0 = no avisa. Sólo con las luces por horario y una fase con noche: avisa si una luz queda prendida, o el sensor de luz marca más que «Apaga con lux», en la noche de la fase.", "0 = no alert. Only with lights on a schedule and a phase that has a night: alerts if a light stays on, or the light sensor reads above «Off with lux», during the phase's night.")),
         h("h3", {class: "subtitulo"}, L("Desvíos respecto del objetivo", "Deviations from target")),
         h("p", {class: "mute"}, L("Temperatura y humedad avisan por encima o por debajo del objetivo del ambiente; CO₂ sólo por encima. 0 desactiva ese umbral. Se suman a los avisos absolutos y no cambian las salidas.", "Temperature and humidity alert above or below the climate target; CO₂ only above. 0 disables that threshold. These supplement absolute alerts and do not change outputs.")),
@@ -814,9 +814,9 @@ async function ajustes(gen = generation) {
         L("Vacío = en Control › Ambiente sólo se ven segundos de válvula, sin litros. Con el caudal salen los litros, los kg y los días que quedan. No cambia ninguna orden.",
           "Empty = Control › Climate shows only valve seconds, no liters. With the flow it shows liters, kg and days left. No command changes.")),
       h("h3", {class: "subtitulo"}, "Telegram"),
-      h("ol", {class: "tg-pasos"}, h("li", {}, L("En Telegram, abrí @BotFather, mandá /newbot y copiá el token que te da.", "In Telegram, open @BotFather, send /newbot and copy the token it gives you.")),
-        h("li", {}, L("Pegalo acá y escribile cualquier cosa a tu bot.", "Paste it here and send anything to your bot.")),
-        h("li", {}, L("Tocá «Buscar el chat» y elegí el tuyo: sale un aviso de prueba.", "Tap «Find the chat» and pick yours: a test alert goes out."))),
+      h("ol", {class: "tg-pasos"}, h("li", {}, L("En Telegram, abrir @BotFather, enviar /newbot y copiar el token que entrega.", "In Telegram, open @BotFather, send /newbot and copy the token it gives you.")),
+        h("li", {}, L("Pegarlo aquí y enviarle cualquier mensaje al bot.", "Paste it here and send anything to your bot.")),
+        h("li", {}, L("Tocar «Buscar el chat» y elegir el propio: sale un aviso de prueba.", "Tap «Find the chat» and pick yours: a test alert goes out."))),
       field(L("Token del bot", "Bot token"), token), h("div", {class: "row"}, buscarBtn, probarBtn), busqueda,
       h("details", {class: "tg-a-mano"}, sumFlecha(L("Cargar el chat a mano", "Enter the chat by hand")), field("Chat", chat)),
       estadoTg, h("p", {class: "mute"}, enlaceSitio("telegram"))), resumenAvisos, "avisos"],

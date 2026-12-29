@@ -26,7 +26,7 @@ await test("ajustes: arranque escalonado, una fila por función con dos o más s
     const cal = $("[data-arranque='calefactor']");
     assert(dh && cal, "faltan las filas de deshumidificador y calefactor");
     assert(!$("[data-arranque='extractor']"), "una sola salida no tiene fila");
-    assert(!$("[data-arranque='luz']") && !$("[data-arranque='zona1']"), "luz y riego no se escalonan acá");
+    assert(!$("[data-arranque='luz']") && !$("[data-arranque='zona1']"), "luz y riego no se escalonan aquí");
     assert([...dh.options].map((o) => o.textContent).join("|") === "Apagado|30 s|1 min|2 min|5 min", [...dh.options].map((o) => o.textContent).join("|"));
     assert(dh.value === "0" && cal.value === "0", "de fábrica tiene que estar apagado");
     dh.value = "30";

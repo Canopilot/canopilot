@@ -26,7 +26,7 @@ void Master::step_restarts_(const WallTime &wall, uint32_t now_ms) {
       alerts.raise(key,
                    display_name(d) + " se reinició " + std::to_string(last_hour) + " veces en la última hora" +
                        (last != nullptr && !last->reason.empty() ? " (último motivo: " + last->reason + ")" : "") +
-                       ". Revisá la alimentación y el cable del nodo; cada reinicio está en su ficha, en Equipos.",
+                       ". Revisar la alimentación y el cable del nodo; cada reinicio está en su ficha, en Equipos.",
                    now_ms, "dispositivos\n" + d.id, d.id);
     } else if (alerts.active().count(key) != 0) {
       alerts.clear(key, now_ms);

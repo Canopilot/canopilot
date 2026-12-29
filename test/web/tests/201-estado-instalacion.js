@@ -55,13 +55,13 @@
       const t = pw2Texto($("#app"));
       assert(/Nombre repetido: x en 127\.0\.0\.9/.test(t), "el aviso activo desapareció");
       assert(/No se pudo guardar el historial en el disco del master: disco lleno/.test(t), "la falla de disco configurada desapareció");
-      assert(/Conectá tu primer Clima/.test(t), "no hay un paso único para conectar el primer Clima");
-      assert(/Usás contraseña de fábrica/.test(pw2Texto(document.body)), "desapareció el aviso de contraseña de fábrica");
+      assert(/Conectar el primer Clima/.test(t), "no hay un paso único para conectar el primer Clima");
+      assert(/Contraseña de fábrica en uso/.test(pw2Texto(document.body)), "desapareció el aviso de contraseña de fábrica");
     });
     await pw2Cuarto({}, async () => {
       await abrir("estado", true);
       const t = pw2Texto($("#app"));
-      assert(/Conectá tu primer Clima/.test(t) && pw2Control(/^Abrir Equipos$/), "falta el paso único para conectar el primer Clima");
+      assert(/Conectar el primer Clima/.test(t) && pw2Control(/^Abrir Equipos$/), "falta el paso único para conectar el primer Clima");
       assert(!/Sin avisos activos/.test(t), "afirma «Sin avisos activos» en una sala que todavía no vigila nada");
       assert(!$(".phase-card"), "la fase, el horario y las metas ocupan la portada como si hubiera datos");
       // El rótulo es «Plan · Fase …», sin «de fábrica», porque una sala restaurada trae su propio plan.
@@ -95,7 +95,7 @@
       state.sensors = [{key: "clima-amigo/sht3x_44/temp", value: 24, age_s: 3}, {key: "clima-amigo/sht3x_44/rh", value: 61, age_s: 3}];
     }}, async (datos, enviados, guardado) => {
       await abrir("estado", true);
-      assert(/Asigná un equipo a una salida/.test(pw2Texto($("#app"))), "el recorrido no arranca en asignar una salida");
+      assert(/Asignar un equipo a una salida/.test(pw2Texto($("#app"))), "el recorrido no arranca en asignar una salida");
       assert(pw2Control(/Sólo monitorear/), "falta «Sólo monitorear» en el recorrido");
       await clic(pw2Control(/Sólo monitorear/));
       await enviarPreferencias();
@@ -104,7 +104,7 @@
       assert(JSON.stringify(pantalla.salidas) === JSON.stringify(previa.salidas), "perdió lo que ya guardaba la pantalla: " + JSON.stringify(pantalla));
       assert(JSON.stringify(pantalla) !== JSON.stringify(previa), "no guardó la elección en la pantalla de la sala");
       assert(!enviados.some((r) => r.ruta !== "views"), "elegir monitorear tocó la configuración: " + enviados.map((r) => r.ruta).join(","));
-      const monitoreando = () => !/Asigná un equipo a una salida/.test(pw2Texto($("#app"))) && !pw2Control(/Sólo monitorear/);
+      const monitoreando = () => !/Asignar un equipo a una salida/.test(pw2Texto($("#app"))) && !pw2Control(/Sólo monitorear/);
       await until(monitoreando, "que Estado pase a monitoreo");
       assert(pw2Control(/Retomar|Seguir con la puesta en marcha|Continuar la instalación|Volver a la puesta en marcha/i), "no se puede retomar la guía desde Estado");
       const estadoGuardado = JSON.stringify(guardado.pantalla);
@@ -113,11 +113,11 @@
       assert(monitoreando(), "otro navegador no ve la elección compartida");
       await clic(pw2Control(/Retomar|Seguir con la puesta en marcha|Continuar la instalación|Volver a la puesta en marcha/i));
       await enviarPreferencias();
-      await until(() => /Asigná un equipo a una salida/.test(pw2Texto($("#app"))), "que vuelva la guía");
+      await until(() => /Asignar un equipo a una salida/.test(pw2Texto($("#app"))), "que vuelva la guía");
       assert(JSON.stringify(guardado.pantalla) !== estadoGuardado, "retomar no deshizo la elección guardada");
       await pw2OtroNavegador();
       await abrir("estado", true);
-      assert(/Asigná un equipo a una salida/.test(pw2Texto($("#app"))), "otro navegador sigue monitoreando después de retomar");
+      assert(/Asignar un equipo a una salida/.test(pw2Texto($("#app"))), "otro navegador sigue monitoreando después de retomar");
     });
   });
 
@@ -129,13 +129,13 @@
       state.outputs = [{key: "pot-amigo/salida_2", on: true, observed: true, manual: true, owner: "manual", command: {cause: "manual"}, effective_command: {on: true}}];
     }}, async (datos) => {
       await abrir("estado", true);
-      assert(!pw2Control(/Revisar Clima|Sólo monitorear/) && !/Asigná un equipo|Verificá una orden/.test(pw2Texto($("#app"))), "con la primera orden verificada todavía muestra la guía");
+      assert(!pw2Control(/Revisar Clima|Sólo monitorear/) && !/Asigná un equipo|Verificar una orden/.test(pw2Texto($("#app"))), "con la primera orden verificada todavía muestra la guía");
       datos.devices.devices[0].silent = true; datos.devices.devices[0].alive = false; datos.devices.devices[0].last_seen_age_s = 900;
       datos.state.devices.silent = ["clima-amigo"];
       datos.state.sensors = sensores(null);
       await abrir("estado", true);
       const t = pw2Texto($("#app"));
-      assert(!pw2Control(/Revisar Clima/) && !/Esperá la primera lectura|Conectá tu primer Clima|Confirmá tu primer Clima/.test(t), "la pérdida de señal volvió a elegir un paso de arranque: " + t.slice(0, 300));
+      assert(!pw2Control(/Revisar Clima/) && !/Esperá la primera lectura|Conectar el primer Clima|Confirmar el primer Clima/.test(t), "la pérdida de señal volvió a elegir un paso de arranque: " + t.slice(0, 300));
       assert(/Clima de la sala/.test(t) && /sin (señal|contacto|respuesta)/i.test(t), "la falla de contacto dejó de verse");
     });
   });

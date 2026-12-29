@@ -196,8 +196,8 @@ async function atajos(gen = generation) {
     minutos.required = true;
     if (LIM) { minutos.min = LIM.atajo_minutos.min; minutos.max = LIM.atajo_minutos.max; }
     nombre.dataset.shortcutName = atajo.id; minutos.dataset.shortcutMinutes = atajo.id;
-    v.check(nombre, (s) => !s ? L("Poné un nombre", "Enter a name") : new TextEncoder().encode(s).length > 96 ? L("El nombre es demasiado largo", "The name is too long") : null, {text: true});
-    v.check(minutos, RULE.varias(RULE.requerido(L("Poné cuántos minutos", "Enter how many minutes")), entreLim(LIM?.atajo_minutos.min, LIM?.atajo_minutos.max, "\u00a0min"), (n) => Number.isInteger(n) ? null : L("Usá minutos enteros", "Use whole minutes")));
+    v.check(nombre, (s) => !s ? L("Ingresar un nombre", "Enter a name") : new TextEncoder().encode(s).length > 96 ? L("El nombre es demasiado largo", "The name is too long") : null, {text: true});
+    v.check(minutos, RULE.varias(RULE.requerido(L("Ingresar cuántos minutos", "Enter how many minutes")), entreLim(LIM?.atajo_minutos.min, LIM?.atajo_minutos.max, "\u00a0min"), (n) => Number.isInteger(n) ? null : L("Usar minutos enteros", "Use whole minutes")));
     const titulo = h("h2", {}, atajo.name || L("Nuevo atajo", "New shortcut"));
     // Una fila por acción: sólo se ofrecen destinos con salidas. Un destino guardado que ya no tiene salidas
     // se conserva en su fila, marcado: guardar no lo borra, y al activar esa acción no hace nada. Cada destino va una sola vez.
@@ -229,9 +229,9 @@ async function atajos(gen = generation) {
         grupo(L("Sin salidas todavía", "No outputs yet"), todos.filter((k) => !destinos.includes(k) && k === accion.target)));
       x.accion = h("select", {required: true, "aria-label": L("Acción", "Action")});
       x.percent = num(accion.percent, 1); x.percent.required = true;
-      v.check(x.destino, (s) => s ? null : L("Elegí la salida", "Choose the output"), {text: true});
-      v.check(x.accion, (s) => s ? null : L("Elegí la acción", "Choose the action"), {text: true});
-      v.check(x.percent, RULE.varias(RULE.requerido(L("Poné el porcentaje", "Enter the percentage")), RULE.entre(1, 100, " %"), (n) => Number.isInteger(n) ? null : L("Usá un porcentaje entero", "Use a whole percentage")));
+      v.check(x.destino, (s) => s ? null : L("Elegir la salida", "Choose the output"), {text: true});
+      v.check(x.accion, (s) => s ? null : L("Elegir la acción", "Choose the action"), {text: true});
+      v.check(x.percent, RULE.varias(RULE.requerido(L("Ingresar el porcentaje", "Enter the percentage")), RULE.entre(1, 100, " %"), (n) => Number.isInteger(n) ? null : L("Usar un porcentaje entero", "Use a whole percentage")));
       const controlNivel = campoNivelLuz(x.percent, L("Porcentaje", "Percentage"));
       const nivel = h("div", {class: "atajo-nivel"}, controlNivel.el), aviso = h("p", {class: "mute atajo-aviso"});
       const quitar = quitarBoton(L("Quitar acción", "Remove action"), () => { x.removed = true; el.remove(); refrescar(); actualizar(); });
@@ -262,7 +262,7 @@ async function atajos(gen = generation) {
         aviso.hidden = !aviso.textContent;
         if (sinSalida || sinBrillo) aviso.dataset.shortcutInactive = t; else delete aviso.dataset.shortcutInactive;
         elegir.hidden = !sinSalida;
-        if (sinSalida) { elegir.href = "#dispositivos?rol=" + encodeURIComponent(t); elegir.textContent = L("Elegí qué salida es", "Choose which output is") + " «" + DESTINOS_ATAJOS[t] + "» →"; }
+        if (sinSalida) { elegir.href = "#dispositivos?rol=" + encodeURIComponent(t); elegir.textContent = L("Elegir qué salida es", "Choose which output is") + " «" + DESTINOS_ATAJOS[t] + "» →"; }
       };
       x.destino.addEventListener("change", () => { pintar(""); refrescar(); });
       x.accion.addEventListener("change", () => pintar(x.accion.value));

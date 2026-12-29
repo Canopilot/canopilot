@@ -9,7 +9,7 @@ await test("atajos: un destino sin salidas enlaza a su rol; uno con salida no mu
     return a && !a.hidden && visible(a) ? a : null;
   }, "el enlace del destino ventilador, que no tiene salidas");
   assert(enlace.getAttribute("href") === "#dispositivos?rol=ventilador", "el enlace no lleva al rol ventilador: " + enlace.getAttribute("href"));
-  assert(/^Elegí qué salida es «.+» →$/.test(enlace.textContent.trim()), "el texto del enlace no es el esperado: " + enlace.textContent);
+  assert(/^Elegir qué salida es «.+» →$/.test(enlace.textContent.trim()), "el texto del enlace no es el esperado: " + enlace.textContent);
   const conSalida = filaDe("luz", $('[data-shortcut-editor="fumigar"]')).querySelector("[data-shortcut-rol]");
   assert(conSalida.hidden, "el destino luz tiene salida y no debería ofrecer el enlace");
 }, {devices: [{id: "atajo", driver: "esphome", links: [{key: "atajo/luz", role: "luz", entity: "light/luz"}]}]}));

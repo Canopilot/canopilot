@@ -321,7 +321,7 @@ await test("luces: en Operar la alimentación se corta con confirmación y el di
     nodos.forEach((n) => n.remove()); nodos.length = 0; posts.length = 0;
     luzVigente = {power: {key: "pot/lamparas", maintenance: true}};
     const dim = poner({key: "pot/dim", on: false, observed: false, manual: false, dimmable: true, owner: "", cause: ""});
-    assert(dim.textContent.includes("Alimentación cortada (mantenimiento) · Tocá Reanudar") && !campo(dim, "Minutos"), "el dimmer en corte: " + dim.textContent);
+    assert(dim.textContent.includes("Alimentación cortada (mantenimiento) · Tocar Reanudar") && !campo(dim, "Minutos"), "el dimmer en corte: " + dim.textContent);
     await clic($$("button", dim).find((b) => b.textContent === "Reanudar"));
     await until(() => posts.some((p) => p.on === false), "el dimmer no reanudó");
     dim.remove();
@@ -330,7 +330,7 @@ await test("luces: en Operar la alimentación se corta con confirmación y el di
     omitido.remove();
     luzVigente = {state: "on"};
     const normal = poner({key: "x/luz", on: false, observed: false, manual: false, owner: "", cause: ""});
-    assert(/frena al automático/.test(normal.textContent) && !/alimentación/.test(normal.textContent), "sin clave de alimentación el OFF cambió");
+    assert(/detiene el automático/.test(normal.textContent) && !/alimentación/.test(normal.textContent), "sin clave de alimentación el OFF cambió");
   } finally {
     nodos.forEach((n) => n.remove());
     window.fetch = f0; luzVigente = null;
@@ -364,7 +364,7 @@ await test("luces: la regla que prende esa clave se deshabilita al confirmar; si
     const panel = await until(() => $("[data-confirmar]"), "la confirmación de la regla");
     assert(posts.length === 0, "escribió en un nodo antes de confirmar");
     await clic($("button.ghost", panel));
-    await until(() => $$(".toast").some((t) => /No guardé/.test(t.textContent)), "cancelar no avisó");
+    await until(() => $$(".toast").some((t) => /No se guardó/.test(t.textContent)), "cancelar no avisó");
     assert(!posts.length && !$(".barra-guardar").hidden, "cancelar guardó o limpió la barra: " + JSON.stringify(posts));
   });
   await abrirLuces(gets, async (posts) => {

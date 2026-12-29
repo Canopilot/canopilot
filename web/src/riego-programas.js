@@ -151,7 +151,7 @@ async function pantallaRiegoVista(gen, vista) {
   }).every(Boolean));
   const selectorFase = select(Object.fromEntries([["", L("General", "General")], ...phases.map((p) => [p.name, nombreFase(p.name)])]), "");
   selectorFase.dataset.programaFase = "";
-  const selectorCampo = field(L("Estás editando", "Editing"), selectorFase);
+  const selectorCampo = field(L("Editando", "Editing"), selectorFase);
   selectorCampo.hidden = !porFaseActivo;
   selectorFase.addEventListener("change", () => { alcance = selectorFase.value; claveZonas = null; draw(); });
   const modoFase = requiereMaster(h("input", {type: "checkbox", checked: porFaseActivo, "data-programa-por-fase": ""}));
@@ -208,7 +208,7 @@ async function pantallaRiegoVista(gen, vista) {
     flow.addEventListener("change", sincronizarMl);
     vr.check(prime, RULE.noNegativo(L("El cebado no puede ser negativo", "The priming cannot be negative")));
     vr.check(flow, RULE.noNegativo(L("El caudal no puede ser negativo", "The flow rate cannot be negative")));
-    vr.check(unidad, (u) => activo.value === "si" && u === "ml" && !(Number(flow.value) > 0) ? L("Con ml hace falta el caudal de la zona (medilo en Calibración)", "With ml the zone's flow rate is needed (measure it in Calibration)") : null, {text: true});
+    vr.check(unidad, (u) => activo.value === "si" && u === "ml" && !(Number(flow.value) > 0) ? L("Con ml hace falta el caudal de la zona (se mide en Calibración)", "With ml the zone's flow rate is needed (measure it in Calibration)") : null, {text: true});
     // Una zona que nunca se programó (lo dice el master), con válvula o sin ella, arranca en blanco: el programa de fábrica no
     // pasa por elegido y Guardar pide cantidad y horario.
     const deFabrica = programaDefecto(n).blocks[0];
@@ -249,10 +249,10 @@ async function pantallaRiegoVista(gen, vista) {
       const desde = kept(pre + "desde", num(enHoras(b.start_min), 0.25));
       const cada = kept(pre + "cada", num(enHoras(b.every_min), 0.25));
       for (const input of [cant, riegos, desde, cada]) input.required = true;
-      vr.check(cant, RULE.varias(RULE.requerido(L("Poné cuánto regar", "Enter how much to irrigate")), RULE.mayorQue(0, L("Tiene que ser mayor que 0", "It must be greater than 0"))));
-      vr.check(riegos, RULE.varias(RULE.requerido(L("Poné cuántos riegos", "Enter how many irrigations")), RULE.entre(1, 48, L(" riegos", " irrigations"))));
-      vr.check(desde, RULE.varias(RULE.requerido(L("Poné desde cuándo", "Enter from when")), RULE.entre(0, 23.9, " h")));
-      vr.check(cada, RULE.varias(RULE.requerido(L("Poné cada cuántas horas", "Enter every how many hours")), RULE.mayorQue(0, L("Tiene que ser mayor que 0", "It must be greater than 0"))));
+      vr.check(cant, RULE.varias(RULE.requerido(L("Ingresar cuánto regar", "Enter how much to irrigate")), RULE.mayorQue(0, L("Tiene que ser mayor que 0", "It must be greater than 0"))));
+      vr.check(riegos, RULE.varias(RULE.requerido(L("Ingresar cuántos riegos", "Enter how many irrigations")), RULE.entre(1, 48, L(" riegos", " irrigations"))));
+      vr.check(desde, RULE.varias(RULE.requerido(L("Ingresar desde cuándo", "Enter from when")), RULE.entre(0, 23.9, " h")));
+      vr.check(cada, RULE.varias(RULE.requerido(L("Ingresar cada cuántas horas", "Enter every how many hours")), RULE.mayorQue(0, L("Tiene que ser mayor que 0", "It must be greater than 0"))));
       const tituloBloque = h("h4", {}, L("Bloque", "Block"));
       const quitar = h("button", {type: "button", class: "danger", onclick: () => {
         if (bloques.length === 1) return;
@@ -347,7 +347,7 @@ async function pantallaRiegoVista(gen, vista) {
       sinCaudal, h("h4", {}, L("Resumen", "Summary")), resumen, h("div", {class: "action"}, guardar));
     const parteCalibracion = h(instalacion ? "div" : "details", {class: instalacion ? "" : "secundario", "data-parte": "calibracion"},
       instalacion ? null : sumFlecha(L("Calibración", "Calibration")),
-      field(L("Caudal (ml/min por gotero)", "Flow rate (ml/min per dripper)"), flow, L("Fijá el cebado, poné un vaso medidor bajo un gotero, apretá Regar 1 min y anotá los ml.", "Set the priming, put a measuring cup under a dripper, press Irrigate 1 min and write down the ml.")), instalacion ? null : accionesZona);
+      field(L("Caudal (ml/min por gotero)", "Flow rate (ml/min per dripper)"), flow, L("Fijar el cebado, poner un vaso medidor bajo un gotero, tocar Regar 1 min y anotar los ml.", "Set the priming, put a measuring cup under a dripper, press Irrigate 1 min and write down the ml.")), instalacion ? null : accionesZona);
     const parteInstalacion = h(instalacion ? "div" : "details", {class: instalacion ? "" : "secundario", "data-parte": "instalacion"},
       instalacion ? null : sumFlecha(L("Instalación y pruebas", "Installation and tests")),
       field(L("Cebado (s)", "Priming (s)"), prime, L("Tiempo desde que se abre la zona y prende la bomba hasta que sale agua por los goteros. Se suma a cada riego.", "Time from when the zone opens and the pump turns on until water comes out of the drippers. It is added to each irrigation.")),
@@ -427,7 +427,7 @@ async function pantallaRiegoVista(gen, vista) {
       const avisoMax = avisoMaximo(salidaDe.get(n), s, true);
       avisos.replaceChildren(...(avisoMax ? [avisoMax] : []), ...[
         exceso ? L("Cantidad + cebado (", "Amount + priming (") + dur(segundos(exceso) + cebado) + L(") supera «Máximo de la zona» (", ") exceeds «Zone maximum» (") + dur(maxS) + L("). Estimación de esta pantalla.", "). Estimate from this screen.") : null,
-        sinComparar ? L("Con ml no se puede comparar con «Máximo de la zona» (", "With ml it cannot be compared with «Zone maximum» (") + dur(maxS) + L("): medí el caudal de la zona en Calibración. Estimación de esta pantalla.", "): measure the zone's flow rate in Calibration. Estimate from this screen.") : null,
+        sinComparar ? L("Con ml no se puede comparar con «Máximo de la zona» (", "With ml it cannot be compared with «Zone maximum» (") + dur(maxS) + L("): medir el caudal de la zona en Calibración. Estimación de esta pantalla.", "): measure the zone's flow rate in Calibration. Estimate from this screen.") : null,
         fuera ? L("Algún riego cae fuera de la luz de la fase actual. Estimación de esta pantalla.", "Some irrigation falls outside the light period of the current phase. Estimate from this screen.") : null,
         solape,
       ].filter(Boolean).map((t) => h("p", {class: "notice"}, t)));
@@ -508,8 +508,8 @@ async function pantallaRiegoVista(gen, vista) {
       ? tarjetaRiego({s, sensores, recibido, co2, nombres, salidasRiego, draw, validadores, zonas: zonasNum(), caudal, cebado: cebadoGuardado, regando: zonasRegando(s, catalogo), devices: catalogo, infoZona: (n) => salidaDe.get(Number(n)), prepZona})
       : h("div", {class: "card", "data-riego-vacio": ""}, h("h2", {}, L("Riego sin configurar", "Irrigation not set up")),
         h("p", {class: "mute"}, unicoRiego
-          ? L("En Configurar salidas, asigná Bomba y Zona.", "In Configure outputs, assign Pump and Zone.")
-          : L("En Equipos, abrí el equipo que controla el riego y asigná Bomba y Zona en «Configurar salidas».", "In Devices, open the irrigation device and assign Pump and Zone under «Configure outputs».")),
+          ? L("En Configurar salidas, asignar Bomba y Zona.", "In Configure outputs, assign Pump and Zone.")
+          : L("En Equipos, abrir el equipo que controla el riego y asignar Bomba y Zona en «Configurar salidas».", "In Devices, open the irrigation device and assign Pump and Zone under «Configure outputs».")),
         h("a", {class: "btn ghost chico", href: puedeConfigurar ? destinoRiego + "?configurar-salidas=" + encodeURIComponent(unicoRiego.id) : unicoRiego ? destinoRiego : "#dispositivos?alta=riego"},
           puedeConfigurar ? L("Configurar salidas de ", "Configure outputs for ") + nombreEquipo(unicoRiego)
             : unicoRiego ? L("Ver ", "View ") + nombreEquipo(unicoRiego) : L("Agregar el equipo de riego", "Add the irrigation device")));
@@ -590,7 +590,7 @@ async function pantallaRiegoVista(gen, vista) {
       const etapa = $("[data-etapa-riego]", card);
       if (etapa) etapa.textContent = ir.running
         ? estadoRiego(ir, regando) + (ir.zone != null ? " · " + nombreZona(ir.zone) : "")
-        : (estadoRiego(ir, regando) === L("Detenido", "Stopped") ? L("Riego detenido", "Irrigation stopped") : estadoRiego(ir, regando)) + ". " + L("Elegí una zona instalada y poné cuánto regar.", "Pick an installed zone and set how much to irrigate.");
+        : (estadoRiego(ir, regando) === L("Detenido", "Stopped") ? L("Riego detenido", "Irrigation stopped") : estadoRiego(ir, regando)) + ". " + L("Elegir una zona instalada e ingresar cuánto regar.", "Pick an installed zone and set how much to irrigate.");
       sincronizarAccionRiego(card, ir, draw);
       const parar = $("[data-parar-riego]", card);
       if (parar) {

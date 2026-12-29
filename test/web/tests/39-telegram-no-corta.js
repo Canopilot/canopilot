@@ -27,9 +27,9 @@ await test("ajustes: si Telegram no responde, el resto del guardado sigue", asyn
       await until(() => pedidos.some((cuerpo) => Object.prototype.hasOwnProperty.call(cuerpo, "web_password_enabled")), "no guardo el acceso: " + JSON.stringify(pedidos));
       assert(pedidos.some((cuerpo) => Object.prototype.hasOwnProperty.call(cuerpo, "co2_max_ppm")), "no guardo los avisos");
       const estado = $("[data-estado-telegram]");
-      assert(estado && estado.textContent.includes("No pude leer Telegram"), "no dijo que Telegram fallo: " + (estado && estado.textContent));
+      assert(estado && estado.textContent.includes("No se pudo leer Telegram"), "no dijo que Telegram fallo: " + (estado && estado.textContent));
       // Pedir la clave cuando no se pedía termina recargando la página una vez, para que el navegador la pida.
-      await until(() => $$(".toast").some((cartel) => cartel.textContent === "Listo. El navegador te va a pedir la clave"), "no confirmo el guardado");
+      await until(() => $$(".toast").some((cartel) => cartel.textContent === "Listo. El navegador va a pedir la clave"), "no confirmo el guardado");
       assert(window.__recargasParaEntrar === recargas + 1, "no recargó para entrar con la clave");
     } finally {
       window.fetch = fetchPrevio;

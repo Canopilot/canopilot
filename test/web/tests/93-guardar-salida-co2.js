@@ -14,7 +14,7 @@ await test("control: Guardar bloqueado muestra el motivo debajo del botón", asy
   assert(guardar.compareDocumentPosition(motivo) & Node.DOCUMENT_POSITION_FOLLOWING, "el motivo no queda después del botón");
 });
 
-await test("control: una salida nueva arranca en «Elegí…» y Guardar no deja pasar sin función", async () => {
+await test("control: una salida nueva arranca en «Elegir…» y Guardar no deja pasar sin función", async () => {
   await abrir("controladores");
   await agregarParaTest("Agregar ambiente");
   const nuevo = $$("#app .card[data-control]").pop();
@@ -24,11 +24,11 @@ await test("control: una salida nueva arranca en «Elegí…» y Guardar no deja
   const salida = $$(".sub", nuevo).filter((s) => campo(s, "Función")).pop();
   const rol = campo(salida, "Función");
   assert(rol.value === "", "la salida nueva arranca con una función puesta: «" + rol.value + "»");
-  assert($$("option", rol).some((o) => o.textContent === "Elegí…"), "falta la opción «Elegí…» en Función");
+  assert($$("option", rol).some((o) => o.textContent === "Elegir…"), "falta la opción «Elegir…» en Función");
   const guardar = botonGuardar();
   assert(guardar && guardar.disabled, "deja guardar una salida sin función");
   const motivo = $("[data-motivo-guardar]", $(".barra-guardar"));
-  assert(motivo && /Elegí una función/.test(motivo.textContent), "el motivo no dice qué falta: " + (motivo ? motivo.textContent : "(sin motivo)"));
+  assert(motivo && /Elegir una función/.test(motivo.textContent), "el motivo no dice qué falta: " + (motivo ? motivo.textContent : "(sin motivo)"));
 });
 
 await test("control: con objetivo de CO₂ inválido la vista previa queda pendiente y no calcula", async () => {

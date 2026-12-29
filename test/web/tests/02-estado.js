@@ -214,7 +214,7 @@
       await conEstado((fx) => {
         fx.phase = "prueba"; fx.light.state = "off"; fx.leaf_offset_now = 0;
         fx.aire = {...fx.aire, enabled: true, idle: "", target: 24, setpoint: 23};
-        fx.controllers = [{id: "vpd", variable: "vpd", value: 1, target: 1, why: "in_band"}];
+        fx.controllers = [{id: "vpd", variable: "vpd", value: 1 - pasos * 0.1, target: 1, why: "in_band"}];
         fx.sensors = [{key: "clima/temp", value: temp, age_s: 0}, {key: "clima/rh", value: humedad, age_s: 0}];
       }, async () => {
         for (const variable of ["temp", "rh"]) {

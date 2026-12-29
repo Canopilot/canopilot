@@ -52,7 +52,7 @@
             return;
           }
           if (override) assert($("input[data-draft]", ctx.row())?.value === "", "la duración puntual quedó aplicada a otra revisión");
-          assert($$(".toast").some((t) => t.textContent.includes("Volvé a tocar Ejecutar")), "no pidió otro toque");
+          assert($$(".toast").some((t) => t.textContent.includes("Volver a tocar Ejecutar")), "no pidió otro toque");
           await clic(ctx.run());
           await until(() => ctx.posts.length, "el segundo pedido");
           assert(ctx.posts.length === 1 && ctx.posts[0].url.endsWith("/tasks/run"), "el segundo toque no hizo un pedido protegido");
@@ -68,7 +68,7 @@
     await until(() => ctx.posts.length, "el pedido protegido");
     assert(ctx.posts.length === 1 && ctx.posts[0].url.endsWith("/tasks/run"), "no se envió un único pedido protegido");
     await until(() => ctx.resumen()?.includes("8 min"), "la tarjeta refrescada tras el conflicto");
-    assert($$(".toast").some((t) => t.textContent.includes("Volvé a tocar Ejecutar")), "no pidió otro toque");
+    assert($$(".toast").some((t) => t.textContent.includes("Volver a tocar Ejecutar")), "no pidió otro toque");
   }));
 
   await test("doble toque con lectura lenta pide un solo riego y el acuse no declara avance", () => conIntencionTarea("tareas", "irrigate", async (ctx) => {

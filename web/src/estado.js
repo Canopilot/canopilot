@@ -69,7 +69,7 @@ async function estado(gen = generation) {
   };
   const connection = h("p", {id: "conexion", class: "connection", role: "status"});
   // Esta tarjeta se conserva al redibujar: también mientras un POST está pendiente.
-  const nota = kept("nota", h("textarea", {rows: 2, placeholder: L("Ej.: Cambié el agua", "E.g.: Changed the water"), "aria-label": L("Nota", "Note")}));
+  const nota = kept("nota", h("textarea", {rows: 2, placeholder: L("Ej.: cambio de agua", "E.g.: Changed the water"), "aria-label": L("Nota", "Note")}));
   const cuentaNota = h("span", {class: "notas-cuenta"}, "0/512");
   let guardandoNota = false;
   // Cuenta bytes UTF-8 (un emoji vale 4); más de 512 deshabilita Guardar.
@@ -208,7 +208,7 @@ async function estado(gen = generation) {
       s.time.est ? aviso("warning", T.horaEstimada) : null,
       // El texto es el enlace: un botón aparte le suma un renglón y, en un celular, saca el VPD de la primera pantalla.
       !s.storage.ok ? aviso("warning", h("a", {class: "causa-aviso", href: hashAncla("ajustes", "historial")}, textoHistorial(s.storage))) : null,
-      s.storage.system_card ? aviso("warning", L("Los datos van a la microSD donde arranca el sistema: un corte de luz puede dañarla y el master no vuelve a arrancar. Pasalos a un pendrive o disco USB.", "The data goes to the microSD the system boots from: a power cut can damage it and the master will not boot again. Move it to a USB stick or drive.")) : null,
+      s.storage.system_card ? aviso("warning", L("Los datos van a la microSD donde arranca el sistema: un corte de luz puede dañarla y el master no vuelve a arrancar. Pasarlos a un pendrive o disco USB.", "The data goes to the microSD the system boots from: a power cut can damage it and the master will not boot again. Move it to a USB stick or drive.")) : null,
       s.dropped > 0 ? aviso("warning", L("Se descartaron ", "Dropped ") + s.dropped + L(" mensajes internos desde el arranque (cola llena)", " internal messages since startup (queue full)")) : null,
       s.leaf_wet_min > 0 ? aviso("warning", L("Hoja mojada ", "Wet leaf ") + fmt(s.leaf_wet_min, 0) + L(" min hoy (VPD de hoja ≤ 0)", " min today (leaf VPD ≤ 0)")) : null,
       ...(s.config_errors || []).map((e) => aviso("error", L("Config al arrancar: ", "Config at startup: ") + e)),
@@ -225,7 +225,11 @@ async function estado(gen = generation) {
     // resto queda en «Más mediciones».
     const climas = puntosComparables(sensores.map((x) => x.key), devices);
     const medidos = virtuales.map((v) => v.id).filter((id) => ["temp", "rh"].every((v) => sensores.some((x) => x.key === id + "/" + v)));
-    const principal = puntoGeneral([...climas, ...medidos], virtuales) || [...grupos.keys()][0];
+    const general = puntoGeneral([...climas, ...medidos], virtuales) || [...grupos.keys()][0];
+    // Arriba se puede mirar otro sensor, contra el mismo objetivo. Dura mientras la app esté abierta: al entrar está el que representa la sala.
+    const conSusPuntos = (puntos) => puntos.flatMap((p) => [p, ...(virtuales.find((v) => v.id === p)?.points || [])]);
+    const elegibles = [...new Set([general, ...(virtuales.find((v) => v.id === general)?.points || []), ...medidos, ...climas])].filter((p) => climas.includes(p) || medidos.includes(p));
+    const principal = elegibles.includes(sensorEstado) ? sensorEstado : general, otroSensor = principal !== general;
     const ordenMediciones = ["temp", "rh", "vpd", "co2", "lux"];
     const prioridadMedicion = (key) => {
       const indice = ordenMediciones.indexOf(variableDe(key));
@@ -245,7 +249,7 @@ async function estado(gen = generation) {
         editor.hidden = false; renombrar.hidden = true; nombre.value = nombresPuntosGuardados[lugar] || ""; nombre.focus();
       }}, icono("lapiz", "small"));
       const editor = h("div", {class: "punto-nombre-editor", "data-editor-app": "", hidden: true},
-        field(L("Nombre visible", "Display name"), nombre, L("El nombre cambia sólo cómo se muestra este punto. Dejá vacío para volver al automático.", "The name only changes how this point is shown. Leave it empty to go back to the automatic one.")),
+        field(L("Nombre visible", "Display name"), nombre, L("El nombre cambia sólo cómo se muestra este punto. Dejar vacío para volver al automático.", "The name only changes how this point is shown. Leave it empty to go back to the automatic one.")),
         h("div", {class: "row"},
           h("button", {type: "button", onclick: async () => {
             try {
@@ -303,7 +307,7 @@ async function estado(gen = generation) {
       const marca = extra.pausa ? "pausa" : {ok: "check", warn: "alerta", bad: "alerta"}[estado.clase];
       const deNoche = (extra.franjaObjetivo ?? extra.franja) === "night";
       return h("div", {class: "metric " + clase, "data-metrica": ic, "data-estado": estado.clase},
-        h("div", {class: "mute metric-label"}, nombre, marca && !extra.avisado ? h("span", {class: "marca-estado", "aria-hidden": "true"}, icono(marca, "small")) : null),
+        h("div", {class: "mute metric-label"}, nombre, extra.nota ? h("small", {"data-nota-metrica": ""}, extra.nota) : null, marca && !extra.avisado ? h("span", {class: "marca-estado", "aria-hidden": "true"}, icono(marca, "small")) : null),
         h("div", {class: "big", hidden: valor === null}, valor !== null
           ? h(extra.grafico ? "a" : "span", {class: "valor", ...(extra.grafico ? {href: extra.grafico, title: L("Ver en Gráficos", "See in Charts")} : {})}, valor, unidad ? h("span", {class: "unit"}, "\u00a0" + unidad) : null, flecha) : null),
         // El desvío se lee en el número, su color y el objetivo de abajo: en palabras queda para el lector de pantalla.
@@ -340,7 +344,7 @@ async function estado(gen = generation) {
     // Rótulo "VPD de hoja" sólo mientras se usa: el offset de la sala con las luces prendidas (leaf_offset_now distinto de 0).
     const vpdDeHoja = () => Number.isFinite(s.leaf_offset_now) && s.leaf_offset_now !== 0;
     // La HR que da el objetivo de VPD con la temperatura de ahora (lo que el control persigue en este momento).
-    const valorAhora = (v) => { const c = controlDe(v); return c && valido(c) && !c.no_data && c.why !== "no_data" ? lecturaDe(c) : reading(v)?.value; };
+    const valorAhora = (v) => { const c = otroSensor ? null : controlDe(v); return c && valido(c) && !c.no_data && c.why !== "no_data" ? lecturaDe(c) : reading(v)?.value; };
     const rhPorVpdAhora = () => {
       const t = valorAhora("temp"), cv = controlDe("vpd");
       const vpd = Number.isFinite(cv?.target) ? cv.target : propio("vpd", cv) ?? sp?.vpd;
@@ -409,7 +413,7 @@ async function estado(gen = generation) {
     const sensorCo2 = reading("co2");
     const metricas = marcarTarjetaPortada("mediciones", h("div", {class: "metrics" + (hayCo2 ? " con-co2" : "")}, ["temp", "vpd", "rh"].map((v) => {
       const sensor = reading(v), control = controlDe(v);
-      const r = control?.no_data || control?.why === "no_data" ? null : control && valido(control) ? sensor?.value === lecturaDe(control) ? sensor : {value: lecturaDe(control)} : sensor;
+      const r = otroSensor ? sensor : control?.no_data || control?.why === "no_data" ? null : control && valido(control) ? sensor?.value === lecturaDe(control) ? sensor : {value: lecturaDe(control)} : sensor;
       // El número grande es el del control cuando no coincide con el sensor. La flecha y la edad son de la lectura
       // del sensor: van al pie, junto a ese valor, y no al lado del número del control.
       const ambienteVpd = v === "vpd" && r && control && valido(control);
@@ -427,7 +431,13 @@ async function estado(gen = generation) {
         : humedadVpd ?? cfgControl;
       const objetivo = control ? Number.isFinite(control.target) ? control.target : propio(v, control) ?? objetivoFase(v) : aire?.target ?? objetivoFase(v);
       const objetivoHumedad = v === "rh" && hrSigueVpd() ? humedadVpd?.objetivo : objetivo;
-      const propia = veredictoLectura(v, r?.value, objetivoHumedad, bandaEstado, dia);
+      // El color sale del valor que usa el control (su promedio), como en Control; el de otro sensor, de su lectura.
+      const decide = (c, x) => !otroSensor && x && c && valido(c) ? c.value : x?.value;
+      // La humedad que sigue al VPD está bien cuando el VPD está bien: es el mismo aire y el mismo control.
+      const cVpd = humedadVpd && !otroSensor ? controlDe("vpd") : null, juezVpd = cVpd && valido(cVpd) && !cVpd.no_data && cVpd.why !== "no_data" ? cVpd : null;
+      const propia = juezVpd && r
+        ? {clase: veredictoLectura("vpd", juezVpd.value, Number.isFinite(juezVpd.target) ? juezVpd.target : propio("vpd", juezVpd) ?? objetivoFase("vpd"), configDe(juezVpd), dia).clase, texto: null}
+        : veredictoLectura(v, decide(control, r), objetivoHumedad, bandaEstado, dia, undefined, r?.value);
       // El módulo Aire y la humedad que sigue al VPD ya tienen su propio estado: ahí alcanza el color del número.
       // La temperatura que sólo se compara con la fase lleva la píldora (En objetivo / el desvío).
       if (r && !control && ((v === "temp" && aire) || humedadVpd)) propia.texto = null;
@@ -442,7 +452,7 @@ async function estado(gen = generation) {
         "control-no-efectivo", {texto: motivosCtl[0].accion, destino: motivosCtl[0].destino}) : null);
       const estado = !r && !propia.texto ? {clase: "neutral", texto: L("Sin lectura", "No reading")} : propia;
       if (v === "vpd" && control && Number.isFinite(r?.value) && Number.isFinite(objetivo) && estado.clase !== "ok" && estado.clase !== "neutral") {
-        const sentido = r.value < objetivo ? "raises" : "lowers";
+        const sentido = decide(control, r) < objetivo ? "raises" : "lowers";
         const salidas = configDe(control)?.outputs || [];
         if (!salidas.some((o) => o.direction === sentido && (s.outputs || []).some((out) => out.role === o.role || devices.some((d) => (d.links || []).some((l) => l.key === out.key && l.role === o.role)))))
           // VPD alto: el equipo que falta es el Humidificador. Si existe fuera de este ambiente, se ofrece sumarlo en vez de decir que no hay equipo.
@@ -456,20 +466,24 @@ async function estado(gen = generation) {
       const clave = claveDe(v);
       return [v, metric([v === "vpd" && vpdDeHoja() ? L("VPD de hoja", "Leaf VPD") : inicial(VARS[v].nombre), avisoControl], ICONO_VAR[v], r ? fmt(r.value, VARS[v].dec) : null, r ? VARS[v].unidad : "",
         [...pieSensor, control && /^phase_by_(vpd|rh)$/.test(control.why) ? inicial(WHY[control.why]) : null].filter(Boolean),
-        v === "vpd" ? "vpd" + (!hayCo2 ? " wide" : "") : v, estado, control,
+        v === "vpd" ? "vpd" + (!hayCo2 ? " wide" : "") : v, estado, otroSensor ? null : control,
         {clave, grafico: graficoDe(clave), avisado: !!avisoControl,
           objetivo: Number.isFinite(objetivoVer) ? conUnidad(objetivoVer, v) : null, franja: Number.isFinite(objetivoVer) ? cuando : null,
           sigue: sigueVpd ? L(", sigue al VPD", ", follows VPD") : null,
           editar: control ? "#control/ambiente/" + encodeURIComponent(control.id) : v === "temp" && aire ? "#aire"
             : sigueVpd && controlDe("vpd") ? "#control/ambiente/" + encodeURIComponent(controlDe("vpd").id) : null}, flecha)];
-    }).sort((a, b) => ["temp", "rh", "vpd"].indexOf(a[0]) - ["temp", "rh", "vpd"].indexOf(b[0])).map(([, el]) => el), hayCo2 ? metric("CO₂", "co2", rCo2 ? fmt(rCo2.value, 0) : null, rCo2 ? "ppm" : "",
+    }).sort((a, b) => ["temp", "rh", "vpd"].indexOf(a[0]) - ["temp", "rh", "vpd"].indexOf(b[0])).map(([, el]) => el), hayCo2 ? metric("CO₂", "co2", rCo2 ? fmt(lecturaDe(rCo2), 0) : null, rCo2 ? "ppm" : "",
       rCo2 ? [...pieLectura(rCo2, "CO₂"), Number.isFinite(objetivoCo2) ? null : L("Sin objetivo", "No target"), ...[accionCo2()].filter((a) => !CO2_ACTIVO.includes(a) && a !== FRENO_LUCES_CO2)].filter(Boolean) : [],
-      "co2", veredictoLectura("co2", rCo2?.value, objetivoCo2, configCo2, dia, controlCo2?.why), controlCo2, {clave: claveDe("co2"), grafico: graficoDe(claveDe("co2")),
+      "co2", veredictoLectura("co2", rCo2?.value, objetivoCo2, configCo2, dia, controlCo2?.why, lecturaDe(rCo2)), controlCo2, {clave: claveDe("co2"), grafico: graficoDe(claveDe("co2")),
         objetivo: Number.isFinite(objetivoCo2) ? conUnidad(objetivoCo2, "co2") : null, franja: Number.isFinite(objetivoCo2) ? (dia ? "day" : "night") : null, franjaObjetivo: "day",
+        nota: rCo2 && co2SinCalibrar(devices, conSusPuntos(configCo2?.source?.points || [lugarDe(sensorCo2?.key || "")])) ? L("sin calibrar", "not calibrated") : null,
         pausa: rCo2 && accionCo2() === FRENO_LUCES_CO2 ? {texto: L("Pausado sin luz", "Paused, no light"), title: L("No se inyecta: las luces no están prendidas", "No injection: the lights are not on")} : null, editar: controlCo2 ? "#control/ambiente/" + encodeURIComponent(controlCo2.id) : null},
       sensorCo2 ? flechaTendencia(tendenciaClave(sensorCo2.key, "co2", ahoraMs), "co2") : null) : null));
     const edadPunto = edadDePunto(principal);
-    const cabPunto = marcarTarjetaPortada("mediciones", principal ? h("div", {class: "point-head", "data-punto-sala": principal}, h("strong", {}, nombrePunto(principal, lugares)),
+    const elegirSensor = elegibles.length > 1 ? h("select", {"aria-label": L("Sensor", "Sensor"), "data-sensor-estado": "", onchange: (e) => { sensorEstado = e.currentTarget.value; draw(); }},
+      ...elegibles.map((p) => h("option", {value: p}, nombrePunto(p, lugares)))) : null;
+    if (elegirSensor) elegirSensor.value = principal;
+    const cabPunto = marcarTarjetaPortada("mediciones", principal ? h("div", {class: "point-head", "data-punto-sala": principal}, elegirSensor || h("strong", {}, nombrePunto(principal, lugares)),
       h("span", {}, L("últimas 24 h, ", "last 24 h, "), Number.isFinite(edadPunto) ? edadLectura(edadPunto, recibido) : L("sin lectura", "no reading"))) : null);
     // Cuánto del día y de la noche estuvo cada variable en su objetivo, según cada control.
     const cardObjetivo = marcarTarjetaPortada("objetivo", tarjetaObjetivoHoy(["temp", "rh", "vpd", "co2"].map((v) => [v, configDe(controlDe(v))])));

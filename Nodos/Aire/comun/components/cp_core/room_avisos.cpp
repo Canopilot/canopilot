@@ -645,7 +645,7 @@ void Room::check_duty_high_(const WallTime &wall, uint32_t now_ms) {
     else if (!role.empty() && name.compare(0, role_cap.size(), role_cap) == 0) name = "el " + role + name.substr(role_cap.size());
     const char *tank = role == "deshumidificador" ? "tener el tanque lleno, " : role == "humidificador" ? "tener el tanque vacío, " : "tener ";
     this->alerts_.raise("a-tope:" + output, "Ayer " + name + " estuvo prendido " + std::to_string(pct) +
-                        " % del tiempo: revisá el equipo (puede no dar abasto, " + tank + "una falla o estar apagado)", now_ms, "", device);
+                        " % del tiempo: revisar el equipo (puede no dar abasto, " + tank + "una falla o estar apagado)", now_ms, "", device);
   }
 }
 

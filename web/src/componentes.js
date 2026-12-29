@@ -131,7 +131,7 @@ function pintarClaveFabrica(activa) {
   if (el.dataset.lista === "1") return;
   el.dataset.lista = "1";
   el.hidden = false;
-  el.replaceChildren(icono("alerta", "small"), h("span", {}, L("Usás contraseña de fábrica", "Factory password in use.")),
+  el.replaceChildren(icono("alerta", "small"), h("span", {}, L("Contraseña de fábrica en uso", "Factory password in use.")),
     h("a", {href: "#ajustes"}, L("Cambiarla", "Change it")));
 }
 

@@ -101,7 +101,7 @@ function camposHorarioLuz(fase, v) {
   continua.checked = fase.light_minutes === 1440;
   v.check(on, (hora) => hora ? null : L("Falta la hora de encendido", "The lights-on time is missing"), {text: true});
   v.check(hours, RULE.varias(RULE.requerido(L("Falta cuántas horas", "The hours are missing")), RULE.entre(0, 24, "\u00a0h"),
-    (n) => Math.round(n * 60) === 1440 && !continua.checked ? L("Confirmá luz continua de 24 horas", "Confirm 24-hour continuous light") : null));
+    (n) => Math.round(n * 60) === 1440 && !continua.checked ? L("Confirmar luz continua de 24 horas", "Confirm 24-hour continuous light") : null));
   continua.addEventListener("change", () => { if (continua.checked) hours.value = "24"; pintar(); });
   hours.addEventListener("input", () => { if (minutos() !== 1440) continua.checked = false; pintar(); });
   pintar();
@@ -186,7 +186,7 @@ function validator() {
         if (input.isConnected && !input.disabled && !input.closest("[hidden]")) {
           const raw = input.value.trim();
           const n = asText ? raw : raw === "" ? (input.validity && input.validity.badInput ? NaN : null) : Number(raw);
-          res = !asText && Number.isNaN(n) ? L("Escribí un número", "Enter a number") : rule(n, input);
+          res = !asText && Number.isNaN(n) ? L("Escribir un número", "Enter a number") : rule(n, input);
         }
         const error = typeof res === "string" ? res : null, warn = res && res.warn ? res.warn : null;
         const n = nota(input);
@@ -200,7 +200,7 @@ function validator() {
       const plegado = items.map((x) => x.input).find((i) => i.getAttribute("aria-invalid") === "true" && i.closest("details:not([open])"));
       for (const b of buttons) {
         b.disabled = errors > 0 || !!b._bloqueo || (b.dataset.order ? pendingOrders.has(b.dataset.order) : false);
-        b.title = errors > 0 ? L("Corregí los campos en rojo", "Fix the fields in red") : "";
+        b.title = errors > 0 ? L("Corregir los campos en rojo", "Fix the fields in red") : "";
         // El motivo va a la vista debajo del botón: el title sólo aparece con el mouse encima.
         if (!b._motivo) b._motivo = h("p", {class: "nota warn", "data-motivo-guardar": ""});
         if (b.isConnected && !b._motivo.isConnected) b.after(b._motivo);

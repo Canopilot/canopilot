@@ -14,7 +14,9 @@ const fraseRegla = (r) => {
   const estadoBin = (k, c) => CTX.binarios.get(k) === "puerta" ? (c === "below" ? L("cerrada", "closed") : L("abierta", "open")) : (c === "below" ? L("apagado", "off") : L("prendido", "on"));
   const umbral = (c) => dato(c.value) === "…" ? "…" : conUnidad(Number(c.value), variableDe(c.key || ""));
   const cuando = (w) => w.kind === "time" ? L("Cuando son las ", "When it is ") + dato(w.at)
-    : w.kind === "light" ? L("Cuando las luces se ", "When the lights turn ") + (w.light === "off" ? L("apagan", "off") : L("prenden", "on")) + (Number(w.offset_min) < 0 ? " (" + Math.abs(w.offset_min) + L("\u00a0min antes)", " min before)") : Number(w.offset_min) > 0 ? " (" + w.offset_min + L("\u00a0min después)", " min after)") : "")
+    : w.kind === "light" ? (Number(w.offset_min) < 0 ? Math.abs(w.offset_min) + L("\u00a0min antes de que se ", " min before the lights turn ") + (w.light === "off" ? L("apaguen las luces", "off") : L("prendan las luces", "on"))
+      : Number(w.offset_min) > 0 ? w.offset_min + L("\u00a0min después de que se ", " min after the lights turn ") + (w.light === "off" ? L("apagan las luces", "off") : L("prenden las luces", "on"))
+      : L("Cuando las luces se ", "When the lights turn ") + (w.light === "off" ? L("apagan", "off") : L("prenden", "on")))
     : w.kind === "sensor" ? L("Cuando ", "When ") + (binario(w.key) ? sensor(w.key) + " " + rotulosBinario(w.key)[w.compare === "below" ? "below" : "above"] : comparar(w)) + (w.sustain_ramp ? L(" durante la rampa de luces más 1\u00a0min", " for the duration of the light ramp plus 1 min") : Number(w.sustain_min) > 0 ? L(" por ", " for ") + w.sustain_min + "\u00a0min" : "")
     : w.kind === "device" ? L("Cuando ", "When ") + salida(w.output) + L(" pasa a ", " turns ") + (w.state === "off" ? L("apagado", "off") : L("prendido", "on"))
     : L("Cada ", "Every ") + dato(w.minutes) + "\u00a0min";
@@ -99,7 +101,7 @@ function ruleForm(r, v) {
   f.collect = () => ({id: val(id), name: val(name), enabled: enabled.checked, when: when.collect(),
     if: ifs.map((p) => p.collect()), do: dos.map((p) => p.collect()), ...(r.review === true ? {review: !revisada} : {})});
   const revision = r.review === true ? h("div", {class: "notice", "data-rule-review": ""},
-    h("p", {}, L("Mirá que el evento, las condiciones y las acciones sigan bien. Al confirmar queda apagada hasta que la actives.", "Check that the event, conditions and actions are still right. Once confirmed it stays off until you activate it.")),
+    h("p", {}, L("Revisar que el evento, las condiciones y las acciones sigan bien. Al confirmar queda apagada hasta activarla.", "Check that the event, conditions and actions are still right. Once confirmed it stays off until you activate it.")),
     h("button", {type: "button", class: "ghost", "data-rule-reviewed": "", onclick: () => confirmarRevision()}, L("Confirmar revisión", "Confirm review"))) : null;
   // Cerrada dice por qué está pausada; el botón abre el editor, donde se confirma.
   const porRevisar = r.review === true ? h("div", {class: "regla-revisar", "data-regla-revisar": ""}, icono("alerta", "small"),
@@ -136,7 +138,7 @@ function ruleForm(r, v) {
       noFunciona.textContent = texto; noFunciona.hidden = !texto;
       // Salida que no existe: enlace en la fila de la lista (la que se ve sin abrir la regla).
       noFunciona.append(...salidasFaltan.map((k) => h("button", {type: "button", class: "ghost", "data-regla-salida": k, onclick: (e) => { e.preventDefault(); elegirSalida(k); }},
-        L("Elegí qué salida es", "Choose which output is") + " «" + nombreHumanoSalida(k) + "» →")));
+        L("Elegir qué salida es", "Choose which output is") + " «" + nombreHumanoSalida(k) + "» →")));
       pintarInterruptor();
       etiquetaRegla.textContent = f._problemas.length ? L("Pendiente", "Pending") : typeof r.running === "boolean" && enabled.checked === r.enabled
         ? r.running ? L("Activa por otra regla", "Active by another rule") : L("Pausada por otra regla", "Paused by another rule")

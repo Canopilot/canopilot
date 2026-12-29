@@ -266,13 +266,13 @@ const SENALES_OCULTAS = ["sensor/Prendido", "sensor/Temperatura chip", "sensor/C
 // La corrección va sólo en mediciones con unidad conocida; el «?» da un ejemplo en esa unidad.
 const UNIDADES_CORREGIBLES = ["°C", "°F", "%", "ppm", "lx", "kPa", "hPa", "V"];
 function ayudaCorreccion(unidad) {
-  if (unidad === "°C" || unidad === "°F") return L(`Si marca 25 ${unidad} y tu referencia es 24 ${unidad}, poné −1.`, `If it reads 25 ${unidad} and your reference is 24 ${unidad}, enter −1.`);
-  if (unidad === "%") return L("Si marca 60 % y tu referencia es 57 %, poné −3.", "If it reads 60% and your reference is 57%, enter −3.");
-  if (unidad === "ppm") return L("Si marca 650 ppm y tu referencia es 700 ppm, poné +50.", "If it reads 650 ppm and your reference is 700 ppm, enter +50.");
+  if (unidad === "°C" || unidad === "°F") return L(`Si marca 25 ${unidad} y la referencia es 24 ${unidad}, ingresar −1.`, `If it reads 25 ${unidad} and your reference is 24 ${unidad}, enter −1.`);
+  if (unidad === "%") return L("Si marca 60 % y la referencia es 57 %, ingresar −3.", "If it reads 60% and your reference is 57%, enter −3.");
+  if (unidad === "ppm") return L("Si marca 650 ppm y la referencia es 700 ppm, ingresar +50.", "If it reads 650 ppm and your reference is 700 ppm, enter +50.");
   return L(`El valor se suma a la lectura en ${unidad}.`, `The value is added to the reading in ${unidad}.`);
 }
-const AYUDA_PROTECCION = L("Prendida, el compresor no vuelve a arrancar hasta 3 min después de apagarse: si el nodo no sabe protegerlo, lo hace cumplir el master. Sacala sólo si el equipo ya se protege solo.", "On, the compressor does not start again until 3 min after it stopped: if the node cannot protect it, the master enforces it. Turn it off only if the equipment already protects itself.");
-const AYUDA_REGULABLE = L("Con la tilde el master le manda brillo: rampas, luz al % de un atajo y nivel manual. Sin la tilde sólo la prende y la apaga.", "With the tick, the master sends it brightness: ramps, a shortcut's light at % and manual level. Without the tick, it only turns it on and off.");
+const AYUDA_PROTECCION = L("Prendida, el compresor no vuelve a arrancar hasta 3 min después de apagarse: si el nodo no sabe protegerlo, lo hace cumplir el master. Quitarla sólo si el equipo ya se protege solo.", "On, the compressor does not start again until 3 min after it stopped: if the node cannot protect it, the master enforces it. Turn it off only if the equipment already protects itself.");
+const AYUDA_REGULABLE = L("Marcada, el master le envía brillo: rampas, luz al % de un atajo y nivel manual. Sin marcar, sólo la prende y la apaga.", "With the tick, the master sends it brightness: ramps, a shortcut's light at % and manual level. Without the tick, it only turns it on and off.");
 
 // Rol que sugiere el nombre de una salida del firmware de riego: «Bomba» o «Zona 1»/«zona_1». Vacío si no lo dice.
 function sugerenciaRiego(entidad) {

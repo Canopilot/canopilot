@@ -23,11 +23,11 @@ for (const idioma of ['es', 'en']) {
     tramo('../web/src/estado-avisos.js', 'const lecturaDe', '// Un sensor de CO₂ sin calibrar') +
     tramo('../web/src/control.js', 'const SIN_VEREDICTO', 'const VARIABLES') +
     '\nthis.colorLectura = colorLectura; this.estadoControl = estadoControl;', ctx);
-  // La tarjeta de Ambiente juzga la lectura con la misma regla que Estado; el motivo del mando sólo nombra las pausas.
+  // La tarjeta de Ambiente juzga con la misma regla que Estado el promedio que usa el mando, y lo aclara si la lectura daría otro color.
   const ambiente = (c, dia = true) => ({...ctx.estadoControl(c, 'vpd', undefined, 0.2, dia)});
   for (const why of ['demand', 'in_band', 'out_of_band']) {
     assert.deepEqual(ambiente({why, value: 0.8, target: 1}), {clase: 'warn', texto: idioma === 'es' ? '0.2 vpd bajo el objetivo' : '0.2 vpd below the target'});
-    assert.deepEqual(ambiente({why, value: 0.8, reading: 1.104, target: 1}), {clase: 'ok', texto: idioma === 'es' ? 'En objetivo' : 'On target'});
+    assert.deepEqual(ambiente({why, value: 0.8, reading: 1.104, target: 1}), {clase: 'warn', texto: idioma === 'es' ? 'En promedio, 0.2 vpd bajo el objetivo' : 'On average, 0.2 vpd below the target'});
   }
   assert.equal(ambiente({why: 'co2_wait', value: 1, target: 1}).texto, idioma === 'es' ? 'Mezclando' : 'Mixing');
   runInNewContext(tramo('../web/src/graficos-calculo.mjs', 'function tramosHisteresis', '// El total prendido') +

@@ -29,7 +29,7 @@ async function accionAsistenteAire(ejecutar, estado, sinConexion, mensaje, pinta
   pintar();
   try { await ejecutar(); }
   catch (e) {
-    mensaje(L("No se pudo completar la orden. Revisá el nodo y volvé a intentar. ", "The command could not be completed. Check the node and try again. ") + e.message, true);
+    mensaje(L("No se pudo completar la orden. Revisar el nodo y volver a intentar. ", "The command could not be completed. Check the node and try again. ") + e.message, true);
   } finally { estado.ocupado = false; pintar(); }
 }
 
@@ -41,19 +41,19 @@ function asistenteAire(gen, refrescar, equipoConfirmado) {
   const estado = h("p", {class: "fila-sub", role: "status"});
   const aviso = h("p", {role: "status", class: "mute", hidden: true});
   const tipo = h("select", {"data-aire-tipo": "", "aria-label": L("Tipo de equipo", "Equipment type")});
-  const filtro = h("input", {type: "search", placeholder: L("Buscá una marca o protocolo", "Search brands or protocols"), "aria-label": L("Buscar protocolo", "Find a protocol")});
+  const filtro = h("input", {type: "search", placeholder: L("Buscar una marca o protocolo", "Search brands or protocols"), "aria-label": L("Buscar protocolo", "Find a protocol")});
   const lista = h("div", {class: "aire-protocolos"});
   const encontrados = h("div", {class: "row", "data-aire-candidatos": ""});
   const resultado = h("p", {class: "mute", "data-aire-busqueda": "", role: "status"});
   const verificado = h("input", {type: "checkbox", "data-aire-verificado": ""});
   const responde = h("label", {class: "chk"}, verificado, L("El aire respondió a la prueba", "The air conditioner responded to the test"));
-  const motivoResponde = h("p", {class: "mute", "data-aire-responde-motivo": ""}, L("Primero mandá la prueba al aire y mirá si respondió.", "First send the test to the air conditioner and check whether it responded."));
+  const motivoResponde = h("p", {class: "mute", "data-aire-responde-motivo": ""}, L("Primero enviar la prueba al aire y comprobar si respondió.", "First send the test to the air conditioner and check whether it responded."));
   const protocoloActual = h("p", {class: "mute", "data-aire-protocolo": ""});
-  const notaForzado = h("p", {class: "mute", hidden: true}, L("Soltá el apagado forzado para probar", "Release forced off to run tests"));
+  const notaForzado = h("p", {class: "mute", hidden: true}, L("Quitar el apagado forzado para probar", "Release forced off to run tests"));
 
   const boton = (clave, texto, onclick, clase = "ghost") => h("button", {type: "button", class: clase, "data-aire-accion": clave, onclick}, texto);
   const buscar = boton("buscar", L("Empezar la búsqueda", "Start the search"), () => ordenarBusqueda("button/Buscar", L("El nodo empezó a buscar.", "The node started searching."), "running"));
-  const ese = boton("ese", L("¡Ese!", "That one!"), () => ordenarBusqueda("button/¡Ese!", L("Elegí un candidato y probalo.", "Choose a candidate and test it."), "found"));
+  const ese = boton("ese", L("Respondió", "That one!"), () => ordenarBusqueda("button/¡Ese!", L("Elegir un candidato y probarlo.", "Choose a candidate and test it."), "found"));
   const cancelar = boton("cancelar", T.cancelar, () => ordenarBusqueda("button/Cancelar", L("Búsqueda cancelada.", "Search cancelled."), "cancelled"));
   const pruebas = Object.entries({Prender: T.prender, Apagar: T.apagar, "Mínima": L("Mínima", "Minimum"),
     "Máxima": L("Máxima", "Maximum"), Calor: T.calor}).map(([nombre, texto]) =>
@@ -66,12 +66,12 @@ function asistenteAire(gen, refrescar, equipoConfirmado) {
   }));
   const paneles = {
     lista: h("div", {}, filtro, lista),
-    buscar: h("div", {}, h("p", {class: "mute"}, L("Mirá el aire. Cuando responda, tocá «¡Ese!» y probá los candidatos.", "Watch the air conditioner. When it responds, tap «That one!» and test the candidates.")),
-      h("p", {class: "mute", "data-aire-ayuda": "buscar"}, L("Buscar: el nodo prueba protocolos uno tras otro, y vos mirás si el aire reacciona. ¡Ese!: frena la búsqueda cuando el aire reaccionó, para elegir entre los últimos protocolos probados. Cancelar: corta la búsqueda sin elegir nada.",
+    buscar: h("div", {}, h("p", {class: "mute"}, L("Cuando el aire responda, tocar «Respondió» y probar los candidatos.", "Watch the air conditioner. When it responds, tap «That one!» and test the candidates.")),
+      h("p", {class: "mute", "data-aire-ayuda": "buscar"}, L("Buscar: el nodo prueba protocolos uno tras otro, y se observa si el aire reacciona. Respondió: detiene la búsqueda cuando el aire reaccionó, para elegir entre los últimos protocolos probados. Cancelar: corta la búsqueda sin elegir nada.",
         "Search: the node tries protocols one after another while you watch whether the air conditioner reacts. That one!: stops the search when it reacted, so you can pick among the last protocols tried. Cancel: stops the search without choosing anything.")),
       h("div", {class: "row"}, buscar, ese, cancelar), resultado, encontrados),
     probar: h("div", {}, protocoloActual,
-      h("p", {class: "mute", "data-aire-ayuda": "probar"}, L("Prender y Apagar mandan esa orden al aire. Mínima y Máxima lo llevan a la consigna más baja y más alta que admite, para ver que obedece; Calor prueba el modo calor (sólo en equipos de frío y calor). Si responde bien a todo, tildá la casilla y guardá.",
+      h("p", {class: "mute", "data-aire-ayuda": "probar"}, L("Prender y Apagar envían esa orden al aire. Mínima y Máxima lo llevan a la consigna más baja y más alta que admite, para ver que obedece; Calor prueba el modo calor (sólo en equipos de frío y calor). Si responde bien a todo, marcar la casilla y guardar.",
         "On and Off send that command to the air conditioner. Minimum and Maximum move it to the lowest and highest setpoint it accepts, to check that it obeys; Heat tries heat mode (heat-and-cool units only). If it answers everything correctly, tick the box and save.")),
       h("div", {class: "row"}, ...pruebas), responde, motivoResponde, guardar)
   };
@@ -104,7 +104,7 @@ function asistenteAire(gen, refrescar, equipoConfirmado) {
     await esperar(() => protocolo() === equipoActual.protocol);
     abrir();
     ir("probar");
-    mensaje(L("Volvió a mandarse el protocolo al nodo. Probá el aire otra vez.", "The protocol was sent to the node again. Test the air conditioner once more."));
+    mensaje(L("Volvió a enviarse el protocolo al nodo. Probar el aire otra vez.", "The protocol was sent to the node again. Test the air conditioner once more."));
   }));
   // Un Tasmota IR (IRHVAC) no tiene asistente: la marca se elige de la lista de IRremoteESP8266 que da el master.
   const marca = h("select", {"data-aire-marca": "", "aria-label": L("Marca del aire", "Air conditioner brand")});
@@ -117,7 +117,7 @@ function asistenteAire(gen, refrescar, equipoConfirmado) {
   async function cargarMarcas(actual) {
     if (!marca.options.length) {
       const r = await api("aire/vendors");
-      if (!marca.options.length) marca.replaceChildren(h("option", {value: ""}, L("Elegí una opción", "Choose an option")),
+      if (!marca.options.length) marca.replaceChildren(h("option", {value: ""}, L("Elegir una opción", "Choose an option")),
         ...(r.vendors || []).map((v) => h("option", {value: v}, v)));
     }
     if (actual && document.activeElement !== marca) marca.value = actual;
@@ -182,14 +182,14 @@ function asistenteAire(gen, refrescar, equipoConfirmado) {
       if (await esperar(() => {
         const e = busquedaNodoAire(device).estado;
         return e === esperado || (esperado === "cancelled" && e === "done");
-      })) mensaje(busquedaNodoAire(device).estado === "done" ? L("Terminó el barrido. Probá un protocolo de la lista o revisá la posición del LED.", "The search ended. Test a protocol from the list or check the LED position.") : dicho);
+      })) mensaje(busquedaNodoAire(device).estado === "done" ? L("Terminó el barrido. Probar un protocolo de la lista o revisar la posición del LED.", "The search ended. Test a protocol from the list or check the LED position.") : dicho);
     });
   }
   function probar(nombre) {
     return accion(async () => {
       await orden("button/" + nombre, 1);
       probado = true;
-      mensaje(L("El master recibió la orden. Fijate si el aire respondió.", "The master accepted the command. Check whether the air conditioner responded."));
+      mensaje(L("El master recibió la orden. Comprobar si el aire respondió.", "The master accepted the command. Check whether the air conditioner responded."));
     });
   }
   function pintarLista() {
@@ -197,7 +197,7 @@ function asistenteAire(gen, refrescar, equipoConfirmado) {
     const consulta = normal(filtro.value.trim());
     const items = opciones.filter((p) => normal(p).includes(consulta));
     lista.replaceChildren(...items.map((p) => boton("protocolo", p, () => elegirProtocolo(p))));
-    if (!items.length) lista.append(h("p", {class: "mute"}, L("No encontré ese protocolo. Probá otra marca o usá Buscar.", "No matching protocol. Try another brand or use Search.")));
+    if (!items.length) lista.append(h("p", {class: "mute"}, L("No se encontró ese protocolo. Probar otra marca o usar Buscar.", "No matching protocol. Try another brand or use Search.")));
     pintar();
   }
   function pintar() {
@@ -228,7 +228,7 @@ function asistenteAire(gen, refrescar, equipoConfirmado) {
     guardarMarca.disabled = bloquear || !marca.value || marca.value === equipoActual?.vendor;
     protocoloActual.textContent = seleccionado()
       ? protocolo() + " · " + (TIPO_AIRE[activo] || "")
-      : L("Elegí un protocolo con «Lo sé» o «Buscar».", "Choose a protocol with «I know it» or «Search».");
+      : L("Elegir un protocolo con «Lo sé» o «Buscar».", "Choose a protocol with «I know it» or «Search».");
   }
   function actualizar(e, devices, apagadoForzado, idle) {
     forzado = apagadoForzado;
@@ -261,9 +261,9 @@ function asistenteAire(gen, refrescar, equipoConfirmado) {
     if (busqueda.estado === "running") paso = "buscar";
     const textos = {
       running: L("Probando ", "Testing ") + busqueda.protocolo + " · " + busqueda.paso + "/" + busqueda.total,
-      found: L("Búsqueda frenada. Elegí el último protocolo o el anterior y probalo.", "Search stopped. Choose the latest or previous protocol and test it."),
-      cancelled: L("Búsqueda cancelada. Podés volver a buscar.", "Search cancelled. You can start again."),
-      done: L("Terminó el barrido. Revisá la posición del LED y probá de nuevo.", "The search ended. Check the LED position and try again.")
+      found: L("Búsqueda detenida. Elegir el último protocolo o el anterior y probarlo.", "Search stopped. Choose the latest or previous protocol and test it."),
+      cancelled: L("Búsqueda cancelada. Se puede volver a buscar.", "Search cancelled. You can start again."),
+      done: L("Terminó el barrido. Revisar la posición del LED y probar de nuevo.", "The search ended. Check the LED position and try again.")
     };
     resultado.textContent = textos[busqueda.estado] || "";
     if (e?.configured) equipoConfirmado = e.device;
@@ -274,22 +274,22 @@ function asistenteAire(gen, refrescar, equipoConfirmado) {
     const porIr = e?.via === "climate" || e?.via === "irhvac";
     const sinRespuesta = !!e?.configured && !porIr && idle === "sin_respuesta";
     volver.hidden = !sinRespuesta;
-    if (sinRespuesta) volver.textContent = L("Volver a mandar ", "Send ") + e.protocol + L("", " again");
+    if (sinRespuesta) volver.textContent = L("Volver a enviar ", "Send ") + e.protocol + L("", " again");
     filaMarca.hidden = e?.via !== "irhvac";
     if (e?.via === "irhvac") cargarMarcas(e.vendor).catch(() => {});
     if (porIr) {
       estado.textContent = e.via === "climate" ? L("climate/ por IR, estado asumido", "IR climate/, assumed state")
         : e.configured ? e.vendor + L(" por IRHVAC, estado asumido", " via IRHVAC, assumed state")
-        : L("Elegí la marca del aire: sin ella no se le manda nada.", "Choose the air conditioner brand: nothing is sent without it.");
+        : L("Elegir la marca del aire: sin ella no se le envía nada.", "Choose the air conditioner brand: nothing is sent without it.");
     } else if (e?.configured) {
       const fecha = e.tested_at ? new Intl.DateTimeFormat(L("es-AR", "en"), {day: "2-digit", month: "2-digit"}).format(e.tested_at * 1000) : "";
       estado.textContent = [e.protocol, (TIPO_AIRE[e.type] || e.type || "").toLowerCase(), fecha ? L("probado el ", "tested on ") + fecha : L("probado", "tested"),
         sinConexion() ? L("sin contacto con el nodo", "node out of contact") : ""].filter(Boolean).join(", ");
     } else if (!e) {
-      estado.replaceChildren(L("No hay equipo de aire: en Equipos, «Configurar salidas», elegí «Aire». ", "There is no air equipment: in Devices, «Configure outputs», choose «Air». "), h("a", {class: "btn ghost chico", href: "#dispositivos"}, L("Ir a Equipos", "Go to Devices")));
-    } else if (sinConexion()) estado.textContent = L("El nodo no responde. Revisá la conexión.", "The node is out of contact. Check its connection.");
+      estado.replaceChildren(L("No hay equipo de aire: en Equipos, «Configurar salidas», elegir «Aire». ", "There is no air equipment: in Devices, «Configure outputs», choose «Air». "), h("a", {class: "btn ghost chico", href: "#dispositivos"}, L("Ir a Equipos", "Go to Devices")));
+    } else if (sinConexion()) estado.textContent = L("El nodo no responde. Revisar la conexión.", "The node is out of contact. Check its connection.");
     else if (e.assistant) estado.textContent = L("Falta confirmar el protocolo.", "The protocol needs confirmation.");
-    else estado.textContent = L("El nodo tiene consigna. Para usar el asistente, actualizá el firmware de Aire.", "The node has a setpoint. Update the Air firmware to use the setup assistant.");
+    else estado.textContent = L("El nodo tiene consigna. Para usar el asistente, actualizar el firmware de Aire.", "The node has a setpoint. Update the Air firmware to use the setup assistant.");
     pintar();
   }
   return {equipo, actualizar};
@@ -305,7 +305,7 @@ function mandosIr(a, outputs) {
   const temp = num(pedido.temp ?? "", e.step_c > 0 ? e.step_c : 1);
   if (Number.isFinite(e.min_c)) temp.min = e.min_c;
   if (Number.isFinite(e.max_c)) temp.max = e.max_c;
-  const modo = select({"": L("Elegí una opción", "Choose an option"), ...MODOS_IR}, MODOS_IR[pedido.mode] ? pedido.mode : "");
+  const modo = select({"": L("Elegir una opción", "Choose an option"), ...MODOS_IR}, MODOS_IR[pedido.mode] ? pedido.mode : "");
   temp.dataset.aireManual = "temp";
   modo.dataset.aireManual = "mode";
   return [{entity: "temp", input: temp, campo: field(L("Temperatura pedida (°C)", "Requested temperature (°C)"), temp), aplicado: pedido.temp ?? ""},
@@ -316,7 +316,7 @@ async function pantallaAire(gen) {
   const [st, s, dev] = await Promise.all([api("state"), api("settings"), api("devices")]);
   if (gen !== generation) return;
   if (!s.aire || !st.aire) {
-    renderApp(gen, h("p", {class: "mute"}, L("Actualizá el master para configurar el aire.", "Update the master to configure the air conditioner.")));
+    renderApp(gen, h("p", {class: "mute"}, L("Actualizar el master para configurar el aire.", "Update the master to configure the air conditioner.")));
     return;
   }
   const ai = s.aire;
@@ -338,7 +338,7 @@ async function pantallaAire(gen) {
     const opciones = ventilador ? [...new Set([...Object.keys(VELOCIDADES_AIRE), ...ajuste.options])].filter((o) => ajuste.options.includes(o))
       : sinCalor ? ajuste.options.filter((o) => o !== "Calor") : ajuste.options;
     const input = ajuste.kind === "number" ? num(ajuste.value, ajuste.step || "any")
-      : select(Object.fromEntries([["", L("Elegí una opción", "Choose an option")], ...opciones.map((o) => [o, ventilador ? rotuloVentilador(o) : o])]), ajuste.value ?? "");
+      : select(Object.fromEntries([["", L("Elegir una opción", "Choose an option")], ...opciones.map((o) => [o, ventilador ? rotuloVentilador(o) : o])]), ajuste.value ?? "");
     input.dataset.aireManual = entity;
     if (Number.isFinite(ajuste.min)) input.min = ajuste.min;
     if (Number.isFinite(ajuste.max)) input.max = ajuste.max;
@@ -360,8 +360,8 @@ async function pantallaAire(gen) {
   const informada = h("span", {"data-aire-informada": "", hidden: true});
   const motivo = h("p", {class: "mute", role: "status", "data-aire-motivo": ""});
   const porque = h("p", {class: "mute", "data-aire-porque": "", hidden: true});
-  // Arriba lo que se le pide y debajo lo que se mide. No dice prendido ni apagado: por infrarrojo el aire no contesta.
-  const pide = h("p", {class: "aire-pide"}, h("b", {}, rotuloConsigna, " ", consigna), notaConsigna);
+  // Arriba lo que se le pide y debajo lo que se mide. No dice prendido ni apagado: por infrarrojo el aire no responde.
+  const pide = h("p", {class: "aire-pide"}, h("b", {}, consigna), rotuloConsigna, notaConsigna);
   const metricas = h("div", {class: "aire-metricas"}, pide, pedidoManual, canopy, h("p", {class: "mute aire-detalle"}, informada, salida));
   const dia = num(ai.fixed_day_c ?? 24, "1"), noche = num(ai.fixed_night_c ?? 24, "1");
   const fijas = h("div", {class: "grid2"}, field(L("Luces prendidas (°C)", "Lights on (°C)"), dia), field(L("Luces apagadas (°C)", "Lights off (°C)"), noche));
@@ -374,7 +374,7 @@ async function pantallaAire(gen) {
     return {clave, campo, input, min, max};
   });
   const correccion = armarCampos([
-    ["band_c", L("Margen ± (°C)", "Margin ± (°C)"), L("Si el promedio está a menos de esto del objetivo, no toca la consigna.", "If the average is within this margin of the target, the setpoint stays as it is."), "0.1", 0.1, 2],
+    ["band_c", L("Margen ± (°C)", "Margin ± (°C)"), L("Si el promedio está a menos de esto del objetivo, no cambia la consigna.", "If the average is within this margin of the target, the setpoint stays as it is."), "0.1", 0.1, 2],
     ["step_min", L("Revisa cada (min)", "Check every (min)"), L("Intervalo entre correcciones.", "Interval between adjustments."), "1", 5, 240],
     ["window_min", L("Promedia los últimos (min)", "Average over the last (min)"), L("Sin contar la puerta abierta.", "Excludes periods when the door is open."), "1", 2, 60],
     ["min_c", L("Consigna mínima (°C)", "Minimum setpoint (°C)"), L("Piso que usa Dinámico. La emergencia usa el mínimo del equipo.", "Lower limit in Dynamic mode. Emergency cooling uses the equipment's minimum."), "1", 17, 29],
@@ -386,7 +386,7 @@ async function pantallaAire(gen) {
     ["alarm_c", L("Alarma si llega a (°C)", "Alarm when it reaches (°C)"), L("Temperatura a partir de la cual se genera la alarma.","Temperature that triggers the alarm."), "0.5", 25.5, 45]
   ]);
   const [sana] = armarCampos([
-    ["healthy_c", L("Banda sana ± (°C)", "Healthy band ± (°C)"), L("Hasta acá del objetivo manda el VPD; más lejos, la temperatura.", "Within this much of the target, VPD rules; beyond it, temperature."), "0.1", 0.5, 3]
+    ["healthy_c", L("Banda sana ± (°C)", "Healthy band ± (°C)"), L("Hasta esta distancia del objetivo decide el VPD; más lejos, la temperatura.", "Within this much of the target, VPD rules; beyond it, temperature."), "0.1", 0.5, 3]
   ]);
   const cuidarVpd = h("input", {type: "checkbox", class: "casilla", checked: !!ai.vpd_care, "data-campo": "vpd_care"});
   // Sin un ambiente que regule el VPD ahora, el master ignora la opción (aire_humidity_ en master_aire_sensors.cpp).
@@ -444,7 +444,7 @@ async function pantallaAire(gen) {
       throw new Error(L("El aire no está disponible para recibir ajustes", "Air conditioner is unavailable for adjustments"));
     const [temp, modoIr] = porIr ? foto.manual : [];
     if (porIr && cambios.length && (!Number.isFinite(temp) || !MODOS_IR[modoIr]))
-      throw new Error(L("Elegí el modo y la temperatura", "Choose the mode and the temperature"));
+      throw new Error(L("Elegir el modo y la temperatura", "Choose the mode and the temperature"));
     await api("settings", {aire});
     // Al dejar Manual, el aire por IR vuelve al control: se suelta su manual.
     if (porIr && modoGuardado === "manual" && foto.modo !== "manual" && salidaIr(st.aire, ultimasSalidas)?.manual)
@@ -474,7 +474,7 @@ async function pantallaAire(gen) {
       + (enviados.length ? enviados.join(", ") : L("ninguno", "none"))
       + L(". Quedó pendiente: ", ". Still pending: ") + pendientes.join(", ")
       + (fallo?.message ? " (" + fallo.message + ")" : "")
-      + L(". Volvé a aplicar para reintentar.", ". Apply again to retry."));
+      + L(". Volver a aplicar para reintentar.", ". Apply again to retry."));
     vig.guardado("", JSON.stringify(foto));
     if (cambios.length) toast(L("Ajustes pedidos al nodo", "Settings requested from the node"));
     await refrescar();
@@ -486,7 +486,7 @@ async function pantallaAire(gen) {
     mandos.forEach(({input}) => { input.disabled = bloqueado; });
     mandosBloqueados.hidden = modo.value !== "manual" || (!bloqueado && mandos.length > 0);
     mandosBloqueados.textContent = estadoVistaAire.forzado
-      ? L("Levantá el apagado forzado para aplicar ajustes.", "Release the forced shutdown to apply settings.")
+      ? L("Quitar el apagado forzado para aplicar ajustes.", "Release the forced shutdown to apply settings.")
       : L("Ajustes del nodo no disponibles.", "Node settings unavailable.");
     comoCorrige.hidden = modo.value !== "phase";
     sana.campo.hidden = !cuidarVpd.checked;
@@ -507,7 +507,7 @@ async function pantallaAire(gen) {
     try {
       if (estadoVistaAire.forzado) await api("auto", {output: salidaAire});
       else {
-        if (!(await confirmarAqui(forzar, L("¿Apagar el aire y que el master no le mande nada más, ni en una emergencia?", "Turn the air conditioner off and have the master send it nothing else, not even in an emergency?"), L("Apagar el aire", "Turn off the air conditioner")))) return;
+        if (!(await confirmarAqui(forzar, L("¿Apagar el aire? El master no le envía nada más, ni en una emergencia.", "Turn the air conditioner off and have the master send it nothing else, not even in an emergency?"), L("Apagar el aire", "Turn off the air conditioner")))) return;
         await api("manual", {output: salidaAire, on: false});
       }
       toast(T.guardado);
@@ -520,7 +520,7 @@ async function pantallaAire(gen) {
     const a = ultimoAire;
     if (!a) return;
     const sinEnviar = modo.value !== modoGuardado || modo.value === "manual" || !AIRE_MANDA.has(a.idle || "") || (a.equipment?.assistant && !a.equipment.configured) || !a.output;
-    rotuloConsigna.textContent = sinEnviar ? L("Le pediría", "Would ask for") : L("Le pide", "Asks for");
+    rotuloConsigna.textContent = sinEnviar ? L("temperatura calculada", "calculated temperature") : L("temperatura pedida", "requested temperature");
     notaConsigna.textContent = sinEnviar ? L("sin enviar", "not sent") : "";
     canopy.textContent = Number.isFinite(a.temp) ? L("La planta está a ", "The canopy is at ") + g(a.temp) + (Number.isFinite(a.target) ? L("; objetivo ", "; target ") + g(a.target) : "")
       : !sinEnviar && modo.value === "phase" ? L("Sin lectura de la planta: el aire no sabe la temperatura", "No canopy reading: the air conditioner does not know the temperature")
@@ -536,7 +536,7 @@ async function pantallaAire(gen) {
     // Muchos nodos no saben la consigna y no hace falta repetirlo; que no haya informado nada, sí.
     const nodoMudo = !!r && [r.on, r.mode, r.temp].every((x) => x == null);
     informada.hidden = !porIr && !nodoMudo && !Number.isFinite(r?.temp);
-    informada.replaceChildren(...(porIr ? [L("Consigna asumida: el aire no contesta", "Assumed setpoint: the air conditioner does not reply")] : informada.hidden ? [] : nodoMudo ? [L("El nodo todavía no informó nada", "The node has not reported anything yet")] : [L("El nodo informa ", "The node reports ") + g(r.temp),
+    informada.replaceChildren(...(porIr ? [L("Sin confirmar: el aire no responde", "Assumed setpoint: the air conditioner does not reply")] : informada.hidden ? [] : nodoMudo ? [L("El nodo todavía no informó nada", "The node has not reported anything yet")] : [L("El nodo informa ", "The node reports ") + g(r.temp),
       Number.isFinite(r.temp_age_s) ? ", " : "", edadLectura(r.temp_age_s) || ""]));
     salida.hidden = !Number.isFinite(a.outlet_c);
     salida.textContent = salida.hidden ? "" : L("Del aire sale a ", "Air leaves at ") + g(a.outlet_c);
@@ -544,11 +544,11 @@ async function pantallaAire(gen) {
     motivo.hidden = !motivo.textContent;
     // Por qué el aire pide esa consigna (a.why del firmware); la lógica no cambia, sólo se explica.
     const porqueAire = {
-      fija: L("Consigna fija: no mira la sala.", "Fixed setpoint: it does not look at the room."),
-      franja: L("Consigna de arranque de la franja; de ahí la sala la va corrigiendo.", "Starting setpoint for the time slot; the room corrects it from there."),
+      fija: L("Temperatura fija, sin tener en cuenta la sala.", "Fixed setpoint: it does not look at the room."),
+      franja: L("Temperatura inicial con cada cambio de luz; después se ajusta automáticamente.", "It starts at this temperature at each light change and then corrects itself."),
       limite: L("Quedó en el límite del equipo: la sala pedía ir más allá.", "Held at the equipment limit: the room asked to go further."),
-      vpd_bajo: L("VPD bajo con el deshumidificador al máximo: no sube la consigna.", "Low VPD with the dehumidifier at its limit: the setpoint is not raised."),
-      vpd_alto: L("VPD alto con el deshumidificador apagado: no baja la consigna.", "High VPD with the dehumidifier off: the setpoint is not lowered."),
+      vpd_bajo: L("VPD bajo con el deshumidificador al máximo: no sube la temperatura pedida.", "Low VPD with the dehumidifier at its limit: the setpoint is not raised."),
+      vpd_alto: L("VPD alto con el deshumidificador apagado: no baja la temperatura pedida.", "High VPD with the dehumidifier off: the setpoint is not lowered."),
     };
     porque.textContent = a.idle || a.emergency || !a.output ? "" : porqueAire[a.why] ?? "";
     porque.hidden = !porque.textContent;
@@ -625,7 +625,7 @@ async function pantallaAire(gen) {
     cuerpoControl);
   const lateral = h("div", {}, wizard.equipo, pieForzar), columnas = h("div", {class: "dos-columnas"}, seccionControl, lateral);
   const primerPaso = h("section", {class: "card", hidden: true}, h("h2", {}, L("Conectar un equipo de aire", "Connect an air conditioner")),
-    h("p", {class: "mute"}, L("Registrá el nodo IR en Equipos.", "Register the IR node in Devices.")),
+    h("p", {class: "mute"}, L("Registrar el nodo IR en Equipos.", "Register the IR node in Devices.")),
     h("div", {class: "acciones"}, h("a", {class: "btn", href: "#dispositivos", "data-aire-primer-paso": ""}, L("Ir a Equipos", "Go to Devices")), desplegar));
   renderApp(gen, primerPaso, columnas);
   pintar(st.aire, dev.devices || [], st.outputs);

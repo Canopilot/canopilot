@@ -15,7 +15,7 @@
       };
       try {
         await abrir("aire");
-        assert($("#app").textContent.includes("Elegí la marca del aire"), "no pide la marca");
+        assert($("#app").textContent.includes("Elegir la marca del aire"), "no pide la marca");
         const marca = $("[data-aire-marca]");
         await until(() => marca && marca.options.length === 3, "las marcas del master");
         assert(visible(marca), "el select de marca no se ve");

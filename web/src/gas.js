@@ -10,7 +10,7 @@ function tarjetaGas() {
     peso.dataset.campo = "tube_weight_kg"; contenido.dataset.campo = "tube_content_kg";
     const v = validator();
     v.check(peso, RULE.entre(0.1, 500, " kg")); v.check(contenido, RULE.entre(0.1, 500, " kg"));
-    const nuevo = orderButton("tubo", L("Puse tubo nuevo", "I fitted a new tube"), () => {
+    const nuevo = orderButton("tubo", L("Registrar tubo nuevo", "Log new tube"), () => {
       const body = {};
       if (peso.value.trim() !== "") body.weight_kg = Number(peso.value);
       if (contenido.value.trim() !== "") body.content_kg = Number(contenido.value);
@@ -22,7 +22,7 @@ function tarjetaGas() {
     valor.textContent = L("Hoy ", "Today ") + (u.today.liters === null ? segs(Math.round(u.today.valve_s)) : litros(u.today.liters));
     filas.push(h("p", {"data-gas-hoy": ""}, L("Hoy: ", "Today: ") + segs(Math.round(u.today.valve_s)) + L(" de válvula", " of valve") +
       (u.today.liters === null ? "" : " · " + litros(u.today.liters))));
-    if (u.flow_l_min === null) filas.push(h("p", {class: "mute"}, L("Cargá el caudal del regulador en Ajustes › Avisos para ver litros.", "Set the regulator flow in Settings › Alerts to see liters.")));
+    if (u.flow_l_min === null) filas.push(h("p", {class: "mute"}, L("Cargar el caudal del regulador en Ajustes › Avisos para ver litros.", "Set the regulator flow in Settings › Alerts to see liters.")));
     if (t) {
       const desde = new Date(t.since * 1000).toLocaleDateString(IDIOMA === "en" ? "en-GB" : "es-AR", {day: "numeric", month: "short"});
       const partes = [L("Tubo desde ", "Tube since ") + desde, segs(Math.round(t.valve_s)) + L(" de válvula", " of valve")];

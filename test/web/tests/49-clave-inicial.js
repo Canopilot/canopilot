@@ -37,7 +37,7 @@
       }, "aviso de contraseña de fábrica", 3000);
       const doc = es.contentDocument;
       const app = doc.querySelector("#app");
-      assert(aviso.textContent === "Usás contraseña de fábricaCambiarla", "texto: " + aviso.textContent);
+      assert(aviso.textContent === "Contraseña de fábrica en usoCambiarla", "texto: " + aviso.textContent);
       assert(aviso.querySelector('a[href="#ajustes"]')?.textContent === "Cambiarla", "falta el enlace a Ajustes");
       assert(!aviso.textContent.includes("canopilot"), "el aviso muestra la contraseña");
       assert(!app.contains(aviso) && (aviso.compareDocumentPosition(app) & Node.DOCUMENT_POSITION_FOLLOWING), "el aviso no está arriba de la pantalla");

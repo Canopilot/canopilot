@@ -583,9 +583,9 @@ std::string Master::login_page(bool clave_mala) const {
       "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Canopilot</title>"
       "<body style=\"font-family:system-ui,sans-serif;max-width:32em;margin:3em auto;padding:0 1em;line-height:1.5\">"
       "<h1>Canopilot</h1>";
-  html += clave_mala ? "<p>Usuario o contraseña incorrectos.</p>" : "<p>El navegador te va a pedir usuario y contraseña.</p>";
+  html += clave_mala ? "<p>Usuario o contraseña incorrectos.</p>" : "<p>El navegador va a pedir usuario y contraseña.</p>";
   if (fabrica)
-    html += "<p>La primera vez: <b>admin</b> / <b>canopilot</b>. Cambiala en Ajustes al entrar.</p>";
+    html += "<p>La primera vez: <b>admin</b> / <b>canopilot</b>. Cambiarla en Ajustes al entrar.</p>";
   else
     html += "<p>Usuario: <b>admin</b></p>";
   html += clave_mala ? "<hr><p lang=\"en\">Wrong user name or password.</p>"

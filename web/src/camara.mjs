@@ -226,7 +226,7 @@ export async function crearPantallaCamara(servicios, ciclo) {
     const id = `cam${k}`;
     const titulo = L("Agregar cámara", "Add camera");
     const campos = [
-      h("p", {class: "mute"}, L("Usá el puerto de snapshot JPEG por HTTP (8080 por defecto).", "Use the HTTP JPEG snapshot port (8080 by default).")),
+      h("p", {class: "mute"}, L("Usar el puerto de snapshot JPEG por HTTP (8080 por defecto).", "Use the HTTP JPEG snapshot port (8080 by default).")),
       h("div", {class: "grid2"}, field(L("Nombre", "Name"), h("input", {name: "name", autocomplete: "off"})),
         field(L("IP o nombre de red", "IP or network name"), h("input", {name: "host", autocomplete: "off", placeholder: "192.168.1.40:8080"}))),
       h("div", {class: "action"}, h("button", {class: "camara-agregar", onclick: (e) => agregar(e.currentTarget, id, lista)}, titulo)),
@@ -249,10 +249,10 @@ export async function crearPantallaCamara(servicios, ciclo) {
   }
 
   function errorPrueba(e) {
-    if (e.status === 422) return L("El puerto no devuelve JPEG. Revisá el modo snapshot.", "This port does not return JPEG. Check snapshot mode.");
+    if (e.status === 422) return L("El puerto no devuelve JPEG. Revisar el modo snapshot.", "This port does not return JPEG. Check snapshot mode.");
     if (e.status === 504) return L("La cámara no respondió a tiempo.", "The camera did not respond in time.");
     if (e.status === 503) return L("No se pudo conectar a la cámara.", "Could not connect to the camera.");
-    if (e.status === 400) return L("Revisá la dirección y el puerto.", "Check the address and port.");
+    if (e.status === 400) return L("Revisar la dirección y el puerto.", "Check the address and port.");
     return L("El master no confirmó el snapshot.", "The master did not confirm the snapshot.");
   }
 
@@ -272,7 +272,7 @@ export async function crearPantallaCamara(servicios, ciclo) {
       const prueba = await api("cameras/probe", {host, port: puerto});
       if (!accionVigente(accion)) return;
       if (nombreCampo.value.trim() !== name || hostCampo.value.trim() !== entrada) {
-        msg.textContent = L("Cambió el borrador. Volvé a probar.", "The draft changed. Test again.");
+        msg.textContent = L("Cambió el borrador. Volver a probar.", "The draft changed. Test again.");
         return;
       }
       if (prueba?.ok !== true) throw new Error();

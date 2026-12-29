@@ -36,12 +36,12 @@ function filaAire(s) {
     : [o.observed ? "ok" : "off", prendidoApagado("aire", o.observed)];
   const pide = Number.isFinite(a.setpoint) ? grados(a.setpoint) : "—";
   const texto = a.emergency || a.idle || a.door_open ? motivoAire(a)
-    : a.mode === "manual" ? L("a mano, a ", "by hand, at ") + pide
-    : a.mode === "phase" && Number.isFinite(a.target) ? L("mantiene ", "holds ") + grados(a.target) + L(", le pide ", ", requests ") + pide
-    // La fija es la elegida para esta franja; «le pide» es lo que el equipo tiene ahora, que puede tardar en alcanzarla.
-    : a.mode === "fixed" && Number.isFinite(a.fixed) ? L("fijo, a ", "fixed, at ") + grados(a.fixed) +
-      (Number.isFinite(a.setpoint) && Math.abs(a.setpoint - a.fixed) >= 0.5 ? L(", le pide ", ", requests ") + pide : "")
-    : (a.mode === "fixed" ? L("fijo, ", "fixed, ") : "") + L("le pide ", "requests ") + pide;
+    : a.mode === "manual" ? L("manual, en ", "manual, at ") + pide
+    : a.mode === "phase" && Number.isFinite(a.target) ? L("objetivo ", "target ") + grados(a.target) + L(", aire en ", ", air at ") + pide
+    // La fija es la elegida para esta franja; «ahora» es lo que el equipo tiene pedido, que puede tardar en alcanzarla.
+    : a.mode === "fixed" && Number.isFinite(a.fixed) ? L("fijo, en ", "fixed, at ") + grados(a.fixed) +
+      (Number.isFinite(a.setpoint) && Math.abs(a.setpoint - a.fixed) >= 0.5 ? L(", ahora en ", ", now at ") + pide : "")
+    : (a.mode === "fixed" ? L("fijo, ", "fixed, ") : "") + L("en ", "at ") + pide;
   return h("a", {class: "fila-salida", href: "#aire", "data-aire": "", "data-modo": a.mode || null},
     icono("aire"), h("span", {class: "salida-texto"}, h("span", {class: "nombre"}, T.aire), forzado ? null : h("span", {class: "salida-sub"}, texto)),
     h("span", {class: "salida-estado " + clase, "data-aire-estado": ""}, estado), flechaMarca());

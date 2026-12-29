@@ -31,7 +31,7 @@ await test("sin contacto a los 10 s, el aviso sugiere probar otro tipo que no es
   ALTA_ESPERA_MS = 0;
   await a80Agregar(alta);
   await until(() => /¿está prendido\?/.test($("[data-alta-estado]", a80Alta())?.textContent || ""), "el aviso de sin contacto");
-  assert(/¿Es otro tipo de equipo\? Probá con Shelly\. En Tasmota/.test($("[data-alta-estado]", a80Alta())?.textContent || ""),
+  assert(/¿Es otro tipo de equipo\? Probar con Shelly\. En Tasmota/.test($("[data-alta-estado]", a80Alta())?.textContent || ""),
     "el aviso no sugiere probar otro tipo: " + ($("[data-alta-estado]", a80Alta())?.textContent || ""));
 }));
 

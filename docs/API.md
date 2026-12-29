@@ -850,7 +850,7 @@ con `stage:"resume_requested"` sólo desde `paused`, o 409. `/state` publica esa
 El cebado `prime_s` se suma una vez al aceptar un trabajo; reanudar no vuelve a sumarlo.
 
 `POST /cp/api/irrigation/hand` con `{"liters":2.5,"ago_min":90,"actor":"web"}` (todo opcional) anota un riego hecho a
-mano («Regué»): un evento `riego` con valor `a mano` o `a mano 2.5 L` en el CSV (y en `/history`), con la hora de hace
+mano («Anotar riego»): un evento `riego` con valor `a mano` o `a mano 2.5 L` en el CSV (y en `/history`), con la hora de hace
 `ago_min` minutos (entero de 0 a 2880, 48 h; por defecto ahora). `liters` mayor que 0 y hasta 10000. Sólo registra: no abre
 válvulas, no toca bombas, programas ni cola. Fuera de rango: 400. Sin hora del master: 409. Sin almacenamiento de datos, o
 con filas que todavía esperan al disco: 503, y no se anota. Si el disco falla justo con ésta, espera en memoria: 200.

@@ -1,8 +1,8 @@
 // T54 «Regué»: anota un riego a mano (litros y hora opcionales); no pide riego ni toca programas.
-await test("Regué: manda litros y minutos atrás a irrigation/hand, sin pedir riego", () => conRiego(async (fx) => {
+await test("Anotar riego: manda litros y minutos atrás a irrigation/hand, sin pedir riego", () => conRiego(async (fx) => {
   fx.data.state.irrigation = {running: false, today: [], next: []};
   await abrir("riego", true);
-  const tarjeta = await until(() => $('[data-riego="regue"]'), "la tarjeta Regué");
+  const tarjeta = await until(() => $('[data-riego="regue"]'), "la tarjeta Anotar riego");
   tarjeta.open = true;
   const anotar = $$("button", tarjeta).find((b) => b.textContent === "Anotar");
   assert(anotar && !anotar.disabled, "falta el botón Anotar o está bloqueado");
@@ -15,10 +15,10 @@ await test("Regué: manda litros y minutos atrás a irrigation/hand, sin pedir r
   assert(!fx.llamadas.some((l) => l.path === "irrigate" || l.path === "manual"), "anotar pidió riego");
 }));
 
-await test("Regué: sin datos manda el cuerpo vacío (ahora) y una hora futura o de hace más de 48 h bloquea", () => conRiego(async (fx) => {
+await test("Anotar riego: sin datos manda el cuerpo vacío (ahora) y una hora futura o de hace más de 48 h bloquea", () => conRiego(async (fx) => {
   fx.data.state.irrigation = {running: false, today: [], next: []};
   await abrir("riego", true);
-  const tarjeta = await until(() => $('[data-riego="regue"]'), "la tarjeta Regué");
+  const tarjeta = await until(() => $('[data-riego="regue"]'), "la tarjeta Anotar riego");
   tarjeta.open = true;
   const anotar = $$("button", tarjeta).find((b) => b.textContent === "Anotar");
   const hora = campo(tarjeta, "Hora (vacío: ahora)"), p = (n) => String(n).padStart(2, "0");

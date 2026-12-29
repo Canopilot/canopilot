@@ -137,8 +137,8 @@
     await test("aire: explica falta de respuesta, falta de canopy y salida opcional", async () => {
       const casos = [
         [undefined, "El aire no logra bajar la temperatura"],
-        [18, "El aire está enfriando pero no le da la potencia"],
-        [20, "El aire está enfriando pero no le da la potencia"],
+        [18, "El aire está enfriando pero no le alcanza la potencia"],
+        [20, "El aire está enfriando pero no le alcanza la potencia"],
         [25, "El aire no está enfriando"],
         [23, "El aire no logra bajar la temperatura"],
         [22, "El aire no logra bajar la temperatura"]
@@ -210,11 +210,11 @@
         assert(s.franja_settle_min === 45, "Guardar Fija pisó la espera de franja configurada por API");
         await abrir("estado");
         // Con el módulo prendido el aire tiene su fila en Estado: la temperatura fija de la franja y, si el equipo todavía
-        // no la tiene, también lo que le pide. Sin canopy ni ON/AUTO/OFF.
+        // no la tiene, también la que tiene ahora. Sin canopy ni ON/AUTO/OFF.
         const card = await until(() => $("a.fila-salida[data-aire]"), "la fila Aire en Estado");
         const c = (await get("state")).aire, sub = $(".salida-sub", card).textContent;
         assert(c.fixed === null || c.fixed === 26 || c.fixed === 23, "el master no publica la fija guardada: " + c.fixed);
-        const fija = Number.isFinite(c.fixed) ? "fijo, a " + c.fixed : "fijo, le pide " + c.setpoint;
+        const fija = Number.isFinite(c.fixed) ? "fijo, en " + c.fixed : "fijo, en " + c.setpoint;
         assert(sub.startsWith(fija + "\u00a0°C") && !/Canopy/.test(card.textContent), "la fila no dice la fija, o muestra canopy: " + sub + " con " + JSON.stringify([c.fixed, c.setpoint]));
         assert(card.getAttribute("href") === "#aire" && !$(".selector-salida", card), "la fila no lleva a Aire o trae ON/AUTO/OFF");
         assert(!/próxima revisión|La que tenía el aire/i.test(card.textContent), "la fila muestra texto de rutina: " + card.textContent);
@@ -256,7 +256,7 @@
         await clic($("button.danger", panelForzar));
         await until(() => /cancelada/.test($("[data-aire-busqueda]").textContent) && forzar.textContent === "Retomar control", "forzado cancela la búsqueda");
         assert(boton("buscar").disabled && boton("camino-buscar").disabled, "no se puede buscar mientras está forzado");
-        assert(asistente.textContent.includes("Soltá el apagado forzado para probar"), "falta explicar cómo habilitar las pruebas");
+        assert(asistente.textContent.includes("Quitar el apagado forzado para probar"), "falta explicar cómo habilitar las pruebas");
         await clic(boton("camino-lista"));
         assert(!boton("protocolo").disabled, "forzado permite elegir protocolo");
         await clic(boton("protocolo"));
@@ -267,7 +267,7 @@
       }
       await clic(boton("camino-buscar"));
       await clic(boton("buscar"));
-      await until(() => !boton("ese").disabled, "botón ¡Ese! durante el barrido");
+      await until(() => !boton("ese").disabled, "botón Respondió durante el barrido");
       await clic(boton("ese"));
       const candidato = await until(() => !boton("candidato")?.disabled && boton("candidato"), "candidato del nodo");
       const protocolo = candidato.textContent;

@@ -69,7 +69,7 @@ function confirmacionDeEquipo(ficha) {
   function confirmarEquipo() {
     // Un alta que no respondió en la espera no se confirma hasta que conteste; si ya contestó, la marca se borra.
     if (d.status === "new" && typeof d.last_seen_age_s === "number") sinContacto.delete(hostPuerto(d));
-    if (d.status === "new" && sinContacto.has(hostPuerto(d))) { toast(L("Ese equipo todavía no responde. Revisá que esté prendido y en la red, o quitalo.", "That device still does not respond. Check that it is on and on the network, or remove it.")); return; }
+    if (d.status === "new" && sinContacto.has(hostPuerto(d))) { toast(L("Ese equipo todavía no responde. Revisar que esté prendido y en la red, o quitarlo.", "That device still does not respond. Check that it is on and on the network, or remove it.")); return; }
     if (conexionEditable && !puertoInput.validity.valid) {
       puertoInput.closest("details.conexion-equipo").open = true;
       nombresValidos.refresh();
@@ -176,7 +176,7 @@ function bloqueDeLuz(ficha) {
     espera.dataset.campo = sEsp.entity;
     if (sEsp.min !== null && sEsp.min !== undefined) espera.min = sEsp.min;
     if (sEsp.max !== null && sEsp.max !== undefined) espera.max = sEsp.max;
-    const regla = RULE.varias(RULE.requerido(L("Poné un número", "Enter a number")), limitesDelNodo(sEsp));
+    const regla = RULE.varias(RULE.requerido(L("Ingresar un número", "Enter a number")), limitesDelNodo(sEsp));
     nombresValidos.check(espera, (...a) => espera.disabled || !ed.luz ? null : regla(...a));
   }
   // Sin escalonar, las lámparas prenden juntas y la espera no cuenta.
@@ -204,7 +204,7 @@ function bloqueDeLuz(ficha) {
     agregar.value = "";
     if (!f) return;
     const v = f.contacto(), ch = "CH" + canalDe(f.e);
-    const traba = f.entNC && v === 1 ? L(`Pasá ${ch} a NA antes de agregarlo`, `Set ${ch} to NO before adding it`)
+    const traba = f.entNC && v === 1 ? L(`Pasar ${ch} a NA antes de agregarlo`, `Set ${ch} to NO before adding it`)
       : f.entNC && v === null ? L("Esperando lectura del contacto", "Waiting for contact reading") : null;
     motivoAgregar.textContent = traba || "";
     motivoAgregar.hidden = !traba;
@@ -287,7 +287,7 @@ function notasDeSalidas(ficha) {
     const enNC = f.contacto?.() === 1 ? {[OPCION_LAMPARA]: "lampara", co2_valvula: "valvula"}[f.sel.value] : null;
     if (enNC) lineas.push(h("p", {class: "nota warn", ["data-" + enNC + "-nc"]: ""},
       "CH" + canalDe(f.e) + (enNC === "lampara"
-        ? L(": contacto NC. Quitá la lámpara o confirmá el cambio a NA", ": NC contact. Remove the lamp or confirm the change to NO")
+        ? L(": contacto NC. Quitar la lámpara o confirmar el cambio a NA", ": NC contact. Remove the lamp or confirm the change to NO")
         : L(": contacto NC. La válvula de CO₂ va en NA", ": NC contact. The CO₂ valve goes on NO")), " ",
       h("button", {type: "button", class: "ghost chico", ["data-" + enNC + "-na"]: "", onclick: () => { f.nc.checked = false; f.ncTocado = true; ficha.actualizarFila(f); }},
         L("Confirmar NA", "Confirm NO"))));
@@ -400,7 +400,7 @@ function opcionesDeFila(ficha, e, tipo) {
   const {d, ed, nombreRol, ESPECIALES_TXT, enlaceBase} = ficha;
   const delMaster = !!d.admitted_roles && typeof d.admitted_roles === "object" && !Array.isArray(d.admitted_roles) && ed.familia !== "aire";
   const roles = delMaster ? rolesAdmitidos(d, e, ed.familia) : rolesSalida(ed.familia, tipo);
-  const opciones = {"": L("Elegí…", "Choose…")};
+  const opciones = {"": L("Elegir…", "Choose…")};
   // Con el grupo Lámparas, un CH nuevo no ofrece Luz: la lámpara se suma a la lista.
   const sinLuz = e.startsWith("climate/") || (ed.luz && canalDe(e) && enlaceBase(e)?.role !== "luz");
   for (const r of roles) if (r !== "luz" || !sinLuz) opciones[r] = nombreRol(r);
@@ -510,11 +510,11 @@ function panelDelEditor(ficha) {
   const {d, contexto, ed, cajaLuz, reiniciarLuz, fijarLuz, filasEditor, agregarFilas, actualizarRevisar} = ficha;
   const editorPanel = h("div", {"data-editor-salidas": "", hidden: true});
   const elegirFamilia = (familia) => { ed.familia = familia; fijarLuz(); reiniciarLuz(); tituloSalidas.hidden = !ed.luz; preguntaFamilia.hidden = true; agregarFilas(filasEditor()); };
-  const preguntaFamilia = h("div", {"data-pregunta-familia": ""}, h("p", {}, L("¿Para qué usás este equipo?", "What do you use this device for?")),
+  const preguntaFamilia = h("div", {"data-pregunta-familia": ""}, h("p", {}, L("¿Para qué se usa este equipo?", "What do you use this device for?")),
     h("div", {class: "row"},
       h("button", {type: "button", class: "ghost", "data-familia": "potencia", onclick: () => elegirFamilia("potencia")}, L("Enchufe o relé: luz, extractor, deshumidificador…", "Plug or relay: light, extractor, dehumidifier…")),
       h("button", {type: "button", class: "ghost", "data-familia": "riego", onclick: () => elegirFamilia("riego")}, L("Riego: bomba y zonas", "Irrigation: pump and zones"))));
-  const notaAire = h("p", {class: "mute", "data-nota-aire": "", hidden: true}, L("Es un equipo Aire. En su salida elegí «Aire»: con eso la página Aire pasa a manejar el aire acondicionado por IR.", "This is an Air device. On its output choose “Air”: the Air page then drives the air conditioner by IR."));
+  const notaAire = h("p", {class: "mute", "data-nota-aire": "", hidden: true}, L("Es un equipo Aire. En su salida elegir «Aire»: con eso la página Aire pasa a manejar el aire acondicionado por IR.", "This is an Air device. On its output choose “Air”: the Air page then drives the air conditioner by IR."));
   const filasBox = h("div", {});
   const tituloSalidas = h("h3", {"data-titulo-salidas": "", hidden: true}, L("Salidas", "Outputs"));
   const botonRevisar = h("button", {type: "button", "data-revisar": "", onclick: () => ficha.revisar()}, L("Revisar y guardar", "Review and save"));
@@ -697,7 +697,7 @@ function revisionDeSalidas(ficha) {
       if (cambioNombre(f)) bloque.push(h("p", {}, L("Nombre: ", "Name: ") + nuevo.label));
       bloque.push(lineaContacto(f), lineaTiempos(f));
       if (esTercero(d)) bloque.push(f.nota.querySelector("[data-master-off]")?.cloneNode(true));
-      if (previo?.role && previo.role !== nuevo.role) bloque.push(h("p", {class: "notice"}, L("Las reglas y tareas que apuntan a esta salida quedarán en revisión. Revisalas con el equipo que conectaste antes de volver a usarlas.", "Rules and tasks targeting this output will need review. Check them against the device you connected before using them again.")));
+      if (previo?.role && previo.role !== nuevo.role) bloque.push(h("p", {class: "notice"}, L("Las reglas y tareas que apuntan a esta salida quedarán en revisión. Revisarlas con el equipo conectado antes de volver a usarlas.", "Rules and tasks targeting this output will need review. Check them against the device you connected before using them again.")));
       if (nuevo.role === "ventilador" && previo?.role !== "ventilador") bloque.push(h("p", {class: "notice", "data-aviso-ventilador": ""}, L("Al guardar, se habilita la ventilación automática; un manual o una regla con duración puede mantenerla apagada.", "On save, automatic ventilation is enabled; a manual or a rule with a duration can keep it off.")));
       if (f.sel.value && (nuevo.role === "co2_valvula" || nuevo.role === "calefactor")) {
         const clave = f.e + "|" + nuevo.role;

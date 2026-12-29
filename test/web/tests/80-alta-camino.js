@@ -42,7 +42,7 @@
   const a80Agregar = (alta) => clic($$("button", alta).find((b) => b.textContent === "Agregar"));
   const a80Elegir = async (sel, v) => { sel.value = v; sel.dispatchEvent(new Event("change", {bubbles: true})); await sleep(30); };
 
-  await test("alta: «Conectá tu primer Clima» abre ESPHome como «clima1»; sin nombre no usa la IP", () => a80Mock("dispositivos?alta=clima", [], async (lista, envios) => {
+  await test("alta: «Conectar el primer Clima» abre ESPHome como «clima1»; sin nombre no usa la IP", () => a80Mock("dispositivos?alta=clima", [], async (lista, envios) => {
     const alta = a80Alta();
     assert(alta && alta.open, "el alta pedida desde Estado no abrió");
     assert(campo(alta, "Tipo").value === "esphome", "no arrancó en ESPHome: " + campo(alta, "Tipo").value);
@@ -74,7 +74,7 @@
     ALTA_ESPERA_MS = 0;
     await a80Agregar(alta);
     const aviso = $("[data-alta-estado]", alta);
-    await until(() => /No responde en 127\.0\.0\.9:6053: revisá IP y puerto/.test(aviso.textContent), "el aviso de puerto: " + aviso.textContent);
+    await until(() => /No responde en 127\.0\.0\.9:6053: revisar IP y puerto/.test(aviso.textContent), "el aviso de puerto: " + aviso.textContent);
     const puerto = campo(alta, "Puerto");
     assert(campo(alta, "IP").value === "127.0.0.9" && puerto.value === "6053" && campo(alta, "Nombre").value === "clima2", "IP, Puerto y Nombre no quedaron para corregir ahí");
     assert(puerto.getAttribute("aria-invalid") === "true", "el Puerto que no contestó no quedó marcado");
@@ -197,7 +197,7 @@
       await until(() => $$(".toast").some((t) => t.textContent.includes("Carpa quitado")), "el aviso «Carpa quitado»");
     }));
 
-  await test("salidas: riego propone Bomba y Zona 1; Guardar dice qué casilla falta; «Elegí» va primero", async () => {
+  await test("salidas: riego propone Bomba y Zona 1; Guardar dice qué casilla falta; «Elegir» va primero", async () => {
     const f0 = window.fetch;
     window.fetch = (u, o = {}) => (!o.method || o.method === "GET") ? f0(u, o)
       : Promise.resolve(new Response('{"ok":true}', {status: 200, headers: {"Content-Type": "application/json"}}));
@@ -226,8 +226,8 @@
       const casilla = $("[data-confirma-conexion]", pot);
       casilla.click(); await sleep(30);
       assert(!guardarS.disabled && motivo.hidden, "con la casilla tildada sigue el motivo");
-      const sel = select({"1": "Zona 1", "2": "Zona 2", "": "Elegí una zona"}, "");
-      assert(sel.options[0].value === "" && sel.options[0].textContent === "Elegí una zona", "«Elegí una zona» no va primero");
+      const sel = select({"1": "Zona 1", "2": "Zona 2", "": "Elegir una zona"}, "");
+      assert(sel.options[0].value === "" && sel.options[0].textContent === "Elegir una zona", "«Elegir una zona» no va primero");
     } finally { window.fetch = f0; tarjetas.forEach((t) => t.remove()); }
   });
 

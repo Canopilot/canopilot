@@ -109,7 +109,7 @@ function crearExportacionCSV({L, h, field, T, toast}) {
       }
       const url = URL.createObjectURL(await r.blob()), link = h("a", {href: url, download: "canopilot-" + diaCSV.value + ".csv"});
       link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch { toast(L("Sin respuesta: no sé si se descargó", "No response: it is unknown whether it was downloaded")); }
+    } catch { toast(L("Sin respuesta: no se sabe si se descargó", "No response: it is unknown whether it was downloaded")); }
   });
   return formCSV;
 }

@@ -280,6 +280,37 @@ TEST_CASE("vigia V56: el ON del aire frenado por el inventario abierto sale apen
   }
 }
 
+// El nodo vuelve mostrándose apagado: el master retiene el ON los 3 min del compresor y sale al vencer, no a los 30 min.
+TEST_CASE("vigia V56: el ON del aire retenido por la protección del compresor sale cuando vence") {
+  SalaAire s(false);
+  s.aire_on(1);
+  s.consigna(1);
+  s.ms += 2500;
+  s.ping(1);
+  for (int i = 0; i < 300; i++) {
+    s.ms += 1000;
+    s.tick();
+  }
+  s.estado(R"({"id":"switch/Aire","name":"Aire","state":"OFF","value":false})", 2);
+  s.tick();
+  s.consigna(2);
+  s.ms += 2500;
+  s.ping(2);
+  int primero = 0, ons = 0;
+  for (int i = 1; i <= 400; i++) {
+    s.ms += 1000;
+    for (const auto &o : s.tick()) {
+      CHECK(o.on);
+      ons++;
+      if (primero == 0) primero = i;
+    }
+  }
+  fprintf(stderr, "  primer ON a los %d s, %d en total\n", primero, ons);
+  CHECK(primero >= 170);
+  CHECK(primero <= 185);
+  CHECK_EQ(ons, 1);
+}
+
 TEST_CASE("reconexión: el aire del módulo no recibe un OFF «sin dueño» al arrancar el master ni al reconectar su nodo") {
   for (const bool apagar_sin_dueno : {true, false}) {
     fprintf(stderr, "  apagar_sin_dueno=%s\n", apagar_sin_dueno ? "true" : "false");

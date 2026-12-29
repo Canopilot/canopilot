@@ -179,6 +179,8 @@ class AireSetpoint {
   void idle(AireIdle why, uint32_t now_ms);
   // Mientras no maneja la consigna: suma la muestra del canopy y evalúa la alarma (con su histéresis).
   void watch_alarm(const AireSetpointInput &in);
+  // El nodo arrancó de nuevo o el ON no pudo salir: el próximo paso lo reenvía sin esperar los 30 min.
+  void resend_on() { this->resent_once_ = false; }
   AireSetpointActions step(const AireSetpointInput &in);
 
   AireIdle idle_reason() const { return this->idle_; }

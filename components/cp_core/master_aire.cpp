@@ -542,8 +542,10 @@ void Master::send_aire_node_(const Device &device, const AireSetpointActions &ac
     command.cause = "consigna del aire";
     HttpRequest request;
     std::string reason;
-    if (this->gateway_.build_command(command, request, &reason)) this->outbox_.push_back(std::move(request));
-    else this->aire_.resend_on();  // no salió (el nodo volvió y su inventario sigue abierto): va en el próximo paso
+    // Si no puede salir (compresor en sus 3 min, o el inventario del nodo sigue abierto) queda para el próximo paso.
+    if (!this->room_.output_waiting_protection(command.output) &&
+        this->gateway_.build_command(command, request, &reason)) this->outbox_.push_back(std::move(request));
+    else this->aire_.resend_on();
   }
 }
 

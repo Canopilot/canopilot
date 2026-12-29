@@ -1,5 +1,5 @@
 // En una pantalla ancha, Equipos es una lista y al lado el equipo elegido; los que manejan algo van separados de los que
-// sólo miden. Fases marca hoy en su barra y ningún botón se estira.
+// sólo miden. Fases marca hoy en su barra, las curvas de Estado llevan el color de Gráficos y ningún botón se estira.
 {
   const enAncho = async (ancho, hash, listo, fn) => {
     const marco = document.createElement("iframe");
@@ -75,4 +75,20 @@
     await abrir("fases");
     assert($("[data-plan-barra]") && !$(".plan-hoy"), "marca hoy en una fase sin duración");
   }));
+
+  await test("Estado: cada curva lleva el color de su medición en Gráficos", async () => {
+    await abrir("estado");
+    const muestra = h("i"), raiz = getComputedStyle(document.documentElement);
+    const caso = h("div", {}, muestra);
+    document.body.append(caso);
+    try {
+      for (const m of ["temp", "rh", "vpd", "co2"]) {
+        const linea = document.createElementNS("http://www.w3.org/2000/svg", "path"), curva = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        curva.setAttribute("class", "curva"); curva.append(linea);
+        caso.append(h("div", {class: "metric " + m}, curva));
+        muestra.style.color = raiz.getPropertyValue("--m-" + m);
+        assert(getComputedStyle(linea).stroke === getComputedStyle(muestra).color, m + ": " + getComputedStyle(linea).stroke + " en vez de " + getComputedStyle(muestra).color);
+      }
+    } finally { caso.remove(); }
+  });
 }

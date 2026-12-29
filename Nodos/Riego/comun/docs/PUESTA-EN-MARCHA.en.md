@@ -246,7 +246,7 @@ You do not need to tap **Add**, the drop-down at the bottom of the card: it is f
      and `cp-potencia/lamparas`: enable it. If your BH1750 is `_5c` or sits on another Climate sensor, it does not show
      up: tap **Add rule** and build it with your sensor: when the light sensor is above 1000 lx, with the "sustained =
      lights ramp + 1 min" box ticked, and if Luces dim is off (condition "a device"): Turn off Lámparas (no duration)
-     and alert "Fuga de luz: corté las lámparas" ("light leak: I cut the lamps").
+     and alert "Fuga de luz: lámparas apagadas" ("light leak: lamps off").
      Pass: it stays active under Control › Rules. If you are coming from an earlier version and it is missing, add it with these values. Without the master it does not run.
 
   The group's CHs are the power feed: the master does not turn them off for being left on with no owner, only with

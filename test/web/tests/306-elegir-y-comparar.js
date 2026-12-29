@@ -64,6 +64,25 @@
     });
   });
 
+  await test("Estado y Control: el equipo abierto no toca al siguiente, «Hoy en objetivo» va en su línea y agregar no ocupa toda la fila", async () => {
+    const angosto = {day_in: 60, day_total: 80, night_in: 0, night_total: 0};
+    await conEstado((fx) => {
+      fx.sensors = [{key: "clima/rh", value: 60, age_s: 1}];
+      fx.controllers = [{id: "amb", variable: "rh", active: true, why: "in_band", no_data: false, value: 60, target: 60}];
+    }, async () => {
+      const linea = await until(() => $('[data-control="amb"] .control-pie [data-en-banda]'), "«Hoy en objetivo»");
+      const pie = linea.closest(".control-pie").getBoundingClientRect(), caja = linea.getBoundingClientRect();
+      assert(Math.abs(caja.left - pie.left) < 1 && Math.abs(caja.width - pie.width) < 1, "comparte la línea: " + caja.left + "/" + caja.width + " de " + pie.width);
+      const alta = $("details.alta-editor"), a = alta.getBoundingClientRect(), padre = alta.parentElement.getBoundingClientRect();
+      assert(a.height >= 44, "agregar mide menos de 44 px: " + a.height);
+      if (innerWidth >= 900) assert(a.width < padre.width / 2, "agregar cruza la pantalla: " + a.width + " de " + padre.width);
+    }, "controladores", {controllers: {controllers: [{id: "amb", name: "Prueba", variable: "rh", enabled: true, band: 6, source: {op: "single", points: ["clima"]}, targets: [], outputs: [], pulse_s: 5, wait_s: 120, today: angosto}]}});
+    const fila = h("details", {class: "salida", open: true}, h("summary", {}, "Equipo"), h("div", {class: "salida-acciones"}, h("button", {}, "Pasar a «Ver más»")));
+    $("#app").append(fila);
+    const aire = fila.getBoundingClientRect().bottom - $("button", fila).getBoundingClientRect().bottom; fila.remove();
+    assert(aire >= 8, "el último botón toca la línea de abajo: " + aire + " px");
+  });
+
   await test("CO₂ sin calibrar: se lee junto al número en Estado y en Ambiente aunque se cierre el aviso; calibrado, no", async () => {
     const equipo = (value) => ({devices: [{id: "co2", label: "CO₂", status: "confirmed", room: "Sala", driver: "esphome", kind: "clima", host: "127.0.0.1", port: 9313, seen: [], settings: [], silent: false, alive: true,
       diagnostics: [{entity: "text_sensor/Calibracion CO2", name: "Calibracion CO2", value}], links: [{entity: "sensor/CO2", key: "co2/co2", role: ""}]}]});

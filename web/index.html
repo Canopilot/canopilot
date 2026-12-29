@@ -906,6 +906,7 @@ details.alta-editor:not([open])>summary .sum-texto::before{content:"+";color:var
 details.alta-editor:not([open])>summary .sum-texto{flex:none}
 details.alta-editor:not([open])>summary .flecha{display:none}
 details.alta-editor:not([open])>summary:hover{color:var(--accent)}
+@media(min-width:900px){details.alta-editor:not([open]){width:fit-content;justify-self:start}details.alta-editor:not([open])>summary{min-height:44px}}
 button.agregar{display:flex;align-items:center;justify-content:center;gap:var(--s2);width:100%;min-height:56px;margin-top:var(--s3);border:1px solid var(--borde-boton);background:var(--surface);color:var(--ink)}
 button.agregar::before{content:"+";color:var(--accent);font-size:22px;font-weight:500;line-height:1}
 button.agregar:hover{border-color:var(--accent);color:var(--accent);filter:none}
@@ -997,7 +998,7 @@ details.salida[open]+.salida-manual [data-order]{display:none}
 .salida>:not(summary){margin-left:34px}
 .salida .uso-franjas{margin-top:var(--s2)}
 .salida .uso-franjas .eyebrow{margin-bottom:2px}
-.salida .salida-acciones{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.salida .salida-acciones{padding-bottom:var(--s3);display:flex;flex-wrap:wrap;gap:var(--s2)}
 .salida .salida-acciones>*{flex:1 1 8rem;margin:0;min-height:44px}
 .salida .salida-acciones>[data-mover-salida]{flex-basis:100%}
 @media(min-width:600px){.salida .salida-acciones>*,.salida .salida-acciones>[data-mover-salida]{flex:0 1 auto}}
@@ -1024,6 +1025,8 @@ details.salida[open]+.salida-manual [data-order]{display:none}
   color:var(--muted);font-size:var(--t-ayuda);font-variant-numeric:tabular-nums}
 .control-pie{display:flex;flex-wrap:wrap;gap:var(--s1) 18px;margin-top:var(--s2);color:var(--muted);font-size:14px}
 .control-pie b{color:var(--ink);font-weight:600}
+/* «Hoy en objetivo» es un resultado, no un dato del ambiente: siempre en su línea. */
+.control-pie [data-en-banda]{flex-basis:100%}
 .control-pie>.ambiente-aviso{flex-basis:100%;margin:0;font-size:inherit}
 .control-explica{margin-top:var(--s2);padding:0;font-size:var(--t-ayuda)}
 .control-explica p{margin:var(--s1) 0}

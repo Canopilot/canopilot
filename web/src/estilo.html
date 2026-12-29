@@ -738,6 +738,7 @@ details.alta-editor:not([open])>summary .sum-texto::before{content:"+";color:var
 details.alta-editor:not([open])>summary .sum-texto{flex:none}
 details.alta-editor:not([open])>summary .flecha{display:none}
 details.alta-editor:not([open])>summary:hover{color:var(--accent)}
+@media(min-width:900px){details.alta-editor:not([open]){width:fit-content;justify-self:start}details.alta-editor:not([open])>summary{min-height:44px}}
 button.agregar{display:flex;align-items:center;justify-content:center;gap:var(--s2);width:100%;min-height:56px;margin-top:var(--s3);border:1px solid var(--borde-boton);background:var(--surface);color:var(--ink)}
 button.agregar::before{content:"+";color:var(--accent);font-size:22px;font-weight:500;line-height:1}
 button.agregar:hover{border-color:var(--accent);color:var(--accent);filter:none}

@@ -271,7 +271,7 @@ NO_UI = {
     "pill ok", "pill warn", "rotate(-90 12 ", "use strict", "var(--accent, #5b8)", "zona min abierta",
     "zona:${n}:bloque:${id}:",
     # Claves comparadas en código (como Banda/Band) y símbolos iguales en los dos idiomas.
-    "Diferencia", "Difference", "ON = ", " · CH", " L/min",
+    "Diferencia", "Difference", "ON = ", " · CH", " L/min", "Plan",
     # Identidades ESPHome y cabecera técnica iguales en ambos idiomas.
     "ID: ", "switch/Valvula CO2",
     "Temperatura clima_", "Humedad clima_", "Presion clima_", "Luz clima_", "CO2 clima_",
@@ -280,7 +280,7 @@ NO_UI = {
     # Literales del protocolo REST del nodo Aire.
     "Sin elegir", "button/¡Ese!",
     # Clases CSS y estilos de tarjeta: no son texto visible.
-    "nota warn", "grid2 regla-accion-par", "danger peligro",
+    "nota warn", "grid2 regla-accion-par", "danger peligro", "ghost chico",
     # Selectores y etiquetas DOM del sondeo de foco y del editor.
     "details[open]:is(.editor, .alta-editor, .editar-equipo, [data-shortcut-editor])",
     "input, select, textarea, button, summary, a[href], [tabindex], [contenteditable=true]", "DETAILS",
@@ -317,7 +317,7 @@ _FUNC_NO_UI = re.compile(
     r"localeCompare|normalize|DateTimeFormat|NumberFormat|getComputedStyle|scrollIntoView|focus)\s*\(\s*)$")
 # Antes del literal: el valor de un atributo o campo de datos.
 _CLAVE_NO_UI = re.compile(
-    r"(?:[{,(]\s*)(?:class|id|type|role|href|src|for|inputmode|autocomplete|method|lang|rel|target|accept|pattern|"
+    r"(?:[{,(]\s*)(?:class|style|id|type|role|href|src|for|inputmode|autocomplete|method|lang|rel|target|accept|pattern|"
     r"dir|key|kind|op|variable|direction|mode|entity|unit|scope|step|min|max|value|name|download|es|en|"
     r"\"(?:data|aria-(?!label|description|roledescription|valuetext))[\w-]*\")\s*:\s*$")
 _COMPARA = re.compile(r"(?:===|!==|==|!=|\bcase)\s*$")

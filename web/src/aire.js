@@ -363,7 +363,7 @@ async function pantallaAire(gen) {
   const porque = h("p", {class: "mute", "data-aire-porque": "", hidden: true});
   // Arriba lo que se le pide y debajo lo que se mide. No dice prendido ni apagado: por infrarrojo el aire no contesta.
   const pide = h("p", {class: "aire-pide"}, h("b", {}, rotuloConsigna, " ", consigna), notaConsigna);
-  const metricas = h("div", {class: "aire-metricas"}, pide, canopy, h("p", {class: "mute aire-detalle"}, informada, salida));
+  const metricas = h("div", {class: "aire-metricas"}, pide, pedidoManual, canopy, h("p", {class: "mute aire-detalle"}, informada, salida));
   const dia = num(ai.fixed_day_c ?? 24, "1"), noche = num(ai.fixed_night_c ?? 24, "1");
   const fijas = h("div", {class: "grid2"}, field(L("Luces prendidas (°C)", "Lights on (°C)"), dia), field(L("Luces apagadas (°C)", "Lights off (°C)"), noche));
   const armarCampos = (campos) => campos.map(([clave, titulo, ayuda, paso, min, max]) => {
@@ -620,7 +620,7 @@ async function pantallaAire(gen) {
     desplegar.setAttribute("aria-expanded", String(verSinEquipo));
     cuerpoControl.hidden = !verSinEquipo;
   }}, L("Modo y consignas", "Mode and setpoints"));
-  const seccionControl = h("section", {class: "card aire-card", "data-aire-seccion": "control", "aria-label": L("Control del aire", "Air conditioner control")}, metricas, pedidoManual, porque, motivo,
+  const seccionControl = h("section", {class: "card aire-card", "data-aire-seccion": "control", "aria-label": L("Control del aire", "Air conditioner control")}, metricas, porque, motivo,
     cuerpoControl);
   const lateral = h("div", {}, wizard.equipo, pieForzar), columnas = h("div", {class: "dos-columnas"}, seccionControl, lateral);
   const primerPaso = h("section", {class: "card", hidden: true}, h("h2", {}, L("Conectar un equipo de aire", "Connect an air conditioner")),

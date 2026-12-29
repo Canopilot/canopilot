@@ -1,7 +1,14 @@
 // IP y puerto como se configuran: la tarjeta y la conexión muestran lo mismo.
 const hostPuerto = (d) => d.host + (d.port != null ? ":" + d.port : "");
 
-// La tarjeta cerrada dice si el equipo responde y cuándo lo hizo por última vez, su señal y lo que ofrece.
+// El ícono de su fila: lo que mide o maneja.
+function iconoEquipo(d) {
+  const familia = String({"canopilot.aire": "aire", "canopilot.co2": "co2"}[d.firmware?.project] || familiaDe(d) || d.kind || "").toLowerCase();
+  const propio = {potencia: "rayo", riego: "gota", aire: "aire", co2: "co2", clima: "termometro"}[familia];
+  return propio || (d.links.some((l) => esSalidaEntidad(l.entity, d.driver)) ? "enchufe" : "equipo");
+}
+
+// La fila cerrada dice lo que el equipo ofrece y si responde; cuándo contestó por última vez, sólo si ahora no responde.
 function resumenEquipo(d) {
   const edad = typeof d.last_seen_age_s === "number" ? d.last_seen_age_s : null;
   const ajustes = new Set((d.settings || []).map((s) => s.entity));
@@ -16,14 +23,13 @@ function resumenEquipo(d) {
     return tipo !== "sensor" || magnitudSensor(tipo, l.entity, d.units?.[l.entity])?.medicion !== false;
   }).length;
   const pausa = pausaTexto(d);
-  const estado = d.update?.installing ? L("Actualizando…", "Updating…") : [edad === null ? L("Sin contacto", "No contact") : d.silent === true ? L("Sin respuesta", "No response") : d.silent === false ? L("Conectado", "Connected") : L("Sin dato", "No data"),
-    edad === null ? null : L("último contacto ", "last contact ") + hace(segs(edad))].filter(Boolean).join(" · ");
-  const chips = [d.rssi_dbm < -75 ? senalTexto(d) : null,
-    salidas ? h("span", {class: "chip etiqueta"}, salidas + (salidas === 1 ? L(" salida", " output") : L(" salidas", " outputs"))) : null,
-    sensores ? h("span", {class: "chip etiqueta"}, sensores + (sensores === 1 ? " sensor" : L(" sensores", " sensors"))) : null,
-    !salidas && !sensores ? h("span", {class: "chip warning"}, L("Sin señales enlazadas", "No linked signals")) : null,
-    pausa ? h("span", {class: "chip paused"}, pausa) : null];
-  return [h("span", {"data-vigente-master": ""}, estado), h("div", {class: "chips-equipo"}, chips)];
+  const [estado, clase] = d.update?.installing ? [L("Actualizando…", "Updating…"), "espera"] : edad === null ? [L("Sin contacto", "No contact"), "mudo"]
+    : d.silent === true ? [L("Sin respuesta", "No response"), "mudo"] : d.silent === false ? [L("En línea", "Online"), ""] : [L("Sin dato", "No data"), "espera"];
+  const ofrece = [salidas ? salidas + (salidas === 1 ? L(" salida", " output") : L(" salidas", " outputs")) : null,
+    sensores ? sensores + (sensores === 1 ? " sensor" : L(" sensores", " sensors")) : null].filter(Boolean).join(", ") || L("Sin señales enlazadas", "No linked signals");
+  const chips = [d.rssi_dbm < -75 ? senalTexto(d) : null, pausa ? h("span", {class: "chip paused"}, pausa) : null].filter(Boolean);
+  return [h("span", {class: "fila-sub equipo-ofrece"}, ofrece + (clase === "mudo" && edad !== null ? L(" · último contacto ", " · last contact ") + hace(segs(edad)) : "")),
+    h("span", {class: "equipo-estado " + clase, "data-vigente-master": ""}, estado), chips.length ? h("div", {class: "chips-equipo"}, chips) : null].filter(Boolean);
 }
 
 // Firmware que el nodo dice al contestar el latido. Entre nodos del mismo proyecto (los tres Clima), el que tiene

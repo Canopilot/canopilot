@@ -425,6 +425,11 @@ button.icon-btn{width:44px;min-height:44px;height:44px;padding:0;display:grid;pl
 .contenido{max-width:860px;margin:0 auto}
 .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s3);padding:var(--s4) var(--s4) var(--s3)}
 .connection:not(.bad){position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#acciones{display:flex;align-items:center;gap:var(--s2);margin-left:auto}
+#acciones:empty{display:none}
+#acciones>button{min-height:44px;padding-top:6px;padding-bottom:6px}
+#acciones>.icon-btn{padding:0}
+.page-head:has(>#acciones:not(:empty)){align-items:center}
 .page-head h1{margin:0;font-size:24px;line-height:1.15;font-weight:760;letter-spacing:-.025em}
 .page-head small{font:500 13px/1.3 var(--f);color:var(--muted);text-align:right;padding-bottom:4px}
 /* En el celular, T, HR y VPD tienen que entrar sin scroll en 375×812. */
@@ -432,15 +437,20 @@ button.icon-btn{width:44px;min-height:44px;height:44px;padding:0;display:grid;pl
 main{padding:0 var(--s4)}
 #velo{display:none;position:fixed;inset:0;z-index:5;background:#0006}
 #nav{display:none;position:fixed;left:12px;right:12px;bottom:calc(var(--barra) + env(safe-area-inset-bottom) + 8px);max-height:calc(100dvh - var(--barra) - 48px);overflow-y:auto;z-index:6;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 12px 32px #0003;padding:var(--s2) var(--s4) var(--s4)}
-body.menu-open #velo,body.menu-open #nav{display:block}
+body.menu-open #velo{display:block}
+body.menu-open #nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
 /* Los rótulos van en la letra de la app: chicos y grises, no en versalitas. */
-.eyebrow,.nav-grupo{font:600 13px/1.4 var(--f);font-variant-caps:normal;letter-spacing:0;color:var(--muted)}
-.nav-grupo{margin:0 0 var(--s1);padding:var(--s2) 10px;font-weight:500}
-.nav-grupo~.nav-grupo{margin-top:var(--s4)}
+.eyebrow{font:600 13px/1.4 var(--f);font-variant-caps:normal;letter-spacing:0;color:var(--muted)}
 #nav a{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 10px;border-radius:10px;color:var(--muted);text-decoration:none;font-size:15px;font-weight:550}
 #nav a:hover{background:var(--surface-2);color:var(--ink)}
 #nav a[aria-current=page]{color:var(--ink);background:var(--accent-soft);font-weight:650}
 #nav a[aria-current=page] svg{color:var(--accent)}
+@media not all and (min-width:960px){
+  #nav{padding:var(--s3)}
+  #nav a:not([aria-current=page]){background:var(--surface-2);color:var(--ink)}
+  #nav a{flex-direction:column;justify-content:center;gap:var(--s2);min-height:84px;padding:var(--s2);text-align:center}
+  #nav a svg{color:var(--accent)}
+}
 .nav-bottom{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s1);padding:var(--s2) var(--s2) max(var(--s2),env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-top:1px solid var(--line)}
 .nav-bottom>a,.nav-bottom>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s1);min-height:56px;padding:6px var(--s1);border:0;border-radius:var(--control-radius);background:transparent;color:var(--muted);font-size:12px;font-weight:600;line-height:1.2;text-decoration:none}
 .nav-bottom>a[aria-current=page],.nav-bottom>button.activo,.nav-bottom>button[aria-expanded=true]{color:var(--accent)}
@@ -481,8 +491,6 @@ body.menu-open .toast{z-index:4}
   .nav-bottom>button{display:none}
   #nav,body.menu-open #nav{display:block;top:calc(var(--alto-barra) + var(--s3) + 3 * var(--alto-acceso-nav) + 2 * var(--s1));left:0;bottom:0;right:auto;width:200px;max-height:none;border:0;border-radius:0;box-shadow:none;background:none;padding:var(--s3) var(--s3);z-index:3}
   #nav a{min-height:var(--alto-acceso-nav)}
-  #nav .nav-grupo{padding:var(--s1) 10px}
-  #nav .nav-grupo~.nav-grupo{margin-top:var(--s3)}
   .contenido{max-width:none;margin:0 var(--s5) 0 224px}
   .page-head{padding-left:var(--s3);padding-right:var(--s3)}
   #clave-fabrica{margin-left:var(--s3);margin-right:var(--s3)}
@@ -730,8 +738,8 @@ summary.con-flecha::-webkit-details-marker{display:none}
 .fila-nombre{display:flex;flex-wrap:wrap;align-items:center;gap:2px var(--s2);font-size:var(--t-texto);font-weight:600;overflow-wrap:anywhere}
 .pill.ok.sin-punto::before{content:none}
 /* Luces: lo que pasa ahora en grande, el día en una barra y lo que confirmó cada salida. */
-[data-quien]:not([hidden]){display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--s3);margin:0;color:var(--muted)}
-[data-quien]>b{color:var(--ink);font-size:24px;font-weight:700;line-height:1.25;letter-spacing:-.03em}
+:is([data-quien],.aire-pide):not([hidden]){display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--s3);margin:0;color:var(--muted)}
+:is([data-quien],.aire-pide)>b{color:var(--ink);font-size:24px;font-weight:700;line-height:1.25;letter-spacing:-.03em}
 [data-luces-dia]:not(:empty){margin-top:var(--s3)}
 .luces-cadena{margin:var(--s2) 0 0}
 .luces-cadena>div{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:56px;padding:var(--s2) 0;border-top:1px solid var(--line)}
@@ -758,8 +766,8 @@ summary.con-flecha::-webkit-details-marker{display:none}
 .fase-resumen>button{flex:none;width:auto;min-width:0;min-height:44px;padding:6px 10px;font-size:var(--t-ayuda)}
 .alta-editor>.card{margin:var(--s3) 0 0;padding:0;border:0;box-shadow:none}
 .fase-texto .nota{margin:var(--s2) 0 0}
-details.virtual{margin:var(--s3) 0 0;border-top:1px solid var(--line)}
-details.virtual .calculo{display:block;font-weight:400;font-size:var(--t-ayuda)}
+.virtuales>.virtual>summary .icon:first-child{flex:none;color:var(--muted)}
+.lista>button.agregar{justify-content:flex-start;margin:0;padding:var(--s2) 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--accent)}
 details.virtual>button.danger{width:auto;margin-top:var(--s3)}
 /* Botones pareados (Agregar / Probar / Guardar): mismo alto aunque uno envuelva el texto. */
 .row:not(:has(input,select,textarea,label)){align-items:stretch}
@@ -833,6 +841,7 @@ input[type=checkbox].casilla:disabled{accent-color:var(--muted);opacity:1;cursor
 .lista>.card.ajustes-seccion[open]{padding-bottom:var(--s4)}
 .lista>.ajustes-seccion>summary{min-height:48px;gap:var(--s3);font-size:var(--t-texto);font-weight:600}
 .lista>.ajustes-seccion>summary>.sum-texto{flex:1;min-width:0}
+.lista>.ajustes-seccion>summary h2{font:inherit;letter-spacing:inherit}
 .fila-valor{color:var(--muted);font-size:14px;font-weight:400;text-align:right;overflow-wrap:anywhere}
 .fila-valor:empty{display:none}
 /* En PC, dos columnas parejas; en el celular, una debajo de la otra. */
@@ -850,10 +859,10 @@ input[type=checkbox].casilla:disabled{accent-color:var(--muted);opacity:1;cursor
 .aviso-telegram>.row>.chico{flex:none}
 .tooltip .ayuda-sitio{display:block;margin-top:var(--s1)}
 @media(min-width:960px){.page-head{max-width:calc(var(--ancho-panel) + 2 * var(--s3))}}
-/* Tarjetas a 24 px desde 600; en el celular siguen a 16. La lista de Ajustes no entra. Las filas quedan en 16. */
+/* Tarjetas a 24 px desde 600; en el celular siguen a 16. Las filas quedan en 16. */
 @media(min-width:600px){
   .phase-card{padding:var(--s5)}
-  .lista:not(:has(>.ajustes-seccion)){padding-left:var(--s5);padding-right:var(--s5)}
+  .lista{padding-left:var(--s5);padding-right:var(--s5)}
   .lista>.card:not(.ajustes-seccion){padding-top:var(--s5);padding-bottom:var(--s5)}
 }
 /* Enlaces de acción. Las palabras enlazadas dentro del texto mantienen su estilo propio. */
@@ -1301,7 +1310,6 @@ details[data-history-selector]>summary>.sum-texto{display:flex;align-items:cente
 .fases-columnas .ajustes-seccion{padding-block:var(--s1)}
 .fases-columnas .ajustes-seccion[open]{padding-bottom:var(--s4)}
 .fases-columnas .ajustes-seccion>summary{font-size:var(--t-texto);font-weight:600}
-@media(min-width:600px){.fases-columnas .lista{padding-inline:var(--s5)}}
 @media(min-width:1200px){
   .fases-columnas{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 var(--s4);align-items:start}
 }
@@ -1309,15 +1317,22 @@ details[data-history-selector]>summary>.sum-texto{display:flex;align-items:cente
 @media (min-width:900px){.fase-dianoche{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}}
 </style>
 <style>
-.equipos-encabezado{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--s2);margin:0 0 var(--s3)}
+.equipos-fallo:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2)}
+details.alta-editor.desde-titulo:not([open]){display:none}
 .senal-debil{color:var(--warn)}
-/* Equipo cerrado: el chevron va en la línea del nombre y el resumen debajo, sea cual sea la altura de la fuente. */
-.equipo>summary.con-flecha{display:grid;grid-template-columns:1fr auto;column-gap:var(--s2);row-gap:var(--s1)}
-.equipo>summary>.sum-texto{display:contents}
-.equipo>summary .equipo-nombre{grid-area:1/1}
-.equipo>summary .resumen-equipo{grid-area:2/1}
+/* Equipo cerrado: ícono, nombre con lo que ofrece debajo, si responde y la flecha; lo raro va en un renglón propio. */
+.equipo>summary.con-flecha{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:var(--s3);row-gap:2px;align-items:center;min-height:60px;padding:var(--s2) 0}
+.equipo>summary>.sum-texto,.equipo>summary .resumen-equipo{display:contents}
+.equipo>summary .sum-texto>.icon{grid-area:1/1/3/2;color:var(--muted)}
+.equipo>summary .equipo-nombre{grid-area:1/2;align-self:end}
+.equipo>summary .equipo-ofrece{grid-area:2/2;align-self:start}
+.equipo>summary .equipo-estado{grid-area:1/3/3/4;display:flex;align-items:center;gap:6px;color:var(--ok);font-size:var(--t-ayuda);font-weight:600}
+.equipo-estado::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.equipo>summary .equipo-estado.mudo{color:var(--danger)}
+.equipo>summary .equipo-estado.espera{color:var(--muted)}
+.equipo>summary .chips-equipo{grid-area:3/2/4/5}
 .chips-equipo{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s1)}
-.equipo>summary>.flecha{grid-area:1/2;align-self:center}
+.equipo>summary>.flecha{grid-area:1/4/3/5}
 .resumen-capacidades{margin:var(--s2) 0}
 .lista-capacidades{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s2)}
 .cap-nombre{font-weight:600}
@@ -1328,10 +1343,10 @@ details[data-history-selector]>summary>.sum-texto{display:flex;align-items:cente
 .equipo-dado-de-baja .id-baja{display:block;font-size:var(--t-ayuda)}
 .equipo-dado-de-baja{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s3);padding:var(--s2) 0;overflow-wrap:anywhere}
 /* Misma escala de títulos, campos y tarjetas que la base, sin cambiar los pliegues. */
-.equipo{padding:var(--s4)}
-.equipo>summary.con-flecha{padding:var(--s2) 0;font-size:var(--t-titulo)}
+.lista>.card.equipo{padding:0}
+.lista>.card.equipo[open]{padding-bottom:var(--s4)}
 .equipo>summary .equipo-nombre{min-width:0;flex-wrap:wrap}
-.equipo .equipo-nombre h2{min-width:0;overflow-wrap:anywhere}
+.equipo .equipo-nombre h2{min-width:0;overflow-wrap:anywhere;font-size:var(--t-texto);font-weight:600;letter-spacing:0}
 .equipo h3{font-size:var(--t-etiqueta);font-weight:600;margin:var(--s4) 0 var(--s2)}
 .equipo :is(.row,.grid2,.grid3){gap:var(--s3)}
 .equipo .row{margin-top:var(--s3)}
@@ -1349,7 +1364,7 @@ details[data-history-selector]>summary>.sum-texto{display:flex;align-items:cente
 .equipo .chk .help-wrap{flex:none;margin-left:0}
 .equipo .tooltip{max-width:calc(100vw - 2 * var(--s3));max-height:calc(100dvh - 2 * var(--s3));overflow:auto}
 [data-alta-estado]:not([hidden]){display:flex;flex-direction:column;gap:var(--s3);margin-top:var(--s3)}
-@media(min-width:600px){.equipo{padding:var(--s5)}.configurar-salidas>button{width:auto;min-width:160px}}
+@media(min-width:600px){.configurar-salidas>button{width:auto;min-width:160px}}
 .progreso{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);list-style:none;padding:0;margin:var(--s2) 0}
 .progreso li{color:var(--mute)}.progreso li[aria-current]{color:inherit;font-weight:600}
 </style>
@@ -1371,23 +1386,32 @@ details[data-history-selector]>summary>.sum-texto{display:flex;align-items:cente
 </style>
 <style>
 .aire-card [hidden] { display: none; }
-.aire-metricas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
-.aire-metricas > div { display: grid; gap: var(--s1); align-content: start; }
-.aire-metricas strong { font-size: var(--t-titulo); font-variant-numeric: tabular-nums; }
-.aire-forzar { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--line); }
-.aire-forzar > p { margin: 0; }
+.aire-metricas { display: grid; gap: var(--s1); }
+.aire-metricas > p, .aire-card > [data-aire-porque], .aire-card > [data-aire-motivo] { margin: 0; }
+.aire-card > [data-aire-porque], .aire-card > .mute[data-aire-motivo] { margin-top: var(--s1); }
+.aire-card > .notice[data-aire-motivo] { margin-top: var(--s3); }
+.aire-detalle { display: flex; flex-wrap: wrap; gap: 0 var(--s3); font-size: var(--t-ayuda); }
+.aire-detalle:not(:has(> :not([hidden]))) { display: none; }
+.aire-forzar > button { width: 100%; margin: 0; }
+.aire-forzar > p { margin: var(--s2) 0 0; }
 .aire-manual { align-items: start; margin-block: var(--s3); }
 .aire-manual > :last-child { grid-column: 1 / -1; }
-.aire-pedido-manual { display: grid; gap: var(--s1); }
-.aire-equipo { justify-content: space-between; }
+.aire-pedido-manual { display: grid; gap: 0; margin: var(--s2) 0 0; }
+.aire-pedido-manual > strong { font-size: 24px; line-height: 1.25; letter-spacing: -.03em; }
+.aire-equipo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s3); }
+.aire-equipo > .fila-texto { flex: 1 1 180px; min-width: 0; }
+.aire-equipo :is(h2, p) { margin: 0; }
+.aire-equipo > button { flex: none; margin: 0; }
 .aire-asistente { display: grid; gap: var(--s2); }
 .aire-asistente > div > input[type="search"] { width: 100%; }
 .aire-asistente [aria-pressed="true"] { border-color: currentColor; }
 .aire-protocolos { display: flex; gap: var(--s2); padding: var(--s2) 0; flex-wrap: wrap; max-height: 192px; overflow-y: auto; }
 .aire-protocolos button { text-align: start; }
-.aire-avanzado { margin: var(--s2) 0; }
+.aire-avanzado { margin: var(--s4) 0 0; border-top: 1px solid var(--line); }
+.aire-avanzado > summary { min-height: 48px; }
 .aire-avanzado h3 { margin: var(--s3) 0 var(--s1); font-size: var(--t-etiqueta); }
 .aire-avanzado .aire-ayuda { margin: var(--s1) 0 0; }
+.aire-puntos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 var(--s3)}
 .aire-campos{row-gap:var(--s1);align-items:start}
 .aire-campos>div{display:grid;grid-template-rows:subgrid;grid-row:span 4;align-items:start;padding-bottom:var(--s2)}
 .aire-campos>div>label{grid-row:1;margin-top:var(--s1)}
@@ -1407,7 +1431,7 @@ details[data-history-selector]>summary>.sum-texto{display:flex;align-items:cente
 <div class="contenido">
 <p id="sin-sesion" class="notice error" role="status" hidden></p>
 <p id="clave-fabrica" class="notice" role="status" hidden></p>
-<div class="page-head"><h1 id="seccion"></h1><small id="hora"></small></div>
+<div class="page-head"><h1 id="seccion"></h1><div id="acciones"></div><small id="hora"></small></div>
 <main id="app"></main>
 </div>
 <div id="velo"></div>
@@ -2633,7 +2657,7 @@ const ICONOS = {
   canopilot: '<path d="M17.66 6.84A8 8 0 1 0 17.66 18.16" stroke-width="2.2"/><path d="M6.77 14.2a2.62 1.7 0 0 1 5.23 0a2.62 1.7 0 0 1 5.23 0A5.5 5.5 0 0 1 6.77 14.2Z" fill="currentColor" stroke="none"/><path d="M7.4 10.2h1.8l2.8 1.9 2.8-1.9h1.8" stroke-width="1.7"/><path d="M10.6 1.2h2.8L12 2.9Z" fill="currentColor" stroke="none"/>',
   camara: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   brote: '<path d="M12 21v-9"/><path d="M12 12c0-4 3-6.5 7.5-6.5 0 4-3 6.5-7.5 6.5z"/><path d="M12 15.5c0-3-2-5-6-5 0 3 2 5 6 5z"/>',
-  estado: '<path d="M4 13l4-4 3 3 5-6 4 5"/><path d="M4 20h16"/>',
+  estado: '<path d="M3 12.5h4L9.5 6l5 12.5 2.5-6h4"/>',
   control: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   grafico: '<path d="M4 4v16h16"/><path d="M8 15l3.5-4.5 3 3L19 7"/>',
   mas: '<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>',
@@ -2654,11 +2678,13 @@ const ICONOS = {
   co2: '<circle cx="8.5" cy="15" r="4.5"/><circle cx="16.5" cy="7" r="3"/><circle cx="18" cy="16.5" r="2"/><circle cx="9.5" cy="5" r="1.2"/>',
   equipo: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8h8M8 12h5M8 16h3"/>',
   reglas: '<path d="M4 6h5v5h6M15 6h5M15 16h5M9 11v7H4"/><circle cx="15" cy="11" r="2"/>',
-  ajustes: '<path d="M4 7h16M4 17h16"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/>',
+  ajustes: '<path d="M10.44 5.49L10.64 2.90L13.36 2.90L13.56 5.49L15.50 6.29L17.47 4.60L19.40 6.53L17.71 8.50L18.51 10.44L21.10 10.64L21.10 13.36L18.51 13.56L17.71 15.50L19.40 17.47L17.47 19.40L15.50 17.71L13.56 18.51L13.36 21.10L10.64 21.10L10.44 18.51L8.50 17.71L6.53 19.40L4.60 17.47L6.29 15.50L5.49 13.56L2.90 13.36L2.90 10.64L5.49 10.44L6.29 8.50L4.60 6.53L6.53 4.60L8.50 6.29z"/><circle cx="12" cy="12" r="2.8"/>',
   lampara: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
   comparar: '<path d="M3 15c3 0 3-7 6-7s3 7 6 7 3-7 6-7"/><path d="M3 19h18" stroke-dasharray="3 3"/>',
   guardar: '<path d="M7 4h10v16l-5-4-5 4z"/>',
   bajar: '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/>',
+  rayo: '<path d="M13 3L5 13.5h6L10 21l8.5-10.5h-6z"/>',
+  recargar: '<path d="M19.6 12a7.6 7.6 0 1 1-2.2-5.4L20 9.2"/><path d="M20 4.5v4.7h-4.7"/>',
   lapiz: '<path d="M4.5 19.5l1-4.2L15.8 5a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.7 18.5z"/><path d="M14 6.8l3.2 3.2"/>'
 };
 // El triángulo late una vez cuando un problema aparece con la pantalla ya abierta; al entrar a una pantalla y en cada redibujo, no.
@@ -3339,17 +3365,12 @@ function confirmarSalida(hash) {
   barra.querySelector("button").focus();
 }
 // Estado, Control y Gráficos ya viven en la barra principal.
-const GRUPOS_MENU = [
-  [L("Operar", "Operate"), ["riego", "camara"]],
-  [L("Cultivo", "Crop"), ["fases", "luces", "aire"]],
-  [L("Equipos", "Devices"), ["dispositivos"]],
-  [L("Sistema", "System"), ["ajustes"]]];
-const ICONOS_MENU = {camara: "camara", riego: "gota", luces: "lampara", aire: "termometro", dispositivos: "equipo", fases: "brote", ajustes: "ajustes"};
+const MENU = ["riego", "camara", "fases", "luces", "aire", "dispositivos", "ajustes"];
+const ICONOS_MENU = {camara: "camara", riego: "gota", luces: "lampara", aire: "aire", dispositivos: "equipo", fases: "brote", ajustes: "ajustes"};
 function pintarMenu(name) {
   const activa = name === "riego-config" ? "riego" : name;
-  $("#nav").replaceChildren(...GRUPOS_MENU.flatMap(([titulo, claves]) => [h("div", {class: "nav-grupo"}, titulo),
-    ...claves.filter((k) => k !== "camara" || camarasDisponibles).map((k) => h("a", {href: "#" + k, class: activa === k ? "on" : "", "aria-current": activa === k ? "page" : null,
-      onclick: () => menu(false)}, icono(ICONOS_MENU[k]), T[k]))]));
+  $("#nav").replaceChildren(...MENU.filter((k) => k !== "camara" || camarasDisponibles).map((k) => h("a", {href: "#" + k, class: activa === k ? "on" : "", "aria-current": activa === k ? "page" : null,
+      onclick: () => menu(false)}, icono(ICONOS_MENU[k]), T[k])));
 }
 // Topes del master (GET /cp/api/limits), cargados al arrancar: la web no tiene copias. Sin ellos, los campos dicen SIN_LIMITES.
 let LIM = null;
@@ -3386,6 +3407,7 @@ function go() {
   document.querySelector(".aviso-salida")?.remove();
   menu(false);
   $("#seccion").textContent = T[name];
+  $("#acciones").replaceChildren();
   $("#app").dataset.pantalla = name;
   pintarReloj();
   pintarAtajos(name);
@@ -7885,11 +7907,8 @@ function tarjetaBajas(nombres, refrescar) {
       ? h("div", {}, L("Equipo sin nombre", "Unnamed device"), h("span", {class: "mute id-baja"}, nombre))
       : h("span", {}, nombre), volver);
   });
-  const titulo = L("Dados de baja", "Removed");
-  return h("div", {class: "card"},
-    h("div", {class: "fila-con-ayuda"}, h("h2", {}, titulo),
-      ayuda(L("Estos equipos quedaron fuera a propósito: si vuelven a anunciarse, no entran solos.", "These devices were left out on purpose: if they announce themselves again, they do not come back in on their own."), titulo)),
-    ...filas);
+  return h("div", {class: "lista"}, filaPlegable(L("Dados de baja (", "Removed (") + nombres.length + ")", null, {"data-dados-de-baja": ""},
+    h("p", {class: "mute"}, L("Si vuelven a anunciarse, no entran solos.", "If they announce themselves again, they do not come back in on their own.")), ...filas));
 }
 
 function avisoReferenciasRevision(respuesta) {
@@ -8072,7 +8091,8 @@ async function dispositivos(gen = generation) {
   }
   alta._aviso(vig.aviso("alta"));
   const tarjetas = new Map();  // "equipo:<id>" -> su tarjeta en pantalla
-  const listaEquipos = h("div", {class: "lista"});
+  const listaEquipos = h("div", {class: "lista"}), columnaEquipos = h("div", {}), columnaExtras = h("div", {});
+  const columnas = h("div", {class: "dos-columnas"}, columnaEquipos, columnaExtras);
   const soltar = (parte) => { tarjetas.get(parte)?.remove(); tarjetas.delete(parte); vig.soltar(parte); };
   // Una tarjeta con el editor de salidas abierto no se reconstruye: recibe las capacidades nuevas y, al cerrarlo, se repinta con la última lista.
   let ultimaPintura = null;
@@ -8128,8 +8148,12 @@ async function dispositivos(gen = generation) {
       conservarHijos(listaEquipos, cuerpo);
       if (idVista !== null) return [h("div", {class: "row"}, h("a", {class: "btn ghost chico", href: "#dispositivos", "data-volver-equipos": ""}, "← " + T.dispositivos)),
         cuerpo.length ? listaEquipos : h("p", {class: "mute destino-ausente", role: "status", "data-equipo-ausente": ""}, L("Ese equipo ya no está", "That device is no longer here"))];
-      return [alta, actualizarLista, encabezado, ...(cuerpo.length ? [listaEquipos] : []), ...retenidos.map((d) => tarjetaRetenida(d, () => refrescar(undefined, true))),
-        ...(bajasActuales.length ? [tarjetaBajas(bajasActuales, () => refrescar())] : []), virt, barra];
+      // Sin equipos el alta es lo primero que se ve; con equipos se abre desde «Agregar», al lado del título.
+      alta.classList.toggle("desde-titulo", lista.length > 0);
+      $("#acciones").replaceChildren(botonActualizar, botonAgregar);
+      conservarHijos(columnaEquipos, [...(cuerpo.length ? [listaEquipos] : []), ...retenidos.map((d) => tarjetaRetenida(d, () => refrescar(undefined, true)))]);
+      conservarHijos(columnaExtras, [virt, ...(bajasActuales.length ? [tarjetaBajas(bajasActuales, () => refrescar())] : [])]);
+      return [alta, actualizarLista, encabezado, columnas, barra];
     });
     rehechas.forEach((t) => { t.querySelectorAll("details.avanzado").forEach((a) => a._refresh()); t._actualizarSalidas(refs.state); });
     virt._refresh(); pintarPendiente();
@@ -8137,12 +8161,16 @@ async function dispositivos(gen = generation) {
   // Se vuelve a leer la lista del master. Un ACK sólo redibuja tras el GET y conserva el resto de los borradores.
   // El número de solicitud descarta una respuesta que volvió después de un sondeo más nuevo o de haber salido.
   let solicitudLista = 0;
-  const falloLista = h("span", {class: "mute", role: "status"});
-  const botonActualizar = h("button", {type: "button", class: "ghost", "data-actualizar-lista": "", onclick: () => { refrescar().catch((e) => toast(e.message)); }}, L("Actualizar lista", "Refresh list"));
-  const actualizarLista = h("div", {class: "equipos-encabezado"}, falloLista, botonActualizar);
+  const reintentar = () => { refrescar().catch((e) => toast(e.message)); };
+  const botonActualizar = h("button", {type: "button", class: "icon-btn", "data-actualizar-lista": "", "aria-label": L("Actualizar lista", "Refresh list"), title: L("Actualizar lista", "Refresh list"), onclick: reintentar}, icono("recargar"));
+  const botonAgregar = h("button", {type: "button", "data-agregar-equipo": "", onclick: () => {
+    alta.open = true; alta.scrollIntoView({block: "start"}); alta.querySelector("input, select")?.focus({preventScroll: true});
+  }}, "+ " + L("Agregar", "Add"));
+  const falloLista = h("span", {role: "status"});
+  const actualizarLista = h("div", {class: "notice equipos-fallo", hidden: true}, falloLista, h("button", {type: "button", class: "ghost chico", onclick: reintentar}, L("Reintentar", "Retry")));
   const indicarFalloLista = (fallo) => {
     falloLista.textContent = fallo ? L("No se pudo actualizar la lista.", "Could not refresh the list.") : "";
-    botonActualizar.textContent = fallo ? L("Reintentar", "Retry") : L("Actualizar lista", "Refresh list");
+    actualizarLista.hidden = !fallo;
   };
   const refrescar = async (guardada, soloCatalogo = false, sondeo = false) => {
     const solicitud = ++solicitudLista;
@@ -8521,7 +8549,14 @@ function manualAdd(alAgregar = () => go(), {pedido = null, ids = () => [], alCon
 // IP y puerto como se configuran: la tarjeta y la conexión muestran lo mismo.
 const hostPuerto = (d) => d.host + (d.port != null ? ":" + d.port : "");
 
-// La tarjeta cerrada dice si el equipo responde y cuándo lo hizo por última vez, su señal y lo que ofrece.
+// El ícono de su fila: lo que mide o maneja.
+function iconoEquipo(d) {
+  const familia = String({"canopilot.aire": "aire", "canopilot.co2": "co2"}[d.firmware?.project] || familiaDe(d) || d.kind || "").toLowerCase();
+  const propio = {potencia: "rayo", riego: "gota", aire: "aire", co2: "co2", clima: "termometro"}[familia];
+  return propio || (d.links.some((l) => esSalidaEntidad(l.entity, d.driver)) ? "enchufe" : "equipo");
+}
+
+// La fila cerrada dice lo que el equipo ofrece y si responde; cuándo contestó por última vez, sólo si ahora no responde.
 function resumenEquipo(d) {
   const edad = typeof d.last_seen_age_s === "number" ? d.last_seen_age_s : null;
   const ajustes = new Set((d.settings || []).map((s) => s.entity));
@@ -8536,14 +8571,13 @@ function resumenEquipo(d) {
     return tipo !== "sensor" || magnitudSensor(tipo, l.entity, d.units?.[l.entity])?.medicion !== false;
   }).length;
   const pausa = pausaTexto(d);
-  const estado = d.update?.installing ? L("Actualizando…", "Updating…") : [edad === null ? L("Sin contacto", "No contact") : d.silent === true ? L("Sin respuesta", "No response") : d.silent === false ? L("Conectado", "Connected") : L("Sin dato", "No data"),
-    edad === null ? null : L("último contacto ", "last contact ") + hace(segs(edad))].filter(Boolean).join(" · ");
-  const chips = [d.rssi_dbm < -75 ? senalTexto(d) : null,
-    salidas ? h("span", {class: "chip etiqueta"}, salidas + (salidas === 1 ? L(" salida", " output") : L(" salidas", " outputs"))) : null,
-    sensores ? h("span", {class: "chip etiqueta"}, sensores + (sensores === 1 ? " sensor" : L(" sensores", " sensors"))) : null,
-    !salidas && !sensores ? h("span", {class: "chip warning"}, L("Sin señales enlazadas", "No linked signals")) : null,
-    pausa ? h("span", {class: "chip paused"}, pausa) : null];
-  return [h("span", {"data-vigente-master": ""}, estado), h("div", {class: "chips-equipo"}, chips)];
+  const [estado, clase] = d.update?.installing ? [L("Actualizando…", "Updating…"), "espera"] : edad === null ? [L("Sin contacto", "No contact"), "mudo"]
+    : d.silent === true ? [L("Sin respuesta", "No response"), "mudo"] : d.silent === false ? [L("En línea", "Online"), ""] : [L("Sin dato", "No data"), "espera"];
+  const ofrece = [salidas ? salidas + (salidas === 1 ? L(" salida", " output") : L(" salidas", " outputs")) : null,
+    sensores ? sensores + (sensores === 1 ? " sensor" : L(" sensores", " sensors")) : null].filter(Boolean).join(", ") || L("Sin señales enlazadas", "No linked signals");
+  const chips = [d.rssi_dbm < -75 ? senalTexto(d) : null, pausa ? h("span", {class: "chip paused"}, pausa) : null].filter(Boolean);
+  return [h("span", {class: "fila-sub equipo-ofrece"}, ofrece + (clase === "mudo" && edad !== null ? L(" · último contacto ", " · last contact ") + hace(segs(edad)) : "")),
+    h("span", {class: "equipo-estado " + clase, "data-vigente-master": ""}, estado), chips.length ? h("div", {class: "chips-equipo"}, chips) : null].filter(Boolean);
 }
 
 // Firmware que el nodo dice al contestar el latido. Entre nodos del mismo proyecto (los tres Clima), el que tiene
@@ -9529,7 +9563,7 @@ function compararDesdeEquipo(ficha) {
 }
 // El <details> de la tarjeta, con las piezas ya armadas.
 // en qué etapa de la puesta en marcha está el equipo (aria-current="step"), qué función no puede andar y
-// por qué, y un «Probar salida» por canal con función si el equipo responde. Va en el cuerpo: el resumen no dice «Listo».
+// por qué, y un botón para probar cada canal con función si el equipo responde. Va en el cuerpo; con todo listo, las etapas no se muestran.
 // Impide sólo lo que el master no ejecutaría, y eso lo dice el master por función (links[].impediment): la web no copia la regla.
 // Lo demás es aviso, también del master (links[].warning): un DIM sin relé de alimentación avisa y no impide.
 const MOTIVO_IMPEDIMENTO = {
@@ -9554,33 +9588,23 @@ function progresoDelEquipo(ficha) {
   // Un Aire fuera de su lugar (aire_place) no se ofrece para probar: el control no usa esa salida como Aire.
   const probar = responde ? funciones.filter((l) => l.impediment !== "aire_place" && esSalidaEntidad(l.entity || "", d.driver)) : [];
   return h("div", {class: "progreso-equipo", "data-progreso-equipo": ""},
-    h("ol", {class: "progreso", "aria-label": L("Puesta en marcha del equipo", "Device setup")},
+    etapa === 3 ? null : h("ol", {class: "progreso", "aria-label": L("Puesta en marcha del equipo", "Device setup")},
       etapas.map((t, i) => h("li", i === etapa ? {"aria-current": "step"} : {}, t))),
     listadas.length ? h("ul", {class: "notice", "data-impedimentos": ""}, listadas.map((l) => h("li", {"data-impedimento": l.impediment},
       (rotulo(l) || nombreClave(l.role)) + " · " + motivo(l)))) : null,
     avisadas.length ? h("ul", {class: "mute", "data-avisos-equipo": ""}, avisadas.map((l) => h("li", {"data-aviso-enlace": l.warning},
       (rotulo(l) || puertoVisible(l.entity.slice(l.entity.indexOf("/") + 1))) + " · " + AVISO_ENLACE[l.warning]()))) : null,
-    probar.length ? h("div", {class: "row"}, probar.map((l) => h("a", {class: "btn ghost chico", href: hashSalida(l.key)},
-      L("Probar salida", "Test output") + " · " + (rotulo(l) || nombreClave(l.role))))) : null);
+    probar.length ? h("div", {class: "row probar-salidas"}, h("span", {class: "mute"}, L("Probar", "Test")), probar.map((l) => {
+      const nombre = rotulo(l) || nombreClave(l.role);
+      return h("a", {class: "btn ghost chico", href: hashSalida(l.key), "aria-label": L("Probar salida ", "Test output ") + nombre}, nombre);
+    })) : null);
 }
 
 function armarTarjeta(ficha) {
-  // En la cabecera de la tarjeta cerrada del Potencia y del Riego: «Configurar salidas» abre su vista propia con el editor abierto. En la vista propia no hace falta.
-  const enlace = ficha.contexto?.vistaPropia ? null : h("a", {class: "btn ghost chico", "data-configurar-equipo": "",
-    href: hashAncla("dispositivos", ficha.d.id) + "?configurar-salidas=" + encodeURIComponent(ficha.d.id)}, L("Configurar salidas", "Configure outputs"));
-  ficha.enlaceConfigurar = enlace;
-  ficha.pintarEnlaceConfigurar = () => {
-    const mostrar = !!enlace && ["potencia", "riego"].includes(familiaDe(ficha.d)) && ficha.filasEditor().length > 0;
-    if (enlace) enlace.hidden = !mostrar;
-    // Con el enlace de la cabecera visible, el botón de adentro repite «Configurar salidas».
-    if (ficha.botonSalidas) ficha.botonSalidas.hidden = mostrar;
-  };
-  ficha.pintarEnlaceConfigurar();
   const {d, titulo, estado, resumen, quitarEquipo, panelQuitar, corregir, avisoFirmware, actualizacion, impactoInventario, salidas, restaurarSalidas, zonaSalidas, protecciones, marcaProteccion, bloquePausa, ofertaRepuesto, resumenCapacidades, editar, estadoTarjeta} = ficha;
   // Actualizándose, el nodo se reinicia: no responder es lo esperado.
   const mudo = d.silent === true && !d.update?.installing;
-  const cabecera = sumFlecha(h("div", {class: "equipo-nombre"}, titulo, marcaProblema(mudo ? L("El equipo no responde", "The device is not responding") : null), marcaProteccion, estado), resumen);
-  if (ficha.enlaceConfigurar) cabecera.insertBefore(ficha.enlaceConfigurar, cabecera.lastChild);
+  const cabecera = sumFlecha(icono(iconoEquipo(d)), h("div", {class: "equipo-nombre"}, titulo, marcaProblema(mudo ? L("El equipo no responde", "The device is not responding") : null), marcaProteccion, estado), resumen);
   // Agregado sin contacto (opción avanzada del alta) y todavía mudo: ni registrar ni configurar hasta que conteste.
   const pendiente = d.status === "new" && d.contact === "pending" ? h("p", {class: "notice", "data-pendiente-contacto": ""},
     L("Pendiente de contacto: todavía no contestó en ", "Pending contact: it has not answered yet at ") + hostPuerto(d) + ".") : null;
@@ -9651,7 +9675,6 @@ function aceptarEnTarjeta(ficha, aceptada, contextoNuevo) {
   }
   titulo.textContent = nombreEquipo(d);
   tarjeta.dataset.deviceId = d.id;
-  if (ficha.enlaceConfigurar) ficha.enlaceConfigurar.href = hashAncla("dispositivos", d.id);
   pintarTipo();
   rutaConexion.textContent = hostPuerto(d);
   conexionTexto.replaceChildren((DRIVERS[d.driver] || inicial(d.driver)) + " · ", rutaConexion,
@@ -10247,7 +10270,7 @@ function panelDelEditor(ficha) {
     const adentro = editorPanel.contains(document.activeElement);
     editorPanel.hidden = true;
     // El foco vuelve al disparador visible: el enlace de la cabecera, o el botón de adentro cuando el enlace no se muestra.
-    if (adentro) [ficha.enlaceConfigurar, ficha.botonSalidas].find((el) => el && !el.hidden)?.focus();
+    if (adentro) ficha.botonSalidas?.focus();
     queueMicrotask(() => contexto?.aplicarPendiente?.());
   };
   Object.assign(ficha, {editorPanel, filasBox, botonRevisar, pasoUno, pasoDos, abrirEditor, cerrarEditor});
@@ -10457,7 +10480,6 @@ function zonaDeSalidas(ficha) {
     const hay = filasEditor().length > 0;
     if (hay !== zonaSalidas.contains(botonSalidas)) zonaSalidas.replaceChildren(...(hay ? [botonSalidas, editorPanel] : []));
     ficha.pausa.hidden = d.status === "new";
-    ficha.pintarEnlaceConfigurar?.();
     pintarRestauracion();
   };
   Object.assign(ficha, {restaurarSalidas, zonaSalidas, pintarZonaSalidas, botonSalidas});
@@ -11022,10 +11044,9 @@ function virtualsCard(virtuals, pts, alGuardar) {
       ? L("Este ID ya está usado en otro sensor virtual", "This ID is already used by another virtual sensor")
       : null, {text: true});
   forms.forEach(sinRepetir);
-  const box = h("div", {});
-  const draw = () => { box.replaceChildren(...forms.filter((f) => !f.removed).map((f) => f.el), ...(!forms.some((f) => !f.removed) ? [empty(L("No hay virtuales. Agregá uno para combinar mediciones de varios puntos.", "No virtual sensors. Add one to combine readings from several points."))] : [])); vv.refresh(); };
-  const add = () => { editor.open = true; const f = virtualForm({id: "", name: "", op: "average", points: []}, pts, vv); sinRepetir(f); forms.push(f); draw(); added(f.el); };
-  draw();
+  const agregar = h("button", {type: "button", class: "agregar", onclick: () => {
+    const f = virtualForm({id: "", name: "", op: "average", points: []}, pts, vv); sinRepetir(f); forms.push(f); agregar.before(f.el); added(f.el);
+  }}, L("Agregar sensor virtual", "Add virtual sensor"));
   let base = forms.map((f) => f.collect());
   // Un virtual que cambia de nombre arrastra a los virtuales, controladores y reglas que lo usan: el servidor recibe el mapa viejo -> nuevo.
   const guardar = async () => {
@@ -11041,22 +11062,17 @@ function virtualsCard(virtuals, pts, alGuardar) {
     toast(T.guardado);
   };
   const titulo = L("Sensores virtuales", "Virtual sensors");
-  const editor = h("details", {"data-virtual-avanzado": "", open: virtuals.length > 0},
-    sumFlecha(L("Configurar sensores virtuales", "Configure virtual sensors")), box,
-    h("button", {class: "agregar", onclick: add}, L("Agregar sensor virtual", "Add virtual sensor")));
-  const card = h("div", {class: "card"}, h("div", {class: "fila-con-ayuda"}, h("h2", {}, titulo),
-    ayuda(L("Una cuenta entre sensores que ya tenés (promedio, mínimo, máximo o diferencia); se usa como un sensor más.", "A calculation between sensors you already have (average, minimum, maximum or difference); it is used like one more sensor."), titulo)),
+  const encabezado = h("h2", {}, titulo);
+  const card = h("div", {class: "lista virtuales", "data-virtuales": ""}, encabezado,
     !virtuals.length ? h("p", {class: "mute"}, pts.length
       ? L("Combiná lecturas, por ejemplo el promedio de dos sensores de la canopia.", "Combine readings, for example the average of two canopy sensors.")
-      : L("Conectá sensores para combinar sus lecturas.", "Connect sensors to combine their readings.")) : null,
-    !virtuals.length ? pts.length
-      ? h("button", {type: "button", onclick: add}, L("Combinar lecturas", "Combine readings"))
-      : h("a", {class: "btn", href: "#dispositivos?alta=clima", "data-virtual-primer-paso": ""}, L("Conectar sensores", "Connect sensors")) : null,
-    editor);
+      : [L("Conectá sensores para combinar sus lecturas. ", "Connect sensors to combine their readings. "),
+        h("a", {href: "#dispositivos?alta=clima", "data-virtual-primer-paso": ""}, L("Conectar sensores", "Connect sensors"))]) : null,
+    ...forms.map((f) => f.el), agregar);
   card._refresh = () => vv.refresh();
   card._guardar = guardar;
   card._collect = () => forms.filter((f) => !f.removed).map((f) => f.collect());
-  card._aviso = (a) => box.before(a);
+  card._aviso = (a) => encabezado.after(a);
   return card;
 }
 
@@ -11085,21 +11101,28 @@ function virtualForm(v, pts, vv) {
   const puntosElegidos = () => val(op) === "first" ? [val(principal), val(respaldo)].filter(Boolean) : picker.value();
   const verMismoAire = () => { const primeroYSegundo = val(op) === "first"; filaMismoAire.hidden = !primeroYSegundo; dosPuntos.hidden = !primeroYSegundo; campoPuntos.hidden = primeroYSegundo; };
   f.collect = () => Object.assign({id: val(id).trim(), name: val(name).trim() || val(id).trim(), op: val(op), points: puntosElegidos()}, val(op) === "first" && mismoAire.checked ? {same_air: true} : {});
-  // Plegado: el nombre y el cálculo en una línea ("Promedio de clima1 y clima2"); Quitar queda dentro, sin protagonismo.
-  const nombreTxt = h("b", {}), calculoTxt = h("span", {class: "mute calculo"});
+  // Plegado: el nombre y el cálculo en una línea («promedio de Clima 1 y Clima 2»); Quitar queda dentro, sin protagonismo.
+  const nombreTxt = h("span", {class: "fila-nombre"}), calculoTxt = h("span", {class: "fila-sub calculo"});
   const resumir = () => {
-    const puntos = puntosElegidos(), o = val(op);
+    const puntos = puntosElegidos().map(rotulo), o = val(op);
+    // Sensores del mismo equipo: « (Clima 1)» va una sola vez, al final.
+    const equipo = puntos.length > 1 && puntos[0].match(/ \([^()]*\)$/)?.[0], comun = equipo && puntos.every((p) => p.endsWith(equipo)) ? equipo : "";
+    const nombres = puntos.map((p) => comun ? p.slice(0, -comun.length) : p);
     nombreTxt.textContent = val(name).trim() || val(id).trim() || L("Sin nombre", "No name");
-    if (!puntos.length) {
+    if (!nombres.length) {
       calculoTxt.textContent = L("Sin puntos elegidos", "No points chosen");
-    } else if (o === "first" && puntos.length >= 2) {
-      calculoTxt.textContent = L("Principal: ", "Primary: ") + rotulo(puntos[0]) + L(". Respaldo: ", ". Backup: ") + rotulo(puntos[1]);
+    } else if (o === "first" && nombres.length >= 2) {
+      calculoTxt.textContent = nombres[0] + L(", con ", ", with ") + nombres[1] + L(" de respaldo", " as backup") + comun;
+    } else if (o === "diff" && nombres.length >= 2) {
+      calculoTxt.textContent = nombres[0] + L(" menos ", " minus ") + nombres[1] + comun;
     } else {
-      calculoTxt.textContent = (VIRT_OPS[o] || o).replace(/ A−B$/, "") + L(" de ", " of ") + puntos.map(rotulo).join(o === "diff" ? L(" menos ", " minus ") : L(" y ", " and "));
+      const ultimo = nombres.pop();
+      calculoTxt.textContent = ({average: L("promedio de ", "average of "), min: L("la menor de ", "the lowest of "), max: L("la mayor de ", "the highest of ")}[o] || "") +
+        (nombres.length ? nombres.join(", ") + L(" y ", " and ") : "") + ultimo + comun;
     }
   };
-  f.el = h("details", {class: "editor virtual", "data-virtual-id": v.id || null, open: !v.id},
-    sumFlecha(nombreTxt, " ", calculoTxt),
+  f.el = h("details", {class: "card ajustes-seccion editor virtual", "data-virtual-id": v.id || null, open: !v.id},
+    sumFlecha(icono("comparar"), h("span", {class: "fila-texto"}, nombreTxt, calculoTxt)),
     h("div", {class: "grid2"}, field(L("ID", "ID"), id, L("Con este ID lo nombran las reglas y los ambientes.", "Rules and climates refer to it by this ID.")), field(L("Nombre visible", "Display name"), name), field(L("Cuenta", "Combine"), op)),
     campoPuntos, dosPuntos,
     filaMismoAire,
@@ -14337,7 +14360,7 @@ function seccionAjustes(card, resumen, clave) {
   const titulo = card.querySelector(":scope > h2");
   titulo.remove();
   return h("details", {class: "card ajustes-seccion", "data-seccion-ajustes": clave},
-    sumFlecha(titulo, ...(resumen ? [resumen] : [])), ...card.childNodes);
+    h("summary", {class: "con-flecha"}, h("span", {class: "sum-texto"}, titulo), resumen ? h("span", {class: "fila-valor"}, resumen) : null, flechaMarca()), ...card.childNodes);
 }
 // El master pone su nombre en Content-Disposition y eso gana sobre el atributo download: el nombre con la fecha
 // lo arma el cliente, con la descarga hecha por fetch y un enlace temporal.
@@ -14986,13 +15009,13 @@ function busquedaNodoAire(device) {
   try { return JSON.parse(dato?.value || "{}") || {}; } catch { return {}; }
 }
 
-function actualizarVistaAsistenteAire(a, devices, wizard, seccionControl, estado) {
+function actualizarVistaAsistenteAire(a, devices, wizard, columnas, lateral, estado) {
   wizard.actualizar(a.equipment, devices, estado.forzado, a.idle);
   const arriba = !!(a.equipment?.assistant && !a.equipment.configured);
-  if (seccionControl.isConnected && arriba !== estado.asistenteArriba) {
+  if (columnas.isConnected && arriba !== estado.asistenteArriba) {
     estado.asistenteArriba = arriba;
-    if (arriba) seccionControl.before(wizard.equipo);
-    else seccionControl.after(wizard.equipo);
+    if (arriba) columnas.before(wizard.equipo);
+    else lateral.prepend(wizard.equipo);
   }
 }
 
@@ -15012,7 +15035,7 @@ function asistenteAire(gen, refrescar, equipoConfirmado) {
   const estadoAccionAire = {ocupado: false};
   let forzado = false, equipoActual = null;
   let opciones = [], candidatos = [];
-  const estado = h("p", {class: "mute", role: "status"});
+  const estado = h("p", {class: "fila-sub", role: "status"});
   const aviso = h("p", {role: "status", class: "mute", hidden: true});
   const tipo = h("select", {"data-aire-tipo": "", "aria-label": L("Tipo de equipo", "Equipment type")});
   const filtro = h("input", {type: "search", placeholder: L("Buscá una marca o protocolo", "Search brands or protocols"), "aria-label": L("Buscar protocolo", "Find a protocol")});
@@ -15070,8 +15093,7 @@ function asistenteAire(gen, refrescar, equipoConfirmado) {
     });
     if (paso === "lista") filtro.focus();
   };
-  const cambiar = boton("cambiar", "", abrir);
-  const enlaceAsistente = h("button", {type: "button", class: "ghost chico", "data-aire-accion": "abrir-asistente", onclick: () => abrir()}, L("Abrir el asistente", "Open the setup assistant"));
+  const cambiar = boton("cambiar", "", abrir, "ghost chico");
   // Vuelve a mandar al nodo el protocolo y el tipo ya confirmados. No marca la prueba como hecha: el aire no respondió.
   const volver = boton("volver", "", () => accion(async () => {
     await orden("select/Protocolo", equipoActual.protocol);
@@ -15097,8 +15119,8 @@ function asistenteAire(gen, refrescar, equipoConfirmado) {
     }
     if (actual && document.activeElement !== marca) marca.value = actual;
   }
-  const equipo = h("section", {class: "card aire-card"}, h("h2", {}, L("Equipo", "Equipment")),
-    h("div", {class: "row aire-equipo"}, estado, cambiar, volver), filaMarca, formulario);
+  const equipo = h("section", {class: "card aire-card"},
+    h("div", {class: "aire-equipo"}, h("div", {class: "fila-texto"}, h("h2", {class: "fila-nombre"}, L("Equipo", "Equipment")), estado), cambiar, volver), filaMarca, formulario);
   const protocolo = () => ajusteNodoAire(device, "select/Protocolo")?.value || "";
   const disponible = (entity) => !!ajusteNodoAire(device, entity);
   const seleccionado = () => !!protocolo() && protocolo() !== PROTOCOLO_VACIO;
@@ -15245,8 +15267,8 @@ function asistenteAire(gen, refrescar, equipoConfirmado) {
     const confirmado = e?.device === equipoConfirmado;
     formulario.hidden = !e?.assistant || (!abierto && busqueda.estado !== "running");
     cambiar.hidden = !e?.assistant || !formulario.hidden;
-    cambiar.textContent = confirmado ? L("Cambiar protocolo", "Change protocol") : L("Configurar equipo", "Set up equipment");
-    cambiar.classList.toggle("enlace", confirmado);
+    cambiar.textContent = confirmado ? L("Cambiar", "Change") : L("Configurar equipo", "Set up equipment");
+    if (confirmado) cambiar.setAttribute("aria-label", L("Cambiar protocolo", "Change protocol")); else cambiar.removeAttribute("aria-label");
     const porIr = e?.via === "climate" || e?.via === "irhvac";
     const sinRespuesta = !!e?.configured && !porIr && idle === "sin_respuesta";
     volver.hidden = !sinRespuesta;
@@ -15259,12 +15281,12 @@ function asistenteAire(gen, refrescar, equipoConfirmado) {
         : L("Elegí la marca del aire: sin ella no se le manda nada.", "Choose the air conditioner brand: nothing is sent without it.");
     } else if (e?.configured) {
       const fecha = e.tested_at ? new Intl.DateTimeFormat(L("es-AR", "en"), {day: "2-digit", month: "2-digit"}).format(e.tested_at * 1000) : "";
-      estado.textContent = [e.protocol, TIPO_AIRE[e.type] || e.type, fecha ? L("probado el ", "tested on ") + fecha : L("probado", "tested"),
-        sinConexion() ? L("sin contacto con el nodo", "node out of contact") : ""].filter(Boolean).join(" · ");
+      estado.textContent = [e.protocol, (TIPO_AIRE[e.type] || e.type || "").toLowerCase(), fecha ? L("probado el ", "tested on ") + fecha : L("probado", "tested"),
+        sinConexion() ? L("sin contacto con el nodo", "node out of contact") : ""].filter(Boolean).join(", ");
     } else if (!e) {
       estado.replaceChildren(L("No hay equipo de aire: en Equipos, «Configurar salidas», elegí «Aire». ", "There is no air equipment: in Devices, «Configure outputs», choose «Air». "), h("a", {class: "btn ghost chico", href: "#dispositivos"}, L("Ir a Equipos", "Go to Devices")));
     } else if (sinConexion()) estado.textContent = L("El nodo no responde. Revisá la conexión.", "The node is out of contact. Check its connection.");
-    else if (e.assistant) estado.replaceChildren(L("Falta confirmar el protocolo del equipo. ", "The equipment protocol needs confirmation. "), enlaceAsistente);
+    else if (e.assistant) estado.textContent = L("Falta confirmar el protocolo.", "The protocol needs confirmation.");
     else estado.textContent = L("El nodo tiene consigna. Para usar el asistente, actualizá el firmware de Aire.", "The node has a setpoint. Update the Air firmware to use the setup assistant.");
     pintar();
   }
@@ -15328,18 +15350,17 @@ async function pantallaAire(gen) {
     st.aire.mode || (ai.enabled ? "phase" : "manual"));
   let modoGuardado = modo.value;
   modo.dataset.aireModo = "";
-  const consigna = h("strong", {"data-aire-consigna": ""});
-  const canopy = h("strong", {"data-aire-canopy": ""}), objetivoCanopy = h("span", {class: "mute"});
-  const salida = h("span", {class: "mute", "data-aire-salida": "", hidden: true});
+  const consigna = h("span", {"data-aire-consigna": ""}), rotuloConsigna = h("span", {"data-aire-consigna-rotulo": ""});
+  const notaConsigna = h("span", {"data-aire-consigna-nota": ""});
+  const canopy = h("p", {class: "mute", "data-aire-canopy": ""});
+  const salida = h("span", {"data-aire-salida": "", hidden: true});
   // Lo que informó el nodo IR sobre la orden: confirma lo que el nodo mandó, no lo que hizo el aire.
-  const informada = h("span", {class: "mute", "data-aire-informada": "", hidden: true});
+  const informada = h("span", {"data-aire-informada": "", hidden: true});
   const motivo = h("p", {class: "mute", role: "status", "data-aire-motivo": ""});
   const porque = h("p", {class: "mute", "data-aire-porque": "", hidden: true});
-  // Lo que se mide y lo que se le pide, cada uno con su rótulo; la salida de la rejilla va bajo lo que se le pide.
-  const rotuloConsigna = h("span", {class: "mute", "data-aire-consigna-rotulo": ""});
-  const metricas = h("div", {class: "aire-metricas"},
-    h("div", {}, h("span", {class: "mute"}, L("Planta", "Canopy")), canopy, objetivoCanopy),
-    h("div", {}, rotuloConsigna, consigna, informada, salida));
+  // Arriba lo que se le pide y debajo lo que se mide. No dice prendido ni apagado: por infrarrojo el aire no contesta.
+  const pide = h("p", {class: "aire-pide"}, h("b", {}, rotuloConsigna, " ", consigna), notaConsigna);
+  const metricas = h("div", {class: "aire-metricas"}, pide, canopy, h("p", {class: "mute aire-detalle"}, informada, salida));
   const dia = num(ai.fixed_day_c ?? 24, "1"), noche = num(ai.fixed_night_c ?? 24, "1");
   const fijas = h("div", {class: "grid2"}, field(L("Luces prendidas (°C)", "Lights on (°C)"), dia), field(L("Luces apagadas (°C)", "Lights off (°C)"), noche));
   const armarCampos = (campos) => campos.map(([clave, titulo, ayuda, paso, min, max]) => {
@@ -15382,7 +15403,7 @@ async function pantallaAire(gen) {
     comoCorrige, grupo(L("Seguridad", "Safety"), seguridad),
     h("div", {}, h("h3", {}, L("Sensores de la canopia", "Canopy sensors")),
       h("p", {class: "mute"}, L("Sin selección, usa los nodos Clima.", "With none selected, the Climate nodes are used.")),
-      h("div", {class: "row"}, ...medir.map((c) => h("label", {class: "chk"}, c, nombrePunto(c.dataset.punto, puntos))))));
+      h("div", {class: "aire-puntos"}, ...medir.map((c) => h("label", {class: "chk"}, c, nombrePunto(c.dataset.punto, puntos))))));
   const leer = () => ({modo: modo.value,
     manual: modo.value === "manual" ? mandos.map(leerMando) : [], aire: {
     ...Object.fromEntries((modo.value === "phase" ? [...correccion, ...(cuidarVpd.checked ? [sana] : []), ...seguridad] : seguridad).map(({clave, input}) => [clave, fval(input)])),
@@ -15473,7 +15494,7 @@ async function pantallaAire(gen) {
   };
   modo.addEventListener("change", modoVisible);
   cuidarVpd.addEventListener("change", modoVisible);
-  const g = (v) => Number.isFinite(v) ? fmt(v, 1) + " °C" : "—";
+  const g = (v) => Number.isFinite(v) ? fmt(v, 1) + "\u00a0°C" : "—";
   const wizard = asistenteAire(gen, refrescar, ai.equipment?.device);
   let serial = 0;
   // Forzar apagado: orden manual OFF sin plazo en la salida del aire. Es la única forma de que quede apagado:
@@ -15496,9 +15517,12 @@ async function pantallaAire(gen) {
   const pintarRotulo = () => {
     const a = ultimoAire;
     if (!a) return;
-    rotuloConsigna.textContent = modo.value !== modoGuardado || modo.value === "manual" || a.idle || (a.equipment?.assistant && !a.equipment.configured) || !a.output ? L("Consigna calculada, no enviada", "Calculated setpoint, not sent")
-      : modo.value === "phase" && !Number.isFinite(a.temp) ? L("Sin lectura de la canopia: el aire no sabe la temperatura", "No canopy reading: the air conditioner does not know the temperature")
-        : L("Consigna pedida", "Requested setpoint");
+    const sinEnviar = modo.value !== modoGuardado || modo.value === "manual" || a.idle || (a.equipment?.assistant && !a.equipment.configured) || !a.output;
+    rotuloConsigna.textContent = sinEnviar ? L("Le pediría", "Would ask for") : L("Le pide", "Asks for");
+    notaConsigna.textContent = sinEnviar ? L("calculada, sin enviar", "calculated, not sent") : "";
+    canopy.textContent = Number.isFinite(a.temp) ? L("La planta está a ", "The canopy is at ") + g(a.temp) + (Number.isFinite(a.target) ? L("; objetivo ", "; target ") + g(a.target) : "")
+      : !sinEnviar && modo.value === "phase" ? L("Sin lectura de la planta: el aire no sabe la temperatura", "No canopy reading: the air conditioner does not know the temperature")
+        : L("Sin lectura de la planta", "No canopy reading") + (Number.isFinite(a.target) ? L("; objetivo ", "; target ") + g(a.target) : "");
   };
   function pintar(a, devices, outputs = []) {
     ultimoAire = a;
@@ -15507,20 +15531,18 @@ async function pantallaAire(gen) {
     ultimasSalidas = outputs || [];
     const r = a.output && !porIr ? (outputs || []).find((o) => o.key === a.output)?.reported : null;
     // Por IR sin nodo el equipo no contesta: la consigna es la última orden.
-    informada.hidden = !r && !porIr;
-    informada.replaceChildren(...(porIr ? [L("asumida", "assumed")] : !r ? [] : Number.isFinite(r.temp) ? [L("Nodo IR informa ", "IR node reports ") + g(r.temp),
-      Number.isFinite(r.temp_age_s) ? " · " : "", edadLectura(r.temp_age_s) || ""] : [L("Nodo IR: sin consigna informada", "IR node: no setpoint reported")]));
-    canopy.textContent = g(a.temp);
-    objetivoCanopy.textContent = Number.isFinite(a.target) ? L("objetivo ", "target ") + g(a.target) : L("sin objetivo", "no target");
+    informada.hidden = !porIr && !Number.isFinite(r?.temp);
+    informada.replaceChildren(...(porIr ? [L("Consigna asumida: el aire no contesta", "Assumed setpoint: the air conditioner does not reply")] : informada.hidden ? [] : [L("El nodo informa ", "The node reports ") + g(r.temp),
+      Number.isFinite(r.temp_age_s) ? ", " : "", edadLectura(r.temp_age_s) || ""]));
     salida.hidden = !Number.isFinite(a.outlet_c);
-    salida.textContent = salida.hidden ? "" : L("Salida del aire ", "Air outlet ") + g(a.outlet_c);
+    salida.textContent = salida.hidden ? "" : L("Del aire sale a ", "Air leaves at ") + g(a.outlet_c);
     motivo.textContent = motivoAire(a);
     motivo.hidden = !motivo.textContent;
     // Por qué el aire pide esa consigna (a.why del firmware); la lógica no cambia, sólo se explica.
     const porqueAire = {
-      fija: L("Pide la consigna fija de la franja (modo Fijo): no mira la sala, aunque la sala esté fría.", "Asks for the fixed setpoint of the time slot (Fixed mode): it does not look at the room, even when the room is cold."),
-      franja: L("Al cambiar de franja pidió la mejor consigna conocida, o corrió la que tenía lo mismo que el objetivo; desde ahí la sala la recalcula.", "On the time slot change it asked for the best known setpoint, or shifted the current one as much as the target; from there the room recalculates it."),
-      limite: L("Lo que calculó la sala estaba fuera de los límites del equipo: pide el borde permitido.", "What the room calculated was outside the equipment limits: it asks for the allowed edge."),
+      fija: L("Consigna fija: no mira la sala.", "Fixed setpoint: it does not look at the room."),
+      franja: L("Consigna de arranque de la franja; de ahí la sala la va corrigiendo.", "Starting setpoint for the time slot; the room corrects it from there."),
+      limite: L("Quedó en el límite del equipo: la sala pedía ir más allá.", "Held at the equipment limit: the room asked to go further."),
       vpd_bajo: L("VPD bajo con el deshumidificador al máximo: no sube la consigna.", "Low VPD with the dehumidifier at its limit: the setpoint is not raised."),
       vpd_alto: L("VPD alto con el deshumidificador apagado: no baja la consigna.", "High VPD with the dehumidifier off: the setpoint is not lowered."),
     };
@@ -15557,8 +15579,7 @@ async function pantallaAire(gen) {
     const valores = [Number.isFinite(datos[0]) ? g(datos[0]) : null, datos[1],
       datos[2] ? L("Ventilador: ", "Fan: ") + rotuloVentilador(datos[2]) : null].filter(Boolean);
     pedidoManual.replaceChildren(h("span", {class: "mute"}, porIr ? L("Pedido al aire", "Sent to the air conditioner") : L("Ajustes en el nodo", "Node settings")), h("strong", {}, valores.join(" · ")));
-    if (esDedicado && a.mode === "manual") rotuloConsigna.parentElement.hidden = true;
-    else rotuloConsigna.parentElement.hidden = false;
+    pide.hidden = esDedicado && a.mode === "manual";
     modoVisible();
     for (const input of [dia, noche]) {
       input.min = rango?.min ?? 18;
@@ -15574,8 +15595,8 @@ async function pantallaAire(gen) {
     cuerpoControl.hidden = sinEquipo && !verSinEquipo;
     // Un climate/ no tiene nada que elegir en Equipo; un IRHVAC sí: la marca.
     wizard.equipo.hidden = sinEquipo || (porIr && a.equipment?.via !== "irhvac");
-    // Sin protocolo confirmado, el asistente va arriba de Control; con protocolo, abajo. Sólo se mueve si cambia el lugar.
-    actualizarVistaAsistenteAire(a, devices, wizard, seccionControl, estadoVistaAire);
+    // Sin protocolo confirmado, el asistente va arriba de todo; con protocolo, después del control. Sólo se mueve si cambia el lugar.
+    actualizarVistaAsistenteAire(a, devices, wizard, columnas, lateral, estadoVistaAire);
   }
   async function refrescar() {
     const n = ++serial;
@@ -15584,10 +15605,9 @@ async function pantallaAire(gen) {
     ambientes = nuevo.controllers || [];
     pintar(nuevo.aire, equipos.devices || [], nuevo.outputs);
   }
-  // «Forzar apagado» es una salida de emergencia, no un ajuste: va al pie, explicado, lejos del modo.
-  const pieForzar = h("div", {class: "aire-forzar"}, h("p", {class: "mute"}, L("Apaga el aire y el master deja de mandarle órdenes, también en una emergencia.", "Turns the air conditioner off and the master stops sending it commands, even in an emergency.")),
-    h("div", {class: "acciones"}, forzar));
-  // Sin protocolo confirmado, el asistente va arriba de Control (lo primero que hay que resolver); con protocolo, abajo.
+  // «Forzar apagado» es una salida de emergencia, no un ajuste: va en su tarjeta, explicado, lejos del modo.
+  const pieForzar = h("section", {class: "card aire-card aire-forzar", "aria-label": L("Forzar apagado", "Force off")}, forzar,
+    h("p", {class: "mute"}, L("Queda apagado aunque haya una emergencia.", "It stays off even in an emergency.")));
   // Sin nodo IR nadie recibe modo ni consignas: quedan plegados detrás del primer paso.
   const cuerpoControl = h("div", {"data-aire-modo-consignas": ""}, field(L("Modo", "Mode"), modo), fijas, manual, mandosBloqueados, ajustes,
     barraGuardar(vig, guardar, validar.refresh, validar, L("Aplicar cambios", "Apply changes")));
@@ -15597,12 +15617,13 @@ async function pantallaAire(gen) {
     desplegar.setAttribute("aria-expanded", String(verSinEquipo));
     cuerpoControl.hidden = !verSinEquipo;
   }}, L("Modo y consignas", "Mode and setpoints"));
-  const seccionControl = h("section", {class: "card aire-card", "data-aire-seccion": "control"}, h("h2", {}, L("Ahora", "Now")), metricas, pedidoManual, porque, motivo,
-    cuerpoControl, pieForzar);
+  const seccionControl = h("section", {class: "card aire-card", "data-aire-seccion": "control", "aria-label": L("Control del aire", "Air conditioner control")}, metricas, pedidoManual, porque, motivo,
+    cuerpoControl);
+  const lateral = h("div", {}, wizard.equipo, pieForzar), columnas = h("div", {class: "dos-columnas"}, seccionControl, lateral);
   const primerPaso = h("section", {class: "card", hidden: true}, h("h2", {}, L("Conectar un equipo de aire", "Connect an air conditioner")),
     h("p", {class: "mute"}, L("Registrá el nodo IR en Equipos.", "Register the IR node in Devices.")),
     h("div", {class: "acciones"}, h("a", {class: "btn", href: "#dispositivos", "data-aire-primer-paso": ""}, L("Ir a Equipos", "Go to Devices")), desplegar));
-  renderApp(gen, primerPaso, seccionControl, wizard.equipo);
+  renderApp(gen, primerPaso, columnas);
   pintar(st.aire, dev.devices || [], st.outputs);
   modoVisible();
   timer = setInterval(() => { if (gen === generation) refrescar().catch(() => {}); }, STATE_MS);

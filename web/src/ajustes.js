@@ -196,7 +196,7 @@ function seccionAjustes(card, resumen, clave) {
   const titulo = card.querySelector(":scope > h2");
   titulo.remove();
   return h("details", {class: "card ajustes-seccion", "data-seccion-ajustes": clave},
-    sumFlecha(titulo, ...(resumen ? [resumen] : [])), ...card.childNodes);
+    h("summary", {class: "con-flecha"}, h("span", {class: "sum-texto"}, titulo), resumen ? h("span", {class: "fila-valor"}, resumen) : null, flechaMarca()), ...card.childNodes);
 }
 // El master pone su nombre en Content-Disposition y eso gana sobre el atributo download: el nombre con la fecha
 // lo arma el cliente, con la descarga hecha por fetch y un enlace temporal.

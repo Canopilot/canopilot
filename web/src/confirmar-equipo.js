@@ -545,7 +545,7 @@ function panelDelEditor(ficha) {
     const adentro = editorPanel.contains(document.activeElement);
     editorPanel.hidden = true;
     // El foco vuelve al disparador visible: el enlace de la cabecera, o el botón de adentro cuando el enlace no se muestra.
-    if (adentro) [ficha.enlaceConfigurar, ficha.botonSalidas].find((el) => el && !el.hidden)?.focus();
+    if (adentro) ficha.botonSalidas?.focus();
     queueMicrotask(() => contexto?.aplicarPendiente?.());
   };
   Object.assign(ficha, {editorPanel, filasBox, botonRevisar, pasoUno, pasoDos, abrirEditor, cerrarEditor});
@@ -755,7 +755,6 @@ function zonaDeSalidas(ficha) {
     const hay = filasEditor().length > 0;
     if (hay !== zonaSalidas.contains(botonSalidas)) zonaSalidas.replaceChildren(...(hay ? [botonSalidas, editorPanel] : []));
     ficha.pausa.hidden = d.status === "new";
-    ficha.pintarEnlaceConfigurar?.();
     pintarRestauracion();
   };
   Object.assign(ficha, {restaurarSalidas, zonaSalidas, pintarZonaSalidas, botonSalidas});

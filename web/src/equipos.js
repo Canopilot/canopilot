@@ -84,11 +84,8 @@ function tarjetaBajas(nombres, refrescar) {
       ? h("div", {}, L("Equipo sin nombre", "Unnamed device"), h("span", {class: "mute id-baja"}, nombre))
       : h("span", {}, nombre), volver);
   });
-  const titulo = L("Dados de baja", "Removed");
-  return h("div", {class: "card"},
-    h("div", {class: "fila-con-ayuda"}, h("h2", {}, titulo),
-      ayuda(L("Estos equipos quedaron fuera a propósito: si vuelven a anunciarse, no entran solos.", "These devices were left out on purpose: if they announce themselves again, they do not come back in on their own."), titulo)),
-    ...filas);
+  return h("div", {class: "lista"}, filaPlegable(L("Dados de baja (", "Removed (") + nombres.length + ")", null, {"data-dados-de-baja": ""},
+    h("p", {class: "mute"}, L("Si vuelven a anunciarse, no entran solos.", "If they announce themselves again, they do not come back in on their own.")), ...filas));
 }
 
 function avisoReferenciasRevision(respuesta) {
@@ -271,7 +268,8 @@ async function dispositivos(gen = generation) {
   }
   alta._aviso(vig.aviso("alta"));
   const tarjetas = new Map();  // "equipo:<id>" -> su tarjeta en pantalla
-  const listaEquipos = h("div", {class: "lista"});
+  const listaEquipos = h("div", {class: "lista"}), columnaEquipos = h("div", {}), columnaExtras = h("div", {});
+  const columnas = h("div", {class: "dos-columnas"}, columnaEquipos, columnaExtras);
   const soltar = (parte) => { tarjetas.get(parte)?.remove(); tarjetas.delete(parte); vig.soltar(parte); };
   // Una tarjeta con el editor de salidas abierto no se reconstruye: recibe las capacidades nuevas y, al cerrarlo, se repinta con la última lista.
   let ultimaPintura = null;
@@ -327,8 +325,12 @@ async function dispositivos(gen = generation) {
       conservarHijos(listaEquipos, cuerpo);
       if (idVista !== null) return [h("div", {class: "row"}, h("a", {class: "btn ghost chico", href: "#dispositivos", "data-volver-equipos": ""}, "← " + T.dispositivos)),
         cuerpo.length ? listaEquipos : h("p", {class: "mute destino-ausente", role: "status", "data-equipo-ausente": ""}, L("Ese equipo ya no está", "That device is no longer here"))];
-      return [alta, actualizarLista, encabezado, ...(cuerpo.length ? [listaEquipos] : []), ...retenidos.map((d) => tarjetaRetenida(d, () => refrescar(undefined, true))),
-        ...(bajasActuales.length ? [tarjetaBajas(bajasActuales, () => refrescar())] : []), virt, barra];
+      // Sin equipos el alta es lo primero que se ve; con equipos se abre desde «Agregar», al lado del título.
+      alta.classList.toggle("desde-titulo", lista.length > 0);
+      $("#acciones").replaceChildren(botonActualizar, botonAgregar);
+      conservarHijos(columnaEquipos, [...(cuerpo.length ? [listaEquipos] : []), ...retenidos.map((d) => tarjetaRetenida(d, () => refrescar(undefined, true)))]);
+      conservarHijos(columnaExtras, [virt, ...(bajasActuales.length ? [tarjetaBajas(bajasActuales, () => refrescar())] : [])]);
+      return [alta, actualizarLista, encabezado, columnas, barra];
     });
     rehechas.forEach((t) => { t.querySelectorAll("details.avanzado").forEach((a) => a._refresh()); t._actualizarSalidas(refs.state); });
     virt._refresh(); pintarPendiente();
@@ -336,12 +338,16 @@ async function dispositivos(gen = generation) {
   // Se vuelve a leer la lista del master. Un ACK sólo redibuja tras el GET y conserva el resto de los borradores.
   // El número de solicitud descarta una respuesta que volvió después de un sondeo más nuevo o de haber salido.
   let solicitudLista = 0;
-  const falloLista = h("span", {class: "mute", role: "status"});
-  const botonActualizar = h("button", {type: "button", class: "ghost", "data-actualizar-lista": "", onclick: () => { refrescar().catch((e) => toast(e.message)); }}, L("Actualizar lista", "Refresh list"));
-  const actualizarLista = h("div", {class: "equipos-encabezado"}, falloLista, botonActualizar);
+  const reintentar = () => { refrescar().catch((e) => toast(e.message)); };
+  const botonActualizar = h("button", {type: "button", class: "icon-btn", "data-actualizar-lista": "", "aria-label": L("Actualizar lista", "Refresh list"), title: L("Actualizar lista", "Refresh list"), onclick: reintentar}, icono("recargar"));
+  const botonAgregar = h("button", {type: "button", "data-agregar-equipo": "", onclick: () => {
+    alta.open = true; alta.scrollIntoView({block: "start"}); alta.querySelector("input, select")?.focus({preventScroll: true});
+  }}, "+ " + L("Agregar", "Add"));
+  const falloLista = h("span", {role: "status"});
+  const actualizarLista = h("div", {class: "notice equipos-fallo", hidden: true}, falloLista, h("button", {type: "button", class: "ghost chico", onclick: reintentar}, L("Reintentar", "Retry")));
   const indicarFalloLista = (fallo) => {
     falloLista.textContent = fallo ? L("No se pudo actualizar la lista.", "Could not refresh the list.") : "";
-    botonActualizar.textContent = fallo ? L("Reintentar", "Retry") : L("Actualizar lista", "Refresh list");
+    actualizarLista.hidden = !fallo;
   };
   const refrescar = async (guardada, soloCatalogo = false, sondeo = false) => {
     const solicitud = ++solicitudLista;

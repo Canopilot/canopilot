@@ -732,7 +732,7 @@ function compararDesdeEquipo(ficha) {
 }
 // El <details> de la tarjeta, con las piezas ya armadas.
 // en qué etapa de la puesta en marcha está el equipo (aria-current="step"), qué función no puede andar y
-// por qué, y un «Probar salida» por canal con función si el equipo responde. Va en el cuerpo: el resumen no dice «Listo».
+// por qué, y un botón para probar cada canal con función si el equipo responde. Va en el cuerpo; con todo listo, las etapas no se muestran.
 // Impide sólo lo que el master no ejecutaría, y eso lo dice el master por función (links[].impediment): la web no copia la regla.
 // Lo demás es aviso, también del master (links[].warning): un DIM sin relé de alimentación avisa y no impide.
 const MOTIVO_IMPEDIMENTO = {
@@ -757,33 +757,23 @@ function progresoDelEquipo(ficha) {
   // Un Aire fuera de su lugar (aire_place) no se ofrece para probar: el control no usa esa salida como Aire.
   const probar = responde ? funciones.filter((l) => l.impediment !== "aire_place" && esSalidaEntidad(l.entity || "", d.driver)) : [];
   return h("div", {class: "progreso-equipo", "data-progreso-equipo": ""},
-    h("ol", {class: "progreso", "aria-label": L("Puesta en marcha del equipo", "Device setup")},
+    etapa === 3 ? null : h("ol", {class: "progreso", "aria-label": L("Puesta en marcha del equipo", "Device setup")},
       etapas.map((t, i) => h("li", i === etapa ? {"aria-current": "step"} : {}, t))),
     listadas.length ? h("ul", {class: "notice", "data-impedimentos": ""}, listadas.map((l) => h("li", {"data-impedimento": l.impediment},
       (rotulo(l) || nombreClave(l.role)) + " · " + motivo(l)))) : null,
     avisadas.length ? h("ul", {class: "mute", "data-avisos-equipo": ""}, avisadas.map((l) => h("li", {"data-aviso-enlace": l.warning},
       (rotulo(l) || puertoVisible(l.entity.slice(l.entity.indexOf("/") + 1))) + " · " + AVISO_ENLACE[l.warning]()))) : null,
-    probar.length ? h("div", {class: "row"}, probar.map((l) => h("a", {class: "btn ghost chico", href: hashSalida(l.key)},
-      L("Probar salida", "Test output") + " · " + (rotulo(l) || nombreClave(l.role))))) : null);
+    probar.length ? h("div", {class: "row probar-salidas"}, h("span", {class: "mute"}, L("Probar", "Test")), probar.map((l) => {
+      const nombre = rotulo(l) || nombreClave(l.role);
+      return h("a", {class: "btn ghost chico", href: hashSalida(l.key), "aria-label": L("Probar salida ", "Test output ") + nombre}, nombre);
+    })) : null);
 }
 
 function armarTarjeta(ficha) {
-  // En la cabecera de la tarjeta cerrada del Potencia y del Riego: «Configurar salidas» abre su vista propia con el editor abierto. En la vista propia no hace falta.
-  const enlace = ficha.contexto?.vistaPropia ? null : h("a", {class: "btn ghost chico", "data-configurar-equipo": "",
-    href: hashAncla("dispositivos", ficha.d.id) + "?configurar-salidas=" + encodeURIComponent(ficha.d.id)}, L("Configurar salidas", "Configure outputs"));
-  ficha.enlaceConfigurar = enlace;
-  ficha.pintarEnlaceConfigurar = () => {
-    const mostrar = !!enlace && ["potencia", "riego"].includes(familiaDe(ficha.d)) && ficha.filasEditor().length > 0;
-    if (enlace) enlace.hidden = !mostrar;
-    // Con el enlace de la cabecera visible, el botón de adentro repite «Configurar salidas».
-    if (ficha.botonSalidas) ficha.botonSalidas.hidden = mostrar;
-  };
-  ficha.pintarEnlaceConfigurar();
   const {d, titulo, estado, resumen, quitarEquipo, panelQuitar, corregir, avisoFirmware, actualizacion, impactoInventario, salidas, restaurarSalidas, zonaSalidas, protecciones, marcaProteccion, bloquePausa, ofertaRepuesto, resumenCapacidades, editar, estadoTarjeta} = ficha;
   // Actualizándose, el nodo se reinicia: no responder es lo esperado.
   const mudo = d.silent === true && !d.update?.installing;
-  const cabecera = sumFlecha(h("div", {class: "equipo-nombre"}, titulo, marcaProblema(mudo ? L("El equipo no responde", "The device is not responding") : null), marcaProteccion, estado), resumen);
-  if (ficha.enlaceConfigurar) cabecera.insertBefore(ficha.enlaceConfigurar, cabecera.lastChild);
+  const cabecera = sumFlecha(icono(iconoEquipo(d)), h("div", {class: "equipo-nombre"}, titulo, marcaProblema(mudo ? L("El equipo no responde", "The device is not responding") : null), marcaProteccion, estado), resumen);
   // Agregado sin contacto (opción avanzada del alta) y todavía mudo: ni registrar ni configurar hasta que conteste.
   const pendiente = d.status === "new" && d.contact === "pending" ? h("p", {class: "notice", "data-pendiente-contacto": ""},
     L("Pendiente de contacto: todavía no contestó en ", "Pending contact: it has not answered yet at ") + hostPuerto(d) + ".") : null;
@@ -854,7 +844,6 @@ function aceptarEnTarjeta(ficha, aceptada, contextoNuevo) {
   }
   titulo.textContent = nombreEquipo(d);
   tarjeta.dataset.deviceId = d.id;
-  if (ficha.enlaceConfigurar) ficha.enlaceConfigurar.href = hashAncla("dispositivos", d.id);
   pintarTipo();
   rutaConexion.textContent = hostPuerto(d);
   conexionTexto.replaceChildren((DRIVERS[d.driver] || inicial(d.driver)) + " · ", rutaConexion,

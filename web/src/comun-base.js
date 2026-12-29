@@ -106,7 +106,7 @@ const ICONOS = {
   canopilot: '<path d="M17.66 6.84A8 8 0 1 0 17.66 18.16" stroke-width="2.2"/><path d="M6.77 14.2a2.62 1.7 0 0 1 5.23 0a2.62 1.7 0 0 1 5.23 0A5.5 5.5 0 0 1 6.77 14.2Z" fill="currentColor" stroke="none"/><path d="M7.4 10.2h1.8l2.8 1.9 2.8-1.9h1.8" stroke-width="1.7"/><path d="M10.6 1.2h2.8L12 2.9Z" fill="currentColor" stroke="none"/>',
   camara: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   brote: '<path d="M12 21v-9"/><path d="M12 12c0-4 3-6.5 7.5-6.5 0 4-3 6.5-7.5 6.5z"/><path d="M12 15.5c0-3-2-5-6-5 0 3 2 5 6 5z"/>',
-  estado: '<path d="M4 13l4-4 3 3 5-6 4 5"/><path d="M4 20h16"/>',
+  estado: '<path d="M3 12.5h4L9.5 6l5 12.5 2.5-6h4"/>',
   control: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   grafico: '<path d="M4 4v16h16"/><path d="M8 15l3.5-4.5 3 3L19 7"/>',
   mas: '<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>',
@@ -127,11 +127,13 @@ const ICONOS = {
   co2: '<circle cx="8.5" cy="15" r="4.5"/><circle cx="16.5" cy="7" r="3"/><circle cx="18" cy="16.5" r="2"/><circle cx="9.5" cy="5" r="1.2"/>',
   equipo: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8h8M8 12h5M8 16h3"/>',
   reglas: '<path d="M4 6h5v5h6M15 6h5M15 16h5M9 11v7H4"/><circle cx="15" cy="11" r="2"/>',
-  ajustes: '<path d="M4 7h16M4 17h16"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/>',
+  ajustes: '<path d="M10.44 5.49L10.64 2.90L13.36 2.90L13.56 5.49L15.50 6.29L17.47 4.60L19.40 6.53L17.71 8.50L18.51 10.44L21.10 10.64L21.10 13.36L18.51 13.56L17.71 15.50L19.40 17.47L17.47 19.40L15.50 17.71L13.56 18.51L13.36 21.10L10.64 21.10L10.44 18.51L8.50 17.71L6.53 19.40L4.60 17.47L6.29 15.50L5.49 13.56L2.90 13.36L2.90 10.64L5.49 10.44L6.29 8.50L4.60 6.53L6.53 4.60L8.50 6.29z"/><circle cx="12" cy="12" r="2.8"/>',
   lampara: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
   comparar: '<path d="M3 15c3 0 3-7 6-7s3 7 6 7 3-7 6-7"/><path d="M3 19h18" stroke-dasharray="3 3"/>',
   guardar: '<path d="M7 4h10v16l-5-4-5 4z"/>',
   bajar: '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/>',
+  rayo: '<path d="M13 3L5 13.5h6L10 21l8.5-10.5h-6z"/>',
+  recargar: '<path d="M19.6 12a7.6 7.6 0 1 1-2.2-5.4L20 9.2"/><path d="M20 4.5v4.7h-4.7"/>',
   lapiz: '<path d="M4.5 19.5l1-4.2L15.8 5a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.7 18.5z"/><path d="M14 6.8l3.2 3.2"/>'
 };
 // El triángulo late una vez cuando un problema aparece con la pantalla ya abierta; al entrar a una pantalla y en cada redibujo, no.

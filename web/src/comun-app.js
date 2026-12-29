@@ -462,17 +462,12 @@ function confirmarSalida(hash) {
   barra.querySelector("button").focus();
 }
 // Estado, Control y Gráficos ya viven en la barra principal.
-const GRUPOS_MENU = [
-  [L("Operar", "Operate"), ["riego", "camara"]],
-  [L("Cultivo", "Crop"), ["fases", "luces", "aire"]],
-  [L("Equipos", "Devices"), ["dispositivos"]],
-  [L("Sistema", "System"), ["ajustes"]]];
-const ICONOS_MENU = {camara: "camara", riego: "gota", luces: "lampara", aire: "termometro", dispositivos: "equipo", fases: "brote", ajustes: "ajustes"};
+const MENU = ["riego", "camara", "fases", "luces", "aire", "dispositivos", "ajustes"];
+const ICONOS_MENU = {camara: "camara", riego: "gota", luces: "lampara", aire: "aire", dispositivos: "equipo", fases: "brote", ajustes: "ajustes"};
 function pintarMenu(name) {
   const activa = name === "riego-config" ? "riego" : name;
-  $("#nav").replaceChildren(...GRUPOS_MENU.flatMap(([titulo, claves]) => [h("div", {class: "nav-grupo"}, titulo),
-    ...claves.filter((k) => k !== "camara" || camarasDisponibles).map((k) => h("a", {href: "#" + k, class: activa === k ? "on" : "", "aria-current": activa === k ? "page" : null,
-      onclick: () => menu(false)}, icono(ICONOS_MENU[k]), T[k]))]));
+  $("#nav").replaceChildren(...MENU.filter((k) => k !== "camara" || camarasDisponibles).map((k) => h("a", {href: "#" + k, class: activa === k ? "on" : "", "aria-current": activa === k ? "page" : null,
+      onclick: () => menu(false)}, icono(ICONOS_MENU[k]), T[k])));
 }
 // Topes del master (GET /cp/api/limits), cargados al arrancar: la web no tiene copias. Sin ellos, los campos dicen SIN_LIMITES.
 let LIM = null;
@@ -509,6 +504,7 @@ function go() {
   document.querySelector(".aviso-salida")?.remove();
   menu(false);
   $("#seccion").textContent = T[name];
+  $("#acciones").replaceChildren();
   $("#app").dataset.pantalla = name;
   pintarReloj();
   pintarAtajos(name);

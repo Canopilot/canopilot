@@ -10,10 +10,9 @@ function virtualsCard(virtuals, pts, alGuardar) {
       ? L("Este ID ya está usado en otro sensor virtual", "This ID is already used by another virtual sensor")
       : null, {text: true});
   forms.forEach(sinRepetir);
-  const box = h("div", {});
-  const draw = () => { box.replaceChildren(...forms.filter((f) => !f.removed).map((f) => f.el), ...(!forms.some((f) => !f.removed) ? [empty(L("No hay virtuales. Agregá uno para combinar mediciones de varios puntos.", "No virtual sensors. Add one to combine readings from several points."))] : [])); vv.refresh(); };
-  const add = () => { editor.open = true; const f = virtualForm({id: "", name: "", op: "average", points: []}, pts, vv); sinRepetir(f); forms.push(f); draw(); added(f.el); };
-  draw();
+  const agregar = h("button", {type: "button", class: "agregar", onclick: () => {
+    const f = virtualForm({id: "", name: "", op: "average", points: []}, pts, vv); sinRepetir(f); forms.push(f); agregar.before(f.el); added(f.el);
+  }}, L("Agregar sensor virtual", "Add virtual sensor"));
   let base = forms.map((f) => f.collect());
   // Un virtual que cambia de nombre arrastra a los virtuales, controladores y reglas que lo usan: el servidor recibe el mapa viejo -> nuevo.
   const guardar = async () => {
@@ -29,22 +28,17 @@ function virtualsCard(virtuals, pts, alGuardar) {
     toast(T.guardado);
   };
   const titulo = L("Sensores virtuales", "Virtual sensors");
-  const editor = h("details", {"data-virtual-avanzado": "", open: virtuals.length > 0},
-    sumFlecha(L("Configurar sensores virtuales", "Configure virtual sensors")), box,
-    h("button", {class: "agregar", onclick: add}, L("Agregar sensor virtual", "Add virtual sensor")));
-  const card = h("div", {class: "card"}, h("div", {class: "fila-con-ayuda"}, h("h2", {}, titulo),
-    ayuda(L("Una cuenta entre sensores que ya tenés (promedio, mínimo, máximo o diferencia); se usa como un sensor más.", "A calculation between sensors you already have (average, minimum, maximum or difference); it is used like one more sensor."), titulo)),
+  const encabezado = h("h2", {}, titulo);
+  const card = h("div", {class: "lista virtuales", "data-virtuales": ""}, encabezado,
     !virtuals.length ? h("p", {class: "mute"}, pts.length
       ? L("Combiná lecturas, por ejemplo el promedio de dos sensores de la canopia.", "Combine readings, for example the average of two canopy sensors.")
-      : L("Conectá sensores para combinar sus lecturas.", "Connect sensors to combine their readings.")) : null,
-    !virtuals.length ? pts.length
-      ? h("button", {type: "button", onclick: add}, L("Combinar lecturas", "Combine readings"))
-      : h("a", {class: "btn", href: "#dispositivos?alta=clima", "data-virtual-primer-paso": ""}, L("Conectar sensores", "Connect sensors")) : null,
-    editor);
+      : [L("Conectá sensores para combinar sus lecturas. ", "Connect sensors to combine their readings. "),
+        h("a", {href: "#dispositivos?alta=clima", "data-virtual-primer-paso": ""}, L("Conectar sensores", "Connect sensors"))]) : null,
+    ...forms.map((f) => f.el), agregar);
   card._refresh = () => vv.refresh();
   card._guardar = guardar;
   card._collect = () => forms.filter((f) => !f.removed).map((f) => f.collect());
-  card._aviso = (a) => box.before(a);
+  card._aviso = (a) => encabezado.after(a);
   return card;
 }
 
@@ -73,21 +67,28 @@ function virtualForm(v, pts, vv) {
   const puntosElegidos = () => val(op) === "first" ? [val(principal), val(respaldo)].filter(Boolean) : picker.value();
   const verMismoAire = () => { const primeroYSegundo = val(op) === "first"; filaMismoAire.hidden = !primeroYSegundo; dosPuntos.hidden = !primeroYSegundo; campoPuntos.hidden = primeroYSegundo; };
   f.collect = () => Object.assign({id: val(id).trim(), name: val(name).trim() || val(id).trim(), op: val(op), points: puntosElegidos()}, val(op) === "first" && mismoAire.checked ? {same_air: true} : {});
-  // Plegado: el nombre y el cálculo en una línea ("Promedio de clima1 y clima2"); Quitar queda dentro, sin protagonismo.
-  const nombreTxt = h("b", {}), calculoTxt = h("span", {class: "mute calculo"});
+  // Plegado: el nombre y el cálculo en una línea («promedio de Clima 1 y Clima 2»); Quitar queda dentro, sin protagonismo.
+  const nombreTxt = h("span", {class: "fila-nombre"}), calculoTxt = h("span", {class: "fila-sub calculo"});
   const resumir = () => {
-    const puntos = puntosElegidos(), o = val(op);
+    const puntos = puntosElegidos().map(rotulo), o = val(op);
+    // Sensores del mismo equipo: « (Clima 1)» va una sola vez, al final.
+    const equipo = puntos.length > 1 && puntos[0].match(/ \([^()]*\)$/)?.[0], comun = equipo && puntos.every((p) => p.endsWith(equipo)) ? equipo : "";
+    const nombres = puntos.map((p) => comun ? p.slice(0, -comun.length) : p);
     nombreTxt.textContent = val(name).trim() || val(id).trim() || L("Sin nombre", "No name");
-    if (!puntos.length) {
+    if (!nombres.length) {
       calculoTxt.textContent = L("Sin puntos elegidos", "No points chosen");
-    } else if (o === "first" && puntos.length >= 2) {
-      calculoTxt.textContent = L("Principal: ", "Primary: ") + rotulo(puntos[0]) + L(". Respaldo: ", ". Backup: ") + rotulo(puntos[1]);
+    } else if (o === "first" && nombres.length >= 2) {
+      calculoTxt.textContent = nombres[0] + L(", con ", ", with ") + nombres[1] + L(" de respaldo", " as backup") + comun;
+    } else if (o === "diff" && nombres.length >= 2) {
+      calculoTxt.textContent = nombres[0] + L(" menos ", " minus ") + nombres[1] + comun;
     } else {
-      calculoTxt.textContent = (VIRT_OPS[o] || o).replace(/ A−B$/, "") + L(" de ", " of ") + puntos.map(rotulo).join(o === "diff" ? L(" menos ", " minus ") : L(" y ", " and "));
+      const ultimo = nombres.pop();
+      calculoTxt.textContent = ({average: L("promedio de ", "average of "), min: L("la menor de ", "the lowest of "), max: L("la mayor de ", "the highest of ")}[o] || "") +
+        (nombres.length ? nombres.join(", ") + L(" y ", " and ") : "") + ultimo + comun;
     }
   };
-  f.el = h("details", {class: "editor virtual", "data-virtual-id": v.id || null, open: !v.id},
-    sumFlecha(nombreTxt, " ", calculoTxt),
+  f.el = h("details", {class: "card ajustes-seccion editor virtual", "data-virtual-id": v.id || null, open: !v.id},
+    sumFlecha(icono("comparar"), h("span", {class: "fila-texto"}, nombreTxt, calculoTxt)),
     h("div", {class: "grid2"}, field(L("ID", "ID"), id, L("Con este ID lo nombran las reglas y los ambientes.", "Rules and climates refer to it by this ID.")), field(L("Nombre visible", "Display name"), name), field(L("Cuenta", "Combine"), op)),
     campoPuntos, dosPuntos,
     filaMismoAire,

@@ -15,7 +15,7 @@ const fraseRegla = (r) => {
   const umbral = (c) => dato(c.value) === "…" ? "…" : conUnidad(Number(c.value), variableDe(c.key || ""));
   const cuando = (w) => w.kind === "time" ? L("Cuando son las ", "When it is ") + dato(w.at)
     : w.kind === "light" ? L("Cuando las luces se ", "When the lights turn ") + (w.light === "off" ? L("apagan", "off") : L("prenden", "on")) + (Number(w.offset_min) < 0 ? " (" + Math.abs(w.offset_min) + L("\u00a0min antes)", " min before)") : Number(w.offset_min) > 0 ? " (" + w.offset_min + L("\u00a0min después)", " min after)") : "")
-    : w.kind === "sensor" ? L("Cuando ", "When ") + (binario(w.key) ? sensor(w.key) + " " + rotulosBinario(w.key)[w.compare === "below" ? "below" : "above"] : comparar(w)) + (w.sustain_ramp ? L(" durante lo que dura la rampa de luces más 1\u00a0min", " for the duration of the light ramp plus 1 min") : Number(w.sustain_min) > 0 ? L(" por ", " for ") + w.sustain_min + "\u00a0min" : "")
+    : w.kind === "sensor" ? L("Cuando ", "When ") + (binario(w.key) ? sensor(w.key) + " " + rotulosBinario(w.key)[w.compare === "below" ? "below" : "above"] : comparar(w)) + (w.sustain_ramp ? L(" durante la rampa de luces más 1\u00a0min", " for the duration of the light ramp plus 1 min") : Number(w.sustain_min) > 0 ? L(" por ", " for ") + w.sustain_min + "\u00a0min" : "")
     : w.kind === "device" ? L("Cuando ", "When ") + salida(w.output) + L(" pasa a ", " turns ") + (w.state === "off" ? L("apagado", "off") : L("prendido", "on"))
     : L("Cada ", "Every ") + dato(w.minutes) + "\u00a0min";
   const si = (c) => c.kind === "lights" ? L("las luces están ", "the lights are ") + (c.on === false || c.on === "false" ? L("apagadas", "off") : L("prendidas", "on"))
@@ -32,7 +32,7 @@ const fraseRegla = (r) => {
     const valores = noche === "…" || dia === noche ? (dia === "…" ? dia : unidad(dia))
       : dia === "…" ? unidad(noche) + L(" (noche)", " (night)")
       : unidad(dia) + L(" (día) / ", " (day) / ") + unidad(noche) + L(" (noche)", " (night)");
-    return nombre + " → " + valores;
+    return L("objetivo de ", "target of ") + nombre + L(" a ", " to ") + valores;
   };
   const si2 = (a) => a.kind === "switch" ? (a.on === false || a.on === "false" ? L("apagar ", "turn off ") : L("prender ", "turn on ")) + "«" + (a.group || salida(a.output)) + "»" + (Number(a.minutes) > 0 ? L(" por ", " for ") + a.minutes + "\u00a0min" : "")
     : a.kind === "target" ? objetivo(a)
@@ -99,12 +99,15 @@ function ruleForm(r, v) {
   f.collect = () => ({id: val(id), name: val(name), enabled: enabled.checked, when: when.collect(),
     if: ifs.map((p) => p.collect()), do: dos.map((p) => p.collect()), ...(r.review === true ? {review: !revisada} : {})});
   const revision = r.review === true ? h("div", {class: "notice", "data-rule-review": ""},
-    h("b", {}, L("Revisar", "Review")), h("p", {}, r.do.some((a) => opcionAusente(a)) ? L("El equipo ya no tiene la opción elegida. ", "The device no longer has the chosen option. ") : L("Cambió la función de una salida de esta regla. ", "An output used by this rule changed role. "),
-      L("Revisá su evento, condiciones y acciones antes de habilitarla. Guardar la revisión la deja apagada hasta que la actives.", "Check its event, conditions and actions before enabling it. Saving the review leaves it off until you activate it.")),
+    h("p", {}, L("Mirá que el evento, las condiciones y las acciones sigan bien. Al confirmar queda apagada hasta que la actives.", "Check that the event, conditions and actions are still right. Once confirmed it stays off until you activate it.")),
     h("button", {type: "button", class: "ghost", "data-rule-reviewed": "", onclick: () => confirmarRevision()}, L("Confirmar revisión", "Confirm review"))) : null;
+  // Cerrada dice por qué está pausada; el botón abre el editor, donde se confirma.
+  const porRevisar = r.review === true ? h("div", {class: "regla-revisar", "data-regla-revisar": ""}, icono("alerta", "small"),
+    h("span", {}, r.do.some((a) => opcionAusente(a)) ? L("Pausada: el equipo ya no tiene la opción elegida", "Paused: the device no longer has the chosen option") : L("Pausada: cambió una salida que usa", "Paused: an output it uses changed")),
+    h("button", {type: "button", class: "ghost", onclick: (e) => { e.preventDefault(); f.el.querySelector("details.editor").open = true; revision.querySelector("button").focus(); }}, L("Revisar", "Review"))) : null;
   const confirmarRevision = () => {
     revisada = true;
-    if (revision) revision.hidden = true;
+    if (revision) revision.hidden = porRevisar.hidden = true;
     f.actualizar(); v.refresh(); pintarPendiente?.();
   };
   const frase = h("p", {class: "resumen frase-regla"});
@@ -138,6 +141,8 @@ function ruleForm(r, v) {
       etiquetaRegla.textContent = f._problemas.length ? L("Pendiente", "Pending") : typeof r.running === "boolean" && enabled.checked === r.enabled
         ? r.running ? L("Activa por otra regla", "Active by another rule") : L("Pausada por otra regla", "Paused by another rule")
         : enabled.checked ? L("Activa", "Active") : L("Pausada", "Paused");
+      // Activa o pausada ya lo dice el interruptor: la etiqueta se ve sólo cuando agrega algo.
+      etiquetaRegla.parentElement?.classList.toggle("sr-only", !f._problemas.length && [L("Activa", "Active"), L("Pausada", "Paused")].includes(etiquetaRegla.textContent));
       pintarProblema(marca, datos.enabled && !CTX.telegram && datos.do.some((a) => a.kind === "notify") ? L("Avisa por Telegram, que no está configurado", "Notifies by Telegram, which is not set up") : null);
     } catch { frase.textContent = ""; }
     aviso.hidden = !enConflicto;
@@ -146,17 +151,16 @@ function ruleForm(r, v) {
   const titulo = h("h2", {}, rotulo, marca);
   const interruptor = h("label", {class: "chk regla-interruptor", onclick: (e) => e.stopPropagation()}, enabled);
   const cabecera = h("summary", {class: "regla-cabecera"},
-    h("div", {class: "regla-resumen"}, h("div", {class: "regla-titulo"}, titulo, h("span", {class: "pill"}, etiquetaRegla)), frase, noFunciona, aviso), interruptor);
+    h("div", {class: "regla-resumen"}, h("div", {class: "regla-titulo"}, titulo, h("span", {class: "pill"}, etiquetaRegla)), frase, porRevisar, noFunciona, aviso), interruptor);
   const acciones = h("div", {class: "regla-pie"},
     h("button", {class: "ghost", type: "button", onclick: () => { added(doBox.appendChild(part(dos, {kind: "notify", text: ""}, tiposDeAccion({}), "").el)); pintarFlechas(); v.refresh(); }}, L("Agregar acción", "Add action")),
     quitarBoton(L("Quitar regla", "Remove rule"), () => { f.removed = true; f.el.remove(); f.el._trasQuitar?.(); v.refresh(); }, {chico: true}));
   f.el = h("div", {class: "card", "data-regla": r.id},
-    h("details", {class: "editor", open: !!r.nuevo || r.review === true}, cabecera, revision,
+    h("details", {class: "editor", open: !!r.nuevo}, cabecera, revision,
     field(L("Nombre", "Name"), name),
     h("details", {class: "avanzado"}, sumFlecha(L("Avanzado", "Advanced")), field(L("ID", "ID"), id, L("Nombre interno de la regla: otras reglas la nombran con él en «activar regla». Tiene que ser único.", "Internal name of the rule: other rules refer to it by this name in «enable rule». It must be unique."))),
     h("div", {class: "section-label"}, h("b", {}, L("Cuando", "When")), ayuda(L("El evento que dispara la regla. Hay uno solo por regla.", "The event that fires the rule. There is only one per rule."), L("Cuando", "When"))), when.el,
-    h("div", {class: "section-label"}, h("b", {}, L("Si · Condiciones", "If · Conditions")), help(L("Condiciones", "Conditions"))),
-    h("p", {class: "mute"}, L("Sin condiciones, alcanza con que ocurra el evento de Cuando.", "Without conditions, the When event happening is enough.")),
+    h("div", {class: "section-label"}, h("b", {}, L("Si", "If")), help(L("Condiciones", "Conditions"))),
     ifBox, h("button", {class: "ghost", onclick: () => { added(ifBox.appendChild(part(ifs, {kind: "lights", on: true}, IF, "if-").el)); v.refresh(); }}, L("Agregar condición", "Add condition")),
     h("div", {class: "section-label"}, h("b", {}, L("Hacer", "Do")), ayuda(L("Lo que hace la sala cuando ocurre el evento y se cumplen las condiciones. Puede haber varias acciones.", "What the room does when the event happens and the conditions hold. There can be several actions."), L("Hacer", "Do"))), doBox, acciones));
   f.el._acciones = acciones;
@@ -164,7 +168,6 @@ function ruleForm(r, v) {
     const editor = f.el.querySelector("details.editor");
     editor.addEventListener("input", confirmarRevision);
     editor.addEventListener("change", confirmarRevision);
-    f.el.querySelector("h2").append(h("span", {class: "chip warning"}, L("Revisar", "Review")));
   }
   f.actualizar();
   return f;

@@ -167,18 +167,17 @@ const horarioTransicion = (actual, destino, fecha, at = "") => L("El horario de 
   + L(" a las ", " at ") + (at || destino.lights_on) + ". "
   + L("Después se aplica el de ", "It then switches to ") + nombreFase(destino.name) + L(", con ", ", with ")
   + fmt(destino.light_minutes / 60, 1) + L(" h por día. El cambio es directo, sin ajuste gradual.", " h per day. The change is immediate, with no gradual adjustment.");
-const resumenCambioLuz = (fila, fecha, at) => fecha + L(" a las ", " at ") + (at || fila.fase.lights_on) + " · "
-  + L("Luz: ", "Light: ") + fmt(fila.anterior.fase.light_minutes / 60, 1) + " → " + fmt(fila.fase.light_minutes / 60, 1)
-  + L(" h/día", " h/day");
+const resumenCambioLuz = (antes, despues) => antes.light_minutes === despues.light_minutes ? ""
+  : L("La luz pasa de ", "Light goes from ") + fmt(antes.light_minutes / 60, 1) + L(" a ", " to ") + fmt(despues.light_minutes / 60, 1) + L("\u00a0h por día.", " h per day.");
 // Las cerradas van de inicio a inicio + días − 1; la fase activa va en cicloActual.
-const cicloLinea = (e) => {
-  const nombre = nombreFase(e.phase);
-  if (!e.started_on) return nombre + L(" · sin fecha", " · no date");
+const cicloFechas = (e) => {
+  if (!e.started_on) return L("sin fecha", "no date");
   const desde = cicloDia(e.started_on);
-  if (!Number.isFinite(e.days)) return nombre + L(" · desde ", " · since ") + ddmm(desde);
+  if (!Number.isFinite(e.days)) return L("desde ", "since ") + ddmm(desde);
   const fin = cicloDia(e.started_on); fin.setUTCDate(fin.getUTCDate() + e.days - 1);
-  return nombre + " · " + ddmm(desde) + L(" a ", " to ") + ddmm(fin) + " · " + diasTexto(e.days);
+  return ddmm(desde) + L(" a ", " to ") + ddmm(fin) + ", " + diasTexto(e.days);
 };
+const cicloLinea = (e) => nombreFase(e.phase) + " · " + cicloFechas(e);
 // Línea de la fase activa: fase · día de la fase · desde (su días es el día de la fase, que sigue abierta).
 const cicloActual = (e) => [nombreFase(e.phase), Number.isFinite(e.days) ? L("día ", "day ") + e.days : null,
   e.started_on ? L("desde ", "since ") + ddmm(cicloDia(e.started_on)) : null].filter(Boolean).join(" · ");
@@ -285,10 +284,23 @@ async function guardarFasesParcial({
   toast(T.guardado);
 }
 
+// Barra del plan: un tramo por fase, del ancho de sus días. Las cerradas y lo que va de la activa se ven llenos.
+function barraPlan(tramos) {
+  if (tramos.length < 2 && !tramos[0]?.dias) return null;
+  const conDias = tramos.map((t) => t.dias).filter((d) => d > 0);
+  const medio = conDias.length ? conDias.reduce((a, b) => a + b, 0) / conDias.length : 1;  // sin duración: un tramo del ancho medio
+  const ancho = (t) => Math.max(t.dias || medio, t.dia || 0);
+  const lleno = (t) => t.pasada ? 100 : !t.activa ? 0 : t.dias ? Math.min(100, 100 * (t.dia || 0) / ancho(t)) : 100;
+  return h("ol", {class: "plan-barra" + (tramos.length > 4 ? " muchas" : ""), role: "list", "data-plan-barra": "",
+    style: "grid-template-columns:" + tramos.map((t) => "minmax(" + (tramos.length > 4 ? "0" : "min-content") + "," + redondo(ancho(t), 1) + "fr)").join(" ")},
+    tramos.map((t) => h("li", {class: t.activa ? "activa" : null, "aria-current": t.activa ? "step" : null, title: t.nombre},
+      h("i", {"aria-hidden": "true"}, h("i", {style: "width:" + redondo(lleno(t), 1) + "%"})),
+      h("b", {}, t.nombre), h("span", {}, t.desde ? ddmm(cicloDia(t.desde)) : L("sin fecha", "no date")))));
+}
 function crearTarjetaEditorFase(p, ctx) {
   const {
     v, L, num, field, offsetDia, franja, regulable, cambiaObjetivo,
-    data, st, co2s, co2Inputs, diaCo2, sumFlecha, save, go,
+    data, co2s, co2Inputs, diaCo2, sumFlecha, save, go,
     enCiclo, T, nombreFase, flechaMarca, campoNivelLuz, fval
   } = ctx;
   const horario = camposHorarioLuz(p, v);
@@ -302,12 +314,16 @@ function crearTarjetaEditorFase(p, ctx) {
   duration.setAttribute("data-duration-days", "");
   duration.placeholder = L("Sin duración", "No duration");
   const campoDuration = field(L("Dura (días)", "Lasts (days)"), duration);
-  const siguiente = select(Object.fromEntries([["", L("Sin siguiente fase", "No following phase")],
+  const siguiente = select(Object.fromEntries([["", L("Ninguna", "None")],
     ...data.phases.filter((f) => f.name !== p.name).map((f) => [f.name, nombreFase(f.name)])]), p.next || "");
   siguiente.setAttribute("data-next-phase", "");
   const campoSiguiente = field(L("Siguiente fase", "Following phase"), siguiente);
-  const tiempos = h("div", {class: "fase-tiempos", "data-fase-tiempos": p.name}, campoDuration, campoSiguiente);
-  const tiemposTarjeta = h("div", {}, tiempos);
+  // Empieza: mover la fecha cambia los días de la fase anterior. Sólo en las que siguen en el plan.
+  const empieza = campoDiaMes({"data-plan-fecha": p.name});
+  const campoEmpieza = field(L("Empieza el", "Starts on"), empieza, L("Mover esta fecha cambia los días de la fase anterior.", "Moving this date changes how many days the previous phase lasts."));
+  const notaPlan = h("p", {class: "mute", "data-plan-preview": "", hidden: true});
+  campoEmpieza.hidden = true;
+  const tiempos = h("div", {}, h("div", {class: "fase-tiempos", "data-fase-tiempos": p.name}, campoEmpieza, campoDuration, campoSiguiente), notaPlan);
   v.check(siguiente, () => {
     const vistos = new Set([p.name]);
     let nombre = siguiente.value;
@@ -335,8 +351,6 @@ function crearTarjetaEditorFase(p, ctx) {
   // Las fases entran plegadas, con su resumen, sus cambios y sus errores a la vista.
   const resumen = h("div", {class: "mute resumen"}), conCambios = h("span", {class: "pill warn", hidden: true}, L("Cambios sin guardar", "Unsaved changes")), conError = h("span", {class: "pill bad", hidden: true}, L("Con errores", "With errors"));
   const esActiva = p.name === data.active;
-  const progreso = esActiva && st.phase === p.name ? st.phase_progress : null;
-  const inicio = esActiva && progreso && progreso.started_on ? progreso.started_on : null;
   const co2In = num(diaCo2(ctx.co2Id, p.name), "1");
   co2In.setAttribute("data-co2", p.name);
   co2Inputs.set(p.name, co2In);
@@ -352,11 +366,6 @@ function crearTarjetaEditorFase(p, ctx) {
   pintarCo2();
   const campoCo2 = field(L("CO₂ ppm", "CO₂ ppm"), co2In);
   if (!co2s.length) campoCo2.hidden = true;
-  const avance = [inicio ? L("Inicio: ", "Start: ") + inicio : null,
-    progreso && Number.isFinite(progreso.day) ? L("Día ", "Day ") + progreso.day : null,
-    progreso && Number.isFinite(progreso.week) ? L("Semana ", "Week ") + progreso.week : null].filter(Boolean);
-  const fechas = avance.length ? h("details", {class: "avanzado", "data-fase-fechas": ""}, sumFlecha(L("Fechas", "Dates")),
-    h("p", {class: "mute phase-progress"}, avance.join(" · "))) : null;
   // Las dos franjas tienen la misma estructura: en escritorio a la par, en celular apiladas.
   // Fase que ya está en el ciclo: antes de reactivarla, pregunta si arranca un ciclo nuevo o sigue el mismo.
   const confirmar = esActiva ? null : h("div", {class: "nota warn", "data-ciclo-confirmar": "", hidden: true},
@@ -366,8 +375,8 @@ function crearTarjetaEditorFase(p, ctx) {
       h("button", {class: "ghost", type: "button", onclick: () => save("phases/activate", {name: p.name}, go)}, L("Mismo ciclo", "Same cycle")),
       h("button", {class: "ghost", type: "button", onclick: () => { confirmar.hidden = true; }}, T.cancelar)));
   // Activar muestra antes lo que aplica (horario, objetivos y riego); sólo al confirmar pregunta por el ciclo o manda el POST.
-  const resumenActivar = esActiva ? null : h("div", {class: "nota", "data-activar-resumen": "", hidden: true});
-  const confirmarActivar = () => { if (enCiclo(p.name)) { resumenActivar.hidden = true; confirmar.hidden = false; det.open = true; return; } save("phases/activate", {name: p.name}, go); };
+  const resumenActivar = esActiva ? null : h("div", {class: "cambio-resumen", "data-activar-resumen": "", hidden: true});
+  const confirmarActivar = () => { if (enCiclo(p.name)) { resumenActivar.hidden = true; confirmar.hidden = false; return; } save("phases/activate", {name: p.name}, go); };
   const mostrarResumenActivar = () => {
     resumenActivar.replaceChildren(h("p", {}, L("Al activar ", "Activating ") + nombreFase(p.name) + L(" se aplica:", " applies:")),
       h("p", {}, h("span", {class: "mute"}, L("Horario y objetivos: ", "Schedule and targets: ")), ctx.resumenFase(p._collect())),
@@ -378,7 +387,11 @@ function crearTarjetaEditorFase(p, ctx) {
         h("button", {type: "button", "data-activar-confirmar": "", onclick: confirmarActivar}, L("Activar ahora", "Activate now")),
         h("button", {class: "ghost", type: "button", onclick: () => { resumenActivar.hidden = true; }}, T.cancelar)));
   };
-  const activar = esActiva ? null : h("button", {class: "ghost", type: "button", onclick: () => { mostrarResumenActivar(); resumenActivar.hidden = false; }}, T.activar);
+  // La pregunta aparece donde se la pidió: en esta fase o en «Cambiar de fase», arriba.
+  const confirmacion = esActiva ? null : h("div", {class: "fase-confirmacion"}, confirmar, resumenActivar);
+  const pedirActivar = (lugar) => { lugar.append(confirmacion); confirmar.hidden = true; mostrarResumenActivar(); resumenActivar.hidden = false; };
+  const lugarActivar = h("div", {});
+  const activar = esActiva ? null : h("button", {class: "ghost", type: "button", onclick: () => pedirActivar(lugarActivar)}, T.activar);
   const falta = esActiva ? null : h("p", {class: "nota warn", hidden: true}, L("Guardá los cambios antes de activar esta fase: activarla ahora los descartaría.", "Save the changes before activating this phase: activating it now would discard them."));
   const flecha = flechaMarca();
   // Orden y nombre los guarda el master (phases/order y phases/rename); con cambios sin guardar esperan, como Activar.
@@ -387,6 +400,7 @@ function crearTarjetaEditorFase(p, ctx) {
     "aria-label": (paso < 0 ? L("Subir ", "Move up ") : L("Bajar ", "Move down ")) + nombreFase(p.name),
     disabled: pos + paso < 0 || pos + paso >= nombres.length, onclick: (e) => {
       e.preventDefault(); e.stopPropagation();
+      ctx.seguirReordenando();
       const orden = [...nombres];
       [orden[pos], orden[pos + paso]] = [orden[pos + paso], orden[pos]];
       save("phases/order", {names: orden}, go);
@@ -400,12 +414,14 @@ function crearTarjetaEditorFase(p, ctx) {
   const faltaNombre = h("p", {class: "nota warn", hidden: true}, L("Guardá los cambios antes de renombrar o mover la fase.", "Save the changes before renaming or moving the phase."));
   const filaNombre = h("div", {class: "plan-alta-campos", "data-fase-nombre": ""},
     field(L("Nombre", "Name"), nombreNuevo), renombrar, faltaNombre);
+  const cuando = h("span", {class: "mute fase-cuando", "data-plan-resumen": ""});
   const det = h("details", {class: "card fase", "data-fase-editor": p.name},
-    h("summary", {class: "fase-resumen"}, h("div", {class: "fase-texto"}, h("div", {class: "cab"}, h("h2", {}, nombreFase(p.name)), esActiva ? h("span", {class: "pill"}, T.activa) : null, esActiva && !inicio ? h("span", {class: "mute"}, L("sin fecha de inicio", "no start date")) : null, conCambios, conError, h("span", {class: "fase-mover"}, subir, bajar)), resumen,
-      ctx.sinRiego() ? null : h("p", {class: "mute", "data-fase-riego": ""}, L("Riego: ", "Irrigation: ") + ctx.riegoTexto(p.name))), flecha),
-    activar ? h("div", {class: "fase-activar"}, activar, falta) : null, confirmar, resumenActivar, horario.el, campoNivel.el,
-    campoCo2, co2Texto, tiemposTarjeta,
-    h("div", {class: "fase-dianoche"}, dia.el, noche.el), rampa, fechas, filaNombre);
+    h("summary", {class: "fase-resumen"}, h("div", {class: "fase-texto"},
+      h("div", {class: "cab"}, h("h2", {}, nombreFase(p.name)), esActiva ? h("span", {class: "pill activa"}, T.activa) : null, cuando, conCambios, conError), resumen),
+    h("span", {class: "fase-mover"}, subir, bajar), flecha),
+    activar ? h("div", {class: "fase-activar"}, activar, falta, lugarActivar) : null, tiempos, horario.el, campoNivel.el,
+    campoCo2, co2s.length ? null : co2Texto, h("div", {class: "fase-dianoche"}, dia.el, noche.el), rampa,
+    ctx.sinRiego() ? null : h("p", {class: "mute", "data-fase-riego": ""}, L("Riego: ", "Irrigation: ") + ctx.riegoTexto(p.name)), filaNombre);
   // Sin cambios pendientes: los extremos no se mueven y Renombrar pide un nombre distinto del que se ve.
   const pintarNombre = (cambios) => {
     subir.disabled = cambios || pos === 0;
@@ -413,10 +429,13 @@ function crearTarjetaEditorFase(p, ctx) {
     renombrar.disabled = cambios || nombreNuevo.value.trim() === nombreFase(p.name);
     faltaNombre.hidden = !cambios;
   };
-  det._info = {p, base: JSON.stringify(p._collect()), resumen, conCambios, conError, activar, falta, confirmar, resumenActivar, pintarCo2, rampa, duration, siguiente, tiempos, tiemposTarjeta, pintarNombre};
+  det._info = {p, base: JSON.stringify(p._collect()), resumen, conCambios, conError, activar, falta, confirmar, resumenActivar, pintarCo2, rampa, duration, siguiente, pintarNombre,
+    cuando, empieza, campoEmpieza, notaPlan, co2In, pedirActivar};
   return det;
 }
 
+// Mover una fase recarga la pantalla: las flechas siguen a la vista para mover la siguiente.
+let reordenandoFases = false;
 async function fases(gen = generation) {
   // El archivo de ciclos no tapa Fases si falla: la tarjeta lo dice en su lugar.
   const [data, sala, st, archivo, ctrls, devs, riego] = await Promise.all([api("phases"), api("room"), api("state"), api("cycle/archive").catch(() => null), api("controllers").catch(() => ({controllers: []})), api("devices").catch(() => ({devices: []})), api("irrigation/programs").catch(() => null)]);
@@ -492,18 +511,18 @@ async function fases(gen = generation) {
     const leer = (nombre) => { const p = data.phases.find((fase) => fase.name === nombre); return p?._collect?.() || p; };
     const actual = leer(data.active), destino = leer(programada?.name);
     const lista = actual && destino && programada?.on;
-    explicacion.hidden = !st.time.valid;
+    explicacion.hidden = !st.time.valid || (!invalida && !lista);
     explicacion.textContent = !st.time.valid ? "" : invalida ? errorDiaMes() : lista ? (cambios ? L("Vista previa con cambios sin guardar. ", "Preview with unsaved changes. ") : "")
       + (fechaVista(programada.on).length > 5 ? fechaVista(programada.on) + " · " : "")
       + horarioTransicion(actual, destino, programada.on, programada.at)
       + (sala.light_mode === "sensor" ? L(" En modo sensor, el día y la noche se determinan por la lectura de luz.", " In sensor mode, day and night are determined by the light reading.") : "")
-      : L("Elegí la próxima fase y la fecha para ver el cambio de horario de luz.", "Choose the next phase and date to see the light schedule change.");
+      : "";
   };
   proxima.addEventListener("change", actualizarTransicion);
   fecha.addEventListener("input", actualizarTransicion);
   fecha.addEventListener("blur", () => { const on = fechaPuntual(); if (on) fecha.value = fechaVista(on, manana); });
   const transicion = h("details", {class: "avanzado", "data-cambio-puntual": ""},
-    sumFlecha(L("Cambio puntual", "One-time change")),
+    sumFlecha(L("Programar para una fecha", "Schedule for a date")),
     data.scheduled ? h("p", {class: "mute"}, L("Programada: ", "Scheduled: ") + nombreFase(data.scheduled.name) + " · " + fechaVista(data.scheduled.on) + (data.scheduled.at ? " · " + data.scheduled.at : "")) : null,
     !st.time.valid ? h("p", {class: "mute"}, L("El master necesita hora válida para programar una transición.", "The master needs a valid time to schedule a transition.")) : null,
     h("div", {class: "grid2"}, field(L("Próxima fase", "Next phase"), proxima),
@@ -604,6 +623,7 @@ async function fases(gen = generation) {
     h("li", {}, i === filasCiclo.length - 1 ? cicloActual(e) : cicloLinea(e))));
   const mostrarEditor = (abrir) => {
     if (abrir) armarCiclo();
+    cicloEditar.hidden = abrir;
     cicloEditor.hidden = !abrir;
     historial.hidden = abrir;
     cicloEditar.setAttribute("aria-expanded", abrir);
@@ -611,7 +631,7 @@ async function fases(gen = generation) {
   };
   // Ciclos anteriores: una fila por ciclo archivado, con Resumen (JSON).
   const anteriores = archivo ? archivo.ciclos || [] : null;
-  const seccionAnteriores = h("details", {class: "ciclo-seccion", "data-ciclos-anteriores": ""}, sumFlecha(L("Ciclos anteriores", "Previous cycles")),
+  const seccionAnteriores = h("details", {class: "card ajustes-seccion", "data-ciclos-anteriores": ""}, sumFlecha(L("Ciclos anteriores", "Previous cycles")),
     anteriores === null ? h("div", {class: "mute"}, L("No se pudieron leer los ciclos anteriores.", "The previous cycles could not be read."))
       : anteriores.length ? anteriores.map((c) => {
         const estado = h("span", {class: "mute", hidden: true, "data-ciclo-csv-estado": ""});
@@ -624,31 +644,40 @@ async function fases(gen = generation) {
   const faltan = data.scheduled && st.time.valid ? Math.round((cicloDia(data.scheduled.on) - cicloDia(st.time.local.slice(0, 10))) / 864e5) : null;
   const sufijo = faltan === null || faltan < 0 ? "" : faltan === 0 ? L(" · hoy", " · today") : L(" · faltan ", " · in ") + diasTexto(faltan);
   const total = cicloTotal(cicloEstado);
-  const calendarioLista = h("ol", {class: "calendario-fases", "data-calendario-fases": "", role: "list"});
-  const calendarioNota = h("p", {class: "mute", "data-calendario-nota": "", "aria-live": "polite", hidden: true});
-  const planEstado = h("span", {class: "pill"});
-  const notaAutomatica = h("p", {class: "mute", id: "fases-automatic-nota"});
-  const rotuloDegrade = L("Degradé de clima y luz", "Blend climate and light level");
-  const ayudaDegrade = ayuda(L("La rampa manual de clima tiene prioridad. El nivel de luz cambia gradualmente si ambas fases lo fijan. Horas de luz y CO₂ cambian al pasar de fase.", "Manual climate ramps take priority. Light level blends if both phases set it. Light hours and CO₂ switch at the transition."), rotuloDegrade);
+  const calendarioNota = h("p", {class: "mute", "data-calendario-nota": "", "aria-live": "polite", hidden: true}, L("Vista previa con cambios sin guardar.", "Preview with unsaved changes."));
+  // Qué sigue, en una frase: el próximo cambio con su fecha, o qué falta para que lo haya.
+  const notaAutomatica = h("p", {class: "mute", id: "fases-automatic-nota", "data-transicion": ""});
+  const rotuloDegrade = L("Pasar de a poco entre fases", "Blend between phases");
+  const ayudaDegrade = ayuda(L("Clima y nivel de luz van cambiando durante la fase hasta llegar a los de la siguiente. La rampa de clima de una fase tiene prioridad. Las horas de luz y el CO₂ cambian de una vez, al pasar de fase.", "Climate and light level change during the phase until they reach the next phase's. A phase's climate ramp takes priority. Light hours and CO₂ switch at once, when the phase changes."), rotuloDegrade);
   ayudaDegrade.id = "fases-gradient-nota";
   degrade.setAttribute("aria-describedby", ayudaDegrade.querySelector("[role=tooltip]").id);
-  const seccionAutomatica = h("div", {"data-fases-automatic-section": "", hidden: !automatico.checked},
-    h("div", {class: "fila-con-ayuda"}, h("label", {class: "chk"}, degrade, rotuloDegrade), ayudaDegrade),
-    transicion);
-  const transicionGuardada = data.scheduled ? h("p", {class: "mute transicion-programada", "data-transicion": ""}, transicionTexto(data.scheduled, data.phases) + sufijo) : null;
-  const bloqueAutomatico = h("div", {class: "ciclo-automatismo"},
-    h("label", {class: "chk"}, automatico, L("Cambiar de fase automáticamente", "Change phase automatically")),
-    notaAutomatica, transicionGuardada, seccionAutomatica);
-  const calendario = h("section", {class: "calendario-plan ciclo-seccion"},
-    h("div", {class: "plan-encabezado"}, h("h3", {}, L("Plan de fases", "Phase plan")), planEstado),
-    bloqueAutomatico, calendarioNota, calendarioLista);
-  const historialCiclo = h("details", {class: "ciclo-seccion", "data-ciclo-historial": ""}, sumFlecha(L("Historial del ciclo", "Cycle history")),
-    historial, cicloEditar, cicloEditor);
-  const tarjetaCiclo = h("div", {class: "card", "data-ciclo": ""}, h("h2", {}, L("Ciclo actual", "Current cycle")),
-    h("p", {class: "ciclo-activo"}, cicloActual(filasCiclo.at(-1))),
-    total ? h("p", {"data-ciclo-total": ""}, total) : null,
-    calendario, cicloNota,
-    h("div", {class: "row ciclo-seccion ciclo-cierre"}, cicloNuevo, cicloTerminar), historialCiclo, seccionAnteriores);
+  const seccionAutomatica = filaInterruptor(rotuloDegrade, degrade, ayudaDegrade);
+  seccionAutomatica.setAttribute("data-fases-automatic-section", "");
+  const interruptores = h("div", {class: "lista"}, filaInterruptor(L("Cambio automático por fecha", "Change automatically by date"), automatico), seccionAutomatica);
+  // Cambiar de fase: ahora, con el resumen de lo que aplica, o en una fecha.
+  const cambiarA = select(Object.fromEntries([["", L("Elegir fase", "Pick a phase")], ...data.phases.filter((p) => p.name !== data.active).map((p) => [p.name, nombreFase(p.name)])]), "");
+  cambiarA.setAttribute("data-cambiar-a", "");
+  const lugarCambio = h("div", {});
+  const verCambio = h("button", {type: "button", class: "ghost", "data-ver-cambio": "", disabled: true, onclick: () => {
+    lugarCambio.replaceChildren();
+    cards.find((c) => c._info.p.name === cambiarA.value)?._info.pedirActivar(lugarCambio);
+  }}, T.activar);
+  const cambioNota = h("p", {class: "nota warn", hidden: true}, L("Guardá los cambios de las fases antes de activar otra.", "Save the phase changes before activating another one."));
+  const pintarCambio = () => { verCambio.disabled = cambios || !cambiarA.value; if (cambios) lugarCambio.replaceChildren(); };
+  cambiarA.addEventListener("change", () => { lugarCambio.replaceChildren(); pintarCambio(); });
+  const panelCambio = h("div", {class: "cambio-panel", id: "fases-cambio", hidden: true},
+    h("div", {class: "plan-alta-campos"}, field(L("Pasar ahora a", "Switch now to"), cambiarA), verCambio), cambioNota, lugarCambio, transicion);
+  const abrirCambio = h("button", {type: "button", class: "ghost", "data-cambiar-fase": "", "aria-expanded": "false", "aria-controls": panelCambio.id, onclick: () => {
+    panelCambio.hidden = !panelCambio.hidden;
+    abrirCambio.setAttribute("aria-expanded", String(!panelCambio.hidden));
+  }}, L("Cambiar de fase", "Change phase"));
+  const historialCiclo = h("details", {class: "card ajustes-seccion", "data-ciclo-historial": ""}, sumFlecha(L("Historial del ciclo", "Cycle history")),
+    total ? h("p", {"data-ciclo-total": ""}, total) : null, historial, cicloEditar, cicloEditor);
+  const cierreCiclo = h("details", {class: "card ajustes-seccion", "data-ciclo-cierre": ""}, sumFlecha(L("Ciclo nuevo o terminar", "New or end cycle")),
+    cicloNota, h("div", {class: "row ciclo-cierre"}, cicloNuevo, cicloTerminar));
+  const tituloFase = h("p", {class: "ciclo-activo"}), barra = h("div", {}), dondeVa = h("p", {class: "mute", hidden: true});
+  const tarjetaCiclo = h("div", {class: "card", "data-ciclo": ""},
+    h("div", {class: "ciclo-cab"}, tituloFase, abrirCambio), barra, notaAutomatica, dondeVa, calendarioNota, panelCambio);
   const zonasRiego = elegirZonas(devs.devices || [], null);
   const riegoTexto = (nombre) => {
     if (riego === null) return L("sin dato", "no data");
@@ -663,99 +692,77 @@ async function fases(gen = generation) {
   const tarjetaCtx = {v, RULE, L, num, field, offsetDia, franja, regulable, cambiaObjetivo,
     riegoTexto, hoy,
     sinRiego: () => !zonasRiego.size,
-    data, st, co2s, co2Inputs, diaCo2, sumFlecha, save, go, enCiclo, T, cerrarCiclo,
+    data, co2s, co2Inputs, diaCo2, sumFlecha, save, go, enCiclo, T, cerrarCiclo,
     nombreFase, flechaMarca, campoNivelLuz, fval,
     pintar: () => pintarPendiente?.(),
+    seguirReordenando: () => { reordenandoFases = true; },
     get co2Id() { return co2Id; },
     get resumenFase() { return resumenFase; }};
   const crearTarjeta = (p) => crearTarjetaEditorFase(p, tarjetaCtx);
   const cards = data.phases.map(crearTarjeta);
-  const filasCalendario = new Map();
+  // Las fechas del plan salen del borrador: cada fase muestra la suya y la deja mover si sigue en el plan.
+  const porFase = new Map(cards.map((c) => [c._info.p.name, {info: c._info}]));
+  for (const {info} of porFase.values()) {
+    const vista = porFase.get(info.p.name);
+    v.check(info.empieza, () => vista.invalida ? errorDiaMes() : null, {text: true});
+    info.empieza.addEventListener("input", () => {
+      const on = resolverDiaMes(info.empieza.value, vista.minimo);
+      vista.invalida = !!(info.empieza.value && !on);
+      if (!on || !vista.fila?.anterior) { v.refresh(); return; }
+      const {anterior} = vista.fila, previa = porFase.get(anterior.fase.name).info;
+      previa.duration.value = String(Math.round((cicloDia(on) - cicloDia(anterior.desde)) / 864e5));
+      previa.duration.dispatchEvent(new Event("input", {bubbles: true}));
+    });
+    info.empieza.addEventListener("blur", () => {
+      if (!vista.invalida) info.empieza.value = vista.fila?.desde ? fechaVista(vista.fila.desde, vista.minimo || manana) : "";
+    });
+  }
+  const cerradas = entradasCiclo.slice(0, -1);
+  const diaActivo = filasCiclo.at(-1)?.days;
+  let filasPlan = [];
   const pintarCalendario = () => {
     const fases = data.phases.map((p) => ({...p, ...p._collect()}));
-    const filas = calendarioFases(fases, data.active, data.scheduled), presentes = new Set(), tiemposPorFase = new Map();
-    let posicion = 0;
-    for (const fila of filas) {
-      const key = JSON.stringify([fila.fin ? "fin" : "fase", fila.fase.name, fila.pasada]);
-      presentes.add(key);
-      let vista = filasCalendario.get(key);
-      if (!vista) {
-        const fecha = campoDiaMes({"data-plan-fecha": fila.fin ? "fin:" + fila.fase.name : fila.fase.name, "data-plan-pasada": fila.pasada});
-        const titulo = h("h4", {}), nota = h("p", {class: "mute", "data-plan-preview": "", hidden: true});
-        const estado = h("span", {class: "pill", hidden: true});
-        const tiempos = h("div", {class: "plan-tiempos"});
-        const campoFecha = field(fila.fin ? L("Vence el", "Due on") : L("Empieza el", "Starts on"), fecha);
-        const datosFila = h("p", {class: "mute", "data-plan-resumen": ""});
-        const cabecera = sumFlecha(h("div", {class: "plan-rotulos"}, h("div", {class: "plan-encabezado"}, titulo, estado), datosFila));
-        const editor = h("details", {"data-plan-editor": ""}, cabecera, h("div", {class: "plan-campos"}, campoFecha, tiempos));
-        cabecera.addEventListener("click", (e) => { if (editor.classList.contains("plan-solo-resumen")) e.preventDefault(); });
-        const el = h("li", {class: fila.fin ? "calendario-fin" : "calendario-fila", "data-plan-id": key,
-          "data-plan-fase": (fila.fin ? "fin:" : "fase:") + fila.fase.name, "data-plan-pasada": fila.pasada}, editor, nota);
-        vista = {el, editor, cabecera, fecha, campoFecha, titulo, estado, nota, fila, tiempos, datosFila};
-        filasCalendario.set(key, vista);
-        v.check(fecha, () => vista.invalida ? errorDiaMes() : null, {text: true});
-        fecha.addEventListener("input", () => {
-          const on = resolverDiaMes(fecha.value, vista.minimo);
-          vista.invalida = !!(fecha.value && !on);
-          if (!on) { v.refresh(); return; }
-          const {anterior} = vista.fila;
-          const dias = Math.round((cicloDia(on) - cicloDia(anterior.desde)) / 864e5);
-          const card = cards.find((c) => c._info.p.name === anterior.fase.name);
-          card._info.duration.value = String(dias);
-          card._info.duration.dispatchEvent(new Event("input", {bubbles: true}));
-        });
-        fecha.addEventListener("blur", () => {
-          if (!vista.invalida) fecha.value = vista.fila.desde ? fechaVista(vista.fila.desde, vista.minimo || manana) : "";
-        });
-        calendarioLista.append(el);
-      }
-      vista.fila = fila;
-      const desdeMinima = fila.anterior?.desde ? sumarDia(fila.anterior.desde) : "";
+    filasPlan = calendarioFases(fases, data.active, data.scheduled);
+    for (const [nombre, vista] of porFase) {
+      const {info} = vista, fase = fases.find((p) => p.name === nombre);
+      const fila = vista.fila = filasPlan.find((x) => !x.fin && x.fase.name === nombre) || null;
+      const desdeMinima = fila?.anterior?.desde ? sumarDia(fila.anterior.desde) : "";
       const editable = !!desdeMinima && !fila.override;
-      const activa = !fila.anterior;
-      if (!fila.fin && !(activa && data.scheduled)) tiemposPorFase.set(fila.fase.name, vista.tiempos);
-      vista.el.hidden = !!fila.fin && !editable;
       if (!editable) vista.invalida = false;
-      vista.campoFecha.hidden = activa || (!editable && !fila.desde);
-      vista.fecha.disabled = !editable;
+      info.campoEmpieza.hidden = !editable;
+      info.empieza.disabled = !editable;
       vista.minimo = editable ? (desdeMinima > manana ? desdeMinima : manana) : "";
-      if (document.activeElement !== vista.fecha && !vista.invalida) vista.fecha.value = fila.desde ? fechaVista(fila.desde, vista.minimo || manana) : "";
-      vista.titulo.textContent = fila.fin ? L("Aviso de vencimiento", "End reminder") : nombreFase(fila.fase.name);
-      vista.estado.hidden = !activa && !fila.override;
-      vista.estado.textContent = activa ? T.activa : L("Cambio puntual", "Scheduled change");
-      const fechaLegible = fila.desde && fechaVista(fila.desde, vista.minimo || manana);
-      vista.datosFila.textContent = [
-        fechaLegible ? (fila.fin ? L("Vence el ", "Due on ") : L("Empieza el ", "Starts on ")) + fechaLegible : null,
-        fila.fin ? null : fila.fase.duration_days > 0 ? diasTexto(fila.fase.duration_days) : L("Sin duración", "No duration"),
-        !fila.fin && fila.fase.next ? L("Siguiente: ", "Next: ") + nombreFase(fila.fase.next) : null
-      ].filter(Boolean).join(" · ");
-      vista.nota.textContent = fila.fin
-        ? (fechaLegible?.length > 5 ? fechaLegible + " · " : "") + L("Con el cambio automático activado, Canopilot avisa y ", "With automatic changes enabled, Canopilot sends a reminder and ")
-          + nombreFase(fila.fase.name) + L(" sigue activa.", " stays active.")
-        : activa ? (fila.desde ? "" : L("Sin fecha de inicio. Podés cargarla en Historial del ciclo.", "No start date. You can set it in Cycle history."))
-          : fila.desde ? resumenCambioLuz(fila, fechaLegible, fila.override ? data.scheduled.at : "")
-            + (sala.light_mode === "sensor" ? L(" · Día y noche por sensor", " · Sensor determines day and night") : "")
-            : L("Fecha por definir. Completá el inicio o la duración de la fase anterior.", "Date pending. Set the previous phase's start date or duration.");
-      vista.nota.hidden = !vista.nota.textContent;
-      if (calendarioLista.children[posicion] !== vista.el) calendarioLista.insertBefore(vista.el, calendarioLista.children[posicion] || null);
-      posicion++;
+      if (document.activeElement !== info.empieza && !vista.invalida) info.empieza.value = fila?.desde ? fechaVista(fila.desde, vista.minimo || manana) : "";
+      const pasada = fila ? null : cerradas.findLast((e) => e.phase === nombre && e.started_on);
+      const dias = fase.duration_days > 0 ? diasTexto(fase.duration_days) : L("sin duración", "no duration");
+      info.cuando.textContent = pasada ? cicloFechas(pasada)
+        : [fila?.desde ? (fila.anterior ? "" : L("desde ", "since ")) + ddmm(cicloDia(fila.desde)) : null, dias].filter(Boolean).join(", ");
+      info.notaPlan.textContent = !fila?.anterior ? "" : fila.desde
+        ? [resumenCambioLuz(fila.anterior.fase, fila.fase), sala.light_mode === "sensor" ? L("El día y la noche los marca el sensor de luz.", "The light sensor sets day and night.") : ""].filter(Boolean).join(" ")
+        : L("Sin fecha todavía: depende de cuánto dure la fase anterior.", "No date yet: it depends on how long the previous phase lasts.");
+      info.notaPlan.hidden = !info.notaPlan.textContent;
     }
-    // Los mismos campos siguen ligados al borrador al entrar o salir una fase del plan.
-    for (const {_info: {p, tiempos, tiemposTarjeta}} of cards) {
-      const destino = tiemposPorFase.get(p.name) || tiemposTarjeta;
-      if (tiempos.parentElement !== destino) destino.append(tiempos);
-    }
-    for (const [key, vista] of filasCalendario) if (!presentes.has(key)) { vista.el.remove(); filasCalendario.delete(key); }
-    for (const vista of filasCalendario.values()) {
-      const soloResumen = vista.fecha.disabled && !vista.tiempos.childElementCount;
-      vista.editor.classList.toggle("plan-solo-resumen", soloResumen);
-      vista.cabecera.tabIndex = soloResumen ? -1 : 0;
-      if (soloResumen) vista.editor.open = false;
-      else if (vista.el.querySelector('[aria-invalid="true"]')) vista.editor.open = true;
-    }
-    // Cambiar next puede retirar una fecha inválida después del refresh del evento.
-    // Recalcular acá evita conservar su error en la acción Guardar.
+    const activa = fases.find((p) => p.name === data.active);
+    tituloFase.replaceChildren(h("b", {}, nombreFase(data.active)), Number.isFinite(diaActivo) ? h("span", {}, L("día ", "day ") + diaActivo
+      + (activa?.duration_days > 0 ? L(" de ", " of ") + activa.duration_days : "")) : "");
+    barra.replaceChildren(barraPlan([
+      ...cerradas.map((e) => ({nombre: nombreFase(e.phase), desde: e.started_on, dias: e.days, pasada: true})),
+      ...filasPlan.filter((x) => !x.fin).map((x) => ({nombre: nombreFase(x.fase.name), desde: x.desde, dias: x.fase.duration_days, activa: !x.anterior, dia: diaActivo}))
+    ]) || "");
+    // Cambiar la siguiente fase puede retirar una fecha inválida después del refresh del evento.
     v.refresh();
+  };
+  // Con el cambio automático: «Sigue X el … a las …» y qué pasa al final del plan.
+  const fraseDelPlan = () => {
+    const [, sigue] = filasPlan, fin = filasPlan.at(-1);
+    const partes = [];
+    if (data.scheduled) partes.push(transicionTexto(data.scheduled, data.phases).replace(/^./, (c) => c.toUpperCase()) + sufijo + ".");
+    else if (sigue && !sigue.fin && sigue.desde) {
+      partes.push(L("Sigue ", "Next is ") + nombreFase(sigue.fase.name) + L(" el ", " on ") + ddmm(cicloDia(sigue.desde)) + L(" a las ", " at ") + sigue.fase.lights_on + ".",
+        resumenCambioLuz(sigue.anterior.fase, sigue.fase));
+    }
+    if (fin?.fin && fin.desde) partes.push(L("El ", "On ") + ddmm(cicloDia(fin.desde)) + L(" avisa que vence y sigue en ", " it sends a reminder and stays in ") + nombreFase(fin.fase.name) + ".");
+    return partes.filter(Boolean).join(" ");
   };
   // Cada tarjeta dice sus cambios y sus errores; con cambios pendientes Activar espera (activar redibuja la pantalla y los descartaría).
   const frDe = (sp, duration) => {
@@ -763,22 +770,19 @@ async function fases(gen = generation) {
     const rampa = (u) => duration > 0 && cambiaObjetivo(sp, u);
     const valor = (u) => {
       if (!Number.isFinite(sp[u])) return "—";
-      const numero = (n) => u === "vpd" ? redondo(n, 1).toFixed(1).replace(".", L(",", ".")) : fmt(n, VARS[u].dec);
-      const rango = rampa(u) ? numero(sp[u]) + " → " + numero(sp.final[u]) : numero(sp[u]);
-      return rango + "\u00a0" + VARS[u].unidad;
+      const numero = (n) => u === "vpd" ? fmt(n, 2) : fmt(n, VARS[u].dec);
+      return numero(sp[u]) + (rampa(u) ? L(" a ", " to ") + numero(sp.final[u]) : "") + "\u00a0" + VARS[u].unidad;
     };
-    return campos.map(valor).join(" · ") + (campos.some(rampa) ? " · " + diasTexto(duration) : "");
+    return campos.map(valor).join(", ");
   };
+  // Un renglón por cosa: día, noche, luz y, si la fase lo trae, CO₂.
   const resumenFase = (c) => {
-    const luz = c.light_minutes === 0 ? L("Sin luz", "No light") : c.light_minutes === 1440 ? L("Luz continua", "Continuous light")
-      : L("Prenden ", "On at ") + (c.lights_on || "—") + " · " + (Number.isFinite(c.light_minutes) ? fmt(c.light_minutes / 60, 1) + L("\u00a0h de luz", " h of light") : L("— h de luz", "— h of light"));
-    const col = (rotulo, valor) => h("span", {}, h("span", {class: "mute"}, rotulo), valor);
-    return h("div", {}, h("div", {class: "fase-cols"}, col(L("Luz", "Light"), luz),
-      col(L("Día", "Day"), frDe(c.day, c.duration_days)), col(L("Noche", "Night"), frDe(c.night, c.duration_days))),
-      h("p", {class: "fase-plan-resumen"},
-        [c.duration_days > 0 ? diasTexto(c.duration_days) : L("Sin duración", "No duration"),
-          c.next ? L("Siguiente fase: ", "Following phase: ") + nombreFase(c.next)
-            : c.duration_days > 0 ? L("Se queda en esta fase", "Stays in this phase") : null].filter(Boolean).join(" · ")));
+    const horas = Number.isFinite(c.light_minutes) ? fmt(c.light_minutes / 60, 1) + "\u00a0h" : "—";
+    const luz = c.light_minutes === 0 ? L("sin luz", "no light") : c.light_minutes === 1440 ? L("continua", "continuous") : (c.lights_on || "—") + ", " + horas;
+    const co2 = co2s.length ? String(valorCo2(co2Id, c.name)).trim() : "";
+    const fila = (rotulo, valor) => h("span", {}, h("span", {class: "mute"}, rotulo), h("b", {}, valor));
+    return h("div", {class: "fase-cols"}, fila(L("Día", "Day"), frDe(c.day, c.duration_days)), fila(L("Noche", "Night"), frDe(c.night, c.duration_days)),
+      fila(L("Luz", "Light"), luz + (regulable && c.light_pct ? ", " + c.light_pct + "\u00a0%" : "")), co2 ? fila("CO₂", co2 + "\u00a0ppm") : null);
   };
   // Agregar fase guarda las otras fases en el master: con cambios sin guardar espera, como Ciclo nuevo y Activar.
   let agregarBtn = null, vig = null;
@@ -791,9 +795,9 @@ async function fases(gen = generation) {
     const opcionesSucias = vig.sucio("automatic") || vig.sucio("gradient");
     const algunCambio = vig.sucio("fases") || co2Sucio || opcionesSucias;
     cambios = algunCambio || guardandoFases;
-    planEstado.textContent = automatico.checked ? L("Automático", "Automatic") : L("Manual", "Manual");
-    seccionAutomatica.hidden = !automatico.checked;
-    if (transicionGuardada) transicionGuardada.hidden = !automatico.checked;
+    seccionAutomatica.hidden = transicion.hidden = !automatico.checked;
+    cambioNota.hidden = !algunCambio;
+    pintarCambio();
     actualizarTransicion();
     pintarCalendario();
     const planSucio = cards.some(({_info: {p, base}}) => {
@@ -801,7 +805,6 @@ async function fases(gen = generation) {
       return duration_days !== guardada.duration_days || next !== guardada.next;
     });
     calendarioNota.hidden = !planSucio && !opcionesSucias;
-    calendarioNota.textContent = L("Vista previa con cambios sin guardar.", "Preview with unsaved changes.");
     automatico.disabled = degrade.disabled = guardandoFases;
     const activa = data.phases.find((p) => p.name === data.active);
     const borradorActivo = activa?._collect();
@@ -809,14 +812,12 @@ async function fases(gen = generation) {
       !activa?.started_on ? L("fecha de inicio", "start date") : null,
       !(borradorActivo?.duration_days > 0) ? L("duración", "duration") : null,
     ].filter(Boolean);
-    notaAutomatica.textContent = !automatico.checked ? ""
+    notaAutomatica.textContent = !automatico.checked ? L("La fase cambia sólo cuando la cambiás.", "The phase changes only when you change it.")
       : faltantes.length ? L("Sin cambio automático. Falta ", "No automatic change. Missing ") + faltantes.join(L(" y ", " and ")) + "."
       : !st.time.valid ? L("En espera de hora válida en el master.", "Waiting for a valid master time.")
-      : !data.scheduled && !borradorActivo?.next ? L("Avisa al vencer. Falta elegir la siguiente fase.", "Sends a reminder when due. Choose the next phase.")
-      : L("Usa las fechas del plan.", "Uses the plan dates.");
-    notaAutomatica.hidden = !notaAutomatica.textContent;
-    // Automático sin fecha o sin duración no cambia nada: el chip no dice «Automático» al lado de «Sin cambio automático».
-    planEstado.hidden = automatico.checked && faltantes.length > 0;
+      : fraseDelPlan();
+    dondeVa.hidden = !automatico.checked || !!activa?.started_on || !!data.scheduled;
+    dondeVa.textContent = L("La fecha de inicio se carga en Historial del ciclo.", "Set the start date in Cycle history.");
     cicloNuevo.disabled = cicloTerminar.disabled = cicloGuardar.disabled = cambios; cicloNota.hidden = !algunCambio;
     agregarNota.hidden = !algunCambio;
     if (agregarBtn) { agregarBtn._bloqueo = cambios; v.refresh(); }
@@ -922,7 +923,7 @@ async function fases(gen = generation) {
       pintarOpciones();
     });
   }
-  const tarjetaCo2 = selCo2 ? h("div", {class: "card"}, h("h2", {}, "CO₂"), field(L("Ambiente de CO₂", "CO₂ climate"), selCo2)) : null;
+  const filaCo2 = selCo2 ? h("div", {class: "plan-alta"}, field(L("Ambiente de CO₂", "CO₂ climate"), selCo2)) : null;
   const alta = h("div", {class: "plan-alta", "data-nueva-fase": "", id: "fase-nueva", hidden: true},
     agregarNota, h("div", {class: "plan-alta-campos"}, field(L("Nombre de la fase", "Phase name"), newName), v.guard(agregar)));
   const abrirAlta = h("button", {class: "ghost", type: "button", "data-abrir-alta-fase": "",
@@ -931,9 +932,21 @@ async function fases(gen = generation) {
       abrirAlta.setAttribute("aria-expanded", String(!alta.hidden));
       if (!alta.hidden) newName.focus();
     }}, "+");
+  const reordenar = data.phases.length > 1 ? h("button", {class: "ghost", type: "button", "data-reordenar-fases": "", onclick: () => pintarReordenar(!ajustes.classList.contains("reordenando"))}) : null;
   const ajustes = h("section", {class: "lista fase-ajustes"},
-    h("div", {class: "fase-ajustes-cab"}, h("h2", {}, L("Ajustes por fase", "Phase settings")), abrirAlta), alta, ...cards);
-  renderApp(gen, tarjetaCiclo, tarjetaCo2, ajustes, plantillaCiclo(),
+    h("div", {class: "fase-ajustes-cab"}, h("h2", {}, "Plan"), reordenar, abrirAlta), alta, filaCo2, ...cards);
+  const pintarReordenar = (si) => {
+    ajustes.classList.toggle("reordenando", si);
+    if (!reordenar) return;
+    reordenar.setAttribute("aria-pressed", String(si));
+    reordenar.textContent = si ? L("Listo", "Done") : L("Reordenar", "Reorder");
+  };
+  pintarReordenar(reordenandoFases);
+  reordenandoFases = false;
+  const plantilla = plantillaCiclo();
+  plantilla.classList.add("ajustes-seccion");
+  renderApp(gen, h("div", {class: "fases-columnas"},
+    h("div", {}, tarjetaCiclo, interruptores, h("div", {class: "lista"}, historialCiclo, seccionAnteriores, cierreCiclo, plantilla)), ajustes),
     barraGuardar(vig, saveAll, () => v.refresh(), v, L("Guardar fases", "Save phases"), () => go()));
   v.refresh();
   pintarPendiente();

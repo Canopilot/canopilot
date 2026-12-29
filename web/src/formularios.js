@@ -72,6 +72,12 @@ function altaEditor(rotulo, crear, refrescar) {
 }
 const num = (v, step) => h("input", {type: "number", step: step || "any", value: v ?? ""});
 // Sin luz se conserva la hora que hubiera guardada.
+// Renglón de una lista: el texto (y su ayuda) a la izquierda, el interruptor a la derecha. Tocar el texto también lo mueve.
+let filasInterruptor = 0;
+function filaInterruptor(rotulo, input, ayudaRotulo = null) {
+  input.id = input.id || "interruptor-" + (++filasInterruptor);
+  return h("div", {class: "fila-interruptor"}, h("label", {for: input.id}, rotulo), ayudaRotulo, input);
+}
 function camposHorarioLuz(fase, v) {
   const on = h("input", {type: "time", value: fase.lights_on || ""});
   const hours = num(fase.light_minutes / 60, "0.5");

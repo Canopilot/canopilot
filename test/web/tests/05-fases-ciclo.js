@@ -71,7 +71,7 @@
     assert(visible($("#app [data-abrir-alta-fase]")), "Agregar fase debe estar disponible");
     // El resumen va en tres columnas, rótulo arriba y valor abajo.
     const cols = (d) => $$(".resumen .fase-cols > span", d).map((s) => [s.firstChild.textContent, s.lastChild.textContent]);
-    assert(dets.every((d) => { const c = cols(d); return c.map((x) => x[0]).join() === "Luz,Día,Noche" && /^(Prenden \d\d:\d\d · [\d,]+\u00a0h de luz|Sin luz|Luz continua)$/.test(c[0][1]) && c[1][1] && c[2][1]; }), "resúmenes: " + dets.map((d) => JSON.stringify(cols(d))));
+    assert(dets.every((d) => { const c = cols(d); return c.slice(0, 3).map((x) => x[0]).join() === "Día,Noche,Luz" && /^(\d\d:\d\d, [\d,]+\u00a0h|sin luz|continua)$/.test(c[2][1]) && c[0][1] && c[1][1]; }), "resúmenes: " + dets.map((d) => JSON.stringify(cols(d))));
     const otra = dets.find((d) => d !== activa), activar = $$("button", otra).find((b) => b.textContent === "Activar");
     assert(activar && !activar.disabled && $(".sin-guardar").hidden, "sin cambios se puede activar");
     assert(!otra.open && !activar.closest("summary") && !visible(activar), "Activar compite con el resumen de la fase plegada");
@@ -90,7 +90,7 @@
     assert(!$(".sin-guardar").hidden && !$(".pill.warn", activa).hidden && /Cambios sin guardar/.test($(".cab", activa).innerText), "no avisa los cambios sin guardar");
     await clic($("summary", otra));
     assert(activar.disabled && visible($(".nota.warn", otra)), "con cambios pendientes Activar tiene que esperar y decir por qué");
-    assert($(".resumen", activa).textContent.includes("17\u00a0h de luz"), "el resumen no sigue a lo que se edita: " + $(".resumen", activa).textContent);
+    assert(cols(activa)[2][1].endsWith(", 17\u00a0h"), "el resumen no sigue a lo que se edita: " + $(".resumen", activa).textContent);
     await escribir(campo(activa, "Horas de luz"), 18);
     assert($(".sin-guardar").hidden && !activar.disabled, "volver al valor guardado limpia el aviso");
   });
@@ -156,22 +156,19 @@
     assert(!$(".aviso-salida") && location.hash === "#control/reglas", "Descartar no navegó");
   });
 
-  await test("pulido: fases muestra sólo el progreso conocido dentro de Fechas", async () => {
+  await test("pulido: el progreso va en la tarjeta de Estado sólo con datos conocidos", async () => {
     for (const progreso of [{started_on: "2026-09-29", day: 3, week: 1}, {started_on: "2026-09-29", day: null, week: null}, {started_on: null, day: null, week: null}]) {
       await conEstado((s) => { s.phase_progress = progreso; }, async () => {
-        const av = $("[data-fase-fechas]");
-        if (!progreso.started_on && progreso.day === null && progreso.week === null) {
-          assert(!av, "Fechas no debe mostrarse sin datos de progreso");
-          return;
-        }
-        assert(av && !av.open, "Fechas tiene que estar plegado");
-        assert(av.querySelector("summary").textContent.trim() === "Fechas", "el desplegable tiene que llamarse Fechas");
-        av.open = true;
-        const t = av.innerText;
-        assert(t.includes("Inicio: 2026-09-29") === !!progreso.started_on, "fecha: " + t);
-        assert(t.includes("Día 3") === (progreso.day === 3) && t.includes("Semana 1") === (progreso.week === 1), "contadores: " + t);
-        assert(!/null|undefined|NaN/.test(t), "inventó progreso: " + t);
-      }, "fases");
+        // El progreso se muestra en la tarjeta de fase de Estado (Fases ya no tiene Fechas).
+        const card = $(".phase-card"), dia = $("[data-fase-avance]", card), sin = $("[data-sin-inicio]", card);
+        assert(card, "no hay tarjeta de fase");
+        assert(!!dia === Number.isFinite(progreso.day), "avance dice día sin dato o no lo dice con dato: " + (dia && dia.textContent));
+        assert(!dia || dia.textContent.includes("día " + progreso.day), "día equivocado: " + dia?.textContent);
+        // La semana va siempre en el avance de la fase, también con ciclo.
+        assert(!dia || dia.textContent.includes("semana") === Number.isFinite(progreso.week), "semana no coincide: " + dia?.textContent);
+        assert(!!sin === (progreso.started_on == null), "sin fecha de inicio no coincide con started_on");
+        assert(!/null|undefined|NaN/.test(card.textContent), "inventó progreso: " + card.textContent);
+      }, "estado");
     }
   });
 
@@ -213,7 +210,7 @@
       await until(async () => (await get("phases")).scheduled?.at === "06:30", "la programación con hora");
       await abrir("fases");
       const tarjeta = $("[data-ciclo]");
-      assert(tarjeta.innerText.includes("pasa a " + nombreFase(nombre) + " el " + dia + "/" + mes + " a las 06:30"), "la tarjeta Ciclo no muestra cuándo pasa: " + tarjeta.innerText);
+      assert(tarjeta.innerText.includes("Pasa a " + nombreFase(nombre) + " el " + dia + "/" + mes + " a las 06:30"), "la tarjeta Ciclo no muestra cuándo pasa: " + tarjeta.innerText);
     } finally {
       // POST phases ya no toca la programada: se cancela por su ruta para no dejarla a los tests que siguen.
       await post("phases/schedule", {scheduled: null});
@@ -253,7 +250,8 @@
     await abrir("fases");
     const av = $("[data-cambio-puntual]"); av.open = true;
     const texto = () => $("[data-transicion-explicacion]", av)?.textContent;
-    assert(texto() === "Elegí la próxima fase y la fecha para ver el cambio de horario de luz.", "falta la guía inicial: " + texto());
+    // Sin fase ni fecha elegidas la explicación queda oculta. Antes decía «Elegí la próxima fase…».
+    assert($("[data-transicion-explicacion]", av).hidden, "la explicación se ve sin fase ni fecha elegidas: " + texto());
     await elegir(campo(av, "Próxima fase"), "flora");
     await escribir(campo(av, "Fecha de transición"), "01/12");
     assert(texto() === "El horario de Vegetativo sigue en 18 h de luz por día hasta el 01/12 a las 08:30. Después se aplica el de Floración, con 12 h por día. El cambio es directo, sin ajuste gradual.", "explicación: " + texto());
@@ -315,30 +313,28 @@
 
   const confirmacionDe = (tarjeta) => tarjeta.querySelector("[data-ciclo-confirmar]");
 
-  await test("ciclo: arriba en Estado va el ciclo sólo con dos fases o más, y debajo del nombre lo que va de la fase", async () => {
+  await test("ciclo: en Estado va lo que va de la fase, y debajo el ciclo sólo con dos fases o más", async () => {
     const dos = [{phase: "vege", started_on: "2026-09-01", days: 28}, {phase: "flora", started_on: "2026-09-29", days: 18}];
-    for (const [ciclo, esperado] of [[cicloDe(dos), "Ciclo · día 18 · semana 3"], [cicloDe(dos.slice(0, 1)), "Fase"], [cicloDe(dos, {day: null, week: null}), "Fase"]]) {
+    for (const [ciclo, esperado] of [[cicloDe(dos), "Ciclo: día 18, semana 3"], [cicloDe(dos.slice(0, 1)), undefined], [cicloDe(dos, {day: null, week: null}), undefined]]) {
       await conEstado((s) => { s.cycle = ciclo; s.phase_progress = {started_on: "2026-10-12", day: 5, week: 1}; }, async () => {
-        const eyebrow = $(".phase-card .eyebrow").textContent, avance = $(".phase-card [data-fase-avance]")?.textContent;
-        assert(eyebrow === esperado, "eyebrow (se esperaba «" + esperado + "»): " + eyebrow);
-        assert(avance === "Día 5 · semana 1", "lo que va de la fase, debajo del nombre: " + avance);
+        const linea = $(".phase-card .phase-ciclo")?.textContent, avance = $(".phase-card [data-fase-avance]")?.textContent;
+        assert(linea === esperado, "línea del ciclo (se esperaba «" + esperado + "»): " + linea);
+        assert(avance === "día 5, semana 1", "lo que va de la fase, junto al nombre: " + avance);
       });
     }
   });
 
-  await test("ciclo: la tarjeta Ciclo de Fases dice la cabecera y una línea por entrada", async () => {
+  await test("ciclo: Fases dice la fase activa arriba y, en el historial, el total y una línea por entrada", async () => {
     await conEstado((s) => { s.cycle = cicloDe([{phase: "vege", started_on: "2026-09-01", days: 28}, {phase: "flora", started_on: "2026-09-29", days: 18}]); }, async () => {
-      const tarjeta = $("#app [data-ciclo]");
-      assert(tarjeta, "falta la tarjeta Ciclo");
-      assert(tarjeta.querySelector("h2").textContent === "Ciclo actual", "cabecera: " + tarjeta.querySelector("h2").textContent);
-      assert($("[data-ciclo-total]", tarjeta).textContent === "Día 18 del ciclo (semana 3) · empezó el 01/09", "total del ciclo");
-      assert($(".ciclo-activo", tarjeta).textContent === "Floración · día 18 · desde 29/09", "falta la fase activa arriba");
-      const historial = $("[data-ciclo-historial]", tarjeta), lineas = $$(".ciclo-historial-lista li", historial).map((p) => p.textContent);
-      assert(!historial.open && JSON.stringify(lineas) === JSON.stringify(["Vegetativo · 01/09 a 28/09 · 28 días", "Floración · día 18 · desde 29/09"]), "líneas: " + lineas.join(" | "));
+      const historial = $("#app [data-ciclo-historial]");
+      assert($("#app [data-ciclo] .ciclo-activo b")?.textContent === nombreFase((await get("phases")).active), "falta la fase activa arriba");
+      assert($("summary", historial).textContent === "Historial del ciclo", "cabecera: " + $("summary", historial).textContent);
+      assert($("[data-ciclo-total]", historial).textContent === "Día 18 del ciclo (semana 3) · empezó el 01/09", "total del ciclo");
+      const lineas = $$(".ciclo-historial-lista li", historial).map((p) => p.textContent);
+      assert(!historial.open && JSON.stringify(lineas) === JSON.stringify(["Vegetativo · 01/09 a 28/09, 28 días", "Floración · día 18 · desde 29/09"]), "líneas: " + lineas.join(" | "));
     }, "fases");
     await conEstado((s) => { s.cycle = {started_on: null, day: null, week: null, entries: []}; }, async () => {
-      const tarjeta = $("#app [data-ciclo]");
-      assert(tarjeta && tarjeta.querySelector("h2").textContent === "Ciclo actual" && !$("[data-ciclo-total]", tarjeta), "sin ciclo, la cabecera queda en Ciclo actual y sin total");
+      assert($("#app [data-ciclo] .ciclo-activo") && $("#app [data-ciclo-historial]") && !$("#app [data-ciclo-total]"), "sin ciclo quedan la fase y el historial, sin total");
     }, "fases");
   });
 
@@ -400,10 +396,11 @@
     const antes = await get("phases"), otra = antes.phases.find((p) => p.name !== antes.active).name;
     await conActivar(async (enviados) => {
       await conEstado((s) => { s.cycle = cicloDe([{phase: otra, started_on: "2026-09-01", days: 18}]); }, async () => {
-        const tarjeta = tarjetaFase(otra), conf = confirmacionDe(tarjeta);
-        assert(conf && conf.hidden, "la confirmación tiene que arrancar oculta");
+        const tarjeta = tarjetaFase(otra);
+        assert(!visible(confirmacionDe(tarjeta)), "la confirmación tiene que arrancar oculta");
         await clic($(":scope > summary", tarjeta));
         await clic(botonEn(tarjeta, "Activar"));
+        const conf = confirmacionDe(tarjeta);
         assert(visible($("[data-activar-resumen]", tarjeta)) && conf.hidden, "Activar no mostró el resumen antes de preguntar");
         await clic($("[data-activar-confirmar]", tarjeta));
         assert(tarjeta.open && visible(conf), "Activar ahora no abrió la confirmación");
@@ -455,10 +452,11 @@
     const antes = await get("phases"), otra = antes.phases.find((p) => p.name !== antes.active).name;
     await conActivar(async (enviados) => {
       await conEstado((s) => { s.cycle = cicloDe([{phase: otra, started_on: "2026-09-01", days: 18}]); }, async () => {
-        const tarjeta = tarjetaFase(otra), conf = confirmacionDe(tarjeta), horas = campo(tarjeta, "Horas de luz");
+        const tarjeta = tarjetaFase(otra), horas = campo(tarjeta, "Horas de luz");
         await clic($(":scope > summary", tarjeta));
         await clic(botonEn(tarjeta, "Activar"));
         await clic($("[data-activar-confirmar]", tarjeta));
+        const conf = confirmacionDe(tarjeta);
         assert(visible(conf), "no apareció la confirmación");
         const original = horas.value;
         await escribir(horas, Number(original) === 16 ? 17 : 16);
@@ -493,12 +491,13 @@
     const {activa, estado} = await fasesCiclo();
     await conCiclo(async (enviados) => {
       await conEstado(estado, async () => {
-        await clic(botonEn($("#app [data-ciclo]"), "Ciclo nuevo"));
+        await clic($("#app [data-ciclo-cierre] > summary"));
+        await clic($("#app [data-ciclo-nuevo]"));
         const panel = await until(() => $("[data-confirmar]"), "el panel de Ciclo nuevo");
         assert($$("[data-confirmar]").length === 1 && panel.textContent.includes(nombreFase(activa)), "el panel no nombra la activa: " + panel.textContent);
         await clic($("button.ghost", panel));
         assert(enviados.length === 0, "Cancelar mandó " + JSON.stringify(enviados));
-        await clic(botonEn($("#app [data-ciclo]"), "Ciclo nuevo"));
+        await clic($("#app [data-ciclo-nuevo]"));
         const panelSi = await until(() => $("[data-confirmar]"), "el panel de Ciclo nuevo");
         await clic($("button.danger", panelSi));
         await clic($("button.ghost", await until(() => $("[data-confirmar] textarea")?.closest("[data-confirmar]"), "las notas finales")));
@@ -582,7 +581,7 @@
         await abrirHistorial();
         await escribir(horas, Number(original) === 16 ? 17 : 16);
         assert($("#app [data-ciclo-nuevo]").disabled && $("#app [data-ciclo-guardar]").disabled, "con cambios sin guardar el ciclo se podía mandar");
-        assert(!$("#app [data-ciclo] > .nota").hidden, "falta el aviso de cambios sin guardar");
+        assert(!$("#app [data-ciclo-cierre] > .nota").hidden, "falta el aviso de cambios sin guardar");
         await escribir(horas, original);
         assert(!$("#app [data-ciclo-nuevo]").disabled && !$("#app [data-ciclo-guardar]").disabled, "sin cambios el ciclo tendría que volver a estar habilitado");
         assert(enviados.length === 0, "se mandó un POST: " + JSON.stringify(enviados));
@@ -670,9 +669,9 @@
     await abrir("fases", true);
     const fases = $$("#app details.fase");
     assert(fases.every((f) => !f.open), "alguna fase entra abierta");
-    const res = fases.map((f) => $(".resumen .fase-cols > span", f).lastChild.textContent);
-    assert(res[1] === "Sin luz" && res[2] === "Luz continua", "resúmenes especiales con horario o 0\u00a0h: " + res);
-    assert(!/12:00|0\u00a0h de luz/.test(res[1]) && !/07:00|24\u00a0h de luz/.test(res[2]), "los resúmenes inventan un encendido");
+    const res = fases.map((f) => $$(".resumen .fase-cols > span", f)[2].lastChild.textContent);
+    assert(res[1] === "sin luz" && res[2] === "continua", "resúmenes especiales con horario o 0\u00a0h: " + res);
+    assert(!/12:00|0\u00a0h/.test(res[1]) && !/07:00|24\u00a0h/.test(res[2]), "los resúmenes inventan un encendido");
     const nueva = $("#app [data-nueva-fase]");
     const botonAlta = $("[data-abrir-alta-fase]");
     assert(nueva.hidden && botonAlta.textContent === "+" && botonAlta.getAttribute("aria-label") === "Agregar fase", "falta el botón + accesible");
@@ -680,17 +679,18 @@
     assert(visible($("input", nueva)) && document.activeElement === $("input", nueva), "el + no abre ni enfoca el formulario");
   }));
 
-  await test("pulido: la tarjeta Ciclo dice cuánto falta de la transición programada, o que es hoy", async () => {
+  await test("pulido: la tarjeta de la fase dice cuánto falta de la transición programada, o que es hoy", async () => {
     for (const [dias, esperado] of [[null, null], [0, " · hoy"], [1, " · faltan 1 día"], [3, " · faltan 3 días"]]) {
       await conDiseno(async (fx) => {
+        fx.data.phases.automatic = true;  // el master sólo hace la transición programada con el automático prendido
         if (dias !== null) {
           const d = new Date(fx.data.state.time.local.slice(0, 10) + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + dias);
           fx.data.phases.scheduled = {name: "continua", on: d.toISOString().slice(0, 10), at: null};
         }
         await abrir("fases", true);
-        const linea = $("#app [data-ciclo] .transicion-programada");
-        if (esperado === null) assert(!linea, "sin transición no debe haber línea");
-        else assert(linea && linea.textContent.endsWith(esperado), "dias " + dias + ": " + (linea ? linea.textContent : "sin línea"));
+        const linea = $("#app [data-ciclo] [data-transicion]").textContent;
+        if (esperado === null) assert(!/pasa a/i.test(linea), "sin transición no debe prometer un cambio: " + linea);
+        else assert(/^Pasa a /.test(linea) && linea.endsWith(esperado + "."), "dias " + dias + ": " + linea);
       });
     }
   });
@@ -698,16 +698,18 @@
   await test("diseño: el automático acompaña al plan y los botones del ciclo quedan accesibles", () => conDiseno(async ({data, llamadas}) => {
     data.phases.advanced = true;
     data.phases.automatic = true;
+    data.phases.phases[0].duration_days = 30;  // con una duración ya hay plan que dibujar
     data.state.cycle = {started_on: "2026-11-01", entries: [{phase: "vege", started_on: "2026-11-01"}]};
     await abrir("fases", true);
     const fases = $$("#app details.fase"), lista = $$("#app .lista").find((l) => l.querySelector("details.fase"));
     assert(lista && fases.length >= 3 && fases.every((f) => lista.contains(f)), "las fases no están todas en un div.lista");
-    const plan = $("[data-calendario-fases]"), automatico = $("[data-fases-automatic]");
+    const plan = $("[data-plan-barra]"), automatico = $("[data-fases-automatic]");
     const ciclo = $("[data-ciclo]");
-    assert(ciclo.contains(plan) && !ciclo.contains(lista) && lista.contains($("[data-abrir-alta-fase]")),
-      "Ajustes por fase quedó anidada en Ciclo o perdió el botón +");
-    assert(automatico.closest("section").contains(plan) && automatico.closest("section").contains($("[data-cambio-puntual]")),
+    assert(!!plan, "falta la barra del plan");
+    assert(!ciclo.contains(lista) && lista.contains($("[data-abrir-alta-fase]")), "el plan quedó anidado en Ciclo o perdió el botón +");
+    assert(ciclo.nextElementSibling.contains(automatico) && ciclo.contains($("[data-cambio-puntual]")),
       "el control automático quedó lejos de su plan");
+    await clic($("[data-ciclo-cierre] > summary"));
     for (const boton of [$("[data-ciclo-nuevo]"), $("[data-ciclo-terminar]")]) {
       boton.scrollIntoView({block: "center", behavior: "instant"});
       const r = boton.getBoundingClientRect();
@@ -740,12 +742,14 @@
     assert($(".franja") && !$("[data-origen-objetivos]"), "la pantalla repite el origen de los objetivos");
   });
 
-  await test("fases: Inicio sale sólo en la activa, desde el progreso, no del started_on de la fase", async () => {
+  await test("fases: «desde» sale en la activa y una inactiva no muestra su inicio viejo", async () => {
     const phases = JSON.parse(JSON.stringify(await get("phases")));
     const state = JSON.parse(JSON.stringify(await get("state")));
     const inactiva = phases.phases.find((p) => p.name !== phases.active);
     assert(inactiva, "no hay una fase inactiva");
     inactiva.started_on = "2020-01-02";
+    // El master arma phase_progress con el started_on de la fase activa (master_estado.cpp): las dos fechas son la misma.
+    phases.phases.find((p) => p.name === phases.active).started_on = "2026-03-01";
     state.phase = phases.active;
     state.phase_progress = {...(state.phase_progress || {}), started_on: "2026-03-01", day: 4, week: 1};
     await conGets({phases, state}, async () => {
@@ -753,8 +757,8 @@
       const activa = $$("#app details.fase").find((d) => $(".cab .pill", d)?.textContent === "Activa");
       const otra = $$("#app details.fase").find((d) => d !== activa);
       otra.open = true;
-      assert(activa && /Inicio: 2026-03-01/.test(activa.textContent), "la activa no muestra su inicio: " + (activa && activa.textContent));
-      assert(otra && !/Inicio:/.test(otra.textContent), "la inactiva muestra Inicio: " + (otra && otra.textContent));
+      assert(activa && /desde 01\/03/.test($("summary", activa).textContent), "la activa no muestra su inicio: " + (activa && activa.textContent));
+      assert(otra && !/02\/01|2020/.test(otra.textContent), "la inactiva muestra su inicio viejo: " + (otra && otra.textContent));
     });
   });
 
@@ -767,9 +771,10 @@
       await abrir("fases");
       const sel = $("[data-ambiente-co2]");
       const activa = $$("#app details.fase").find((d) => $(".cab .pill", d)?.textContent === "Activa");
-      assert(sel && sel.value === "co2a" && /CO₂: propio 800 ppm/.test($("[data-co2-fase]", activa).textContent), "no muestra el CO₂ propio: " + (activa && activa.textContent));
+      const co2 = () => $$(".resumen .fase-cols > span", activa).map((s) => s.textContent).find((x) => x.startsWith("CO₂"));
+      assert(sel && sel.value === "co2a" && co2() === "CO₂800\u00a0ppm", "no muestra el CO₂ propio: " + (activa && activa.textContent));
       await elegir(sel, "co2b");
-      assert(/sin objetivo propio/.test($("[data-co2-fase]", activa).textContent), "al cambiar no dice que no hay objetivo: " + $("[data-co2-fase]", activa).textContent);
+      assert(co2() === undefined && campo(activa, "CO₂ ppm").value === "", "al cambiar sigue el objetivo del otro ambiente: " + co2());
     });
   });
 
@@ -801,10 +806,17 @@
     const phases = JSON.parse(JSON.stringify(await get("phases")));
     const otra = phases.phases.find((p) => p.name !== phases.active);
     phases.scheduled = {name: otra.name, on: "2026-12-01", at: "06:00"};
+    phases.automatic = false;
+    await conGets({phases}, async () => {
+      await abrir("fases", true);
+      // Sin el automático el master no la ejecuta (master.cpp): no se promete.
+      assert(!/pasa a/i.test($("#app [data-transicion]").textContent), "promete un cambio que el master no hace: " + $("#app [data-transicion]").textContent);
+    });
+    phases.automatic = true;
     await conGets({phases}, async () => {
       await abrir("fases", true);
       const linea = $("#app [data-transicion]");
-      assert(linea && /pasa a/.test(linea.textContent), "transición: " + (linea && linea.textContent));
+      assert(linea && /^Pasa a .* el 01\/12 a las 06:00/.test(linea.textContent), "transición: " + (linea && linea.textContent));
     });
   });
 

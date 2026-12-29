@@ -48,7 +48,8 @@
   };
   const ux07EnBanda = (id) => {
     const chip = ux07Chip(id), marca = ux07Marca(id);
-    return chip?.textContent === "En banda" && chip.classList.contains("bueno") && marca?.hidden;
+    // El chip dice «En objetivo»; antes «En banda».
+    return chip?.textContent === "En objetivo" && chip.classList.contains("bueno") && marca?.hidden;
   };
 
   await test("ambiente: con la pantalla abierta, perder y recuperar la fuente se ve en el refresco", async () => {

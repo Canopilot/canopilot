@@ -111,9 +111,9 @@
     assert(!hours.hasAttribute("aria-invalid"),"confirmacion no habilita 24h");
     const anchor=getField("Referencia diaria");assert(anchor?.value===referencia,"cambiar a luz continua pisó la referencia diaria");
     assert(/sin apagado|no se apaga/i.test(card.innerText),"ancla se presenta como encendido fisico");
-    const luzResumen=()=>$(".resumen .fase-cols > span",card)?.lastChild.textContent||"";
-    await until(()=>luzResumen()==="Luz continua","resumen de luz continua");
-    assert(!/^Prenden/.test(luzResumen()),"resumen inventa encendido fisico");
+    const luzResumen=()=>$$(".resumen .fase-cols > span",card)[2]?.lastChild.textContent||"";
+    await until(()=>luzResumen()==="continua","resumen de luz continua");
+    assert(!/\d:\d/.test(luzResumen()),"resumen inventa encendido fisico");
     anchor.value="06:30";anchor.dispatchEvent(new Event("input",{bubbles:true}));
     assert(anchor.value==="06:30","ancla no es configurable");
     hours.value=original;hours.dispatchEvent(new Event("input",{bubbles:true}));
@@ -455,7 +455,8 @@
     assert(/Avisos/.test(panel.querySelector("h2")?.textContent || ""), "el panel no tiene título Avisos");
     const historial = panel.querySelector("details.avisos-historial");
     assert(!historial || !historial.open, "el historial debe ir plegado");
-    assert(panel.querySelector("ul.avisos-activos") || /Sin avisos activos/.test(panel.textContent), "no dice ni los activos ni que no hay");
+    // Sin activos la tarjeta dice «Sin alarmas activas» (antes «Sin avisos activos»).
+    assert(panel.querySelector("ul.avisos-activos") || /Sin alarmas activas/.test(panel.textContent), "no dice ni los activos ni que no hay");
   });
 
   await test("avisos: un guardado parcial sale como advertencia y no como error", async () => {

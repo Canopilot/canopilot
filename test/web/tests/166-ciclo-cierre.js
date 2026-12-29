@@ -8,7 +8,10 @@
 
   await test("cerrar ciclo: Terminar confirma en el lugar y Cancelar no envía nada", () => conPlanFases(async ({llamadas}) => {
     const boton = $("[data-ciclo-terminar]");
-    assert(boton.closest("[data-ciclo]"), "Terminar no está en Ciclo actual");
+    // Terminar vive en «Ciclo nuevo o terminar», plegado: se abre como lo haría el usuario.
+    const cierre = boton.closest("[data-ciclo-cierre]");
+    assert(cierre, "Terminar no está en Ciclo nuevo o terminar");
+    cierre.open = true;
     await clic(boton);
     const panel = await until(() => $("[data-confirmar]"), "confirmar Terminar");
     assert(panel.previousElementSibling === boton && /fase y sus ajustes se conservan/.test(panel.textContent), "no explica ni confirma junto al botón");

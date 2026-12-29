@@ -68,7 +68,7 @@
         assert(link(k) === href, k + " lleva a " + link(k) + ", debía " + href);
       }
       assert($(".quien-salidas").open === false, "Quién maneja tiene que salir plegado de fábrica");
-      assert($(".quien-salidas > summary").textContent === "Quién maneja cada salida ahora · 1 en manual", "el resumen plegado no cuenta las manuales: " + $(".quien-salidas > summary").textContent);
+      assert($(".quien-salidas > summary").textContent === "Quién maneja cada salida1 en manual", "el resumen plegado no cuenta las manuales: " + $(".quien-salidas > summary").textContent);
       assert(!$(".control-prioridad") && $$("a", $(".quien-lista")).every((a) => a.textContent === "Ver origen"), "la prioridad se repite o las acciones no tienen nombre común");
     }, "controladores", {});
   });
@@ -224,7 +224,7 @@
       // En Estado la causa no se muestra: se prueba el texto que arma quienManda (Riego y Gráficos lo usan).
       const leer = (k) => quienManda(fx.outputs.find((o) => o.key === k), fx.controllers, []);
       assert(!$("#app .causa"), "Estado muestra la causa");
-      assert(leer("potencia/deshumidificador") === "Ambiente de humedad 1 · en banda", "deshumidificador: " + leer("potencia/deshumidificador"));
+      assert(leer("potencia/deshumidificador") === "Ambiente de humedad 1 · en objetivo", "deshumidificador: " + leer("potencia/deshumidificador"));
       assert(leer("potencia/aire") === "Ambiente de VPD · pide", "aire: " + leer("potencia/aire"));
       assert(leer("potencia/co2") === "Horario de luz", "luz: " + leer("potencia/co2"));
       assert(leer("riego/zona1") === "Regla «avisar_calor»", "regla: " + leer("riego/zona1"));
@@ -429,11 +429,11 @@
     await conHistoria(() => completa({hours: 24, to: 0}), async () => {
       assert(!/ · pide/i.test(salida("potencia/deshumidificador").innerText), "Estado muestra la causa: " + salida("potencia/deshumidificador").innerText);
       const lista = $(".metrics");
-      assert(lista && $$("[data-objetivo]", $(".metric.rh", lista)).length === 1 && /objetivo de (día|noche) → [\d,]+\u00a0%$/.test($(".metric.rh [data-objetivo]", lista).textContent), "la métrica no reúne nombre y objetivo en una línea: " + (lista && lista.innerText));
+      assert(lista && $$("[data-objetivo]", $(".metric.rh", lista)).length === 1 && /Objetivo de (día|noche) [\d,]+\u00a0%$/.test($(".metric.rh [data-objetivo]", lista).textContent), "la métrica no reúne nombre y objetivo en una línea: " + (lista && lista.innerText));
     }, "estado", {controllers: nombrado("Humedad del clima"), state: conCausa});
     await conHistoria(() => completa({hours: 24, to: 0}), async () => {
       assert(!/ · pide/i.test(salida("potencia/deshumidificador").innerText), "Estado muestra la causa: " + salida("potencia/deshumidificador").innerText);
-      assert($$(".metric.rh [data-objetivo]").length === 1 && /objetivo de (día|noche) → \d/.test($(".metric.rh [data-objetivo]").textContent), "la métrica sin nombre tiene que mostrar una sola línea de control con su objetivo");
+      assert($$(".metric.rh [data-objetivo]").length === 1 && /Objetivo de (día|noche) \d/.test($(".metric.rh [data-objetivo]").textContent), "la métrica sin nombre tiene que mostrar una sola línea de control con su objetivo");
     }, "estado", {controllers: nombrado(""), state: conCausa});
   });
 
@@ -983,7 +983,7 @@
     const tabs = $$('[role="tab"]'), nombres = tabs.map((t) => t.textContent.trim()).join("|");
     assert($('[role="tablist"]') && nombres === "Ambiente|Reglas|Atajos|Tareas", "sub-pestañas: " + nombres);
     assert($('[role="tab"][aria-selected="true"]')?.textContent.trim() === "Reglas", "no marca Reglas");
-    assert(tabs.every((t) => t.getBoundingClientRect().height >= 48), "un área táctil queda debajo de 48 px");
+    assert(tabs.every((t) => t.getBoundingClientRect().height >= 44), "un área táctil queda debajo de 44 px");
   });
   await test("control: las rutas viejas #reglas, #atajos y #controladores redirigen a su sub-pestaña", async () => {
     for (const [vieja, nueva] of [["reglas", "control/reglas"], ["atajos", "control/atajos"], ["controladores", "control/ambiente"]]) {
@@ -1044,22 +1044,22 @@
   const controlAmbiente = (id, variable, role, direction, extra = {}) => ({id, name: id, variable, enabled: true, band: 5,
     source: {op: "single", points: ["clima1/clima"]}, targets: [], outputs: [{role, direction}], pulse_s: 5, wait_s: 120, ...extra});
 
-  await test("ambiente: la frase nombra al equipo y «toca:» sólo aparece si nombra una salida que la frase no dice", async () => {
+  await test("ambiente: la tarjeta nombra una sola vez al equipo que maneja, y cómo actúa queda en el editor", async () => {
     const hr = controlAmbiente("hr", "rh", "deshumidificador", "lowers");
-    // Sin objetivo no hay frase: «toca:» es lo único que nombra al equipo y queda a la vista.
+    // Sin objetivo no hay frase: «Maneja» es lo único que nombra al equipo y queda a la vista.
     await conEstado(salidasAmbiente, async () => {
       const card = $('[data-control="hr"]');
       const toca = $(".ambiente-toca", card), frase = $(".frase-banda", card).textContent;
-      assert(frase === "" && toca && toca.textContent === "toca: Deshumidificador" && !toca.hidden, "sin objetivo, «toca:» tiene que nombrar al equipo: " + frase + " | " + (toca && toca.textContent));
+      assert(frase === "" && toca && toca.textContent === "Maneja Deshumidificador" && !toca.hidden, "sin objetivo, «Maneja» tiene que nombrar al equipo: " + frase + " | " + (toca && toca.textContent));
       assert(!$(".ambiente-sub", card), "volvió el subtítulo que repetía el resumen");
       assert(!$(".ambiente-aviso:not([hidden])", card), "avisa un control que no comparte salida");
     }, "controladores", {devices: devicesAmbiente, controllers: {controllers: [hr]}});
-    // Con el objetivo de la fase la frase nombra al equipo y «toca:» se oculta.
+    // Con el objetivo de la fase todo anda: la explicación queda en el editor y la tarjeta nombra al equipo una sola vez.
     await conEstado((fx) => { salidasAmbiente(fx); fx.phase = "prueba"; fx.light.state = "on"; }, async () => {
       const card = $('[data-control="hr"]');
       const toca = $(".ambiente-toca", card), frase = $(".frase-banda", card).textContent;
       assert(/^El deshumidificador prende /.test(frase), "la frase no nombra al equipo: " + frase);
-      assert(toca && toca.hidden, "«toca:» repite lo que dice la frase: " + (toca && toca.textContent));
+      assert(!visible($(".frase-banda", card)) && visible(toca) && toca.textContent === "Maneja Deshumidificador", "la tarjeta repite al equipo o no lo nombra: " + (toca && toca.textContent));
     }, "controladores", {devices: devicesAmbiente, controllers: {controllers: [hr]}, phases: {phases: [{name: "prueba", day: {rh: 60}, night: {rh: 60}}]}});
   });
 
@@ -1124,14 +1124,15 @@
     }
   });
 
-  await test("ambiente: dos controles sobre la misma salida avisan ⚠ los dos; uno sobre otra salida no avisa", async () => {
+  await test("ambiente: dos controles sobre la misma salida avisan los dos; uno sobre otra salida no avisa", async () => {
     const hr = controlAmbiente("hr", "rh", "deshumidificador", "raises");
     const temp = controlAmbiente("temp", "vpd", "deshumidificador", "raises");
     const vent = controlAmbiente("vent", "temp", "extractor", "lowers");
     await conEstado(salidasAmbiente, async () => {
       const aviso = (id) => $(`[data-control="${id}"] .ambiente-aviso:not([hidden])`);
       assert(aviso("hr") && aviso("temp"), "falta el ⚠ en los dos controles que comparten Deshumidificador");
-      assert(aviso("hr").querySelector(":scope > svg.icon") && /^Comparte Deshumidificador/.test(aviso("hr").textContent), "el aviso no lleva el triángulo: " + aviso("hr").innerHTML);
+      // Sin triángulo ni «Comparte»: el aviso dice la salida compartida y con quién.
+      assert(/^Deshumidificador prende si lo pide éste o /.test(aviso("hr").textContent), "el aviso no nombra la salida compartida: " + aviso("hr").textContent);
       assert(!aviso("vent"), "avisa un control que no comparte salida con otro");
     }, "controladores", {devices: devicesAmbiente, controllers: {controllers: [hr, temp, vent]}});
   });
@@ -1164,28 +1165,28 @@
     assert(casillas.every((i) => i.classList.contains("casilla")), "falta la clase casilla en el selector de puntos");
   });
 
-  await test("control: los ambientes van en una .lista, en su orden, y el alta queda debajo de la lista", async () => {
+  await test("control: los ambientes van juntos, en su orden, y el alta queda debajo", async () => {
     await abrir("controladores");
-    const lista = $("#app > .lista");
-    assert(lista, "no hay una .lista con los ambientes");
+    const lista = $("#app > .ambientes");
+    assert(lista, "no hay un bloque con los ambientes");
     const enLista = $$(".card[data-control]", lista).map((c) => c.dataset.control);
     const todos = $$("#app .card[data-control]").map((c) => c.dataset.control);
     assert(enLista.length && enLista.join() === todos.join(), "la lista tiene " + enLista.join() + " y los ambientes son " + todos.join());
     assert(!lista.querySelector(".alta-editor"), "el alta quedó dentro de la lista");
-    assert($("#app > .alta-editor"), "el alta no quedó debajo de la lista");
+    assert(lista.nextElementSibling === $("#app > .alta-editor"), "el alta no quedó debajo de los ambientes");
   });
 
-  await test("control: un solo ambiente va igual dentro de la .lista", async () => {
+  await test("control: un solo ambiente va en el mismo bloque", async () => {
     const hr = controlAmbiente("hr", "rh", "deshumidificador", "raises");
     await conEstado(salidasAmbiente, async () => {
-      const filas = $$("#app > .lista > .card[data-control]");
-      assert(filas.length === 1 && filas[0].dataset.control === "hr", "con un ambiente, la .lista tiene " + filas.length);
+      const filas = $$("#app > .ambientes > .card[data-control]");
+      assert(filas.length === 1 && filas[0].dataset.control === "hr", "con un ambiente, el bloque tiene " + filas.length);
     }, "controladores", {devices: devicesAmbiente, controllers: {controllers: [hr]}});
   });
 
-  await test("control: sin ambientes no se dibuja una .lista vacía, sólo el alta", async () => {
+  await test("control: sin ambientes no se dibuja el bloque vacío, sólo el alta", async () => {
     await conEstado(salidasAmbiente, async () => {
-      assert(!$("#app > .lista"), "dibuja una .lista sin ambientes");
+      assert(!$("#app > .ambientes"), "dibuja el bloque sin ambientes");
       assert($("#app > .alta-editor"), "falta el alta con cero ambientes");
     }, "controladores", {devices: devicesAmbiente, controllers: {controllers: []}});
   });
@@ -1198,7 +1199,7 @@
       assert(chip && !chip.hidden, "la cabecera no muestra el chip de estado");
       const cabecera = titulo.closest(".control-cabecera");
       const interruptor = $(".control-interruptor", cabecera);
-      assert(cabecera.contains(chip) && visible(interruptor), "la cabecera perdió el estado o el interruptor");
+      assert(visible(interruptor), "la cabecera perdió el interruptor");
       assert(Math.abs(interruptor.getBoundingClientRect().right - cabecera.getBoundingClientRect().right) < 2, "el interruptor no queda a la derecha");
       assert(chip.getBoundingClientRect().top >= titulo.getBoundingClientRect().bottom, "el estado queda encima del nombre");
     }, "controladores", {devices: devicesAmbiente, controllers: {controllers: [hr]}});

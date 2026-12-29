@@ -7,6 +7,9 @@ await test("Terminar ciclo sólo con un ciclo empezado", async () => {
     fx.cycle = {started_on: "2026-12-01", entries: [{phase: fx.phase || "vege", started_on: "2026-12-01"}]};
   }, async () => {
     const b = $("[data-ciclo-terminar]");
+    // «Ciclo nuevo o terminar» viene plegado: para ver Terminar hay que abrirlo.
+    const cierre = $("[data-ciclo-cierre]");
+    if (cierre) cierre.open = true;
     assert(b && !b.hidden && visible(b), "falta Terminar ciclo con el ciclo empezado");
   }, "fases");
 });

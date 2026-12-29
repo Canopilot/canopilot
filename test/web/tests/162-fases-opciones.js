@@ -11,8 +11,8 @@
     data.phases.today = {name: "vege", light_pct: 60};
     await abrir("fases");
     const ayuda = $("#fases-gradient-nota").textContent;
-    assert(ayuda.includes("nivel de luz") && ayuda.includes("ambas fases lo fijan"), "no explica el degradé del dimmer o la consigna ausente");
-    assert(ayuda.includes("Horas de luz y CO₂ cambian al pasar") && ayuda.includes("manual de clima"), "no distingue horario, CO₂ o prioridad climática");
+    assert(ayuda.includes("El nivel de luz cambia sólo si las dos fases lo tienen cargado"), "no explica el degradé del dimmer o la consigna ausente");
+    assert(ayuda.includes("Las horas de luz y el CO₂ cambian de una vez, al pasar de fase") && ayuda.includes("La rampa de clima de una fase tiene prioridad"),"no distingue horario, CO₂ o prioridad climática");
     assert($("[data-nivel]", planCard("vege")).value === "30" && $("[data-nivel]", planCard("flora")).value === "90", "today reemplazó los extremos guardados");
     assert(campo(planCard("vege"), "Horas de luz").value === String(data.phases.phases[0].light_minutes / 60), "degradé cambió las horas de luz");
     assert(llamadas.length === 0, "abrir el degradé guardó valores derivados");
@@ -63,7 +63,7 @@
     await abrir("fases", true);
     assert(!opcionFases("automatic").checked && !opcionFases("gradient").checked, "una opción nació prendida");
     assert(opcionFases("automatic").getAttribute("role") === "switch", "no usa el interruptor del tema");
-    assert(visible($("[data-calendario-fases]")) && !visible(opcionFases("gradient")), "manual oculta el plan o muestra degradé");
+    assert(visible($("[data-plan-barra]")) && !visible(opcionFases("gradient")),"manual oculta el plan o muestra degradé");
     assert(!visible($("[data-transicion-explicacion]")), "manual ofrece una transición automática");
     assert($$('button', planCard("flora")).some((b) => b.textContent === "Activar" && !b.disabled), "no permite Activar a mano");
     assert(llamadas.length === 0, "abrir migró configuración mediante un POST");
@@ -76,7 +76,7 @@
     await escribir(horas, 17);
     await elegir(campoPlan("vege", "Siguiente fase"), "secado");
     await cambiarOpcionFases("automatic");
-    assert(visible($("[data-calendario-fases]")) && visible(opcionFases("gradient")), "prender no desplegó las opciones");
+    assert(visible($("[data-plan-barra]")) && visible(opcionFases("gradient")),"prender no desplegó las opciones");
     assert(!opcionFases("gradient").checked, "habilitar automático eligió un degradé");
     await cambiarOpcionFases("gradient");
     await cambiarOpcionFases("automatic");
@@ -108,7 +108,7 @@
     activa.duration_days = null;
     await abrir("fases");
     assert($("#fases-automatic-nota").textContent.includes("fecha de inicio y duración"), "falta el motivo en el plan automático");
-    assert($(".fase-plan-resumen", planCard(activa.name)).textContent.includes("Sin duración"), "falta la duración en Ajustes por fase");
+    assert($("[data-plan-resumen]", planCard(activa.name)).textContent.includes("sin duración"),"falta la duración en Ajustes por fase");
     await escribir(campoPlan(activa.name, "Dura (días)"), 9);
     assert($("#fases-automatic-nota").textContent.endsWith("fecha de inicio."), "el plan ignora la duración del borrador");
     assert(llamadas.length === 0, "editar la duración guardó");
@@ -160,8 +160,8 @@
     await abrir("fases");
     assert(opcionFases("automatic").checked && opcionFases("gradient").checked, "no leyó las opciones del master");
     assert(guardarPantalla().closest(".barra-guardar").hidden, "opciones ya guardadas dejaron cambios pendientes");
-    assert($("#fases-automatic-nota").textContent.includes("fechas del plan") && $("#fases-gradient-nota").textContent.includes("CO₂")
-      && $("#fases-gradient-nota").textContent.includes("manual"), "falta explicar qué pasa con Activar, CO₂ o rampas manuales");
+    assert(/^Sigue [^.]+ el \d\d\/\d\d a las \d\d:\d\d\./.test($("#fases-automatic-nota").textContent) && $("#fases-gradient-nota").textContent.includes("CO₂")
+      && $("#fases-gradient-nota").textContent.includes("rampa de clima"),"falta explicar qué pasa con Activar, CO₂ o rampas manuales");
     await cambiarOpcionFases("automatic");
     await clic(guardarPantalla());
     await until(() => !pendiente(), "pausa guardada");

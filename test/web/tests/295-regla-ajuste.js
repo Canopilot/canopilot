@@ -49,7 +49,7 @@
     const turbo = {kind: "setting", output: "frio295/aire", entity: "select/Ventilador", value: "Turbo"};
     await ra295Con([ra295Ventilador], [ra295Regla("ra295c", turbo, {enabled: false, review: true})], async () => {
       const texto = ra295Card("ra295c").textContent;
-      assert(/El equipo ya no tiene la opción elegida/.test(texto) && !/Cambió la función de una salida/.test(texto), "no dice por qué está en revisión");
+      assert(/el equipo ya no tiene la opción elegida/.test(texto) && !/Cambió la función de una salida/.test(texto), "no dice por qué está en revisión");
       const valor = campo(ra295Card("ra295c"), "valor");
       assert(valor.value === "Turbo" && /no existe/.test(valor.selectedOptions[0].textContent), "perdió el valor guardado: " + valor.value);
       assert($$(".regla-no-funciona", ra295Card("ra295c")).some((p) => !p.hidden && /Turbo/.test(p.textContent)), "no dice qué falta");

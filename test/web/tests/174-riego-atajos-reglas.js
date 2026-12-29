@@ -77,7 +77,7 @@
     const editor = $('[data-regla="regla-diseno"] details.editor');
     assert(editor && !editor.open, "la regla no está cerrada");
     const frase = $("summary .frase-regla", editor);
-    assert(visible(frase) && /CO₂ → 1200\s+ppm/.test(frase.textContent), "resumen: " + frase.textContent);
+    assert(visible(frase) && /objetivo de CO₂ a 1200\s+ppm/.test(frase.textContent), "resumen: " + frase.textContent);
   }));
 
   await test("el interruptor de Ambiente queda a la derecha del título y el estado debajo", () => conDiseno(async (fx) => {

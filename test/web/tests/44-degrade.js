@@ -13,8 +13,8 @@ await test("degrade web: Estado usa el objetivo de hoy que entrega el master", a
     s.light.state = "on";
     s.controllers = [];
   }, () => {
-    const objetivo = $(".metric.temp").textContent;
-    assert(/objetivo de día → 23,5/.test(objetivo), objetivo);
+    const objetivo = $(".metric.temp").textContent.replaceAll("\u00a0", " ");
+    assert(/Objetivo de día 23,5 °C/.test(objetivo), objetivo);
     assert(!/degradé|Dura \(días\)/i.test($("#app").textContent), "Estado agregó texto de edición");
   }, "estado", {phases: fases});
 });
@@ -33,14 +33,15 @@ await test("degrade web: la rampa por fase conserva el borrador y no crea fases 
     assert(!rampa().open && !visible(final) && visible($(".franja input[type=number]", activa())), "el clima fijo debe quedar visible con la rampa plegada");
     assert(visible($("[data-abrir-alta-fase]")) && !$("[data-mode-fases]"), "falta el alta o quedó el modo global");
     await clic($("summary", rampa()));
-    const dura = $("[data-calendario-fases] [data-duration-days]");
-    await clic($(":scope > summary", dura.closest("[data-plan-editor]")));
+    // La duración vive en .fase-tiempos de la tarjeta de la fase: no hay plan plegado aparte.
+    const dura = $("[data-duration-days]", activa());
     assert(visible(final) && visible(dura), "faltan los objetivos finales o la duración en el plan");
     await escribir(final, 23);
     await escribir($("[data-final-humidity]", rampa()), 1.3);
     await escribir(dura, 14);
     await clic($("summary", rampa()));
-    assert(!visible(final) && $(".resumen", activa()).textContent.replaceAll("\u00a0", " ").includes("25 → 23 °C · 1,1 → 1,3 kPa · 14 días"), "el resumen no muestra la rampa plegada");
+    // Día es la primera fila del resumen; la duración va en [data-plan-resumen].
+    assert(!visible(final) && $(".fase-cols > :nth-child(1)", activa()).textContent.replaceAll("\u00a0", " ").includes("25 a 23 °C, 1,1 a 1,3 kPa") && $("[data-plan-resumen]", activa()).textContent.includes("14 días"), "el resumen no muestra la rampa plegada");
     const antesDeGuardar = await get("phases");
     assert(JSON.stringify(antesDeGuardar.phases.map((p) => p.name)) === JSON.stringify(antes.phases.map((p) => p.name))
       && antesDeGuardar.advanced === antes.advanced && antesDeGuardar.phases.find((p) => p.name === antes.active).day.final?.temp !== 23,
@@ -65,8 +66,8 @@ await test("degrade web: un final igual al inicio permite editar el clima fijo y
   p.duration_days = 5;
   await conEstado(() => {}, () => {
     const fase = $("details.fase[open]");
-    const resumen = $(".fase-cols > :nth-child(2)", fase).textContent.replaceAll("\u00a0", " ");
-    assert(resumen === "Día24 °C · 1,0 kPa", `resumen sin rampa: ${resumen}`);
+    const resumen = $(".fase-cols > :nth-child(1)", fase).textContent.replaceAll("\u00a0", " ");
+    assert(resumen === "Día24 °C, 1 kPa", `resumen sin rampa: ${resumen}`);
     assert(visible($(".franja input[type=number]", fase)), "la rampa bloqueó la edición de un objetivo fijo");
   }, "fases", {phases: fases});
 });
@@ -83,7 +84,7 @@ await test("degrade web: vaciar Final y Dura en Fases los borra de la fase guard
     await abrir("fases");
     const fase = $("details.fase[open]");
     await escribir($("[data-final-temp]", fase), "");
-    await escribir($("[data-calendario-fases] [data-duration-days]"), "");
+    await escribir($("[data-duration-days]", fase), "");
     const fetchReal = window.fetch;
     let pedido;
     window.fetch = (u, o) => {
@@ -117,8 +118,8 @@ await test("degrade web: la rampa permite elegir HR o VPD y sólo bloquea valore
     const modo = $("select", dia);
     const rampa = $("[data-rampa-fase]", fase);
     assert(rampa.open && visible($("[data-final-temp]", rampa)), "ocultó los objetivos finales de la fase guardada");
-    const resumen = $(".fase-cols > :nth-child(2)", fase).textContent.replaceAll("\u00a0", " ");
-    assert(resumen === "Día25 °C · 1,1 kPa", `resumen sin duración: ${resumen}`);
+    const resumen = $(".fase-cols > :nth-child(1)", fase).textContent.replaceAll("\u00a0", " ");
+    assert(resumen === "Día25 °C, 1,1 kPa", `resumen sin duración: ${resumen}`);
     modo.value = "rh";
     modo.dispatchEvent(new Event("change", {bubbles: true}));
     const final = $("[data-final-humidity]", rampa);

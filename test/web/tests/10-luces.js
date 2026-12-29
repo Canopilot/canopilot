@@ -53,11 +53,11 @@ await test("luces Ahora: aplica el nivel temporal de noche sin abrir fases ni gu
     const fases = $$("[data-fase-luz]");
     assert(fases.length === 2 && fases.every((fila) => !$("input, select, button", fila)), "Luces volvió a editar un horario");
     const nivel = $("[data-nivel-temporal-pct]");
-    assert(nivel.value === "48" && /Se aplica al prender/.test($("[data-nivel-temporal]").textContent), "falta el nivel inicial o el aviso nocturno");
+    assert(nivel.value === "48" && /Desde que prendan/.test($("[data-nivel-temporal]").textContent), "falta el nivel inicial o el aviso nocturno");
     await escribir(nivel, 38);
     await clic($("[data-nivel-temporal] button"));
-    await until(() => posts.length === 1 && $("[data-nivel-temporal] [role=status]").textContent.startsWith("38"), "confirmación del nivel");
-    assert(/Hasta que se apaguen las luces/.test($("[data-nivel-temporal] [role=status]").textContent), "no dice hasta cuándo vale");
+    await until(() => posts.length === 1 && /^Puesto: 38\s%/.test($("[data-nivel-temporal] [role=status]").textContent), "confirmación del nivel");
+    assert(/hasta que se apaguen\./.test($("[data-nivel-temporal] [role=status]").textContent), "no dice hasta cuándo vale");
     assert(posts[0].path === "light/level" && posts[0].body.phase === "vege" && posts[0].body.pct === 38, JSON.stringify(posts));
     assert(plano(fases[0].textContent).includes("75 %") && $(".barra-guardar").hidden, "cambió el ajuste guardado");
     assert(plano($("[data-nivel-temporal] button.ghost").textContent) === "Volver al 48 % de Vegetativo", "el botón no muestra la consigna efectiva de la fase");
@@ -75,7 +75,7 @@ await test("luces Ahora: con luz continua el nivel temporal vale hasta cambiar d
   });
   await conMock(gets, async () => {
     await abrir("luces", true);
-    assert(/Hasta cambiar de fase/.test($("[data-nivel-temporal] [role=status]").textContent), "luz continua: promete un apagado que no hay");
+    assert(/hasta cambiar de fase/.test($("[data-nivel-temporal] [role=status]").textContent), "luz continua: promete un apagado que no hay");
   });
 });
 
@@ -129,8 +129,9 @@ await test("luces: resumen legible y enlace directo a la fase en un ancho de 390
   const gets = getsLuces({phases: {active: "vege", phases: [faseVege(), fase]}, devices: [dimmer()]});
   await abrirLuces(gets, async (posts) => {
     const resumen = $$("[data-fase-luz]").find((el) => el.dataset.faseLuz === fase.name);
-    const enlace = $("a", resumen);
-    assert(plano(resumen.textContent).includes("06:00 · 18 h · 48 %"), "faltan hora, horas o nivel");
+    const enlace = resumen.matches("a") ? resumen : $("a", resumen);
+    const txtResumen = plano(resumen.textContent);
+    assert(/06:00/.test(txtResumen) && /18 h de luz/.test(txtResumen) && /al 48 %/.test(txtResumen), "faltan hora, horas o nivel: " + txtResumen);
     assert(!resumen.querySelector("input, select, button"), "el resumen contiene un editor");
     assert(resumen.getBoundingClientRect().right <= innerWidth && document.documentElement.scrollWidth <= innerWidth, "desborda el celular");
     assert(enlace.getAttribute("href") === "#fases/" + encodeURIComponent(fase.name) + "/horas-luz", "el enlace perdió el nombre de fase");
@@ -157,7 +158,7 @@ await test("luces: el modo sensor avisa, deja el horario a la vista y el POST de
     const nota = $("[data-sensor-nota]");
     assert(nota && !nota.hidden && nota.textContent.startsWith("No va a haber horario ni riego programado. Los programas y los objetivos se conservan. Los umbrales de lux van en esta misma tarjeta.") && !$("a[href='#ajustes']", nota), "nota: " + (nota && nota.textContent));
     const resumen = $("[data-fase-luz]");
-    assert(visible(resumen) && plano(resumen.textContent).includes("06:00 · 18 h") && !$("input", resumen), "en sensor se perdió el resumen de horario");
+    assert(visible(resumen) && /06:00/.test(plano(resumen.textContent)) && /18 h de luz/.test(plano(resumen.textContent)) && !$("input", resumen), "en sensor se perdió el resumen de horario");
     await clic(guardarPantalla());
     await until(() => posts.some((p) => p.path === "room"), "POST room");
     const body = posts.find((p) => p.path === "room").body;
@@ -170,6 +171,7 @@ await test("luces: el modo sensor avisa, deja el horario a la vista y el POST de
 await test("luces: los lux se piden sólo con sensor; con horario no se ven", async () => {
   await abrirLuces(getsLuces({room: salaBase()}), async () => {
     const card = $("[data-luces-modo]").closest(".card");
+    card.open = true; // Modo va plegado: se abre antes de mirar los lux
     const hayLux = () => $$("label", card).some((l) => /lux/.test(l.textContent) && visible(l));
     assert(!hayLux(), "con horario se ven los lux");
     await elegir($("[data-luces-modo]"), "sensor");

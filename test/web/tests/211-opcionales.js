@@ -80,21 +80,20 @@
     });
   });
 
-  await test("sin puntos un virtual propone conectar sensores y pliega el editor avanzado", () => {
+  await test("sin puntos un virtual propone conectar sensores y no deja un editor de virtual abierto", () => {
     const card = virtualsCard([], [], async () => {});
     assert(card.querySelector('[data-virtual-primer-paso][href="#dispositivos?alta=clima"]'), "falta conectar sensores como primer paso");
-    const avanzado = card.querySelector("details[data-virtual-avanzado]");
-    assert(avanzado && !avanzado.open, "el editor avanzado vacío compite con conectar un sensor");
-    const agregar = [...avanzado.querySelectorAll("button")].find((b) => /Agregar sensor virtual/.test(b.textContent));
-    assert(agregar, "se perdió el editor avanzado");
+    assert(!card.querySelector("details.virtual[open]"), "un editor de virtual abierto compite con conectar un sensor");
+    const agregar = [...card.querySelectorAll("button")].find((b) => /Agregar sensor virtual/.test(b.textContent));
+    assert(agregar, "se perdió el alta de sensor virtual");
     agregar.click();
     assert(card.querySelector("details.virtual[open] input"), "no se puede preparar un virtual sin contacto");
   });
 
   await test("un virtual existente conserva el acceso al editor sin depender de puntos vivos", () => {
     const card = virtualsCard([{id: "promedio", name: "Canopia", op: "average", points: ["clima1", "clima2"]}], [], async () => {});
-    const avanzado = card.querySelector("details[data-virtual-avanzado]");
-    assert(avanzado?.open, "la configuración existente quedó escondida por falta de datos");
+    const existente = card.querySelector('details.virtual[data-virtual-id="promedio"]');
+    assert(existente && [...existente.querySelectorAll("input")].some((i) => i.value === "Canopia"), "la configuración existente quedó vacía o no está");
     assert(card.querySelector('[data-virtual-id="promedio"]'), "desapareció el virtual existente");
   });
 

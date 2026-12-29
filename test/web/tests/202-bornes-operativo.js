@@ -1,6 +1,6 @@
   // Revisar bornes y mostrar qué queda operativo.
   // Contratos observables (textos visibles y atributos estándar, ningún nombre interno nuevo):
-  //  - la tarjeta muestra la progresión Responde → Registrado → Funciones asignadas → Listo con la etapa actual en aria-current="step";
+  //  - la tarjeta muestra la progresión Responde → Registrado → Funciones asignadas → Listo, con la etapa actual en aria-current="step" hasta «Funciones asignadas» (en Listo la lista se quita);
   //  - un impedimento se dice por función, con su motivo, en la tarjeta (sin abrir el editor);
   //  - la revisión de «Configurar salidas» lista cada canal con CH, nombre, función, NA/NC y el efecto al guardar;
   //  - «Probar salida» sólo en un canal con función de un equipo que responde, como enlace a la salida existente;
@@ -44,21 +44,27 @@
     const casos = [
       ["responde", pw3Pot({status: "new", seen: ["switch/Salida 1"]}), pw3Ctx(), /Responde/, /Listo/],
       ["registrado", pw3Pot({seen: ["switch/Salida 1"]}), pw3Ctx(), /Registrado/, /Listo/],
-      ["listo", pw3Pot({seen: ["switch/Salida 1"], links: [{entity: "switch/Salida 1", key: "pot3/extractor", role: "extractor", label: ""}]}), pw3Ctx(), /Listo/, null],
+      ["listo", pw3Pot({seen: ["switch/Salida 1"], links: [{entity: "switch/Salida 1", key: "pot3/extractor", role: "extractor", label: ""}]}), pw3Ctx(), null, null],
       ["impedimento", pw3Pot({seen: ["switch/Válvula"], links: [{entity: "switch/Válvula", key: "pot3/co2", role: "co2_valvula", label: "", impediment: "co2_sensor"}]}), pw3Ctx(), /Funciones asignadas/, /Listo/]
     ];
     for (const [nombre, d, ctx, etapa, no] of casos) {
       const card = pw3Tarjeta(d, ctx);
       try {
-        assert($$('[aria-current="step"]', card).length > 0, nombre + ": la tarjeta no muestra la progresión (ninguna etapa con aria-current=\"step\")");
-        assert(etapa.test(pw3Etapa(card)), nombre + ": la etapa actual (aria-current=\"step\") es «" + pw3Etapa(card) + "»");
-        if (no) assert(!no.test(pw3Etapa(card)), nombre + ": declara una etapa que todavía no alcanzó");
-        const etapas = $$('[aria-current="step"]', card).length;
-        assert(etapas === 1, nombre + ": hay " + etapas + " etapas marcadas como actuales");
-        const nombres = pw3Texto(card);
-        assert(["Responde", "Registrado", "Funciones asignadas", "Listo"].every((e) => nombres.includes(e)), nombre + ": la progresión no muestra sus cuatro etapas");
-        if (nombre === "impedimento") {
-          assert(/Válvula de CO₂[^|]*Falta un sensor de CO₂ en la sala|Falta un sensor de CO₂ en la sala[^|]*Válvula de CO₂/.test(nombres), "el impedimento no nombra la función y su motivo en la tarjeta: " + nombres.slice(0, 500));
+        if (etapa === null) {
+          // Listo ya no muestra la lista de progresión: queda el contenedor sin ol.progreso y ninguna etapa actual.
+          assert($("[data-progreso-equipo]", card) && !$("ol.progreso", card), nombre + ": Listo debe quitar la lista de progresión (queda el contenedor sin ol.progreso)");
+          assert($$('[aria-current="step"]', card).length === 0, nombre + ": Listo no debe marcar una etapa actual");
+        } else {
+          assert($$('[aria-current="step"]', card).length > 0, nombre + ": la tarjeta no muestra la progresión (ninguna etapa con aria-current=\"step\")");
+          assert(etapa.test(pw3Etapa(card)), nombre + ": la etapa actual (aria-current=\"step\") es «" + pw3Etapa(card) + "»");
+          if (no) assert(!no.test(pw3Etapa(card)), nombre + ": declara una etapa que todavía no alcanzó");
+          const etapas = $$('[aria-current="step"]', card).length;
+          assert(etapas === 1, nombre + ": hay " + etapas + " etapas marcadas como actuales");
+          const nombres = pw3Texto(card);
+          assert(["Responde", "Registrado", "Funciones asignadas", "Listo"].every((e) => nombres.includes(e)), nombre + ": la progresión no muestra sus cuatro etapas");
+          if (nombre === "impedimento") {
+            assert(/Válvula de CO₂[^|]*Falta un sensor de CO₂ en la sala|Falta un sensor de CO₂ en la sala[^|]*Válvula de CO₂/.test(nombres), "el impedimento no nombra la función y su motivo en la tarjeta: " + nombres.slice(0, 500));
+          }
         }
       } finally { card.remove(); }
     }
@@ -108,14 +114,15 @@
       links: [{entity: "switch/Salida 5", key: "pot3/extractor", role: "extractor", label: ""}, {entity: "switch/Salida 8", key: "pot3/ventilador", role: "ventilador", label: ""}]});
     const card = pw3Tarjeta(d);
     try {
-      const botones = () => $$("a, button", card).filter((x) => /^Probar salida/.test(x.textContent.trim()));
+      // El botón tiene sólo el nombre del canal como texto; el nombre accesible es «Probar salida X».
+      const botones = () => $$("a, button", card).filter((x) => /^Probar salida/.test(x.getAttribute("aria-label") || ""));
       assert(botones().length === 2, "tendría que haber un «Probar salida» por canal con función (2) y no hay " + botones().length);
       for (const b of botones()) assert(b.tagName === "A" && /^#(estado|dispositivos)\?salida=/.test(b.getAttribute("href") || ""), "«Probar salida» no apunta al control existente de la salida: " + b.outerHTML.slice(0, 120));
       const claves = botones().map((b) => decodeURIComponent((b.getAttribute("href") || "").split("salida=")[1]));
       assert(claves.includes("pot3/extractor") && claves.includes("pot3/ventilador") && !claves.some((k) => /salida_6|Salida 6/.test(k)), "apunta a otras salidas: " + claves.join(","));
     } finally { card.remove(); }
     const mudo = pw3Tarjeta({...d, id: "pot3b", name: "pot3b", silent: true, last_seen_age_s: 900});
-    try { assert(!$$("a, button", mudo).some((x) => /^Probar salida/.test(x.textContent.trim())), "ofrece probar la salida de un equipo que no responde"); } finally { mudo.remove(); }
+    try { assert(!$$("a, button", mudo).some((x) => /^Probar salida/.test(x.getAttribute("aria-label") || "")), "ofrece probar la salida de un equipo que no responde"); } finally { mudo.remove(); }
   });
 
   await test("Configurar salidas pone el foco adentro al abrir y lo devuelve al botón al cancelar", async () => {
@@ -129,7 +136,7 @@
       assert(document.activeElement && document.activeElement !== boton && panel.contains(document.activeElement) && visible(document.activeElement), "al abrir, el foco no entró al editor: " + (document.activeElement && document.activeElement.outerHTML.slice(0, 100)));
       await clic($$("button", panel).find((b) => b.textContent === "Cancelar"));
       await sleep(80);
-      assert(document.activeElement === $("[data-configurar-equipo]", card), "al cancelar, el foco no volvió a «Configurar salidas»: " + (document.activeElement && document.activeElement.outerHTML.slice(0, 100)));
+      assert(document.activeElement === $("[data-configurar-salidas]", card),"al cancelar, el foco no volvió a «Configurar salidas»: " + (document.activeElement && document.activeElement.outerHTML.slice(0, 100)));
     } finally { card.remove(); }
   });
 

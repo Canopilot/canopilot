@@ -152,7 +152,7 @@
       }, async () => {
         assert($('[data-aire-motivo]').textContent.includes(texto), "motivo incorrecto con salida " + outlet);
         const salida = $('[data-aire-salida]');
-        assert(outlet === undefined ? !visible(salida) : visible(salida) && salida.textContent.includes("Salida del aire " + outlet), "salida opcional incorrecta");
+        assert(outlet === undefined ? !visible(salida) : visible(salida) && salida.textContent.includes("Del aire sale a " + outlet), "salida opcional incorrecta: " + salida.textContent);
       }, "aire");
       const enMinima = "El aire está en su mínima, 20 °C, y el canopy sigue en 22,7 °C; objetivo 22 °C";
       await conEstado((fx) => {
@@ -209,12 +209,15 @@
         assert(s.window_min === antes.window_min && s.step_max_c === 3, "Guardar Fija pisó ajustes ocultos");
         assert(s.franja_settle_min === 45, "Guardar Fija pisó la espera de franja configurada por API");
         await abrir("estado");
-        // Con el módulo prendido el aire tiene su tarjeta en Estado: Objetivo y Consigna, sin canopy ni ON/AUTO/OFF.
-        const card = await until(() => $(".aire-card[data-aire]"), "la tarjeta Aire en Estado");
-        const rotulos = $$(".aire-cifra .metric-label", card).map((e) => e.textContent.trim()).join(",");
-        assert(rotulos === "Objetivo,Consigna" && !/Canopy|le pide/.test(card.textContent), "la tarjeta no muestra Objetivo y Consigna, o muestra canopy: " + card.textContent);
-        assert($("a.btn[href='#aire']", card) && !$(".selector-salida", card), "la tarjeta no lleva a Aire o trae ON/AUTO/OFF");
-        assert(!/próxima revisión|La que tenía el aire/i.test(card.textContent), "la tarjeta muestra texto de rutina: " + card.textContent);
+        // Con el módulo prendido el aire tiene su fila en Estado: la temperatura fija de la franja y, si el equipo todavía
+        // no la tiene, también lo que le pide. Sin canopy ni ON/AUTO/OFF.
+        const card = await until(() => $("a.fila-salida[data-aire]"), "la fila Aire en Estado");
+        const c = (await get("state")).aire, sub = $(".salida-sub", card).textContent;
+        assert(c.fixed === null || c.fixed === 26 || c.fixed === 23, "el master no publica la fija guardada: " + c.fixed);
+        const fija = Number.isFinite(c.fixed) ? "fijo, a " + c.fixed : "fijo, le pide " + c.setpoint;
+        assert(sub.startsWith(fija + "\u00a0°C") && !/Canopy/.test(card.textContent), "la fila no dice la fija, o muestra canopy: " + sub + " con " + JSON.stringify([c.fixed, c.setpoint]));
+        assert(card.getAttribute("href") === "#aire" && !$(".selector-salida", card), "la fila no lleva a Aire o trae ON/AUTO/OFF");
+        assert(!/próxima revisión|La que tenía el aire/i.test(card.textContent), "la fila muestra texto de rutina: " + card.textContent);
         await abrir("aire");
         await clic($("[data-aire-desplegar]")); // Sin nodo IR arrancan plegados
         await elegir(modo(), "manual");

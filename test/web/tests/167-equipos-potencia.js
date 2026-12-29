@@ -37,23 +37,27 @@
     const d = devices.find((x) => x.status !== "new") || devices[0];
     assert(d, "el sim no tiene equipos");
     await abrir("dispositivos", true);
-    // Sólo el Potencia y el Riego llevan «Configurar salidas» en la cabecera; llega a su vista con el editor abierto.
+    // Sólo el Potencia y el Riego llevan «Configurar salidas»: es un botón en el cuerpo de la tarjeta (no en la cabecera) que abre el editor ahí mismo.
     const familia = (x) => ({"canopilot.potencia": "potencia", "canopilot.riego": "riego"})[x.firmware?.project] || String(x.kind || "").toLowerCase();
-    const enlaces = $$("#app [data-configurar-equipo]").filter((a) => !a.hidden);
-    const ids = enlaces.map((a) => a.closest("[data-device-id]").dataset.deviceId);
+    const botones = $$("#app [data-configurar-salidas]").filter((b) => !b.hidden);
+    const ids = botones.map((b) => b.closest("[data-device-id]").dataset.deviceId);
     const esperados = devices.filter((x) => x.status !== "new" && ["potencia", "riego"].includes(familia(x))).map((x) => x.id);
-    assert(enlaces.length > 0 && ids.length === esperados.length && esperados.every((id) => ids.includes(id)), "«Configurar salidas» en " + ids.join(",") + "; se esperaba en " + esperados.join(","));
-    assert(enlaces.every((a) => a.textContent === "Configurar salidas" && a.parentElement.matches("details.equipo > summary")), "el botón no dice «Configurar salidas» o no está en la cabecera");
+    assert(botones.length > 0 && ids.length === esperados.length && esperados.every((id) => ids.includes(id)), "«Configurar salidas» en " + ids.join(",") + "; se esperaba en " + esperados.join(","));
+    assert(botones.every((b) => b.textContent === "Configurar salidas" && !b.closest("summary") && b.closest("details.equipo")), "el botón no dice «Configurar salidas» o está en la cabecera");
+    // El botón abre el editor en su tarjeta; ya no navega a la vista propia. Esa vista se alcanza por ?configurar-salidas=<id> (la usa Riego).
     const idSalidas = ids[0];
-    assert(enlaces[0].getAttribute("href") === "#dispositivos/" + encodeURIComponent(idSalidas) + "?configurar-salidas=" + encodeURIComponent(idSalidas), "«Configurar salidas» apunta a " + enlaces[0].getAttribute("href"));
-    location.hash = enlaces[0].getAttribute("href");
+    const tarjetaSalidas = botones[0].closest("details.equipo");
+    tarjetaSalidas.open = true;
+    botones[0].click();
+    await until(() => tarjetaSalidas._editor(), "el editor de salidas abierto en su tarjeta");
+    location.hash = "#dispositivos/" + encodeURIComponent(idSalidas) + "?configurar-salidas=" + encodeURIComponent(idSalidas);
     await until(() => { const t = $('#app details.equipo[data-device-id="' + idSalidas + '"]'); return t && $$("#app details.equipo").length === 1 && t._editor?.(); }, "la vista propia con el editor de salidas abierto");
     pendiente = null;
     await abrir("dispositivos/" + encodeURIComponent(d.id), true);
     const tarjetas = $$("#app details.equipo[data-device-id]");
     assert(tarjetas.length === 1 && tarjetas[0].dataset.deviceId === d.id && tarjetas[0].open, "la vista propia no muestra sólo esa tarjeta abierta");
     assert($("#app [data-volver-equipos]")?.getAttribute("href") === "#dispositivos" && /Equipos/.test($("#app [data-volver-equipos]").textContent), "falta «← Equipos»");
-    assert(!$("#app [data-configurar-equipo]") && !$("#app details.alta-editor"), "la vista propia repite «Configurar salidas» o el alta");
+    assert($$("#app [data-configurar-salidas]").every((b) => b.closest("details.equipo") === tarjetas[0]) && !$("#app details.alta-editor"), "la vista propia repite «Configurar salidas» en otra tarjeta o el alta");
     await abrir("dispositivos/" + encodeURIComponent("no-existe-12"), true);
     assert(p12Texto($("#app [data-equipo-ausente]")) === "Ese equipo ya no está" && $("#app [data-volver-equipos]"), "un id inexistente no dice «Ese equipo ya no está» con la vuelta");
     assert(!$("#app details.equipo"), "un id inexistente mostró tarjetas");

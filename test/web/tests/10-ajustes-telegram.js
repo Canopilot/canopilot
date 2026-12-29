@@ -266,11 +266,11 @@
     for (const p of PANTALLAS) {
       await abrir(p);
       for (const b of $$("#app button")) {
-        // chip-u es el botón de alternar de Gráficos; s0…s3, e0…e3 y luz sólo le dan su color.
+        // chip-u y medida-u son los botones de alternar de Gráficos (medida-u: el chip de una medición); s0…s3, e0…e3 y luz sólo le dan su color.
         const t = b.textContent.trim(), c = [...b.classList].filter((x) => x !== "added" && !/^[se]\d$|^luz$|^chico$|^icono-orden$|^quitar-bloque$|^atajo-(icono|solo-nombre|tarea|pulsando|agregar)$/.test(x)).join(" ");
         // co2-cal: el ⚠ tocable dentro del rótulo de una tarjeta (abre el motivo); va en línea, como el «?» de ayuda.
         const alerta = /^co2-cal( |$)/.test(c);
-        assert(alerta || ["", "ghost", "danger", "agregar", "enlace", "help", "flecha", "chip-u", "icon-btn"].includes(c), p + ": el botón «" + t + "» tiene la clase «" + c + "», fuera del sistema");
+        assert(alerta || ["", "ghost", "danger", "agregar", "enlace", "help", "flecha", "chip-u", "medida-u", "icon-btn"].includes(c), p + ": el botón «" + t + "» tiene la clase «" + c + "», fuera del sistema");
         if (!visible(b)) continue;
         if (c !== "help" && c !== "enlace" && !alerta) assert(Math.round(b.getBoundingClientRect().height) >= 44, p + ": «" + t + "» mide " + b.getBoundingClientRect().height + " px");
         assert(!(t === "Agregar" && p !== "dispositivos") && t !== "Quitar", p + ": el botón dice sólo «" + t + "»: tiene que decir qué agrega o quita");
@@ -426,9 +426,9 @@
     });
   });
 
-  await test("diseño: tipografía y espacios salen de tokens (16 px de texto, 13 de ayuda, 38 de métrica, escala 4-32)", async () => {
+  await test("diseño: tipografía y espacios salen de tokens (16 px de texto, 13 de ayuda, 34 de métrica, escala 4-32)", async () => {
     const cs = getComputedStyle(document.documentElement);
-    for (const [k, v] of Object.entries({"--t-texto": "16px", "--t-etiqueta": "14px", "--t-ayuda": "13px", "--t-titulo": "20px", "--t-metrica": "38px", "--s1": "4px", "--s2": "8px", "--s3": "12px", "--s4": "16px", "--s5": "24px", "--s6": "32px"}))
+    for (const [k, v] of Object.entries({"--t-texto": "16px", "--t-etiqueta": "14px", "--t-ayuda": "13px", "--t-titulo": "18px", "--t-metrica": "34px", "--s1": "4px", "--s2": "8px", "--s3": "12px", "--s4": "16px", "--s5": "24px", "--s6": "32px"}))
       assert(cs.getPropertyValue(k).trim() === v, k + " = " + cs.getPropertyValue(k));
     assert(getComputedStyle(document.body).fontSize === "16px", "el texto base es de " + getComputedStyle(document.body).fontSize);
     await abrir("estado");

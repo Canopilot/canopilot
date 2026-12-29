@@ -285,14 +285,9 @@
 
   const tieneAvisoZona = (el) => el.matches(".notice") || !!el.querySelector(".notice");
 
-  await test("riego pantalla: el menú tiene Riego en Operar", async () => {
-    let grupo = null, hayLink = false, enOperar = false;
-    for (const el of $$("#nav *")) {
-      if (el.classList.contains("nav-grupo")) grupo = el.textContent.trim();
-      else if (el.tagName === "A" && el.getAttribute("href") === "#riego") { hayLink = true; enOperar = grupo === "Operar"; }
-    }
-    assert(hayLink, "el menú no tiene el link a Riego");
-    assert(enOperar, "el link Riego no está bajo el grupo Operar (grupo anterior: " + grupo + ")");
+  await test("riego pantalla: el menú tiene Riego como enlace directo, sin grupos", async () => {
+    assert($$("#nav > a").some((a) => a.getAttribute("href") === "#riego"), "el menú no tiene el link a Riego");
+    assert(!$("#nav .nav-grupo"), "el menú tiene encabezados de grupo: " + $("#nav .nav-grupo")?.textContent);
   });
 
   await test("riego pantalla: Riego manual queda primero en reposo y con riego en curso", () => conRiego(async (fx) => {

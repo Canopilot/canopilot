@@ -50,7 +50,7 @@ await test("arranque: la salida que espera dice cuánto falta en Estado y en Con
   await conEstado((fx) => {
     fx.outputs = [salida("pot1/dh", {on: true, observed: true}), salida("pot2/dh", {starts_in_s: 12})];
   }, async () => {
-    await until(() => $("[data-arranque-en='pot2/dh']")?.textContent === "Arranca en 12 s", "Estado: " + ($("[data-arranque-en='pot2/dh']")?.textContent || "(sin marca)"));
+    await until(() => $("[data-arranque-en='pot2/dh']")?.textContent === ", arranca en 12 s", "Estado: " + ($("[data-arranque-en='pot2/dh']")?.textContent || "(sin marca)"));
   }, "estado", {devices});
   await conEstado((fx) => {
     fx.outputs = [salida("pot1/dh", {on: true, observed: true}), salida("pot2/dh", {starts_in_s: 12})];

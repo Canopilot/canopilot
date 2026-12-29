@@ -11,7 +11,7 @@ await test("al volver a sumar en la misma IP, el traslado viene en Trasladar", (
 
 await test("la IP queda en Conexión y el último contacto sigue en la fila cerrada", () => {
   const d = {id: "c1", name: "c1", host: "127.0.0.1", port: 9562, driver: "esphome", status: "confirmed", kind: "clima", user: "", auth: false,
-    last_seen_age_s: 0, silent: false, seen: [], units: {}, links: [], settings: []};
+    last_seen_age_s: 0, silent: true, seen: [], units: {}, links: [], settings: []};
   const card = deviceCard(d, {prime_s: []}, () => {}, null), ruta = $("[data-equipo-ruta]", card);
   assert(ruta, "la tarjeta no muestra la IP");
   const resumen = $("summary", card).textContent;

@@ -27,7 +27,10 @@ await test("aviso de clave de fábrica: icono de alerta y sin cortarse a 390 px"
 await test("notas: el contador arranca en 0/512", async () => {
   await conEstado(() => {}, async () => {
     const cuenta = $(".notas-cuenta");
-    assert(cuenta && visible(cuenta), "el contador de la nota no se ve al arrancar");
+    assert(cuenta, "falta el contador de la nota");
+    // Notas va plegada al final de Estado: el contador se ve al abrirla.
+    const plegable = cuenta.closest("details"); if (plegable) plegable.open = true;
+    assert(visible(cuenta), "el contador de la nota no se ve al abrir Notas");
     assert(cuenta.textContent === "0/512", "el contador dice «" + (cuenta ? cuenta.textContent : "nada") + "» al arrancar");
   }, "estado");
 });

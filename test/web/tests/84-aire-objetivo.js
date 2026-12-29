@@ -21,11 +21,11 @@ await test("CO₂ estado: «Poner objetivo» abre el ambiente con CO₂ elegido 
   } finally { pedirAmbienteCo2 = false; }
 }, "estado", {controllers: {controllers: []}}));
 
-await test("Aire: sin salida, el rótulo dice consigna calculada y no enviada, un solo objetivo, y no explica ni dice estado", () => conEstado((fx) => {
+await test("Aire: sin salida, el rótulo dice «Le pediría» y la nota «sin enviar», un solo objetivo, y no explica ni dice estado", () => conEstado((fx) => {
   Object.assign(fx.aire, {output: null, idle: "", emergency: false, why: "fija"});
 }, async () => {
   const rotulo = await until(() => $("[data-aire-consigna-rotulo]"), "el rótulo de la consigna");
-  assert(rotulo.textContent.trim() === "Consigna calculada, no enviada", "rótulo incorrecto: " + rotulo.textContent);
+  assert(rotulo.textContent.trim() === "Le pediría" && $("[data-aire-consigna-nota]")?.textContent.trim() === "sin enviar", "rótulo incorrecto: " + rotulo.textContent + " / " + ($("[data-aire-consigna-nota]")?.textContent || "sin nota"));
   const metricas = $(".aire-metricas");
   assert(metricas && (metricas.textContent.match(/objetivo/g) || []).length === 1, "no hay un solo objetivo: " + (metricas && metricas.innerText));
   const porque = $("[data-aire-porque]"), estado = $("[data-aire-estado]");

@@ -19,8 +19,9 @@ await test("aire: el campo Objetivo explica que vacío sigue a la fase y con un 
   }, "controladores", ambienteOverride156);
 });
 
-// El módulo Aire maneja (sin ambiente dueño del aire): la tarjeta de temperatura muestra la consigna como salida, bajo el estado.
-await test("aire: con el módulo Aire manejando, la tarjeta de temperatura muestra «Aire 23 °C» bajo el estado", async () => {
+// El módulo Aire maneja (sin ambiente dueño del aire): la tarjeta de temperatura ya no repite la consigna como chip
+// (a propósito); su objetivo es el del aire, y sin manejo del aire vuelve al de la fase.
+await test("aire: con el módulo Aire manejando, la tarjeta de temperatura no repite la consigna y muestra su objetivo", async () => {
   for (const [idle, espera] of [["", true], ["sin_contacto", false]]) {
     await conEstado((s) => {
       s.aire = {...(s.aire || {}), enabled: true, mode: "phase", idle, output: "aire/aire", device: "aire", setpoint: 23,
@@ -28,11 +29,8 @@ await test("aire: con el módulo Aire manejando, la tarjeta de temperatura muest
     }, async () => {
       const card = await until(() => $(".metric.temp"), "la tarjeta de temperatura");
       const chip = [...card.querySelectorAll(".fila-equipos [data-equipo-activo]")].find((c) => /Aire 23 °C/.test(c.textContent));
-      assert(!!chip === espera, (espera ? "falta" : "sobra") + " el chip «Aire 23 °C» con idle «" + idle + "»: " + card.textContent);
-      if (espera) {
-        const ultimoDato = card.querySelector(".fila-estado") || card.querySelector(".big");
-        assert(ultimoDato.compareDocumentPosition(chip) & Node.DOCUMENT_POSITION_FOLLOWING, "el chip no va debajo de la lectura o el estado");
-      }
+      assert(!chip, "la tarjeta de temperatura repite la consigna del aire como chip con idle «" + idle + "»: " + card.textContent);
+      if (espera) assert(/Objetivo de día 24/.test(card.textContent), "falta el objetivo del aire (24 °C) en la tarjeta de temperatura: " + card.textContent);
     });
   }
 });

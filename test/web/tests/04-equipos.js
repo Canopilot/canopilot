@@ -1,12 +1,14 @@
 // Equipos: dispositivos, sensores virtuales, roles, lámparas y calibración.
 
-  const TXT_SIN_CALIBRAR = "Sensor de CO₂ sin calibrar: Avanzado del equipo → Calibrar CO2";
+  // El aviso dice el problema; el enlace «Calibrar» (a/.causa-aviso) lleva al campo. El texto del aviso va sin ese enlace.
+  const TXT_SIN_CALIBRAR = "Sensor de CO₂ sin calibrar";
 
   const TXT_NO_TOMO = "La última calibración no tomó: la lectura no fue a ~400 ppm";
 
   // La calibración va a los avisos de arriba de Estado (cerrables), no a la tarjeta de CO₂.
+  const textoSinEnlace = (d) => [...d.childNodes].filter((c) => c.nodeName !== "A").map((c) => c.textContent).join("").replace(/\s+/g, " ").trim();
   const avisosCo2 = (m) => (m && $$(".co2-cal", m).length ? ["triángulo en la tarjeta"] : []).concat(
-    $$(".salud .notice").map((n) => $(":scope > div", n)?.textContent || "").filter((t) => /calibr/i.test(t)));
+    $$(".salud .notice").map((n) => ($(":scope > div", n) ? textoSinEnlace($(":scope > div", n)) : "")).filter((t) => /calibr/i.test(t)));
 
   const diagCo2 = (value) => [{entity: "sensor/CO2", name: "Calibracion CO2", value}];
 
@@ -23,6 +25,7 @@
       const avisos = avisosCo2(m);
       assert(avisos.length === 1 && avisos[0] === TXT_SIN_CALIBRAR, "aviso: " + JSON.stringify(avisos));
       const n = $$(".salud .notice").find((x) => x.textContent.includes(TXT_SIN_CALIBRAR));
+      assert($("a.causa-aviso", n)?.textContent.trim() === "Calibrar", "el aviso no lleva el enlace «Calibrar» al campo");
       try {
         await clic($("[data-cerrar-aviso]", n));
         await until(() => !avisosCo2($(".metric.co2")).length, "que se cierre el aviso de calibración");
@@ -157,7 +160,7 @@
     const antes = await get("virtuals");
     try {
       await abrir("dispositivos");
-      const card = tarjeta("Sensores virtuales");
+      const card = $("#app [data-virtuales]");
       $$("button", card).find((b) => b.textContent === "Agregar sensor virtual").click();
       await sleep(100);
       const forma = $$("details.virtual", card).pop();
@@ -193,7 +196,7 @@
 
   const renombrarVirtual = async (de, a) => {
     await abrir("dispositivos");
-    const card = tarjeta("Sensores virtuales");
+    const card = $("#app [data-virtuales]");
     const nombre = $$("input", card).find((i) => i.value === de);
     assert(nombre, "no aparece el virtual " + de);
     nombre.value = a; nombre.dispatchEvent(new Event("input"));
@@ -220,7 +223,7 @@
     const esperado = (await post("virtuals", {virtuals: [...existentes, {id: "clima1", op: "average", points: ["clima2/clima"]}]})).error;
     assert(esperado, "el servidor debería rechazar un virtual con el nombre de un equipo");
     await abrir("dispositivos");
-    const card = tarjeta("Sensores virtuales");
+    const card = $("#app [data-virtuales]");
     await clic($$("button", card).find((b) => b.textContent === "Agregar sensor virtual"));
     const nuevo = $$("input", card).find((i) => i.value === "" && i.placeholder === "sobre-canopy");
     nuevo.value = "clima1"; nuevo.dispatchEvent(new Event("input"));
@@ -276,8 +279,9 @@
   };
 
   await test("equipos: Configurar salidas es visible sin abrir Editar equipo y conserva la revisión", () => conProteccionesUi(async (card, pedidos) => {
-    const editar = $(".editar-equipo", card), cabecera = $("[data-configurar-equipo]", card), configurar = $("[data-configurar-salidas]", card);
-    assert(!editar.open && cabecera.checkVisibility() && !editar.contains(cabecera) && configurar.hidden, "Configurar salidas quedó dentro de Editar equipo");
+    // «Configurar salidas» vive en la zona de salidas de la tarjeta, visible y fuera de Editar equipo.
+    const editar = $(".editar-equipo", card), configurar = $("[data-configurar-salidas]", card);
+    assert(!editar.open && configurar.checkVisibility() && !editar.contains(configurar), "Configurar salidas quedó dentro de Editar equipo");
     await clic(configurar);
     const editor = $("[data-editor-salidas]", card);
     assert(!editor.hidden && !editar.open && !$("[data-guardar-salidas]", editor), "no abrió el paso 1 fuera de Editar");
@@ -700,9 +704,10 @@
 
   await test("equipos: los sensores virtuales van plegados con su cálculo, entran en los cambios sin guardar y Quitar queda dentro", async () => {
     await abrir("dispositivos");
-    const card = tarjeta("Sensores virtuales"), dets = $$("details.virtual", card);
+    const card = $("#app [data-virtuales]"), dets = $$("details.virtual", card);
     assert(dets.length && dets.every((d) => !d.open), "los virtuales existentes tienen que venir plegados");
-    assert(dets.every((d) => /^[A-ZÁÉÍÓÚÑ].* (Promedio|Mínimo|Máximo|Diferencia|Un sensor|Principal con respaldo) de /.test($("summary", d).textContent) || /Sin puntos/.test($("summary", d).textContent)), "el resumen dice el cálculo: " + dets.map((d) => $("summary", d).textContent));
+    const calculos = dets.map((d) => $(".calculo", d)?.textContent.trim() || "");
+    assert(dets.every((d, i) => /^(promedio de|la menor de|la mayor de) .+$/.test(calculos[i]) || /, con .+ de respaldo$| menos .+$/.test(calculos[i]) || /^Sin puntos elegidos$/.test(calculos[i])), "el cálculo dice cómo se combina (span .calculo, el nombre va en su propia línea): " + calculos.join(" | "));
     const quitar = $$("button", dets[0]).find((b) => /^Quitar/.test(b.textContent));
     assert(quitar && !quitar.checkVisibility(), "Quitar no tiene que verse con el virtual plegado");
     assert(!pendiente(), "sin tocar nada no hay cambios pendientes");
@@ -759,8 +764,9 @@
     };
     try {
       await abrir("dispositivos");
-      await until(() => tarjeta("Dados de baja"), "la sección Dados de baja");
-      const card = tarjeta("Dados de baja");
+      await until(() => $("#app [data-dados-de-baja]"), "la sección Dados de baja");
+      const card = $("#app [data-dados-de-baja]");
+      card.open = true;
       assert($$("span", card).some((s) => s.textContent === "cp-clima"), "no lista el nombre dado de baja");
       assert(card.textContent.includes("Equipo sin nombre") && $(".id-baja", card)?.textContent === "cp-clima", "el id interno debe quedar como dato secundario");
       const volver = $$("button", card).find((b) => b.textContent === "Volver a agregar");
@@ -859,7 +865,7 @@
 
   await test("equipos: las tarjetas de equipo van dentro de un .lista; Agregar equipo queda arriba, fuera de la lista", async () => {
     await abrir("dispositivos");
-    const enLista = $$("#app > .lista > details.equipo"), todas = $$("#app details.equipo");
+    const enLista = $$("#app .lista > details.equipo"), todas = $$("#app details.equipo");
     assert(enLista.length >= 1 && enLista.length === todas.length, "equipos dentro de .lista: " + enLista.length + " de " + todas.length);
     assert(!$$("#app .lista details.card").some((d) => /Agregar equipo/.test($("summary", d).textContent)), "Agregar equipo quedó dentro de la lista");
     const alta = $("#app > details.card");
@@ -879,7 +885,10 @@
       assert(titulo && pill && flecha && resumen, "faltan piezas de la tarjeta");
       assert(pill.hidden || Math.abs(mitad(titulo) - mitad(pill)) < 8, "el chip visible no está alineado con el nombre");
       assert(Math.abs(mitad(flecha) - mitad(titulo)) < 12, "el chevron no está en la línea del nombre");
-      assert(r(resumen).top >= r(titulo).bottom - 1, "el resumen no queda debajo del nombre");
+      // .resumen-equipo es display:contents (sin caja): se mide lo que ofrece, su primer hijo, que va en la fila de abajo.
+      const ofrece = $(".equipo-ofrece", resumen);
+      assert(ofrece, "falta lo que ofrece la tarjeta");
+      assert(r(ofrece).top >= r(titulo).bottom - 1, "lo que ofrece no queda debajo del nombre");
     } finally {
       app.style.width = anchoPrevio;
     }
@@ -999,7 +1008,7 @@
       assert(!$(".firmware-viejo", tarjetaDe("vieja")), "vieja sigue con «hay uno más nuevo»");
       // Actualizándose no responde, y no es un problema.
       const subiendo = tarjetaDe("subiendo");
-      assert($("[data-actualizacion]", subiendo).textContent === "Actualizando…" && /^Actualizando…/.test($(".resumen-equipo", subiendo).textContent), "subiendo: " + $(".resumen-equipo", subiendo).textContent);
+      assert($("[data-actualizacion]", subiendo).textContent === "Actualizando…" && $(".resumen-equipo .equipo-estado", subiendo)?.textContent === "Actualizando…", "subiendo: " + $(".resumen-equipo", subiendo).textContent);
       assert($(".marca-problema", subiendo).hidden && !$("[data-corregir]", subiendo), "subiendo quedó marcado como que no responde");
       assert(!$(".marca-problema", tarjetaDe("muda")).hidden, "muda no quedó marcada");
       // Cancelar no manda nada; Actualizar sí, con el aviso del reinicio y de las salidas.
@@ -1046,7 +1055,7 @@
       assert(sondeoPuedeRepintar(), "algo de la pantalla frena el sondeo");
       devices[0] = {...devices[0], firmware: fw("0.11.0"), update: {available: null, installing: null, current: "0.11.0"}, silent: false, last_seen_age_s: 2};
       await until(() => !tarjeta().textContent.includes("Actualizando…"), "que la tarjeta deje «Actualizando…»", 8000);
-      assert(/^Conectado/.test($(".resumen-equipo", tarjeta())?.textContent || ""), "resumen: " + $(".resumen-equipo", tarjeta())?.textContent);
+      assert($(".resumen-equipo .equipo-estado", tarjeta())?.textContent === "En línea", "resumen: " + $(".resumen-equipo", tarjeta())?.textContent);
       assert(document.activeElement === $(":scope > summary", tarjeta()), "el repintado le sacó el foco al summary: " + document.activeElement?.outerHTML.slice(0, 80));
     } finally {
       window.fetch = f0;
@@ -1822,22 +1831,22 @@
 
   await test("virtuales: Quitar sensor virtual pide un segundo toque antes de quitarlo", async () => {
     await abrir("dispositivos");
-    const n = $$("details.virtual", tarjeta("Sensores virtuales")).length;
+    const n = $$("details.virtual", $("#app [data-virtuales]")).length;
     assert(n > 0, "no hay sensores virtuales de prueba");
-    const det = $$("details.virtual", tarjeta("Sensores virtuales"))[0];
+    const det = $$("details.virtual", $("#app [data-virtuales]"))[0];
     det.open = true;
     const quitar = $$("button", det).find((b) => b.textContent === "Quitar sensor virtual");
     assert(quitar, "no hay Quitar sensor virtual");
     await clic(quitar);
-    assert($$("details.virtual", tarjeta("Sensores virtuales")).length === n && quitar.textContent === "Confirmar: quitar sensor virtual", "el primer toque quitó el virtual: " + quitar.textContent);
+    assert($$("details.virtual", $("#app [data-virtuales]")).length === n && quitar.textContent === "Confirmar: quitar sensor virtual", "el primer toque quitó el virtual: " + quitar.textContent);
     await clic(quitar);
-    assert($$("details.virtual", tarjeta("Sensores virtuales")).length === n - 1, "el segundo toque no quitó el virtual");
+    assert($$("details.virtual", $("#app [data-virtuales]")).length === n - 1, "el segundo toque no quitó el virtual");
     pendiente = null;
   });
 
   await test("equipos: guardar un equipo conserva la edición pendiente de virtuales", async () => {
     await abrir("dispositivos");
-    const card = tarjeta("Sensores virtuales"), det = $("details.virtual", card);
+    const card = $("#app [data-virtuales]"), det = $("details.virtual", card);
     det.open = true;
     const nombre = $("input[type=text]", det), original = nombre.value;
     await escribir(nombre, "otro_nombre");
@@ -1855,13 +1864,13 @@
       await abrir("dispositivos");
       const equipo = tarjeta("Clima 1"), tipo = campo(equipo, "Nombre visible"), original = tipo.value;
       await escribir(tipo, "equipo en edición");
-      const virtual = $("details.virtual", tarjeta("Sensores virtuales")), op = $("select", virtual), nuevoOp = op.value === "max" ? "min" : "max";
+      const virtual = $("details.virtual", $("#app [data-virtuales]")), op = $("select", virtual), nuevoOp = op.value === "max" ? "min" : "max";
       op.value = nuevoOp; op.dispatchEvent(new Event("change", {bubbles: true}));
       await clic(guardarVirtuales()); await until(() => $(".barra-guardar").hidden, "virtual guardado");
       assert((await get("virtuals")).virtuals[0].op === nuevoOp, "el guardado fue un no-op");
       assert(tipo.isConnected && tipo.value === "equipo en edición", "guardar virtuales borró el borrador del equipo");
       assert(!$(".sin-guardar", equipo).hidden, "guardar virtuales limpió el aviso del equipo");
-      assert($(".sin-guardar", tarjeta("Sensores virtuales")).hidden, "virtuales no quedó guardado");
+      assert($(".sin-guardar", $("#app [data-virtuales]")).hidden, "virtuales no quedó guardado");
       await escribir(tipo, original); pendiente = null;
     } finally { await post("virtuals", antes); }
   });
@@ -1874,7 +1883,7 @@
       const numero = $("input[type=number]", av); assert(numero, "falta un ajuste numérico del equipo");
       const original = numero.value;
       await escribir(numero, "");
-      const virtual = $("details.virtual", tarjeta("Sensores virtuales")), op = $("select", virtual), nuevoOp = op.value === "max" ? "min" : "max";
+      const virtual = $("details.virtual", $("#app [data-virtuales]")), op = $("select", virtual), nuevoOp = op.value === "max" ? "min" : "max";
       op.value = nuevoOp; op.dispatchEvent(new Event("change", {bubbles: true}));
       await clic(guardarVirtuales()); await until(() => $(".barra-guardar").hidden, "virtual guardado");
       assert((await get("virtuals")).virtuals[0].op === nuevoOp, "el guardado fue un no-op");
@@ -2082,13 +2091,13 @@
     for (const acc of ["Prender", "Apagar", "Mínima", "Máxima", "Calor"]) assert(probar.includes(acc), "falta explicar " + acc);
   });
 
-  await test("equipos: la tarjeta cerrada dice la conexión, el último contacto y lo que ofrece; confirmado es «Guardar equipo» y el alta por IP no muestra la nota de otro driver", async () => {
+  await test("equipos: la tarjeta cerrada dice si está en línea y lo que ofrece; confirmado es «Guardar equipo» y el alta por IP no muestra la nota de otro driver", async () => {
     await abrir("dispositivos");
     const card = tarjeta("potencia");
-    // La línea dice la conexión; lo que ofrece va en chips. El aire también es una salida del equipo.
-    const resumen = $(".resumen-equipo", card), chips = $$(".chips-equipo .chip", resumen).map((c) => c.textContent);
-    assert(/^Conectado · último contacto hace \d+\u00a0s$/.test(resumen.firstChild.textContent) && chips.includes("5 salidas"),  // Los 5 bornes del perfil potencia, no sólo los asignados
-      "resumen: " + resumen.firstChild.textContent + " | chips: " + chips.join(", "));
+    // El resumen dice lo que ofrece y el estado; la conexión (driver · ruta) vive en Conexión, plegada. El aire también es una salida del equipo.
+    const resumen = $(".resumen-equipo", card), ofrece = $(".equipo-ofrece", resumen)?.textContent || "";
+    assert(/5 salidas/.test(ofrece) && $(".equipo-estado", resumen)?.textContent === "En línea" && $("details.conexion-equipo [data-equipo-ruta]", card),  // Los 5 bornes del perfil potencia, no sólo los asignados
+      "resumen: " + ofrece + " | estado: " + $(".equipo-estado", resumen)?.textContent);
     assert($$("button", card).some((b) => b.textContent === "Guardar equipo") && !$$("button", card).some((b) => /^(Dar de alta|Registrar)/.test(b.textContent)), "botón: " + $$("button", card).map((b) => b.textContent));
     const ip = $$("#app details").find((d) => $("summary", d).textContent === "Agregar equipo");
     assert(ip, "falta «Agregar equipo»");
@@ -2098,6 +2107,8 @@
     assert(!nota.hidden, "con Tasmota se ve la nota");
     await elegir(tipo, "shelly");
     assert(nota.hidden, "con otro driver la nota de Tasmota sobra");
+    // El último contacto se dice sólo cuando no responde: en línea sobra.
+    assert(!/último contacto/.test(resumen.textContent), "en línea repite el último contacto: " + resumen.textContent);
   });
 
   await test("cargando y fallas: «Cargando Equipos…» con la estructura estable; un pedido trabado se corta a los N s y queda un error con Reintentar", async () => {
@@ -2420,11 +2431,12 @@
 
   await test("diseño C: equipos entran plegados, con nombre humano, conexión y señales; fila completa abre", () => conDiseno(async () => {
     await abrir("dispositivos", true);
-    const equipos = $$("#app > .lista > details.equipo");
+    // La lista vive en la columna izquierda de .dos-columnas, no como hija directa de #app.
+    const equipos = $$("#app .lista > details.equipo");
     const altas = equipos.filter((d) => $$("button", d).some((b) => /^(Dar de alta|Registrar)/.test(b.textContent)));
     assert(equipos.length === 2 && altas.length === 1 && altas[0].open && equipos.filter((d) => d !== altas[0]).every((d) => !d.open), "configurados plegados, el nuevo abierto");
     const primero = equipos.find((d) => d.dataset.deviceId === "clima1");
-    assert($("h2", primero).textContent === "clima1" && /Conectado.*salidas.*sensores/.test($(":scope > summary", primero).textContent), "falta el resumen del equipo");
+    assert($("h2", primero).textContent === "clima1" && /salidas.*sensores.*En línea/.test($(":scope > summary", primero).textContent), "falta el resumen del equipo");
     const alta = $("#app > details.card"); assert(alta && /Agregar equipo/.test($("summary", alta).textContent) && !alta.open, "alta fuera de lugar o abierta");
     await clic($(":scope > summary", primero));
     assert(primero.open && visible($(".selector-salida", primero)), "la fila no abre los mandos");
@@ -2438,15 +2450,13 @@
 
   await test("diseño C: virtuales sólo en Equipos, plegados y con fuentes físicas y virtuales en Control", () => conDiseno(async () => {
     await abrir("controladores");
-    assert(!tarjeta("Sensores virtuales") && !/Agregar sensor virtual/.test($("#app").textContent), "quedó el editor en Control");
+    assert(!$("#app [data-virtuales]") && !/Agregar sensor virtual/.test($("#app").textContent), "quedó el editor en Control");
     assert($$('label[data-punto="promedio-diseno"]', control("control-diseno")).length === 1, "Control dejó de ofrecer la fuente virtual");
     await abrir("dispositivos", true);
-    const card = tarjeta("Sensores virtuales"), dets = $$("details.virtual", card);
-    assert(card && dets.length === 1 && !dets[0].open && /Promedio/.test($("summary", dets[0]).textContent), "virtual ausente o desplegado");
-    const ayudaVirtuales = $('[aria-label="Ayuda: Sensores virtuales"]', card);
-    const textoAyuda = ayudaVirtuales && document.getElementById(ayudaVirtuales.getAttribute("aria-controls"));
-    assert(ayudaVirtuales && !visible(textoAyuda) && /Una cuenta entre sensores/.test(textoAyuda.textContent), "la explicación dejó la ayuda");
-    assert(!$$(":scope > p", card).some((p) => /Una cuenta entre sensores/.test(p.textContent)), "sigue la introducción fuera de la ayuda");
+    const card = $("#app [data-virtuales]"), dets = $$("details.virtual", card);
+    assert(card && dets.length === 1 && !dets[0].open && /promedio de /.test($("summary", dets[0]).textContent), "virtual ausente o desplegado");
+    // La explicación sale sólo cuando no hay ninguno (test 211): con uno, su línea ya dice qué cuenta hace.
+    assert(!/Combiná lecturas/.test(card.textContent), "explica los virtuales aunque ya haya uno");
     assert(!$$("button", card).some((b) => /^Guardar/.test(b.textContent)), "quedó el Guardar suelto");
   }));
 
@@ -2455,7 +2465,7 @@
     const barra = $(".barra-guardar"), equipo = tarjeta("Clima 1"), tipo = campo(equipo, "Nombre visible");
     await escribir(tipo, "equipo en edición");
     assert(barra.hidden, "un equipo pendiente mostró Guardar virtuales");
-    const det = $("details.virtual", tarjeta("Sensores virtuales")); det.open = true;
+    const det = $("details.virtual", $("#app [data-virtuales]")); det.open = true;
     const nombre = $("input[type=text]", det);
     await escribir(nombre, "");
     assert(!barra.hidden && guardarPantalla().disabled, "un nombre vacío no bloquea la barra");
@@ -2472,7 +2482,7 @@
 
   await test("virtuales: un ID duplicado bloquea el guardado", () => conDiseno(async (fx) => {
     await abrir("dispositivos");
-    const card = tarjeta("Sensores virtuales");
+    const card = $("#app [data-virtuales]");
     await clic($$("button", card).find((b) => b.textContent === "Agregar sensor virtual"));
     const nuevo = $$("details.virtual", card).at(-1);
     const id = $$("input[type=text]", nuevo)[0];
@@ -2486,7 +2496,7 @@
   }));
   await test("pulido final: virtuales conserva lo escrito durante el GET posterior al guardado", () => conDiseno(async (fx) => {
     await abrir("dispositivos");
-    const nombre = $("details.virtual input[type=text]", tarjeta("Sensores virtuales"));
+    const nombre = $("details.virtual input[type=text]", $("#app [data-virtuales]"));
     await escribir(nombre, "virtual-a");
     const f0 = window.fetch; let liberar;
     const guardado = () => fx.llamadas.some((p) => p.path === "virtuals");
@@ -2625,7 +2635,7 @@
       const vacio = $("#app [data-equipos-vacio]");
       assert(vacio && vacio.textContent.includes(T.sinEquipos) && T.sinEquipos === "Conectá tu equipo; va a aparecer acá.", "no invita a conectar el nodo");
       assert(!$$("button", vacio).some((b) => b.textContent === "Buscar de nuevo"), "el vacío sigue ofreciendo Buscar de nuevo");
-      assert($("#app [data-actualizar-lista]"), "falta «Actualizar lista» en el encabezado de Equipos (regla H: el botón existe siempre)");
+      assert($("[data-actualizar-lista]"), "falta «Actualizar lista» en #acciones, fuera de #app (regla H: el botón existe siempre)");
       assert(timer, "el refresco de Equipos vacío no queda cancelable al salir");
       assert($$("#app details").some((d) => /Agregar equipo/.test(d.textContent)), "el alta por IP no quedó como alternativa");
       const antes = pedidos;
@@ -2752,7 +2762,7 @@
 
   await test("a3: el descubrimiento espera que cierren los editores y conserva borradores, selección y pliegues", () => conDescubrimientoA3(async (devices, ctl) => {
     await abrir("dispositivos");
-    assert($("#app [data-actualizar-lista]"), "falta «Actualizar lista» con nodos confirmados (regla H: el botón existe siempre)");
+    assert($("[data-actualizar-lista]"), "falta «Actualizar lista» con nodos confirmados, en #acciones (regla H: el botón existe siempre)");
     assert(timer, "con nodos confirmados no hay refresco cancelable");
     const cardA = tarjeta("nodo-a"), nombre = campo(cardA, "Nombre visible");
     const conexionA = $("details.conexion-equipo", cardA);

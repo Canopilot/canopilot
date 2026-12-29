@@ -177,7 +177,9 @@
     assert(/Frenado por Estoy en la sala/.test($(".metric.co2").textContent), "la métrica no usa el snapshot");
     ctx.state.shortcut.actions = [{target: "luz", do: "off"}];
     await abrir("estado");
-    assert(/Inyectando/.test($(".metric.co2").textContent), "cualquier atajo se presentó como pausa de CO₂");
+    // Lo que el CO₂ está haciendo («Inyectando») va en su fila de Equipos, no en la métrica. Lo que no debe pasar es la pausa.
+    assert(!/Frenado por/.test($(".metric.co2").textContent), "cualquier atajo se presentó como pausa de CO₂: " + $(".metric.co2").textContent);
+    assert($$(".salida-sub").some((s) => /inyectando/i.test(s.textContent)), "la fila de Equipos del CO₂ no dice que inyecta");
     await ordenAtajo(ctx, botonAtajo("presencia")); assert(!$(".atajos"), "la fila vacía siguió visible después de Stop");
   }));
 
@@ -411,7 +413,8 @@
   }, {activo: {...atajosDePrueba()[1], active: true, remaining_s: 1200}}));
 
   await test("portada: prioriza Salidas y Avisos, luego Notas y accesos; migra los órdenes de fábrica anteriores", () => {
-    assert(IDS_PORTADA.join() === "fase,mediciones,aire,salidas,avisos,riego,atajos,notas,pendientes,sensores",
+    // Aire no es tarjeta de portada; el orden de fábrica empieza en Mediciones.
+    assert(IDS_PORTADA.join() === "mediciones,fase,objetivo,salidas,atajos,avisos,riego,sensores,notas,pendientes",
       "orden de fábrica: " + IDS_PORTADA);
     for (const anterior of ORDENES_PORTADA_ANTERIORES)
       assert(normalizarPortada({orden: anterior.split(",")}).orden.join() === IDS_PORTADA.join(), "no actualiza el orden de fábrica anterior " + anterior);

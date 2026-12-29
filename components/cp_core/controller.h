@@ -269,9 +269,10 @@ class Controller {
   // Objetivo que usa step en esa fase, de día o de noche (el de target_for_). false si la fase no le da uno.
   bool target_in(const Phase &phase, bool day, float &target, int32_t ramp_day = 0) const;
   // Al reconfigurar: si `previous` tiene el mismo id y la misma variable, hereda lo que está corriendo (salidas
-  // prendidas, ciclo de CO2, conteo del día y objetivos de regla). Las salidas se emparejan por rol y sentido;
-  // las nuevas arrancan apagadas.
-  void inherit_state(const Controller &previous);
+  // prendidas, ciclo de CO2, conteo del día y objetivos de regla), y con la misma fuente, también el promedio de la
+  // medición. Las salidas se emparejan por rol y sentido; las nuevas arrancan apagadas. `same_measurement` = false: la
+  // fuente se llama igual pero ya no mide lo mismo (cambió un virtual o un offset), y el promedio empieza de cero.
+  void inherit_state(const Controller &previous, bool same_measurement = true);
 
  private:
   bool target_for_(const ControllerContext &ctx, float &target, ControllerWhy &why) const;

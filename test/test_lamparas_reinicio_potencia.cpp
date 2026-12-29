@@ -118,7 +118,7 @@ struct Sala {
   }
 };
 
-// Clave elegida a mano, dimmer y sensor de luz (la sala de Agustín).
+// Clave elegida a mano, dimmer y sensor de luz (una sala real).
 void equipar(Sala &x, bool dimmer = true, bool lux = true, const char *name = "Lámparas") {
   x.m.begin();
   x.m.on_discovered(DriverKind::ESPHOME, "192.0.2.40", "pot", true, 1000);

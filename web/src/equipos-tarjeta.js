@@ -236,7 +236,7 @@ function filaDeSenal(ficha, e) {
     pintarLectura: puerta?.pintarLectura, pendientesPuerta: puerta?.pendientes, el: h("div", {class: "sub", "data-entidad": e},
     h("div", {class: "entidad"}, tituloEl, tipo && tipo !== "sensor" ? h("span", {class: "mute"}, TIPOS_ENTIDAD[tipo] || inicial(tipo.replace(/_/g, " "))) : null,
       l.present === false ? h("span", {class: "chip warning", "data-entity-absent": e}, L("Ausente", "Absent")) : null),
-    h("div", {class: "grid2"}, field(L("Nombre visible", "Display name"), label), campoRol), puerta?.el, notaRol, campoCorreccion, marcaCorreccion, campoRegulable, campoSinDueno, campoProteccion)};
+    h("div", {class: "grid2"}, field(L("Nombre visible", "Display name"), label), campoRol, campoCorreccion), puerta?.el, notaRol, marcaCorreccion, campoRegulable, campoSinDueno, campoProteccion)};
 }
 
 // La Puerta de una Potencia: un interruptor en lugar de Función, la lectura en vivo y sus dos ajustes del nodo, con su propio Guardar.
@@ -499,6 +499,7 @@ function salidasDelEquipo(ficha) {
     // Con el editor abierto, las notas que leen el estado (la lectura de CO₂) se reevalúan.
     if (ficha.editorPanel && !ficha.editorPanel.hidden) ficha.ed?.filas?.forEach((f) => ficha.pintarNotas?.(f));
     ficha.rows.forEach((r) => r.pintarLectura?.(st));
+    ficha.pintarLecturas(st);
     const validadores = [], nombres = nombresSalidas(st?.outputs || []);
     const propias = new Map(d.links.filter((l) => esFilaSalida(l.entity) && salidaDisponible(l, d)).map((l) => [l.key, l]));
     const bloques = sinAlimentacionDeLuz(st, st?.outputs || []).filter((o) => propias.has(o.key)).map((o) => {
@@ -573,7 +574,7 @@ function accionesDeEquipo(ficha) {
   const pausa = h("div", {class: "row pausa-equipo", "data-pausa": ""});
   const pintarPausa = () => {
     const opciones = d.watch_paused === true ? [[L("Reactivar", "Re-enable"), 0]] : [["1 h", 1], ["8 h", 8], ["24 h", 24], [L("Hasta reactivar", "Until re-enabled"), -1]];
-    pausa.replaceChildren(h("span", {class: "mute"}, pausaTexto(d) || L("Pausar avisos", "Pause alerts")), ...opciones.map(([texto, horas]) => h("button", {type: "button", class: "ghost", onclick: async (e) => {
+    pausa.replaceChildren(h("span", {class: "mute"}, pausaTexto(d) || L("Pausar avisos", "Pause alerts")), ...opciones.map(([texto, horas]) => h("button", {type: "button", class: "ghost chico", onclick: async (e) => {
       const b = e.currentTarget;
       if (b.disabled) return;
       b.disabled = true;
@@ -690,12 +691,18 @@ function detalleDelEquipo(ficha) {
     ...rows.map((r) => h("div", {class: "sub", "data-key-entity": r.e}, h("code", {}, r.e), links.has(r.e)
       ? h("p", {}, L("Nombre de la señal: ", "Signal name: "), h("code", {}, links.get(r.e).key))
       : field(L("Nombre de la señal", "Signal name"), r.key))));
+  // Las señales de diagnóstico (WiFi, reinicios, riel) también se pueden nombrar, pero no son lo que se viene a editar: plegadas al final.
+  const diagnostico = rows.filter((r) => {
+    const m = magnitudSensor(r.e.split("/")[0], r.e, d.units?.[r.e]);
+    return SENALES_OCULTAS.includes(r.e) || r.e.startsWith("text_sensor/") || m && !m.medicion && m.roles.length === 1;
+  });
   const editar = h("details", {class: "editar-equipo"}, sumFlecha(d.status !== "new" ? L("Editar equipo", "Edit device") : botonRegistrar ? L("Detalle y conexión", "Details and connection") : T.confirmar),
     h("div", {class: "grid2"}, field(L("Nombre visible", "Display name"), visible)),
     h("p", {class: "mute"}, L("Los nombres visibles son opcionales y no cambian enlaces ni historial.", "Display names are optional and do not change links or history.")),
     h("h3", {}, L("Señales", "Signals")),
     inventario,
-    rows.length ? rows.map((r) => r.el) : h("p", {class: "mute"}, L("Este equipo no tiene señales para enlazar.", "This device has no signals to link.")),
+    rows.length ? rows.filter((r) => !diagnostico.includes(r)).map((r) => r.el) : h("p", {class: "mute"}, L("Este equipo no tiene señales para enlazar.", "This device has no signals to link.")),
+    diagnostico.length ? h("details", {class: "senales-diagnostico"}, sumFlecha(L("Señales de diagnóstico", "Diagnostic signals")), diagnostico.map((r) => r.el)) : null,
     conexion,
     avanzado(d, room, null, null),
     tecnico,
@@ -732,7 +739,7 @@ function compararDesdeEquipo(ficha) {
 }
 // El <details> de la tarjeta, con las piezas ya armadas.
 // en qué etapa de la puesta en marcha está el equipo (aria-current="step"), qué función no puede andar y
-// por qué, y un botón para probar cada canal con función si el equipo responde. Va en el cuerpo; con todo listo, las etapas no se muestran.
+// por qué. Va en el cuerpo; con todo listo, las etapas no se muestran.
 // Impide sólo lo que el master no ejecutaría, y eso lo dice el master por función (links[].impediment): la web no copia la regla.
 // Lo demás es aviso, también del master (links[].warning): un DIM sin relé de alimentación avisa y no impide.
 const MOTIVO_IMPEDIMENTO = {
@@ -753,20 +760,37 @@ function progresoDelEquipo(ficha) {
   const avisadas = funciones.filter((l) => AVISO_ENLACE[l.warning]);
   const etapa = d.status === "new" ? 0 : !(d.links || []).length ? 1 : impedidas.length ? 2 : 3;
   const etapas = [L("Responde", "Responds"), L("Registrado", "Registered"), L("Funciones asignadas", "Functions assigned"), L("Listo", "Ready")];
-  const responde = d.status === "confirmed" && d.silent !== true && d.alive !== false;
-  // Un Aire fuera de su lugar (aire_place) no se ofrece para probar: el control no usa esa salida como Aire.
-  const probar = responde ? funciones.filter((l) => l.impediment !== "aire_place" && esSalidaEntidad(l.entity || "", d.driver)) : [];
   return h("div", {class: "progreso-equipo", "data-progreso-equipo": ""},
     etapa === 3 ? null : h("ol", {class: "progreso", "aria-label": L("Puesta en marcha del equipo", "Device setup")},
       etapas.map((t, i) => h("li", i === etapa ? {"aria-current": "step"} : {}, t))),
     listadas.length ? h("ul", {class: "notice", "data-impedimentos": ""}, listadas.map((l) => h("li", {"data-impedimento": l.impediment},
       (rotulo(l) || nombreClave(l.role)) + " · " + motivo(l)))) : null,
     avisadas.length ? h("ul", {class: "mute", "data-avisos-equipo": ""}, avisadas.map((l) => h("li", {"data-aviso-enlace": l.warning},
-      (rotulo(l) || puertoVisible(l.entity.slice(l.entity.indexOf("/") + 1))) + " · " + AVISO_ENLACE[l.warning]()))) : null,
-    probar.length ? h("div", {class: "row probar-salidas"}, h("span", {class: "mute"}, L("Probar", "Test")), probar.map((l) => {
-      const nombre = rotulo(l) || nombreClave(l.role);
-      return h("a", {class: "btn ghost chico", href: hashSalida(l.key), "aria-label": L("Probar salida ", "Test output ") + nombre}, nombre);
-    })) : null);
+      (rotulo(l) || puertoVisible(l.entity.slice(l.entity.indexOf("/") + 1))) + " · " + AVISO_ENLACE[l.warning]()))) : null);
+}
+
+// Lo que mide, con su último valor: un equipo sólo de sensores abre con sus lecturas. Con más de un punto, cada uno lleva su nombre.
+function lecturasDelEquipo(ficha) {
+  const {d} = ficha;
+  const lecturas = h("div", {class: "lecturas-equipo", "data-lecturas": "", hidden: true});
+  const pintarLecturas = (st) => {
+    const porClave = new Map((st?.sensors || []).map((x) => [x.key, x]));
+    const enlaces = d.status === "new" ? [] : medicionesDe(d).filter((l) => l.key);
+    const orden = ["temp", "rh", "vpd", "co2", "lux"], lugar = (v) => orden.indexOf(v) < 0 ? orden.length : orden.indexOf(v);
+    const lugares = [...new Set(enlaces.map((l) => lugarDe(l.key)))];
+    // Primero los puntos de clima, después lo que se mide suelto (luz, puerta).
+    const primera = (p) => Math.min(...enlaces.filter((l) => lugarDe(l.key) === p).map((l) => lugar(variableDe(l.key))));
+    const puntos = [...lugares].sort((a, b) => primera(a) - primera(b) || nombrePunto(a, lugares).localeCompare(nombrePunto(b, lugares), IDIOMA));
+    lecturas.hidden = !enlaces.length;
+    lecturas.replaceChildren(...puntos.map((p) => h("section", {class: "lecturas-punto"},
+      puntos.length > 1 && enlaces.filter((l) => lugarDe(l.key) === p).length > 1 ? h("h3", {}, nombrePunto(p, puntos)) : null,
+      h("dl", {class: "lecturas"}, enlaces.filter((l) => lugarDe(l.key) === p).sort((a, b) => lugar(variableDe(a.key)) - lugar(variableDe(b.key))).map((l) => {
+        const x = porClave.get(l.key), hay = Number.isFinite(x?.value);
+        return h("div", {"data-medida": variableDe(l.key)}, h("dt", {}, nombreMedicion(l.key)),
+          h("dd", hay ? {} : {class: "mute"}, hay ? lecturaEnPalabras(x, l) : L("Sin lectura", "No reading")));
+      })))));
+  };
+  Object.assign(ficha, {lecturas, pintarLecturas});
 }
 
 function armarTarjeta(ficha) {
@@ -780,17 +804,23 @@ function armarTarjeta(ficha) {
   if (pendiente) [ficha.botonConfirmar, ficha.botonRegistrar].forEach((b) => { if (b) b.hidden = true; });
   const aireFuera = salidasAireNoAdmitidas(d).map((l) => canalDe(l.entity) ? "CH" + canalDe(l.entity) : puertoVisible(borneDe(l.entity)));
   const avisoAire = aireFuera.length ? h("p", {class: "nota warn", "data-aire-fuera": ""}, aireFuera.join(", ") +
-    L(": Aire va sólo en un equipo Aire por IR y el control no la usa. Elegile otra función.", ": Air only goes on an IR Air device and the control does not use it. Pick another function.")) : null;
-  return h("details", {class: "card equipo", "data-device-id": d.id},
-    cabecera, pendiente, progresoDelEquipo(ficha), compararDesdeEquipo(ficha), d.status === "new" || (mudo && d.driver !== "zigbee2mqtt") ? h("div", {class: "row", "data-corregir": ""}, h("button", {type: "button", class: "ghost", onclick: corregir}, L("Corregir dirección", "Fix address"))) : null, avisoFirmware, actualizacion, avisoAire, impactoInventario, salidas,
+    L(": Aire va sólo en un equipo Aire por IR y el control no la usa. Corresponde elegir otra función.", ": Air only goes on an IR Air device and the control does not use it. Pick another function.")) : null;
+  // En PC el cuerpo va al lado de la lista (panelDeEquipos): ahí la cabecera repite de qué equipo es, sin repetirlo para el lector.
+  ficha.tituloPanel = h("b", {}, nombreEquipo(d));
+  const cuerpo = h("div", {class: "panel-cuerpo equipo-cuerpo"},
+    h("div", {class: "equipo-cab"}, h("div", {class: "equipo-cab-nombre", "aria-hidden": "true"}, icono(iconoEquipo(d)), ficha.tituloPanel), ficha.accionesCab),
+    pendiente, progresoDelEquipo(ficha), d.status === "new" || (mudo && d.driver !== "zigbee2mqtt") ? h("div", {class: "row", "data-corregir": ""}, h("button", {type: "button", class: "ghost", onclick: corregir}, L("Corregir dirección", "Fix address"))) : null, avisoFirmware, actualizacion, avisoAire, impactoInventario,
+    protecciones,
     restaurarSalidas,
     zonaSalidas,
-    protecciones,
-    bloquePausa,
+    salidas,
+    ficha.lecturas, compararDesdeEquipo(ficha),
     ofertaRepuesto,
     resumenCapacidades,
     editar,
+    bloquePausa,
     estadoTarjeta.referencias, panelQuitar, h("div", {class: "pie-quitar"}, quitarEquipo));
+  return h("details", {class: "card equipo", "data-device-id": d.id}, cabecera, cuerpo);
 }
 
 // Los métodos con que equipos.js y el estado manejan la tarjeta (_collect, _avisos, _actualizarSalidas, _aceptar…).
@@ -802,7 +832,7 @@ function cablearTarjeta(ficha) {
   tarjeta._sondeo = (donde) => { if (d.status === "new" && hostPuerto(d) === donde) botonesAlta.forEach((b) => { b.disabled = sondeando.has(donde); }); };
   if (d.status === "new") tarjeta._sondeo(hostPuerto(d));
   tarjeta._collect = () => [val(visible), ficha.idAlta ? val(ficha.idAlta) : d.id, val(user), pass.value, val(hostInput), val(puertoInput), rows.map((r) => [r.label.value, r.key.value, r.role.value, r.regulable ? r.regulable.checked : null, r.sinDueno ? r.sinDueno.checked : null, r.proteccion ? r.proteccion.checked : null, r.usar ? r.usar.checked : null, r.correccion ? r.correccion.value : null]), tarjeta.querySelector("details.avanzado")._pendientes(), rows.flatMap((r) => r.pendientesPuerta?.() || [])];
-  tarjeta._aviso = (a) => tarjeta.querySelector(":scope > summary").after(a);
+  tarjeta._aviso = (a) => tarjeta.querySelector(".equipo-cab").after(a);
   tarjeta._avisos = (activos) => {
     const propios = activos.filter((a) => a.device === d.id && a.dismissed !== true);
     estadoTarjeta.visiblesEquipo = propios.map((a) => ({key: a.key, occurrence: a.occurrence}));
@@ -842,7 +872,7 @@ function aceptarEnTarjeta(ficha, aceptada, contextoNuevo) {
     const tecnica = [...tarjeta.querySelectorAll("[data-key-entity]")].find((el) => el.dataset.keyEntity === r.e);
     tecnica?.replaceChildren(h("code", {}, r.e), h("p", {}, L("Nombre de la señal: ", "Signal name: "), h("code", {}, l.key)));
   }
-  titulo.textContent = nombreEquipo(d);
+  titulo.textContent = ficha.tituloPanel.textContent = nombreEquipo(d);
   tarjeta.dataset.deviceId = d.id;
   pintarTipo();
   rutaConexion.textContent = hostPuerto(d);
@@ -878,6 +908,7 @@ function deviceCard(d, room, alGuardar, contexto, alOrdenar = () => {}) {
   capacidadesTardias(ficha);
   cabeceraDeEquipo(ficha);
   salidasDelEquipo(ficha);
+  lecturasDelEquipo(ficha);
   repuestoDelEquipo(ficha);
   confirmacionDeEquipo(ficha);
   accionesDeEquipo(ficha);

@@ -8,20 +8,25 @@ function iconoEquipo(d) {
   return propio || (d.links.some((l) => esSalidaEntidad(l.entity, d.driver)) ? "enchufe" : "equipo");
 }
 
+// Lo que el equipo ofrece. Con salidas maneja algo; sin salidas, sólo mide: así se agrupan en la lista.
+function salidasQueOfrece(d) {
+  const ajustes = new Set((d.settings || []).map((s) => s.entity));
+  return d.inventory?.known
+    ? (d.seen || []).filter((entity) => tipoFilaSalida(entity, d.driver, ajustes) !== null).length
+    : d.links.filter((l) => esSalidaEntidad(l.entity, d.driver) && salidaDisponible(l, d)).length;
+}
+const medicionesDe = (d) => d.links.filter((l) => {
+  const tipo = l.entity.split("/")[0];
+  if (l.present === false || esSenalTecnica(l.key || "")) return false;
+  if (esTercero(d)) return !esSalidaEntidad(l.entity, d.driver);
+  if (tipo !== "sensor" && tipo !== "binary_sensor") return false;
+  return tipo !== "sensor" || magnitudSensor(tipo, l.entity, d.units?.[l.entity])?.medicion !== false;
+});
+
 // La fila cerrada dice lo que el equipo ofrece y si responde; cuándo contestó por última vez, sólo si ahora no responde.
 function resumenEquipo(d) {
   const edad = typeof d.last_seen_age_s === "number" ? d.last_seen_age_s : null;
-  const ajustes = new Set((d.settings || []).map((s) => s.entity));
-  const salidas = d.inventory?.known
-    ? (d.seen || []).filter((entity) => tipoFilaSalida(entity, d.driver, ajustes) !== null).length
-    : d.links.filter((l) => esSalidaEntidad(l.entity, d.driver) && salidaDisponible(l, d)).length;
-  const sensores = d.links.filter((l) => {
-    const tipo = l.entity.split("/")[0];
-    if (l.present === false) return false;
-    if (esTercero(d)) return !esSalidaEntidad(l.entity, d.driver);
-    if (tipo !== "sensor" && tipo !== "binary_sensor") return false;
-    return tipo !== "sensor" || magnitudSensor(tipo, l.entity, d.units?.[l.entity])?.medicion !== false;
-  }).length;
+  const salidas = salidasQueOfrece(d), sensores = medicionesDe(d).length;
   const pausa = pausaTexto(d);
   const [estado, clase] = d.update?.installing ? [L("Actualizando…", "Updating…"), "espera"] : edad === null ? [L("Sin contacto", "No contact"), "mudo"]
     : d.silent === true ? [L("Sin respuesta", "No response"), "mudo"] : d.silent === false ? [L("En línea", "Online"), ""] : [L("Sin dato", "No data"), "espera"];

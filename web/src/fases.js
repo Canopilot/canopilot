@@ -284,7 +284,9 @@ async function guardarFasesParcial({
   toast(T.guardado);
 }
 
-// Barra del plan: un tramo por fase, del ancho de sus días. Las cerradas y lo que va de la activa se ven llenos.
+// Barra del plan: un tramo por fase, del ancho de sus días. Las cerradas y lo que va de la activa se ven llenos, y el
+// palito marca hoy, como en la barra de luz. Sin duración no hay hasta dónde medir: la fase se ve llena y sin palito;
+// sin fecha de inicio no se sabe qué día es: tampoco hay palito.
 function barraPlan(tramos) {
   if (tramos.length < 2 && !tramos[0]?.dias) return null;
   const conDias = tramos.map((t) => t.dias).filter((d) => d > 0);
@@ -295,6 +297,7 @@ function barraPlan(tramos) {
     style: "grid-template-columns:" + tramos.map((t) => "minmax(" + (tramos.length > 4 ? "0" : "min-content") + "," + redondo(ancho(t), 1) + "fr)").join(" ")},
     tramos.map((t) => h("li", {class: t.activa ? "activa" : null, "aria-current": t.activa ? "step" : null, title: t.nombre},
       h("i", {"aria-hidden": "true"}, h("i", {style: "width:" + redondo(lleno(t), 1) + "%"})),
+      t.activa && t.dias && t.dia ? h("i", {class: "plan-hoy", "aria-hidden": "true", style: "left:" + redondo(lleno(t), 1) + "%"}) : null,
       h("b", {}, t.nombre), h("span", {}, t.desde ? ddmm(cicloDia(t.desde)) : L("sin fecha", "no date")))));
 }
 function crearTarjetaEditorFase(p, ctx) {

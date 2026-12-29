@@ -176,6 +176,48 @@ function tarjetaRetenida(d, refrescar) {
     h("p", {class: "mute"}, motivo), estado, boton);
 }
 
+// En PC, la lista a la izquierda y al lado el cuerpo del equipo (o sensor virtual) abierto. El cuerpo sigue dentro de su
+// <details>: el estilo lo ubica en la columna derecha y acá se cuida que haya uno solo abierto, siempre uno, y que la
+// página tenga su alto. En pantallas angostas cada fila se abre en el lugar.
+function panelDeEquipos(caja, sigue) {
+  const ancho = matchMedia("(min-width:1180px)");
+  const filas = () => [...caja.querySelectorAll("details:is(.equipo,.virtual)")];
+  const activo = () => ancho.matches && caja.isConnected;
+  const soloUna = (fila) => { for (const x of filas()) if (x !== fila && x.open) x.open = false; };
+  const medir = () => {
+    const cuerpo = activo() ? filas().find((x) => x.open)?.querySelector(":scope > .panel-cuerpo") : null;
+    caja.style.minHeight = cuerpo ? cuerpo.offsetHeight + "px" : "";
+  };
+  const alto = new ResizeObserver(medir);
+  const acomodar = () => {
+    if (!activo()) return medir();
+    const todas = filas(), abiertas = todas.filter((x) => x.open);
+    if (abiertas.length > 1) soloUna(abiertas[0]);
+    else if (!abiertas.length && todas.length) todas[0].open = true;
+    alto.disconnect();
+    todas.forEach((x) => { const cuerpo = x.querySelector(":scope > .panel-cuerpo"); if (cuerpo) alto.observe(cuerpo); });
+    medir();
+  };
+  caja.addEventListener("click", (ev) => {
+    const resumen = ev.target.closest("summary"), fila = resumen?.parentElement;
+    if (!activo() || !fila?.matches("details:is(.equipo,.virtual)")) return;
+    // La fila elegida no se cierra: al lado siempre hay un equipo.
+    if (fila.open) ev.preventDefault(); else soloUna(fila);
+    if (caja.getBoundingClientRect().top < 0) caja.scrollIntoView({block: "start"});
+  });
+  // Abierta por un enlace o por el alta: también cierra a las otras.
+  caja.addEventListener("toggle", (ev) => {
+    if (!activo() || !ev.target.open || !ev.target.matches("details:is(.equipo,.virtual)")) return;
+    soloUna(ev.target);
+    const cuerpo = ev.target.querySelector(":scope > .panel-cuerpo");
+    if (cuerpo) alto.observe(cuerpo);
+    medir();
+  }, true);
+  const alCambiar = () => { if (sigue()) acomodar(); else { ancho.removeEventListener("change", alCambiar); alto.disconnect(); } };
+  ancho.addEventListener("change", alCambiar);
+  return acomodar;
+}
+
 async function dispositivos(gen = generation) {
   // Dentro de esta visita, virtuals repone con lo último que llegó; sin dato previo (o tras guardar, sinRespaldo) se re-lanza.
   // Nunca [] : el editor de virtuales guardaría una lista vacía.
@@ -269,7 +311,11 @@ async function dispositivos(gen = generation) {
   alta._aviso(vig.aviso("alta"));
   const tarjetas = new Map();  // "equipo:<id>" -> su tarjeta en pantalla
   const listaEquipos = h("div", {class: "lista"}), columnaEquipos = h("div", {}), columnaExtras = h("div", {});
-  const columnas = h("div", {class: "dos-columnas"}, columnaEquipos, columnaExtras);
+  const columnas = h("div", {class: "dos-columnas con-panel"}, columnaEquipos, columnaExtras);
+  const acomodarPanel = panelDeEquipos(columnas, () => gen === generation);
+  // Los que manejan algo y los que sólo miden, separados. Con un solo grupo no hay título.
+  const tituloGrupo = Object.fromEntries([["nuevos", L("Nuevos", "New")], ["salidas", L("Con salidas", "With outputs")], ["sensores", L("Sólo sensores", "Sensors only")]]
+    .map(([grupo, texto]) => [grupo, h("h2", {class: "grupo-equipos", "data-grupo-equipos": grupo}, texto)]));
   const soltar = (parte) => { tarjetas.get(parte)?.remove(); tarjetas.delete(parte); vig.soltar(parte); };
   // Una tarjeta con el editor de salidas abierto no se reconstruye: recibe las capacidades nuevas y, al cerrarlo, se repinta con la última lista.
   let ultimaPintura = null;
@@ -292,9 +338,11 @@ async function dispositivos(gen = generation) {
         if (fw?.project && Number.isFinite(fw.built)) firmwareMasNuevo.set(fw.project, Math.max(firmwareMasNuevo.get(fw.project) || 0, fw.built));
       }
       actualizarVirtuales(refs);
-      const nuevos = lista.filter((d) => d.status === "new"), vistos = lista.filter((d) => d.status !== "new");
+      const grupoDe = (d) => d.status === "new" ? "nuevos" : salidasQueOfrece(d) ? "salidas" : "sensores";
+      const nuevos = lista.filter((d) => d.status === "new");
+      const enOrden = Object.keys(tituloGrupo).flatMap((g) => lista.filter((d) => grupoDe(d) === g)).filter((d) => idVista === null || d.id === idVista);
       const quedan = new Set();
-      const cuerpo = [...nuevos, ...vistos].filter((d) => idVista === null || d.id === idVista).map((d) => {
+      const cuerpo = enOrden.map((d) => {
         const parte = "equipo:" + d.id;
         quedan.add(parte);
         const previa = tarjetas.get(parte);
@@ -322,7 +370,9 @@ async function dispositivos(gen = generation) {
         : retenidos.length
           ? intro(L("Hay configuraciones de equipos no reconocidos que se pueden quitar.", "There are configurations of unrecognized devices that you can remove."))
           : h("div", {class: "card", "data-equipos-vacio": ""}, empty(T.sinEquipos));
-      conservarHijos(listaEquipos, cuerpo);
+      const grupos = [...new Set(enOrden.map(grupoDe))];
+      conservarHijos(listaEquipos, grupos.length < 2 ? cuerpo
+        : cuerpo.flatMap((t, i) => !i || grupoDe(enOrden[i]) !== grupoDe(enOrden[i - 1]) ? [tituloGrupo[grupoDe(enOrden[i])], t] : [t]));
       if (idVista !== null) return [h("div", {class: "row"}, h("a", {class: "btn ghost chico", href: "#dispositivos", "data-volver-equipos": ""}, "← " + T.dispositivos)),
         cuerpo.length ? listaEquipos : h("p", {class: "mute destino-ausente", role: "status", "data-equipo-ausente": ""}, L("Ese equipo ya no está", "That device is no longer here"))];
       // Sin equipos el alta es lo primero que se ve; con equipos se abre desde «Agregar», al lado del título.
@@ -335,6 +385,7 @@ async function dispositivos(gen = generation) {
     });
     rehechas.forEach((t) => { t.querySelectorAll("details.avanzado").forEach((a) => a._refresh()); t._actualizarSalidas(refs.state); });
     virt._refresh(); pintarPendiente();
+    if (idVista === null) acomodarPanel();
   };
   // Se vuelve a leer la lista del master. Un ACK sólo redibuja tras el GET y conserva el resto de los borradores.
   // El número de solicitud descarta una respuesta que volvió después de un sondeo más nuevo o de haber salido.

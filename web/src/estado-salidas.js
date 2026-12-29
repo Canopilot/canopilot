@@ -103,7 +103,7 @@ function chipEvidenciaSalida(o, {sinSenal = false, recibido} = {}) {
     ev.bloqueo ? L("Motivo: ", "Reason: ") + ev.bloqueo : null].filter(Boolean);
   const piezas = partes.map((x) => x instanceof Node ? x : h("span", {class: "mute"}, x));
   return h("span", {class: "evidencia-salida", "data-evidencia-salida": o.key},
-    h("span", {class: "pill " + ev.clase}, ev.pastilla), ...piezas.flatMap((x) => [h("span", {class: "mute"}, " · "), x]));
+    h("span", {class: "pill " + ev.clase}, ev.pastilla), ...piezas.flatMap((x) => [h("span", {class: "mute separa"}, " · "), x]));
 }
 function diferenciaParametros(o) {
   const expected = o.effective_command, reported = o.reported;
@@ -256,6 +256,13 @@ function partesDePunto(lugar) {
   const propio = equipo !== "" && equipo.replace(/[0-9]+$/, "") === punto;
   const magnitud = CHIP_LUZ.test(punto) ? L("Luz", "Light") : CHIP_MAGNITUD.find(([re]) => re.test(punto))?.[1]();
   return {equipo, propio, chip: !!magnitud, punto, base: magnitud || nombreClave(propio ? equipo : punto)};
+}
+// Un binary_sensor llega como 0/1 y se lee con palabras: la puerta, abierta o cerrada; el resto, sí o no.
+function lecturaEnPalabras(x, enlace) {
+  if (variableDe(x.key) === "flujo" && x.value === 0) return L("Sin flujo", "No flow");
+  if (!/^binary_sensor\//.test(enlace?.entity || "") || enlace.role === "flujo") return conUnidad(x.value, variableDe(x.key));
+  if (enlace.role === "puerta") return x.value > 0.5 ? L("Abierta", "Open") : L("Cerrada", "Closed");
+  return x.value > 0.5 ? L("Sí", "Yes") : "No";
 }
 function nombrePunto(lugar, lugares) {
   if (!lugar) return L("Sueltos", "Unplaced");

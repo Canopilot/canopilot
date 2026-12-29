@@ -3,7 +3,7 @@
   //  - la tarjeta muestra la progresión Responde → Registrado → Funciones asignadas → Listo, con la etapa actual en aria-current="step" hasta «Funciones asignadas» (en Listo la lista se quita);
   //  - un impedimento se dice por función, con su motivo, en la tarjeta (sin abrir el editor);
   //  - la revisión de «Configurar salidas» lista cada canal con CH, nombre, función, NA/NC y el efecto al guardar;
-  //  - «Probar salida» sólo en un canal con función de un equipo que responde, como enlace a la salida existente;
+  //  - cada canal con función tiene su ON / AUTO / OFF en la tarjeta, que es donde se prueba;
   //  - el foco entra al abrir el editor y vuelve a «Configurar salidas» al cancelar;
   //  - si un segundo ajuste falla, el aviso dice qué quedó aplicado en el nodo, qué falta y se reintenta desde ahí.
   const pw3Pot = (extra) => ({id: "pot3", name: "pot3", label: "", host: "192.0.2.43", port: 80, driver: "esphome", status: "confirmed",
@@ -109,20 +109,19 @@
     await clic($$("button", card).find((b) => b.textContent === "Volver"));
   });
 
-  await test("«Probar salida» sólo en un canal con función de un equipo que responde, y lleva a la salida existente", async () => {
+  await test("cada canal con función se prueba con su propio mando en la tarjeta, y uno sin función no tiene", async () => {
     const d = pw3Pot({seen: ["switch/Salida 5", "switch/Salida 6", "switch/Salida 8"], settings: [],
       links: [{entity: "switch/Salida 5", key: "pot3/extractor", role: "extractor", label: ""}, {entity: "switch/Salida 8", key: "pot3/ventilador", role: "ventilador", label: ""}]});
-    const card = pw3Tarjeta(d);
+    const ctx = pw3Ctx([d]);
+    ctx.state.outputs = d.links.map((l) => ({key: l.key, on: false, observed: false, owner: "", cause: ""}));
+    const card = pw3Tarjeta(d, ctx);
     try {
-      // El botón tiene sólo el nombre del canal como texto; el nombre accesible es «Probar salida X».
-      const botones = () => $$("a, button", card).filter((x) => /^Probar salida/.test(x.getAttribute("aria-label") || ""));
-      assert(botones().length === 2, "tendría que haber un «Probar salida» por canal con función (2) y no hay " + botones().length);
-      for (const b of botones()) assert(b.tagName === "A" && /^#(estado|dispositivos)\?salida=/.test(b.getAttribute("href") || ""), "«Probar salida» no apunta al control existente de la salida: " + b.outerHTML.slice(0, 120));
-      const claves = botones().map((b) => decodeURIComponent((b.getAttribute("href") || "").split("salida=")[1]));
-      assert(claves.includes("pot3/extractor") && claves.includes("pot3/ventilador") && !claves.some((k) => /salida_6|Salida 6/.test(k)), "apunta a otras salidas: " + claves.join(","));
+      card.open = true; card._actualizarSalidas(ctx.state);
+      const filas = $$("[data-output-key]", card);
+      assert(filas.map((f) => f.dataset.outputKey).join() === "pot3/extractor,pot3/ventilador", "salidas con mando: " + filas.map((f) => f.dataset.outputKey));
+      for (const f of filas) assert(["on", "auto", "off"].every((m) => visible($(`[data-modo="${m}"]`, f) || $(`[data-modo="${m.toUpperCase()}"]`, f))), "falta ON, AUTO u OFF en " + f.dataset.outputKey);
+      assert(!$$("a", card).some((x) => /[?&]salida=/.test(x.getAttribute("href") || "")), "manda a otra parte a probar lo que ya se maneja ahí");
     } finally { card.remove(); }
-    const mudo = pw3Tarjeta({...d, id: "pot3b", name: "pot3b", silent: true, last_seen_age_s: 900});
-    try { assert(!$$("a, button", mudo).some((x) => /^Probar salida/.test(x.getAttribute("aria-label") || "")), "ofrece probar la salida de un equipo que no responde"); } finally { mudo.remove(); }
   });
 
   await test("Configurar salidas pone el foco adentro al abrir y lo devuelve al botón al cancelar", async () => {

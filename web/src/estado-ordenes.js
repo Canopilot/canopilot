@@ -206,14 +206,17 @@ function manualControls(o, draw, validadores, corto = false, nombreEnBoton = "",
   const nota = h("p", {class: "mute nota-manual"});
   // El plazo del próximo ON/OFF queda a la vista también en Estado, donde la nota no va: un OFF de 30 min no es un OFF para siempre.
   const plazoSum = h("span", {class: "plazo-sum"});
+  // En la fila de Equipos entra sólo el plazo; el texto completo queda para el lector.
+  const plazoCorto = h("span", {class: "plazo-corto", "aria-hidden": "true"});
   const rotular = () => {
     botonOff.textContent = nombreEnBoton ? textoOff : "OFF";
     if (o.co2) return;
     const plazo = forever.checked ? L("sin plazo", "with no limit") : dur((Number(mins.value) > 0 ? Number(mins.value) : 30) * 60);
     plazoSum.textContent = " · " + plazo;
+    plazoCorto.textContent = forever.checked ? L("Sin plazo", "No limit") : L("Plazo ", "For ") + plazo;
     nota.textContent = (o.climate ? "ON = " + modo.selectedOptions[0]?.textContent + L(" a ", " at ") + temp.value + "\u00a0°C. " : "") +
       (forever.checked ? L("ON y OFF, sin plazo: OFF también detiene el automático hasta tocar AUTO.", "ON and OFF, with no limit: OFF also holds the automatic until you tap AUTO.")
-        : L("ON y OFF por ", "ON and OFF for ") + plazo + L(": OFF también frena al automático durante ese plazo.", ": OFF also holds the automatic for that time."));
+        : L("ON y OFF por ", "ON and OFF for ") + plazo + L(": OFF también detiene el automático durante ese plazo.", ": OFF also holds the automatic for that time."));
   };
   // Una luz regulable lleva su nivel: soltar el slider manda ON a ese nivel, con el mismo plazo que el botón ON.
   const regulable = o.dimmable === true;
@@ -245,12 +248,12 @@ function manualControls(o, draw, validadores, corto = false, nombreEnBoton = "",
     h("div", {class: "selector-salida", role: "group", "data-salida-on": String(o.observed), "aria-label": L("Modo de ", "Mode of ") + nombreSalidaVisible(o.key)},
       botonOn, boton("AUTO", "AUTO", () => volverAutomatico(o, draw)), botonOff),
     regulable ? h("label", {class: "nivel-salida"}, h("span", {}, L("Nivel", "Level")), deslizador, nivelTexto) : null,
-    o.co2 || corto ? null : nota,
     bloqueoGas,
     panelPlazo,
     // Abierto o cerrado sobrevive al refresco (Control repinta los manuales cada 5 s): si no, se cierra mientras lo usás.
     h("details", {class: "campos-manual", open: drafts["abierto:" + o.key] === true,
-      ontoggle: (e) => { drafts["abierto:" + o.key] = e.currentTarget.open; }}, sumFlecha(o.climate ? L("Cambiar duración y modo", "Change duration and mode") : L("Cambiar duración", "Change duration"), o.co2 ? null : plazoSum),
+      ontoggle: (e) => { drafts["abierto:" + o.key] = e.currentTarget.open; }}, sumFlecha(h("span", {class: "plazo-largo"}, o.climate ? L("Cambiar duración y modo", "Change duration and mode") : L("Cambiar duración", "Change duration"), o.co2 ? null : plazoSum), o.co2 ? null : plazoCorto),
+      o.co2 || corto ? null : nota,
       h("div", {class: "grid2"}, o.co2 ? null : field(L("Minutos", "Minutes"), mins), o.climate ? field(L("Temperatura °C", "Temperature °C"), temp) : null,
         o.climate ? field(L("Modo", "Mode"), modo) : null),
       o.co2 ? h("p", {class: "mute"}, L("CO₂: Prender pide segundos (hasta 5\u00a0min); Apagar no tiene plazo y queda hasta Automático.", "CO₂: Turn on takes seconds (up to 5 min); Turn off has no time limit and stays until Automatic.")) : h("label", {class: "chk"}, forever, L("Sin vencimiento", "No expiry"))));
@@ -268,7 +271,7 @@ function manualControls(o, draw, validadores, corto = false, nombreEnBoton = "",
     }
     if (bloqueoGas) {
       bloqueoGas.hidden = !o.gasBloqueo;
-      bloqueoGas.textContent = o.gasBloqueo ? L("Prender deshabilitado: ", "Turn on disabled: ") + o.gasBloqueo + "." : "";
+      bloqueoGas.textContent = o.gasBloqueo ? L("Prender deshabilitado: ", "Turn on disabled: ") + o.gasBloqueo.replace(/\.$/, "") + "." : "";
     }
     if (drafts["forever:" + o.key] === undefined && forever !== document.activeElement) {
       forever.checked = !o.co2 && sinPlazoDeFabrica();

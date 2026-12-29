@@ -37,7 +37,7 @@ button.peligro:disabled{background:var(--surface);color:var(--danger);border-col
 #entrada .card{display:grid;gap:var(--s3)}
 #entrada h1,#entrada p{margin:0}
 #entrada input{width:100%}
-.avanzado .sub>button{width:100%;margin-top:14px}
+.avanzado .sub>button{margin-top:14px}
 .entidad{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .entidad .mute{font-size:12px}
 .avanzado-salida>summary.mal{color:var(--bad)}
@@ -105,6 +105,7 @@ details.puntos{margin-top:var(--s3)}
 .row.rangos:not(.acentos){flex-wrap:nowrap;align-items:stretch;gap:2px;margin-top:0}
 .row.rangos:not(.acentos)>button{flex:1 1 0;min-width:64px}
 .row.acentos{display:grid;gap:8px}
+.ajustes-seccion>.row.rangos{max-width:38rem}
 /* Dos columnas en el celular: un nombre largo y su muestra entran en una línea. */
 .acentos{grid-template-columns:repeat(2,1fr)}
 @media (min-width:600px){.acentos{grid-template-columns:repeat(4,1fr)}}
@@ -131,13 +132,17 @@ details summary{cursor:pointer;color:var(--ink)}
 body{font-size:var(--t-texto);line-height:1.5}
 .card{padding:var(--s4);margin:0 0 var(--s4)}
 .card h2{font-size:var(--t-titulo);font-weight:650;letter-spacing:-.01em;margin:0 0 var(--s3)}
-.card>button,.sub>button{margin-top:12px}
+.card>button,.sub>button{margin-top:12px;justify-self:start}
 .card h2,.list b,.mute{overflow-wrap:anywhere}
 .row{gap:10px;align-items:end;margin-top:12px}
 /* Un botón bajo un campo deja la misma luz que una fila de botones; dentro de una grilla lo alinea la grilla. */
 .action{margin-top:var(--s3)}
 :is(.grid2,.grid3)>.action{margin-top:0}
+/* Un botón mide lo que dice: en el celular dos se reparten la fila y el que sobra no se estira; desde 600 px, ninguno se estira. */
 .row>button{flex:1 1 140px}
+.row>button:last-of-type:nth-of-type(odd):not(:first-of-type){flex:0 1 calc(50% - 5px)}
+.row>:is(button.ghost:only-child,.chico,button.chico:last-of-type){flex:0 1 auto}
+@media(min-width:600px){.row:not(.rangos)>:is(button,.btn){flex:0 1 auto;min-width:8rem}.row:not(.rangos)>.chico{min-width:0}}
 .row>input{flex:1 1 140px;min-width:0}
 .between{align-items:center;flex-wrap:wrap}
 .between h2{margin:0}
@@ -195,6 +200,7 @@ details summary{font-weight:600;padding:8px 0}
 .targets-fase{align-self:center;font-weight:500}
 .card,.sub{scroll-margin-top:calc(var(--alto-barra) + env(safe-area-inset-top))}
 .card>button,.sub>button{display:block;width:100%}
+.card>button.ghost,.sub>button.ghost{width:auto;max-width:100%}
 @media(min-width:600px){.card>button,.sub>button{width:auto;min-width:160px}.card{padding:var(--s5)}}
 .avanzado h3{font-size:14px;font-weight:650}
 .help-wrap{display:inline-flex;position:relative;margin-left:6px;vertical-align:middle}
@@ -403,7 +409,7 @@ details[open]>summary>.chevron{transform:rotate(90deg)}
 .cycle{margin-top:var(--s1)}
 .cycle-track{position:relative;height:10px;margin-top:10px;border-radius:6px;background:var(--surface-2)}
 .cycle-day{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--luz)}
-.cycle-now{position:absolute;top:-6px;width:3px;height:20px;margin-left:-1px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--surface)}
+.cycle-now,.plan-hoy{position:absolute;top:-6px;width:3px;height:20px;margin-left:-1px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--surface)}
 .cycle-times{position:relative;height:20px;margin-top:10px;font-size:var(--t-ayuda);line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums}
 .cycle-times>.cycle-punta{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .cycle-times>.cycle-punta.borde-izq{transform:none}
@@ -604,7 +610,8 @@ summary.con-flecha::-webkit-details-marker{display:none}
 .fase-texto .nota{margin:var(--s2) 0 0}
 .virtuales>.virtual>summary .icon:first-child{flex:none;color:var(--muted)}
 .lista>button.agregar{justify-content:flex-start;margin:0;padding:var(--s2) 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--accent)}
-details.virtual>button.danger{width:auto;margin-top:var(--s3)}
+.virtuales>.virtual>summary{min-height:60px;padding:var(--s2) 0}
+.virtual>.panel-cuerpo>button.danger{width:auto;margin-top:var(--s3)}
 /* Botones pareados (Agregar / Probar / Guardar): mismo alto aunque uno envuelva el texto. */
 .row:not(:has(input,select,textarea,label)){align-items:stretch}
 .tendencia{margin-inline-start:.3em;font-size:.6em;vertical-align:middle}
@@ -642,13 +649,9 @@ body.teclado:has(.barra-guardar:not([hidden])) .toast{bottom:110px}
 .equipo .equipo-nombre{display:flex;align-items:center;gap:var(--s2)}
 .equipo>summary>[data-configurar-equipo]{flex:none;align-self:center;margin-left:var(--s2)}
 .equipo .resumen-equipo{font-size:var(--t-ayuda);font-weight:400}
-.equipo .salidas-equipo{margin:var(--s3) 0}
-.equipo .salida-equipo{padding:var(--s3) 0;border-bottom:1px solid var(--line)}
-.equipo .salida-equipo:last-child{border-bottom:0}
-.equipo .salida-equipo>.between{margin-bottom:var(--s2)}
 .ajustes-seccion>summary{margin:0}
 .ajustes-seccion[open]>summary{margin-bottom:var(--s3)}
-@media(min-width:960px){.barra-guardar{left:224px;bottom:0}.barra-guardar button{flex:0 1 320px}body:has(.barra-guardar:not([hidden])) .toast{bottom:110px}}
+@media(min-width:960px){.barra-guardar{left:224px;bottom:0}.barra-guardar button{flex:0 1 auto;min-width:10rem}body:has(.barra-guardar:not([hidden])) .toast{bottom:110px}}
 .camara-visor{border-radius:var(--r-s);overflow:hidden;min-height:120px}
 .camara-foto{display:block;width:100%;max-height:60vh;object-fit:contain}
 .camara-fotos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -714,6 +717,7 @@ input[type=checkbox].casilla:disabled{accent-color:var(--muted);opacity:1;cursor
 .con-franja{display:inline-flex;align-items:center;flex-wrap:wrap;gap:0 .1em}
 .acciones{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
 .acciones>button,.acciones>.btn{flex:1 1 150px;width:auto;min-width:0;margin:0}
+@media(min-width:600px){.acciones>button,.acciones>.btn{flex:0 1 auto;min-width:8rem}}
 /* Panel de confirmación (confirmarAqui y Cortar alimentación): .notice es fila, y ahí el texto y los botones quedaban en columnas
    y «Cancelar» salía del borde. A lo angosto, el panel apila: texto arriba, botones abajo, a todo el ancho. */
 @media(max-width:599px){.corte-panel,.notice:has(>.acciones){flex-direction:column;align-items:stretch}}

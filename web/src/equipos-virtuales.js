@@ -68,13 +68,13 @@ function virtualForm(v, pts, vv) {
   const verMismoAire = () => { const primeroYSegundo = val(op) === "first"; filaMismoAire.hidden = !primeroYSegundo; dosPuntos.hidden = !primeroYSegundo; campoPuntos.hidden = primeroYSegundo; };
   f.collect = () => Object.assign({id: val(id).trim(), name: val(name).trim() || val(id).trim(), op: val(op), points: puntosElegidos()}, val(op) === "first" && mismoAire.checked ? {same_air: true} : {});
   // Plegado: el nombre y el cálculo en una línea («promedio de Clima 1 y Clima 2»); Quitar queda dentro, sin protagonismo.
-  const nombreTxt = h("span", {class: "fila-nombre"}), calculoTxt = h("span", {class: "fila-sub calculo"});
+  const nombreTxt = h("span", {class: "fila-nombre"}), calculoTxt = h("span", {class: "fila-sub calculo"}), tituloPanel = h("b");
   const resumir = () => {
     const puntos = puntosElegidos().map(rotulo), o = val(op);
     // Sensores del mismo equipo: « (Clima 1)» va una sola vez, al final.
     const equipo = puntos.length > 1 && puntos[0].match(/ \([^()]*\)$/)?.[0], comun = equipo && puntos.every((p) => p.endsWith(equipo)) ? equipo : "";
     const nombres = puntos.map((p) => comun ? p.slice(0, -comun.length) : p);
-    nombreTxt.textContent = val(name).trim() || val(id).trim() || L("Sin nombre", "No name");
+    nombreTxt.textContent = tituloPanel.textContent = val(name).trim() || val(id).trim() || L("Sin nombre", "No name");
     if (!nombres.length) {
       calculoTxt.textContent = L("Sin puntos elegidos", "No points chosen");
     } else if (o === "first" && nombres.length >= 2) {
@@ -89,10 +89,11 @@ function virtualForm(v, pts, vv) {
   };
   f.el = h("details", {class: "card ajustes-seccion editor virtual", "data-virtual-id": v.id || null, open: !v.id},
     sumFlecha(icono("comparar"), h("span", {class: "fila-texto"}, nombreTxt, calculoTxt)),
+    h("div", {class: "panel-cuerpo"}, h("div", {class: "equipo-cab", "aria-hidden": "true"}, h("div", {class: "equipo-cab-nombre"}, icono("comparar"), tituloPanel)),
     h("div", {class: "grid2"}, field(L("ID", "ID"), id, L("Con este ID lo nombran las reglas y los ambientes.", "Rules and climates refer to it by this ID.")), field(L("Nombre visible", "Display name"), name), field(L("Cuenta", "Combine"), op)),
     campoPuntos, dosPuntos,
     filaMismoAire,
-    quitarBoton(L("Quitar sensor virtual", "Remove virtual sensor"), () => { f.removed = true; f.el.remove(); vv.refresh(); }));
+    quitarBoton(L("Quitar sensor virtual", "Remove virtual sensor"), () => { f.removed = true; f.el.remove(); vv.refresh(); })));
   f.el.addEventListener("input", resumir); f.el.addEventListener("change", resumir); op.addEventListener("change", () => { verMismoAire(); vv.refresh(); });
   resumir(); verMismoAire();
   return f;

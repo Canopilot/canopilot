@@ -292,8 +292,9 @@
   }));
 
   await test("equipos: abrir y cerrar los ? de protecciones y Regulable no cambia ajustes ni manda POST", () => conProteccionesUi(async (card, pedidos) => {
-    await clic($("[data-configurar-salidas]", card));
     for (const nombre of ["CO2 tope por hora (s)", "Rampa luces (s)", "Tope de marcha", "Puerta corta CO2", "Invertir puerta", "Escalonar lámparas", "Salida 1 en Lámparas", "Regulable"]) {
+      // Regulable vive en «Configurar salidas», que mientras está abierto deja a la vista sólo ese trabajo.
+      if (nombre === "Regulable") await clic($("[data-configurar-salidas]", card));
       const b = $$('button.help', card).find((b) => b.getAttribute("aria-label") === "Ayuda: " + nombre);
       assert(b, "falta el ? de " + nombre);
       // clic() es sintético: abrir y mostrar el control antes evita que el scroll

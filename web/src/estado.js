@@ -123,11 +123,8 @@ async function estado(gen = generation) {
       return;
     }
     if (gen !== generation || request !== poll) return;
-    // Un binary_sensor llega como 0/1 y se lee con palabras: la puerta, abierta o cerrada; el resto, sí o no.
-    const binarios = new Map(devices.flatMap((d) => (d.links || []).filter((l) => /^binary_sensor\//.test(l.entity || "") && l.role !== "flujo").map((l) => [l.key, l.role || ""])));
-    const lectura = (x) => variableDe(x.key) === "flujo" && x.value === 0 ? L("Sin flujo", "No flow")
-      : binarios.has(x.key) ? (binarios.get(x.key) === "puerta" ? (x.value > 0.5 ? L("Abierta", "Open") : L("Cerrada", "Closed")) : (x.value > 0.5 ? L("Sí", "Yes") : "No"))
-      : conUnidad(x.value, variableDe(x.key));
+    const enlaces = new Map(devices.flatMap((d) => (d.links || []).map((l) => [l.key, l])));
+    const lectura = (x) => lecturaEnPalabras(x, enlaces.get(x.key));
     const activos = avisosActivos(alertasData);
     const clavesAvisos = new Set(activos.map((a) => a.key));
     const vencido = (x) => clavesAvisos.has("sin-lectura:" + x.key);

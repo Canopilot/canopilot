@@ -749,15 +749,19 @@ function zonaDeSalidas(ficha) {
         L("Restaurar salidas", "Restore outputs") + (archivos.length > 1 ? " · " + nombreEquipo(a) : "")))));
   };
   // Sin filas de salida no hay botón ni panel. Se vuelve a armar cuando cambian las entidades del equipo.
-  const zonaSalidas = h("div", {class: "configurar-salidas"});
+  const zonaSalidas = h("div", {class: "configurar-salidas"}), accionesCab = h("div", {class: "equipo-acciones"});
   // Reinsertar el botón y el panel quita el foco: sólo se tocan cuando cambia si hay salidas.
   const pintarZonaSalidas = () => {
     const hay = filasEditor().length > 0;
-    if (hay !== zonaSalidas.contains(botonSalidas)) zonaSalidas.replaceChildren(...(hay ? [botonSalidas, editorPanel] : []));
+    if (hay !== accionesCab.contains(botonSalidas)) {
+      accionesCab.replaceChildren(...(hay ? [botonSalidas] : []));
+      zonaSalidas.replaceChildren(...(hay ? [editorPanel] : []));
+    }
+    botonSalidas.classList.toggle("ghost", d.status !== "new");
     ficha.pausa.hidden = d.status === "new";
     pintarRestauracion();
   };
-  Object.assign(ficha, {restaurarSalidas, zonaSalidas, pintarZonaSalidas, botonSalidas});
+  Object.assign(ficha, {restaurarSalidas, zonaSalidas, accionesCab, pintarZonaSalidas, botonSalidas});
 }
 
 // Mismo select: se agregan o se quitan options. El valor elegido se conserva aunque la lista ya no lo tenga.

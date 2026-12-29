@@ -87,7 +87,7 @@
       const forever = $('[data-draft="forever:' + binaria.key + '"]', p);
       assert(forever.checked && mins.disabled && /sin plazo/.test(nota()), "el manual no arranca sin plazo: " + nota());
       forever.checked = false; forever.dispatchEvent(new Event("change", {bubbles: true}));
-      assert(/por 30\u00a0min/.test(nota()) && /frena al automático/.test(nota()), "la nota no dice el plazo ni que OFF frena al automático: " + nota());
+      assert(/por 30\u00a0min/.test(nota()) && /detiene el automático/.test(nota()), "la nota no dice el plazo ni que OFF detiene el automático: " + nota());
       mins.value = "45"; mins.dispatchEvent(new Event("input", {bubbles: true}));
       assert(/por 45\u00a0min/.test(nota()), "la nota no sigue al plazo escrito: " + nota());
       await clic(boton("ON"));

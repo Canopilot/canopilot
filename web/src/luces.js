@@ -118,7 +118,7 @@ function resumenFaseLuces(fase, regulable) {
     ? fmt(fase.light_minutes / 60, 1).replace(/[.,]0$/, "") + "\u00a0h" : null;
   const nivel = regulable && Number.isFinite(fase.light_pct) ? fmt(fase.light_pct, 0) + "\u00a0%" : null;
   const resumen = fase.light_minutes === 0 ? L("Sin luz", "No light") : [hora, horas, nivel].filter(Boolean).join(" · ");
-  return h("div", {class: "row", "data-fase-luz": fase.name},
+  return h("div", {class: "horario-de-fase", "data-fase-luz": fase.name},
     h("a", {href: hashAncla("fases", fase.name, "horas-luz")}, nombreFase(fase.name)),
     h("span", {class: "mute"}, resumen));
 }

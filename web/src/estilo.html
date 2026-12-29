@@ -66,7 +66,7 @@ select{appearance:none;padding-right:32px!important;background-image:linear-grad
 .toast.warn{outline:2px solid var(--warn)}
 .grafico svg{display:block;max-width:100%;touch-action:manipulation}
 .grafico .rejilla{stroke:var(--line);stroke-width:1}
-.eje-x,.eje-y,.grafico .carril-nombre{fill:var(--mute);font-size:11px}
+.eje-x,.eje-y,.grafico .carril-nombre{fill:var(--mute);font-size:12px}
 .titulo-eje{fill:var(--mute);font-size:12px}
 .grafico .guia{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 3;opacity:.6}
 .grafico .linea{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
@@ -164,8 +164,10 @@ input[type=checkbox]::before{content:"";position:absolute;top:3px;left:3px;width
 input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
 input[type=checkbox]:checked::before{transform:translateX(16px);background:var(--on-accent)}
 input[type=checkbox]:disabled{opacity:1;cursor:not-allowed;background:var(--surface-2);border-color:var(--line-strong)}
-input[type=checkbox]:disabled::before,input[type=checkbox]:disabled:checked::before{background:var(--muted)}
-input[type=checkbox]:disabled:checked{background:var(--surface-2);border-color:var(--line-strong)}
+input[type=checkbox]:disabled::before{background:var(--muted)}
+input[type=checkbox]:disabled:checked::before{background:var(--surface)}
+/* Prendido y bloqueado se sigue viendo prendido: el acento va atenuado, no gris. */
+input[type=checkbox]:disabled:checked{background:color-mix(in srgb,var(--accent) 45%,var(--surface-2));border-color:transparent}
 @media(prefers-reduced-motion:reduce){input[type=checkbox]::before{transition:none}}
 label{font-size:var(--t-etiqueta);margin:var(--s3) 0 5px;color:var(--ink);font-weight:500}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
@@ -284,14 +286,16 @@ body.menu-open .toast{z-index:4}
 .top-tools:has(.toast-cabecera) #frescura{visibility:hidden}
 .top-tools .toast-cabecera{position:absolute;inset:0;left:auto;bottom:auto;transform:none;width:100%;max-width:none;min-width:90px;margin:0;justify-content:center;white-space:nowrap;padding:4px 10px;box-shadow:none}
 .nav-bottom :focus-visible,.topbar :focus-visible,#nav :focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-.control-cab{margin:0 0 var(--s3)}
+.control-cab{margin:0 0 var(--s4)}
 .fila-con-ayuda,.control-cab.con-ayuda{display:flex;align-items:center;gap:var(--s2)}
 .fila-con-ayuda h2{margin:0}
 .card>.fila-con-ayuda{margin-bottom:var(--s3)}
-.control-cab.con-ayuda>[role=tablist]{margin-bottom:0}
-#interfaz .pestanas-vista{display:inline-flex;flex-wrap:wrap;gap:2px;max-width:100%;padding:3px;margin:0 0 var(--s2);background:var(--surface-soft);border:1px solid var(--line);border-radius:var(--control-radius)}
+#interfaz .pestanas-vista{display:inline-flex;flex-wrap:wrap;gap:2px;max-width:100%;padding:3px;margin:0 0 var(--s4);background:var(--surface-soft);border:1px solid var(--line);border-radius:var(--control-radius)}
+#interfaz :is(.control-cab,.grafico-controles) .pestanas-vista{margin:0}
 #interfaz .pestanas-vista>*{display:flex;flex:1 1 auto;align-items:center;justify-content:center;min-height:48px;min-width:0;margin:0;padding:6px var(--s3);border:1px solid transparent;border-radius:var(--control-radius);background:transparent;color:var(--muted);text-align:center;text-decoration:none;font-weight:600;white-space:normal;box-shadow:none}
 #interfaz .pestanas-vista>:hover{filter:none;color:var(--ink)}
+/* En el celular las pestañas ocupan el ancho de la página, como las tarjetas de abajo. */
+@media(max-width:599px){#interfaz .pestanas-vista{display:flex;width:100%}}
 #interfaz .pestanas-vista>:is([aria-current=page],[aria-selected=true],[aria-pressed=true]){border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .resaltado{outline:3px solid var(--accent);outline-offset:3px;border-radius:var(--control-radius)}
 @media(min-width:960px){
@@ -323,6 +327,8 @@ body.menu-open .toast{z-index:4}
 [data-regla] .regla-resumen>:not(.regla-titulo){grid-column:1/-1}
 [data-regla] .regla-titulo{grid-area:1/1;display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2)}
 [data-regla] .regla-titulo h2{margin:0}
+[data-regla] .regla-titulo h2:has(>.chip){display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s2)}
+[data-regla] .regla-titulo h2:has(>.chip)::before{margin-right:2px}
 [data-regla] .frase-regla{margin:var(--s2) 0 0;font-weight:400}
 .bloque-cabecera{display:flex;align-items:flex-start;gap:var(--s2)}
 .bloque-cabecera>div:first-child{flex:1;min-width:0}
@@ -351,7 +357,9 @@ body.menu-open .toast{z-index:4}
 .salud .notice{padding:var(--s2) var(--s3)}
 .notice>button[data-cerrar-aviso]{margin-left:auto;flex:none;border:0;background:transparent;color:inherit;opacity:.7}
 .notice>button[data-cerrar-aviso]:hover{opacity:1}
-.notice[data-remove-impact]{display:block}
+.notice:is([data-remove-impact],[data-rule-review]){display:block}
+.notice[data-rule-review]{margin-top:var(--s3)}
+.notice[data-rule-review] p{margin:var(--s1) 0 var(--s3);font-weight:400}
 .notice[data-remove-impact] p{margin:var(--s1) 0 0}
 .quitar-panel{flex-direction:column;align-items:stretch}
 .quitar-panel>.notice{padding:0;margin:0;border:0;background:none}
@@ -404,7 +412,8 @@ details[open]>summary>.chevron{transform:rotate(90deg)}
 @media(max-width:480px){.pie-banda>[data-en-banda]{flex:1 1 auto}}
 .pie-banda :is(.en-banda-fila,.en-banda-hueco){grid-template-columns:auto 1fr auto}
 .editar-objetivo{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:-12px -12px -12px auto;color:var(--accent)}
-.metric-label{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s2)}
+/* El nombre de una medición se lee de lejos: letra de texto, no versalitas. */
+.metric-label{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s2);font:600 var(--t-etiqueta)/1.3 var(--f);font-variant-caps:normal;letter-spacing:normal}
 .metric .big{color:var(--ink);margin:var(--s2) 0 var(--s1);font-size:var(--t-metrica);font-weight:700;line-height:1.15;letter-spacing:-.055em;white-space:nowrap}
 .metric .unit{margin-left:4px;font-size:19px;font-weight:550;letter-spacing:-.02em}
 .metric.vpd .big{font-size:32px}
@@ -501,7 +510,7 @@ details.editor>summary,details.avanzado>summary{display:flex;align-items:center;
 details.conexion{margin:var(--s3) 0;border-top:1px solid var(--line)}
 details.conexion>summary{display:flex;align-items:center;min-height:48px;padding:0;font-size:var(--t-etiqueta);font-weight:650;color:var(--acc)}
 details.fase>summary.fase-resumen{display:flex;align-items:center;gap:var(--s3)}
-.flecha{flex:none;display:grid;place-items:center;width:18px;height:18px;margin-left:auto;color:var(--muted)}
+.flecha{flex:none;display:grid;place-items:center;width:18px;height:18px;margin-left:auto;color:var(--muted);overflow:clip}
 .flecha svg.icon{width:18px;height:18px;transition:transform 150ms ease}
 /* Una sola fila de navegación: 14 px y el chevron de 18 px. El título de la tarjeta queda afuera. */
 details:not(.card)>summary.con-flecha{font-size:var(--t-etiqueta);font-weight:650}
@@ -512,6 +521,9 @@ summary.con-flecha::-webkit-details-marker{display:none}
 .sum-texto{flex:1;min-width:0}
 .card>summary{color:var(--ink);font-size:var(--t-titulo);font-weight:600;letter-spacing:-.01em}
 .card>summary h2{margin:0}
+/* Horario por fase: los nombres forman una columna y las horas otra. */
+.horario-de-fase{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);align-items:center;gap:var(--s2);min-height:44px;border-top:1px solid var(--line)}
+.horario-de-fase>a{display:flex;align-items:center;min-height:44px}
 .fase-luces>summary .sum-texto{flex-wrap:wrap}
 .fase-luces>summary .sum-texto small{font-size:var(--t-ayuda);font-weight:500}
 .fase-luces[open]>.horario-luz,[data-nivel-temporal]{margin-top:var(--s3)}
@@ -546,6 +558,8 @@ details.virtual>button.danger{width:auto;margin-top:var(--s3)}
 .grafico-controles{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:end;padding:0 var(--s2)}
 .grafico-controles .rangos,.grafico-vistas{margin-top:0}
 .grafico-controles .rangos{flex:0 1 300px}
+#interfaz .rangos.pestanas-vista>*{flex:1 1 0}
+@media(max-width:599px){.grafico-controles .rangos{flex:1 1 100%}}
 .grafico-vistas{flex:1 1 260px;min-width:0}
 .grafico-vistas>div{flex:1;min-width:120px}
 .grafico-vistas>button{flex:0 0 auto}
@@ -559,7 +573,7 @@ details.virtual>button.danger{width:auto;margin-top:var(--s3)}
 .gu-unidad{fill:var(--mute);font-weight:400}
 .gu-valores{font-size:13px;font-weight:700}
 .gu-valores tspan{fill:var(--c)}.gu-valores tspan.gu-unidad{fill:var(--mute)}
-.gu-total{fill:var(--mute);font-size:11px}.gu-total-valor{fill:var(--ink);font-weight:600}
+.gu-total{fill:var(--mute);font-size:12px}.gu-total-valor{fill:var(--ink);font-weight:600}
 .gu-vacio{fill:var(--mute);font-size:12px}
 .gu-borde{fill:none;stroke:var(--plot-borde)}
 .gu-grilla{stroke:var(--plot-grilla);stroke-width:1;stroke-dasharray:1 3;opacity:.55}
@@ -573,7 +587,7 @@ details.virtual>button.danger{width:auto;margin-top:var(--s3)}
 .gu-suelto{fill:var(--c)}
 .gu-punto-cursor{fill:var(--c);stroke:var(--plot-noche);stroke-width:1.5}
 .gu-cursor{stroke:var(--ink);stroke-width:1;opacity:.75;fill:none}
-.gu-chip{fill:var(--ink)}.gu-chip-texto{fill:var(--bg);font-size:11px;font-weight:700}
+.gu-chip{fill:var(--ink)}.gu-chip-texto{fill:var(--bg);font-size:12px;font-weight:700}
 .gu-base{stroke:var(--plot-grilla)}
 .carril-u .toque-carril{fill:transparent}
 .carril-u.proyectada .gu-titulo{fill:var(--c)}
@@ -673,7 +687,6 @@ input[type=checkbox].casilla:disabled{accent-color:var(--muted);opacity:1;cursor
 .fila{display:flex;align-items:center;gap:var(--s3);min-height:56px;padding:var(--s4) 0}
 .fila-texto{flex:1;min-width:0;display:grid;gap:2px}
 .fila-sub{color:var(--muted);font-size:var(--t-ayuda);font-weight:400;overflow-wrap:anywhere}
-.control-cab [role=tablist]{margin:0 0 var(--s2)}
 details.quien-salidas{margin:var(--s2) 0 0;border-top:1px solid var(--line)}
 details.quien-salidas>summary{font-size:14px;font-weight:600;color:var(--ink)}
 .quien-lista{margin:0 0 var(--s2);padding:0;list-style:none}

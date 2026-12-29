@@ -211,6 +211,8 @@ await prueba('portada: el registro junta los pulsos de CO₂ en una fila y cuent
   cierto(co2.length <= 1, 'más de una fila de pulsos de CO₂: ' + co2.join(' | '));
   cierto(filas.some((x) => /^Bajó la consigna del aire de \d+ a \d+ °C: el canopy estaba en [\d,]+ °C y el objetivo es \d+\.$/.test(x)),
     'el registro no cuenta la bajada de consigna: ' + filas.join(' | '));
+  const ejemplo = await page.textContent('#ejemplo-res.hecho', { timeout: 5000 }).catch(() => '');
+  cierto(/Bajó la consigna del aire/.test(ejemplo), 'la tarjeta del ejemplo no contesta lo que provocó: ' + ejemplo);
   cierto(!errores.length, 'errores en consola: ' + errores.join(' | '));
   await cerrar();
 });

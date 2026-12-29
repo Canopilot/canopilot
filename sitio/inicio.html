@@ -345,9 +345,8 @@ dl.preguntas dd{margin:4px 0 0;color:var(--suave)}
 /* casa */
 .raro .rarezas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .raro .item{position:relative;padding:28px 28px 30px;border:1.5px solid var(--linea);border-radius:var(--r);background:var(--papel)}
-.raro .item h3{font:700 22px/1.2 var(--f-tit);letter-spacing:-.01em;margin:10px 0 0}
+.raro .item h3{font:700 22px/1.2 var(--f-tit);letter-spacing:-.01em;margin:0}
 .raro .item p{color:var(--suave);font-size:17px;line-height:1.5;margin-top:10px}
-.raro .n{font:700 14px var(--f-num);color:var(--hoja)}
 .raro .grande{grid-column:span 2;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:28px;align-items:center;background:var(--rocio);border-color:#C7DCCD}
 .raro .grande h3{font-size:30px}
 .raro .grande p{font-size:18px}
@@ -485,6 +484,8 @@ dialog.grabar details.otra .opciones{margin-top:8px}
 .ejemplo img{width:100%;height:auto}
 .ejemplo-rotulo{font:600 13px/1 var(--f);letter-spacing:.04em;text-transform:uppercase;color:var(--suave);margin:0 0 8px}
 .ejemplo-texto{font-size:18px;line-height:1.5;margin:0 0 14px}
+.ejemplo-res{font-size:17px;line-height:1.5;margin:14px 0 0;padding-left:12px;border-left:3px solid var(--linea);color:var(--suave)}
+.ejemplo-res.hecho{border-color:var(--hoja);color:var(--tinta)}
 @media(max-width:900px){.ejemplo{grid-template-columns:1fr}.ejemplo img{max-width:240px}}
 /* En PC, la portada se escala con --z (zoom: los tamaños están en px y los escala juntos). encajarPortada() la ajusta para que
    la barra del día entre justo en la primera pantalla; .88 es el respaldo sin JS. El ancho, los márgenes y el aire de arriba se
@@ -594,7 +595,8 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
           <div>
             <p class="ejemplo-rotulo"><span lang="es">Ejemplo simulado</span><span lang="en">Simulated example</span></p>
             <p class="ejemplo-texto"><span lang="es">Afuera subió 5 °C durante 15 minutos. Canopilot bajó la consigna del aire de 24 a 22 °C: junto a las plantas hacía 26,5 °C en promedio, y el objetivo era 25 °C.</span><span lang="en">It got 5 °C hotter outside for 15 minutes. Canopilot lowered the AC setpoint from 24 to 22 °C: near the plants it averaged 26.5 °C, and the target was 25 °C.</span></p>
-            <a class="boton chico borde" href="#calor"><span lang="es">Probalo en vivo</span><span lang="en">Try it live</span></a>
+            <button class="boton chico borde" type="button" data-orden="calor"><span lang="es">Probalo: +5 °C afuera</span><span lang="en">Try it: +5 °C outside</span></button>
+            <p class="ejemplo-res" id="ejemplo-res" aria-live="polite" hidden></p>
           </div>
         </div>
         <div class="vivo" id="vivo">
@@ -607,8 +609,6 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
         <div class="provocar">
           <button type="button" data-orden="puerta"><span lang="es">Abrir la puerta 30 s</span><span lang="en">Open the door for 30 s</span>
             <small><span lang="es">El CO₂ se va y el master vuelve a dosificar.</span><span lang="en">CO₂ escapes and the master doses again.</span></small></button>
-          <button type="button" data-orden="calor" id="calor"><span lang="es">Calor afuera, +5 °C 15 min</span><span lang="en">Heat outside, +5 °C for 15 min</span>
-            <small><span lang="es">En unos minutos el master le baja la consigna al aire.</span><span lang="en">Within minutes the master lowers the AC setpoint.</span></small></button>
           <button type="button" data-orden="deshu"><span lang="es">Deshumidificador 1 min, a mano</span><span lang="en">Dehumidifier 1 min, by hand</span>
             <small><span lang="es">Después vuelve a mandar el higrostato.</span><span lang="en">Then the hygrostat takes over again.</span></small></button>
           <button type="button" data-orden="presencia" aria-pressed="false"><span lang="es">Estoy en la sala</span><span lang="en">I'm in the room</span>
@@ -639,7 +639,6 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
     <div class="rarezas">
       <article class="item grande">
         <div>
-          <span class="n">01</span>
           <h3><span lang="es">Maneja el aire acondicionado mirando las plantas.</span><span lang="en">It runs the air conditioner by watching the plants.</span></h3>
           <p><span lang="es">El termostato del aire mide al lado del equipo, no en el canopy. Canopilot mira la temperatura de las plantas y le mueve la consigna por infrarrojo, de a 1 o 2 °C. Aprende qué consigna deja la sala en el objetivo, de día y de noche, y no vuelve a una que no mejoró. Sin abrir el equipo: el control remoto sigue andando.</span><span lang="en">The AC's thermostat measures next to the unit, not at the canopy. Canopilot watches the plants' temperature and moves the setpoint over infrared, 1 or 2 °C at a time. It learns which setpoint keeps the room on target, day and night, and does not go back to one that did not help. No need to open the unit: the remote still works.</span></p>
           <p class="ir"><a class="mas" href="guias/armar-el-aire.html"><span lang="es">Armar el Aire</span><span lang="en">Assembling the Air node</span></a></p>
@@ -647,22 +646,18 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
         <img src="figuras/aire.svg" alt="" width="400" height="300" loading="lazy">
       </article>
       <article class="item">
-        <span class="n">02</span>
         <h3><span lang="es">Desconfía de su sensor de CO₂.</span><span lang="en">It distrusts its own CO₂ sensor.</span></h3>
         <p><span lang="es">Si el sensor repite el mismo número o salta a valores imposibles, deja de inyectar. Si el CO₂ sube con la válvula cerrada, te avisa que cierres la garrafa. Y la Potencia lleva su propio tope por hora para la válvula, que ajustás según el caudal de tu regulador y vale pase lo que pase en el master.</span><span lang="en">If the sensor repeats the same number or jumps to impossible values, it stops injecting. If CO₂ rises with the valve closed, it tells you to shut the tank. And the Power node keeps its own hourly cap on the valve, which you set for your regulator's flow and which holds whatever happens in the master.</span></p>
       </article>
       <article class="item">
-        <span class="n">03</span>
         <h3><span lang="es">Encuentra el idioma de tu aire.</span><span lang="en">It finds your AC's language.</span></h3>
         <p><span lang="es">No hace falta saber la marca: apuntás el LED, tocás Buscar y prueba un protocolo cada 8 segundos. Cuando el aire contesta, tocás ¡Ese!</span><span lang="en">You don't need to know the brand: aim the LED, tap Search and it tries one protocol every 8 seconds. When the AC answers, tap That one!</span></p>
       </article>
       <article class="item">
-        <span class="n">04</span>
         <h3><span lang="es">La humedad sale del VPD.</span><span lang="en">Humidity comes from VPD.</span></h3>
         <p><span lang="es">Le pedís el VPD de cada fase y calcula la humedad objetivo con la temperatura de esa franja, de día y de noche.</span><span lang="en">You ask for each phase's VPD and it works out the target humidity from that period's temperature, day and night.</span></p>
       </article>
       <article class="item">
-        <span class="n">05</span>
         <h3><span lang="es">De noche, la luz que se escapa se corta.</span><span lang="en">At night, stray light gets cut.</span></h3>
         <p><span lang="es">Si el dimmer falla, las lámparas van al 100 % en plena noche. Si el sensor de luz lo ve, corta las lámparas hasta el día siguiente y te avisa. Viene activado de fábrica.</span><span lang="en">If the dimmer fails, the lamps go to 100 % in the middle of the night. If the light sensor sees it, it cuts the lamps until the next day and tells you. On from the factory.</span></p>
       </article>
@@ -1022,6 +1017,7 @@ function aplicarIdioma() {
   enlazarRepo();
   encajarPortada();
   pintarRegistro();
+  pintarEjemplo();
 }
 const avisarIdioma = () => frame.contentWindow?.postMessage({fuente: 'cp-portada', tipo: 'idioma', idioma: raiz.lang}, '*');
 $('#cp-idioma').addEventListener('click', () => { raiz.lang = L('en', 'es'); guardar('idioma', raiz.lang); aplicarIdioma(); avisarIdioma(); });
@@ -1215,11 +1211,10 @@ function pintarResumen(plan) {
     : fila(dos(O.nodos[g.id]), usd(costoNodo(g)))).join('');
   caja.innerHTML = `<h3>${dos(['Tu armado', 'Your build'])}</h3>` +
     `<p class="costo" id="costo-plan"><i>~US$</i>${cinco(mesa).join('–')}</p>` +
-    `<p class="rango">${dos(['De la versión más barata a la recomendada: hay para todos los bolsillos.',
-      'From the cheapest version to the recommended one: there is one for every budget.'])}</p>` +
-    `<p class="nota">${dos(['En la mesa: la electrónica de los nodos, con tu PC de master. Un ESP32-S3 de master suma ' + usd(O.costos.master) + '.',
-      'On the bench: the nodes\' electronics, with your PC as the master. An ESP32-S3 master adds ' + usd(O.costos.master) + '.'])}</p>` +
-    `<ul>${filas}${fila(dos(['Para la sala, la fuente de 5 V', 'For the room, the 5 V supply']), usd(O.costos.fuente5))}</ul>` +
+    `<p class="rango">${dos(['Para probar en la mesa, con tu PC de master.', 'To try it on the bench, with your PC as the master.'])}</p>` +
+    `<p class="nota">${dos(['De la versión más barata a la recomendada: hay para todos los bolsillos. Un ESP32-S3 de master suma ' + usd(O.costos.master) + '.',
+      'From the cheapest version to the recommended one: there is one for every budget. An ESP32-S3 master adds ' + usd(O.costos.master) + '.'])}</p>` +
+    `<ul>${filas}${fila(dos(['Aparte, para la sala: fuente de 5 V', 'Extra, for the room: 5 V supply']), '+ ' + usd(O.costos.fuente5))}</ul>` +
     `<a class="boton" href="#plan">${dos(['Ver el armado paso a paso', 'See the build step by step'])}</a>`;
 }
 function pintarPlan() {
@@ -1293,6 +1288,18 @@ const enVivo = () => {
   $('#estado-sim').className = 'estado-sim';
   $('#estado-sim').innerHTML = '<span lang="es">En vivo</span><span lang="en">Live</span>';
 };
+// El ejemplo se provoca y se contesta en su tarjeta: qué hizo el master desde el toque, con las palabras del registro.
+const pintarEjemplo = () => {
+  const p = $('#ejemplo-res'), desde = S.calor;
+  if (!desde) return;
+  const a = S.avisos.find((x) => x.tipo === 'aire' && x.t >= desde && x.a < x.de), ahora = S.segundos.at(-1)?.t || desde;
+  const t = a ? `${hora(a.t)} · ${texto(a)}` : ahora - desde < 15 * 60e3
+    ? L('Está entrando el calor. La sala corre acelerada: el master contesta en unos 20 segundos.', 'The heat is coming in. The room is sped up: the master answers in about 20 seconds.')
+    : L('Pasó el calor y esta vez no hizo falta mover la consigna.', 'The heat passed and this time the setpoint did not need to move.');
+  p.hidden = false;
+  p.classList.toggle('hecho', !!a);
+  if (p.textContent !== t) p.textContent = t;
+};
 const pintarAtajo = () => $('[data-orden="presencia"]').setAttribute('aria-pressed', String(!!S.resumen?.atajo));
 // Lo que se provoca corre acelerado (sitio/simu/master.js): el cartel lo dice mientras dura.
 const pintarRitmo = () => {
@@ -1304,9 +1311,9 @@ const pintarRitmo = () => {
 window.addEventListener('message', (e) => {
   const m = e.data;
   if (e.source !== frame.contentWindow || !m || m.fuente !== 'cp-muestra') return;
-  if (m.tipo === 'todo') { S.segundos = m.segundos; S.avisos = m.avisos; S.resumen = m.resumen; enVivo(); pintarRitmo(); pintarVivo(); pintarRegistro(); pintarAtajo(); }
-  else if (m.tipo === 'segundos') { S.segundos.push(...m.segundos); S.segundos.splice(0, Math.max(0, S.segundos.length - 900)); S.resumen = m.resumen; enVivo(); pintarRitmo(); pintarVivo(); pintarAtajo(); }
-  else if (m.tipo === 'aviso') { S.avisos.push(m.aviso); S.avisos.splice(0, Math.max(0, S.avisos.length - 200)); pintarRegistro(m.aviso); }
+  if (m.tipo === 'todo') { S.segundos = m.segundos; S.avisos = m.avisos; S.resumen = m.resumen; enVivo(); pintarRitmo(); pintarVivo(); pintarRegistro(); pintarAtajo(); pintarEjemplo(); }
+  else if (m.tipo === 'segundos') { S.segundos.push(...m.segundos); S.segundos.splice(0, Math.max(0, S.segundos.length - 900)); S.resumen = m.resumen; enVivo(); pintarRitmo(); pintarVivo(); pintarAtajo(); pintarEjemplo(); }
+  else if (m.tipo === 'aviso') { S.avisos.push(m.aviso); S.avisos.splice(0, Math.max(0, S.avisos.length - 200)); pintarRegistro(m.aviso); pintarEjemplo(); }
 });
 frame.addEventListener('load', () => {
   avisarIdioma();
@@ -1317,7 +1324,10 @@ setTimeout(() => {
   $('#estado-sim').className = 'estado-sim mal';
   $('#estado-sim').innerHTML = '<span lang="es">Sin simulación</span><span lang="en">No simulation</span>';
 }, 9000);
-for (const b of $$('[data-orden]')) b.addEventListener('click', () => frame.contentWindow.postMessage({fuente: 'cp-portada', tipo: 'orden', orden: b.dataset.orden}, '*'));
+for (const b of $$('[data-orden]')) b.addEventListener('click', () => {
+  frame.contentWindow.postMessage({fuente: 'cp-portada', tipo: 'orden', orden: b.dataset.orden}, '*');
+  if (b.dataset.orden === 'calor' && S.vivo) { S.calor = S.segundos.at(-1).t; pintarEjemplo(); }
+});
 
 // ---- los gráficos: diez minutos de cada lectura, con la banda del controlador y cuándo actuó
 const control = (variable) => S.resumen?.controles.find((k) => k.variable === variable);

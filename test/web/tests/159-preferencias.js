@@ -21,12 +21,12 @@
         if (o?.method === "POST") { master = JSON.parse(o.body); posts.push(master); }
         return Promise.resolve(new Response(JSON.stringify(master)));
       };
-      const portada = portadaPorDefecto(); portada.visibles = portada.visibles.filter((id) => id !== "aire");
+      const portada = portadaPorDefecto(); portada.visibles = portada.visibles.filter((id) => id !== "riego");
       const vista = {id: "migrada", nombre: "Migrada", keys: ["clima/temp"]};
       localStorage.setItem(key, JSON.stringify({vistas: [vista], portada, salidasVista: [], ultima: {hours: 6}}));
       await sincronizarPreferencias(); await sincronizarPreferencias();
       assert(posts.length === 1 && master.views[0].id === vista.id, "no migró las vistas una sola vez");
-      assert(!master.pantalla.portada.visibles.includes("aire") && master.pantalla.salidas.length === 0, "perdió portada o la selección vacía");
+      assert(!master.pantalla.portada.visibles.includes("riego") &&master.pantalla.salidas.length === 0, "perdió portada o la selección vacía");
       assert(!("ultima" in master.pantalla) && leerPreferencias(room).ultima.hours === 6, "compartió o borró ultima");
       assert(leerPreferencias(room).vistas.length === 0, "no retiró la migración local");
     }));
@@ -53,7 +53,7 @@
 
     await test("preferencias globales: ultima no revierte la pantalla remota y editar salidas conserva la portada remota", () => conPreferencias(async (room) => {
       const f0 = window.fetch, posts = [], portada = portadaPorDefecto();
-      portada.visibles = portada.visibles.filter((id) => id !== "aire");
+      portada.visibles = portada.visibles.filter((id) => id !== "riego");
       window.fetch = (u, o) => {
         if (!String(u).endsWith("/cp/api/views")) return f0(u, o);
         if (o?.method === "POST") posts.push(JSON.parse(o.body));
@@ -63,7 +63,7 @@
       escribirPreferencias(room, pref); await enviarPreferencias();
       assert(!("pantalla" in posts[0]), "guardar ultima volvió a publicar la pantalla cacheada");
       pref.salidasVista = ["elegida"]; escribirPreferencias(room, pref); await enviarPreferencias();
-      assert(!posts[1].pantalla.portada.visibles.includes("aire") && posts[1].pantalla.futuro && posts[1].pantalla.salidas.join() === "elegida",
+      assert(!posts[1].pantalla.portada.visibles.includes("riego") &&posts[1].pantalla.futuro && posts[1].pantalla.salidas.join() === "elegida",
         "editar salidas pisó otra preferencia del master");
     }));
 
@@ -84,7 +84,7 @@
     }));
 
     await test("preferencias globales: arranque sin caché y visibilitychange toman portada y salidas del master", () => conPreferencias(async (room, key) => {
-      const portada = portadaPorDefecto(); portada.visibles = portada.visibles.filter((id) => id !== "aire");
+      const portada = portadaPorDefecto(); portada.visibles = portada.visibles.filter((id) => id !== "riego");
       const antes = await get("views");
       await post("views", {views: antes.views, pantalla: {portada, salidas: ["potencia/co2"]}});
       localStorage.removeItem(key);
@@ -93,12 +93,12 @@
       try {
         await until(() => marco.contentDocument?.querySelector('[data-portada="salidas"]'), "el arranque del otro navegador", 12000);
         const pref = leerPreferencias(room);
-        assert(!pref.portada.visibles.includes("aire") && pref.salidasVista.join() === "potencia/co2", "el arranque no tomó las preferencias del master");
+        assert(!pref.portada.visibles.includes("riego") && pref.salidasVista.join() === "potencia/co2", "el arranque no tomó las preferencias del master");
       } finally { marco.remove(); }
       const pref = leerPreferencias(room); pref.ultima = {hours: 12}; localStorage.setItem(key, JSON.stringify(pref));
       await post("views", {views: antes.views, pantalla: {portada: portadaPorDefecto(), salidas: []}});
       document.dispatchEvent(new Event("visibilitychange"));
-      await until(() => leerPreferencias(room).portada.visibles.includes("aire") && leerPreferencias(room).salidasVista?.length === 0,
+      await until(() => leerPreferencias(room).portada.visibles.includes("riego") && leerPreferencias(room).salidasVista?.length === 0,
         "las preferencias al volver a la pestaña");
       assert(leerPreferencias(room).ultima.hours === 12, "la lectura del master pisó ultima");
     }));

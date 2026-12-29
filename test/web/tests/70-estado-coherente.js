@@ -8,8 +8,8 @@ await test("Estado muestra equipos pendientes y el estado de salidas sin abrirla
   }, async (s) => {
     assert(/1 de 2 equipos confirmados/.test($("#frescura").title), $("#frescura").title);
     const fila = () => $("[data-key='pot/rele'] > summary");
-    // la pastilla de la fila cerrada ya dice el estado («Auto · OFF»).
-    assert(visible(fila()) && /Auto · OFF/.test(fila().textContent), fila()?.textContent);
+    // la pastilla de la fila cerrada ya dice el estado («Apagada»: lo que informa el equipo).
+    assert(visible(fila()) && $("[data-salida-estado]", fila())?.textContent === "Apagada", fila()?.textContent);
     s.devices.pending = [];
     s.devices.silent = ["pot"];
     await until(() => /Tablero de potencia.*sin respuesta/.test($("[data-equipos-sin-respuesta]")?.textContent || ""), "identificación del equipo en Estado", 12000);

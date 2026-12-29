@@ -51,18 +51,19 @@ await test("cada número de las tarjetas de Estado lleva su color de estado (tem
   }, "estado", fixtureEstadoCuatro);
 });
 
-await test("las barras «En banda hoy» de Estado y Ambiente tienen contraste por tema", async () => {
+await test("las barras «En objetivo hoy» de Estado tienen contraste por tema", async () => {
   const luminancia = (color) => color.match(/[\d.]+/g).slice(0, 3).map(Number).reduce((suma, canal, i) => {
     const rgb = canal / 255;
     return suma + [0.2126, 0.7152, 0.0722][i] * (rgb <= 0.04045 ? rgb / 12.92 : ((rgb + 0.055) / 1.055) ** 2.4);
   }, 0);
   const reglas = [];
-  const recorrer = (lista) => { for (const r of [...lista]) { if (r.cssRules) recorrer(r.cssRules); if (r.selectorText && /data-franja/.test(r.selectorText) && /barra-banda/.test(r.selectorText)) reglas.push(r); } };
+  // Estado pinta «En objetivo hoy» por .objetivo-hoy, sin reglas por data-franja: día y noche van en el rótulo.
+  const recorrer = (lista) => { for (const r of [...lista]) { if (r.cssRules) recorrer(r.cssRules); if (r.selectorText && /objetivo-hoy/.test(r.selectorText) && /barra-banda/.test(r.selectorText)) reglas.push(r); } };
   for (const hoja of document.styleSheets) recorrer(hoja.cssRules);
-  assert(reglas.length >= 2, "no hay reglas de franja en barra en banda: " + reglas.length);
+  assert(reglas.length >= 2, "no hay reglas de color de la barra «En objetivo hoy»: " + reglas.length);
   for (const r of reglas) assert(!/var\(--(info|accent)\)/.test(r.cssText), "azul o acento en " + r.selectorText + ": " + r.cssText);
-  // Control se abre en Ambiente: «#control» solo vuelve a la última pestaña usada (Tareas, Reglas…), que no tiene barras.
-  for (const pantalla of ["control/ambiente", "estado"]) {
+  // Ambiente dice el mismo porcentaje en una línea de texto, sin barra (control.js, enObjetivoHoy).
+  for (const pantalla of ["estado"]) {
     await conEstado((fx) => { fx.phase = "prueba"; fx.light.state = "on"; }, async () => {
       const barras = {};
       for (const franja of ["day", "night"]) {
@@ -72,22 +73,21 @@ await test("las barras «En banda hoy» de Estado y Ambiente tienen contraste po
         }, "la barra de " + franja + " en " + pantalla);
       }
       conTemas((tema) => {
-        const fondos = {};
         for (const [franja, elementos] of Object.entries(barras)) {
           for (const barra of elementos) {
             const fondo = getComputedStyle(barra).backgroundColor;
-            assert(fondo !== tokenColor("--info") && fondo !== tokenColor("--accent"), pantalla + " " + franja + " usa azul o acento en " + tema);
+            // El verde de «en objetivo» y el acento son el mismo color: lo que no puede ser es azul.
+            assert(fondo === tokenColor("--ok") || fondo === tokenColor("--poco"), pantalla + " " + franja + " no usa el verde ni el ámbar de los estados en " + tema + ": " + fondo);
+            // Día y noche no se distinguen por color sino por el rótulo de la barra.
+            assert(barra.parentElement.getAttribute("aria-label").includes(franja === "day" ? "de día" : "de noche"), pantalla + " no dice si la barra es de día o de noche: " + barra.parentElement.getAttribute("aria-label"));
             assert(/\d+\s*%/.test($("b", barra.closest(".en-banda-fila"))?.textContent || ""), pantalla + " perdió el porcentaje de " + franja);
             {
-              // Estado y Control dibujan la misma barra «En banda hoy»: mismo contraste por tema.
               const relleno = luminancia(fondo), pista = luminancia(getComputedStyle(barra.parentElement).backgroundColor);
               const contraste = (Math.max(relleno, pista) + 0.05) / (Math.min(relleno, pista) + 0.05);
               assert(contraste >= 3, tema + " " + franja + " queda por debajo de 3:1 (" + contraste.toFixed(2) + ")");
             }
           }
-          fondos[franja] = getComputedStyle(elementos[0]).backgroundColor;
         }
-        assert(fondos.day !== fondos.night, pantalla + " pierde la distinción de día y noche en " + tema);
       });
     }, pantalla, fixtureEstadoCuatro);
   }
@@ -123,20 +123,21 @@ await test("un DD/MM que cae en otro año muestra el año al salir del campo", (
   assert(on.value === esperado, "al salir del campo dice «" + on.value + "», esperado «" + esperado + "» (mínimo " + manana + ")");
 }));
 
-await test("el orden de Fases es automático, historial, CO₂, Ajustes por fase y Compartir ciclo", () => conDiseno(async ({data}) => {
+await test("el orden de Fases es automático, historial, Compartir ciclo y el plan con su CO₂", () => conDiseno(async ({data}) => {
   data.phases.automatic = true;
-  // La tarjeta CO₂ de Fases sólo aparece con dos o más ambientes de CO₂ (para elegir cuál).
+  // El selector de ambiente de CO₂ sólo aparece con dos o más ambientes de CO₂ (para elegir cuál).
   data.controllers.controllers = data.controllers.controllers.filter((c) => c.variable !== "co2")
     .concat([controlCo2, {...controlCo2, id: "gas2", name: "Gas 2"}]);
   await abrir("fases");
   const app = $("#app");
   const texto = (el) => el.textContent.trim();
   const orden = [
-    ["Cambiar de fase automáticamente", $$("label", app).find((e) => /Cambiar de fase automáticamente/.test(texto(e)))],
+    // El interruptor de Fases se rotula «Cambio automático por fecha»; antes «Cambiar de fase automáticamente».
+    ["Cambio automático por fecha", $$("label", app).find((e) => /Cambio automático por fecha/.test(texto(e)))],
     ["historial del ciclo", $("details[data-ciclo-historial] > summary", app)],
-    ["CO₂", $$("h2", app).find((e) => texto(e) === "CO₂")],
-    ["Agregar fase", $("[data-abrir-alta-fase]", app)],
     ["Compartir ciclo", $("details[data-plantilla-ciclo] > summary", app)],
+    ["Agregar fase", $("[data-abrir-alta-fase]", app)],
+    ["Ambiente de CO₂", $("[data-ambiente-co2]", app)],
   ];
   for (const [nombre, el] of orden) assert(el, "falta «" + nombre + "» en Fases");
   for (let i = 1; i < orden.length; i++) {
@@ -154,8 +155,9 @@ await test("la tarjeta VPD con chip de equipo no repite «Ambiente «…»»", a
   }, async () => {
     const m = $(".metric.vpd");
     assert(m, "falta la tarjeta VPD");
-    const chip = $$(".equipo-activo", m).find((c) => /Deshumidificador/.test(c.textContent));
-    assert(chip, "la tarjeta VPD no muestra el chip del Deshumidificador: " + m.innerText);
+    // La tarjeta VPD ya no lleva chip de equipo: el Deshumidificador prendido se ve en su salida de Estado.
+    const salida = $$("#app details.salida").find((x) => x.dataset.key === "prueba/deshumidificador");
+    assert(salida && /Deshumidificador/.test(salida.textContent) && /prendid/i.test(salida.textContent), "Estado no muestra el Deshumidificador prendido: " + (salida && salida.textContent));
     assert(!/Ambiente «/.test(m.innerText), "la tarjeta VPD repite el ambiente junto al chip: " + m.innerText);
     assert(!/Lectura de /.test(m.innerText), "la portada repite «Lectura de …»: " + m.innerText);
   }, "estado", fixtureEstadoCuatro);
@@ -182,6 +184,7 @@ await test("un sensor de CO₂ sin señal deja una sola franja en Estado y «Sin
 
 await test("«Actualizar lista» está en el encabezado de Equipos y visible sin quitar ningún equipo", async () => {
   await abrir("dispositivos");
-  const boton = await until(() => $$("#app button").find((b) => b.textContent.trim() === "Actualizar lista"), "el botón Actualizar lista en Equipos");
+  // Es un botón de ícono con su nombre en aria-label y title, no un texto visible.
+  const boton = await until(() => $("#acciones button[data-actualizar-lista][aria-label='Actualizar lista']"), "el botón Actualizar lista en Equipos");
   assert(visible(boton), "«Actualizar lista» no está visible en el encabezado de Equipos");
 });

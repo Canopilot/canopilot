@@ -387,7 +387,7 @@
     await avisosMock({alertas: [avisosAlerta("k-off", 1, {text: "TXT ya limpiado 2", dismissed: true})]}, async () => {
       await abrir("estado", true);
       const vacio = await until(() => $(".avisos .empty"), "el vacío de avisos");
-      assert(vacio.textContent === "Sin avisos activos.", "vacío: " + vacio.textContent);
+      assert(vacio.textContent === "Sin alarmas activas", "vacío: " + vacio.textContent);
       assert(!$(".avisos-activos") && !avisosBoton($(".avisos"), "Limpiar todos"), "hay lista o botón con todo limpiado");
     });
   });

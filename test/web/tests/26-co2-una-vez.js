@@ -12,7 +12,7 @@ await test("estado: el objetivo de CO2 figura una sola vez y el nombre lleva sub
     const veces = m.innerText.split("1000").length - 1;
     assert(veces === 1, "el objetivo aparece " + veces + " veces: " + m.innerText);
     // Opción B: el nombre del ambiente no va en la tarjeta; se llega con el lápiz.
-    assert($(".editar-objetivo", m)?.getAttribute("href") === "#control/ambiente/gas", "falta el lápiz al ambiente");
+    assert($("[data-objetivo]", m)?.getAttribute("href") === "#control/ambiente/gas", "falta el lápiz al ambiente");
     assert(!m.innerText.includes("CO2"), "quedo CO2 sin subindice: " + m.innerText);
   }, "estado", {controllers: cfg});
 });

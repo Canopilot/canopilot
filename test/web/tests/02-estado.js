@@ -152,7 +152,7 @@
         const m = $(".metric.rh");
         assert(m.dataset.estado === esperado, value + " con " + why + ": " + m.dataset.estado);
         assert(!!$(".estado-metrica", m) && !tarjeta("Control"), "falta estado integrado");
-        assert($("summary [data-salida-estado]", salida("prueba/deshumidificador")).textContent === "Auto · ON", "el fixture no tiene el actuador prendido");
+        assert($("summary [data-salida-estado]", salida("prueba/deshumidificador")).textContent === "Prendido", "el fixture no tiene el actuador prendido");
         comprobarColor(m, esperado);
       }, "estado", {phases, controllers});
     }
@@ -230,7 +230,7 @@
     fx.phase = "prueba"; fx.light.state = "on";
     fx.sensors = [{key: "clima/rh", value: 60, age_s: 2}];
     fx.controllers = [{id: "hr", variable: "rh", value: 60, target: 60, why: "in_band", active: true}];
-  }, async () => verificar($$(".metric.rh [data-en-banda] .en-banda-fila").map((el) => el.textContent.replace(/ /g, " "))), "estado", {
+  }, async () => verificar($$(".objetivo-hoy[data-en-banda] .en-banda-fila[data-variable='rh']").map((el) => el.textContent.replace(/ /g, " "))), "estado", {
     phases: {phases: [{name: "prueba", day: {rh: 60}, night: {rh: 60}}]},
     controllers: {controllers: [{id: "hr", variable: "rh", enabled: true, targets: [{phase: "prueba", day: 60, night: 60}], today}]}
   });
@@ -246,20 +246,20 @@
 
   await test("Estado: con datos del día, En objetivo hoy muestra día y noche en porcentaje", async () => {
     await d2BandaRh({day_in: 134, day_total: 200, night_in: 20, night_total: 80}, (lineas) => {
-      // Cada franja es una fila con su insignia (la palabra oculta «Día»/«Noche») y su porcentaje.
-      assert(lineas.length === 2 && /^día\s?67 %$/i.test(lineas[0]) && /^noche\s?25 %$/i.test(lineas[1]), "líneas: " + lineas.join("|"));
+      // Cada franja es una fila «Humedad de día/de noche» con su porcentaje, en la tarjeta En objetivo hoy.
+      assert(lineas.length === 2 && /^Humedad de día\s?67 %$/.test(lineas[0]) && /^Humedad de noche\s?25 %$/.test(lineas[1]), "líneas: " + lineas.join("|"));
     });
   });
 
   await test("Estado: una mitad sin total no se nombra y la otra sigue con su porcentaje", async () => {
     await d2BandaRh({day_in: 0, day_total: 0, night_in: 20, night_total: 80}, (lineas) => {
-      assert(lineas.length === 1 && /^noche\s?25 %$/i.test(lineas[0]), "líneas: " + lineas.join("|"));
+      assert(lineas.length === 1 && /^Humedad de noche\s?25 %$/.test(lineas[0]), "líneas: " + lineas.join("|"));
     });
   });
 
   await test("Control: con datos del día, la tarjeta muestra En objetivo hoy", async () => {
     await d2BandaControl({day_in: 134, day_total: 200, night_in: 20, night_total: 80}, (linea) => {
-      assert(linea === "En banda hoyDía67 %Noche25 %", "línea: " + linea);
+      assert(linea === "Hoy en objetivo: día 67 %, noche 25 %", "línea: " + linea);
     });
   });
 
@@ -289,8 +289,8 @@
       fx.controllers = [{id: "hr", variable: "rh", value: 60, target: 60, why: "in_band", active: true}];
     }, async () => {
       const m = $(".metric.rh"), pies = $$(".metric-foot", m).map((el) => el.textContent);
-      // Opción B: el objetivo va una vez, pegado al número («→ 60 %»), y ningún pie lo repite.
-      assert($$("[data-objetivo]", m).length === 1 && /→ 60\u00a0%$/.test($("[data-objetivo]", m).textContent)
+      // Opción B: el objetivo va una vez, pegado al número («Objetivo de día 60 %», sin flecha), y ningún pie lo repite.
+      assert($$("[data-objetivo]", m).length === 1 && /^Objetivo de día 60\u00a0%$/.test($("[data-objetivo]", m).textContent)
         && !pies.some((s) => /Objetivo|→/.test(s)), "el control se repite: " + pies.join("|"));
       assert(!pies.includes("Humedad"), "queda el nombre genérico suelto");
     }, "estado", {
@@ -310,14 +310,15 @@
     const links = outputs.map((o) => ({key: o.key, role: o.key.endsWith("/co2") ? "co2_valvula" : variableDe(o.key)}));
     salidasAbiertas.clear();
     await conSalidasDiseno(outputs, links, async (fx, ordenes) => {
-      for (const [key, esperado] of [["diseno/deshumidificador", "Auto · ON"], ["diseno/aire", "Auto · OFF"], ["diseno/co2", "Manual · ON"], ["diseno/bomba", "Manual · OFF"], ["diseno/zona1", "Auto · OFF"]]) {
+      // La pastilla dice Prendido/Apagado (o Prendida/Apagada); el modo (AUTO, ON, OFF) está en el selector de la fila abierta.
+      for (const [key, esperado, modo] of [["diseno/deshumidificador", "Prendido", "AUTO"], ["diseno/aire", "Apagado", "AUTO"], ["diseno/co2", "Prendido", "ON"], ["diseno/bomba", "Apagada", "OFF"], ["diseno/zona1", "Apagada", "AUTO"]]) {
         const fila = salida(key), d = $("details.salida", fila), etiqueta = $("summary [data-salida-estado]", d);
         assert(etiqueta?.tagName === "SPAN" && etiqueta.textContent === esperado && !etiqueta.hasAttribute("role"), key + ": etiqueta " + etiqueta?.textContent);
-        if (esperado.startsWith("Auto ")) assert(!$("summary .salida-aviso", d), key + ": muestra un ícono sin alerta");
+        if (modo === "AUTO") assert(!$("summary .salida-aviso", d), key + ": muestra un ícono sin alerta");
         const modos = $$(".selector-salida button", d).map((b) => b.dataset.modo).join(",");
         const riego = key === "diseno/bomba" || key === "diseno/zona1";
         assert(riego ? !$("button:not([data-mover-salida]),input,select,textarea", d) : modos === "ON,AUTO,OFF", key + ": selector " + (modos || "ausente"));
-        if (!riego) assert($(".selector-salida button[aria-pressed='true']", d)?.dataset.modo === (esperado.startsWith("Auto ") ? "AUTO" : /ON$/.test(esperado) ? "ON" : "OFF"), key + ": marca otro modo");
+        if (!riego) assert($(".selector-salida button[aria-pressed='true']", d)?.dataset.modo === modo, key + ": marca otro modo");
         if (!riego) assert($$(".selector-salida button", d).map((b) => b.textContent).join(",") === "ON,AUTO,OFF", key + ": rótulos " + $$(".selector-salida button", d).map((b) => b.textContent).join(","));
         if (!riego) assert(!$(".nota-manual", d), key + ": la portada repite la nota del plazo");
         assert(!$(".causa", $("summary", d)) && !$(".chip.manual", $("summary", d)), "la descripción se filtra a la fila");
@@ -506,7 +507,7 @@
 
   await test("CO₂ estado: ppm grande y objetivo vivo del controlador, en lugar de Luces", async () => {
     // Las dos etiquetas dependen de luces, no del horario real de esta corrida.
-    for (const [light, objetivo] of [["on", "objetivo de día → 1000\u00a0ppm"], ["off", "objetivo de día → 1000\u00a0ppm"]]) await conEstado((fx) => {
+    for (const [light, objetivo] of [["on", "Objetivo de día 1000\u00a0ppm"], ["off", "Objetivo de día 1000\u00a0ppm"]]) await conEstado((fx) => {
       sinCo2(fx);
       fx.light.state = light;
       fx.sensors.push({key: "clima/co2", value: 650, age_s: 2});
@@ -516,7 +517,8 @@
       assert(m && visible(m) && $$(".metrics .metric").length === 4 && !$(".metric.light"), "CO₂ tiene que reemplazar a Luces");
       assert($(".big .valor", m).textContent === "812\u00a0ppm", "no usa el valor del controlador: " + m.innerText);
       assert(parseFloat(getComputedStyle($(".big", m)).fontSize) >= 26, "ppm demasiado chico");
-      assert(m.textContent.includes(objetivo) && /Inyectando/.test(m.textContent), "objetivo/acción: " + m.textContent);
+      // «Inyectando» ya no va en la tarjeta del CO₂: es la fila de Equipos.
+      assert(m.textContent.includes(objetivo) && !/Inyectando/.test(m.textContent) && $$(".salida-sub").some((el) => /inyectando/.test(el.textContent)), "objetivo/acción: " + m.textContent);
       assert(document.documentElement.scrollWidth <= innerWidth, "CO₂ provoca scroll horizontal");
     });
   });
@@ -544,7 +546,9 @@
         fx.controllers.push(co2Vivo({why, active, value: why === "in_band" ? 1000 : 812.4, target: why === "no_target" ? undefined : 1000}));
       }, async () => {
         const m = $(".metric.co2");
-        assert(m && m.innerText.includes(texto), why + ": " + (m && m.innerText));
+        // «Mezclando» va a la fila de Equipos, no a la tarjeta del CO₂.
+        const enFila = texto === "Mezclando" && $$(".salida-sub").some((el) => /mezclando/.test(el.textContent));
+        assert(m && (m.innerText.includes(texto) || enFila), why + ": " + (m && m.innerText));
         assert(!/co2_|in_band|disabled|no_target|bad_band/.test(m.innerText), "causa cruda: " + m.innerText);
       }, "estado", {phases: {phases: []}, controllers: {controllers: [{id: "gas", variable: "co2", enabled: why !== "disabled", band: why === "bad_band" ? 0 : 100}]}});
     }
@@ -622,13 +626,15 @@
     });
   });
 
-  await test("estado: los arranques y el «hace» no figuran en Estado", async () => {
+  await test("estado: los arranques no figuran en Estado; el «hace» va en la segunda línea de la salida", async () => {
     await conEstado((fx) => {
       fx.sensors.push({key: "potencia/deshumidificador_duty", value: 37.5, age_s: 1});
       fx.outputs = fx.outputs.map((o) => (o.key === "potencia/deshumidificador" ? {...o, owner: "controlador", since_s: 360, starts_today: 3, duty_24h: dutyDiaNoche} : o));
     }, async () => {
-      const txt = salida("potencia/deshumidificador").innerText;
-      assert(!/arranques/i.test(txt) && !/hace \d/i.test(txt), "Estado muestra arranques o «hace»: " + txt);
+      const d = salida("potencia/deshumidificador"), txt = d.innerText;
+      assert(!/arranques/i.test(txt), "Estado muestra arranques: " + txt);
+      const sub = $(".salida-sub", d)?.textContent || "";
+      assert(/automático/.test(sub) && /hace 6\u00a0min$/.test(sub), "la segunda línea no dice desde cuándo rige la orden: " + sub);
     });
   });
 
@@ -732,7 +738,7 @@
       await sleep(200);
       const caja = (id) => d.querySelector(`[data-portada="${id}"]`).getBoundingClientRect();
       const s = caja("salidas"), a = caja("avisos"), g = caja("riego"), medidas = JSON.stringify({s, a, g});
-      assert(a.top >= s.top - 1 && g.top >= a.top - 1, "las pilas invirtieron el orden de portada: " + medidas);
+      assert(a.left >= s.right - 1 && Math.abs(a.left - g.left) <= 1 && g.top >= a.bottom - 1, "Equipos no quedó a la izquierda, con Avisos y Riego apilados a la derecha: " + medidas);
       for (const [x, y] of [[s, a], [s, g], [a, g]])
         assert(x.right <= y.left || y.right <= x.left || x.bottom <= y.top || y.bottom <= x.top, "las tarjetas se superponen: " + medidas);
       // Cada tarjeta mide lo suyo, sin estirarse hasta el pie de la columna vecina.
@@ -820,9 +826,9 @@
       assert(!/manual · manual/.test(salida("riego/bomba").innerText), "repite manual · manual: " + salida("riego/bomba").innerText);
       const txt = $("#app").innerText;
       assert(!/in_band|demand|controlador:/.test(txt), "quedó una clave interna: " + txt);
-      assert(!$("#app .causa") && !/ · pide| · en banda/.test(txt), "Estado muestra la causa: " + txt);
+      assert(!$("#app .causa") && !/ · pide| · en banda| · en objetivo/.test(txt), "Estado muestra la causa: " + txt);
       const causa = (k) => quienManda(fx.outputs.find((o) => o.key === k), fx.controllers, []);
-      assert(causa("potencia/deshumidificador") === "Ambiente de humedad · en banda", "deshumidificador: " + causa("potencia/deshumidificador"));
+      assert(causa("potencia/deshumidificador") === "Ambiente de humedad · en objetivo", "deshumidificador: " + causa("potencia/deshumidificador"));
       assert(causa("potencia/aire") === "Reafirma ambiente de temperatura · pide", "aire: " + causa("potencia/aire"));
     });
   });
@@ -905,6 +911,7 @@
         fx.outputs = [{key: "potencia/deshumidificador", on: false, observed: false, owner: "auto", manual: false, manual_remaining_s: null}];
       }, async (fx) => {
         const input = await until(() => $('[data-draft="nota"]'), "el campo de nota en Estado");
+        input.closest("details").open = true;  // Notas arranca plegada: un campo oculto no toma el foco
         const tarjetaSensores = sensoresAbiertos();
         const valor = [...tarjetaSensores.querySelectorAll(".medicion-valor b")].find((el) => el.textContent === "24\u00a0°C");
         assert(valor, "falta la lectura inicial");
@@ -946,6 +953,12 @@
   });
 
   const tamano = (el) => parseFloat(getComputedStyle(el).fontSize);
+  // Verdadero si todo el texto de el cae en una misma línea (sus fragmentos tienen un solo borde superior, con 8 px de tolerancia).
+  const unaLineaDeTexto = (doc, el) => {
+    const r = doc.createRange(); r.selectNodeContents(el);
+    const tops = [...r.getClientRects()].filter((q) => q.width > 0 && q.height > 0).map((q) => q.top);
+    return tops.length > 0 && Math.max(...tops) - Math.min(...tops) < 8;
+  };
 
   await test("estado: T, HR y VPD grandes y su número a la vista sin scroll en 375×812, con la fase arriba", async () => {
     const marco = document.createElement("iframe");
@@ -965,7 +978,9 @@
         assert(tamano(m.querySelector(".big")) >= 26, "el número de '" + m.innerText.split("\n")[0] + "' es chico");
       }
       const fase = d.querySelector(".phase-line");
-      assert(fase.getBoundingClientRect().bottom <= 812 && fase.getBoundingClientRect().height < 44, "la fase ocupa más de una línea: " + fase.getBoundingClientRect().height);
+      assert(fase.getBoundingClientRect().bottom <= 812, "la fase queda fuera de la primera pantalla");
+      // El alto de la caja ya no sirve de medida: la tarjeta trae más piezas. Se mira si el nombre de la fase cae en una sola línea de texto.
+      assert(unaLineaDeTexto(d, fase.querySelector("b")), "el nombre de la fase ocupa más de una línea: " + fase.querySelector("b").getBoundingClientRect().height);
       // De día o de noche: los pies más largos realistas entran en una línea (de noche bajaba el VPD 17 px).
       for (const texto of ["Objetivo noche 1,15\u00a0kPa", "Objetivo noche 21,5\u00a0°C", "Ambiente propio 60,5\u00a0%"]) {
         const pie = d.createElement("div");
@@ -979,7 +994,7 @@
     } finally { marco.remove(); }
   });
 
-  await test("estado: sin lecturas muestra el chip sin rayas y la fase queda en una línea", async () => {
+  await test("estado: sin lecturas muestra el chip sin rayas y un nombre de fase largo entra en dos líneas", async () => {
     await conEstado((fx) => {
       fx.controllers = [];
       fx.sensors = fx.sensors.filter((x) => !/\/(temp|rh|vpd|co2)$/.test(x.key));
@@ -992,7 +1007,8 @@
       for (const x of m) assert(!$(".big .valor", x) && /Sin lectura/.test($(".estado-metrica", x).textContent), x.innerText);
       assert(!/NaN|Sin dato|undefined|null/.test($(".metrics").innerText), "texto roto: " + $(".metrics").innerText);
       const fase = $(".phase-line");
-      assert(fase.getBoundingClientRect().height < 44, "la fase ocupa más de una línea: " + fase.getBoundingClientRect().height);
+      const nombre = fase.querySelector("b"), alto = nombre.getBoundingClientRect().height;
+      assert(alto <= 2 * parseFloat(getComputedStyle(fase).lineHeight) + 1 && nombre.scrollWidth <= fase.clientWidth + 1, "un nombre de fase largo pasa de dos líneas o se corta: " + alto);
     });
   });
 
@@ -1011,13 +1027,16 @@
     await conHistoria(completa, async () => {
       const m = $(".metric.co2");
       assert($(".big .valor", m).textContent === "850\u00a0ppm", "la barrera de luz borró la lectura");
-      assert(/objetivo de día → 1000\u00a0ppm/.test(m.textContent) && !/450\u00a0ppm/.test(m.textContent), "tomó el objetivo de noche: " + m.textContent);
+      assert(/Objetivo de día 1000\u00a0ppm/.test(m.textContent) && !/450\u00a0ppm/.test(m.textContent), "tomó el objetivo de noche: " + m.textContent);
       // El freno sale como chip «Pausado» en la fila de estado, con el motivo en el title; el pie ya no lo repite.
       const chip = $("[data-pausado]", m);
-      assert(chip && chip.textContent.includes("Pausado") && chip.title === "No se inyecta: luces apagadas", "no explica el freno: " + m.innerText);
+      assert(chip && chip.textContent.includes("Pausado") && chip.title === "No se inyecta: las luces no están prendidas", "no explica el freno: " + m.innerText);
       // Bajo el objetivo de día con las luces apagadas es lo esperado: la cifra es neutra y no hay chip de desvío.
       assert(m.dataset.estado === "neutral" && !$(".estado-metrica:not([hidden])", m), "de noche lo marca como problema: " + m.dataset.estado + " · " + ($(".estado-metrica", m)?.textContent || ""));
-      assert(getComputedStyle($(".valor", m)).color === getComputedStyle($(".big", m)).color, "el CO₂ pausado no tiene el color neutro");
+      // Con el freno a la vista el número va en el color apagado, no en el neutro.
+      const probe = document.createElement("span"); probe.style.color = "var(--muted)"; m.append(probe);
+      const apagado = getComputedStyle(probe).color; probe.remove();
+      assert(getComputedStyle($(".valor", m)).color === apagado, "el CO₂ pausado no usa el color apagado: " + getComputedStyle($(".valor", m)).color + " ≠ " + apagado);
     }, "estado", {...apiCo2, state: (st) => ({...apiCo2.state(st), light: {...st.light, state: "off"}, controllers: [co2Vivo({value: undefined, target: undefined, active: false, why: "co2_lights_off"})]})});
   });
 
@@ -1121,8 +1140,11 @@
     }, async () => {
       for (const [key, on] of salidas) {
         // Una manual confirmada dice su estado sin abrir la fila; la mano marca que es manual.
-        const etiqueta = $("summary [data-salida-estado]", salida(key)), esperado = (manual ? "Manual · " : "Auto · ") + (on ? "ON" : "OFF");
-        assert(etiqueta?.textContent === esperado, key + " dice " + etiqueta?.textContent + " y tendría que decir " + esperado);
+        // La pastilla dice Prendido/Apagado; quién manda va en la fila: «a mano» con el ícono de mano, o no.
+        const fila = salida(key), etiqueta = $("summary [data-salida-estado]", fila), sub = $("summary .salida-sub", fila)?.textContent ?? "";
+        const conMano = $("summary .salida-aviso", fila)?.getAttribute("aria-label") === "Manual";
+        assert(etiqueta && (on ? /^Prendid[oa]$/ : /^Apagad[oa]$/).test(etiqueta.textContent), key + " dice " + etiqueta?.textContent + " y tendría que decir " + (on ? "Prendido" : "Apagado"));
+        assert(conMano === manual && /a mano/.test(sub) === manual, key + " con manual=" + manual + " dice «" + sub + "»");
       }
     });
   });
@@ -1160,8 +1182,9 @@
   });
 
   await test("estado: problemas a la vista y detalle plegado", async () => {
-    assert(IDS_PORTADA.join() === "fase,mediciones,aire,salidas,avisos,riego,atajos,notas,pendientes,sensores",
-      "la portada no sigue Fase, Clima, Aire, Salidas, Avisos, Atajos, Notas, Riego y Más mediciones al final: " + IDS_PORTADA.join(","));
+    // Orden de fábrica: Aire no es tarjeta de portada (es una fila de Equipos); Mediciones va primero y En objetivo hoy, después de Fase.
+    assert(IDS_PORTADA.join() === "mediciones,fase,objetivo,salidas,atajos,avisos,riego,sensores,notas,pendientes",
+      "la portada de fábrica no sigue Mediciones, Fase, En objetivo hoy, Equipos, Atajos, Avisos, Riego, Más mediciones, Notas y Pendiente: " + IDS_PORTADA.join(","));
     assert(normalizarPortada({orden: "pendientes,fase,mediciones,atajos,salidas,avisos,riego,tareas,sensores,notas".split(",")}).orden.join() === IDS_PORTADA.join(), "no migra el orden de fábrica anterior");
     const claves = Object.keys(localStorage).filter((k) => k.startsWith("cp-preferencias"));
     const antes = claves.map((k) => [k, localStorage.getItem(k)]);
@@ -1207,14 +1230,14 @@
         fx.sensors = [{key: "clima/temp", value: 24.2, age_s: 2}, {key: "clima/rh", value: 55, age_s: 2}, {key: "clima/vpd", value: 1.2, age_s: 2}, {key: "extra/suelo/temp", value: null, age_s: 400}];
       }, async (fx) => {
         const antesDe = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-        assert($(".metrics") && $(".phase-line") && $(".atajos") && antesDe($(".phase-line"), $(".metrics")) && antesDe($(".metrics"), $(".atajos")), "fase, mediciones y actividad no quedaron en ese orden");
+        assert($(".metrics") && $(".phase-line") && $(".atajos") && antesDe($(".metrics"), $(".phase-line")) && antesDe($(".phase-line"), $(".atajos")), "mediciones, fase y actividad no quedaron en ese orden de fábrica");
         assert(!$('[data-portada="riego"]'), "hay tarjeta de riego sin riego");
         const mas = tarjeta("Más mediciones");
         assert(mas && mas.tagName === "DETAILS");
         mas.open = false;
         assert(/vencido/i.test($("summary", mas).textContent) && visible($("summary .marca-problema", mas)) && !$("summary .marca-problema", mas).hidden, "el sensor vencido no se lee con Más mediciones cerrado: " + $("summary", mas).textContent);
         const grupo = $("details.salidas-normales");
-        assert(grupo && !grupo.open && /Más salidas \(1\)/.test($("summary", grupo).textContent), "las salidas normales no arrancan plegadas: " + (grupo ? $("summary", grupo).textContent : "sin plegado")
+        assert(grupo && !grupo.open && /^Ver 1 más$/.test($("summary", grupo).textContent), "las salidas normales no arrancan plegadas: " + (grupo ? $("summary", grupo).textContent : "sin plegado")
           + "; problemas: " + fx.outputs.map((o) => o.key + " " + (evidenciaSalida(o).problema || "ninguno")).join(", "));
         const sana = $$("details.salida", grupo).find((d) => d.dataset.key === "potencia/extractor");
         assert(sana && !sana.open && !visible($("summary", sana)), "la salida sana se ve sin abrir Más salidas");
@@ -1222,16 +1245,16 @@
         const fuera = (key) => {
           const d = fila(key);
           assert(d && !grupo.contains(d) && !d.open && visible($("summary", d)), key + " no queda a la vista con su fila cerrada");
-          assert($("summary", d).getBoundingClientRect().height < 70, key + " ocupa más de una línea");
+          assert($("summary", d).getBoundingClientRect().height < 90, key + " pasa del nombre y dos líneas de detalle: " + $("summary", d).getBoundingClientRect().height);
           return d;
         };
         const luz = fuera("potencia/luz"), aire = fuera("potencia/aire"), manual = fuera("potencia/deshumidificador"), mudo = fuera("potencia/ventilador"), distinta = fuera("potencia/calefactor");
         const pill = (d) => $("summary [data-salida-estado]", d).textContent;
-        assert(pill(luz) === "Auto · ON" && !$("summary [data-salida-estado]", luz).classList.contains("ok") && !$("summary .salida-problema", luz), "la luz repite el desacuerdo o lo pinta de verde: " + $("summary", luz).textContent + " / " + pill(luz));
+        assert(pill(luz) === "Apagada" && !$("summary [data-salida-estado]", luz).classList.contains("ok") && !$("summary .salida-problema", luz), "la luz repite el desacuerdo o lo pinta de verde: " + $("summary", luz).textContent + " / " + pill(luz));
         const avisoLuz = $('[data-aviso="salida-distinta:potencia/luz"]');
         assert(avisoLuz && /Estado reportado distinto de la orden/.test(avisoLuz.textContent) && $("a", avisoLuz)?.textContent === "Ver el equipo", "el desacuerdo no quedó sólo en Avisos: " + (avisoLuz ? avisoLuz.textContent : "sin aviso"));
         assert(pill(aire) === "Sin confirmar" && /Salida: sin estado reportado/.test($("summary", aire).textContent), "aire: " + $("summary", aire).textContent);
-        assert(pill(manual) === "Manual · ON" && $("summary .salida-aviso[aria-label='Manual']", manual) && !$("summary .salida-problema", manual), "manual: " + $("summary", manual).textContent + " / " + pill(manual));
+        assert(pill(manual) === "Prendido" && $("summary .salida-aviso[aria-label='Manual']", manual) && !$("summary .salida-problema", manual), "manual: " + $("summary", manual).textContent + " / " + pill(manual));
         assert(pill(mudo) === "Sin confirmar" && /Nodo: sin respuesta/.test($("summary", mudo).textContent), "señal vencida: " + $("summary", mudo).textContent);
         assert(pill(distinta) === "Sin confirmar" && /Configuración distinta/.test($("summary", distinta).textContent), "configuración: " + $("summary", distinta).textContent);
         assert(!/estado reportado (ON|OFF) y la orden es/.test($(".salud")?.innerText || ""), "el banner sigue contando el desacuerdo: " + ($(".salud")?.innerText || ""));
@@ -1269,23 +1292,25 @@
     }
   });
 
-  await test("estado: salud, fase y clima; después Aire, Salidas, Avisos, Atajos, Notas y Más mediciones al final", async () => {
+  await test("estado: salud, clima y fase ; después Equipos, Atajos, Avisos, Más mediciones y Notas al final", async () => {
     medicionesAbiertas = false;
     await conEstado((fx) => { fx.storage = {kind: "sd", ok: false, last_error: "SD no disponible"}; fx.irrigation.running = false; }, async () => {
       const antes = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
       const mediciones = tarjeta("Más mediciones"), notas = tarjeta("Notas");
-      const orden = [$(".salud"), $(".phase-line"), $(".metrics"), $("[data-portada=aire]"), tarjeta("Salidas"), $("[data-portada=avisos]"), $(".atajos"), notas, mediciones].filter(Boolean);
+      const orden = [$(".salud"), $(".metrics"), $(".phase-line"), $("[data-portada=salidas]"), $(".atajos"), $("[data-portada=avisos]"), mediciones, notas].filter(Boolean);
       assert(orden.every(Boolean), "falta un bloque: " + orden.map(Boolean));
       for (let i = 1; i < orden.length; i++) assert(antes(orden[i - 1], orden[i]), "el bloque " + i + " quedó fuera de orden");
       assert(mediciones.tagName === "DETAILS" && !mediciones.open, "Más mediciones no arranca plegada");
       const nota = $("textarea", notas);
-      assert(visible(nota) && visible($("button", notas)), "Notas tiene que quedar abierta");
+      assert(notas.tagName === "DETAILS" && !notas.open && !visible(nota), "Notas no arranca plegada");
+      notas.open = true;
+      assert(visible(nota) && visible($("button", notas)), "Notas abierta no muestra el campo y Guardar");
       assert(nota.getAttribute("aria-label") === "Nota" && !$("label", notas), "Notas repite la etiqueta visible o pierde su nombre accesible");
       const tema = document.documentElement.dataset.theme;
       try {
         for (const t of ["light", "dark"]) {
           document.documentElement.dataset.theme = t;
-          const titulo = getComputedStyle($("h2", tarjeta("Salidas")));
+          const titulo = getComputedStyle($("[data-portada=salidas] h2"));
           for (const card of [mediciones]) {
             const resumen = getComputedStyle($(":scope > summary", card));
             for (const propiedad of ["color", "fontSize", "fontWeight", "letterSpacing"]) assert(resumen[propiedad] === titulo[propiedad], card.innerText.split("\n")[0] + ": el resumen no usa el estilo del título en " + t + " (" + propiedad + ")");
@@ -1386,10 +1411,11 @@
     } finally { window.fetch = f0; }
   });
 
-  await test("luces: Estado no repite el próximo encendido y apagado en una línea aparte (la barra de ciclo ya los marca)", async () => {
+  await test("luces: el próximo encendido o apagado aparece una sola vez en Estado (la línea «Las luces se apagan en …»)", async () => {
     await conEstado((fx) => { fx.light.mode = "schedule"; fx.light.next_on_s = 3600; fx.light.next_off_s = 7200; }, async () => {
       await until(() => $(".phase-card"), "la tarjeta de fase en Estado", 8000);
-      assert(!$("[data-proxima-luz]"), "sigue la línea de próxima luz: " + $("[data-proxima-luz]")?.textContent);
+      // La línea «Las luces se apagan en …» se conserva a propósito: debe aparecer una sola vez.
+      assert($$("[data-proxima-luz]").length === 1, "la línea de próxima luz no aparece una sola vez: " + $$("[data-proxima-luz]").length);
     });
   });
 
@@ -1437,7 +1463,7 @@
     try {
       await conEstado(() => {}, async () => {
         const card = await until(() => tarjeta("Avisos"), "la tarjeta Avisos en Estado");
-        const p = await until(() => $$("p", card).find((x) => x.textContent === "Sin avisos activos."), "el texto de sin avisos");
+        const p = await until(() => $$("p", card).find((x) => x.textContent === "Sin alarmas activas"), "el texto de sin avisos");
         assert(p.classList.contains("empty") && !p.classList.contains("nota"), "clase: " + p.className);
       });
     } finally { window.fetch = f0; }

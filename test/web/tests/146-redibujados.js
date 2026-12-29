@@ -36,6 +36,8 @@ await test("redibujado: Estado sostiene Renombrar sin foco y conserva selección
     await tick();
     assert(nombre.isConnected && visible(nombre) && nombre.value === "Canopia del fondo", "el sondeo cerró Renombrar");
     await clic($("button.ghost", nombre.closest(".punto-nombre-editor")));
+    const notas = await until(() => $("#app details[data-notas]"), "Notas");
+    notas.open = true;
     const nota = $("#app textarea[data-draft=nota]");
     await escribir(nota, "Nota con cursor");
     nota.focus();
@@ -93,8 +95,11 @@ await test("redibujado: Luces conserva ajustes al cortar y reanudar alimentació
     light: {state: "on", power: {key: "pot/lamparas", maintenance: false}}, outputs: [salidaDim(true)]});
   await abrirLuces(fx, async () => {
     const modo = $("#app select[aria-label=Modo]");
+    modo.closest("details").open = true;
     modo.value = "sensor";
     modo.dispatchEvent(new Event("change", {bubbles: true}));
+    // «Alimentación y dimmer» va plegada: Cortar y Reanudar viven dentro.
+    (await until(() => $("#app details[data-alimentacion-dimmer]"), "Alimentación y dimmer")).open = true;
     await clic($("[data-cortar]"));
     await clic(await until(() => $("#app [data-confirmar] button.danger"), "confirmación del corte"));
     await until(() => visible($("[data-reanudar]")), "botón Reanudar");

@@ -3,10 +3,10 @@ await test("metricas: CO₂ usa la banda del ambiente también por arriba", asyn
   const e = colorLectura("co2", 900, 800, {band: 100});
   assert(e.clase === "warn" && !e.texto.includes("En objetivo"), "900 ppm aparece en objetivo: " + JSON.stringify(e));
   assert(colorLectura("co2", 850, 800, {band: 100}).clase === "ok", "el borde superior no es inclusivo");
-  // enBandaHoy devuelve nodo: una fila por franja con barra y porcentaje, no una frase de estado.
-  const pie = enBandaHoy({today: {day_in: 0, day_total: 64}});
+  // tarjetaObjetivoHoy devuelve nodo: una fila por franja con barra y porcentaje, no una frase de estado.
+  const pie = tarjetaObjetivoHoy([["temp", {today: {day_in: 0, day_total: 64}}]]);
   assert(pie && pie.querySelector(".barra-banda") && pie.querySelector(".en-banda-fila b")?.textContent === "0 %", "el porcentaje histórico no sale como fila de banda: " + (pie && pie.textContent));
-  assert(enBandaHoy({today: {day_in: 0, day_total: 32, night_in: 0, night_total: 0}}) === null, "el primer día muestra «día 0 %» con media hora de datos");
+  assert(tarjetaObjetivoHoy([["temp", {today: {day_in: 0, day_total: 32, night_in: 0, night_total: 0}}]]) === null,"el primer día muestra «día 0 %» con media hora de datos");
 });
 
 await test("metricas: el promedio y la lectura local tienen rótulos distintos", async () => {

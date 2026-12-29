@@ -6,13 +6,16 @@
     await conEstado((fx) => { fx.sensors = p13Sensores(); fx.controllers = []; }, async () => {
       const aviso = await until(() => $("[data-punto-sala]"), "el aviso de qué Clima representa la sala");
       assert(aviso.dataset.puntoSala === "clima-a/sht3x_44", "representa la sala otro punto: " + aviso.dataset.puntoSala);
-      assert(/primero/.test(r2Texto(aviso)) && /entrada/i.test(r2Texto(aviso)) && /Más mediciones/.test(r2Texto(aviso)),
-        "el aviso no dice cuál ni dónde quedó el otro: " + r2Texto(aviso));
+      // No hay aviso aparte de cuál representa la sala: la cabecera nombra al que representa la sala
+      // (asegurado abajo) y el otro Clima queda listado dentro de Más mediciones.
+      const masMed = $$("summary.con-flecha").find((s) => /Más mediciones/.test(s.textContent))?.parentElement;
+      assert(masMed && $$("h3", masMed).some((h3) => /entrada/i.test(h3.textContent)), "el otro Clima no aparece en Más mediciones: " + r2Texto(masMed));
       assert(/canopia/i.test(r2Texto($(".point-head strong"))), "la cabecera no nombra al primero: " + r2Texto($(".point-head")));
     }, "estado", {devices: p13Dos});
     await conEstado((fx) => { fx.sensors = p13Sensores().slice(0, 2); fx.controllers = []; }, async () => {
       await until(() => $(".metric"), "las mediciones");
-      assert(!$("[data-punto-sala]"), "con un solo Clima avisa igual");
+      // La cabecera nombra siempre de dónde salen los números; con uno solo no hay otro que listar.
+      assert($("[data-punto-sala]")?.dataset.puntoSala === "clima-a/sht3x_44" && !/entrada/i.test(r2Texto($("#app"))), "con un solo Clima nombra otro: " + r2Texto($(".point-head")));
     }, "estado", {devices: {devices: [p13Dos.devices[0]]}});
   });
 

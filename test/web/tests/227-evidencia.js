@@ -8,13 +8,13 @@
 
   await test("Estado y Equipos muestran la misma evidencia de la orden: orden, confirmación, informado hace N s y bloqueo", async () => {
     const casos = [
-      ["confirmada", p5eSalida(), "Auto · ON", "Auto · ON · informado " + textoEdadLectura(7)],
+      ["confirmada", p5eSalida(), "Auto · ON", "Auto · ON · informado " + textoEdadLectura(7), "Prendida"],
       ["informa otra cosa", p5eSalida({observed: false, reported: {on: false, on_age_s: 40}}), "Auto · ON",
-        "Auto · ON · Estado reportado distinto de la orden · informado " + textoEdadLectura(40)],
-      ["sin estado", p5eSalida({observed: null, reported: {on: null, on_age_s: null}}), "Sin confirmar", "Sin confirmar · Salida: sin estado reportado"],
+        "Auto · ON · Estado reportado distinto de la orden · informado " + textoEdadLectura(40), "Apagada"],
+      ["sin estado", p5eSalida({observed: null, reported: {on: null, on_age_s: null}}), "Sin confirmar", "Sin confirmar · Salida: sin estado reportado", "Sin confirmar"],
       ["bloqueada", p5eSalida({on: false, observed: false, reported: {on: false, on_age_s: 3}, command: {on: false, cause: "interlock deshumidificador", block: "co2_interlock"},
-        effective_command: {on: false}}), "Auto · OFF", "Auto · OFF · informado " + textoEdadLectura(3) + " · Motivo: Bloqueo de deshumidificador"]];
-    for (const [nombre, salida, pastilla, conEspacios] of casos) {
+        effective_command: {on: false}}), "Auto · OFF", "Auto · OFF · informado " + textoEdadLectura(3) + " · Motivo: Bloqueo de deshumidificador", "Apagada"]];
+    for (const [nombre, salida, pastilla, conEspacios, pastillaEstado] of casos) {
       const evidencia = p5eNorma(conEspacios);
       await conEstado((fx) => {
         fx.devices = {total: 1, new: 0, responding: 1, pending: [], silent: []};
@@ -27,8 +27,9 @@
         await abrir("estado");
         const fila = await until(() => $("[data-key='ev5/rele']"), nombre + ": la fila en Estado");
         const enEstado = $("summary [data-salida-estado]", fila);
-        assert(p5eTexto(enEstado) === pastilla && p5eTexto(enEstado) === p5eTexto($(".pill", enEquipos)),
-          nombre + ", la pastilla de Estado «" + p5eTexto(enEstado) + "» no es la de Equipos «" + p5eTexto($(".pill", enEquipos)) + "»");
+        // Estado dice lo reportado («Prendida», «Apagada», «Sin confirmar»); la orden («Auto · ON») queda en Equipos.
+        assert(p5eTexto(enEstado) === pastillaEstado && p5eTexto($(".pill", enEquipos)) === pastilla,
+          nombre + ", Estado «" + p5eTexto(enEstado) + "» (esperaba «" + pastillaEstado + "») y Equipos «" + p5eTexto($(".pill", enEquipos)) + "» (esperaba «" + pastilla + "»)");
         // Abierta, la fila que no confirma muestra la misma evidencia que Equipos.
         if (pastilla === "Sin confirmar") assert(p5eTexto($("[data-evidencia-salida]", fila)) === evidencia,
           nombre + ", Estado abierto: «" + p5eTexto($("[data-evidencia-salida]", fila)) + "»");

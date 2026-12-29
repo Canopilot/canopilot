@@ -26,7 +26,7 @@
         return f0(u, o);
       };
       w.eval("go()");
-      await until(() => d.querySelector('[data-portada="aire"]') && d.querySelector('[data-portada="atajos"]'), "Aire y Atajos");
+      await until(() => d.querySelector('[data-portada="salidas"]') && d.querySelector('[data-portada="atajos"]'), "Equipos y Atajos");
       const tarjeta = (id) => d.querySelector(`[data-portada="${id}"]`);
       const caja = (id) => tarjeta(id).getBoundingClientRect();
       const cerca = (a, b) => Math.abs(a - b) <= 1;
@@ -68,7 +68,7 @@
         }
         const estiloApp = w.getComputedStyle(app);
         const ancho = app.clientWidth - parseFloat(estiloApp.paddingLeft) - parseFloat(estiloApp.paddingRight);
-        const completas = [...app.children].filter((e) => !e.dataset.portada || ["fase", "mediciones", "sensores"].includes(e.dataset.portada));
+        const completas = [...app.children].filter((e) => !e.dataset.portada || ["mediciones", "sensores", "notas"].includes(e.dataset.portada));
         for (const e of completas.filter((e) => e.getBoundingClientRect().height > 1))
           assert(cerca(e.getBoundingClientRect().width, ancho), (e.dataset.portada || e.className) + " no ocupa todo el ancho");
         const pilas = new Map();
@@ -94,19 +94,19 @@
         assert(columnas.length === 2 && cerca(columnas[0], columnas[1]), "las columnas no tienen el mismo ancho: " + columnas);
         assert(d.documentElement.scrollWidth <= w.innerWidth, "la portada desborda a " + w.innerWidth + " px");
       };
-      // Columnas fijas (a684ca87): Aire y Salidas comparten la izquierda, en ese orden de arriba abajo; Aire no pasa al costado.
+      // Columnas fijas. Aire no está en la portada (su fila vive en Equipos) y a la derecha van objetivo, atajos, avisos y riego: Equipos queda a la izquierda y Atajos a su derecha aunque Equipos sea larga.
       tarjeta("salidas").style.minHeight = "740px";
       await sleep(100); comprobarOrden();
-      const larga = caja("salidas"), aire = caja("aire");
-      assert(cerca(aire.left, larga.left) && aire.bottom <= larga.top + 1, "Aire no quedó encima de Salidas en su columna fija: aire " + aire.top + ".." + aire.bottom + ", salidas " + larga.top + ".." + larga.bottom);
+      const larga = caja("salidas"), atajos = caja("atajos");
+      assert(atajos.left >= larga.right - 1, "Atajos no quedó a la derecha de Equipos: salidas " + larga.left + ".." + larga.right + ", atajos " + atajos.left);
       alerta = true; w.eval("go()");
       await until(() => d.querySelector(".avisos-activos"), "Avisos activos en escritorio");
       comprobarOrden();
-      const primeros = ["aire", "riego", "avisos", "salidas", "atajos"];
+      const primeros = ["atajos", "avisos", "salidas", "riego"];
       const personalizada = {visibles: portada.visibles, orden: [...primeros, ...portada.orden.filter((id) => !primeros.includes(id))]};
       const pref = w.eval("leerPreferencias(" + JSON.stringify(room) + ")"); pref.portada = personalizada;
       w.localStorage.setItem(key, JSON.stringify(pref)); w.eval("go()");
-      await until(() => d.querySelector("#app [data-portada]")?.dataset.portada === "aire", "el orden personalizado");
+      await until(() => d.querySelector("#app [data-portada]")?.dataset.portada === "atajos", "el orden personalizado");
       w.eval("clearInterval(timer)");
       comprobarOrden();
       tarjeta("salidas").style.minHeight = "900px";
@@ -119,7 +119,7 @@
         marco.style.width = ancho + "px"; await sleep(100); comprobarOrden();
       }
       marco.style.width = "959px"; await sleep(100);
-      assert(caja("riego").top >= caja("aire").bottom, "la grilla sigue activa por debajo de 960 px");
+      assert(caja(primeros[1]).top >= caja(primeros[0]).bottom, "la grilla sigue activa por debajo de 960 px");
       marco.style.width = "390px"; await sleep(100);
       comprobarAtajos(true);
       const ids = [...d.querySelectorAll("#app [data-portada]")].map((e) => e.dataset.portada);

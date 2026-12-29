@@ -30,7 +30,7 @@
     assert(links.map((a) => a.textContent).includes("Ajustes"), "falta Ajustes");
     assert(links.some((a) => a.getAttribute("href") === "#aire" && a.textContent === "Aire"), "falta Aire");
     assert(links.every((a) => $("svg.icon", a) && !["#estado", "#control", "#controladores", "#graficos"].includes(a.getAttribute("href"))), "Más repite los accesos o le faltan iconos");
-    assert($$("#nav .nav-grupo").every((g) => getComputedStyle(g).backgroundColor === "rgba(0, 0, 0, 0)"), "los grupos parecen botones");
+    assert(!$("#nav .nav-grupo"), "el menú tiene encabezados de grupo: " + $("#nav .nav-grupo")?.textContent);
     await clic($("#menu"));
   });
 
@@ -102,7 +102,7 @@
     try {
       localStorage.removeItem(prefsKey);
       await abrir("estado");
-      const ordenBase = ["fase", "mediciones", "aire", "salidas", "avisos", "riego", "atajos", "notas", "pendientes", "sensores"];
+      const ordenBase = ["mediciones", "fase", "objetivo", "salidas", "atajos", "avisos", "riego", "sensores", "notas", "pendientes"];
       const baseIds = $$("#app [data-portada]").map((el) => el.dataset.portada), baseRanks = baseIds.map((id) => ordenBase.indexOf(id));
       if (baseIds.length) assert(baseRanks.every((r, i) => r >= 0 && (i === 0 || r >= baseRanks[i - 1])), "sin preferencia cambió el orden inicial: " + baseIds.join(","));
       localStorage.setItem(prefsKey, prefs);
@@ -138,11 +138,12 @@
   });
 
   await test("portada: combina la visibilidad anterior de tareas y atajos", () => {
-    const orden = ["tareas", "aire", "atajos", "notas"];
-    const portada = normalizarPortada({orden, visibles: ["tareas", "aire", "notas"]});
-    assert(portada.orden.slice(0, 3).join() === "aire,atajos,notas" && portada.visibles.includes("atajos"), "se perdió el lugar o la visibilidad");
+    // Aire ya no es tarjeta de portada (normalizarPortada la descarta): el separador entre tareas y atajos es Salidas.
+    const orden = ["tareas", "salidas", "atajos", "notas"];
+    const portada = normalizarPortada({orden, visibles: ["tareas", "salidas", "notas"]});
+    assert(portada.orden.slice(0, 3).join() === "salidas,atajos,notas" && portada.visibles.includes("atajos"), "se perdió el lugar o la visibilidad");
     assert(!portada.orden.includes("tareas") && !portada.visibles.includes("tareas"), "quedó una preferencia duplicada");
-    assert(!normalizarPortada({orden, visibles: ["aire", "notas"]}).visibles.includes("atajos"), "Atajos apareció aunque ambas tarjetas estaban ocultas");
+    assert(!normalizarPortada({orden, visibles: ["salidas", "notas"]}).visibles.includes("atajos"), "Atajos apareció aunque ambas tarjetas estaban ocultas");
   });
 
   await test("portada: Notas respeta el orden elegido y tiene las mismas flechas de edición", async () => {
@@ -164,10 +165,9 @@
     }
   });
 
-  await test("menú: Operar, Cultivo, Equipos y Sistema agrupan los destinos, marca la pantalla actual y el foco va al menú", async () => {
+  await test("menú: sin grupos, marca la pantalla actual y el foco va al menú", async () => {
     await abrir("fases");
-    const titulos = $$("#nav .nav-grupo").map((x) => x.textContent);
-    assert(titulos.join() === "Operar,Cultivo,Equipos,Sistema", "grupos: " + titulos);
+    assert(!$("#nav .nav-grupo"), "el menú tiene encabezados de grupo: " + $("#nav .nav-grupo")?.textContent);
     assert($$("#nav a").length === 7 && $("#nav a[aria-current=page]").textContent === "Fases", "enlaces: " + $$("#nav a").length);
     $("#menu").click(); await sleep(60);
     assert(document.activeElement && document.activeElement.closest("#nav"), "al abrir el foco tiene que ir al menú");

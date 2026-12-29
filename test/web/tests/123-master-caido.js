@@ -5,14 +5,14 @@ await test("master caído suspende los avisos actuales y los recupera", async ()
   try { await conEstado((s) => {}, async () => {
     const f = window.fetch;
     const aviso = $(".avisos .empty");
-    assert(aviso && /Sin avisos activos/.test(aviso.textContent), "falta aviso vacío inicial");
+    assert(aviso && /Sin alarmas activas/.test(aviso.textContent), "falta aviso vacío inicial");
     try {
       window.fetch = (u, o) => String(u).endsWith("/cp/api/state") ? Promise.reject(new TypeError("corte")) : f(u, o);
       try { await api("state"); } catch {}
-      assert(!visible(aviso) || !/Sin avisos activos/.test(aviso.textContent), "afirma avisos actuales sin master");
+      assert(!visible(aviso) || !/Sin alarmas activas/.test(aviso.textContent), "afirma avisos actuales sin master");
       window.fetch = f;
       await api("state");
-      assert(visible(aviso) && /Sin avisos activos/.test(aviso.textContent), "no recupera aviso");
+      assert(visible(aviso) && /Sin alarmas activas/.test(aviso.textContent), "no recupera aviso");
     } finally { window.fetch = f; await api("state"); }
   }); } finally { window.fetch = fetchOriginal; }
 });
@@ -23,7 +23,7 @@ await test("master caído suspende guía y contacto del equipo y los recupera", 
   const equipo = h("div", {}, ...resumenEquipo({id: "clima", driver: "esphome", links: [], settings: [], silent: false, last_seen_age_s: 0}));
   $("#app").append(guia, equipo);
   const contacto = $("[data-vigente-master]", equipo);
-  assert(/Conectado/.test(contacto.textContent), "falta contacto inicial");
+  assert(/En línea/.test(contacto.textContent), "falta contacto inicial");
   try {
     window.fetch = (u, o) => String(u).endsWith("/cp/api/state") ? Promise.reject(new TypeError("corte")) : f(u, o);
     try { await api("state"); } catch {}

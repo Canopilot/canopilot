@@ -18,6 +18,6 @@ await test("avisos: una lista vacía de verdad sigue diciendo que no hay activos
   try {
     await abrir("estado", true);
     const vacio = await until(() => $(".avisos .empty"), "el vacío");
-    assert(vacio.textContent === "Sin avisos activos.", "dijo: " + vacio.textContent);
+    assert(vacio.textContent === "Sin alarmas activas", "dijo: " + vacio.textContent);
   } finally { window.fetch = f0; }
 });

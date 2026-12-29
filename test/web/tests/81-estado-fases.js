@@ -22,15 +22,18 @@ await test("fase sin fecha de inicio: Estado dice Vegetativo · sin fecha de ini
   });
 }));
 
-await test("Fases dice lo mismo: la fase activa sin fecha de inicio dice Activa · sin fecha de inicio", () => conEstado((s) => {
+// Fases ya no repite «sin fecha de inicio» en la tarjeta de la fase: la pide la nota del ciclo, con el automático encendido.
+await test("Fases dice lo mismo: la fase activa sin fecha de inicio dice Activa, y con automático el ciclo pide la fecha", () => conEstado((s) => {
   s.phase = "vege";
   s.phase_progress = {started_on: null, day: null, week: null};
 }, async () => {
   const resumen = $$(".fase-ajustes details.fase > summary").find((x) => /Vegetativo/.test(x.textContent));
   assert(resumen, "Fases no muestra la tarjeta Vegetativo");
   const cab = $(".cab", resumen);
-  assert(cab && /Activa/.test(cab.textContent) && /sin fecha de inicio/.test(cab.textContent), "la fase activa dice «" + (cab ? cab.textContent.trim() : "nada") + "»");
-}, "fases", {phases: FASES_81}));
+  assert(cab && /Activa/.test(cab.textContent), "la fase activa no dice Activa: «" + (cab ? cab.textContent.trim() : "nada") + "»");
+  const nota = $("#fases-automatic-nota");
+  assert(nota && /Falta fecha de inicio/.test(nota.textContent), "con automático, el ciclo no pide la fecha de inicio: «" + (nota ? nota.textContent.trim() : "nada") + "»");
+}, "fases", {phases: {...FASES_81, automatic: true}}));
 
 await test("humedad en objetivo de fase sin ambiente que la controle dice Sin control (enlace a crear ambiente) y el objetivo de la fase", () => conEstado((fx) => {
   fx.controllers = [];
@@ -38,7 +41,7 @@ await test("humedad en objetivo de fase sin ambiente que la controle dice Sin co
 }, async () => {
   const m = $(".metric.rh");
   assert(m, "no hay tarjeta de humedad");
-  assert(/objetivo de (día|noche) → 60/.test(m.textContent) && m.dataset.estado === "neutral", "la humedad sin ambiente dice: «" + m.textContent + "» (" + m.dataset.estado + ")");
+  assert(/Objetivo de (día|noche) 60\u00a0%/.test(m.textContent) && m.dataset.estado === "neutral", "la humedad sin ambiente dice: «" + m.textContent + "» (" + m.dataset.estado + ")");
   const enlace = $(".sin-control", m);
   assert(enlace && /sin control/i.test(enlace.getAttribute("aria-label")), "falta el ⚠ sin control");
   assert((() => { const b = $(".sin-control", m); if (!b || b.tagName !== "BUTTON") return false; b.click(); const ok = /Armar ambiente/.test($(".motivo-alerta", m)?.textContent || ""); b.click(); return ok && !$(".motivo-alerta", m); })(), "tocar «sin control» no abre el motivo con Armar ambiente");

@@ -109,7 +109,7 @@
     for (const [local, epoch] of [["2026-10-01 05:57", 1790830657], ["2026-10-01 23:59:37", 1790899177]]) {
       await conEstado((s) => { s.time = {valid: true, local, epoch}; }, async () => {
         assert(!$(".metric.light") && $("#hora").textContent === local.slice(11, 16), "la hora tiene que quedar corta y Luces fuera de las métricas");
-        assert($(".cycle-now")?.textContent === local.slice(11, 16), "falta la hora en el marcador");
+        assert($(".cycle-now") && $(".cycle-now").textContent === "", "el marcador repite la hora: " + $(".cycle-now")?.textContent);
         const min = Number(local.slice(11, 13)) * 60 + Number(local.slice(14, 16));
         assert(Math.abs(parseFloat($(".cycle-now").style.left) - min / 14.4) < 0.02, "posición del marcador");
       });

@@ -8,7 +8,7 @@
     port: 80, seen: ["switch/rele"], settings: [], links: [{entity: "switch/rele", key: id + "/rele", role: rol}]});
 
   await test("una salida sin dueño y sin orden muestra lo que informa el equipo, sin «Auto», en Equipos y en Estado", async () => {
-    for (const [observado, pastilla] of [[true, "ON"], [false, "OFF"]]) {
+    for (const [observado, pastilla, pastillaEstado] of [[true, "ON", "Prendida"], [false, "OFF", "Apagada"]]) {
       const salida = {key: "ra6/rele", on: observado, observed: observado, owner: "", cause: "", manual: false, command: null, effective_command: null,
         reported: {on: observado, on_age_s: 5}};
       await conEstado((fx) => {
@@ -22,7 +22,7 @@
         assert(!/Auto/.test(raTexto(enEquipos)), "Equipos dice Auto: " + raTexto(enEquipos));
         await abrir("estado");
         const fila = await until(() => $("[data-key='ra6/rele']"), "la fila en Estado");
-        assert(raTexto($("summary [data-salida-estado]", fila)) === pastilla, "Estado: «" + raTexto($("summary", fila)) + "»");
+        assert(raTexto($("summary [data-salida-estado]", fila)) === pastillaEstado, "Estado: «" + raTexto($("summary", fila)) + "»");
         assert(!/Auto ·/.test(raTexto($("summary", fila))), "Estado dice Auto: " + raTexto($("summary", fila)));
       }, "dispositivos", {devices: {devices: [raEquipo("ra6")]}});
     }

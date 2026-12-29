@@ -1,15 +1,9 @@
   // Menú de la web (comun-app.js: GRUPOS_MENU, pintarMenu) y su salida con cambios sin guardar.
   // Helpers dentro de un bloque: todos los trozos corren dentro de un mismo IIFE y no pueden repetir nombres.
   {
-    // Grupos tal como quedan en #nav: un encabezado .nav-grupo y, debajo, sus enlaces.
-    const grupos = (d = document) => {
-      const out = [];
-      for (const hijo of d.querySelectorAll("#nav > *")) {
-        if (hijo.classList.contains("nav-grupo")) out.push({titulo: hijo.textContent, hrefs: []});
-        else if (hijo.tagName === "A") out.at(-1)?.hrefs.push(hijo.getAttribute("href"));
-      }
-      return out;
-    };
+    // Menú sin grupos (diseño nuevo): una sola lista de enlaces en #nav, en el orden de MENU (comun-app.js).
+    const enlacesDelMenu = (d = document) => [...d.querySelectorAll("#nav > a")].map((a) => a.getAttribute("href"));
+    const menuEsperado = ["#riego", "#camara", "#fases", "#luces", "#aire", "#dispositivos", "#ajustes"];
     const activas = () => $$("#nav a.on");
     const botonSalida = (texto) => { const b = $$(".aviso-salida button").find((x) => x.textContent === texto); assert(b, "falta el botón «" + texto + "» del aviso de salida"); return b; };
 
@@ -26,23 +20,15 @@
     };
     await test("menu: en celular, Más deja fuera Estado, Control y Gráficos, que ya están en la barra", async () => {
       await abrir("estado", true);
-      const esperado = [
-        ["Operar", ["#riego", "#camara"]],
-        ["Cultivo", ["#fases", "#luces", "#aire"]],
-        ["Equipos", ["#dispositivos"]],
-        ["Sistema", ["#ajustes"]]];
-      const real = grupos().map((g) => [g.titulo, g.hrefs]);
-      assert(JSON.stringify(real) === JSON.stringify(esperado), "grupos del menú en celular: " + JSON.stringify(real));
+      assert(!$("#nav .nav-grupo"), "el menú tiene encabezados de grupo: " + $("#nav .nav-grupo")?.textContent);
+      const real = enlacesDelMenu();
+      assert(JSON.stringify(real) === JSON.stringify(menuEsperado), "enlaces del menú en celular: " + JSON.stringify(real));
     });
     await test("menu: en PC (1280 px) el menú tampoco repite Estado, Control y Gráficos, que están en la barra de arriba", async () => {
       await enMarcoPC(async (d) => {
-        const esperado = [
-          ["Operar", ["#riego", "#camara"]],
-          ["Cultivo", ["#fases", "#luces", "#aire"]],
-          ["Equipos", ["#dispositivos"]],
-          ["Sistema", ["#ajustes"]]];
-        const real = grupos(d).map((g) => [g.titulo, g.hrefs]);
-        assert(JSON.stringify(real) === JSON.stringify(esperado), "grupos del menú en PC: " + JSON.stringify(real));
+        assert(!d.querySelector("#nav .nav-grupo"), "el menú de PC tiene encabezados de grupo");
+        const real = enlacesDelMenu(d);
+        assert(JSON.stringify(real) === JSON.stringify(menuEsperado), "enlaces del menú en PC: " + JSON.stringify(real));
         const barra = [...d.querySelectorAll("#atajos > a")].map((a) => a.getAttribute("href"));
         assert(barra.includes("#estado") && barra.includes("#graficos") && d.defaultView.getComputedStyle(d.querySelector("#atajos")).display !== "none", "la barra de PC no muestra Estado y Gráficos: " + barra);
       });

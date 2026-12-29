@@ -8,7 +8,12 @@
     return card;
   };
   const c13Texto = (el) => (el?.textContent || "").replace(/\s+/g, " ").trim();
-  const c13Etapa = (card) => c13Texto($$('[aria-current="step"]', card)[0]);
+  // Listo ya no muestra la lista de progreso: sin ol.progreso y con su contenedor, la etapa es Listo.
+  const c13Etapa = (card) => {
+    const actual = $$('[aria-current="step"]', card)[0];
+    if (actual) return c13Texto(actual);
+    return $("[data-progreso-equipo]", card) && !$("ol.progreso", card) ? "Listo" : "";
+  };
 
   await test("el impedimento es el que publica el master; sin él la función no se impide aunque la web no vea el sensor", async () => {
     const sinImpedimento = c13Tarjeta(c13Pot([{entity: "switch/Salida 2", key: "pot13/co2", role: "co2_valvula", label: ""}]));

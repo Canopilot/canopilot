@@ -26,7 +26,7 @@ await test("estado: sin control de HR y con VPD, la HR se juzga contra su ≈ de
     assert(rh.dataset.estado === "ok" && !$(".estado-metrica", rh), "la HR no refleja la banda derivada o agregó un chip: " + rh.dataset.estado);
     // (svp(25) − 1,1) / svp(25) = 65 %, con la lectura de 25 °C y no con los 30 °C del objetivo.
     // El color sale contra ese %, así que se ve como objetivo; el pie aclara que no es propio.
-    assert(/sigue al VPD/.test(rh.textContent) && /→ 65(,\d)?\s*%/.test($("[data-objetivo]", rh)?.textContent) && !/≈/.test(rh.textContent), "la HR que sigue al VPD no muestra su % equivalente: " + rh.textContent);
+    assert(/sigue al VPD/.test(rh.textContent) && /Objetivo de día 65(,\d)?\s*%/.test($("[data-objetivo]", rh)?.textContent) && !/≈/.test(rh.textContent), "la HR que sigue al VPD no muestra su % equivalente: " + rh.textContent);
     const orden = $$(".metrics > .metric").map((m) => ["temp", "rh", "vpd", "co2"].find((v) => m.classList.contains(v)));
     assert(orden.slice(0, 3).join() === "temp,rh,vpd", "el orden de las tarjetas cambió: " + orden.join());
   }, "estado", {phases: fases});

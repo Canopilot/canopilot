@@ -36,7 +36,8 @@
         const fila = $(`#app details.salida[data-key="${P5_KEY}"]`);
         assert(fila, "no está la fila de la salida manual");
         assert(fila.closest(".salidas-atencion"), "el manual quedó escondido en «Más salidas»");
-        assert(/Manual · OFF/.test(p5Texto($("summary", fila))), "la fila no dice quién la maneja: " + p5Texto($("summary", fila)));
+        // La fila dice quién la maneja en su línea de abajo («a mano») y con la marca de mano; la pastilla dice Apagado.
+        assert(/a mano/.test(p5Texto($(".salida-sub", fila))) && $("summary .salida-aviso[aria-label='Manual']", fila), "la fila no dice quién la maneja: " + p5Texto($("summary", fila)));
         const linea = $(`#app [data-salida-manual="${P5_KEY}"]`);
         assert(linea && visible(linea), "con la fila cerrada no se ve la línea del manual");
         assert(!/quedan|sin vencimiento/i.test(p5Texto(linea)), "un manual sin plazo no lleva plazo: " + p5Texto(linea));

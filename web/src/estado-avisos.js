@@ -1,4 +1,4 @@
-// El orden guardado se respeta, también con avisos activos. El de fábrica ya deja Avisos después de Salidas.
+// El orden guardado se respeta, también con avisos activos. El de fábrica ya deja Avisos después de Equipos.
 function aplicarPortada(cards, room) {
   const portada = leerPreferencias(room).portada, visibles = new Set(portada.visibles), grupos = new Map(), secuencia = [];
   const orden = portada.orden;
@@ -17,7 +17,7 @@ function aplicarPortada(cards, room) {
   });
 }
 let observadorColumnasEstado, cuadroColumnasEstado = 0;
-const COLUMNA_DERECHA_ESTADO = new Set(["avisos", "atajos", "riego"]);
+const COLUMNA_DERECHA_ESTADO = new Set(["objetivo", "atajos", "avisos", "riego"]);
 // y: la altura de la página antes del redibujo; el reemplazo de las tarjetas ya pudo subirla.
 function distribuirColumnasEstado(y = scrollY) {
   const app = $("#app");
@@ -30,7 +30,7 @@ function distribuirColumnasEstado(y = scrollY) {
     const estilo = getComputedStyle(tarjeta);
     return estilo.display !== "none" && !["absolute", "fixed"].includes(estilo.position);
   });
-  const completaDe = (tarjeta) => !tarjeta.dataset.portada || ["fase", "mediciones", "sensores"].includes(tarjeta.dataset.portada);
+  const completaDe = (tarjeta) => !tarjeta.dataset.portada || ["mediciones", "sensores", "notas"].includes(tarjeta.dataset.portada);
   const completas = tarjetas.filter(completaDe), columnas = tarjetas.filter((tarjeta) => !completaDe(tarjeta));
   // Anchos primero: el alto depende de cuánto texto entra. La copia se mide fuera de la grilla
   // para que la fila de Salidas (min-height del test) no estire a la vecina.
@@ -58,7 +58,7 @@ function distribuirColumnasEstado(y = scrollY) {
     tarjeta.style.alignSelf = "start";
     return alto;
   };
-  // Cada tarjeta de columna va a la suya, en el orden del DOM: Avisos, Riego y Atajos a la derecha, el resto
+  // Cada tarjeta de columna va a la suya, en el orden del DOM: En objetivo hoy, Atajos, Avisos y Riego a la derecha, el resto
   // a la izquierda. Una tarjeta a todo el ancho corta las dos: lo que sigue arranca debajo de la más larga.
   const libres = [1, 1];
   for (const tarjeta of tarjetas) {
@@ -90,18 +90,17 @@ function observarColumnasEstado(y = scrollY) {
   for (const nodo of [$("#app"), ...$("#app").children]) observadorColumnasEstado.observe(nodo);
 }
 const marcarTarjetaPortada = (id, card) => { if (card) card.dataset.portada = id; return card; };
-// Pie de la tarjeta: una fila por franja con datos, con la misma barra y markup que las de Controladores (\u00ab.en-banda-fila\u00bb).
-const enBandaHoy = (cfg) => {
-  const t = cfg?.today;
-  // La franja sin datos deja su hueco: el sol queda a la altura del sol y la luna de la luna en las tarjetas vecinas.
-  const filas = t ? [["day", t.day_in, t.day_total], ["night", t.night_in, t.night_total]].map(([n, dentro, total]) => {
-      if (!(total >= MIN_MINUTOS_BANDA)) return h("div", {class: "en-banda-hueco", "aria-hidden": "true"}, insigniaFranja(n), h("div", {class: "barra-banda"}), h("b", {}, "0\u00a0%"));
-      const p = Math.max(0, Math.min(100, 100 * dentro / total));
-      return h("div", {class: "en-banda-fila", "data-franja": n}, insigniaFranja(n), h("div", {class: "barra-banda", role: "progressbar", "aria-label": L("Tiempo en banda hoy", "Time in band today"), "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(p))},
-        h("i", {style: "width:" + p.toFixed(1) + "%"})), h("b", {}, fmt(p, 0) + "\u00a0%"));
-    }) : [];
-  return filas.some((f) => f.classList.contains("en-banda-fila")) ? h("div", {class: "en-banda-hoy", "data-en-banda": ""}, h("div", {class: "eyebrow"}, L("En banda hoy", "In band today")), ...filas) : null;
-};
+// Una fila por variable y franja con datos («VPD de día 74 %»). Menos de la mitad del tiempo en objetivo va en ámbar.
+function tarjetaObjetivoHoy(controles) {
+  const filas = controles.flatMap(([v, cfg]) => [["day", cfg?.today?.day_in, cfg?.today?.day_total, L(" de día", " by day")], ["night", cfg?.today?.night_in, cfg?.today?.night_total, L(" de noche", " at night")]]
+    .filter(([, , total]) => total >= MIN_MINUTOS_BANDA).map(([franja, dentro, total, cuando]) => {
+      const p = Math.max(0, Math.min(100, 100 * dentro / total)), nombre = inicial(VARS[v].nombre) + cuando;
+      return h("div", {class: "en-banda-fila", "data-franja": franja, "data-variable": v, "data-estado": p < 50 ? "warn" : "ok"}, h("span", {}, nombre),
+        h("div", {class: "barra-banda", role: "progressbar", "aria-label": nombre + L(", tiempo en objetivo hoy", ", time on target today"), "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(p))},
+          h("i", {style: "width:" + p.toFixed(1) + "%"})), h("b", {}, fmt(p, 0) + "\u00a0%"));
+    }));
+  return filas.length ? h("div", {class: "card objetivo-hoy", "data-en-banda": ""}, h("h2", {}, L("En objetivo hoy", "On target today")), filas) : null;
+}
 // null: no hay un objeto identificable. No se inventa una pantalla ni se lee el texto del aviso.
 function destinoDeAviso(aviso, devices) {
   if (!aviso || typeof aviso.key !== "string" || !aviso.key) return null;
@@ -136,14 +135,19 @@ function colorLectura(variable, valor, objetivo, control) {
   const verde = distancia <= verdeHasta + 1e-9;
   const clase = verde ? "ok" : (variable === "co2" || distancia <= topeAmarillo + 1e-9) ? "warn" : "bad";
   const desvio = conUnidad(distancia, variable) + (diferencia < 0 ? L(" bajo", " below") : L(" sobre", " above")) + L(" el objetivo", " the target");
-  return {clase, texto: clase === "ok" ? L("En objetivo", "On target") : desvio};
+  return {clase, desvio: clase !== "ok", texto: clase === "ok" ? L("En objetivo", "On target") : desvio};
 }
 // Un sensor de CO₂ sin calibrar es un aviso más, cerrable, y no un triángulo fijo en la tarjeta: con varios, uno por equipo.
 function avisosCalibracionCo2(equipos) {
-  const avisos = (equipos || []).flatMap((d) => (d.diagnostics || []).filter((x) => x.name === "Calibracion CO2" && x.value !== "ok").map((x) => ({id: nombreEquipo(d), texto: TEXTO_CALIBRACION_CO2[x.value] || L("Calibración de CO₂: ", "CO₂ calibration: ") + x.value})));
-  return avisos.map((a) => avisos.length === 1 ? a.texto : a.id + ": " + a.texto);
+  const avisos = (equipos || []).flatMap((d) => (d.diagnostics || []).filter((x) => x.name === "Calibracion CO2" && x.value !== "ok").map((x) => ({id: d.id, nombre: nombreEquipo(d), texto: TEXTO_CALIBRACION_CO2[x.value] || L("Calibración de CO₂: ", "CO₂ calibration: ") + x.value})));
+  return avisos.map((a) => avisos.length === 1 ? a : {...a, texto: a.nombre + ": " + a.texto});
 }
-// Fotoperíodo «12:12» (luz:oscuridad, en horas, sin unidad): la tarjeta de fase lo pone chico al lado del nombre. Sólo donde hay ciclo que dibujar.
+// Cuánto falta para el próximo cambio de luz, con el horario del master.
+function proximaLuz(s) {
+  const prendidas = s.light.state === "on", falta = prendidas ? s.light.next_off_s : s.light.state === "off" ? s.light.next_on_s : null;
+  return Number.isFinite(falta) && falta >= 0 ? h("p", {"data-proxima-luz": ""}, cuenta(falta, prendidas ? L("Las luces se apagan en ", "Lights turn off in ") : L("Las luces prenden en ", "Lights turn on in "))) : null;
+}
+// Fotoperíodo «12:12» (luz:oscuridad, en horas, sin unidad). Sólo donde hay ciclo que dibujar.
 const fotoperiodoDe = (s, fase) => {
   const largo = fase?.light_minutes;
   if (s.light.mode !== "schedule" || !/^\d\d:\d\d/.test(fase?.lights_on || "") || !(largo > 0)) return null;
@@ -165,11 +169,10 @@ function cicloDeLuz(s, fase) {
   return h("div", {class: "cycle"},
     h("div", {class: "cycle-track", role: "img", "aria-label": L("Ciclo de 24 horas: luces de ", "24-hour cycle: lights from ") + hhmmDe(desde) + L(" a ", " to ") + hhmmDe(hasta)},
       ...tramos.map(([x, y]) => h("span", {class: "cycle-day", style: "left:" + pct(x) + ";width:" + pct(y - x)})),
-      ahora ? h("span", {class: "cycle-now", style: "left:" + pct(Number(ahora[1]) * 60 + Number(ahora[2]))},
-        h("span", {class: "cycle-now-label", style: Number(ahora[1]) < 2 ? "transform:none" : Number(ahora[1]) >= 22 ? "transform:translateX(-100%)" : ""}, ahora[1] + ":" + ahora[2])) : null),
+      ahora ? h("span", {class: "cycle-now", style: "left:" + pct(Number(ahora[1]) * 60 + Number(ahora[2]))}) : null),
     h("div", {class: "cycle-times"},
-      h("span", {class: "cycle-punta " + (a <= b ? "izq" : "der") + bordePunta(a), style: "left:" + a + "%"}, h("i", {class: "cycle-tick", "aria-hidden": "true"}), h("b", {}, hhmmDe(desde))),
-      h("span", {class: "cycle-punta " + (a <= b ? "der" : "izq") + bordePunta(b), style: "left:" + b + "%"}, h("i", {class: "cycle-tick", "aria-hidden": "true"}), h("b", {}, hhmmDe(hasta)))));
+      h("span", {class: "cycle-punta " + (a <= b ? "izq" : "der") + bordePunta(a), style: "left:" + a + "%"}, hhmmDe(desde)),
+      h("span", {class: "cycle-punta " + (a <= b ? "der" : "izq") + bordePunta(b), style: "left:" + b + "%"}, hhmmDe(hasta))));
 }
 function avisoLuz(s, fase, devices) {
   if (s.light.mode === "schedule" && (!s.time.valid || s.time.est)) {
@@ -358,7 +361,7 @@ function lineaControl(c) {
   const u = c.last;
   const ultima = u ? (u.action === "block" ? L("cortó el gas", "cut the gas") : L("soltó el gas", "released the gas")) +
     " (" + (CAUSA_CONTROL[u.cause] || u.cause) + ") " + hace(dur(Number(u.age_s) || 0)) : null;
-  return h("p", {class: "mute", "data-avisos-control": c.id}, [NOMBRE_CONTROL[c.id] || c.id,
+  return h("p", {class: "mute", "data-avisos-control": c.id, "data-armado": c.armed ? "" : null}, [NOMBRE_CONTROL[c.id] || c.id,
     c.armed ? L("armado", "armed") : L("sin armar", "not armed"), salidas || null, ultima].filter(Boolean).join(" · ") + ".");
 }
 function lineasVigilancia(datos, conApagados = false) {
@@ -379,6 +382,15 @@ function lineasVigilancia(datos, conApagados = false) {
       : tg.failed === true ? h("p", {class: "mute", "data-avisos-destino": "fallo"}, L("Falló el último envío a Telegram. ", "The last Telegram send failed. "), h("a", {href: "#ajustes"}, L("Revisar", "Check")))
         : h("p", {class: "mute", "data-avisos-destino": "telegram"}, locales ? L("Salen por Telegram, salvo ", "Sent by Telegram, except ") + locales + "." : L("Salen por Telegram.", "Sent by Telegram.")), ...controles];
 }
+// En la tarjeta queda a la vista sólo lo que falla (sin lectura, sin Telegram, no se evalúa); lo que anda, plegado.
+let vigilanciaAbierta = false;
+function queVigila(datos) {
+  const lineas = lineasVigilancia(datos).filter(Boolean);
+  const anda = ({dataset: d}) => d.avisosCobertura !== undefined || d.avisosDestino === "telegram" || d.armado !== undefined;
+  const plegadas = lineas.filter(anda);
+  return [...lineas.filter((p) => !anda(p)), plegadas.length ? h("details", {class: "secundario", "data-avisos-vigila": "", open: vigilanciaAbierta,
+    ontoggle: (e) => { if (e.currentTarget.isConnected) vigilanciaAbierta = e.currentTarget.open; }}, sumFlecha(L("Qué vigila", "What it watches")), plegadas) : null];
+}
 function avisosCard(datos, pausados = [], devices = [], limpiar = null, pendientes = null, locales = [], vigilando = true) {
   const activos = avisosActivos(datos);
   const historial = Array.isArray(datos.history) ? datos.history : [];
@@ -396,10 +408,10 @@ function avisosCard(datos, pausados = [], devices = [], limpiar = null, pendient
     activos.length ? [h("ul", {class: "avisos-activos", "data-vigente-master": ""}, activos.map((a) => filaAviso(a, devices, false, limpiar))),
       limpiar && visibles.length ? h("div", {class: "avisos-pie", "data-vigente-master": ""}, h("small", {class: "mute"}, L("Limpiar los saca de esta vista. No borra el historial ni corrige la causa.", "Clearing takes them out of this view. It does not delete the history or fix the cause.")),
         visibles.length > 1 ? h("button", {class: "ghost", type: "button", onclick: () => limpiar(visibles)}, L("Limpiar todos", "Clear all")) : null) : null]
-      : locales.length || esperando || !vigilando ? null : h("p", {class: "empty", "data-vigente-master": ""}, datos.unavailable ? L("Avisos no disponibles.", "Alerts unavailable.") : L("Sin avisos activos.", "No active alerts.")),
-    vigilando ? lineasVigilancia(datos) : null,
+      : locales.length || esperando || !vigilando ? null : h("p", {class: "empty", "data-vigente-master": ""}, datos.unavailable ? L("Avisos no disponibles.", "Alerts unavailable.") : L("Sin alarmas activas", "No active alarms")),
+    vigilando ? queVigila(datos) : null,
     historial.length ? h("details", {class: "avisos-historial secundario", open: historialAvisosAbierto,
-      ontoggle: (e) => { if (e.currentTarget.isConnected) historialAvisosAbierto = e.currentTarget.open; }}, sumFlecha(L("Historial (", "History (") + historial.length + ")"),
+      ontoggle: (e) => { if (e.currentTarget.isConnected) historialAvisosAbierto = e.currentTarget.open; }}, sumFlecha(L("Historial", "History"), h("small", {class: "mute"}, String(historial.length))),
       juntarIdenticos(gruposHistorial(historial)).map((g) => grupoHistorial(g, devices))) : "");
 }
 // Notas de Estado: las 3 más nuevas a la vista y el resto plegado. Cada una dice cuándo, en qué fase y día iba el

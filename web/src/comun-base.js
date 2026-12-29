@@ -149,6 +149,7 @@ for (const [sel, rotulo] of [[".brand", L("Canopilot: ir a Estado", "Canopilot: 
 const clavePreferencias = (room) => "cp-preferencias-web-v1:" + encodeURIComponent(location.origin) + ":" + encodeURIComponent(String(room || "cuarto"));
 // Los órdenes de fábrica anteriores se guardaban aunque nadie los eligiera: se toman como de fábrica.
 // normalizarPortada agrega al final las tarjetas nuevas antes de comparar (por eso el primero termina en avisos).
+const IDS_PORTADA = TARJETAS_PORTADA.map(([id]) => id);
 const ORDENES_PORTADA_ANTERIORES = new Set(["pendientes,atajos,fase,mediciones,salidas,riego,sensores,notas,avisos",
   "pendientes,fase,mediciones,atajos,salidas,riego,sensores,avisos,notas",
   "pendientes,fase,mediciones,atajos,salidas,avisos,riego,sensores,notas",
@@ -158,8 +159,10 @@ const ORDENES_PORTADA_ANTERIORES = new Set(["pendientes,atajos,fase,mediciones,s
   "mediciones,fase,atajos,salidas,avisos,riego,sensores,notas,pendientes",
   "fase,mediciones,salidas,avisos,aire,riego,notas,atajos,pendientes,sensores",
   "fase,mediciones,sensores,aire,salidas,avisos,atajos,notas,riego,pendientes",
-  "fase,mediciones,aire,salidas,avisos,atajos,notas,riego,pendientes,sensores"]);
-const IDS_PORTADA = TARJETAS_PORTADA.map(([id]) => id);
+  "fase,mediciones,aire,salidas,avisos,atajos,notas,riego,pendientes,sensores",
+  "fase,mediciones,aire,salidas,avisos,riego,atajos,notas,pendientes,sensores"]
+  // Aire dejó de ser una tarjeta: se compara sin las que ya no están.
+  .map((orden) => orden.split(",").filter((id) => IDS_PORTADA.includes(id)).join()));
 const portadaPorDefecto = () => ({visibles: [...IDS_PORTADA], orden: [...IDS_PORTADA]});
 function normalizarPortada(raw) {
   if (!raw || typeof raw !== "object") return portadaPorDefecto();

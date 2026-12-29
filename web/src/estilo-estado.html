@@ -1,5 +1,8 @@
 <style>
 .avisos:has(.pendientes-config:not([hidden]))>p.empty{display:none}
+.card.avisos>p.empty{margin:0;padding:0;border:0}
+.sum-texto>small.mute{margin-left:var(--s2);font-weight:400}
+.card.atajos-card{padding-bottom:var(--s1)}
 .nota-auto {font-size: .85rem}
 #app[data-master-offline="true"] .metric :is(.big,.valor,.metric-label,.estado-metrica){color:var(--muted)}
 #app[data-master-offline="true"] .metric .estado-metrica{background:var(--bg)}
@@ -32,9 +35,8 @@
 .notas-lista ul{list-style:none;margin:0;padding:0}
 .notas-lista li{padding:var(--s4) 0;border-top:1px solid var(--line)}
 .nota-texto{white-space:pre-wrap}
-.salida>summary{flex-wrap:nowrap;align-items:center}
-.salida>summary .salida-texto{flex:1 1 auto;flex-direction:row;align-items:baseline;gap:6px;flex-wrap:nowrap;min-width:0}
-.salida>summary .salida-texto>.mute,.salida-problema{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.salida-problema{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.salida-sub.bad{color:var(--danger)}
 .salida-problema{font-size:12.5px;font-weight:650;letter-spacing:0;color:var(--danger)}
 .card>summary>.sum-texto>.problema-resumen{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:650;letter-spacing:0;color:var(--danger)}
 .salidas-atencion{margin-bottom:var(--s2)}
@@ -43,10 +45,11 @@
 details.salida[open]+.salida-manual [data-order]{display:none}
 /* Enlaces al pie de una tarjeta, separados y en una fila que se parte en el celular. */
 .enlaces{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4)}
-/* Tarjeta Aire (28/11) */
-.aire-card .aire-titulo{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s1)}
-.aire-card .aire-titulo h2{margin:0}
-.aire-card .aire-titulo .pill{margin-left:auto}
+/* En objetivo hoy: una barra por variable y franja. */
+.objetivo-hoy .en-banda-fila{grid-template-columns:7.6em 1fr 3em;gap:var(--s3);min-height:28px;margin:0;font-size:var(--t-etiqueta)}
+.objetivo-hoy .barra-banda{height:8px;border-radius:4px;background:var(--surface-2)}
+.objetivo-hoy .barra-banda i{border-radius:4px;background:var(--ok)}
+.objetivo-hoy [data-estado=warn] .barra-banda i{background:var(--poco)}
 /* Estado · Atajos */
 .atajos{--lado-atajo:60px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2) var(--s1)}
 @media(max-width:319px){.atajos{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -69,16 +72,10 @@ details.salida[open]+.salida-manual [data-order]{display:none}
 .atajos-card [role=status]{margin-top:var(--s3)}
 .atajos-card [data-confirmar]{margin-top:var(--s2)}
 
-.aire-card .aire-modo{margin:0 0 var(--s3);font-size:var(--t-ayuda)}
-.aire-cifras{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);margin:0 0 var(--s3)}
-.aire-cifra{border:1px solid var(--line);border-radius:var(--radius);padding:var(--s3)}
-.aire-cifra .big{margin-top:4px}
-.aire-card .aire-texto{margin:0 0 var(--s3)}
-.aire-card .acciones .btn{width:100%;justify-content:center}
 /* La hoja base pone min-width:0 y overflow-wrap:anywhere: el nombre se encoge a 0 y se parte
-   letra por letra, y la fila pasa de una línea. El nombre conserva su ancho; lo secundario, al lado, usa puntos suspensivos. */
+   letra por letra. El nombre conserva su ancho y llega a dos líneas. */
 .salida>summary .nombre{flex:1 1 auto;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;overflow-wrap:break-word}
-.salida>:not(summary){margin-left:50px}
+.salida>:not(summary){margin-left:34px}
 .salida .uso-franjas{margin-top:var(--s2)}
 .salida .uso-franjas .eyebrow{margin-bottom:2px}
 .salida .salida-acciones{display:flex;flex-wrap:wrap;gap:var(--s2)}

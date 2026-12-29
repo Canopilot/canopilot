@@ -32,6 +32,7 @@ riego-ahora.js
 riego-ajustes.js
 riego-programas.js
 estado-avisos.js
+estado-curvas.js
 estado.js
 estado-salidas.js
 estado-ordenes.js

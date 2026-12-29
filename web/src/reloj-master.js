@@ -27,14 +27,8 @@ function pintarReloj() {
   $("#hora").textContent = (estimada ? "≈ " : "") + hora;
   $("#hora").classList.toggle("estimada", estimada);
   $("#hora").title = sinConexion ? L("Sin conexión: hora estimada desde el último dato del master", "No connection: time estimated from the master's last data") : t.est ? L("Hora estimada del master", "Master's estimated time") : L("Hora del master", "Master time");
-  const ahora = $(".cycle-now"), label = $(".cycle-now-label");
-  if (ahora && label) {
-    ahora.style.left = ((d.getUTCHours() * 60 + d.getUTCMinutes()) / 14.4).toFixed(2) + "%";
-    label.textContent = hora;
-    label.style.transform = d.getUTCHours() < 2 ? "none" : d.getUTCHours() >= 22 ? "translateX(-100%)" : "";
-  }
-  // Una sola hora: con la barra de la fase la da su marca. La de arriba queda para la hora estimada o sin barra.
-  if (ahora && label && !estimada) $("#hora").hidden = true;
+  const ahora = $(".cycle-now");
+  if (ahora) ahora.style.left = ((d.getUTCHours() * 60 + d.getUTCMinutes()) / 14.4).toFixed(2) + "%";
 }
 
 function pintarEdades() {

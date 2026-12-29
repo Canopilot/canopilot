@@ -597,7 +597,8 @@ const CO2_LECTURA_MAX = 1500;
 // X provisorio: una investigación con datos va a fijar su valor definitivo.
 const MULTIPLICADOR_AVISO_ESTADO = 3;
 // Diagnóstico "Calibracion CO2" de cualquier equipo distinto de "ok": un triángulo en la métrica; si son varios, el title nombra cada equipo.
-const TEXTO_CALIBRACION_CO2 = {"sin calibrar": L("Sensor de CO₂ sin calibrar: Avanzado del equipo → Calibrar CO2", "CO₂ sensor not calibrated: the device's Advanced → Calibrar CO2"), "no tomo": L("La última calibración no tomó: la lectura no fue a ~400 ppm", "The last calibration did not take: the reading did not go to ~400 ppm")};
+const CAMPO_CALIBRAR_CO2 = "calibrar-co2";  // ancla del botón del nodo en Avanzado
+const TEXTO_CALIBRACION_CO2 = {"sin calibrar": L("Sensor de CO₂ sin calibrar", "CO₂ sensor not calibrated"), "no tomo": L("La última calibración no tomó: la lectura no fue a ~400 ppm", "The last calibration did not take: the reading did not go to ~400 ppm")};
 // Un ⚠ en una tarjeta de métrica: tocarlo abre (o cierra) el motivo en el pie de esa tarjeta, con un botón opcional.
 function alertaTocable(texto, clase, accion = null) {
   const b = h("button", {type: "button", class: "co2-cal " + clase, "data-motivo": clase, title: texto, "aria-label": texto, "aria-expanded": "false"}, icono("alerta", "small"));

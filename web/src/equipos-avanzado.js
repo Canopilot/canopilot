@@ -229,7 +229,7 @@ function avanzado(d, room, conexion, claves, soloGrupos = false) {
       pregunta = h("div", {}, h("p", {class: "mute"}, L("¿El sensor está al aire libre?", "Is the sensor in the open air?")), h("div", {class: "row"}, si, no));
       boton.after(pregunta);
     });
-    return h("div", {class: "sub"}, boton, nota);
+    return h("div", {class: "sub", "data-campo": s.name === "Calibrar CO2" ? CAMPO_CALIBRAR_CO2 : null}, boton, nota);
   };
 
   const grupos = new Map(GRUPOS_AJUSTES.map(([t]) => [t, {g: nuevoGrupo(), campos: []}]));

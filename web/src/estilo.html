@@ -6,14 +6,14 @@
    las pantallas y los botones con alto para el dedo. Los nombres cortos (--card, --mute, --acc, …) son alias. */
 :root{--radius:var(--r);--control-radius:var(--r-s);--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--t-texto:16px;--t-etiqueta:14px;--t-ayuda:13px;--t-titulo:18px;--t-metrica:34px;--barra:72px;--ancho-panel:1168px;
 --card:var(--surface);--field:var(--surface);--mute:var(--muted);--acc:var(--accent);--on-primary:var(--on-accent);--acc2:var(--accent-soft);--bad:var(--danger);--head:var(--bg);
-/* --line separa (tarjetas, filas); --borde-boton rodea lo que se toca; --line-strong, donde se escribe. --luz es la lámpara prendida y --elegido la opción marcada de un segmentado. */
---borde-boton:#C3CAD0;--luz:#EFB62F;--elegido:#FFFFFF;--elegido-borde:#C3CAD0;
+/* --line separa (tarjetas, filas); --borde-boton rodea lo que se toca; --line-strong, donde se escribe. --luz es la lámpara prendida, --poco la barra que quedó corta y --elegido la opción marcada de un segmentado. */
+--borde-boton:#C3CAD0;--luz:#EFB62F;--poco:#C27C00;--elegido:#FFFFFF;--elegido-borde:#C3CAD0;
 /* Un color por medición, el mismo en Gráficos y en las curvitas de Estado. */
 --m-temp:#d4541a;--m-rh:#2473d6;--m-vpd:#00917a;--m-co2:#c2408a;--m-lux:#8a6d00}
 /* Fondo de noche, líneas de escala y banda del gráfico. */
 :root{--plot-noche:#1f3a5c12;--plot-grilla:#C3CAD0;--histeresis:#1c2126}
-:root[data-theme=dark]{--borde-boton:#3A4249;--luz:#F3C54A;--elegido:#2E363C;--elegido-borde:#3A4249;--muted:#9AA2A9;--m-temp:#e8702f;--m-rh:#3f8fea;--m-vpd:#1fae95;--m-co2:#d9548f;--m-lux:#c9a227;--plot-noche:#7fb0ff12;--plot-grilla:#3A4249;--histeresis:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--borde-boton:#3A4249;--luz:#F3C54A;--elegido:#2E363C;--elegido-borde:#3A4249;--muted:#9AA2A9;--m-temp:#e8702f;--m-rh:#3f8fea;--m-vpd:#1fae95;--m-co2:#d9548f;--m-lux:#c9a227;--plot-noche:#7fb0ff12;--plot-grilla:#3A4249;--histeresis:#fff}}
+:root[data-theme=dark]{--borde-boton:#3A4249;--luz:#F3C54A;--poco:#F3C54A;--elegido:#2E363C;--elegido-borde:#3A4249;--muted:#9AA2A9;--m-temp:#e8702f;--m-rh:#3f8fea;--m-vpd:#1fae95;--m-co2:#d9548f;--m-lux:#c9a227;--plot-noche:#7fb0ff12;--plot-grilla:#3A4249;--histeresis:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--borde-boton:#3A4249;--luz:#F3C54A;--poco:#F3C54A;--elegido:#2E363C;--elegido-borde:#3A4249;--muted:#9AA2A9;--m-temp:#e8702f;--m-rh:#3f8fea;--m-vpd:#1fae95;--m-co2:#d9548f;--m-lux:#c9a227;--plot-noche:#7fb0ff12;--plot-grilla:#3A4249;--histeresis:#fff}}
 .row{display:flex;flex-wrap:wrap}
 .row>*{flex:1 1 auto}
 .between{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -236,8 +236,8 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--bad)}
 body{padding-bottom:calc(var(--barra) + env(safe-area-inset-bottom) + var(--s5))}
 a{text-underline-offset:3px}
 /* Link inline: subrayado, del tamaño del texto que lo rodea. La fila de navegación no es un link. */
-#app a:not(.phase-link):not(.btn):not(.enlace):not(.atajo-icono){font-size:inherit;font-weight:inherit;line-height:inherit;text-decoration:underline;text-decoration-thickness:1px}
-a.phase-link{text-decoration:none}
+#app a:not(.phase-link):not(.valor):not(.objetivo-al-lado):not(.fila-salida):not(.btn):not(.enlace):not(.atajo-icono){font-size:inherit;font-weight:inherit;line-height:inherit;text-decoration:underline;text-decoration-thickness:1px}
+a:is(.phase-link,.fila-salida){text-decoration:none}
 svg.icon{width:22px;height:22px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 svg.icon.small{width:18px;height:18px}
 .topbar{position:sticky;top:0;z-index:4;height:calc(var(--alto-barra) + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between}
@@ -350,6 +350,8 @@ body.menu-open .toast{z-index:4}
 #sin-sesion{margin:var(--s2) var(--s4)}
 #sin-sesion>button{margin-left:auto;flex:none}
 .notice a{color:inherit}
+.notice:has(>div>.causa-aviso.btn)>div{display:flex;flex:1;align-items:center;justify-content:space-between;gap:var(--s2)}
+.causa-aviso.btn{flex:none}
 .notice>svg.icon{flex:none;width:28px;height:28px;padding:5px;border-radius:8px;background:var(--warn);color:var(--surface)}
 .notice.error>svg.icon{background:var(--danger)}
 [data-firmware-outputs],[data-reflasheo]{color:var(--danger);border:1px solid var(--danger);border-radius:var(--radius)}
@@ -374,51 +376,56 @@ details[open]>summary>.chevron{transform:rotate(90deg)}
 @media(min-width:700px){.atajo-accion{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.atajo-accion>.quitar-accion{grid-column:3;grid-row:1}}
 .atajo-botones>button{flex:1 1 0}
 .phase-card{padding:var(--s4);margin-bottom:var(--s4)}
-.phase-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
-.phase-heading>div{min-width:0}
-.phase-card .meta{color:var(--muted)}
-.phase-card [data-proxima-luz]{margin:var(--s2) 0 0;font-size:12.5px;line-height:1.3;color:var(--muted)}
-.phase-line{display:block;margin-top:2px;padding-bottom:4px;font-size:26px;line-height:1.2;font-weight:760;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fotoperiodo{margin-left:8px;font:500 14px/1 var(--f);letter-spacing:0;color:var(--muted)}
-.phase-link{flex:none;width:48px;height:48px;display:grid;place-items:center;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);color:var(--ink)}
-.phase-link:hover{border-color:var(--line-strong)}
-.cycle{margin-top:var(--s2)}
-.cycle-track{position:relative;height:10px;margin-top:24px;border-radius:6px;background:var(--surface-2)}
+.phase-card .meta{margin:var(--s2) 0 0;color:var(--muted)}
+.phase-card [data-proxima-luz]{margin:var(--s3) 0 0;font-size:var(--t-etiqueta);font-weight:600}
+/* La cabecera entera abre Fases. */
+.phase-link{display:flex;align-items:center;flex-wrap:wrap;gap:0 var(--s2);min-height:44px;margin:-6px 0 0;color:var(--ink)}
+.phase-line{display:flex;align-items:baseline;gap:0 var(--s2);flex:1 1 auto;min-width:0;font-size:19px;line-height:1.25;letter-spacing:-.02em}
+.phase-line b{font-weight:700;overflow-wrap:anywhere}
+.phase-dia{flex:none;font-size:16px;letter-spacing:0;color:var(--muted)}
+.phase-ciclo{font-size:var(--t-etiqueta);color:var(--muted)}
+.cycle{margin-top:var(--s1)}
+.cycle-track{position:relative;height:10px;margin-top:10px;border-radius:6px;background:var(--surface-2)}
 .cycle-day{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--luz)}
 .cycle-now{position:absolute;top:-6px;width:3px;height:20px;margin-left:-1px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--surface)}
-.cycle-now-label{position:absolute;bottom:20px;white-space:nowrap;font:600 12px/1.4 var(--f);color:var(--surface);background:var(--ink);padding:0 6px;border-radius:6px;transform:translateX(-50%)}
-.cycle-times{position:relative;height:32px;margin-top:var(--s1);line-height:1.3;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.cycle-times>.cycle-punta{position:absolute;transform:translateX(-50%);white-space:nowrap;display:flex;flex-direction:column;align-items:center}
-.cycle-times b{font:600 13px/1.3 var(--f);color:var(--ink)}
-.cycle-tick{display:block;width:1px;height:6px;background:var(--muted)}
-.cycle-times>.cycle-punta.borde-izq{transform:none;align-items:flex-start}
-.cycle-times>.cycle-punta.borde-der{transform:translateX(-100%);align-items:flex-end}
+.cycle-times{position:relative;height:20px;margin-top:10px;font-size:var(--t-ayuda);line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums}
+.cycle-times>.cycle-punta{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.cycle-times>.cycle-punta.borde-izq{transform:none}
+.cycle-times>.cycle-punta.borde-der{transform:translateX(-100%)}
 .point-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);margin:var(--s4) 0 var(--s2);font:650 14px/1.3 var(--f);color:var(--ink)}
-.point-head span{font-size:13px;font-weight:400;color:var(--muted)}
+.point-head span{font-size:13px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
 .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 var(--s4)}
 .metric{min-width:0;padding:var(--s3) var(--s4);position:relative;display:flex;flex-direction:column}
 .metric .big{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.35em}
-.metric .big .valor{white-space:nowrap}
-.objetivo-al-lado{flex-basis:100%;margin-top:2px;font-size:15px;font-weight:550;letter-spacing:0;color:var(--muted);white-space:nowrap}
-@media(max-width:480px){.objetivo-al-lado{white-space:normal}.metric>.pie-metrica{margin-top:auto}}
-.fila-estado{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2)}
-.fila-estado .estado-metrica{margin-top:0}
-.equipo-activo{display:inline-flex;align-items:center;gap:5px;border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);border-radius:8px;padding:2px 8px;font-size:var(--t-etiqueta);color:var(--ok);background:var(--ok-soft)}
-.equipo-pausado{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:var(--t-etiqueta);color:var(--muted);background:var(--surface-2)}
-.fila-equipos{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);align-self:start}
-.fila-equipos:not(:empty){margin-top:var(--s2)}
-/* Las barras siguen a la lectura y al estado de su tarjeta. */
-.pie-banda{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s2);padding-top:var(--s2)}
-.pie-banda>[data-en-banda]{flex:0 1 50%;min-width:0}
-@media(max-width:480px){.pie-banda>[data-en-banda]{flex:1 1 auto}}
-.pie-banda :is(.en-banda-fila,.en-banda-hueco){grid-template-columns:auto 1fr auto}
-.editar-objetivo{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:-12px -12px -12px auto;color:var(--accent)}
+.metric .big .valor{white-space:nowrap;text-decoration:none}
+/* El número cubre la tarjeta (abre su gráfico); el objetivo y lo que se toca van encima. */
+.metric a.valor::after{content:"";position:absolute;inset:0}
+.metric :is(a.objetivo-al-lado,button,.pie-metrica a){position:relative;z-index:1}
+.metric:has(a.valor:hover){background:var(--surface-soft)}
+.metric:has(a.valor:focus-visible){outline:2px solid var(--accent);outline-offset:-2px}
+.metric a.valor:focus-visible{outline:none}
+.marca-estado{display:inline-flex;margin-left:auto;color:var(--muted)}
+.metric[data-estado=ok] .marca-estado{color:var(--ok)}
+.metric[data-estado=warn] .marca-estado{color:var(--warn)}
+.metric[data-estado=bad] .marca-estado{color:var(--danger)}
+/* La curva de 24 h: alto fijo, para que la tarjeta no salte cuando llega. */
+.curva{height:34px;margin:var(--s2) 0 0}
+.curva svg{display:block;width:100%;height:100%;overflow:visible}
+.curva path{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.curva-noche{fill:var(--surface-2)}
+.metric .objetivo-al-lado{display:flex;align-items:center;gap:var(--s1);min-height:32px;margin-top:var(--s1);font-size:var(--t-ayuda);font-weight:500;letter-spacing:0;color:var(--muted);text-decoration:none}
+/* 44 px para el dedo sin agrandar la tarjeta. */
+.metric a.objetivo-al-lado::after{content:"";position:absolute;inset:-6px 0}
+.objetivo-al-lado>span:first-child{flex:1 1 auto;min-width:0}
+.objetivo-al-lado>.icon{opacity:.7}
+.metric a.objetivo-al-lado:hover{color:var(--ink)}
+.pie-metrica:not(:empty){margin-top:auto;padding-top:var(--s1)}
 /* El nombre de una medición se lee de lejos: letra de texto, no versalitas. */
 .metric-label{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s2);font:600 var(--t-etiqueta)/1.3 var(--f);font-variant-caps:normal;letter-spacing:normal}
-.metric .big{color:var(--ink);margin:var(--s2) 0 var(--s1);font-size:var(--t-metrica);font-weight:700;line-height:1.15;letter-spacing:-.04em;white-space:nowrap}
-.metric .unit{margin-left:4px;font-size:19px;font-weight:550;letter-spacing:-.02em}
-.metric.vpd.wide{grid-column:1/-1}
+.metric .big{color:var(--ink);margin:2px 0 0;font-size:var(--t-metrica);font-weight:700;line-height:1.15;letter-spacing:-.04em;white-space:nowrap}
+.metric .unit{margin-left:-2px;font-size:19px;font-weight:550;letter-spacing:-.02em}
 .metric[data-estado=neutral] .valor{color:var(--ink)}
+.metric:has([data-pausado]) .valor{color:var(--muted)}
 .metric[data-estado=ok] .valor{color:var(--ok)}
 .metric[data-estado=warn] .valor{color:var(--warn)}
 .metric[data-estado=bad] .valor{color:var(--danger)}
@@ -437,10 +444,11 @@ button.co2-cal{background:none;border:0;padding:10px;margin:-10px -4px;min-heigh
 .metric-foot{font-size:12px;line-height:1.4;overflow-wrap:anywhere}
 .sensores-sin-lectura{font-size:var(--t-ayuda);font-weight:500}
 .metric .members{display:block;margin-top:var(--s1);font-size:var(--t-ayuda);font-weight:400;line-height:1.4;letter-spacing:normal;white-space:normal}
-.salida>summary{display:flex;align-items:center;gap:var(--s3);min-height:56px;padding:3px 0;list-style:none;font-weight:400;color:var(--ink)}
+details.salida>summary.con-flecha{display:flex;align-items:center;gap:var(--s3);min-height:56px;padding:var(--s2) 0;list-style:none;font-weight:400;color:var(--ink)}
 .salida>summary::-webkit-details-marker{display:none}
-.glifo{flex:none;width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface-2);color:var(--muted)}
-.salida-texto{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fila-salida{display:flex;align-items:center;gap:var(--s3);min-height:56px;padding:var(--s2) 0;color:var(--ink)}
+:is(.salida>summary,.fila-salida)>.icon:first-child{color:var(--muted)}
+.salida-texto{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:var(--t-texto);line-height:1.35}
 .salida>summary .salida-aviso{flex:none;color:var(--warn);display:inline-flex}
 /* Triángulo de problema: el ícono de alerta del set, en el rojo del tema, pegado al título. */
 .marca-problema{display:inline-flex;flex:none;vertical-align:-3px;margin-left:6px;color:var(--danger)}
@@ -453,19 +461,29 @@ button.co2-cal{background:none;border:0;padding:10px;margin:-10px -4px;min-heigh
 /* Zonas regando: un cuadradito por zona, con los colores de «En vivo». */
 .zonas-regando{display:inline-flex;flex:none;gap:4px}
 .zona-num{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 5px;border:1.5px solid currentColor;border-radius:6px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ok);background:var(--ok-soft)}
-.salida>summary .salida-estado{flex:none;white-space:nowrap}
+/* Prendido o Apagado, como texto: el color acompaña a la palabra. */
+.salida-estado{flex:none;font-size:var(--t-etiqueta);font-weight:600;white-space:nowrap;color:var(--muted)}
+.salida-estado.ok{color:var(--ok)}
+.salida-estado.warn{color:var(--warn)}
+.salida-estado.bad{color:var(--danger)}
 .manual-confirmacion{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
 .manual-reconexion{flex-basis:100%}
 .manual-linea{flex-basis:100%}
 .sub[data-output-key]:focus,.salida-equipo[data-output-key]:focus{outline:2px solid var(--accent);outline-offset:3px}
 .salida>summary .nombre{overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere}
 .salida .nombre,.manual-activa .nombre,.control-titulo h2{min-width:0;overflow-wrap:anywhere}
-.salida .nombre{font-weight:700}
+:is(.salida,.fila-salida) .nombre{font-weight:650}
 .salida .causa{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.salida>.detalle{margin:0 0 6px 50px}
+.salida>.detalle{margin:0 0 6px 34px}
 .list>div:has(>details.salida){padding:0}
+.list>.fila-salida+div{border-top:1px solid var(--line)}
 .salida.por-vencer{padding:0 var(--s3);border:1px solid var(--warn);border-radius:var(--radius);background:var(--warn-soft)}
-.salida.por-vencer .glifo{background:var(--surface);color:var(--warn)}
+.salida.por-vencer>summary>.icon:first-child{color:var(--warn)}
+/* Una tarjeta que cierra con un plegable no suma otro margen abajo; una que es toda plegable queda como una fila. */
+.card:has(>details.secundario:last-child:not([open])){padding-bottom:var(--s1)}
+details.secundario+details.secundario{margin-top:0}
+details.card.plegable{padding-block:var(--s2)}
+details.card.plegable[open]{padding-bottom:var(--s4)}
 details.secundario{margin-top:var(--s4);border-top:1px solid var(--line)}
 details.secundario>summary{display:flex;align-items:center;min-height:48px;padding:0;font-size:var(--t-etiqueta)}
 .riego-activo p{margin:0 0 6px}
@@ -476,10 +494,11 @@ details.secundario>summary{display:flex;align-items:center;min-height:48px;paddi
   .contenido:has(>#app[data-pantalla=estado]){--ancho-panel:1440px}
   .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
   .metrics.con-co2{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .metric.vpd.wide{grid-column:auto}
+  .curva{height:56px}
+  .metrics{margin-bottom:var(--s4)}
   #app[data-pantalla=estado]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1px;column-gap:var(--s4);align-items:start}
   #app[data-pantalla=estado]>*{min-width:0}
-  #app[data-pantalla=estado]>:is(:not([data-portada]),[data-portada=fase],[data-portada=mediciones],[data-portada=sensores]){grid-column:1/-1}
+  #app[data-pantalla=estado]>:is(:not([data-portada]),[data-portada=mediciones],[data-portada=sensores],[data-portada=notas]){grid-column:1/-1}
 }
 /* Control */
 .manuales-slot:empty{display:none}
@@ -664,9 +683,10 @@ button.agregar{display:flex;align-items:center;justify-content:center;gap:var(--
 button.agregar::before{content:"+";color:var(--accent);font-size:22px;font-weight:500;line-height:1}
 button.agregar:hover{border-color:var(--accent);color:var(--accent);filter:none}
 /* Debajo del nombre de una salida: la lectura propia (el aire: canopy y consigna). Ocupa su renglón. */
-.salida-sub{flex-basis:100%;font-size:var(--t-ayuda);font-weight:500;color:var(--muted);overflow-wrap:anywhere}
+.salida-sub{font-size:var(--t-ayuda);font-weight:400;color:var(--muted);overflow-wrap:anywhere}
 .salida-sub.aviso{color:var(--warn)}
 .salida-acciones{margin-top:var(--s3)}.salida-acciones button{white-space:normal}
 /* Enlace al pie de una medición: lleva al ambiente que la controla. */
+#app a.metric-link{position:relative;z-index:1}
 .metric-link{font-size:var(--t-ayuda);margin-top:var(--s1);display:inline-block}
 </style>

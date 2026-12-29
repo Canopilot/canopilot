@@ -343,13 +343,19 @@ function lineaManualSalida(o, alAutomatico) {
     Number.isFinite(o.manual_remaining_s) ? cuenta(o.manual_remaining_s, L("Quedan ", ""), L("", " left")) : null,
     orderButton(o.key, T.auto, () => alAutomatico(o)));
 }
-function filaSalidaDe({s, recibido, co2, nombres, controles, breve = false, sinContacto = () => false, reglas = [], alAutomatico = null}) {
+// «3 min», «1 h 5 min», «4 días»: hace cuánto que una salida está así.
+function tiempoCorto(s) {
+  if (s < 60) return Math.round(s) + "\u00a0s";
+  if (s < 3600) return Math.floor(s / 60) + "\u00a0min";
+  const horas = Math.floor(s / 3600), minutos = Math.floor(s % 3600 / 60), dias = Math.floor(s / 86400);
+  return dias ? dias + (dias === 1 ? L("\u00a0día", "\u00a0day") : L("\u00a0días", "\u00a0days")) : horas + "\u00a0h" + (minutos ? " " + minutos + "\u00a0min" : "");
+}
+function filaSalidaDe({s, recibido, co2, nombres, controles, breve = false, sinContacto = () => false, reglas = [], alAutomatico = null, haciendo = () => null}) {
   return (o) => {
     const quien = quienManda(o, s.controllers, reglas);
     const contactoPerdido = sinContacto(o);
-    // La pastilla, el problema y el desacuerdo salen de evidenciaSalida, la misma de Equipos: el
-    // desacuerdo no se repite en la pastilla (el texto vive en Avisos), el verde queda para lo confirmado y en la gracia
-    // del master no hay problema todavía.
+    // El estado, el problema y el desacuerdo salen de evidenciaSalida, la misma de Equipos: el verde queda para lo confirmado
+    // y en la gracia del master no hay problema todavía.
     const evidencia = evidenciaSalida(o, contactoPerdido), problema = evidencia.problema;
     const reportado = breve ? null : (evidencia.desacuerdo ? L("estado reportado ", "reported state ") + (o.observed ? "ON" : "OFF") : null);
     const detalle = breve ? reportado : [o.owner ? hace(segs(o.since_s)) : null, reportado, usoSalida24h(o.duty_24h),
@@ -363,15 +369,18 @@ function filaSalidaDe({s, recibido, co2, nombres, controles, breve = false, sinC
     const aire = s.aire && s.aire.output === o.key ? s.aire : null;
     const confirmacion = o.manual ? estadoManualSalida(o, contactoPerdido, recibido) : null;
     const etiqueta = o.manual ? estadoManualSalida(o, contactoPerdido, recibido, true)
-      : h("span", {class: "pill salida-estado " + evidencia.clase, "data-salida-estado": o.key}, evidencia.pastilla);
+      : h("span", {class: "salida-estado " + evidencia.clase, "data-salida-estado": o.key}, estadoVisibleSalida(o, evidencia));
     const arranque = textoArranque(o.starts_in_s);
+    // Segunda línea: quién la maneja y desde cuándo está así. Si informa otra cosa que la ordenada, eso.
+    const maneja = o.manual ? L("a mano", "by hand") : !o.owner ? L("sin automático", "no automation") : o.owner === "atajo" ? L("por un atajo", "by a shortcut") : L("automático", "automatic");
+    const sub = [maneja, arranque ? null : haciendo(o), evidencia.desacuerdo ? (o.on ? L("se le pidió prender", "asked to turn on") : L("se le pidió apagar", "asked to turn off"))
+      : !arranque && o.owner && Number.isFinite(o.since_s) ? hace(tiempoCorto(o.since_s)) : null].filter(Boolean).join(", ");
     return h("div", {}, h("details", {class: "salida" + (porVencer ? " por-vencer" : ""), "data-key": o.key, "data-vence": "", open: salidasAbiertas.has(o.key),
       ontoggle: (e) => { if (e.currentTarget.open) salidasAbiertas.add(o.key); else salidasAbiertas.delete(o.key); }},
-      h("summary", {}, h("span", {class: "glifo"}, icono(co2.has(o.key) ? "co2" : ICONO_SALIDA[variableDe(o.key)] || "enchufe")),
+      h("summary", {}, icono(co2.has(o.key) ? "co2" : ICONO_SALIDA[o.role] || ICONO_SALIDA[variableDe(o.key)] || "enchufe"),
         h("span", {class: "salida-texto"}, h("span", {class: "nombre"}, nombres.get(o.key)),
-          !o.manual && evidencia.desacuerdo ?
-            h("span", {class: "mute"}, prendidoApagado(variableDe(o.key), o.observed)) : null), indicador, etiqueta,
-        arranque ? h("span", {class: "mute", "data-arranque-en": o.key}, arranque) : null, flechaMarca()),
+          h("span", {class: "salida-sub" + (evidencia.desacuerdo ? " bad" : "")}, sub, arranque ? h("span", {"data-arranque-en": o.key}, ", " + arranque.toLowerCase()) : null)),
+        indicador, etiqueta, flechaMarca()),
       // Con lo reportado detallado abajo, la pastilla sólo aparece si algo no coincide (si no, dice dos veces lo mismo).
       !breve ? h("div", {class: "detalle"}, !o.manual && (problema || !observacion) ? chipEvidenciaSalida(o, {sinSenal: contactoPerdido, recibido}) : null, confirmacion, o.manual ? chipManual(o) : null, h("span", {class: "mute causa"}, quien))
         // En AUTO la causa dice quién la maneja; en manual sobra (la mano y la pastilla ya lo dicen).

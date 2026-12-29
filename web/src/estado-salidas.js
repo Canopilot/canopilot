@@ -8,7 +8,8 @@ const nombreClave = (c) => /^clima[0-9]*$/.test(c) ? L("Clima", "Climate sensor"
 // Género en castellano por rol: deshumidificador, aire, CO₂ y demás equipos son masculinos (prendido); bomba, zona, luz, válvula, femeninos (prendida).
 // Un rol que no se conoce es una "salida": femenino.
 const MASCULINOS = new Set(["deshumidificador", "humidificador", "aire", "calefactor", "extractor", "ventilador", "co2", "flujo"]);
-const esFemenino = (c) => !MASCULINOS.has(c);
+// «salida_5» lleva el nombre del equipo que maneja: «Deshu 30 L, prendido».
+const esFemenino = (c) => !MASCULINOS.has(c) && !c.startsWith("salida");
 const prendidoApagado = (c, on) => on ? (esFemenino(c) ? L("Prendida", "On") : L("Prendido", "On")) : (esFemenino(c) ? L("Apagada", "Off") : L("Apagado", "Off"));
 // La configuración reportada confirma parámetros del nodo, no el efecto físico del equipo.
 const modosReportados = {cool: L("Frío", "Cool"), heat: L("Calor", "Heat"), dry: L("Secado", "Drying"), fan: L("Ventilación", "Fan only"), fan_only: L("Ventilación", "Fan only"), auto: L("Automático", "Automatic"), heat_cool: L("Automático", "Automatic"), off: L("Apagado", "Off")};
@@ -16,37 +17,31 @@ const modosReportados = {cool: L("Frío", "Cool"), heat: L("Calor", "Heat"), dry
 const CLAVE_AVISOS_CERRADOS = "cp:avisos-cerrados";
 const avisosCerrados = () => { try { return JSON.parse(localStorage.getItem(CLAVE_AVISOS_CERRADOS)) || []; } catch { return []; } };
 const guardarAvisosCerrados = (lista) => { try { localStorage.setItem(CLAVE_AVISOS_CERRADOS, JSON.stringify(lista)); } catch { /* sin almacenamiento el aviso no se cierra */ } };
-// El aire tiene su tarjeta: lo maneja su módulo (lo mantiene prendido y le mueve la consigna), así que no es una salida
-// más ni lleva ON/AUTO/OFF. Para forzarlo apagado está la pantalla Aire. El canopy ya está arriba, en Mediciones.
+// El aire lo maneja su módulo (lo mantiene prendido y le mueve la consigna): en Equipos tiene su fila, sin ON/AUTO/OFF, que
+// lleva a su pantalla. Para forzarlo apagado está la pantalla Aire. El canopy ya está arriba, en Mediciones.
 const MODOS_AIRE = {phase: L("Dinámico", "Dynamic"), fixed: L("Fijo", "Fixed"), manual: L("Manual", "Manual")};
 // El aire del módulo: el nodo Aire con su asistente, o un aire por IR sin nodo (climate/ o IRHVAC) con el módulo
 // prendido: en Manual el aire por IR es una salida más y vuelve a Salidas con su ON/AUTO/OFF.
 const aireIr = (a) => ["climate", "irhvac"].includes(a?.equipment?.via);
 const aireDedicado = (a, key = a?.output) => (!!a?.equipment?.assistant || (aireIr(a) && !!a.enabled)) && !!key && a.output === key;
 const hayTarjetaAire = (a) => !!a?.enabled || aireDedicado(a);
-function tarjetaAire(s) {
+function filaAire(s) {
   const a = s.aire;
   if (!hayTarjetaAire(a)) return null;
-  const o = (s.outputs || []).find((x) => x.key === a.output), forzado = a.idle === "apagado_forzado";
+  const o = (s.outputs || []).find((x) => x.key === a.output), forzado = a.idle === "apagado_forzado", grados = (v) => fmt(v, 0) + "\u00a0°C";
   const [clase, estado] = forzado ? ["off", L("Apagado forzado", "Forced off")]
     : a.emergency ? ["bad", L("Emergencia", "Emergency")]
-    : aireDedicado(a) && a.mode === "manual" && (!a.idle || a.idle === "apagado") ? ["", L("Consigna manual", "Manual setpoint")]
     : a.idle && !AIRE_MANDA.has(a.idle) ? ["warn", L("Parado", "Stopped")]
-    : aireDedicado(a) ? ["", L("Consigna automática", "Automatic setpoint")]
     : !o || typeof o.observed !== "boolean" ? ["warn", CONFIRMACION_PENDIENTE]
-    : o.observed ? ["ok", L("Prendido", "On")] : ["off", L("Apagado", "Off")];
-  const cifra = (rotulo, icon, v) => h("div", {class: "aire-cifra"}, h("div", {class: "mute metric-label"}, icono(icon, "small"), rotulo),
-    h("div", {class: "big"}, Number.isFinite(v) ? h("span", {class: "valor"}, fmt(v, 0), h("span", {class: "unit"}, "\u00a0°C")) : h("span", {class: "valor mute"}, "—")));
-  const manda = !forzado && AIRE_MANDA.has(a.idle || "");
-  // Sólo un problema lleva texto (el motivo). El porqué de la última corrección no va: es de otro momento (la media de
-  // entonces, no la de ahora) y Objetivo y Consigna ya están en las baldosas. Forzado tampoco: la pastilla ya lo dice.
-  const texto = forzado ? "" : a.emergency || a.idle || a.door_open ? motivoAire(a) : "";
-  return h("div", {class: "card aire-card", "data-aire": ""},
-    h("div", {class: "aire-titulo"}, h("h2", {}, T.aire), h("span", {class: "pill " + clase, "data-aire-estado": ""}, estado)),
-    MODOS_AIRE[a.mode] ? h("p", {class: "mute aire-modo"}, MODOS_AIRE[a.mode]) : null,
-    h("div", {class: "aire-cifras"}, cifra(L("Objetivo", "Target"), "termometro", a.target), cifra(L("Consigna", "Setpoint"), "aire", manda ? a.setpoint : NaN)),
-    texto ? h("p", {class: "aire-texto " + (a.emergency || (a.idle && !AIRE_MANDA.has(a.idle)) ? "nota warn" : "mute")}, texto) : null,
-    h("div", {class: "acciones"}, h("a", {class: "btn ghost", href: "#aire"}, L("Abrir Aire", "Open Air"))));
+    : [o.observed ? "ok" : "off", prendidoApagado("aire", o.observed)];
+  const pide = Number.isFinite(a.setpoint) ? grados(a.setpoint) : "—";
+  const texto = a.emergency || a.idle || a.door_open ? motivoAire(a)
+    : a.mode === "manual" ? L("a mano, a ", "by hand, at ") + pide
+    : a.mode === "phase" && Number.isFinite(a.target) ? L("mantiene ", "holds ") + grados(a.target) + L(", le pide ", ", requests ") + pide
+    : a.mode === "fixed" ? L("fijo, a ", "fixed, at ") + pide : L("le pide ", "requests ") + pide;
+  return h("a", {class: "fila-salida", href: "#aire", "data-aire": "", "data-modo": a.mode || null},
+    icono("aire"), h("span", {class: "salida-texto"}, h("span", {class: "nombre"}, T.aire), forzado ? null : h("span", {class: "salida-sub"}, texto)),
+    h("span", {class: "salida-estado " + clase, "data-aire-estado": ""}, estado), flechaMarca());
 }
 
 const NODO_SIN_RESPUESTA = L("Nodo: sin respuesta", "Node: no response");
@@ -132,6 +127,9 @@ function textoOrdenSalida(value, o) {
   if (Number.isFinite(value.level)) parts.push(fmt(value.level, 1) + "\u00a0%");
   return parts.join(" · ");
 }
+// Lo que se lee de una salida sin abrirla: «Prendido» o «Apagado», lo que el equipo informa; sin confirmar, eso.
+const estadoVisibleSalida = (o, evidencia) => typeof o.observed === "boolean" && (evidencia.confirmada || evidencia.desacuerdo || sinOrden(o))
+  ? prendidoApagado(variableDe(o.key), o.observed) : evidencia.pastilla;
 // compacto: lo que cabe en una línea del resumen; el detalle completo (último estado, edad, reconexión) va en la fila abierta.
 // salida de un equipo sin respuesta: lo reportado es el último dato, con su edad, no un estado actual.
 function chipSalidaSinContacto(o) {
@@ -170,11 +168,11 @@ function estadoManualSalida(o, sinContacto, recibido = performance.now(), compac
         h("span", {class: "pill " + (confirmado ? "ok" : "warn")}, textoEstado));
       return;
     }
-    // Compacta (resumen de la fila): «Manual · Prendida»; sin confirmar, lo pedido con la aclaración y lo que reporta.
+    // Compacta (resumen de la fila): «Prendida»; sin confirmar, lo pedido con la aclaración y lo que reporta.
     if (compacto) {
       el.replaceChildren(
-        h("span", {class: "pill " + (confirmado ? (dato ? "ok" : "off") : "warn"), "data-salida-estado": o.key, title: textoEstado},
-          evidenciaSalida({...o, manual: true}).orden + (confirmado ? "" : " (" + textoEstado.toLowerCase() + ")")),
+        h("span", {class: "salida-estado " + (confirmado ? (dato ? "ok" : "off") : "warn"), "data-salida-estado": o.key, title: textoEstado},
+          prendidoApagado(variableDe(o.key), pedido.on) + (confirmado ? "" : " (" + textoEstado.toLowerCase() + ")")),
         !confirmado && !sinContacto && typeof o.observed === "boolean" ?
           h("span", {class: "mute"}, " · " + L("reporta ", "reports ") + prendidoApagado(variableDe(o.key), o.observed).toLowerCase()) : "");
       return;

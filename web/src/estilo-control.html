@@ -9,9 +9,8 @@
 .control-explica{margin-top:var(--s2);padding:0;font-size:var(--t-ayuda)}
 .control-explica p{margin:var(--s1) 0}
 .en-banda-hoy{margin-top:var(--s3)}
-.en-banda-fila,.en-banda-hueco{display:grid;grid-template-columns:auto 1fr 3.5em;align-items:center;gap:var(--s2);margin-top:var(--s1);font-size:var(--t-ayuda)}
+.en-banda-fila{display:grid;grid-template-columns:auto 1fr 3.5em;align-items:center;gap:var(--s2);margin-top:var(--s1);font-size:var(--t-ayuda)}
 .en-banda-fila b{text-align:right;font-weight:600}
-.en-banda-hueco{visibility:hidden}
 .manual-activa .manual-confirmacion{display:grid;justify-items:start;gap:var(--s2)}
 .manual-datos{display:grid;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:var(--s2);margin:0}
 .manual-datos dd{margin:0;font-weight:600}
@@ -23,8 +22,6 @@
 .quien-lista li+li{border-top:1px solid var(--line)}
 .quien-lista .uso-franjas{margin-top:var(--s1)}
 .quien-uso{margin:0 0 var(--s2)}
-[data-franja=day] .barra-banda i{background:rgb(255 255 255 / .82)}
-[data-franja=night] .barra-banda i{background:rgb(255 255 255 / .4)}
 .en-banda-hoy .barra-banda{background:var(--surface-2)}
 .en-banda-hoy [data-franja=day] .barra-banda i{background:var(--ink)}
 .en-banda-hoy [data-franja=night] .barra-banda i{background:var(--muted)}

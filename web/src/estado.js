@@ -31,6 +31,8 @@ async function estado(gen = generation) {
   let reglasArranque = null, consultandoReglasArranque = false, pintarReglasArranque;
   const ultimos = new Map();  // último valor bueno por endpoint de la portada: lo que se pinta si el pedido falla
   const ultimosHora = new Map();  // cuándo llegó cada uno: la edad que muestra la tarjeta caída
+  // Los puntos virtuales cambian a mano: se piden una vez por visita.
+  const pedidoVirtuales = api("virtuals").then((d) => d?.virtuals || [], () => []);
   // Lista de tareas guardadas: vive en el módulo (la comparten Estado y Control › Tareas); cada visita la vuelve a pedir.
   tasksLoaded = false; tasksSnapshot = []; tasksError = null; savingTasks = false;
   // Tendencias por sensor, sólo de esta visita a la pantalla: el historial del master (6 h, baldes de 1 min) da el tramo
@@ -95,7 +97,7 @@ async function estado(gen = generation) {
   const listaNotas = h("div", {class: "notas-lista"});
   const cargarNotas = () => api("notes").then((d) => { if (gen === generation) pintarNotas(listaNotas, Array.isArray(d.notes) ? d.notes : []); }, () => {});
   cargarNotas();
-  const cardNotas = marcarTarjetaPortada("notas", h("div", {class: "card"}, h("h2", {}, L("Notas", "Notes")), nota, cuentaNota, guardarNota, listaNotas));
+  const cardNotas = marcarTarjetaPortada("notas", h("details", {class: "card plegable", "data-notas": ""}, sumFlecha(h("h2", {}, L("Notas", "Notes"))), nota, cuentaNota, guardarNota, listaNotas));
   const limpiarAvisos = async (items) => {
     try { await api("alerts/dismiss", {items}); }
     catch (e) { toast(e.message); }
@@ -176,6 +178,8 @@ async function estado(gen = generation) {
       await cargarHistorialTendencia(s.sensors).catch(() => {});  // sin historial, la flecha se arma con los sondeos
       if (gen !== generation || (sondeo && !puedeRepintar())) return;
     }
+    const virtuales = await pedidoVirtuales;
+    if (gen !== generation || (sondeo && !puedeRepintar())) return;
     const ahoraMs = Date.now();
     anotarTendencias(s.sensors, ahoraMs);
     // <salida>_duty no es un sensor: se oculta de la lista; su uso 24 h va junto a la salida (outputs[].duty_24h).
@@ -217,11 +221,11 @@ async function estado(gen = generation) {
       if (!grupos.has(lugar)) grupos.set(lugar, []);
       grupos.get(lugar).push(x);
     }
-    // Representa la sala el punto «clima» si existe; si no, el primer Clima con temperatura y humedad (el primero de la
-    // lista); si no, el primer punto. Los demás Clima quedan en «Más mediciones»: sin mezclas (promedio, virtual) todavía.
+    // Representa la sala el promedio de sus Clima si está armado (Clima General); si no, el punto «clima» o el primer Clima. El
+    // resto queda en «Más mediciones».
     const climas = puntosComparables(sensores.map((x) => x.key), devices);
-    const principal = grupos.has("clima") ? "clima" : climas[0] || [...grupos.keys()][0];
-    const otrosClimas = climas.filter((p) => p !== principal);
+    const medidos = virtuales.map((v) => v.id).filter((id) => ["temp", "rh"].every((v) => sensores.some((x) => x.key === id + "/" + v)));
+    const principal = puntoGeneral([...climas, ...medidos], virtuales) || [...grupos.keys()][0];
     const ordenMediciones = ["temp", "rh", "vpd", "co2", "lux"];
     const prioridadMedicion = (key) => {
       const indice = ordenMediciones.indexOf(variableDe(key));
@@ -270,7 +274,7 @@ async function estado(gen = generation) {
     const sensoresVencidos = sensores.filter(vencido).length;
     const sensoresSinAviso = sensores.filter((x) => !Number.isFinite(x.value) && !vencido(x)).length;
     const motivoSensores = sensoresVencidos ? (sensoresVencidos === 1 ? L("Un sensor vencido", "One sensor out of date") : sensoresVencidos + L(" sensores vencidos", " sensors out of date")) : null;
-    const cardSensores = marcarTarjetaPortada("sensores", sensores.length ? h("details", {class: "card", open: medicionesAbiertas,
+    const cardSensores = marcarTarjetaPortada("sensores", sensores.length ? h("details", {class: "card plegable", open: medicionesAbiertas,
       ontoggle: (e) => { medicionesAbiertas = e.currentTarget.open; }},
       sumFlecha(h("h2", {}, L("Más mediciones", "More readings")), marcaProblema(motivoSensores),
         motivoSensores ? h("span", {class: "problema-resumen"}, motivoSensores) : null,
@@ -293,40 +297,40 @@ async function estado(gen = generation) {
     };
     const fp = fasesData.phases.find((x) => x.name === s.phase);
     const sp = (fasesData.today?.name === s.phase ? fasesData.today : fp)?.[cuando];
-    const metric = (nombre, ic, valor, unidad, pie, clase = "", estado = {clase: "neutral", texto: null}, control = null, extra = {}, flecha = null) => h("div", {class: "metric " + clase, "data-metrica": ic, "data-estado": estado.clase},
-      h("div", {class: "mute metric-label"}, icono(ic, "small"), nombre),
-      h("div", {class: "big", hidden: valor === null && !extra.objetivo}, valor !== null
-        ? h(extra.grafico ? "a" : "span", {class: "valor", ...(extra.grafico ? {href: extra.grafico, title: L("Ver gráfico de VPD", "View VPD chart")} : {})}, valor, unidad ? h("span", {class: "unit"}, "\u00a0" + unidad) : null, flecha) : null,
-        control?.members && control.members.used < control.members.expected
-          ? h("span", {class: "mute members"}, " " + control.members.used + L(" de ", " of ") + control.members.expected + L(" puntos", " points")) : null,
-        control?.members?.backup ? h("span", {class: "mute members"}, L(" usando el respaldo", " using the backup")) : null,
-        extra.objetivo ? h("span", {class: "objetivo-al-lado", "data-objetivo": ""},
-          h("span", {class: "sr-only"}, (extra.franjaObjetivo ?? extra.franja) === "night" ? L("objetivo de noche ", "night target ") : L("objetivo de día ", "day target ")), "→ " + extra.objetivo, extra.franja ? insigniaFranja(extra.franja, false) : null) : null),
-      estado.texto || extra.pausa ? h("div", {class: "fila-estado"},
-        estado.texto ? h("span", {class: "chip estado-metrica " + estado.clase}, estado.texto) : null,
-        extra.pausa ? h("span", {class: "equipo-pausado", "data-pausado": "", title: extra.pausa.title}, icono("luna", "small"), extra.pausa.texto) : null) : null,
-      // Lo que el ambiente tiene prendido va bajo el estado; vacía, la fila no ocupa lugar.
-      h("div", {class: "fila-equipos"},
-        ...(extra.equipos || []).map((n) => {
-          const nombre = n && typeof n === "object" ? n.nombre : n;
-          const ic = n && typeof n === "object" && n.icono ? n.icono : (extra.iconoEquipo || "enchufe");
-          return h("span", {class: "equipo-activo", "data-equipo-activo": ""}, icono(ic, "small"), nombre);
-        })),
-      h("div", {class: "pie-metrica"},
-        extra.fuente ? h("div", {class: "mute metric-foot", "data-fuente-control": ""}, extra.fuente) : null,
-        pie.map((t) => h("div", {class: "mute metric-foot"}, t))),
-      extra.banda || extra.editar ? h("div", {class: "pie-banda"}, extra.banda,
-        extra.editar ? h("a", {class: "editar-objetivo", href: extra.editar, title: L("Cambiar objetivo", "Change target"), "aria-label": L("Cambiar objetivo", "Change target")}, icono("lapiz", "small")) : null) : null);
-    // El módulo Aire maneja el aire (siempre prendido, mueve la consigna): la tarjeta de temperatura muestra la consigna de ahora.
-    const aireManda = () => s.aire?.enabled && !s.aire.idle && Number.isFinite(s.aire.setpoint) ? [{nombre: L("Aire ", "Air ") + fmt(s.aire.setpoint, 0) + "\u00a0°C", icono: "aire"}] : [];
-    // Verde sólo si el nodo confirmó que está prendida. El ícono es el del tipo de salida.
-    const ICONO_EQUIPO = {luz: "lampara", aire: "aire", deshumidificador: "gota", humidificador: "gota", calefactor: "termometro", extractor: "aire", ventilador: "aire", co2: "co2", co2_valvula: "co2"};
-    const equiposPrendidos = (control) => control ? (s.outputs || []).filter((o) => o.on === true && o.observed === true && /^controlador:(\S+)/.exec(o.cause || "")?.[1] === control.id).map((o) => ({nombre: nombreSalidaVisible(o.key), icono: ICONO_EQUIPO[o.role] || ICONO_EQUIPO[variableDe(o.key)] || "enchufe"})) : [];
+    // Tarjeta de una medición: el rótulo con la marca de su estado, el número en su color, la curva de 24 h y el objetivo. El
+    // enlace del número cubre la tarjeta y abre su gráfico; el del objetivo lleva a cambiarlo.
+    const metric = (nombre, ic, valor, unidad, pie, clase = "", estado = {clase: "neutral", texto: null}, control = null, extra = {}, flecha = null) => {
+      const marca = extra.pausa ? "pausa" : {ok: "check", warn: "alerta", bad: "alerta"}[estado.clase];
+      const deNoche = (extra.franjaObjetivo ?? extra.franja) === "night";
+      return h("div", {class: "metric " + clase, "data-metrica": ic, "data-estado": estado.clase},
+        h("div", {class: "mute metric-label"}, nombre, marca && !extra.avisado ? h("span", {class: "marca-estado", "aria-hidden": "true"}, icono(marca, "small")) : null),
+        h("div", {class: "big", hidden: valor === null}, valor !== null
+          ? h(extra.grafico ? "a" : "span", {class: "valor", ...(extra.grafico ? {href: extra.grafico, title: L("Ver en Gráficos", "See in Charts")} : {})}, valor, unidad ? h("span", {class: "unit"}, "\u00a0" + unidad) : null, flecha) : null),
+        // El desvío se lee en el número, su color y el objetivo de abajo: en palabras queda para el lector de pantalla.
+        estado.texto ? h("span", {class: "chip estado-metrica " + estado.clase + (estado.clase === "ok" || estado.desvio ? " sr-only" : "")}, estado.texto) : null,
+        h("div", {class: "curva", "data-curva": extra.clave || null}),
+        extra.objetivo || extra.pausa ? h(extra.editar ? "a" : "span", {class: "objetivo-al-lado", "data-objetivo": "", ...(extra.editar ? {href: extra.editar, title: L("Cambiar objetivo", "Change target")} : {})},
+          h("span", {},
+            extra.objetivo ? h("span", {class: extra.pausa || extra.sigue ? "sr-only" : null}, L("Objetivo ", "Target ")) : null,
+            extra.objetivo ? h("span", {class: "sr-only"}, deNoche ? L("de noche ", "at night ") : L("de día ", "by day ")) : null,
+            extra.objetivo ? h("span", {class: extra.pausa ? "sr-only" : null}, extra.objetivo + (extra.sigue || "")) : null,
+            extra.pausa ? h("span", {"data-pausado": "", title: extra.pausa.title}, extra.pausa.texto) : null),
+          extra.editar ? icono("lapiz", "small") : null) : null,
+        h("div", {class: "pie-metrica"},
+          control?.members && control.members.used < control.members.expected
+            ? h("div", {class: "mute metric-foot members"}, control.members.used + L(" de ", " of ") + control.members.expected + L(" puntos", " points")) : null,
+          control?.members?.backup ? h("div", {class: "mute metric-foot members"}, L("usando el respaldo", "using the backup")) : null,
+          pie.map((t) => h("div", {class: "mute metric-foot"}, t))));
+    };
+    // El módulo Aire maneja el aire (siempre prendido, mueve la consigna): la temperatura se compara con su objetivo.
+    const aireManda = () => !!s.aire?.enabled && !s.aire.idle && Number.isFinite(s.aire.setpoint);
     const valido = (x) => typeof x.value === "number" && Number.isFinite(x.value);
     // Si el punto que representa la sala publica la variable, la tarjeta es sólo suya: sin dato queda en "—", no toma
     // otro punto (un clima suelto bajo las mesas, o el segundo Clima, no pasa por la lectura de la sala).
     const reading = (variable) => sensores.some((x) => x.key === principal + "/" + variable)
       ? sensores.find((x) => x.key === principal + "/" + variable && valido(x)) : sensores.find((x) => variableDe(x.key) === variable && valido(x));
+    const claveDe = (variable) => (reading(variable) || sensores.find((x) => x.key === principal + "/" + variable) || sensores.find((x) => variableDe(x.key) === variable))?.key;
+    const graficoDe = (clave) => clave ? "#graficos?senal=" + encodeURIComponent(clave) : null;
     const ICONO_VAR = {temp: "termometro", rh: "gota", vpd: "aire"};
     const controlDe = (v) => s.controllers.find((c) => c.variable === v);
     // /state trae el valor y el objetivo; /controllers trae la banda, por id.
@@ -362,7 +366,8 @@ async function estado(gen = generation) {
       if (!(equiposCo2.length && equiposCo2.every((d) => mudosCo2.has(d.id))))
         alertas.push(sensoresCo2.length === 1 ? conCausa("warning", L("Sin lectura de CO₂", "No CO₂ reading"), {key: "sin-lectura:" + sensoresCo2[0].key}) : aviso("warning", L("Sin lectura de CO₂", "No CO₂ reading")));
     }
-    alertas.push(...avisosCalibracionCo2(devices).map((t) => aviso("warning", t)));
+    alertas.push(...avisosCalibracionCo2(devices).map((a) => aviso("warning", [a.texto, " ",
+      h("a", {class: "causa-aviso btn ghost chico", href: hashAncla("dispositivos", a.id, CAMPO_CALIBRAR_CO2)}, L("Calibrar", "Calibrate"))])));
     // Cada aviso de arriba se cierra con la cruz y queda cerrado mientras diga lo mismo; si se va y vuelve, aparece de nuevo.
     const vigentes = new Set(alertas.map((a) => a.textContent));
     const cerrados = avisosCerrados().filter((t) => vigentes.has(t));
@@ -379,7 +384,7 @@ async function estado(gen = generation) {
     const diaCo2 = configCo2 && (configCo2.targets || []).find((t) => t.phase === s.phase);
     const objetivoCo2 = controlCo2 && Number.isFinite(controlCo2.target) ? controlCo2.target
       : diaCo2?.day ?? objetivoFase("co2");
-    // Lo que el CO₂ está haciendo y se muestra como equipo activo; el resto (frenos, sin lectura) va al pie.
+    // Lo que el CO₂ está haciendo va en su fila de Equipos; el resto (frenos, sin lectura), al pie de la tarjeta.
     const CO2_ACTIVO = [L("Inyectando", "Injecting"), L("Mezclando", "Mixing")];
     const FRENO_LUCES_CO2 = L("Frenado por luces apagadas", "Held back by lights off");
     const accionCo2 = () => {
@@ -406,7 +411,8 @@ async function estado(gen = generation) {
       puntosEnMetricas.add(lugar);
       // El lugar «CO₂» en la tarjeta CO₂ repite el rótulo: va sólo la edad.
       const lugarTexto = nuevo ? nombrePunto(lugar, lugares) : null;
-      return [lugarTexto && lugarTexto !== rotulo ? lugarTexto : null, nuevo ? edadLectura(edadDePunto(lugar), recibido) : edadIndividual(r)].filter(Boolean);
+      // La edad se dice cuando la lectura se atrasa: la del punto ya está en el encabezado.
+      return [lugarTexto && lugarTexto !== rotulo ? lugarTexto : null, r.age_s >= 60 ? edadLectura(r.age_s, recibido) : null].filter(Boolean);
     };
     const sensorCo2 = reading("co2");
     const metricas = marcarTarjetaPortada("mediciones", h("div", {class: "metrics" + (hayCo2 ? " con-co2" : "")}, ["temp", "vpd", "rh"].map((v) => {
@@ -421,7 +427,7 @@ async function estado(gen = generation) {
       const flechaDe = (x) => x ? flechaTendencia(tendenciaClave(x.key, v, ahoraMs), v) : null;
       const flecha = distinto || (ambienteVpd && r !== sensor) ? null : flechaDe(sensor);
       const pieSensor = [...pieLectura(distinto ? sensor : r)].filter(Boolean);
-      const aire = v === "temp" && !control && aireManda().length && Number.isFinite(s.aire.target) ? s.aire : null;
+      const aire = v === "temp" && !control && aireManda() && Number.isFinite(s.aire.target) ? s.aire : null;
       const humedadVpd = v === "rh" && hrSigueVpd() ? rhPorVpdAhora() : null;
       const cfgControl = configDe(control);
       const bandaEstado = v === "temp"
@@ -435,7 +441,7 @@ async function estado(gen = generation) {
       if (r && !control && ((v === "temp" && aire) || humedadVpd)) propia.texto = null;
       // Un objetivo sin ambiente se muestra con su valor y un acceso para armar el control.
       // La temperatura que maneja el módulo Aire tiene control aunque no haya ambiente.
-      const sinAmbiente = !control && !(v === "temp" && aireManda().length) && !(v === "rh" && hrSigueVpd() && controlDe("vpd")) && Number.isFinite(objetivoHumedad);
+      const sinAmbiente = !control && !(v === "temp" && aireManda()) && !(v === "rh" && hrSigueVpd() && controlDe("vpd")) && Number.isFinite(objetivoHumedad);
       const avisoSinControl = sinAmbiente ? alertaTocable(L("Sin control: ningún ambiente la corrige.", "No control: no climate corrects it."), "sin-control",
         {texto: L("Armar ambiente", "Set up a climate"), destino: "#control/ambiente"}) : null;
       // la píldora dice cuán cerca está del objetivo; esto, si el ambiente de verdad regula.
@@ -455,30 +461,29 @@ async function estado(gen = generation) {
       const objetivoVer = v === "rh" ? objetivoHumedad : objetivo;
       // La humedad que sigue al VPD muestra el % equivalente (contra él sale el color) y el pie dice de dónde viene.
       const sigueVpd = v === "rh" && hrSigueVpd();
-      const claveVpd = v === "vpd" ? (sensor?.key || sensores.find((x) => x.key === "clima/vpd")?.key) : null;
+      const clave = claveDe(v);
       return [v, metric([v === "vpd" && vpdDeHoja() ? L("VPD de hoja", "Leaf VPD") : inicial(VARS[v].nombre), avisoControl], ICONO_VAR[v], r ? fmt(r.value, VARS[v].dec) : null, r ? VARS[v].unidad : "",
-        [...pieSensor, sigueVpd ? L("sigue al VPD", "follows VPD") : null, control && /^phase_by_(vpd|rh)$/.test(control.why) ? inicial(WHY[control.why]) : null].filter(Boolean),
+        [...pieSensor, control && /^phase_by_(vpd|rh)$/.test(control.why) ? inicial(WHY[control.why]) : null].filter(Boolean),
         v === "vpd" ? "vpd" + (!hayCo2 ? " wide" : "") : v, estado, control,
-        {fuente: null, grafico: claveVpd ? "#graficos?senal=" + encodeURIComponent(claveVpd) : null,
+        {clave, grafico: graficoDe(clave), avisado: !!avisoControl,
           objetivo: Number.isFinite(objetivoVer) ? conUnidad(objetivoVer, v) : null, franja: Number.isFinite(objetivoVer) ? cuando : null,
-          equipos: [...equiposPrendidos(control), ...(v === "temp" ? aireManda() : [])], banda: enBandaHoy(configDe(control)), editar: control ? "#control/ambiente/" + encodeURIComponent(control.id) : (v === "temp" && aire ? "#aire" : null)}, flecha)];
+          sigue: sigueVpd ? L(", sigue al VPD", ", follows VPD") : null,
+          editar: control ? "#control/ambiente/" + encodeURIComponent(control.id) : v === "temp" && aire ? "#aire"
+            : sigueVpd && controlDe("vpd") ? "#control/ambiente/" + encodeURIComponent(controlDe("vpd").id) : null}, flecha)];
     }).sort((a, b) => ["temp", "rh", "vpd"].indexOf(a[0]) - ["temp", "rh", "vpd"].indexOf(b[0])).map(([, el]) => el), hayCo2 ? metric("CO₂", "co2", rCo2 ? fmt(rCo2.value, 0) : null, rCo2 ? "ppm" : "",
       rCo2 ? [...pieLectura(rCo2, "CO₂"), Number.isFinite(objetivoCo2) ? null : L("Sin objetivo", "No target"), ...[accionCo2()].filter((a) => !CO2_ACTIVO.includes(a) && a !== FRENO_LUCES_CO2)].filter(Boolean) : [],
-      "co2", estadoCo2(), controlCo2, {objetivo: Number.isFinite(objetivoCo2) ? conUnidad(objetivoCo2, "co2") : null, franja: Number.isFinite(objetivoCo2) ? (dia ? "day" : "night") : null, franjaObjetivo: "day",
-        equipos: [accionCo2()].filter((a) => CO2_ACTIVO.includes(a)), iconoEquipo: "co2", banda: enBandaHoy(configCo2), pausa: rCo2 && accionCo2() === FRENO_LUCES_CO2 ? {texto: L("Pausado", "Paused"), title: L("No se inyecta: luces apagadas", "No injection: lights off")} : null, editar: controlCo2 ? "#control/ambiente/" + encodeURIComponent(controlCo2.id) : null},
+      "co2", estadoCo2(), controlCo2, {clave: claveDe("co2"), grafico: graficoDe(claveDe("co2")),
+        objetivo: Number.isFinite(objetivoCo2) ? conUnidad(objetivoCo2, "co2") : null, franja: Number.isFinite(objetivoCo2) ? (dia ? "day" : "night") : null, franjaObjetivo: "day",
+        pausa: rCo2 && accionCo2() === FRENO_LUCES_CO2 ? {texto: L("Pausado de noche", "Paused at night"), title: L("No se inyecta: luces apagadas", "No injection: lights off")} : null, editar: controlCo2 ? "#control/ambiente/" + encodeURIComponent(controlCo2.id) : null},
       sensorCo2 ? flechaTendencia(tendenciaClave(sensorCo2.key, "co2", ahoraMs), "co2") : null) : null));
     const edadPunto = edadDePunto(principal);
-    const cabPunto = marcarTarjetaPortada("mediciones", principal ? h("div", {class: "point-head"}, h("strong", {}, nombrePunto(principal, lugares)),
-      h("span", {}, Number.isFinite(edadPunto) ? edadLectura(edadPunto, recibido) : L("sin lectura", "no reading"))) : null);
-    // Dos Clima o más: dice cuál representa la sala; los otros se ven en «Más mediciones». Va debajo de los números
-    // para no bajarlos de la primera pantalla en 375×812.
-    const avisoPuntoSala = otrosClimas.length ? marcarTarjetaPortada("mediciones", h("p", {class: "mute", "data-punto-sala": principal},
-      L("Representa la sala, por ser el primero. ", "It represents the room, being the first one. ")
-        + otrosClimas.map((p) => nombrePunto(p, lugares)).join(", ") + L(": en Más mediciones.", ": in More readings."))) : null;
+    const cabPunto = marcarTarjetaPortada("mediciones", principal ? h("div", {class: "point-head", "data-punto-sala": principal}, h("strong", {}, nombrePunto(principal, lugares)),
+      h("span", {}, L("últimas 24 h, ", "last 24 h, "), Number.isFinite(edadPunto) ? edadLectura(edadPunto, recibido) : L("sin lectura", "no reading"))) : null);
+    // Cuánto del día y de la noche estuvo cada variable en su objetivo, según cada control.
+    const cardObjetivo = marcarTarjetaPortada("objetivo", tarjetaObjetivoHoy(["temp", "rh", "vpd", "co2"].map((v) => [v, configDe(controlDe(v))])));
 
-
-    // La pastilla es la orden y el texto de al lado es lo observado; tocarla sólo abre la fila. Abierta, abajo va
-    // el selector ON/AUTO/OFF (el mismo de Control). Lo normal va plegado.
+    // Cada fila dice quién la maneja y cómo está; tocarla sólo la abre. Abierta, abajo va el selector ON/AUTO/OFF (el mismo
+    // de Control). Lo normal va plegado.
     const mudos = new Set(s.devices.silent || []);
     const sinSenal = (o) => devices.some((d) => mudos.has(d.id) && (d.links || []).some((l) => l.key === o.key));
     const problemaDe = (o) => evidenciaSalida(o, sinSenal(o)).problema;
@@ -499,12 +504,12 @@ async function estado(gen = generation) {
       ? h("p", {class: "mute", "data-sin-equipos": ""}, L("Sin la lista de equipos no muestro controles.", "Without the device list I do not show controls."))
       : manualControls(conRoles.get(o.key) || o, draw, validadores, true);
     const filaBase = filaSalidaDe({s, recibido, co2, nombres, breve: true, controles, sinContacto: sinSenal, reglas: reglasArranque || [],
+      haciendo: (o) => co2.has(o.key) && CO2_ACTIVO.includes(accionCo2()) ? accionCo2().toLowerCase() : null,
       alAutomatico: (o) => volverAutomatico(o, draw)});
     const filaSalida = (o) => {
       const fila = filaBase(o);
-      // El texto rojo queda para lo que falla: «Manual» ya lo dicen la mano y la pastilla («Manual · …»).
+      // El texto rojo queda para lo que falla; el desacuerdo con la orden ya lo dice la segunda línea de la fila.
       const problema = problemaDe(o);
-      // El desacuerdo de la orden se dice una sola vez, en Avisos.
       if (problema && problema !== ORDEN_DISTINTA) fila.querySelector(".salida-texto")?.append(h("span", {class: "salida-problema"}, problema));
       return fila;
     };
@@ -519,14 +524,14 @@ async function estado(gen = generation) {
     const ordenadas = sinAlimentacionDeLuz(s, ordenarSalidas(s.outputs)).filter((o) => !noLaUso(o) && o.key !== aireAparte);
     // Qué salidas van a la vista lo elegís vos (botón en cada fila); hasta que elijas, arriba van las que tienen algo.
     // Una lista guardada que no nombra ninguna salida de ahora (otra visita, u otra sala) no es una elección:
-    // si no, todo lo que tiene un problema cae en «Más salidas».
+    // si no, todo lo que tiene un problema cae en «Ver más».
     const guardadas = leerPreferencias(s.room).salidasVista;
     const clavesAhora = new Set(ordenadas.map((o) => o.key));
     // Si no nombra ninguna salida de ahora, es otra visita: no es una elección. Las claves que ya no están se ignoran.
-    // Una lista vacía sí es una elección: mandaste todas a «Más salidas».
+    // Una lista vacía sí es una elección: mandaste todas a «Ver más».
     const elegidas = guardadas && (!guardadas.length || guardadas.some((k) => clavesAhora.has(k))) ? guardadas : null;
     const aireAlerta = (o) => s.aire && s.aire.output === o.key && (s.aire.emergency || (s.aire.idle && s.aire.idle !== "apagado"));
-    // Un manual desplaza al automático: queda a la vista hasta volver a automático, aunque la hayas mandado a «Más salidas».
+    // Un manual desplaza al automático: queda a la vista hasta volver a automático, aunque la hayas mandado a «Ver más».
     const aLaVista = (o) => o.manual || aireAlerta(o) || !!textoArranque(o.starts_in_s) || !!salidasVisita?.includes(o.key) || (elegidas ? elegidas.includes(o.key) : !!problemaDe(o));
     const moverSalida = (key, verla) => {
       const pref = leerPreferencias(s.room);
@@ -540,7 +545,7 @@ async function estado(gen = generation) {
       const fila = filaSalida(o), verla = !aLaVista(o);
       if (o.manual) return fila;
       fila.querySelector(".salida-acciones")?.append(h("button", {type: "button", class: "ghost", "data-mover-salida": verla ? "vista" : "mas",
-        onclick: () => moverSalida(o.key, verla)}, verla ? L("Dejar siempre a la vista", "Always show") : L("Mandar a Más salidas", "Move to More outputs")));
+        onclick: () => moverSalida(o.key, verla)}, verla ? L("Dejar siempre a la vista", "Always show") : L("Pasar a «Ver más»", "Move to “See more”")));
       return fila;
     };
     const atencion = ordenadas.filter(aLaVista), normales = ordenadas.filter((o) => !aLaVista(o));
@@ -548,17 +553,16 @@ async function estado(gen = generation) {
     const sinRespaldo = devices.filter((d) => d.status === "confirmed" && !d.cp_node && (d.links || []).some((l) =>
       salidaDisponible(l, d) && ["humidificador", "deshumidificador", "calefactor", "aire"].includes(l.role)));
     const avisosSalidas = devices.map((d) => avisoFirmwareSalidas(d)).filter(Boolean);
-    const cardSalidas = marcarTarjetaPortada("salidas", (ordenadas.length || sinRespaldo.length || avisosSalidas.length)
-      ? h("div", {class: "card col-izq"}, h("h2", {}, T.salidas), avisosSalidas,
+    const filaDelAire = filaAire(s), hayALaVista = !!filaDelAire || atencion.length > 0;
+    const cardSalidas = marcarTarjetaPortada("salidas", (ordenadas.length || filaDelAire || sinRespaldo.length || avisosSalidas.length)
+      ? h("div", {class: "card col-izq"}, h("h2", {}, L("Equipos", "Devices")), avisosSalidas,
       sinRespaldo.length ? h("p", {class: "notice", "data-outputs-no-backup": ""},
         L("Humedad o temperatura sin respaldo si se apaga el master", "Humidity or temperature has no fallback if the master goes down"),
         " · ", sinRespaldo.map(nombreEquipo).join(", ")) : null,
-      atencion.length ? h("div", {class: "list salidas-atencion"}, atencion.map(conMover)) : null,
+      hayALaVista ? h("div", {class: "list salidas-atencion"}, filaDelAire, atencion.map(conMover)) : null,
         normales.length ? h("details", {class: "salidas-normales secundario", open: salidasNormalesAbiertas,
           ontoggle: (e) => { salidasNormalesAbiertas = e.currentTarget.open; }},
-          sumFlecha(L("Más salidas (", "More outputs (") + normales.length + ")"), h("div", {class: "list"}, normales.map(conMover))) : null) : null);
-
-
+          sumFlecha(hayALaVista ? L("Ver ", "See ") + normales.length + L(" más", " more") : L("Ver los ", "See all ") + normales.length), h("div", {class: "list"}, normales.map(conMover))) : null) : null);
 
     const ir = s.irrigation, hayRiego = clavesRiego.size > 0 || ir.running;
     const cardRiego = marcarTarjetaPortada("riego", hayRiego ? tarjetaRiegoPortada(s, devices) : null);
@@ -651,28 +655,28 @@ async function estado(gen = generation) {
       sumFlecha(L("Plan · Fase ", "Plan · Phase ") + nombreFase(s.phase)),
       h("p", {}, fotoperiodoDe(s, fp) ? L("Luz ", "Light ") + fotoperiodoDe(s, fp) + ". " : "",
         h("a", {class: "enlace", href: "#fases"}, L("Ver o cambiar el plan", "See or change the plan"))))) : null;
+    const avance = s.phase_progress, ciclo = s.cycle && Number.isFinite(s.cycle.day) && s.cycle.entries?.length >= 2 ? s.cycle : null;
+    const semana = (n) => Number.isFinite(n) ? L(", semana ", ", week ") + n : "";
     const faseCard = sinDatos ? planInicial : marcarTarjetaPortada("fase", h("div", {class: "card phase-card"},
-      h("div", {class: "phase-heading"}, h("div", {},
-        h("div", {class: "eyebrow"}, s.cycle && Number.isFinite(s.cycle.day) && s.cycle.entries && s.cycle.entries.length >= 2
-          ? L("Ciclo · día ", "Cycle · day ") + s.cycle.day + (Number.isFinite(s.cycle.week) ? L(" · semana ", " · week ") + s.cycle.week : "")
-          : L("Fase", "Phase")),
-        h("div", {class: "phase-line"}, h("b", {}, nombreFase(s.phase)), fotoperiodoDe(s, fp) ? h("span", {class: "fotoperiodo"}, fotoperiodoDe(s, fp)) : null),
-        s.phase_progress && s.phase_progress.day ? h("div", {class: "eyebrow", "data-fase-avance": ""},
-          L("Día ", "Day ") + s.phase_progress.day + L(" · semana ", " · week ") + s.phase_progress.week) : null,
-        s.phase_progress && s.phase_progress.started_on == null ? h("div", {class: "mute", "data-sin-inicio": ""}, L("sin fecha de inicio", "no start date")) : null),
-        h("a", {class: "phase-link", href: "#fases", "aria-label": L("Configurar fases", "Configure phases")}, icono("control")),),
-      s.phase_progress && s.phase_progress.started_on == null ? inicioDeCiclo(s, fasesData, fp, draw) : null,
-      cicloDeLuz(s, fp), avisoLuz(s, fp, devices)));
+      h("a", {class: "phase-link", href: "#fases", title: L("Ver las fases", "See the phases")},
+        h("span", {class: "phase-line"}, h("b", {}, nombreFase(s.phase)),
+          avance?.day ? h("span", {class: "phase-dia", "data-fase-avance": ""}, L("día ", "day ") + avance.day + (ciclo ? "" : semana(avance.week))) : null,
+          avance && avance.started_on == null ? h("span", {class: "phase-dia", "data-sin-inicio": ""}, L("sin fecha de inicio", "no start date")) : null),
+        ciclo ? h("span", {class: "phase-ciclo"}, L("Ciclo: día ", "Cycle: day ") + ciclo.day + semana(ciclo.week)) : null, flechaMarca()),
+      avance && avance.started_on == null ? inicioDeCiclo(s, fasesData, fp, draw) : null,
+      cicloDeLuz(s, fp), avisoLuz(s, fp, devices) || proximaLuz(s)));
     // El orden de fábrica es el orden de estos huecos: aplicarPortada mete cada tarjeta en el hueco, no reordena el DOM.
-    const cards = [connection, contactoEquipos, ...avisosReflasheo, salud, cardArranque, faseCard,
-      ...(sinDatos ? [] : [cabPunto, metricas, avisoPuntoSala, marcarTarjetaPortada("aire", tarjetaAire(s))]), cardSalidas, cardAvisos, cardRiego,
-      devices.length ? cardAtajos : null, cardNotas, sinDatos ? null : cardSensores]; // sin equipos un atajo no tiene qué mover
+    const cards = [connection, contactoEquipos, ...avisosReflasheo, salud, cardArranque,
+      ...(sinDatos ? [] : [cabPunto, metricas]), faseCard, sinDatos ? null : cardObjetivo, cardSalidas,
+      devices.length ? cardAtajos : null, cardAvisos, cardRiego, sinDatos ? null : cardSensores, cardNotas]; // sin equipos un atajo no tiene qué mover
 
     const portada = aplicarPortada(cards, s.room);
     if (paso && !monitoreo && mostrarSalidaArranque && !portada.includes(cardSalidas)) portada.splice(portada.indexOf(cardArranque) + 1, 0, cardSalidas);
     const yAntes = scrollY;
     renderApp(gen, ...portada);
     pintarDatosSinMaster();
+    pintarCurvasEstado();
+    if (!sinDatos) pedirCurvasEstado([...document.querySelectorAll("#app [data-curva]")].map((el) => el.dataset.curva), horarioDeLuz(s, fp));
     observarColumnasEstado(yAntes);
     pintarReloj();
     pintarEdades();

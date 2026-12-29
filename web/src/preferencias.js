@@ -10,13 +10,13 @@ function textoHistorial(storage) {
 // Tema del dispositivo: "oscuro" (el de fábrica), "sistema" (sigue al dispositivo) o "claro". Se guarda en este navegador, no en el master.
 const TEMAS = {oscuro: L("Oscuro", "Dark"), sistema: L("Sistema", "System"), claro: L("Claro", "Light")};
 const temaGuardado = () => { try { const t = localStorage.getItem("cp-tema"); return TEMAS[t] ? t : "oscuro"; } catch { return "oscuro"; } };
-// Debajo de Fase y Clima: Aire, Salidas, Avisos, Riego, Atajos, Notas y, al final, Más mediciones.
+// Primero los números de la sala; al final, Más mediciones y Notas.
 // Un orden que el usuario ya guardó no se pisa (normalizarPortada).
 const TARJETAS_PORTADA = [
-  ["fase", L("Fase y luz", "Phase and light")], ["mediciones", L("Mediciones", "Readings")],
-  ["aire", L("Aire", "Air")], ["salidas", L("Salidas", "Outputs")], ["avisos", L("Avisos", "Alerts")],
-  ["riego", L("Riego", "Irrigation")], ["atajos", L("Atajos", "Shortcuts")], ["notas", L("Notas", "Notes")],
-  ["pendientes", L("Pendiente", "Pending")], ["sensores", L("Sensores", "Sensors")]
+  ["mediciones", L("Mediciones", "Readings")], ["fase", L("Fase y luz", "Phase and light")],
+  ["objetivo", L("En objetivo hoy", "On target today")], ["salidas", L("Equipos", "Devices")],
+  ["atajos", L("Atajos", "Shortcuts")], ["avisos", L("Avisos", "Alerts")], ["riego", L("Riego", "Irrigation")],
+  ["sensores", L("Más mediciones", "More readings")], ["notas", L("Notas", "Notes")], ["pendientes", L("Pendiente", "Pending")]
 ];
 const preferenciasSinStorage = new Map();
 function leerPreferencias(room) {

@@ -522,7 +522,7 @@ async function pantallaAire(gen) {
     if (!a) return;
     const sinEnviar = modo.value !== modoGuardado || modo.value === "manual" || a.idle || (a.equipment?.assistant && !a.equipment.configured) || !a.output;
     rotuloConsigna.textContent = sinEnviar ? L("Le pediría", "Would ask for") : L("Le pide", "Asks for");
-    notaConsigna.textContent = sinEnviar ? L("calculada, sin enviar", "calculated, not sent") : "";
+    notaConsigna.textContent = sinEnviar ? L("sin enviar", "not sent") : "";
     canopy.textContent = Number.isFinite(a.temp) ? L("La planta está a ", "The canopy is at ") + g(a.temp) + (Number.isFinite(a.target) ? L("; objetivo ", "; target ") + g(a.target) : "")
       : !sinEnviar && modo.value === "phase" ? L("Sin lectura de la planta: el aire no sabe la temperatura", "No canopy reading: the air conditioner does not know the temperature")
         : L("Sin lectura de la planta", "No canopy reading") + (Number.isFinite(a.target) ? L("; objetivo ", "; target ") + g(a.target) : "");
@@ -549,7 +549,7 @@ async function pantallaAire(gen) {
       vpd_bajo: L("VPD bajo con el deshumidificador al máximo: no sube la consigna.", "Low VPD with the dehumidifier at its limit: the setpoint is not raised."),
       vpd_alto: L("VPD alto con el deshumidificador apagado: no baja la consigna.", "High VPD with the dehumidifier off: the setpoint is not lowered."),
     };
-    porque.textContent = a.idle || !a.output ? "" : porqueAire[a.why] ?? "";
+    porque.textContent = a.idle || a.emergency || !a.output ? "" : porqueAire[a.why] ?? "";
     porque.hidden = !porque.textContent;
     motivo.className = a.emergency ? "notice error" : a.idle ? "notice warning" : "mute";
     salidaAire = a.output;

@@ -270,8 +270,7 @@ function asistenteAire(gen, refrescar, equipoConfirmado) {
     const confirmado = e?.device === equipoConfirmado;
     formulario.hidden = !e?.assistant || (!abierto && busqueda.estado !== "running");
     cambiar.hidden = !e?.assistant || !formulario.hidden;
-    cambiar.textContent = confirmado ? L("Cambiar", "Change") : L("Configurar equipo", "Set up equipment");
-    if (confirmado) cambiar.setAttribute("aria-label", L("Cambiar protocolo", "Change protocol")); else cambiar.removeAttribute("aria-label");
+    cambiar.textContent = confirmado ? L("Cambiar protocolo", "Change protocol") : L("Configurar equipo", "Set up equipment");
     const porIr = e?.via === "climate" || e?.via === "irhvac";
     const sinRespuesta = !!e?.configured && !porIr && idle === "sin_respuesta";
     volver.hidden = !sinRespuesta;
@@ -520,7 +519,7 @@ async function pantallaAire(gen) {
   const pintarRotulo = () => {
     const a = ultimoAire;
     if (!a) return;
-    const sinEnviar = modo.value !== modoGuardado || modo.value === "manual" || a.idle || (a.equipment?.assistant && !a.equipment.configured) || !a.output;
+    const sinEnviar = modo.value !== modoGuardado || modo.value === "manual" || !AIRE_MANDA.has(a.idle || "") || (a.equipment?.assistant && !a.equipment.configured) || !a.output;
     rotuloConsigna.textContent = sinEnviar ? L("Le pediría", "Would ask for") : L("Le pide", "Asks for");
     notaConsigna.textContent = sinEnviar ? L("sin enviar", "not sent") : "";
     canopy.textContent = Number.isFinite(a.temp) ? L("La planta está a ", "The canopy is at ") + g(a.temp) + (Number.isFinite(a.target) ? L("; objetivo ", "; target ") + g(a.target) : "")
@@ -534,8 +533,10 @@ async function pantallaAire(gen) {
     ultimasSalidas = outputs || [];
     const r = a.output && !porIr ? (outputs || []).find((o) => o.key === a.output)?.reported : null;
     // Por IR sin nodo el equipo no contesta: la consigna es la última orden.
-    informada.hidden = !porIr && !Number.isFinite(r?.temp);
-    informada.replaceChildren(...(porIr ? [L("Consigna asumida: el aire no contesta", "Assumed setpoint: the air conditioner does not reply")] : informada.hidden ? [] : [L("El nodo informa ", "The node reports ") + g(r.temp),
+    // Muchos nodos no saben la consigna y no hace falta repetirlo; que no haya informado nada, sí.
+    const nodoMudo = !!r && [r.on, r.mode, r.temp].every((x) => x == null);
+    informada.hidden = !porIr && !nodoMudo && !Number.isFinite(r?.temp);
+    informada.replaceChildren(...(porIr ? [L("Consigna asumida: el aire no contesta", "Assumed setpoint: the air conditioner does not reply")] : informada.hidden ? [] : nodoMudo ? [L("El nodo todavía no informó nada", "The node has not reported anything yet")] : [L("El nodo informa ", "The node reports ") + g(r.temp),
       Number.isFinite(r.temp_age_s) ? ", " : "", edadLectura(r.temp_age_s) || ""]));
     salida.hidden = !Number.isFinite(a.outlet_c);
     salida.textContent = salida.hidden ? "" : L("Del aire sale a ", "Air leaves at ") + g(a.outlet_c);

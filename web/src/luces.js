@@ -89,7 +89,7 @@ function pintarCadenaLuces(el, {st, sala, devices}) {
     const pedido = orden && valor(orden), id = key === power.key ? "alimentacion" : "dimmer";
     const difiere = !!pedido && !!informado && ((orden.on === false) !== (r.on === false) || (Number.isFinite(orden.level) && Number.isFinite(r.level) && r.on !== false && Math.abs(orden.level - r.level) > 1));
     const pidio = pedido ? L("Pedido: ", "Requested: ") + pedido : L("Pedido: sin orden", "Requested: no command");
-    if (informado) filas.push(fila(id, rotulo, informado[0], [difiere ? pidio : null, difiere && Number.isFinite(informado[1]) ? " · " : null,
+    if (informado) filas.push(fila(id, rotulo, informado[0], [difiere || !pedido ? pidio : null, (difiere || !pedido) && Number.isFinite(informado[1]) ? " · " : null,
       ...(Number.isFinite(informado[1]) ? [L("confirmado ", "confirmed "), edadLectura(informado[1])] : [])].filter(Boolean),
     difiere ? "difiere" : r.on === false ? null : "prendida"));
     else {
@@ -485,6 +485,8 @@ async function luces(gen = generation) {
   };
   for (const input of [modo, alimentacion, ...deLaLampara.map((a) => a.input)]) input.addEventListener("change", pintarValores);
   pintarValores();
+  const porFase = h("div", {class: "lista"});
+  let faseListada;
   const pintarAhora = (estado) => {
     const active = estado.phase ?? data.active;
     pintarEstadoEditorLuces({st: estado, sala, corteTxt, quien, preparando, devices, data: {...data, active}});
@@ -496,6 +498,10 @@ async function luces(gen = generation) {
     const fase = (data.phases || []).find((f) => f.name === active);
     const barra = (estado.light?.mode || sala.light_mode) === "schedule" && fase?.light_minutes > 0 && fase.lights_on && estado.time ? cicloDeLuz(estado, fase) : null;
     dia.replaceChildren(...[barra].filter(Boolean));
+    if (active !== faseListada) {
+      faseListada = active;
+      porFase.replaceChildren(h("h2", {}, L("Horario por fase", "Schedule by phase")), ...(data.phases || []).map((f) => resumenFaseLuces(f, regulable, f.name === active)));
+    }
   };
   pintarAhora(st);
   let solicitudEstado = 0, estadoAplicado = 0;
@@ -517,8 +523,7 @@ async function luces(gen = generation) {
   renderApp(gen, h("div", {class: "dos-columnas"},
     h("div", {}, h("div", {class: "card luces-ahora"}, h("h2", {class: "sr-only"}, L("Ahora", "Now")), quien, preparando, dia, corteTxt, cadena, reanudar), temporal),
     h("div", {},
-      data.phases?.length ? h("div", {class: "lista"}, h("h2", {}, L("Horario por fase", "Schedule by phase")),
-        ...data.phases.map((fase) => resumenFaseLuces(fase, regulable, fase.name === (st.phase ?? data.active)))) : null,
+      data.phases?.length ? porFase : null,
       h("div", {class: "lista"},
         filaPlegable(L("Modo", "Mode"), valorModo, {}, modo, notaSensor, luxes),
         tarjetaAlturaLampara(sala),

@@ -3906,9 +3906,11 @@ function filaSalidaDe({s, recibido, co2, nombres, controles, breve = false, sinC
       : h("span", {class: "salida-estado " + evidencia.clase, "data-salida-estado": o.key}, estadoVisibleSalida(o, evidencia));
     const arranque = textoArranque(o.starts_in_s);
     // Segunda línea: quién la maneja y desde cuándo está así. Si informa otra cosa que la ordenada, eso.
-    const maneja = o.manual ? L("a mano", "by hand") : !o.owner ? L("sin automático", "no automation") : o.owner === "atajo" ? L("por un atajo", "by a shortcut") : L("automático", "automatic");
+    // Una orden suelta que no es la ventilación no tiene un automático detrás. De un atajo el master publica desde cuándo rige lo de abajo, y 0 es que no lo sabe.
+    const maneja = o.manual ? L("a mano", "by hand") : !o.owner ? bajo(T.sinOrdenes) : o.owner === "base" && !CAUSA_VENTILACION.has(o.cause) ? DUENO.base
+      : o.owner === "atajo" ? L("por un atajo", "by a shortcut") : L("automático", "automatic");
     const sub = [maneja, arranque ? null : haciendo(o), evidencia.desacuerdo ? (o.on ? L("se le pidió prender", "asked to turn on") : L("se le pidió apagar", "asked to turn off"))
-      : !arranque && o.owner && Number.isFinite(o.since_s) ? hace(tiempoCorto(o.since_s)) : null].filter(Boolean).join(", ");
+      : !arranque && o.owner && o.owner !== "atajo" && !(o.owner === "base" && !o.since_s) && Number.isFinite(o.since_s) ? hace(tiempoCorto(o.since_s)) : null].filter(Boolean).join(", ");
     return h("div", {}, h("details", {class: "salida" + (porVencer ? " por-vencer" : ""), "data-key": o.key, "data-vence": "", open: salidasAbiertas.has(o.key),
       ontoggle: (e) => { if (e.currentTarget.open) salidasAbiertas.add(o.key); else salidasAbiertas.delete(o.key); }},
       h("summary", {}, icono(co2.has(o.key) ? "co2" : ICONO_SALIDA[o.role] || ICONO_SALIDA[variableDe(o.key)] || "enchufe"),
@@ -5398,8 +5400,13 @@ function avisosCalibracionCo2(equipos) {
   const avisos = (equipos || []).flatMap((d) => (d.diagnostics || []).filter((x) => x.name === "Calibracion CO2" && x.value !== "ok").map((x) => ({id: d.id, nombre: nombreEquipo(d), texto: TEXTO_CALIBRACION_CO2[x.value] || L("Calibración de CO₂: ", "CO₂ calibration: ") + x.value})));
   return avisos.map((a) => avisos.length === 1 ? a : {...a, texto: a.nombre + ": " + a.texto});
 }
-// Cuánto falta para el próximo cambio de luz, con el horario del master.
-function proximaLuz(s) {
+const salidasDeLuz = (s, devices) => {
+  const claves = new Set(devices.flatMap((d) => d.links.filter((l) => l.role === "luz").map((l) => l.key)));
+  return s.outputs.filter((o) => claves.has(o.key) || variableDe(o.key) === "luz");
+};
+// Cuánto falta para el próximo cambio de luz, con el horario del master. En manual o por un atajo el horario no manda: no se anuncia.
+function proximaLuz(s, devices) {
+  if (salidasDeLuz(s, devices).some((o) => o.manual || o.owner === "atajo")) return null;
   const prendidas = s.light.state === "on", falta = prendidas ? s.light.next_off_s : s.light.state === "off" ? s.light.next_on_s : null;
   return Number.isFinite(falta) && falta >= 0 ? h("p", {"data-proxima-luz": ""}, cuenta(falta, prendidas ? L("Las luces se apagan en ", "Lights turn off in ") : L("Las luces prenden en ", "Lights turn on in "))) : null;
 }
@@ -5438,8 +5445,7 @@ function avisoLuz(s, fase, devices) {
       : L("Luces en espera de hora confiable", "Lights waiting for a reliable clock");
     return h("span", {class: "chip warning luz-aviso"}, icono("alerta", "small"), texto);
   }
-  const claves = new Set(devices.flatMap((d) => d.links.filter((l) => l.role === "luz").map((l) => l.key)));
-  const salidas = s.outputs.filter((o) => claves.has(o.key) || variableDe(o.key) === "luz");
+  const salidas = salidasDeLuz(s, devices);
   const hora = relojMaster(s.time), match = /^(\d\d):(\d\d)$/.exec(fase?.lights_on || "");
   let esperada = null;
   if (hora && match && Number.isFinite(fase.light_minutes)) {
@@ -6404,7 +6410,7 @@ async function estado(gen = generation) {
       rCo2 ? [...pieLectura(rCo2, "CO₂"), Number.isFinite(objetivoCo2) ? null : L("Sin objetivo", "No target"), ...[accionCo2()].filter((a) => !CO2_ACTIVO.includes(a) && a !== FRENO_LUCES_CO2)].filter(Boolean) : [],
       "co2", estadoCo2(), controlCo2, {clave: claveDe("co2"), grafico: graficoDe(claveDe("co2")),
         objetivo: Number.isFinite(objetivoCo2) ? conUnidad(objetivoCo2, "co2") : null, franja: Number.isFinite(objetivoCo2) ? (dia ? "day" : "night") : null, franjaObjetivo: "day",
-        pausa: rCo2 && accionCo2() === FRENO_LUCES_CO2 ? {texto: L("Pausado de noche", "Paused at night"), title: L("No se inyecta: luces apagadas", "No injection: lights off")} : null, editar: controlCo2 ? "#control/ambiente/" + encodeURIComponent(controlCo2.id) : null},
+        pausa: rCo2 && accionCo2() === FRENO_LUCES_CO2 ? {texto: L("Pausado sin luz", "Paused, no light"), title: L("No se inyecta: las luces no están prendidas", "No injection: the lights are not on")} : null, editar: controlCo2 ? "#control/ambiente/" + encodeURIComponent(controlCo2.id) : null},
       sensorCo2 ? flechaTendencia(tendenciaClave(sensorCo2.key, "co2", ahoraMs), "co2") : null) : null));
     const edadPunto = edadDePunto(principal);
     const cabPunto = marcarTarjetaPortada("mediciones", principal ? h("div", {class: "point-head", "data-punto-sala": principal}, h("strong", {}, nombrePunto(principal, lugares)),
@@ -6590,11 +6596,11 @@ async function estado(gen = generation) {
     const faseCard = sinDatos ? planInicial : marcarTarjetaPortada("fase", h("div", {class: "card phase-card"},
       h("a", {class: "phase-link", href: "#fases", title: L("Ver las fases", "See the phases")},
         h("span", {class: "phase-line"}, h("b", {}, nombreFase(s.phase)),
-          avance?.day ? h("span", {class: "phase-dia", "data-fase-avance": ""}, L("día ", "day ") + avance.day + (ciclo ? "" : semana(avance.week))) : null,
+          avance?.day ? h("span", {class: "phase-dia", "data-fase-avance": ""}, L("día ", "day ") + avance.day + semana(avance.week)) : null,
           avance && avance.started_on == null ? h("span", {class: "phase-dia", "data-sin-inicio": ""}, L("sin fecha de inicio", "no start date")) : null),
         ciclo ? h("span", {class: "phase-ciclo"}, L("Ciclo: día ", "Cycle: day ") + ciclo.day + semana(ciclo.week)) : null, flechaMarca()),
       avance && avance.started_on == null ? inicioDeCiclo(s, fasesData, fp, draw) : null,
-      cicloDeLuz(s, fp), avisoLuz(s, fp, devices) || proximaLuz(s)));
+      cicloDeLuz(s, fp), avisoLuz(s, fp, devices) || proximaLuz(s, devices)));
     // El orden de fábrica es el orden de estos huecos: aplicarPortada mete cada tarjeta en el hueco, no reordena el DOM.
     const cards = [connection, contactoEquipos, ...avisosReflasheo, salud, cardArranque,
       ...(sinDatos ? [] : [cabPunto, metricas]), faseCard, sinDatos ? null : cardObjetivo, cardSalidas,
@@ -8151,7 +8157,8 @@ async function dispositivos(gen = generation) {
         cuerpo.length ? listaEquipos : h("p", {class: "mute destino-ausente", role: "status", "data-equipo-ausente": ""}, L("Ese equipo ya no está", "That device is no longer here"))];
       // Sin equipos el alta es lo primero que se ve; con equipos se abre desde «Agregar», al lado del título.
       alta.classList.toggle("desde-titulo", lista.length > 0);
-      $("#acciones").replaceChildren(botonActualizar, botonAgregar);
+      const acciones = $("#acciones");
+      if (botonAgregar.parentNode !== acciones) acciones.replaceChildren(botonActualizar, botonAgregar);  // volver a ponerlos les saca el foco
       conservarHijos(columnaEquipos, [...(cuerpo.length ? [listaEquipos] : []), ...retenidos.map((d) => tarjetaRetenida(d, () => refrescar(undefined, true)))]);
       conservarHijos(columnaExtras, [virt, ...(bajasActuales.length ? [tarjetaBajas(bajasActuales, () => refrescar())] : [])]);
       return [alta, actualizarLista, encabezado, columnas, barra];
@@ -12224,7 +12231,7 @@ function pintarCadenaLuces(el, {st, sala, devices}) {
     const pedido = orden && valor(orden), id = key === power.key ? "alimentacion" : "dimmer";
     const difiere = !!pedido && !!informado && ((orden.on === false) !== (r.on === false) || (Number.isFinite(orden.level) && Number.isFinite(r.level) && r.on !== false && Math.abs(orden.level - r.level) > 1));
     const pidio = pedido ? L("Pedido: ", "Requested: ") + pedido : L("Pedido: sin orden", "Requested: no command");
-    if (informado) filas.push(fila(id, rotulo, informado[0], [difiere ? pidio : null, difiere && Number.isFinite(informado[1]) ? " · " : null,
+    if (informado) filas.push(fila(id, rotulo, informado[0], [difiere || !pedido ? pidio : null, (difiere || !pedido) && Number.isFinite(informado[1]) ? " · " : null,
       ...(Number.isFinite(informado[1]) ? [L("confirmado ", "confirmed "), edadLectura(informado[1])] : [])].filter(Boolean),
     difiere ? "difiere" : r.on === false ? null : "prendida"));
     else {
@@ -12620,6 +12627,8 @@ async function luces(gen = generation) {
   };
   for (const input of [modo, alimentacion, ...deLaLampara.map((a) => a.input)]) input.addEventListener("change", pintarValores);
   pintarValores();
+  const porFase = h("div", {class: "lista"});
+  let faseListada;
   const pintarAhora = (estado) => {
     const active = estado.phase ?? data.active;
     pintarEstadoEditorLuces({st: estado, sala, corteTxt, quien, preparando, devices, data: {...data, active}});
@@ -12631,6 +12640,10 @@ async function luces(gen = generation) {
     const fase = (data.phases || []).find((f) => f.name === active);
     const barra = (estado.light?.mode || sala.light_mode) === "schedule" && fase?.light_minutes > 0 && fase.lights_on && estado.time ? cicloDeLuz(estado, fase) : null;
     dia.replaceChildren(...[barra].filter(Boolean));
+    if (active !== faseListada) {
+      faseListada = active;
+      porFase.replaceChildren(h("h2", {}, L("Horario por fase", "Schedule by phase")), ...(data.phases || []).map((f) => resumenFaseLuces(f, regulable, f.name === active)));
+    }
   };
   pintarAhora(st);
   let solicitudEstado = 0, estadoAplicado = 0;
@@ -12652,8 +12665,7 @@ async function luces(gen = generation) {
   renderApp(gen, h("div", {class: "dos-columnas"},
     h("div", {}, h("div", {class: "card luces-ahora"}, h("h2", {class: "sr-only"}, L("Ahora", "Now")), quien, preparando, dia, corteTxt, cadena, reanudar), temporal),
     h("div", {},
-      data.phases?.length ? h("div", {class: "lista"}, h("h2", {}, L("Horario por fase", "Schedule by phase")),
-        ...data.phases.map((fase) => resumenFaseLuces(fase, regulable, fase.name === (st.phase ?? data.active)))) : null,
+      data.phases?.length ? porFase : null,
       h("div", {class: "lista"},
         filaPlegable(L("Modo", "Mode"), valorModo, {}, modo, notaSensor, luxes),
         tarjetaAlturaLampara(sala),
@@ -12686,7 +12698,7 @@ const conLecturaCruda = (c, mitad) => {
 // La misma frase corta que Estado. Si el valor y el objetivo se pueden comparar, el desvío dice el lado.
 const estadoControl = (c) => {
   if (c.why === "co2_wait") return L("Mezclando", "Mixing");
-  if (c.why === "co2_lights_off") return L("Pausado de noche", "Paused at night");
+  if (c.why === "co2_lights_off") return L("Pausado sin luz", "Paused, no light");
   if (c.why === "demand" && Number.isFinite(c.value) && Number.isFinite(c.target) && c.value !== c.target)
     return c.value < c.target ? L("bajo el objetivo", "below the target") : L("sobre el objetivo", "above the target");
   return WHY[c.why] || c.why;
@@ -12899,8 +12911,8 @@ async function controladores(gen = generation) {
     for (const f of vivos) {
       const choques = vivos.filter((x) => x !== f && x.salidas().some((y) => f.salidas().some((z) => z.key === y.key)));
       const ajenas = (z) => choques.filter((x) => x.salidas().some((y) => y.key === z.key)).map((x) => x.titulo.textContent);
-      const compartida = choques.length ? f.salidas().find((z) => choques.some((x) => x.salidas().some((y) => y.key === z.key))) : null;
-      f.avisoCompartida(compartida ? compartida.nombre + L(" prende si lo pide éste o ", " turns on if this one asks or ") + ajenas(compartida).join(L(" o ", " or ")) : "");
+      const compartidas = f.salidas().filter((z, i, todas) => ajenas(z).length && todas.findIndex((y) => y.key === z.key) === i);
+      f.avisoCompartida(compartidas.map((z) => z.nombre + L(" prende si lo pide éste o ", " turns on if this one asks or ") + ajenas(z).join(L(" o ", " or "))).join(". "));
     }
   };
   const add = (hum = humedadDeFase(phases, ctx.fase)) => {
@@ -15268,8 +15280,7 @@ function asistenteAire(gen, refrescar, equipoConfirmado) {
     const confirmado = e?.device === equipoConfirmado;
     formulario.hidden = !e?.assistant || (!abierto && busqueda.estado !== "running");
     cambiar.hidden = !e?.assistant || !formulario.hidden;
-    cambiar.textContent = confirmado ? L("Cambiar", "Change") : L("Configurar equipo", "Set up equipment");
-    if (confirmado) cambiar.setAttribute("aria-label", L("Cambiar protocolo", "Change protocol")); else cambiar.removeAttribute("aria-label");
+    cambiar.textContent = confirmado ? L("Cambiar protocolo", "Change protocol") : L("Configurar equipo", "Set up equipment");
     const porIr = e?.via === "climate" || e?.via === "irhvac";
     const sinRespuesta = !!e?.configured && !porIr && idle === "sin_respuesta";
     volver.hidden = !sinRespuesta;
@@ -15518,7 +15529,7 @@ async function pantallaAire(gen) {
   const pintarRotulo = () => {
     const a = ultimoAire;
     if (!a) return;
-    const sinEnviar = modo.value !== modoGuardado || modo.value === "manual" || a.idle || (a.equipment?.assistant && !a.equipment.configured) || !a.output;
+    const sinEnviar = modo.value !== modoGuardado || modo.value === "manual" || !AIRE_MANDA.has(a.idle || "") || (a.equipment?.assistant && !a.equipment.configured) || !a.output;
     rotuloConsigna.textContent = sinEnviar ? L("Le pediría", "Would ask for") : L("Le pide", "Asks for");
     notaConsigna.textContent = sinEnviar ? L("sin enviar", "not sent") : "";
     canopy.textContent = Number.isFinite(a.temp) ? L("La planta está a ", "The canopy is at ") + g(a.temp) + (Number.isFinite(a.target) ? L("; objetivo ", "; target ") + g(a.target) : "")
@@ -15532,8 +15543,10 @@ async function pantallaAire(gen) {
     ultimasSalidas = outputs || [];
     const r = a.output && !porIr ? (outputs || []).find((o) => o.key === a.output)?.reported : null;
     // Por IR sin nodo el equipo no contesta: la consigna es la última orden.
-    informada.hidden = !porIr && !Number.isFinite(r?.temp);
-    informada.replaceChildren(...(porIr ? [L("Consigna asumida: el aire no contesta", "Assumed setpoint: the air conditioner does not reply")] : informada.hidden ? [] : [L("El nodo informa ", "The node reports ") + g(r.temp),
+    // Muchos nodos no saben la consigna y no hace falta repetirlo; que no haya informado nada, sí.
+    const nodoMudo = !!r && [r.on, r.mode, r.temp].every((x) => x == null);
+    informada.hidden = !porIr && !nodoMudo && !Number.isFinite(r?.temp);
+    informada.replaceChildren(...(porIr ? [L("Consigna asumida: el aire no contesta", "Assumed setpoint: the air conditioner does not reply")] : informada.hidden ? [] : nodoMudo ? [L("El nodo todavía no informó nada", "The node has not reported anything yet")] : [L("El nodo informa ", "The node reports ") + g(r.temp),
       Number.isFinite(r.temp_age_s) ? ", " : "", edadLectura(r.temp_age_s) || ""]));
     salida.hidden = !Number.isFinite(a.outlet_c);
     salida.textContent = salida.hidden ? "" : L("Del aire sale a ", "Air leaves at ") + g(a.outlet_c);
@@ -16152,7 +16165,7 @@ function cicloDeContextos(contextos, d) {
 const controlDeTramo = (variable, tramo) => (tramo.snapshot?.controllers || []).find((c) => c && c.enabled === true && c.variable === variable) || null;
 function objetivoDeTramo(variable, tramo) {
   const fase = tramo.dia === null ? null : tramo.snapshot?.phase;
-  if (!fase) return null;
+  if (!fase || (variable === "co2" && !tramo.dia)) return null;  // de noche no se inyecta: no hay objetivo de CO₂
   const franja = tramo.dia ? "day" : "night", deFase = fase[franja] || {}, control = controlDeTramo(variable, tramo);
   const propio = Array.isArray(control?.targets) ? control.targets.find((x) => x && x.phase === fase.name)?.[franja] : null;
   return [propio, deFase[variable], deFase["derived_" + variable]].find(Number.isFinite) ?? null;
@@ -16167,6 +16180,8 @@ function objetivosDeRango(variable, ciclo) {
   }
   return out;
 }
+// Los objetivos distintos que rigieron de día o de noche en el rango, de menor a mayor.
+const objetivosDeFranja = (variable, ciclo, dia) => [...new Set(ciclo.segmentos.filter((s) => s.dia === dia).map((s) => objetivoDeTramo(variable, s)))].filter((x) => x !== null).sort((a, b) => a - b);
 // Porcentaje de promedios de la franja a ±banda/2 del objetivo que regía en ese momento; null sin puntos o sin ambiente que la maneje.
 function enObjetivoFranja(serie, ciclo, dia, variable) {
   if (!Array.isArray(serie)) return null;
@@ -16373,7 +16388,7 @@ const seleccionDeVistaGrafico = (v, eventosActuales, puntoDeClave) => Array.isAr
 /* global fechaLocal */
 // Día y noche en una tabla: una fila por medición con el promedio y, chico, de cuánto a cuánto fue; con varios sensores, un grupo
 // por medición y una fila por sensor.
-function tablaDiaNocheGrafico({L, h, VARS, inicial}, filas, cycleStats) {
+function tablaDiaNocheGrafico({L, h, VARS, inicial}, filas, cycleStats, objetivos) {
   const stats = cycleStats && typeof cycleStats === "object" ? cycleStats : {};
   const franja = (key, id) => {
     const g = stats[key] && typeof stats[key] === "object" ? stats[key][id] : null;
@@ -16381,11 +16396,17 @@ function tablaDiaNocheGrafico({L, h, VARS, inicial}, filas, cycleStats) {
   };
   const conStats = filas.filter(({key, variable}) => variable !== "lux" && ["day", "night", "unknown"].some((id) => franja(key, id)));
   if (!conStats.length) return null;
-  const numero = (x, v) => x.toFixed(VARS[v].dec).replace(".", ",").replace(/^-/, "−");
-  const celda = (key, id, v) => {
+  const numero = (x, v) => x.toFixed(VARS[v].dec).replace(".", L(",", ".")).replace(/^-/, "−");
+  // El objetivo que rigió en la franja; si cambió dentro del rango, de cuánto a cuánto.
+  const objetivo = (id, v) => {
+    const xs = objetivos(v, id === "day");
+    return xs.length ? h("small", {"data-objetivo-franja": id}, L("objetivo ", "target ") + [...new Set([xs[0], xs[xs.length - 1]].map((x) => numero(x, v)))].join(L(" a ", " to "))) : null;
+  };
+  const celda = (key, id, v, conObjetivo) => {
     const g = franja(key, id);
     return h("td", {"data-franja": id}, g && Number.isFinite(g.avg) ? h("b", {}, numero(g.avg, v)) : "—",
-      g && Number.isFinite(g.min) && Number.isFinite(g.max) && g.min <= g.max ? h("small", {}, numero(g.min, v) + L(" a ", " to ") + numero(g.max, v)) : null);
+      g && Number.isFinite(g.min) && Number.isFinite(g.max) && g.min <= g.max ? h("small", {}, numero(g.min, v) + L(" a ", " to ") + numero(g.max, v)) : null,
+      conObjetivo && g ? objetivo(id, v) : null);
   };
   const hay = (id) => conStats.some(({key}) => franja(key, id));
   const aviso = !hay("day") && !hay("night") ? L("El rango elegido no tiene datos de día ni de noche.", "The chosen range has no day or night data.")
@@ -16395,9 +16416,9 @@ function tablaDiaNocheGrafico({L, h, VARS, inicial}, filas, cycleStats) {
     h("table", {class: "tabla-dia-noche"}, h("thead", {}, h("tr", {}, h("th", {scope: "col"}, L("Promedio", "Average")), h("th", {scope: "col"}, L("Día", "Day")), h("th", {scope: "col"}, L("Noche", "Night")))),
       [...new Set(conStats.map((f) => f.variable))].map((variable) => {
         const suyas = conStats.filter((f) => f.variable === variable), unidad = VARS[variable].unidad, titulo = inicial(VARS[variable].nombre);
-        return h("tbody", {}, suyas.length > 1 ? h("tr", {class: "de-varios"}, h("th", {scope: "rowgroup", colspan: 3}, titulo + ", " + unidad)) : null,
+        return h("tbody", {}, suyas.length > 1 ? h("tr", {class: "de-varios"}, h("th", {scope: "rowgroup"}, titulo + ", " + unidad), h("td", {}, objetivo("day", variable)), h("td", {}, objetivo("night", variable))) : null,
           suyas.map(({key, nombre}) => h("tr", {"data-resumen-variable": variable, "data-resumen-clave": key},
-            h("th", {scope: "row"}, suyas.length > 1 ? nombre : titulo, suyas.length > 1 ? null : h("small", {}, unidad)), celda(key, "day", variable), celda(key, "night", variable))));
+            h("th", {scope: "row"}, suyas.length > 1 ? nombre : titulo, suyas.length > 1 ? null : h("small", {}, unidad)), celda(key, "day", variable, suyas.length === 1), celda(key, "night", variable, suyas.length === 1))));
       })),
     aviso ? h("p", {class: "mute"}, aviso) : null,
     hay("unknown") ? h("p", {class: "mute", "data-sin-fase": ""}, L("Los ratos sin fase registrada quedan afuera.", "Moments with no recorded phase are left out.")) : null);
@@ -16857,7 +16878,7 @@ function actualizarBadgeRangoGrafico(badgeRangoFijo, datos, fijo, L, p2) {
   } else { delete badgeRangoFijo.dataset.from; delete badgeRangoFijo.dataset.to; badgeRangoFijo.textContent = ""; }
 }
 
-/* global actualizarBadgeRangoGrafico, carrilesDeGrafico, cicloDeContextos, claveFoco, claveSenalGrafico, conMarcaRetiradaGrafico, contextoHistoricoEn, contextosHistoricos, crearExportacionCSV, deltaHistoryExactoGrafico, desfaseLocal, dibujarDeltaExactoGrafico, dibujarGraficoUnificado, duracionGrafico, enObjetivoFranja, epochInputMaster, equiposRotulos, etiquetaHusoGrafico, etiquetaOffsetGrafico, fechaInputMasterGrafico, fechaLocal, generation, horaDeGrafico, horaRangoGrafico, horasYMinutos, momentoDeGrafico, muestraEn, objetivosDeRango, offsetContextoEnGrafico, payloadHistoriaAgrupadoGrafico, puntoDeClaveGrafico, restaurarFoco, seleccionDeVistaGrafico, seleccionValidaGrafico, serieConLectura, svgEl, tablaDiaNocheGrafico, tarjetaResumenRangoGrafico, textoHisteresisGrafico, tramosHisteresis, trazosPuntosGrafico, variableDeClaveGrafico */
+/* global actualizarBadgeRangoGrafico, carrilesDeGrafico, cicloDeContextos, claveFoco, claveSenalGrafico, conMarcaRetiradaGrafico, contextoHistoricoEn, contextosHistoricos, crearExportacionCSV, deltaHistoryExactoGrafico, desfaseLocal, dibujarDeltaExactoGrafico, dibujarGraficoUnificado, duracionGrafico, enObjetivoFranja, epochInputMaster, equiposRotulos, etiquetaHusoGrafico, etiquetaOffsetGrafico, fechaInputMasterGrafico, fechaLocal, generation, horaDeGrafico, horaRangoGrafico, horasYMinutos, momentoDeGrafico, muestraEn, objetivosDeFranja, objetivosDeRango, offsetContextoEnGrafico, payloadHistoriaAgrupadoGrafico, puntoDeClaveGrafico, restaurarFoco, seleccionDeVistaGrafico, seleccionValidaGrafico, serieConLectura, svgEl, tablaDiaNocheGrafico, tarjetaResumenRangoGrafico, textoHisteresisGrafico, tramosHisteresis, trazosPuntosGrafico, variableDeClaveGrafico */
 export function crearGraficos(servicios) {
   const {
     $, BANDA_DE_FABRICA, IDIOMA, L, T, VARS, api, causa, conUnidad, enlacesDeSalidas,
@@ -17036,7 +17057,7 @@ export function crearGraficos(servicios) {
     // Los enlaces desde Estado pueden pedir una curva o proyectar una salida.
     const consulta = new URLSearchParams(location.hash.split("?")[1] || "");
     const salida = consulta.get("salida"), senal = consulta.get("senal");
-    let temporal = clavesGrafico.includes(senal) && variableGrafico(senal) === "vpd";
+    let temporal = clavesGrafico.includes(senal);
     let seleccion = temporal ? {...graficoSeleccion, puntos: [puntoDeClave(senal)], keys: [senal]} : graficoSeleccion;
     // Comparar pone juntos el punto general y los que promedia; sin punto general, cada equipo que mide temperatura y humedad.
     const promediados = (virtuales.find((v) => v.id === general && v.op === "average")?.points || []).filter((p) => conTempRh.includes(p));
@@ -17044,15 +17065,16 @@ export function crearGraficos(servicios) {
     // «#graficos?comparar» abre temperatura y humedad de cada uno, un trazo por fuente. Es una vista de paso: no pisa la selección guardada.
     // Pasa por seleccionValida como cualquier otra: con más fuentes que el tope quedan las primeras y se dice.
     const avisoComparar = h("p", {class: "mute", role: "status", "data-comparar-tope": "", hidden: true});
+    const avisarTopeComparar = () => {
+      avisoComparar.hidden = paraComparar.length <= MAX_PUNTOS_GRAFICO;
+      avisoComparar.textContent = avisoComparar.hidden ? "" : L("Se comparan ", "Comparing ") + MAX_PUNTOS_GRAFICO + L(" de ", " of ") + paraComparar.length
+        + L(" fuentes (hasta ", " sources (up to ") + MAX_PUNTOS_GRAFICO + L(" a la vez): elegí cuáles en «Elegir equipos y sensores».", " at a time): choose which in «Choose devices and sensors».");
+    };
     if (consulta.has("comparar") && paraComparar.length >= 2) {
       temporal = true;
       seleccion = seleccionValida({puntos: paraComparar, keys: paraComparar.flatMap((p) => ["temp", "rh"].map((v) => claveSenal(p, v, clavesGrafico))), eventos: [], proyectada: null},
         lugares, clavesGrafico, eventosIds);
-      if (seleccion.puntos.length < paraComparar.length) {
-        avisoComparar.hidden = false;
-        avisoComparar.textContent = L("Se comparan ", "Comparing ") + seleccion.puntos.length + L(" de ", " of ") + paraComparar.length
-          + L(" fuentes (hasta ", " sources (up to ") + MAX_PUNTOS_GRAFICO + L(" a la vez): elegí cuáles en «Elegir equipos y sensores».", " at a time): choose which in «Choose devices and sensors».");
-      }
+      avisarTopeComparar();
     }
     if (salida && eventosIds.includes(salida)) {
       seleccion = {...seleccion, eventos: [...new Set([...seleccion.eventos, salida])], proyectada: salida};
@@ -17194,7 +17216,11 @@ export function crearGraficos(servicios) {
     const elegirPunto = h("select", {class: "elige-punto", "aria-label": L("Sensor", "Sensor"), "data-punto-grafico": "", onchange: () => { if (lugares.includes(elegirPunto.value)) elegirPuntos([elegirPunto.value]); }});
     const chipsMedidas = h("div", {class: "medidas-u", role: "group", "aria-label": L("Mediciones", "Measurements")});
     const chipsEquipos = h("div", {class: "medidas-u equipos-u", role: "group", "aria-label": L("Equipos", "Devices")});
-    const botonComparar = h("button", {type: "button", class: "ghost", "data-comparar": "", onclick: () => elegirPuntos(seleccion.puntos.filter(esClima).length > 1 ? [general] : paraComparar.slice(0, MAX_PUNTOS_GRAFICO))});
+    const botonComparar = h("button", {type: "button", class: "ghost", "data-comparar": "", onclick: () => {
+      const uno = seleccion.puntos.filter(esClima).length > 1;
+      elegirPuntos(uno ? [general] : paraComparar.slice(0, MAX_PUNTOS_GRAFICO));
+      if (!uno) avisarTopeComparar();
+    }});
     const pintarControles = () => {
       const s = seleccion, deClima = s.puntos.filter(esClima), opciones = lugares.filter(esClima).sort((a, b) => (b === general) - (a === general));
       const rotulo = deClima.length > 1 ? deClima.length + L(" sensores", " sensors") : deClima.length ? null : L("Elegir sensor", "Pick a sensor");
@@ -17289,8 +17315,10 @@ export function crearGraficos(servicios) {
     };
     // Cuánto estuvo en objetivo de día y de noche, sólo sobre la curva del punto que mira el ambiente: el mismo criterio que Estado.
     const textoEnObjetivo = (v, series, ciclo) => {
-      const fuentes = (controladores.find((c) => c && c.enabled === true && c.variable === v)?.source?.points || []);
-      const serie = fuentes.length === 1 ? series.find((x) => puntoDeClave(x.key) === fuentes[0]) : null;
+      // Con varios sensores, la curva es la del punto calculado que promedia los mismos.
+      const fuente = controladores.find((c) => c && c.enabled === true && c.variable === v)?.source, fuentes = fuente?.points || [];
+      const mira = fuentes.length === 1 ? fuentes[0] : virtuales.find((x) => x.op === fuente?.op && x.points?.length === fuentes.length && fuentes.every((p) => x.points.includes(p)))?.id;
+      const serie = mira ? series.find((x) => puntoDeClave(x.key) === mira) : null;
       if (!serie) return "";
       const guardada = serie.samples.filter((p) => p[2] !== "vivo");
       const partes = [[true, L(" de día", " by day")], [false, L(" de noche", " by night")]].map(([dia, cuando]) => [enObjetivoFranja(guardada, ciclo, dia, v), cuando])
@@ -17386,7 +17414,7 @@ export function crearGraficos(servicios) {
         const claveDetalle = (d) => [...d.attributes].filter((a) => a.name.startsWith("data-")).map((a) => a.name + "=" + a.value).join();
         const abiertas = new Set([...(analisisEl?.querySelectorAll("details[open]") || [])].map(claveDetalle));
         const filas = paneles.flatMap((panel) => panel.series.map((x) => ({key: x.key, variable: panel.variable, nombre: panel.series.length > 1 ? x.nombre : ""})));
-        const diaNoche = tablaDiaNocheGrafico(formatoGrafico, filas, datos.cycle_stats);
+        const diaNoche = tablaDiaNocheGrafico(formatoGrafico, filas, datos.cycle_stats, (v, dia) => objetivosDeFranja(v, ciclo, dia));
         if (!analisisEl || !analisisEl.isConnected) {
           analisisEl = h("div", {class: "card", "data-history-analysis": ""});
           contExtra.replaceChildren(analisisEl);

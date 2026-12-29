@@ -1,4 +1,4 @@
-/* global actualizarBadgeRangoGrafico, carrilesDeGrafico, cicloDeContextos, claveFoco, claveSenalGrafico, conMarcaRetiradaGrafico, contextoHistoricoEn, contextosHistoricos, crearExportacionCSV, deltaHistoryExactoGrafico, desfaseLocal, dibujarDeltaExactoGrafico, dibujarGraficoUnificado, duracionGrafico, enObjetivoFranja, epochInputMaster, equiposRotulos, etiquetaHusoGrafico, etiquetaOffsetGrafico, fechaInputMasterGrafico, fechaLocal, generation, horaDeGrafico, horaRangoGrafico, horasYMinutos, momentoDeGrafico, muestraEn, objetivosDeRango, offsetContextoEnGrafico, payloadHistoriaAgrupadoGrafico, puntoDeClaveGrafico, restaurarFoco, seleccionDeVistaGrafico, seleccionValidaGrafico, serieConLectura, svgEl, tablaDiaNocheGrafico, tarjetaResumenRangoGrafico, textoHisteresisGrafico, tramosHisteresis, trazosPuntosGrafico, variableDeClaveGrafico */
+/* global actualizarBadgeRangoGrafico, carrilesDeGrafico, cicloDeContextos, claveFoco, claveSenalGrafico, conMarcaRetiradaGrafico, contextoHistoricoEn, contextosHistoricos, crearExportacionCSV, deltaHistoryExactoGrafico, desfaseLocal, dibujarDeltaExactoGrafico, dibujarGraficoUnificado, duracionGrafico, enObjetivoFranja, epochInputMaster, equiposRotulos, etiquetaHusoGrafico, etiquetaOffsetGrafico, fechaInputMasterGrafico, fechaLocal, generation, horaDeGrafico, horaRangoGrafico, horasYMinutos, momentoDeGrafico, muestraEn, objetivosDeFranja, objetivosDeRango, offsetContextoEnGrafico, payloadHistoriaAgrupadoGrafico, puntoDeClaveGrafico, restaurarFoco, seleccionDeVistaGrafico, seleccionValidaGrafico, serieConLectura, svgEl, tablaDiaNocheGrafico, tarjetaResumenRangoGrafico, textoHisteresisGrafico, tramosHisteresis, trazosPuntosGrafico, variableDeClaveGrafico */
 export function crearGraficos(servicios) {
   const {
     $, BANDA_DE_FABRICA, IDIOMA, L, T, VARS, api, causa, conUnidad, enlacesDeSalidas,
@@ -177,7 +177,7 @@ export function crearGraficos(servicios) {
     // Los enlaces desde Estado pueden pedir una curva o proyectar una salida.
     const consulta = new URLSearchParams(location.hash.split("?")[1] || "");
     const salida = consulta.get("salida"), senal = consulta.get("senal");
-    let temporal = clavesGrafico.includes(senal) && variableGrafico(senal) === "vpd";
+    let temporal = clavesGrafico.includes(senal);
     let seleccion = temporal ? {...graficoSeleccion, puntos: [puntoDeClave(senal)], keys: [senal]} : graficoSeleccion;
     // Comparar pone juntos el punto general y los que promedia; sin punto general, cada equipo que mide temperatura y humedad.
     const promediados = (virtuales.find((v) => v.id === general && v.op === "average")?.points || []).filter((p) => conTempRh.includes(p));
@@ -185,15 +185,16 @@ export function crearGraficos(servicios) {
     // «#graficos?comparar» abre temperatura y humedad de cada uno, un trazo por fuente. Es una vista de paso: no pisa la selección guardada.
     // Pasa por seleccionValida como cualquier otra: con más fuentes que el tope quedan las primeras y se dice.
     const avisoComparar = h("p", {class: "mute", role: "status", "data-comparar-tope": "", hidden: true});
+    const avisarTopeComparar = () => {
+      avisoComparar.hidden = paraComparar.length <= MAX_PUNTOS_GRAFICO;
+      avisoComparar.textContent = avisoComparar.hidden ? "" : L("Se comparan ", "Comparing ") + MAX_PUNTOS_GRAFICO + L(" de ", " of ") + paraComparar.length
+        + L(" fuentes (hasta ", " sources (up to ") + MAX_PUNTOS_GRAFICO + L(" a la vez): elegí cuáles en «Elegir equipos y sensores».", " at a time): choose which in «Choose devices and sensors».");
+    };
     if (consulta.has("comparar") && paraComparar.length >= 2) {
       temporal = true;
       seleccion = seleccionValida({puntos: paraComparar, keys: paraComparar.flatMap((p) => ["temp", "rh"].map((v) => claveSenal(p, v, clavesGrafico))), eventos: [], proyectada: null},
         lugares, clavesGrafico, eventosIds);
-      if (seleccion.puntos.length < paraComparar.length) {
-        avisoComparar.hidden = false;
-        avisoComparar.textContent = L("Se comparan ", "Comparing ") + seleccion.puntos.length + L(" de ", " of ") + paraComparar.length
-          + L(" fuentes (hasta ", " sources (up to ") + MAX_PUNTOS_GRAFICO + L(" a la vez): elegí cuáles en «Elegir equipos y sensores».", " at a time): choose which in «Choose devices and sensors».");
-      }
+      avisarTopeComparar();
     }
     if (salida && eventosIds.includes(salida)) {
       seleccion = {...seleccion, eventos: [...new Set([...seleccion.eventos, salida])], proyectada: salida};
@@ -335,7 +336,11 @@ export function crearGraficos(servicios) {
     const elegirPunto = h("select", {class: "elige-punto", "aria-label": L("Sensor", "Sensor"), "data-punto-grafico": "", onchange: () => { if (lugares.includes(elegirPunto.value)) elegirPuntos([elegirPunto.value]); }});
     const chipsMedidas = h("div", {class: "medidas-u", role: "group", "aria-label": L("Mediciones", "Measurements")});
     const chipsEquipos = h("div", {class: "medidas-u equipos-u", role: "group", "aria-label": L("Equipos", "Devices")});
-    const botonComparar = h("button", {type: "button", class: "ghost", "data-comparar": "", onclick: () => elegirPuntos(seleccion.puntos.filter(esClima).length > 1 ? [general] : paraComparar.slice(0, MAX_PUNTOS_GRAFICO))});
+    const botonComparar = h("button", {type: "button", class: "ghost", "data-comparar": "", onclick: () => {
+      const uno = seleccion.puntos.filter(esClima).length > 1;
+      elegirPuntos(uno ? [general] : paraComparar.slice(0, MAX_PUNTOS_GRAFICO));
+      if (!uno) avisarTopeComparar();
+    }});
     const pintarControles = () => {
       const s = seleccion, deClima = s.puntos.filter(esClima), opciones = lugares.filter(esClima).sort((a, b) => (b === general) - (a === general));
       const rotulo = deClima.length > 1 ? deClima.length + L(" sensores", " sensors") : deClima.length ? null : L("Elegir sensor", "Pick a sensor");
@@ -430,8 +435,10 @@ export function crearGraficos(servicios) {
     };
     // Cuánto estuvo en objetivo de día y de noche, sólo sobre la curva del punto que mira el ambiente: el mismo criterio que Estado.
     const textoEnObjetivo = (v, series, ciclo) => {
-      const fuentes = (controladores.find((c) => c && c.enabled === true && c.variable === v)?.source?.points || []);
-      const serie = fuentes.length === 1 ? series.find((x) => puntoDeClave(x.key) === fuentes[0]) : null;
+      // Con varios sensores, la curva es la del punto calculado que promedia los mismos.
+      const fuente = controladores.find((c) => c && c.enabled === true && c.variable === v)?.source, fuentes = fuente?.points || [];
+      const mira = fuentes.length === 1 ? fuentes[0] : virtuales.find((x) => x.op === fuente?.op && x.points?.length === fuentes.length && fuentes.every((p) => x.points.includes(p)))?.id;
+      const serie = mira ? series.find((x) => puntoDeClave(x.key) === mira) : null;
       if (!serie) return "";
       const guardada = serie.samples.filter((p) => p[2] !== "vivo");
       const partes = [[true, L(" de día", " by day")], [false, L(" de noche", " by night")]].map(([dia, cuando]) => [enObjetivoFranja(guardada, ciclo, dia, v), cuando])
@@ -527,7 +534,7 @@ export function crearGraficos(servicios) {
         const claveDetalle = (d) => [...d.attributes].filter((a) => a.name.startsWith("data-")).map((a) => a.name + "=" + a.value).join();
         const abiertas = new Set([...(analisisEl?.querySelectorAll("details[open]") || [])].map(claveDetalle));
         const filas = paneles.flatMap((panel) => panel.series.map((x) => ({key: x.key, variable: panel.variable, nombre: panel.series.length > 1 ? x.nombre : ""})));
-        const diaNoche = tablaDiaNocheGrafico(formatoGrafico, filas, datos.cycle_stats);
+        const diaNoche = tablaDiaNocheGrafico(formatoGrafico, filas, datos.cycle_stats, (v, dia) => objetivosDeFranja(v, ciclo, dia));
         if (!analisisEl || !analisisEl.isConnected) {
           analisisEl = h("div", {class: "card", "data-history-analysis": ""});
           contExtra.replaceChildren(analisisEl);

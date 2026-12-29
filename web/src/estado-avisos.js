@@ -142,8 +142,13 @@ function avisosCalibracionCo2(equipos) {
   const avisos = (equipos || []).flatMap((d) => (d.diagnostics || []).filter((x) => x.name === "Calibracion CO2" && x.value !== "ok").map((x) => ({id: d.id, nombre: nombreEquipo(d), texto: TEXTO_CALIBRACION_CO2[x.value] || L("Calibración de CO₂: ", "CO₂ calibration: ") + x.value})));
   return avisos.map((a) => avisos.length === 1 ? a : {...a, texto: a.nombre + ": " + a.texto});
 }
-// Cuánto falta para el próximo cambio de luz, con el horario del master.
-function proximaLuz(s) {
+const salidasDeLuz = (s, devices) => {
+  const claves = new Set(devices.flatMap((d) => d.links.filter((l) => l.role === "luz").map((l) => l.key)));
+  return s.outputs.filter((o) => claves.has(o.key) || variableDe(o.key) === "luz");
+};
+// Cuánto falta para el próximo cambio de luz, con el horario del master. En manual o por un atajo el horario no manda: no se anuncia.
+function proximaLuz(s, devices) {
+  if (salidasDeLuz(s, devices).some((o) => o.manual || o.owner === "atajo")) return null;
   const prendidas = s.light.state === "on", falta = prendidas ? s.light.next_off_s : s.light.state === "off" ? s.light.next_on_s : null;
   return Number.isFinite(falta) && falta >= 0 ? h("p", {"data-proxima-luz": ""}, cuenta(falta, prendidas ? L("Las luces se apagan en ", "Lights turn off in ") : L("Las luces prenden en ", "Lights turn on in "))) : null;
 }
@@ -182,8 +187,7 @@ function avisoLuz(s, fase, devices) {
       : L("Luces en espera de hora confiable", "Lights waiting for a reliable clock");
     return h("span", {class: "chip warning luz-aviso"}, icono("alerta", "small"), texto);
   }
-  const claves = new Set(devices.flatMap((d) => d.links.filter((l) => l.role === "luz").map((l) => l.key)));
-  const salidas = s.outputs.filter((o) => claves.has(o.key) || variableDe(o.key) === "luz");
+  const salidas = salidasDeLuz(s, devices);
   const hora = relojMaster(s.time), match = /^(\d\d):(\d\d)$/.exec(fase?.lights_on || "");
   let esperada = null;
   if (hora && match && Number.isFinite(fase.light_minutes)) {

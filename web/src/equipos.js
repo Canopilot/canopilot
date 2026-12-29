@@ -327,7 +327,8 @@ async function dispositivos(gen = generation) {
         cuerpo.length ? listaEquipos : h("p", {class: "mute destino-ausente", role: "status", "data-equipo-ausente": ""}, L("Ese equipo ya no está", "That device is no longer here"))];
       // Sin equipos el alta es lo primero que se ve; con equipos se abre desde «Agregar», al lado del título.
       alta.classList.toggle("desde-titulo", lista.length > 0);
-      $("#acciones").replaceChildren(botonActualizar, botonAgregar);
+      const acciones = $("#acciones");
+      if (botonAgregar.parentNode !== acciones) acciones.replaceChildren(botonActualizar, botonAgregar);  // volver a ponerlos les saca el foco
       conservarHijos(columnaEquipos, [...(cuerpo.length ? [listaEquipos] : []), ...retenidos.map((d) => tarjetaRetenida(d, () => refrescar(undefined, true)))]);
       conservarHijos(columnaExtras, [virt, ...(bajasActuales.length ? [tarjetaBajas(bajasActuales, () => refrescar())] : [])]);
       return [alta, actualizarLista, encabezado, columnas, barra];

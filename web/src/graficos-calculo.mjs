@@ -74,7 +74,7 @@ function cicloDeContextos(contextos, d) {
 const controlDeTramo = (variable, tramo) => (tramo.snapshot?.controllers || []).find((c) => c && c.enabled === true && c.variable === variable) || null;
 function objetivoDeTramo(variable, tramo) {
   const fase = tramo.dia === null ? null : tramo.snapshot?.phase;
-  if (!fase) return null;
+  if (!fase || (variable === "co2" && !tramo.dia)) return null;  // de noche no se inyecta: no hay objetivo de CO₂
   const franja = tramo.dia ? "day" : "night", deFase = fase[franja] || {}, control = controlDeTramo(variable, tramo);
   const propio = Array.isArray(control?.targets) ? control.targets.find((x) => x && x.phase === fase.name)?.[franja] : null;
   return [propio, deFase[variable], deFase["derived_" + variable]].find(Number.isFinite) ?? null;
@@ -89,6 +89,8 @@ function objetivosDeRango(variable, ciclo) {
   }
   return out;
 }
+// Los objetivos distintos que rigieron de día o de noche en el rango, de menor a mayor.
+const objetivosDeFranja = (variable, ciclo, dia) => [...new Set(ciclo.segmentos.filter((s) => s.dia === dia).map((s) => objetivoDeTramo(variable, s)))].filter((x) => x !== null).sort((a, b) => a - b);
 // Porcentaje de promedios de la franja a ±banda/2 del objetivo que regía en ese momento; null sin puntos o sin ambiente que la maneje.
 function enObjetivoFranja(serie, ciclo, dia, variable) {
   if (!Array.isArray(serie)) return null;

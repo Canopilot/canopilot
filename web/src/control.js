@@ -15,7 +15,7 @@ const conLecturaCruda = (c, mitad) => {
 // La misma frase corta que Estado. Si el valor y el objetivo se pueden comparar, el desvío dice el lado.
 const estadoControl = (c) => {
   if (c.why === "co2_wait") return L("Mezclando", "Mixing");
-  if (c.why === "co2_lights_off") return L("Pausado de noche", "Paused at night");
+  if (c.why === "co2_lights_off") return L("Pausado sin luz", "Paused, no light");
   if (c.why === "demand" && Number.isFinite(c.value) && Number.isFinite(c.target) && c.value !== c.target)
     return c.value < c.target ? L("bajo el objetivo", "below the target") : L("sobre el objetivo", "above the target");
   return WHY[c.why] || c.why;
@@ -228,8 +228,8 @@ async function controladores(gen = generation) {
     for (const f of vivos) {
       const choques = vivos.filter((x) => x !== f && x.salidas().some((y) => f.salidas().some((z) => z.key === y.key)));
       const ajenas = (z) => choques.filter((x) => x.salidas().some((y) => y.key === z.key)).map((x) => x.titulo.textContent);
-      const compartida = choques.length ? f.salidas().find((z) => choques.some((x) => x.salidas().some((y) => y.key === z.key))) : null;
-      f.avisoCompartida(compartida ? compartida.nombre + L(" prende si lo pide éste o ", " turns on if this one asks or ") + ajenas(compartida).join(L(" o ", " or ")) : "");
+      const compartidas = f.salidas().filter((z, i, todas) => ajenas(z).length && todas.findIndex((y) => y.key === z.key) === i);
+      f.avisoCompartida(compartidas.map((z) => z.nombre + L(" prende si lo pide éste o ", " turns on if this one asks or ") + ajenas(z).join(L(" o ", " or "))).join(". "));
     }
   };
   const add = (hum = humedadDeFase(phases, ctx.fase)) => {

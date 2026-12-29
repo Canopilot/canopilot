@@ -2,7 +2,7 @@
 /* global fechaLocal */
 // Día y noche en una tabla: una fila por medición con el promedio y, chico, de cuánto a cuánto fue; con varios sensores, un grupo
 // por medición y una fila por sensor.
-function tablaDiaNocheGrafico({L, h, VARS, inicial}, filas, cycleStats) {
+function tablaDiaNocheGrafico({L, h, VARS, inicial}, filas, cycleStats, objetivos) {
   const stats = cycleStats && typeof cycleStats === "object" ? cycleStats : {};
   const franja = (key, id) => {
     const g = stats[key] && typeof stats[key] === "object" ? stats[key][id] : null;
@@ -10,11 +10,17 @@ function tablaDiaNocheGrafico({L, h, VARS, inicial}, filas, cycleStats) {
   };
   const conStats = filas.filter(({key, variable}) => variable !== "lux" && ["day", "night", "unknown"].some((id) => franja(key, id)));
   if (!conStats.length) return null;
-  const numero = (x, v) => x.toFixed(VARS[v].dec).replace(".", ",").replace(/^-/, "−");
-  const celda = (key, id, v) => {
+  const numero = (x, v) => x.toFixed(VARS[v].dec).replace(".", L(",", ".")).replace(/^-/, "−");
+  // El objetivo que rigió en la franja; si cambió dentro del rango, de cuánto a cuánto.
+  const objetivo = (id, v) => {
+    const xs = objetivos(v, id === "day");
+    return xs.length ? h("small", {"data-objetivo-franja": id}, L("objetivo ", "target ") + [...new Set([xs[0], xs[xs.length - 1]].map((x) => numero(x, v)))].join(L(" a ", " to "))) : null;
+  };
+  const celda = (key, id, v, conObjetivo) => {
     const g = franja(key, id);
     return h("td", {"data-franja": id}, g && Number.isFinite(g.avg) ? h("b", {}, numero(g.avg, v)) : "—",
-      g && Number.isFinite(g.min) && Number.isFinite(g.max) && g.min <= g.max ? h("small", {}, numero(g.min, v) + L(" a ", " to ") + numero(g.max, v)) : null);
+      g && Number.isFinite(g.min) && Number.isFinite(g.max) && g.min <= g.max ? h("small", {}, numero(g.min, v) + L(" a ", " to ") + numero(g.max, v)) : null,
+      conObjetivo && g ? objetivo(id, v) : null);
   };
   const hay = (id) => conStats.some(({key}) => franja(key, id));
   const aviso = !hay("day") && !hay("night") ? L("El rango elegido no tiene datos de día ni de noche.", "The chosen range has no day or night data.")
@@ -24,9 +30,9 @@ function tablaDiaNocheGrafico({L, h, VARS, inicial}, filas, cycleStats) {
     h("table", {class: "tabla-dia-noche"}, h("thead", {}, h("tr", {}, h("th", {scope: "col"}, L("Promedio", "Average")), h("th", {scope: "col"}, L("Día", "Day")), h("th", {scope: "col"}, L("Noche", "Night")))),
       [...new Set(conStats.map((f) => f.variable))].map((variable) => {
         const suyas = conStats.filter((f) => f.variable === variable), unidad = VARS[variable].unidad, titulo = inicial(VARS[variable].nombre);
-        return h("tbody", {}, suyas.length > 1 ? h("tr", {class: "de-varios"}, h("th", {scope: "rowgroup", colspan: 3}, titulo + ", " + unidad)) : null,
+        return h("tbody", {}, suyas.length > 1 ? h("tr", {class: "de-varios"}, h("th", {scope: "rowgroup"}, titulo + ", " + unidad), h("td", {}, objetivo("day", variable)), h("td", {}, objetivo("night", variable))) : null,
           suyas.map(({key, nombre}) => h("tr", {"data-resumen-variable": variable, "data-resumen-clave": key},
-            h("th", {scope: "row"}, suyas.length > 1 ? nombre : titulo, suyas.length > 1 ? null : h("small", {}, unidad)), celda(key, "day", variable), celda(key, "night", variable))));
+            h("th", {scope: "row"}, suyas.length > 1 ? nombre : titulo, suyas.length > 1 ? null : h("small", {}, unidad)), celda(key, "day", variable, suyas.length === 1), celda(key, "night", variable, suyas.length === 1))));
       })),
     aviso ? h("p", {class: "mute"}, aviso) : null,
     hay("unknown") ? h("p", {class: "mute", "data-sin-fase": ""}, L("Los ratos sin fase registrada quedan afuera.", "Moments with no recorded phase are left out.")) : null);

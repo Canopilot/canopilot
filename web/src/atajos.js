@@ -372,9 +372,11 @@ function filaSalidaDe({s, recibido, co2, nombres, controles, breve = false, sinC
       : h("span", {class: "salida-estado " + evidencia.clase, "data-salida-estado": o.key}, estadoVisibleSalida(o, evidencia));
     const arranque = textoArranque(o.starts_in_s);
     // Segunda línea: quién la maneja y desde cuándo está así. Si informa otra cosa que la ordenada, eso.
-    const maneja = o.manual ? L("a mano", "by hand") : !o.owner ? L("sin automático", "no automation") : o.owner === "atajo" ? L("por un atajo", "by a shortcut") : L("automático", "automatic");
+    // Una orden suelta que no es la ventilación no tiene un automático detrás. De un atajo el master publica desde cuándo rige lo de abajo, y 0 es que no lo sabe.
+    const maneja = o.manual ? L("a mano", "by hand") : !o.owner ? bajo(T.sinOrdenes) : o.owner === "base" && !CAUSA_VENTILACION.has(o.cause) ? DUENO.base
+      : o.owner === "atajo" ? L("por un atajo", "by a shortcut") : L("automático", "automatic");
     const sub = [maneja, arranque ? null : haciendo(o), evidencia.desacuerdo ? (o.on ? L("se le pidió prender", "asked to turn on") : L("se le pidió apagar", "asked to turn off"))
-      : !arranque && o.owner && Number.isFinite(o.since_s) ? hace(tiempoCorto(o.since_s)) : null].filter(Boolean).join(", ");
+      : !arranque && o.owner && o.owner !== "atajo" && !(o.owner === "base" && !o.since_s) && Number.isFinite(o.since_s) ? hace(tiempoCorto(o.since_s)) : null].filter(Boolean).join(", ");
     return h("div", {}, h("details", {class: "salida" + (porVencer ? " por-vencer" : ""), "data-key": o.key, "data-vence": "", open: salidasAbiertas.has(o.key),
       ontoggle: (e) => { if (e.currentTarget.open) salidasAbiertas.add(o.key); else salidasAbiertas.delete(o.key); }},
       h("summary", {}, icono(co2.has(o.key) ? "co2" : ICONO_SALIDA[o.role] || ICONO_SALIDA[variableDe(o.key)] || "enchufe"),

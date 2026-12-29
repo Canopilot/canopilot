@@ -474,7 +474,7 @@ async function estado(gen = generation) {
       rCo2 ? [...pieLectura(rCo2, "CO₂"), Number.isFinite(objetivoCo2) ? null : L("Sin objetivo", "No target"), ...[accionCo2()].filter((a) => !CO2_ACTIVO.includes(a) && a !== FRENO_LUCES_CO2)].filter(Boolean) : [],
       "co2", estadoCo2(), controlCo2, {clave: claveDe("co2"), grafico: graficoDe(claveDe("co2")),
         objetivo: Number.isFinite(objetivoCo2) ? conUnidad(objetivoCo2, "co2") : null, franja: Number.isFinite(objetivoCo2) ? (dia ? "day" : "night") : null, franjaObjetivo: "day",
-        pausa: rCo2 && accionCo2() === FRENO_LUCES_CO2 ? {texto: L("Pausado de noche", "Paused at night"), title: L("No se inyecta: luces apagadas", "No injection: lights off")} : null, editar: controlCo2 ? "#control/ambiente/" + encodeURIComponent(controlCo2.id) : null},
+        pausa: rCo2 && accionCo2() === FRENO_LUCES_CO2 ? {texto: L("Pausado sin luz", "Paused, no light"), title: L("No se inyecta: las luces no están prendidas", "No injection: the lights are not on")} : null, editar: controlCo2 ? "#control/ambiente/" + encodeURIComponent(controlCo2.id) : null},
       sensorCo2 ? flechaTendencia(tendenciaClave(sensorCo2.key, "co2", ahoraMs), "co2") : null) : null));
     const edadPunto = edadDePunto(principal);
     const cabPunto = marcarTarjetaPortada("mediciones", principal ? h("div", {class: "point-head", "data-punto-sala": principal}, h("strong", {}, nombrePunto(principal, lugares)),
@@ -660,11 +660,11 @@ async function estado(gen = generation) {
     const faseCard = sinDatos ? planInicial : marcarTarjetaPortada("fase", h("div", {class: "card phase-card"},
       h("a", {class: "phase-link", href: "#fases", title: L("Ver las fases", "See the phases")},
         h("span", {class: "phase-line"}, h("b", {}, nombreFase(s.phase)),
-          avance?.day ? h("span", {class: "phase-dia", "data-fase-avance": ""}, L("día ", "day ") + avance.day + (ciclo ? "" : semana(avance.week))) : null,
+          avance?.day ? h("span", {class: "phase-dia", "data-fase-avance": ""}, L("día ", "day ") + avance.day + semana(avance.week)) : null,
           avance && avance.started_on == null ? h("span", {class: "phase-dia", "data-sin-inicio": ""}, L("sin fecha de inicio", "no start date")) : null),
         ciclo ? h("span", {class: "phase-ciclo"}, L("Ciclo: día ", "Cycle: day ") + ciclo.day + semana(ciclo.week)) : null, flechaMarca()),
       avance && avance.started_on == null ? inicioDeCiclo(s, fasesData, fp, draw) : null,
-      cicloDeLuz(s, fp), avisoLuz(s, fp, devices) || proximaLuz(s)));
+      cicloDeLuz(s, fp), avisoLuz(s, fp, devices) || proximaLuz(s, devices)));
     // El orden de fábrica es el orden de estos huecos: aplicarPortada mete cada tarjeta en el hueco, no reordena el DOM.
     const cards = [connection, contactoEquipos, ...avisosReflasheo, salud, cardArranque,
       ...(sinDatos ? [] : [cabPunto, metricas]), faseCard, sinDatos ? null : cardObjetivo, cardSalidas,

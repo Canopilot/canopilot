@@ -821,11 +821,11 @@ await prueba('master falso: Estado muestra las luces y el deshumidificador arrib
   await page.waitForFunction(() => document.querySelector('.atajo-glifo'), null, { timeout: 15000 });
   await page.waitForTimeout(1500);
   const r = await page.evaluate(() => ({
-    salidas: [...document.querySelectorAll('#app section, #app .card, #app article')].find((x) => /^\s*Salidas/.test(x.innerText))?.innerText.replace(/\s+/g, ' '),
+    salidas: [...document.querySelectorAll('#app section, #app .card, #app article')].find((x) => /^\s*Equipos/.test(x.innerText))?.innerText.replace(/\s+/g, ' '),
     mano: [...document.querySelectorAll('.atajo-glifo')].some((g) => g.dataset.icono === 'mano' && /Estoy en la sala/.test(g.parentElement.innerText)),
   }));
   await cerrar();
-  cierto(/^Salidas Luz .* Deshumidificador .* Más salidas \(2\)/.test(r.salidas || ''), 'Salidas: ' + r.salidas);
+  cierto(/^Equipos Luz .* Deshumidificador .* Ver 2 más/.test(r.salidas || ''), 'Equipos: ' + r.salidas);
   cierto(r.mano, '«Estoy en la sala» sin la mano');
 });
 
@@ -975,7 +975,7 @@ await prueba('master.html en inglés: con cp-web:idioma en "en", lang="en" y la 
   await page.waitForFunction(() => document.querySelector('#atajos a') && document.getElementById('simulador'), null, { timeout: 15000 });
   await page.waitForTimeout(1500);
   const r = await page.evaluate(() => ({ lang: document.documentElement.lang, barra: document.getElementById('atajos').innerText,
-    seccion: document.getElementById('seccion').textContent, panel: document.getElementById('simulador').innerText,
+    seccion: document.getElementById('seccion').textContent, panel: document.getElementById('simulador').textContent,
     nav: document.getElementById('nav').getAttribute('aria-label') }));
   await ctx.close();
   cierto(r.lang === 'en', `lang: ${r.lang}`);

@@ -127,7 +127,7 @@ in the recipe already absorbs the contact bounce.
 ## What happens on faults
 
 - **Reboot or OTA:** startup preloads OFF according to saved contacts, then leaves «Lámparas» off until it is asked for, when it comes back staggered; OTA closes the valve before starting. Relay power loss connects NC loads.
-- **Master down:** CO₂ closes within its pulse cap; backup can operate ordinary outputs, never the reserved valve port or an output with the Heater Function, which stays off ([SISTEMA §5.8](../../docs/SISTEMA.en.md#58-when-the-master-is-missing)).
+- **Master down:** CO₂ closes within its pulse cap; backup can operate ordinary outputs, never the reserved valve port or an output with the Heater Function, which stays off ([SISTEMA §5.8](https://canopilot.com/docs/SISTEMA.en.html#58-when-the-master-is-missing)).
 - **Dim transistor or its wire open at night:** lamps at 100 %. The master's light-leak rule catches it
   (PUESTA-EN-MARCHA §3).
 

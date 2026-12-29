@@ -226,6 +226,18 @@ function dispositivos() {
 function datos(clave) {
   return {key: clave, samples: cuarto.minutos.slice(-360).map((m) => [m.m * 60, deMinuto(clave, m)?.[0]]).filter((x) => Number.isFinite(x[1]))};
 }
+// Los segundos de válvula de hoy, de lo observado; sin caudal ni tubo anotados, como un master recién configurado.
+function usoCo2() {
+  const clave = Object.entries(cuarto.config.salidas).find(([, rol]) => rol === 'co2_valvula')?.[0];
+  const hoy = new Date(cuarto.t).setHours(0, 0, 0, 0) / 1000;
+  let desde = null, abierta = 0;
+  for (const e of cuarto.eventos) {
+    if (e[1] !== clave || e[4] !== 'observed') continue;
+    if (e[2] === 'on') desde ??= Math.max(e[0], hoy);
+    else if (desde !== null) { abierta += Math.max(0, e[0] - desde); desde = null; }
+  }
+  return {gas: !!clave, flow_l_min: null, today: {valve_s: abierta, liters: null}, tube: null};
+}
 function leer(ruta, q) {
   if (ruta === 'state') return [200, estado()];
   if (ruta === 'history') return [200, historia(q)];
@@ -233,6 +245,7 @@ function leer(ruta, q) {
   if (ruta === 'devices') return [200, dispositivos()];
   if (ruta === 'data' && q.has('key')) return [200, datos(q.get('key'))];
   if (ruta === 'time') return [200, estado().time];
+  if (ruta === 'co2/usage') return [200, usoCo2()];
   if (ruta === 'ping') return [200, {ok: true}];
   if (ruta === 'backup') return [200, {version: G.state.version, ...Object.fromEntries(['controllers', 'rules', 'phases', 'virtuals', 'shortcuts', 'tasks', 'views', 'room'].map((k) => [k, G[k]]))}];
   const grabada = G[ruta + (q.toString() ? '?' + q : '')] ?? G[ruta];
@@ -437,6 +450,7 @@ if (!padre) {
       panel.append(b);
     }
     document.body.append(panel);
+    if (matchMedia('(max-width:899px)').matches) titulo.click();   // en un celular arranca plegado
   };
   if (document.body) poner(); else document.addEventListener('DOMContentLoaded', poner);
 }

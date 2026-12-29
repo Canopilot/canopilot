@@ -82,9 +82,11 @@
     assert(MULTIPLICADOR_AVISO_ESTADO === 3, "X provisorio dejó de ser 3");
     for (const [v, objetivo, tol] of [["rh", 60, 5], ["vpd", 1.2, 0.15]]) {
       const control = {band: tol / 2, why: "demand", active: true}, banda = control.band / 2;
-      for (const signo of [-1, 1]) for (const [veces, esperado] of [[0, "ok"], [1, "ok"], [1.01, "warn"], [2, "warn"], [3, "warn"], [3.01, "bad"]]) {
-        const valor = objetivo + signo * veces * banda, estado = colorLectura(v, valor, objetivo, control);
-        assert(estado.clase === esperado, v + ": " + veces + " bandas → " + estado.clase);
+      // Se juzga el número que se ve: «pasos» son cifras de las que muestra la pantalla.
+      const paso = 10 ** -VARS[v].dec;
+      for (const signo of [-1, 1]) for (const [veces, pasos, esperado] of [[0, 0, "ok"], [1, 0, "ok"], [1, 1.5, "warn"], [2, 0, "warn"], [3, 0, "warn"], [3, 1.5, "bad"]]) {
+        const valor = objetivo + signo * (veces * banda + pasos * paso), estado = colorLectura(v, valor, objetivo, control);
+        assert(estado.clase === esperado, v + ": " + veces + " bandas y " + pasos + " pasos → " + estado.clase);
         assert(colorLectura(v, valor, objetivo, null).clase === "neutral", v + ": inventó un desvío sin banda");
         if (esperado === "bad") assert(estado.texto.includes(signo < 0 ? "bajo el objetivo" : "sobre el objetivo"), "falta dirección del desvío");
       }
@@ -103,7 +105,7 @@
     // Temperatura (regla C): verde hasta ±1 °C inclusive, sea cual sea la banda del control.
     for (const band of [1, 4, 6]) {
       const control = {band, why: "demand", active: true}, objetivo = 24;
-      for (const signo of [-1, 1]) for (const [grados, esperado] of [[0, "ok"], [1, "ok"], [1.01, "warn"]]) {
+      for (const signo of [-1, 1]) for (const [grados, esperado] of [[0, "ok"], [1, "ok"], [1.04, "ok"], [1.1, "warn"]]) {
         const valor = objetivo + signo * grados, estado = colorLectura("temp", valor, objetivo, control);
         assert(estado.clase === esperado, "temp banda " + band + ": " + grados + " °C → " + estado.clase);
         assert(colorLectura("temp", valor, objetivo, null).clase === "neutral", "temp: inventó un desvío sin banda");
@@ -161,7 +163,7 @@
       fx.controllers = [{id: "hr-banda", variable: "rh", value: 52, why: "demand", active: true}];
     }, async () => { assert($(".metric.rh").dataset.estado === "ok" && $(".metric.rh [data-objetivo]").textContent.includes("50\u00a0%"), "no usa el objetivo propio de noche"); }, "estado", {phases, controllers});
     // La temperatura compara con el objetivo de fase aunque falte un ambiente propio.
-    for (const [light, value, esperado] of [["on", 25, "ok"], ["on", 27.01, "bad"], ["off", 18, "ok"]]) await conEstado((fx) => {
+    for (const [light, value, esperado] of [["on", 25, "ok"], ["on", 27.1, "bad"], ["off", 18, "ok"]]) await conEstado((fx) => {
       fx.phase = "prueba"; fx.light.state = light; fx.aire = null; fx.controllers = []; fx.sensors = [{key: "clima/temp", value, age_s: 2}];
     }, async () => {
       const m = $(".metric.temp");
@@ -207,7 +209,7 @@
   await test("Estado: Temperatura queda verde hasta un grado y Humedad usa la banda de VPD", async () => {
     const phases = {phases: [{name: "prueba", night: {temp: 24, vpd: 1}}]};
     const controllers = {controllers: [{id: "vpd", variable: "vpd", band: 0.2, enabled: true}]};
-    for (const [temp, pasos, esperado] of [[23, 0.5, "ok"], [24.8, 0.5, "ok"], [25, 0.5, "ok"], [25.01, 2, "warn"], [27.01, 4, "bad"]]) {
+    for (const [temp, pasos, esperado] of [[23, 0.5, "ok"], [24.8, 0.5, "ok"], [25, 0.5, "ok"], [25.04, 0.5, "ok"], [25.1, 2, "warn"], [27.1, 4, "bad"]]) {
       const humedad = rhParaVpdHoja(temp, 1 - pasos * 0.1, 0);
       await conEstado((fx) => {
         fx.phase = "prueba"; fx.light.state = "off"; fx.leaf_offset_now = 0;

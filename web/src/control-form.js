@@ -143,7 +143,11 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
   resumen.hidden = true;
   const explicacion = h("div", {class: "control-explica", hidden: true}, resumen, fraseBanda);
   const aviso = h("p", {class: "mute ambiente-aviso", hidden: true});
-  f.salidas = () => ctx.salidasDe ? ctx.salidasDe([...new Set(outputs.map((o) => o.role.value))]) : [];
+  // Con su lista de salidas (`keys`) el ambiente maneja sólo ésas; sin lista, todas las del rol.
+  f.salidas = () => {
+    const filas = outputs.map((o) => o.collect());
+    return ctx.salidasDe ? ctx.salidasDe([...new Set(filas.map((o) => o.role))]).filter((x) => filas.some((o) => o.role === x.rol && (!o.keys?.length || o.keys.includes(x.key)))) : [];
+  };
   f.avisoCompartida = (texto) => { aviso.textContent = texto; aviso.hidden = !texto; };
   // Rige la franja que está vigente ahora (día con las luces prendidas, noche con las apagadas); sin dato de luz se muestra el día.
   const franja = () => ctx.dia === false ? "night" : "day";

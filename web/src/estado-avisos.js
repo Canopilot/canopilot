@@ -116,6 +116,8 @@ function edadLectura(s, recibido = performance.now()) {
   if (!Number.isFinite(s) || s < 0) return null;
   return h("span", {class: "edad-lectura", "data-edad": s, "data-recibido": recibido}, textoEdadLectura(s));
 }
+// El control trae value (lo que decide el mando, promediado si tiene avg_s) y reading (la lectura cruda): se muestra y se juzga la cruda.
+const lecturaDe = (c) => Number.isFinite(c?.reading) ? c.reading : c?.value;
 function colorLectura(variable, valor, objetivo, control) {
   if (variable === "co2" && Number.isFinite(valor) && (valor < CO2_LECTURA_MIN || valor > CO2_LECTURA_MAX))
     return {clase: "bad", texto: valor < CO2_LECTURA_MIN ? L("Menos de ", "Less than ") + CO2_LECTURA_MIN + " ppm" : L("Más de ", "More than ") + CO2_LECTURA_MAX + " ppm"};
@@ -126,16 +128,22 @@ function colorLectura(variable, valor, objetivo, control) {
   const banda = control?.band / 2;
   // Si falta la banda del control, no se inventa una categoría de desvío.
   if (!Number.isFinite(banda) || banda <= 0) return {clase: "neutral", texto: null};
-  const diferencia = valor - objetivo, distancia = Math.abs(diferencia);
+  // Se juzga el número que se ve: con la banda «1,2 a 1,4», un 1,404 que se lee «1,4» está en objetivo.
+  const ver = (x) => redondo(x, VARS[variable]?.dec ?? 1), visto = ver(valor), diferencia = visto - ver(objetivo);
+  const dentro = (ancho) => visto >= ver(objetivo - ancho) && visto <= ver(objetivo + ancho);
   // Temperatura: verde hasta ±1 °C inclusive, con cualquier banda. Amarillo hasta 3 °C o el
   // triple del medio ancho, el que sea mayor, para que una banda chica no salte de verde a rojo.
   const verdeHasta = variable === "temp" ? 1 : banda;
   const topeAmarillo = variable === "temp" ? Math.max(3, MULTIPLICADOR_AVISO_ESTADO * banda) : MULTIPLICADOR_AVISO_ESTADO * banda;
   // CO₂ fuera del verde es amarillo: su rojo es el límite absoluto de arriba.
-  const verde = distancia <= verdeHasta + 1e-9;
-  const clase = verde ? "ok" : (variable === "co2" || distancia <= topeAmarillo + 1e-9) ? "warn" : "bad";
-  const desvio = conUnidad(distancia, variable) + (diferencia < 0 ? L(" bajo", " below") : L(" sobre", " above")) + L(" el objetivo", " the target");
+  const clase = dentro(verdeHasta) ? "ok" : variable === "co2" || dentro(topeAmarillo) ? "warn" : "bad";
+  const desvio = conUnidad(Math.abs(diferencia), variable) + (diferencia < 0 ? L(" bajo", " below") : L(" sobre", " above")) + L(" el objetivo", " the target");
   return {clase, desvio: clase !== "ok", texto: clase === "ok" ? L("En objetivo", "On target") : desvio};
+}
+// El color de una lectura en Estado y en Control. Con las luces apagadas no se inyecta: el CO₂ va en neutro, salvo fuera de los límites absolutos.
+function veredictoLectura(variable, valor, objetivo, control, dia, why) {
+  const e = colorLectura(variable, valor, objetivo, control);
+  return variable === "co2" && (!dia || why === "co2_lights_off") && Number.isFinite(valor) && e.clase !== "bad" ? {clase: "neutral", texto: null} : e;
 }
 // Un sensor de CO₂ sin calibrar es un aviso más, cerrable, y no un triángulo fijo en la tarjeta: con varios, uno por equipo.
 function avisosCalibracionCo2(equipos) {

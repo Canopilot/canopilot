@@ -12,21 +12,24 @@ function tramo(archivo, inicio, fin) {
   assert(a >= 0 && b > a, `No se encontró el bloque en ${archivo}`);
   return s.slice(a, b);
 }
+const redondo = (v, dec) => Math.round(v * 10 ** dec) / 10 ** dec;
 for (const idioma of ['es', 'en']) {
   const ctx = {
     L: (es, en) => idioma === 'es' ? es : en,
-    conUnidad: (v, unidad) => `${v} ${unidad}`,
-    nombreClave: (x) => x, nombrePunto: (x) => x, WHY: {in_band: 'in band'},
+    conUnidad: (v, unidad) => `${redondo(v, 3)} ${unidad}`, redondo, inicial: (x) => x,
+    nombreClave: (x) => x, nombrePunto: (x) => x, WHY: {in_band: 'in band'}, VARS: {temp: {dec: 1}, vpd: {dec: 2}, co2: {dec: 0}},
   };
-  runInNewContext(tramo('../web/src/control.js', 'const estadoControl', 'const VARIABLES') +
-    '\nthis.estadoControl = estadoControl;', ctx);
-  assert.equal(ctx.estadoControl({why: 'demand', value: 0.96, target: 1}), idioma === 'es' ? 'bajo el objetivo' : 'below the target');
-  assert.equal(ctx.estadoControl({why: 'demand', value: 1.04, target: 1}), idioma === 'es' ? 'sobre el objetivo' : 'above the target');
-  assert.equal(ctx.estadoControl({why: 'demand', value: 1, target: 1}), 'demand');
-  assert.equal(ctx.estadoControl({why: 'co2_wait'}), idioma === 'es' ? 'Mezclando' : 'Mixing');
   runInNewContext(tramo('../web/src/comun-app.js', 'const CO2_LECTURA_MIN', '// Diagnóstico') +
-    tramo('../web/src/estado-avisos.js', 'function colorLectura', '// Un sensor de CO₂ sin calibrar') +
-    '\nthis.colorLectura = colorLectura;', ctx);
+    tramo('../web/src/estado-avisos.js', 'const lecturaDe', '// Un sensor de CO₂ sin calibrar') +
+    tramo('../web/src/control.js', 'const SIN_VEREDICTO', 'const VARIABLES') +
+    '\nthis.colorLectura = colorLectura; this.estadoControl = estadoControl;', ctx);
+  // La tarjeta de Ambiente juzga la lectura con la misma regla que Estado; el motivo del mando sólo nombra las pausas.
+  const ambiente = (c, dia = true) => ({...ctx.estadoControl(c, 'vpd', undefined, 0.2, dia)});
+  for (const why of ['demand', 'in_band', 'out_of_band']) {
+    assert.deepEqual(ambiente({why, value: 0.8, target: 1}), {clase: 'warn', texto: idioma === 'es' ? '0.2 vpd bajo el objetivo' : '0.2 vpd below the target'});
+    assert.deepEqual(ambiente({why, value: 0.8, reading: 1.104, target: 1}), {clase: 'ok', texto: idioma === 'es' ? 'En objetivo' : 'On target'});
+  }
+  assert.equal(ambiente({why: 'co2_wait', value: 1, target: 1}).texto, idioma === 'es' ? 'Mezclando' : 'Mixing');
   runInNewContext(tramo('../web/src/graficos-calculo.mjs', 'function tramosHisteresis', '// El total prendido') +
     tramo('../web/src/graficos-resumen.mjs', 'const textoHisteresisGrafico', '// Cuánto dato hay') +
     '\nthis.tramosHisteresis = tramosHisteresis;' +
@@ -48,17 +51,17 @@ for (const idioma of ['es', 'en']) {
     const stop = direction === 'raises' ? 1.05 : 0.95;
     assert(texto.includes((idioma === 'es' ? 'apaga en ' : 'turns off at ') + stop + ' temp'));
   }
-  // Medio ancho de la banda como verde (cualquier variable salvo la temperatura).
-  for (const value of [0.95, 1, 1.05]) assert.equal(ctx.colorLectura('vpd', value, 1, {band: 0.1}).clase, 'ok');
-  for (const value of [0.949, 1.051]) assert.equal(ctx.colorLectura('vpd', value, 1, {band: 0.1}).clase, 'warn');
+  // Medio ancho de la banda como verde (cualquier variable salvo la temperatura), sobre el número que se ve: 1,054 se lee 1,05.
+  for (const value of [0.946, 0.95, 1, 1.05, 1.054]) assert.equal(ctx.colorLectura('vpd', value, 1, {band: 0.1}).clase, 'ok');
+  for (const value of [0.94, 1.06]) assert.equal(ctx.colorLectura('vpd', value, 1, {band: 0.1}).clase, 'warn');
   assert.equal(ctx.colorLectura('vpd', 1.2, 1, {band: 0.1}).clase, 'bad');
   // Temperatura (regla del dueño): verde hasta ±1 °C inclusive con cualquier banda; rojo pasando 3 °C
   // o el triple del medio ancho si es mayor. Así, con banda chica, no salta de verde a rojo.
   for (const value of [23, 24.05, 25]) assert.equal(ctx.colorLectura('temp', value, 24, {band: 0.1}).clase, 'ok');
-  for (const value of [22.99, 25.01, 27]) assert.equal(ctx.colorLectura('temp', value, 24, {band: 0.1}).clase, 'warn');
-  assert.equal(ctx.colorLectura('temp', 27.01, 24, {band: 0.1}).clase, 'bad');
+  for (const value of [22.9, 25.1, 27]) assert.equal(ctx.colorLectura('temp', value, 24, {band: 0.1}).clase, 'warn');
+  assert.equal(ctx.colorLectura('temp', 27.1, 24, {band: 0.1}).clase, 'bad');
   assert.equal(ctx.colorLectura('temp', 29, 24, {band: 4}).clase, 'warn');
-  assert.equal(ctx.colorLectura('temp', 30.01, 24, {band: 4}).clase, 'bad');
+  assert.equal(ctx.colorLectura('temp', 30.1, 24, {band: 4}).clase, 'bad');
   assert.equal(ctx.colorLectura('temp', 25, 24, null).clase, 'neutral'); // sin una banda confirmada
   for (const objetivo of [undefined, null, NaN, Infinity, -Infinity]) {
     for (const control of [null, {}, {band: 100}]) {

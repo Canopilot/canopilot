@@ -5,21 +5,16 @@ const enObjetivoHoy = (today) => {
     .map(([n, rotulo, dentro, total]) => h("span", {"data-franja": n}, rotulo + " ", h("b", {}, fmt(Math.max(0, Math.min(100, 100 * dentro / total)), 0) + "\u00a0%")));
   return partes.length ? h("span", {"data-en-banda": ""}, L("Hoy en objetivo: ", "On target today: "), ...partes.flatMap((p, i) => i ? [", ", p] : [p])) : null;
 };
-// El chip sigue a la lectura cruda, como el número y como Estado: el promedio (avg_s) sólo decide el mando.
-// Con lectura, objetivo y media banda, «en banda» y el lado del desvío salen de la lectura (bordes incluidos, como el master).
-const conLecturaCruda = (c, mitad) => {
-  if (!c || !["in_band", "out_of_band", "demand"].includes(c.why) || !Number.isFinite(c.reading) || !Number.isFinite(c.target) || !(mitad > 0)) return c;
-  const dentro = c.reading >= c.target - mitad && c.reading <= c.target + mitad;
-  return {...c, value: c.reading, why: dentro ? "in_band" : "demand"};
-};
-// La misma frase corta que Estado. Si el valor y el objetivo se pueden comparar, el desvío dice el lado.
-const estadoControl = (c) => {
-  if (c.why === "co2_wait") return L("Mezclando", "Mixing");
-  if (c.why === "co2_lights_off") return L("Pausado sin luz", "Paused, no light");
-  if (c.why === "demand" && Number.isFinite(c.value) && Number.isFinite(c.target) && c.value !== c.target)
-    return c.value < c.target ? L("bajo el objetivo", "below the target") : L("sobre el objetivo", "above the target");
-  return WHY[c.why] || c.why;
-};
+// Lo que dice la tarjeta de un ambiente: el mismo veredicto y color que Estado para la misma lectura. Si está en pausa o esperando,
+// lo nombra; sin regular (apagado, sin objetivo, otra variable manda) no juzga.
+const SIN_VEREDICTO = ["disabled", "no_target", "bad_band", "phase_by_vpd", "phase_by_rh"];
+function estadoControl(c, variable, objetivo, band, dia) {
+  const pausa = {co2_wait: L("Mezclando", "Mixing"), co2_lights_off: L("Pausado sin luz", "Paused, no light"), co2_exhaust: inicial(WHY.co2_exhaust)}[c.why];
+  if (SIN_VEREDICTO.includes(c.why)) return {clase: "neutral", texto: inicial(WHY[c.why])};
+  const valor = c.no_data || c.why === "no_data" ? undefined : lecturaDe(c), contra = Number.isFinite(c.target) ? c.target : objetivo;
+  const {clase, texto} = veredictoLectura(variable, valor, contra, {band}, dia, c.why);
+  return {clase, texto: (clase !== "bad" && pausa) || texto || colorLectura(variable, valor, contra, {band}).texto || inicial(WHY[c.why] || c.why)};
+}
 const VARIABLES = {temp: L("Temperatura", "Temperature"), rh: L("Humedad", "Humidity"), vpd: "VPD", co2: "CO₂"};
 // Un punto es el prefijo de la clave de un sensor: clima/temp y clima/rh son el punto "clima".
 const PUNTO_VARS = ["temp", "rh", "co2", "lux"];
@@ -220,7 +215,7 @@ async function controladores(gen = generation) {
     avisarCompartidas();
   };
   const otros = (f) => forms.filter((x) => x !== f && !x.removed);
-  const ctx = {fase: s.phase, vivos: s.controllers, salidas: s.outputs || [], devices, dia: s.light.state === "on", salidasDe: salidasDeRoles(s, devices)};
+  const ctx = {fase: s.phase, configs: controllers, vivos: s.controllers, salidas: s.outputs || [], devices, dia: s.light.state === "on", salidasDe: salidasDeRoles(s, devices)};
   let forms = controllers.map((c) => controllerForm({...c, source: c.source || {op: "average", points: []}}, phases, pts, v, titular, otros, ctx));
   // Dos controles sobre la misma salida: los dos lo dicen, y gana «prendido» si alguno lo pide. Una regla o un atajo sobre la salida no avisa: es la prioridad.
   const avisarCompartidas = () => {
@@ -397,11 +392,16 @@ function actualizarVistaControl(s) {
     const puntos = points.value(), vn = VARS[variable.value] ? inicial(VARS[variable.value].nombre) : nombreClave(variable.value);
     const fuente = !puntos.length ? L("Sin fuente elegida", "No source chosen") : puntos.map((p) => nombrePunto(p, puntos)).join(" + ");
     const obj = objetivoVigente();
-    const vivo = conLecturaCruda((ctx.vivos || []).find((x) => x.id === f.clave()), Number(band.value) / 2);
-    const estado = !enabled.checked ? L("Apagado", "Off") : c.nuevo ? L("Nuevo, sin guardar", "New, unsaved") : vivo ? inicial(estadoControl(vivo)) : null;
-    f.chip.textContent = estado || "";
-    f.chip.hidden = !estado;
-    f.chip.classList.toggle("bueno", !!vivo && enabled.checked && !c.nuevo && vivo.why === "in_band");
+    const vivo = (ctx.vivos || []).find((x) => x.id === f.clave());
+    const estado = !enabled.checked ? {texto: L("Apagado", "Off")} : c.nuevo ? {texto: L("Nuevo, sin guardar", "New, unsaved")}
+      : vivo ? estadoControl(vivo, variable.value, obj, Number(band.value), ctx.dia) : {};
+    f.chip.textContent = estado.texto || "";
+    f.chip.hidden = !estado.texto;
+    // El color de una medición lo da el primer ambiente que la maneja, como en Estado. Otro sobre los mismos sensores (una etapa 2,
+    // con su objetivo corrido) dice a cuánto está, sin color.
+    const primero = (ctx.configs || []).find((x) => x.enabled !== false && x.variable === c.variable && String(x.source?.points) === String(c.source?.points));
+    const color = !primero || primero.id === c.id ? estado.clase : "neutral";
+    for (const x of ["ok", "warn", "bad"]) f.chip.classList.toggle(x, color === x);
     // una salida en manual corta la cadena igual que la falta de lectura (el manual dura hasta que se suelta).
     // Cuáles regula de verdad lo dice el master (`takes`, en motivosAmbiente): con otra del rol andando, el manual no corta.
     const manuales = enabled.checked && !c.nuevo ? motivosAmbiente(c, vivo, ctx.salidas || [], ctx.devices || []).filter((m) => m.clave === "manual") : [];
@@ -464,7 +464,7 @@ function actualizarVistaControl(s) {
       (manuales.length > 1 ? L(" en manual: este ambiente no las maneja.", " in manual: this climate does not drive them.") : L(" en manual: este ambiente no la maneja.", " in manual: this climate does not drive it."))),
       " ", h("a", {class: "btn ghost chico", href: hashSalida(manuales[0].key)}, L("Ver la salida", "See the output")));
     fraseBanda.replaceChildren(...nodos);
-    const leido = vivo && Number.isFinite(vivo.reading) ? vivo.reading : vivo && Number.isFinite(vivo.value) ? vivo.value : null;  // crudo, no el promedio del mando
+    const leido = lecturaDe(vivo) ?? null;
     const magnitud = VARS[variable.value];
     ahora.hidden = leido === null;
     if (leido === null) ahora.replaceChildren();

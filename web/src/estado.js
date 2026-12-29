@@ -340,8 +340,6 @@ async function estado(gen = generation) {
     // Rótulo "VPD de hoja" sólo mientras se usa: el offset de la sala con las luces prendidas (leaf_offset_now distinto de 0).
     const vpdDeHoja = () => Number.isFinite(s.leaf_offset_now) && s.leaf_offset_now !== 0;
     // La HR que da el objetivo de VPD con la temperatura de ahora (lo que el control persigue en este momento).
-    // El control trae value (lo que decide el mando, promediado si tiene avg_s) y reading (la lectura cruda): se muestra la cruda.
-    const lecturaDe = (c) => Number.isFinite(c?.reading) ? c.reading : c?.value;
     const valorAhora = (v) => { const c = controlDe(v); return c && valido(c) && !c.no_data && c.why !== "no_data" ? lecturaDe(c) : reading(v)?.value; };
     const rhPorVpdAhora = () => {
       const t = valorAhora("temp"), cv = controlDe("vpd");
@@ -398,12 +396,6 @@ async function estado(gen = generation) {
       }
       return rCo2 ? h("span", {}, L("Sólo lectura", "Read only"), " ", h("a", {class: "metric-link btn ghost chico", href: "#control/ambiente", onclick: () => { pedirAmbienteCo2 = true; }}, L("Poner objetivo", "Set target"))) : L("Sin lectura", "No reading");
     };
-    // Con las luces apagadas se deja en blanco una lectura normal. Los límites absolutos y la falta de lectura se siguen marcando.
-    const estadoCo2 = () => {
-      const e = colorLectura("co2", rCo2?.value, objetivoCo2, configCo2);
-      const sinInyeccion = !dia || controlCo2?.why === "co2_lights_off";
-      return sinInyeccion && Number.isFinite(rCo2?.value) && e.clase !== "bad" ? {clase: "neutral", texto: null} : e;
-    };
     const puntosEnMetricas = new Set([principal]);
     const pieLectura = (r, rotulo) => {
       if (!r?.key || !Number.isFinite(r.value)) return [];
@@ -435,7 +427,7 @@ async function estado(gen = generation) {
         : humedadVpd ?? cfgControl;
       const objetivo = control ? Number.isFinite(control.target) ? control.target : propio(v, control) ?? objetivoFase(v) : aire?.target ?? objetivoFase(v);
       const objetivoHumedad = v === "rh" && hrSigueVpd() ? humedadVpd?.objetivo : objetivo;
-      const propia = colorLectura(v, r?.value, objetivoHumedad, bandaEstado);
+      const propia = veredictoLectura(v, r?.value, objetivoHumedad, bandaEstado, dia);
       // El módulo Aire y la humedad que sigue al VPD ya tienen su propio estado: ahí alcanza el color del número.
       // La temperatura que sólo se compara con la fase lleva la píldora (En objetivo / el desvío).
       if (r && !control && ((v === "temp" && aire) || humedadVpd)) propia.texto = null;
@@ -472,7 +464,7 @@ async function estado(gen = generation) {
             : sigueVpd && controlDe("vpd") ? "#control/ambiente/" + encodeURIComponent(controlDe("vpd").id) : null}, flecha)];
     }).sort((a, b) => ["temp", "rh", "vpd"].indexOf(a[0]) - ["temp", "rh", "vpd"].indexOf(b[0])).map(([, el]) => el), hayCo2 ? metric("CO₂", "co2", rCo2 ? fmt(rCo2.value, 0) : null, rCo2 ? "ppm" : "",
       rCo2 ? [...pieLectura(rCo2, "CO₂"), Number.isFinite(objetivoCo2) ? null : L("Sin objetivo", "No target"), ...[accionCo2()].filter((a) => !CO2_ACTIVO.includes(a) && a !== FRENO_LUCES_CO2)].filter(Boolean) : [],
-      "co2", estadoCo2(), controlCo2, {clave: claveDe("co2"), grafico: graficoDe(claveDe("co2")),
+      "co2", veredictoLectura("co2", rCo2?.value, objetivoCo2, configCo2, dia, controlCo2?.why), controlCo2, {clave: claveDe("co2"), grafico: graficoDe(claveDe("co2")),
         objetivo: Number.isFinite(objetivoCo2) ? conUnidad(objetivoCo2, "co2") : null, franja: Number.isFinite(objetivoCo2) ? (dia ? "day" : "night") : null, franjaObjetivo: "day",
         pausa: rCo2 && accionCo2() === FRENO_LUCES_CO2 ? {texto: L("Pausado sin luz", "Paused, no light"), title: L("No se inyecta: las luces no están prendidas", "No injection: the lights are not on")} : null, editar: controlCo2 ? "#control/ambiente/" + encodeURIComponent(controlCo2.id) : null},
       sensorCo2 ? flechaTendencia(tendenciaClave(sensorCo2.key, "co2", ahoraMs), "co2") : null) : null));

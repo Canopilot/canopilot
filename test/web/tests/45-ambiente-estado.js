@@ -44,12 +44,14 @@
   }
   const ux07Caido = (id) => {
     const chip = ux07Chip(id), marca = ux07Marca(id);
-    return chip?.textContent === "Sin dato" && marca && !marca.hidden && marca.getAttribute("aria-label") === "Sin lectura del sensor: no regula" && !chip.classList.contains("bueno");
+    return chip?.textContent === "Sin lectura" && chip.classList.contains("warn") && marca && !marca.hidden && marca.getAttribute("aria-label") === "Sin lectura del sensor: no regula";
   };
+  // Con las luces apagadas no se inyecta: el CO₂ no lleva color, igual que en Estado.
+  const ux07GasDeNoche = () => ux07Chip("gas")?.textContent === "En objetivo" && !["ok", "warn", "bad"].some((x) => ux07Chip("gas").classList.contains(x)) && ux07Marca("gas")?.hidden;
   const ux07EnBanda = (id) => {
     const chip = ux07Chip(id), marca = ux07Marca(id);
     // El chip dice «En objetivo»; antes «En banda».
-    return chip?.textContent === "En objetivo" && chip.classList.contains("bueno") && marca?.hidden;
+    return chip?.textContent === "En objetivo" && chip.classList.contains("ok") && marca?.hidden;
   };
 
   await test("ambiente: con la pantalla abierta, perder y recuperar la fuente se ve en el refresco", async () => {
@@ -58,7 +60,7 @@
       assert(ux07EnBanda("hr") && ux07EnBanda("temp") && ux07EnBanda("gas"), "arranque: " + ["hr", "temp", "gas"].map((id) => id + "=" + ux07Chip(id)?.textContent).join(" "));
       const tarjeta = $('[data-control="hr"]');
       fx.controllers = sala.sinHr();
-      await until(() => ux07Caido("hr"), "Sin dato y el aviso tras perder la fuente", 2000);
+      await until(() => ux07Caido("hr"), "Sin lectura y el aviso tras perder la fuente", 2000);
       assert(ux07EnBanda("temp") && ux07EnBanda("gas"), "la caída de hr cambió otra tarjeta: " + ux07Chip("temp")?.textContent + " / " + ux07Chip("gas")?.textContent);
       assert($('[data-control="hr"]') === tarjeta, "la caída reemplazó la tarjeta");
       fx.controllers = sala.enBanda();
@@ -89,7 +91,7 @@
       assert(/52,5\u00a0%/.test(ux07Frase("hr")) && /47,5\u00a0%/.test(ux07Frase("hr")), "la frase no usa la noche de Floración: " + ux07Frase("hr"));
       assert(ux07Celda("hr", "Prueba", "day").value === "58", "cambiar de fase pisó el objetivo escrito");
       assert(ux07Obj("gas").value === "1100" && ux07Origen("gas") === "Propio de este ambiente · Floración, día", "el CO₂ no siguió el día de la fase nueva: " + ux07Obj("gas").value + " / " + ux07Origen("gas"));
-      assert(ux07EnBanda("hr") && ux07EnBanda("temp") && ux07EnBanda("gas"), "cambiar la franja alteró el estado operativo");
+      assert(ux07EnBanda("hr") && ux07EnBanda("temp") && ux07GasDeNoche(), "cambiar la franja alteró el estado operativo");
     }, "controladores", sala.override));
   });
 
@@ -124,7 +126,7 @@
       assert(nombreNuevo.value === "nuevo-borrador" && idNuevo.value === "extra", "se perdió el alta: " + nombreNuevo.value + " / " + idNuevo.value);
       assert($("#app > .alta-editor").open, "se cerró el alta");
       assert(!$(".barra-guardar").hidden, "el refresco dio por guardado el borrador");
-      assert(ux07EnBanda("temp") && ux07EnBanda("gas"), "el borrador de hr cambió el estado de otra tarjeta");
+      assert(ux07EnBanda("temp") && ux07GasDeNoche(), "el borrador de hr cambió el estado de otra tarjeta");
     }, "controladores", sala.override));
   });
 

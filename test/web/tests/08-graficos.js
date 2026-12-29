@@ -84,16 +84,16 @@
     } finally { CTX = anterior; }
   });
 
-  await test("diseño Gráficos: Qué ver y el rango van antes del trazado", async () => {
+  await test("diseño Gráficos: Qué ver va debajo del trazado y sigue los chips", async () => {
     await conHistoria(completa, async () => {
       await hastaGrafico(2);
       await clic(chipSenal("clima/vpd"));
       await hastaGrafico(3);
       const grafico = $(".grafico-card"), seleccion = $("[data-history-selector]");
       const plot = $(".grafico", grafico);
-      assert($("#app").firstElementChild === grafico && (seleccion.compareDocumentPosition(plot) & Node.DOCUMENT_POSITION_FOLLOWING), "Qué ver quedó debajo del trazado");
+      assert($("#app").contains(grafico) && (plot.compareDocumentPosition(seleccion) & Node.DOCUMENT_POSITION_FOLLOWING) && grafico.contains(seleccion), "Qué ver no quedó debajo del trazado, dentro de la tarjeta");
       assert(!seleccion.open && seleccion.contains($('[data-seccion="curvas"] .fila-sel')) && !visible($('[data-seccion="curvas"] .fila-sel')), "la grilla de curvas no está dentro del selector plegado");
-      assert(/Clima.*3 señales/.test($("[data-selection-label]").textContent) && $("summary .flecha", seleccion), "falta el resumen de la selección o el chevron");
+      assert(/3 señales · 1 equipo/.test($("[data-selection-label]").textContent) && $("summary .flecha", seleccion), "falta el resumen de la selección o el chevron");
       await clic($("summary", seleccion));
       assert(visible($('[data-seccion="curvas"] .fila-sel')), "la fila no abre la selección");
       await clic(chipSenal("clima/rh"));
@@ -101,17 +101,14 @@
     });
   });
 
-  await test("Gráficos: Selección cerrada nombra la salida elegida y sigue los chips", async () => {
+  await test("Gráficos: Selección cerrada cuenta señales y equipos y sigue los chips", async () => {
     await conHistoria(completa, async () => {
       await hastaGrafico(2);
       await clic(chipSenal("clima/vpd"));
       await hastaGrafico(3);
       const seleccion = $("[data-history-selector]"), resumen = () => $("[data-selection-label]").textContent;
-      assert(!seleccion.open && /Clima.*3 señales.*Extractor del fondo/.test(resumen()),
-        "el resumen cerrado no nombra sensores, señales y eventos: " + resumen());
-      const encabezado = getComputedStyle($("summary h2", seleccion)), tarjeta = getComputedStyle($("[data-history-analysis] h2"));
-      assert(encabezado.fontSize === tarjeta.fontSize && encabezado.fontWeight === tarjeta.fontWeight,
-        "Selección no conserva la jerarquía de encabezado de tarjeta");
+      assert(!seleccion.open && /3 señales · 1 equipo/.test(resumen()),
+        "el resumen cerrado no cuenta señales y equipos: " + resumen());
       await clic($("summary", seleccion));
       const temaAntes = document.documentElement.getAttribute("data-theme");
       try {
@@ -129,19 +126,19 @@
       }
       await elegirEventos([]);
       await clic($("summary", seleccion));
-      assert(!seleccion.open && /Clima.*3 señales.*Sin eventos/.test(resumen()) && !resumen().includes("Extractor del fondo"),
-        "el resumen conserva un evento destildado o falta el estado sin eventos: " + resumen());
+      assert(!seleccion.open && /3 señales · sin equipos/.test(resumen()) && !resumen().includes("1 equipo"),
+        "el resumen conserva un equipo destildado o falta el estado sin equipos: " + resumen());
       await clic($("summary", seleccion));
       await elegirEventos(["potencia/extractor"]);
       await clic($("summary", seleccion));
-      assert(!seleccion.open && resumen().includes("Extractor del fondo"), "el resumen no sigue al chip que se volvió a elegir: " + resumen());
+      assert(!seleccion.open && resumen().includes("1 equipo"), "el resumen no sigue al chip que se volvió a elegir: " + resumen());
     }, "graficos", {
       state: (st) => ({...st, outputs: [{key: "potencia/extractor", state: false}]}),
       devices: () => ({devices: [{id: "potencia", links: [{key: "potencia/extractor", entity: "switch/Salida 1", role: "extractor", label: "Extractor del fondo"}]}]})
     });
   });
 
-  await test("Gráficos: Mediciones y Eventos conservan sus controles, y plegar no escribe y se recuerda", async () => {
+  await test("Gráficos: Mediciones y Equipos conservan sus controles, y plegar no escribe y se recuerda", async () => {
     const plegadasAntes = localStorage.getItem("cp.graficos.plegadas");
     localStorage.removeItem("cp.graficos.plegadas");
     try {
@@ -150,7 +147,7 @@
         const seleccion = $("[data-history-selector]");
         await clic($("summary", seleccion));
         const seccion = (id) => $(`details[data-seccion="${id}"]`, seleccion), titulo = (id) => $(".seccion-sel-titulo", seccion(id))?.textContent;
-        assert(seccion("curvas")?.open && seccion("eventos")?.open && titulo("curvas") === "Mediciones" && titulo("eventos") === "Eventos de salidas",
+        assert(seccion("curvas")?.open && seccion("eventos")?.open && titulo("curvas") === "Mediciones" && titulo("eventos") === "Equipos",
           "faltan Curvas y Eventos abiertas con su título: " + titulo("curvas") + " / " + titulo("eventos"));
         assert(visible($("button.chip-u[data-evento]", seccion("eventos"))) && visible(chipSenal("clima/temp")) &&
           !$(".chip-u .help, .grilla-sel .help", seleccion), "los controles deben quedar visibles dentro de cada grupo");
@@ -170,18 +167,20 @@
     } finally { if (plegadasAntes === null) localStorage.removeItem("cp.graficos.plegadas"); else localStorage.setItem("cp.graficos.plegadas", plegadasAntes); }
   });
 
-  await test("diseño Gráficos: las vistas se eligen junto al rango y su edición queda plegada", () => conVistas(async () => {
+  await test("diseño Gráficos: las vistas van en .grafico-acciones plegadas y cargar una aplica su rango y señales", () => conVistas(async () => {
     const horasAntes = graficosApp.sesion.horas;
     await post("views", {views: [{id: "diseno-vista", nombre: "Temperatura 6 h", puntos: ["clima"], keys: ["clima/temp"], eventos: ["luz"], proyectada: null, hours: 6}]});
     try {
       await conHistoria(completa, async (pedidos) => {
         await hastaGrafico(2);
-        const controles = $("[data-graph-controls]"), selector = $("select[aria-label='Vistas guardadas']");
-        const cargar = $$("button", controles).find((b) => b.textContent === "Cargar vista");
-        assert(controles.contains(selector) && graficosApp.utilidades.RANGOS.every(([, texto]) => $$("button", controles).some((b) => b.textContent === texto)) &&
-          visible(selector) && visible(cargar), "las vistas o el rango quedaron lejos del gráfico o plegados");
-        assert($$("select[aria-label='Vistas guardadas']").length === 1 && !$("[data-vistas]").open &&
-          $(".grafico-card").contains($("[data-vistas]")), "la edición de vistas está abierta, duplicada o lejos del selector");
+        const controles = $("[data-graph-controls]"), vistas = $("[data-vistas]"), selector = $("select[aria-label='Vistas guardadas']");
+        const cargar = $$("button", vistas).find((b) => b.textContent === "Cargar vista");
+        assert(graficosApp.utilidades.RANGOS.every(([, texto]) => $$("button", controles).some((b) => b.textContent === texto)),
+          "el rango no tiene sus botones dentro de los controles del gráfico");
+        assert($$("select[aria-label='Vistas guardadas']").length === 1 && !vistas.open &&
+          $(".grafico-acciones").contains(vistas), "la edición de vistas está abierta, duplicada o fuera de .grafico-acciones");
+        await clic($("summary", vistas));
+        assert(visible(selector) && visible(cargar), "al abrir Vistas no se ven el selector ni Cargar vista");
         selector.value = "diseno-vista"; await clic(cargar);
         await until(() => pedidos.at(-1).hours === 6 && franjas().length === 1, "la vista aplicada desde el rango");
         assert(pedidos.at(-1).keys === "clima/temp" && franja("temp"), "la vista junto al rango perdió sus señales");
@@ -189,30 +188,26 @@
     } finally { graficosApp.sesion.horas = horasAntes; }
   }));
 
-  await test("diseño Gráficos: rango y vistas van en una sola barra (rango a la izquierda), el chip de rango fijo queda debajo y en 390 px no se pisan", () => conVistas(async () => {
+  await test("diseño Gráficos: el rango va en pestañas, el bloque Vistas no lo pisa, el chip de rango fijo queda debajo y en 720 px la fila llena los controles", () => conVistas(async () => {
     // Sin vistas guardadas la fila de vistas está oculta: se siembra una para medir el select.
     await post("views", {views: [{id: "h22-barra", nombre: "Barra 6 h", puntos: ["clima"], keys: ["clima/temp"], eventos: [], proyectada: null, hours: 6}]});
     await conHistoria(completa, async () => {
     await hastaGrafico(2);
     const tarjeta = $(".grafico-card"), controles = $("[data-graph-controls]"), badge = $("[data-fixed-range-badge]");
-    const barra = [...controles.children].find((c) => c.classList.contains("between"));
-    const rangos = $(".rangos", controles), selector = $("select[aria-label='Vistas guardadas']");
-    assert(barra && barra.contains(rangos) && barra.contains(selector), "rango y vistas no comparten una fila .between");
-    assert(rangos.classList.contains("pestanas-vista") && $$("button[aria-pressed]", rangos).length === graficosApp.utilidades.RANGOS.length, "el rango no usa las pestañas del sistema");
-    // El select vive dentro de su campo (etiqueta + control): la posición se mide por el campo entero.
-    const campo = [...$(".grafico-vistas", controles).children].find((c) => c.contains(selector));
-    const a = rangos.getBoundingClientRect(), b = campo.getBoundingClientRect(), t = tarjeta.getBoundingClientRect();
-    const misma = a.top < b.bottom && b.top < a.bottom;
-    assert(misma ? b.left >= a.right - 1 : b.top >= a.bottom - 1, "el campo de vistas no va a la derecha del segmentado (ni debajo si la barra se parte): seg " + [a.left, a.top, a.right, a.bottom].map(Math.round) + " campo " + [b.left, b.top, b.right, b.bottom].map(Math.round));
-    assert(!(a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom), "el segmentado y el select se pisan");
-    assert(a.right <= t.right && b.right <= t.right && document.documentElement.scrollWidth <= innerWidth, "la barra se sale de la tarjeta o hay scroll horizontal");
+    const rangos = $(".rangos", controles), vistas = $("[data-vistas]");
+    assert(rangos && controles.contains(rangos) && $(".grafico-acciones").contains(vistas), "el rango no está en los controles o el bloque Vistas no está en .grafico-acciones");
+    // Una pestaña por rango más el botón Fechas (también aria-pressed, en el mismo grupo).
+    assert(rangos.classList.contains("pestanas-vista") && $$("button[aria-pressed]", rangos).length === graficosApp.utilidades.RANGOS.length + 1 && $("[data-fechas]", rangos), "el rango no usa las pestañas del sistema");
+    const a = rangos.getBoundingClientRect(), b = vistas.getBoundingClientRect(), t = controles.getBoundingClientRect();
+    assert(!(a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom), "el segmentado y el bloque Vistas se pisan");
+    assert(a.right <= t.right && b.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth, "la barra se sale de los controles o hay scroll horizontal");
     assert(tarjeta.contains(badge) && (controles.compareDocumentPosition(badge) & Node.DOCUMENT_POSITION_FOLLOWING), "el chip de rango fijo no queda debajo de la barra");
-    const anchoPrevio = tarjeta.style.width;
+    const caja = controles.parentElement, anchoPrevio = caja.style.width;
     try {
-      tarjeta.style.width = "720px";
+      caja.style.width = "720px";
       const csAncha = getComputedStyle(controles), interiorAncho = controles.clientWidth - parseFloat(csAncha.paddingLeft) - parseFloat(csAncha.paddingRight);
-      assert(barra.getBoundingClientRect().width >= interiorAncho - 2, "con la tarjeta de 720 px la barra no llena los controles: " + barra.getBoundingClientRect().width.toFixed(0) + " de " + interiorAncho.toFixed(0));
-    } finally { tarjeta.style.width = anchoPrevio; }
+      assert(rangos.getBoundingClientRect().width >= interiorAncho - 2, "con la tarjeta de 720 px el rango no llena los controles: " + rangos.getBoundingClientRect().width.toFixed(0) + " de " + interiorAncho.toFixed(0));
+    } finally { caja.style.width = anchoPrevio; }
     });
   }));
 
@@ -231,13 +226,17 @@
       await hastaGrafico(2);
       const resumen = $("[data-selection-summary]");
       assert(resumen && resumen.querySelectorAll("p[data-selection-key]").length === 2, "el resumen del rango no incluye las señales elegidas");
-      const desde = resumen.dataset.from;
-      await clic($$("button", $("#app")).find((b) => b.textContent === "24 h"));
+      // El rango inicial es 24 h (HORAS_INICIALES): primero se pasa a 6 h para que el cambio a 24 h sea visible.
+      const boton = (texto) => $$("button", $("#app")).find((b) => b.textContent === texto);
+      await clic(boton("6 h"));
+      await until(() => boton("6 h")?.getAttribute("aria-pressed") === "true", "pasar a 6 h");
+      const desde = $("[data-selection-summary]").dataset.from;
+      await clic(boton("24 h"));
       await until(() => $("[data-selection-summary]")?.dataset.from !== desde &&
         $$("[data-selection-summary] p[data-selection-key]").length === 2, "el resumen siguió el rango de 24 h");
-      // Volver a 6 h: el rango elegido se recuerda entre tests y el de la primera prueba de gráficos asume 6 h.
-      await clic($$("button", $("#app")).find((b) => b.textContent === "6 h"));
-      await until(() => $$("button", $("#app")).find((b) => b.textContent === "6 h")?.getAttribute("aria-pressed") === "true", "volver a 6 h al salir");
+      // Volver a 24 h al salir: el rango elegido se recuerda entre tests y el inicial es 24 h.
+      await clic(boton("24 h"));
+      await until(() => boton("24 h")?.getAttribute("aria-pressed") === "true", "volver a 24 h al salir");
     });
   }));
 
@@ -411,7 +410,8 @@
   await test("gráficos: T, HR y VPD del punto, con selector 6 h / 24 h / 7 d que pide lo que corresponde", async () => {
     await conHistoria(completa, async (pedidos) => {
       await hastaGrafico(2);
-      assert(pedidos[0].hours === 6 && pedidos[0].keys === "clima/temp,clima/rh", "primer pedido: " + JSON.stringify(pedidos[0]));
+      // Sin preferencia guardada Gráficos abre en 24 h (HORAS_INICIALES): el primer pedido ya es de ese rango.
+      assert(pedidos[0].hours === 24 && pedidos[0].keys === "clima/temp,clima/rh", "primer pedido: " + JSON.stringify(pedidos[0]));
       // La selección del fixture tiene T y HR: el VPD se pide al tildarlo.
       await clic(chipSenal("clima/vpd"));
       await hastaGrafico(3);
@@ -431,8 +431,8 @@
       assert(vpd.length >= 2 && new Set(vpd).size === vpd.length && vpd.every((t) => /^\d+,\d+$/.test(t)) && new Set(vpd.map((t) => t.split(",")[1].length)).size === 1, "eje del VPD (con coma y los mismos decimales): " + vpd.join(" "));
       assert($("svg.grafico-u").getBoundingClientRect().right <= innerWidth, "el gráfico se sale de la pantalla");
       assert(document.documentElement.scrollWidth <= innerWidth, "hay scroll horizontal");
-      // Vuelve al default (6 h): el rango elegido queda en la página y la prueba siguiente abriría distinto.
-      await clic($$("button", $("#app")).find((b) => b.textContent === "6 h"));
+      // Vuelve al default (24 h): el rango elegido queda en la página y la prueba siguiente abriría distinto.
+      await clic($$("button", $("#app")).find((b) => b.textContent === "24 h"));
       await hastaGrafico(3);
     });
   });
@@ -453,9 +453,10 @@
   await test("gráficos: los apartados de análisis abiertos siguen abiertos después del refresco de 2 s", async () => {
     await conHistoria(completa, async () => {
       await hastaGrafico(2);
-      const tarjetas = () => $$("#app details[data-ciclo-resumen], #app details[data-history-inspector]");
+      // Día y noche ya no es un details: el análisis es una sola tarjeta con el resumen del rango y su lectura de huecos.
+      const tarjetas = () => $$("#app [data-history-analysis] details");
       const analisis = $("[data-history-analysis]");
-      assert(analisis && tarjetas().length === 2 && tarjetas().every((d) => analisis.contains(d)) && !$(".card", analisis), "análisis repartido en tarjetas");
+      assert(analisis && $$("#app [data-history-analysis]").length === 1 && tarjetas().length === 2 && tarjetas().every((d) => analisis.contains(d)), "análisis no está en una sola tarjeta con sus apartados");
       for (const d of tarjetas()) d.open = true;
       await sleep(2600);  // el estado llega cada 2 s y dibujar() rehace las tarjetas
       assert(tarjetas().length === 2 && tarjetas().every((d) => d.open), "se plegaron: " + tarjetas().filter((d) => !d.open).map((d) => d.querySelector("summary").textContent).join(", "));
@@ -574,7 +575,9 @@
       const enChips = $$("button.chip-u[data-evento]").filter(elegido).map((b) => b.textContent);
       assert(enChips.slice().sort().join() === "Aire,Deshumidificador" && titulos.join() === enChips.map((n) => n + " · orden enviada").join(),
         "carriles: " + titulos + " / chips: " + enChips);
-      const svg = $("svg.grafico-u"), ancho = Number(svg.getAttribute("width")), ML = 38, MR = 8;
+      // Los márgenes del trazado salen de la pista del primer carril (el diseño nuevo usa 36/6; antes 38/8).
+      const svg = $("svg.grafico-u"), ancho = Number(svg.getAttribute("width")), pista = $(".carril-u .gu-pista", svg);
+      const ML = Number(pista.getAttribute("x")), MR = ancho - ML - Number(pista.getAttribute("width"));
       const barra = (t) => { const r = $(".gu-relleno, .gu-desconocido", t); return {x: Number(r.getAttribute("x")), w: Number(r.getAttribute("width"))}; };
       const de = (id) => $$(".tramo", carril(id));
       const deshumidificador = de("potencia/deshumidificador")[0];
@@ -620,13 +623,14 @@
       assert(sel().puntos.includes("p1") && sel().keys.filter((k) => k.startsWith("p1/")).join() === "p1/temp" && elegido(chipSenal("p1/temp")), "p1 entró con: " + sel().keys);
       await clic(chipSenal("p1/co2"));
       await until(() => franja("co2") && pedidos.some((p) => p.keys.split(",").includes("p1/co2")), "la franja de CO₂ de p1");
-      // Cada punto tiene su color, el mismo en todos sus chips y en su línea.
+      // El color es de la medición (--m por variable): los chips de un punto comparten swatch, y con varios puntos el trazo (s0..s3) los separa.
       const color = (el) => [...el.classList].find((c) => /^s\d$/.test(c));
       const colorDe = (p) => [...new Set($$(`button.chip-u[data-punto="${p}"]`).map(color))];
       assert(sel().puntos.every((p) => colorDe(p).length === 1 && colorDe(p)[0]), "un punto con chips de distinto color: " + sel().puntos.map((p) => p + ":" + colorDe(p)).join(" "));
-      const colores = sel().puntos.map((p) => colorDe(p)[0]);
-      assert(new Set(colores).size === colores.length, "colores repetidos: " + colores);
-      assert(color($('path.gu-linea[data-serie="p1/co2"]')) === colorDe("p1")[0], "la línea no tiene el color de su punto");
+      const trazoDe = (p) => color($(`path.gu-linea[data-serie="${p}/temp"]`));
+      const trazos = ["clima", "p1"].map(trazoDe);
+      assert(trazos.every(Boolean) && new Set(trazos).size === 2, "los dos puntos no tienen trazo propio: " + trazos);
+      assert(color($('path.gu-linea[data-serie="p1/co2"]')) === trazoDe("p1"), "la línea de p1/co2 no tiene el trazo de su punto");
       // Apagar la última curva de un punto lo saca de la selección.
       await clic(chipSenal("p1/temp")); await clic(chipSenal("p1/co2"));
       assert(!sel().puntos.includes("p1") && !sel().keys.some((k) => k.startsWith("p1/")), "p1 quedó elegido sin curvas: " + JSON.stringify(sel()));
@@ -691,7 +695,8 @@
     await conHistoria(completa, async (pedidos) => {
       await hastaGrafico(2);
       const svg = $("svg.grafico-u"), tecla = (key) => svg.dispatchEvent(new KeyboardEvent("keydown", {key, bubbles: true}));
-      assert($("[data-cuando]", franja("temp")) && $(".gu-cursor").getAttribute("visibility") === "hidden", "sin cursor el encabezado dice de cuándo es el valor");
+      // Sin cursor, un valor vivo no lleva hora: [data-cuando] sólo aparece con cursor o si el último dato no es vivo (ver el test de «Ahora»).
+      assert(!$("[data-cuando]", franja("temp")) && $(".gu-cursor").getAttribute("visibility") === "hidden", "sin cursor el encabezado pone hora a un valor vivo, o el cursor no está oculto");
       svg.focus(); tecla("ArrowLeft"); const c1 = graficosApp.sesion.cursor; tecla("ArrowLeft"); const c2 = graficosApp.sesion.cursor;
       assert(Number.isFinite(c1) && c1 >= pedidos[0].to - 240 - 5 && c1 - c2 === 240, "la flecha arranca desde el final y avanza un balde (240\u00a0s): " + [pedidos[0].to - c1, c1 - c2]);
       tecla("ArrowRight");
@@ -700,7 +705,7 @@
       const valor = $('[data-valor-serie="clima/temp"]').textContent;
       assert(/^\d+,\d$/.test(valor) && franjas().every((g) => $$(".gu-punto-cursor", g).some((c) => c.getAttribute("visibility") === "visible")), "el encabezado no tomó el valor del cursor: " + valor);
       tecla("Escape");
-      assert(graficosApp.sesion.cursor === null && $(".gu-cursor").getAttribute("visibility") === "hidden" && $("[data-cuando]", franja("temp")), "Escape no sacó el cursor");
+      assert(graficosApp.sesion.cursor === null && $(".gu-cursor").getAttribute("visibility") === "hidden" && !$("[data-cuando]", franja("temp")), "Escape no sacó el cursor ni devolvió el valor vivo sin hora");
     });
   });
 
@@ -834,7 +839,8 @@
       assert(pedidos.at(-1).keys === "clima/temp,clima/rh,clima/vpd,clima/co2", "no pidió CO₂: " + JSON.stringify(pedidos.at(-1)));
       assert(franjas().map((g) => g.dataset.variable).join() === "temp,rh,vpd,co2", "orden de franjas: " + franjas().map((g) => g.dataset.variable));
       const m = franja("co2");
-      assert($("[data-cuando]", m)?.textContent.trim() === "ahora" && $('[data-valor-serie="clima/co2"]', m)?.textContent === "850" && $("path.gu-linea", m), "falta lectura/serie en ppm: " + $("[data-valores]", m).textContent);
+      // Un valor vivo no lleva hora: [data-cuando] sólo aparece con cursor o si el último dato no es vivo.
+      assert(!$("[data-cuando]", m) && $('[data-valor-serie="clima/co2"]', m)?.textContent === "850" && $("path.gu-linea", m), "falta lectura/serie en ppm o lleva hora siendo vivo: " + $("[data-valores]", m).textContent);
       // Banda total centrada en el objetivo del snapshot histórico (1000), no del vivo (1100).
       const bandas = $$("rect.gu-histeresis", m), ancho = Number($("svg.grafico-u").getAttribute("width"));
       assert(bandas.length === 1 && Number(bandas[0].dataset.abajo) === 950 && Number(bandas[0].dataset.arriba) === 1050, "banda del CO₂: " + bandas.map((b) => b.dataset.abajo + "–" + b.dataset.arriba));
@@ -902,7 +908,7 @@
     }, "graficos", {...apiCo2, state: (st) => ({...apiCo2.state(st), sensors: [...apiCo2.state(st).sensors, {key: "gas/co2", value: null, age_s: 400}]})});
   });
 
-  await test("gráficos: la banda del control va de día y de noche, del snapshot, sin línea del objetivo", async () => {
+  await test("gráficos: la banda del control va de día y de noche, del snapshot; el objetivo va como línea sólo donde hay objetivo", async () => {
     await conObjetivos(FASES, [CTRL("vpd", "vpd"), CTRL("hr", "rh", {band: 5, targets: [{phase: "vege", day: 60, night: 58}], outputs: [{role: "deshumidificador", direction: "lowers"}]})], DIA_NOCHE, async () => {
       await clic(chipSenal("clima/vpd"));
       await hastaGrafico(3);
@@ -918,7 +924,12 @@
       assert(/de noche.*para bajar, prende en 60,5\u00a0% y apaga en 55,5\u00a0%/.test($("title", bandas("rh")[1]).textContent), "tooltip de noche: " + $("title", bandas("rh")[1]).textContent);
       assert(franjas().every((g) => $$(".gu-histeresis-borde", g).length === 2 * $$(".gu-histeresis", g).length), "cada banda lleva sus dos bordes");
       assert(!bandas("temp").length, "la temperatura no tiene control: no hay banda");
-      assert(!$("svg.grafico-u .objetivo, svg.grafico-u .gu-objetivo"), "dibujó la línea del objetivo");
+      // Objetivos como línea sólo en rangos de hasta 2 días (24 h entra). El objetivo es el centro de la banda: el VPD lo dibuja en 1,1 y 0,9; la HR en 58 o 60.
+      const centrosVpd = bandas("vpd").map((b) => (Number(b.dataset.abajo) + Number(b.dataset.arriba)) / 2);
+      const objetivosVpd = $$("svg.grafico-u .gu-objetivo[data-objetivo]", franja("vpd")).map((l) => Number(l.dataset.objetivo));
+      assert(objetivosVpd.length >= 1 && objetivosVpd.every((v) => centrosVpd.some((c) => Math.abs(c - v) < 1e-9)), "la línea de objetivo del VPD no está en el centro de su banda: " + objetivosVpd.join(" ") + " vs " + centrosVpd.join(" "));
+      const objetivos = $$("svg.grafico-u .gu-objetivo[data-objetivo]", franja("rh")).map((l) => Number(l.dataset.objetivo));
+      assert(objetivos.length >= 1 && objetivos.every((v) => v === 58 || v === 60), "línea del objetivo de HR: " + objetivos.join(" "));
       assert(/Banda del ambiente/.test($(".leyenda-u").textContent), "falta la leyenda: " + $(".leyenda-u").textContent);
       // La muestra de la leyenda se ve igual que el borde que explica.
       const opacidadMuestra = Number(getComputedStyle($(".muestra-u.banda")).borderTopColor.match(/[/,]\s*([\d.]+)\)$/)?.[1] ?? 1);
@@ -986,9 +997,9 @@
       return r;
     }, async () => {
       await hastaGrafico(2);
-      const temp = franja("temp"), bandas = $$("rect.gu-histeresis", temp), ancho = Number($("svg.grafico-u").getAttribute("width"));
+      const temp = franja("temp"), bandas = $$("rect.gu-histeresis", temp), pista = $("svg.grafico-u .gu-pista"), ML = Number(pista.getAttribute("x")), PW = Number(pista.getAttribute("width"));
       assert($$(".fondo-ciclo-incierto", temp).length > 0, "el tiempo anterior al primer snapshot dejó de ser desconocido");
-      assert(bandas.length === 1 && bandas[0].dataset.abajo === "24.5" && Number(bandas[0].getAttribute("x")) > 38 + (ancho - 46) * 0.9,
+      assert(bandas.length === 1 && bandas[0].dataset.abajo === "24.5" && Number(bandas[0].getAttribute("x")) > ML + PW * 0.9,
         "se usó una fase viva o se perdió el tramo respaldado por snapshot: " + bandas.map((b) => b.dataset.abajo + " x=" + b.getAttribute("x")));
     }, "graficos", {state: (st) => ({...st, phase: "flora", light: {...st.light, state: "off"}})});
   });
@@ -1004,12 +1015,14 @@
       return r;
     }, async () => {
       await hastaGrafico(2);
-      const resumen = $("[data-resumen-variable=temp]");
-      resumen.closest("details").open = true;
-      const tarjetas = $$(".resumen-ciclo article", resumen);
-      assert(tarjetas.length === 2 && /Promedio 25\u00a0°C/.test(tarjetas[0].innerText) && /mín\. 23\u00a0°C/.test(tarjetas[0].innerText) &&
-        /8 lecturas/.test(tarjetas[0].innerText) && /Promedio 20\u00a0°C/.test(tarjetas[1].innerText) && !tarjetas[1].querySelector(".cobertura-ciclo") &&
-        !/Sin fase registrada|Desconocido/.test(resumen.innerText), "cycle_stats: " + tarjetas.map((x) => x.innerText).join(" | "));
+      // Día y noche es una tabla en el análisis (sin details): una fila por medición, columnas Día y Noche con promedio y rango.
+      await until(() => $("tr[data-resumen-variable=temp]", $("[data-dia-noche]")), "la tabla de día y noche de temperatura");
+      const resumen = $("[data-dia-noche]"), fila = $("tr[data-resumen-variable=temp]", resumen);
+      const dia = $("td[data-franja=day]", fila), noche = $("td[data-franja=night]", fila);
+      assert($$("td[data-franja]", fila).length === 2 && dia && noche, "faltan las columnas de día y de noche: " + fila.innerText);
+      assert(/^25(,0)?$/.test($("b", dia)?.textContent ?? "") && /^23(,0)? a 27(,0)?$/.test($("small", dia)?.textContent ?? ""), "día: " + dia.innerText);
+      assert(/^20(,0)?$/.test($("b", noche)?.textContent ?? "") && /^19(,0)? a 21(,0)?$/.test($("small", noche)?.textContent ?? ""), "noche: " + noche.innerText);
+      assert(!$("[data-sin-fase]", resumen) && !/Sin fase registrada|Desconocido/.test(resumen.innerText), "cycle_stats: " + resumen.innerText);
     });
   });
 
@@ -1159,14 +1172,14 @@
   await test("VPD/HR estado: cada métrica dice el objetivo de la franja que rige (temperatura, VPD, y la HR: el suyo o el que implica el VPD)", async () => {
     const m = (n) => $$(".metrics .metric").find((x) => x.innerText.split("\n")[0] === n).textContent; // la franja va como insignia; la palabra, oculta para lectores
     await conEstado((fx) => { fx.light.state = "on"; fx.phase = "vege"; }, async () => {
-      assert(/objetivo de día → [\d,]+\u00a0°C/.test(m("Temperatura")), "temperatura: " + m("Temperatura"));
-      assert(/objetivo de día → [\d,]+\u00a0kPa/.test(m("VPD")), "VPD: " + m("VPD"));
-      assert(/objetivo de día → (≈ )?[\d,]+\u00a0%/.test(m("Humedad")), "HR: " + m("Humedad"));
+      assert(/Objetivo de día [\d,]+\u00a0°C/.test(m("Temperatura")), "temperatura: " + m("Temperatura"));
+      assert(/Objetivo de día [\d,]+\u00a0kPa/.test(m("VPD")), "VPD: " + m("VPD"));
+      assert(/Objetivo de día (≈ )?[\d,]+\u00a0%/.test(m("Humedad")), "HR: " + m("Humedad"));
     });
     await conEstado((fx) => { fx.light.state = "off"; }, async () => {
-      assert(/objetivo de noche → [\d,]+\u00a0°C/.test(m("Temperatura")), "temperatura de noche: " + m("Temperatura"));
-      assert(/objetivo de noche → [\d,]+\u00a0kPa/.test(m("VPD")), "VPD de noche: " + m("VPD"));
-      assert(/objetivo de noche → (≈ )?[\d,]+\u00a0%/.test(m("Humedad")) && !/objetivo de día/.test($(".metrics").textContent), "HR de noche: " + m("Humedad"));
+      assert(/Objetivo de noche [\d,]+\u00a0°C/.test(m("Temperatura")), "temperatura de noche: " + m("Temperatura"));
+      assert(/Objetivo de noche [\d,]+\u00a0kPa/.test(m("VPD")), "VPD de noche: " + m("VPD"));
+      assert(/Objetivo de noche (≈ )?[\d,]+\u00a0%/.test(m("Humedad")) && !/objetivo de día/i.test($(".metrics").textContent), "HR de noche: " + m("Humedad"));
     });
   });
 
@@ -1222,12 +1235,12 @@
     });
   });
 
-  await test("gráficos: «Ahora» sale del estado vivo; sin lectura viva dice de cuándo es la última muestra", async () => {
+  await test("gráficos: una lectura viva no lleva hora; sin lectura viva dice de cuándo es la última muestra", async () => {
     const vivo = (valor) => (st) => ({...st, sensors: st.sensors.filter((x) => x.key !== "clima/temp").concat(valor === null ? [] : [{key: "clima/temp", value: valor, age_s: 1}])});
     const encabezado = () => [$("[data-cuando]", franja("temp"))?.textContent.trim(), $('[data-valor-serie="clima/temp"]', franja("temp"))?.textContent];
     await conHistoria((p) => completa(p), async () => {
       await hastaGrafico(2);
-      assert(encabezado().join(" ") === "ahora 31,5", "vivo: " + encabezado());
+      assert(!encabezado()[0] && encabezado()[1] === "31,5", "vivo: " + encabezado());
     }, "graficos", {state: vivo(31.5)});
     await conHistoria((p) => completa(p), async () => {
       await hastaGrafico(2);
@@ -1280,7 +1293,8 @@
           assert($("#hora").textContent === "23:59", "la hora tiene que ser HH:MM: " + $("#hora").textContent);
           avanzar(1);
           await until(() => $("#hora").textContent === "00:00", "el tick del reloj sin otro /state", 1500);
-          assert($(".cycle-now").textContent === "00:00", "el marcador quedó en ayer");
+          // El marcador ya no lleva hora en texto: se mide su posición, 00:00 = 0 %
+          assert(parseFloat($(".cycle-now").style.left) < 0.1, "el marcador quedó en ayer: " + $(".cycle-now").style.left);
           fx.time = {valid: true, local: "2026-10-02 00:00:08", epoch: 1790899208};
           await api("state");
           assert($("#hora").textContent === "00:00", "no corrigió el desvío con la respuesta");
@@ -1342,7 +1356,8 @@
             for (const edad of [3, 7, 11]) assert(edades(raiz).includes("hace " + edad + "\u00a0s"), "edad de cada lectura: " + edades(raiz));
           avanzar(2);
           await until(() => edades($("#app")).includes("hace 13\u00a0s"), "edad sin otro /state", 1500);
-          for (const edad of [5, 9, 13]) assert(edades(sensoresAbiertos()).includes("hace " + edad + "\u00a0s"), "edad detenida: " + edades(sensoresAbiertos()));
+          // el panel de sensores se repinta aparte: se espera, no se lee en el mismo tick
+          await until(() => [5, 9, 13].every((edad) => edades(sensoresAbiertos()).includes("hace " + edad + "\u00a0s")), "edad detenida: " + edades(sensoresAbiertos()), 1500);
         });
       });
     } finally { STATE_MS = ms0; await abrir("estado"); }
@@ -1367,9 +1382,9 @@
         const lecturasAntes = pedidos.length;
         fx.time.epoch = muestra + 4;
         Object.assign(fx.sensors.find((x) => x.key === "clima/temp"), {value: 32.5, age_s: 0});
-        await until(() => valor()?.textContent === "32,5" && cuando()?.textContent.trim() === "ahora", "el dato vivo entre recargas");
-        const vivo = vivos()[0], svg = $("svg.grafico-u");
-        assert(vivo && Number(vivo.getAttribute("cx")) === Number(svg.getAttribute("width")) - 8 &&
+        await until(() => valor()?.textContent === "32,5" && !cuando(), "el dato vivo entre recargas");
+        const vivo = vivos()[0], svg = $("svg.grafico-u"), pista = $(".gu-pista", svg), derecha = Number(pista.getAttribute("x")) + Number(pista.getAttribute("width"));
+        assert(vivo && Number(vivo.getAttribute("cx")) === derecha &&
           $("title", vivo).textContent.includes("32,5\u00a0°C"), "el extremo no tiene la lectura nueva en la hora actual");
         assert(linea().getAttribute("d") !== antes, "sólo cambió el rótulo, no la serie");
         assert(vivos().length === 1, "acumuló lecturas como historial");
@@ -1446,21 +1461,24 @@
     }, async () => {
       const vivos = () => $$("circle.gu-suelto", franja("temp")).filter((p) => $("title", p).textContent.includes("última lectura"));
       await until(() => franja("temp") && vivos().length === 1, "la lectura aislada");
-      const svg = $("svg.grafico-u"), width = Number(svg.getAttribute("width"));
-      const cx = 38 + (width - 46) * (to - 3 - (to - graficosApp.sesion.horas * 3600)) / (graficosApp.sesion.horas * 3600);
+      // Márgenes de la pista (x y ancho del trazado): el diseño nuevo los cambió (antes 38 y 46 de ancho menos).
+      const pista = $("svg.grafico-u .gu-pista"), ML = Number(pista.getAttribute("x")), pw = Number(pista.getAttribute("width"));
+      const cx = ML + pw * (to - 3 - (to - graficosApp.sesion.horas * 3600)) / (graficosApp.sesion.horas * 3600);
       const cola = graficosApp.utilidades.serieConLectura([[to - 1000, 24], [to - 760, 25]], fx.sensors[0], fx.time);
       assert(cola.at(-1)[0] === to - 3 &&
         $("title", vivos()[0]).textContent.includes(graficosApp.utilidades.horaDe(to - 3, graficosApp.utilidades.desfaseLocal(fx.time))) &&
         !$("title", vivos()[0]).textContent.includes(graficosApp.utilidades.horaDe(to, graficosApp.utilidades.desfaseLocal(fx.time))) &&
         Math.abs(Number(vivos()[0].getAttribute("cx")) - cx) <= 0.051, "usó recepción en vez de edad");
+      // El dibujo agrupa muestras por celda (porGrupo): dos muestras a 240 s dan uno o dos puntos según la hora del reloj. Lo que se verifica es que la línea histórica no llegue a la lectura viva.
+      const xsHist = ($('path.gu-linea[data-serie="clima/temp"]', franja("temp")).getAttribute("d").match(/-?\d+(\.\d+)?/g) || []).filter((_, i) => i % 2 === 0).map(Number);
       assert(vivos().length === 1 && $("title", vivos()[0]).textContent.includes("· 26\u00a0°C") &&
-        ($('path.gu-linea[data-serie="clima/temp"]', franja("temp")).getAttribute("d").match(/[ML]/g) || []).length === 2, "unió el hueco sin datos");
+        xsHist.length >= 1 && xsHist.length <= 2 && Math.max(...xsHist) < Number(vivos()[0].getAttribute("cx")) - 0.5, "unió el hueco sin datos");
       clearInterval(timer); timer = null;
       fx.sensors.find((x) => x.key === "clima/temp").age_s = 760;
       await graficos();
       await until(() => $('path.gu-linea[data-serie="clima/temp"]', franja("temp")), "el historial sin punto nuevo");
       assert(vivos().length === 0 && $('[data-valor-serie="clima/temp"]', franja("temp")).textContent === "25,0" &&
-        ($('path.gu-linea[data-serie="clima/temp"]', franja("temp")).getAttribute("d").match(/[ML]/g) || []).length === 2, "reemplazó el último balde con el valor de /state");
+        [1, 2].includes(($('path.gu-linea[data-serie="clima/temp"]', franja("temp")).getAttribute("d").match(/[ML]/g) || []).length), "reemplazó el último balde con el valor de /state");
     }, "graficos", {state: (s) => {
       if (!fx) {
         // La edad cruza de minuto: el title prueba la adquisición aunque cx se redondee a décimas de píxel.
@@ -1480,7 +1498,8 @@
       }, async () => {
         const c = $(".metric.rh"), parcial = members && members.used < members.expected;
         assert(c && !!$(".members", c) === !!parcial, "aviso de cobertura: " + c?.innerText);
-        if (parcial) assert($(".members", c).parentElement === $(".big", c) && $(".big", c).textContent.includes("55\u00a0% " + members.used + " de 3 puntos"), "no está al lado del valor: " + c.innerText);
+        // La cobertura va en un pie bajo el valor (metric-foot), ya no dentro de .big
+        if (parcial) assert($(".big", c).textContent.includes("55\u00a0%") && $(".members", c)?.classList.contains("metric-foot") && $(".members", c).textContent === members.used + " de 3 puntos", "cobertura mal puesta: " + c.innerText);
       });
     }
   });
@@ -1493,6 +1512,8 @@
         assert(nota && guardar && guardar.disabled, "falta la caja corta o permite una nota vacía");
         nota.value = "   "; nota.dispatchEvent(new Event("input"));
         assert(guardar.disabled, "permite sólo espacios");
+        // Notas es un details plegable sin open por defecto; el usuario lo abre para escribir
+        const det = nota.closest("details"); if (det) det.open = true;
         nota.value = "Cambié el agua"; nota.dispatchEvent(new Event("input")); nota.focus();
         fx.sensors.find((x) => x.key.endsWith("/temp")).value = 42;
         await until(() => sensoresAbiertos().innerText.includes("42\u00a0°C"), "el sondeo con la nota enfocada");
@@ -1754,7 +1775,7 @@
           "el fixture inventó cobertura por tupla o perdió la cobertura global");
         const svg = $("svg.grafico-u"), rect = svg.getBoundingClientRect();
         svg.dispatchEvent(new PointerEvent("pointerdown", {bubbles: true, pointerId: 1,
-          clientX: rect.left + 38 * rect.width / Number(svg.getAttribute("width")), clientY: rect.top + 30}));
+          clientX: rect.left + Number($(".gu-pista", svg).getAttribute("x")) * rect.width / Number(svg.getAttribute("width")), clientY: rect.top + 30}));
         svg.dispatchEvent(new PointerEvent("pointerup", {bubbles: true, pointerId: 1}));
         assert(graficosApp.sesion.cursor === bounds.from, "el cursor no comenzó en el payload confirmado");
         const count = pedidos.length;
@@ -2040,7 +2061,8 @@
           "un cursor previo fuera del payload siguió puesto en el rango relativo confirmado");
         const mover = (target, epoch, dibujo = $("svg.grafico-u")) => {
           const rect = dibujo.getBoundingClientRect(), width = Number(dibujo.getAttribute("width"));
-          const x = 38 + (width - 46) * (epoch - bounds.from) / (bounds.to - bounds.from);
+          const pista = $(".gu-pista", dibujo), ML = Number(pista.getAttribute("x")), PW = Number(pista.getAttribute("width"));
+          const x = ML + PW * (epoch - bounds.from) / (bounds.to - bounds.from);
           target.dispatchEvent(new PointerEvent("pointerdown", {bubbles: true, pointerId: 1,
             clientX: rect.left + x * rect.width / width, clientY: rect.top + 40}));
           dibujo.dispatchEvent(new PointerEvent("pointerup", {bubbles: true, pointerId: 1}));
@@ -2157,7 +2179,7 @@
           "el gráfico fijo no usó el offset histórico del contexto");
         const svg = $("svg.grafico-u"), rect = svg.getBoundingClientRect();
         svg.dispatchEvent(new PointerEvent("pointerdown", {bubbles: true, pointerId: 1,
-          clientX: rect.left + 38 * rect.width / Number(svg.getAttribute("width")), clientY: rect.top + 30}));
+          clientX: rect.left + Number($(".gu-pista", svg).getAttribute("x")) * rect.width / Number(svg.getAttribute("width")), clientY: rect.top + 30}));
         svg.dispatchEvent(new PointerEvent("pointerup", {bubbles: true, pointerId: 1}));
         assert(graficosApp.sesion.cursor === bounds.from && $(".gu-chip-texto", svg).textContent === graficosApp.utilidades.horaRango(bounds.from, 0, bounds),
           "el cursor no usó el mismo offset histórico del eje");

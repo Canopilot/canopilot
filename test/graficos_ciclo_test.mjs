@@ -56,6 +56,8 @@ function crearServicios(respuestas, pintados) {
     salidaDisponible: () => true, segs: (s) => `${s}s`, sumFlecha: () => nodo(), text: () => nodo(), toast() {},
     topeSenales: () => 16, topeVistas: () => 12, variableDe: (k) => k.slice(k.lastIndexOf('/') + 1),
     hashAncla: (...p) => '#' + p.join('/'), textoHistorial: () => '', puntosComparables: () => [],
+    // Último recurso de puntoGeneral (estado-salidas.js) sin virtuales: el primer punto. Este test no asevera cuál es.
+    puntoGeneral: (puntos) => puntos[0], icono: () => nodo(),
   };
 }
 

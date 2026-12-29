@@ -40,18 +40,19 @@
       const dibujadas = () => franjas().map((g) => g.dataset.variable).join();
       await abrir("graficos");
       await until(() => $("svg.grafico-u"), "el gráfico inicial");
-      assert(dibujadas() === "temp,rh" && $('path[data-serie="clima/temp"]'), "selección inicial: " + dibujadas());
+      // El diseño nuevo abre con temperatura, humedad y VPD del punto general.
+      assert(dibujadas() === "temp,rh,vpd" && $('path[data-serie="clima/temp"]'), "selección inicial: " + dibujadas());
       assert(leerPreferencias(room).ultima === null, "la selección inicial se guardó sin elegirla");
       await clic(chipSenal("clima/rh"));
-      await until(() => dibujadas() === "temp", "la curva elegida");
+      await until(() => dibujadas() === "temp,vpd", "la curva elegida");
       const ultima = JSON.stringify(leerPreferencias(room).ultima);
-      assert(JSON.parse(ultima)?.keys.join() === "clima/temp", "no se guardó Temperatura");
+      assert(JSON.parse(ultima)?.keys.join() === "clima/temp,clima/vpd", "no se guardó la elección de Temperatura y VPD");
 
       await abrir("estado");
       graficosApp.sesion.seleccion = null; // Como otra carga de la aplicación, con la elección en almacenamiento.
       await abrir("graficos");
       await until(() => $("svg.grafico-u"), "el gráfico con preferencias");
-      assert(dibujadas() === "temp", "la elección guardada perdió prioridad: " + dibujadas());
+      assert(dibujadas() === "temp,vpd", "la elección guardada perdió prioridad: " + dibujadas());
 
       await abrir("estado");
       const valor = $(".metric.vpd .valor");
@@ -63,7 +64,7 @@
       await abrir("estado");
       await abrir("graficos");
       await until(() => $("svg.grafico-u"), "el gráfico al volver por el menú");
-      assert(dibujadas() === "temp", "el acceso desde Estado dejó cambiado el gráfico habitual");
+      assert(dibujadas() === "temp,vpd", "el acceso desde Estado dejó cambiado el gráfico habitual");
     }, "estado");
   });
 

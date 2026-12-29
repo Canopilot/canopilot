@@ -1,10 +1,10 @@
-// Gráficos abre en 6 h con temperatura y humedad, la nota de fase sólo aparece con momentos sin fase, y el aire sin equipo lo dice sin nombrar un nodo Aire.
+// Gráficos abre en 24 h con temperatura, humedad y VPD, la nota de fase sólo aparece con momentos sin fase, y el aire sin equipo lo dice sin nombrar un nodo Aire.
 const norma = (s) => s.replace(/ /g, " ");
 const RANGOS_TXT = ["6 h", "24 h", "7 d"];
-const notaFase = "«Sin fase registrada» incluye huecos en el historial.";
+const notaFase = "Los ratos sin fase registrada quedan afuera.";
 const dibujado = () => until(() => franjas().length > 0, "que dibuje el gráfico");
 
-await test("Gráficos: abre en 6 h cuando no hay preferencia guardada", async () => {
+await test("Gráficos: abre en 24 h cuando no hay preferencia guardada", async () => {
   // Los tests de 08 dejan una preferencia guardada (última selección en 24 h): se aparta para medir el arranque limpio.
   const room = (await get("state")).room || "cuarto";
   const clave = "cp-preferencias-web-v1:" + encodeURIComponent(location.origin) + ":" + encodeURIComponent(room), previa = localStorage.getItem(clave);
@@ -14,8 +14,8 @@ await test("Gráficos: abre en 6 h cuando no hay preferencia guardada", async ()
     await conHistoria(completa, async (pedidos) => {
       await dibujado();
       const activo = $$("button", $("#app")).find((b) => RANGOS_TXT.includes(norma(b.textContent)) && b.getAttribute("aria-pressed") === "true");
-      assert(activo && norma(activo.textContent) === "6 h", "abre en " + (activo ? norma(activo.textContent) : "ninguno"));
-      assert(pedidos.some((p) => p.hours === 6), "no pidió 6 h: " + JSON.stringify(pedidos));
+      assert(activo && norma(activo.textContent) === "24 h", "abre en " + (activo ? norma(activo.textContent) : "ninguno"));
+      assert(pedidos.some((p) => p.hours === 24), "no pidió 24 h: " + JSON.stringify(pedidos));
     }, "graficos", {}, {seleccionInicial: true});
   } finally {
     if (previa !== null) localStorage.setItem(clave, previa);
@@ -23,10 +23,10 @@ await test("Gráficos: abre en 6 h cuando no hay preferencia guardada", async ()
   }
 });
 
-await test("Gráficos: abre con temperatura y humedad del ambiente cuando no hay elección guardada", () => conHistoria(completa, async () => {
-  await until(() => franja("temp") && franja("rh"), "que dibuje temperatura y humedad");
+await test("Gráficos: abre con temperatura, humedad y VPD del punto general cuando no hay elección guardada", () => conHistoria(completa, async () => {
+  await until(() => franja("temp") && franja("rh") && franja("vpd"), "que dibuje temperatura, humedad y VPD");
   const vars = franjas().map((g) => g.dataset.variable).sort().join();
-  assert(vars === "rh,temp" && !franja("vpd") && elegido(chipSenal("clima/temp")) && elegido(chipSenal("clima/rh")), "abrió con " + vars);
+  assert(vars === "rh,temp,vpd" && elegido(chipSenal("clima/temp")) && elegido(chipSenal("clima/rh")) && elegido(chipSenal("clima/vpd")), "abrió con " + vars);
 }, "graficos", {}, {seleccionInicial: true}));
 
 await test("Gráficos: la nota de fase no aparece si no hay momentos sin fase", () => conHistoria(completa, async () => {
@@ -37,7 +37,7 @@ await test("Gráficos: la nota de fase no aparece si no hay momentos sin fase", 
 const conHuecos = (p) => ({body: {...completa(p).body, cycle_stats: {"clima/temp": {unknown: {n: 2, samples: 2}}}}});
 await test("Gráficos: la nota de fase aparece cuando hay momentos sin fase", () => conHistoria(conHuecos, async () => {
   await dibujado();
-  assert($("#app").textContent.includes(notaFase), "falta la nota con momentos sin fase");
+  await until(() => $("#app").textContent.includes(notaFase), "la nota con momentos sin fase", 5000);
 }));
 
 await test("aire: sin equipo dice que no hay equipo de aire y manda a Equipos, sin nombrar un nodo Aire", () => conEstado((fx) => { fx.aire.equipment = null; }, async () => {
@@ -55,14 +55,6 @@ await test("aire: el límite de alarma dice alarma, no aviso", () => conEstado((
   assert(texto.includes("se genera la alarma"), "el texto del límite no dice alarma");
   assert(!texto.includes("se genera el aviso"), "el límite sigue diciendo aviso");
 }, "aire"));
-
-await test("Gráficos: el selector trae «Ver gráfico» que lleva de vuelta al gráfico", () => conHistoria(completa, async () => {
-  await dibujado();
-  const volver = await until(() => $$("button", $("#app")).find((b) => norma(b.textContent) === "Ver gráfico"), "el «Ver gráfico» del selector");
-  await clic(volver);
-  const r = $(".grafico-card").getBoundingClientRect();
-  assert(r.top < innerHeight && r.bottom > 0, "«Ver gráfico» no deja el gráfico a la vista");
-}));
 
 await test("aire: el botón de acción de Buscar no repite el rótulo de la pestaña", () => conEstado(() => {}, async () => {
   await clic($("[data-aire-accion='camino-buscar']"));

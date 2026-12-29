@@ -10,17 +10,20 @@
   // Gráficos con /state, /devices, /data y /history a medida. historia(json) devuelve el cuerpo o un número de estado HTTP.
   const p13Graficos = async ({mod, data = (j) => j, historia = (j) => j, devices = p13Dos, hash = "graficos"}, fn) => {
     const f0 = window.fetch;
+    // El índice de /data lista las claves con historia: son las de este test, no las del arnés por defecto.
+    let claves = [];
     window.fetch = async (u, o) => {
       const ruta = String(u).split("/cp/api/")[1] || "";
       if (o?.method || !/^(data|history)\b/.test(ruta)) return f0(u, o);
       const r = await f0(u, o), j = await r.json();
-      const cuerpo = ruta.startsWith("data") ? data(j) : historia(j);
+      const cuerpo = ruta.startsWith("data") ? data({...j, keys: claves}) : historia(j);
       return typeof cuerpo === "number" ? new Response(JSON.stringify({error: "historial caído"}), {status: cuerpo}) : new Response(JSON.stringify(cuerpo), {status: 200});
     };
     graficosApp.sesion.catalogo = null;
     // La selección del arnés (otros puntos) no entra: abre con temperatura y humedad del primer Clima.
     const conSeleccion = (fx) => {
       mod(fx);
+      claves = fx.sensors.map((s) => s.key);
       graficosApp.sesion.cuarto = fx.room || "cuarto";
       graficosApp.sesion.seleccion = {puntos: ["clima-a/sht3x_44"], keys: ["clima-a/sht3x_44/temp", "clima-a/sht3x_44/rh"], eventos: [], proyectada: null};
     };
@@ -76,8 +79,9 @@
     const guardada = JSON.stringify(graficosApp.sesion.seleccion);
     await p13Graficos({mod: (fx) => { fx.sensors = p13Sensores(); }, historia: conSeries, hash: "graficos?comparar"}, async () => {
       await until(() => $("svg.grafico-u"), "el gráfico de la comparación");
-      const rotulo = $("[data-selection-label]").textContent;
-      assert(/canopia/i.test(rotulo) && /entrada/i.test(rotulo), "la comparación no nombra las dos fuentes: " + rotulo);
+      // El rótulo del selector sólo cuenta señales y equipos: los nombres de las dos fuentes van en sus chips.
+      const rotulo = $$("[data-senal]").map((c) => c.textContent).join(" · ");
+      assert(/canopia/i.test(rotulo) && /entrada/i.test(rotulo), "la comparación no nombra las dos fuentes en sus chips: " + rotulo);
       const senales = $$('[data-senal][aria-pressed="true"]').map((c) => c.dataset.senal).sort();
       assert(["clima-a/sht3x_44/rh", "clima-a/sht3x_44/temp", "clima-b/sht3x_45/rh", "clima-b/sht3x_45/temp"].every((k) => senales.includes(k)),
         "no elige temperatura y humedad de los dos: " + senales.join(", "));

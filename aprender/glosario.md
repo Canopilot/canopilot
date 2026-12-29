@@ -50,8 +50,7 @@ Las palabras técnicas de las lecciones y las guías, en una línea cada una. El
 - **ESPHome:** el programa con el que se arma y se graba el firmware de los nodos. → [10](10-grabar-y-logs.md)
 - **Falla segura:** que, si algo se corta o se apaga, todo quede del lado que no hace daño. →
   [06](06-gpio-pull-ups.md)
-- **Fase (de cultivo):** cada período del cultivo, con su horario de luz y sus objetivos. Se cargan en Más → Cultivo →
-  Fases. → [¿Cómo manejo las luces?](../guias/recorrido-luces.md)
+- **Fase (de cultivo):** cada período del cultivo, con su horario de luz y sus objetivos. Se cargan en Más → Fases. → [¿Cómo manejo las luces?](../guias/recorrido-luces.md)
 - **Fase y neutro:** los dos cables de 220 V. La fase tiene tensión; el neutro es la vuelta. → [00](00-seguridad.md)
 - **Faston:** terminal plano que se enchufa a presión en la pata de un switch, como el de la puerta. →
   [14](14-unir-cables.md)

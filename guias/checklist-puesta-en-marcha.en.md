@@ -74,7 +74,7 @@ Then, from sheet 1, 1.4, 1.7, 1.7b and 1.8: the rest is already in this sheet.
 | ☐ | 1.3 Valve without power, at the regulator | no gas flows |
 | ☐ | 1.3b Door | closed = «cerrada» (closed); open 1-2 cm = «abierta» (open); loose faston = «abierta» (open) |
 | ☐ | 1.4 Dehumidifier, without the board | unplug it while running, plug it back in: it starts by itself |
-| ☐ | 1.4b Adding the Power node in Devices | Status → Outputs lists the outputs with their Function |
+| ☐ | 1.4b Adding the Power node in Devices | Status → Devices lists the outputs with their Function |
 | ☐ | 1.5 Reboot («Reiniciar»), once added and with Lámparas on | the CH1 beep stops and does not come back: Lámparas stays off |
 | ☐ | 1.6 Staggered start, once added | Lámparas turns on one at a time and off together; «Escalonar» (stagger) stays **ticked** |
 | ☐ | 1.7 Wire up, **breakers off** | each lamp, through a contactor or an SSR, or straight if the inrush current of its drivers fits its relay ([16](../aprender/16-cargas-grandes-contactor.en.md#core-theory)); on power-up, the lamps do not light |
@@ -108,18 +108,18 @@ Then, from sheet 1, 1.4, 1.7, 1.7b and 1.8: the rest is already in this sheet.
 | ☐ | Step | Pass if |
 |---|---|---|
 | ☐ | Each node added, with Name and Function | no card in **Nuevo** |
-| ☐ | Lamps: the Power node's **Save outputs**; with the light sensor and the DIM, the «Lámparas antes del día» (lamps before daytime) and «Fuga de luz» (light leak) rules active; without one of them, nothing else: **Power** on **Automatic** uses the group (More → Crop → Lights) | the section says «Lamps · N outputs»; both rules, active under Control › Rules, or **Power** reads «Automatic:» with the group |
+| ☐ | Lamps: the Power node's **Save outputs**; with the light sensor and the DIM, the «Lámparas antes del día» (lamps before daytime) and «Fuga de luz» (light leak) rules active; without one of them, nothing else: **Power** on **Automatic** uses the group (More → Lights) | the section says «Lamps · N outputs»; both rules, active under Control › Rules, or **Power** reads «Automatic:» with the group |
 | ☐ | CO₂ valve on its CH, after the sensor | the output shows the reading and the confirmed channel |
-| ☐ | Heater on its CH, once wired | Status → Outputs lists it |
+| ☐ | Heater on its CH, once wired | Status → Devices lists it |
 | ☐ | «Luces dim» with the «Dimmable» tick | it comes ticked: confirm it |
 
 ## 4. First checks, from the phone
 
 | ☐ | Case | Pass if |
 |---|---|---|
-| ☐ | Factory password changed (More → System → Settings → Access) | the web asks for the new password |
+| ☐ | Factory password changed (More → Settings → Access) | the web asks for the new password |
 | ☐ | Telegram (if you use it) | the test alert reached the phone |
-| ☐ | Phases: the light schedule is yours (More → Crop → Phases) | not the example one: the factory values are examples |
+| ☐ | Phases: the light schedule is yours (More → Phases) | not the example one: the factory values are examples |
 | ☐ | «Zona max abierta» (zone maximum open time) set in Irrigation › Installation before the first irrigation run | it is no longer 0 |
 | ☐ | Each goal you built: the «Check that it works» of its walkthrough ([see temperature and humidity](recorrido-clima-y-avisos.en.md#6-check-that-it-works), [humidity](recorrido-humedad.en.md#6-check-that-it-works), [temperature](recorrido-temperatura.en.md#6-check-that-it-works), [irrigation](recorrido-riego.en.md#6-check-that-it-works), [CO₂](recorrido-co2.en.md#6-check-that-it-works) and [lights](recorrido-luces.en.md#7-check-that-it-works)) | what each walkthrough says |
 | ☐ | Manual command to an output with a Function (ON, OFF and AUTO) | it turns on, off and back to automatic; you can see who sent it |

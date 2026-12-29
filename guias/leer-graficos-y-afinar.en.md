@@ -8,8 +8,8 @@ a target set wrong. What to look at in each and what to change.
 ## 1. Set up the chart
 
 1. In Charts, choose **6 h** to see the starts up close, or **24 h** for the whole day.
-2. In **What to show**: in **Measurements**, the point the climate watches; in **Output events**, the output it drives.
-   Tap **View chart**.
+2. In **Choose devices and sensors**: in **Measurements**, the point the climate watches; in **Devices**, the output
+   it drives. The chart updates by itself.
 3. Tap the output's lane, outside a band: its on-times are marked over the curve. Tap one of them: it says from what
    time to what time it was on and why.
 
@@ -52,8 +52,7 @@ edge of the band to the other within a few minutes.
 ## 3. A device that cannot keep up
 
 **What it looks like:** the lane stays on for almost the whole range, and the total gets close to the hours in the
-range. The curve stays outside the band, on the side the device has to correct, and does not come back. In **Day/night
-statistics**, **In band** is low and the **Average** is far from the **Target**. Usually `Yesterday the dehumidifier was
+range. The curve stays outside the band, on the side the device has to correct, and does not come back. In **Day and night**, **In band** is low and the **Average** is far from the **Target**. Usually `Yesterday the dehumidifier was
 on 94 % of the time…` (from the factory, from 90 % of the day) and `Humidity above target` arrive ([Alerts](avisos.en.md)).
 
 **What to adjust:**
@@ -74,13 +73,13 @@ value other than the one you want. Or there is no band and the lane says «no ch
 **What to check:**
 
 1. Tap the band: it says at what value it turns on and off, and whether it is the day or the night one.
-2. In **Day/night statistics**, **Target** is the phase's. If the band is not centered there, the target comes from
+2. In **Day and night**, **Target** is the phase's. If the band is not centered there, the target comes from
    somewhere else: step 3.
 3. In Control → Climate, the card says the target and where it comes from, «fixed» or «from the phase»:
    - **Fixed:** in **Edit**, the **Target** applies to the active phase and the current period, day or night; empty,
      it follows the phase. Those of the other phases, in **Advanced** › **Target per phase**.
-   - **From the phase:** correct it in More → Crop → Phases ([Adjust a phase](usar-el-master.en.md#adjust-a-phase)).
-     With a **Climate ramp** or **Blend climate and light level**, it changes day by day.
+   - **From the phase:** correct it in More → Phases ([Adjust a phase](usar-el-master.en.md#adjust-a-phase)).
+     With a **Climate ramp** or **Gradient between phases**, it changes day by day.
 4. **No band and the output still:** if the humidity climate says «the phase controls by VPD» or «the phase controls by
    RH», it does not regulate: change **Humidity by** on the phase, or what the climate **Watches**.
 5. **Daytime with the night target:** if the master does not know whether there is light, for example after starting

@@ -22,7 +22,7 @@ significa cada aviso: [Avisos](../guias/avisos.md).
 [Armar el master › Etapa C](../guias/armar-el-master.md#etapa-c--ajustes-y-respaldo).
 
 **Equipos** (Más → Equipos) tiene una tarjeta por equipo. El master encuentra solos los nodos de tu red.
-Con Equipos vacío dice «Conectá tu equipo; va a aparecer acá.» y vuelve a mirar sola mientras la pantalla está abierta.
+Con Equipos vacío dice «Conectar un equipo: aparece aquí.» y vuelve a mirar sola mientras la pantalla está abierta.
 Si alguno no aparece, se suma por IP en **Agregar equipo** ([PUESTA §2](../docs/PUESTA-EN-MARCHA.md#2-grabar-los-otros-nodos)).
 
 **Dar de alta** es decirle al master qué es cada cosa: el nombre del equipo, qué es, y el nombre y la **Función** de
@@ -42,7 +42,7 @@ sólo lo que existe: sin sensor de CO₂ no hay ambiente de CO₂ ([SISTEMA §5.
 
 1. En **Estado**, anotá la fase, el CO₂ y si dice «En objetivo». Anotá también qué salidas están prendidas.
 2. En **Más → Equipos**, abrí la tarjeta de la Potencia y mirá qué salidas tiene.
-3. Volvé a **Estado**. En **Salidas**, elegí una apagada y tocá **ON**. Después abrí **Cambiar duración**, destildá
+3. Volvé a **Estado**. En **Equipos**, elegí una apagada y tocá **ON**. Después abrí **Cambiar duración**, destildá
    **Sin vencimiento**, poné 5 en **Minutos** y tocá **ON** otra vez.
 4. Tocá **AUTO** en esa salida.
 

@@ -32,14 +32,14 @@ enough, nothing needs restarting.
   flash it again ([How to flash](../recipes/master/README.en.md#how-to-flash)) and set it up again: the password goes back
   to `canopilot`.
 
-Sign in with that password and, if you want another one: **More → System → Settings → Access**, **Password** and
+Sign in with that password and, if you want another one: **More → Settings → Access**, **Password** and
 **Repeat password**, **Save changes**. The browser asks you for it again once.
 
 ## Update the master
 
 On the PC and the Pi it keeps the config and the data. The master gets updated; the nodes are not touched.
 
-1. **See which version you have:** **More → System → Settings**, at the very bottom, says «Version …». If it is the one in
+1. **See which version you have:** **More → Settings**, at the very bottom, says «Version …». If it is the one in
    the [latest release](https://github.com/canopilot/canopilot/releases/latest), there is nothing to do.
 2. **Download the new package** like the first time: the `.zip` for the PC
    ([Installing Canopilot §2](instalar.en.md#2-install-the-master-on-the-pc)), the `.tar.gz` for the Pi
@@ -122,7 +122,7 @@ nodes keep doing what they were doing ([What happens if the power or WiFi goes o
 
 ## Download a backup
 
-**More → System → Settings → Backup → Download backup.** Download one when you finish setting up and another every time
+**More → Settings → Backup → Download backup.** Download one when you finish setting up and another every time
 you change something big.
 
 - It carries the devices, the phases, the climates, the rules, the room and the settings, with the Telegram token and
@@ -134,7 +134,7 @@ you change something big.
 
 It loads a file from **Download backup** onto this master and replaces what is there.
 
-1. **Open Restore backup:** **More → System → Settings → Backup → Restore backup**.
+1. **Open Restore backup:** **More → Settings → Backup → Restore backup**.
 2. **Choose the file:** **Choose file**. It shows «This is what will be loaded, instead of what is there now» with the
    devices, the climates, the phases, the rules and the room.
    - If it says it is not a Canopilot backup, it is not the one **Download backup** gives you.
@@ -178,7 +178,7 @@ readings, the climates turn their outputs off until the readings come back ([Ale
      [Installing Canopilot §2](instalar.en.md#2-install-the-master-on-the-pc); ideally the same one as before. With
      another IP the web address changes, and the nodes look for the time at `pool.ntp.org`
      ([What Canopilot does not do](que-no-hace.en.md)).
-   - ESP32-S3: if the old network still works, load the new one from **More → System → Settings → Master WiFi**,
+   - ESP32-S3: if the old network still works, load the new one from **More → Settings → Master WiFi**,
      **Network** and **Password**. If not, after 90 s without a network it brings up «cp-master rescate»: join it from
      your phone with the `fallback_password` from `recipes/secrets.yaml` and, on the page that opens, choose the new
      network and type its password.

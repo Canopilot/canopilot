@@ -5,7 +5,7 @@
 Everything the master shows you as an alert or sends you by Telegram, with the text as it appears, what it means, what
 to do and where it is adjusted or turned off. The numbers in the texts are examples; the factory thresholds are the real ones.
 
-Where it says **Settings → Alerts** it means **More → System → Settings → Alerts**.
+Where it says **Settings → Alerts** it means **More → Settings → Alerts**.
 
 **Go to:** [1 Where you see them](#1-where-you-see-them-and-how-they-reach-you) · [2 On by default](#2-what-is-on-by-default) · [3 Climate](#3-climate) · [4 CO₂](#4-co₂) · [5 Lights](#5-lights) · [6 Irrigation](#6-irrigation) · [7 Devices and network](#7-devices-and-network) · [8 Air](#8-air) · [9 Configuration](#9-configuration) · [10 If it does not arrive or arrives too much](#10-if-it-does-not-arrive-or-arrives-too-much)
 
@@ -19,7 +19,7 @@ Where it says **Settings → Alerts** it means **More → System → Settings �
   is resolved, it closes with ✅ and its own text, only if the alert had gone out. Those that go out together (within 5 s)
   come in one message, one line each. What a rule writes with «notify by Telegram» goes out as is, without ⚠️. Telegram
   always gets them in Spanish; the English web translates most of them, and the ones quoted in Spanish below show in Spanish there too.
-- **Without Telegram,** the card says «No Telegram: alerts stay only here» with the **Set it up** link. The step by step
+- **Without Telegram,** the card says «No Telegram: alerts stay only here.» with the **Set it up** link. The step by step
   is in [See the temperature and humidity, and get alerts](recorrido-clima-y-avisos.en.md#5-set-it-up-on-the-master).
   If it says «The last Telegram send failed», tap **Check**.
 - **What it watches:** under the list, the lines «Watching: …», «No reading: …» and «Not evaluated: …» say which alerts
@@ -163,7 +163,7 @@ The texts on the Air conditioner page, under «Now», are in
 
 | Alert | What it means and what to do | Setting |
 |---|---|---|
-| `La fase Floración terminó su duración y no tiene fase siguiente` | The plan ran out of phases: it stays on the last one. In Phases, choose the **Following phase** or lengthen the duration. | More → Crop → Phases |
+| `La fase Floración terminó su duración y no tiene fase siguiente` | The plan ran out of phases: it stays on the last one. In Phases, choose the **Following phase** or lengthen the duration. | More → Phases |
 
 ## 10. If it does not arrive or arrives too much
 

@@ -355,7 +355,7 @@ stage 2 with the devkit, plus what goes before the electrician; each bench step 
 2. [§1.5](../docs/PUESTA-EN-MARCHA.en.md#paso-1-5) (reboot) and [§1.6](../docs/PUESTA-EN-MARCHA.en.md#paso-1-6) (staggered).
 3. The maximum load, still without 220 V: with the devkit powered by VIN, without USB, and the coils from the same
    supply. On the node's web page, `http://<IP>/`: untick **Escalonar lámparas** (Stagger lamps) and turn on **Lámparas**.
-   **Salida 5, 6, 8, 9, 10, 11 and 12**, from the master's Status → Outputs with **ON** (from the node's web page, the
+   **Salida 5, 6, 8, 9, 10, 11 and 12**, from the master's Status → Devices with **ON** (from the node's web page, the
    master turns off within seconds the ones with a Function: they are left on with no owner; a compressor can take up
    to 5 min, its minimum off time); the ones that do not show up there, from the node's web page. Outputs on NC, off (with the output off, its coil is energized; if the master turns it on, **OFF** in Status). Finally turn on
    **Valvula CO2** on the node's web page, which switches itself off after 30 s. Within those 30 s, measure between

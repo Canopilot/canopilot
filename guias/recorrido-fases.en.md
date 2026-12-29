@@ -27,13 +27,13 @@ Nothing else to buy: the plan lives in the master.
 
 ## 3. Try it before buying
 
-In the [site simulator](../web/index.html), in More → Crop → Phases:
+In the [site simulator](../web/index.html), in More → Phases:
 
 1. Open a phase's card, change **Hours of light** and tap **Save phases**. In Status, the cycle bar follows the new
    schedule.
-2. In **Current cycle** › **Phase plan**, tick **Change phase automatically**, and on the active phase set **Lasts
+2. Below the cycle card, tick **Change automatically by date**, and on the active phase set **Lasts
    (days)** and **Following phase**: the plan shows the dates.
-3. Try **Activate**, **One-time change** and **New cycle**.
+3. Try **Activate**, **Schedule for a date** and **New cycle**.
 
 **Export cycle** and **Import cycle** are tried on your master.
 
@@ -44,7 +44,7 @@ In the [site simulator](../web/index.html), in More → Crop → Phases:
 
 ## 5. Set it up on the master
 
-1. In More → Crop → Phases, open each phase's card ([Adjust a phase](usar-el-master.en.md#adjust-a-phase)):
+1. In More → Phases, open each phase's card ([Adjust a phase](usar-el-master.en.md#adjust-a-phase)):
    - **Lights on at** and **Hours of light**, or **Continuous light (24 hours)** with its **Daily reference**.
    - For day and night, **Temperature °C** and humidity. **Humidity by** picks RH or VPD: when you change it, the value
      is converted, and below it shows the equivalent in the other.
@@ -52,14 +52,14 @@ In the [site simulator](../web/index.html), in More → Crop → Phases:
    - **Lasts (days)** and **Following phase**. Empty, the phase does not expire.
    - **Climate ramp** (optional): the targets at the end of the phase. The master moves toward them day by day.
 2. For one more phase, tap **+** (**Add phase**) and type its **Phase name**. Tap **Save phases**.
-3. In **Current cycle** › **Phase plan**, tick **Change phase automatically**: when a phase expires, it moves to the next
-   one at the time its lights turn on. **Blend climate and light level** (optional) gradually takes temperature,
+3. Below the cycle card, tick **Change automatically by date**: when a phase expires, it moves to the next
+   one at the time its lights turn on. **Gradient between phases** (optional) gradually takes temperature,
    humidity and light level toward those of the next phase; light hours and CO₂ change only at the transition. A
    **Climate ramp** written by hand takes priority.
 4. If the crop starts in a phase other than the active one, tap **Activate** → **Activate now** on its card.
 5. Start the cycle: in Status, **Start cycle today** → **Start**; or in Phases, **New cycle**. If you started earlier, in
    **Cycle history** › **Correct history dates**, change **Started on** and tap **Save history**.
-6. To switch on an exact date, in **One-time change** choose the **Next phase** and the **Transition date** (DD/MM),
+6. To switch on an exact date, in **Schedule for a date** choose the **Next phase** and the **Transition date** (DD/MM),
    and tap **Schedule transition**. It replaces the next jump; **Cancel transition** undoes it
    ([Schedule a change for a date](usar-el-master.en.md#schedule-a-change-for-a-date)).
 7. At harvest, **End cycle**: it archives the cycle and stops the automatic changes; the phase and its settings stay.
@@ -71,9 +71,9 @@ In the [site simulator](../web/index.html), in More → Crop → Phases:
 
 ## 6. Check that it works
 
-- In **Phase plan**, the note says «Uses the plan dates.» and each phase shows **Starts on** with its date.
-- In Status, the plan says the phase and which day it is on: «Phase · day …».
-- With a scheduled change, **One-time change** says «Scheduled: …».
+- In **Plan**, each phase shows **Starts on** with its date.
+- In Status, the phase card says which day and week it is on: «day …, week …».
+- With a scheduled change, **Schedule for a date** says «Scheduled: …».
 - On the day the plan shows, at the time the next phase's lights turn on, Status changes phase.
 
 ## 7. If it does not work

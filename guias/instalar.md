@@ -136,7 +136,7 @@ Si ya sabés, alcanza con los títulos. Si no, seguí cada paso en orden: cada u
 - **Prueba de la sal** (recomendada; no hace falta para empezar): corrige la humedad del sensor en 8 a 12 horas
   ([Armar el Clima › Etapa 7](armar-el-clima.md#etapa-7--alta-en-canopilot)).
 - **Avisos por Telegram:** [¿Cómo veo la temperatura y la humedad, y recibo avisos? §5](recorrido-clima-y-avisos.md#5-configurarlo-en-el-master).
-- **Bajá un respaldo:** **Más → Sistema → Ajustes → Respaldo**, **Descargar respaldo**
+- **Bajá un respaldo:** **Más → Ajustes → Respaldo**, **Descargar respaldo**
   ([qué lleva y cómo se restaura](mantener-el-master.md#bajar-un-respaldo)).
 
 Con esto ya tenés la sala medida, con gráficos y avisos.

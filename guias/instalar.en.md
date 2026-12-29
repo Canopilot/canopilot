@@ -138,7 +138,7 @@ something you can see.
 - **Salt test** (recommended; you don't need it to start): it corrects the sensor's humidity in 8 to 12 hours
   ([Assembling the Climate sensor › Stage 7](armar-el-clima.en.md#stage-7--onboarding-in-canopilot)).
 - **Telegram alerts:** [How do I see the temperature and humidity, and get alerts? §5](recorrido-clima-y-avisos.en.md#5-set-it-up-on-the-master).
-- **Download a backup:** **More → System → Settings → Backup**, **Download backup**
+- **Download a backup:** **More → Settings → Backup**, **Download backup**
   ([what it carries and how to restore it](mantener-el-master.en.md#download-a-backup)).
 
 With this your room is already measured, with charts and alerts.

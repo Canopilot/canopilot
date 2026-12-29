@@ -5,7 +5,7 @@
 Todo lo que el master te muestra como aviso o te manda por Telegram, con el texto como sale, qué quiere decir, qué
 hacer y dónde se ajusta o se apaga. Los números de los textos son ejemplos; los umbrales de fábrica son los reales.
 
-Donde dice **Ajustes → Avisos** es **Más → Sistema → Ajustes → Avisos**.
+Donde dice **Ajustes → Avisos** es **Más → Ajustes → Avisos**.
 
 **Ir a:** [1 Dónde los ves](#1-dónde-los-ves-y-cómo-llegan) · [2 De fábrica](#2-qué-viene-prendido-de-fábrica) · [3 Clima](#3-clima) · [4 CO₂](#4-co₂) · [5 Luces](#5-luces) · [6 Riego](#6-riego) · [7 Equipos y red](#7-equipos-y-red) · [8 Aire](#8-aire) · [9 Configuración](#9-configuración) · [10 Si no llega o llega de más](#10-si-no-llega-o-llega-de-más)
 
@@ -18,7 +18,7 @@ Donde dice **Ajustes → Avisos** es **Más → Sistema → Ajustes → Avisos**
   resuelve, cierra con ✅ y su propio texto, sólo si el aviso había salido. Los que salen a la vez (en 5 s) van en un
   mismo mensaje, una línea cada uno. Lo que escribe una regla con «avisar por Telegram» sale tal cual, sin ⚠️.
   Telegram siempre los manda en español.
-- **Sin Telegram,** la tarjeta dice «Sin Telegram: los avisos quedan sólo acá» con el enlace **Configurarlo**. El paso a
+- **Sin Telegram,** la tarjeta dice «Sin Telegram: los avisos quedan sólo aquí.» con el enlace **Configurarlo**. El paso a
   paso está en [Ver la temperatura y la humedad, y recibir avisos](recorrido-clima-y-avisos.md#5-configurarlo-en-el-master).
   Si dice «Falló el último envío a Telegram», tocá **Revisar**.
 - **Qué vigila:** debajo de la lista, las líneas «Vigila: …», «Sin lectura: …» y «No se evalúa: …» dicen qué avisos
@@ -162,7 +162,7 @@ Los textos de la página Aire, bajo «Ahora», están en
 
 | Aviso | Qué significa y qué hacer | Ajuste |
 |---|---|---|
-| `La fase Floración terminó su duración y no tiene fase siguiente` | El plan se quedó sin fase: sigue con la última. En Fases, elegí la **Siguiente fase** o alargá la duración. | Más → Cultivo → Fases |
+| `La fase Floración terminó su duración y no tiene fase siguiente` | El plan se quedó sin fase: sigue con la última. En Fases, elegí la **Siguiente fase** o alargá la duración. | Más → Fases |
 
 ## 10. Si no llega o llega de más
 

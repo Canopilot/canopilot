@@ -81,8 +81,8 @@ With an air conditioner added, **Do** offers «change a setting». It takes two 
 
 To see later what each rule did and why:
 
-- **Now:** Status › Outputs says who is driving each output.
-- **Over time:** in Charts, **What to show** › **Output events** marks when each output turned on and off.
+- **Now:** Status › Devices says who is driving each output.
+- **Over time:** in Charts, **Choose devices and sensors** › **Devices** marks when each output turned on and off.
 - **With the cause:** the CSV of the day (Charts › **Export** › **CSV of the day**) has every action with the rule or
   climate that sent it.
 

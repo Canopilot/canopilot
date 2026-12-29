@@ -131,11 +131,11 @@ Cada etapa termina con una prueba que se mide o que se ve en la web. **Si no da,
 - **Qué se hace:**
   1. Abrí `http://<ip-del-master>:8080/cp/` (con el ESP32-S3, sin `:8080`). Usuario `admin`, clave `canopilot`.
   2. Si pregunta el **Nombre de la sala (opcional)**, escribilo o tocá **Ahora no**. Después se cambia en Ajustes.
-  3. Tocá **Cambiar clave** (o, en el aviso «Usás contraseña de fábrica», **Cambiarla**). Se abre Ajustes → Acceso:
+  3. Tocá **Cambiar clave** (o, en el aviso «Contraseña de fábrica en uso», **Cambiarla**). Se abre Ajustes → Acceso:
      poné una clave tuya y guardá. El navegador te la vuelve a pedir una vez. Si la olvidás:
      [Me olvidé la contraseña](mantener-el-master.md#me-olvidé-la-contraseña).
   4. Telegram: [¿Cómo veo la temperatura y la humedad, y recibo avisos? §5](recorrido-clima-y-avisos.md#5-configurarlo-en-el-master).
-  5. En **Más → Sistema → Ajustes → Respaldo**, tocá **Descargar respaldo**
+  5. En **Más → Ajustes → Respaldo**, tocá **Descargar respaldo**
      ([qué lleva y dónde guardarlo](mantener-el-master.md#bajar-un-respaldo)).
 - **Prueba:**
   - el aviso de prueba de Telegram llega al celular;

@@ -112,7 +112,7 @@ Each stage ends with a test that you measure or see in the web. **If it does not
      enter a password of your own and save. The browser asks you for it again once. If you forget it:
      [I forgot the password](mantener-el-master.en.md#i-forgot-the-password).
   4. Telegram: [How do I see the temperature and humidity, and get alerts? §5](recorrido-clima-y-avisos.en.md#5-set-it-up-on-the-master).
-  5. In **More → System → Settings → Backup**, tap **Download backup**
+  5. In **More → Settings → Backup**, tap **Download backup**
      ([what it carries and where to keep it](mantener-el-master.en.md#download-a-backup)).
 - **Test:**
   - the Telegram test alert reaches your phone;

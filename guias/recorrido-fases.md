@@ -27,13 +27,13 @@ No hace falta comprar nada más: el plan vive en el master.
 
 ## 3. Probalo antes de comprar
 
-En el [simulador del sitio](../web/index.html), en Más → Cultivo → Fases:
+En el [simulador del sitio](../web/index.html), en Más → Fases:
 
 1. Abrí la tarjeta de una fase, cambiá **Horas de luz** y tocá **Guardar fases**. En Estado, la barra del ciclo sigue al
    horario nuevo.
-2. En **Ciclo actual** › **Plan de fases**, tildá **Cambiar de fase automáticamente**, y en la fase activa poné **Dura
+2. Debajo de la tarjeta del ciclo, tildá **Cambio automático por fecha**, y en la fase activa poné **Dura
    (días)** y **Siguiente fase**: el plan muestra las fechas.
-3. Probá **Activar**, **Cambio puntual** y **Ciclo nuevo**.
+3. Probá **Activar**, **Programar para una fecha** y **Ciclo nuevo**.
 
 **Exportar ciclo** e **Importar ciclo** se prueban en tu master.
 
@@ -44,7 +44,7 @@ En el [simulador del sitio](../web/index.html), en Más → Cultivo → Fases:
 
 ## 5. Configurarlo en el master
 
-1. En Más → Cultivo → Fases, abrí la tarjeta de cada fase ([Ajustar una fase](usar-el-master.md#ajustar-una-fase)):
+1. En Más → Fases, abrí la tarjeta de cada fase ([Ajustar una fase](usar-el-master.md#ajustar-una-fase)):
    - **Prenden a las** y **Horas de luz**, o **Luz continua (24 horas)** con su **Referencia diaria**.
    - De día y de noche, **Temperatura °C** y la humedad. **Humedad por** elige HR o VPD: al cambiarlo, el valor se
      convierte, y abajo se ve el equivalente en la otra.
@@ -52,14 +52,14 @@ En el [simulador del sitio](../web/index.html), en Más → Cultivo → Fases:
    - **Dura (días)** y **Siguiente fase**. Vacíos, la fase no vence.
    - **Rampa de clima** (opcional): los objetivos al final de la fase. El master va hacia ellos día a día.
 2. Para una fase más, tocá **+** (**Agregar fase**) y escribí su **Nombre de la fase**. Tocá **Guardar fases**.
-3. En **Ciclo actual** › **Plan de fases**, tildá **Cambiar de fase automáticamente**: al vencer, pasa a la siguiente
-   a la hora en que prenden sus luces. **Degradé de clima y luz** (opcional) lleva de a poco la temperatura, la humedad
+3. Debajo de la tarjeta del ciclo, tildá **Cambio automático por fecha**: al vencer, pasa a la siguiente
+   a la hora en que prenden sus luces. **Degradé entre fases** (opcional) lleva de a poco la temperatura, la humedad
    y el nivel de luz hacia los de la fase siguiente; las horas de luz y el CO₂ cambian recién al pasar. Una **Rampa de
    clima** escrita a mano le gana.
 4. Si el cultivo arranca en otra fase que la activa, en su tarjeta tocá **Activar** → **Activar ahora**.
 5. Empezá el ciclo: en Estado, **Empezar ciclo hoy** → **Empezar**; o en Fases, **Ciclo nuevo**. Si empezaste antes, en
    **Historial del ciclo** › **Corregir fechas del historial**, cambiá **Empezó el** y tocá **Guardar historial**.
-6. Para pasar en una fecha justa, en **Cambio puntual** elegí la **Próxima fase** y la **Fecha de transición** (DD/MM),
+6. Para pasar en una fecha justa, en **Programar para una fecha** elegí la **Próxima fase** y la **Fecha de transición** (DD/MM),
    y tocá **Programar transición**. Reemplaza el próximo salto; **Cancelar transición** lo deshace
    ([Programar un cambio para una fecha](usar-el-master.md#programar-un-cambio-para-una-fecha)).
 7. Al cosechar, **Terminar ciclo**: archiva el ciclo y frena los cambios automáticos; la fase y sus ajustes quedan.
@@ -71,9 +71,9 @@ En el [simulador del sitio](../web/index.html), en Más → Cultivo → Fases:
 
 ## 6. Comprobar que anda
 
-- En **Plan de fases**, la nota dice «Usa las fechas del plan.» y cada fase muestra **Empieza el** con su fecha.
-- En Estado, el plan dice la fase y en qué día va: «Fase · día …».
-- Con un cambio programado, **Cambio puntual** dice «Programada: …».
+- En **Plan**, cada fase muestra **Empieza el** con su fecha.
+- En Estado, la tarjeta de la fase dice en qué día y semana va: «día …, semana …».
+- Con un cambio programado, **Programar para una fecha** dice «Programada: …».
 - El día que marca el plan, a la hora en que prenden las luces de la fase siguiente, Estado cambia de fase.
 
 ## 7. Si no anda

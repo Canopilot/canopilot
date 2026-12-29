@@ -67,7 +67,7 @@ Telegram no se prueba en el simulador: necesita tu bot.
 1. En Más → Equipos, el Clima aparece como **Nuevo**, como **Clima 1** y con sus señales ya nombradas, por ejemplo
    `clima1/sht3x_44/temp` y `clima1/sht3x_44/rh`. Tocá **Registrar las 2 marcadas** (con más sensores, el número
    es otro).
-2. En Telegram, abrí @BotFather, mandá `/newbot` y copiá el token que te da. En Más → Sistema → Ajustes → Avisos,
+2. En Telegram, abrí @BotFather, mandá `/newbot` y copiá el token que te da. En Más → Ajustes → Avisos,
    pegalo en **Token del bot**, escribile cualquier cosa a tu bot y tocá **Buscar el chat**: elegí el tuyo y sale un
    aviso de prueba. Si dice que nadie le escribió, mandale `/start` y tocá **Buscar de nuevo**.
 3. En el mismo lugar, si querés aviso por temperatura: «Temperatura alta, avisar desde (°C)» y «Temperatura baja,

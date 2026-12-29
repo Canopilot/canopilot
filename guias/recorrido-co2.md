@@ -77,7 +77,7 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de CO₂ armado, 
    total**, la **Fuente de medición** (el punto del sensor) y una salida con **Función** «Válvula de CO₂». En
    **Avanzado**: Pulso mínimo s, Pulso máximo s y Espera de mezcla s
    ([SISTEMA §5.4](../docs/SISTEMA.md#54-controladores-de-clima-y-co₂)). Dejá prendido el interruptor de la tarjeta
-   (**Habilitar ambiente**) y tocá **Guardar cambios**.
+   (**Automático**) y tocá **Guardar cambios**.
 4. En Más → Equipos, en la tarjeta de la Potencia › **Editar equipo** › **Avanzado**, «CO2 tope por hora»: el techo de dosis que no depende del sensor, calculado con tu caudal
    ([15 › Práctica](../aprender/15-garrafa-regulador-caudal.md#práctica-leer-el-caudal-y-calcular-tu-tope)).
 

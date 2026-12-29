@@ -36,8 +36,7 @@ The technical words in the lessons and the guides, one line each. The link goes 
 - **ESP32:** the WiFi chip that is the brain of each node. → [03](03-5v-y-3v3.en.md)
 - **ESPHome:** the program used to build and flash the nodes' firmware. → [10](10-grabar-y-logs.en.md)
 - **Fail-safe:** if something gets cut or switched off, everything stays on the side that does no harm. → [06](06-gpio-pull-ups.en.md)
-- **Phase (of the grow):** each period of the grow, with its light schedule and its targets. They are set in More → Crop →
-  Phases. → [How do I run the lights?](../guias/recorrido-luces.en.md)
+- **Phase (of the grow):** each period of the grow, with its light schedule and its targets. They are set in More → Phases. → [How do I run the lights?](../guias/recorrido-luces.en.md)
 - **Phase and neutral:** the two 220 V wires. The phase carries voltage; the neutral is the return. → [00](00-seguridad.en.md)
 - **Faston:** a flat terminal that pushes onto a switch's tab, like the door's. → [14](14-unir-cables.en.md)
 - **Firmware:** the program that runs inside the ESP32. → [10](10-grabar-y-logs.en.md)

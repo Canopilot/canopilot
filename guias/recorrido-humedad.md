@@ -75,7 +75,7 @@ En el [simulador del sitio](../web/index.html) ya hay un ambiente de humedad arm
      (promedio, uno solo, principal con respaldo…).
    - **Salidas:** una con **Función** «Deshumidificador»; si no está, **Agregar salida**.
    - Abajo dice cuándo arranca y cuándo para, y cambia mientras editás.
-3. Dejá prendido el interruptor de la tarjeta (**Habilitar ambiente**) y tocá **Guardar cambios**.
+3. Dejá prendido el interruptor de la tarjeta (**Automático**) y tocá **Guardar cambios**.
 
 ## 6. Comprobar que anda
 

@@ -153,7 +153,7 @@ How it ends up:
 - **24/7**: the `canopilot-master` service starts at boot, without a login, and systemd restarts it after 6 s if it crashes. The watchdog (`canopilot-vigia.timer`, every 30 s) restarts it if the tick has not advanced for more than 120 s or if it does not answer the ping for 1 min;
 - alert from outside, as on Windows: if `/var/lib/canopilot/latido.txt` has a URL (a healthchecks.io check with a Telegram alert), the watchdog calls it while the master answers;
 - **the clock:** a Pi has no clock battery (except a Pi 5 with its battery). At boot it has the time of the last shutdown until it syncs over the internet. Until then the master stays **without time**, like a freshly powered ESP32: it does not pass it to the nodes and the web says "Master clock not set". It takes the phone's time when you open the web, and the system's as soon as it syncs;
-- the web interface is at `http://<pi-ip>:8080/cp/`, with user `admin` and password `canopilot`: change it as soon as you log in, in **More → System → Settings → Access**. On the router, reserve the Pi's IP: that IP goes in `master_ip` of `recipes/secrets.yaml`, which all node recipes read;
+- the web interface is at `http://<pi-ip>:8080/cp/`, with user `admin` and password `canopilot`: change it as soon as you log in, in **More → Settings → Access**. On the router, reserve the Pi's IP: that IP goes in `master_ip` of `recipes/secrets.yaml`, which all node recipes read;
 - `/var/lib/canopilot/estado/settings.json` stores the Telegram token and the web password. Do not share it;
 - as on Windows, a Shelly with a password does not work (it uses digest). Without a password, it does.
 

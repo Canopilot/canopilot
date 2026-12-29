@@ -76,7 +76,7 @@ The [site simulator](../web/index.html) already has a humidity climate set up, w
      (average, a single one, main with backup…).
    - **Outputs:** one with **Function** «Dehumidifier»; if it is not there, **Add output**.
    - At the bottom it says when it starts and when it stops, and it changes while you edit.
-3. Leave the card's switch on (**Enable climate**) and tap **Save changes**.
+3. Leave the card's switch on (**Automatic**) and tap **Save changes**.
 
 ## 6. Check that it works
 

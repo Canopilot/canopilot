@@ -33,14 +33,14 @@ leerla, sin reiniciar nada.
   grabarlo ([Cómo grabar](../recipes/master/README.md#cómo-grabar)) y configurarlo de nuevo: la clave vuelve a ser
   `canopilot`.
 
-Entrá con esa clave y, si querés otra: **Más → Sistema → Ajustes → Acceso**, **Contraseña** y **Repetir contraseña**,
+Entrá con esa clave y, si querés otra: **Más → Ajustes → Acceso**, **Contraseña** y **Repetir contraseña**,
 **Guardar cambios**. El navegador te la vuelve a pedir una vez.
 
 ## Actualizar el master
 
 En la PC y la Pi conserva la config y los datos. Se actualiza el master; los nodos no se tocan.
 
-1. **Mirá qué versión tenés:** **Más → Sistema → Ajustes**, abajo de todo, dice «Versión …». Si es la de la
+1. **Mirá qué versión tenés:** **Más → Ajustes**, abajo de todo, dice «Versión …». Si es la de la
    [última versión](https://github.com/canopilot/canopilot/releases/latest), no hay nada que hacer.
 2. **Bajá el paquete nuevo** como la primera vez: el `.zip` para la PC
    ([Instalar Canopilot §2](instalar.md#2-instalá-el-master-en-la-pc)), el `.tar.gz` para la Pi
@@ -122,7 +122,7 @@ que venían haciendo ([¿Qué pasa si se corta la luz o la WiFi?](cortes-de-luz-
 
 ## Bajar un respaldo
 
-**Más → Sistema → Ajustes → Respaldo → Descargar respaldo.** Bajá uno al terminar de configurar y otro cada vez que
+**Más → Ajustes → Respaldo → Descargar respaldo.** Bajá uno al terminar de configurar y otro cada vez que
 cambies algo grande.
 
 - Lleva los equipos, las fases, los ambientes, las reglas, la sala y los ajustes, con el token de Telegram y la clave
@@ -134,7 +134,7 @@ cambies algo grande.
 
 Carga un archivo de **Descargar respaldo** en este master y reemplaza lo que hay.
 
-1. **Abrí Restaurar respaldo:** **Más → Sistema → Ajustes → Respaldo → Restaurar respaldo**.
+1. **Abrí Restaurar respaldo:** **Más → Ajustes → Respaldo → Restaurar respaldo**.
 2. **Elegí el archivo:** **Elegir archivo**. Muestra «Esto se va a cargar, en lugar de lo que hay ahora» con los equipos,
    los ambientes, las fases, las reglas y la sala.
    - Si dice que no es un respaldo de Canopilot, no es el que baja **Descargar respaldo**.
@@ -177,7 +177,7 @@ salidas hasta que vuelvan ([Avisos › Clima](avisos.md#3-clima)).
    - PC o Pi: conectala a la red nueva y reservá su IP en el router, como en
      [Instalar Canopilot §2](instalar.md#2-instalá-el-master-en-la-pc); mejor la misma de antes. Con otra IP cambia la
      dirección de la web, y los nodos buscan la hora en `pool.ntp.org` ([Qué no hace Canopilot](que-no-hace.md)).
-   - ESP32-S3: si la red vieja todavía anda, cargale la nueva desde **Más → Sistema → Ajustes → WiFi del master**,
+   - ESP32-S3: si la red vieja todavía anda, cargale la nueva desde **Más → Ajustes → WiFi del master**,
      **Red** y **Clave**. Si no, a los 90 s sin red levanta «cp-master rescate»: conectate desde el celular con la
      clave `fallback_password` de `recipes/secrets.yaml` y, en la página que se abre, elegí la red nueva y escribí su
      clave.

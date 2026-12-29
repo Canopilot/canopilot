@@ -76,7 +76,7 @@ Después, de la hoja 1, el 1.4, el 1.7, el 1.7b y el 1.8: lo demás ya está en 
 | ☐ | 1.3 Válvula sin energía, en el regulador | no pasa gas |
 | ☐ | 1.3b Puerta | cerrada = «cerrada»; abierta 1-2 cm = «abierta»; faston suelto = «abierta» |
 | ☐ | 1.4 Deshumidificador, sin la placa | desenchufado andando y vuelto a enchufar, arranca solo |
-| ☐ | 1.4b Alta de la Potencia en Equipos | Estado → Salidas lista las salidas con su Función |
+| ☐ | 1.4b Alta de la Potencia en Equipos | Estado → Equipos lista las salidas con su Función |
 | ☐ | 1.5 Reinicio («Reiniciar»), ya con el alta y Lámparas prendida | el pitido de CH1 se corta y no vuelve: Lámparas queda apagada |
 | ☐ | 1.6 Escalonado, ya con el alta | Lámparas prende de a una y apaga junta; «Escalonar» queda **tildado** |
 | ☐ | 1.7 Cablear, **térmicas bajas** | cada lámpara, por un contactor o un SSR, o directo si el pico de arranque (inrush) de sus drivers entra en su relé ([16](../aprender/16-cargas-grandes-contactor.md#teoría-mínima)); al energizar, las lámparas no prenden |
@@ -110,18 +110,18 @@ Después, de la hoja 1, el 1.4, el 1.7, el 1.7b y el 1.8: lo demás ya está en 
 | ☐ | Paso | Bien si |
 |---|---|---|
 | ☐ | Cada nodo dado de alta, con Nombre y Función | ninguna tarjeta en **Nuevo** |
-| ☐ | Lámparas: **Guardar salidas** de la Potencia; con el sensor de luz y el DIM, las reglas «Lámparas antes del día» y «Fuga de luz» activas; sin alguno de los dos, nada más: «Alimentación» en **Automática** usa el grupo (Más → Cultivo → Luces) | la sección dice «Lámparas · N salidas»; las dos reglas, activas en Control › Reglas, o «Alimentación» dice «Automática:» con el grupo |
+| ☐ | Lámparas: **Guardar salidas** de la Potencia; con el sensor de luz y el DIM, las reglas «Lámparas antes del día» y «Fuga de luz» activas; sin alguno de los dos, nada más: «Alimentación» en **Automática** usa el grupo (Más → Luces) | la sección dice «Lámparas · N salidas»; las dos reglas, activas en Control › Reglas, o «Alimentación» dice «Automática:» con el grupo |
 | ☐ | Válvula de CO₂ en su CH, después del sensor | la salida muestra la lectura y el borne confirmado |
-| ☐ | Calefactor en su CH, ya cableado | Estado → Salidas lo lista |
+| ☐ | Calefactor en su CH, ya cableado | Estado → Equipos lo lista |
 | ☐ | «Luces dim» con la tilde «Regulable» | viene puesta: confirmala |
 
 ## 4. Primeras comprobaciones, desde el celular
 
 | ☐ | Caso | Bien si |
 |---|---|---|
-| ☐ | Clave de fábrica cambiada (Más → Sistema → Ajustes → Acceso) | la web pide la clave nueva |
+| ☐ | Clave de fábrica cambiada (Más → Ajustes → Acceso) | la web pide la clave nueva |
 | ☐ | Telegram (si lo usás) | llegó el aviso de prueba al celular |
-| ☐ | Fases: el horario de luces es el tuyo (Más → Cultivo → Fases) | no queda el de ejemplo: los valores de fábrica son de ejemplo |
+| ☐ | Fases: el horario de luces es el tuyo (Más → Fases) | no queda el de ejemplo: los valores de fábrica son de ejemplo |
 | ☐ | «Zona max abierta» configurada (Riego › Instalación), antes del primer riego | ya no es 0 |
 | ☐ | Cada objetivo que armaste: el «Comprobar que anda» de su recorrido ([ver temperatura y humedad](recorrido-clima-y-avisos.md#6-comprobar-que-anda), [humedad](recorrido-humedad.md#6-comprobar-que-anda), [temperatura](recorrido-temperatura.md#6-comprobar-que-anda), [riego](recorrido-riego.md#6-comprobar-que-anda), [CO₂](recorrido-co2.md#6-comprobar-que-anda) y [luces](recorrido-luces.md#7-comprobar-que-anda)) | lo que dice cada recorrido |
 | ☐ | Orden manual a una salida con Función (ON, OFF y AUTO) | prende, apaga y vuelve al automático; se ve quién la manda |

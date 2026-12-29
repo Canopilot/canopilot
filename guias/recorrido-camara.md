@@ -46,7 +46,7 @@ enchufada (§6).
 
 ## 5. Configurarlo en el master
 
-1. En Más → Operar → Cámara → **Agregar cámara**, escribí el **Nombre** y, en **IP o nombre de red**, la IP de tu
+1. En Más → Cámara → **Agregar cámara**, escribí el **Nombre** y, en **IP o nombre de red**, la IP de tu
    Cámara seguida de `:8080`. Sin puerto, usa 8080.
 2. Tocá **Agregar cámara**: antes de guardar, prueba que esa dirección entregue una foto JPEG por HTTP. Si vence el
    plazo o no es JPEG, corregí la dirección y volvé a tocarlo. Una página de ajustes, un video o RTSP no sirven; si

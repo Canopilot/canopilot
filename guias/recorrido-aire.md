@@ -60,11 +60,11 @@ puedas poner el LED a 1-3 cm de él.
 1. En Más → Equipos, el Aire aparece como **Nuevo** (`cp-aire`). Abrí su tarjeta.
 2. En su tarjeta, dalo de alta con [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#alta-potencia-riego): en su salida elegí en **Función** «Aire». Sin esa función, la página Aire no maneja nada. Si otro equipo (un `climate/` de ESPHome o el
    `IRHVAC` de un Tasmota IR) también tiene la función Aire, manda el nodo y un aviso nombra el que queda sin control.
-3. En Más → Cultivo → Aire, tarjeta **Equipo**, tocá **Configurar equipo** (o **Cambiar protocolo** si ya hay uno).
+3. En Más → Aire, tarjeta **Equipo**, tocá **Configurar equipo** (o **Cambiar protocolo** si ya hay uno).
    Se abre el asistente (el detalle del barrido, en [Aire › Protocolo](../Nodos/Aire/README.md#protocolo)):
    - **Tipo de equipo:** **Frío**, o **Frío y calor** si tu aire también calienta. Sólo con «Frío y calor» aparece Calor.
    - Elegí el protocolo, el lenguaje en que el control le habla al aire. Tres caminos:
-     - **Lo sé:** escribí la marca en «Buscá una marca o protocolo» y tocá el protocolo de la lista.
+     - **Lo sé:** escribí la marca en «Buscar una marca o protocolo» y tocá el protocolo de la lista.
      - **Buscar:** apuntá el LED al receptor, tocá **Empezar la búsqueda** y mirá el aire: prueba un protocolo cada
        8 s (los 82 tardan unos 11 min). Cuando reaccione, tocá
        **¡Ese!** y elegí entre los candidatos que quedan (el último probado y el anterior). **Cancelar** corta la
@@ -80,13 +80,13 @@ puedas poner el LED a 1-3 cm de él.
 
 ## 6. Elegir cómo lo maneja
 
-En Más → Cultivo → Aire, en la tarjeta **Ahora**, elegí el **Modo** y tocá **Aplicar cambios**. De fábrica es Manual.
+En Más → Aire, en la tarjeta **Ahora**, elegí el **Modo** y tocá **Aplicar cambios**. De fábrica es Manual.
 
 | Modo | Qué hace | Qué completás |
 |---|---|---|
 | **Manual** | Vos pedís la temperatura, el modo y el ventilador; el master no los mueve. | **Temperatura pedida (°C)**, **Modo del equipo**, **Velocidad del ventilador** |
 | **Fijo** | Pide una consigna fija según las luces, sin mirar la sala: aunque esté fría, la sigue pidiendo. | **Luces prendidas (°C)** y **Luces apagadas (°C)** |
-| **Dinámico** | Mueve la consigna para que la temperatura de la canopia quede en el objetivo de la fase, de día o de noche. | Los objetivos de temperatura de cada fase, en Más → Cultivo → Fases |
+| **Dinámico** | Mueve la consigna para que la temperatura de la canopia quede en el objetivo de la fase, de día o de noche. | Los objetivos de temperatura de cada fase, en Más → Fases |
 
 En **Dinámico**, el master revisa cada 30 min: toma el promedio de los últimos 15 min, sin contar la puerta abierta, y si
 está a más de 0,4 °C del objetivo mueve la consigna 1 o 2 °C, entre 20 y 27 °C. Al cambiar de día a noche (o al
@@ -115,7 +115,7 @@ corriente.
 1. En **Manual**, elegí **Modo del equipo** Frío y una **Temperatura pedida (°C)** que el aire admita, y tocá **Aplicar
    cambios**. Dice «Ajustes pedidos al nodo» y el aire prende en frío con esa temperatura; lo ves en su display. Si no prende en un minuto, mirá §8.
 2. Pasá a **Dinámico** y tocá **Aplicar cambios**. En **Ahora**, **Planta** muestra la temperatura de la canopia y su
-   objetivo, y al lado el rótulo **Consigna pedida** con su valor. Si dice «Consigna calculada, no enviada», el master
+   objetivo, y al lado el rótulo **temperatura pedida** con su valor. Si dice «temperatura calculada» y «sin enviar», el master
    no la está mandando: el texto de abajo dice por qué.
 3. Dejalo andar unas horas. Con la sala fuera de objetivo, la consigna cambia de a 1 o 2 °C, como mucho cada
    **Revisa cada** minutos.

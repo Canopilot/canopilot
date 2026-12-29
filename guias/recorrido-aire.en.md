@@ -62,7 +62,7 @@ remote and that you can put the LED 1-3 cm from it.
 2. On its card, onboard it with [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#alta-potencia-riego): on its output choose «Air» in **Function**. Without that function, the Air conditioner page drives nothing. If another device (an
    ESPHome `climate/` or the `IRHVAC` of an IR Tasmota) also has the Air function, the node wins and an alert
    names the one left without control.
-3. In More → Crop → Air conditioner, **Equipment** card, tap **Set up equipment** (or **Change protocol** if there is
+3. In More → Air conditioner, **Equipment** card, tap **Set up equipment** (or **Change protocol** if there is
    already one). The assistant opens (the detail of the search is in [Air node › Protocol](../Nodos/Aire/README.en.md#protocol)):
    - **Equipment type:** **Cool only**, or **Cool and heat** if your air conditioner also heats. Only with «Cool and heat» does Heat appear.
    - Choose the protocol, the language the remote speaks to the air conditioner. Three ways:
@@ -83,14 +83,14 @@ remote and that you can put the LED 1-3 cm from it.
 
 ## 6. Choose how it drives it
 
-In More → Crop → Air conditioner, on the **Now** card, choose the **Mode** and tap **Apply changes**. The factory
+In More → Air conditioner, on the **Now** card, choose the **Mode** and tap **Apply changes**. The factory
 default is Manual.
 
 | Mode | What it does | What you fill in |
 |---|---|---|
 | **Manual** | You ask for the temperature, the mode and the fan; the master does not move them. | **Requested temperature (°C)**, **Equipment mode**, **Fan speed** |
 | **Fixed** | Asks for a fixed setpoint according to the lights, without looking at the room: even if the room is cold, it keeps asking for it. | **Lights on (°C)** and **Lights off (°C)** |
-| **Dynamic** | Moves the setpoint so the canopy temperature ends up at the phase target, by day or by night. | The temperature targets of each phase, in More → Crop → Phases |
+| **Dynamic** | Moves the setpoint so the canopy temperature ends up at the phase target, by day or by night. | The temperature targets of each phase, in More → Phases |
 
 In **Dynamic**, the master checks every 30 min: it takes the average of the last 15 min, not counting the open door, and if
 it is more than 0.4 °C from the target it moves the setpoint 1 or 2 °C, between 20 and 27 °C. When changing from day to
@@ -121,7 +121,7 @@ in an emergency. **Resume control** releases it.
    and tap **Apply changes**. It says «Settings requested from the node» and the air conditioner turns on in cool with
    that temperature; you see it on its display. If it does not turn on within a minute, see §8.
 2. Switch to **Dynamic** and tap **Apply changes**. On **Now**, **Canopy** shows the canopy temperature and its target,
-   and next to it the label **Requested setpoint** with its value. If it says «Calculated setpoint, not sent», the
+   and next to it the label **requested temperature** with its value. If it says «calculated temperature» and «not sent», the
    master is not sending it: the text below says why.
 3. Let it run for a few hours. With the room off target, the setpoint changes by 1 or 2 °C, at most every
    **Check every** minutes.

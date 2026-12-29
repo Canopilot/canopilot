@@ -41,7 +41,7 @@ falla; sin él, el master las corta de noche con el relé ([Sensores de clima](q
 En el [simulador del sitio](../web/index.html):
 
 1. En Estado, la barra del ciclo de 24 horas dice a qué hora prenden y a qué hora se apagan las luces.
-2. En Más → Cultivo → Fases, cambiá **Prenden a las** y **Horas de luz** de la fase activa y guardá. Volvé a Estado:
+2. En Más → Fases, cambiá **Prenden a las** y **Horas de luz** de la fase activa y guardá. Volvé a Estado:
    la barra sigue al horario nuevo.
 3. Pensá qué pasa con **Luz continua (24 horas)**: no se apagan, y las reglas que miran el inicio del día usan la
    referencia diaria.
@@ -54,16 +54,16 @@ En el [simulador del sitio](../web/index.html):
 
 ## 5. Configurarlo en el master
 
-1. En Más → Cultivo → Fases, **Prenden a las** y **Horas de luz** de cada fase.
-2. En Más → Cultivo → Luces, en **Modo**, que las luces vayan «Por horario» (las manda el master) o con un sensor de
+1. En Más → Fases, **Prenden a las** y **Horas de luz** de cada fase.
+2. En Más → Luces, en **Modo**, que las luces vayan «Por horario» (las manda el master) o con un sensor de
    luz.
 3. En Más → Equipos, la Potencia aparece como **Nuevo**: dala de alta con
    [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#alta-potencia-riego). En **Configurar salidas**, en el bloque **Luz**, la sección **Lámparas** trae CH1-CH4 con el
    devkit y CH1 y CH2 con la Waveshare; para sumar CH3 o CH4, **Agregar lámpara**.
-4. «Espera entre lámparas», en Más → Cultivo → Luces, «Alimentación y dimmer»: en la 8DI-8RO, 2 s de fábrica (de 0,5
+4. «Espera entre lámparas», en Más → Luces, «Alimentación y dimmer»: en la 8DI-8RO, 2 s de fábrica (de 0,5
    a 30 s); en la Potencia con devkit ESP32-WROOM-32 y en la Relay-6CH, 60 s (de 0,5 a 120 s). Sin BH1750 o sin DIM, «Alimentación» queda en **Automática** (viene así): el master usa el grupo Lámparas, las prende
    con el horario y de noche las corta con el relé al terminar la rampa. Con los dos, manda la regla del paso 6.
-5. Con DIM: en **Configurar salidas**, dejá tildado **Regulable** en la luz (viene tildado), y en Más → Cultivo → Luces,
+5. Con DIM: en **Configurar salidas**, dejá tildado **Regulable** en la luz (viene tildado), y en Más → Luces,
    «Rampa luces» (de 5 a 3600 s, 60 s de fábrica).
 6. Con DIM y BH1750, en Control → Reglas, activá las dos reglas de fábrica, que vienen **pausadas** (tildá su casilla: pasa de
    «Pausada» a «Activa»; [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#3-alta-en-equipos)): «Lámparas antes del día», que
@@ -80,7 +80,7 @@ Waveshare, CH1 y CH2, y CH3 y CH4 se suman con **Agregar lámpara** (§5, paso 3
 
 - Un canal del grupo es sólo de «Lámparas»: no acepta órdenes sueltas ni otra Función. Para usarlo en otra cosa,
   **Quitar de Lámparas** y elegile la Función; al salir del grupo queda apagado.
-- Para dejar una lámpara apagada un tiempo sin descablearla: en Más → Cultivo → Luces, **Lámparas una por una**,
+- Para dejar una lámpara apagada un tiempo sin descablearla: en Más → Luces, **Lámparas una por una**,
   destildala y guardá. Vuelve cuando la tildás.
 
 **NA o NC.** El contacto dice qué hace la carga cuando el relé se queda sin corriente: en NA (en la placa, NO) se

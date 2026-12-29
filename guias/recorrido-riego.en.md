@@ -63,11 +63,11 @@ In the [site simulator](../web/index.html):
    [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#alta-potencia-riego): the pump with **Function** «Pump» and each wired zone with its own, from «Zone 1» onwards.
 2. If you fitted the float switches: in the node's **Edit device** › **Advanced** tick «Flotantes instalados» (Floats installed), and in
    **Edit device** the three signals that come from the two float switches («Tanque de riego bajo», «Riego trabado por tanque vacío» and «Flotantes incoherentes») go with **Function** «Fault»; tap **Save device**.
-3. In More → Operate → Irrigation, **Installation** tab, set the node's «Zona max abierta» a bit longer than the longest irrigation you program, priming
+3. In More → Irrigation, **Installation** tab, set the node's «Zona max abierta» a bit longer than the longest irrigation you program, priming
    included (for example, 120 s if you irrigate 1 min). In the node's **Edit device** › **Advanced** that line is read-only, with a **Change maximum** link to the field. At 0, the factory value, no zone opens: the Irrigation screen
    warns about it with «raising the maximum, it is 0 s» and the **Change maximum** link
    ([Irrigation › Protections](../Nodos/Riego/README.en.md#protections-factory-defaults)).
-4. In More → Operate → Irrigation, **Installation** tab, under **Calibration and priming**, each zone:
+4. In More → Irrigation, **Installation** tab, under **Calibration and priming**, each zone:
    - **Priming (s)**, 0 from the factory: the time from when the zone opens and the pump turns on until water comes out
      of the drippers. It is added to each irrigation. Enter it first.
    - **Flow rate (ml/min per dripper)**: put a measuring cup under a dripper, tap **Irrigate 1 min** and write down the

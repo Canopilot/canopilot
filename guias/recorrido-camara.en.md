@@ -46,7 +46,7 @@ plugged in (§6).
 
 ## 5. Set it up on the master
 
-1. In More → Operate → Camera → **Add camera**, type the **Name** and, in **IP or network name**, your Camera's IP
+1. In More → Camera → **Add camera**, type the **Name** and, in **IP or network name**, your Camera's IP
    followed by `:8080`. Without a port, it uses 8080.
 2. Tap **Add camera**: before saving, it checks that this address returns a JPEG photo over HTTP. If it times out or it
    is not JPEG, correct the address and tap it again. A settings page, a video or RTSP will not work; if you paste a

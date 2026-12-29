@@ -35,7 +35,7 @@ each alert means: [Alerts](../guias/avisos.en.md).
 
 1. On **Status**, note the phase, the CO₂, and whether it says «On target». Also note which outputs are on.
 2. In **More** → **Devices**, open the Power node card and see which outputs it has.
-3. Go back to **Status**. In **Outputs**, pick one that is off and tap **ON**. Then open **Change duration**, untick
+3. Go back to **Status**. In **Devices**, pick one that is off and tap **ON**. Then open **Change duration**, untick
    **No expiry**, enter 5 in **Minutes** and tap **ON** again.
 4. Tap **AUTO** on that output.
 

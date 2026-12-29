@@ -351,7 +351,7 @@ etapa 2 con el devkit, más lo que va antes del electricista; cada paso de banco
 2. [§1.5](../docs/PUESTA-EN-MARCHA.md#paso-1-5) (reinicio) y [§1.6](../docs/PUESTA-EN-MARCHA.md#paso-1-6) (escalonado).
 3. La carga máxima, todavía sin 220 V: con el devkit por VIN, sin USB, y las bobinas de la misma fuente. En la web del
    nodo, `http://<IP>/`: destildá **Escalonar lámparas** y prendé **Lámparas**. Las **Salida 5, 6, 8, 9, 10, 11 y 12**, desde
-   Estado → Salidas del master con **ON** (desde la web del nodo, el master apaga en segundos las que tienen Función:
+   Estado → Equipos del master con **ON** (desde la web del nodo, el master apaga en segundos las que tienen Función:
    quedan prendidas sin dueño; un compresor puede tardar hasta 5 min, su mínimo apagado); las que no aparecen ahí,
    desde la web del nodo. Las salidas en NC, apagadas (con la salida apagada, su bobina está energizada; si el
    master la prende, **OFF** en Estado). Por último prendé **Valvula CO2** en la web del nodo, que se apaga sola a los

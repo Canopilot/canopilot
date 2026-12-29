@@ -8,8 +8,7 @@ significa cada aviso, en [Avisos](avisos.md).
 
 ## Dónde está cada pantalla
 
-En el celular, abajo están **Estado**, **Control**, **Gráficos** y **Más**; **Más** abre las demás, en cuatro grupos:
-**Operar** (Riego y Cámara), **Cultivo** (Fases, Luces y Aire), **Equipos** y **Sistema** (Ajustes). En la compu todo
+En el celular, abajo están **Estado**, **Control**, **Gráficos** y **Más**; **Más** abre las demás, en una lista: **Riego**, **Cámara**, **Fases**, **Luces**, **Aire**, **Equipos** y **Ajustes**. En la compu todo
 está en la columna de la izquierda. **Cámara** aparece sólo si tenés una cámara.
 
 | Pantalla | Dónde | Qué se hace ahí | Guía |
@@ -37,8 +36,8 @@ salidas con quién las maneja, los atajos, los avisos, el riego y las notas.
 
 ### Prender o apagar algo a mano
 
-1. **Buscá la salida** en **Salidas**. Arriba quedan las que están en manual, las que tienen un problema y las que
-   elegiste ver; las demás, plegadas en **Más salidas (N)**.
+1. **Buscá la salida** en **Equipos**. Arriba quedan las que están en manual, las que tienen un problema y las que
+   elegiste ver; las demás, plegadas en **Ver N más** (o **Ver los N**, si no hay ninguna arriba).
 2. **Tocá ON u OFF.** Así nomás queda sin vencimiento: hasta que toques **AUTO**, aunque el master se
    reinicie. OFF también frena al automático.
 3. **Para que vuelva sola:** abrí **Cambiar duración**, destildá **Sin vencimiento**, poné los **Minutos** (de 1 a
@@ -54,7 +53,7 @@ Casos especiales:
 - **Algo quedó en manual más de 12 h:** sale el aviso «… está en manual hace más de 12 h». Tocá **AUTO** si fue un
   olvido.
 
-Cada fila que no está en manual tiene **Dejar siempre a la vista** o **Mandar a Más salidas**, para elegir qué queda
+Cada fila que no está en manual tiene **Dejar siempre a la vista** o **Pasar a «Ver más»**, para elegir qué queda
 arriba.
 
 ### Cortar las luces por mantenimiento
@@ -64,7 +63,7 @@ su fila en Estado trae:
 
 1. **Apagar por 30 min:** corta y vuelve sola al horario.
 2. **Cortar alimentación (mantenimiento)** y después **Confirmar corte:** queda cortada hasta que vuelvas. Estado
-   dice «Alimentación cortada (mantenimiento) · Tocá Reanudar».
+   dice «Alimentación cortada (mantenimiento) · Tocar Reanudar».
 3. **Reanudar:** vuelve al horario. En **Luces** es **Reanudar alimentación**.
 
 ### Mediciones y nombres de los puntos
@@ -94,7 +93,7 @@ luz, y arranca al tocar **Empezar**. Necesita que el master tenga hora válida. 
 ## Fases
 
 **Para qué sirve:** es el plan del cultivo. Cada fase (vege, flora, secado y las que sumes) trae su horario de luz,
-los objetivos de día y de noche, el CO₂, cuánto dura y cuál sigue. **Ciclo actual** lleva la cuenta de los días.
+los objetivos de día y de noche, el CO₂, cuánto dura y cuál sigue. La tarjeta del ciclo lleva la cuenta de los días.
 
 **Cuándo tocarla:** al empezar un cultivo, al pasar de fase y al terminarlo.
 
@@ -124,16 +123,16 @@ Con cambios sin guardar, **Activar** espera: guardá primero.
 
 ### Que cambie sola
 
-1. En **Ciclo actual** › **Plan de fases**, tildá **Cambiar de fase automáticamente**.
+1. Debajo de la tarjeta del ciclo, tildá **Cambio automático por fecha**.
 2. Cada fase con **Dura (días)** y **Siguiente fase** pasa a la siguiente al vencer, a la hora de encendido de la
    siguiente (con luz continua, su **Referencia diaria**). Sin siguiente fase, avisa al vencer y se queda.
-3. **Degradé de clima y luz** (opcional): durante la fase lleva la temperatura y la humedad, de a poco, hacia los
+3. **Degradé entre fases** (opcional): durante la fase lleva la temperatura y la humedad, de a poco, hacia los
    objetivos de la siguiente; el nivel de luz también, si las dos fases lo fijan. Las horas de luz y el CO₂ cambian
    recién al pasar. Una **Rampa de clima** cargada a mano tiene prioridad.
 
 ### Programar un cambio para una fecha
 
-Con el cambio automático tildado aparece **Cambio puntual**:
+Con el cambio automático tildado aparece **Programar para una fecha**:
 
 1. Elegí la **Próxima fase**.
 2. Poné la **Fecha de transición** como día y mes (DD/MM): se usa la primera fecha futura con ese día y mes.
@@ -169,23 +168,22 @@ noche por separado, y bajar los datos.
 ### Ver un gráfico
 
 1. **Rango:** **6 h**, **24 h** o **7 d**.
-2. **Qué ver:** en **Mediciones**, tildá punto y variable (hasta 4 puntos a la vez); en **Eventos de salidas**, las
-   salidas cuyos prendidos querés ver como franjas.
-3. Tocá **Ver gráfico**.
+2. **Elegir equipos y sensores:** en **Mediciones**, tildá punto y variable (hasta 4 fuentes a la vez); en **Equipos**, las
+   salidas cuyos prendidos querés ver como tramos. El gráfico se actualiza solo.
 
-Debajo, **Estadísticas día/noche** da el promedio, el mínimo, el máximo, el objetivo y el tiempo en banda, y
-**Análisis del rango** resume lo elegido.
+Debajo, **Día y noche** es una tabla con el promedio de cada medición, de día y de noche, con el rango de cada uno
+y el objetivo. **Resumen del rango**, plegado, suma el mínimo, el máximo y el tiempo con datos.
 
 ### Ver fechas puntuales
 
-1. Abrí **Elegir fechas** y completá **Desde** y **Hasta**, en hora de la sala, hasta 7 días.
-2. Tocá **Aplicar**. **Volver a vivo** vuelve al rango corto.
+1. Abrí **Fechas** y completá **Desde** y **Hasta**, en hora de la sala, hasta 7 días.
+2. Tocá **Aplicar**. **Volver a vivo** vuelve al rango relativo.
 
 Para sensores que ya no están en la sala, **Consultar sensores históricos**.
 
 ### Guardar una vista
 
-En **Guardar o quitar vistas**, escribí el **Nombre de vista** y tocá **Guardar vista**: queda en el master, hasta
+En **Vistas**, escribí el **Nombre de vista** y tocá **Guardar vista**: queda en el master, hasta
 10, y se ve desde cualquier dispositivo. Para usarla, elegila en **Vistas guardadas** y tocá **Cargar vista**;
 **Quitar vista** la borra.
 
@@ -197,8 +195,8 @@ En **Exportar**:
   acción con su causa y las notas.
 - **JSON del rango:** **Descargar JSON del rango** baja lo que muestra el gráfico.
 
-Sin disco ni tarjeta SD no hay historial: los datos quedan sólo en el gráfico corto. **Ajustes** › **Historial** lo
-dice.
+Sin disco ni tarjeta SD no hay historial: los datos quedan sólo en el gráfico corto. Cuando pasa, el gráfico
+muestra el enlace **Ver el historial**.
 
 ## Tareas
 
@@ -244,9 +242,9 @@ minutos, para mandarla con un toque.
 1. En la tarjeta del viejo, tocá **Quitar equipo**. Antes de confirmar muestra qué lo usa: señales, salidas,
    ambientes, reglas, tareas, atajos y sensores virtuales. Confirmá con **Confirmar: quitar …**.
 2. Conectá el nuevo en la misma dirección (la misma IP).
-3. Aparece como **Nuevo** y dice «Hay un equipo quitado en esta dirección…». Dejá elegido **Trasladar …** con el
-   nombre del viejo y dalo de alta: las reglas, los ambientes y los sensores virtuales pasan al nuevo. Los gráficos y
-   el historial conservan las claves viejas.
+3. Aparece como **Nuevo** y dice «Hay un equipo quitado en esta dirección…». Elegí **Trasladar …** con el nombre
+   del viejo y dalo de alta: se pueden trasladar las señales que coinciden en las reglas, los ambientes y los sensores
+   virtuales. Los gráficos y el historial conservan las claves anteriores.
 
 ### Quitar un equipo y Dados de baja
 

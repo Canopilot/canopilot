@@ -64,12 +64,12 @@ The [site simulator](../web/index.html) has a temperature climate without output
 1. In More → Devices, the nodes show up as **New**:
    - On the Climate sensor, with its signals already named (for example `clima1/sht3x_44/temp`), tap **Register the 2 ticked ones** (with more sensors, the number is different).
    - On the Power node's card, onboard it with [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#alta-potencia-riego): on a free output choose «Heater» in **Function**, and on another one, «Exhaust fan». In **Review and save** appears «I confirm the heater is connected to …»: tick it, because without that tick **Save outputs** stays disabled.
-2. In More → Crop → Phases, each phase's day and night temperature: it is the thermostat's target if the climate
+2. In More → Phases, each phase's day and night temperature: it is the thermostat's target if the climate
    does not set its own.
 3. In Control → Climate, **Add climate**: **Watches** Temperature, the **Total band**, the **Measurement source** (the
    Climate sensor's point) and two outputs with **Add output**: **Function** «Heater» and **Function** «Exhaust fan». On
    the exhaust fan, the **Direction** is chosen because it depends on the outside air: if outside is cooler, it lowers.
-4. At the bottom it says when each one starts and when it stops. Leave the card's switch on (**Enable climate**) and
+4. At the bottom it says when each one starts and when it stops. Leave the card's switch on (**Automatic**) and
    tap **Save changes**.
 
 ## 6. Check that it works

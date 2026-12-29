@@ -98,7 +98,7 @@ Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
   3. **Revisar y guardar.** Con Calefactor, la revisión pide tildar «Confirmo que en … está conectado el calefactor»: tildala sólo con el calefactor cableado (1.7); hasta entonces dejá esa salida en «Elegí…»: se asigna en §3.
      Bien: cada salida figura con su CH y su Función («… / CH*n* → *Función*»); las que dejaste en «Elegí…» dicen «sin cambios».
   4. **Guardar salidas.**
-     Bien: lo mismo que en el alta y, además, Estado → Salidas lista las salidas con Función, con el Nombre que les diste o, si queda vacío, el de la Función: Luz, Extractor, Deshumidificador, Ventilador, Calefactor, Humidificador. Una salida sin Función ni Nombre aparece sólo prendida o en manual: la salida de la Válvula de CO₂ aparece en §3.
+     Bien: lo mismo que en el alta y, además, Estado → Equipos lista las salidas con Función, con el Nombre que les diste o, si queda vacío, el de la Función: Luz, Extractor, Deshumidificador, Ventilador, Calefactor, Humidificador. Una salida sin Función ni Nombre aparece sólo prendida o en manual: la salida de la Válvula de CO₂ aparece en §3.
 
   | Entidad | Función |
   |---|---|
@@ -126,7 +126,7 @@ Tester en continuidad (con pitido) entre COM y NA del canal que se indica.
   (cuánto suma).
 
 - [ ] <a id="paso-1-7b"></a>**1.7b Dim.** En la web del nodo, prendé «Lámparas»: se conectan de a una **sin prender** si «Luces dim» está apagada
-  (el 2N2222 deja el DIM en corto). En Estado → Salidas del master, en la luz con **Nivel** (la de «Luces dim»), tocá **ON**
+  (el 2N2222 deja el DIM en corto). En Estado → Equipos del master, en la luz con **Nivel** (la de «Luces dim»), tocá **ON**
   (30 min de fábrica): en 5 s prenden. Bajá el **Nivel**: bajan. **OFF**: se apagan del todo, sin ninguna tenue. Tocá
   **AUTO** y apagá «Lámparas» en la web del nodo. Sin DIM, salteá este paso.
   Lo que mide el autor (tensiones, los 16 drivers, la rampa y los lux) está en
@@ -181,8 +181,7 @@ Apagar, conectar y reiniciar para detectar I²C. Temperatura/humedad juntas en e
 | Cámara | `Nodos/Camara/camara.yaml` | ESP32 con cámara (AI-Thinker, de fábrica) | Aparece como **Nuevo**; sólo con el master en una PC o una Raspberry Pi. El alta y la foto de prueba, en el recorrido de la cámara |
 
 **En la web del master:** Más → Equipos. Bien: cada nodo aparece como tarjeta con la etiqueta **Nuevo**;
-el master los encuentra solo por mDNS. Con Equipos vacío, la pantalla dice «Conectá tu equipo; va a
-aparecer acá.». Mientras Equipos está abierto la lista se vuelve a mirar sola, también con nodos ya dados de alta; **Actualizar lista** mira en el momento. Si alguno no aparece: «Agregar equipo», con
+el master los encuentra solo por mDNS. Con Equipos vacío, la pantalla dice «Conectar un equipo: aparece aquí.». Mientras Equipos está abierto la lista se vuelve a mirar sola, también con nodos ya dados de alta; **Actualizar lista** mira en el momento. Si alguno no aparece: «Agregar equipo», con
 Tipo **ESPHome**, IP y Nombre, y **Agregar**: el master prueba esa dirección y la tarjeta aparece sólo si el equipo
 contesta; si no, dice qué revisar y deja lo escrito. La línea «Búsqueda automática (mDNS)» dice si el master está
 buscando. Para preparar un equipo todavía apagado: **Avanzado** → **Agregar sin contacto** (queda «pendiente de contacto»).
@@ -242,7 +241,7 @@ No hace falta tocar **Dar de alta**, el desplegable de abajo de la tarjeta: es p
   1. En la tarjeta de la Potencia, **Configurar salidas**, bloque **Luz**: la sección **Lámparas** trae sus CH (para
      sumar uno, **Agregar lámpara**). Tocá **Revisar y guardar** y después **Guardar salidas**.
      Bien: la sección dice «Lámparas · N salidas» y los lista.
-  2. **Sin BH1750 o sin DIM:** nada más. En Más → Cultivo → Luces, «Alimentación» viene en **Automática**: el master
+  2. **Sin BH1750 o sin DIM:** nada más. En Más → Luces, «Alimentación» viene en **Automática**: el master
      usa el grupo **Lámparas**. Las reglas de los pasos 3 y 4 quedan pausadas.
      Bien: «Alimentación» dice «Automática:» con el grupo; a la hora de la luz prenden de a una, y de noche el master
      las corta con el relé al terminar la rampa.
@@ -269,7 +268,7 @@ No hace falta tocar **Dar de alta**, el desplegable de abajo de la tarjeta: es p
   Bien: la salida muestra la lectura, el borne pedido o confirmado y, si no abre, por qué. Un nodo anterior, sin «Puerto de la válvula CO2», muestra la fila **Valvula CO2**: la Función va ahí.
 - [ ] **Calefactor, ya cableado (1.7).** En la tarjeta de la Potencia, **Configurar salidas**: en su CH elegí la Función
   «Calefactor», tocá **Revisar y guardar**, tildá «Confirmo que en … está conectado el calefactor» y tocá **Guardar salidas**.
-  Bien: aparece «Guardado» y Estado → Salidas lo lista.
+  Bien: aparece «Guardado» y Estado → Equipos lo lista.
 - **Luces dim lleva la tilde «Regulable»** (Equipos → **Configurar salidas** de la Potencia, bloque **Luz**, en la fila «Brillo (dimmer)», sólo con la Función Luz; viene puesta). Con la tilde el master le manda brillo: luz al % de un atajo, nivel manual y reglas de dim. Sin la tilde sólo la prende y la apaga, y un dim de regla va como prender (más de 0 %) o apagar. En la API es `"dimmable"` en el link; un Guardar sin el campo conserva el valor. La rampa del horario se ajusta en Avanzado → Luces → «Rampa luces» de la misma tarjeta (5-3600 s, 60 de fábrica); a mano o con un atajo, una luz regulable tarda 5 s de cualquier nivel a cualquier otro.
 
 - [ ] **Chequeo tras el alta (Registrar, Guardar salidas o Guardar equipo), por nodo:** `powershell -NoProfile -ExecutionPolicy Bypass -File tools/bringup.ps1 -Nodo <IP>` (toma el master de `master_ip` en `recipes/secrets.yaml`; si no, `-Master <ip>:8080`) (con contraseña, la pide sin mostrarla; también acepta `$env:CP_CLAVE`; simulador o nodo sin OTA: `-SinOta`); para resolución mDNS usá `-Nodo nombre.local`.
@@ -288,10 +287,10 @@ repite acá: ver temperatura y humedad, humedad, temperatura, riego, CO₂, luce
 |---|---|---|
 | Cada nodo aparece | Recorré Más → Equipos y Estado (barra inferior) | ninguna tarjeta queda en **Nuevo**; las lecturas y las Funciones son las de §3 |
 | Cada objetivo | El «Comprobar que anda» del recorrido de cada uno que armaste | lo que dice cada recorrido |
-| Orden manual | Estado → Salidas: en una salida con Función, tocá **ON**, después **OFF** y por último **AUTO**. El plazo está en «Cambiar duración»: «Sin vencimiento» viene tildado salvo en una luz regulable; destildalo y completá Minutos (vacío = 30 min; en un aire, también Modo y Temperatura) | prende, apaga y vuelve al automático; se ve quién lo manda y, con plazo, cuándo vence |
+| Orden manual | Estado → Equipos: en una salida con Función, tocá **ON**, después **OFF** y por último **AUTO**. El plazo está en «Cambiar duración»: «Sin vencimiento» viene tildado salvo en una luz regulable; destildalo y completá Minutos (vacío = 30 min; en un aire, también Modo y Temperatura) | prende, apaga y vuelve al automático; se ve quién lo manda y, con plazo, cuándo vence |
 | Reinicio de la Potencia | **Reiniciar** en la web del nodo, como en 1.5, ahora con cargas | las lámparas se apagan a propósito y vuelven escalonadas cuando el master las pide (nunca restaura un ON; la WROOM, además, sin arranque en caliente); el deshumidificador y la válvula hacen lo del banco |
 | CO₂ pausado | En Estado, tocá el atajo «Estoy en la sala» y **Lanzar**; después reiniciá el master | la válvula (`co2_valvula`) queda inhibida también después del reinicio |
 | PC caída | Reiniciá la PC | la automatización vuelve sola (tarea `Canopilot master`). El aviso externo del latido no llega con un reinicio: se prueba con la PC apagada 10 minutos (Instalar) |
-| Configuración descargada | Más → Sistema → Ajustes → Respaldo: **Descargar respaldo** (`http://<ip-del-master>:8080/cp/api/backup`) | baja un JSON con equipos, fases, ambientes y reglas. **Tiene credenciales: guardalo privado** |
+| Configuración descargada | Más → Ajustes → Respaldo: **Descargar respaldo** (`http://<ip-del-master>:8080/cp/api/backup`) | baja un JSON con equipos, fases, ambientes y reglas. **Tiene credenciales: guardalo privado** |
 
 Zigbee es opcional y va aparte, después de esto: Zigbee.

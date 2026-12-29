@@ -77,7 +77,7 @@ The [site simulator](../web/index.html) has a CO₂ climate set up, with target 
    band**, the **Measurement source** (the sensor's point) and one output with **Function** «CO₂ valve». In
    **Advanced**: Minimum pulse s, Maximum pulse s and Mixing wait s
    ([SISTEMA §5.4](../docs/SISTEMA.en.md#54-climate-and-co₂-controllers)). Leave the card's switch on
-   (**Enable climate**) and tap **Save changes**.
+   (**Automatic**) and tap **Save changes**.
 4. In More → Devices, in the Power node's card › **Edit device** › **Advanced**, «CO2 tope por hora»: the dose ceiling that does not depend on the sensor, worked out from your flow rate
    ([15 › Practice](../aprender/15-garrafa-regulador-caudal.en.md#practice-read-the-flow-rate-and-work-out-your-cap)).
 

@@ -62,13 +62,12 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de temperatura si
 1. En Más → Equipos, los nodos aparecen como **Nuevo**:
    - En el Clima, con sus señales ya nombradas (por ejemplo `clima1/sht3x_44/temp`), tocá **Registrar las 2 marcadas** (con más sensores, el número es otro).
    - En la tarjeta de la Potencia, dala de alta con [PUESTA §3](../docs/PUESTA-EN-MARCHA.md#alta-potencia-riego): en una salida libre elegí en **Función** «Calefactor» y en otra, «Extractor». En **Revisar y guardar** aparece «Confirmo que en … está conectado el calefactor»: tildala, porque sin esa tilde **Guardar salidas** queda deshabilitado.
-2. En Más → Cultivo → Fases, la temperatura de día y de noche de cada fase: es el objetivo del termostato si el
+2. En Más → Fases, la temperatura de día y de noche de cada fase: es el objetivo del termostato si el
    ambiente no pone uno propio.
 3. En Control → Ambiente, **Agregar ambiente**: **Mira** Temperatura, la **Banda total**, la **Fuente de medición** (el
    punto del Clima) y dos salidas con **Agregar salida**: **Función** «Calefactor» y **Función** «Extractor». En el
    extractor, el **Sentido** se elige porque depende del aire de afuera: si afuera está más fresco, baja.
-4. Abajo dice cuándo arranca y cuándo para cada uno. Dejá prendido el interruptor de la tarjeta (**Habilitar
-   ambiente**) y tocá **Guardar cambios**.
+4. Abajo dice cuándo arranca y cuándo para cada uno. Dejá prendido el interruptor de la tarjeta (**Automático**) y tocá **Guardar cambios**.
 
 ## 6. Comprobar que anda
 

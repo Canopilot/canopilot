@@ -42,7 +42,7 @@ dimming fails; without it, the master cuts them at night with the relay ([Climat
 In the [site simulator](../web/index.html):
 
 1. In Status, the 24-hour cycle bar says when the lights turn on and when they turn off.
-2. In More → Crop → Phases, change **Lights on at** and **Hours of light** of the active phase and save. Go back to
+2. In More → Phases, change **Lights on at** and **Hours of light** of the active phase and save. Go back to
    Status: the bar follows the new schedule.
 3. Think about what happens with **Continuous light (24 hours)**: they do not turn off, and the rules that look at the
    start of the day use the daily reference.
@@ -55,19 +55,18 @@ In the [site simulator](../web/index.html):
 
 ## 5. Set it up on the master
 
-1. In More → Crop → Phases, **Lights on at** and **Hours of light** of each phase.
-2. In More → Crop → Lights, under **Mode**, have the lights go «By schedule» (the master drives them) or with a light
+1. In More → Phases, **Lights on at** and **Hours of light** of each phase.
+2. In More → Lights, under **Mode**, have the lights go «By schedule» (the master drives them) or with a light
    sensor.
 3. In More → Devices, the Power node shows up as **New**: onboard it with
    [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#alta-potencia-riego). In **Configure outputs**, in the **Light** block, the **Lamps** section brings CH1-CH4 on the devkit and CH1 and CH2 on the Waveshare;
    to add CH3 or CH4, **Add lamp**.
-4. «Espera entre lámparas» (wait between lamps), in More → Crop → Lights, «Power and dimmer»: on the 8DI-8RO, 2 s from
+4. «Wait between lamps», in More → Lights, «Power and dimmer»: on the 8DI-8RO, 2 s from
    the factory (from 0.5 to 30 s); on the Power node with an ESP32-WROOM-32 devkit and on the Relay-6CH, 60 s (from 0.5 to 120 s).
    Without a BH1750 or without DIM, **Power** stays on **Automatic** (it comes that way): the master uses the Lámparas
    group, turns them on with the schedule and at night cuts them with the relay when the ramp ends. With both, the rule
    of step 6 drives them.
-5. With DIM: in **Configure outputs**, leave **Dimmable** ticked on the light (it comes ticked), and in More → Crop →
-   Lights, «Rampa luces» (lights ramp, from 5 to 3600 s, 60 s from the factory).
+5. With DIM: in **Configure outputs**, leave **Dimmable** ticked on the light (it comes ticked), and in More → Lights, «Rampa luces» (lights ramp, from 5 to 3600 s, 60 s from the factory).
 6. With DIM and a BH1750, in Control → Rules, turn on both factory rules, which come **paused** (tick their checkbox: it goes from
    «Paused» to «Active»; [PUESTA §3](../docs/PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices)): «Lámparas antes del día»
    (lamps before daytime), which turns the lamps on 5 min before the light and turns them back on the next day after a
@@ -84,7 +83,7 @@ Lámparas** or **Salida 4 en Lámparas** on the node. They can also be ticked fr
 
 - A channel in the group belongs to «Lámparas» only: it takes no individual commands and no other Function. To use it
   for something else, **Remove from Lamps** and choose its Function; when it leaves the group it stays off.
-- To keep a lamp off for a while without unwiring it: in More → Crop → Lights, **Lamps one by one**, untick it and
+- To keep a lamp off for a while without unwiring it: in More → Lights, **Lamps one by one**, untick it and
   save. It comes back when you tick it.
 
 **NO or NC.** The contact says what the load does when the relay has no power: on NO it is disconnected; on NC it

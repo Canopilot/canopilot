@@ -80,8 +80,8 @@ Con un aire dado de alta, **Hacer** ofrece «cambiar un ajuste». Son dos reglas
 
 Para ver después qué hizo cada regla y por qué:
 
-- **Ahora:** Estado › Salidas dice quién maneja cada salida.
-- **En el tiempo:** en Gráficos, **Qué ver** › **Eventos de salidas** marca cuándo prendió y apagó cada salida.
+- **Ahora:** Estado › Equipos dice quién maneja cada salida.
+- **En el tiempo:** en Gráficos, **Elegir equipos y sensores** › **Equipos** marca cuándo prendió y apagó cada salida.
 - **Con la causa:** el CSV del día (Gráficos › **Exportar** › **CSV del día**) trae cada acción con la regla o el
   ambiente que la mandó.
 

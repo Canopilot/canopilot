@@ -82,7 +82,7 @@ Elegí para un enchufe sólo lo que no hace daño prendido ni apagado durante ho
 ## 6. Asignale su función
 
 1. Abrí la tarjeta **Nuevo** y tocá **Configurar salidas**.
-2. En «¿Para qué usás este equipo?» tocá **Enchufe o relé: luz, extractor, deshumidificador…**
+2. En «¿Para qué se usa este equipo?» tocá **Enchufe o relé: luz, extractor, deshumidificador…**
 3. En la **Salida 1**, **Función**: elegí la del equipo. Un enchufe ofrece **Luz**, **Deshumidificador**,
    **Humidificador**, **Calefactor**, **Extractor**, **Ventilador** y **Otro**; también «Sólo manual y reglas» y «Nada
    conectado (queda apagada)». **Aire** y **Válvula de CO₂** no aparecen.

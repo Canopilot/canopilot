@@ -8,8 +8,8 @@ puesto. Qué mirar en cada uno y qué tocar.
 ## 1. Armar el gráfico
 
 1. En Gráficos, elegí **6 h** para ver los arranques de cerca, o **24 h** para el día entero.
-2. En **Qué ver**: en **Mediciones**, el punto que mira el ambiente; en **Eventos de salidas**, la salida que maneja.
-   Tocá **Ver gráfico**.
+2. En **Elegir equipos y sensores**: en **Mediciones**, el punto que mira el ambiente; en **Equipos**, la salida que
+   maneja. El gráfico se actualiza solo.
 3. Tocá el carril de la salida, fuera de una franja: sus franjas se marcan sobre la curva. Tocá una franja: dice de
    qué hora a qué hora estuvo prendida y por qué.
 
@@ -51,7 +51,7 @@ al otro en pocos minutos.
 ## 3. Un equipo que no da abasto
 
 **Cómo se ve:** el carril queda prendido casi todo el rango, y el total se acerca a las horas del rango. La curva se
-queda afuera de la banda, del lado que el equipo tiene que corregir, y no vuelve. En **Estadísticas día/noche**, **En
+queda afuera de la banda, del lado que el equipo tiene que corregir, y no vuelve. En **Día y noche**, **En
 banda** da bajo y el **Promedio** queda lejos del **Objetivo**. Suelen llegar `Ayer el deshumidificador estuvo prendido
 94 % del tiempo…` (de fábrica, desde 90 % del día) y `Humedad sobre el objetivo` ([Avisos](avisos.md)).
 
@@ -73,13 +73,13 @@ del que querés. O no hay banda y el carril dice «sin cambios en el rango».
 **Qué revisar:**
 
 1. Tocá la banda: dice en qué valor prende y apaga, y si es la de día o la de noche.
-2. En **Estadísticas día/noche**, **Objetivo** es el de la fase. Si la banda no está centrada ahí, el objetivo sale de
+2. En **Día y noche**, **Objetivo** es el de la fase. Si la banda no está centrada ahí, el objetivo sale de
    otro lado: paso 3.
 3. En Control → Ambiente, la tarjeta dice el objetivo y de dónde sale, «fijo» o «de la fase»:
    - **Fijo:** en **Editar**, el **Objetivo** vale para la fase activa y la franja de ahora, día o noche; vacío, sigue a
      la fase. Los de las otras fases, en **Avanzado** › **Objetivo por fase**.
-   - **De la fase:** corregilo en Más → Cultivo → Fases ([Ajustar una fase](usar-el-master.md#ajustar-una-fase)). Con
-     **Rampa de clima** o **Degradé de clima y luz**, cambia día a día.
+   - **De la fase:** corregilo en Más → Fases ([Ajustar una fase](usar-el-master.md#ajustar-una-fase)). Con
+     **Rampa de clima** o **Degradé entre fases**, cambia día a día.
 4. **Sin banda y la salida quieta:** si el ambiente de humedad dice «la fase controla por VPD» o «la fase controla por
    HR», no regula: cambiá **Humedad por** en la fase, o lo que **Mira** el ambiente.
 5. **De día con el objetivo de noche:** si el master no sabe si hay luz, por ejemplo tras arrancar sin hora, rige el

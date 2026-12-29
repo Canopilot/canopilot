@@ -8,9 +8,8 @@ master](mantener-el-master.en.md); what each alert means, in [Alerts](avisos.en.
 
 ## Where each screen is
 
-On a phone, at the bottom there are **Status**, **Control**, **Charts** and **More**; **More** opens the rest, in four
-groups: **Operate** (Irrigation and Camera), **Crop** (Phases, Lights and Air conditioner), **Devices** and **System**
-(Settings). On a computer everything is in the left-hand column. **Camera** only shows up if you have a camera.
+On a phone, at the bottom there are **Status**, **Control**, **Charts** and **More**; **More** opens the rest, as a list:
+**Irrigation**, **Camera**, **Phases**, **Lights**, **Air conditioner**, **Devices** and **Settings**. On a computer everything is in the left-hand column. **Camera** only shows up if you have a camera.
 
 | Screen | Where | What you do there | Guide |
 |---|---|---|---|
@@ -37,8 +36,8 @@ target, the outputs and who is driving each one, the shortcuts, the alerts, irri
 
 ### Switch something on or off by hand
 
-1. **Find the output** in **Outputs**. At the top are the ones on manual, the ones with a problem and the ones you
-   chose to see; the rest are folded into **More outputs (N)**.
+1. **Find the output** in **Devices**. At the top are the ones on manual, the ones with a problem and the ones you
+   chose to see; the rest are folded into **See N more** (or **See all N**, if none is at the top).
 2. **Tap ON or OFF.** Just like that it has no expiry: until you tap **AUTO**, even if the master
    restarts. OFF also holds the automatic control.
 3. **To have it go back on its own:** open **Change duration**, untick **No expiry**, enter the **Minutes** (from 1 to
@@ -55,7 +54,7 @@ Special cases:
 - **Something stayed on manual for more than 12 h:** the alert «… has been in manual mode for over 12 h» goes out.
   Tap **AUTO** if you forgot it.
 
-Each row that is not on manual has **Always show** or **Move to More outputs**, to choose what stays at the top.
+Each row that is not on manual has **Always show** or **Move to “See more”**, to choose what stays at the top.
 
 ### Cut the lights for maintenance
 
@@ -94,7 +93,7 @@ the plan**, which takes you to [Phases](#phases).
 ## Phases
 
 **What it is for:** it is the crop plan. Each phase (vege, flora, drying and any you add) has its light schedule, the
-day and night targets, CO₂, how long it lasts and which one follows. **Current cycle** keeps count of the days.
+day and night targets, CO₂, how long it lasts and which one follows. The cycle card keeps count of the days.
 
 **When to use it:** when starting a crop, when changing phase and when finishing it.
 
@@ -125,17 +124,17 @@ With unsaved changes, **Activate** waits: save first.
 
 ### Have it change on its own
 
-1. In **Current cycle** › **Phase plan**, tick **Change phase automatically**.
+1. Under the cycle card, tick **Change automatically by date**.
 2. Each phase with **Lasts (days)** and **Following phase** moves to the next one when it expires, at the lights-on
    time of the next one (with continuous light, its **Daily reference**). With no following phase, it sends a reminder
    when due and stays.
-3. **Blend climate and light level** (optional): during the phase it gradually takes temperature and humidity toward
+3. **Gradient between phases** (optional): during the phase it gradually takes temperature and humidity toward
    the targets of the next one; the light level too, if both phases set it. Light hours and CO₂ only change at the
    transition. A **Climate ramp** entered by hand takes priority.
 
 ### Schedule a change for a date
 
-With the automatic change ticked, **One-time change** appears:
+With the automatic change ticked, **Schedule for a date** appears:
 
 1. Choose the **Next phase**.
 2. Enter the **Transition date** as day and month (DD/MM): the first future date with that day and month is used.
@@ -171,23 +170,22 @@ separately, and downloading the data.
 ### View a chart
 
 1. **Range:** **6 h**, **24 h** or **7 d**.
-2. **What to show:** in **Measurements**, tick point and variable (up to 4 points at a time); in **Output events**,
-   the outputs whose on-times you want to see as bands.
-3. Tap **View chart**.
+2. **Choose devices and sensors:** in **Measurements**, tick point and variable (up to 4 sources at a time); in **Devices**,
+   the outputs whose on-times you want to see as segments. The chart updates by itself when you tick.
 
-Below, **Day/night statistics** gives the average, minimum, maximum, target and time in band, and **Range analysis**
-summarizes what you chose.
+Below, **Day and night** is a table with the average of each measurement, by day and by night, with the range of
+each and the target. **Range summary**, folded, adds the **min.** and **max.** and the time with data.
 
 ### View specific dates
 
-1. Open **Pick dates** and fill in **From** and **To**, in room time, up to 7 days.
-2. Tap **Apply**. **Back to live** goes back to the short range.
+1. Open **Dates** and fill in **From** and **To**, in room time, up to 7 days.
+2. Tap **Apply**. **Back to live** goes back to the relative range.
 
 For sensors that are no longer in the room, **Query historical sensors**.
 
 ### Save a view
 
-In **Save or remove views**, type the **View name** and tap **Save view**: it stays in the master, up to 10, and can be
+In **Views**, type the **View name** and tap **Save view**: it stays in the master, up to 10, and can be
 seen from any device. To use it, pick it in **Saved views** and tap **Load view**; **Remove view** deletes it.
 
 ### Download the data
@@ -198,8 +196,8 @@ In **Export**:
   action with its cause, and the notes.
 - **JSON of the range:** **Download JSON of the range** downloads what the chart shows.
 
-Without a disk or SD card there is no history: the data stays only in the short chart. **Settings** › **History**
-says so.
+Without a disk or SD card there is no history: the data stays only in the short chart. The chart's warning has the
+**See the history** link.
 
 ## Tasks
 
@@ -247,9 +245,9 @@ in [PUESTA-EN-MARCHA §3](../docs/PUESTA-EN-MARCHA.en.md#3-onboarding-in-devices
 1. On the old one's card, tap **Remove device**. Before confirming it shows what uses it: signals, outputs, climates,
    rules, tasks, shortcuts and virtual sensors. Confirm with **Confirm: remove …**.
 2. Connect the new one at the same address (the same IP).
-3. It shows up as **New** and says «A removed device used this address…». Leave **Transfer …** with the old one's
-   name selected and add it: the rules, climates and virtual sensors move to the new one. Charts and history keep the
-   old keys.
+3. It shows up as **New** and says «A removed device used this address…». Choose **Transfer …** with the old one's
+   name and add it: the matching signals can be transferred in rules, climates and virtual sensors. Charts and history
+   retain their old keys.
 
 ### Remove a device and Removed
 

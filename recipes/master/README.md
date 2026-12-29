@@ -91,7 +91,7 @@ No hace falta instalar nada antes. En la PC que va a quedar prendida:
 6. Al terminar, la ventana negra dice `listo` y la dirección para el celular (empieza con `http://` y termina en
    `:8080/cp/`). Anotala y cerrá la ventana con cualquier tecla.
 7. En el celular, conectado a la misma WiFi, abrí esa dirección. El navegador pide usuario y contraseña: `admin` y
-   `canopilot`. Arriba dice «Usás contraseña de fábrica»: tocá **Cambiarla** y poné una tuya.
+   `canopilot`. Arriba dice «Contraseña de fábrica en uso»: tocá **Cambiarla** y poné una tuya.
 
 Listo: queda andando solo, también después de reiniciar la PC. Después, reservá en el router la IP de la PC y seguí
 desde el paso 3 de [Cómo dejarlo andando](#cómo-dejarlo-andando).
@@ -202,7 +202,7 @@ Cómo queda:
   se la pasa a los nodos y la web dice «Sin hora del master». La toma del celular cuando abrís la web, y la del sistema
   apenas sincroniza;
 - la web queda en `http://<ip-de-la-pi>:8080/cp/`, con usuario `admin` y clave `canopilot`: cambiala apenas entrás,
-  en **Más → Sistema → Ajustes → Acceso**. En el router reservá la IP de la Pi: esa IP va en `master_ip` de
+  en **Más → Ajustes → Acceso**. En el router reservá la IP de la Pi: esa IP va en `master_ip` de
   `recipes/secrets.yaml`, que leen todas las recetas de nodo;
 - `/var/lib/canopilot/estado/settings.json` guarda el token de Telegram y la contraseña de la web. No lo compartas;
 - como en Windows, no anda un Shelly con contraseña (usa digest). Sin contraseña, sí.

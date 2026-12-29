@@ -89,7 +89,7 @@ Use a continuity tester (beep) between COM and NO of the channel indicated.
   3. **Review and save.** With Heater, the review asks you to tick «I confirm the heater is connected to …»: tick it only with the heater wired (1.7); until then leave that output on «Choose…»: it is assigned in §3.
      Pass: each output shows its CH and its Function («… / CH*n* → *Function*»); the ones you left on «Choose…» say «no changes».
   4. **Save outputs.**
-     Pass: the same as in the onboarding and, besides, Status → Outputs lists the outputs with a Function, with the Name you gave them or, if it is empty, the Function's: Light, Exhaust fan, Dehumidifier, Fan, Heater, Humidifier. An output with no Function and no Name only shows while on or in manual: the CO₂ valve's output shows up in §3.
+     Pass: the same as in the onboarding and, besides, Status → Devices lists the outputs with a Function, with the Name you gave them or, if it is empty, the Function's: Light, Exhaust fan, Dehumidifier, Fan, Heater, Humidifier. An output with no Function and no Name only shows while on or in manual: the CO₂ valve's output shows up in §3.
 
   | Entity | Function |
   |---|---|
@@ -116,7 +116,7 @@ Use a continuity tester (beep) between COM and NO of the channel indicated.
   (how much it adds up to).
 
 - [ ] <a id="paso-1-7b"></a>**1.7b Dimming.** In the node's web UI, turn on "Lámparas": they connect one at a time **without lighting** if "Luces dim" is off
-  (the 2N2222 keeps the DIM shorted). In the master's Status → Outputs, on the light with a **Level** (the "Luces dim" one), tap **ON**
+  (the 2N2222 keeps the DIM shorted). In the master's Status → Devices, on the light with a **Level** (the "Luces dim" one), tap **ON**
   (30 min by default): within 5 s they light. Lower the **Level**: they dim. **OFF**: they switch off completely, with no dimmed state at all. Tap
   **AUTO** and turn "Lámparas" off in the node's web UI. Without DIM, skip this step.
   What the author measures (voltages, the 16 drivers, the ramp and the lux) is in
@@ -232,7 +232,7 @@ You do not need to tap **Add**, the drop-down at the bottom of the card: it is f
   1. On the Power node's card, **Configure outputs**, **Light** block: the **Lamps** section brings its CHs (to add
      one, **Add lamp**). Tap **Review and save** and then **Save outputs**.
      Pass: the section reads «Lamps · N outputs» and lists them.
-  2. **Without a BH1750 or without DIM:** nothing else. In More → Crop → Lights, **Power** comes set to **Automatic**:
+  2. **Without a BH1750 or without DIM:** nothing else. In More → Lights, **Power** comes set to **Automatic**:
      the master uses the **Lámparas** group. The rules of steps 3 and 4 stay paused.
      Pass: **Power** reads «Automatic:» with the group; at light time they turn on one at a time, and at night the
      master cuts them with the relay when the ramp ends.
@@ -259,7 +259,7 @@ You do not need to tap **Add**, the drop-down at the bottom of the card: it is f
   Pass: the output shows the reading, the requested or confirmed channel and, if it will not open, why. An older node without «Puerto de la válvula CO2» shows a **Valvula CO2** row: the Function goes there.
 - [ ] **Heater, once wired (1.7).** On the Power node's card, **Configure outputs**: on its CH pick the Function
   «Heater», tap **Review and save**, tick «I confirm the heater is connected to …» and tap **Save outputs**.
-  Pass: «Saved» appears and Status → Outputs lists it.
+  Pass: «Saved» appears and Status → Devices lists it.
 - **Luces dim has the "Dimmable" box ticked** (Devices → **Configure outputs** on the Power node, **Light** block, on the «Brightness (dimmer)» row, only with the Light Function; it comes ticked by default). With the box ticked, the master sends it brightness: light at a shortcut's %, manual level and dim rules. Without the tick it only turns it on and off, and a rule's dim is treated as on (above 0 %) or off. In the API it is `"dimmable"` in the link; a Save without the field keeps the value. The schedule's ramp is set under Advanced → Lights → "Rampa luces" ("lights ramp") on the same card (5-3600 s, 60 by default); by hand or with a shortcut, a dimmable light takes 5 s from any level to any other.
 
 - [ ] **Check after onboarding (Register, Save outputs or Save device), per node:** `powershell -NoProfile -ExecutionPolicy Bypass -File tools/bringup.ps1 -Nodo <IP>` (takes the master from `master_ip` in `recipes/secrets.yaml`; otherwise `-Master <ip>:8080`) (with a password, it asks for it without displaying it; it also accepts `$env:CP_CLAVE`; simulator or a node without OTA: `-SinOta`); for mDNS resolution use `-Nodo nombre.local`.
@@ -278,10 +278,10 @@ here: see temperature and humidity, humidity, temperature, irrigation, CO₂, li
 |---|---|---|
 | Each node appears | Go through More → Devices and Status (bottom bar) | no card is left at **New**; the readings and Functions are those from §3 |
 | Each goal | The «Check that it works» of the walkthrough of each one you built | what each walkthrough says |
-| Manual command | Status → Outputs: on an output with a Function, tap **ON**, then **OFF** and finally **AUTO**. The time limit is under «Change duration»: «No expiry» comes ticked except on a dimmable light; untick it and fill in Minutes (empty = 30 min; on an air conditioner, also Mode and Temperature) | it turns on, off and back to automatic; you can see who sent it and, with a time limit, when it expires |
+| Manual command | Status → Devices: on an output with a Function, tap **ON**, then **OFF** and finally **AUTO**. The time limit is under «Change duration»: «No expiry» comes ticked except on a dimmable light; untick it and fill in Minutes (empty = 30 min; on an air conditioner, also Mode and Temperature) | it turns on, off and back to automatic; you can see who sent it and, with a time limit, when it expires |
 | Power node restart | **Reiniciar** (restart) in the node's web UI, as in 1.5, now with loads | the lamps turn off on purpose and come back staggered when the master asks for them (it never restores an ON; the WROOM also has no hot start); the dehumidifier and the valve do what they did on the bench |
 | CO₂ paused | In Status, tap the «I'm in the room» shortcut and **Start**; then restart the master | the valve (`co2_valvula`) stays inhibited after the restart too |
 | PC down | Restart the PC | the automation comes back by itself (task `Canopilot master`). The heartbeat's external alert does not arrive on a restart: test it with the PC off for 10 minutes (Install) |
-| Configuration downloaded | More → System → Settings → Backup: **Download backup** (`http://<master-ip>:8080/cp/api/backup`) | downloads a JSON with devices, phases, climates and rules. **It has credentials: keep it private** |
+| Configuration downloaded | More → Settings → Backup: **Download backup** (`http://<master-ip>:8080/cp/api/backup`) | downloads a JSON with devices, phases, climates and rules. **It has credentials: keep it private** |
 
 Zigbee is optional and comes separately, after this: Zigbee.

@@ -179,9 +179,9 @@ padding:8px 10px;border-bottom:1px solid var(--line);background:var(--surface-2)
 /* Un color por medición, el mismo en Gráficos y en las curvitas de Estado. */
 --m-temp:#d4541a;--m-rh:#2473d6;--m-vpd:#00917a;--m-co2:#c2408a;--m-lux:#8a6d00}
 /* Fondo de noche, líneas de escala y banda del gráfico. */
-:root{--plot-noche:#1f3a5c12;--plot-grilla:#C3CAD0;--histeresis:#1c2126}
-:root[data-theme=dark]{--borde-boton:#3A4249;--luz:#F3C54A;--poco:#F3C54A;--elegido:#2E363C;--elegido-borde:#3A4249;--muted:#9AA2A9;--m-temp:#e8702f;--m-rh:#3f8fea;--m-vpd:#1fae95;--m-co2:#d9548f;--m-lux:#c9a227;--plot-noche:#7fb0ff12;--plot-grilla:#3A4249;--histeresis:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--borde-boton:#3A4249;--luz:#F3C54A;--poco:#F3C54A;--elegido:#2E363C;--elegido-borde:#3A4249;--muted:#9AA2A9;--m-temp:#e8702f;--m-rh:#3f8fea;--m-vpd:#1fae95;--m-co2:#d9548f;--m-lux:#c9a227;--plot-noche:#7fb0ff12;--plot-grilla:#3A4249;--histeresis:#fff}}
+:root{--plot-noche:#eff1f3;--plot-borde:#838b91;--plot-grilla:#C3CAD0;--histeresis:#1c2126}
+:root[data-theme=dark]{--borde-boton:#3A4249;--luz:#F3C54A;--poco:#F3C54A;--elegido:#2E363C;--elegido-borde:#3A4249;--muted:#9AA2A9;--m-temp:#e8702f;--m-rh:#3f8fea;--m-vpd:#1fae95;--m-co2:#d9548f;--m-lux:#c9a227;--plot-noche:#192028;--plot-borde:#7d878f;--plot-grilla:#3A4249;--histeresis:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--borde-boton:#3A4249;--luz:#F3C54A;--poco:#F3C54A;--elegido:#2E363C;--elegido-borde:#3A4249;--muted:#9AA2A9;--m-temp:#e8702f;--m-rh:#3f8fea;--m-vpd:#1fae95;--m-co2:#d9548f;--m-lux:#c9a227;--plot-noche:#192028;--plot-borde:#7d878f;--plot-grilla:#3A4249;--histeresis:#fff}}
 .row{display:flex;flex-wrap:wrap}
 .row>*{flex:1 1 auto}
 .between{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -1125,9 +1125,9 @@ details[data-shortcut-editor][open]>summary{margin-bottom:var(--s3)}
 .grafico-exploracion>p{margin-top:0}
 .grafico-u{display:block;max-width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:none;font-variant-numeric:tabular-nums}
 .grafico-u:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
-.grafico-u .fondo-ciclo-dia{fill:none}
+.grafico-u .fondo-ciclo-dia{fill:var(--surface);opacity:1}
 .grafico-u .fondo-ciclo-noche{fill:var(--plot-noche);opacity:1}
-.grafico-u .cambio-ciclo{stroke:none}
+.grafico-u .cambio-ciclo{stroke:var(--plot-borde);stroke-dasharray:none;opacity:1}
 .gu-pista{fill:var(--surface-soft)}.gu-luz{fill:var(--luz)}
 .gu-rayita{fill:var(--m)}
 .gu-titulo{fill:var(--ink);font-size:14px;font-weight:600}
@@ -6666,7 +6666,10 @@ function filaAire(s) {
   const texto = a.emergency || a.idle || a.door_open ? motivoAire(a)
     : a.mode === "manual" ? L("a mano, a ", "by hand, at ") + pide
     : a.mode === "phase" && Number.isFinite(a.target) ? L("mantiene ", "holds ") + grados(a.target) + L(", le pide ", ", requests ") + pide
-    : a.mode === "fixed" ? L("fijo, a ", "fixed, at ") + pide : L("le pide ", "requests ") + pide;
+    // La fija es la elegida para esta franja; «le pide» es lo que el equipo tiene ahora, que puede tardar en alcanzarla.
+    : a.mode === "fixed" && Number.isFinite(a.fixed) ? L("fijo, a ", "fixed, at ") + grados(a.fixed) +
+      (Number.isFinite(a.setpoint) && Math.abs(a.setpoint - a.fixed) >= 0.5 ? L(", le pide ", ", requests ") + pide : "")
+    : (a.mode === "fixed" ? L("fijo, ", "fixed, ") : "") + L("le pide ", "requests ") + pide;
   return h("a", {class: "fila-salida", href: "#aire", "data-aire": "", "data-modo": a.mode || null},
     icono("aire"), h("span", {class: "salida-texto"}, h("span", {class: "nombre"}, T.aire), forzado ? null : h("span", {class: "salida-sub"}, texto)),
     h("span", {class: "salida-estado " + clase, "data-aire-estado": ""}, estado), flechaMarca());
@@ -11790,7 +11793,7 @@ async function fases(gen = generation) {
   // Qué sigue, en una frase: el próximo cambio con su fecha, o qué falta para que lo haya.
   const notaAutomatica = h("p", {class: "mute", id: "fases-automatic-nota", "data-transicion": ""});
   const rotuloDegrade = L("Pasar de a poco entre fases", "Blend between phases");
-  const ayudaDegrade = ayuda(L("Clima y nivel de luz van cambiando durante la fase hasta llegar a los de la siguiente. La rampa de clima de una fase tiene prioridad. Las horas de luz y el CO₂ cambian de una vez, al pasar de fase.", "Climate and light level change during the phase until they reach the next phase's. A phase's climate ramp takes priority. Light hours and CO₂ switch at once, when the phase changes."), rotuloDegrade);
+  const ayudaDegrade = ayuda(L("Clima y nivel de luz van cambiando durante la fase hasta llegar a los de la siguiente. El nivel de luz cambia sólo si las dos fases lo tienen cargado. La rampa de clima de una fase tiene prioridad. Las horas de luz y el CO₂ cambian de una vez, al pasar de fase.", "Climate and light level change during the phase until they reach the next phase's. Light level blends only if both phases set it. A phase's climate ramp takes priority. Light hours and CO₂ switch at once, when the phase changes."), rotuloDegrade);
   ayudaDegrade.id = "fases-gradient-nota";
   degrade.setAttribute("aria-describedby", ayudaDegrade.querySelector("[role=tooltip]").id);
   const seccionAutomatica = filaInterruptor(rotuloDegrade, degrade, ayudaDegrade);

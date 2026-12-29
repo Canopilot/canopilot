@@ -648,7 +648,7 @@ async function fases(gen = generation) {
   // Qué sigue, en una frase: el próximo cambio con su fecha, o qué falta para que lo haya.
   const notaAutomatica = h("p", {class: "mute", id: "fases-automatic-nota", "data-transicion": ""});
   const rotuloDegrade = L("Pasar de a poco entre fases", "Blend between phases");
-  const ayudaDegrade = ayuda(L("Clima y nivel de luz van cambiando durante la fase hasta llegar a los de la siguiente. La rampa de clima de una fase tiene prioridad. Las horas de luz y el CO₂ cambian de una vez, al pasar de fase.", "Climate and light level change during the phase until they reach the next phase's. A phase's climate ramp takes priority. Light hours and CO₂ switch at once, when the phase changes."), rotuloDegrade);
+  const ayudaDegrade = ayuda(L("Clima y nivel de luz van cambiando durante la fase hasta llegar a los de la siguiente. El nivel de luz cambia sólo si las dos fases lo tienen cargado. La rampa de clima de una fase tiene prioridad. Las horas de luz y el CO₂ cambian de una vez, al pasar de fase.", "Climate and light level change during the phase until they reach the next phase's. Light level blends only if both phases set it. A phase's climate ramp takes priority. Light hours and CO₂ switch at once, when the phase changes."), rotuloDegrade);
   ayudaDegrade.id = "fases-gradient-nota";
   degrade.setAttribute("aria-describedby", ayudaDegrade.querySelector("[role=tooltip]").id);
   const seccionAutomatica = filaInterruptor(rotuloDegrade, degrade, ayudaDegrade);

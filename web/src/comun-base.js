@@ -129,6 +129,9 @@ const ICONOS = {
   reglas: '<path d="M4 6h5v5h6M15 6h5M15 16h5M9 11v7H4"/><circle cx="15" cy="11" r="2"/>',
   ajustes: '<path d="M4 7h16M4 17h16"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/>',
   lampara: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  comparar: '<path d="M3 15c3 0 3-7 6-7s3 7 6 7 3-7 6-7"/><path d="M3 19h18" stroke-dasharray="3 3"/>',
+  guardar: '<path d="M7 4h10v16l-5-4-5 4z"/>',
+  bajar: '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/>',
   lapiz: '<path d="M4.5 19.5l1-4.2L15.8 5a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.7 18.5z"/><path d="M14 6.8l3.2 3.2"/>'
 };
 // El triángulo late una vez cuando un problema aparece con la pantalla ya abierta; al entrar a una pantalla y en cada redibujo, no.

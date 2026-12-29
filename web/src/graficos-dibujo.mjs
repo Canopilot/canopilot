@@ -1,53 +1,80 @@
 /* eslint no-unused-vars: "off" -- Fragmento del modulo concatenado: sus funciones se usan en los siguientes archivos de ORDEN.txt. */
 /* global diaDeGrafico, horaDeGrafico, horaRangoGrafico, horasYMinutos, marcasEje, marcasTiempo, momentoDeGrafico, muestraEn, prendidoEn, textoHisteresisGrafico */
 // ---- Gráfico unificado: franjas por variable y carriles de eventos, con el tiempo y el cursor compartidos -------------
-// Cada variable con alguna serie tildada es una franja con su unidad y su escala. El color es del punto (Clima 1 es del mismo
-// color en todas las franjas). Atrás de cada franja: el día y la noche del snapshot histórico, la banda del control que regía
-// (sus dos bordes, sin la línea del medio) y, tenue, los tramos prendidos del evento proyectado. Debajo, un carril por evento:
-// escalón de apagado a prendido con el área pintada y, a la derecha, cuánto estuvo prendido en el rango (el área).
+// Arriba, la barra de las luces. Cada variable con alguna serie elegida es una franja con su unidad, su escala y su color: el mismo
+// de esa medición en toda la app. Con varios puntos en la misma franja, el color se repite y los separa el trazo (y un tono).
+// Atrás de cada franja: la noche del snapshot histórico, la banda del ambiente que regía y, tenue, los tramos prendidos del evento
+// proyectado; con un solo punto, también el mínimo y el máximo de cada balde. Debajo, un carril por evento con sus tramos prendidos
+// y, a la derecha, cuánto estuvo prendido en el rango.
 const svgEl = (name, attrs = {}, ...kids) => {
   const e = document.createElementNS("http://www.w3.org/2000/svg", name);
   for (const [k, v] of Object.entries(attrs)) if (v !== null && v !== undefined) e.setAttribute(k, v);
   e.append(...kids.filter((x) => x !== null && x !== undefined));
   return e;
 };
-// paneles: [{variable, series: [{key, nombre, color, samples}], zonas}]; carriles: [{id, nombre, clase, orden, tramos, marcas}].
-// Devuelve el SVG y fijarCursor(epoch) para mover el cursor sin rehacerlo.
+// Con más baldes que píxeles la línea vibra: se junta cada tantos (por la hora, para que no bailen al correr la ventana). La lectura
+// viva queda sola, así la línea termina en el último valor.
+function agruparMuestras(trazo, bucket, porGrupo) {
+  if (porGrupo <= 1) return trazo;
+  const grupos = new Map();
+  for (const p of trazo) {
+    const id = p[2] === "vivo" ? "vivo" : Math.floor(p[0] / (bucket * porGrupo));
+    if (!grupos.has(id)) grupos.set(id, []);
+    grupos.get(id).push(p);
+  }
+  const media = (ps, i) => ps.reduce((n, p) => n + p[i], 0) / ps.length;
+  return [...grupos.values()].map((ps) => ps.length === 1 ? ps[0]
+    : [media(ps, 0), media(ps, 1), ...(ps.every((p) => Number.isFinite(p[2]) && Number.isFinite(p[3])) ? [Math.min(...ps.map((p) => p[2])), Math.max(...ps.map((p) => p[3]))] : [])]);
+}
+// paneles: [{variable, series: [{key, nombre, color, samples}], zonas, objetivos: [{desde, hasta, valor}], enObjetivo}];
+// carriles: [{id, nombre, clase, orden, tramos, marcas}]. Devuelve el SVG y fijarCursor(epoch) para mover el cursor sin rehacerlo.
 function dibujarGraficoUnificado({L, VARS, inicial, conUnidad, prendidoApagado, variableDe, p2, nombreClave, nombrePunto, segs}, {paneles, carriles, rango, W, off, ciclo, cursor, proyectada, onCursor, onTramo, alSoltarPuntero, AMPLITUD_MINIMA, dibujarFondoCiclo, leerCursor}) {
-  const ML = 38, MR = 8, CAB = 20, GAP = 12, CABL = 18, LANE = 18, GAPL = 8, EJE = 20, pw = W - ML - MR;
-  const PH = Math.round(Math.min(150, Math.max(96, W * 0.28)));
-  const H = 4 + paneles.length * (CAB + PH + GAP) + carriles.length * (CABL + LANE + GAPL) + EJE;
+  const amplio = W >= 560, n = paneles.length;
+  const ML = paneles.some((p) => p.variable === "lux") ? 46 : 36, MR = 6, LUZ = 8, CAB = 28, RENGLON = 19, GAP = 16, CABL = 22, LANE = 14, GAPL = 12, EJE = 24, pw = W - ML - MR;
+  const PH = amplio ? (n <= 2 ? 210 : n === 3 ? 160 : 130) : n <= 1 ? 210 : n === 2 ? 128 : 104;
+  const hayLuces = ciclo.segmentos.some((s) => s.dia !== null), ARRIBA = hayLuces ? LUZ + 14 : 4;
+  const valoresAbajo = (p) => p.series.length > 2 && !amplio;
+  const cabeza = (p) => CAB + (valoresAbajo(p) ? RENGLON + 3 : 0) + (p.enObjetivo ? RENGLON : 0);
+  const H = ARRIBA + paneles.reduce((s, p) => s + cabeza(p) + PH + GAP, 0) + carriles.length * (CABL + LANE + GAPL) - (carriles.length ? GAPL : GAP) + EJE;
   const x = (t) => ML + pw * (t - rango.from) / Math.max(1, rango.to - rango.from);
   const bucket = Math.max(60, rango.bucket_s || 60);
+  const porBalde = pw * bucket / Math.max(1, rango.to - rango.from), porGrupo = porBalde < 2 ? Math.ceil(2 / porBalde) : 1;
   const svg = svgEl("svg", {class: "grafico-u", width: W, height: H, viewBox: "0 0 " + W + " " + H, tabindex: 0, role: "img",
     "aria-label": L("Gráfico de la sala: ", "Room chart: ") + paneles.map((p) => VARS[p.variable].nombre).concat(carriles.map((c) => c.nombre)).join(", ") +
       L(". Tocá o arrastrá para mover el cursor; con el teclado, flechas.", ". Tap or drag to move the cursor; with the keyboard, the arrows.")});
   const proy = carriles.find((c) => c.id === proyectada);
   const horas = marcasTiempo(rango, off).filter((t) => x(t) >= ML + 12 && x(t) <= W - MR - 12);
   const refs = [], tramosCursor = [];  // el cursor cruza las áreas de dibujo, no los títulos
-  let y0 = 4;
+  if (hayLuces) {
+    const g = svgEl("g", {class: "gu-luces"}, svgEl("rect", {class: "gu-pista", x: ML, y: 0, width: pw, height: LUZ, rx: 4}));
+    // Un cambio de contexto o un reinicio parten el día en tramos: si entre uno y otro no hay nada que ver, es una sola barra.
+    const luces = [];
+    for (const s of ciclo.segmentos) if (s.dia) {
+      const u = luces.at(-1);
+      if (u && x(s.desde) - x(u.hasta) < 3) u.hasta = s.hasta; else luces.push({desde: s.desde, hasta: s.hasta});
+    }
+    for (const s of luces) g.append(svgEl("rect", {class: "gu-luz", x: x(s.desde).toFixed(1), y: 0, width: Math.max(0, x(s.hasta) - x(s.desde)).toFixed(1), height: LUZ, rx: 4,
+      "data-desde": s.desde, "data-hasta": s.hasta}, svgEl("title", {}, L("Luces prendidas, ", "Lights on, ") + horaDeGrafico(s.desde, off, p2) + L(" a ", " to ") + horaDeGrafico(s.hasta, off, p2))));
+    svg.append(g);
+  }
+  let y0 = ARRIBA;
   for (const panel of paneles) {
-    const {variable, series, zonas} = panel, yp = y0 + CAB;
-    const valores = series.flatMap((s) => s.samples.map((p) => p[1])).filter(Number.isFinite).concat(zonas.flatMap((z) => [z.abajo, z.arriba]));
+    const {variable, series, zonas, objetivos = [], enObjetivo = ""} = panel, yp = y0 + cabeza(panel), unica = series.length === 1;
+    const conBanda = (p) => unica && p[2] !== "vivo" && Number.isFinite(p[2]) && Number.isFinite(p[3]) && p[2] <= p[3];
+    const valores = series.flatMap((s) => s.samples.flatMap((p) => conBanda(p) ? [p[1], p[2], p[3]] : [p[1]])).filter(Number.isFinite)
+      .concat(zonas.flatMap((z) => [z.abajo, z.arriba]), objetivos.map((o) => o.valor));
     let lo = valores.length ? Math.min(...valores) : 0, hi = valores.length ? Math.max(...valores) : 1;
     const minima = AMPLITUD_MINIMA[variable] || 1;
     if (hi - lo < minima) { const c = (hi + lo) / 2; lo = c - minima / 2; hi = c + minima / 2; }
     const margen = (hi - lo) * 0.08; lo -= margen; hi += margen;
     const y = (v) => yp + PH * (1 - (v - lo) / (hi - lo));
-    const g = svgEl("g", {class: "franja", "data-variable": variable});
+    const g = svgEl("g", {class: "franja" + (unica ? " unica" : ""), "data-variable": variable});
     dibujarFondoCiclo(g, ciclo, x, yp, pw, PH);
     if (proy) for (const t of proy.tramos) if (!t.desconocido) {
       const ancho = x(t.hasta) - x(t.desde);
       g.append(svgEl("rect", {class: "gu-proyectada " + proy.clase, x: x(t.desde).toFixed(2), y: yp,
         width: (proy.agruparPulsos && W <= 390 ? ancho : Math.max(1, ancho)).toFixed(2), height: PH}));
     }
-    for (const z of zonas) {
-      const x0 = x(z.desde), x1 = x(z.hasta), texto = textoHisteresisGrafico({L, conUnidad, nombreClave, nombrePunto}, z, variable);
-      g.append(svgEl("rect", {class: "gu-histeresis", x: x0.toFixed(1), y: y(z.arriba).toFixed(1), width: Math.max(0, x1 - x0).toFixed(1), height: Math.max(0, y(z.abajo) - y(z.arriba)).toFixed(1),
-        "data-abajo": z.abajo, "data-arriba": z.arriba}, svgEl("title", {}, texto)));
-      for (const v of [z.abajo, z.arriba]) g.append(svgEl("line", {class: "gu-histeresis-borde", x1: x0.toFixed(1), x2: x1.toFixed(1), y1: y(v).toFixed(1), y2: y(v).toFixed(1)}));
-    }
-    for (const t of horas) g.append(svgEl("line", {class: "gu-grilla", x1: x(t).toFixed(1), x2: x(t).toFixed(1), y1: yp, y2: yp + PH}));
     // Con una sola marca no hay escala: si las de los bordes quedan afuera, se afina el paso.
     const adentro = (v) => y(v) >= yp + 6 && y(v) <= yp + PH - 4;
     let marcas = marcasEje(lo, hi, PH >= 120 ? 4 : 3);
@@ -57,32 +84,59 @@ function dibujarGraficoUnificado({L, VARS, inicial, conUnidad, prendidoApagado, 
     for (const v of marcas) {
       if (!adentro(v)) continue;
       g.append(svgEl("line", {class: "gu-grilla", x1: ML, x2: W - MR, y1: y(v).toFixed(1), y2: y(v).toFixed(1)}),
-        svgEl("text", {class: "eje-y", x: ML - 5, y: (y(v) + 4).toFixed(1), "text-anchor": "end"}, v.toFixed(decimales).replace(".", ",").replace(/^-/, "−")));
+        svgEl("text", {class: "eje-y", x: ML - 7, y: (y(v) + 4).toFixed(1), "text-anchor": "end"}, v.toFixed(decimales).replace(".", ",").replace(/^-/, "−")));
     }
-    g.append(svgEl("rect", {class: "gu-borde", x: ML + 0.5, y: yp + 0.5, width: pw - 1, height: PH - 1}));
+    for (const z of zonas) {
+      const x0 = x(z.desde), x1 = x(z.hasta), texto = textoHisteresisGrafico({L, conUnidad, nombreClave, nombrePunto}, z, variable);
+      g.append(svgEl("rect", {class: "gu-histeresis", x: x0.toFixed(1), y: y(z.arriba).toFixed(1), width: Math.max(0, x1 - x0).toFixed(1), height: Math.max(0, y(z.abajo) - y(z.arriba)).toFixed(1),
+        "data-abajo": z.abajo, "data-arriba": z.arriba}, svgEl("title", {}, texto)));
+      for (const v of [z.abajo, z.arriba]) g.append(svgEl("line", {class: "gu-histeresis-borde", x1: x0.toFixed(1), x2: x1.toFixed(1), y1: y(v).toFixed(1), y2: y(v).toFixed(1)}));
+    }
     if (!series.some((s) => s.samples.some((p) => Number.isFinite(p[1]))))
       g.append(svgEl("text", {class: "gu-vacio", x: ML + pw / 2, y: yp + PH / 2 + 4, "text-anchor": "middle"}, L("Sin datos en este rango", "No data in this range")));
     tramosCursor.push([yp, yp + PH]);
+    const lineas = [];
+    let punta = null;
     // Un balde vacío corta la línea; un punto solo entre dos huecos es un punto.
     for (const s of [...series].reverse()) {
-      const trazos = [];
-      for (const p of [...s.samples].filter((p) => Number.isFinite(p[1])).sort((a, b) => a[0] - b[0])) {
+      const trazos = [], ordenadas = [...s.samples].filter((p) => Number.isFinite(p[1])).sort((a, b) => a[0] - b[0]);
+      for (const p of ordenadas) {
         const u = trazos[trazos.length - 1];
         if (u && p[0] - u[u.length - 1][0] <= bucket) u.push(p); else trazos.push([p]);
       }
-      const coord = (p) => x(p[0]).toFixed(1) + " " + y(p[1]).toFixed(1);
-      const d = trazos.filter((t) => t.length > 1).map((t) => "M" + t.map(coord).join(" L")).join(" ");
-      if (d) g.append(svgEl("path", {class: "gu-brillo s" + s.color, d}), svgEl("path", {class: "gu-linea s" + s.color, d, "data-serie": s.key}));
-      for (const t of trazos.filter((t) => t.length === 1)) g.append(svgEl("circle", {class: "gu-suelto s" + s.color, cx: x(t[0][0]).toFixed(1), cy: y(t[0][1]).toFixed(1), r: 2.5},
+      const coord = (p, i = 1) => x(p[0]).toFixed(1) + " " + y(p[i]).toFixed(1);
+      const largos = trazos.filter((t) => t.length > 1).map((t) => agruparMuestras(t, bucket, porGrupo));
+      const vaiven = largos.map((t) => t.filter(conBanda)).filter((t) => t.length > 1)
+        .map((t) => "M" + t.map((p) => coord(p, 3)).join(" L") + " L" + [...t].reverse().map((p) => coord(p, 2)).join(" L") + " Z").join(" ");
+      if (vaiven) g.append(svgEl("path", {class: "gu-vaiven s" + s.color, d: vaiven}));
+      const d = largos.map((t) => "M" + t.map((p) => coord(p)).join(" L")).join(" ");
+      if (d) lineas.push(svgEl("path", {class: "gu-linea s" + s.color, d, "data-serie": s.key}));
+      for (const t of trazos.filter((t) => t.length === 1)) lineas.push(svgEl("circle", {class: "gu-suelto s" + s.color, cx: x(t[0][0]).toFixed(1), cy: y(t[0][1]).toFixed(1), r: 2.5},
         svgEl("title", {}, s.nombre + " · " + (t[0][2] === "vivo" ? L("última lectura, ", "last reading, ") : "") + horaDeGrafico(t[0][0], off, p2) + " · " + conUnidad(t[0][1], variable))));
+      // El punto grande marca la lectura viva: donde el dato quedó viejo, o el intervalo es fijo, no hay «ahora» que marcar.
+      const ultima = ordenadas.at(-1);
+      if (unica && ultima?.[2] === "vivo") punta = svgEl("circle", {class: "gu-punta s" + s.color, cx: x(ultima[0]).toFixed(1), cy: y(ultima[1]).toFixed(1), r: 4.5});
     }
-    const titulo = svgEl("text", {class: "gu-titulo", x: ML, y: y0 + 14}, inicial(VARS[variable].nombre) + " ", svgEl("tspan", {class: "gu-unidad"}, VARS[variable].unidad));
-    const valoresTxt = svgEl("text", {class: "gu-valores", x: W - MR, y: y0 + 14, "text-anchor": "end", "data-valores": variable});
-    const puntos = series.map((s) => svgEl("circle", {class: "gu-punto-cursor s" + s.color, r: 3.5, visibility: "hidden"}));
-    g.append(titulo, valoresTxt, ...puntos);
+    for (const o of objetivos) g.append(svgEl("line", {class: "gu-objetivo", x1: x(o.desde).toFixed(1), x2: x(o.hasta).toFixed(1), y1: y(o.valor).toFixed(1), y2: y(o.valor).toFixed(1), "data-objetivo": o.valor},
+      svgEl("title", {}, L("Objetivo ", "Target ") + conUnidad(o.valor, variable))));
+    g.append(...lineas);
+    if (punta) g.append(punta);
+    const base = y0 + 19, unidad = VARS[variable].unidad;
+    const titulo = svgEl("text", {class: "gu-titulo", x: 17, y: base}, inicial(VARS[variable].nombre), unica ? null : svgEl("tspan", {class: "gu-unidad"}, " " + unidad));
+    const yValores = valoresAbajo(panel) ? base + RENGLON + 3 : base;
+    const valoresTxt = svgEl("text", {class: "gu-valores" + (unica ? " uno" : ""), x: W - MR, y: yValores, "text-anchor": "end", "data-valores": variable});
+    // Con varios puntos cada valor tiene su columna fija, pegado a la muestra de su trazo: no se corren al mover el cursor.
+    const abajo = valoresAbajo(panel), numero = variable === "lux" ? 44 : variable === "co2" ? 36 : 31;
+    const columna = abajo ? Math.min(numero + 42, Math.floor((W - 17 - MR) / series.length)) : numero + 36;
+    const derecha = (i) => abajo ? 17 + 19 + numero + i * columna : W - MR - (series.length - 1 - i) * columna;
+    const muestras = unica ? [] : series.map((s, i) => svgEl("line", {class: "gu-muestra s" + s.color, x1: derecha(i) - numero - 19, x2: derecha(i) - numero - 4, y1: yValores - 5, y2: yValores - 5}));
+    const cuandoEn = unica ? {} : abajo ? {x: W - MR, y: base} : {x: derecha(0) - numero - 27};
+    const puntos = series.map((s) => svgEl("circle", {class: "gu-punto-cursor s" + s.color, r: 4.5, visibility: "hidden"}));
+    g.append(svgEl("rect", {class: "gu-rayita", x: 0, y: base - 6, width: 10, height: 3, rx: 1.5}), titulo, ...muestras, valoresTxt,
+      ...(enObjetivo ? [svgEl("text", {class: "gu-en-objetivo", x: 17, y: yp - 9, "data-en-objetivo": variable}, enObjetivo)] : []), ...puntos);
     svg.append(g);
-    refs.push({variable, series, y, valoresTxt, puntos});
-    y0 += CAB + PH + GAP;
+    refs.push({variable, series, y, valoresTxt, puntos, punta, unica, derecha, cuandoEn, yValores, unidad});
+    y0 = yp + PH + GAP;
   }
   const activar = (e, t, c) => {
     const elegir = () => { svg.querySelectorAll(".elegida").forEach((el) => el.classList.remove("elegida")); e.classList.add("elegida"); if (onTramo) onTramo(t, c); };
@@ -93,20 +147,20 @@ function dibujarGraficoUnificado({L, VARS, inicial, conUnidad, prendidoApagado, 
   for (const c of carriles) {
     const yt = y0 + CABL, yb = yt + LANE;
     const g = svgEl("g", {class: "carril-u " + c.clase + (c.id === proyectada ? " proyectada" : ""), "data-evento": c.id});
+    const prendido = prendidoApagado(variableDe(c.id), true).toLowerCase(), segundos = prendidoEn(c.tramos, rango);
     const total = c.sinCambios
       ? [c.marcas.length ? c.marcas.length + (c.marcas.length === 1 ? L(" orden", " command") : L(" órdenes", " commands")) : L("sin cambios en el rango", "no changes in the range")]
       : c.tramos.some((t) => t.desconocido) ? [L("Registro parcial", "Partial record")]
-        : [prendidoApagado(variableDe(c.id), true).toLowerCase() + " ", svgEl("tspan", {class: "gu-total-valor"}, horasYMinutos(prendidoEn(c.tramos, rango)))];
+        : segundos >= rango.to - rango.from - 60 ? [prendido + L(" todo el rango", " the whole range")]
+          : [svgEl("tspan", {class: "gu-total-valor"}, horasYMinutos(segundos)), " " + prendido];
     // Tocar el carril fuera de un tramo lo proyecta sobre las franjas.
     g.addEventListener("click", (ev) => { if (onTramo && !(ev.target instanceof Element && ev.target.closest(".tramo, .marca"))) onTramo(null, c); });
-    dibujarFondoCiclo(g, ciclo, x, yt, pw, LANE);  // el día y la noche también detrás de cada carril
-    g.append(svgEl("rect", {class: "toque-carril", x: 0, y: y0, width: W, height: CABL + LANE + 2}),
-      svgEl("text", {class: "gu-titulo", x: ML, y: y0 + 13}, c.nombre, c.orden ? svgEl("tspan", {class: "gu-unidad"}, L(" · orden enviada", " · command sent")) : null),
-      svgEl("text", {class: "gu-total", x: W - MR, y: y0 + 13, "text-anchor": "end"}, ...total),
-      svgEl("line", {class: "gu-base", x1: ML, x2: W - MR, y1: yb, y2: yb}));
+    g.append(svgEl("rect", {class: "toque-carril", x: 0, y: y0, width: W, height: CABL + LANE + 4}),
+      svgEl("text", {class: "gu-titulo", x: 0, y: y0 + 15}, c.nombre, c.orden ? svgEl("tspan", {class: "gu-unidad"}, L(" · orden enviada", " · command sent")) : null),
+      svgEl("text", {class: "gu-total", x: W - MR, y: y0 + 15, "text-anchor": "end"}, ...total),
+      svgEl("rect", {class: "gu-pista", x: ML, y: yt, width: pw, height: LANE, rx: 4}));
     const compacto = c.agruparPulsos && W <= 390;
     const pulsosPorPixel = new Map();
-    let d = "M" + ML + " " + yb;
     for (const t of [...c.tramos].sort((a, b) => a.desde - b.desde)) {
       const x0 = Math.max(ML, x(t.desde)), ancho = x(t.hasta) - x0;
       if (compacto && !t.desconocido && !t.sinFin && ancho > 0 && ancho < 1) {
@@ -115,55 +169,50 @@ function dibujarGraficoUnificado({L, VARS, inicial, conUnidad, prendidoApagado, 
         pulsosPorPixel.get(pixel).push(t);
         continue;
       }
-      const x1 = Math.min(W - MR, Math.max(x0 + (compacto ? 1 : 4), x(t.hasta)));
+      const x1 = Math.min(W - MR, Math.max(x0 + (compacto ? 1 : 1.5), x(t.hasta)));
       const tramo = svgEl("g", {class: "tramo" + (t.desconocido ? " desconocido" : t.sinFin ? " abierto" : ""), tabindex: 0, role: "img", "aria-label": t.texto,
         "data-desde": t.desde, "data-hasta": t.hasta, "data-desconocido": t.desconocido ? "1" : null, "data-sin-fin": t.sinFin ? "1" : null},
-        svgEl("title", {}, t.texto), svgEl("rect", {class: "toque", x: (x0 - 4).toFixed(1), y: yt - 2, width: (x1 - x0 + 8).toFixed(1), height: LANE + 4}));
-      if (t.desconocido) {
-        tramo.append(svgEl("rect", {class: "gu-desconocido", x: x0.toFixed(1), y: (yt + LANE / 2).toFixed(1), width: (x1 - x0).toFixed(1), height: (LANE / 2).toFixed(1)}));
-        d += " L" + x0.toFixed(1) + " " + yb + " M" + x1.toFixed(1) + " " + yb;
-      } else {
-        tramo.append(svgEl("rect", {class: "gu-relleno", x: x0.toFixed(1), y: yt, width: (x1 - x0).toFixed(1), height: LANE}));
-        d += " L" + x0.toFixed(1) + " " + yb + " L" + x0.toFixed(1) + " " + yt + " L" + x1.toFixed(1) + " " + yt + " L" + x1.toFixed(1) + " " + yb;
-      }
+        svgEl("title", {}, t.texto), svgEl("rect", {class: "toque", x: (x0 - 4).toFixed(1), y: yt - 4, width: (x1 - x0 + 8).toFixed(1), height: LANE + 8}),
+        svgEl("rect", {class: t.desconocido ? "gu-desconocido" : "gu-relleno", x: x0.toFixed(1), y: t.desconocido ? yt + 0.5 : yt, width: (x1 - x0).toFixed(1), height: t.desconocido ? LANE - 1 : LANE, rx: t.desconocido ? 3 : 1.5}));
       g.append(activar(tramo, t, c));
     }
-    if (!c.sinCambios) g.append(svgEl("path", {class: "gu-escalon", d: d + " L" + (W - MR) + " " + yb}));
     for (const [pixel, pulsos] of pulsosPorPixel) {
       const desde = pulsos[0].desde, hasta = pulsos.at(-1).hasta;
-      const segundos = pulsos.reduce((n, t) => n + t.hasta - t.desde, 0);
+      const abiertos = pulsos.reduce((s, t) => s + t.hasta - t.desde, 0);
       const texto = pulsos.length === 1 ? pulsos[0].texto
-        : c.nombre + " · " + horaRangoGrafico(desde, off, rango, p2) + " · " + pulsos.length + L(" pulsos · ", " pulses · ") + segs(segundos) + L(" de apertura total", " open in total");
+        : c.nombre + " · " + horaRangoGrafico(desde, off, rango, p2) + " · " + pulsos.length + L(" pulsos · ", " pulses · ") + segs(abiertos) + L(" de apertura total", " open in total");
       const tramo = svgEl("g", {class: "tramo pulso-agrupado", tabindex: 0, role: "img", "aria-label": texto,
-        "data-desde": desde, "data-hasta": hasta, "data-pulsos": pulsos.length, "data-encendido-s": segundos},
+        "data-desde": desde, "data-hasta": hasta, "data-pulsos": pulsos.length, "data-encendido-s": abiertos},
         svgEl("title", {}, texto), svgEl("rect", {class: "toque", x: pixel - 2, y: yt, width: 5, height: LANE}),
-        svgEl("rect", {class: "gu-pulso", x: pixel, y: yb - 8, width: 1, height: 8}));
+        svgEl("rect", {class: "gu-pulso", x: pixel, y: yt, width: 1, height: LANE}));
       g.append(activar(tramo, {desde, hasta, texto}, c));
     }
     for (const m of c.marcas) g.append(activar(svgEl("g", {class: "marca " + m.clase, tabindex: 0, role: "img", "aria-label": m.texto + " · " + m.cuando, "data-epoch": m.epoch},
-      svgEl("title", {}, m.cuando + " · " + m.texto), svgEl("rect", {x: (x(m.epoch) - 7).toFixed(1), y: yt - 2, width: 14, height: LANE + 4}),
+      svgEl("title", {}, m.cuando + " · " + m.texto), svgEl("rect", {x: (x(m.epoch) - 7).toFixed(1), y: yt - 4, width: 14, height: LANE + 8}),
       svgEl("line", {x1: x(m.epoch).toFixed(1), x2: x(m.epoch).toFixed(1), y1: yt, y2: yb})), {texto: m.cuando + " · " + m.texto}, c));
     svg.append(g);
-    tramosCursor.push([yt - 2, yb + 1]);
+    tramosCursor.push([yt - 2, yb + 2]);
     y0 += CABL + LANE + GAPL;
   }
-  const ejeY = y0 - GAPL + 15;
+  const ejeY = y0 - (carriles.length ? GAPL : GAP) + 19;
   const etiquetas = horas.map((t) => { const e = svgEl("text", {class: "eje-x", x: x(t).toFixed(1), y: ejeY, "text-anchor": "middle"}, rango.hours > 24 ? diaDeGrafico(t, off, p2) : horaDeGrafico(t, off, p2)); svg.append(e); return [t, e]; });
   const linea = svgEl("path", {class: "gu-cursor", visibility: "hidden"});
-  const chip = svgEl("rect", {class: "gu-chip", y: ejeY - 12, width: 44, height: 16, rx: 3, visibility: "hidden"});
+  const chip = svgEl("rect", {class: "gu-chip", y: ejeY - 15, width: 52, height: 21, rx: 6, visibility: "hidden"});
   const chipTxt = svgEl("text", {class: "gu-chip-texto", y: ejeY, "text-anchor": "middle", visibility: "hidden"});
   svg.append(linea, chip, chipTxt);
   const fijarCursor = (epoch) => {
     const ok = Number.isFinite(epoch) && epoch >= rango.from && epoch <= rango.to, cx = ok ? x(epoch) : 0, vis = ok ? "visible" : "hidden";
+    const largo = rango.hours > 24, horaCursor = ok ? (largo ? diaDeGrafico(epoch, off, p2) + " " : "") + horaRangoGrafico(epoch, off, rango, p2) : "";
+    const ancho = largo ? 88 : horaCursor.length > 5 ? 66 : 52;
     for (const el of [linea, chip, chipTxt]) el.setAttribute("visibility", vis);
     if (ok) {
       linea.setAttribute("d", tramosCursor.map(([a, b]) => "M" + cx.toFixed(1) + " " + a + " L" + cx.toFixed(1) + " " + b).join(" "));
-      chipTxt.textContent = (rango.hours > 24 ? diaDeGrafico(epoch, off, p2) + " " : "") + horaRangoGrafico(epoch, off, rango, p2);
-      const ancho = rango.hours > 24 ? 78 : 44, cc = Math.max(ML + ancho / 2, Math.min(W - MR - ancho / 2, cx));
+      chipTxt.textContent = horaCursor;
+      const cc = Math.max(ML + ancho / 2, Math.min(W - MR - ancho / 2, cx));
       chip.setAttribute("width", ancho); chip.setAttribute("x", (cc - ancho / 2).toFixed(1)); chipTxt.setAttribute("x", cc.toFixed(1));
     }
-    for (const [t, e] of etiquetas) e.setAttribute("visibility", ok && Math.abs(x(t) - cx) < (rango.hours > 24 ? 64 : 40) ? "hidden" : "visible");
-    // Sin cursor, cada franja dice su último valor y de cuándo es («ahora» sólo si todas son la lectura viva); con cursor, el de ese momento.
+    for (const [t, e] of etiquetas) e.setAttribute("visibility", ok && Math.abs(x(t) - cx) < ancho / 2 + 20 ? "hidden" : "visible");
+    // Sin cursor, cada franja dice su último valor; si no es la lectura viva, delante va de cuándo es. Con cursor, el de ese momento.
     for (const r of refs) {
       r.valoresTxt.replaceChildren();
       const elegidas = r.series.map((s) => {
@@ -171,22 +220,24 @@ function dibujarGraficoUnificado({L, VARS, inicial, conUnidad, prendidoApagado, 
         return ok ? muestraEn(pts, epoch, bucket) : pts.reduce((a, b) => !a || b[0] > a[0] ? b : a, null);
       });
       const conDato = elegidas.filter(Boolean);
-      if (!ok && conDato.length) {
+      if (!ok && conDato.length && !conDato.every((p) => p[2] === "vivo")) {
         const vieja = Math.min(...conDato.map((p) => p[0]));
-        r.valoresTxt.append(svgEl("tspan", {class: "gu-unidad", "data-cuando": ""},
-          (conDato.every((p) => p[2] === "vivo") ? L("ahora", "now") : (rango.hours > 24 ? diaDeGrafico(vieja, off, p2) + " " : "") + horaDeGrafico(vieja, off, p2)) + "  "));
-      }
+        r.valoresTxt.append(svgEl("tspan", {class: "gu-cuando", "data-cuando": "", ...r.cuandoEn},
+          (largo ? diaDeGrafico(vieja, off, p2) + " " : "") + horaDeGrafico(vieja, off, p2)), ...(r.unica ? ["  "] : []));
+      } else if (ok && r.unica) r.valoresTxt.append(svgEl("tspan", {class: "gu-cuando", "data-hora-cursor": ""}, horaCursor), "  ");
       r.series.forEach((s, i) => {
         const p = elegidas[i];
-        if (i) r.valoresTxt.append(svgEl("tspan", {class: "gu-unidad"}, "  "));
-        r.valoresTxt.append(svgEl("tspan", {class: "s" + s.color, "data-valor-serie": s.key}, p ? p[1].toFixed(VARS[r.variable].dec).replace(".", ",").replace(/^-/, "−") : "—"));
+        r.valoresTxt.append(svgEl("tspan", {"data-valor-serie": s.key, x: r.unica ? null : r.derecha(i), y: r.unica ? null : r.yValores}, p ? p[1].toFixed(VARS[r.variable].dec).replace(".", ",").replace(/^-/, "−") : "—"));
         const punto = r.puntos[i];
         if (ok && p) { punto.setAttribute("cx", x(p[0]).toFixed(1)); punto.setAttribute("cy", r.y(p[1]).toFixed(1)); punto.setAttribute("visibility", "visible"); }
         else punto.setAttribute("visibility", "hidden");
       });
+      if (r.unica) r.valoresTxt.append(svgEl("tspan", {class: "gu-unidad"}, "\u00a0" + r.unidad));
+      r.punta?.setAttribute("visibility", ok ? "hidden" : "visible");
     }
   };
-  // Tocar o arrastrar sobre las franjas mueve el cursor; los tramos y marcas de los carriles se tocan aparte.
+  // Tocar o arrastrar sobre las franjas mueve el cursor; con el mouse alcanza con pasar por arriba. Los tramos y marcas de los
+  // carriles se tocan aparte.
   let arrastrando = false;
   const epochDe = (ev) => {
     const r = svg.getBoundingClientRect();
@@ -202,7 +253,8 @@ function dibujarGraficoUnificado({L, VARS, inicial, conUnidad, prendidoApagado, 
     arrastrando = true; try { svg.setPointerCapture(ev.pointerId); } catch { /* el puntero ya no existe */ }
     mover(ev);
   });
-  svg.addEventListener("pointermove", (ev) => { if (arrastrando) mover(ev); });
+  svg.addEventListener("pointermove", (ev) => { if (arrastrando || ev.pointerType === "mouse") mover(ev); });
+  svg.addEventListener("pointerleave", (ev) => { if (!arrastrando && ev.pointerType === "mouse" && onCursor) onCursor(null); });
   const soltarPuntero = () => {
     arrastrando = false;
     if (svg.dataset.puntero !== "1") return;

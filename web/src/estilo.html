@@ -10,10 +10,10 @@
 --borde-boton:#C3CAD0;--luz:#EFB62F;--elegido:#FFFFFF;--elegido-borde:#C3CAD0;
 /* Un color por medición, el mismo en Gráficos y en las curvitas de Estado. */
 --m-temp:#d4541a;--m-rh:#2473d6;--m-vpd:#00917a;--m-co2:#c2408a;--m-lux:#8a6d00}
-/* Colores del gráfico: series (un color por punto) y eventos, más el fondo de día y de noche. */
-:root{--serie-0:#1f5fbf;--serie-1:#7b3fc4;--serie-2:#11865a;--serie-3:#c96500;--evento-0:#c8322b;--evento-1:#0e7c86;--evento-2:#c2408a;--evento-3:#a68400;--evento-luz:#7a848d;--plot-noche:#1f3a5c12;--plot-grilla:#C3CAD0;--histeresis:#1c2126}
-:root[data-theme=dark]{--borde-boton:#3A4249;--luz:#F3C54A;--elegido:#2E363C;--elegido-borde:#3A4249;--muted:#9AA2A9;--m-temp:#e8702f;--m-rh:#3f8fea;--m-vpd:#1fae95;--m-co2:#d9548f;--m-lux:#c9a227;--serie-0:#6aa8e8;--serie-1:#a98bf0;--serie-2:#6cc59a;--serie-3:#f0a25a;--evento-0:#f07a72;--evento-1:#52c4c4;--evento-2:#e58ac0;--evento-3:#e6c65a;--evento-luz:#8f969c;--plot-noche:#7fb0ff12;--plot-grilla:#3A4249;--histeresis:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--borde-boton:#3A4249;--luz:#F3C54A;--elegido:#2E363C;--elegido-borde:#3A4249;--muted:#9AA2A9;--m-temp:#e8702f;--m-rh:#3f8fea;--m-vpd:#1fae95;--m-co2:#d9548f;--m-lux:#c9a227;--serie-0:#6aa8e8;--serie-1:#a98bf0;--serie-2:#6cc59a;--serie-3:#f0a25a;--evento-0:#f07a72;--evento-1:#52c4c4;--evento-2:#e58ac0;--evento-3:#e6c65a;--evento-luz:#8f969c;--plot-noche:#7fb0ff12;--plot-grilla:#3A4249;--histeresis:#fff}}
+/* Fondo de noche, líneas de escala y banda del gráfico. */
+:root{--plot-noche:#1f3a5c12;--plot-grilla:#C3CAD0;--histeresis:#1c2126}
+:root[data-theme=dark]{--borde-boton:#3A4249;--luz:#F3C54A;--elegido:#2E363C;--elegido-borde:#3A4249;--muted:#9AA2A9;--m-temp:#e8702f;--m-rh:#3f8fea;--m-vpd:#1fae95;--m-co2:#d9548f;--m-lux:#c9a227;--plot-noche:#7fb0ff12;--plot-grilla:#3A4249;--histeresis:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--borde-boton:#3A4249;--luz:#F3C54A;--elegido:#2E363C;--elegido-borde:#3A4249;--muted:#9AA2A9;--m-temp:#e8702f;--m-rh:#3f8fea;--m-vpd:#1fae95;--m-co2:#d9548f;--m-lux:#c9a227;--plot-noche:#7fb0ff12;--plot-grilla:#3A4249;--histeresis:#fff}}
 .row{display:flex;flex-wrap:wrap}
 .row>*{flex:1 1 auto}
 .between{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -116,7 +116,7 @@ details.puntos{margin-top:var(--s3)}
 .acentos .otro-color.elegido{background:var(--acc);color:var(--on-primary)}
 .otro-color input.color-libre{flex:none;width:14px;height:14px;min-height:0;margin:0;padding:0;border:0;border-radius:4px;outline:1px solid currentColor;outline-offset:1px;background:none;cursor:pointer}
 .color-libre::-webkit-color-swatch-wrapper{padding:0}.color-libre::-webkit-color-swatch{border:0;border-radius:4px}.color-libre::-moz-color-swatch{border:0;border-radius:4px}
-#grafico-detalle{min-height:1.4em;margin:8px 0 0}
+#grafico-detalle{margin:var(--s2) 0 0}#grafico-detalle:empty{margin:0}
 svg.chart{width:100%;height:180px}
 details summary{cursor:pointer;color:var(--ink)}
 .checks{display:flex;flex-wrap:wrap;gap:4px 16px;margin:4px 0}
@@ -555,74 +555,6 @@ details.virtual>button.danger{width:auto;margin-top:var(--s3)}
 .tareas-editor h3,.task-row p{margin:0}
 .task-row{display:grid;grid-template-columns:minmax(150px,1fr) minmax(220px,2fr);gap:8px;align-items:center}
 @media(max-width:620px){.task-row{grid-template-columns:1fr}}
-/* Gráfico unificado: la "pantalla" del gráfico (osciloscopio en oscuro, registrador en claro). Cada punto y cada evento tiene su color
-   (--c), que heredan la línea, el valor del encabezado, el chip y la celda de la matriz. */
-.s0{--c:var(--serie-0)}.s1{--c:var(--serie-1)}.s2{--c:var(--serie-2)}.s3{--c:var(--serie-3)}
-.e0{--c:var(--evento-0)}.e1{--c:var(--evento-1)}.e2{--c:var(--evento-2)}.e3{--c:var(--evento-3)}.luz{--c:var(--evento-luz)}
-.grafico-card{padding:var(--s4)}
-.grafico-controles{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:end;padding:0 var(--s2)}
-.grafico-controles .rangos,.grafico-vistas{margin-top:0}
-.grafico-controles .rangos{flex:0 1 300px}
-#interfaz .rangos.pestanas-vista>*{flex:1 1 0}
-@media(max-width:599px){.grafico-controles .rangos{flex:1 1 100%}}
-.grafico-vistas{flex:1 1 260px;min-width:0}
-.grafico-vistas>div{flex:1;min-width:120px}
-.grafico-vistas>button{flex:0 0 auto}
-.grafico-card>details,.grafico-card>#grafico-detalle,.grafico-card>[data-fixed-range-badge]{margin-inline:var(--s2)}
-.grafico-u{display:block;max-width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:none;font-variant-numeric:tabular-nums}
-.grafico-u:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.grafico-u .fondo-ciclo-dia{fill:none}
-.grafico-u .fondo-ciclo-noche{fill:var(--plot-noche);opacity:1}
-.grafico-u .cambio-ciclo{stroke:none}
-.gu-titulo{fill:var(--ink);font-size:12px;font-weight:600}
-.gu-unidad{fill:var(--mute);font-weight:400}
-.gu-valores{font-size:13px;font-weight:700}
-.gu-valores tspan{fill:var(--c)}.gu-valores tspan.gu-unidad{fill:var(--mute)}
-.gu-total{fill:var(--mute);font-size:12px}.gu-total-valor{fill:var(--ink);font-weight:600}
-.gu-vacio{fill:var(--mute);font-size:12px}
-.gu-grilla{stroke:var(--plot-grilla);stroke-width:1;stroke-dasharray:1 3;opacity:.55}
-.gu-histeresis{fill:var(--histeresis);opacity:.06}
-.gu-histeresis-borde{stroke:var(--histeresis);stroke-opacity:.55;stroke-width:1;stroke-dasharray:5 4}
-.gu-proyectada{fill:var(--c);opacity:.07}
-.gu-linea{fill:none;stroke:var(--c);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-.gu-suelto{fill:var(--c)}
-.gu-punto-cursor{fill:var(--c);stroke:var(--surface);stroke-width:2}
-.gu-cursor{stroke:var(--ink);stroke-width:1;opacity:.75;fill:none}
-.gu-chip{fill:var(--ink)}.gu-chip-texto{fill:var(--bg);font-size:12px;font-weight:700}
-.gu-base{stroke:var(--plot-grilla)}
-.carril-u .toque-carril{fill:transparent}
-.carril-u.proyectada .gu-titulo{fill:var(--c)}
-.carril-u .tramo,.carril-u .marca{cursor:pointer;outline:none}
-.carril-u .toque{fill:transparent}
-.gu-relleno{fill:var(--c);opacity:.28}
-.carril-u .tramo.abierto .gu-relleno{opacity:.2}
-.carril-u .tramo.elegida .gu-relleno,.carril-u .tramo:focus-visible .gu-relleno{opacity:.6}
-.gu-escalon{fill:none;stroke:var(--c);stroke-width:1.5;stroke-linejoin:round}
-.gu-desconocido{fill:none;stroke:var(--mute);stroke-width:1.2;stroke-dasharray:3 3}
-.carril-u .marca rect{fill:transparent}.carril-u .marca line{stroke:var(--c);stroke-width:2;stroke-linecap:round}
-.carril-u .marca.elegida line,.carril-u .marca:focus-visible line{stroke-width:4}
-.leyenda-u,.clave-ciclo{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 4px 0;font-size:12px;color:var(--mute)}
-.leyenda-u span,.clave-ciclo span{display:inline-flex;align-items:center;gap:5px}
-.muestra-u{width:14px;height:10px;border:1px solid var(--line-strong);border-radius:3px;display:inline-block}
-.muestra-u.dia{background:var(--luz);border-color:var(--luz)}.muestra-u.noche{background:color-mix(in srgb,#5b8fd6 28%,var(--surface));border-color:transparent}
-.muestra-u.banda{background:color-mix(in srgb,var(--histeresis) 10%,var(--surface));border:1px dashed color-mix(in srgb,var(--histeresis) 55%,transparent)}
-.muestra-u.evento{background:var(--c);opacity:.28;border-color:var(--c)}
-.muestra-u.incierto{background:repeating-linear-gradient(135deg,var(--surface-soft),var(--surface-soft) 3px,var(--line) 3px,var(--line) 4px)}
-.selector-u h3{font-size:13px;margin:10px 0 2px;color:var(--mute);font-weight:600}
-.chips-u{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
-/* Botón de alternar como los demás de la app; el color del punto o del evento es una rayita, la misma de su línea. */
-.chip-u{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--mute);border-radius:var(--control-radius);padding:8px 14px;min-height:44px;font-size:14px;font-weight:600}
-.chip-u[aria-pressed=true]{border-color:var(--c);color:var(--ink);background:color-mix(in srgb,var(--c) 12%,var(--surface));box-shadow:inset 0 0 0 1px var(--c)}
-.chip-u i,.chip-u-punto i{width:14px;height:4px;border-radius:2px;background:var(--c);opacity:.35;flex:none}
-.chip-u[aria-pressed=true] i,.chip-u-punto i{opacity:1}
-.chip-u-punto{display:inline-flex;align-items:center;gap:6px}
-.matriz-u{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 2px}
-.matriz-u th,.matriz-u td{padding:3px 2px;text-align:center;font-weight:400}
-.matriz-u thead th{color:var(--mute);font-size:12px}
-.matriz-u thead label{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;font-size:12px}
-.matriz-u tbody th{text-align:left;color:var(--ink);white-space:nowrap}
-.matriz-u tbody tr{border-top:1px solid var(--line)}
-.matriz-u input[type=checkbox]{margin:0}
 .fondo-ciclo-dia{fill:var(--warn-soft);opacity:.28}
 .fondo-ciclo-noche{fill:var(--info-soft);opacity:.24}
 .fondo-ciclo-incierto{fill:url(#ciclo-incierto)}

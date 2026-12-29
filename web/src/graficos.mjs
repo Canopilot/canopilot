@@ -1,11 +1,11 @@
-/* global actualizarBadgeRangoGrafico, carrilesDeGrafico, cicloDeContextos, claveFoco, claveSenalGrafico, coloresPuntosGrafico, conMarcaRetiradaGrafico, contextoHistoricoEn, contextosHistoricos, crearExportacionCSV, deltaHistoryExactoGrafico, desfaseLocal, dibujarDeltaExactoGrafico, dibujarGraficoUnificado, duracionGrafico, epochInputMaster, equiposRotulos, etiquetaHusoGrafico, etiquetaOffsetGrafico, fechaInputMasterGrafico, fechaLocal, generation, horaDeGrafico, horaRangoGrafico, horasYMinutos, momentoDeGrafico, muestraEn, offsetContextoEnGrafico, payloadHistoriaAgrupadoGrafico, puntoDeClaveGrafico, restaurarFoco, seleccionDeVistaGrafico, seleccionValidaGrafico, serieConLectura, svgEl, tarjetaResumenCicloGrafico, tarjetaResumenRangoGrafico, textoHisteresisGrafico, tramosHisteresis, variableDeClaveGrafico */
+/* global actualizarBadgeRangoGrafico, carrilesDeGrafico, cicloDeContextos, claveFoco, claveSenalGrafico, conMarcaRetiradaGrafico, contextoHistoricoEn, contextosHistoricos, crearExportacionCSV, deltaHistoryExactoGrafico, desfaseLocal, dibujarDeltaExactoGrafico, dibujarGraficoUnificado, duracionGrafico, enObjetivoFranja, epochInputMaster, equiposRotulos, etiquetaHusoGrafico, etiquetaOffsetGrafico, fechaInputMasterGrafico, fechaLocal, generation, horaDeGrafico, horaRangoGrafico, horasYMinutos, momentoDeGrafico, muestraEn, objetivosDeRango, offsetContextoEnGrafico, payloadHistoriaAgrupadoGrafico, puntoDeClaveGrafico, restaurarFoco, seleccionDeVistaGrafico, seleccionValidaGrafico, serieConLectura, svgEl, tablaDiaNocheGrafico, tarjetaResumenRangoGrafico, textoHisteresisGrafico, tramosHisteresis, trazosPuntosGrafico, variableDeClaveGrafico */
 export function crearGraficos(servicios) {
   const {
     $, BANDA_DE_FABRICA, IDIOMA, L, T, VARS, api, causa, conUnidad, enlacesDeSalidas,
     escribirPreferencias, field, fmt, go, h, inicial, insigniaFranja, leerPreferencias, lugarDe, nombreClave,
     nombreFase, nombreMedicion, nombrePunto, nombreSalidaVisible, nombresSalidas, nombresSensores,
     location, objetivoDeFase, p2, prendidoApagado, renderApp, salidaDisponible, esSalidaDeIluminacion, segs, sumFlecha, text, toast,
-    topeSenales, topeVistas, STATE_MS, variableDe, hashAncla, textoHistorial, puntosComparables
+    topeSenales, topeVistas, STATE_MS, variableDe, hashAncla, textoHistorial, puntosComparables, puntoGeneral, icono
   } = servicios;
   // Dependencias de formato capturadas una vez; el estado de sesión sigue en este cierre.
   const formatoGrafico = {BANDA_DE_FABRICA, IDIOMA, L, VARS, causa, conUnidad, enlacesDeSalidas, fmt, h, inicial,
@@ -20,9 +20,7 @@ export function crearGraficos(servicios) {
   const offsetContextoEn = (contexts, epoch, fallback) => offsetContextoEnGrafico(contexts, epoch, fallback, L);
   const conMarcaRetirada = (key, nombre) => conMarcaRetiradaGrafico(key, nombre, salidasRetiradas, L);
   const carrilesDe = (...args) => carrilesDeGrafico(formatoGrafico, salidasRetiradas, ...args);
-  const tarjetaResumenCiclo = (...args) => tarjetaResumenCicloGrafico(formatoGrafico, claveSenal, ...args);
   const duracion = (s) => duracionGrafico(s, fmt);
-  const coloresPuntos = (puntos, lugares) => coloresPuntosGrafico(puntos, lugares, COLORES_SERIE);
   const textoHisteresis = (z, variable) => textoHisteresisGrafico(formatoGrafico, z, variable);
   const deltaHistoryExacto = (...args) => deltaHistoryExactoGrafico(formatoGrafico, ...args);
   const dibujarDeltaExacto = (...args) => dibujarDeltaExactoGrafico(formatoGrafico, fijarCursorCompartido, ...args);
@@ -31,8 +29,8 @@ export function crearGraficos(servicios) {
   // ---- Gráficos: las señales elegidas de uno o más puntos, en franjas por variable, y debajo los eventos de salidas ----
   // SVG propio, sin librería. GET /history devuelve promedios por balde (vacíos omitidos) y eventos sin orden garantizado.
   const RANGOS = [[6, "6\u00a0h"], [24, "24\u00a0h"], [168, "7 d"]];
-  const HORAS_INICIALES = 6;  // sin preferencia guardada, Gráficos abre en 6 h
-  const VARIABLES_INICIALES = ["temp", "rh"];  // respaldo para los puntos sin VPD
+  const HORAS_INICIALES = 24;  // sin preferencia guardada, Gráficos abre en un día entero: el día y la noche
+  const VARIABLES_INICIALES = ["temp", "rh", "vpd"];  // las del clima: las que se miran del punto elegido arriba
   const AMPLITUD_MINIMA = {temp: 2, rh: 10, vpd: 0.4, co2: 100, lux: 200};  // un rango más chico que esto exagera el ruido del sensor
   let timerGrafico = null;
   let graficoHoras = HORAS_INICIALES, redibujarGrafico = null, actualizarCursorGrafico = null, graficoIntervaloFijo = null, graficoCursorEpoch = null;
@@ -61,7 +59,7 @@ export function crearGraficos(servicios) {
       svgEl("title", {}, L("Cambio del fotoperíodo histórico · ", "Historical photoperiod change · ") + (c.dia ? L("día", "day") : L("noche", "night")))));
   }
   const VARIABLES_UNIFICADO = ["temp", "rh", "vpd", "co2", "lux"];
-  const MAX_PUNTOS_GRAFICO = 4, COLORES_SERIE = 4, COLORES_EVENTO = 4;
+  const MAX_PUNTOS_GRAFICO = 4, COLORES_EVENTO = 4;
 
   let graficoCatalogo = null;
   // Metadata del catálogo físico ({key, point, variable, label, unit}). Vacío si la respuesta no lo trae: ahí sigue valiendo el sufijo.
@@ -89,16 +87,15 @@ export function crearGraficos(servicios) {
   const seleccionValida = (...args) => seleccionValidaGrafico(...args, {puntoDeClave, variableGrafico, topeSenales}, MAX_PUNTOS_GRAFICO, VARIABLES_UNIFICADO);
   const seleccionDeVista = (v, eventosActuales) => seleccionDeVistaGrafico(v, eventosActuales, puntoDeClave);
   async function graficos(gen = generation) {
-    const [catalogoEquipos, catalogoDatos, estado, vistasMaster, fasesMaster, ctrlMaster] = await Promise.all([
+    const [catalogoEquipos, catalogoDatos, estado, vistasMaster, virtualesMaster, ctrlMaster] = await Promise.all([
       api("devices").catch(() => null), api("data").catch(() => null), api("state"),
-      api("views").then((j) => Array.isArray(j.views) ? j.views : []).catch(() => null), api("phases").catch(() => ({phases: []})), api("controllers").catch(() => ({controllers: []}))]);
+      api("views").then((j) => Array.isArray(j.views) ? j.views : []).catch(() => null), api("virtuals").catch(() => null), api("controllers").catch(() => ({controllers: []}))]);
     if (gen !== generation) return;
     const equipos = catalogoEquipos?.devices || [], indiceDatos = catalogoDatos || {};
     const falloCatalogo = !catalogoEquipos || !catalogoDatos;
     let st = estado;
     salidasRetiradas = new Set(equipos.flatMap((d) => (d.links || []).filter((l) => !salidaDisponible(l, d)).map((l) => l.key)));
-    const configuradas = Array.isArray(fasesMaster?.phases) ? fasesMaster.phases : [], hoy = fasesMaster?.today;
-    const phases = configuradas.map((p) => p.name === hoy?.name && p.name === st.phase ? {...p, day: hoy.day, night: hoy.night} : p);
+    const virtuales = Array.isArray(virtualesMaster?.virtuals) ? virtualesMaster.virtuals : [];
     const controladores = Array.isArray(ctrlMaster?.controllers) ? ctrlMaster.controllers : [];
     graficoCatalogoMeta = Array.isArray(indiceDatos.catalog) ? indiceDatos.catalog.filter((e) => e && typeof e.key === "string") : [];
     const salidas = st.outputs || [];
@@ -106,6 +103,9 @@ export function crearGraficos(servicios) {
     const clavesGrafico = [...new Set([...claves, ...(indiceDatos.keys || []), ...graficoCatalogoMeta.map((e) => e.key)])].filter((k) => !k.endsWith("_duty")).sort();
     const lugares = [...new Set(clavesGrafico.filter((k) => VARIABLES_UNIFICADO.includes(variableGrafico(k))).map(puntoDeClave))].sort();
     const variablesDePunto = (p) => VARIABLES_UNIFICADO.filter((v) => claveSenal(p, v, clavesGrafico));
+    const esClima = (p) => variablesDePunto(p).some((v) => VARIABLES_INICIALES.includes(v));
+    const conTempRh = lugares.filter((p) => ["temp", "rh"].every((v) => claveSenal(p, v, clavesGrafico)));
+    const general = puntoGeneral(conTempRh.length ? conTempRh : lugares.filter(esClima), virtuales) || lugares[0];
     const variablesIniciales = (p) => { const v = variablesDePunto(p), base = v.filter((x) => VARIABLES_INICIALES.includes(x)); return base.length ? base : v; };
     const nombresGrafico = nombresSensores(clavesGrafico), prefRoom = st.room || "cuarto";
     // Las vistas viven en el master y se ven desde cualquier dispositivo. Las que este navegador guardaba antes se suben una vez.
@@ -164,11 +164,12 @@ export function crearGraficos(servicios) {
     if (graficoIntervaloFijo && graficoIntervaloFijo.room !== prefRoom) { graficoIntervaloFijo = null; graficoCursorEpoch = null; }
     if (graficoCuarto !== prefRoom) { graficoSeleccion = null; graficoCuarto = prefRoom; }  // otra sala abre en su última selección
     const porDefecto = () => {
-      const conTemp = lugares.filter((x) => variablesDePunto(x).some((v) => VARIABLES_INICIALES.includes(v)));
-      const p = conTemp.find((x) => x === "clima" || x.startsWith("clima")) || conTemp[0] || lugares[0];
-      const keys = p ? variablesIniciales(p).map((v) => claveSenal(p, v, clavesGrafico)).filter(Boolean) : [];
-      const primera = salidasGraficables.find((o) => !o.climate);
-      return {puntos: p ? [p] : [], keys, eventos: primera ? [primera.key] : [], proyectada: null};
+      const keys = general ? variablesIniciales(general).map((v) => claveSenal(general, v, clavesGrafico)).filter(Boolean) : [];
+      // Los equipos que explican esas curvas: el primero que mueve la humedad y la válvula de CO₂; si no hay, la primera salida.
+      const libres = salidasGraficables.filter((o) => !o.climate && !salidasRetiradas.has(o.key));
+      const deHumedad = libres.find((o) => ["deshumidificador", "humidificador"].includes(enlaces.get(o.key)?.rol)), deCo2 = libres.find((o) => valvulaDeCo2(o.key));
+      const eventos = [deHumedad, deCo2].filter(Boolean);
+      return {puntos: general ? [general] : [], keys, eventos: (eventos.length ? eventos : libres.slice(0, 1)).map((o) => o.key), proyectada: null};
     };
     const ultima = graficoSeleccion ? null : leerPreferencias(prefRoom).ultima;
     if (ultima && RANGOS.some(([x]) => x === ultima.hours)) graficoHoras = ultima.hours;
@@ -178,10 +179,11 @@ export function crearGraficos(servicios) {
     const salida = consulta.get("salida"), senal = consulta.get("senal");
     let temporal = clavesGrafico.includes(senal) && variableGrafico(senal) === "vpd";
     let seleccion = temporal ? {...graficoSeleccion, puntos: [puntoDeClave(senal)], keys: [senal]} : graficoSeleccion;
-    // «comparar» abre temperatura y humedad de cada punto que tiene las dos, una línea por fuente.
-    // Es una vista de paso: no pisa la selección guardada.
+    // Comparar pone juntos el punto general y los que promedia; sin punto general, cada equipo que mide temperatura y humedad.
+    const promediados = (virtuales.find((v) => v.id === general && v.op === "average")?.points || []).filter((p) => conTempRh.includes(p));
+    const paraComparar = promediados.length ? [general, ...promediados] : puntosComparables(clavesGrafico, equipos).filter((p) => conTempRh.includes(p));
+    // «#graficos?comparar» abre temperatura y humedad de cada uno, un trazo por fuente. Es una vista de paso: no pisa la selección guardada.
     // Pasa por seleccionValida como cualquier otra: con más fuentes que el tope quedan las primeras y se dice.
-    const paraComparar = puntosComparables(clavesGrafico, equipos).filter((p) => lugares.includes(p) && ["temp", "rh"].every((v) => claveSenal(p, v, clavesGrafico)));
     const avisoComparar = h("p", {class: "mute", role: "status", "data-comparar-tope": "", hidden: true});
     if (consulta.has("comparar") && paraComparar.length >= 2) {
       temporal = true;
@@ -190,7 +192,7 @@ export function crearGraficos(servicios) {
       if (seleccion.puntos.length < paraComparar.length) {
         avisoComparar.hidden = false;
         avisoComparar.textContent = L("Se comparan ", "Comparing ") + seleccion.puntos.length + L(" de ", " of ") + paraComparar.length
-          + L(" fuentes (hasta ", " sources (up to ") + MAX_PUNTOS_GRAFICO + L(" a la vez): elegí cuáles en «Qué ver».", " at a time): choose which in «What to show».");
+          + L(" fuentes (hasta ", " sources (up to ") + MAX_PUNTOS_GRAFICO + L(" a la vez): elegí cuáles en «Elegir equipos y sensores».", " at a time): choose which in «Choose devices and sensors».");
       }
     }
     if (salida && eventosIds.includes(salida)) {
@@ -201,11 +203,7 @@ export function crearGraficos(servicios) {
     const cont = h("div", {class: "grafico"});
     const contSelector = h("div", {class: "selector-u"});
     const resumenSelector = h("span", {class: "mute", "data-selection-label": ""});
-    const seleccionPlegada = h("details", {class: "grafico-selector", "data-history-selector": ""}, sumFlecha(h("h2", {}, L("Qué ver", "What to show")), resumenSelector), contSelector,
-      h("button", {type: "button", class: "ghost", onclick: () => {
-        seleccionPlegada.open = false;
-        cont.scrollIntoView({block: "start"});
-      }}, L("Ver gráfico", "View chart")));
+    const seleccionPlegada = h("details", {class: "grafico-selector", "data-history-selector": ""}, sumFlecha(h("b", {}, L("Elegir equipos y sensores", "Choose devices and sensors")), resumenSelector), contSelector);
     const estadoSelector = h("p", {class: "mute", role: "status", "data-selector-status": ""});
     const contExtra = h("div", {});
     const detalle = h("p", {id: "grafico-detalle", class: "mute", role: "status"});
@@ -255,17 +253,23 @@ export function crearGraficos(servicios) {
     const explorarForm = h("form", {class: "grid2", "data-fixed-range-form": ""}, field(L("Desde", "From"), desdeInput), field(L("Hasta", "To"), hastaInput), h("div", {class: "row"}, aplicarBoton, volverRelativo));
     explorarForm.addEventListener("submit", (e) => { e.preventDefault(); aplicarIntervalo(); });
     for (const input of [desdeInput, hastaInput]) input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); aplicarIntervalo(); } });
-    const explorar = h("details", {class: "avanzado grafico-exploracion", "data-exploration": ""}, h("summary", {}, L("Elegir fechas", "Pick dates")),
-      h("p", {class: "mute"}, L("Fechas en hora de la sala (", "Dates in room time (") + etiquetaOffset(offsetCampos) + L("), hasta 7 días.", "), up to 7 days.")), explorarForm, estadoExploracion, h("div", {class: "row"}, historicos));
+    // Lo abre el botón Fechas del rango: el título del plegable no se dibuja.
+    const explorar = h("details", {class: "grafico-exploracion", "data-exploration": "", ontoggle: () => botonFechas.setAttribute("aria-expanded", String(explorar.open))}, h("summary", {hidden: true}, L("Fechas", "Dates")),
+      h("p", {class: "mute"}, L("Fechas en hora de la sala (", "Dates in room time (") + etiquetaOffset(offsetCampos) + L("), hasta 7 días.", "), up to 7 days.")), explorarForm, estadoExploracion);
     if (st.time && st.time.valid) {
       const fijo = fijoActual();
       desdeInput.value = fechaInputMaster(fijo ? fijo.from : st.time.epoch - graficoHoras * 3600, offsetCampos);
       hastaInput.value = fechaInputMaster(fijo ? fijo.to : st.time.epoch, offsetCampos);
     }
     const botones = RANGOS.map(([horas, texto]) => h("button", {type: "button", onclick: () => { graficoIntervaloFijo = null; graficoCursorEpoch = null; graficoHoras = horas; marcarRango(); guardarUltima(); cargar(true); }}, texto));
-    const marcarRango = () => RANGOS.forEach(([horas], i) => { const activo = !fijoActual() && horas === graficoHoras; botones[i].setAttribute("aria-pressed", String(activo)); botones[i].classList.toggle("ghost", !activo); });
+    const botonFechas = h("button", {type: "button", "data-fechas": "", "aria-expanded": "false", onclick: () => { explorar.open = !explorar.open; }}, L("Fechas", "Dates"));
+    const marcarRango = () => {
+      RANGOS.forEach(([horas], i) => botones[i].setAttribute("aria-pressed", String(!fijoActual() && horas === graficoHoras)));
+      botonFechas.setAttribute("aria-pressed", String(!!fijoActual()));
+      if (fijoActual()) explorar.open = true;
+    };
 
-    // ---- Selector: puntos (chips), señales (una matriz punto × variable, con la columna entera como tilde general) y eventos ----
+    // ---- Qué se ve: arriba, el punto, las mediciones y los equipos; en «Elegir equipos y sensores», cada señal por separado ----
     const guardarUltima = () => {
       if (temporal) return;
       graficoSeleccion = seleccion;
@@ -299,17 +303,57 @@ export function crearGraficos(servicios) {
       if (!s.puntos.includes(p)) s.puntos = [...s.puntos, p];
       s.keys = keys; cambiar(aviso);
     };
+    // El punto de arriba: las mismas mediciones de clima, de ese punto (o de varios). Lo que mide otro punto (CO₂, luz) queda como está.
+    const elegirPuntos = (nuevos) => {
+      const s = seleccion, otros = s.puntos.filter((p) => !esClima(p)), puntos = [...new Set([...nuevos, ...otros])];
+      const vistas = VARIABLES_INICIALES.filter((v) => s.keys.some((k) => variableGrafico(k) === v));
+      const deClima = nuevos.flatMap((p) => { const v = variablesIniciales(p).filter((x) => vistas.includes(x)); return (v.length ? v : variablesIniciales(p)).map((x) => claveSenal(p, x, clavesGrafico)); });
+      const [keys, aviso] = conTope([...deClima, ...s.keys.filter((k) => puntos.includes(puntoDeClave(k)) && !VARIABLES_INICIALES.includes(variableGrafico(k)))]);
+      seleccion = {...s, puntos, keys}; cambiar(aviso);
+    };
+    // Una medición se prende en los puntos elegidos que la miden; si ninguno la mide, en el que mejor la da.
+    const alternarMedida = (v) => {
+      const s = seleccion, prendidas = s.keys.filter((k) => variableGrafico(k) === v);
+      if (prendidas.length) {
+        s.keys = s.keys.filter((k) => !prendidas.includes(k));
+        s.puntos = s.puntos.filter((p) => s.keys.some((k) => puntoDeClave(k) === p));
+        cambiar(); return;
+      }
+      const miden = lugares.filter((p) => variablesDePunto(p).includes(v)), elegidos = s.puntos.filter((p) => miden.includes(p));
+      const mejor = miden.includes(general) ? general : miden.find((p) => virtuales.some((x) => x.id === p)) || miden[0];
+      const [keys, aviso] = conTope([...s.keys, ...(elegidos.length ? elegidos : [mejor]).map((p) => claveSenal(p, v, clavesGrafico))]);
+      if (!elegidos.length && !s.puntos.includes(mejor)) s.puntos = [...s.puntos, mejor].slice(-MAX_PUNTOS_GRAFICO);
+      s.keys = keys; cambiar(aviso);
+    };
     const alternarEvento = (id) => {
       const s = seleccion;
       s.eventos = s.eventos.includes(id) ? s.eventos.filter((x) => x !== id) : [...s.eventos, id];
       if (s.proyectada === id && !s.eventos.includes(id)) s.proyectada = null;
       cambiar();
     };
+    const eventosVivos = () => eventosDisponibles.filter(([id]) => !salidasRetiradas.has(id) && salidas.some((o) => o.key === id));
+    const elegirPunto = h("select", {class: "elige-punto", "aria-label": L("Sensor", "Sensor"), "data-punto-grafico": "", onchange: () => { if (lugares.includes(elegirPunto.value)) elegirPuntos([elegirPunto.value]); }});
+    const chipsMedidas = h("div", {class: "medidas-u", role: "group", "aria-label": L("Mediciones", "Measurements")});
+    const chipsEquipos = h("div", {class: "medidas-u equipos-u", role: "group", "aria-label": L("Equipos", "Devices")});
+    const botonComparar = h("button", {type: "button", class: "ghost", "data-comparar": "", onclick: () => elegirPuntos(seleccion.puntos.filter(esClima).length > 1 ? [general] : paraComparar.slice(0, MAX_PUNTOS_GRAFICO))});
+    const pintarControles = () => {
+      const s = seleccion, deClima = s.puntos.filter(esClima), opciones = lugares.filter(esClima).sort((a, b) => (b === general) - (a === general));
+      const rotulo = deClima.length > 1 ? deClima.length + L(" sensores", " sensors") : deClima.length ? null : L("Elegir sensor", "Pick a sensor");
+      elegirPunto.replaceChildren(...(rotulo ? [h("option", {value: ""}, rotulo)] : []), ...opciones.map((p) => h("option", {value: p}, nombreChip(p, lugares))));
+      elegirPunto.value = rotulo ? "" : deClima[0];
+      elegirPunto.hidden = opciones.length < 2;
+      const chip = (attrs, nombre, on, accion) => h("button", {type: "button", class: "medida-u", "aria-pressed": String(on), ...attrs, onclick: accion}, h("i", {"aria-hidden": "true"}), nombre);
+      chipsMedidas.replaceChildren(...VARIABLES_UNIFICADO.filter((v) => lugares.some((p) => variablesDePunto(p).includes(v)))
+        .map((v) => chip({"data-medida": v}, inicial(VARS[v].nombre), s.keys.some((k) => variableGrafico(k) === v), () => alternarMedida(v))));
+      chipsEquipos.replaceChildren(...eventosVivos().sort(([a], [b]) => ordenCarril(a) - ordenCarril(b)).map(([id, nombre]) => chip({"data-equipo": id}, nombre, s.eventos.includes(id), () => alternarEvento(id))));
+      botonComparar.hidden = paraComparar.length < 2;
+      botonComparar.replaceChildren(icono("comparar"), deClima.length > 1 ? L("Un solo sensor", "A single sensor") : L("Comparar sensores", "Compare sensors"));
+    };
     const pintarSelector = () => {
-      const s = seleccion, colores = coloresPuntos(s.puntos, lugares);
-      resumenSelector.textContent = (s.puntos.length ? s.puntos.map((p) => nombreChip(p, lugares)).join(", ") : L("Sin sensores", "No sensors"))
-        + " · " + s.keys.length + (s.keys.length === 1 ? L(" señal", " signal") : L(" señales", " signals"))
-        + " · " + (s.eventos.length ? s.eventos.map(nombreEvento).join(", ") : L("Sin eventos", "No events"));
+      const s = seleccion;
+      pintarControles();
+      resumenSelector.textContent = s.keys.length + (s.keys.length === 1 ? L(" señal", " signal") : L(" señales", " signals"))
+        + " · " + (s.eventos.length ? s.eventos.length + (s.eventos.length === 1 ? L(" equipo", " device") : L(" equipos", " devices")) : L("sin equipos", "no devices"));
       const chip = (attrs, clase, nombre, on, accion) => h("button", {type: "button", class: "chip-u " + clase, "aria-pressed": String(on), ...attrs, onclick: accion}, h("i", {"aria-hidden": "true"}), nombre);
       const fila = (titulo, chips, attrs = {}) => h("div", {class: "fila-sel", ...attrs}, h("span", {class: "fila-sel-titulo"}, titulo), h("div", {class: "grilla-sel"}, chips));
       // Curvas y Eventos se pliegan cada uno; lo plegado se recuerda en este navegador.
@@ -325,15 +369,14 @@ export function crearGraficos(servicios) {
         if (!pts.length) return null;
         return fila(inicial(VARS[v].nombre), pts.map((p) => {
           const k = claveSenal(p, v, clavesGrafico), on = s.keys.includes(k);
-          const c = s.puntos.includes(p) ? colores.get(p) : coloresPuntos([...s.puntos, p], lugares).get(p);
-          return chip({"data-senal": k, "data-punto": p}, "s" + c, nombreChip(p, lugares), on, () => alternarCurva(p, k));
+          return chip({"data-senal": k, "data-punto": p}, "s0", nombreChip(p, lugares), on, () => alternarCurva(p, k));
         }), {"data-variable": v});
       }).filter(Boolean);
       const repetidos = new Set(eventosDisponibles.map(([, n]) => n).filter((n, i, todos) => todos.indexOf(n) !== i));
       const chipEvento = ([id, nombre]) => chip({"data-evento": id}, claseEvento(id),
         repetidos.has(nombre) ? nombre + " · " + ((enlaces.get(id) || {}).equipo || id.split("/")[0]) : nombre, s.eventos.includes(id), () => alternarEvento(id));
-      const vivos = eventosDisponibles.filter(([id]) => !salidasRetiradas.has(id) && salidas.some((o) => o.key === id));
-      const historicos = eventosDisponibles.filter((e) => !vivos.includes(e));
+      const vivos = eventosVivos(), idsVivos = vivos.map(([id]) => id);
+      const pasados = eventosDisponibles.filter(([id]) => !idsVivos.includes(id));
       const grupos = GRUPOS_EVENTO.map(([g, titulo]) => {
         const del = vivos.filter(([id]) => grupoDe(id) === g);
         return del.length ? fila(titulo, del.map(chipEvento), {"data-grupo": g}) : null;
@@ -341,16 +384,16 @@ export function crearGraficos(servicios) {
       const cuenta = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
       contSelector.replaceChildren(
         seccion("curvas", L("Mediciones", "Measurements"), cuenta(s.keys.length, L("elegida", "selected"), L("elegidas", "selected")),
-          curvas.length || falloCatalogo ? curvas : [h("p", {class: "mute"}, L("Esta sala no publica señales de clima. Podés consultar sensores históricos en «Elegir fechas».", "This room publishes no climate signals. You can query historical sensors in «Pick dates»."))]),
-        seccion("eventos", L("Eventos de salidas", "Output events"), cuenta(s.eventos.length, L("elegido", "selected"), L("elegidos", "selected")), [
+          curvas.length || falloCatalogo ? curvas : [h("p", {class: "mute"}, L("Esta sala no publica señales de clima. Podés consultar los sensores históricos acá abajo.", "This room publishes no climate signals. You can query the historical sensors below."))]),
+        seccion("eventos", L("Equipos", "Devices"), cuenta(s.eventos.length, L("elegido", "selected"), L("elegidos", "selected")), [
           ...grupos,
-          ...(historicos.length ? [h("details", {class: "historicas-sel"}, h("summary", {}, L("Históricas", "Past") + " (" + historicos.length + ")"), h("div", {class: "grilla-sel"}, historicos.map(chipEvento)))] : [])]),
-        estadoSelector);
+          ...(pasados.length ? [h("details", {class: "historicas-sel"}, h("summary", {}, L("Históricas", "Past") + " (" + pasados.length + ")"), h("div", {class: "grilla-sel"}, pasados.map(chipEvento)))] : [])]),
+        historicos);
     };
 
     // ---- Vistas guardadas: lo elegido con un nombre, y el rango (relativo, o el intervalo fijo confirmado) ----
     let guardarVistaAlConfirmar = false;
-    const {guardarVista, estadoPreferencias, filaVistas, tarjetaVistas} = crearControlesVistas();
+    const {guardarVista, estadoPreferencias, tarjetaVistas} = crearControlesVistas();
 
     // ---- Exportar ----
     const {actualizarExportacion, controlesExportacion} = crearControlesExportacion();
@@ -385,6 +428,16 @@ export function crearGraficos(servicios) {
       return {id, nombre: nombreEvento(id), clase: claseEvento(id), agruparPulsos: valvulaDeCo2(id), orden: !!elegido && elegido === orden, tramos: elegido ? elegido[1].tramos : [],
         marcas: ls.flatMap(([, c]) => c.marcas), sinCambios: !ls.some(([, c]) => c.tramos.length)};
     };
+    // Cuánto estuvo en objetivo de día y de noche, sólo sobre la curva del punto que mira el ambiente: el mismo criterio que Estado.
+    const textoEnObjetivo = (v, series, ciclo) => {
+      const fuentes = (controladores.find((c) => c && c.enabled === true && c.variable === v)?.source?.points || []);
+      const serie = fuentes.length === 1 ? series.find((x) => puntoDeClave(x.key) === fuentes[0]) : null;
+      if (!serie) return "";
+      const guardada = serie.samples.filter((p) => p[2] !== "vivo");
+      const partes = [[true, L(" de día", " by day")], [false, L(" de noche", " by night")]].map(([dia, cuando]) => [enObjetivoFranja(guardada, ciclo, dia, v), cuando])
+        .filter(([x]) => x !== null).map(([x, cuando]) => x + "\u00a0%" + cuando);
+      return partes.length ? L("En objetivo ", "On target ") + partes.join(", ") : "";
+    };
     const actualizarCursorEnSitio = () => render?.fijarCursor(graficoCursorEpoch);
     actualizarCursorGrafico = actualizarCursorEnSitio;
     const tarjetaResumenRango = (fijo) => tarjetaResumenRangoGrafico(formatoGrafico, {variableGrafico, nombreChip, puntoDeClave}, datos, seleccion, lugares, equiposRotulos, fijo);
@@ -394,16 +447,20 @@ export function crearGraficos(servicios) {
       const fijo = fijoActual(), s = seleccion;
       off = fijo ? offsetContextoEn(datos.contexts, fijo.from, fijo.offset_s).offset : desfaseLocal(st.time);
       const rango = rangoActual(), ciclo = cicloDeContextos(datos.contexts, rango);
-      const W = Math.max(280, Math.floor(cont.clientWidth) || 340), colores = coloresPuntos(s.puntos, lugares);
-      const puntos = [...s.puntos].sort((a, b) => lugares.indexOf(a) - lugares.indexOf(b));
+      const W = Math.max(280, Math.floor(cont.clientWidth) || 340), trazos = trazosPuntosGrafico(s.puntos.filter((p) => s.keys.some((k) => puntoDeClave(k) === p)), lugares, general);
+      const puntos = [...trazos.keys()], varios = puntos.filter(esClima).length > 1;
       const paneles = VARIABLES_UNIFICADO.map((v) => {
         const series = puntos.filter((p) => { const k = claveSenal(p, v, s.keys); return k && s.keys.includes(k); }).map((p) => {
           const key = claveSenal(p, v, s.keys), serie = (datos.series || {})[key] || [];
           const visible = fijo ? serie : serieConLectura(serie, st.sensors.find((x) => x.key === key), st.time);
-          return {key, nombre: nombreChip(p, lugares), color: colores.get(p), samples: visible.filter((q) => q[0] >= rango.from && q[0] <= rango.to)};
+          return {key, nombre: nombreChip(p, lugares), color: trazos.get(p), samples: visible.filter((q) => q[0] >= rango.from && q[0] <= rango.to)};
         });
         // La banda es del punto que mira el control: sobre la línea de otro punto diría que lo controla, y un promedio no es ningún punto.
-        return series.length ? {variable: v, series, zonas: tramosHisteresis(v, ciclo).filter((z) => z.fuente.length === 1 && series.some((x) => puntoDeClave(x.key) === z.fuente[0]))} : null;
+        if (!series.length) return null;
+        // En una semana los objetivos y las bandas de cada día y cada noche tapan la curva: van hasta dos días.
+        const corto = rango.to - rango.from <= 172800;
+        return {variable: v, series, zonas: (corto ? tramosHisteresis(v, ciclo) : []).filter((z) => z.fuente.length === 1 && series.some((x) => puntoDeClave(x.key) === z.fuente[0])),
+          objetivos: corto ? objetivosDeRango(v, ciclo) : [], enObjetivo: textoEnObjetivo(v, series, ciclo)};
       }).filter(Boolean);
       const carriles = eventosIds.filter((id) => s.eventos.includes(id)).sort((a, b) => ordenCarril(a) - ordenCarril(b)).map((id) => carrilEvento(id, rango));
       const proyectada = s.eventos.includes(s.proyectada) ? s.proyectada : null;
@@ -445,15 +502,21 @@ export function crearGraficos(servicios) {
             cont.querySelector('.carril-u[data-evento="' + CSS.escape(c.id) + '"] .tramo[data-desde="' + (t && t.desde) + '"]')?.classList.add("elegida");
           }});
         const muestra = (clase, texto) => h("span", {}, h("i", {class: "muestra-u " + clase}), texto);
-        const hayZonas = paneles.some((p) => p.zonas.length), hayIncierto = ciclo.segmentos.some((x) => x.dia === null);
+        const trazo = (clase) => h("i", {class: "muestra-u " + clase});
+        const hayZonas = paneles.some((p) => p.zonas.length), // Un hueco de fase que no llega a verse no se explica en la leyenda.
+          hayIncierto = ciclo.segmentos.some((x) => x.dia === null && x.hasta - x.desde > (rango.to - rango.from) / 100);
         const offsetNavegador = (segundos) => -new Date(segundos * 1000).getTimezoneOffset() * 60;
         let mismoHuso = offsetNavegador(rango.to) === off;
         for (let t = rango.from; mismoHuso && t < rango.to; t += 86400) mismoHuso = offsetNavegador(t) === off;
         cont.replaceChildren(
-          h("p", {class: "clave-ciclo"}, muestra("dia", L("Día", "Day")), muestra("noche", L("Noche", "Night")),
-            hayIncierto ? muestra("incierto", L("Sin dato", "Unknown")) : null),
           render.svg, h("p", {class: "leyenda-u"},
-          hayZonas ? muestra("banda", L("Banda del ambiente: prende en un borde, apaga en el otro", "Climate band: turns on at one edge, off at the other")) : null,
+          // Con varios sensores, primero quién es cada trazo: es lo que se busca al compararlos.
+          ...(varios ? puntos.filter(esClima).map((p) => h("span", {"data-trazo": p}, trazo("linea s" + trazos.get(p)), nombreChip(p, lugares))) : []),
+          ciclo.segmentos.some((x) => x.dia) ? muestra("dia", L("Luces prendidas", "Lights on")) : null,
+          hayIncierto ? muestra("incierto", L("Sin fase registrada", "No recorded phase")) : null,
+          paneles.some((p) => p.objetivos.length) ? muestra("objetivo", L("Objetivo", "Target")) : null,
+          render.svg.querySelector(".gu-vaiven") ? muestra("vaiven", L("Mínimo y máximo", "Minimum and maximum")) : null,
+          hayZonas ? muestra("banda", L("Banda del ambiente", "Climate band")) : null,
           proyectada && paneles.length ? h("span", {"data-event-projection-legend": proyectada},
             h("i", {class: "muestra-u evento " + claseEvento(proyectada)}), L("Franjas: ", "Bands: ") + nombreEvento(proyectada) + prendidoDeFranja(proyectada, nombreEvento(proyectada)) + (carriles.find((c) => c.id === proyectada)?.orden ? L(" (orden enviada)", " (command sent)") : "")) : null,
           mismoHuso ? null : h("span", {}, L("Horas: ", "Times: ") + (fijo ? etiquetaOffset(off) : etiquetaHuso(st.time)))));
@@ -463,17 +526,13 @@ export function crearGraficos(servicios) {
         firmaAnalisis = firmaLectura;
         const claveDetalle = (d) => [...d.attributes].filter((a) => a.name.startsWith("data-")).map((a) => a.name + "=" + a.value).join();
         const abiertas = new Set([...(analisisEl?.querySelectorAll("details[open]") || [])].map(claveDetalle));
-        const estadisticas = puntos.map((p) => {
-          const apartado = tarjetaResumenCiclo(datos.series || {}, datos.cycle_stats, p, nombreChip(p, lugares), phases, st.phase, ciclo, controladores);
-          if (!apartado) return null;
-          apartado.classList.replace("card", "avanzado");
-          return apartado;
-        }).filter(Boolean);
+        const filas = paneles.flatMap((panel) => panel.series.map((x) => ({key: x.key, variable: panel.variable, nombre: panel.series.length > 1 ? x.nombre : ""})));
+        const diaNoche = tablaDiaNocheGrafico(formatoGrafico, filas, datos.cycle_stats);
         if (!analisisEl || !analisisEl.isConnected) {
           analisisEl = h("div", {class: "card", "data-history-analysis": ""});
           contExtra.replaceChildren(analisisEl);
         }
-        analisisEl.replaceChildren(h("h2", {}, L("Análisis del rango", "Range analysis")), ...estadisticas, tarjetaResumenRango(fijo));
+        analisisEl.replaceChildren(...(diaNoche ? [h("h2", {}, L("Día y noche", "Day and night")), diaNoche] : []), tarjetaResumenRango(fijo));
         for (const d of analisisEl.querySelectorAll("details")) if (abiertas.has(claveDetalle(d))) d.open = true;
       }
       actualizarCursorEnSitio();
@@ -555,7 +614,7 @@ export function crearGraficos(servicios) {
       const refrescarVistas = () => {
         vistasSelect.replaceChildren(h("option", {value: ""}, vistas.length ? L("Elegir vista guardada", "Pick a saved view") : L("No hay vistas guardadas", "No saved views")), ...vistas.map((v) => h("option", {value: v.id}, v.nombre)));
         if (vistaId && vistas.some((v) => v.id === vistaId)) vistasSelect.value = vistaId; else { vistaId = ""; vistasSelect.value = ""; }
-        filaVistas.hidden = !vistas.length;
+        for (const el of [filaVistas, borrarVista]) el.hidden = !vistas.length;
       };
       const guardarVista = h("button", {type: "button", onclick: async () => {
         if (historialPendiente || !datos) { guardarVistaAlConfirmar = true; estadoPreferencias.textContent = L("Esperando la respuesta aceptada antes de guardar la vista.", "Waiting for the accepted response before saving the view."); return; }
@@ -608,9 +667,9 @@ export function crearGraficos(servicios) {
       }}, L("Quitar vista", "Remove view"));
       const filaVistas = h("div", {class: "row grafico-vistas"}, field(L("Vistas guardadas", "Saved views"), vistasSelect), cargarVista);
       refrescarVistas();
-      const tarjetaVistas = h("details", {class: "avanzado", "data-vistas": ""}, sumFlecha(L("Guardar o quitar vistas", "Save or remove views")),
-        field(L("Nombre de vista", "View name"), nombreVista), h("div", {class: "row"}, guardarVista, borrarVista), estadoPreferencias);
-      return {guardarVista, estadoPreferencias, filaVistas, tarjetaVistas};
+      const tarjetaVistas = h("details", {class: "accion-plegada", "data-vistas": ""}, h("summary", {}, icono("guardar"), L("Vistas", "Views")),
+        filaVistas, field(L("Nombre de vista", "View name"), nombreVista), h("div", {class: "row"}, guardarVista, borrarVista), estadoPreferencias);
+      return {guardarVista, estadoPreferencias, tarjetaVistas};
     }
 
     function crearControlesExportacion() {
@@ -637,7 +696,7 @@ export function crearGraficos(servicios) {
         estadoExportacion.textContent = L("Historial descargado.", "History downloaded.");
       });
       const formCSV = crearExportacionCSV({L, h, field, T, toast});
-      const controlesExportacion = h("details", {class: "card", "data-history-export-card": ""}, sumFlecha(h("h2", {}, L("Exportar", "Export"))),
+      const controlesExportacion = h("details", {class: "accion-plegada", "data-history-export-card": ""}, h("summary", {}, icono("bajar"), L("Exportar", "Export")),
         h("section", {}, h("h3", {}, L("CSV del día", "CSV of the day")),
           formCSV),
         h("section", {}, h("h3", {}, L("JSON del rango", "JSON of the range")), exportarBtn, estadoExportacion));
@@ -647,15 +706,15 @@ export function crearGraficos(servicios) {
     function montarGrafico() {
       marcarRango(); pintarSelector();
       redibujarGrafico = dibujar;
-      renderApp(gen,
-        h("div", {id: "grafico-card", class: "card grafico-card"},
-          h("div", {class: "grafico-controles", "data-graph-controls": ""},
-            h("div", {class: "between"}, h("div", {class: "row rangos pestanas-vista"}, botones), filaVistas)),
+      renderApp(gen, h("div", {class: "pantalla-graficos"},
+        h("div", {class: "grafico-controles", "data-graph-controls": ""}, elegirPunto,
+          h("div", {class: "rangos pestanas-vista", role: "group", "aria-label": L("Rango", "Range")}, botones, botonFechas), chipsMedidas, chipsEquipos),
+        h("div", {class: "grafico-cuerpo"}, h("div", {id: "grafico-card", class: "card grafico-card"},
           falloCatalogo ? h("div", {class: "notice warning", "data-error-catalogo-grafico": ""},
             h("span", {role: "status"}, L("No se pudo cargar el catálogo de Gráficos.", "Could not load the Charts catalog.")),
             h("button", {type: "button", class: "ghost", onclick: () => go()}, L("Reintentar", "Retry"))) : null,
-          badgeRangoFijo, seleccionPlegada, explorar, avisoComparar, avisoDatos, cont, detalle, tarjetaVistas),
-        contExtra, controlesExportacion);
+          explorar, badgeRangoFijo, avisoComparar, avisoDatos, estadoSelector, cont, detalle, seleccionPlegada),
+        contExtra, h("div", {class: "grafico-acciones"}, botonComparar, tarjetaVistas, controlesExportacion))));
     }
 
     async function refrescarEstadoGrafico() {

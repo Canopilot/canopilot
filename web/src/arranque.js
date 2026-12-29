@@ -44,7 +44,7 @@ function iniciarCanopilot(crearReloj, crearPantallaCamara, crearGraficos) {
     $, BANDA_DE_FABRICA, IDIOMA, T, VARS, ayuda, causa, conUnidad, enlacesDeSalidas, escribirPreferencias, fmt, go, inicial,
     insigniaFranja, leerPreferencias, lugarDe, nombreClave, nombreFase, nombreMedicion, nombrePunto, nombreSalidaVisible,
     get nombresPuntosVisibles() { return nombresPuntosVisibles; }, nombresSalidas, nombresSensores, location, objetivoDeFase, p2, prendidoApagado, renderApp, salidaDisponible, esSalidaDeIluminacion, text, toast,
-    STATE_MS, hashAncla, textoHistorial, puntosComparables,
+    STATE_MS, hashAncla, textoHistorial, puntosComparables, puntoGeneral, icono,
     get timer() { return timer; }, set timer(v) { timer = v; },
     topeSenales, topeVistas, variableDe};
   const ciclo = (gen) => ({activo: () => gen === generation, renovar: () => pintarCamara(++generation)});

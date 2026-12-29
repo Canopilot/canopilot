@@ -69,29 +69,46 @@ function cicloDeContextos(contextos, d) {
   }
   return {segmentos, cambios};
 }
-// Porcentaje de promedios de la franja (epoch dentro de un segmento de esa franja) a ±banda/2 del objetivo; null sin puntos.
-function enBandaFranja(serie, ciclo, dia, objetivo, banda) {
+// El objetivo que regía en un tramo: el propio del ambiente que maneja la variable, como en Estado; si no fija uno, el de la fase
+// guardada (la humedad y el VPD que la franja no fija salen derivados del otro). Sin fase o sin objetivo, null.
+const controlDeTramo = (variable, tramo) => (tramo.snapshot?.controllers || []).find((c) => c && c.enabled === true && c.variable === variable) || null;
+function objetivoDeTramo(variable, tramo) {
+  const fase = tramo.dia === null ? null : tramo.snapshot?.phase;
+  if (!fase) return null;
+  const franja = tramo.dia ? "day" : "night", deFase = fase[franja] || {}, control = controlDeTramo(variable, tramo);
+  const propio = Array.isArray(control?.targets) ? control.targets.find((x) => x && x.phase === fase.name)?.[franja] : null;
+  return [propio, deFase[variable], deFase["derived_" + variable]].find(Number.isFinite) ?? null;
+}
+// Los objetivos del rango como líneas: tramos seguidos con el mismo valor son una sola.
+function objetivosDeRango(variable, ciclo) {
+  const out = [];
+  for (const s of ciclo.segmentos) {
+    const valor = objetivoDeTramo(variable, s), u = out[out.length - 1];
+    if (valor === null) continue;
+    if (u && u.hasta === s.desde && u.valor === valor) u.hasta = s.hasta; else out.push({desde: s.desde, hasta: s.hasta, valor});
+  }
+  return out;
+}
+// Porcentaje de promedios de la franja a ±banda/2 del objetivo que regía en ese momento; null sin puntos o sin ambiente que la maneje.
+function enObjetivoFranja(serie, ciclo, dia, variable) {
   if (!Array.isArray(serie)) return null;
-  const segmentos = ciclo.segmentos.filter((s) => s.dia === dia);
+  const tramos = ciclo.segmentos.filter((s) => s.dia === dia).map((s) => ({desde: s.desde, hasta: s.hasta, objetivo: objetivoDeTramo(variable, s), banda: controlDeTramo(variable, s)?.band}))
+    .filter((s) => s.objetivo !== null && Number.isFinite(s.banda) && s.banda > 0);
   let total = 0, dentro = 0;
   for (const p of serie) {
     if (!Array.isArray(p) || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) continue;
-    if (!segmentos.some((s) => p[0] >= s.desde && p[0] < s.hasta)) continue;
+    const tramo = tramos.find((s) => p[0] >= s.desde && p[0] < s.hasta);
+    if (!tramo) continue;
     total++;
-    if (Math.abs(p[1] - objetivo) <= banda / 2 + 1e-9) dentro++;
+    if (Math.abs(p[1] - tramo.objetivo) <= tramo.banda / 2 + 1e-9) dentro++;
   }
   return total ? Math.round(100 * dentro / total) : null;
 }
-// El color de un punto sale de su lugar en la sala, no del orden en que se tildó; si dos elegidos caen en el mismo, el
-// segundo toma el siguiente libre.
-function coloresPuntosGrafico(puntos, lugares, COLORES_SERIE) {
-  const usados = new Set(), out = new Map();
-  for (const p of [...puntos].sort((a, b) => lugares.indexOf(a) - lugares.indexOf(b))) {
-    let c = Math.max(0, lugares.indexOf(p)) % COLORES_SERIE;
-    while (usados.has(c) && usados.size < COLORES_SERIE) c = (c + 1) % COLORES_SERIE;
-    usados.add(c); out.set(p, c);
-  }
-  return out;
+// El color es de la medición; con varios puntos los separa el trazo. El que representa la sala va sólido y los demás siguen en el
+// orden de la sala.
+function trazosPuntosGrafico(puntos, lugares, general) {
+  const orden = (p) => p === general ? -1 : lugares.indexOf(p);
+  return new Map([...puntos].sort((a, b) => orden(a) - orden(b)).map((p, i) => [p, i]));
 }
 // La banda total del control en cada tramo de día o noche, del snapshot que regía: objetivo ± banda/2.
 // Para bajar prende en el borde superior y para en el inferior; para subir hace lo inverso, conservando el estado dentro.
@@ -127,14 +144,6 @@ function muestraEn(samples, epoch, bucket) {
   for (const p of samples) if (p[0] <= epoch && epoch < p[0] + bucket && (!mejor || p[0] > mejor[0])) mejor = p;
   return mejor;
 }
-// Banda de la variable: la del único controlador habilitado de esa variable, o la de fábrica si no hay ninguno.
-// Con más de uno de la misma variable no hay banda única y no se dibuja.
-function bandaDeVariable(controladores, v, BANDA_DE_FABRICA) {
-  const activos = controladores.filter((c) => c && c.enabled === true && c.variable === v && Number.isFinite(c.band) && c.band > 0);
-  if (activos.length === 1) return activos[0].band;
-  return activos.length === 0 && Number.isFinite(BANDA_DE_FABRICA[v]) ? BANDA_DE_FABRICA[v] : null;
-}
-
 function deltaHistoryExactoGrafico({L, variableDe}, series, keyA, unitA, keyB, unitB) {
   if (!unitA || !unitB) return {ok: false, reason: L("unidad desconocida", "unknown unit")};
   if (unitA !== unitB) return {ok: false, reason: L("unidades distintas", "different units")};

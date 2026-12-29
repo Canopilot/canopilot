@@ -236,6 +236,20 @@ function puntosComparables(claves, devices) {
   return [...vars].filter(([p, vs]) => vs.size === 2 && (devices || []).some((d) => (d.links || []).some((l) => l.key === p + "/temp" || l.key === p + "/rh")))
     .map(([p]) => p).sort();
 }
+// El punto que representa la sala, entre los que miden temperatura y humedad: el promedio virtual que junta más sensores (Clima
+// General); si no hay, el que se llama «clima»; si no, el primero.
+function puntoGeneral(puntos, virtuales) {
+  const porId = new Map((virtuales || []).map((v) => [v.id, v]));
+  const sensores = (id, vistos) => {
+    if (vistos.has(id)) return 0;
+    vistos.add(id);
+    const v = porId.get(id);
+    return v ? (v.points || []).reduce((n, p) => n + sensores(p, vistos), 0) : 1;
+  };
+  const promedios = puntos.filter((p) => porId.get(p)?.op === "average" && (porId.get(p).points || []).length > 1);
+  return promedios.sort((a, b) => sensores(b, new Set()) - sensores(a, new Set()))[0] || puntos.find((p) => p.toLowerCase() === "clima")
+    || puntos.find((p) => /^clima/i.test(p)) || puntos[0];
+}
 function partesDePunto(lugar) {
   const partes = lugar.split("/"), punto = partes[partes.length - 1], equipo = partes.length > 1 ? partes[0] : "";
   const propio = equipo !== "" && equipo.replace(/[0-9]+$/, "") === punto;

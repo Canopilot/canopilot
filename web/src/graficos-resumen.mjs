@@ -1,59 +1,35 @@
 /* eslint no-unused-vars: "off" -- Fragmento del modulo concatenado: sus funciones se usan en los siguientes archivos de ORDEN.txt. */
-/* global bandaDeVariable, enBandaFranja, fechaLocal */
-function tarjetaResumenCicloGrafico({L, h, VARS, inicial, objetivoDeFase, conUnidad, insigniaFranja, BANDA_DE_FABRICA, fmt}, claveSenal, series, cycleStats, punto, titulo = "", phases = [], fase = "", ciclo = {segmentos: []}, controladores = []) {
+/* global fechaLocal */
+// Día y noche en una tabla: una fila por medición con el promedio y, chico, de cuánto a cuánto fue; con varios sensores, un grupo
+// por medición y una fila por sensor.
+function tablaDiaNocheGrafico({L, h, VARS, inicial}, filas, cycleStats) {
   const stats = cycleStats && typeof cycleStats === "object" ? cycleStats : {};
-  const variables = ["temp", "rh", "vpd", "co2"].filter((v) => { const k = claveSenal(punto, v); return k && (Array.isArray(series[k]) || Object.hasOwn(stats, k)); });
-  // Un punto sin temp, rh, vpd ni co2 (p. ej. Luz) no tiene resumen día/noche.
-  if (!variables.length) return null;
-  // La nota de huecos y de momentos sin fase sólo aparece si la franja «Sin fase registrada» tiene algo.
-  const hayDesconocido = variables.some((v) => { const k = claveSenal(punto, v), u = k && stats[k] && typeof stats[k] === "object" ? stats[k].unknown : null; return !!u && typeof u === "object" && ((Number.isInteger(u.n) && u.n > 0) || (Number.isInteger(u.samples) && u.samples > 0) || (Number.isFinite(u.coverage_s) && u.coverage_s > 0)); });
-  const franjas = [["day", L("Día", "Day")], ["night", L("Noche", "Night")], ["unknown", L("Sin fase registrada", "No recorded phase")]];
-  const resumen = variables.map((v) => {
-    const k = claveSenal(punto, v), entrada = k && stats[k] && typeof stats[k] === "object" ? stats[k] : {};
-    const conDatos = (id) => { const g = entrada[id]; return !!g && typeof g === "object" && ((Number.isInteger(g.n) && g.n > 0) || (Number.isInteger(g.samples) && g.samples > 0)); };
-    const franja = ([id, label]) => {
-      const g = entrada[id] && typeof entrada[id] === "object" ? entrada[id] : null;
-      const n = g && Number.isInteger(g.n) && g.n >= 0 ? g.n : null;
-      const samples = g && Number.isInteger(g.samples) && g.samples >= 0 ? g.samples : null;
-      const tieneValores = !!g && ((n !== null && n > 0) || (samples !== null && samples > 0));
-      const extremosValidos = tieneValores && Number.isFinite(g.min) && Number.isFinite(g.max) && g.min <= g.max;
-      // El objetivo es el de la fase activa; CO₂ no tiene objetivo y sin fase no hay nada que mostrar.
-      const objetivo = id === "day" || id === "night" ? objetivoDeFase(phases, fase, v, id) : undefined;
-      const tieneObjetivo = tieneValores && Number.isFinite(objetivo);
-      const principal = [];
-      if (tieneValores && Number.isFinite(g.avg)) principal.push(h("span", {class: "resumen-promedio"}, L("Promedio ", "Average ") + conUnidad(g.avg, v)));
-      if (tieneObjetivo) principal.push(h("span", {class: "resumen-objetivo"}, L("Objetivo ", "Target ") + conUnidad(objetivo, v)));
-      const extremos = [];
-      if (extremosValidos) extremos.push(L("mín. ", "min. ") + conUnidad(g.min, v));
-      if (extremosValidos) extremos.push(L("máx. ", "max. ") + conUnidad(g.max, v));
-      // Banda: objetivo ± banda/2 sobre los promedios de la franja. Sin objetivo, sin banda única o sin puntos, no hay línea.
-      const banda = tieneObjetivo ? bandaDeVariable(controladores, v, BANDA_DE_FABRICA) : null;
-      const enBanda = banda !== null ? enBandaFranja(series[k], ciclo, id === "day", objetivo, banda) : null;
-      const recuento = [];
-      if (n !== null && n > 0) recuento.push(n + (n === 1 ? L(" lectura", " reading") : L(" lecturas", " readings")));
-      if (g && Number.isFinite(g.coverage_s) && g.coverage_s > 0) recuento.push(L("con datos ", "with data ") + duracionGrafico(g.coverage_s, fmt));
-      const sinValores = !principal.length && !extremos.length;
-      return h("article", {class: id === "unknown" ? "franja-incierta" : id === "day" ? "dia" : "noche"},
-        h("h4", {class: "con-franja"}, id === "unknown" ? null : insigniaFranja(id, false), label),
-        principal.length ? h("div", {class: "resumen-principal"}, ...principal) : null,
-        sinValores ? h("p", {}, L("Sin datos.", "No data.")) : null,
-        extremos.length ? h("p", {class: "resumen-extremos"}, extremos.join(" · ")) : null,
-        enBanda !== null ? h("div", {class: "resumen-banda en-banda-fila"}, h("span", {}, L("En banda", "In band")),
-          h("div", {class: "barra-banda", role: "progressbar", "aria-label": L("Tiempo en banda", "Time in band"), "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(enBanda)},
-            h("i", {style: "width:" + enBanda + "%"})), h("b", {}, enBanda + "\u00a0%")) : null,
-        recuento.length ? h("p", {class: "cobertura-ciclo"}, recuento.join(" · ")) : null);
-    };
-    const hayDia = conDatos("day"), hayNoche = conDatos("night");
-    const aviso = !hayDia && !hayNoche ? L("El rango elegido no tiene datos de día ni de noche.", "The chosen range has no day or night data.")
-      : !hayDia ? L("El rango elegido no tiene horas de luz.", "The chosen range has no daylight hours.")
-      : !hayNoche ? L("El rango elegido no tiene horas de oscuridad.", "The chosen range has no darkness hours.") : null;
-    return h("section", {"data-resumen-variable": v}, h("h3", {}, inicial(VARS[v].nombre)),
-      h("div", {class: "resumen-ciclo"}, ...franjas.filter(([id]) => conDatos(id)).map(franja)),
-      aviso ? h("p", {class: "mute"}, aviso) : null);
-  });
-  return h("details", {class: "card", "data-ciclo-resumen": punto}, h("summary", {}, h("b", {}, L("Estadísticas día/noche", "Day/night statistics") + (titulo ? " · " + titulo : ""))),
-    hayDesconocido ? h("p", {class: "cobertura-ciclo"}, L("«Sin fase registrada» incluye huecos en el historial.", "«No recorded phase» includes gaps in history.")) : null,
-    h("div", {class: "resumen-variables"}, ...resumen));
+  const franja = (key, id) => {
+    const g = stats[key] && typeof stats[key] === "object" ? stats[key][id] : null;
+    return g && typeof g === "object" && ((Number.isInteger(g.n) && g.n > 0) || (Number.isInteger(g.samples) && g.samples > 0)) ? g : null;
+  };
+  const conStats = filas.filter(({key, variable}) => variable !== "lux" && ["day", "night", "unknown"].some((id) => franja(key, id)));
+  if (!conStats.length) return null;
+  const numero = (x, v) => x.toFixed(VARS[v].dec).replace(".", ",").replace(/^-/, "−");
+  const celda = (key, id, v) => {
+    const g = franja(key, id);
+    return h("td", {"data-franja": id}, g && Number.isFinite(g.avg) ? h("b", {}, numero(g.avg, v)) : "—",
+      g && Number.isFinite(g.min) && Number.isFinite(g.max) && g.min <= g.max ? h("small", {}, numero(g.min, v) + L(" a ", " to ") + numero(g.max, v)) : null);
+  };
+  const hay = (id) => conStats.some(({key}) => franja(key, id));
+  const aviso = !hay("day") && !hay("night") ? L("El rango elegido no tiene datos de día ni de noche.", "The chosen range has no day or night data.")
+    : !hay("day") ? L("El rango elegido no tiene horas de luz.", "The chosen range has no daylight hours.")
+    : !hay("night") ? L("El rango elegido no tiene horas de oscuridad.", "The chosen range has no darkness hours.") : null;
+  return h("div", {"data-dia-noche": ""},
+    h("table", {class: "tabla-dia-noche"}, h("thead", {}, h("tr", {}, h("th", {scope: "col"}, L("Promedio", "Average")), h("th", {scope: "col"}, L("Día", "Day")), h("th", {scope: "col"}, L("Noche", "Night")))),
+      [...new Set(conStats.map((f) => f.variable))].map((variable) => {
+        const suyas = conStats.filter((f) => f.variable === variable), unidad = VARS[variable].unidad, titulo = inicial(VARS[variable].nombre);
+        return h("tbody", {}, suyas.length > 1 ? h("tr", {class: "de-varios"}, h("th", {scope: "rowgroup", colspan: 3}, titulo + ", " + unidad)) : null,
+          suyas.map(({key, nombre}) => h("tr", {"data-resumen-variable": variable, "data-resumen-clave": key},
+            h("th", {scope: "row"}, suyas.length > 1 ? nombre : titulo, suyas.length > 1 ? null : h("small", {}, unidad)), celda(key, "day", variable), celda(key, "night", variable))));
+      })),
+    aviso ? h("p", {class: "mute"}, aviso) : null,
+    hay("unknown") ? h("p", {class: "mute", "data-sin-fase": ""}, L("Los ratos sin fase registrada quedan afuera.", "Moments with no recorded phase are left out.")) : null);
 }
 function duracionGrafico(s, fmt) {
   return s < 60 ? fmt(s, 0) + "\u00a0s" : s >= 3600 ? fmt(s / 3600, 1) + "\u00a0h" : fmt(s / 60, 1) + "\u00a0min";

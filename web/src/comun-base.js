@@ -200,9 +200,6 @@ const SVG_FRANJA = {
   day: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="5"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></g></svg>',
   night: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 3a9 9 0 1 0 6 15.5A7.5 7.5 0 0 1 15 3z"/></svg>',
 };
-// «Objetivo 60 % ☀»: se lee «Objetivo día 60 %». La palabra oculta va antes del número y la insignia, después.
-// El texto va en un solo span: suelto dentro de un flex, el espacio de «Objetivo » se pierde.
-const objetivoConFranja = (texto, franja) => [h("span", {}, L("Objetivo ", "Target "), h("span", {class: "sr-only"}, franja === "night" ? L("noche ", "night ") : L("día ", "day ")), texto), insigniaFranja(franja, false)];
 // Destino de un aviso: segmentos ya estructurados (ref) o la gramática de la clave. Un rótulo visible no es clave.
 const PANTALLAS_REF = {dispositivos: 1, riego: 1, ajustes: 1, aire: 1};
 const SUBS_REF = {ambiente: 1, reglas: 1, atajos: 1, tareas: 1};

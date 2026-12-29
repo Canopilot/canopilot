@@ -210,16 +210,19 @@ function rutaDe(hash) {
   return ancla.length ? [head, ...ancla].join("/") : head;
 }
 const SUB_PANTALLA = {ambiente: controladores, reglas, atajos, tareas: pantallaTareas};
-// Pestañas de Control y resumen de quién maneja las salidas en Ambiente.
+// Pestañas de Control.
 function armarCabecera(sub) {
   const tabs = SUBS_ORDEN.map((s) => h("button", {type: "button", role: "tab", id: "ctl-tab-" + s, "aria-selected": String(s === sub), "aria-controls": "app", tabindex: s === sub ? "0" : "-1", onclick: () => irSub(s)}, T[s]));
-  const quien = h("details", {class: "quien-salidas"}, h("summary", {}, L("Quién maneja cada salida ahora", "Who drives each output now"), h("span", {class: "quien-manual"})),
-    h("p", {class: "mute quien-uso", hidden: true}, L("Tiempo encendido en 24 h", "On time in 24 h")),
-    h("ul", {class: "quien-lista"}, h("li", {class: "mute"}, L("Leyendo las salidas…", "Reading the outputs…"))));
   const tablist = h("div", {class: "pestanas-vista", role: "tablist", "aria-label": "Control", onkeydown: (e) => teclasSub(e, sub)}, ...tabs);
   const explicacion = sub === "reglas" ? ayuda(
     L("Cuando ocurre un evento, si se cumplen las condiciones, se ejecutan las acciones.", "When an event happens, if the conditions hold, the actions run."), T.reglas) : null;
-  return h("div", {class: "control-cab" + (explicacion ? " con-ayuda" : "")}, tablist, explicacion, sub === "ambiente" ? quien : null);
+  return h("div", {class: "control-cab" + (explicacion ? " con-ayuda" : "")}, tablist, explicacion);
+}
+// Quién maneja cada salida ahora: la última fila de Ambiente. La pinta pintarQuien.
+function filaQuien() {
+  return filaPlegable(L("Quién maneja cada salida", "Who drives each output"), h("span", {class: "quien-manual"}), {class: "card ajustes-seccion quien-salidas"},
+    h("p", {class: "mute quien-uso", hidden: true}, L("Tiempo encendido en 24 h", "On time in 24 h")),
+    h("ul", {class: "quien-lista"}, h("li", {class: "mute"}, L("Leyendo las salidas…", "Reading the outputs…"))));
 }
 // Quién maneja una salida, con el dueño y la causa que /state ya trae: devuelve el texto y, si hay, a dónde lleva.
 // El ambiente va con el nombre que le puso el usuario (s.controllers con conNombres) y la regla con su descripción.
@@ -262,14 +265,14 @@ let quienSerial = 0, quienAplicado = 0;
 async function pintarQuien(gen) {
   const solicitud = ++quienSerial;
   const [s, config, reglas] = await Promise.all([api("state"), api("controllers").catch(() => null), api("rules").catch(() => null)]);
-  const lista = cabeceraControl?.querySelector(".quien-lista");
+  const lista = $("#app .quien-lista");
   if (gen !== generation || !lista || solicitud <= quienAplicado) return;
   quienAplicado = solicitud;
   if (config) s.controllers = conNombres(s.controllers, config.controllers);
   const salidas = s.outputs || [], nombres = nombresSalidas(salidas);
   // Las salidas forzadas a mano son las que es fácil olvidarse: el resumen plegado dice cuántas hay.
   const manuales = salidas.filter((o) => o.owner === "manual").length, cuenta = lista.parentElement.querySelector(".quien-manual");
-  if (cuenta) cuenta.textContent = manuales ? " · " + manuales + L(" en manual", " in manual") : "";
+  if (cuenta) cuenta.textContent = manuales ? manuales + L(" en manual", " in manual") : "";
   let hayUso = false;
   const previas = new Map([...lista.children].map((fila) => [fila.dataset.salida, fila]));
   const filas = salidas.map((o) => {
@@ -532,8 +535,8 @@ function go() {
     renderApp(gen, h("div", {class: "notice error", role: "alert"}, h("h2", {}, T.noResponde), h("p", {class: "mute"}, e.message),
       h("button", {onclick: () => go()}, L("Reintentar", "Retry"))));
   }).finally(() => {
-    // La subpantalla de Control ya pidió el catálogo que nombra las salidas de la cabecera.
-    if (gen !== generation || !cabeceraControl?.querySelector(".quien-lista")) return;
+    // Ambiente ya pidió el catálogo que nombra las salidas.
+    if (gen !== generation || !$("#app .quien-lista")) return;
     const quien = () => pintarQuien(gen).catch(() => {});
     quien();
     timerQuien = setInterval(quien, 5000);

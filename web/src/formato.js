@@ -6,7 +6,7 @@ const fmt = (v, dec) => String(redondo(v, dec)).replace(".", L(",", "."));
 const conUnidad = (v, variable) => VARS[variable] ? fmt(v, VARS[variable].dec) + "\u00a0" + VARS[variable].unidad : fmt(v, 1);
 
 // La causa de una salida trae claves internas del master (controlador:hr (in_band), regla:x, luz:horario, manual). El master las deja así para el
-// CSV y el log; acá se leen por el nombre que la web les da: "Ambiente de humedad · en banda", "Regla «x»", "Horario de luz", "Manual".
+// CSV y el log; acá se leen por el nombre que la web les da: "Ambiente de humedad · en objetivo", "Regla «x»", "Horario de luz", "Manual".
 // Lo que no se conoce (un controlador que ya no está, una causa nueva) sale tal cual. `controladores` es state.controllers.
 const bajo = (n) => /^[A-ZÁÉÍÓÚ]{2}/.test(n) ? n : n.charAt(0).toLowerCase() + n.slice(1);
 

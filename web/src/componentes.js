@@ -28,6 +28,11 @@ function icono(nombre, clase = "") {
 function flechaMarca() { return h("span", {class: "flecha", "aria-hidden": "true"}, icono("chevron")); }
 
 function sumFlecha(...hijos) { return h("summary", {class: "con-flecha"}, h("span", {class: "sum-texto"}, ...hijos), flechaMarca()); }
+// Fila de una lista que se abre en el lugar: el nombre a la izquierda y, a la derecha, el valor de hoy (texto o nodo).
+function filaPlegable(rotulo, valor, attrs, ...hijos) {
+  return h("details", {class: "card ajustes-seccion", ...attrs},
+    h("summary", {class: "con-flecha"}, h("span", {class: "sum-texto"}, rotulo), valor ? h("span", {class: "fila-valor"}, valor) : null, flechaMarca()), ...hijos);
+}
 
 // Una tarjeta con un problema lleva el triángulo rojo después del título, y nada más; el motivo va en el nombre accesible y el tooltip.
 function marcaProblema(motivo) { const m = h("span", {class: "marca-problema", role: "img"}, icono("alerta", "small")); pintarProblema(m, motivo); return m; }

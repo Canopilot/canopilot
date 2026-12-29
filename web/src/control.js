@@ -1,12 +1,9 @@
-// Tarjeta de ambiente: lo mismo en barras, una por franja con datos.
-const barrasEnBandaHoy = (cfg) => {
-  const t = cfg?.today;
-  const filas = (t ? [["day", t.day_in, t.day_total], ["night", t.night_in, t.night_total]] : [])
-    .filter(([, , total]) => total >= MIN_MINUTOS_BANDA).map(([n, dentro, total]) => {
-      const p = Math.max(0, Math.min(100, 100 * dentro / total));
-      return h("div", {class: "en-banda-fila", "data-franja": n}, insigniaFranja(n), h("div", {class: "barra-banda"}, h("i", {style: "width:" + p.toFixed(1) + "%"})), h("b", {}, fmt(p, 0) + "\u00a0%"));
-    });
-  return filas.length ? h("div", {class: "en-banda-hoy", "data-en-banda": ""}, h("div", {class: "eyebrow"}, L("En banda hoy", "In band today")), ...filas) : null;
+// «Hoy en objetivo: día 74 %, noche 60 %»: sólo las franjas con datos.
+const enObjetivoHoy = (today) => {
+  const partes = (today ? [["day", L("día", "day"), today.day_in, today.day_total], ["night", L("noche", "night"), today.night_in, today.night_total]] : [])
+    .filter(([, , , total]) => total >= MIN_MINUTOS_BANDA)
+    .map(([n, rotulo, dentro, total]) => h("span", {"data-franja": n}, rotulo + " ", h("b", {}, fmt(Math.max(0, Math.min(100, 100 * dentro / total)), 0) + "\u00a0%")));
+  return partes.length ? h("span", {"data-en-banda": ""}, L("Hoy en objetivo: ", "On target today: "), ...partes.flatMap((p, i) => i ? [", ", p] : [p])) : null;
 };
 // El chip sigue a la lectura cruda, como el número y como Estado: el promedio (avg_s) sólo decide el mando.
 // Con lectura, objetivo y media banda, «en banda» y el lado del desvío salen de la lectura (bordes incluidos, como el master).
@@ -18,6 +15,7 @@ const conLecturaCruda = (c, mitad) => {
 // La misma frase corta que Estado. Si el valor y el objetivo se pueden comparar, el desvío dice el lado.
 const estadoControl = (c) => {
   if (c.why === "co2_wait") return L("Mezclando", "Mixing");
+  if (c.why === "co2_lights_off") return L("Pausado de noche", "Paused at night");
   if (c.why === "demand" && Number.isFinite(c.value) && Number.isFinite(c.target) && c.value !== c.target)
     return c.value < c.target ? L("bajo el objetivo", "below the target") : L("sobre el objetivo", "above the target");
   return WHY[c.why] || c.why;
@@ -197,8 +195,10 @@ function tarjetaMedicion(sala, v) {
     RULE.entre(-15, 15, "\u00a0°C"),
     RULE.avisar((n) => Math.abs(n) > 5, L("Más de 5\u00a0°C de diferencia es mucho para una hoja", "More than 5 °C of difference is a lot for a leaf"))));
 
-  const card = h("div", {class: "card", "data-medicion": "", "data-offset-hoja": ""},
-    h("h2", {}, L("Medición", "Measurement")),
+  const valor = h("span", {}), pintar = () => { valor.textContent = offset.value.trim() === "" ? "" : L("Hoja ", "Leaf ") + fmt(Number(offset.value), 1) + "\u00a0°C"; };
+  offset.addEventListener("input", pintar);
+  pintar();
+  const card = filaPlegable(L("Medición", "Measurement"), valor, {"data-medicion": "", "data-offset-hoja": ""},
     field(L("Offset de hoja °C", "Leaf offset °C"), offset,
       L("Temperatura de la hoja menos la del aire. Si no la mediste, dejá 0.", "Leaf temperature minus air temperature. Leave it at 0 if you did not measure it.")),
     h("p", {class: "mute", "data-efecto-hoja": ""}, L("De noche no se aplica.", "Does not apply at night.")));
@@ -222,13 +222,14 @@ async function controladores(gen = generation) {
   const otros = (f) => forms.filter((x) => x !== f && !x.removed);
   const ctx = {fase: s.phase, vivos: s.controllers, salidas: s.outputs || [], devices, dia: s.light.state === "on", salidasDe: salidasDeRoles(s, devices)};
   let forms = controllers.map((c) => controllerForm({...c, source: c.source || {op: "average", points: []}}, phases, pts, v, titular, otros, ctx));
-  // Dos controles sobre la misma salida: el ⚠ va en los dos y gana «prendido» si alguno lo pide. Una regla o un atajo sobre la salida no avisa: es la prioridad.
+  // Dos controles sobre la misma salida: los dos lo dicen, y gana «prendido» si alguno lo pide. Una regla o un atajo sobre la salida no avisa: es la prioridad.
   const avisarCompartidas = () => {
     const vivos = forms.filter((f) => !f.removed);
     for (const f of vivos) {
       const choques = vivos.filter((x) => x !== f && x.salidas().some((y) => f.salidas().some((z) => z.key === y.key)));
+      const ajenas = (z) => choques.filter((x) => x.salidas().some((y) => y.key === z.key)).map((x) => x.titulo.textContent);
       const compartida = choques.length ? f.salidas().find((z) => choques.some((x) => x.salidas().some((y) => y.key === z.key))) : null;
-      f.avisoCompartida(compartida ? L("Comparte ", "Shares ") + compartida.nombre + L(" con «", " with «") + choques.map((x) => x.titulo.textContent).join(L("» y «", "» and «")) + L("»: gana «prendido» si alguno lo pide.", "»: «on» wins if any of them asks for it.") : "");
+      f.avisoCompartida(compartida ? compartida.nombre + L(" prende si lo pide éste o ", " turns on if this one asks or ") + ajenas(compartida).join(L(" o ", " or ")) : "");
     }
   };
   const add = (hum = humedadDeFase(phases, ctx.fase)) => {
@@ -331,12 +332,13 @@ async function controladores(gen = generation) {
   };
   const barra = barraGuardar(vig, guardar, () => v.refresh(), v);
   const alta = altaEditor(L("Agregar ambiente", "Add climate"), add, () => draw());
+  const quien = filaQuien(), gas = tarjetaGas();
   const draw = () => {
     const tarjetas = forms.filter((f) => !f.removed && !alta.contains(f.el)).map((f) => f.el);
     // Medición va debajo de los ambientes: el primer «?» de un campo sigue siendo el del editor.
-    renderApp(gen, estadoAnterior, manuales, tarjetas.length ? h("div", {class: "lista"}, ...tarjetas) : null,
+    renderApp(gen, estadoAnterior, manuales, tarjetas.length ? h("div", {class: "ambientes"}, ...tarjetas) : null,
       forms.some((f) => !f.removed) ? null : empty(L("No hay ambientes. Agregá uno para mantener temperatura, humedad, VPD o CO₂.", "No climates. Add one to hold temperature, humidity, VPD or CO₂.")),
-      medicion.card, tarjetaGas(), alta, barra);
+      alta, h("div", {class: "lista"}, medicion.card, gas, quien), barra);
     for (const f of forms) f.el.addEventListener("toggle", sincronizarInterruptores, true);
     alta.addEventListener("toggle", sincronizarInterruptores);
     titular(); card._validar(); v.refresh(); pintarPendiente();
@@ -377,8 +379,21 @@ function pintarSalidaControl(r, rol, deps) {
   r.fijo.textContent = efecto === "lowers" || efecto === "raises" ? inicial((efecto === "lowers" ? L("baja ", "lowers ") : L("sube ", "raises ")) + sujeto()) : "";
   r.fijo.hidden = !r.fijo.textContent;
 }
+// La banda en una regla centrada en el objetivo: el tramo verde es la banda, la marca es la lectura.
+// La escala se estira para que una lectura lejana entre; pasadas diez medias bandas, la marca queda en el borde.
+function pintarReglaBanda(regla, d) {
+  regla.hidden = !d;
+  if (!d) { regla.replaceChildren(); return; }
+  const {obj, b, leido, u, variable} = d, lejos = leido === null ? 0 : Math.abs(leido - obj);
+  const alcance = Math.max(4 * b, Math.min(10 * b, lejos * 1.15)), ancho = 100 * b / alcance;
+  const marca = leido === null ? null : Math.max(1, Math.min(99, 50 + 50 * (leido - obj) / alcance));
+  const n = (x) => fmt(x, VARS[variable] ? VARS[variable].dec : 1);
+  regla.replaceChildren(...[h("span", {class: "sr-only"}, L("Banda de ", "Band from ") + u(obj - b) + L(" a ", " to ") + u(obj + b)),
+    h("div", {class: "regla-pista", "aria-hidden": "true"}, h("i", {style: `left:${(50 - ancho / 2).toFixed(1)}%;width:${ancho.toFixed(1)}%`}), marca === null ? null : h("u", {style: `left:${marca.toFixed(1)}%`})),
+    h("div", {class: "regla-limites", "aria-hidden": "true", style: `--ancho:${ancho.toFixed(1)}%`}, h("span", {}, n(obj - b)), h("span", {}, n(obj + b)))]);
+}
 function actualizarVistaControl(s) {
-  const {points, variable, objetivoVigente, outputs, ctx, f, c, enabled, marca, resumen, origenObjetivo, band, estadoVista, esFemenino, fraseBanda, objetivoMalo, pendienteObjetivo, ahora, objetivoTxt, objetivoConFranja, objetivoPropio, bandaTxt, explicacion, verExplicacion, toca, esperaArranque, targets, objetivoDeFase, phases, anclaObjetivo, franjaAhora, celdaAhora, campoObjetivo, objetivoAhora, origen, nombreFase, fraseEditor, etiquetaDif, lblDif, ejemploDiferencia, ejemploDif} = s;
+  const {points, variable, objetivoVigente, outputs, ctx, f, c, enabled, marca, resumen, origenObjetivo, band, esFemenino, fraseBanda, objetivoMalo, pendienteObjetivo, ahora, objetivoTxt, regla, objetivoPropio, bandaTxt, explicacion, toca, esperaArranque, targets, objetivoDeFase, phases, anclaObjetivo, franjaAhora, celdaAhora, campoObjetivo, objetivoAhora, origen, nombreFase, fraseEditor, etiquetaDif, lblDif, ejemploDiferencia, ejemploDif} = s;
     const puntos = points.value(), vn = VARS[variable.value] ? inicial(VARS[variable.value].nombre) : nombreClave(variable.value);
     const fuente = !puntos.length ? L("Sin fuente elegida", "No source chosen") : puntos.map((p) => nombrePunto(p, puntos)).join(" + ");
     const obj = objetivoVigente();
@@ -450,20 +465,23 @@ function actualizarVistaControl(s) {
       " ", h("a", {class: "btn ghost chico", href: hashSalida(manuales[0].key)}, L("Ver la salida", "See the output")));
     fraseBanda.replaceChildren(...nodos);
     const leido = vivo && Number.isFinite(vivo.reading) ? vivo.reading : vivo && Number.isFinite(vivo.value) ? vivo.value : null;  // crudo, no el promedio del mando
+    const magnitud = VARS[variable.value];
     ahora.hidden = leido === null;
     if (leido === null) ahora.replaceChildren();
-    else ahora.replaceChildren(h("b", {}, conUnidad(leido, variable.value)), h("small", {}, L("ahora", "now")));
-    // Sin «de la fase»: es lo de siempre. Sólo un objetivo propio lleva su etiqueta.
+    else ahora.replaceChildren(h("b", {}, fmt(leido, magnitud ? magnitud.dec : 1)), h("small", {}, magnitud ? "\u00a0" + magnitud.unidad : ""));
+    // Sin «de la fase»: es lo de siempre. Sólo un objetivo propio dice «fijo».
+    // El CO₂ de noche sigue mostrando su objetivo de día (la pausa la dice el estado).
     objetivoTxt.replaceChildren(...(obj === undefined ? [L("Objetivo de la fase", "Phase target")]
-      // El CO₂ de noche sigue mostrando su objetivo de día: va con el sol, no con la luna (la pausa la dice el chip).
-      : [...objetivoConFranja(u(obj), franjaAhora()), objetivoPropio() !== undefined ? h("span", {class: "etiqueta-propio"}, L("fijo", "fixed")) : null].filter(Boolean)));
-    bandaTxt.textContent = (obj !== undefined && Number.isFinite(b) && b > 0 ? L("Banda ", "Band ") + u(obj - b) + " – " + u(obj + b) + " · " : "") + L("mide ", "reads ") + (puntos.length ? inicial(fuente) : L("sin fuente elegida", "no source chosen"));
-    // Un aviso (falta asignar, objetivo inválido) no se esconde detrás del «?»: la explicación se abre sola una vez.
-    if (!estadoVista.explicacionVista && (faltan.length || manuales.length || objetivoMalo())) { estadoVista.explicacionVista = true; explicacion.hidden = false; verExplicacion.setAttribute("aria-expanded", "true"); }
-    const fraseMin = fraseBanda.textContent.toLowerCase();
+      : [L("Objetivo ", "Target "), h("b", {}, u(obj)), (franjaAhora() === "night" ? L(" de noche", " at night") : L(" de día", " by day")) + (objetivoPropio() !== undefined ? L(", fijo", ", fixed") : "")]));
+    const conBanda = obj !== undefined && !objetivoMalo() && Number.isFinite(b) && b > 0;
+    bandaTxt.replaceChildren(L("Mide ", "Reads "), h("b", {}, puntos.length ? inicial(fuente) : L("sin fuente elegida", "no source chosen")));
+    pintarReglaBanda(regla, conBanda ? {obj, b, leido, u, variable: variable.value} : null);
+    // Cómo actúa se lee en el editor; en la tarjeta sale sólo si algo falta o está mal.
+    explicacion.hidden = !(faltan.length || manuales.length || objetivoMalo());
     const nombresSal = [...new Set(sals.map((x) => x.nombre))];
-    toca.textContent = nombresSal.length ? L("toca: ", "affects: ") + nombresSal.join(", ") : "";
-    toca.hidden = !nombresSal.length || nombresSal.every((n) => fraseMin.includes(String(n).toLowerCase()));
+    toca.replaceChildren(...(nombresSal.length ? [L("Maneja ", "Drives "), ...nombresSal.flatMap((n, i) => [i ? (i === nombresSal.length - 1 ? L(" y ", " and ") : ", ") : null, h("b", {}, n)].filter(Boolean))]
+      : outputs.length ? [] : [L("Sólo vigila", "Only watches")]));
+    toca.hidden = !toca.childNodes.length;
     for (const t of targets) for (const cuando of ["day", "night"]) {
       const h0 = objetivoDeFase(phases, t.phase, variable.value, cuando);
       t[cuando].placeholder = h0 === undefined ? "" : fmt(h0, VARS[variable.value] ? VARS[variable.value].dec : 1);

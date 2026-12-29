@@ -1,7 +1,8 @@
 // Gas de CO₂: cuánto abrió la válvula, los litros (con el caudal del regulador que se carga en Ajustes › Avisos) y lo
 // gastado desde que se puso el tubo. Sólo cuenta: no manda nada a ningún equipo.
 function tarjetaGas() {
-  const card = h("div", {class: "card", "data-gas": "", hidden: true});
+  const valor = h("span", {}), cuerpo = h("div", {});
+  const card = filaPlegable(L("Gas de CO₂", "CO₂ gas"), valor, {"data-gas": "", hidden: true}, cuerpo);
   const litros = (n) => fmt(n, n < 10 ? 1 : 0) + "\u00a0L";
   const kilos = (n) => fmt(n, n < 1 ? 2 : 1) + "\u00a0kg";
   const pintar = (u) => {
@@ -18,6 +19,7 @@ function tarjetaGas() {
     v.guard(nuevo);
     const t = u.tube;
     const filas = [];
+    valor.textContent = L("Hoy ", "Today ") + (u.today.liters === null ? segs(Math.round(u.today.valve_s)) : litros(u.today.liters));
     filas.push(h("p", {"data-gas-hoy": ""}, L("Hoy: ", "Today: ") + segs(Math.round(u.today.valve_s)) + L(" de válvula", " of valve") +
       (u.today.liters === null ? "" : " · " + litros(u.today.liters))));
     if (u.flow_l_min === null) filas.push(h("p", {class: "mute"}, L("Cargá el caudal del regulador en Ajustes › Avisos para ver litros.", "Set the regulator flow in Settings › Alerts to see liters.")));
@@ -29,7 +31,7 @@ function tarjetaGas() {
       filas.push(h("p", {"data-gas-tubo": ""}, partes.join(" · ")));
       if (t.days_left !== null) filas.push(h("p", {"data-gas-quedan": ""}, L("Quedan unos ", "About ") + Math.max(0, Math.round(t.days_left)) + L(" días", " days left")));
     } else filas.push(h("p", {class: "mute"}, L("Sin tubo anotado.", "No tube logged.")));
-    card.replaceChildren(h("h2", {}, L("Gas de CO₂", "CO₂ gas")), ...filas,
+    cuerpo.replaceChildren(...filas,
       h("div", {class: "grid2"}, field(L("Peso del tubo (kg, opcional)", "Tube weight (kg, optional)"), peso), field(L("Contenido (kg, opcional)", "Content (kg, optional)"), contenido)),
       h("div", {class: "action"}, nuevo));
     card.hidden = false;

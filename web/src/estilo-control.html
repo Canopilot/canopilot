@@ -1,14 +1,27 @@
 <style>
-.control-principal{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s1) var(--s3);margin-top:var(--s2)}
-.control-ahora b{font-size:1.6em;font-weight:600;line-height:1.2}
-.control-ahora small{margin-left:var(--s1);color:var(--mute)}
-.control-objetivo{color:var(--mute);display:flex;align-items:center;flex-wrap:wrap;gap:0 .1em}
-.control-meta{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s1);color:var(--mute);font-size:var(--t-ayuda)}
-.control-banda{flex:1;min-width:0;overflow-wrap:anywhere}
-.control-meta .help{flex:none}
+/* Ambiente: una tarjeta por ambiente. La lectura con su estado, la regla de la banda y al pie lo demás. */
+.ambientes{display:grid;gap:var(--s4);margin-bottom:var(--s4)}
+.ambientes>.card{min-width:0;margin:0}
+.control-principal{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px var(--s3);margin:var(--s1) 0 var(--s3)}
+.control-ahora b{font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.control-ahora small{font-size:var(--t-etiqueta);font-weight:500;color:var(--muted)}
+.control-principal>.estado-control{padding:0;background:none;color:var(--muted);font-size:14px;font-weight:600;white-space:normal}
+.control-principal>.estado-control.bueno{color:var(--ok)}
+.regla-pista{position:relative;height:8px;border-radius:4px;background:var(--surface-2)}
+.regla-pista>i{position:absolute;inset-block:0;border-radius:4px;background:color-mix(in srgb,var(--accent) 45%,var(--surface-2))}
+.regla-pista>u{position:absolute;top:-5px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--surface)}
+/* Los dos límites, cada uno bajo su borde: con la banda angosta se separan lo justo para no pisarse. */
+.regla-limites{display:flex;justify-content:space-between;gap:var(--s2);width:max-content;min-width:calc(var(--ancho) + 2.4em);margin:7px auto 0;
+  color:var(--muted);font-size:var(--t-ayuda);font-variant-numeric:tabular-nums}
+.control-pie{display:flex;flex-wrap:wrap;gap:var(--s1) 18px;margin-top:var(--s2);color:var(--muted);font-size:14px}
+.control-pie b{color:var(--ink);font-weight:600}
+.control-pie>.ambiente-aviso{flex-basis:100%;margin:0;font-size:inherit}
 .control-explica{margin-top:var(--s2);padding:0;font-size:var(--t-ayuda)}
 .control-explica p{margin:var(--s1) 0}
-.en-banda-hoy{margin-top:var(--s3)}
+.ambientes>.card>.editor{margin-top:var(--s3);border-top:1px solid var(--line)}
+.ambientes>.card>.editor:not([open])>summary{color:var(--accent)}
+.ambientes>.card:has(>.editor:not([open])){padding-bottom:var(--s1)}
+@media(min-width:900px){.ambientes{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 .en-banda-fila{display:grid;grid-template-columns:auto 1fr 3.5em;align-items:center;gap:var(--s2);margin-top:var(--s1);font-size:var(--t-ayuda)}
 .en-banda-fila b{text-align:right;font-weight:600}
 .manual-activa .manual-confirmacion{display:grid;justify-items:start;gap:var(--s2)}
@@ -22,12 +35,8 @@
 .quien-lista li+li{border-top:1px solid var(--line)}
 .quien-lista .uso-franjas{margin-top:var(--s1)}
 .quien-uso{margin:0 0 var(--s2)}
-.en-banda-hoy .barra-banda{background:var(--surface-2)}
-.en-banda-hoy [data-franja=day] .barra-banda i{background:var(--ink)}
-.en-banda-hoy [data-franja=night] .barra-banda i{background:var(--muted)}
 .control-cabecera{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s1) var(--s2)}
 .control-cabecera>.chk{justify-content:flex-end}
-.control-cabecera>.estado-control{grid-column:1/-1;justify-self:start}
 /* Objetivo y Banda total a la misma altura: los rótulos tienen alto fijo (el ? de Banda no los estira) y cada nota queda debajo de su input. */
 .grid2.objetivo-banda{align-items:start}
 .objetivo-banda label{display:flex;align-items:center;min-height:44px}

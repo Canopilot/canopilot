@@ -236,8 +236,8 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--bad)}
 body{padding-bottom:calc(var(--barra) + env(safe-area-inset-bottom) + var(--s5))}
 a{text-underline-offset:3px}
 /* Link inline: subrayado, del tamaño del texto que lo rodea. La fila de navegación no es un link. */
-#app a:not(.phase-link):not(.valor):not(.objetivo-al-lado):not(.fila-salida):not(.btn):not(.enlace):not(.atajo-icono){font-size:inherit;font-weight:inherit;line-height:inherit;text-decoration:underline;text-decoration-thickness:1px}
-a:is(.phase-link,.fila-salida){text-decoration:none}
+#app a:not(.phase-link):not(.valor):not(.objetivo-al-lado):not(.fila-salida):not(.fila-enlace):not(.btn):not(.enlace):not(.atajo-icono){font-size:inherit;font-weight:inherit;line-height:inherit;text-decoration:underline;text-decoration-thickness:1px}
+a:is(.phase-link,.fila-salida,.fila-enlace){text-decoration:none}
 svg.icon{width:22px;height:22px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 svg.icon.small{width:18px;height:18px}
 .topbar{position:sticky;top:0;z-index:4;height:calc(var(--alto-barra) + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between}
@@ -555,13 +555,35 @@ summary.con-flecha::-webkit-details-marker{display:none}
 .sum-texto{flex:1;min-width:0}
 .card>summary{color:var(--ink);font-size:var(--t-titulo);font-weight:650;letter-spacing:-.01em}
 .card>summary h2{margin:0}
-/* Horario por fase: los nombres forman una columna y las horas otra. */
-.horario-de-fase{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);align-items:center;gap:var(--s2);min-height:44px;border-top:1px solid var(--line)}
-.horario-de-fase>a{display:flex;align-items:center;min-height:44px}
+/* Fila que lleva a otra pantalla: nombre, renglón gris y flecha. */
+.fila-enlace{display:flex;align-items:center;gap:var(--s3);min-height:60px;padding:var(--s2) 0;color:var(--ink)}
+.fila-enlace>.icon:first-child{flex:none;color:var(--muted)}
+.fila-enlace:hover .fila-nombre{color:var(--accent)}
+.fila-nombre{display:flex;flex-wrap:wrap;align-items:center;gap:2px var(--s2);font-size:var(--t-texto);font-weight:600;overflow-wrap:anywhere}
+.pill.ok.sin-punto::before{content:none}
+/* Luces: lo que pasa ahora en grande, el día en una barra y lo que confirmó cada salida. */
+[data-quien]:not([hidden]){display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--s3);margin:0;color:var(--muted)}
+[data-quien]>b{color:var(--ink);font-size:24px;font-weight:700;line-height:1.25;letter-spacing:-.03em}
+[data-luces-dia]:not(:empty){margin-top:var(--s3)}
+.luces-cadena{margin:var(--s2) 0 0}
+.luces-cadena>div{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:56px;padding:var(--s2) 0;border-top:1px solid var(--line)}
+.luces-cadena>div:first-child{border-top:0}
+.luces-cadena>:last-child{padding-bottom:0}
+.luces-cadena dt{display:grid;gap:2px;font-weight:600}
+.luces-cadena small{color:var(--muted);font-size:var(--t-ayuda);font-weight:400}
+.luces-cadena dd{margin:0;color:var(--muted);font-weight:600;text-align:right}
+.luces-cadena .prendida dd{color:var(--ok)}
+.luces-cadena :is(.difiere,[data-cadena=proximo]) dd{color:var(--warn)}
+.luces-cadena [data-cadena=proximo] dd{text-align:left}
+.luces-ahora>[data-reanudar]{width:100%;margin-top:var(--s3)}
 .fase-luces>summary .sum-texto{flex-wrap:wrap}
 .fase-luces>summary .sum-texto small{font-size:var(--t-ayuda);font-weight:500}
-.fase-luces[open]>.horario-luz,[data-nivel-temporal]{margin-top:var(--s3)}
-[data-nivel-temporal]>.row{margin-bottom:var(--s2)}
+.fase-luces[open]>.horario-luz{margin-top:var(--s3)}
+[data-nivel-temporal]>.nivel-luz>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[data-nivel-temporal]>.row{margin-top:var(--s2)}
+[data-nivel-temporal]>.row>button{flex:1 1 150px}
+[data-nivel-temporal] button:disabled{background:none;border-color:var(--line)}
+[data-nivel-temporal]>p{margin:var(--s3) 0 0}
 .card>summary>.sum-texto{display:flex;align-items:center;gap:var(--s2)}
 .fase-resumen>.flecha{margin-left:0}
 .fase-texto{flex:1;min-width:0}
@@ -639,7 +661,15 @@ input[type=checkbox].casilla:disabled{accent-color:var(--muted);opacity:1;cursor
 .lista>*{margin:0;border-top:1px solid var(--line)}
 .lista>:first-child{border-top:0}
 .lista>.card{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:var(--s4) 0;margin:0}
-.lista>.card.ajustes-seccion{padding:var(--s3) 0}
+.lista>.card.ajustes-seccion{padding:var(--s1) 0}
+.lista>.card.ajustes-seccion[open]{padding-bottom:var(--s4)}
+.lista>.ajustes-seccion>summary{min-height:48px;gap:var(--s3);font-size:var(--t-texto);font-weight:600}
+.lista>.ajustes-seccion>summary>.sum-texto{flex:1;min-width:0}
+.fila-valor{color:var(--muted);font-size:14px;font-weight:400;text-align:right;overflow-wrap:anywhere}
+.fila-valor:empty{display:none}
+/* En PC, dos columnas parejas; en el celular, una debajo de la otra. */
+@media(min-width:900px){.dos-columnas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--s4);align-items:start}}
+.dos-columnas>*{min-width:0}
 .lista>.card:first-child{border-top:0}
 .lista>h2{border-top:0;padding:var(--s4) 0 var(--s2);margin:0;font-size:var(--t-titulo);font-weight:650}
 .fila-interruptor{display:flex;align-items:center;min-height:56px}
@@ -648,8 +678,6 @@ input[type=checkbox].casilla:disabled{accent-color:var(--muted);opacity:1;cursor
 .fila{display:flex;align-items:center;gap:var(--s3);min-height:56px;padding:var(--s4) 0}
 .fila-texto{flex:1;min-width:0;display:grid;gap:2px}
 .fila-sub{color:var(--muted);font-size:var(--t-ayuda);font-weight:400;overflow-wrap:anywhere}
-details.quien-salidas{margin:var(--s2) 0 0;border-top:1px solid var(--line)}
-details.quien-salidas>summary{font-size:14px;font-weight:600;color:var(--ink)}
 .quien-lista{margin:0 0 var(--s2);padding:0;list-style:none}
 .aviso-telegram>.row>.chico{flex:none}
 .tooltip .ayuda-sitio{display:block;margin-top:var(--s1)}
@@ -671,7 +699,6 @@ details.quien-salidas>summary{font-size:14px;font-weight:600;color:var(--ink)}
 .insignia-franja.es-dia{background:#e0ac1a2e;color:#d9a514}
 .insignia-franja.es-noche{background:#7d9be02e;color:#7d9be0}
 .con-franja{display:inline-flex;align-items:center;flex-wrap:wrap;gap:0 .1em}
-.etiqueta-propio{font-size:.75em;border:1px solid var(--line);border-radius:6px;padding:0 .45em;line-height:1.5;color:var(--ink)}
 .acciones{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
 .acciones>button,.acciones>.btn{flex:1 1 150px;width:auto;min-width:0;margin:0}
 /* Panel de confirmación (confirmarAqui y Cortar alimentación): .notice es fila, y ahí el texto y los botones quedaban en columnas
@@ -687,6 +714,7 @@ span>.btn.chico,small>.btn.chico{margin-top:var(--s1)}
 details.alta-editor:not([open]){padding:0;background:transparent;border:1px solid var(--borde-boton);box-shadow:none}
 details.alta-editor:not([open])>summary{justify-content:center;min-height:56px;padding:var(--s2) var(--s4);font-size:var(--t-texto)}
 details.alta-editor:not([open])>summary .sum-texto::before{content:"+";color:var(--accent);font-size:22px;font-weight:500;line-height:1}
+details.alta-editor:not([open])>summary .sum-texto{flex:none}
 details.alta-editor:not([open])>summary .flecha{display:none}
 details.alta-editor:not([open])>summary:hover{color:var(--accent)}
 button.agregar{display:flex;align-items:center;justify-content:center;gap:var(--s2);width:100%;min-height:56px;margin-top:var(--s3);border:1px solid var(--borde-boton);background:var(--surface);color:var(--ink)}

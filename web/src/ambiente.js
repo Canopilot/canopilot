@@ -4,7 +4,7 @@ const VARS = {
   vpd: {nombre: "VPD", unidad: "kPa", dec: 2}, co2: {nombre: "CO₂", unidad: "ppm", dec: 0}, lux: {nombre: L("luz", "light"), unidad: "lx", dec: 0}
 };
 const WHY = {
-  disabled: L("apagado", "off"), no_target: L("sin objetivo", "no target"), bad_band: L("banda inválida", "invalid band"), no_data: L("sin dato", "no data"), in_band: L("en banda", "in band"), out_of_band: L("fuera de banda", "out of band"),
+  disabled: L("apagado", "off"), no_target: L("sin objetivo", "no target"), bad_band: L("banda inválida", "invalid band"), no_data: L("sin dato", "no data"), in_band: L("en objetivo", "on target"), out_of_band: L("fuera del objetivo", "off target"),
   phase_by_vpd: L("la fase controla por VPD", "the phase controls by VPD"), phase_by_rh: L("la fase controla por HR", "the phase controls by RH"),
   demand: L("pide", "calling"), co2_lights_off: L("luces apagadas, sin CO₂", "lights off, no CO₂"), co2_exhaust: L("extractor prendido, sin CO₂", "exhaust fan on, no CO₂"), co2_wait: L("Mezclando", "Mixing")
 };

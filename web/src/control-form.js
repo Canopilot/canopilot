@@ -133,22 +133,18 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
   f.chip = h("span", {class: "chip estado-control"});
   // Sin lectura de su fuente el ambiente no regula: triángulo junto al título.
   const marca = marcaProblema(null);
-  // Línea «toca:» (sólo si nombra salidas que la frase no dice) y el ⚠ de salida compartida (lo pone avisarCompartidas).
-  const toca = h("p", {class: "mute ambiente-toca", hidden: true});
+  // Qué salidas maneja, y la línea de la salida compartida (la pone avisarCompartidas).
+  const toca = h("span", {class: "ambiente-toca", hidden: true});
   const esperaArranque = h("p", {class: "mute arranque-espera", "data-arranque-control": c.id, hidden: true});
-  // Tarjeta: la lectura grande con el objetivo al lado; abajo la banda y de dónde mide. Cómo actúa (la frase, a qué
-  // salidas toca) va detrás del «?»: es para quien quiere entenderlo, no lo que se mira todos los días.
+  // Tarjeta: la lectura grande con su estado, la regla de la banda y al pie el objetivo, qué maneja y de dónde mide.
   const ahora = h("span", {class: "control-ahora"}), objetivoTxt = h("span", {class: "control-objetivo"});
-  const bandaTxt = h("span", {class: "control-banda"});
+  const bandaTxt = h("span", {class: "control-banda"}), regla = h("div", {class: "control-regla"});
   f.borrador = h("span", {class: "pill warn", "data-borrador": "", hidden: !c.nuevo}, L("Sin guardar", "Unsaved"));
   resumen.hidden = true;
-  const explicacion = h("div", {class: "control-explica", hidden: true}, resumen, fraseBanda, toca);
-  const verExplicacion = h("button", {type: "button", class: "help", "aria-expanded": "false", "aria-label": L("Cómo actúa", "How it acts"), title: L("Cómo actúa", "How it acts"),
-    onclick: () => { explicacion.hidden = !explicacion.hidden; verExplicacion.setAttribute("aria-expanded", String(!explicacion.hidden)); }}, "?");
-  const estadoVista = {explicacionVista: false};
-  const aviso = h("p", {class: "nota warn ambiente-aviso", hidden: true});
+  const explicacion = h("div", {class: "control-explica", hidden: true}, resumen, fraseBanda);
+  const aviso = h("p", {class: "mute ambiente-aviso", hidden: true});
   f.salidas = () => ctx.salidasDe ? ctx.salidasDe([...new Set(outputs.map((o) => o.role.value))]) : [];
-  f.avisoCompartida = (texto) => { aviso.replaceChildren(...(texto ? [icono("alerta", "small"), texto] : [])); aviso.hidden = !texto; };
+  f.avisoCompartida = (texto) => { aviso.textContent = texto; aviso.hidden = !texto; };
   // Rige la franja que está vigente ahora (día con las luces prendidas, noche con las apagadas); sin dato de luz se muestra el día.
   const franja = () => ctx.dia === false ? "night" : "day";
   // CO₂ usa sólo el objetivo de día: de noche también se valida y se muestra ese (franjaAhora).
@@ -212,19 +208,19 @@ function controllerForm(c, phases, pts, v, cambio = () => {}, otros = () => [], 
   };
   // «Cuándo prende y para», al pie del editor: la misma frase de la tarjeta, que sigue lo que se va escribiendo.
   const fraseEditor = h("p", {class: "frase-banda-editor", role: "status"});
-  const vistaControl = {points, variable, objetivoVigente, outputs, ctx, f, c, enabled, marca, resumen, origenObjetivo, band, estadoVista, esFemenino, fraseBanda, objetivoMalo, pendienteObjetivo, ahora, objetivoTxt, objetivoConFranja, objetivoPropio, franja, bandaTxt, explicacion, verExplicacion, toca, esperaArranque, targets, objetivoDeFase, phases, anclaObjetivo, franjaAhora, celdaAhora, campoObjetivo, objetivoAhora, origen, nombreFase, fraseEditor, etiquetaDif, lblDif, ejemploDiferencia, ejemploDif, cicloFijo, unidadDif};
+  const vistaControl = {points, variable, objetivoVigente, outputs, ctx, f, c, enabled, marca, resumen, origenObjetivo, band, esFemenino, fraseBanda, objetivoMalo, pendienteObjetivo, ahora, objetivoTxt, regla, objetivoPropio, franja, bandaTxt, explicacion, toca, esperaArranque, targets, objetivoDeFase, phases, anclaObjetivo, franjaAhora, celdaAhora, campoObjetivo, objetivoAhora, origen, nombreFase, fraseEditor, etiquetaDif, lblDif, ejemploDiferencia, ejemploDif, cicloFijo, unidadDif};
   f.actualizar = () => actualizarVistaControl(vistaControl);
-  // «En banda hoy» se repinta en su lugar con cada conteo nuevo, sin tocar el editor.
-  const bandaHoy = h("div", {style: "display:contents", "data-banda-hoy-slot": ""}, barrasEnBandaHoy(c));
-  f.pintarBandaHoy = (today) => bandaHoy.replaceChildren(...[barrasEnBandaHoy({today})].filter(Boolean));
+  // «Hoy en objetivo» se repinta en su lugar con cada conteo nuevo, sin tocar el editor.
+  const bandaHoy = h("div", {style: "display:contents", "data-banda-hoy-slot": ""}, enObjetivoHoy(c.today));
+  f.pintarBandaHoy = (today) => bandaHoy.replaceChildren(...[enObjetivoHoy(today)].filter(Boolean));
   // Quitar y, en un alta, Cancelar (que agrega comun-base) van en una misma fila al pie: mitad y mitad.
   const acciones = h("div", {class: "acciones-ambiente"}, quitarBoton(L("Quitar ambiente", "Remove climate"), () => { f.removed = true; f.el.remove(); f.el._trasQuitar?.(); v.refresh(); cambio(); }, {chico: true}));
   f.el = h("div", {class: "card", "data-control": c.id},
-    h("div", {class: "control-cabecera"}, h("div", {class: "control-titulo"}, f.titulo, marca),
-      h("label", {class: "chk control-interruptor"}, enabled), f.chip),
-    h("div", {class: "control-principal"}, ahora, objetivoTxt),
-    h("div", {class: "control-meta"}, bandaTxt, f.borrador, verExplicacion), esperaArranque, explicacion, aviso,
-    bandaHoy,
+    h("div", {class: "control-cabecera"}, h("div", {class: "control-titulo"}, f.titulo, marca, f.borrador),
+      h("label", {class: "chk control-interruptor"}, enabled)),
+    h("div", {class: "control-principal"}, ahora, f.chip),
+    regla,
+    h("div", {class: "control-pie"}, objetivoTxt, toca, bandaTxt, bandaHoy, aviso), esperaArranque, explicacion,
     // El orden del editor: qué mantiene, a cuánto, de dónde mide, qué equipo actúa y cuándo prende y para.
     h("details", {class: "editor", open: !!c.nuevo}, sumFlecha(L("Editar", "Edit")),
     field(L("Nombre (opcional)", "Name (optional)"), nombre, L("Cómo se llama este ambiente en la web, en los gráficos y en los avisos. Si lo dejás vacío se llama por lo que controla (por ejemplo «Ambiente de humedad»). Hasta 40 caracteres.", "What this climate is called in the web, in the charts and in the alerts. If you leave it empty, it is named after what it controls (for example «Humidity climate»). Up to 40 characters.")),

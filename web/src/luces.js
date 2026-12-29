@@ -65,22 +65,19 @@ function pintarEstadoEditorLuces({st, sala, corteTxt, quien, preparando, devices
     Number.isFinite(consigna) ? L("consigna ", "setting ") + fmt(consigna, 0) + "\u00a0%" : null,
     L("Lectura del dimmer: sin dato", "Dimmer reading: no data")
   ] : [];
-  quien.textContent = [estado, !off ? fuente : null, ...lectura, proximo].filter(Boolean).join(" · ");
+  const detalle = [!off ? fuente : null, ...lectura, proximo].filter(Boolean).join(" · ");
+  quien.replaceChildren(h("b", {}, estado), ...(detalle ? [" ", h("span", {}, detalle)] : []));
 }
 
-// Plan, pedido e informado por separado: el horario calculado no es el estado del equipo. Cada salida de luz asignada
-// dice qué le pidió el master y qué informó el nodo, con su edad; el próximo evento dice su causa.
-function pintarCadenaLuces(el, {st, sala, devices, data}) {
+// Pedido e informado por salida de luz: cuando coinciden, una fila con lo que hay y hace cuánto lo confirmó el nodo;
+// cuando no, las dos cosas. La causa del próximo evento sale sólo si no es el horario (eso ya lo dice el título).
+function pintarCadenaLuces(el, {st, sala, devices}) {
   const luz = st.light && typeof st.light === "object" ? st.light : {};
   const power = luz.power && typeof luz.power === "object" ? luz.power : {};
   const pct = (v) => Number.isFinite(v) ? fmt(v, 0) + " %" : null;
-  const fila = (id, rotulo, ...valor) => h("div", {"data-cadena": id}, h("dt", {class: "mute"}, rotulo), h("dd", {}, ...valor));
+  const fila = (id, rotulo, valor, detalle, clase) => h("div", {"data-cadena": id, class: clase},
+    h("dt", {}, rotulo, detalle.length ? h("small", {}, ...detalle) : null), h("dd", {}, valor));
   const filas = [];
-  const fase = (data.phases || []).find((p) => p.name === (data.active || st.phase));
-  const nivelPlan = Number.isFinite(luz.phase_override_pct) ? luz.phase_override_pct : luz.phase_level_pct;
-  if (fase) filas.push(fila("plan", L("Plan", "Plan"), [nombreFase(fase.name),
-    fase.light_minutes === 0 ? L("Sin luz", "No light") : fase.light_minutes === 1440 ? L("Luz continua", "Continuous light") : fase.lights_on,
-    deviceDimmer(devices) ? pct(nivelPlan) : null].filter(Boolean).join(" · ")));
   const salidas = [[claveDimmer(devices), L("Dimmer", "Dimmer")], [power.key, L("Alimentación", "Power")]].filter(([k]) => k);
   for (const [key, rotulo] of salidas) {
     const o = (st.outputs || []).find((x) => x.key === key);
@@ -89,11 +86,17 @@ function pintarCadenaLuces(el, {st, sala, devices, data}) {
     const r = o?.reported || {}, viejo = o?.last_reported;
     const informado = Number.isFinite(r.level) && r.on !== false ? [pct(r.level), r.level_age_s]
       : typeof r.on === "boolean" ? [prendidoApagado("luz", r.on), r.on_age_s] : null;
-    filas.push(fila(key === power.key ? "alimentacion" : "dimmer", rotulo,
-      L("Pedido: ", "Requested: ") + (orden && valor(orden) || L("sin orden", "no command")),
-      " · ", informado ? [L("Informa: ", "Reports: ") + informado[0], Number.isFinite(informado[1]) ? " · " : null, edadLectura(informado[1])]
-        : viejo && typeof viejo.on === "boolean" ? [L("Último informe: ", "Last report: ") + prendidoApagado("luz", viejo.on), " · ", edadLectura(viejo.on_age_s)]
-          : L("Informa: sin dato", "Reports: no data")));
+    const pedido = orden && valor(orden), id = key === power.key ? "alimentacion" : "dimmer";
+    const difiere = !!pedido && !!informado && ((orden.on === false) !== (r.on === false) || (Number.isFinite(orden.level) && Number.isFinite(r.level) && r.on !== false && Math.abs(orden.level - r.level) > 1));
+    const pidio = pedido ? L("Pedido: ", "Requested: ") + pedido : L("Pedido: sin orden", "Requested: no command");
+    if (informado) filas.push(fila(id, rotulo, informado[0], [difiere ? pidio : null, difiere && Number.isFinite(informado[1]) ? " · " : null,
+      ...(Number.isFinite(informado[1]) ? [L("confirmado ", "confirmed "), edadLectura(informado[1])] : [])].filter(Boolean),
+    difiere ? "difiere" : r.on === false ? null : "prendida"));
+    else {
+      const ultimo = viejo && typeof viejo.on === "boolean";
+      filas.push(fila(id, rotulo, ultimo ? prendidoApagado("luz", viejo.on) : L("Sin dato", "No data"),
+        [pidio, ...(ultimo ? [L(" · último informe ", " · last report "), edadLectura(viejo.on_age_s)] : [])].filter(Boolean), "difiere"));
+    }
   }
   // Causa del próximo evento: mantenimiento, manual o bloqueo mandan sobre el horario o el sensor.
   const luces = salidas.map(([k]) => (st.outputs || []).find((x) => x.key === k)).filter(Boolean);
@@ -101,26 +104,27 @@ function pintarCadenaLuces(el, {st, sala, devices, data}) {
   const bloqueo = luces.map((o) => o.command?.block).find((b) => typeof b === "string" && b);
   const mant = mantenimientoDeLuces(st, sala);
   const modo = luz.mode || sala.light_mode;
-  const siguiente = luz.state === "off" ? luz.next_on_s : luz.state === "on" ? luz.next_off_s : null;
   const proximo = mant ? L("Mantenimiento: ", "Maintenance: ") + (Number.isFinite(power.resume_in_s) ? L("vuelve en ", "resumes in ") + dur(power.resume_in_s) : L("hasta reanudar", "until resumed"))
     : bloqueo ? L("Bloqueo: ", "Interlock: ") + (BLOQUEO_ORDEN[bloqueo]?.() || bloqueo)
       : manual ? L("Manual: ", "Manual: ") + (Number.isFinite(manual.manual_remaining_s) ? L("vence en ", "ends in ") + dur(manual.manual_remaining_s) : L("sin vencimiento", "no expiry"))
         : modo === "sensor" ? L("Sensor: según la luz medida", "Sensor: by measured light")
-          : Number.isFinite(siguiente) && siguiente >= 0 && salidas.length ? L("Horario: ", "Schedule: ") + (luz.state === "off" ? L("prenden en ", "turn on in ") : L("apagan en ", "turn off in ")) + dur(siguiente) : null;
-  if (proximo) filas.push(fila("proximo", L("Próximo", "Next"), proximo));
+          : null;
+  if (proximo) filas.push(h("div", {"data-cadena": "proximo"}, h("dt", {class: "sr-only"}, L("Próximo", "Next")), h("dd", {}, proximo)));
   el.replaceChildren(...filas);
   el.hidden = !filas.length;
 }
 
-function resumenFaseLuces(fase, regulable) {
-  const hora = fase.light_minutes === 1440 ? L("Luz continua", "Continuous light") : fase.lights_on;
-  const horas = Number.isFinite(fase.light_minutes) && fase.light_minutes !== 1440
-    ? fmt(fase.light_minutes / 60, 1).replace(/[.,]0$/, "") + "\u00a0h" : null;
-  const nivel = regulable && Number.isFinite(fase.light_pct) ? fmt(fase.light_pct, 0) + "\u00a0%" : null;
-  const resumen = fase.light_minutes === 0 ? L("Sin luz", "No light") : [hora, horas, nivel].filter(Boolean).join(" · ");
-  return h("div", {class: "horario-de-fase", "data-fase-luz": fase.name},
-    h("a", {href: hashAncla("fases", fase.name, "horas-luz")}, nombreFase(fase.name)),
-    h("span", {class: "mute"}, resumen));
+function resumenFaseLuces(fase, regulable, activa) {
+  const nivel = regulable && Number.isFinite(fase.light_pct) ? L(" al ", " at ") + fmt(fase.light_pct, 0) + "\u00a0%" : "";
+  const horas = Number.isFinite(fase.light_minutes) ? fmt(fase.light_minutes / 60, 1).replace(/[.,]0$/, "") + "\u00a0h" : "";
+  const prende = /^(\d\d):(\d\d)/.exec(fase.lights_on || "");
+  const apaga = prende && horas ? (Number(prende[1]) * 60 + Number(prende[2]) + fase.light_minutes) % 1440 : null;
+  const resumen = fase.light_minutes === 0 ? L("Sin luz", "No light")
+    : fase.light_minutes === 1440 ? L("Luz continua", "Continuous light") + nivel
+      : (apaga === null ? fase.lights_on || "" : fase.lights_on + L(" a ", " to ") + p2(Math.floor(apaga / 60)) + ":" + p2(apaga % 60)) + (horas ? ", " + horas + L(" de luz", " of light") : "") + nivel;
+  return h("a", {class: "fila-enlace", "data-fase-luz": fase.name, href: hashAncla("fases", fase.name, "horas-luz")},
+    h("span", {class: "fila-texto"}, h("span", {class: "fila-nombre"}, nombreFase(fase.name), activa ? h("span", {class: "pill ok sin-punto"}, L("Activa", "Active")) : null),
+      h("span", {class: "fila-sub"}, resumen)), flechaMarca());
 }
 
 function nivelTemporalLuces({st, sala, data, gen, regulable, refrescarEstado}) {
@@ -128,7 +132,7 @@ function nivelTemporalLuces({st, sala, data, gen, regulable, refrescarEstado}) {
   const nivel = num("", "1");
   nivel.setAttribute("data-nivel-temporal-pct", "");
   const control = campoNivelLuz(nivel, L("Nivel temporal", "Temporary level"));
-  const etiqueta = h("small", {class: "mute", role: "status"});
+  const etiqueta = h("p", {class: "mute", role: "status"});
   let estado = st, ocupado = false, nivelLeido = "";
   const guardado = () => estado.light?.phase_override_pct ?? null;
   const fase = () => estado.phase ?? data.active;
@@ -137,7 +141,7 @@ function nivelTemporalLuces({st, sala, data, gen, regulable, refrescarEstado}) {
     : data.today?.name === fase() ? data.today.light_pct : data.phases?.find((p) => p.name === fase())?.light_pct;
   const aceptar = requiereMaster(h("button", {type: "button", onclick: () => ordenar(Number(nivel.value))}, L("Aplicar nivel", "Apply level")));
   const volver = requiereMaster(h("button", {type: "button", class: "ghost", onclick: () => ordenar(null)}, L("Volver al nivel de la fase", "Return to phase level")));
-  const el = h("div", {"data-nivel-temporal": ""}, control.el, h("div", {class: "row"}, aceptar, volver), etiqueta);
+  const el = h("div", {class: "card", "data-nivel-temporal": ""}, h("h2", {"aria-hidden": "true"}, L("Nivel temporal", "Temporary level")), control.el, h("div", {class: "row"}, aceptar, volver), etiqueta);
   const habilitar = (boton, disabled) => {
     if (boton._sinMaster) boton._sinMaster.disabled = disabled;
     boton.disabled = disabled;
@@ -155,11 +159,9 @@ function nivelTemporalLuces({st, sala, data, gen, regulable, refrescarEstado}) {
     volver.textContent = Number.isFinite(base) && fase()
       ? L("Volver al ", "Return to ") + fmt(base, 0) + "\u00a0%" + L(" de ", " for ") + nombreFase(fase())
       : L("Volver al nivel de la fase", "Return to phase level");
-    etiqueta.textContent = [
-      guardado() !== null ? guardado() + "\u00a0%" : null,
-      luzContinua() ? L("Hasta cambiar de fase", "Until the phase changes") : L("Hasta que se apaguen las luces", "Until the lights turn off"),
-      estado.light?.state === "off" ? L("Se aplica al prender", "Applies when lights turn on") : null
-    ].filter(Boolean).join(" · ");
+    const hasta = luzContinua() ? L("hasta cambiar de fase", "until the phase changes") : L("hasta que se apaguen", "until they turn off");
+    etiqueta.textContent = guardado() !== null ? L("Puesto: ", "Set: ") + guardado() + "\u00a0%, " + (estado.light?.state === "off" ? L("desde que prendan ", "from when they turn on ") : "") + hasta + "."
+      : estado.light?.state === "off" ? L("Desde que prendan ", "From when they turn on ") + hasta + "." : L("Dura ", "Lasts ") + hasta + ".";
   };
   el._refrescar = (s, reiniciar = false) => {
     const conservar = !reiniciar && (nivel.value !== nivelLeido || el.contains(document.activeElement) && document.activeElement.matches("input"));
@@ -208,8 +210,7 @@ function tarjetaAlturaLampara(sala) {
     order("altura", "light/height", body, null, () => go(), T.guardado);
   }, "");
   v.guard(guardar);
-  return h("div", {class: "card", "data-altura-lampara": ""}, h("h2", {}, L("Altura de la lámpara", "Lamp height")),
-    dato ? h("p", {"data-altura-dato": ""}, dato) : h("p", {class: "mute"}, L("Sin medir", "Not measured")),
+  return filaPlegable(L("Altura de la lámpara", "Lamp height"), dato ? h("span", {"data-altura-dato": ""}, dato) : L("Sin medir", "Not measured"), {"data-altura-lampara": ""},
     h("div", {class: "grid2"}, field(L("Distancia a la copa (cm)", "Distance to canopy (cm)"), cm), field(L("Avisar si pasa de (cm)", "Warn above (cm)"), max)),
     h("div", {class: "action"}, guardar));
 }
@@ -235,7 +236,7 @@ async function luces(gen = generation) {
   // Con horario el campo queda vacío: se manda el umbral que ya había, nunca un 0 por vacío.
   const luxDe = (input, guardado) => input.value.trim() === "" ? guardado : Number(input.value);
   const quien = h("p", {"data-quien": "", hidden: true});
-  const cadena = h("dl", {class: "manual-datos", "data-luces-cadena": "", hidden: true});
+  const cadena = h("dl", {class: "luces-cadena", "data-luces-cadena": "", hidden: true}), dia = h("div", {"data-luces-dia": ""});
   const preparando = h("p", {"data-preparando": "", hidden: true});
   const corteTxt = h("p", {"data-corte": "", hidden: true});
   const avisoReg = h("p", {class: "nota warn", "data-aviso-regulable": "", hidden: regulable},
@@ -473,7 +474,17 @@ async function luces(gen = generation) {
   };
 
   modo.setAttribute("aria-label", L("Modo", "Mode"));
-  const referencia = h("p", {class: "mute"});
+  const valorModo = h("span", {}), valorAlimentacion = h("span", {}), valorLamparas = h("span", {});
+  const deLaLampara = ajustes.filter((a) => a.cual === "miembro");
+  // Lo que se ve con las filas cerradas sigue a lo que se elige adentro.
+  const pintarValores = () => {
+    valorModo.textContent = modo.value === "sensor" ? L("Con un sensor", "With a sensor") : L("Por horario", "By schedule");
+    const key = alimentacion.value === "" ? autoKey : alimentacion.value === NINGUNA ? "" : alimentacion.value;
+    valorAlimentacion.textContent = key ? nombresSalidasLuz.get(key) || "" : L("Sin alimentación", "No power");
+    valorLamparas.textContent = deLaLampara.filter((a) => a.input.checked).length + L(" de ", " of ") + deLaLampara.length;
+  };
+  for (const input of [modo, alimentacion, ...deLaLampara.map((a) => a.input)]) input.addEventListener("change", pintarValores);
+  pintarValores();
   const pintarAhora = (estado) => {
     const active = estado.phase ?? data.active;
     pintarEstadoEditorLuces({st: estado, sala, corteTxt, quien, preparando, devices, data: {...data, active}});
@@ -482,10 +493,9 @@ async function luces(gen = generation) {
     const hayAlimentacion = !!keyGuardada();
     cortar.hidden = !hayAlimentacion || cortada;
     reanudar.hidden = !hayAlimentacion || !cortada;
-    const modoActual = estado.light?.mode || sala.light_mode;
-    referencia.textContent = modoActual === "schedule" && active ? L("Horario · ", "Schedule · ") + nombreFase(active)
-      : modoActual === "sensor" ? L("Día y noche por sensor", "Day and night by sensor") : "";
-    referencia.hidden = !referencia.textContent;
+    const fase = (data.phases || []).find((f) => f.name === active);
+    const barra = (estado.light?.mode || sala.light_mode) === "schedule" && fase?.light_minutes > 0 && fase.lights_on && estado.time ? cicloDeLuz(estado, fase) : null;
+    dia.replaceChildren(...[barra].filter(Boolean));
   };
   pintarAhora(st);
   let solicitudEstado = 0, estadoAplicado = 0;
@@ -504,22 +514,23 @@ async function luces(gen = generation) {
     if (gen === generation) setTimeout(sondear, 5000);
   };
   setTimeout(sondear, 5000);
-  renderApp(gen,
-    h("div", {class: "card luces-ahora"}, h("h2", {}, L("Ahora", "Now")), quien, cadena, preparando, corteTxt, referencia, temporal),
-    h("div", {class: "card"}, h("h2", {}, L("Modo", "Mode")), modo, notaSensor, luxes, avisoReg),
-    tarjetaAlturaLampara(sala),
-    data.phases?.length ? h("div", {class: "card"}, h("h2", {}, L("Horario por fase", "Schedule by phase")),
-      ...data.phases.map((fase) => resumenFaseLuces(fase, regulable))) : null,
-    h("div", {class: "card"}, h("h2", {}, L("Alimentación y dimmer", "Power and dimmer")),
-      field(L("Alimentación", "Power"), alimentacion, L("La salida que le da corriente a las lámparas: la fuente, el driver o el grupo «Lámparas» de la Potencia. «Automática» usa el grupo «Lámparas», salvo con la regla «Lámparas antes del día» activa o con dos grupos. El master la prende con el horario (con dimmer, antes que las lámparas) y te deja cortarla para mantenimiento. De noche la corta, salvo que haya dimmer y un sensor de luz en la sala. En modo sensor o con «Ninguna» no la maneja.", "The output that powers the lamps: the power supply, the driver or the Power node's «Lamps» group. «Automatic» uses the «Lamps» group, except with the «Lamps before day» rule enabled or with two groups. The master turns it on with the schedule (with a dimmer, before the lamps) and lets you cut it for maintenance. At night it cuts it, unless there is a dimmer and a light sensor in the room. In sensor mode or with «None» it does not drive it.")),
-      adelanto, desconocido,
-      ...ajustes.filter((a) => a.cual !== "miembro").map((a) => a.campo),
-      h("div", {class: "row"}, cortar, reanudar)),
-    ajustes.some((a) => a.cual === "miembro") ? h("div", {class: "card", "data-lamparas-una": ""}, h("h2", {}, L("Lámparas una por una", "Lamps one by one")),
+  renderApp(gen, h("div", {class: "dos-columnas"},
+    h("div", {}, h("div", {class: "card luces-ahora"}, h("h2", {class: "sr-only"}, L("Ahora", "Now")), quien, preparando, dia, corteTxt, cadena, reanudar), temporal),
+    h("div", {},
+      data.phases?.length ? h("div", {class: "lista"}, h("h2", {}, L("Horario por fase", "Schedule by phase")),
+        ...data.phases.map((fase) => resumenFaseLuces(fase, regulable, fase.name === (st.phase ?? data.active)))) : null,
+      h("div", {class: "lista"},
+        filaPlegable(L("Modo", "Mode"), valorModo, {}, modo, notaSensor, luxes),
+        tarjetaAlturaLampara(sala),
+        filaPlegable(L("Alimentación y dimmer", "Power and dimmer"), valorAlimentacion, {"data-alimentacion-dimmer": ""}, avisoReg,
+          field(L("Alimentación", "Power"), alimentacion, L("La salida que le da corriente a las lámparas: la fuente, el driver o el grupo «Lámparas» de la Potencia. «Automática» usa el grupo «Lámparas», salvo con la regla «Lámparas antes del día» activa o con dos grupos. El master la prende con el horario (con dimmer, antes que las lámparas) y te deja cortarla para mantenimiento. De noche la corta, salvo que haya dimmer y un sensor de luz en la sala. En modo sensor o con «Ninguna» no la maneja.", "The output that powers the lamps: the power supply, the driver or the Power node's «Lamps» group. «Automatic» uses the «Lamps» group, except with the «Lamps before day» rule enabled or with two groups. The master turns it on with the schedule (with a dimmer, before the lamps) and lets you cut it for maintenance. At night it cuts it, unless there is a dimmer and a light sensor in the room. In sensor mode or with «None» it does not drive it.")),
+          adelanto, desconocido,
+          ...ajustes.filter((a) => a.cual !== "miembro").map((a) => a.campo), cortar),
+        deLaLampara.length ? filaPlegable(L("Lámparas una por una", "Lamps one by one"), valorLamparas, {"data-lamparas-una": ""},
       h("p", {class: "mute"}, L("Destildada, esa lámpara queda apagada y fuera de Lámparas (horario, escalonado y cortes) hasta que la vuelvas a tildar. El dimmer sigue siendo uno para todas.",
         "Unticked, that lamp stays off and out of Lamps (schedule, staggering and cuts) until you tick it again. The dimmer is still one for all.")),
-      notaNodo(ajustes.filter((a) => a.cual === "miembro")),
-      ...ajustes.filter((a) => a.cual === "miembro").map((a) => a.campo)) : null,
+      notaNodo(deLaLampara),
+          ...deLaLampara.map((a) => a.campo)) : null))),
     barraGuardar(vig, guardar, () => v.refresh(), v, undefined, () => go()));
   v.refresh();
 }

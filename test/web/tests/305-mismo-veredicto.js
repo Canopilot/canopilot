@@ -1,4 +1,4 @@
-// La misma lectura da el mismo veredicto y el mismo color en Estado y en Control › Ambiente. Se juzga el promedio que usa el control; el número que se ve es la lectura.
+// La misma lectura da el mismo veredicto y el mismo color en Estado y en Control › Ambiente, salvo «Mezclando», que en Control va sin color. Se juzga el promedio que usa el control; el número que se ve es la lectura.
 {
   const fases = {active: "prueba", today: {name: "prueba", day: {}, night: {}}, phases: [{name: "prueba", day: {}, night: {}}]};
   const casos = [
@@ -7,7 +7,7 @@
     {caso: "VPD adentro con el promedio afuera", variable: "vpd", band: 0.2, target: 1.3, value: 1.45, reading: 1.35, why: "demand", clase: "warn", texto: "En promedio, 0,15 kPa sobre el objetivo"},
     {caso: "VPD muy lejos", variable: "vpd", band: 0.2, target: 1.3, value: 1.7, reading: 1.72, why: "demand", clase: "bad", texto: "0,42 kPa sobre el objetivo"},
     {caso: "CO₂ pasado", variable: "co2", band: 100, target: 1200, value: 1274, why: "out_of_band", clase: "warn", texto: "74 ppm sobre el objetivo"},
-    {caso: "CO₂ bajo mientras mezcla", variable: "co2", band: 100, target: 1200, value: 1100, why: "co2_wait", clase: "warn", control: "Mezclando"},
+    {caso: "CO₂ bajo mientras mezcla", variable: "co2", band: 100, target: 1200, value: 1100, why: "co2_wait", clase: "warn", claseControl: "neutral", control: "Mezclando"},
     {caso: "CO₂ con las luces apagadas", variable: "co2", band: 100, target: 1200, value: 700, why: "co2_lights_off", luz: "off", clase: "neutral", control: "Pausado sin luz"},
     {caso: "temperatura a 0,8 °C con banda de 1 °C", variable: "temp", band: 1, target: 24, value: 24.8, why: "demand", clase: "ok", texto: "En objetivo"},
     {caso: "humedad sin lectura", variable: "rh", band: 6, target: 60, value: null, why: "no_data", clase: "warn", texto: "Sin lectura"}
@@ -35,11 +35,11 @@
       control = {clase: [["ok", "ok"], ["warn", "warn"], ["bad", "danger"]].find(([, x]) => color === tono(x))?.[0] || "neutral", texto: plano(chip), numero: plano($(".control-ahora", t)), color, punto};
     }, "controladores", override);
     assert(estado.clase === c.clase, "Estado: " + JSON.stringify(estado));
-    assert(control.clase === estado.clase, "Control " + JSON.stringify(control) + " y Estado " + JSON.stringify(estado));
+    assert(control.clase === (c.claseControl || estado.clase), "Control " + JSON.stringify(control) + " y Estado " + JSON.stringify(estado));
     if (c.texto) assert(estado.texto === c.texto && control.texto === c.texto, "palabras distintas: Estado «" + estado.texto + "», Control «" + control.texto + "»");
     if (c.control) assert(control.texto === c.control, "Control no nombra la pausa: " + control.texto);
     if (c.value !== null) assert(estado.numero && control.numero.endsWith(estado.numero), "números distintos: «" + estado.numero + "» y «" + control.numero + "»");
-    if (c.clase !== "neutral" && estado.color) assert(control.color === estado.color && control.punto === estado.color, "colores distintos: " + estado.color + ", " + control.color + " y el punto " + control.punto);
+    if (c.clase !== "neutral" && !c.claseControl && estado.color) assert(control.color === estado.color && control.punto === estado.color, "colores distintos: " + estado.color + ", " + control.color + " y el punto " + control.punto);
   });
 
   await test("ambiente: dos etapas sobre el mismo sensor, cada una con su salida, no se pisan ni dan dos colores", async () => {

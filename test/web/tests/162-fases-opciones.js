@@ -217,7 +217,8 @@
       if (mismo) await clic(mismo);
       const globo = await until(() => $$(".toast").find((t) => t.textContent.includes(texto)), "el aviso de que no quedó guardado");
       assert(globo.classList.contains("warn"), "un cambio que ya rige sale como error");
-      await until(() => $$(".cab .pill", planCard(otra)).some((p) => p.textContent === "Activa"), "la fase que rige, marcada Activa");
+      // Al activar, la pantalla se redibuja y la tarjeta falta un instante.
+      await until(() => planCard(otra) && $$(".cab .pill", planCard(otra)).some((p) => p.textContent === "Activa"), "la fase que rige, marcada Activa");
     } finally {
       window.fetch = f0;
       await post("phases/activate", {name: antes.active, started_on: antes.phases.find((p) => p.name === antes.active).started_on});

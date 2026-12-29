@@ -150,12 +150,12 @@ function veredictoLectura(variable, decide, objetivo, control, dia, why, visto =
   // Si el número que se ve daría otro color, el desvío aclara que es el del promedio.
   return ahora.clase === e.clase ? ahora : e.desvio ? {...e, texto: L("En promedio, ", "On average, ") + e.texto} : e;
 }
-// Un sensor de CO₂ sin calibrar es un aviso más, cerrable, y no un triángulo fijo en la tarjeta: con varios, uno por equipo.
+// Un sensor de CO₂ sin calibrar es un aviso más, cerrable: con varios, uno por equipo.
 function avisosCalibracionCo2(equipos) {
   const avisos = (equipos || []).flatMap((d) => (d.diagnostics || []).filter((x) => x.name === "Calibracion CO2" && x.value !== "ok").map((x) => ({id: d.id, nombre: nombreEquipo(d), texto: TEXTO_CALIBRACION_CO2[x.value] || L("Calibración de CO₂: ", "CO₂ calibration: ") + x.value})));
   return avisos.map((a) => avisos.length === 1 ? a : {...a, texto: a.nombre + ": " + a.texto});
 }
-// Lo mismo en dos palabras junto al número: sigue ahí aunque el aviso se cierre. Sólo si el sensor sin calibrar es el que se muestra.
+// Lo mismo en dos palabras junto al número, con un triángulo en vez del tilde: sigue ahí aunque el aviso se cierre. Sólo si el sensor sin calibrar es el que se muestra.
 const co2SinCalibrar = (equipos, puntos) => (equipos || []).some((d) => (d.diagnostics || []).some((x) => x.name === "Calibracion CO2" && TEXTO_CALIBRACION_CO2[x.value])
   && (d.links || []).some((l) => variableDe(l.key) === "co2" && puntos.includes(lugarDe(l.key))));
 const salidasDeLuz = (s, devices) => {

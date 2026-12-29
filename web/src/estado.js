@@ -301,10 +301,12 @@ async function estado(gen = generation) {
     // Tarjeta de una medición: el rótulo con la marca de su estado, el número en su color, la curva de 24 h y el objetivo. El
     // enlace del número cubre la tarjeta y abre su gráfico; el del objetivo lleva a cambiarlo.
     const metric = (nombre, ic, valor, unidad, pie, clase = "", estado = {clase: "neutral", texto: null}, control = null, extra = {}, flecha = null) => {
-      const marca = extra.pausa ? "pausa" : {ok: "check", warn: "alerta", bad: "alerta"}[estado.clase];
+      // Sin calibrar no hay tilde: el número puede estar en objetivo, pero no se sabe si es cierto.
+      const dudosa = !!extra.nota && !extra.pausa && estado.clase === "ok";
+      const marca = extra.pausa ? "pausa" : dudosa ? "alerta" : {ok: "check", warn: "alerta", bad: "alerta"}[estado.clase];
       const deNoche = (extra.franjaObjetivo ?? extra.franja) === "night";
       return h("div", {class: "metric " + clase, "data-metrica": ic, "data-estado": estado.clase},
-        h("div", {class: "mute metric-label"}, nombre, extra.nota ? h("small", {"data-nota-metrica": ""}, extra.nota) : null, marca && !extra.avisado ? h("span", {class: "marca-estado", "aria-hidden": "true"}, icono(marca, "small")) : null),
+        h("div", {class: "mute metric-label"}, nombre, extra.nota ? h("small", {"data-nota-metrica": ""}, extra.nota) : null, marca && !extra.avisado ? h("span", {class: "marca-estado" + (dudosa ? " dudosa" : ""), "aria-hidden": "true"}, icono(marca, "small")) : null),
         h("div", {class: "big", hidden: valor === null}, valor !== null
           ? h(extra.grafico ? "a" : "span", {class: "valor", ...(extra.grafico ? {href: extra.grafico, title: L("Ver en Gráficos", "See in Charts")} : {})}, valor, unidad ? h("span", {class: "unit"}, "\u00a0" + unidad) : null, flecha) : null),
         // El desvío se lee en el número, su color y el objetivo de abajo: en palabras queda para el lector de pantalla.

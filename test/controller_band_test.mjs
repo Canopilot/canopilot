@@ -29,7 +29,7 @@ for (const idioma of ['es', 'en']) {
     assert.deepEqual(ambiente({why, value: 0.8, target: 1}), {clase: 'warn', texto: idioma === 'es' ? '0.2 vpd bajo el objetivo' : '0.2 vpd below the target'});
     assert.deepEqual(ambiente({why, value: 0.8, reading: 1.104, target: 1}), {clase: 'warn', texto: idioma === 'es' ? 'En promedio, 0.2 vpd bajo el objetivo' : 'On average, 0.2 vpd below the target'});
   }
-  assert.equal(ambiente({why: 'co2_wait', value: 1, target: 1}).texto, idioma === 'es' ? 'Mezclando' : 'Mixing');
+  for (const value of [1, 0.8]) assert.deepEqual(ambiente({why: 'co2_wait', value, target: 1}), {clase: 'neutral', texto: idioma === 'es' ? 'Mezclando' : 'Mixing'});
   runInNewContext(tramo('../web/src/graficos-calculo.mjs', 'function tramosHisteresis', '// El total prendido') +
     tramo('../web/src/graficos-resumen.mjs', 'const textoHisteresisGrafico', '// Cuánto dato hay') +
     '\nthis.tramosHisteresis = tramosHisteresis;' +

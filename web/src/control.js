@@ -6,13 +6,14 @@ const enObjetivoHoy = (today) => {
   return partes.length ? h("span", {"data-en-banda": ""}, L("Hoy en objetivo: ", "On target today: "), ...partes.flatMap((p, i) => i ? [", ", p] : [p])) : null;
 };
 // Lo que dice la tarjeta de un ambiente: el mismo veredicto y color que Estado para la misma lectura. Si está en pausa o esperando,
-// lo nombra; sin regular (apagado, sin objetivo, otra variable manda) no juzga.
+// lo nombra; sin regular (apagado, sin objetivo, otra variable manda) no juzga. «Mezclando» es una espera normal: va sin color.
 const SIN_VEREDICTO = ["disabled", "no_target", "bad_band", "phase_by_vpd", "phase_by_rh"];
 function estadoControl(c, variable, objetivo, band, dia) {
   const pausa = {co2_wait: L("Mezclando", "Mixing"), co2_lights_off: L("Pausado sin luz", "Paused, no light"), co2_exhaust: inicial(WHY.co2_exhaust)}[c.why];
   if (SIN_VEREDICTO.includes(c.why)) return {clase: "neutral", texto: inicial(WHY[c.why])};
   const falta = c.no_data || c.why === "no_data", visto = falta ? undefined : lecturaDe(c), contra = Number.isFinite(c.target) ? c.target : objetivo;
   const {clase, texto} = veredictoLectura(variable, falta ? undefined : c.value, contra, {band}, dia, c.why, visto);
+  if (c.why === "co2_wait" && clase !== "bad") return {clase: "neutral", texto: pausa};
   return {clase, texto: (clase !== "bad" && pausa) || texto || colorLectura(variable, visto, contra, {band}).texto || inicial(WHY[c.why] || c.why)};
 }
 const VARIABLES = {temp: L("Temperatura", "Temperature"), rh: L("Humedad", "Humidity"), vpd: "VPD", co2: "CO₂"};

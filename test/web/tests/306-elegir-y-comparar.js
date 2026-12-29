@@ -83,6 +83,12 @@
             await until(() => !$$(".salud > *").some((x) => /sin calibrar/.test(x.textContent)), "cerrar el aviso");
           }
           assert((limpio($("[data-nota-metrica]", $(".metric.co2"))) === "sin calibrar") === dice, valor + ": Estado dice «" + limpio(m) + "»");
+          const tarjeta = $(".metric.co2"), marca = $(".marca-estado", tarjeta), tono = h("i", {style: "color:var(" + (dice ? "--warn" : "--ok") + ")"});
+          tarjeta.append(tono);
+          const esperado = getComputedStyle(tono).color; tono.remove();
+          const dibujo = icono(dice ? "alerta" : "check", "small").innerHTML;
+          assert(tarjeta.dataset.estado === "ok", valor + ": el número dejó de seguir al objetivo: " + tarjeta.dataset.estado);
+          assert($("svg", marca).innerHTML === dibujo && getComputedStyle(marca).color === esperado, valor + ": la marca es " + marca.outerHTML);
         }, "estado", {devices: equipo(valor), controllers});
         await conEstado(mod, async () => {
           const ahora = await until(() => { const x = $('[data-control="gas"] .control-ahora'); return x && /900/.test(x.textContent) ? x : null; }, "la lectura en Ambiente");

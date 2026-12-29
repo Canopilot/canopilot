@@ -410,9 +410,9 @@
     });
   });
 
-  await test("Estado: el botón elegido va verde si la salida está prendida y rojo si está apagada, también en AUTO", async () => {
+  await test("Estado: AUTO elegido va siempre verde, también con la salida apagada o sin respuesta; OFF a mano, rojo", async () => {
     const outputs = [salidaDiseno("diseno/a", {on: true, observed: true}), salidaDiseno("diseno/b", {on: false, observed: false}),
-      salidaDiseno("diseno/c", {on: false, observed: false, manual: true, owner: "manual", manual_cmd: {on: false}})];
+      salidaDiseno("diseno/c", {on: false, observed: false, manual: true, owner: "manual", manual_cmd: {on: false}}), salidaDiseno("diseno/d", {on: false, observed: null})];
     // Un lugar violeta: el verde no puede salir del color del lugar.
     const raiz = document.documentElement, accentPrevio = raiz.style.getPropertyValue("--accent");
     raiz.style.setProperty("--accent", "#7b3fc4");
@@ -423,7 +423,8 @@
         const elegido = (key) => { const b = $(".selector-salida button[aria-pressed=true]", salida(key)); return b?.dataset.modo + " " + (b && getComputedStyle(b).color); };
         assert(verde !== rojo && verde !== tinta("--accent"), "el tema no distingue verde, rojo y el color del lugar");
         assert(elegido("diseno/a") === "AUTO " + verde, "AUTO prendida: " + elegido("diseno/a"));
-        assert(elegido("diseno/b") === "AUTO " + rojo, "AUTO apagada: " + elegido("diseno/b"));
+        assert(elegido("diseno/b") === "AUTO " + verde, "AUTO apagada: " + elegido("diseno/b"));
+        assert(elegido("diseno/d") === "AUTO " + verde, "AUTO sin respuesta: " + elegido("diseno/d"));
         assert(elegido("diseno/c") === "OFF " + rojo, "OFF manual: " + elegido("diseno/c"));
       });
     } finally { if (accentPrevio) raiz.style.setProperty("--accent", accentPrevio); else raiz.style.removeProperty("--accent"); }

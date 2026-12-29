@@ -510,9 +510,9 @@ async function pantallaRiegoVista(gen, vista) {
         h("p", {class: "mute"}, unicoRiego
           ? L("En Configurar salidas, asignar Bomba y Zona.", "In Configure outputs, assign Pump and Zone.")
           : L("En Equipos, abrir el equipo que controla el riego y asignar Bomba y Zona en «Configurar salidas».", "In Devices, open the irrigation device and assign Pump and Zone under «Configure outputs».")),
-        h("a", {class: "btn ghost chico", href: puedeConfigurar ? destinoRiego + "?configurar-salidas=" + encodeURIComponent(unicoRiego.id) : unicoRiego ? destinoRiego : "#dispositivos?alta=riego"},
+        h("a", {class: "btn ghost chico", href: puedeConfigurar ? destinoRiego + "?configurar-salidas=" + encodeURIComponent(unicoRiego.id) : unicoRiego ? destinoRiego : catalogo.length ? "#dispositivos" : "#dispositivos?alta=riego"},
           puedeConfigurar ? L("Configurar salidas de ", "Configure outputs for ") + nombreEquipo(unicoRiego)
-            : unicoRiego ? L("Ver ", "View ") + nombreEquipo(unicoRiego) : L("Agregar el equipo de riego", "Add the irrigation device")));
+            : unicoRiego ? L("Ver ", "View ") + nombreEquipo(unicoRiego) : L("Ir a Equipos", "Go to Devices")));
     ahora.dataset.riego = "ahora";
     faseActual = s.phase;
     const fase = phases.find((p) => p.name === s.phase) || phases[0] || null;

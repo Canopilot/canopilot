@@ -430,7 +430,7 @@ details[open]>summary>.chevron{transform:rotate(90deg)}
 .marca-estado{display:inline-flex;margin-left:auto;color:var(--muted)}
 .metric-label>.sin-control{margin-left:auto}
 .metric[data-estado=ok] .marca-estado{color:var(--ok)}
-.metric[data-estado=warn] .marca-estado{color:var(--warn)}
+.metric[data-estado=warn] .marca-estado,.metric .marca-estado.dudosa{color:var(--warn)}
 .metric[data-estado=bad] .marca-estado{color:var(--danger)}
 /* La curva de 24 h: alto fijo, para que la tarjeta no salte cuando llega. */
 .curva{height:34px;margin:var(--s2) 0 0}
@@ -669,10 +669,9 @@ body.teclado:has(.barra-guardar:not([hidden])) .toast{bottom:110px}
 .seg>button,.selector-salida>button{width:auto;min-width:0;min-height:44px;margin:0;padding:6px 12px;border:0;border-radius:var(--control-radius);background:transparent;color:var(--muted);font-weight:600}
 .selector-salida>button{white-space:normal;line-height:1.2;padding:6px 8px}
 .salida-equipo .selector-salida>button[data-modo=OFF]{overflow-wrap:anywhere}
-/* ON/AUTO/OFF: el elegido dice si la salida está prendida (verde) o apagada (rojo), nunca el color del lugar. */
+/* ON/AUTO/OFF: el elegido va en verde y sólo el OFF a mano en rojo, nunca en el color del lugar. Si está prendida lo dice la fila. */
 .selector-salida>button[aria-pressed=true]{background:var(--ok-soft);color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
-.selector-salida>button[data-modo=OFF][aria-pressed=true],.selector-salida[data-salida-on=false]>button[data-modo=AUTO][aria-pressed=true]{background:var(--danger-soft);color:var(--danger);box-shadow:inset 0 0 0 1px var(--danger)}
-.selector-salida:not([data-salida-on=true]):not([data-salida-on=false])>button[data-modo=AUTO][aria-pressed=true]{background:var(--surface);color:var(--muted);box-shadow:inset 0 0 0 1px var(--muted)}
+.selector-salida>button[data-modo=OFF][aria-pressed=true]{background:var(--danger-soft);color:var(--danger);box-shadow:inset 0 0 0 1px var(--danger)}
 .seg>button:hover{filter:none;color:var(--ink)}
 input[type=checkbox].casilla{appearance:auto;width:22px;height:22px;min-height:22px;margin:0;padding:0;border:0;border-radius:4px;background:none;accent-color:var(--accent)}
 input[type=checkbox].casilla::before{content:none}

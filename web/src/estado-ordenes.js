@@ -244,8 +244,7 @@ function manualControls(o, draw, validadores, corto = false, nombreEnBoton = "",
   mins.addEventListener("input", rotular); forever.addEventListener("change", rotular);
   temp.addEventListener("input", rotular); modo.addEventListener("change", rotular); rotular();
   const panel = h("div", {class: "manual"},
-    // El botón elegido va en verde si la salida está prendida y en rojo si está apagada, también en AUTO.
-    h("div", {class: "selector-salida", role: "group", "data-salida-on": String(o.observed), "aria-label": L("Modo de ", "Mode of ") + nombreSalidaVisible(o.key)},
+    h("div", {class: "selector-salida", role: "group", "aria-label": L("Modo de ", "Mode of ") + nombreSalidaVisible(o.key)},
       botonOn, boton("AUTO", "AUTO", () => volverAutomatico(o, draw)), botonOff),
     regulable ? h("label", {class: "nivel-salida"}, h("span", {}, L("Nivel", "Level")), deslizador, nivelTexto) : null,
     bloqueoGas,
@@ -260,7 +259,6 @@ function manualControls(o, draw, validadores, corto = false, nombreEnBoton = "",
   panel._actualizarManual = (nuevo) => {
     o = nuevo;
     const selector = panel.firstElementChild;
-    selector.dataset.salidaOn = String(o.observed);
     for (const b of selector.children) b.setAttribute("aria-pressed", String(b.dataset.modo === seleccionado()));
     botonOn._bloqueo = !!o.gasBloqueo;
     botonOn.title = o.gasBloqueo || "";

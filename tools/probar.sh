@@ -5,7 +5,8 @@
 # (copias de Nodos, idioma del master, docs ES/EN, candidatos, probar e informe de la prueba larga)
 # · build = sim/build.sh · web = sim/web_test.sh · e2e = sim/e2e.sh
 # · latencia = sim/control_blocking.mjs (normal, timeout y error) · recetas = sim/recipes/run.sh
-# · validar = tools/validar_recetas.sh (sólo si hay ESPHome).
+# · validar = tools/validar_recetas.sh (sólo si hay ESPHome)
+# · sitio = tools/sitio.mjs y sim/sitio_test.mjs, sin los binarios de fábrica.
 # Uso: bash tools/probar.sh [--plan] [--todo] [base]
 #   --plan  imprime qué correría y sale, sin correr nada
 #   --todo  corre todas las suites
@@ -51,6 +52,7 @@ suites_de() {
     tools/validar_recetas.sh) echo "validar" ;;
     Nodos/*/web.html | artifacts/*/fuente.html | artifacts/_base/*) echo "artefactos" ;;
     Nodos/* | recipes/*) echo "recetas validar" ;;
+    sitio/* | sim/sitio_test.mjs | tools/sitio.mjs | tools/sitio_grabar.mjs | tools/md_html.mjs) echo "sitio" ;;
     sim/recipes/*) echo "recetas" ;;
     sim/devices/*) echo "build web e2e latencia" ;;
     sim/*) echo "build web e2e latencia" ;;
@@ -58,7 +60,7 @@ suites_de() {
   esac
 }
 
-SUITES="cpp artefactos build web e2e latencia recetas validar"
+SUITES="cpp artefactos build web e2e latencia recetas validar sitio"
 declare -A WHY=()
 # marcar <motivo> <suites>: la primera ruta que pide una suite queda como motivo.
 marcar() {
@@ -156,6 +158,7 @@ suite_latencia() {
 }
 suite_recetas() { bash sim/recipes/run.sh; }
 suite_validar() { bash tools/validar_recetas.sh; }
+suite_sitio() { node tools/sitio.mjs --sin-firmware && node sim/sitio_test.mjs --sin-firmware; }
 
 # correr <suite>: la corre a su log y deja «rc segundos» en $LOG/<suite>.rc.
 correr() {
@@ -167,11 +170,11 @@ correr() {
 omitir() { echo "$2" > "$LOG/$1.omitida"; echo "- 0" > "$LOG/$1.rc"; }
 rm -f "$LOG"/*.omitida
 
-# En paralelo: cpp, artefactos, recetas y validar no comparten nada con el resto. web, e2e y latencia esperan a build
+# En paralelo: cpp, artefactos, recetas, validar y sitio no comparten nada con el resto. web, e2e y latencia esperan a build
 # y después corren juntas: cada una con sus puertos (web 8193+/9321+, e2e 18090/19101+, latencia efímeros) y su estado.
 pids=()
 [ -n "${WHY[build]:-}" ] && { correr build & pids+=("$!"); }
-for s in cpp artefactos recetas; do
+for s in cpp artefactos recetas sitio; do
   [ -n "${WHY[$s]:-}" ] && { correr "$s" & pids+=("$!"); }
 done
 if [ -n "${WHY[validar]:-}" ]; then
@@ -202,7 +205,7 @@ trap 'kill "${pids[@]}" 2>/dev/null; wait; exit 143' TERM
 
 # Se informa en el orden de siempre, a medida que cada suite termina.
 declare -A PATRON=([cpp]='^[0-9]+ tests: ' [artefactos]='al día' [build]='^ok ' [web]='^web: ' [e2e]='^e2e: '
-  [latencia]='^command:|^history:' [recetas]='^sim-recipes: ' [validar]='^recetas: ')
+  [latencia]='^command:|^history:' [recetas]='^sim-recipes: ' [validar]='^recetas: ' [sitio]='^sitio: ')
 for s in $SUITES; do
   [ -n "${WHY[$s]:-}" ] || continue
   while [ ! -e "$LOG/$s.rc" ]; do sleep 1; done

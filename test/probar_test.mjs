@@ -47,6 +47,14 @@ for (const f of ['web/src/estado.js','components/cp_core/master.cpp','sim/device
 }
 r = await run(['--plan','HEAD'],'docs/DESARROLLO.md');
 assert.match(r.stdout,/nada que correr/);
+for (const f of ['sitio/inicio.html','sim/sitio_test.mjs','tools/sitio.mjs','tools/md_html.mjs']) {
+  r = await run(['--plan','HEAD'],f);
+  assert.match(r.stdout,/^ +sitio +por/m,f+' debe seleccionar el sitio');
+  assert.doesNotMatch(r.stdout,/cpp|e2e|latencia|recetas/,f+' sólo corre el sitio');
+}
+r = await run(['HEAD'],'sitio/inicio.html');
+assert.equal(r.status,0,r.stdout+r.stderr);
+assert.match(r.trace,/^node tools\/sitio\.mjs --sin-firmware\nnode sim\/sitio_test\.mjs --sin-firmware$/m,'arma el sitio y después lo prueba');
 r = await run(['--plan','HEAD'],'test/test_light.cpp');
 assert.match(r.stdout,/cpp/); assert.doesNotMatch(r.stdout,/e2e|latencia/);
 for (const fail of ['web','e2e','latencia','build']) {

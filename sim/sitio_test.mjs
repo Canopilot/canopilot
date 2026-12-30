@@ -227,6 +227,24 @@ await prueba('portada: el registro junta los pulsos de CO₂ en una fila y cuent
   await cerrar();
 });
 
+await prueba('portada: el registro cuenta un pulso de CO₂ por apertura, no también el cierre', async () => {
+  const { page, cerrar } = await abrir('');
+  await page.waitForFunction(() => document.querySelectorAll('#registro li .txt').length > 0, null, { timeout: 15000 });
+  const r = await page.evaluate(() => {
+    const t0 = 1e12, valor = { pulso_s: 5, value: 1080, target: 1200 };
+    const salida = (rol, on, s) => ({ tipo: 'salida', rol, on, t: t0 + s * 1e3, cause: 'controlador:x (demand)', valor });
+    const serie = (rol, n) => Array.from({ length: n }, (_, i) => [salida(rol, true, i * 100), salida(rol, false, i * 100 + 5)]).flat().slice(0, -1);
+    const antes = S.avisos;
+    const dice = (rol) => { S.avisos = serie(rol, 5); return textoGrupo({ grupo: rol, ultimo: S.avisos.at(-1) }); };
+    const out = { co2: dice('co2_valvula'), deshu: dice('deshumidificador') };
+    S.avisos = antes;
+    return out;
+  });
+  cierto(/^5 pulsos de CO₂ /.test(r.co2), `5 aperturas y 4 cierres: ${r.co2}`);
+  cierto(/prendió 5 veces/.test(r.deshu), `5 encendidos y 4 apagados: ${r.deshu}`);
+  await cerrar();
+});
+
 await prueba('portada: lo que se provoca se ve en segundos (la sala corre acelerada mientras dura)', async () => {
   const { page, errores, cerrar } = await abrir('');
   await page.waitForFunction(() => document.querySelectorAll('#registro li .txt').length > 0, null, { timeout: 15000 });

@@ -1464,7 +1464,7 @@ function grupo(a) {
   if (a.tipo !== 'salida' || a.cause === 'manual' || !/^controlador:/.test(a.cause || '')) return null;
   return a.rol === 'co2_valvula' || a.rol === 'deshumidificador' ? a.rol : null;
 }
-const arranca = (a) => a.rol === 'co2_valvula' || a.on;  // un pulso, o una vez que prendió el deshumidificador
+const arranca = (a) => a.on;  // la apertura de un pulso, o una vez que prendió el deshumidificador
 function textoGrupo(f) {
   const a = f.ultimo, v = a.valor, m = JUNTAR / 60e3;
   if (!grupo(a)) return texto(a);

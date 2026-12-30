@@ -376,6 +376,7 @@ const resumen = () => ({
   luz: cuarto.luz(), riego: !!cuarto.riego, atajo: cuarto.atajoActivo ? {id: cuarto.atajoActivo.id, nombre: cuarto.atajoActivo.name, hasta: cuarto.atajoActivo.hasta} : null,
   controles: cuarto.controles.map((k) => ({id: k.id, variable: k.variable, why: k.why, active: k.active, value: k.value, target: k.target,
     band: k.cfg.band, wait_s: k.cfg.wait_s, pulse_s: k.cfg.pulse_s, pulse_max_s: k.cfg.pulse_max_s, roles: k.cfg.outputs.map((o) => o.role)})),
+  puerta: cuarto.puertaHasta > cuarto.t, deshuManual: cuarto.manuales.has('potencia/deshumidificador'),
   rapido: cuarto.t < rapidoHasta ? RAPIDO : 0,
 });
 let enviado = cuarto.t;
@@ -398,14 +399,15 @@ window.addEventListener('message', (e) => {
       location.reload();
     }
   }
-  else if (m.orden === 'puerta') { cuarto.puerta(30); acelerar(4); }
-  else if (m.orden === 'deshu') { escribir('manual', {output: 'potencia/deshumidificador', on: true, minutes: 1}); acelerar(3); }
-  else if (m.orden === 'calor') { cuarto.calor(5, 15); acelerar(7); }
-  else if (m.orden === 'presencia') {
-    const prender = !cuarto.atajoActivo;
-    escribir(prender ? 'shortcut' : 'shortcut/stop', {id: 'presencia'});
-    if (prender) acelerar(3);
+  else if (m.orden === 'puerta') { cuarto.puerta(60); acelerar(4); }
+  else if (m.orden === 'deshu') {
+    const output = 'potencia/deshumidificador', prender = !cuarto.manuales.has(output);
+    escribir(prender ? 'manual' : 'auto', prender ? {output, on: true} : {output});
+    acelerar(3);
   }
+  else if (m.orden === 'calor') { cuarto.calor(5, 15); acelerar(7); }
+  // La orden se contesta ya: a ×10 la puerta dura 6 s, y en un equipo cargado puede pasar entera entre dos envíos.
+  if (m.tipo === 'orden') aPadre({tipo: 'segundos', segundos: [], resumen: resumen()});
 });
 // master.html suelto (sin la portada): un panel chico para mover el aire de la sala y ver qué hace el master. Lo usan
 // los recorridos de guias/ («Probalo antes de comprar»). En el idioma de la web: cp-web:idioma o el del navegador.

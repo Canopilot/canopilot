@@ -119,6 +119,8 @@ function crear({salidas, controladores, fases, programas, primeS, atajos, ahora,
   }
   const valor = (k) => c.lecturas[`${k.cfg.source.points[0]}/${k.variable}`];
 
+  const puertaAbierta = () => c.puertaHasta > c.t;
+
   // ---- controladores: el mismo paso que Controller::step
   function controlar(luzOn) {
     for (const k of c.controles) {
@@ -136,6 +138,8 @@ function crear({salidas, controladores, fases, programas, primeS, atajos, ahora,
       const enBanda = v >= inferior && v <= superior;
       contarMinuto(k, luzOn, enBanda);
       const quieto = enBanda ? 'in_band' : 'out_of_band';  // sin nada que lo empuje; uno sin salidas sólo vigila
+      // La Potencia con «Puerta corta CO2»: con la puerta abierta no da gas, y al cerrarla vuelve a empezar.
+      if (co2 && puertaAbierta()) { k.on.fill(false); k.etapa = 'idle'; k.why = quieto; continue; }
       if (co2 && k.cfg.pulse_s > 0) {
         const pasado = c.t - k.desde;
         let abierta = false;
@@ -327,7 +331,7 @@ function crear({salidas, controladores, fases, programas, primeS, atajos, ahora,
   function fisica(dt) {
     const v = c.verdad, on = c.rolOn;
     const L = on.luz ? 1 : 0, tau = c.puertaHasta > c.t ? F.tauPuerta : F.tau;
-    const deshumidificador = on.deshumidificador, valvula = on.co2_valvula && co2EnLaHora() < CO2_TOPE_HORA_S;
+    const deshumidificador = on.deshumidificador, valvula = on.co2_valvula && !puertaAbierta() && co2EnLaHora() < CO2_TOPE_HORA_S;
     if (valvula) c.co2Baldes[c.co2Minuto % 61] += dt;
     c.co2Abierta = valvula;
     // El aire enfría con su termostato, que mide donde está el equipo: más fresco que el canopy, y más con luces y calor.
@@ -371,7 +375,7 @@ function crear({salidas, controladores, fases, programas, primeS, atajos, ahora,
     v: Object.fromEntries(Object.keys(x.suma).map((k) => [k, [x.suma[k] / x.n, x.min[k], x.max[k]]]))});
 
   // ---- un segundo
-  let luzAntes = null;
+  let luzAntes = null, puertaAntes = false;
   function paso() {
     const lz = luz();
     if (luzAntes !== null && lz.on !== luzAntes) {
@@ -379,6 +383,8 @@ function crear({salidas, controladores, fases, programas, primeS, atajos, ahora,
       avisar({tipo: 'luz', on: lz.on, t: c.t});
     }
     luzAntes = lz.on;
+    if (puertaAntes && !puertaAbierta()) avisar({tipo: 'puerta', on: false, t: c.t});
+    puertaAntes = puertaAbierta();
     if (c.atajoActivo && c.atajoActivo.hasta <= c.t) finAtajo();
     const s = Math.floor(c.t / 1000);
     if (Math.floor(s / SENSOR_S) !== c.publicado) { c.publicado = Math.floor(s / SENSOR_S); publicar(); }
@@ -426,7 +432,11 @@ function crear({salidas, controladores, fases, programas, primeS, atajos, ahora,
       avisar({tipo: 'atajo', id, nombre: a.name, on: true, t: c.t});
       return true;
     },
-    puerta(segundos) { c.puertaHasta = c.t + segundos * 1000; avisar({tipo: 'puerta', s: segundos, t: c.t}); },
+    puerta(segundos) {
+      if (!puertaAbierta()) avisar({tipo: 'puerta', on: true, t: c.t});
+      c.puertaHasta = c.t + segundos * 1000;
+      puertaAntes = true;
+    },
     // Un rato de calor afuera (la portada): el canopy se calienta más que el sensor del aire y el master le baja la consigna.
     calor(grados, minutos) { c.calor = grados; c.calorHasta = c.t + minutos * 60e3; avisar({tipo: 'calor', grados, min: minutos, t: c.t}); },
     // Mueve el aire a mano (el panel de master.html): la física lo vuelve a tirar hacia su equilibrio en unos minutos.

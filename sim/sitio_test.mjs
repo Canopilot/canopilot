@@ -168,9 +168,19 @@ await prueba('portada: carga, la muestra arranca, el registro se llena y una ord
   await f.waitForFunction(() => document.querySelectorAll('.metric .big').length >= 4, null, { timeout: 10000 }).catch(() => {});
   const metricas = await f.evaluate(() => [...document.querySelectorAll('.metric .big')].map((x) => x.textContent));
   cierto(metricas.length >= 4 && metricas.every((m) => /\d/.test(m)), `la web del master no muestra las lecturas: ${metricas}`);
-  // «Estoy en la sala»: la orden va al master y el atajo vuelve en sus segundos, con el botón apretado.
-  await page.click('[data-orden="presencia"]');
-  await page.waitForFunction(() => document.querySelector('[data-orden="presencia"]').getAttribute('aria-pressed') === 'true', null, { timeout: 10000 });
+  // El deshumidificador queda prendido a mano hasta que se lo vuelve a automático: el estado vuelve en los segundos de la sala.
+  const deshu = (si) => page.waitForFunction((x) => document.querySelector('[data-orden="deshu"]').getAttribute('aria-pressed') === x, String(si), { timeout: 10000 });
+  await page.click('[data-orden="deshu"]');
+  await deshu(true);
+  cierto(await f.evaluate(() => { const m = window.cpMuestra.cuarto.manuales.get('potencia/deshumidificador'); return m?.on && m.hasta === null; }), 'el deshumidificador no quedó prendido sin plazo');
+  await page.click('[data-orden="deshu"]');
+  await deshu(false);
+  // La barra acompaña: al pie de la página sigue a la vista, con el tema a mano.
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await page.waitForFunction(() => document.querySelector('#barra').classList.contains('baja'), null, { timeout: 5000 });
+  const tema = await page.evaluate(() => document.documentElement.dataset.theme);
+  await page.click('#cp-tema');
+  cierto(await page.evaluate((x) => document.documentElement.dataset.theme !== x && scrollY > 1000, tema), 'abajo de todo no se puede cambiar el tema sin subir');
   // Las figuras del estante de nodos cargan.
   await page.locator('#nodos').scrollIntoViewIfNeeded();
   for (const img of await page.locator('#nodos img').all()) await img.evaluate((i) => i.decode().catch(() => {}));
@@ -471,6 +481,17 @@ await prueba('portada: ninguna lectura del héroe queda cortada, de 920 a 1600 p
     await cerrar();
   }
   cierto(!malas.length, malas.join(', '));
+});
+
+await prueba('portada: en el celular, el menú abre entero, lleva a la sección y se cierra', async () => {
+  const { page, cerrar } = await abrir('', { width: 360, height: 740 });
+  await page.click('#cp-menu');
+  const m = await page.evaluate(() => ({ boton: document.querySelector('#cp-menu').getBoundingClientRect().right, enlaces: [...document.querySelectorAll('#secciones a')].filter((x) => x.offsetParent).length }));
+  cierto(m.boton <= 352 && m.enlaces >= 5, `menú cortado o vacío: ${JSON.stringify(m)}`);
+  await page.click('#secciones a[href="#nodos"]');
+  await page.waitForFunction(() => Math.abs(document.querySelector('#nodos').getBoundingClientRect().top - 64) < 3, null, { timeout: 10000 });
+  cierto(await page.evaluate(() => !document.querySelector('#barra').classList.contains('abierta')), 'el menú quedó abierto');
+  await cerrar();
 });
 
 // Entre 901 y ~1100 px, al achicar la portada el texto se reacomoda en menos renglones y el alto no sigue a la escala:
@@ -894,19 +915,17 @@ await prueba('sala: la Potencia no abre la válvula más de 120 s por hora aunqu
   const r = await cuarto(() => {
     const c = window.cpMuestra.cuarto;
     c.finAtajo();
-    c.puertaHasta = c.t + 2 * 3600e3;  // con la puerta abierta el CO₂ se escapa y el master pide sin parar
     const t0 = c.t, abiertos = [];
     for (let q = 0; q < 8; q++) {
       const desde = c.t;
-      c.hasta(c.t + 15 * 60e3);
+      for (let i = 0; i < 90; i++) { c.verdad.co2 = 700; c.hasta(c.t + 10e3); }  // una fuga: el CO₂ no sube y el master pide sin parar
       const tramo = c.segundos.filter((x) => x.t > desde);
       abiertos.push(tramo.filter((x) => x.co2v).length * 900 / tramo.length);
     }
-    c.puertaHasta = c.t;
     return { abiertos, hora: Math.max(...abiertos.slice(3).map((_, i) => abiertos.slice(i, i + 4).reduce((a, b) => a + b, 0))), dia: c.luz().on && t0 > 0 };
   });
   cierto(r.dia, 'la muestra no está de día');
-  cierto(r.abiertos[0] > 30, `con la puerta abierta casi no abrió la válvula: ${r.abiertos.map(Math.round)}`);
+  cierto(r.abiertos[0] > 30, `con el CO₂ bajo casi no abrió la válvula: ${r.abiertos.map(Math.round)}`);
   cierto(r.hora <= 121, `abrió ${Math.round(r.hora)} s en una hora (tope 120): ${r.abiertos.map(Math.round)}`);
 });
 
@@ -934,10 +953,17 @@ await prueba('sala: con la puerta abierta el CO₂ cae hacia el de afuera', asyn
     c.verdad.co2 = 1250; c.nube = 0;
     c.hasta(c.t + 6e3);
     const antes = c.lecturas['clima/co2'];
-    c.puerta(30);
-    c.hasta(c.t + 30e3);
-    return { antes, despues: c.lecturas['clima/co2'] };
+    const t0 = c.t, abrio = (d, h) => c.segundos.some((x) => x.t > d && x.t <= h && x.co2v);
+    c.puerta(60);
+    c.manual('potencia/co2', true, 1);  // ni a mano
+    c.hasta(t0 + 60e3);
+    const despues = c.lecturas['clima/co2'];
+    c.auto('potencia/co2');
+    c.hasta(t0 + 180e3);
+    return { antes, despues, abierta: abrio(t0, t0 + 59e3), cerrada: abrio(t0 + 60e3, t0 + 180e3) };
   });
+  cierto(!r.abierta, 'dio CO₂ con la puerta abierta');
+  cierto(r.cerrada, 'al cerrar la puerta no volvió a dosificar');
   cierto(r.despues < r.antes - 150, `el CO₂ no cayó con la puerta abierta: ${Math.round(r.antes)} -> ${Math.round(r.despues)}`);
 });
 

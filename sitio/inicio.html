@@ -56,7 +56,7 @@
 }
 :root[lang="es"] body [lang="en"],:root[lang="en"] body [lang="es"]{display:none!important}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
 body{margin:0;background:var(--dia);color:var(--tinta);font:400 18px/1.6 var(--f);-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}
 a{color:var(--hoja);text-underline-offset:3px}
@@ -87,18 +87,24 @@ code{font:500 .92em var(--f-num);background:var(--rocio);padding:1px 6px;border-
 .mas:hover{text-decoration:underline}
 
 /* ── barra ───────────────────────────── */
-.barra{position:absolute;inset:0 0 auto 0;z-index:5}
-.barra .envase{display:flex;align-items:center;gap:36px;height:84px}
+/* Acompaña al bajar: transparente sobre la portada y, apenas se baja, una franja negra más baja. */
+.barra{position:fixed;inset:0 0 auto 0;z-index:8;border-bottom:1px solid transparent;transition:background .2s,border-color .2s}
+.barra .envase{display:flex;align-items:center;gap:36px;height:84px;transition:height .2s}
+.barra:is(.baja,.abierta){background:var(--noche);border-color:var(--noche3)}
+.barra.baja .envase{height:64px}
+.barra .menu{display:none}
 .marca{display:flex;align-items:center;gap:12px;color:var(--t-noche);text-decoration:none;font:750 24px/1 var(--f-tit);letter-spacing:-.02em}
 .marca svg{width:34px;height:34px;flex:none}
 .barra nav{display:flex;gap:28px;margin-left:auto}
 .barra nav a{color:var(--s-noche);text-decoration:none;font-weight:600;font-size:17px}
 .barra nav a:hover{color:var(--t-noche)}
+.barra nav a[aria-current]{color:var(--hoja-noche)}
 .barra .idioma{color:var(--s-noche);font:600 15px var(--f);background:none;border:1px solid #3A4249;border-radius:999px;padding:7px 13px;cursor:pointer}
 .barra .idioma:hover{color:var(--t-noche);border-color:var(--s-noche)}
 .barra .der{display:flex;align-items:center;gap:10px}
-.barra .tema{display:grid;place-items:center;width:36px;height:36px;padding:0;color:var(--s-noche);background:none;border:1px solid #3A4249;border-radius:999px;cursor:pointer}
-.barra .tema:hover{color:var(--t-noche);border-color:var(--s-noche)}
+.barra :is(.tema,.menu){place-items:center;width:36px;height:36px;padding:0;color:var(--s-noche);background:none;border:1px solid #3A4249;border-radius:999px;cursor:pointer}
+.barra .tema{display:grid}
+.barra :is(.tema,.menu):hover{color:var(--t-noche);border-color:var(--s-noche)}
 
 /* ── hero: la sala de noche ───────── */
 .heroe{background:radial-gradient(1100px 700px at 72% 38%,var(--noche2),var(--noche) 70%);color:var(--t-noche);padding:150px 0 0;overflow:hidden;position:relative}
@@ -183,6 +189,7 @@ details.desplegable>:not(summary){margin-top:18px}
 .provocar button:active{transform:scale(.98)}
 .provocar button[aria-pressed="true"]{border-color:var(--hoja);background:var(--rocio)}
 .provocar button:last-child:nth-child(odd){grid-column:1/-1}
+.provocar button[aria-pressed="true"] .off,.provocar button[aria-pressed="false"] .on{display:none}
 .provocar small{font:400 15px/1.4 var(--f);color:var(--suave)}
 .registro{list-style:none;margin:0;padding:0;border-top:1px solid var(--linea)}
 .registro li{display:grid;grid-template-columns:84px 1fr;gap:18px;padding:22px 0;border-bottom:1px solid var(--linea);font-size:19px}
@@ -219,7 +226,7 @@ details.desplegable>:not(summary){margin-top:18px}
 .meta:has(input:checked){border-color:var(--hoja);background:var(--rocio)}
 .meta b{display:block;font-weight:700;font-size:18px;line-height:1.3}
 .meta .que{display:block;font-size:15px;color:var(--suave);line-height:1.4;margin-top:3px}
-.resumen{position:sticky;top:24px;background:var(--tinta);color:#ECEFF2;border-radius:22px;padding:30px}
+.resumen{position:sticky;top:88px;background:var(--tinta);color:#ECEFF2;border-radius:22px;padding:30px}
 .resumen h3{color:#fff}
 .resumen .costo{font:700 48px/1 var(--f-tit);font-variant-numeric:tabular-nums;margin:18px 0 4px;letter-spacing:-.02em}
 .resumen .costo i{font-style:normal;font-size:18px;color:#B9C0C7;margin-right:6px}
@@ -417,7 +424,13 @@ dialog.grabar details.otra .opciones{margin-top:8px}
 /* celular */
 @media (max-width:900px){
   body{font-size:17px}
-  .barra nav{display:none}
+  .barra .envase{gap:12px}
+  .barra .der{gap:8px}
+  .barra .menu{display:grid}
+  .barra nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;margin:0;padding:4px 28px 16px;background:var(--noche);border-bottom:1px solid var(--noche3)}
+  .barra.abierta nav{display:flex}
+  .barra nav a{padding:13px 0;border-top:1px solid var(--noche3)}
+  .barra nav a:first-child{border-top:0}
   .barra .der{margin-left:auto}
   .heroe{padding-top:112px}
   .heroe>.envase,.sec .intro,.demo .escena,.selector,.costos,dl.preguntas,.aprender .dos{grid-template-columns:minmax(0,1fr);row-gap:44px}
@@ -448,6 +461,7 @@ dialog.grabar details.otra .opciones{margin-top:8px}
   .pie .envase{grid-template-columns:1fr 1fr}
   .pie .envase>div:first-child{grid-column:1/-1}
 }
+@media (max-width:400px){.barra .envase{padding:0 16px;gap:8px}.barra .idioma{padding:7px 10px;font-size:14px}.barra .der{gap:6px}}
 @media (min-width:901px) and (max-width:1100px){.estante,.raro .rarezas{grid-template-columns:repeat(2,minmax(0,1fr))}.casa .columnas{grid-template-columns:1fr 1fr}.barra .envase{gap:24px}.barra nav{gap:18px}}
 /* tema oscuro: lo que no sale de las variables */
 :root[data-theme="dark"] .saltar{color:#1C2126}
@@ -491,13 +505,13 @@ dialog.grabar details.otra .opciones{margin-top:8px}
 <body>
 <a class="saltar" href="#principal"><span lang="es">Saltar al contenido</span><span lang="en">Skip to content</span></a>
 
-<header class="barra">
+<header class="barra" id="barra">
   <div class="envase">
     <a class="marca" href="#">
       <svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="27" fill="#0B7A56"/><g transform="translate(60 60)"><circle r="33" fill="#075A40"/><path d="M-32.76 4a10.92 8.5 0 0 1 21.84 0a10.92 8.5 0 0 1 21.84 0a10.92 8.5 0 0 1 21.84 0A33 33 0 0 1 -32.76 4Z" fill="#86C29E"/><path d="M26.16 -26.16A37 37 0 1 0 26.16 26.16" fill="none" stroke="#E3F2EC" stroke-width="8" stroke-linecap="round"/><path d="M-7 -53H7L0 -44Z" fill="#E3F2EC"/><path d="M-20 -7h8l12 9l12 -9h8" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
       Canopilot
     </a>
-    <nav aria-label="Secciones" data-aria-en="Sections">
+    <nav id="secciones" aria-label="Secciones" data-aria-en="Sections">
       <a href="#muestra"><span lang="es">Cómo decide</span><span lang="en">How it decides</span></a>
       <a href="#lograr"><span lang="es">Qué necesitás</span><span lang="en">What you need</span></a>
       <a href="#nodos"><span lang="es">Nodos</span><span lang="en">Nodes</span></a>
@@ -509,6 +523,7 @@ dialog.grabar details.otra .opciones{margin-top:8px}
     <div class="der">
       <button class="idioma" type="button" id="cp-idioma" title="Read this page in English" data-title-en="Leer esta página en castellano"><span lang="es">English</span><span lang="en">Castellano</span></button>
       <button class="tema" type="button" id="cp-tema" aria-label="Tema claro u oscuro" data-aria-en="Light or dark theme" title="Tema claro u oscuro" data-title-en="Light or dark theme"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor"/></svg></button>
+      <button class="menu" type="button" id="cp-menu" aria-expanded="false" aria-controls="secciones" aria-label="Secciones" data-aria-en="Sections"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
   </div>
 </header>
@@ -602,12 +617,10 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
         </div>
         <p class="vivo-nota"><span lang="es">Los últimos diez minutos. El sombreado de color es una salida prendida; el ámbar, una lectura fuera de su banda.</span><span lang="en">The last ten minutes. Colored shading is an output switched on; amber, a reading outside its band.</span></p>
         <div class="provocar">
-          <button type="button" data-orden="puerta"><span lang="es">Abrir la puerta 30 s</span><span lang="en">Open the door for 30 s</span>
-            <small><span lang="es">El CO₂ se va y el master vuelve a dosificar.</span><span lang="en">CO₂ escapes and the master doses again.</span></small></button>
-          <button type="button" data-orden="deshu"><span lang="es">Deshumidificador 1 min, a mano</span><span lang="en">Dehumidifier 1 min, by hand</span>
-            <small><span lang="es">Después vuelve a mandar el higrostato.</span><span lang="en">Then the hygrostat takes over again.</span></small></button>
-          <button type="button" data-orden="presencia" aria-pressed="false"><span lang="es">Estoy en la sala</span><span lang="en">I'm in the room</span>
-            <small><span lang="es">El atajo corta el CO₂ 15 min.</span><span lang="en">The shortcut cuts CO₂ for 15 min.</span></small></button>
+          <button type="button" data-orden="puerta" aria-pressed="false"><span lang="es">Abrir la puerta 1 min</span><span lang="en">Open the door for 1 min</span>
+            <small><span lang="es">El CO₂ se va y, hasta que se cierre, no se inyecta más.</span><span lang="en">CO₂ escapes, and no more is injected until it closes.</span></small></button>
+          <button type="button" data-orden="deshu" aria-pressed="false"><span class="off"><span lang="es">Prender el deshumidificador</span><span lang="en">Turn the dehumidifier on</span></span><span class="on"><span lang="es">Volverlo a automático</span><span lang="en">Back to automatic</span></span>
+            <small><span class="off"><span lang="es">Queda prendido a mano y la humedad baja.</span><span lang="en">It stays on by hand and humidity drops.</span></span><span class="on"><span lang="es">Está prendido a mano: el master no lo toca.</span><span lang="en">It is on by hand: the master leaves it alone.</span></span></small></button>
         </div>
         <div class="registro-cab">
           <h3 class="sub"><span lang="es">Qué hizo y por qué</span><span lang="en">What it did and why</span></h3>
@@ -828,9 +841,9 @@ document.fonts?.addEventListener('loadingdone', encajarPortada);
       <p><span lang="es">Le decís el objetivo de cada fase y las reglas que quieras. El master las sigue cada segundo y anota cada cosa que hace, con su motivo.</span><span lang="en">You give it each phase's targets and any rules you want. The master follows them every second and logs everything it does, with the reason.</span></p>
     </div>
     <div class="reglas">
-      <div class="regla-c"><p class="si"><span lang="es">si la humedad pasa la banda</span><span lang="en">if humidity goes above the band</span></p><p class="entonces"><span lang="es">prende el deshumidificador hasta volver a ella.</span><span lang="en">it runs the dehumidifier until it's back.</span></p><p class="porque"><span lang="es">Cada fase tiene su objetivo y su banda, de día y de noche.</span><span lang="en">Each phase has its target and band, for day and night.</span></p></div>
-      <div class="regla-c"><p class="si"><span lang="es">si se abre la puerta</span><span lang="en">if the door opens</span></p><p class="entonces"><span lang="es">corta el CO₂ o prende la extracción, lo que le pidas.</span><span lang="en">it cuts CO₂ or runs the exhaust, whatever you ask.</span></p><p class="porque"><span lang="es">Un switch en la puerta, conectado a la Potencia, y una regla Cuando / Si / Hacer.</span><span lang="en">A switch on the door, wired to the Power node, and a When / If / Do rule.</span></p></div>
-      <div class="regla-c"><p class="si"><span lang="es">si el master se cae</span><span lang="en">if the master goes down</span></p><p class="entonces"><span lang="es">a los 3 min cada nodo Canopilot con salidas repite, de a 15 min, lo que hizo ayer y anteayer a esa hora, salvo las luces, que siguen su horario.</span><span lang="en">after 3 min each Canopilot node with outputs repeats, 15 minutes at a time, what it did yesterday and the day before at that hour, except the lights, which follow their schedule.</span></p><p class="porque"><span lang="es">A ciegas, sin mirar sensores. Y la válvula de CO₂ queda cerrada, siempre.</span><span lang="en">Blind, without reading sensors. And the CO₂ valve stays closed, always.</span></p></div>
+      <div class="regla-c"><p class="si"><span lang="es">Si la humedad pasa la banda</span><span lang="en">If humidity goes above the band</span></p><p class="entonces"><span lang="es">Prende el deshumidificador hasta volver a ella.</span><span lang="en">It runs the dehumidifier until it's back.</span></p><p class="porque"><span lang="es">Cada fase tiene su objetivo y su banda, de día y de noche.</span><span lang="en">Each phase has its target and band, for day and night.</span></p></div>
+      <div class="regla-c"><p class="si"><span lang="es">Si se abre la puerta</span><span lang="en">If the door opens</span></p><p class="entonces"><span lang="es">Corta el CO₂ o prende la extracción, lo que le pidas.</span><span lang="en">It cuts CO₂ or runs the exhaust, whatever you ask.</span></p><p class="porque"><span lang="es">Un switch en la puerta, conectado a la Potencia, y una regla Cuando / Si / Hacer.</span><span lang="en">A switch on the door, wired to the Power node, and a When / If / Do rule.</span></p></div>
+      <div class="regla-c"><p class="si"><span lang="es">Si el master se cae</span><span lang="en">If the master goes down</span></p><p class="entonces"><span lang="es">A los 3 min cada nodo Canopilot con salidas repite, de a 15 min, lo que hizo ayer y anteayer a esa hora, salvo las luces, que siguen su horario.</span><span lang="en">After 3 min each Canopilot node with outputs repeats, 15 minutes at a time, what it did yesterday and the day before at that hour, except the lights, which follow their schedule.</span></p><p class="porque"><span lang="es">A ciegas, sin mirar sensores. Y la válvula de CO₂ queda cerrada, siempre.</span><span lang="en">Blind, without reading sensors. And the CO₂ valve stays closed, always.</span></p></div>
     </div>
     <div class="honesto">
       <span class="ic" aria-hidden="true">!</span>
@@ -1004,6 +1017,25 @@ function aplicarIdioma() {
 }
 const avisarIdioma = () => frame.contentWindow?.postMessage({fuente: 'cp-portada', tipo: 'idioma', idioma: raiz.lang}, '*');
 $('#cp-idioma').addEventListener('click', () => { raiz.lang = L('en', 'es'); guardar('idioma', raiz.lang); aplicarIdioma(); avisarIdioma(); });
+
+// ---- la barra acompaña: se achica al bajar, marca la sección que se está leyendo y, en el celular, abre el menú
+const barra = $('#barra');
+const alBajar = () => barra.classList.toggle('baja', scrollY > 24);
+addEventListener('scroll', alBajar, {passive: true});
+alBajar();
+const abrirMenu = (si) => { barra.classList.toggle('abierta', si); $('#cp-menu').setAttribute('aria-expanded', String(si)); };
+$('#cp-menu').addEventListener('click', () => abrirMenu(!barra.classList.contains('abierta')));
+$('#secciones').addEventListener('click', (e) => { if (e.target.closest('a')) abrirMenu(false); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && barra.classList.contains('abierta')) { abrirMenu(false); $('#cp-menu').focus(); } });
+addEventListener('click', (e) => { if (!barra.contains(e.target)) abrirMenu(false); });
+const enlaces = $$('#secciones a[href^="#"]');
+const verSeccion = new IntersectionObserver((es) => {
+  for (const e of es) {
+    const a = enlaces.find((x) => x.hash === '#' + e.target.id);
+    if (e.isIntersecting) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+  }
+}, {rootMargin: '-35% 0px -65% 0px'});
+for (const a of enlaces) verSeccion.observe($(a.hash));
 
 // ---- tema: el botón lo elige y lo guarda (cp-web:tema, el mismo de las guías); sin elegir, sigue al del sistema
 const ponerTema = (oscuro) => {
@@ -1283,7 +1315,10 @@ const pintarEjemplo = () => {
   p.classList.toggle('hecho', !!a);
   if (p.textContent !== t) p.textContent = t;
 };
-const pintarAtajo = () => $('[data-orden="presencia"]').setAttribute('aria-pressed', String(!!S.resumen?.atajo));
+const pintarOrdenes = () => {
+  $('[data-orden="puerta"]').setAttribute('aria-pressed', String(!!S.resumen?.puerta));
+  $('[data-orden="deshu"]').setAttribute('aria-pressed', String(!!S.resumen?.deshuManual));
+};
 // Lo que se provoca corre acelerado (sitio/simu/master.js): el cartel lo dice mientras dura.
 const pintarRitmo = () => {
   const r = S.resumen?.rapido || 0;
@@ -1294,8 +1329,8 @@ const pintarRitmo = () => {
 window.addEventListener('message', (e) => {
   const m = e.data;
   if (e.source !== frame.contentWindow || !m || m.fuente !== 'cp-muestra') return;
-  if (m.tipo === 'todo') { S.segundos = m.segundos; S.avisos = m.avisos; S.resumen = m.resumen; enVivo(); pintarRitmo(); pintarVivo(); pintarRegistro(); pintarAtajo(); pintarEjemplo(); }
-  else if (m.tipo === 'segundos') { S.segundos.push(...m.segundos); S.segundos.splice(0, Math.max(0, S.segundos.length - 900)); S.resumen = m.resumen; enVivo(); pintarRitmo(); pintarVivo(); pintarAtajo(); pintarEjemplo(); }
+  if (m.tipo === 'todo') { S.segundos = m.segundos; S.avisos = m.avisos; S.resumen = m.resumen; enVivo(); pintarRitmo(); pintarVivo(); pintarRegistro(); pintarOrdenes(); pintarEjemplo(); }
+  else if (m.tipo === 'segundos') { S.segundos.push(...m.segundos); S.segundos.splice(0, Math.max(0, S.segundos.length - 900)); S.resumen = m.resumen; enVivo(); pintarRitmo(); pintarVivo(); pintarOrdenes(); pintarEjemplo(); }
   else if (m.tipo === 'aviso') { S.avisos.push(m.aviso); S.avisos.splice(0, Math.max(0, S.avisos.length - 200)); pintarRegistro(m.aviso); pintarEjemplo(); }
 });
 frame.addEventListener('load', () => {
@@ -1308,8 +1343,9 @@ setTimeout(() => {
   $('#estado-sim').innerHTML = '<span lang="es">Sin simulación</span><span lang="en">No simulation</span>';
 }, 9000);
 for (const b of $$('[data-orden]')) b.addEventListener('click', () => {
+  if (!S.vivo) return;  // la sala todavía no cargó
   frame.contentWindow.postMessage({fuente: 'cp-portada', tipo: 'orden', orden: b.dataset.orden}, '*');
-  if (b.dataset.orden === 'calor' && S.vivo) { S.calor = S.segundos.at(-1).t; pintarEjemplo(); }
+  if (b.dataset.orden === 'calor') { S.calor = S.segundos.at(-1).t; pintarEjemplo(); }
 });
 
 // ---- los gráficos: diez minutos de cada lectura, con la banda del controlador y cuándo actuó
@@ -1338,6 +1374,7 @@ const PANELES = [
   {id: 'p-co2', clave: 'co2', salida: 'co2v', unidad: 'ppm', dec: 0,
     nombre: () => 'CO₂',
     estado: (on, k) => on ? L('Válvula abierta', 'Valve open') : !S.resumen?.luz.on ? L('Luces apagadas: no inyecta', 'Lights off: no injection')
+      : S.resumen?.puerta ? L('Cortado: puerta abierta', 'Cut: door open')
       : S.resumen?.atajo ? L('Cortado por el atajo', 'Cut by the shortcut') : k?.why === 'co2_wait' ? L('Esperando la mezcla', 'Waiting for the mix')
       : L('Válvula cerrada', 'Valve closed'),
     regla: (k) => k ? L(`Con luz, da pulsos desde ${num(k.target - k.band / 2)} ppm y espera que se mezcle.`, `With lights on, it pulses from ${num(k.target - k.band / 2)} ppm and waits for it to mix.`) : '',
@@ -1413,7 +1450,8 @@ function texto(a) {
     : L('Se apagaron las luces: de fábrica, de noche no se inyecta CO₂.', 'Lights off: by default, no CO₂ injection at night.');
   if (a.tipo === 'riego') return L(`Bomba: ${a.s} s de riego${a.origen === 'programa' ? ', del programa' : ''}.`, `Pump: ${a.s} s of watering${a.origen === 'programa' ? ', scheduled' : ''}.`);
   if (a.tipo === 'atajo') return a.on ? L(`Atajo «${a.nombre}»: el CO₂ queda cortado.`, `Shortcut “${a.nombre}”: CO₂ is cut off.`) : L(`Terminó el atajo «${a.nombre}».`, `Shortcut “${a.nombre}” ended.`);
-  if (a.tipo === 'puerta') return L(`Se abrió la puerta ${a.s} s: entra aire de afuera.`, `The door opened for ${a.s} s: outside air comes in.`);
+  if (a.tipo === 'puerta') return a.on ? L('Se abrió la puerta: corta el CO₂ hasta que se cierre.', 'The door opened: CO₂ is cut until it closes.')
+    : L('Se cerró la puerta: el CO₂ vuelve a dosificar.', 'The door closed: CO₂ dosing resumes.');
   if (a.tipo === 'aire') return L(`${a.a > a.de ? 'Subió' : 'Bajó'} la consigna del aire de ${a.de} a ${a.a} °C: el canopy estaba en ${num(a.canopy, 1)} °C y el objetivo es ${num(a.objetivo)}.`,
     `${a.a > a.de ? 'Raised' : 'Lowered'} the AC setpoint from ${a.de} to ${a.a} °C: the canopy was at ${num(a.canopy, 1)} °C and the target is ${num(a.objetivo)}.`);
   if (a.tipo === 'calor') return L(`Hace calor afuera: +${a.grados} °C durante ${a.min} min.`, `It's hot outside: +${a.grados} °C for ${a.min} min.`);

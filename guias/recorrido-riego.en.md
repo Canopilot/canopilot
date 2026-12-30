@@ -72,6 +72,8 @@ In the [site simulator](../web/index.html):
      of the drippers. It is added to each irrigation. Enter it first.
    - **Flow rate (ml/min per dripper)**: put a measuring cup under a dripper, tap **Irrigate 1 min** and write down the
      ml. Repeat 2 or 3 times and enter the average.
+5. If another zone irrigates the same way, do not enter it again: in its program pick the source zone and tap **Copy program
+   from…**. It copies the schedule as a draft, sent when you save; priming and flow rate belong to each zone and are not copied.
 
 ## 6. Check that it works
 

@@ -86,7 +86,7 @@ Waveshare, CH1 y CH2, y CH3 y CH4 se suman con **Agregar lámpara** (§5, paso 3
 **NA o NC.** El contacto dice qué hace la carga cuando el relé se queda sin corriente: en NA (en la placa, NO) se
 desconecta; en NC queda conectada. Si se corta la fuente de la Potencia y los 220 V siguen, una lámpara en NC queda
 prendida, de día o de noche, y Canopilot no la puede apagar; en NA se apaga. Por eso las lámparas van en NA, y la web
-no deja sumar un canal en NC: dice «Pasá CH3 a NA antes de agregarlo». Se cambia en **Configurar salidas**, en la fila
+no deja sumar un canal en NC: dice «Pasar CH3 a NA antes de agregarlo». Se cambia en **Configurar salidas**, en la fila
 del canal, **Configurar CH3**: destildá **Normalmente cerrado (NC)**. La tilde tiene que coincidir con el borne donde
 está el cable, COM–NA o COM–NC.
 

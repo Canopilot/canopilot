@@ -80,6 +80,12 @@ The [site simulator](../web/index.html) has a CO₂ climate set up, with target 
    (**Automatic**) and tap **Save changes**.
 4. In More → Devices, in the Power node's card › **Edit device** › **Advanced**, «CO2 tope por hora»: the dose ceiling that does not depend on the sensor, worked out from your flow rate
    ([15 › Practice](../aprender/15-garrafa-regulador-caudal.en.md#practice-read-the-flow-rate-and-work-out-your-cap)).
+5. **Let the door cut the gas** (optional, with a door sensor on the Power node): in More → Devices, in the Power node's card ›
+   **Edit device**, on the Door signal, tick «Cut the CO₂ while the door is open». It comes off. With it ticked, the node closes the
+   valve as soon as the door opens.
+6. **How much gas is left** (optional): in More → Settings, under Alerts, enter «CO₂ regulator flow (L/min)». Then, in Control, open **CO₂
+   gas**, enter the tube's content in kg and tap **Log new tube**. It shows what was used today, what was spent since you fitted it and
+   how many days are left at that rate. Without the flow it only shows valve time. It only counts: it does not move any equipment.
 
 ## 6. Check that it works
 

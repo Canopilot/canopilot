@@ -69,7 +69,7 @@ dice «Sin salidas todavía» y no hace nada hasta que la des de alta. **Quitar 
 4. Al terminar el tiempo, el master vuelve a lo automático. Tocar de nuevo el atajo lo termina antes, y tocar otro lo
    reemplaza.
 
-El atajo necesita que el master tenga hora válida para arrancar.
+El atajo necesita que el master tenga hora válida para arrancar. Si la pierde con uno activo, el atajo sigue hasta que toques Parar.
 
 ## 7. Si no anda
 

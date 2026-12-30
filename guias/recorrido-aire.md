@@ -67,7 +67,7 @@ puedas poner el LED a 1-3 cm de él.
      - **Lo sé:** escribí la marca en «Buscar una marca o protocolo» y tocá el protocolo de la lista.
      - **Buscar:** apuntá el LED al receptor, tocá **Empezar la búsqueda** y mirá el aire: prueba un protocolo cada
        8 s (los 82 tardan unos 11 min). Cuando reaccione, tocá
-       **¡Ese!** y elegí entre los candidatos que quedan (el último probado y el anterior). **Cancelar** corta la
+       **Respondió** y elegí entre los candidatos que quedan (el último probado y el anterior). **Cancelar** corta la
        búsqueda sin elegir.
      - **Probar:** con un protocolo elegido, probalo con **Prender**, **Apagar**, **Mínima** y **Máxima** (y **Calor**
        con «Frío y calor»). Fijate en el display del aire y en la temperatura que prende, apaga y cambia: un pitido no
@@ -122,9 +122,9 @@ corriente.
 
 ## 8. Si no anda
 
-- **«Falta confirmar el protocolo. Completá el asistente.»** Abrí el asistente de §5 y guardá un equipo probado.
+- **«Falta confirmar el protocolo. Completar el asistente.»** Abrí el asistente de §5 y guardá un equipo probado.
 - **«No hay un aire para manejar…»** Falta la función Aire en la salida del nodo: §5, paso 2.
-- **«El aire no contesta…»** El master no llega al nodo (señal floja o colgado): revisá su alimentación y la WiFi. No manda nada hasta que vuelva; si no vuelve solo, reiniciá el nodo.
+- **«El aire no responde…»** El master no llega al nodo (señal floja o colgado): revisá su alimentación y la WiFi. No manda nada hasta que vuelva; si no vuelve solo, reiniciá el nodo.
 - **El aire no reacciona a nada.** Repetí la prueba del LED con la cámara del celular
   ([Armar el Aire › Etapa 2](armar-el-aire.md#etapa-2--led-y-transistor)); después, la posición del LED.
 - **Lo apagaste y no prende enseguida.** El master protege el compresor y retiene el ON hasta 3 min desde el último

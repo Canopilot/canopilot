@@ -23,7 +23,7 @@ will not get.
 - **It controls four variables:** temperature, humidity, VPD and CO₂. Light comes in as a signal for rules and alerts,
   but it is not controlled. Substrate moisture, EC and power do not yet enter as variables
   ([SISTEMA §5.4](../docs/SISTEMA.en.md)).
-- **CO₂ is dosed only with the lights on,** and not while an assigned exhaust fan is running
+- **CO₂ is dosed only with the lights on,** unless you tick «Inject at night too», and not while an assigned exhaust fan is running
   ([SISTEMA §5.4](../docs/SISTEMA.en.md)).
 - **It does not read the air conditioner's remote, not even with the Air node:** the node only transmits IR, it has no
   receiver. If you use the remote, the master does not know and the unit keeps what you sent it

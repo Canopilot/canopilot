@@ -109,7 +109,7 @@ Con el equipo enchufado al enchufe:
 
 - **«No responde en …»:** el enchufe tiene que estar prendido y en la misma WiFi que el master. Abrí en el celular la dirección de
   «Ponelo en tu WiFi»: si ahí tampoco abre, el problema es del enchufe.
-- **«contesta algo que no es un Shelly» (o un Tasmota):** el **Tipo** está mal, o el Shelly es de primera generación.
+- **«contesta algo que no es un…» Shelly o Tasmota:** el **Tipo** está mal, o el Shelly es de primera generación.
 - **Un Tasmota no responde:** revisá que ejecutaste `SetOption128 1` (en «Ponelo en tu WiFi»). La web del master también lo recuerda.
 - **El enchufe tiene contraseña:** **Agregar equipo** no tiene dónde ponerla (sin probar con un enchufe con clave). Dalo
   de alta sin contraseña; si se la ponés después, cargala en su tarjeta, **Editar equipo → Conexión**: **Usuario**

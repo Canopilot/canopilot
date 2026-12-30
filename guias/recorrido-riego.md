@@ -73,6 +73,8 @@ En el [simulador del sitio](../web/index.html):
      goteros. Se suma a cada riego. Cargalo primero.
    - **Caudal (ml/min por gotero)**: poné un vaso medidor bajo un gotero, tocá **Regar 1 min** y anotá los ml.
      Repetí 2 o 3 veces y cargá el promedio.
+5. Si otra zona riega igual, no lo cargues de nuevo: en su programa elegí la zona de origen y tocá **Copiar programa de…**.
+   Copia los horarios como borrador, que se manda al guardar; el cebado y el caudal son de cada zona y no se copian.
 
 ## 6. Comprobar que anda
 

@@ -24,12 +24,12 @@ Sí: todo es local, sin nube. Internet se usa sólo para los avisos por Telegram
 internet no aparece **Actualizar a**.
 
 **¿Necesito una PC prendida todo el tiempo?**
-El master, el que decide por la sala, es una PC con Windows o una Raspberry Pi siempre prendidas, o un ESP32-S3 (todavía sin probar en placa)
+El master, el que decide por la sala, es una PC con Windows siempre prendida. También va en una Raspberry Pi o en un ESP32-S3, todavía sin probar en la placa
 ([Portada › Un nodo para cada cosa](https://canopilot.com/#nodos)).
 
 **¿Qué pasa si se cae el master o se corta la luz?**
-Cada nodo propio repite lo que venía haciendo en las últimas 48 horas, salvo las luces, el CO₂ y los calefactores; los equipos de otras
-marcas quedan como estaban. Qué hace cada nodo, también si vuelve la luz sin red, en
+Potencia y Riego repiten lo que hicieron en las últimas 48 horas. Las luces siguen su horario, el CO₂ se corta y el calefactor
+queda apagado; los equipos de otras marcas, en general, quedan como estaban. Qué hace cada nodo, también si vuelve la luz sin red, en
 [¿Qué pasa si se corta la luz o la WiFi?](guias/cortes-de-luz-y-wifi.md#1-qué-hace-cada-cosa).
 
 **¿Me avisa si algo falla?**
@@ -59,6 +59,10 @@ Canopilot no es un dispositivo de seguridad. Con inyección de CO₂ y gente ent
 de CO₂ independiente: es lo único que corta la válvula si falla el software o se pega el relé
 ([Portada › No es un dispositivo de seguridad](https://canopilot.com/#seguridad), [La alarma de CO₂ independiente](guias/alarma-co2.md)).
 
+**¿Se corta el CO₂ si abro la puerta?**
+Sí, si la Potencia tiene un sensor de puerta y tildás «Cortar el CO₂ con la puerta abierta»: viene apagado. También podés
+saber cuánto gas queda en el tubo ([Recorrido del CO₂ › Configurarlo](guias/recorrido-co2.md#5-configurarlo-en-el-master)).
+
 **¿Lo puedo ver desde afuera de casa?**
 No directamente: la web del master es para tu red. Para entrar de afuera, usá una VPN: el paso a paso, con Tailscale,
 está en [Entrar desde afuera de casa](guias/entrar-desde-afuera.md) ([README › Seguridad](README.md#seguridad)).
@@ -71,11 +75,11 @@ Sí. Está pensado para cannabis primero, y sirve igual para otros cultivos, hon
 En los [Issues del repo en GitHub](https://github.com/canopilot/canopilot/issues): abrí uno con la plantilla
 **Falla · Bug**. Una duda que no es una falla también va como issue: no hay foro. Pegá:
 
-- lo de **Copiar diagnóstico**, en **Más → Sistema → Ajustes** ([Diagnóstico](guias/usar-el-master.md#diagnóstico)):
+- lo de **Copiar diagnóstico**, en **Más → Ajustes** ([Diagnóstico](guias/usar-el-master.md#diagnóstico)):
   la versión, los equipos, los sensores y los avisos, sin claves;
 - el log del nodo (`esphome logs`, [10 · Grabar y leer logs](aprender/10-grabar-y-logs.md)) o el `master.log` del
   master (en `%USERPROFILE%\canopilot-master\` en la PC, en `/var/lib/canopilot/` en la Pi), si los tenés;
-- la versión, si no pudiste copiar el diagnóstico: abajo de todo en **Más → Sistema → Ajustes**;
+- la versión, si no pudiste copiar el diagnóstico: abajo de todo en **Más → Ajustes**;
 - qué esperabas ver y qué pasó.
 
 Si la falla puede abrir la válvula de CO₂ o dejar prendida una carga, no abras un issue público: seguí

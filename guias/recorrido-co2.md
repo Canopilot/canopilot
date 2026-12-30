@@ -80,6 +80,12 @@ En el [simulador del sitio](../web/index.html) hay un ambiente de CO₂ armado, 
    (**Automático**) y tocá **Guardar cambios**.
 4. En Más → Equipos, en la tarjeta de la Potencia › **Editar equipo** › **Avanzado**, «CO2 tope por hora»: el techo de dosis que no depende del sensor, calculado con tu caudal
    ([15 › Práctica](../aprender/15-garrafa-regulador-caudal.md#práctica-leer-el-caudal-y-calcular-tu-tope)).
+5. **Que la puerta corte el gas** (opcional, con un sensor de puerta en la Potencia): en Más → Equipos, en la tarjeta de la Potencia ›
+   **Editar equipo**, en la señal Puerta, tildá «Cortar el CO₂ con la puerta abierta». Viene apagado. Con la tilde, el nodo cierra la
+   válvula apenas se abre la puerta.
+6. **Cuánto gas te queda** (opcional): en Más → Ajustes, en Avisos, cargá «Caudal del regulador de CO₂ (L/min)». Después, en Control, abrí **Gas
+   de CO₂**, poné el contenido del tubo en kg y tocá **Registrar tubo nuevo**. Ahí ves lo usado hoy, lo gastado desde que lo pusiste y
+   cuántos días quedan, según el uso. Sin el caudal muestra sólo el tiempo de válvula. Sólo cuenta: no mueve ningún equipo.
 
 ## 6. Comprobar que anda
 

@@ -110,7 +110,7 @@ With the device plugged into the plug:
 
 - **"No response at …":** the plug has to be on and on the same WiFi as the master. On your phone, open the address in
   "Put it on your WiFi": if it does not open there either, the problem is the plug.
-- **"something answers that is not a Shelly" (or a Tasmota):** the **Type** is wrong, or the Shelly is first generation.
+- **"something answers that is not a…" Shelly or Tasmota:** the **Type** is wrong, or the Shelly is first generation.
 - **A Tasmota does not respond:** check that you ran `SetOption128 1` (in "Put it on your WiFi"). The master's web also reminds you.
 - **The plug has a password:** **Add device** has nowhere to put it (untested with a plug that has a password). Add it
   without a password; if you set one afterwards, enter it on its card, **Edit device → Connection**: **User**

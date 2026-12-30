@@ -70,7 +70,7 @@ An action on an output your room does not have yet (for example, the exhaust fan
 4. When the time is up, the master goes back to automatic. Tapping the shortcut again ends it early, and tapping
    another one replaces it.
 
-The shortcut needs a valid time on the master to start.
+The shortcut needs a valid time on the master to start. If the master loses it while one is active, the shortcut stays on until you tap Stop.
 
 ## 7. If it does not work
 

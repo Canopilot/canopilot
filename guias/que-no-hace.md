@@ -23,7 +23,7 @@ comprar, qué no vas a tener.
 - **Controla cuatro variables:** temperatura, humedad, VPD y CO₂. La luz llega como señal para reglas y avisos, pero
   no se controla. La humedad de sustrato, la EC o la potencia todavía no entran como variable
   ([SISTEMA §5.4](../docs/SISTEMA.md)).
-- **El CO₂ se dosifica sólo con luces prendidas,** y no mientras corre un extractor asignado
+- **El CO₂ se dosifica sólo con luces prendidas,** salvo que tildes «Inyectar también de noche», y no mientras corre un extractor asignado
   ([SISTEMA §5.4](../docs/SISTEMA.md)).
 - **No lee el control remoto del aire, tampoco con el nodo Aire:** el nodo sólo transmite IR, no tiene receptor. Si
   tocás el aire con el control, el master no se entera y el equipo queda con lo que le mandaste

@@ -47,7 +47,15 @@ for s in "${fuentes[@]}"; do objs+=("$(cp_objeto "$OBJ" "$s")"); done
 # Sin filtro, también los dos binarios que se compilan aparte: el FileStore del master de PC y el cliente MQTT.
 # Van antes, para que la última línea sea el resumen de cp_tests.
 if [ "$#" -eq 0 ]; then
-  bash sim/test_file_store.sh
+  # El FileStore usa los objetos de cp_core ya compilados; lo suyo va en otro directorio porque lleva otras flags.
+  objs=("$(cp_objeto "$OUT/obj-file-store" sim/test_file_store.cpp)")
+  for s in components/cp_core/*.cpp; do objs+=("$(cp_objeto "$OBJ" "$s")"); done
+  WIN_LIBS=()
+  CP_FLAGS+=(-Wno-format-truncation -isystem third_party/cpp-httplib)
+  [ "$CP_MINGW" = 0 ] || { CP_FLAGS+=(-D_WIN32_WINNT=0x0A00); WIN_LIBS=(-lws2_32 -static); }
+  cp_compilar "$OUT/obj-file-store" sim/test_file_store.cpp
+  "$CXX" -pthread "${objs[@]}" -o "$OUT/file_store_tests.exe" "${WIN_LIBS[@]}"
+  "$OUT/file_store_tests.exe"
   bash test/mqtt-client/run.sh
 fi
 "$OUT/cp_tests.exe" "$@"

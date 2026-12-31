@@ -115,7 +115,7 @@ Controller::Controller(ControllerConfig config, uint32_t no_data_grace_ms)
   this->base_targets_ = this->config_.targets;
 }
 
-void Controller::inherit_state(const Controller &previous) {
+void Controller::inherit_state(const Controller &previous, bool same_measurement) {
   if (previous.config_.id != this->config_.id || previous.config_.variable != this->config_.variable)
     return;
   for (size_t i = 0; i < this->config_.outputs.size(); i++) {
@@ -138,6 +138,12 @@ void Controller::inherit_state(const Controller &previous) {
   this->co2_stage_ = previous.co2_stage_;
   this->co2_stage_since_ms_ = previous.co2_stage_since_ms_;
   this->co2_pulse_len_ms_ = previous.co2_pulse_len_ms_;
+  // El promedio de la medición sigue si mide lo mismo: sin sus muestras, el primer paso decidiría con una lectura suelta.
+  // Uno que estaba deshabilitado empieza de cero: lo que juntó antes de la pausa ya no es la sala de ahora.
+  if (same_measurement && this->config_.avg_ms > 0 && previous.config_.enabled && this->config_.enabled &&
+      previous.config_.source.op == this->config_.source.op &&
+      previous.config_.source.points == this->config_.source.points)
+    this->avg_samples_ = previous.avg_samples_;
   // Ciclo fijo: siguen el integrador, los equipos y la fase. Con otro sentido el integrador no significa lo mismo; con
   // otro largo de ciclo sólo cambia la fase, que vuelve a empezar.
   if (this->cycling_() && previous.cycling_() &&

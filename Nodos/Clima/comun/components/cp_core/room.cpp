@@ -63,7 +63,17 @@ void Room::configure_sensors(const std::map<std::string, SensorSource> &sources,
   for (const auto &entry : sources) this->watch_sensor(entry.first, entry.second, now_ms);
 }
 
+// Las lecturas salen igual con las dos configs: mismos virtuales y mismos offsets de hoja y de sensor.
+static bool same_measurement(const RoomConfig &a, const RoomConfig &b) {
+  return a.leaf_offset_c == b.leaf_offset_c && a.sensor_offsets == b.sensor_offsets &&
+         std::equal(a.virtuals.begin(), a.virtuals.end(), b.virtuals.begin(), b.virtuals.end(),
+                    [](const VirtualSensor &x, const VirtualSensor &y) {
+                      return x.id == y.id && x.source.op == y.source.op && x.source.points == y.source.points;
+                    });
+}
+
 void Room::configure(const RoomConfig &config) {
+  const bool same = same_measurement(this->config_, config);
   const std::string previous_program = this->program_selection_();
   const auto previous_fans = this->config_.roles.find("ventilador");
   const std::vector<std::string> old_fans = previous_fans == this->config_.roles.end() ?
@@ -83,7 +93,7 @@ void Room::configure(const RoomConfig &config) {
   this->lighting_.set_schedule(schedule_of(this->phases_.active()));
   this->rules_.set_rules(config.rules, config.unavailable_rules);
   this->irrigation_.reconfigure(config.irrigation);
-  this->rebuild_controllers_(config);
+  this->rebuild_controllers_(config, same);
   // Un sensor que dejó de ser fuente del CO2 no sigue bloqueando por congelado.
   this->co2_guard_.retain([this](const std::string &key) { return this->co2_source_key_(key); });
 }
@@ -147,7 +157,7 @@ void Room::release_removed_fans_(const std::vector<std::string> &old_fans) {
   }
 }
 
-void Room::rebuild_controllers_(const RoomConfig &config) {
+void Room::rebuild_controllers_(const RoomConfig &config, bool same_measurement) {
   // Los controladores nuevos reclaman en el próximo tick; lo de los viejos (y el horario de luz, que
   // también reclama como controlador) se suelta acá para que nada quede prendido sin dueño.
   this->arbiter_.release_owner(Owner::CONTROLLER);
@@ -165,7 +175,7 @@ void Room::rebuild_controllers_(const RoomConfig &config) {
     this->controllers_.emplace_back(c);
     for (const auto &old : previous) {
       if (old.config().id == c.id) {
-        this->controllers_.back().inherit_state(old);
+        this->controllers_.back().inherit_state(old, same_measurement);
         break;
       }
     }

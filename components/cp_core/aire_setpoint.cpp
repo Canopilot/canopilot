@@ -728,8 +728,9 @@ AireSetpointActions AireSetpoint::step(const AireSetpointInput &in) {
     }
     if (in.have_setpoint && in.setpoint_c > floor_c + 0.01f)
       this->want_(floor_c, AireWhy::EMERGENCY, this->last_text_, in, out);
-    if (in.observed_off && in.can_send_on && now - this->last_resend_ms_ >= kAireRetryMs) {
+    if (in.can_send_on && (!this->resent_once_ || (in.observed_off && now - this->last_resend_ms_ >= kAireRetryMs))) {
       out.send_on = true;
+      this->resent_once_ = true;
       this->last_resend_ms_ = now;
     }
     return out;

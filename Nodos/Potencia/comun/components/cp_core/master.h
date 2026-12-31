@@ -497,6 +497,8 @@ class Master {
   std::string aire_output_;    // salida del aire que maneja ("" = ninguna)
   std::string aire_device_;
   AireVia aire_via_{AireVia::NONE};
+  std::string aire_boot_device_;  // de qué equipo es aire_boot_ms_
+  uint32_t aire_boot_ms_{0};      // último reinicio del nodo ya atendido (0 = ninguno)
   bool aire_ir_held_{false};  // un manual o un apagado tenía el aire por IR: al soltarlo se repite la orden
   std::string aire_forced_output_;
   std::optional<uint32_t> aire_cancel_ms_, aire_cool_ms_;

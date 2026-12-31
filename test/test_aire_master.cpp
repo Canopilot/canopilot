@@ -570,6 +570,70 @@ TEST_CASE("aire master: el nodo que deja de hablar queda sin_contacto y no recib
   CHECK(a.state()["aire"]["idle"] == "");
 }
 
+// El nodo reiniciado no le repite nada al split: si la orden cambió mientras no transmitía, el split queda con la vieja.
+// Que el master lo haga no puede depender de que un tick caiga justo a mitad del volcado de la reconexión.
+TEST_CASE("vigia V56: el nodo Aire reinicia y vuelve entre dos ticks: el master reenvía ON una vez, sin esperar 30 min") {
+  Aire a;
+  const auto vuelve = [&](uint32_t connection, const char *uptime, bool tick_en_el_medio) {
+    a.m.on_esphome_event("aire1", SseEvent{"state", uptime, ""}, a.wall(), a.ms, connection);
+    if (tick_en_el_medio) a.m.tick(a.wall(), a.ms);
+    a.volcado();
+  };
+  vuelve(1, R"({"id":"sensor/Prendido","name":"Prendido","state":"9000 s","value":9000})", false);
+  a.run(5, 25.0f);
+  int ons = a.count("/switch/Aire/turn_on");
+  a.run(3, 25.0f);
+  CHECK_EQ(a.count("/switch/Aire/turn_on"), ons);
+  // Corte de luz corto: conexión nueva y tiempo encendido de cero.
+  vuelve(2, R"({"id":"sensor/Prendido","name":"Prendido","state":"30 s","value":30})", false);
+  a.run(2, 25.0f);
+  CHECK_EQ(a.count("/switch/Aire/turn_on"), ons + 1);
+  a.run(5, 25.0f);
+  CHECK_EQ(a.count("/switch/Aire/turn_on"), ons + 1);
+  // El mismo corte con un tick en el medio del volcado tampoco lo duplica.
+  vuelve(3, R"({"id":"sensor/Prendido","name":"Prendido","state":"30 s","value":30})", true);
+  a.run(5, 25.0f);
+  CHECK_EQ(a.count("/switch/Aire/turn_on"), ons + 2);
+  // Una reconexión sin reinicio (WiFi) no es motivo para repetir.
+  ons = a.count("/switch/Aire/turn_on");
+  vuelve(4, R"({"id":"sensor/Prendido","name":"Prendido","state":"330 s","value":330})", false);
+  a.run(3, 25.0f);
+  CHECK_EQ(a.count("/switch/Aire/turn_on"), ons);
+  CHECK(!a.any_off());
+}
+
+TEST_CASE("vigia V56: en plena emergencia, el reinicio del nodo también repite el ON aunque el nodo se crea prendido") {
+  Aire a;
+  const auto prendido = [&](const char *json, uint32_t connection) {
+    a.m.on_esphome_event("aire1", SseEvent{"state", json, ""}, a.wall(), a.ms, connection);
+    a.volcado();
+  };
+  prendido(R"({"id":"sensor/Prendido","name":"Prendido","state":"9000 s","value":9000})", 1);
+  a.run(20, 34.0f);
+  CHECK(a.state()["aire"]["emergency"] == true);
+  const int ons = a.count("/switch/Aire/turn_on");
+  prendido(R"({"id":"sensor/Prendido","name":"Prendido","state":"30 s","value":30})", 2);
+  a.run(5, 34.0f);
+  CHECK(a.state()["aire"]["emergency"] == true);
+  CHECK_EQ(a.count("/switch/Aire/turn_on"), ons + 1);
+}
+
+TEST_CASE("vigia V56: con el aire apagado a propósito, el reinicio del nodo no lo prende") {
+  Aire a;
+  a.m.on_esphome_event("aire1", SseEvent{"state", R"({"id":"sensor/Prendido","name":"Prendido","state":"9000 s","value":9000})", ""},
+                       a.wall(), a.ms, 1);
+  a.volcado();
+  a.run(3, 25.0f);
+  CHECK_EQ(a.post("manual", R"({"output":"aire1/aire","on":false})").status, 200);
+  a.run(1, 25.0f);
+  const int ons = a.count("/switch/Aire/turn_on");
+  a.m.on_esphome_event("aire1", SseEvent{"state", R"({"id":"sensor/Prendido","name":"Prendido","state":"30 s","value":30})", ""},
+                       a.wall(), a.ms, 2);
+  a.volcado();
+  a.run(10, 25.0f);
+  CHECK_EQ(a.count("/switch/Aire/turn_on"), ons);
+}
+
 TEST_CASE("aire master: con dos salidas de rol Aire avisa que maneja una sola") {
   Aire a;
   a.run(1, 25.0f);

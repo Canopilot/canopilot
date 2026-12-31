@@ -438,6 +438,13 @@ void Master::step_aire_(const WallTime &wall, uint32_t now_ms) {
       // Alguien con la salida tomada (manual, regla) la tiene apagada a propósito: el master no la prende.
       if (v.owner != "base" && !v.on) in.can_send_on = false;
     }
+    // El nodo no le repite nada al split al arrancar: si la orden cambió mientras no transmitía, el split quedó con la
+    // vieja. El ON lleva el estado entero (modo, consigna y ventilador).
+    const uint32_t boot_ms = device->restarts.empty() ? 0 : device->restarts.back().boot_ms;
+    if (via == AireVia::NODE && this->aire_boot_device_ == device->id && this->aire_boot_ms_ != boot_ms)
+      this->aire_.resend_on();
+    this->aire_boot_device_ = device->id;
+    this->aire_boot_ms_ = boot_ms;
     const AireSetpointActions act = this->aire_.step(in);
     if (via == AireVia::NODE) this->send_aire_node_(*device, act, was_emergency, wall, now_ms);
     else this->send_aire_ir_(act, manual_on, was_emergency, wall, now_ms);
@@ -535,7 +542,10 @@ void Master::send_aire_node_(const Device &device, const AireSetpointActions &ac
     command.cause = "consigna del aire";
     HttpRequest request;
     std::string reason;
-    if (this->gateway_.build_command(command, request, &reason)) this->outbox_.push_back(std::move(request));
+    // Si no puede salir (compresor en sus 3 min, o el inventario del nodo sigue abierto) queda para el próximo paso.
+    if (!this->room_.output_waiting_protection(command.output) &&
+        this->gateway_.build_command(command, request, &reason)) this->outbox_.push_back(std::move(request));
+    else this->aire_.resend_on();
   }
 }
 

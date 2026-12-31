@@ -121,6 +121,62 @@ TEST_CASE("promedio: el paso trae la lectura cruda (reading) además del promedi
   CHECK(step.value < 51.0f);
 }
 
+TEST_CASE("promedio: guardar la config no lo reinicia; con otra fuente empieza de cero") {
+  std::vector<ControllerConfig> list;
+  CHECK(read(hr(R"(,"avg_s":600)"), list));
+  Controller ctrl(list[0]);
+  Bench b;
+  // 700 s en 52 %: por debajo de los 52,5 donde prende, el deshumidificador queda apagado.
+  for (int t = 1; t <= 700; ++t) b.feed(ctrl, "clima1/rh", 52.0f);
+
+  // Se guarda otro objetivo de noche: el promedio sigue y una lectura suelta de 56 no prende nada.
+  ControllerConfig otro_objetivo = list[0];
+  otro_objetivo.targets[0].target.night = 45.0f;
+  Controller guardado(otro_objetivo);
+  guardado.inherit_state(ctrl);
+  const ControllerStep step = b.feed(guardado, "clima1/rh", 56.0f);
+  CHECK(step.value < 52.3f);
+  CHECK(!demand(step, "deshumidificador"));
+
+  // Una ventana más corta usa sólo lo que entra en ella: 11 muestras en 52 y la última en 56 (con las 60 daría 52,07).
+  ControllerConfig corta = list[0];
+  corta.avg_ms = 120000;
+  Controller menos(corta);
+  menos.inherit_state(ctrl);
+  const float corto = menos.step(b.ctx()).value;
+  CHECK(corto > 52.2f);
+  CHECK(corto < 52.6f);
+
+  // Otra fuente u otra operación: lo promediado era de otra cosa.
+  ControllerConfig otra_fuente = list[0];
+  otra_fuente.source.points = {"clima2"};
+  Controller mudado(otra_fuente);
+  mudado.inherit_state(ctrl);
+  CHECK_NEAR(b.feed(mudado, "clima2/rh", 40.0f).value, 40.0, 1e-4);
+
+  ControllerConfig otra_operacion = list[0];
+  otra_operacion.source.op = SourceOp::MAX;
+  Controller maximo(otra_operacion);
+  maximo.inherit_state(ctrl);
+  CHECK_NEAR(b.feed(maximo, "clima1/rh", 40.0f).value, 40.0, 1e-4);
+
+  // Deshabilitado y vuelto a habilitar: lo de antes de la pausa no cuenta.
+  ControllerConfig apagado = list[0];
+  apagado.enabled = false;
+  Controller pausa(apagado);
+  pausa.inherit_state(ctrl);
+  b.feed(pausa, "clima1/rh", 40.0f);
+  Controller vuelve(list[0]);
+  vuelve.inherit_state(pausa);
+  CHECK_NEAR(b.feed(vuelve, "clima1/rh", 40.0f).value, 40.0, 1e-4);
+
+  ControllerConfig sin_promedio = list[0];
+  sin_promedio.avg_ms = 0;
+  Controller crudo(sin_promedio);
+  crudo.inherit_state(ctrl);
+  CHECK_NEAR(b.feed(crudo, "clima1/rh", 56.0f).value, 56.0, 1e-4);
+}
+
 TEST_CASE("promedio: sin avg_s el deshumidificador reacciona al pico, como hoy") {
   std::vector<ControllerConfig> list;
   CHECK(read(hr(""), list));

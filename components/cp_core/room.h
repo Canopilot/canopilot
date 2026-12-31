@@ -518,7 +518,7 @@ class Room {
   void drop_reassigned_outputs_(const RoomConfig &config);
   void drop_removed_virtuals_(const RoomConfig &config);
   void release_removed_fans_(const std::vector<std::string> &old_fans);
-  void rebuild_controllers_(const RoomConfig &config);
+  void rebuild_controllers_(const RoomConfig &config, bool same_measurement);
   // El ambiente `cc` toma la salida `out` de `role`: su `keys` la deja (toma_salida) y no es el aire del módulo.
   bool takes_output_(const ControllerConfig &cc, const std::string &role, const std::string &out) const;
   // Una acción de regla por tipo.

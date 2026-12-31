@@ -239,6 +239,78 @@ struct SalaAire {
 
 }  // namespace
 
+// Con el inventario abierto el gateway no deja salir un ON: el del aire se daba por enviado y no volvía en 30 min.
+TEST_CASE("vigia V56: el ON del aire frenado por el inventario abierto sale apenas cierra, una sola vez") {
+  for (const bool con_uptime : {true, false}) {
+    SalaAire s(false);
+    const auto prendido = [&](int segundos, uint32_t conexion) {
+      if (con_uptime)
+        s.estado(R"({"id":"sensor/Prendido","name":"Prendido","state":")" + std::to_string(segundos) + R"( s","value":)" +
+                 std::to_string(segundos) + "}", conexion);
+    };
+    prendido(9000, 1);
+    s.aire_on(1);
+    s.consigna(1);
+    s.ms += 2500;
+    s.ping(1);
+    for (int i = 0; i < 60; i++) {
+      s.ms += 1000;
+      s.tick();
+    }
+    // El nodo se reinicia: la conexión nueva cae con un tick en el medio.
+    s.aire_on(2);
+    s.tick();
+    prendido(30, 2);
+    s.consigna(2);
+    int ons = 0;
+    for (int i = 0; i < 5; i++) {
+      s.ms += 1000;
+      ons += static_cast<int>(s.tick().size());
+    }
+    CHECK_EQ(ons, 0);  // inventario abierto: no puede salir
+    s.ping(2);
+    for (int i = 0; i < 120; i++) {
+      s.ms += 1000;
+      for (const auto &o : s.tick()) {
+        CHECK(o.on);
+        ons++;
+      }
+    }
+    CHECK_EQ(ons, 1);
+  }
+}
+
+// El nodo vuelve mostrándose apagado: el master retiene el ON los 3 min del compresor y sale al vencer, no a los 30 min.
+TEST_CASE("vigia V56: el ON del aire retenido por la protección del compresor sale cuando vence") {
+  SalaAire s(false);
+  s.aire_on(1);
+  s.consigna(1);
+  s.ms += 2500;
+  s.ping(1);
+  for (int i = 0; i < 300; i++) {
+    s.ms += 1000;
+    s.tick();
+  }
+  s.estado(R"({"id":"switch/Aire","name":"Aire","state":"OFF","value":false})", 2);
+  s.tick();
+  s.consigna(2);
+  s.ms += 2500;
+  s.ping(2);
+  int primero = 0, ons = 0;
+  for (int i = 1; i <= 400; i++) {
+    s.ms += 1000;
+    for (const auto &o : s.tick()) {
+      CHECK(o.on);
+      ons++;
+      if (primero == 0) primero = i;
+    }
+  }
+  fprintf(stderr, "  primer ON a los %d s, %d en total\n", primero, ons);
+  CHECK(primero >= 170);
+  CHECK(primero <= 185);
+  CHECK_EQ(ons, 1);
+}
+
 TEST_CASE("reconexión: el aire del módulo no recibe un OFF «sin dueño» al arrancar el master ni al reconectar su nodo") {
   for (const bool apagar_sin_dueno : {true, false}) {
     fprintf(stderr, "  apagar_sin_dueno=%s\n", apagar_sin_dueno ? "true" : "false");

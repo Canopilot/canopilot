@@ -334,6 +334,38 @@ TEST_CASE("reconfigurar: guardar otra sección no apaga un lazo prendido dentro 
   CHECK_EQ(minutes_today(r.controllers()[0]), 3u);  // el conteo del día sigue, no vuelve a cero
 }
 
+TEST_CASE("reconfigurar: el promedio sigue al guardar otra sección y empieza de cero si cambia lo que se mide") {
+  ControllerConfig c = rh_controller();
+  c.avg_ms = 600000;
+  c.source.points = {"sala"};
+  RoomConfig cfg = room_with({c});
+  cfg.virtuals = {VirtualSensor{"sala", {SourceOp::FIRST, {"clima1"}}, false, ""}};
+  // 5 min en 52 % (debajo de los 52,5 donde prende), se guarda `nueva` y llega una lectura suelta de `rh`.
+  const auto tras_guardar = [&cfg](const RoomConfig &nueva, float rh) {
+    cptest::FakeIo io;
+    Room r(&io, nullptr, nullptr);
+    r.configure(cfg);
+    uint32_t ms = 0;
+    for (int i = 0; i < 300; i++) room_minute(r, ms, 20.0f, 52.0f, 0, 720);
+    r.configure(nueva);
+    room_minute(r, ms, 20.0f, rh, 0, 721);
+    return r.controller_steps()[0];
+  };
+  const ControllerStep igual = tras_guardar(cfg, 56.0f);
+  CHECK(igual.value < 52.5f);
+  CHECK(!igual.demands[0].on);
+
+  RoomConfig otro_miembro = cfg;  // clima2 está siempre en 50 %
+  otro_miembro.virtuals[0].source.points = {"clima2"};
+  CHECK_NEAR(tras_guardar(otro_miembro, 52.0f).value, 50.0, 1e-3);
+  RoomConfig hoja = cfg;
+  hoja.leaf_offset_c = -2.0f;
+  CHECK_NEAR(tras_guardar(hoja, 56.0f).value, 56.0, 1e-3);
+  RoomConfig offset = cfg;
+  offset.sensor_offsets["clima1/rh"] = 3.0f;
+  CHECK_NEAR(tras_guardar(offset, 52.0f).value, 55.0, 1e-3);
+}
+
 TEST_CASE("reconfigurar: el conteo del día sigue; el que cambia de variable arranca de cero") {
   cptest::FakeIo io;
   Room r(&io, nullptr, nullptr);

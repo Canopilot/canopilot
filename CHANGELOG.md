@@ -6,6 +6,36 @@ Una sección por versión, de la más nueva a la más vieja. La versión es una 
 y web): vive en [`VERSION`](VERSION) y sigue [SemVer](https://semver.org/). Cómo se saca una versión:
 [docs/DESARROLLO.md](docs/DESARROLLO.md#versiones).
 
+## 0.11.3 — 2027-01-01
+
+- **Conviene actualizar:** si dos nodos reconectaban casi juntos, el master soltaba por unos segundos las luces y la
+  ventilación, y el deshumidificador quedaba parado unos minutos. Ya no pasa. El aire tampoco recibe un apagado y un
+  prendido cada vez que vuelve su nodo.
+- **La app, con una sola piel:** Estado abre con las cuatro mediciones y sus curvas de 24 h, Equipos va en lista y
+  detalle, Gráficos usa un color por medición y Fases muestra el plan en una barra.
+- **CO₂:** avisa la garrafa vacía y el tope por hora alcanzado. En Control, «Gas de CO₂» lleva cuánto abrió la válvula
+  por día y por tubo, y los litros si cargás el caudal del regulador. La válvula va siempre en NA.
+- **Aire:** «Cuidar el VPD» tiene en cuenta al deshumidificador antes de mover la consigna. Al volver su nodo, el aire
+  recibe la orden enseguida y retoma la consigna que tenía; después de una emergencia no queda más caliente que antes.
+- **Lámparas:** si la Potencia se reinicia, vuelven solas y con su nivel, y un corte a mano se respeta. Avisa si a los
+  10 min del horario siguen sin prender. El nivel temporal termina cuando se apagan las luces.
+- **Control:** «Ciclo fijo», opcional, para un deshumidificador que va y viene. Guardar un ajuste ya no reinicia el
+  promedio de los controladores.
+- **Sin el master:** el nodo repite el último día que vio, también desde el tercero; nunca prende un calefactor, y
+  si apagaste Lámparas a mano quedan apagadas.
+- **Manual sin plazo:** sigue después de reiniciar el master, salvo un prendido de CO₂, bomba o válvula de riego.
+- **Reglas:** una regla puede cambiar un ajuste de un equipo, como el ventilador del aire. Lo que una regla activa o
+  pausa dura hasta que lo cambies.
+- **Avisos:** «Se cayó la sala», uno solo cuando callan tres o más equipos, y «Lámpara caída», cuando baja la luz
+  medida. Los de temperatura se cierran tras 15 min seguidos del lado bueno.
+- **Riego:** «Anotar riego» guarda un riego hecho a mano, con litros y hora opcionales.
+- **Registro:** quedan anotados los manuales, los ajustes de los nodos y los cambios de configuración. Si el disco no
+  acepta una fila, espera en memoria y entra en orden.
+- **Nodos:** ESPHome 2026.11.3, que corrige una falla que podía reiniciarlos. Después de un reinicio por error, el
+  registro de la página del nodo muestra dónde fue. Un relé que no obedeció se vuelve a intentar cada segundo.
+  *(Riego: sin probar en placa.)*
+- **Instalar:** en Windows y en Linux, una versión que no arranca ya no pisa la anterior, y la guía dice cómo volver.
+
 ## 0.11.2 — 2026-12-17
 
 - **Riego con placas Waveshare:** recetas para la ESP32-S3-Relay-6CH (bomba y 5 zonas) y la ESP32-S3-ETH-8DI-8RO

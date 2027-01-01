@@ -6,6 +6,38 @@ One section per version, newest first. There is a single version for the whole p
 UI): it lives in [`VERSION`](VERSION) and follows [SemVer](https://semver.org/). How a version is released:
 [docs/DESARROLLO.en.md](docs/DESARROLLO.en.md#versions).
 
+## 0.11.3 — 2027-01-01
+
+- **Updating is recommended:** if two nodes reconnected almost at the same time, the master released the lights and the
+  ventilation for a few seconds, and the dehumidifier stayed off for a few minutes. That no longer happens. The air
+  conditioner no longer gets an off and an on every time its node comes back, either.
+- **The app, with a single look:** Status opens with the four readings and their 24 h curves, Devices is a list with
+  its detail, Charts uses one color per reading and Phases shows the plan as a bar.
+- **CO₂:** it alerts when the tank is empty and when the hourly cap is reached. In Control, «CO₂ gas» keeps how long the
+  valve was open per day and per tank, and the liters if you enter the regulator's flow. The valve is always NO.
+- **Air:** «Protect the VPD» takes the dehumidifier into account before moving the setpoint. When its node comes back, the
+  air conditioner gets the order right away and resumes the setpoint it had; after an emergency it is never left warmer
+  than before.
+- **Lamps:** if the Power node restarts, they come back on their own and at their level, and a manual cut is respected.
+  It alerts if they are still off 10 min into the schedule. The temporary level ends when the lights go off.
+- **Control:** «Fixed cycle», optional, for a dehumidifier that swings back and forth. Saving a setting no longer resets
+  the controllers' average.
+- **Without the master:** the node repeats the last day it saw, from the third day on as well; it never turns on a
+  heater, and if you turned Lamps off by hand they stay off.
+- **Manual with no time limit:** it survives a master restart, except for a CO₂, pump or irrigation valve turned on.
+- **Rules:** a rule can change a device setting, such as the air conditioner's fan. What a rule activates or pauses
+  lasts until you change it.
+- **Alerts:** «Room down», a single one when three or more devices go silent, and «Lamp down», when the measured
+  light drops. Temperature alerts close after 15 min in a row on the good side.
+- **Irrigation:** «Log watering» records a watering done by hand, with optional liters and time.
+- **Log:** manuals, node settings and configuration changes are recorded. If the disk rejects a row, it waits in memory
+  and goes in in order.
+- **Nodes:** ESPHome 2026.11.3, which fixes a fault that could restart them. After a restart caused by an error, the log
+  on the node's page shows where it was. A relay that did not obey is retried every second.
+  *(Irrigation: not tested on a board.)*
+- **Installing:** on Windows and Linux, a version that does not start no longer overwrites the previous one, and the
+  guide explains how to go back.
+
 ## 0.11.2 — 2026-12-17
 
 - **Irrigation with Waveshare boards:** recipes for the ESP32-S3-Relay-6CH (pump and 5 zones) and the

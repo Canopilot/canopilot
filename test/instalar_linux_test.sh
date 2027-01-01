@@ -34,7 +34,7 @@ printf 'S\n/dev/sda1\n'
 EOF
 cat > "$T/bin/hostname" <<'EOF'
 #!/bin/sh
-echo 192.168.0.5
+echo 192.0.2.5
 EOF
 for c in useradd chown timedatectl; do printf '#!/bin/sh\nexit 0\n' > "$T/bin/$c"; done
 chmod +x "$T"/bin/*

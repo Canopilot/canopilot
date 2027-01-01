@@ -492,7 +492,7 @@ TEST_CASE("V34: alimentacion Ninguna con la regla de fabrica activa: reinicio de
   regla_y_reinicio(x, "Lámparas", false);
 }
 
-// La sala de Agustín: clave elegida a mano y la regla de fábrica activa a la vez (estado guardado antes de que
+// Una sala real: clave elegida a mano y la regla de fábrica activa a la vez (estado guardado antes de que
 // elegir la clave pausara la regla).
 TEST_CASE("V34: clave elegida y regla de fabrica activa (la sala): reinicio de dia, ON y vuelve el nivel") {
   Sala x;
